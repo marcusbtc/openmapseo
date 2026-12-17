@@ -1,0 +1,10 @@
+export const DEFAULT_KEEP: number;
+export const CREDIT_TABLES: string[];
+export function sqliteDatabaseFile(url: string): string;
+export function backupDirectory(databaseFile: string, env?: Record<string, string | undefined>): string;
+export function backupFileName(now?: Date): string;
+export function listBackups(directory: string): string[];
+export function rotateBackups(directory: string, keep?: number, justWritten?: string): string[];
+export function createBackup(input: { url: string; destination?: string; keep?: number; now?: Date; onProgress?: (info: { totalPages: number; remainingPages: number }) => number }): Promise<{ file: string; deleted: string[] }>;
+export function verifyBackup(input: { url: string; file: string }): Promise<{ ok: boolean; problems: string[]; tables: Array<{ table: string; backup: number | null; live: number }> }>;
+export function restoreBackup(input: { url: string; file: string; appStopped?: boolean; now?: Date }): Promise<{ database: string; keptAt: string | null }>;

@@ -1,0 +1,16 @@
+{
+  "name": "openmapseo-extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "zip": "node script/icons.mjs && node script/package.mjs"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.2.0",
+    "typescript": "^6.0.3"
+  }
+}

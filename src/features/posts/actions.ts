@@ -1,0 +1,163 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+
+import { revalidatePath } from "next/cache";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { writerAccount } from "@/platform/auth/app-session";
+import { TranslatableError } from "@/platform/i18n/error";
+import { agendaDe, type PostKind } from "@/features/posts/model";
+import { fillMonth, writePostDraft, type AiFailure } from "@/features/posts/ai-drafts";
+import { isTone, isWritingLanguage, TOPIC_MAX, FILL_MONTH_MAX, type AiPost } from "@/features/posts/ai-writer";
+import { googleOwner } from "@/features/posts/owner";
+import { storeAccountSchedule } from "@/features/posts/schedule";
+import { cancelSchedule, schedulePost, type ScheduleProblem } from "@/features/posts/scheduler";
+import { scheduleForProfiles, type MultiProblem } from "@/features/posts/multi-profile";
+import { currentScope } from "@/features/team/scope";
+import { isTimeZone } from "@/features/posts/time-zone";
+
+const ROUTE = "/app/posts";
+
+function actionError(error: unknown): "noAccess" | "plan" | "save" {
+  if (error instanceof TranslatableError && error.ns === "servidor.acesso") {
+    if (error.chave === "semConta" || error.chave === "semAcesso") return "noAccess";
+    if (error.chave === "plano") return "plan";
+  }
+  return "save";
+}
+
+export async function storePosts(raw: unknown): Promise<{ erro: string | null }> {
+  const t = await getTranslations("app.calendario.err");
+  try {
+    const { accountId } = await writerAccount();
+    const agenda = agendaDe(raw);
+    if (!agenda) return { erro: t("shape") };
+    await storeAccountSchedule(accountId, agenda);
+    revalidatePath(ROUTE);
+    return { erro: null };
+  } catch (error) {
+    return { erro: t(actionError(error)) };
+  }
+}
+
+function kindOf(value: unknown): PostKind {
+  return value === "oferta" || value === "evento" ? value : "novidade";
+}
+
+type AiInput = { topic?: unknown; kind?: unknown; language?: unknown; tone?: unknown };
+
+function aiFields(input: AiInput) {
+  if (!isWritingLanguage(input.language) || !isTone(input.tone)) return null;
+  return { topic: typeof input.topic === "string" ? input.topic : "", kind: kindOf(input.kind), language: input.language, tone: input.tone };
+}
+
+async function aiError(code: AiFailure | "input" | "noAccess"): Promise<string> {
+  const t = await getTranslations("app.calendario.ai.err");
+  return t(code, { max: TOPIC_MAX });
+}
+
+export async function writePostDraftAction(input: AiInput): Promise<{ ok: true; draft: AiPost; charged: number } | { ok: false; erro: string }> {
+  let accountId: string;
+  try {
+    accountId = (await writerAccount()).accountId;
+  } catch {
+    return { ok: false, erro: await aiError("noAccess") };
+  }
+  const fields = aiFields(input);
+  if (!fields) return { ok: false, erro: await aiError("input") };
+  const result = await writePostDraft(accountId, fields, randomUUID());
+  if (!result.ok) return { ok: false, erro: await aiError(result.erro) };
+  return result;
+}
+
+type MonthInput = AiInput & { count?: unknown; weekdays?: unknown; timeZone?: unknown };
+
+export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; created: number; failed: number; charged: number } | { ok: false; erro: string }> {
+  let accountId: string;
+  try {
+    accountId = (await writerAccount()).accountId;
+  } catch {
+    return { ok: false, erro: await aiError("noAccess") };
+  }
+  const fields = aiFields(input);
+  const count = typeof input.count === "number" && Number.isInteger(input.count) ? input.count : 0;
+  const weekdays = Array.isArray(input.weekdays) ? input.weekdays.filter((day): day is number => typeof day === "number" && Number.isInteger(day) && day >= 0 && day <= 6) : [];
+  if (!fields || count < 1 || count > FILL_MONTH_MAX || !weekdays.length) return { ok: false, erro: await aiError("input") };
+  const timeZone = isTimeZone(input.timeZone) ? input.timeZone : "UTC";
+  const result = await fillMonth(accountId, { ...fields, count, weekdays, timeZone }, randomUUID());
+  if (!result.ok) return { ok: false, erro: await aiError(result.erro) };
+  revalidatePath(ROUTE);
+  return { ok: true, created: result.created.length, failed: result.failed, charged: result.charged };
+}
+
+async function scheduleError(code: MultiProblem | "noAccess" | "save"): Promise<string> {
+  const t = await getTranslations("app.calendario");
+  const known = ["google", "passado", "longe", "ocupado", "publicado", "hora", "fuso", "fora", "noAccess", "perfil", "muitos"];
+  if (known.includes(code)) return t(`schedule.err.${code}`);
+  if (code === "reabrirAntes" || code === "titulo" || code === "texto" || code === "dia" || code === "cta") return t(`err.${code}`, { max: 0 });
+  return t("schedule.err.save");
+}
+
+export async function schedulePostAction(input: { id?: unknown; time?: unknown; timeZone?: unknown; day?: unknown }): Promise<{ ok: true } | { ok: false; erro: string }> {
+  const owner = await googleOwner();
+  if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
+  if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, erro: await scheduleError("save") };
+  try {
+    const result = await schedulePost(owner.accountId, {
+      id: input.id,
+      time: input.time,
+      timeZone: typeof input.timeZone === "string" ? input.timeZone : undefined,
+      day: typeof input.day === "string" ? input.day : undefined,
+      language: await getLocale(),
+    });
+    if (!result.ok) return { ok: false, erro: await scheduleError(result.erro) };
+  } catch {
+    return { ok: false, erro: await scheduleError("save") };
+  }
+  revalidatePath(ROUTE);
+  return { ok: true };
+}
+
+export async function cancelScheduleAction(id: unknown): Promise<{ ok: true } | { ok: false; erro: string }> {
+  const owner = await googleOwner();
+  if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
+  if (typeof id !== "string") return { ok: false, erro: await scheduleError("fora") };
+  const result = await cancelSchedule(owner.accountId, id);
+  if (!result.ok) return { ok: false, erro: await scheduleError(result.erro) };
+  revalidatePath(ROUTE);
+  return { ok: true };
+}
+
+type TargetInput = { profileId?: unknown; title?: unknown; text?: unknown };
+
+function targetsOf(raw: unknown): Array<{ profileId: string; title: string | null; text: string | null }> {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 50).flatMap((item: TargetInput) =>
+    item && typeof item.profileId === "string" ? [{ profileId: item.profileId, title: typeof item.title === "string" ? item.title : null, text: typeof item.text === "string" ? item.text : null }] : [],
+  );
+}
+
+export async function scheduleProfilesAction(input: { id?: unknown; time?: unknown; timeZone?: unknown; day?: unknown; targets?: unknown }): Promise<{ ok: true; count: number; failures: Array<{ profileId: string; reason: string }> } | { ok: false; erro: string }> {
+  const owner = await googleOwner();
+  if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
+  if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, erro: await scheduleError("save") };
+  try {
+    const scope = await currentScope();
+    const result = await scheduleForProfiles(owner.accountId, {
+      id: input.id,
+      time: input.time,
+      timeZone: typeof input.timeZone === "string" ? input.timeZone : undefined,
+      day: typeof input.day === "string" ? input.day : undefined,
+      language: await getLocale(),
+      targets: targetsOf(input.targets),
+      allowed: scope?.perfis ?? null,
+    });
+    if (!result.ok) return { ok: false, erro: await scheduleError(result.erro) };
+    const failures = await Promise.all(result.results.filter((item) => !item.ok).map(async (item) => ({ profileId: item.profileId, reason: await scheduleError(item.erro ?? "save") })));
+    revalidatePath(ROUTE);
+    return { ok: true, count: result.results.filter((item) => item.ok).length, failures };
+  } catch {
+    return { ok: false, erro: await scheduleError("save") };
+  }
+}

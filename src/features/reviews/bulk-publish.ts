@@ -1,0 +1,134 @@
+import "server-only";
+
+import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import { db } from "@/platform/db/db";
+import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-business/local-posts-api";
+import { RESPONSE_MAX_BYTES } from "@/platform/google-business/replies-api";
+
+import { locationsOf, type InboxProfile } from "./inbox";
+import { CLAIM_MS, releaseStale } from "./inbox-store";
+import { realSyncDeps, type OpenGoogle } from "./inbox-sync";
+import { sharedPacer, type Pacer } from "./throttle";
+
+import { APPROVE_MAX, PUBLISH_PER_RUN } from "./limits";
+
+export { APPROVE_MAX, PUBLISH_PER_RUN };
+
+export type ApproveItem = { id: string; text?: string | null };
+
+export type PublishStatus = "published" | "failed" | "skipped" | "queued";
+
+export type PublishItemResult = { id: string; status: PublishStatus; text: string | null; code: string | null; message: string | null };
+
+export type ApproveResult =
+  | { ok: true; results: PublishItemResult[]; published: number; failed: number; skipped: number; queued: number }
+  | { ok: false; codigo: "vazio" | "muitos" | `g_${GoogleErrorCode}` };
+
+export type PublishDeps = { open: OpenGoogle; pace: Pacer; now: () => Date; perRun: number };
+
+export const realPublishDeps = (): PublishDeps => ({ open: realSyncDeps().open, pace: sharedPacer(), now: () => new Date(), perRun: PUBLISH_PER_RUN });
+
+export type TextProblem = "vazio" | "longo";
+
+export function cleanReply(text: string): { ok: true; text: string } | { ok: false; codigo: TextProblem } {
+  const clean = text.replace(/\r\n/g, "\n").trim();
+  if (!clean) return { ok: false, codigo: "vazio" };
+  if (Buffer.byteLength(clean, "utf8") > RESPONSE_MAX_BYTES) return { ok: false, codigo: "longo" };
+  return { ok: true, text: clean };
+}
+
+function googleFailure(error: unknown): { code: GoogleErrorCode; message: string | null } {
+  if (error instanceof LocalPostsError) return { code: error.codigo, message: error.detalhe };
+  if (isTokenFailure(error) || error instanceof ConnectionError) return { code: "token", message: null };
+  return { code: "indisponivel", message: null };
+}
+
+const result = (id: string, status: PublishStatus, extra: Partial<PublishItemResult> = {}): PublishItemResult => ({ id, status, text: null, code: null, message: null, ...extra });
+
+async function approveOne(accountId: string, locations: readonly string[], item: ApproveItem): Promise<PublishItemResult | null> {
+  const row = await db.profileReview.findFirst({ where: { accountId, reviewName: item.id, location: { in: [...locations] } }, select: { id: true, state: true, draft: true, googleReply: true } });
+  if (!row) return result(item.id, "skipped", { code: "nao_encontrada" });
+  if (row.state === "published" || row.state === "publishing") return result(item.id, "skipped", { code: "ja_publicada" });
+  if (row.googleReply !== null) return result(item.id, "skipped", { code: "respondida" });
+  if (row.state !== "awaiting" && row.state !== "approved" && row.state !== "failed") return result(item.id, "skipped", { code: "fase" });
+  const source = typeof item.text === "string" ? item.text : (row.draft ?? "");
+  const text = cleanReply(source);
+  if (!text.ok) return result(item.id, "skipped", { code: `texto_${text.codigo}` });
+  const done = await db.profileReview.updateMany({
+    where: { id: row.id, state: { in: ["awaiting", "approved", "failed"] }, googleReply: null },
+    data: { state: "approved", draft: text.text },
+  });
+  return done.count === 1 ? null : result(item.id, "skipped", { code: "ja_publicada" });
+}
+
+async function claim(id: string, now: Date): Promise<{ reviewName: string; location: string; draft: string } | null> {
+  const done = await db.profileReview.updateMany({ where: { id, state: "approved", googleReply: null }, data: { state: "publishing", claimedUntil: new Date(now.getTime() + CLAIM_MS) } });
+  if (done.count !== 1) return null;
+  const row = await db.profileReview.findUnique({ where: { id }, select: { reviewName: true, location: true, draft: true } });
+  return row?.draft ? { reviewName: row.reviewName, location: row.location, draft: row.draft } : null;
+}
+
+export async function approveMany(accountId: string, profiles: readonly InboxProfile[], items: readonly ApproveItem[], deps: PublishDeps = realPublishDeps()): Promise<ApproveResult> {
+  const unique = [...new Map(items.filter((item) => typeof item.id === "string" && item.id.length > 0 && item.id.length <= 300).map((item) => [item.id, item])).values()];
+  if (!unique.length) return { ok: false, codigo: "vazio" };
+  if (unique.length > APPROVE_MAX) return { ok: false, codigo: "muitos" };
+  await releaseStale(accountId, deps.now());
+  const locations = locationsOf(profiles, { profileId: null });
+  const results = new Map<string, PublishItemResult>();
+  const ready: string[] = [];
+  for (const item of unique) {
+    const refused = await approveOne(accountId, locations, item);
+    if (refused) results.set(item.id, refused);
+    else ready.push(item.id);
+  }
+  const rows = await db.profileReview.findMany({ where: { accountId, reviewName: { in: ready } }, select: { id: true, reviewName: true } });
+  const idOf = new Map(rows.map((row) => [row.reviewName, row.id]));
+  const now = deps.now();
+  const batch = ready.slice(0, deps.perRun);
+  for (const name of ready.slice(deps.perRun)) results.set(name, result(name, "queued"));
+  let stop: { code: GoogleErrorCode; message: string | null } | null = null;
+  if (batch.length) {
+    try {
+      await deps.open(accountId, async (google) => {
+        for (const name of batch) {
+          if (stop) {
+            results.set(name, result(name, "queued", { code: stop.code }));
+            continue;
+          }
+          const id = idOf.get(name);
+          const claimed = id ? await claim(id, now) : null;
+          if (!id || !claimed) {
+            results.set(name, result(name, "skipped", { code: "ja_publicada" }));
+            continue;
+          }
+          await deps.pace.wait(claimed.location);
+          try {
+            const sent = await google.reply(claimed.location, claimed.reviewName, claimed.draft);
+            await db.profileReview.updateMany({
+              where: { id, state: "publishing" },
+              data: { state: "published", googleReply: sent, publishedAt: deps.now(), claimedUntil: null, errorCode: null, errorText: null },
+            });
+            results.set(name, result(name, "published", { text: sent }));
+          } catch (error) {
+            const failure = googleFailure(error);
+            if (failure.code === "limite" || failure.code === "token") {
+              await db.profileReview.updateMany({ where: { id, state: "publishing" }, data: { state: "approved", claimedUntil: null, errorCode: failure.code, errorText: failure.message } });
+              results.set(name, result(name, "queued", { code: failure.code, message: failure.message }));
+              stop = failure;
+              continue;
+            }
+            await db.profileReview.updateMany({ where: { id, state: "publishing" }, data: { state: "failed", claimedUntil: null, errorCode: failure.code, errorText: failure.message } });
+            results.set(name, result(name, "failed", { code: failure.code, message: failure.message, text: claimed.draft }));
+          }
+        }
+      });
+    } catch (error) {
+      const failure = googleFailure(error);
+      for (const name of batch) if (!results.has(name)) results.set(name, result(name, "queued", { code: failure.code }));
+      if (![...results.values()].some((item) => item.status === "published" || item.status === "failed")) return { ok: false, codigo: `g_${failure.code}` };
+    }
+  }
+  const ordered = unique.map((item) => results.get(item.id) ?? result(item.id, "queued"));
+  const count = (status: PublishStatus) => ordered.filter((item) => item.status === status).length;
+  return { ok: true, results: ordered, published: count("published"), failed: count("failed"), skipped: count("skipped"), queued: count("queued") };
+}

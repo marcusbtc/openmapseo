@@ -1,0 +1,82 @@
+import { screenTitle } from "@/demo/health";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
+import { dirPosts, readScheduleFrom } from "@/features/posts/archive";
+import { dayOf, gradeDoMes } from "@/features/posts/model";
+import { aiWritingOn, AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
+import { activeBusinessPlace } from "@/features/businesses/region-store";
+import { businessLanguage } from "@/features/businesses/region";
+import { googleOwner } from "@/features/posts/owner";
+import { readPublications } from "@/features/posts/published";
+import { googleConnected, readSchedules } from "@/features/posts/scheduler";
+import { FALLBACK_TIME_ZONE, todayIn } from "@/features/posts/time-zone";
+import { quote } from "@/features/gbp/prices";
+
+import { context } from "@/platform/app-context";
+import { PostCalendar } from "@/features/posts/calendar";
+import "@/ui/app/reviews-posts.css";
+import "@/features/posts/posts-page.css";
+import { clientGuard } from "@/features/team/guard";
+import { currentScope } from "@/features/team/scope";
+import { postTargets } from "@/features/posts/multi-profile";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("app.titles");
+  return { title: { absolute: screenTitle(t("posts")) } };
+}
+
+export default async function PostsPage({ searchParams }: { searchParams: Promise<{ mes?: string; ver?: string; id?: string }> }) {
+  const lockout = await clientGuard();
+  if (lockout) return lockout;
+  const c = await context();
+  if (!c) return null;
+  const sp = await searchParams;
+  const reading = c.accountId ? await readScheduleFrom(dirPosts(), c.accountId) : { ok: false as const, erro: "ausente" as const };
+  const agenda = reading.ok ? reading.agenda : { telefone: "", posts: [] };
+  const today = todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE);
+  const todayKey = dayOf(today);
+  if (!todayKey) return null;
+  const mes = typeof sp.mes === "string" && gradeDoMes(sp.mes) ? sp.mes : today.slice(0, 7);
+  const t = await getTranslations("app.calendario");
+  const accountId = c.accountId;
+  const scope = await currentScope();
+  const [schedules, publications, connected, owner, locale, profiles, place] = await Promise.all([
+    accountId ? readSchedules(accountId) : {},
+    accountId ? readPublications(dirPosts(), accountId) : {},
+    accountId ? googleConnected(accountId) : false,
+    googleOwner(),
+    getLocale(),
+    accountId ? postTargets(accountId, scope?.perfis ?? null) : [],
+    activeBusinessPlace(accountId),
+  ]);
+  const ilegivel = !reading.ok && reading.erro === "ilegivel";
+  const notice = ilegivel ? t("unreadable") : null;
+  const canStore = Boolean(c.accountId) && (reading.ok || (!reading.ok && reading.erro === "ausente"));
+
+  const vista = sp.ver === "escrever" ? "escrever" : "calendario";
+  const id = typeof sp.id === "string" && sp.id ? sp.id : null;
+  const business = c.businessName || t("yourBusiness");
+
+  return (
+    <div className="oml-page ap">
+      <PostCalendar
+        initialSchedule={agenda}
+        canStore={canStore}
+        mes={mes}
+        hoje={today}
+        business={business}
+        aviso={notice}
+        initialView={vista}
+        initialId={id}
+        schedules={schedules}
+        publications={publications}
+        connected={connected}
+        canSchedule={!("erro" in owner)}
+        aiOn={aiWritingOn()}
+        aiPrice={quote(AI_DRAFT_ITEM)}
+        defaultLanguage={businessLanguage(place, locale)}
+        profiles={profiles.map((profile) => ({ id: profile.id, name: profile.name }))}
+      />
+    </div>
+  );
+}

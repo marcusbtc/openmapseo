@@ -1,0 +1,21 @@
+.oml-page .dom-card-form { gap: var(--space-4); }
+.oml-page .dom-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.oml-page .dom-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 220px); gap: var(--space-3) var(--space-4); align-items: start; }
+.oml-page .dom-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.oml-page .dom-notice { margin: 0; font-size: var(--text-base); }
+
+.oml-page .dom-table th[scope="row"] { max-width: 46ch; }
+.oml-page .dom-num { text-align: right; white-space: nowrap; }
+.oml-page .dom-link { color: var(--oml-link); overflow-wrap: anywhere; }
+.oml-page .dom-link:hover { color: var(--oml-link-h); }
+.oml-page .dom-target { display: block; margin-top: var(--space-0-5); font-weight: 400; }
+.oml-page .dom-anchor { max-width: 32ch; overflow-wrap: anywhere; }
+.oml-page .dom-more { margin: 0 var(--space-3) var(--space-2); }
+
+.oml-page .dom-recent { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+.oml-page .dom-recent .dom-link[aria-current="page"] { font-weight: 500; text-decoration: none; }
+
+@media (max-width: 640px) {
+  .oml-page .dom-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .oml-page .dom-fields { grid-template-columns: 1fr; }
+}

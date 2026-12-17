@@ -1,0 +1,68 @@
+{
+  "name": "openmapseo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "See where your Google Business Profile stands, and what a read costs before you spend a credit.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "db": "node scripts/db.mjs",
+    "dev": "node scripts/db.mjs --if-needed && next dev",
+    "build": "node scripts/db.mjs && next build",
+    "start": "next start",
+    "credits:adjust": "node scripts/adjust-credits.mjs",
+    "backup": "node scripts/backup.mjs",
+    "backup:verify": "node scripts/backup.mjs verify",
+    "backup:restore": "node scripts/backup.mjs restore",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p extension/tsconfig.json",
+    "lint": "eslint . && node scripts/check-comments.mjs",
+    "test": "tsx --test \"src/**/*.test.ts\" \"src/**/*.test.tsx\" && npm test --prefix extension",
+    "test:categories": "tsx --test src/features/categories/*.test.ts",
+    "test:posts": "tsx --test src/features/posts/*.test.ts",
+    "test:reviews": "tsx --test src/features/reviews/*.test.ts",
+    "test:pre-analysis": "tsx --test src/features/pre-analysis/*.test.ts",
+    "postinstall": "node scripts/db.mjs --generate || true"
+  },
+  "dependencies": {
+    "@better-auth/oauth-provider": "1.7.30",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "1.7.30",
+    "better-sqlite3": "^13.2.0",
+    "lucide-react": "^1.91.0",
+    "next": "^16.5.1",
+    "next-intl": "^4.17.2",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "sonner": "^2.0.8",
+    "stripe": "^23.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.1",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "cross-spawn": "^7.1.2",
+    "minimatch@11": "^11.0.13"
+  }
+}

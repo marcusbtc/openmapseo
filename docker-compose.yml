@@ -1,0 +1,64 @@
+services:
+  prepare:
+    image: ${COMPOSE_PROJECT_NAME:-openmapseo}-sistema
+    pull_policy: never
+    command: ["sh", "-c", "sh docker/segredos.sh && node scripts/db.mjs --no-generate"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-file:./dados/app.db}
+    volumes: ["dados:/srv/dados", "segredos:/segredos"]
+    networks: [default, database]
+    restart: "no"
+  sistema:
+    image: ${COMPOSE_PROJECT_NAME:-openmapseo}-sistema
+    pull_policy: build
+    build:
+      context: .
+      args:
+        DATABASE_URL: ${DATABASE_BUILD_URL:-file:./dados/app.db}
+    command: ["sh", "-c", "if [ -r /segredos/env ]; then . /segredos/env; fi; exec node node_modules/next/dist/bin/next start -H 0.0.0.0 -p \"$${PORT:-3000}\""]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-file:./dados/app.db}
+      PORT: ${PORT:-3000}
+      BILLING: ${BILLING:-off}
+    ports: ["${PORTA_PUBLICA:-3000}:${PORT:-3000}"]
+    volumes: ["dados:/srv/dados", "segredos:/segredos:ro"]
+    networks: [default, database]
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    healthcheck:
+      start_period: 60s
+      start_interval: 1s
+    restart: unless-stopped
+  agenda:
+    image: alpine:3.21
+    command: ["sh", "/docker/agenda.sh"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: ${PORT:-3000}
+    volumes: ["segredos:/segredos:ro", "./docker:/docker:ro"]
+    depends_on: [sistema]
+    restart: unless-stopped
+  tunel:
+    image: cloudflare/cloudflared:2026.11.2
+    command: tunnel --no-autoupdate run --token-file /etc/cloudflared/token
+    user: "0"
+    volumes: ["${CLOUDFLARED_TOKEN_FILE:-./cloudflared.token}:/etc/cloudflared/token:ro"]
+    depends_on: [sistema]
+    profiles: ["tunel"]
+    restart: unless-stopped
+networks:
+  database:
+    name: ${DATABASE_NETWORK:-openmapseo_database}
+    external: ${DATABASE_NETWORK_EXTERNAL:-false}
+volumes:
+  dados:
+  segredos:

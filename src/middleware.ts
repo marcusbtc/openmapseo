@@ -1,0 +1,63 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, savedLocale } from "@/platform/i18n/locale";
+import { LANGUAGE_HEADER, localizedPath, localizedRoute, splitLanguage } from "@/features/site/locale-route";
+import { CHOSEN_PACK_COOKIE, CHOSEN_PACK_SECONDS, SIGNUP_PATH, chosenPackParam } from "@/features/paywall/chosen-pack";
+import { LEGACY_SESSION_COOKIE } from "@/features/access/cookies";
+import { laxCookie } from "@/platform/auth/secure-cookies";
+
+const ONE_YEAR = 60 * 60 * 24 * 365;
+
+function redirectTo(request: NextRequest, path: string, status: 301 | 307) {
+  const url = request.nextUrl.clone();
+  url.pathname = path;
+  return NextResponse.redirect(url, status);
+}
+
+function rememberChosenPack(request: NextRequest, route: string, response: NextResponse): NextResponse {
+  const pack = route === SIGNUP_PATH ? chosenPackParam(request.nextUrl.searchParams.get("pack")) : null;
+  if (pack) response.cookies.set(CHOSEN_PACK_COOKIE, pack, laxCookie(CHOSEN_PACK_SECONDS, { httpOnly: true }));
+  return response;
+}
+
+function route(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const cabecalhos = new Headers(request.headers);
+  cabecalhos.delete(LANGUAGE_HEADER);
+
+  const separated = splitLanguage(path);
+  if (separated) {
+    if (!localizedRoute(separated.rest)) return redirectTo(request, separated.rest, 307);
+    cabecalhos.set(LANGUAGE_HEADER, separated.locale);
+    const url = request.nextUrl.clone();
+    url.pathname = separated.rest;
+    const response = NextResponse.rewrite(url, { request: { headers: cabecalhos } });
+    if (!isLocale(request.cookies.get(LOCALE_COOKIE)?.value)) {
+      response.cookies.set(LOCALE_COOKIE, separated.locale, laxCookie(ONE_YEAR));
+    }
+    return rememberChosenPack(request, separated.rest, response);
+  }
+
+  if (localizedRoute(path)) {
+    const chosen = savedLocale((name) => request.cookies.get(name)?.value);
+    if (isLocale(chosen) && chosen !== DEFAULT_LOCALE) {
+      const response = redirectTo(request, localizedPath(path, chosen), 307);
+      response.headers.set("Vary", "Cookie");
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
+    cabecalhos.set(LANGUAGE_HEADER, DEFAULT_LOCALE);
+  }
+  return rememberChosenPack(request, path, NextResponse.next({ request: { headers: cabecalhos } }));
+}
+
+export function middleware(request: NextRequest) {
+  const response = route(request);
+  if (request.cookies.has(LEGACY_SESSION_COOKIE)) response.cookies.delete(LEGACY_SESSION_COOKIE);
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+};

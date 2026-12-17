@@ -1,0 +1,72 @@
+{
+ "version": "0.1.20261117",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0 sec.",
+ "cost": 0.0054,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "11300402-1228-0572-2000-ed6c3560401b",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0 sec.",
+   "cost": 0,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "business_data",
+    "google",
+    "my_business_info",
+    "live"
+   ],
+   "data": {
+    "api": "business_data",
+    "function": "my_business_info",
+    "se": "google",
+    "keyword": "x",
+    "language_code": "en",
+    "location_code": 2840,
+    "se_type": "my_business_info"
+   },
+   "result": [
+    {
+     "keyword": "RustyBrick, Inc.",
+     "se_domain": "google.com",
+     "location_code": 1023191,
+     "language_code": "en",
+     "check_url": null,
+     "datetime": "2026-11-29 09:44:39 +00:00",
+     "item_types": [
+      "google_business_info"
+     ],
+     "items_count": 1,
+     "items": [
+      {
+       "type": "google_business_info",
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.7,
+        "votes_count": 83,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample76843082",
+       "cid": "1111111111111111111",
+       "feature_id": "0x0:0x1",
+       "latitude": -25.4929,
+       "longitude": -54.5748,
+       "is_claimed": true,
+       "total_photos": 36,
+       "title": "Pet Shop do Lago",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet supply store"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

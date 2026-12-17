@@ -1,0 +1,64 @@
+.cx-account { position: relative; margin-top: auto; padding-top: var(--space-2); border-top: 1px solid var(--color-line); }
+.cx-account-button {
+  display: flex; align-items: center; gap: var(--space-2-5); width: 100%;
+  min-height: 56px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2);
+  border: 0; border-radius: var(--radius-tile); background: transparent;
+  text-align: left; cursor: pointer; color: var(--color-ink);
+  transition: background-color 0.15s ease;
+}
+@media (hover: hover) and (pointer: fine) { .cx-account-button:hover { background: color-mix(in srgb, var(--color-navy) 5%, transparent); } }
+.cx-account-button[aria-expanded="true"] { background: var(--cx-card); box-shadow: none; }
+.cx-account-who, .cx-account-menu-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.cx-account-name { font-weight: 500; font-size: var(--text-md); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-account-email { color: var(--cx-ink-3); font-size: var(--text-sm); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-account-arrow { flex: none; color: var(--cx-ink-3); }
+
+.cx-avatar { flex: none; display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover; background: var(--cx-soft); }
+.cx-avatar--initials { background: var(--cx-blue-soft); color: var(--cx-blue-dark); font-weight: 500; letter-spacing: 0.02em; }
+
+.cx-account-menu {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + var(--space-1-5)); z-index: 30;
+  display: flex; flex-direction: column; gap: var(--space-0-5);
+  padding: var(--space-1-5);
+  background: var(--color-ghost);
+  border-radius: 14px;
+  box-shadow: none;
+  transform-origin: bottom center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cx-account-menu { animation: cx-menu-up 160ms var(--curve) both; }
+}
+@keyframes cx-menu-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.cx-account-menu-top { display: flex; align-items: center; gap: var(--space-2-5); padding: var(--space-2) var(--space-2-5) var(--space-2-5); margin-bottom: var(--space-0-5); border-bottom: 1px solid var(--color-line); }
+.cx-account-item {
+  display: flex; align-items: center; gap: var(--space-2-5);
+  min-height: 44px; padding: 0 var(--space-2-5);
+  border: 0; border-radius: var(--radius-control); background: transparent;
+  font-size: var(--text-md); font-weight: 500; color: var(--cx-ink-2);
+  text-decoration: none; text-align: left; cursor: pointer; width: 100%;
+}
+.cx-account-item svg { color: var(--cx-ink-3); flex: none; }
+.cx-account-item:hover, .cx-account-item:focus-visible { background: var(--cx-soft); color: var(--color-ink); }
+.cx-account-item:focus-visible { outline: 2px solid var(--color-navy); outline-offset: -2px; }
+.cx-account-item--logout { color: var(--cx-red); }
+.cx-account-item--logout svg { color: var(--cx-red); }
+.cx-account-langs { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-1) var(--space-1) 0; }
+.cx-account-langs-label { padding: 0 var(--space-1-5); font-size: var(--text-xs); color: var(--cx-ink-3); }
+.cx-account-langs-row { display: flex; gap: var(--space-0-5); }
+.cx-account-lang {
+  display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: var(--space-1);
+  min-width: 0; min-height: 44px; padding: 0 var(--space-1);
+  border: 0; border-radius: var(--radius-control); background: transparent;
+  font-size: var(--text-sm); font-weight: 500; color: var(--cx-ink-2); cursor: pointer;
+}
+.cx-account-lang[aria-checked="true"] { background: var(--cx-soft); color: var(--color-ink); }
+.cx-account-lang:hover, .cx-account-lang:focus-visible { background: var(--cx-soft); color: var(--color-ink); }
+.cx-account-lang:focus-visible { outline: 2px solid var(--color-navy); outline-offset: -2px; }
+.cx-account-lang svg { flex: none; color: var(--color-navy); }
+.cx-account-sep { height: 1px; margin: var(--space-1) var(--space-1-5); background: var(--color-line); }
+@media print {
+  .cx-side, .cx-background { display: none !important; }
+  .cx { display: block; }
+  .cx-main { padding: 0; }
+  .app { background: var(--color-ghost); }
+}

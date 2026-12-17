@@ -1,0 +1,174 @@
+# Design
+
+One set of tokens. Public pages and the signed-in shell read them from `src/ui/styles/tokens.css`. The scales were read from the ten palette photos (Paper through Crimson). Do not add a second palette.
+
+The signed-in app is light and quiet. The page and the menu sit on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a hairline, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links and focus use navy, never the pear. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist at weights 400 and 500, in sentence case, with no uppercase tracked labels; numbers (`oml-num`, `oml-pin`, `oml-mono`) stay in Geist Mono. The public site keeps its navy hero.
+
+## Color
+
+| Token | Value | Use |
+|---|---|---|
+| `--color-background` | Ghost white `#fefffa` | Page background |
+| `--color-surface` | `#f1f3ee` | Card and section fill |
+| `--color-mist` | `#f1f3ee` | Card fill |
+| `--color-mist-2` | `#f6f7f2` | Quieter fill, inside a card |
+| `--color-line` | `#dde2e0` | Hairline |
+| `--color-ink` | Navy `#092742` | Text |
+| `--color-secondary` | `#33495e` | Secondary text |
+| `--color-accent` | Neon pear `#d1e231` | Main buttons, health ring, logo dot |
+| `--color-accent-dark` | `#bccd1c` | Accent hover |
+| `--color-accent-soft` | `#f2f6d2` | Soft accent fill |
+| `--color-accent-text` | Navy `#092742` | Links and accent text on light |
+| `--color-about-accent` | Navy `#092742` | Text on the accent |
+| `--color-success` | Green `#0b6b4c` | Success and rank 1 to 3 |
+| `--color-notice` | Amber `#946200` | Warning and the middle rank |
+| `--color-error` | Red `#a3241b` | Error, a bad rank, out of range |
+| `--color-rank-low` | Orange `#c24e1c` | Rank pin for a rank between the middle and a bad one |
+| `--color-chart` | Sky 600 `#3071a1` | Charts |
+| `--color-chart-2` | Coral 500 `#e2664b` | Charts |
+| `--color-navy-light` | `#1f4e78` | Link hover on light, chart glow |
+| `--color-accent-light` | `#e4f07a` | Link hover on navy |
+| `--focus-ring` | Navy on light, pear on navy | Focus outline. Navy surfaces set it to the pear |
+
+Every neutral is navy or mist. Do not add a gray with another hue. Text and lines on light use the navy scale; fills use the mist scale.
+
+| Token | Value |
+|---|---|
+| `--navy-100` | `#d5dde5` (secondary text on navy) |
+| `--navy-200` | `#c5cdd1` (field border) |
+| `--navy-250` | `#b8c3c9` |
+| `--navy-300` | `#a9b7c5` (tertiary text on navy) |
+| `--navy-400` | `#93a1ad` (strong line, placeholder) |
+| `--navy-500` | `#7f8f9c` |
+| `--navy-600` | `#5b6e80` (tertiary text on light) |
+| `--navy-700` | `#4c6074` |
+| `--navy-800` | `#33495e` |
+| `--navy-850` | `#1d3a56` |
+| `--mist-100` | `#f6f7f2` |
+| `--mist-200` | `#f1f3ee` |
+| `--mist-300` | `#eef0ea` |
+| `--mist-400` | `#e6e9e2` |
+| `--mist-500` | `#dde2e0` |
+
+The app has one theme, so these values are fixed.
+
+## Type
+
+| Token | Value |
+|---|---|
+| `--font-text` | `var(--font-geist), Geist, system-ui, sans-serif` |
+| `--font-number` | `var(--font-geist-mono), "Geist Mono", ui-monospace, monospace` |
+| `--text-xs` | `12px` |
+| `--text-sm` | `13px` |
+| `--text-base` | `14px` |
+| `--text-md` | `15px` |
+| `--text-lg` | `16px` |
+| `--text-xl` | `18px` |
+| `--text-2xl` | `20px` |
+| `--text-title` | `32px` (`--text-title-small`, `26px`, on phones) |
+| `--text-display` | `clamp(40px, 3.9vw, 56px)`: the public site's `h1` and the sign-in title |
+
+Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, which has a slashed zero. A paragraph that opens with a quote mark takes `hang-quote`, so the mark hangs outside the text edge. Selected text is pear with navy ink. Buttons stay on one line.
+
+## Space
+
+| Token | Value |
+|---|---|
+| `--space-0-5` | `2px` |
+| `--space-1` | `4px` |
+| `--space-1-5` | `6px` |
+| `--space-2` | `8px` |
+| `--space-2-5` | `10px` |
+| `--space-3` | `12px` |
+| `--space-3-5` | `14px` |
+| `--space-4` | `16px` |
+| `--space-4-5` | `20px` |
+| `--space-5` | `24px` |
+| `--space-6` | `32px` |
+| `--space-7` | `48px` |
+| `--space-8` | `64px` |
+| `--space-9` | `96px` |
+
+## Radius
+
+| Token | Value | Use |
+|---|---|---|
+| `--radius-xs` | `6px` | Badges, small marks |
+| `--radius-sm` | `8px` | Menu items, focus outlines |
+| `--radius-control` | `10px` | Buttons and fields |
+| `--radius-tile` | `12px` | Tiles and inset blocks |
+| `--radius-card` | `16px` | Cards and dialogs |
+| `--radius-pill` | `999px` | Tags and the public site's main buttons |
+
+Controls are `--control-height` (`44px`) tall. The small size is `--control-height-small` (`36px`) and grows to 44px on phones.
+
+## Shared pieces
+
+Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. Do not restyle them from a feature stylesheet; add a modifier there instead. A feature stylesheet may place a piece (flex, width, margin, grid cell) only through its own class on the same element, never by selecting the `oml-*` class. `src/ui/styles/design-system.test.ts` fails on a feature rule whose last compound names an `oml-*` class. It also fails when an app stylesheet gives its own class the look of a shared piece (a bordered, filled, padded box; a pear fill; an `*-empty`, `*-notice`, `*-table`, `*-field` or `*-button` class with its own look), and when a `data-*` hook value in the markup is Portuguese.
+
+| Piece | Class |
+|---|---|
+| Page header | `PageHeader` (`oml-head`: title `oml-h1`, lede `oml-p`, actions; no eyebrow). `oml-head-top` keeps the title at the top when the actions are taller than the text |
+| Card | `oml-card`; compact `oml-tile`; inset `oml-soft`. `oml-compact` tightens a card or an inset, `oml-phone-compact` a tile on phones; `oml-flush` drops the card or tile padding when its sections bring their own; `oml-roomy` with `data-align="center"` is a centred card with wide padding (the printable review card); `oml-tile oml-action-bar` is a row of actions, `oml-sticky` pins it to the bottom; `oml-tile oml-choice` is a selectable option (radio or checkbox before it or inside it), `oml-choice-row` puts the box beside the text |
+| Main button | `oml-btn` (small: `oml-sm`); a destructive confirm is `oml-btn oml-danger` |
+| Secondary button | `oml-btn2` outlined, `oml-btn3` text; `oml-btn3 oml-wrap` is a text button that wraps, left aligned, in ink |
+| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px); `oml-num-phone-m` drops to 20px on phones |
+| Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
+| Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
+| Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/m/l/xl` (560, 640, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
+| Empty state | `oml-empty`: one sentence (`oml-p`) and the main action of the screen. A form inside it goes in `oml-form` |
+| Disclosure | `details.oml-fold`; with a hairline above `oml-fold-line`; as a boxed row `oml-fold-box`; a stack of them in `oml-folds` |
+| Rank pin | `oml-pin`, round and numbered; band color `oml-r1` to `oml-r4`; your own business `oml-you`; `oml-pin-label` holds a word instead of a number; `oml-pin-phone-s` shrinks a pin on a map on phones |
+| Form field | `oml-lb`, `oml-in`, `oml-hint`. `oml-in` also sizes selects and the brand colour swatch; `oml-in-s` sets 13px text; a `fieldset.oml-lb` has no frame; `code.oml-in.oml-code` is a read-only value to copy (`oml-code-key` for a secret shown once) |
+| Notice | `oml-notice`; tone with `data-tone="ok"`, `"warn"` or `"bad"`; `oml-inline` drops the fill. `oml-ok`, `oml-warn` and `oml-bad` only colour text |
+| Dialog | `dialog.oml-dialog` |
+
+## Shadow
+
+| Token | Value |
+|---|---|
+| `--shadow` | `none` |
+
+## Motion
+
+| Token | Value |
+|---|---|
+| `--duration-short` | `150ms` |
+| `--duration` | `200ms` |
+| `--duration-long` | `200ms` |
+| `--curve` | `cubic-bezier(0.22, 1, 0.36, 1)` |
+| `--fade-out` | Eased stops for a mask or scrim that fades to nothing |
+
+Gradients that fade use eased stops (`--fade-out`, or several stops), never two linear stops. Full screens use `svh`. Shadows are tinted with navy, never black.
+
+## Stacking
+
+| Token | Value |
+|---|---|
+| `--z-base` | `0` |
+| `--z-content` | `1` |
+| `--z-floating` | `2` |
+| `--z-nav` | `10` |
+| `--z-popover` | `20` |
+| `--z-modal` | `30` |
+
+Modals, the open phone menu and the account and business menus sit at `--z-modal`; the phone tab bar sits at `--z-nav`.
+
+Stylesheets read these tokens directly. The only aliases left are context colours that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`) and `--s-*` (declared on `.showcase` in `src/features/site/site.css` and re-pinned on the navy sections). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer. The landing stage draws the sample profile with Stage, Window, and Phone around the Padaria do Largo fixture.
+
+## Admin account
+
+Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
+
+## New screens (Open Map SEO, December 2026)
+
+The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
+
+- Wrap the screen in `<div className="oml-page">`. It sets the ink, line and status variables for the light page.
+- Cards: `oml-card`, `oml-tile`, `oml-soft`.
+- The menu lists every screen, with none folded: Home and Locations on top without a label, then the named groups Information, Analysis, Research, Reports, Content, AI visibility and Settings.
+- Buttons: `oml-btn` (lime, primary action), `oml-btn2` (light), `oml-btn3` (text). `oml-sm` makes them smaller.
+- Fields: `oml-lb` (label), `oml-in` (input, select, textarea), `oml-hint`.
+- Text: `oml-k`, `oml-h1`, `oml-h2`, `oml-h3`, `oml-p`, `oml-s`, `oml-num`, `oml-mono`.
+- Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
+- New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.

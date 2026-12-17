@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Pet shop near Foz do Iguaçu</title>
+    <style>
+      body { margin: 0; background: #ffffff; color: #1f1e1c; font: 16px/1.4 Inter, system-ui, sans-serif; }
+      main { width: 420px; min-height: 100vh; padding: 24px; background: #e7ebf3; }
+      h1 { margin: 0 0 16px; font-size: 20px; }
+      article { margin: 0 0 12px; padding: 16px; border-radius: 22px; background: #ffffff; }
+      p { margin: 4px 0 0; color: #4f5359; }
+      .og-rank { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-right: 8px; padding: 0 6px; border-radius: 11px 11px 11px 3px; background: #092742; color: #fefffa; font: 500 12px/1 Geist, Inter, system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>pet shop</h1>
+      <article data-item-id="1">
+        <h2>Pet Shop do Lago</h2>
+        <p data-category>Pet shop</p>
+      </article>
+      <article data-item-id="2">
+        <h2>Banho e Tosa Iguaçu</h2>
+        <p data-category>Tosador de animais</p>
+      </article>
+    </main>
+    <div id="openmapseo-panel"></div>
+    <script type="module">
+      import { draw } from "../lib/dom.mjs";
+      import { INITIAL_STATE, panelModel, reduce } from "../lib/panel.mjs";
+      import { EN_TEXTS } from "../lib/popup-model.mjs";
+      import { stamp } from "../lib/page.mjs";
+      import { requestFromReading } from "../lib/request.mjs";
+      import { categoryUrl } from "../lib/cards.mjs";
+
+      const href = "https://www.google.com/maps/place/Pet+Shop+do+Lago/@-25.5400,-54.5800,17z/data=!4m6!3m5!1sChIJpetshopdolago!8m2!3d-25.5163!4d-54.5854?cid=99887766";
+      const request = requestFromReading({
+        href,
+        invite: false,
+        cards: [
+          { title: "Pet Shop do Lago", category: "Pet shop", width: 320, height: 80 },
+          { title: "Banho e Tosa Iguaçu", category: "Tosador de animais", width: 320, height: 72 },
+        ],
+      });
+      request.cards = request.cards.map((card) => ({ ...card, href: card.category ? categoryUrl(card.category) : null }));
+      let state = reduce(INITIAL_STATE, {
+        kind: "profile",
+        profile: { name: "Pet Shop do Lago", category: "Pet shop", claimed: true },
+      });
+      state = reduce(state, {
+        kind: "analysis",
+        analysis: {
+          name: "Pet Shop do Lago",
+          rating: "Rating 4.7",
+          notice: "Sample reading. The live lookup is not connected yet.",
+          charge: "5 credits",
+          openUrl: "/app/pre-analysis?placeId=ChIJpetshopdolago",
+        },
+      });
+      stamp(document, request.cards);
+      draw(document.querySelector("#openmapseo-panel"), panelModel(state, EN_TEXTS, request), {
+        stylesheet: "../panel.css",
+      });
+    </script>
+  </body>
+</html>

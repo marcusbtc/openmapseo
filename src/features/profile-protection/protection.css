@@ -1,0 +1,31 @@
+.pp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.pp-card { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; margin-bottom: var(--space-4); }
+.pp-table td { vertical-align: middle; }
+.pp-nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pp-name { display: block; font-weight: 500; }
+.pp-city, .pp-block { display: block; }
+.pp-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.pp-kpi { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pp-buttons { flex-wrap: wrap; gap: var(--space-2); }
+.pp-inline-action { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.pp-enable { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.pp-check { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-base); cursor: pointer; }
+.pp-check > input { flex: none; width: 16px; height: 16px; margin: var(--space-0-5) 0 0; accent-color: var(--oml-ink); }
+.pp-check > span { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
+.pp-confirm { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.pp .pp-danger { color: var(--color-error); border-color: var(--color-error); }
+.pp-auto-row { flex-wrap: wrap; gap: var(--space-3); align-items: flex-start; }
+.pp-changes { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.pp-change { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.pp-change-head { flex-wrap: wrap; gap: var(--space-2); }
+.pp-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.pp-side { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.pp-side[data-side="live"] { box-shadow: inset 3px 0 0 var(--color-notice); }
+.pp-lines { margin: 0; padding: 0; list-style: none; font-size: var(--text-base); }
+.pp-change-actions { display: flex; flex-direction: column; gap: var(--space-1); }
+.pp-history { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+
+@media (max-width: 640px) {
+  .pp-compare { grid-template-columns: minmax(0, 1fr); }
+  .pp-check > input { width: 20px; height: 20px; }
+}

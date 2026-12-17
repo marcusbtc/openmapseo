@@ -1,0 +1,88 @@
+.ac-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+}
+.ac-page a { color: var(--color-ink); }
+.ac-page a:hover { color: var(--color-navy-light); }
+
+.ac-language {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--navy-200);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.ac-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4-5) clamp(var(--space-4), 4vw, var(--space-7)); }
+.ac-brand { display: inline-flex; align-items: center; text-decoration: none; }
+.ac-page .ac-brand, .ac-page .ac-brand:hover { color: var(--color-ink); }
+.ac-brand .cx-logo-app { display: inline-flex; align-items: center; gap: var(--space-3); }
+.ac-brand .cx-logo-app-name { font-weight: 500; font-size: 17px !important; letter-spacing: 0; }
+
+.ac-inner {
+  flex: 1;
+  width: 100%;
+  max-width: 472px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.ac-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.ac-overline { margin: 0; font-size: var(--text-sm); color: var(--navy-600); }
+.ac-title { margin: 0; font-family: var(--font-text); font-weight: 500; font-size: var(--text-display); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; color: var(--color-ink); }
+.ac-sub { margin: 0; font-size: var(--text-md); line-height: 1.5; color: var(--color-secondary); }
+
+.ac-notice { display: flex; flex-direction: column; gap: var(--space-1-5); margin: 0; padding: var(--space-4); border-radius: var(--radius-tile); background: var(--color-surface); font-size: var(--text-base); line-height: 1.45; }
+.ac-notice--error { color: var(--color-error); }
+.ac-note { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--navy-700); }
+
+.ac-footer { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--navy-600); text-align: center; }
+.ac-footer--left { text-align: left; }
+.ac-back { font-size: var(--text-base); }
+.ac-exits { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+
+@media (max-width: 900px) {
+  .ac-back { position: relative; z-index: var(--z-content); display: inline-block; min-width: 44px; margin-block: calc(-1 * var(--space-3-5)); padding-block: var(--space-3-5); text-align: center; }
+  .ac-brand { min-height: 44px; }
+}
+
+@media (max-width: 420px) {
+  .ac-inner { padding-top: var(--space-4); }
+}
+
+.ac-notice-text { margin: 0; }
+
+.ac-consent { display: flex; align-items: flex-start; gap: var(--space-2-5); font-size: var(--text-sm); line-height: 1.45; color: var(--color-secondary); cursor: pointer; }
+.ac-consent input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--color-ink); cursor: pointer; }
+.ac-consent input:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
+
+.ac-google { display: flex; flex-direction: column; gap: var(--space-4); }
+.ac-page .ac-google-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2-5);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4-5);
+  border: 1px solid var(--navy-250);
+  border-radius: var(--radius-control);
+  background: var(--color-ghost);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--duration-short) var(--curve), transform var(--duration-short) var(--curve);
+}
+.ac-page .ac-google-button:hover { border-color: var(--navy-500); color: var(--color-ink); }
+.ac-google-button:active { transform: scale(0.98); }
+.ac-google-button:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
+.ac-google-mark { width: 18px; height: 18px; flex: none; }

@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+
+const bricolage = localFont({
+  src: "../../../public/fonts/bricolage-grotesque/800-normal.woff2",
+  weight: "800",
+  variable: "--font-bricolage",
+  display: "swap",
+});
+const sourceSans = localFont({
+  src: "../../../public/fonts/source-sans-3/400-normal.woff2",
+  weight: "400",
+  variable: "--font-source-sans",
+  display: "swap",
+});
+
+import { MobileTabs } from "@/ui/app/mobile-tabs";
+import { AccessNotice } from "@/ui/app/access-notice";
+import { Sidebar } from "@/ui/app/sidebar";
+import { auth } from "@/platform/auth/auth";
+import { isBillingOn } from "@/features/billing/mode";
+import { currentScope, profilesFilter } from "@/features/team/scope";
+import { can } from "@/features/team/roles";
+import { prisma } from "@/platform/db/prisma";
+
+import { context } from "@/platform/app-context";
+import "@/ui/styles/app.css";
+import "@/ui/styles/technical.css";
+import "@/ui/styles/panels.css";
+import "@/features/account/account.css";
+import "@/ui/styles/guides.css";
+import "@/ui/styles/oml.css";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("app.titles");
+  return {
+    title: { default: t("home"), template: "%s · Open Map SEO" },
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function Layout({ children }: { children: ReactNode }) {
+  const [c, locale, messages, tAccount, tTitles] = await Promise.all([
+    context(),
+    getLocale(),
+    getMessages(),
+    getTranslations("app.home"),
+    getTranslations("app.titles"),
+  ]);
+  const sources = `app ${bricolage.variable} ${sourceSans.variable}`;
+  if (!c) {
+    return (
+      <div className={sources}>
+        <AccessNotice />
+      </div>
+    );
+  }
+  const session = await auth();
+  const filter = await profilesFilter();
+  const profilesWhere = { accountId: c.accountId ?? "", active: true, ...filter };
+  const [eu, balance, scope, profiles, totalProfiles, principal] = await Promise.all([
+    session?.user?.id
+      ? prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, lastName: true, email: true, profilePhoto: true } })
+      : Promise.resolve(null),
+    c.accountId
+      ? prisma.creditBalance.findUnique({ where: { accountId: c.accountId }, select: { balance: true } })
+      : Promise.resolve(null),
+    currentScope(),
+    c.accountId
+      ? prisma.googleProfile.findMany({
+          where: profilesWhere,
+          orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+          take: 12,
+          select: { id: true, name: true, city: true, favorite: true },
+        })
+      : Promise.resolve([]),
+    c.accountId ? prisma.googleProfile.count({ where: profilesWhere }) : Promise.resolve(0),
+    c.accountId
+      ? prisma.googleProfile.findFirst({
+          where: { accountId: c.accountId, active: true },
+          orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+          select: { id: true },
+        })
+      : Promise.resolve(null),
+  ]);
+  const role = scope?.papel ?? "dono";
+  const businesses = {
+    list: profiles.map((p) => ({ id: p.id, name: p.name, city: p.city, primary: p.id === principal?.id })),
+    total: totalProfiles,
+    canSwitch: can(role, "escrever"),
+    canAdd: can(role, "gerirConta"),
+  };
+  const user = {
+    name: [eu?.name, eu?.lastName].filter(Boolean).join(" ") || session?.user?.name || tAccount("you"),
+    email: eu?.email ?? session?.user?.email ?? "",
+    photo: eu?.profilePhoto ?? null,
+  };
+  const planRow = `${tTitles("planOpen")} · ${isBillingOn() ? tAccount("credits", { n: balance?.balance ?? 0 }) : tAccount("creditsUnlimited")}`;
+
+  return (
+    <NextIntlClientProvider locale={locale} messages={messages}>
+    <div className={`${sources} cx`}>
+      <Sidebar plan={planRow} user={user} admin={session?.user.role === "SUPER_ADMIN"} role={role} businesses={businesses} />
+      <main className="cx-main">
+        <div className="cx-background" aria-hidden="true" />
+        <div className="cx-content">
+          {children}
+        </div>
+      </main>
+      <MobileTabs />
+    </div>
+    </NextIntlClientProvider>
+  );
+}

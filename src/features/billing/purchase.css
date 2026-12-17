@@ -1,0 +1,25 @@
+.purchase-column {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 720px;
+}
+
+.purchase-column.purchase-offers {
+  max-width: 1040px;
+}
+
+.purchase-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.purchase-numbers .purchase-number {
+  margin: var(--space-1) 0 0;
+}
+
+.purchase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

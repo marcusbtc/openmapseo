@@ -1,0 +1,15 @@
+.ma-body { max-width: 560px; gap: var(--space-5); }
+.ma-card { display: flex; flex-direction: column; gap: var(--space-5); }
+.ma-head { gap: var(--space-2); }
+.ma-head .ma-title { overflow-wrap: anywhere; text-wrap: balance; }
+.ma-facts { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: var(--space-4); border-radius: var(--radius-tile); background: var(--oml-soft, var(--color-mist-2)); }
+.ma-facts div { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
+.ma-facts dd { margin: 0; overflow-wrap: anywhere; }
+.ma-scopes { gap: var(--space-2); }
+.ma-scopes ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1-5); list-style: disc; }
+.ma-scopes li::marker { color: var(--color-success); }
+.ma-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+@media (max-width: 560px) {
+  .ma-actions > :is(button, a) { flex: 1 1 100%; }
+}

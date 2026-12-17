@@ -1,0 +1,89 @@
+import "server-only";
+
+import { errorBody, INTERNAL_ERROR } from "./failures";
+import { ACCOUNT_ACTIONS, AccountApiError, actionByName, canUse, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
+import { runAccountAction } from "./run";
+import { NEW_PERSON_STEPS } from "@/features/mcp-auth/instructions";
+
+const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const SERVER_INFO = { name: "openmapseo", title: "Open Map SEO", version: "1.1.0" };
+const INSTRUCTIONS =
+  "Open Map SEO tools for Google Business Profile and local SEO. Start with get_account: it lists what this key can do now. tools/list has only the tools this key's scopes allow. If it says locked, the account has not bought credits yet: call list_credit_packs, then create_checkout, show the person the link or the QR code to pay, then call get_checkout with wait_seconds until it is paid; every tool opens then with the same key. Tools that need the run scope spend credits or change what the public sees on Google; get_credits has the balance and the price in force of each one; the costs in tool descriptions are regular prices that a launch discount may lower. Send idempotency_key on those to retry without paying twice. Tools work on the main profile unless profile_id is sent; list_profiles has the ids and set_main_profile changes the main one. A failed call returns isError with structuredContent { code, status, message }: branch on code. publish_review_reply, approve_review_replies_bulk and publish_google_post change what the public sees on Google. create_checkout returns a payment link for a person to open.";
+
+export const MCP_PARSE_ERROR = -32700;
+export const MCP_AUTH_ERROR = -32001;
+const METHOD_NOT_FOUND = -32601;
+const INVALID_PARAMS = -32602;
+
+type McpId = string | number | null | undefined;
+type McpMessage = { jsonrpc?: string; id?: McpId; method?: string; params?: Record<string, unknown> };
+
+const mcpResult = (id: McpId, result: unknown) => ({ jsonrpc: "2.0", id: id ?? null, result });
+export const mcpError = (id: McpId, code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
+
+function initialize(message: McpMessage) {
+  const requested = String(message.params?.protocolVersion ?? "");
+  return mcpResult(message.id, {
+    protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
+    capabilities: { tools: { listChanged: false } },
+    serverInfo: SERVER_INFO,
+    instructions: `${NEW_PERSON_STEPS} ${INSTRUCTIONS}`,
+  });
+}
+
+function listTools(context: AccountContext, message: McpMessage) {
+  const tools = ACCOUNT_ACTIONS.filter((action) => canUse(context.key, action)).map((action) => ({
+    name: action.name,
+    description: action.description,
+    inputSchema: inputJsonSchema(action),
+    outputSchema: outputJsonSchema(action),
+    annotations: { readOnlyHint: action.method === "GET", destructiveHint: action.destructive === true, idempotentHint: action.method === "GET" || action.idempotency !== undefined },
+  }));
+  return mcpResult(message.id, { tools });
+}
+
+function imageBlock(dataUrl: string | null): Array<{ type: "image"; data: string; mimeType: string }> {
+  const match = dataUrl ? /^data:(image\/[a-z]+);base64,(.+)$/.exec(dataUrl) : null;
+  return match ? [{ type: "image", data: match[2]!, mimeType: match[1]! }] : [];
+}
+
+async function callTool(context: AccountContext, message: McpMessage) {
+  const name = String(message.params?.name ?? "");
+  const action = actionByName(name);
+  if (!action) return mcpError(message.id, INVALID_PARAMS, `Unknown tool: ${name}`);
+  try {
+    const data = await runAccountAction(context, action, message.params?.arguments ?? {});
+    const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data, null, 2);
+    const image = imageBlock(action.image?.(data) ?? null);
+    return mcpResult(message.id, { content: [{ type: "text", text }, ...image], structuredContent: data, isError: false });
+  } catch (error) {
+    if (!(error instanceof AccountApiError)) console.error("[account-mcp]", error);
+    const body = errorBody(error instanceof AccountApiError ? error : INTERNAL_ERROR);
+    return mcpResult(message.id, { content: [{ type: "text", text: `${body.code}: ${body.message}` }], _meta: { error: body }, isError: true });
+  }
+}
+
+async function handleMessage(context: AccountContext, message: McpMessage): Promise<unknown | null> {
+  const isNotification = message.id === undefined;
+  switch (message.method) {
+    case "initialize":
+      return initialize(message);
+    case "ping":
+      return isNotification ? null : mcpResult(message.id, {});
+    case "tools/list":
+      return listTools(context, message);
+    case "tools/call":
+      return callTool(context, message);
+    default:
+      return isNotification ? null : mcpError(message.id, METHOD_NOT_FOUND, `Method not supported: ${message.method ?? "(empty)"}`);
+  }
+}
+
+export async function handleMcpMessages(context: AccountContext, messages: unknown[]): Promise<unknown[]> {
+  const replies: unknown[] = [];
+  for (const message of messages) {
+    const reply = await handleMessage(context, message as McpMessage);
+    if (reply) replies.push(reply);
+  }
+  return replies;
+}

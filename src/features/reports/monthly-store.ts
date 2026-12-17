@@ -1,0 +1,269 @@
+import "server-only";
+
+import { publicUrl } from "@/platform/config";
+import { hashPassword } from "@/platform/crypto/crypto";
+import { db } from "@/platform/db/db";
+import type { Prisma } from "@/generated/prisma/client";
+import { EmailUnavailable, sendEmail } from "@/platform/email";
+import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
+import { withConnection } from "@/features/connections/accounts";
+import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";
+import { isTokenFailure } from "@/features/connections/types";
+import { auditProfile, parseProfile } from "@/features/health/health";
+import { readingShapeKey } from "@/features/grid/store";
+import { knownOwnRating } from "@/features/gbp/own-rating-store";
+
+import { clientBrand, reportBrand } from "./brand";
+import { emailSignature, readBrand } from "./brand-base";
+import {
+  isLanguage,
+  monthWindows,
+  readData,
+  periodBounds,
+  buildData,
+  buildEmail,
+  periodOf,
+  previousPeriod,
+  nextSend,
+  summarizeMonthInsights,
+  type ReportData,
+  type ReportLanguage,
+  type HealthItemInput,
+  type EngineReading,
+} from "./monthly";
+import { reportTranslator } from "./copy";
+import { newShareToken } from "./share-token";
+
+export type SavedReport = Awaited<ReturnType<typeof db.clientReport.findFirstOrThrow>>;
+
+function read<T>(json: string | null): T | null {
+  if (!json) return null;
+  try {
+    return JSON.parse(json) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function latestReading<T>(accountId: string, motor: "avaliacoes" | "postagens", profile: { placeId: string | null; cid: string | null }, ate: Date): Promise<EngineReading<T> | null> {
+  const places = [profile.placeId ? `place:${profile.placeId}` : null, profile.cid ? `cid:${profile.cid}` : null].filter((l): l is string => l !== null);
+  if (places.length === 0) return null;
+  const OR = places.flatMap((l) => [{ targetKey: l }, { targetKey: { startsWith: `${l}|` } }]);
+  const row = await db.engineAnalysis.findFirst({
+    where: { accountId, engine: motor, status: "pronta", createdAt: { lte: ate }, OR },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, resultJson: true },
+  });
+  const result = read<T>(row?.resultJson ?? null);
+  return row && result ? { criadaEm: row.createdAt, result } : null;
+}
+
+const GRADE = { keyword: true, size: true, level: true, pinsJson: true, spacingMeters: true, nearAverage: true, inTop3: true, total: true, readAt: true } as const;
+
+async function reportGrids(accountId: string, profileId: string, start: Date, ate: Date) {
+  const base = { accountId, profileId, source: "real" } satisfies Prisma.GridReadingWhereInput;
+  const [doMes, before] = await Promise.all([
+    db.gridReading.findMany({ where: { ...base, readAt: { gte: start, lt: ate } }, orderBy: { readAt: "desc" }, take: 200, select: GRADE }),
+    db.gridReading.findMany({ where: { ...base, readAt: { lt: start } }, orderBy: { readAt: "desc" }, distinct: ["keyword", "size", "pinsJson", "spacingMeters"], take: 100, select: GRADE }),
+  ]);
+  return [...doMes, ...before].map(({ pinsJson, spacingMeters, ...row }) => ({ ...row, shape: readingShapeKey({ size: row.size, pinsJson, spacingMeters }) }));
+}
+
+const CHECK = { round: true, query: true, engine: true, hasAnswer: true, cited: true, sourceSite: true, doneAt: true } as const;
+
+async function reportChecks(accountId: string, profileId: string, start: Date, ate: Date) {
+  const base = { accountId, profileId, status: "ok" } satisfies Prisma.AiOverviewCheckWhereInput;
+  const latest = await db.aiOverviewCheck.findFirst({ where: { ...base, doneAt: { gte: start, lt: ate } }, orderBy: { doneAt: "desc" }, select: { round: true } });
+  if (!latest) return [];
+  const previous = await db.aiOverviewCheck.findFirst({ where: { ...base, doneAt: { lt: start }, round: { not: latest.round } }, orderBy: { doneAt: "desc" }, select: { round: true } });
+  const runs = previous ? [latest.round, previous.round] : [latest.round];
+  return db.aiOverviewCheck.findMany({ where: { ...base, round: { in: runs } }, take: 300, select: CHECK });
+}
+
+async function healthItems(accountId: string, profileId: string, ate: Date): Promise<HealthItemInput[]> {
+  const row = await db.healthReading.findFirst({ where: { accountId, profileId, readAt: { lt: ate } }, orderBy: { readAt: "desc" }, select: { profileJson: true } });
+  const parsed = parseProfile(read<unknown>(row?.profileJson ?? null));
+  return parsed.ok ? auditProfile(parsed.profile).items.map(({ id, estado, pointsLost }) => ({ id, estado, pointsLost })) : [];
+}
+
+const LOCAL_GOOGLE = /^accounts\/[\w-]+\/locations\/[\w-]+$/;
+const dropped = (e: unknown) => isTokenFailure(e) || (e instanceof PerformanceError && e.code === "token");
+
+async function insightsDoMes(accountId: string, localGoogle: string | null, period: string, now: Date): Promise<ReportData["insights"]> {
+  if (!localGoogle || !LOCAL_GOOGLE.test(localGoogle)) return null;
+  const windows = monthWindows(period, now);
+  if (!windows) return null;
+  const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: "GOOGLE_BUSINESS" } }, select: { validatedAt: true } });
+  if (!con?.validatedAt) return null;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  const overflowed = new Promise<null>((resolve) => {
+    deadline = setTimeout(() => resolve(null), INSIGHTS_TIMEOUT_MS);
+  });
+  const reading = withConnection(
+    accountId,
+    "GOOGLE_BUSINESS",
+    async (c) => {
+      const client = performanceClient({ token: c.token, local: localGoogle });
+      const [serie, terms] = await Promise.all([
+        client.daily(windows.fromPrevious, windows.ate),
+        client.termos(windows.de, windows.ate).catch(() => []),
+      ]);
+      return summarizeMonthInsights(serie, terms, windows);
+    },
+    dropped,
+  ).catch((error: unknown) => {
+    console.warn("[client-report] insights", error instanceof Error ? error.message : error);
+    return null;
+  });
+  try {
+    return await Promise.race([reading, overflowed]);
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
+const INSIGHTS_TIMEOUT_MS = 20_000;
+
+export async function buildReport(input: { accountId: string; perfilId: string; periodo: string; language: ReportLanguage; agora?: Date }): Promise<SavedReport | null> {
+  const { accountId, perfilId, periodo, language } = input;
+  const now = input.agora ?? new Date();
+  const profile = await db.googleProfile.findFirst({ where: { id: perfilId, accountId } });
+  if (!profile) return null;
+  const { inicio, fim } = periodBounds(periodo);
+  const ate = now.getTime() < fim.getTime() ? now : fim;
+  const untilReading = new Date(Math.min(now.getTime(), fim.getTime() + 7 * 86_400_000));
+
+  const [readings, reviews, posts, brand, grades, aiChecks, healthItemList, insights, known] = await Promise.all([
+    db.healthReading.findMany({ where: { accountId, profileId: perfilId, readAt: { lt: ate } }, select: { readAt: true, score: true, missing: true, partial: true } }),
+    latestReading<ReviewsResult>(accountId, "avaliacoes", profile, untilReading),
+    latestReading<PostsResult>(accountId, "postagens", profile, untilReading),
+    reportBrand(accountId),
+    reportGrids(accountId, perfilId, inicio, ate),
+    reportChecks(accountId, perfilId, inicio, ate),
+    healthItems(accountId, perfilId, ate),
+    insightsDoMes(accountId, profile.googleLocation, periodo, now),
+    knownOwnRating(accountId, profile, ate),
+  ]);
+  const rated = { ...profile, ratingHundredths: known.rating === null ? null : Math.round(known.rating * 100), reviewCount: known.reviewCount };
+
+  const data = buildData({ periodo, agora: now, perfil: rated, readings, avaliacoes: reviews, postagens: posts, grades, aiChecks, healthItems: healthItemList, insights });
+  const common = { language, dataJson: JSON.stringify(data), brandJson: JSON.stringify(brand) };
+  return db.clientReport.upsert({
+    where: { accountId_profileId_period: { accountId, profileId: perfilId, period: periodo } },
+    create: { accountId, profileId: perfilId, period: periodo, token: newShareToken(), ...common },
+    update: common,
+  });
+}
+
+export async function buildRequestedReport(input: { accountId: string; perfilId: string; quando: unknown; idioma: unknown; agora?: Date }): Promise<SavedReport | null> {
+  const now = input.agora ?? new Date();
+  const period = input.quando === "atual" ? periodOf(now) : previousPeriod(now);
+  const agenda = await db.reportSchedule.findUnique({ where: { accountId_profileId: { accountId: input.accountId, profileId: input.perfilId } }, select: { language: true } });
+  const language = isLanguage(input.idioma) ? input.idioma : agenda && isLanguage(agenda.language) ? agenda.language : "en";
+  return buildReport({ accountId: input.accountId, perfilId: input.perfilId, periodo: period, language, agora: now });
+}
+
+export type ReportSummary = { id: string; profileId: string; period: string; token: string; language: string; sentAt: Date | null; sentTo: string | null; openedAt: Date | null; opens: number; sendError: string | null; updatedAt: Date; passwordProtected: boolean };
+
+const SUMMARY = { id: true, profileId: true, period: true, token: true, language: true, sentAt: true, sentTo: true, openedAt: true, opens: true, sendError: true, updatedAt: true, passwordHash: true } as const;
+
+export function reportSummary<R extends { passwordHash: string | null }>(row: R): Omit<R, "passwordHash"> & { passwordProtected: boolean } {
+  const { passwordHash, ...rest } = row;
+  return { ...rest, passwordProtected: passwordHash !== null };
+}
+
+export async function listAccountReports(accountId: string, profileId?: string): Promise<ReportSummary[]> {
+  const rows = await db.clientReport.findMany({
+    where: { accountId, ...(profileId ? { profileId } : {}) },
+    orderBy: [{ period: "desc" }, { updatedAt: "desc" }],
+    select: SUMMARY,
+    take: 500,
+  });
+  return rows.map(reportSummary);
+}
+
+export async function setReportPassword(accountId: string, reportId: string, password: string | null, profileId?: string): Promise<ReportSummary | null> {
+  const found = await db.clientReport.findFirst({ where: { id: reportId, accountId, ...(profileId ? { profileId } : {}) }, select: { id: true } });
+  if (!found) return null;
+  const row = await db.clientReport.update({ where: { id: found.id }, data: { passwordHash: password === null ? null : await hashPassword(password) }, select: SUMMARY });
+  return reportSummary(row);
+}
+
+export type SendResult = { ok: true; sent: string[] } | { ok: false; codigo: "semEmail" | "falhou" | "dados" };
+
+export function reportLinks(base: string, token: string) {
+  const page = `${base}/report/${encodeURIComponent(token)}`;
+  return { pagina: page, pdf: `${page}/pdf` };
+}
+
+export async function sendReport(rel: SavedReport, emails: string[]): Promise<SendResult> {
+  const data = readData(rel.dataJson);
+  if (!data) return { ok: false, codigo: "dados" };
+  const language: ReportLanguage = isLanguage(rel.language) ? rel.language : "en";
+  const brand = await clientBrand(rel.accountId, readBrand(rel.brandJson, data.client.name));
+  const links = reportLinks(await publicUrl(), rel.token);
+  const { subject, html } = buildEmail(data, brand, links, reportTranslator(language), language);
+
+  const deliveries = await Promise.allSettled(emails.map((para) => sendEmail(para, subject, html, { requireProvider: true, signature: emailSignature(brand) })));
+  const sent = emails.filter((_, i) => deliveries[i].status === "fulfilled");
+  if (sent.length > 0) {
+    await db.clientReport.update({ where: { id: rel.id }, data: { sentAt: new Date(), sentTo: sent.join(", "), sendError: null } });
+    return { ok: true, sent };
+  }
+  const reason = deliveries.find((e): e is PromiseRejectedResult => e.status === "rejected")?.reason;
+  const withoutEmail = reason instanceof EmailUnavailable;
+  if (!withoutEmail) console.error("[client-report]", reason);
+  await db.clientReport.update({ where: { id: rel.id }, data: { sendError: withoutEmail ? "semEmail" : String(reason instanceof Error ? reason.message : reason).slice(0, 300) } });
+  return { ok: false, codigo: withoutEmail ? "semEmail" : "falhou" };
+}
+
+export type ScheduledRun = { agendaId: string; periodo: string; estado: "enviado" | "jaEnviado" | "semPerfil" | "falhou" | "semEmail" };
+
+export async function runScheduled(now = new Date(), limit = 50): Promise<ScheduledRun[]> {
+  const due = await db.reportSchedule.findMany({ where: { active: true, nextAt: { lte: now } }, orderBy: { nextAt: "asc" }, take: limit });
+  const output: ScheduledRun[] = [];
+  for (const ag of due) {
+    const period = previousPeriod(ag.nextAt);
+    const next = nextSend(ag.day, now);
+    const reserved = await db.reportSchedule.updateMany({ where: { id: ag.id, nextAt: ag.nextAt }, data: { nextAt: next } });
+    if (reserved.count !== 1) continue;
+
+    const profile = await db.googleProfile.findFirst({ where: { id: ag.profileId, accountId: ag.accountId, active: true }, select: { id: true } });
+    if (!profile) {
+      output.push({ agendaId: ag.id, periodo: period, estado: "semPerfil" });
+      continue;
+    }
+    const existing = await db.clientReport.findUnique({ where: { accountId_profileId_period: { accountId: ag.accountId, profileId: ag.profileId, period } } });
+    if (existing?.sentAt) {
+      output.push({ agendaId: ag.id, periodo: period, estado: "jaEnviado" });
+      continue;
+    }
+    const language: ReportLanguage = isLanguage(ag.language) ? ag.language : "en";
+    const emails = ag.emails.split(",").map((e) => e.trim()).filter(Boolean);
+    try {
+      const rel = await buildReport({ accountId: ag.accountId, perfilId: ag.profileId, periodo: period, language, agora: now });
+      const r = rel ? await sendReport(rel, emails) : ({ ok: false, codigo: "dados" } as const);
+      if (r.ok) {
+        output.push({ agendaId: ag.id, periodo: period, estado: "enviado" });
+        continue;
+      }
+      await giveBack(ag.id, ag.nextAt, next, now);
+      output.push({ agendaId: ag.id, periodo: period, estado: r.codigo === "semEmail" ? "semEmail" : "falhou" });
+    } catch (error) {
+      console.error("[client-report] schedule", ag.id, error);
+      await giveBack(ag.id, ag.nextAt, next, now);
+      output.push({ agendaId: ag.id, periodo: period, estado: "falhou" });
+    }
+  }
+  return output;
+}
+
+const RESEND_WINDOW_MS = 7 * 86_400_000;
+async function giveBack(id: string, marked: Date, next: Date, now: Date) {
+  if (now.getTime() - marked.getTime() > RESEND_WINDOW_MS) return;
+  await db.reportSchedule.updateMany({ where: { id, nextAt: next }, data: { nextAt: marked } });
+}
+
+export async function markOpened(id: string, alreadyOpen: boolean): Promise<void> {
+  await db.clientReport.update({ where: { id }, data: { opens: { increment: 1 }, ...(alreadyOpen ? {} : { openedAt: new Date() }) } });
+}

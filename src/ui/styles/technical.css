@@ -1,0 +1,21 @@
+.cx-enter {
+  animation: cx-enter var(--duration) var(--curve) both;
+}
+
+@keyframes cx-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-enter {
+    animation: none;
+    transition: none;
+  }
+}

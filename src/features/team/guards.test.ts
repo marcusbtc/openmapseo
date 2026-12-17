@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+
+import { routePermission } from "./roles";
+
+const root = new URL("../../../", import.meta.url);
+const read = (c: string) => readFileSync(new URL(c, root), "utf8");
+
+const FROM_CLIENT = [
+  "profile",
+  "insights",
+  "reviews",
+  "reviews/analyze",
+  "review-card",
+  "posts",
+  "posts/analyze",
+  "categories",
+  "products",
+  "services",
+  "grid",
+  "health",
+  "keywords",
+  "site-audit",
+  "search-console",
+  "ai-overview",
+  "rankings",
+  "pre-analysis",
+  "leads",
+  "competitors",
+  "citations",
+  "domain",
+];
+
+describe("team guards on the pages", () => {
+  it("each primary client screen calls clientGuard at the top", () => {
+    const without = FROM_CLIENT.filter((p) => !/const lockout = await clientGuard\(\);\s*if \(lockout\) return lockout;/.test(read(`src/app/app/${p}/page.tsx`)));
+    assert.deepEqual(without, []);
+  });
+
+  it("team, brand and connections check the role on their own page", () => {
+    for (const [file, route] of [
+      ["src/app/app/team/page.tsx", "/app/team"],
+      ["src/app/app/brand/page.tsx", "/app/brand"],
+      ["src/app/app/connections/page.tsx", "/app/connections"],
+      ["src/app/app/connections/businesses/page.tsx", "/app/connections/businesses"],
+      ["src/app/app/alerts/page.tsx", "/app/alerts"],
+    ] as const) {
+      assert.match(read(file), new RegExp(`routeGuard\\("${route}"\\)`), file);
+      assert.notEqual(routePermission(route), null, route);
+    }
+  });
+
+  it("sensitive server actions go through the role lock", () => {
+    assert.match(read("src/features/team/actions.ts"), /requirePermission\("gerirEquipe"\)/);
+    assert.match(read("src/features/agency/brand-actions.ts"), /requirePermission\("gerirConta"\)/);
+    assert.equal(read("src/features/alerts/actions.ts").match(/await requirePermission\("gerirConta"\);\s*const \{ accountId \} = await writerAccount\(\);/g)?.length, 4);
+    assert.match(read("src/platform/auth/app-session.ts"), /requirePermission\("escrever"\);\s*await requirePrimaryClient\(\);/);
+    assert.match(read("src/features/connections/connect-route.ts"), /hasPermission\("gerirConta"\)/);
+    assert.match(read("src/features/businesses/actions.ts"), /hasPermission\("escrever"\)\) \|\| !\(await canViewProfile/);
+    assert.match(read("src/features/businesses/actions.ts"), /canViewProfile\(profileId\)/);
+    for (const f of ["src/features/connections/owner-guard.ts", "src/features/account-api/actions.ts"]) assert.match(read(f), /hasPermission\("gerirConta"\)/, f);
+    assert.match(read("src/features/billing/pricing-actions.ts"), /userHasPermission\(user\.id, "gerirConta"\)/);
+    assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
+    assert.match(read("src/features/reviews/actions.ts"), /requirePrimaryClient\(\)/);
+    assert.match(read("src/features/posts/google-actions.ts"), /primaryInScope\(\)/);
+    for (const f of ["src/features/health/actions.ts", "src/features/citations/actions.ts", "src/features/ai-overview/actions.ts", "src/features/competitors/actions.ts", "src/features/domain/actions.ts"]) assert.match(read(f), /requirePrimaryClient\(\)/, f);
+    assert.match(read("src/features/profile/google-listing-actions.ts"), /primaryInScope\(\)/);
+    assert.match(read("src/features/tracking/actions.ts"), /hasPermission\("gerirConta"\)/);
+    assert.match(read("src/features/reports/actions.ts"), /canViewProfile\(profile\.id\)/);
+  });
+});

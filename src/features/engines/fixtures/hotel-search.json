@@ -1,0 +1,101 @@
+{
+ "version": "0.1.20261117",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0 sec.",
+ "cost": 0.004,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "11300402-1228-0293-2000-5d220f165b10",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0 sec.",
+   "cost": 0,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "business_data",
+    "google",
+    "hotel_searches",
+    "live"
+   ],
+   "data": {
+    "api": "business_data",
+    "function": "hotel_searches",
+    "se": "google",
+    "keyword": "hotel",
+    "language_code": "en",
+    "location_code": 2840,
+    "se_type": "hotel_searches"
+   },
+   "result": [
+    {
+     "keyword": "New York,New York,United States",
+     "location_code": 1023191,
+     "language_code": "en",
+     "check_url": null,
+     "datetime": "2026-11-28 05:37:59 +00:00",
+     "items_count": 3,
+     "items": [
+      {
+       "type": "hotel_search_item",
+       "hotel_identifier": "ChkIst7t_4bhsYoYGg0vZy8xMWY2MmRweHlsEAE",
+       "title": "Hotel Example 1",
+       "stars": 5,
+       "is_paid": false,
+       "location": {
+        "latitude": 40.7629095,
+        "longitude": -73.9745586
+       },
+       "reviews": {
+        "value": 4.3,
+        "votes_count": 374,
+        "mentions": null,
+        "rating_distribution": null,
+        "other_sites_reviews": null
+       }
+      },
+      {
+       "type": "hotel_search_item",
+       "hotel_identifier": "ChcI--qDw4jCw89CGgsvZy8xdGZybjdqMhAB",
+       "title": "Hotel Example 2",
+       "stars": 3,
+       "is_paid": false,
+       "location": {
+        "latitude": 40.613095200000004,
+        "longitude": -74.1788882
+       },
+       "reviews": {
+        "value": 4.1,
+        "votes_count": 1389,
+        "mentions": null,
+        "rating_distribution": null,
+        "other_sites_reviews": null
+       }
+      },
+      {
+       "type": "hotel_search_item",
+       "hotel_identifier": "ChkI_e7gsv-wlroRGg0vZy8xMXloX2I1ZG44EAE",
+       "title": "Hotel Example 3",
+       "stars": 4,
+       "is_paid": false,
+       "location": {
+        "latitude": 40.812191999999996,
+        "longitude": -73.954357
+       },
+       "reviews": {
+        "value": 4.2,
+        "votes_count": 176,
+        "mentions": null,
+        "rating_distribution": null,
+        "other_sites_reviews": null
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

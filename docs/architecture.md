@@ -1,0 +1,150 @@
+# Architecture
+
+This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file, which apply the discount from `src/features/billing/discount.ts` (`CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL`) to the total of a read. With `BILLING=off` every price is 0.
+
+## Overview
+
+```mermaid
+flowchart LR
+  browser[Browser]
+  agent["Agent or script, oms_ key"]
+  extension[Chrome extension]
+  next[Next.js]
+  site[Public pages]
+  app["/app"]
+  api["/api"]
+  prisma[Prisma client]
+  database["SQLite file dados/app.db or Postgres"]
+  dfs[DataForSEO]
+  google["Google OAuth, Business Profile, Search Console, PageSpeed"]
+  stripe["Stripe, test or live mode"]
+  mail["Resend or the outbox folder"]
+  ai[Anthropic]
+  cron["Cron: docker agenda service or your crontab"]
+
+  browser --> next
+  agent --> api
+  extension --> api
+  cron --> api
+  next --> site
+  next --> app
+  next --> api
+  app --> prisma
+  api --> prisma
+  prisma --> database
+  app --> dfs
+  app --> google
+  app --> stripe
+  app --> ai
+  app --> mail
+```
+
+`/` shows the landing when a user exists and the visitor is logged out. It redirects to `/setup` when there is no user, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `/google-business-profile` permanently redirects to `/`.
+
+`scripts/db.mjs` generates `prisma/schema.prisma` from `prisma/schema.base.prisma`, generates the Prisma client into `src/generated/prisma` and pushes the schema to the database. The provider is `sqlite` or `postgresql`, chosen from `DATABASE_URL`. The local default in `.env.example` is `file:./dados/app.db`. Money columns are integer cents, and provider costs are integer micro-dollars.
+
+Secrets saved in the app (API keys, OAuth tokens) are encrypted with a key derived from `APP_SECRET`. When `APP_SECRET` is empty, `src/platform/crypto/secret.ts` writes a random secret to `dados/.segredo` and uses it.
+
+## Provider calls
+
+DataForSEO calls go to `https://api.dataforseo.com/v3/` through `callDataForSeo` in `src/platform/dataforseo/client.ts`, with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the endpoint, the HTTP status and the cost DataForSEO reported.
+
+Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When the two DataForSEO variables are set and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
+
+Review reply drafts use the Anthropic key in `ANTHROPIC_API_KEY`, or an AI key the account saved (`AiKey`).
+
+## Credits
+
+`spendCredits` in `src/features/gbp/record.ts` is the debit used by every paid read. It refuses anything that is not a real read (`source: "real"`), locks the balance row, and writes one `CreditMovement` per reference, so a repeated request is not charged twice. Sample data never calls it.
+
+| Read | Price item | Credits |
+| --- | --- | --- |
+| Connect a profile | `conectar` | 0 |
+| Profile health | `saude` | 2 |
+| Ranking grid, standard level | `gradePonto` | 1 for every 3 points, rounded up once per grid, so a 7 by 7 grid is 17 |
+| Ranking grid, premium level | `gradePontoPremium` | 2 per point, so a 7 by 7 grid is 98 |
+| Ranking grid, ultra level | `gradePontoUltra` | 4 per point, so a 7 by 7 grid is 196 |
+| Quick pre-analysis | `preAnaliseRapida` | 2 |
+| Full pre-analysis | `preAnaliseCompleta` | 5 |
+| Competitors | `concorrentes` | 15 |
+| Keyword gap | `lacunaPalavras` | 5 |
+| Citations | `citacoes` | 3 |
+| Google ranking | `posicaoOrganica` | 3, times the quantity read |
+| Domain overview | `dominioVisao` | 7 |
+| Domain backlinks | `dominioBacklinks` | 15 |
+| AI overview | `visaoIaBusca` | 2, times the quantity read |
+| Review reply draft with the install's AI key | `rascunhoIaNossa` | 1 |
+| Lead search | `leads` | 25 |
+
+`CURRENT_PRICE` has more rows than this table. The table lists the items that a `spendCredits` call debits today. `PENDING_INCREASES` stores proposed prices that are not charged.
+
+## Payments
+
+Stripe is used only when billing is on. `STRIPE_MODE` picks the mode in `src/features/billing/stripe/key.ts`: empty or anything other than `live` accepts only `sk_test_` and `rk_test_` keys, and `live` accepts only `sk_live_` and `rk_live_` keys. A key from the other mode is refused. The settings are in [`hosted.md`](hosted.md).
+
+The four packs in `APPROVED_PACKS` are US$ 7 for 350 credits, US$ 20 for 1,250, US$ 50 for 4,000 and US$ 100 for 10,000. Checkout refuses any other pack. The webhook is `POST /api/stripe/webhook`; it credits only events from the configured mode, and a repeated event adds nothing.
+
+## WhatsApp
+
+Posts and review replies are handed to WhatsApp as a link the person opens. After you approve a post, `linkWhatsapp` in `src/features/posts/model.ts` builds `https://wa.me/<number>?text=...`. A review reply uses `linkWhatsapp` in `src/features/reviews/machine.ts`, which builds `wa.me` when the number has digits and `https://api.whatsapp.com/send?text=...` when it does not.
+
+Profile alerts can also be sent to WhatsApp numbers through an Evolution API instance that you run and connect in Settings.
+
+## Data
+
+Every model is in `prisma/schema.base.prisma`. These have a relation on `Account`:
+
+```mermaid
+erDiagram
+  Account ||--o{ User : users
+  Account ||--o{ TeamInvite : teamInvites
+  Account ||--o| AgencyBrand : agencyBrand
+  Account ||--o{ ConnectedAccount : connectedAccounts
+  Account ||--o{ AiKey : aiKeys
+  Account ||--o{ AccountApiKey : accountApiKeys
+  Account ||--o{ GoogleProfile : googleProfiles
+  Account ||--o{ GoogleLocation : googleLocations
+  Account ||--o{ HealthReading : healthReadings
+  Account ||--o{ GridReading : gridReadings
+  Account ||--o{ ScheduledRun : scheduledRuns
+  Account ||--o{ GridCampaign : gridCampaigns
+  GridCampaign ||--o{ GridCampaignRun : runs
+  Account ||--o{ CompetitorReading : competitorReadings
+  Account ||--o{ KeywordGapReading : keywordGapReadings
+  Account ||--o{ CitationCheck : citationChecks
+  Account ||--o{ DomainAnalysis : domainAnalyses
+  Account ||--o{ OrganicRank : organicRanks
+  Account ||--o{ AiOverviewCheck : aiOverviewChecks
+  Account ||--o{ EngineAnalysis : engineAnalyses
+  Account ||--o{ LeadSearch : leadSearches
+  Account ||--o| CreditBalance : creditBalance
+  Account ||--o{ CreditMovement : creditMovements
+  Account ||--o{ CreditTopUp : creditTopUps
+  Account ||--o{ StripeEvent : stripeEvents
+  Account ||--o{ ProviderCall : providerCalls
+```
+
+These carry an account id without a relation on `Account`: `OfferList`, `SiteAudit`, `ClientReport`, `ReportSchedule`, `AlertPreference`, `ProfileWatch`, `ProfileAlert`, `GridCampaignRun` (it also goes with its campaign).
+
+`ProfileAccess` ties a user to a profile. `AuthSession`, `AuthAccount` and `AuthVerification` are the Better Auth tables for sign-in; the `AuthOAuth*` tables hold the MCP agents (clients, consents, hashed tokens). `PasswordToken`, `AccessAttempt` and the `OAuth*` tables of the old sign-in are no longer read and stay only so an older release can still start. These are not tied to an account: `Config`, `StoredFile`.
+
+## Routes
+
+Public pages: `/`, `/features`, `/features/[slug]`, `/pricing`, `/demo`, `/demo/[screen]`, `/docs`, `/docs/[slug]`, `/blog`, `/blog/[slug]`, `/privacy`, `/terms`. Portuguese and Spanish use the same paths under `/pt` and `/es`. `src/app/robots.ts` points at `/sitemap.xml`.
+
+Account pages: `/setup`, `/login`, `/signup`, `/invite/[token]`, all with "Continue with Google" only, and `/signed-in`, where Google sign-in lands before it sends the person on.
+
+Signed-in pages under `/app`: `profile`, `health`, `reviews`, `reviews/analyze`, `review-card`, `posts`, `posts/analyze`, `grid`, `competitors`, `keywords`, `categories`, `rankings`, `citations`, `site-audit`, `domain`, `search-console`, `ai-overview`, `insights`, `alerts`, `leads`, `pre-analysis`, `reports`, `locations`, `products`, `services`, `connections`, `connections/businesses`, `extension`, `team`, `brand`, `account`, `settings`, `purchase`, `report-bug`.
+
+Public client report: `/report/[token]` and `/report/[token]/pdf`. A report with a password asks for it first. Public rank grid: `/grid/[token]` and `/grid/[token]/pdf`, while the grid has a share link; the owner downloads the same PDF at `/app/grid/[id]/pdf`. All of them are `noindex`, and an unknown or revoked token answers 404.
+
+API routes:
+
+- `/api/health`: 200 when the database answers.
+- `/api/account/mcp` and `/api/account/v1`: the account API, described in [`account-api.md`](account-api.md).
+- `/api/auth/[...all]`: Better Auth, with Google sign-in (`/api/auth/sign-in/social`, `/api/auth/callback/google`), sign-out and the OAuth server for MCP agents (`/api/auth/oauth2/*`). The public `/oauth/authorize`, `/oauth/token`, `/oauth/register` and `/oauth/revoke` forward to it.
+- `/api/app/connect/[target]` and `/api/app/connect/[target]/callback`: OAuth connections.
+- `/api/cron/scheduled-runs` (hourly: grid campaigns and the profile-health schedules; each call opens the campaign runs that are due, then runs their grids round robin across accounts, up to 20 grids, 4 at a time, and starts no new grid after 50 seconds; a grid that is not done stays queued for the next call), `/api/cron/profile-alerts` (every 2 hours), `/api/cron/client-reports` (daily) `/api/cron/scheduled-posts` (every 5 minutes: publishes approved posts whose scheduled time has come, once each, retrying Google outages up to 3 times) and `/api/cron/profile-protection` (hourly: renews the monthly charge of each protected profile, compares it with its approved version, records each difference and alerts, and restores differences on profiles with automatic restore, up to 5 a day per profile). Each needs `Authorization: Bearer <CRON_SECRET>` and answers 401 without it.
+- `/api/stripe/webhook`: Stripe events.
+- `/api/extension/[action]` and `/api/extension-download`: the Chrome extension.
+- `/api/app/image`, `/api/profile/photo`, `/api/uploads/[...path]`: images and uploaded files.

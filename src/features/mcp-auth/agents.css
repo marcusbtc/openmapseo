@@ -1,0 +1,6 @@
+.ma-agents { margin-top: var(--space-5); }
+.ma-agents .cx-api-row > form { margin: 0; }
+
+@media (max-width: 640px) {
+  .ma-agents .cx-api-row > form { grid-column: 2; }
+}

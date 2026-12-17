@@ -1,0 +1,301 @@
+{
+ "version": "0.1.20261117",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0 sec.",
+ "cost": 0.004,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "11300403-1228-0285-2000-f93e7fda324d",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0 sec.",
+   "cost": 0,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "business_data",
+    "google",
+    "hotel_info",
+    "live",
+    "advanced"
+   ],
+   "data": {
+    "api": "business_data",
+    "function": "hotel_info",
+    "se": "google",
+    "hotel_identifier": "ChYIq6SB--i6p6cpGgovbS8wN2s5ODZfEAE",
+    "language_code": "en",
+    "location_code": 2840,
+    "se_type": "hotel_info"
+   },
+   "result": [
+    {
+     "hotel_identifier": "ChYIq6SB--i6p6cpGgovbS8wN2s5ODZfEAE",
+     "check_url": null,
+     "title": "Hotel Example 1",
+     "stars": 4,
+     "location": {
+      "latitude": 37.989081399999996,
+      "longitude": 23.7638777
+     },
+     "reviews": {
+      "value": 4.2,
+      "votes_count": 8930,
+      "mentions": [
+       {
+        "title": "Fitness",
+        "positive_score": 0.33059642,
+        "positive_count": 148,
+        "negative_count": 57,
+        "total_count": 224,
+        "visible_by_default": true
+       },
+       {
+        "title": "Pool",
+        "positive_score": 0.64011216,
+        "positive_count": 122,
+        "negative_count": 18,
+        "total_count": 148,
+        "visible_by_default": true
+       },
+       {
+        "title": "Bar",
+        "positive_score": 0.5121995,
+        "positive_count": 124,
+        "negative_count": 37,
+        "total_count": 163,
+        "visible_by_default": true
+       },
+       {
+        "title": "Breakfast",
+        "positive_score": 0.3230181,
+        "positive_count": 114,
+        "negative_count": 56,
+        "total_count": 190,
+        "visible_by_default": true
+       },
+       {
+        "title": "Service",
+        "positive_score": 0,
+        "positive_count": 253,
+        "negative_count": 109,
+        "total_count": 382,
+        "visible_by_default": true
+       },
+       {
+        "title": "Property",
+        "positive_score": 0.31173962,
+        "positive_count": 281,
+        "negative_count": 125,
+        "total_count": 442,
+        "visible_by_default": true
+       },
+       {
+        "title": "Business",
+        "positive_score": 0.33099258,
+        "positive_count": 25,
+        "negative_count": 7,
+        "total_count": 36,
+        "visible_by_default": true
+       },
+       {
+        "title": "Room",
+        "positive_score": 0,
+        "positive_count": 79,
+        "negative_count": 101,
+        "total_count": 195,
+        "visible_by_default": true
+       },
+       {
+        "title": "Wi-Fi",
+        "positive_score": -0.417245,
+        "positive_count": 5,
+        "negative_count": 42,
+        "total_count": 55,
+        "visible_by_default": true
+       },
+       {
+        "title": "Dining",
+        "positive_score": 0.48687705,
+        "positive_count": 93,
+        "negative_count": 27,
+        "total_count": 123,
+        "visible_by_default": false
+       },
+       {
+        "title": "Sleep",
+        "positive_score": -0.23231164,
+        "positive_count": 38,
+        "negative_count": 79,
+        "total_count": 132,
+        "visible_by_default": false
+       },
+       {
+        "title": "Bathroom",
+        "positive_score": -0.3394587,
+        "positive_count": 23,
+        "negative_count": 61,
+        "total_count": 91,
+        "visible_by_default": false
+       },
+       {
+        "title": "Parking",
+        "positive_score": 0,
+        "positive_count": 11,
+        "negative_count": 11,
+        "total_count": 25,
+        "visible_by_default": false
+       },
+       {
+        "title": "Restaurant",
+        "positive_score": 0.40261284,
+        "positive_count": 51,
+        "negative_count": 19,
+        "total_count": 77,
+        "visible_by_default": false
+       },
+       {
+        "title": "Location",
+        "positive_score": 0.40725505,
+        "positive_count": 136,
+        "negative_count": 39,
+        "total_count": 206,
+        "visible_by_default": false
+       },
+       {
+        "title": "Gym",
+        "positive_score": 0,
+        "positive_count": 5,
+        "negative_count": 11,
+        "total_count": 22,
+        "visible_by_default": false
+       },
+       {
+        "title": "Cleanliness",
+        "positive_score": 0,
+        "positive_count": 104,
+        "negative_count": 49,
+        "total_count": 160,
+        "visible_by_default": false
+       },
+       {
+        "title": "Accessibility",
+        "positive_score": -0.31227016,
+        "positive_count": 8,
+        "negative_count": 23,
+        "total_count": 33,
+        "visible_by_default": false
+       },
+       {
+        "title": "Nature",
+        "positive_score": 0.7642688,
+        "positive_count": 23,
+        "negative_count": 1,
+        "total_count": 25,
+        "visible_by_default": false
+       },
+       {
+        "title": "Air Conditioning",
+        "positive_score": -0.4974729,
+        "positive_count": 4,
+        "negative_count": 24,
+        "total_count": 29,
+        "visible_by_default": false
+       },
+       {
+        "title": "Transit",
+        "positive_score": 0.35974833,
+        "positive_count": 34,
+        "negative_count": 9,
+        "total_count": 56,
+        "visible_by_default": false
+       },
+       {
+        "title": "Atmosphere",
+        "positive_score": 0.7809995,
+        "positive_count": 74,
+        "negative_count": 6,
+        "total_count": 82,
+        "visible_by_default": false
+       },
+       {
+        "title": "TV",
+        "positive_score": 0,
+        "positive_count": 6,
+        "negative_count": 4,
+        "total_count": 10,
+        "visible_by_default": false
+       },
+       {
+        "title": "Family",
+        "positive_score": 0,
+        "positive_count": 6,
+        "negative_count": 8,
+        "total_count": 14,
+        "visible_by_default": false
+       },
+       {
+        "title": "Safety",
+        "positive_score": 0,
+        "positive_count": 9,
+        "negative_count": 11,
+        "total_count": 21,
+        "visible_by_default": false
+       },
+       {
+        "title": "Nightlife",
+        "positive_score": 0,
+        "positive_count": 4,
+        "negative_count": 5,
+        "total_count": 12,
+        "visible_by_default": false
+       },
+       {
+        "title": "Kitchen",
+        "positive_score": -0.47518924,
+        "positive_count": 1,
+        "negative_count": 10,
+        "total_count": 12,
+        "visible_by_default": false
+       }
+      ],
+      "rating_distribution": {
+       "5": 56,
+       "4": 26,
+       "3": 10,
+       "2": 3,
+       "1": 5
+      },
+      "other_sites_reviews": [
+       {
+        "title": "Tripadvisor",
+        "url": null,
+        "review_text": null,
+        "rating": {
+         "rating_type": "Max5",
+         "value": 3.299999952316284,
+         "votes_count": 201,
+         "rating_max": null
+        }
+       },
+       {
+        "title": "Trip.com",
+        "url": null,
+        "review_text": null,
+        "rating": {
+         "rating_type": "Max5",
+         "value": 4.300000190734863,
+         "votes_count": 208,
+         "rating_max": null
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

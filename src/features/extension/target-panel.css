@@ -1,0 +1,13 @@
+.cx-target p { margin: 0; }
+.cx-target-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-2) var(--space-5); }
+.cx-target-title { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cx-target-name { overflow-wrap: anywhere; text-wrap: balance; }
+.cx-target-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4-5); font-size: var(--text-base); }
+.cx-target-cost { font-variant-numeric: tabular-nums; }
+.cx-target-rows { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; }
+.cx-target-rows div { min-width: 0; display: flex; gap: var(--space-2); align-items: baseline; }
+.cx-target-rows dt { color: var(--oml-t3); font-size: var(--text-sm); }
+.cx-target-rows dd { margin: 0; font-size: var(--text-sm); font-family: var(--font-number); color: var(--oml-t2); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+@media print {
+  .cx-target-links, .cx-target-identifiers { display: none; }
+}

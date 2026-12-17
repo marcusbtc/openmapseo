@@ -1,0 +1,75 @@
+.profile-oml { max-width: 1240px; }
+
+.profile-head-end { gap: var(--space-2); }
+
+.profile-numbers { grid-template-columns: repeat(auto-fit, minmax(200px, 280px)); }
+.profile-tile-title { font-weight: 400; }
+.profile-num { margin: 0; }
+.profile-num strong { font-weight: 500; }
+
+.profile-top-aligned { align-items: start; }
+.profile-column { gap: var(--space-4); }
+
+.profile-li { flex-wrap: nowrap; }
+.profile-label { flex: 0 0 152px; color: var(--oml-t3); }
+.profile-value { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.profile-state { font-size: var(--text-sm); white-space: nowrap; }
+.profile-state--muted { color: var(--oml-t3); }
+
+
+.profile-desc { white-space: pre-line; }
+.profile-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.profile-chips .profile-chip { white-space: normal; }
+
+.profile-folds { gap: var(--space-2); }
+.profile-fold { border: 1px solid var(--oml-line); border-radius: var(--radius-tile); background: var(--oml-card); min-width: 0; }
+.profile-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px; padding: 0 var(--space-4-5); border-radius: var(--radius-tile); font-size: var(--text-md); font-weight: 500; color: var(--oml-ink); cursor: pointer; list-style: none; }
+.profile-fold > summary::-webkit-details-marker { display: none; }
+.profile-fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: var(--space-1); border: solid var(--oml-t3); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.profile-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.profile-fold > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.profile-fold-body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-1) var(--space-4-5) var(--space-4-5); }
+
+.profile-form { display: flex; flex-direction: column; gap: var(--space-4); max-width: 560px; }
+.profile-form-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.profile-button { align-self: flex-start; }
+.profile-credits { align-items: flex-start; gap: var(--space-3); }
+
+.profile-oml .biz-picker-main label { color: var(--oml-t3); }
+.profile-oml .biz-picker-main a { color: var(--oml-link); }
+.profile-oml .biz-picker-main a:hover { color: var(--oml-link-h); }
+
+.fg-card { gap: var(--space-4); }
+.fg-head { gap: var(--space-1); }
+.fg { gap: var(--space-4); }
+.fg-part { gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--oml-line); }
+.fg-days { margin: 0; display: grid; gap: var(--space-1); }
+.fg-day { display: flex; gap: var(--space-3); font-size: var(--text-base); }
+.fg-day dt { flex: 0 0 120px; color: var(--oml-t3); }
+.fg-day dd { margin: 0; flex: 1; min-width: 0; }
+.fg-window { width: min(720px, calc(100vw - 32px)); }
+.fg-board { gap: var(--space-4); }
+.fg-field { gap: var(--space-2); }
+.fg-text { min-height: 160px; resize: vertical; }
+.fg-compare { align-items: start; }
+.fg-side { gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-tile); background: var(--oml-washed); }
+.fg-side--new { outline: 2px solid var(--oml-ok); }
+.fg-hours { gap: var(--space-3); }
+.fg-line-day { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-3) 0; border: 0; border-bottom: 1px solid var(--oml-line); }
+.fg-name-day { float: left; width: 112px; padding: 0; font-weight: 500; }
+.fg-check { gap: var(--space-2); flex-wrap: nowrap; font-size: var(--text-base); }
+.fg-intervals { gap: var(--space-2); flex-basis: 100%; }
+.fg-interval { gap: var(--space-2); flex-wrap: nowrap; }
+.fg-interval .fg-time { width: 120px; }
+.fg-more { align-self: flex-start; }
+.fg-services { gap: var(--space-3); }
+.fg-service { gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--oml-line); }
+.fg-service-top { gap: var(--space-2); flex-wrap: nowrap; }
+.fg-service-name { flex: 1; min-width: 0; }
+
+@media (max-width: 640px) {
+  .profile-numbers { grid-template-columns: 1fr 1fr; }
+  .profile-li { flex-wrap: wrap; }
+  .profile-label { flex-basis: 100%; }
+  .fg-day dt { flex-basis: 88px; }
+}

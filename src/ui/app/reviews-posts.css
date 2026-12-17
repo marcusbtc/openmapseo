@@ -1,0 +1,11 @@
+
+
+.ap .ap-tabs { width: fit-content; max-width: 100%; }
+
+.ap .cx-post-google { margin-top: 0; padding: var(--space-5); border-top: 1px solid var(--oml-line); }
+.ap .cx-post-google-title { font-family: inherit; font-size: var(--text-xl); font-weight: 500; }
+.ap .cx-post-manage { max-width: none; }
+.ap .cx-post-window { width: min(880px, calc(100vw - 32px)); padding: 0; }
+.ap .cx-post-window .cx-post-board { max-width: none; border: 0; border-radius: 0; background: transparent; }
+.ap .cx-post-window .cx-post-preview-stage { background: var(--mist-200); }
+

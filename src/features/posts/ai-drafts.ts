@@ -1,0 +1,179 @@
+import "server-only";
+
+import { randomBytes } from "node:crypto";
+
+import { quote } from "@/features/gbp/prices";
+import { spendCredits } from "@/features/gbp/record";
+import { readOffers } from "@/features/offers/store";
+import { refundDraft } from "@/features/reviews/draft-charge";
+import { anthropicFromEnv, askAnthropic, type AnthropicAnswer, type AnthropicConfig } from "@/platform/ai/anthropic";
+import { db } from "@/platform/db/db";
+
+import {
+  angleFor,
+  checkTopic,
+  fillDays,
+  httpsWebsite,
+  postPrompt,
+  POST_DRAFT_MAX_TOKENS,
+  readAiPost,
+  FILL_MONTH_MAX,
+  type AiPost,
+  type BusinessFacts,
+  type Tone,
+  type TopicProblem,
+  type WritingLanguage,
+} from "./ai-writer";
+import { apply, type Agenda, type Post, type PostKind } from "./model";
+import { changeAccountScheduleWith, readAccountSchedule } from "./schedule";
+import { addDays, todayIn } from "./time-zone";
+
+export const AI_DRAFT_ITEM = "rascunhoIaNossa" as const;
+const PARALLEL = 4;
+
+export type AiDeps = {
+  config: AnthropicConfig | null;
+  ask: (config: AnthropicConfig, request: { system: string; user: string; maxTokens: number }) => Promise<AnthropicAnswer>;
+};
+
+export const realAiDeps = (): AiDeps => ({ config: anthropicFromEnv(), ask: (config, request) => askAnthropic(config, request) });
+
+export function aiWritingOn(): boolean {
+  return anthropicFromEnv() !== null;
+}
+
+export type AiFailure = TopicProblem | "refused" | "saldo" | "ia" | "off" | "repeat" | "days" | "calendar";
+
+export type DraftOutcome = { ok: true; draft: AiPost; charged: number } | { ok: false; erro: AiFailure };
+
+export type DraftRequest = { topic: string; kind: PostKind; language: WritingLanguage; tone: Tone; day?: string };
+
+export async function businessFacts(accountId: string): Promise<BusinessFacts> {
+  const [profile, account, offers] = await Promise.all([
+    db.googleProfile.findFirst({
+      where: { accountId, active: true },
+      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+      select: { name: true, category: true, city: true, site: true, phone: true },
+    }),
+    db.account.findUnique({ where: { id: accountId }, select: { name: true } }),
+    readOffers(accountId),
+  ]);
+  const listed = offers.ok ? [...offers.offers.services, ...offers.offers.products].map((item) => item.name) : [];
+  return {
+    name: profile?.name || account?.name || "the business",
+    category: profile?.category ?? null,
+    city: profile?.city ?? null,
+    services: [...new Set(listed)].slice(0, 12),
+    website: httpsWebsite(profile?.site),
+    phone: Boolean(profile?.phone?.trim()),
+  };
+}
+
+async function charge(accountId: string, quantity: number, reference: string): Promise<{ ok: true; charged: number } | { ok: false; erro: "saldo" | "repeat" }> {
+  const spent = await spendCredits(accountId, AI_DRAFT_ITEM, quantity, reference, { source: "real" });
+  if (!spent.ok) return { ok: false, erro: "saldo" };
+  if (spent.charged === 0 && quote(AI_DRAFT_ITEM, quantity) > 0) return { ok: false, erro: "repeat" };
+  return { ok: true, charged: spent.charged };
+}
+
+async function writeOne(deps: AiDeps & { config: AnthropicConfig }, facts: BusinessFacts, request: DraftRequest & { angle?: string }): Promise<{ ok: true; post: AiPost } | { ok: false; erro: "refused" | "ia" }> {
+  const prompt = postPrompt({ facts, topic: request.topic, kind: request.kind, language: request.language, tone: request.tone, day: request.day, angle: request.angle });
+  const answer = await deps.ask(deps.config, { ...prompt, maxTokens: POST_DRAFT_MAX_TOKENS });
+  if (!answer.ok) return { ok: false, erro: "ia" };
+  const reading = readAiPost(answer.text, facts, request.kind);
+  if (!reading.ok) return { ok: false, erro: reading.erro === "refused" ? "refused" : "ia" };
+  return { ok: true, post: reading.post };
+}
+
+export async function writePostDraft(accountId: string, request: DraftRequest, key: string, deps: AiDeps = realAiDeps()): Promise<DraftOutcome> {
+  const topic = checkTopic(request.topic);
+  if (!topic.ok) return { ok: false, erro: topic.erro };
+  const config = deps.config;
+  if (!config) return { ok: false, erro: "off" };
+  const facts = await businessFacts(accountId);
+  const reference = `post-draft:${key.slice(0, 80)}`;
+  const paid = await charge(accountId, 1, reference);
+  if (!paid.ok) return paid;
+  const written = await writeOne({ ...deps, config }, facts, { ...request, topic: topic.topic });
+  if (!written.ok) {
+    await refundDraft(accountId, paid.charged, reference);
+    return { ok: false, erro: written.erro };
+  }
+  return { ok: true, draft: written.post, charged: paid.charged };
+}
+
+export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string };
+
+export type MonthOutcome = { ok: true; created: Post[]; charged: number; failed: number } | { ok: false; erro: AiFailure };
+
+async function inPool<T, R>(items: readonly T[], size: number, run: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await run(items[index], index);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker));
+  return results;
+}
+
+function newPostId(): string {
+  return `ai-${randomBytes(6).toString("hex")}`;
+}
+
+function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; post: AiPost }>): { agenda: Agenda; created: string[] } | null {
+  let current = agenda;
+  const created: string[] = [];
+  for (const draft of drafts) {
+    const id = newPostId();
+    const result = apply(current, { tipo: "criar", id, postType: draft.kind, titulo: draft.post.titulo, texto: draft.post.texto, dia: draft.day, cta: draft.post.cta });
+    if (!result.ok) return null;
+    current = result.agenda;
+    created.push(id);
+  }
+  return { agenda: current, created };
+}
+
+export async function fillMonth(accountId: string, request: MonthRequest, key: string, deps: AiDeps = realAiDeps()): Promise<MonthOutcome> {
+  const topic = checkTopic(request.topic, true);
+  if (!topic.ok) return { ok: false, erro: topic.erro };
+  const config = deps.config;
+  if (!config) return { ok: false, erro: "off" };
+  const count = Math.max(1, Math.min(FILL_MONTH_MAX, Math.trunc(request.count)));
+  const reading = await readAccountSchedule(accountId);
+  if (!reading.ok) return { ok: false, erro: "calendar" };
+  const start = request.start ?? addDays(todayIn(request.timeZone), 1);
+  const taken = new Set(reading.agenda.posts.map((post) => post.dia));
+  const days = fillDays(start, request.weekdays, count, taken);
+  if (!days.length) return { ok: false, erro: "days" };
+  const facts = await businessFacts(accountId);
+  const reference = `post-month:${key.slice(0, 80)}`;
+  const paid = await charge(accountId, days.length, reference);
+  if (!paid.ok) return paid;
+  const kind = request.kind ?? "novidade";
+  const written = await inPool(days, PARALLEL, (day, index) =>
+    writeOne({ ...deps, config }, facts, { topic: topic.topic, kind, language: request.language, tone: request.tone, day, angle: angleFor(index, facts) }),
+  );
+  const drafts = written.flatMap((result, index) => (result.ok ? [{ day: days[index], kind, post: result.post }] : []));
+  const refusedAll = drafts.length === 0 && written.every((result) => !result.ok && result.erro === "refused");
+  let createdIds: string[] = [];
+  let stored: Agenda | null = null;
+  if (drafts.length) {
+    const changed = await changeAccountScheduleWith(accountId, (current: Agenda) => {
+      const next = addDrafts(current, drafts);
+      if (!next) return null;
+      createdIds = next.created;
+      return next.agenda;
+    });
+    stored = changed;
+  }
+  const keptCount = stored ? createdIds.length : 0;
+  const owed = paid.charged - (keptCount ? quote(AI_DRAFT_ITEM, keptCount) : 0);
+  if (owed > 0) await refundDraft(accountId, Math.min(owed, paid.charged), reference);
+  if (!keptCount) return { ok: false, erro: drafts.length ? "calendar" : refusedAll ? "refused" : "ia" };
+  const created = stored!.posts.filter((post) => createdIds.includes(post.id));
+  return { ok: true, created, charged: paid.charged - Math.max(0, owed), failed: days.length - keptCount };
+}

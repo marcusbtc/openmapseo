@@ -1,0 +1,16 @@
+.cx-card-qr-target { display: flex; flex-wrap: wrap; gap: var(--space-1) 0; margin: 0; }
+.cx-card-qr-target > span + span::before { content: "·"; margin: 0 var(--space-2); }
+.cx-card-qr-target code { font-family: var(--font-number); font-size: var(--text-sm); color: var(--oml-t2); overflow-wrap: anywhere; }
+.cx-card-qr-column { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); width: min(360px, 100%); }
+.cx-card-qr p { margin: 0; }
+.cx-card-qr h2 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 500; text-wrap: balance; overflow-wrap: anywhere; }
+.cx-card-qr-pin { color: var(--color-navy); }
+.cx-card-qr-code { width: 220px; max-width: 100%; }
+.cx-card-qr-code svg { display: block; width: 100%; height: auto; }
+.cx-card-qr-callout { font-size: 17px; font-weight: 500; }
+.cx-card-qr-link { font-size: var(--text-sm); line-height: 1.5; color: var(--oml-t3); word-break: break-all; }
+.cx-card-qr-column .cx-print { width: 100%; }
+.cx-card-qr-link a { color: var(--color-navy); }
+@media print {
+  .cx-card-qr-target, .cx-print { display: none; }
+}

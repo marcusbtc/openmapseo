@@ -1,0 +1,48 @@
+.lc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
+.lc-tile-link { text-decoration: none; color: var(--oml-ink); transition: border-color 0.15s; }
+.lc-tile-link:hover { border-color: var(--oml-line-3); }
+.lc-tile-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.lc-card { display: flex; flex-direction: column; gap: var(--space-4); }
+.lc-filters { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+.lc-filters .lc-filter { flex: 0 1 180px; }
+.lc-filters .lc-search { flex: 1 1 240px; }
+.lc-filters-actions { gap: var(--space-2); min-height: 44px; }
+.lc-count { align-items: center; }
+.lc-count-end { gap: var(--space-3); }
+.lc-t { min-width: 860px; }
+.lc-t td { color: var(--oml-ink); }
+.lc-t tr[data-main] td { background: var(--oml-washed); }
+.lc-num { text-align: right; }
+th.lc-num { text-align: right; }
+.lc-local { gap: var(--space-0-5); }
+.lc-strong { font-weight: 500; color: var(--oml-ink); font-variant-numeric: tabular-nums; }
+.lc-health { gap: var(--space-1); align-items: flex-end; }
+.lc-health .lc-health-bar { width: 64px; }
+.lc-actions { gap: var(--space-1); flex-wrap: nowrap; justify-content: flex-end; }
+.lc-badge { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); white-space: nowrap; color: var(--oml-t2); }
+.lc-badge > i { width: 8px; height: 8px; border-radius: 4px; background: var(--oml-line-3); }
+.lc-badge[data-color="bad"] { color: var(--oml-bad); }
+.lc-badge[data-color="warn"] { color: var(--oml-notice); }
+.lc-badge[data-color="ok"] { color: var(--oml-ok); }
+.lc-badge:not([data-color="neutral"]) > i { background: currentColor; }
+.lc-pages { justify-content: center; gap: var(--space-3); }
+
+.lc-card { min-width: 0; }
+@media (max-width: 720px) {
+  .lc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lc-filters .lc-filter { flex: 1 1 140px; }
+  .lc-t { min-width: 0; }
+  .lc-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lc-t, .lc-t tbody, .lc-t tr, .lc-t td { display: block; width: 100%; }
+  .lc-t tr { padding: var(--space-3) 0; border-bottom: 1px solid var(--oml-line); }
+  .lc-t tr[data-main] { background: var(--oml-washed); border-radius: var(--radius-control); padding: var(--space-3); }
+  .lc-t tr[data-main] td { background: transparent; }
+  table.oml-t.lc-t td { border: 0; padding: var(--space-1) 0; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); text-align: right; }
+  .lc-t td::before { content: attr(data-label); font-size: var(--text-xs); color: var(--oml-t3); text-align: left; flex: none; }
+  .lc-t td:first-child { text-align: left; padding-bottom: var(--space-2); }
+  .lc-t td:first-child::before,
+  .lc-t td:last-child::before { content: none; }
+  .lc-t td:last-child { justify-content: flex-start; padding-top: var(--space-2); }
+  .lc-health { align-items: flex-end; }
+  .lc-actions { justify-content: flex-start; }
+}

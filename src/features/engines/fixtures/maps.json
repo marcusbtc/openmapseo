@@ -1,0 +1,512 @@
+{
+ "version": "0.1.20261117",
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "time": "0 sec.",
+ "cost": 0.002,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "11300402-1228-0139-2000-98c6342275a0",
+   "status_code": 20000,
+   "status_message": "Ok.",
+   "time": "0 sec.",
+   "cost": 0.002,
+   "result_count": 1,
+   "path": [
+    "v3",
+    "serp",
+    "google",
+    "maps",
+    "live",
+    "advanced"
+   ],
+   "data": {
+    "api": "serp",
+    "function": "live",
+    "se": "google",
+    "se_type": "maps",
+    "keyword": "pet shop",
+    "language_code": "en",
+    "location_coordinate": "-25.5163,-54.5854,14z"
+   },
+   "result": [
+    {
+     "keyword": "pet shop",
+     "type": "maps",
+     "se_domain": "google.com",
+     "location_code": 1006886,
+     "language_code": "en",
+     "check_url": null,
+     "datetime": "2026-11-29 02:19:09 +00:00",
+     "spell": null,
+     "refinement_chips": null,
+     "item_types": [
+      "maps_search"
+     ],
+     "se_results_count": 0,
+     "items_count": 20,
+     "items": [
+      {
+       "type": "maps_search",
+       "rank_group": 1,
+       "rank_absolute": 1,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.5,
+        "votes_count": 6269,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample25931487",
+       "cid": "1000000000000000000",
+       "feature_id": "0x0:0x2",
+       "latitude": 51.507132,
+       "longitude": -0.1264876,
+       "is_claimed": true,
+       "total_photos": 4709,
+       "title": "Business 1",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet groomer",
+        "Pet supply store"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 2,
+       "rank_absolute": 2,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.4,
+        "votes_count": 3761,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample68857173",
+       "cid": "1000000000000000001",
+       "feature_id": "0x0:0x3",
+       "latitude": 51.508464,
+       "longitude": -0.12615669999999998,
+       "is_claimed": true,
+       "total_photos": 2138,
+       "title": "Business 2",
+       "category": "Pet store",
+       "additional_categories": [
+        "Veterinarian"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 3,
+       "rank_absolute": 3,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.7,
+        "votes_count": 2094,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample85581583",
+       "cid": "1000000000000000002",
+       "feature_id": "0x0:0x4",
+       "latitude": 51.5096359,
+       "longitude": -0.12672529999999999,
+       "is_claimed": true,
+       "total_photos": 852,
+       "title": "Business 3",
+       "category": "Pet groomer",
+       "additional_categories": [
+        "Pet store"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 4,
+       "rank_absolute": 4,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.9,
+        "votes_count": 3297,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample24016147",
+       "cid": "1000000000000000003",
+       "feature_id": "0x0:0x5",
+       "latitude": 51.5092475,
+       "longitude": -0.1257811,
+       "is_claimed": true,
+       "total_photos": 1184,
+       "title": "Business 4",
+       "category": "Veterinarian",
+       "additional_categories": null
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 5,
+       "rank_absolute": 5,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4,
+        "votes_count": 22,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample97111051",
+       "cid": "1000000000000000004",
+       "feature_id": "0x0:0x6",
+       "latitude": 51.508330199999996,
+       "longitude": -0.1256776,
+       "is_claimed": false,
+       "total_photos": 46,
+       "title": "Business 5",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet groomer"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 6,
+       "rank_absolute": 6,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.8,
+        "votes_count": 568,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample56941846",
+       "cid": "1000000000000000005",
+       "feature_id": "0x0:0x7",
+       "latitude": 51.511073499999995,
+       "longitude": -0.125974,
+       "is_claimed": true,
+       "total_photos": 331,
+       "title": "Business 6",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet groomer",
+        "Pet supply store"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 7,
+       "rank_absolute": 7,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.6,
+        "votes_count": 4499,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample67337150",
+       "cid": "1000000000000000006",
+       "feature_id": "0x0:0x8",
+       "latitude": 51.509992499999996,
+       "longitude": -0.1285535,
+       "is_claimed": true,
+       "total_photos": 980,
+       "title": "Business 7",
+       "category": "Pet store",
+       "additional_categories": [
+        "Veterinarian"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 8,
+       "rank_absolute": 8,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.9,
+        "votes_count": 372,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample65365560",
+       "cid": "1000000000000000007",
+       "feature_id": "0x0:0x9",
+       "latitude": 51.510911,
+       "longitude": -0.12435349999999999,
+       "is_claimed": true,
+       "total_photos": 139,
+       "title": "Business 8",
+       "category": "Pet groomer",
+       "additional_categories": [
+        "Pet store"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 9,
+       "rank_absolute": 9,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.8,
+        "votes_count": 31407,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample64155279",
+       "cid": "1000000000000000008",
+       "feature_id": "0x0:0xa",
+       "latitude": 51.5108639,
+       "longitude": -0.123973,
+       "is_claimed": true,
+       "total_photos": 11583,
+       "title": "Business 9",
+       "category": "Veterinarian",
+       "additional_categories": null
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 10,
+       "rank_absolute": 10,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.6,
+        "votes_count": 6331,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample61255638",
+       "cid": "1000000000000000009",
+       "feature_id": "0x0:0xb",
+       "latitude": 51.5115632,
+       "longitude": -0.12677729999999998,
+       "is_claimed": true,
+       "total_photos": 2213,
+       "title": "Business 10",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet groomer"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 11,
+       "rank_absolute": 11,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.7,
+        "votes_count": 1674,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample78990229",
+       "cid": "1000000000000000010",
+       "feature_id": "0x0:0xc",
+       "latitude": 51.5111822,
+       "longitude": -0.1248011,
+       "is_claimed": true,
+       "total_photos": 1033,
+       "title": "Business 11",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet groomer",
+        "Pet supply store"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 12,
+       "rank_absolute": 12,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.6,
+        "votes_count": 6936,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample82049776",
+       "cid": "1000000000000000011",
+       "feature_id": "0x0:0xd",
+       "latitude": 51.5109322,
+       "longitude": -0.12283129999999999,
+       "is_claimed": true,
+       "total_photos": 2135,
+       "title": "Business 12",
+       "category": "Pet store",
+       "additional_categories": [
+        "Veterinarian"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 13,
+       "rank_absolute": 13,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.9,
+        "votes_count": 8281,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample72960372",
+       "cid": "1000000000000000012",
+       "feature_id": "0x0:0xe",
+       "latitude": 51.5114849,
+       "longitude": -0.12099639999999999,
+       "is_claimed": true,
+       "total_photos": 3406,
+       "title": "Business 13",
+       "category": "Pet groomer",
+       "additional_categories": [
+        "Pet store"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 14,
+       "rank_absolute": 14,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.6,
+        "votes_count": 1069,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample76130628",
+       "cid": "1000000000000000013",
+       "feature_id": "0x0:0xf",
+       "latitude": 51.509133299999995,
+       "longitude": -0.132822,
+       "is_claimed": true,
+       "total_photos": 1047,
+       "title": "Business 14",
+       "category": "Veterinarian",
+       "additional_categories": null
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 15,
+       "rank_absolute": 15,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.7,
+        "votes_count": 729,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample99771005",
+       "cid": "1000000000000000014",
+       "feature_id": "0x0:0x10",
+       "latitude": 51.5136459,
+       "longitude": -0.1304521,
+       "is_claimed": true,
+       "total_photos": 384,
+       "title": "Business 15",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet groomer"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 16,
+       "rank_absolute": 16,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.3,
+        "votes_count": 1994,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample3027009",
+       "cid": "1000000000000000015",
+       "feature_id": "0x0:0x11",
+       "latitude": 51.509469499999994,
+       "longitude": -0.1323155,
+       "is_claimed": true,
+       "total_photos": 1609,
+       "title": "Business 16",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet groomer",
+        "Pet supply store"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 17,
+       "rank_absolute": 17,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.7,
+        "votes_count": 4359,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample67978579",
+       "cid": "1000000000000000016",
+       "feature_id": "0x0:0x12",
+       "latitude": 51.5131891,
+       "longitude": -0.1336387,
+       "is_claimed": true,
+       "total_photos": 2439,
+       "title": "Business 17",
+       "category": "Pet store",
+       "additional_categories": [
+        "Veterinarian"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 18,
+       "rank_absolute": 18,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4,
+        "votes_count": 3860,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample22387500",
+       "cid": "1000000000000000017",
+       "feature_id": "0x0:0x13",
+       "latitude": 51.5094369,
+       "longitude": -0.1234613,
+       "is_claimed": true,
+       "total_photos": 1541,
+       "title": "Business 18",
+       "category": "Pet groomer",
+       "additional_categories": [
+        "Pet store"
+       ]
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 19,
+       "rank_absolute": 19,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.6,
+        "votes_count": 6462,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample45564568",
+       "cid": "1000000000000000018",
+       "feature_id": "0x0:0x14",
+       "latitude": 51.5116531,
+       "longitude": -0.1269548,
+       "is_claimed": true,
+       "total_photos": 1211,
+       "title": "Business 19",
+       "category": "Veterinarian",
+       "additional_categories": null
+      },
+      {
+       "type": "maps_search",
+       "rank_group": 20,
+       "rank_absolute": 20,
+       "rating": {
+        "rating_type": "Max5",
+        "value": 4.8,
+        "votes_count": 16327,
+        "rating_max": null
+       },
+       "place_id": "ChIJexample60887285",
+       "cid": "1000000000000000019",
+       "feature_id": "0x0:0x15",
+       "latitude": 51.5125649,
+       "longitude": -0.13905599999999999,
+       "is_claimed": true,
+       "total_photos": 3604,
+       "title": "Business 20",
+       "category": "Pet store",
+       "additional_categories": [
+        "Pet groomer"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

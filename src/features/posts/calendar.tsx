@@ -1,0 +1,642 @@
+"use client";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState, useTransition, type DragEvent, type FormEvent } from "react";
+
+import { PageHeader } from "@/ui/app/page-header";
+import {
+  apply,
+  gradeDoMes,
+  TEXT_LIMIT,
+  TITLE_LIMIT,
+  linkWhatsapp,
+  postsDoMes,
+  type Agenda,
+  type PostErrorCode,
+  type Command,
+  type Post,
+  type PostTexts,
+  type PostKind,
+  POST_KIND_ATTR,
+} from "@/features/posts/model";
+
+import { cancelScheduleAction, scheduleProfilesAction, schedulePostAction, storePosts } from "./actions";
+import { AiPanel } from "./ai-panel";
+import type { AiPost, WritingLanguage } from "./ai-writer";
+import { FillMonth } from "./fill-month";
+import { statusOf, type PostStatus, type Publication, type ScheduleView } from "./schedule-rules";
+import { SchedulePanel, type PublishTarget } from "./schedule-panel";
+import { StatusChip, StatusIcon } from "./status-chip";
+
+const KINDS: PostKind[] = ["novidade", "oferta", "evento"];
+const BUTTONS = ["nenhum", "ligar", "saber_mais", "reservar", "pedir"] as const;
+
+export type Vista = "calendario" | "escrever";
+
+type Fields = {
+  tipo: PostKind;
+  titulo: string;
+  texto: string;
+  dia: string;
+  ctaType: (typeof BUTTONS)[number];
+  ctaUrl: string;
+};
+
+function addMes(mes: string, n: number): string {
+  const [year, monthNumber] = mes.split("-").map(Number);
+  const data = new Date(Date.UTC(year, monthNumber - 1 + n, 1));
+  return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function newId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return `p${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function fieldsOf(post: Post | null, day: string): Fields {
+  if (!post) return { tipo: "novidade", titulo: "", texto: "", dia: day, ctaType: "nenhum", ctaUrl: "" };
+  return {
+    tipo: post.tipo,
+    titulo: post.titulo,
+    texto: post.texto,
+    dia: post.dia,
+    ctaType: post.cta.tipo,
+    ctaUrl: post.cta.tipo === "saber_mais" || post.cta.tipo === "reservar" || post.cta.tipo === "pedir" ? post.cta.url : "",
+  };
+}
+
+function ctaFromFields(fields: Fields): { tipo: string; url?: string } {
+  return fields.ctaType === "nenhum" || fields.ctaType === "ligar" ? { tipo: fields.ctaType } : { tipo: fields.ctaType, url: fields.ctaUrl };
+}
+
+function shortDay(day: string, locale: string): string {
+  const [year, mes, d] = day.split("-").map(Number);
+  if (!year || !mes || !d) return day;
+  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(Date.UTC(year, mes - 1, d)));
+}
+
+function weekdays(locale: string): string[] {
+  const format = new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short" });
+  return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(2023, 0, 1 + index))));
+}
+
+function fieldsFromAi(fields: Fields, draft: AiPost): Fields {
+  return { ...fields, titulo: draft.titulo, texto: draft.texto, ctaType: draft.cta.tipo, ctaUrl: "url" in draft.cta ? draft.cta.url : fields.ctaUrl };
+}
+
+function sameFields(post: Post, fields: Fields): boolean {
+  const current = fieldsOf(post, post.dia);
+  return current.tipo === fields.tipo && current.titulo === fields.titulo && current.texto === fields.texto && current.dia === fields.dia && current.ctaType === fields.ctaType && current.ctaUrl === fields.ctaUrl;
+}
+
+function hrefVista(vista: Vista, mes: string, id: string | null): string {
+  const q = new URLSearchParams();
+  q.set("mes", mes);
+  if (vista === "escrever") {
+    q.set("ver", "escrever");
+    if (id) q.set("id", id);
+  }
+  return `/app/posts?${q}`;
+}
+
+export function PostCalendar({
+  initialSchedule,
+  canStore,
+  mes,
+  hoje,
+  business,
+  aviso,
+  initialView,
+  initialId,
+  schedules,
+  publications,
+  connected,
+  canSchedule,
+  aiOn,
+  aiPrice,
+  defaultLanguage,
+  profiles = [],
+}: {
+  initialSchedule: Agenda;
+  canStore: boolean;
+  mes: string;
+  hoje: string;
+  business: string;
+  aviso: string | null;
+  initialView: Vista;
+  initialId: string | null;
+  schedules: Record<string, ScheduleView>;
+  publications: Record<string, Publication>;
+  connected: boolean;
+  canSchedule: boolean;
+  aiOn: boolean;
+  aiPrice: number;
+  defaultLanguage: WritingLanguage;
+  profiles?: Array<{ id: string; name: string }>;
+}) {
+  const router = useRouter();
+  const t = useTranslations("app.calendario");
+  const locale = useLocale();
+  const texts: PostTexts = {
+    locale,
+    tipo: { novidade: t("type.novidade"), oferta: t("type.oferta"), evento: t("type.evento") },
+    cta: { nenhum: t("cta.nenhum"), ligar: t("cta.ligar"), saber_mais: t("cta.saber_mais"), reservar: t("cta.reservar"), pedir: t("cta.pedir") },
+    aprovado: t("a11yApproved"),
+    rascunho: t("a11yDraft"),
+    postGoogle: t("waHeading"),
+    botao: t("waButton"),
+    rodape: t("waFooter"),
+  };
+  const messageOf = (code: PostErrorCode) => t(`err.${code}`, { max: code === "titulo" ? TITLE_LIMIT : TEXT_LIMIT });
+  const defaultDay = hoje.startsWith(mes) ? hoje : `${mes}-01`;
+  const initialPost = initialId ? initialSchedule.posts.find((item) => item.id === initialId) ?? null : null;
+  const [agenda, setAgenda] = useState(initialSchedule);
+  const [base, setBase] = useState(initialSchedule);
+  const [vista, setVista] = useState<Vista>(initialView);
+  const [chosen, setPreferred] = useState<string | null>(initialPost?.id ?? null);
+  const [fields, setFields] = useState<Fields>(() => fieldsOf(initialPost, defaultDay));
+  const [phone, setPhone] = useState(initialSchedule.telefone);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [pending, start] = useTransition();
+  if (base !== initialSchedule) {
+    setBase(initialSchedule);
+    setAgenda(initialSchedule);
+    setPhone(initialSchedule.telefone);
+  }
+
+  const currentPosts = useRef(agenda.posts);
+  useEffect(() => {
+    currentPosts.current = agenda.posts;
+  }, [agenda.posts]);
+  useEffect(() => {
+    function onBack() {
+      const q = new URLSearchParams(window.location.search);
+      const id = q.get("id");
+      const target = id ? currentPosts.current.find((item) => item.id === id) ?? null : null;
+      setVista(q.get("ver") === "escrever" ? "escrever" : "calendario");
+      setPreferred(target?.id ?? null);
+      setFields(fieldsOf(target, defaultDay));
+      setError(null);
+    }
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, [defaultDay]);
+
+  const grade = gradeDoMes(mes);
+  const doMes = postsDoMes(agenda.posts, mes);
+  const post = agenda.posts.find((item) => item.id === chosen) ?? null;
+  const locked = post?.fase === "aprovado";
+  const link = post ? linkWhatsapp(post, agenda.telefone, texts) : null;
+  const statusFor = (item: Post): PostStatus => statusOf(item, schedules[item.id] ?? null, publications[item.id] ?? null);
+  const statusLabel = (status: PostStatus) => t(`status.${status}`);
+  const pieceName = (item: Post) => `${item.titulo}. ${texts.tipo[item.tipo]}, ${statusLabel(statusFor(item))}, ${shortDay(item.dia, locale)}`;
+  const empty = agenda.posts.length === 0;
+  const savedZone = agenda.timeZone ?? null;
+
+  function irPara(proxima: Vista, id: string | null, openAi = false) {
+    const target = id ? agenda.posts.find((item) => item.id === id) ?? null : null;
+    setVista(proxima);
+    setPreferred(target?.id ?? null);
+    setFields(fieldsOf(target, defaultDay));
+    setError(null);
+    setNotice(null);
+    setAiOpen(openAi);
+    window.history.pushState(null, "", hrefVista(proxima, mes, target?.id ?? null));
+    window.scrollTo({ top: 0 });
+  }
+
+  function persist(proxima: Agenda) {
+    if (!canStore) return;
+    start(async () => {
+      const stored = await storePosts(proxima);
+      if (stored.erro) {
+        setError(stored.erro);
+        return;
+      }
+      router.refresh();
+    });
+  }
+
+  function applyCommand(command: Command): Agenda | null {
+    const result = apply(agenda, command);
+    if (!result.ok) {
+      setError(messageOf(result.erro));
+      return null;
+    }
+    setAgenda(result.agenda);
+    setError(null);
+    persist(result.agenda);
+    return result.agenda;
+  }
+
+  function release(day: string) {
+    return {
+      onDragOver: (event: DragEvent) => {
+        event.preventDefault();
+      },
+      onDrop: (event: DragEvent) => {
+        event.preventDefault();
+        const id = event.dataTransfer.getData("text/plain");
+        if (id) applyCommand({ tipo: "mover", id, dia: day });
+      },
+    };
+  }
+
+  function scheduleNow(time: string, timeZone: string, targets: PublishTarget[] = []) {
+    if (!post || !canStore) return;
+    const ownProfile = post.profileId ?? profiles[0]?.id ?? null;
+    const many = targets.length > 1 || targets.some((target) => target.profileId !== ownProfile || target.title || target.text);
+    let next = agenda;
+    if (post.fase === "rascunho" && !sameFields(post, fields)) {
+      const edited = apply(agenda, { tipo: "editar", id: post.id, postType: fields.tipo, titulo: fields.titulo, texto: fields.texto, dia: fields.dia, cta: ctaFromFields(fields) });
+      if (!edited.ok) {
+        setError(messageOf(edited.erro));
+        return;
+      }
+      next = edited.agenda;
+    }
+    setError(null);
+    setNotice(null);
+    start(async () => {
+      if (next !== agenda) {
+        const stored = await storePosts(next);
+        if (stored.erro) {
+          setError(stored.erro);
+          return;
+        }
+      }
+      if (many) {
+        const result = await scheduleProfilesAction({ id: post.id, time, timeZone, targets });
+        if (!result.ok) {
+          setError(result.erro);
+          router.refresh();
+          return;
+        }
+        const nameOf = (id: string) => profiles.find((profile) => profile.id === id)?.name ?? id;
+        if (result.failures.length) setError(result.failures.map((failure) => t("schedule.failedFor", { name: nameOf(failure.profileId), reason: failure.reason })).join(" "));
+        setNotice(t("schedule.savedMany", { count: result.count }));
+        router.refresh();
+        return;
+      }
+      const result = await schedulePostAction({ id: post.id, time, timeZone });
+      if (!result.ok) {
+        setError(result.erro);
+        router.refresh();
+        return;
+      }
+      setNotice(t("schedule.saved"));
+      router.refresh();
+    });
+  }
+
+  function cancelNow() {
+    if (!post) return;
+    setError(null);
+    setNotice(null);
+    start(async () => {
+      const result = await cancelScheduleAction(post.id);
+      if (!result.ok) {
+        setError(result.erro);
+        return;
+      }
+      setNotice(t("schedule.cancelled"));
+      router.refresh();
+    });
+  }
+
+  function keep(event: FormEvent) {
+    event.preventDefault();
+    const cta = ctaFromFields(fields);
+    if (!post) {
+      const id = newId();
+      const proxima = applyCommand({
+        tipo: "criar",
+        id,
+        postType: fields.tipo,
+        titulo: fields.titulo,
+        texto: fields.texto,
+        dia: fields.dia,
+        cta,
+      });
+      if (!proxima) return;
+      setPreferred(id);
+      window.history.replaceState(null, "", hrefVista("escrever", mes, id));
+      return;
+    }
+    applyCommand({
+      tipo: "editar",
+      id: post.id,
+      postType: fields.tipo,
+      titulo: fields.titulo,
+      texto: fields.texto,
+      dia: fields.dia,
+      cta,
+    });
+  }
+
+  const first = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)) - 1, 1));
+  const writing = vista === "escrever";
+
+  const trailing = grade ? (7 - ((grade.empty + grade.dias.length) % 7)) % 7 : 0;
+
+  return (
+    <>
+      <PageHeader title={writing ? (post ? t("editPost") : t("newPost")) : t("title")} lede={writing ? undefined : t("subCalendar")}>
+        {writing ? (
+          <button type="button" className="oml-btn2" onClick={() => irPara("calendario", null)}>
+            {t("back")}
+          </button>
+        ) : (
+          <>
+            <Link className="oml-btn2" href="/app/posts/analyze">
+              {t("analyze")}
+            </Link>
+            <button type="button" className={empty ? "oml-btn2" : "oml-btn"} onClick={() => irPara("escrever", null)}>
+              {t("newPost")}
+            </button>
+          </>
+        )}
+      </PageHeader>
+      {aviso ? (
+        <p className="oml-notice" data-tone="bad" role="alert">
+          {aviso}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="oml-notice" data-tone="bad" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {notice ? (
+        <p className="oml-notice" data-tone="ok" role="status">
+          {notice}
+        </p>
+      ) : null}
+      {!writing && empty && canStore ? (
+        <div className="oml-empty" data-posts-empty="">
+          <p className="oml-p">{t("emptyLede")}</p>
+          <button type="button" className="oml-btn" onClick={() => irPara("escrever", null, true)}>
+            {t("writeWithAi")}
+          </button>
+        </div>
+      ) : null}
+      {!writing && canStore ? <FillMonth aiOn={aiOn} price={aiPrice} defaultLanguage={defaultLanguage} timeZone={savedZone ?? "UTC"} /> : null}
+
+      {!writing ? (
+        <section className="oml-card ap-cal" aria-label={t("titleCalendar")}>
+          <div className="oml-row oml-sp">
+            <div className="oml-row ap-cal-month">
+              <Link href={hrefVista("calendario", addMes(mes, -1), null)} className="oml-btn3 ap-arrow" aria-label={t("prevMonth")} scroll={false}>
+                <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+              <h2 className="oml-h2">{new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(first)}</h2>
+              <Link href={hrefVista("calendario", addMes(mes, 1), null)} className="oml-btn3 ap-arrow" aria-label={t("nextMonth")} scroll={false}>
+                <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+              {mes !== hoje.slice(0, 7) ? (
+                <Link href="/app/posts" className="oml-btn3 oml-sm" scroll={false}>
+                  {t("today")}
+                </Link>
+              ) : null}
+            </div>
+            <div className="oml-row ap-cal-legend">
+              <span>{t("postsThisMonth", { count: doMes.length })}</span>
+              <ul className="oml-row" aria-label={t("legend")}>
+                {KINDS.map((kind) => (
+                  <li key={kind} className="ap-type" data-type={POST_KIND_ATTR[kind]}>
+                    {texts.tipo[kind]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="ap-cal-grid">
+            {weekdays(locale).map((day) => (
+              <span key={day} className="oml-s ap-cal-week">
+                {day}
+              </span>
+            ))}
+            {grade ? Array.from({ length: grade.empty }, (_, index) => <div key={`vazio-${index}`} className="ap-cal-blank" />) : null}
+            {grade?.dias.map((day) => {
+              const posts = doMes.filter((item) => item.dia === day);
+              return (
+                <div key={day} className="ap-cal-day" data-today={day === hoje ? "true" : undefined} data-past={day < hoje ? "true" : undefined} {...release(day)}>
+                  <span className="oml-mono ap-cal-num">{Number(day.slice(8))}</span>
+                  {posts.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="ap-piece"
+                      data-type={POST_KIND_ATTR[item.tipo]}
+                      data-phase={item.fase}
+                      data-status={statusFor(item)}
+                      draggable={item.fase === "rascunho"}
+                      aria-label={pieceName(item)}
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData("text/plain", item.id);
+                        event.dataTransfer.effectAllowed = "move";
+                      }}
+                      onClick={() => irPara("escrever", item.id)}
+                    >
+                      <StatusIcon status={statusFor(item)} />
+                      <span className="ap-piece-title">{item.titulo}</span>
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+            {Array.from({ length: trailing }, (_, index) => (
+              <div key={`fim-${index}`} className="ap-cal-blank" />
+            ))}
+          </div>
+          <p className="oml-s">{t("dragHint")}</p>
+          <div className="oml-col ap-month-list">
+            <h3 className="oml-h3">{t("monthList")}</h3>
+            {doMes.length ? (
+              <ul className="ap-month-items">
+                {doMes.map((item) => {
+                  const status = statusFor(item);
+                  return (
+                    <li key={item.id}>
+                      <button type="button" className="ap-month-item" data-type={POST_KIND_ATTR[item.tipo]} onClick={() => irPara("escrever", item.id)}>
+                        <span className="oml-mono oml-s ap-month-day">{shortDay(item.dia, locale)}</span>
+                        <span className="ap-month-title">{item.titulo}</span>
+                        {item.profileId && profiles.length > 1 ? <span className="oml-s ap-month-profile">{t("schedule.profileTag", { name: profiles.find((profile) => profile.id === item.profileId)?.name ?? "" })}</span> : null}
+                        <StatusChip status={status} label={statusLabel(status)} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="oml-s">{t("monthListEmpty")}</p>
+            )}
+          </div>
+        </section>
+      ) : (
+        <div className="ap-write">
+          <div className="oml-col ap-write-main">
+            <AiPanel
+              kind={fields.tipo}
+              defaultLanguage={defaultLanguage}
+              aiOn={aiOn}
+              price={aiPrice}
+              open={aiOpen || (!post && empty)}
+              disabled={locked || pending || !canStore}
+              onDraft={(draft) => setFields((current) => fieldsFromAi(current, draft))}
+            />
+            <form className="oml-card" aria-label={post ? t("editPost") : t("newPost")} onSubmit={keep}>
+              <div className="oml-row oml-sp">
+                {post ? <StatusChip status={statusFor(post)} label={statusLabel(statusFor(post))} /> : <span className="oml-tag">{t("newDraft")}</span>}
+                <span className="oml-s" aria-live="polite">
+                  {pending ? t("saving") : locked ? t("reopenToEdit") : null}
+                </span>
+              </div>
+              <div className="oml-seg ap-types" role="group" aria-label={t("postType")}>
+                {KINDS.map((kind) => (
+                  <button key={kind} type="button" aria-pressed={fields.tipo === kind} disabled={locked} onClick={() => setFields({ ...fields, tipo: kind })}>
+                    {texts.tipo[kind]}
+                  </button>
+                ))}
+              </div>
+              <label className="oml-lb">
+                {t("fieldTitle")}
+                <input className="oml-in" value={fields.titulo} maxLength={TITLE_LIMIT} disabled={locked} onChange={(event) => setFields({ ...fields, titulo: event.target.value })} required />
+                <span className="oml-hint oml-mono">
+                  {fields.titulo.length}/{TITLE_LIMIT}
+                </span>
+              </label>
+              <label className="oml-lb">
+                {t("fieldText")}
+                <textarea className="oml-in" rows={5} value={fields.texto} maxLength={TEXT_LIMIT} disabled={locked} onChange={(event) => setFields({ ...fields, texto: event.target.value })} required />
+                <span className="oml-hint oml-mono">
+                  {fields.texto.length}/{TEXT_LIMIT}
+                </span>
+              </label>
+              <div className="ap-two">
+                <label className="oml-lb">
+                  {t("fieldDay")}
+                  <input className="oml-in" type="date" value={fields.dia} disabled={locked} onChange={(event) => setFields({ ...fields, dia: event.target.value })} required />
+                </label>
+                <label className="oml-lb">
+                  {t("fieldButton")}
+                  <select
+                    className="oml-in"
+                    value={fields.ctaType}
+                    disabled={locked}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      if (value === "nenhum" || value === "ligar" || value === "saber_mais" || value === "reservar" || value === "pedir") {
+                        setFields({ ...fields, ctaType: value });
+                      }
+                    }}
+                  >
+                    {BUTTONS.map((button) => (
+                      <option key={button} value={button}>
+                        {texts.cta[button]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {fields.ctaType === "saber_mais" || fields.ctaType === "reservar" || fields.ctaType === "pedir" ? (
+                <label className="oml-lb">
+                  {t("fieldLink")}
+                  <input className="oml-in" type="url" inputMode="url" placeholder="https://" value={fields.ctaUrl} disabled={locked} onChange={(event) => setFields({ ...fields, ctaUrl: event.target.value })} required />
+                </label>
+              ) : null}
+              <label className="oml-lb">
+                {t("fieldPhone")}
+                <input
+                  className="oml-in oml-mono"
+                  type="tel"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  onBlur={() => {
+                    if (phone === agenda.telefone) return;
+                    const proxima = applyCommand({ tipo: "telefone", telefone: phone });
+                    if (proxima) setPhone(proxima.telefone);
+                  }}
+                />
+              </label>
+              <div className="oml-row">
+                {post && !locked ? (
+                  <button type="button" className="oml-btn" disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, agora: new Date().toISOString() })}>
+                    {t("approve")}
+                  </button>
+                ) : null}
+                {post && link?.ok ? (
+                  <a className="oml-btn" href={link.valor.url} target="_blank" rel="noopener noreferrer">
+                    {t("sendWhatsapp")}
+                    <span className="cx-only-reader"> {t("newTab")}</span>
+                  </a>
+                ) : null}
+                {locked && post ? (
+                  <button type="button" className="oml-btn2" disabled={pending} onClick={() => applyCommand({ tipo: "reabrir", id: post.id })}>
+                    {t("reopen")}
+                  </button>
+                ) : (
+                  <button type="submit" className={post ? "oml-btn2" : "oml-btn"} disabled={pending}>
+                    {post ? t("saveDraft") : t("createDraft")}
+                  </button>
+                )}
+                {post ? (
+                  <button
+                    type="button"
+                    className="oml-btn3 ap-delete"
+                    disabled={pending}
+                    onClick={() => {
+                      const proxima = applyCommand({ tipo: "apagar", id: post.id });
+                      if (!proxima) return;
+                      setPreferred(null);
+                      setFields(fieldsOf(null, defaultDay));
+                      window.history.replaceState(null, "", hrefVista("escrever", mes, null));
+                    }}
+                  >
+                    {t("delete")}
+                  </button>
+                ) : null}
+              </div>
+              {post && statusFor(post) === "approved" && link && !link.ok ? (
+                <p className="oml-s oml-bad" role="alert">
+                  {messageOf(link.erro)}
+                </p>
+              ) : null}
+            </form>
+            {post ? (
+              <SchedulePanel
+                key={`${post.id}-${schedules[post.id]?.state ?? "none"}`}
+                status={statusFor(post)}
+                schedule={schedules[post.id] ?? null}
+                connected={connected}
+                canSchedule={canSchedule && canStore}
+                savedZone={savedZone}
+                pending={pending}
+                isDraft={post.fase === "rascunho"}
+                profiles={profiles}
+                ownProfile={post.profileId ?? profiles[0]?.id ?? null}
+                onSchedule={scheduleNow}
+                onCancel={cancelNow}
+              />
+            ) : null}
+          </div>
+          <aside className="oml-col ap-preview" aria-label={t("preview")}>
+            <p className="oml-k">{t("preview")}</p>
+            <article className="oml-card ap-preview-card">
+              <span className="oml-s">{[business, texts.tipo[fields.tipo], fields.dia ? shortDay(fields.dia, locale) : null].filter(Boolean).join(" · ")}</span>
+              <span className="oml-h3">{fields.titulo || t("previewTitle")}</span>
+              <p className="oml-p ap-preview-text">{fields.texto || t("previewText")}</p>
+              {fields.ctaType !== "nenhum" ? <span className="ap-preview-cta">{texts.cta[fields.ctaType]}</span> : null}
+            </article>
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}

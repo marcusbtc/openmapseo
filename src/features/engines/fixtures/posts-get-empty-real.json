@@ -1,0 +1,53 @@
+{
+ "status_code": 20000,
+ "status_message": "Ok.",
+ "cost": 0,
+ "tasks_count": 1,
+ "tasks_error": 0,
+ "tasks": [
+  {
+   "id": "00000000-0000-0000-0000-0000000000a2",
+   "status_code": 40102,
+   "status_message": "No Search Results.",
+   "time": "0.0200 sec.",
+   "cost": 0,
+   "result_count": 0,
+   "path": [
+    "v3",
+    "business_data",
+    "google",
+    "my_business_updates",
+    "task_get",
+    "11301456-1228-0243-0000-9c3e8747391f"
+   ],
+   "data": {
+    "se_type": "my_business_updates",
+    "se": "google",
+    "api": "business_data",
+    "function": "my_business_updates",
+    "location_coordinate": "-10.0000000,-50.0000000,200",
+    "language_code": "en",
+    "depth": 40,
+    "keyword": "cid:1111111111111111111",
+    "device": "desktop",
+    "os": "windows"
+   },
+   "result": [
+    {
+     "keyword": "cid:1111111111111111111",
+     "se_domain": "google.com",
+     "location_code": 2076,
+     "language_code": "en",
+     "check_url": null,
+     "datetime": "2026-11-30 14:56:25 +00:00",
+     "business_updates_id": null,
+     "cid": null,
+     "feature_id": null,
+     "item_types": null,
+     "items_count": 0,
+     "items": null
+    }
+   ]
+  }
+ ]
+}

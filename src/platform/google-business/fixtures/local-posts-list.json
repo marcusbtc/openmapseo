@@ -1,0 +1,34 @@
+{
+  "localPosts": [
+    {
+      "name": "accounts/111/locations/222/localPosts/aaa1",
+      "languageCode": "pt-BR",
+      "summary": "Example update with a photo and a button.",
+      "callToAction": { "actionType": "LEARN_MORE", "url": "https://example.com/saiba-mais" },
+      "createTime": "2026-11-20T12:00:00Z",
+      "updateTime": "2026-11-20T12:00:00Z",
+      "state": "LIVE",
+      "media": [{ "name": "accounts/111/locations/222/media/m1", "mediaFormat": "PHOTO", "googleUrl": "https://example.com/google/foto-1.jpg" }],
+      "searchUrl": "https://example.com/post/aaa1",
+      "topicType": "STANDARD"
+    },
+    {
+      "name": "accounts/111/locations/222/localPosts/aaa2",
+      "languageCode": "pt-BR",
+      "summary": "Example update with a call button and no photo.",
+      "callToAction": { "actionType": "CALL" },
+      "createTime": "2026-11-10T09:00:00Z",
+      "state": "PROCESSING",
+      "searchUrl": "https://example.com/post/aaa2",
+      "topicType": "STANDARD"
+    },
+    {
+      "name": "accounts/111/locations/222/localPosts/aaa3",
+      "summary": "Example event.",
+      "createTime": "2026-10-01T09:00:00Z",
+      "state": "LIVE",
+      "topicType": "EVENT",
+      "event": { "title": "Example event" }
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+import "server-only";
+
+import { z } from "zod";
+
+import { actionOpenWhileLocked, LOCKED_STEPS } from "@/features/paywall/rule";
+import { prisma } from "@/platform/db/prisma";
+
+import { defineAction, type AccountAction, type AccountContext } from "./action";
+import { AccountApiError } from "./failures";
+import { inputErrorMessage } from "./input-errors";
+import { ANALYSIS_ACTIONS } from "./analysis-tools";
+import { CAMPAIGN_ACTIONS } from "./campaign-tools";
+import { CATALOG_ACTIONS } from "./catalog-tools";
+import { CONNECTION_ACTIONS } from "./connection-tools";
+import { CONTENT_ACTIONS } from "./content-tools";
+import { LISTING_ACTIONS } from "./listing-tools";
+import { POST_ACTIONS } from "./post-tools";
+import { PROTECTION_ACTIONS } from "./protection-tools";
+import { PROFILE_ACTIONS } from "./profile-tools";
+import { REPORT_ACTIONS } from "./report-tools";
+import { REVIEW_ACTIONS } from "./review-tools";
+import { RUN_ACTIONS } from "./run-tools";
+import { SCHEDULE_ACTIONS } from "./schedule-tools";
+import { SEARCH_ACTIONS } from "./search-tools";
+import { SETUP_ACTIONS } from "./setup-tools";
+import { TEAM_ACTIONS } from "./team-tools";
+import { ACCOUNT_SCOPES, scopesOf } from "./scopes";
+import { GOOGLE_CONNECT_ACTIONS } from "./google-connect-tools";
+
+export { AccountApiError };
+export type { AccountAction, AccountContext };
+
+type AccountKey = AccountContext["key"];
+
+export function canUse(key: AccountKey, action: AccountAction): boolean {
+  return action.scope === "any" || scopesOf(key).includes(action.scope);
+}
+
+const getAccount = defineAction({
+  name: "get_account",
+  description: "Account name, this key's name and scopes, whether the account is locked until its first purchase, what to do next, and the list of actions the key can reach now. Start here.",
+  scope: "any",
+  method: "GET",
+  path: "/",
+  input: z.object({}),
+  output: z.object({
+    account: z.string().nullable().describe("Account name."),
+    key: z.object({ name: z.string(), scopes: z.array(z.enum(ACCOUNT_SCOPES)) }),
+    locked: z.boolean().describe("true until the first payment, a monthly plan or pay as you go. Only the actions listed work until then."),
+    nextSteps: z.array(z.string()).describe("What to do now. Empty when the account is open."),
+    actions: z.array(z.object({ name: z.string(), method: z.enum(["GET", "POST"]), path: z.string().describe("Path under /api/account/v1."), description: z.string() })),
+  }),
+  async run({ accountId, key, locked }) {
+    const account = await prisma.account.findUnique({ where: { id: accountId }, select: { name: true } });
+    return {
+      account: account?.name ?? null,
+      key: { name: key.name, scopes: scopesOf(key) },
+      locked,
+      nextSteps: locked ? [...LOCKED_STEPS] : [],
+      actions: ACCOUNT_ACTIONS.filter((action) => canUse(key, action) && (!locked || actionOpenWhileLocked(action.name))).map(({ name, method, path, description }) => ({ name, method, path, description })),
+    };
+  },
+});
+
+const listProfiles = defineAction({
+  name: "list_profiles",
+  description: "Google Business Profiles linked to this account, with rating and review count. The one marked main is used when an action is called without profile_id.",
+  scope: "read",
+  method: "GET",
+  path: "/profiles",
+  input: z.object({}),
+  output: z.object({
+    profiles: z.array(
+      z.object({
+        id: z.string().describe("Pass it as profile_id."),
+        name: z.string(),
+        city: z.string().nullable(),
+        category: z.string().nullable(),
+        rating: z.number().nullable(),
+        reviewCount: z.number().nullable(),
+        main: z.boolean().describe("true for the profile used when profile_id is omitted."),
+      }),
+    ),
+  }),
+  async run({ accountId }) {
+    const profiles = await prisma.googleProfile.findMany({
+      where: { accountId, active: true },
+      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+      select: { id: true, name: true, city: true, category: true, ratingHundredths: true, reviewCount: true },
+    });
+    return {
+      profiles: profiles.map((profile, index) => ({
+        id: profile.id,
+        name: profile.name,
+        city: profile.city,
+        category: profile.category,
+        rating: profile.ratingHundredths === null ? null : profile.ratingHundredths / 100,
+        reviewCount: profile.reviewCount,
+        main: index === 0,
+      })),
+    };
+  },
+});
+
+export const ACCOUNT_ACTIONS: AccountAction[] = [
+  getAccount,
+  listProfiles,
+  ...GOOGLE_CONNECT_ACTIONS,
+  ...PROFILE_ACTIONS,
+  ...RUN_ACTIONS,
+  ...CAMPAIGN_ACTIONS,
+  ...SEARCH_ACTIONS,
+  ...ANALYSIS_ACTIONS,
+  ...REVIEW_ACTIONS,
+  ...POST_ACTIONS,
+  ...REPORT_ACTIONS,
+  ...CATALOG_ACTIONS,
+  ...SETUP_ACTIONS,
+  ...LISTING_ACTIONS,
+  ...PROTECTION_ACTIONS,
+  ...CONTENT_ACTIONS,
+  ...SCHEDULE_ACTIONS,
+  ...CONNECTION_ACTIONS,
+  ...TEAM_ACTIONS,
+];
+
+export function actionByName(name: string): AccountAction | undefined {
+  return ACCOUNT_ACTIONS.find((action) => action.name === name);
+}
+
+function matchPath(template: string, parts: string[]): Record<string, string> | null {
+  const segments = template.split("/").filter(Boolean);
+  if (segments.length !== parts.length) return null;
+  const params: Record<string, string> = {};
+  for (const [index, segment] of segments.entries()) {
+    const paramValue = /^\{(\w+)\}$/.exec(segment);
+    if (paramValue) params[paramValue[1]!] = decodeURIComponent(parts[index]!);
+    else if (segment !== parts[index]) return null;
+  }
+  return params;
+}
+
+export function actionForRoute(method: string, parts: string[]): { action: AccountAction; params: Record<string, string> } | null {
+  for (const action of ACCOUNT_ACTIONS) {
+    if (action.method !== method) continue;
+    const params = matchPath(action.path, parts);
+    if (params) return { action, params };
+  }
+  return null;
+}
+
+export function methodsForRoute(parts: string[]): Array<"GET" | "POST"> {
+  return [...new Set(ACCOUNT_ACTIONS.filter((action) => matchPath(action.path, parts)).map((action) => action.method))];
+}
+
+export function parseInput(action: AccountAction, raw: unknown): Record<string, unknown> {
+  const parsed = action.input.safeParse(raw ?? {});
+  if (parsed.success) return parsed.data as Record<string, unknown>;
+  const issue = parsed.error.issues.find((candidate) => candidate.code === "unrecognized_keys") ?? parsed.error.issues[0];
+  if (issue?.code === "unrecognized_keys") {
+    throw new AccountApiError(400, "invalid_params", `${issue.keys[0]}: Unknown field. ${action.name} accepts ${Object.keys(action.input.shape).join(", ") || "no input"}.`);
+  }
+  throw new AccountApiError(400, "invalid_params", inputErrorMessage(issue, raw ?? {}));
+}
+
+function jsonSchema(schema: z.ZodType, io: "input" | "output"): Record<string, unknown> {
+  const converted = z.toJSONSchema(schema, { io }) as Record<string, unknown>;
+  delete converted.$schema;
+  return converted;
+}
+
+export function inputJsonSchema(action: AccountAction): Record<string, unknown> {
+  return jsonSchema(action.input, "input");
+}
+
+export function outputJsonSchema(action: AccountAction): Record<string, unknown> {
+  return jsonSchema(action.output, "output");
+}

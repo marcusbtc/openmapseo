@@ -1,0 +1,131 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+
+import { ExtensionTarget } from "@/features/extension/target-panel";
+import { targetParams, type Target } from "@/features/extension/target";
+import type { ReviewsResult, CategoriesResult, HotelResult, PostsResult } from "@/features/engines/analyses";
+import { balanceOf, latestForTarget } from "@/features/engines/store";
+import { CACHE_TTL_DAYS } from "@/features/engines/flow";
+import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "@/features/engines/prices";
+import { requireUser } from "@/platform/auth/session";
+
+import { EnginePanel } from "./engine-panel";
+import { SavedAt } from "./saved-at";
+import { ReviewsResultView, CategoriesResultView, HotelResultView, PostsResultView } from "./results";
+
+import "./engine.css";
+
+const DAY = 24 * 60 * 60 * 1000;
+const LIMITS = [100, 300, 500, 1000];
+
+async function TargetForm({ motor, alvo }: { motor: Motor; alvo: Target | null }) {
+  const t = await getTranslations("app.motores");
+  const notice = motor === "hotel" ? t("missingHotel") : motor === "categorias-palavra" ? t("missingWord") : t("missing");
+  return (
+    <form method="get" className="oml-card" data-engine-form="">
+      <div className="cx-engine-fields">
+        {motor === "categorias-palavra" ? (
+          <label className="oml-lb">
+            <span>{t("keywordLabel")}</span>
+            <input className="oml-in" name="q" required maxLength={120} defaultValue={alvo?.keyword ?? ""} />
+          </label>
+        ) : null}
+        <label className="oml-lb">
+          <span>{t("linkLabel")}</span>
+          <input className="oml-in" name="link" type="url" required maxLength={2000} placeholder="https://www.google.com/maps/place/…" />
+          <span className={alvo ? "oml-hint oml-bad" : "oml-hint"}>{alvo ? notice : t("needLinkHint")}</span>
+        </label>
+      </div>
+      {motor === "hotel" ? <input type="hidden" name="hotel" value="1" /> : null}
+      {motor === "categorias-palavra" ? <input type="hidden" name="mode" value="keyword" /> : null}
+      {motor === "categorias-perfil" ? <input type="hidden" name="mode" value="profile" /> : null}
+      <button type="submit" className="oml-btn cx-engine-open">
+        {t("open")}
+      </button>
+    </form>
+  );
+}
+
+function Result({ motor, result }: { motor: Motor; result: unknown }) {
+  if (motor === "avaliacoes") return <ReviewsResultView r={result as ReviewsResult} />;
+  if (motor === "postagens") return <PostsResultView r={result as PostsResult} />;
+  if (motor === "hotel") return <HotelResultView r={result as HotelResult} />;
+  return <CategoriesResultView r={result as CategoriesResult} />;
+}
+
+export async function EngineScreen({ motor, alvo, doLink = false, withoutResult: withoutResultData }: { motor: Motor; alvo: Target | null; doLink?: boolean; withoutResult?: ReactNode }) {
+  const user = await requireUser();
+  const [t, ta, locale] = await Promise.all([getTranslations("app.motores"), getTranslations("app.alvo"), getLocale()]);
+  if (!targetMatches(motor, alvo)) {
+    const withoutResult = withoutResultData ?? null;
+    return (
+      <>
+        {alvo ? <ExtensionTarget alvo={alvo} doLink={doLink} custo={ta("cost", { n: engineCost(motor, alvo) })} /> : null}
+        <TargetForm motor={motor} alvo={alvo} />
+        {withoutResult}
+      </>
+    );
+  }
+  const cost = engineCost(motor, alvo);
+  const now = new Date();
+  const [entry, balance] = await Promise.all([
+    latestForTarget(user.accountId, motor, targetKey(motor, alvo), new Date(now.getTime() - CACHE_TTL_DAYS * DAY)),
+    balanceOf(user.accountId),
+  ]);
+  const ready = entry?.status === "pronta" ? entry : null;
+  const withoutResult = withoutResultData ?? null;
+  const params = targetParams(alvo);
+  return (
+    <>
+      <ExtensionTarget alvo={alvo} doLink={doLink}>
+        <div className="cx-engine" data-engine={motor}>
+          {motor === "avaliacoes" && !ready ? (
+            <div className="cx-engine-limit">
+              <span className="oml-s" id="motor-limite">
+                {t("limitLabel")}
+              </span>
+              <nav className="oml-seg" aria-labelledby="motor-limite">
+                {LIMITS.map((n) => (
+                  <a key={n} aria-current={reviewsLimit(alvo) === n ? "true" : undefined} href={`?${new URLSearchParams({ ...params, limit: String(n) })}`}>
+                    {n.toLocaleString(locale)}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          ) : null}
+          {ready ? (
+            <SavedAt
+              modelo={t.raw("saved") as string}
+              criadaEm={ready.createdAt.toISOString()}
+              ate={new Date(ready.createdAt.getTime() + CACHE_TTL_DAYS * DAY).toISOString()}
+            />
+          ) : (
+            <EnginePanel
+                motor={motor}
+                params={params}
+                custo={cost}
+                saldo={balance}
+                rodando={entry?.status === "rodando" ? entry.id : null}
+                texts={{
+                  run: t("run", { n: cost }),
+                  confirmTitle: t("confirmTitle", { n: cost }),
+                  confirmText: t.raw("confirmText") as string,
+                  confirm: t("confirm", { n: cost }),
+                  cancel: t("cancel"),
+                  running: t("running"),
+                  failed: t.raw("failed") as string,
+                  noCredits: t.raw("noCredits") as string,
+                  notConfigured: t("notConfigured"),
+                  badTarget: t("badTarget"),
+                  priceChanged: t("priceChanged"),
+                  retry: t("retry"),
+                  balance: t("balance", { balance }),
+                }}
+              />
+          )}
+        </div>
+      </ExtensionTarget>
+      {ready ? <Result motor={motor} result={ready.result} /> : withoutResult}
+    </>
+  );
+}

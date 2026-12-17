@@ -1,0 +1,150 @@
+:host {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2147483646;
+}
+
+.og-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 380px;
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  padding: 0 0 16px;
+  border: 1px solid #dde2e0;
+  border-radius: 16px;
+  background: #fefffa;
+  color: #092742;
+  font: 14px/1.45 Geist, Inter, system-ui, sans-serif;
+  box-shadow: -8px 0 24px rgba(9, 39, 66, 0.08);
+}
+
+.og-top {
+  padding: 14px 16px;
+  border-bottom: 1px solid #dde2e0;
+}
+
+.og-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.og-pin {
+  fill: #092742;
+}
+
+.og-empty {
+  fill: #fefffa;
+}
+
+.og-dot {
+  fill: #d1e231;
+}
+
+dl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f1f3ee;
+}
+
+dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+dt {
+  margin: 0;
+  color: #4c6074;
+  font-size: 13px;
+}
+
+dd {
+  margin: 0;
+  color: #092742;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.og-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+button,
+a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #b8c3c9;
+  border-radius: 10px;
+  background: #fefffa;
+  color: #092742;
+  font: 500 13px/1.2 Geist, Inter, system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+a:hover {
+  border-color: #7f8f9c;
+}
+
+button.og-first {
+  border-color: #d1e231;
+  background: #d1e231;
+}
+
+button.og-first:hover {
+  border-color: #bccd1c;
+  background: #bccd1c;
+}
+
+button.og-third {
+  justify-content: flex-start;
+  border-color: transparent;
+  background: transparent;
+  color: #33495e;
+}
+
+button.og-third:hover {
+  border-color: transparent;
+  background: #edf0ec;
+  color: #092742;
+}
+
+:focus-visible {
+  outline: 2px solid #092742;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none;
+  }
+}
+
+.og-panel dt,
+.og-panel dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

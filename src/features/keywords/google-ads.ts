@@ -1,0 +1,78 @@
+import { z } from "zod";
+
+import type { AdCompetition, TrendDirection, Serie12, YearTrend, MonthlyVolume } from "./types";
+
+const mesSchema = z.object({
+  year: z.number().int(),
+  month: z.number().int().min(1).max(12),
+  search_volume: z.number().nullable(),
+});
+
+const itemSchema = z.object({
+  keyword: z.string().trim().min(1),
+  search_volume: z.number().nullable().optional(),
+  competition: z.string().nullable().optional(),
+  monthly_searches: z.array(mesSchema).nullable().optional(),
+});
+
+export type GoogleAdsMetric = {
+  readonly keyword: string;
+  readonly volume: MonthlyVolume;
+  readonly concorrencia: AdCompetition;
+  readonly tendencia: YearTrend;
+};
+
+const COMPETITION: Record<string, AdCompetition> = {
+  LOW: "baixa",
+  MEDIUM: "media",
+  HIGH: "alta",
+};
+
+function volumeDe(value: number | null | undefined): MonthlyVolume {
+  if (value == null || !Number.isInteger(value) || value <= 0) return { tipo: "pouca_busca" };
+  return { tipo: "numero", valor: value };
+}
+
+function competitionOf(value: string | null | undefined): AdCompetition {
+  if (!value) return "sem_dado";
+  return COMPETITION[value] ?? "sem_dado";
+}
+
+function isSerie12(values: readonly number[]): values is Serie12 {
+  return values.length === 12;
+}
+
+const media3 = (a: number, b: number, c: number) => (a + b + c) / 3;
+
+export function measureTrend(months: Serie12): { heading: TrendDirection; variationPct: number | null } {
+  const start = media3(months[0], months[1], months[2]);
+  const end = media3(months[9], months[10], months[11]);
+  if (start === 0) return { heading: end > 0 ? "sobe" : "estavel", variationPct: null };
+  const variationPct = Math.round(((end - start) / start) * 100);
+  const ratio = end / start;
+  return { heading: ratio > 1.1 ? "sobe" : ratio < 0.9 ? "cai" : "estavel", variationPct };
+}
+
+function trendOf(months: z.infer<typeof mesSchema>[] | null | undefined): YearTrend {
+  if (!months) return { tipo: "sem_tendencia" };
+  const sorted = [...months].sort((a, b) => a.year - b.year || a.month - b.month);
+  const values: number[] = [];
+  for (const mes of sorted) {
+    if (mes.search_volume == null || !Number.isFinite(mes.search_volume)) return { tipo: "sem_tendencia" };
+    values.push(mes.search_volume);
+  }
+  if (!isSerie12(values) || values.every((value) => value === 0)) return { tipo: "sem_tendencia" };
+  const peak = values.indexOf(Math.max(...values));
+  return { tipo: "serie", meses: values, ...measureTrend(values), peakMonth: sorted[peak]?.month ?? 1 };
+}
+
+export function readGoogleAdsResult(raw: unknown): readonly GoogleAdsMetric[] {
+  const list = z.array(itemSchema).safeParse(raw);
+  if (!list.success) return [];
+  return list.data.map((item) => ({
+    keyword: item.keyword,
+    volume: volumeDe(item.search_volume),
+    concorrencia: competitionOf(item.competition),
+    tendencia: trendOf(item.monthly_searches),
+  }));
+}

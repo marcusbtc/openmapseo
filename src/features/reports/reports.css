@@ -1,0 +1,72 @@
+.oml-page .cx-report-font { overflow-wrap: anywhere; }
+
+.oml-page .cx-report-text { gap: var(--space-1); flex: 1 1 220px; }
+.oml-page .cx-report-list { margin: 0; padding: 0; list-style: none; }
+.oml-page .cx-report-state { flex: none; }
+.oml-page .cx-report-strong { font-weight: 500; color: var(--oml-ink); }
+
+.oml-page .cx-report-value[data-empty] { color: var(--oml-t3); }
+.oml-page .cx-report-value[data-text] { font-size: 17px; }
+
+.oml-page .cx-report-badge { align-self: flex-start; font-weight: 500; }
+.oml-page .cx-report-loose { align-self: flex-start; }
+
+.oml-page table.oml-t tr:last-child td { border-bottom: 0; }
+
+.oml-page .cx-report-form-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
+.oml-page fieldset.oml-lb > legend { padding: 0; margin-bottom: var(--space-1-5); }
+.oml-page .cx-report-form-two:has(.cx-report-options) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.oml-page .cx-report-options { width: max-content; max-width: 100%; }
+.oml-page .cx-report-option { position: relative; display: inline-flex; }
+.oml-page .cx-report-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.oml-page .cx-report-option span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-3-5); border-radius: var(--radius-sm); font-size: var(--text-base); font-weight: 400; color: var(--oml-t2); }
+.oml-page .cx-report-option input:checked + span { background: var(--oml-card); color: var(--oml-ink); font-weight: 500; }
+.oml-page .cx-report-option input:focus-visible + span { outline: 2px solid var(--oml-ink); outline-offset: 2px; }
+.oml-page .cx-report-mark { display: flex; align-items: flex-start; gap: var(--space-2-5); font-size: var(--text-base); color: var(--oml-ink); cursor: pointer; }
+.oml-page .cx-report-mark input { width: 18px; height: 18px; margin: var(--space-0-5) 0 0; flex: none; accent-color: var(--oml-ink); }
+.oml-page .cx-report-error { font-weight: 500; }
+.oml-page .cx-report-done { border-color: var(--oml-ok); }
+.oml-page .cx-report-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--oml-ok); flex: none; }
+.oml-page .cx-report-reply { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.oml-page .cx-audit-run { gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+.oml-page .cx-audit-blocked { flex-direction: column; }
+.oml-page .cx-audit-blocked p { margin: 0; font-weight: 400; color: var(--oml-ink); }
+
+.oml-page .cx-console-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-1-5);
+  align-items: end;
+  height: 180px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.oml-page .cx-console-bars > li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-1-5); height: 100%; min-width: 0; }
+.oml-page .cx-console-bar { display: block; width: 100%; max-width: 40px; border-radius: var(--radius-xs) var(--radius-xs) 2px 2px; background: var(--oml-accent); }
+.oml-page .cx-console-date { font-size: var(--text-xs); white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
+
+.oml-page .cx-report-clients { display: flex; flex-direction: column; gap: var(--space-3); }
+.oml-page .cx-report-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); margin: 0; }
+.oml-page .cx-report-stats > div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.oml-page .cx-report-stats dd { margin: 0; }
+.oml-page .cx-report-parts { display: flex; flex-direction: column; gap: var(--space-2); max-width: 90ch; margin: 0; padding-left: var(--space-4-5); list-style: disc; font-size: var(--text-base); color: var(--oml-t2); }
+.oml-page .cx-report-last { display: flex; flex-direction: column; gap: var(--space-2); }
+.oml-page .cx-report-schedule-form { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.oml-page .cx-position-row { display: block; color: var(--oml-ink); }
+.oml-page .cx-position-page { max-width: 24ch; overflow-wrap: anywhere; }
+.oml-page .cx-position-short { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .oml-page .cx-report-stats { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: var(--space-1); }
+  .oml-page .cx-report-stats > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--oml-line); }
+  .oml-page .cx-report-stats > div:first-child { border-top: 0; }
+  .oml-page .cx-report-stats .cx-report-stat { grid-column: 2; grid-row: 1 / span 2; }
+  .oml-page .cx-report-option span { min-height: 44px; }
+  .oml-page .cx-report-mark { padding: var(--space-3) 0; }
+  .oml-page .cx-report-parts { gap: 0; }
+  .oml-page .cx-report-parts a { display: inline-flex; align-items: center; min-height: 44px; }
+  .oml-page a.cx-report-state { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc(-1 * var(--space-3)); }
+}

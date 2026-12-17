@@ -1,0 +1,140 @@
+import "server-only";
+
+import { quote, listPrice } from "@/features/gbp/prices";
+import { spendCredits } from "@/features/gbp/record";
+import { anthropicFromEnv, askAnthropic, type AnthropicAnswer, type AnthropicConfig } from "@/platform/ai/anthropic";
+import { db } from "@/platform/db/db";
+import { originalReviewText } from "@/platform/google-business/review-text";
+
+import { cleanDraft, draftPrompt, DRAFT_MAX_TOKENS } from "./ai-draft";
+import { refundDraft } from "./draft-charge";
+import { locationsOf, type InboxProfile } from "./inbox";
+import { CLAIM_MS, releaseStale } from "./inbox-store";
+import { BULK_DRAFT_MAX } from "./limits";
+import { draftText, type Stars } from "./machine";
+
+export { BULK_DRAFT_MAX };
+
+export const BULK_DRAFT_ITEM = "rascunhoIaNossa" as const;
+const PARALLEL = 4;
+
+export type DraftDeps = {
+  config: AnthropicConfig | null;
+  ask: (config: AnthropicConfig, request: { system: string; user: string; maxTokens: number }) => Promise<AnthropicAnswer>;
+  now: () => Date;
+};
+
+export const realDraftDeps = (): DraftDeps => ({ config: anthropicFromEnv(), ask: (config, request) => askAnthropic(config, request), now: () => new Date() });
+
+export function bulkDraftPrice(): number {
+  return listPrice(BULK_DRAFT_ITEM);
+}
+
+export function bulkDraftCost(count: number, aiOn: boolean): number {
+  return aiOn && count > 0 ? quote(BULK_DRAFT_ITEM, count) : 0;
+}
+
+export type DraftItemResult = { id: string; status: "drafted" | "skipped" | "failed"; text: string | null; charged: number; code: string | null };
+
+export type BulkDraftResult = { ok: true; results: DraftItemResult[]; drafted: number; failed: number; skipped: number; charged: number; refunded: number } | { ok: false; codigo: "vazio" | "muitos" | "confirmar" };
+
+async function inPool<T, R>(items: readonly T[], size: number, run: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await run(items[index]!);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker));
+  return results;
+}
+
+function starsOf(value: number): Stars {
+  return value <= 1 ? 1 : value >= 5 ? 5 : (value as Stars);
+}
+
+type Row = { id: string; reviewName: string; location: string; author: string; stars: number; text: string };
+
+async function claim(accountId: string, row: Row, now: Date): Promise<boolean> {
+  const done = await db.profileReview.updateMany({
+    where: { id: row.id, accountId, state: "none", googleReply: null },
+    data: { state: "drafting", claimedUntil: new Date(now.getTime() + CLAIM_MS), errorCode: null, errorText: null },
+  });
+  return done.count === 1;
+}
+
+async function release(row: Row): Promise<void> {
+  await db.profileReview.updateMany({ where: { id: row.id, state: "drafting" }, data: { state: "none", claimedUntil: null } });
+}
+
+async function settle(row: Row, text: string, charged: number): Promise<boolean> {
+  const done = await db.profileReview.updateMany({ where: { id: row.id, state: "drafting" }, data: { state: "awaiting", draft: text, draftCredits: charged, claimedUntil: null } });
+  return done.count === 1;
+}
+
+async function draftOne(accountId: string, row: Row, business: string, language: string, key: string, deps: DraftDeps): Promise<DraftItemResult & { refunded: number }> {
+  const base = { id: row.reviewName, text: null, charged: 0, refunded: 0 };
+  if (!(await claim(accountId, row, deps.now()))) return { ...base, status: "skipped", code: "fase" };
+  if (!deps.config) {
+    const text = draftText({ autor: row.author, estrelas: starsOf(row.stars) }, language);
+    if (!(await settle(row, text, 0))) return { ...base, status: "skipped", code: "fase" };
+    return { ...base, status: "drafted", text, code: null };
+  }
+  const reference = `review-bulk:${key.slice(0, 64)}:${row.id}`;
+  const spent = await spendCredits(accountId, BULK_DRAFT_ITEM, 1, reference, { source: "real" });
+  if (!spent.ok) {
+    await release(row);
+    return { ...base, status: "failed", code: "saldo" };
+  }
+  if (spent.charged === 0 && quote(BULK_DRAFT_ITEM, 1) > 0) {
+    await release(row);
+    return { ...base, status: "skipped", code: "repetida" };
+  }
+  const prompt = draftPrompt({ business, author: row.author, stars: starsOf(row.stars), text: originalReviewText(row.text), language });
+  let answer: AnthropicAnswer;
+  try {
+    answer = await deps.ask(deps.config, { ...prompt, maxTokens: DRAFT_MAX_TOKENS });
+  } catch {
+    answer = { ok: false, failure: "unavailable", detail: "error" };
+  }
+  const text = answer.ok ? cleanDraft(answer.text) : null;
+  if (!text || !(await settle(row, text, spent.charged))) {
+    await refundDraft(accountId, spent.charged, reference);
+    await release(row);
+    return { ...base, status: "failed", code: "ia", refunded: spent.charged };
+  }
+  return { ...base, status: "drafted", text, charged: spent.charged, code: null };
+}
+
+export type BulkDraftRequest = { names: readonly string[]; language: string; expectedCredits?: number | null };
+
+export async function draftMany(accountId: string, profiles: readonly InboxProfile[], request: BulkDraftRequest, key: string, deps: DraftDeps = realDraftDeps()): Promise<BulkDraftResult> {
+  const names = [...new Set(request.names.filter((name) => typeof name === "string" && name.length > 0 && name.length <= 300))];
+  if (!names.length) return { ok: false, codigo: "vazio" };
+  if (names.length > BULK_DRAFT_MAX) return { ok: false, codigo: "muitos" };
+  if (typeof request.expectedCredits === "number" && request.expectedCredits !== bulkDraftCost(names.length, Boolean(deps.config))) return { ok: false, codigo: "confirmar" };
+  await releaseStale(accountId, deps.now());
+  const rows = await db.profileReview.findMany({
+    where: { accountId, reviewName: { in: names }, location: { in: locationsOf(profiles, { profileId: null }) } },
+    select: { id: true, reviewName: true, location: true, author: true, stars: true, text: true },
+  });
+  const byName = new Map(rows.map((row) => [row.reviewName, row]));
+  const businessOf = (location: string) => profiles.find((profile) => profile.location === location)?.name ?? "";
+  const results = await inPool(names, PARALLEL, async (name): Promise<DraftItemResult & { refunded: number }> => {
+    const row = byName.get(name);
+    if (!row) return { id: name, status: "skipped", text: null, charged: 0, code: "nao_encontrada", refunded: 0 };
+    return draftOne(accountId, row, businessOf(row.location), request.language, key, deps);
+  });
+  return {
+    ok: true,
+    results: results.map(({ refunded: _refunded, ...item }) => item),
+    drafted: results.filter((item) => item.status === "drafted").length,
+    failed: results.filter((item) => item.status === "failed").length,
+    skipped: results.filter((item) => item.status === "skipped").length,
+    charged: results.reduce((sum, item) => sum + item.charged, 0),
+    refunded: results.reduce((sum, item) => sum + item.refunded, 0),
+  };
+}

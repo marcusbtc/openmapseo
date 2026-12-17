@@ -1,0 +1,55 @@
+import { after } from "next/server";
+import Stripe from "stripe";
+
+import { sendPurchaseReceipt } from "@/features/billing/receipt-delivery";
+import { receiveWebhook } from "@/features/billing/stripe/credit";
+import { feePercent } from "@/features/billing/stripe/fee";
+import { stripeKeyFromEnv } from "@/features/billing/stripe/key";
+import { handleStripeEvent } from "@/features/billing/stripe/offer-events";
+import { purchaseIdsOfPayment, readCharge, readPaidInvoice, readSubscriptionState, stripeFromEnv } from "@/features/billing/stripe/offer-stripe";
+import { prismaReversalStore } from "@/features/billing/stripe/reversal-store";
+import { prismaCreditStore } from "@/features/billing/stripe/store";
+import { prismaSubscriptionStore } from "@/features/billing/stripe/subscription-store";
+import { db } from "@/platform/db/db";
+
+export const dynamic = "force-dynamic";
+
+function client(): Stripe {
+  const stripe = stripeFromEnv();
+  if (!stripe) throw new Error("missing Stripe key");
+  return stripe;
+}
+
+export async function POST(request: Request) {
+  const body = await request.text();
+  const signature = request.headers.get("stripe-signature");
+  const className = stripeKeyFromEnv();
+  const result = await receiveWebhook({
+    live: className.tipo === "pronta" ? className.modo === "live" : null,
+    corpo: body,
+    assinatura: signature,
+    segredo: process.env.STRIPE_WEBHOOK_SECRET,
+    verificar(payload, header, secret) {
+      return Stripe.webhooks.constructEvent(payload, header, secret);
+    },
+    creditar: (event) =>
+      handleStripeEvent(
+        {
+          store: prismaCreditStore(db),
+          subscriptions: prismaSubscriptionStore(db),
+          session: (sessionId) => client().checkout.sessions.retrieve(sessionId, { expand: ["line_items.data.price.product"] }),
+          invoice: (invoiceId) => readPaidInvoice(client(), invoiceId),
+          subscription: (subscriptionId) => readSubscriptionState(client(), subscriptionId),
+          percent: feePercent(),
+          onCredited: (purchase) => after(() => sendPurchaseReceipt(purchase)),
+          reversals: {
+            store: prismaReversalStore(db),
+            charge: (chargeId) => readCharge(client(), chargeId),
+            purchaseIds: (paymentIntentId) => purchaseIdsOfPayment(client(), paymentIntentId),
+          },
+        },
+        event,
+      ),
+  });
+  return Response.json(result.corpo, { status: result.status });
+}

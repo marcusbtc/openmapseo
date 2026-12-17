@@ -1,0 +1,73 @@
+import "server-only";
+
+import { fetchPage } from "@/features/site-audit/fetch-page";
+import { callDataForSeo } from "@/platform/dataforseo/client";
+import { db } from "@/platform/db/db";
+import { microUsd } from "@/features/gbp/money";
+import { spendCredits } from "@/features/gbp/record";
+import { dataForSeoCredentials } from "@/features/engines/store";
+
+import { readLivePreAnalysis, type DepsPreReal, type LivePreAnalysisResult } from "./real";
+import type { Request } from "./types";
+
+function storeDeps(accountId: string): DepsPreReal {
+  return {
+    credentials: () => dataForSeoCredentials() !== null,
+    async saldo(account) {
+      const s = await db.creditBalance.findUnique({ where: { accountId: account } });
+      return s?.balance ?? 0;
+    },
+    async alreadyCharged(account, reference) {
+      const m = await db.creditMovement.findUnique({ where: { accountId_reference: { accountId: account, reference } }, select: { id: true } });
+      return m !== null;
+    },
+    async chamar(endpoint, body) {
+      const cred = dataForSeoCredentials();
+      if (!cred) return { ok: false, corpo: null, erro: "DataForSEO not configured" };
+      const get = body === undefined;
+      const r = await callDataForSeo(
+        { endpoint, body, quotedCostMicroUsd: microUsd(0), metodo: get ? "GET" : "POST" },
+        { fetch, login: cred.login, password: cred.senha },
+      );
+      if (!get || r.registro.costMicroUsd > 0) {
+        await db.providerCall.create({
+          data: {
+            accountId,
+            provider: "dataforseo",
+            endpoint: endpoint.split("/task_get/")[0],
+            costMicroUsd: r.registro.costMicroUsd,
+            credits: 0,
+            httpStatus: r.registro.statusHttp,
+            taskId: r.registro.taskId,
+            error: r.registro.error,
+          },
+        });
+      }
+      return { ok: r.registro.ok, corpo: r.body, erro: r.registro.error };
+    },
+    async readSite(url) {
+      const page = await fetchPage(url);
+      return page.status >= 200 && page.status < 300 ? page.html : null;
+    },
+    agora: () => Date.now(),
+    wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    async debitar(account, request, reference) {
+      const item = request.profundidade === "rapida" ? "preAnaliseRapida" : "preAnaliseCompleta";
+      const r = await spendCredits(account, item, 1, reference, { source: "real" });
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+    },
+  };
+}
+
+export async function readAccountPreAnalysis(accountId: string, request: Request, key: string, language: string): Promise<LivePreAnalysisResult> {
+  return readLivePreAnalysis({ accountId, pedido: request, chave: key, language }, storeDeps(accountId));
+}
+
+export async function primaryPlaceId(accountId: string): Promise<string | null> {
+  const profile = await db.googleProfile.findFirst({
+    where: { accountId, active: true },
+    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    select: { placeId: true },
+  });
+  return profile?.placeId ?? null;
+}

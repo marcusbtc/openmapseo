@@ -1,0 +1,40 @@
+.ob-screen { position: relative; z-index: 1; min-height: 100svh; gap: 0; max-width: none; }
+.ob-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-4-5) clamp(var(--space-4), 4vw, var(--space-7)); }
+.ob-body { width: 100%; max-width: 960px; margin: 0 auto; padding: var(--space-2) var(--space-4) var(--space-8); display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+.ob-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ob-steps li { display: flex; }
+.ob-step-done { align-items: center; gap: var(--space-1-5); font-size: var(--text-base); font-weight: 500; color: var(--oml-ok); padding: var(--space-1-5) 0; }
+.ob-steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: 36px;
+  padding: var(--space-1-5) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--text-base);
+  color: var(--oml-t2);
+  text-decoration: none;
+}
+.ob-steps a:hover { background: var(--oml-washed); color: var(--oml-ink); }
+.ob-steps a[data-done] { color: var(--oml-ok); }
+.ob-steps a[aria-current="step"] { background: var(--color-ghost); border-color: var(--color-accent); color: var(--color-navy); font-weight: 500; }
+.ob-steps a:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
+.ob-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 11px; border: 1px solid var(--oml-line-2); font-size: var(--text-xs); }
+.ob-steps a[aria-current="step"] .ob-num { border-color: var(--color-accent); }
+
+.ob-head { display: flex; align-items: center; gap: var(--space-4-5); }
+.ob-head-text { gap: var(--space-1-5); }
+.ob-head .ob-lede { max-width: 640px; }
+
+.ob-summary { list-style: none; margin: 0; padding: var(--space-2) var(--space-5); gap: 0; }
+.ob-summary-name { font-weight: 500; }
+.ob-summary-missing { flex: 1 1 200px; }
+.ob-summary a:not([class]) { font-size: var(--text-base); }
+
+.ob-footer { display: flex; justify-content: flex-end; padding-top: var(--space-4-5); border-top: 1px solid var(--oml-line); }
+
+@media (max-width: 560px) {
+  .ob-head { align-items: flex-start; }
+}

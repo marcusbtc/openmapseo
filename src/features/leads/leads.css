@@ -1,0 +1,47 @@
+.cx-leads { display: flex; flex-direction: column; gap: var(--space-4); max-width: 1240px; }
+.cx-leads-top {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(260px, 4fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.cx-leads-top > :only-child { grid-column: 1 / -1; }
+
+.cx-leads-form { gap: var(--space-4); }
+.cx-leads-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) minmax(90px, 1fr);
+  gap: var(--space-3);
+}
+.cx-leads-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cx-leads-actions { flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.cx-leads-cost { font-variant-numeric: tabular-nums; }
+
+.cx-leads-history { gap: var(--space-3); }
+.cx-leads-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.cx-leads-list li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); padding-bottom: var(--space-2); border-bottom: 1px solid var(--oml-line); }
+.cx-leads-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cx-leads-open { margin-left: calc(-1 * var(--space-2)); }
+
+.cx-leads-result { gap: var(--space-4); }
+.cx-leads-result:focus { outline: none; }
+.cx-leads-result:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cx-leads-result-header { justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-3); }
+
+.cx-leads-table td { vertical-align: top; }
+.cx-leads-table td .cx-leads-detail { display: block; margin-top: var(--space-1); }
+.cx-leads-table td:last-child { text-align: right; }
+.cx-leads-name { color: var(--oml-ink); font-weight: 500; text-decoration: none; }
+.cx-leads-name:hover { text-decoration: underline; }
+.cx-leads-contact { display: block; overflow-wrap: anywhere; }
+a.cx-leads-contact { text-decoration: none; }
+a.cx-leads-contact:hover { text-decoration: underline; }
+
+@media (max-width: 1000px) {
+  .cx-leads-top { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .cx-leads-fields { grid-template-columns: 1fr 1fr; }
+  .cx-leads-field--term { grid-column: 1 / -1; }
+}
+.cx-leads-rating { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }

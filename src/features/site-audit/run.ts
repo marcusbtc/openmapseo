@@ -1,0 +1,83 @@
+import "server-only";
+
+import { readOffers } from "@/features/offers/store";
+import { prisma } from "@/platform/db/prisma";
+import { pagesWithImpressions } from "@/platform/google-business/search-console";
+import { limitExceeded } from "@/platform/rate-limit";
+
+import { audit, homeUnread, resultOf, type AuditResult } from "./analyze";
+import { pageReader } from "./fetch-page";
+import { allowedUrl } from "./network";
+import { readSite, type UnreadReason } from "./read-site";
+import { measureSpeed } from "./speed";
+
+const HISTORY = 12;
+
+export type LatestAudit = { em: Date; result: AuditResult; anterior: number | null };
+
+export async function latestAudit(accountId: string, profileId: string): Promise<LatestAudit | null> {
+  const rows = await prisma.siteAudit.findMany({
+    where: { accountId, profileId },
+    orderBy: { createdAt: "desc" },
+    take: HISTORY,
+    select: { createdAt: true, result: true, score: true },
+  });
+  const usable = rows.flatMap((row) => {
+    const result = resultOf(row.result);
+    return result && !homeUnread(result) ? [{ em: row.createdAt, result, score: row.score }] : [];
+  });
+  if (!usable[0]) return null;
+  return { em: usable[0].em, result: usable[0].result, anterior: usable[1]?.score ?? null };
+}
+
+const AUDIT_WAIT_MS = 2 * 60_000;
+
+export async function runLimitedAudit(accountId: string, profileId?: string): Promise<{ ok: true; result: AuditResult } | { ok: false; erro: AuditFailure | "espera" }> {
+  if (limitExceeded("auditoria-site", profileId ? `${accountId}:${profileId}` : accountId, 1, AUDIT_WAIT_MS)) return { ok: false, erro: "espera" };
+  return runAudit(accountId, profileId);
+}
+
+export type AuditFailure = "sem_perfil" | "sem_site" | "endereco" | UnreadReason;
+
+export async function runAudit(accountId: string, profileId?: string): Promise<{ ok: true; result: AuditResult } | { ok: false; erro: AuditFailure }> {
+  const profile = await prisma.googleProfile.findFirst({
+    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
+    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    select: { id: true, name: true, phone: true, address: true, city: true, site: true, placeId: true, cid: true },
+  });
+  if (!profile) return { ok: false, erro: "sem_perfil" };
+  if (!profile.site?.trim()) return { ok: false, erro: "sem_site" };
+  const url = allowedUrl(profile.site);
+  if (!url) return { ok: false, erro: "endereco" };
+
+  const speedPage = measureSpeed(url.toString());
+  const indexedPages = pagesWithImpressions(accountId, profile.site);
+  const offersPage = readOffers(accountId).catch(() => null);
+
+  const reading = await readSite(url.toString(), pageReader());
+  if (!reading.ok) {
+    void Promise.allSettled([speedPage, indexedPages, offersPage]);
+    return { ok: false, erro: reading.reason };
+  }
+  const { initial, pages } = reading;
+
+  const [psi, indexed, offers] = await Promise.all([speedPage, indexedPages, offersPage]);
+  const services = offers?.ok ? offers.offers.services.map((s) => s.name) : [];
+
+  const result = audit({
+    site: initial.url,
+    perfil: { nome: profile.name, telefone: profile.phone, endereco: profile.address, cidade: profile.city, placeId: profile.placeId, cid: profile.cid },
+    servicos: services,
+    paginas: pages.map(({ url: address, status, html, ms }) => ({ url: address, status, html, ms })),
+    velocidade: psi ?? { source: "tempo", ms: initial.ms },
+    indexadas: indexed,
+  });
+
+  await prisma.siteAudit.create({
+    data: { accountId, profileId: profile.id, site: result.site, score: result.score, result: JSON.parse(JSON.stringify(result)) },
+  });
+  const oldItems = await prisma.siteAudit.findMany({ where: { accountId, profileId: profile.id }, orderBy: { createdAt: "desc" }, skip: HISTORY, select: { id: true } });
+  if (oldItems.length) await prisma.siteAudit.deleteMany({ where: { id: { in: oldItems.map((v) => v.id) } } });
+
+  return { ok: true, result };
+}

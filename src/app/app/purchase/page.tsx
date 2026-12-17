@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { screenTitle } from "@/demo/health";
+import { discountNoteText } from "@/features/billing/discount-note";
+import { PAY_AS_YOU_GO } from "@/features/billing/offer";
+import { payAction } from "@/features/billing/pricing-actions";
+import { purchaseReturnQuery, purchaseView, readSessionId, readStartedAt } from "@/features/billing/purchase";
+import { OffersScreen, PurchaseScreen } from "@/features/billing/purchase-screen";
+import { feePercent } from "@/features/billing/stripe/fee";
+import { stripeKeyFromEnv } from "@/features/billing/stripe/key";
+import { usd } from "@/features/billing/usd";
+import { creditedForSession, currentSubscription } from "@/features/billing/stripe/subscription-store";
+import { SubscriptionStatus } from "@/features/billing/subscription-status";
+import { userHasPermission } from "@/features/team/scope";
+import { requireUser } from "@/platform/auth/session";
+import { db } from "@/platform/db/db";
+
+import "@/features/billing/purchase.css";
+
+export const dynamic = "force-dynamic";
+
+type Search = Record<string, string | string[] | undefined>;
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+
+const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+function offersNotice(query: Search, t: Translate, offer: Translate, locale: string, subscribed: boolean): string | null {
+  if (one(query.canceled)) return t("canceled");
+  const error = one(query.erro);
+  if (!error) return null;
+  if (error === "assinatura") return offer("subscribedError");
+  if (error === "valor") return offer("amountError", { min: usd(PAY_AS_YOU_GO.minUsd * 100, locale), max: usd(PAY_AS_YOU_GO.maxUsd * 100, locale) });
+  if (error === "papel") return t("roleError");
+  return subscribed ? offer("portalError") : t("failed");
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("app.titles");
+  return { title: { absolute: screenTitle(t("purchase")) }, robots: { index: false, follow: false } };
+}
+
+export default async function PurchasePage({ searchParams }: { searchParams: Promise<Search> }) {
+  const user = await requireUser();
+  const [query, t, offerT, locale, discountNote] = await Promise.all([searchParams, getTranslations("app.purchase"), getTranslations("offer"), getLocale(), discountNoteText()]);
+  const sessionId = readSessionId(query.session);
+  const startedAt = readStartedAt(query.at);
+  const [credited, balance, profiles, subscription, manages] = await Promise.all([
+    sessionId ? creditedForSession(db, sessionId) : null,
+    db.creditBalance.findUnique({ where: { accountId: user.accountId }, select: { balance: true } }),
+    db.googleProfile.count({ where: { accountId: user.accountId, active: true } }),
+    currentSubscription(db, user.accountId),
+    userHasPermission(user.id, "gerirConta"),
+  ]);
+  const view = purchaseView({
+    sessionId,
+    accountId: user.accountId,
+    credited,
+    balance: balance?.balance ?? 0,
+    startedAt,
+    now: new Date().getTime(),
+  });
+  const translate = t as unknown as Translate;
+  const offer = offerT as unknown as Translate;
+  const plan = subscription ? <SubscriptionStatus t={offer} locale={locale} subscription={subscription} look="app" canManage={manages} /> : null;
+  if (view.state === "missing") {
+    return (
+      <OffersScreen
+        t={translate}
+        offerT={offer}
+        locale={locale}
+        balance={balance?.balance ?? 0}
+        feePercent={feePercent()}
+        canPay={stripeKeyFromEnv().tipo === "pronta"}
+        notice={offersNotice(query, translate, offer, locale, Boolean(plan))}
+        plan={plan}
+        payAction={payAction}
+      />
+    );
+  }
+  const refreshHref = `/app/purchase?${purchaseReturnQuery(sessionId ?? "", startedAt)}`;
+  return <PurchaseScreen view={view} t={translate} refreshHref={refreshHref} firstRun={profiles === 0} discountNote={discountNote} plan={plan} />;
+}
