@@ -8,7 +8,7 @@ import { cronHandler } from "@/platform/cron/route-handler";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-const handler = cronHandler(async () => {
+const handler = cronHandler("scheduled-runs", async () => {
   const [campaigns, health, aiVisibility, unusedOAuthClients, reviews] = await Promise.all([runCampaigns(), runTrackings(), runDueAiSchedules(), deleteUnusedClients(), runReviewAutoSync()]);
   return { campaigns, health, aiVisibility, unusedOAuthClients, reviews };
 });

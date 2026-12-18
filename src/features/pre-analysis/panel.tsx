@@ -69,6 +69,7 @@ export function PreAnalysisPanel({
   const [hidden, setHidden] = useState(false);
   const [vista, setVista] = useState<Vista | null>(null);
   const [pdfBase64, setPdfBase64] = useState<string | null>(null);
+  const [snapshotId, setSnapshotId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -92,6 +93,7 @@ export function PreAnalysisPanel({
       }
       setVista(result.vista);
       setPdfBase64(result.pdfBase64);
+      setSnapshotId(result.snapshotId ?? null);
       if (!result.vista.sampleNotice) router.refresh();
     });
   }
@@ -272,7 +274,7 @@ export function PreAnalysisPanel({
         ) : null}
       </div>
 
-      {vista && pdfBase64 ? <PreAnalysisResult ref={resultRef} vista={vista} t={t} titleIdValue={titleIdValue} download={() => downloadPdf(pdfBase64, vista.fileName)} /> : null}
+      {vista && pdfBase64 ? <PreAnalysisResult ref={resultRef} vista={vista} t={t} titleIdValue={titleIdValue} download={() => downloadPdf(pdfBase64, vista.fileName)} proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null} /> : null}
     </div>
   );
 }

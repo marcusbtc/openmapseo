@@ -1,0 +1,12 @@
+.rg { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.rg-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); }
+.rg-field { display: flex; flex-direction: column; gap: var(--space-1-5); min-inline-size: 0; }
+.rg-label { font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
+.rg-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-tile); background: var(--color-accent-soft); color: var(--color-ink); font-size: var(--text-lg); overflow-wrap: anywhere; }
+.rg-result[data-review-goal-result="error"] { background: var(--color-notice-soft); }
+.rg-number { font-size: var(--text-title-small); line-height: 1; }
+.rg-rivals { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
+.rg-heading { margin: 0; font-size: var(--text-lg); color: var(--color-ink); }
+.rg-link { color: var(--color-ink); text-decoration: underline; }
+.tool-card { max-inline-size: 48rem; }
+.tool-text { gap: var(--space-3); max-inline-size: 48rem; }

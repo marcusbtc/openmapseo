@@ -2,7 +2,7 @@ services:
   prepare:
     image: ${COMPOSE_PROJECT_NAME:-openmapseo}-sistema
     pull_policy: never
-    command: ["sh", "-c", "sh docker/segredos.sh && node scripts/db.mjs --no-generate"]
+    command: ["sh", "-c", "sh docker/segredos.sh && node scripts/db.mjs --no-generate || { node scripts/report-failure.mjs prepare 'Schema push failed during deploy. The new app runs on the previous database schema.'; exit 1; }"]
     env_file:
       - path: .env
         required: false
@@ -32,6 +32,7 @@ services:
     depends_on:
       prepare:
         condition: service_completed_successfully
+        required: false
     healthcheck:
       start_period: 60s
       start_interval: 1s

@@ -134,7 +134,7 @@ export function featureNumbers(slug: FeatureSlug): Record<string, number> | null
     };
   }
   if (slug === "review-inbox") return { draft: listPrice("rascunhoIaNossa"), drafts: BULK_DRAFT_MAX, publish: PUBLISH_PER_RUN };
-  if (slug === "posts") return { draft: listPrice("rascunhoIaNossa"), month: FILL_MONTH_MAX, profiles: PROFILES_PER_POST, attempts: MAX_ATTEMPTS };
+  if (slug === "posts") return { draft: listPrice("rascunhoIaNossa"), month: FILL_MONTH_MAX, profiles: PROFILES_PER_POST, attempts: MAX_ATTEMPTS, image: listPrice("postImage") };
   if (slug === "mcp" || slug === "reports" || slug === "alerts") return {};
   return null;
 }

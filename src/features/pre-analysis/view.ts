@@ -26,7 +26,7 @@ export type Vista = {
 };
 
 export type GenerationResult =
-  | { ok: true; vista: Vista; pdfBase64: string }
+  | { ok: true; vista: Vista; pdfBase64: string; snapshotId?: string }
   | { ok: false; mensagem: string };
 
 function screenRating(rating: number | null, copy: PreAnalysisCopy): string {

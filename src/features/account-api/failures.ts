@@ -88,6 +88,7 @@ const MORE_KNOWN: Record<string, Known> = {
   bug_curto: invalid("what_happened needs at least 10 characters."),
   bug_longo: invalid("A field is too long."),
   bug_invalido: invalid("The bug report is not valid."),
+  webhook_teste_limite: { status: 429, code: "rate_limited", message: "Limit of 10 tests per destination an hour. Try again later.", retryAfter: () => 3600 },
   bug_limite: { status: 429, code: "rate_limited", message: "Limit of 5 bug reports per hour. Try again later.", retryAfter: () => 3600 },
   bug_semEmail: EMAIL_OFF,
   bug_semDestino: { status: 503, code: "not_configured", message: "This server has no administrator address for bug reports." },

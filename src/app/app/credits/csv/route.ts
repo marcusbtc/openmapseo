@@ -17,8 +17,9 @@ export async function GET(req: Request) {
     scope.accountId,
     { type: filter.type, month: filter.month, timeZone: filter.timeZone },
     {
-      header: { date: t("colDate"), type: t("colType"), what: t("colWhat"), profile: t("colProfile"), credits: t("colCredits"), balanceAfter: t("colBalance") },
+      header: { date: t("colDate"), type: t("colType"), what: t("colWhat"), profile: t("colProfile"), credits: t("colCredits"), balanceAfter: t("colBalance"), typeCode: t("colTypeCode") },
       label: (key) => t(`item.${key}`),
+      type: (type) => t(`type.${type}`),
       account: t("noProfile"),
     },
   );

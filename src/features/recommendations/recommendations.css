@@ -1,0 +1,10 @@
+.rc-card { gap: var(--space-4); }
+.rc-list { margin: 0; padding: 0; list-style: none; gap: var(--space-3); }
+.rc-list .rc-item { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; padding-bottom: var(--space-3); border-bottom: 1px solid var(--oml-line); }
+.rc-n { font-size: var(--text-base); }
+.rc-body { gap: var(--space-1); min-inline-size: 0; overflow-wrap: anywhere; }
+.rc-run { gap: var(--space-2); }
+@media (max-width: 640px) {
+  .rc-list .rc-item { grid-template-columns: 1.5rem minmax(0, 1fr); }
+  .rc-list .rc-go { grid-column: 2; justify-self: start; }
+}

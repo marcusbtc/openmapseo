@@ -14,7 +14,7 @@ const HREFLANG: Record<Locale, string> = {
   es: "es",
 };
 
-const ROOTS = ["features", "pricing", "docs", "blog", "demo", "privacy", "terms", "signup", "login"] as const;
+const ROOTS = ["features", "pricing", "docs", "blog", "demo", "privacy", "terms", "signup", "login", "tools"] as const;
 
 export function localizedRoute(path: string): boolean {
   if (path === "/") return true;
@@ -39,6 +39,15 @@ export function localizedPath(path: string, locale: Locale): string {
   const base = splitLanguage(route)?.rest ?? route;
   if (locale === DEFAULT_LOCALE || !localizedRoute(base)) return `${base}${suffix}`;
   return `${base === "/" ? PREFIXES[locale] : `${PREFIXES[locale]}${base}`}${suffix}`;
+}
+
+const LEGACY: Record<string, string> = { "/google-business-profile": "/" };
+
+export function legacyRedirect(path: string, preferred: Locale = DEFAULT_LOCALE): string | null {
+  const separated = splitLanguage(path);
+  const route = (separated?.rest ?? path).replace(/(.)\/+$/, "$1");
+  const target = LEGACY[route];
+  return target ? localizedPath(target, separated?.locale ?? preferred) : null;
 }
 
 export function switchedPath(path: string, locale: Locale): string | null {

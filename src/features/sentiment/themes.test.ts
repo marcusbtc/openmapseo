@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { regularPrice } from "@/features/gbp/prices";
 
-import { aggregateThemes, compareThemes, OWN_MAX_REVIEWS, parseThemeLines, REVIEWS_PER_UNIT, sentimentPrompt, sentimentUnits, THEMES, COMPETITOR_ITEM, COMPETITOR_READ, COMPETITOR_ANALYZED } from "./themes";
+import { aggregateThemes, compareButton, compareThemes, OWN_MAX_REVIEWS, parseThemeLines, REVIEWS_PER_UNIT, sentimentPrompt, sentimentUnits, THEMES, COMPETITOR_ITEM, COMPETITOR_READ, COMPETITOR_ANALYZED } from "./themes";
 
 describe("sentiment price", () => {
   it("charges one AI draft unit for every 15 reviews, rounded up, and caps the reviews read", () => {
@@ -75,5 +75,15 @@ describe("theme shares", () => {
       { theme: "staff", own: 67, others: [{ id: "c1", share: 100 }] },
       { theme: "price", own: null, others: [{ id: "c1", share: 0 }] },
     ]);
+  });
+});
+
+describe("compare button", () => {
+  const texts = { compare: (n: number, credits: number) => `Compare ${n} for ${credits}`, comparePick: (credits: number) => `Pick one, ${credits} each` };
+  it("asks to pick a competitor first instead of pricing one that is not picked", () => {
+    assert.deepEqual(compareButton(0, 3, texts), { label: "Pick one, 3 each", disabled: true });
+  });
+  it("prices the competitors that are picked", () => {
+    assert.deepEqual(compareButton(2, 3, texts), { label: "Compare 2 for 6", disabled: false });
   });
 });

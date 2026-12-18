@@ -5,6 +5,7 @@ import { startTransition, useActionState, useState } from "react";
 
 import { sendBugReport, type BugResult } from "@/features/reports/bug-actions";
 import { BUG_FREQUENCIES, MAX_EXTRA, MAX_BUG_REPORTS_PER_HOUR, MAX_TEXT, MIN_TEXT, BUG_SCREENS, type BugFrequency, type BugScreen } from "@/features/reports/bug-options";
+import { protectedAddress } from "@/features/site/protected-email";
 
 type Lockout = "semEmail" | "semDestino" | null;
 
@@ -25,7 +26,7 @@ function Form({ email, versao, lockout, outro }: { email: string; versao: string
           <span className="cx-report-dot" aria-hidden="true" />
           <h2 className="oml-h3">{t("doneTitle")}</h2>
         </div>
-        <p className="oml-s">{t("doneText", { email })}</p>
+        <p className="oml-s">{t.rich("doneText", { email, address: protectedAddress })}</p>
         <button type="button" className="oml-btn2 oml-sm cx-report-loose" onClick={outro}>
           {t("another")}
         </button>
@@ -107,7 +108,7 @@ function Form({ email, versao, lockout, outro }: { email: string; versao: string
         <button type="submit" className="oml-btn" disabled={sending || lockout !== null}>
           {sending ? t("sending") : t("send")}
         </button>
-        <p className="oml-s">{t("replyTo", { email })}</p>
+        <p className="oml-s">{t.rich("replyTo", { email, address: protectedAddress })}</p>
       </div>
     </form>
   );

@@ -1,6 +1,7 @@
+import { DESCRIPTION_MAX, descriptionProblems } from "@/features/description-writer/model";
 import { sameValue, type FieldValues } from "@/platform/google-business/location-fields";
 
-export const EDITABLE_FIELDS = ["title", "phone", "website", "categories"] as const;
+export const EDITABLE_FIELDS = ["title", "phone", "website", "categories", "description"] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
 
 export const TITLE_MAX = 100;
@@ -15,9 +16,10 @@ export type FieldsInput = {
   website?: string;
   primaryCategory?: CategoryRef;
   additionalCategories?: CategoryRef[];
+  description?: string;
 };
 
-export const INPUT_ERRORS = ["nothing", "title_empty", "title_long", "phone_invalid", "website_invalid", "category_invalid", "categories_many", "category_repeated"] as const;
+export const INPUT_ERRORS = ["nothing", "title_empty", "title_long", "phone_invalid", "website_invalid", "category_invalid", "categories_many", "category_repeated", "description_empty", "description_long", "description_rules"] as const;
 export type InputError = (typeof INPUT_ERRORS)[number];
 
 export type ReadInput = { ok: true; input: FieldsInput } | { ok: false; error: InputError };
@@ -64,6 +66,14 @@ function readWebsite(v: unknown): string {
   return withScheme;
 }
 
+function readDescription(v: unknown, name: string): string {
+  const text = typeof v === "string" ? v.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim() : "";
+  if (!text) throw new Refused("description_empty");
+  if ([...text].length > DESCRIPTION_MAX) throw new Refused("description_long");
+  if (descriptionProblems(text, name).length) throw new Refused("description_rules");
+  return text;
+}
+
 export function categoryId(v: unknown): string | null {
   const raw = typeof v === "string" ? v.trim() : "";
   const id = raw.startsWith("categories/") ? raw : raw.startsWith("gcid:") ? `categories/${raw}` : "";
@@ -78,7 +88,7 @@ function readCategory(v: unknown): CategoryRef {
   return { name, displayName: label || null };
 }
 
-export function readFieldsInput(raw: unknown): ReadInput {
+export function readFieldsInput(raw: unknown, businessName = ""): ReadInput {
   const r = obj(raw);
   const input: FieldsInput = {};
   try {
@@ -91,6 +101,7 @@ export function readFieldsInput(raw: unknown): ReadInput {
       if (extra.length > ADDITIONAL_CATEGORIES_MAX) throw new Refused("categories_many");
       input.additionalCategories = extra.map(readCategory);
     }
+    if (r.description !== undefined) input.description = readDescription(r.description, typeof r.title === "string" ? r.title : businessName);
   } catch (e) {
     if (e instanceof Refused) return { ok: false, error: e.code };
     throw e;
@@ -109,6 +120,7 @@ function liveCategory(v: unknown): CategoryRef | null {
 export function wantedValues(input: FieldsInput, live: FieldValues): FieldValues {
   const out: FieldValues = {};
   if (input.title !== undefined) out.title = input.title;
+  if (input.description !== undefined) out.description = input.description;
   if (input.website !== undefined) out.website = input.website || null;
   if (input.phone !== undefined) {
     const extra = list(obj(live.phone).additionalPhones).filter((p): p is string => typeof p === "string");
@@ -135,4 +147,4 @@ export function isEditableField(v: unknown): v is EditableField {
   return typeof v === "string" && (EDITABLE_FIELDS as readonly string[]).includes(v);
 }
 
-export const FIELD_ATTR: Record<EditableField, string> = { title: "name", phone: "phone", website: "website", categories: "categories" };
+export const FIELD_ATTR: Record<EditableField, string> = { title: "name", phone: "phone", website: "website", categories: "categories", description: "description" };

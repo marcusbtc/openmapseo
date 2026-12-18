@@ -285,7 +285,8 @@
       "docs": "Docs",
       "blog": "Blog",
       "pricing": "Pricing",
-      "demo": "Demo"
+      "demo": "Demo",
+      "reviewGoal": "Review goal calculator"
     },
     "items": {
       "pre-analysis": {
@@ -314,8 +315,8 @@
       },
       "reviews": {
         "title": "Reply after you approve the draft",
-        "lede": "You fetch the reviews from Google, filter the list and ask for a draft. Then you approve or decline it.",
-        "benefit": "An approved reply goes to Google when you press publish, or opens in WhatsApp. Nothing goes out on its own.",
+        "lede": "Reviews come in from Google every 6 hours, or when you fetch them. You filter the list and ask for a draft, then approve or decline it.",
+        "benefit": "An approved reply goes to Google when you press publish, or opens in WhatsApp. Nothing goes out on its own. Review themes sort the reviews by topic, such as service, price and wait time, and set them next to up to 3 competitors.",
         "price": "An AI draft costs {draft, plural, one {# credit} other {# credits}}. Fetching reviews and publishing a reply cost none. Analysing the reviews of any business costs {batch, plural, one {# credit} other {# credits}} per 100 reviews.",
         "name": "Reviews",
         "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
@@ -353,7 +354,7 @@
       "credits": {
         "title": "Buy credits before you run a read",
         "lede": "{count} monthly plans, or pay as you go. Every feature works with any of them, and you see the cost on the button before anything runs.",
-        "benefit": "Pay once, or take a monthly plan you can cancel any time.",
+        "benefit": "Pay once, or take a monthly plan you can cancel any time. The credit history lists every charge, refund and top-up by month and type, and downloads as a CSV.",
         "name": "Credits",
         "cost": "From {price}"
       },
@@ -371,7 +372,7 @@
         "lede": "A reading checks the profile on Google and scores it from 0 to 100, across 11 items such as category, hours, photos and services",
         "benefit": "Each missing item shows the points it holds back, so you know what to fix first. A manual checklist covers what the app cannot read.",
         "price": "A reading costs {read, plural, one {# credit} other {# credits}}. A second reading within 10 minutes is not charged.",
-        "note": "You can schedule a reading every week or every month. Each scheduled reading costs the same credits.",
+        "note": "You can schedule a reading every week or every month. Each scheduled reading costs the same credits. From the profile screen you can also change the name, phone, website and categories on Google, after you see each change.",
         "cost": "{read, plural, one {# credit} other {# credits}} a reading"
       },
       "competitors": {
@@ -396,18 +397,18 @@
         "name": "Client reports",
         "title": "Send each client a monthly report with your brand",
         "lede": "Each profile gets a monthly report as a link and a PDF, in English, Portuguese or Spanish. When email sending is set up, it also goes by email on the day you pick",
-        "benefit": "The report uses only readings you already ran, and a part with no reading says so. Your agency name, logo and color go on the report and the PDF, and on the email when it is sent. You can hide the Open Map SEO credit.",
+        "benefit": "The report uses only readings you already ran, and a part with no reading says so. Your agency name, logo and color go on the report and the PDF, and on the email when it is sent. You can hide the Open Map SEO credit. Client panels put all of a client's locations on one live page, with no prices and no edit buttons. When a campaign runs the grid on a schedule, the report shows how each keyword moved.",
         "price": "Building and sending a report costs no credits.",
-        "note": "When email sending is set up on the server, a report goes to up to 10 emails per client. Until then, you share the link or the PDF yourself. The client opens the link without signing in.",
+        "note": "When email sending is set up on the server, a report goes to up to 10 emails per client. Until then, you share the link or the PDF yourself. The client opens the link without signing in. With Google connected, the app keeps up to 18 months of each profile's views, calls, website clicks and direction requests.",
         "cost": "No credits"
       },
       "alerts": {
         "name": "Alerts",
         "title": "Get an alert when the profile changes",
-        "lede": "Alerts show in the app when a profile gets a bad review, its listing is edited, it drops in the grid or Google suspends it, and go by email or WhatsApp when those are set up",
+        "lede": "Alerts show in the app when a profile gets a bad review, its listing is edited, it drops in the grid or Google suspends it. They also go to Slack, Discord or a webhook address you add, and by email or WhatsApp when those are set up",
         "benefit": "You pick which alerts are on, who receives them, the rating that counts as bad and the size of a ranking drop.",
         "price": "Alerts cost no credits. Ranking alerts read the scheduled grid, which costs credits each time it runs.",
-        "note": "Alerts need Google Business Profile connected. The standard install checks every 2 hours. Email needs email sending set up on the server, and WhatsApp needs a WhatsApp server set up in Settings.",
+        "note": "Alerts need Google Business Profile connected. The standard install checks every 2 hours. Email needs email sending set up on the server, and WhatsApp needs a WhatsApp server set up in Settings. Slack, Discord and webhooks need only the address, and each one receives the events you pick.",
         "cost": "No credits"
       },
       "campaigns": {
@@ -417,7 +418,7 @@
         "benefit": "Before you save, the campaign shows what a run costs and what a month costs. You can pause it, resume it or run it now. If the balance does not cover a run, the run is skipped and you get an alert. A keyword that drops in rank also sends an alert.",
         "price": "A run costs one grid for each keyword. With {sample} keywords on a {size}×{size} grid at the standard level, a run costs {run} credits, and a weekly campaign about {month} credits a month.",
         "priceLaunch": "A run costs one grid for each keyword. With {sample} keywords on a {size}×{size} grid at the standard level, a run costs {runRegular} credits at the regular price, so a weekly campaign costs about {monthRegular} credits a month. During the launch price the same run costs {run} credits.",
-        "note": "Each run is saved like a grid you start yourself, so its results also show on the rank grid screen.",
+        "note": "Each run is saved like a grid you start yourself, so its results also show on the rank grid screen. AI visibility checks can also run every week or every month, from the AI overview screen.",
         "cost": "{grid} credits per {size}×{size} grid, per keyword"
       },
       "profile-protection": {
@@ -436,7 +437,7 @@
         "lede": "The reviews of every profile your Google account manages come into one list. You filter by profile, rating, reply and stage, select reviews and ask for AI drafts, up to {drafts} at a time.",
         "benefit": "The drafts wait in the approval queue. You edit them, approve many at once and publish, and each reply goes to Google on its own profile, up to {publish} at a time.",
         "price": "An AI draft costs {draft, plural, one {# credit} other {# credits}}. A draft that fails is not charged. Fetching reviews, approving and publishing cost nothing.",
-        "note": "Reviews come in when you press Fetch reviews. Nothing is published until someone approves it.",
+        "note": "The app fetches new reviews every 6 hours by default. You can change that to once a day or turn it off, and Fetch reviews still works any time. Nothing is published until someone approves it.",
         "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
       },
       "posts": {
@@ -444,8 +445,8 @@
         "title": "Write posts with AI and publish them on the day you pick",
         "lede": "Give the AI a short topic and it writes a post draft from the business profile. It can also fill the month: up to {month} drafts for the next weeks, on the weekdays you pick.",
         "benefit": "Drafts stay drafts until you approve and schedule them. On the scheduled day the post goes to Google while the profile stays connected, and one post can go to up to {profiles} profiles. If Google fails, the app tries {attempts} times and then sends an alert.",
-        "price": "An AI post draft costs {draft, plural, one {# credit} other {# credits}}. A draft the AI could not write is not charged. Scheduling and publishing cost nothing.",
-        "note": "Scheduling on Google needs Google Business Profile connected. You can also send a post's text to WhatsApp.",
+        "price": "An AI post draft costs {draft, plural, one {# credit} other {# credits}}, and an AI image {image} credits. A draft the AI could not write is not charged. Scheduling and publishing cost nothing.",
+        "note": "Scheduling on Google needs Google Business Profile connected. The calendar shows a month, a week or a single day. A post can carry a photo you upload, one from the Google profile or an image the AI makes from the post. You can also send a post's text to WhatsApp.",
         "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
       }
     },
@@ -676,7 +677,7 @@
         "title": "Privacy policy",
         "lede": "What we keep and how you delete it",
         "updated": "Updated {date}",
-        "body": "## Who looks after your data\n\nOpen Map SEO at openmapseo.com is run by Meridian AI Labs, LLC, a Delaware limited liability company at 2810 North Church Street STE 91728, Wilmington, DE 19802, United States, the controller of the data in that service. An Open Map SEO install at another address is run by someone else, who is the controller there. For privacy questions, write to {email}.\n\n## What we keep\n\n- **Account:** name, email, WhatsApp (if you add it), profile photo and the ID of the Google account you sign in with. Open Map SEO has no password of yours and does not keep Google sign-in tokens.\n- **Businesses you follow:** public Google Business Profile data (name, category, address, reviews, photos) and the reads you ask for, such as rank grid, profile health and competitors.\n- **Connections:** the Google token when you connect your Business Profile. It is encrypted in the database.\n- **Credits and payments:** balance and credit history. Your card stays with Stripe; we never see the number.\n- **Technical logs:** server errors with the route and message, without cookies or form content.\n\n## What we use it for\n\nTo run the product: sign in, run reads, show reports and charge credits. The legal basis is performing our contract with you. We do not sell data and do not use it for ads.\n\n## Who we share it with\n\nOnly with the services that make the product work. Each one gets only what the request needs.\n\n- **Google:** sign-in with Google, and your Business Profile when you connect it.\n- **Stripe:** payments for monthly plans and pay as you go.\n- **Anthropic:** the review (author name, rating and text) and the business name when you ask for an AI reply draft.\n- **Map and search data services:** the searches behind rankings, profiles, reviews and competitors.\n- **An email service:** account emails, such as confirmations, receipts and alerts.\n- **A WhatsApp messaging service:** alerts, if you add a WhatsApp number.\n- **Cloudflare:** network and security. Every request to openmapseo.com passes through it.\n- **Hostinger:** server and database hosting. Your data is stored on its servers.\n- **OpenStreetMap (Nominatim):** address lookup. A business address is sent to it to place the business on the map, and your browser loads map images from OpenStreetMap.\n\n## International transfers\n\nMeridian AI Labs, LLC is in the United States, and the services above may process your data in the United States and in other countries. We send them your data to perform our contract with you, and each one gets only what the request needs.\n\n## Cookies\n\nWe use a session cookie to keep you signed in and a cookie with your language. If you pick a plan before you sign up, a cookie keeps that choice for one day. No tracking or ad cookies.\n\n## How long we keep it\n\nWhile the account exists. When you delete the account, its data is deleted right away. Backup copies disappear as backups rotate (up to 14 days unless configured otherwise). Stripe keeps payment records for the period the law requires.\n\n## Your rights\n\nYou can see and fix your data in **My account**, disconnect Google in **Connections** and delete the whole account in **My account → Delete account**. To ask for a copy of your data or anything else, write to {email}.\n\n## Changes\n\nWhen this policy changes, the date at the top changes too. Big changes are announced by email."
+        "body": "## Who looks after your data\n\nOpen Map SEO at openmapseo.com is run by Meridian AI Labs, LLC, a Delaware limited liability company at 2810 North Church Street STE 91728, Wilmington, DE 19802, United States, the controller of the data in that service. An Open Map SEO install at another address is run by someone else, who is the controller there. For privacy questions, write to {email}.\n\n## What we keep\n\n- **Account:** name, email, WhatsApp (if you add it), profile photo and the ID of the Google account you sign in with. Open Map SEO has no password of yours and does not keep Google sign-in tokens.\n- **Businesses you follow:** public Google Business Profile data (name, category, address, reviews, photos) and the reads you ask for, such as rank grid, profile health and competitors.\n- **Connections:** the Google token when you connect your Business Profile. It is encrypted in the database.\n- **Credits and payments:** balance and credit history. Your card stays with Stripe; we never see the number.\n- **Technical logs:** server errors and failed scheduled jobs, with the route, the message and the account ID, without cookies or form content.\n\n## What we use it for\n\nTo run the product: sign in, run reads, show reports and charge credits. The legal basis is performing our contract with you. We do not sell data and do not use it for ads.\n\n## Who we share it with\n\nOnly with the services that make the product work. Each one gets only what the request needs.\n\n- **Google:** sign-in with Google, and your Business Profile when you connect it.\n- **Google (Gemini):** AI post images. It gets the image description, which the app fills in from the post title and text and the business name, category and city, and which you can edit before you generate.\n- **Stripe:** payments for monthly plans and pay as you go.\n- **Anthropic:** AI drafts and review themes. For a reply draft, the review (author name, rating and text) and the business name. For a post draft, the topic you give and the business name, category, city and services. For review themes, the rating and text of the reviews analysed, which can be public reviews of competitors you pick.\n- **Map and search data services:** the searches behind rankings, profiles, reviews and competitors.\n- **An email service:** account emails, such as confirmations, receipts and alerts.\n- **A WhatsApp messaging service:** alerts, if you add a WhatsApp number.\n- **Webhooks, Slack and Discord:** if you add a destination, the alert events you pick go to that address, with the alert details and a link.\n- **Cloudflare:** network and security. Every request to openmapseo.com passes through it.\n- **Hostinger:** server and database hosting. Your data is stored on its servers.\n- **OpenStreetMap (Nominatim):** address lookup. A business address is sent to it to place the business on the map, and your browser loads map images from OpenStreetMap.\n\n## International transfers\n\nMeridian AI Labs, LLC is in the United States, and the services above may process your data in the United States and in other countries. We send them your data to perform our contract with you, and each one gets only what the request needs.\n\n## Cookies\n\nWe use a session cookie to keep you signed in and a cookie with your language. If you pick a plan before you sign up, a cookie keeps that choice for one day. No tracking or ad cookies.\n\n## How long we keep it\n\nWhile the account exists. When you delete the account, its data is deleted right away. Backup copies disappear as backups rotate (up to 14 days unless configured otherwise). Stripe keeps payment records for the period the law requires.\n\n## Your rights\n\nYou can see and fix your data in **My account**, disconnect Google in **Connections** and delete the whole account in **My account → Delete account**. To ask for a copy of your data or anything else, write to {email}.\n\n## Changes\n\nWhen this policy changes, the date at the top changes too. Big changes are announced by email."
       },
       "terms": {
         "title": "Terms of use",
@@ -858,7 +859,20 @@
         "stateC": "Waiting for approval"
       }
     },
-    "videoRecorded": "Recorded in the app on a demo bakery with sample data, so the business names and numbers are examples."
+    "videoRecorded": "Recorded in the app on a demo bakery with sample data, so the business names and numbers are examples.",
+    "tools": {
+      "reviewGoal": {
+        "kicker": "Free tool",
+        "title": "Review goal calculator",
+        "lede": "Enter the Google rating, the number of reviews and the rating you want. The calculator shows how many five-star reviews it takes to get there.",
+        "calculatorLabel": "Calculator",
+        "howTitle": "How the math works",
+        "howBody": "The average after n new five-star reviews is (rating × reviews + 5 × n) ÷ (reviews + n). The calculator finds the smallest n that reaches the target. The more reviews a profile has, the more new ones each tenth of a star takes.",
+        "tipsBody": "Ask every happy customer, reply to every review, and keep the request simple: a QR card at the counter or a link after the visit works better than a campaign once a year.",
+        "appNote": "Inside Open Map SEO the calculator also compares the profile with its top three competitors on Maps.",
+        "appLink": "See the review tools"
+      }
+    }
   },
   "blog": {
     "title": "3 guides for the profile",
@@ -950,7 +964,8 @@
       "groupAI": "AI visibility",
       "campaigns": "Campaigns",
       "protection": "Profile protection",
-      "clients": "Client panels"
+      "clients": "Client panels",
+      "proposals": "Proposals"
     },
     "home": {
       "you": "You",
@@ -1207,7 +1222,8 @@
           "invalid": "Type at least 2 letters of the name and the city.",
           "balance": "Not enough credits. The search costs {price} and the balance is {balance}."
         }
-      }
+      },
+      "makeProposal": "Make a proposal"
     },
     "leads": {
       "title": "Lead search",
@@ -1569,7 +1585,8 @@
       "reviewsQueue": "Approval queue",
       "protection": "Profile protection",
       "clients": "Client panels",
-      "credits": "Credit history"
+      "credits": "Credit history",
+      "proposals": "Proposals"
     },
     "telas": {
       "connections": {
@@ -1641,7 +1658,7 @@
             },
             "sender": {
               "label": "From",
-              "hint": "A domain verified in Resend. To test: onboarding@resend.dev"
+              "hint": "A domain verified in Resend. To test: <address>onboarding@resend.dev</address>"
             }
           }
         },
@@ -3199,7 +3216,7 @@
       "stepsPlaceholder": "1. Open Rank grid\n2. Pick a keyword\n3. Press Run",
       "techLabel": "Include technical details",
       "techHint": "App version {version}, your browser and the name of your main Google profile",
-      "replyTo": "Any answer comes to {email}",
+      "replyTo": "Any answer comes to <address>{email}</address>",
       "send": "Send report",
       "sending": "Sending…",
       "errors": {
@@ -3213,7 +3230,7 @@
         "falhou": "The email didn't go out. Your text is still here; try again in a moment."
       },
       "doneTitle": "Thanks, your report was sent",
-      "doneText": "It went by email to the people who run this Open Map SEO. Any answer comes to {email}.",
+      "doneText": "It went by email to the people who run this Open Map SEO. Any answer comes to <address>{email}</address>.",
       "another": "Report another",
       "beforeText": "If Google itself is down, it shows first in",
       "healthLink": "Profile health",
@@ -4566,7 +4583,8 @@
         "title": "Name",
         "phone": "Phone",
         "website": "Website",
-        "categories": "Categories"
+        "categories": "Categories",
+        "description": "Description"
       },
       "historyTitle": "Edit history",
       "historyEmpty": "No edits made from the app or the API yet.",
@@ -4593,7 +4611,10 @@
         "refusedBy": "Google refused the change: {detail}",
         "nao_encontrado": "Google did not find this profile.",
         "indisponivel": "Google did not answer. Try again.",
-        "role": "Your team role cannot change the profile."
+        "role": "Your team role cannot change the profile.",
+        "description_empty": "Write a description first.",
+        "description_long": "The description has more than 750 characters.",
+        "description_rules": "Google refuses descriptions with links, phone numbers, prices, promotions or words in capital letters. Take them out and try again."
       }
     },
     "clients": {
@@ -4623,6 +4644,8 @@
       "copy": "Copy link",
       "open": "Open panel",
       "revoke": "Revoke link",
+      "revokeAsk": "The client's current address stops working right away. A new link gets a different address.",
+      "revokeConfirm": "Revoke now",
       "copied": "Link copied.",
       "linkCreated": "Link created.",
       "linkRevoked": "Link revoked. The old address now shows a page that does not exist.",
@@ -4745,7 +4768,8 @@
         "discord": "Use the Discord webhook address, https://discord.com/api/webhooks/…",
         "dns": "That address could not be found",
         "limit": "This account already has the most destinations allowed. Delete one first.",
-        "missing": "That destination no longer exists"
+        "missing": "That destination no longer exists",
+        "testLimit": "You can send {max} tests per destination an hour. Try again later."
       }
     },
     "reviewThemes": {
@@ -4783,6 +4807,7 @@
       "openCompetitors": "Open competitors",
       "pickLabel": "Pick up to {max} competitors",
       "compare": "Compare {n, plural, one {# competitor} other {# competitors}} for {credits, plural, one {# credit} other {# credits}}",
+      "comparePick": "Pick a competitor above · {credits, plural, one {# credit} other {# credits}} each",
       "readerOff": "This install needs the AI model and the review reader to compare with competitors.",
       "reading": "Reading reviews",
       "readFailed": "Read failed, refunded",
@@ -4822,6 +4847,7 @@
       "colProfile": "Profile",
       "colCredits": "Credits",
       "colBalance": "Balance after",
+      "colTypeCode": "Type code",
       "noProfile": "Account",
       "empty": "No credit movements yet. They show up here after a purchase or a paid read",
       "emptyFilter": "No credit movements match these filters",
@@ -4886,6 +4912,152 @@
         "postImage": "AI post image",
         "competitorReviewThemes": "Competitor review themes"
       }
+    },
+    "descriptionWriter": {
+      "title": "Description writer",
+      "lede": "AI writes 3 descriptions from the name, categories, services, products and city. Pick one, edit it, and check the change before it goes to Google.",
+      "notes": "Notes for the AI (optional)",
+      "notesHint": "Something customers should know, such as a wood oven or parking.",
+      "language": "Language",
+      "languages": {
+        "auto": "Profile language",
+        "en": "English",
+        "pt-BR": "Portuguese",
+        "es": "Spanish"
+      },
+      "write": "Write 3 options · {n, plural, one {# credit} other {# credits}}",
+      "writeFree": "Write 3 options",
+      "writing": "Writing…",
+      "pick": "Pick a description",
+      "option": "Option {n}",
+      "edit": "Description to send",
+      "count": "{n} of {max} characters",
+      "saved": "The description was saved on Google.",
+      "problems": {
+        "empty": "The description is empty.",
+        "long": "Google allows up to 750 characters.",
+        "url": "Take out the link or web address. Google refuses them in the description.",
+        "phone": "Take out the phone number. It already shows on the profile.",
+        "price": "Take out prices, discounts and promotions. Use a post for offers.",
+        "caps": "Write words in normal case, not in capital letters."
+      },
+      "errors": {
+        "balance": "Not enough credits. Buy credits under Account.",
+        "off": "AI writing is not set up on this server.",
+        "ai": "The AI could not write the options. The credit was returned. Try again.",
+        "refused": "The AI refused these notes. Describe the business in the notes and try again. The credit was returned.",
+        "repeat": "This request was already charged. Try again.",
+        "role": "Only people who can edit the account can write the description.",
+        "no_profile": "This profile is not managed by the Google connection.",
+        "notes_long": "The notes are too long. Use up to 500 characters.",
+        "key": "Reload the page and try again."
+      }
+    },
+    "recommendations": {
+      "title": "What to do next",
+      "lede": "AI reads the latest stored readings of this profile (health, grids, reviews, posts, views and competitors) and lists the actions that matter most. It makes no new paid read.",
+      "build": "Build the list · {n, plural, one {# credit} other {# credits}}",
+      "buildFree": "Build the list",
+      "update": "Update the list · {n, plural, one {# credit} other {# credits}}",
+      "updateFree": "Update the list",
+      "running": "Reading the data…",
+      "upToDate": "The list is up to date with the latest readings.",
+      "newReadings": "New readings arrived since this list was built.",
+      "empty": "No list yet. It stays saved until new readings arrive.",
+      "off": "AI writing is not set up on this server.",
+      "noReadings": "Read the profile health, a grid or the competitors first. The list is built from stored readings.",
+      "builtAt": "Built on {date}.",
+      "errors": {
+        "no_profile": "Pick a profile first.",
+        "no_readings": "There are no stored readings yet.",
+        "off": "AI writing is not set up on this server.",
+        "balance": "Not enough credits. Buy credits under Account.",
+        "repeat": "This request was already charged. Try again.",
+        "ai": "The AI could not build the list. The credit was returned. Try again.",
+        "role": "Only people who can edit the account can build the list.",
+        "key": "Reload the page and try again."
+      },
+      "screens": {
+        "profile": "Open profile",
+        "categories": "Open categories",
+        "services": "Open services",
+        "products": "Open products",
+        "posts": "Open posts",
+        "reviews": "Open reviews",
+        "reviewCard": "Open review card",
+        "grid": "Open grid",
+        "campaigns": "Open campaigns",
+        "competitors": "Open competitors",
+        "citations": "Open citations",
+        "siteAudit": "Open site audit",
+        "health": "Open health",
+        "insights": "Open insights",
+        "keywords": "Open keywords",
+        "protection": "Open protection"
+      },
+      "otherLanguage": "The saved list was built in another language. Build it again in this language."
+    },
+    "proposals": {
+      "title": "Proposals",
+      "lede": "Turn a pre-analysis or a profile you follow into a branded PDF proposal with your own plan and price. Free: it uses stored data only.",
+      "newTitle": "New proposal",
+      "newLede": "The findings come from the latest stored readings. The brand comes from Agency brand.",
+      "source": "Based on",
+      "sourceProfiles": "Profiles in this account",
+      "sourcePreAnalyses": "Pre-analyses",
+      "preOption": "{name}, pre-analysis of {date}",
+      "prospectName": "Prospect name",
+      "prospectHint": "Empty: the business name.",
+      "language": "Language",
+      "languages": {
+        "en": "English",
+        "pt-BR": "Portuguese",
+        "es": "Spanish"
+      },
+      "planName": "Plan name",
+      "planNamePlaceholder": "Local growth",
+      "price": "Price",
+      "pricePlaceholder": "$ 490",
+      "period": "Billing period",
+      "periodPlaceholder": "per month",
+      "includes": "What the plan includes",
+      "includesPlaceholder": "Weekly Google posts\nReplies to every review\nMonthly report",
+      "includesHint": "One item per line, up to {n}.",
+      "notes": "Notes",
+      "validUntil": "Valid until",
+      "validUntilPlaceholder": "January 31",
+      "create": "Create proposal",
+      "creating": "Creating…",
+      "created": "The proposal for {name} is ready.",
+      "openPdf": "Open the PDF",
+      "listTitle": "Your proposals",
+      "empty": "No proposals yet.",
+      "fromProfile": "From a profile",
+      "fromPreAnalysis": "From a pre-analysis",
+      "linkOn": "Link shared",
+      "linkOff": "Link turned off",
+      "downloadPdf": "Download PDF",
+      "openLink": "Open link",
+      "revoke": "Turn off link",
+      "revoking": "Turning off…",
+      "ownerOnly": "Only people who can edit the account can create proposals.",
+      "noSource": "Add a profile or run a pre-analysis first. A proposal is built from stored data.",
+      "errors": {
+        "no_source": "Pick a profile or a pre-analysis.",
+        "no_profile": "This profile is not in the account.",
+        "no_pre_analysis": "This pre-analysis is no longer stored.",
+        "prospect_name": "The prospect name is too long.",
+        "language": "Pick a language.",
+        "offer_planName": "The plan name is too long.",
+        "offer_price": "The price is too long.",
+        "offer_period": "The billing period is too long.",
+        "offer_includes": "An included item is too long.",
+        "offer_includes_many": "List up to 12 included items.",
+        "offer_notes": "The notes are too long.",
+        "offer_validUntil": "The validity is too long.",
+        "role": "Only people who can edit the account can create proposals.",
+        "not_found": "This proposal was not found."
+      }
     }
   },
   "acesso": {
@@ -4927,6 +5099,8 @@
       "inviteMismatch": "This invitation is for another email. Continue with the Google account of the invited email."
     },
     "signupPaywall": "Creating the account is free. Using it starts with a monthly plan or a payment, from {price}.",
+    "signupChosenPlan": "Your plan: {credits, number} credits for {price} a month, processing fee included. You pay after you create the account.",
+    "signupChosenPayg": "Your choice: pay as you go, from {price} with the processing fee. You pay after you create the account.",
     "signupGoogleTerms": "By continuing with Google, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
     "googleMissing": "Google sign-in is not set up on this server yet. The person who runs it needs to set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET."
   },
@@ -5157,7 +5331,8 @@
     "rankNoPrevious": "No run about 30 days earlier to compare.",
     "rankPins": "Best pin #{best}, worst pin #{worst}, {missing} of {total} pins outside the top {depth}.",
     "rankPinsNone": "No pin in the top {depth} on any of the {total} points.",
-    "rankReadOn": "Campaign runs up to {date}."
+    "rankReadOn": "Campaign runs up to {date}.",
+    "nextStepsTitle": "What to do next"
   },
   "alertas": {
     "field": {
@@ -5453,5 +5628,94 @@
     "portalError": "The subscription page could not be opened. Try again in a moment.",
     "yourPlanPrice": "Your monthly plan: {price} a month",
     "planEnded": "This plan ended on {date}. Credits already added stay."
+  },
+  "reviewGoal": {
+    "rating": "Current rating",
+    "count": "Number of reviews",
+    "target": "Target rating",
+    "needed": "{n, plural, one {five-star review in a row takes} other {five-star reviews in a row take}} the rating from {rating} to {target}, with {total} reviews in total.",
+    "already": "The rating is {rating}, already at or above {target}.",
+    "impossible": "A 5.0 average is out of reach once any review has fewer than five stars. Aim for 4.9.",
+    "first": "The first five-star review gives the profile a 5.0 rating.",
+    "note": "The math counts only new five-star reviews. Google rounds the rating it shows to one decimal, so the real average can be a little different.",
+    "errors": {
+      "rating": "Enter a rating from 1 to 5.",
+      "count": "Enter the number of reviews as a whole number.",
+      "target": "Enter a target from 1 to 5."
+    },
+    "rivalsTitle": "Against your top competitors",
+    "rivalName": "Competitor",
+    "rivalRating": "Rating",
+    "rivalCount": "Reviews",
+    "rivalMatch": "Five-star reviews to match the rating",
+    "rivalPass": "Reviews to pass the count",
+    "outOfReach": "Out of reach",
+    "rivalsNone": "No competitor reading is stored for this profile yet.",
+    "rivalsLink": "Read the competitors",
+    "appTitle": "Review goal",
+    "appLede": "How many five-star reviews this profile needs to reach a target rating. Free, no credits."
+  },
+  "proposal": {
+    "kicker": "Proposal",
+    "preparedBy": "Prepared by {brand} on {date}",
+    "intro": "This is what the Google Business Profile shows today and the work that will bring more calls and visits.",
+    "healthTitle": "Where the profile stands",
+    "healthScore": "Health {score}/100",
+    "healthNone": "The profile health was not read.",
+    "gapLine": "{item}: {state} ({points} points)",
+    "items": {
+      "reivindicado": "Claimed",
+      "categoria": "Primary category",
+      "descricao": "Description",
+      "telefone": "Phone",
+      "site": "Website",
+      "horario": "Hours",
+      "endereco": "Address",
+      "capa": "Cover photo",
+      "fotos": "Photos",
+      "servicos": "Services",
+      "atributos": "Attributes"
+    },
+    "states": {
+      "falta": "missing",
+      "parcial": "incomplete"
+    },
+    "gridTitle": "Rank on the map",
+    "gridLine": "{keyword}: average rank {arp}, top 3 in {solv}% of the area",
+    "reviewsTitle": "Reviews against competitors",
+    "youLine": "This profile: {rating} with {count} reviews",
+    "youNoRating": "This profile has no rating yet",
+    "answered": "{pct}% of the recent reviews have a reply",
+    "rivalLine": "{name}: {rating} with {count} reviews",
+    "rivalRating": "{name}: {rating}",
+    "rivalNoRating": "{name}: no rating",
+    "stepsTitle": "What we will do first",
+    "steps": {
+      "fix": {
+        "reivindicado": "Claim the profile and confirm the owner",
+        "categoria": "Pick the primary category that matches the searches",
+        "descricao": "Write a description of up to 750 characters",
+        "telefone": "Add the phone number",
+        "site": "Add the website",
+        "horario": "Fill in the opening hours for every day",
+        "endereco": "Complete the address",
+        "capa": "Add a cover photo",
+        "fotos": "Add photos of the place, the team and the work",
+        "servicos": "List the services",
+        "atributos": "Fill in the attributes"
+      },
+      "reply": "Reply to every review, starting with the unanswered ones ({pct}% have a reply today)",
+      "grid": "Raise the rank for {keyword}, now in the top 3 in {solv}% of the area",
+      "reviews": "Ask happy customers for reviews to pass {name}",
+      "posts": "Publish a Google post every week"
+    },
+    "offerTitle": "Plan and price",
+    "priceLine": "Price: {price}",
+    "validUntil": "Valid until {date}",
+    "offerEmpty": "Price to be agreed.",
+    "dataNote": "Data read on {date}.",
+    "madeWith": "Made with Open Map SEO",
+    "downloadPdf": "Download PDF",
+    "pageTitle": "Proposal for {name}"
   }
 }

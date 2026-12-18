@@ -8,6 +8,8 @@ import { spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { cityCenter } from "@/platform/geocode/city";
 
+import { savePreAnalysisSnapshot } from "@/features/proposals/store";
+
 import { searchBusinesses, type BusinessQuery, type BusinessSearchResult } from "./business-search";
 import { readLivePreAnalysis, type DepsPreReal, type LivePreAnalysisResult } from "./real";
 import { resolvePlaceInput, type ResolvedPlace } from "./target";
@@ -61,8 +63,11 @@ function storeDeps(accountId: string): DepsPreReal {
   };
 }
 
-export async function readAccountPreAnalysis(accountId: string, request: Request, key: string, language: string): Promise<LivePreAnalysisResult> {
-  return readLivePreAnalysis({ accountId, pedido: request, chave: key, language }, storeDeps(accountId));
+export async function readAccountPreAnalysis(accountId: string, request: Request, key: string, language: string): Promise<LivePreAnalysisResult & { snapshotId?: string }> {
+  const result = await readLivePreAnalysis({ accountId, pedido: request, chave: key, language }, storeDeps(accountId));
+  if (!result.ok) return result;
+  const snapshotId = await savePreAnalysisSnapshot(accountId, request.placeId, request.profundidade, result.readings).catch(() => undefined);
+  return snapshotId ? { ...result, snapshotId } : result;
 }
 
 export async function primaryPlaceId(accountId: string): Promise<string | null> {

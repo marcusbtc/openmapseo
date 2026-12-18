@@ -3,6 +3,7 @@ import "server-only";
 import { db } from "@/platform/db/db";
 import type { PublishResult } from "@/platform/google-business/local-posts-api";
 import { preparePost, profileLocation, publishPost } from "@/platform/google-business/posts";
+import { reportJobError } from "@/platform/observability/jobs";
 
 import { dirPosts } from "./archive";
 import { googleInputOf } from "./google-input";
@@ -149,7 +150,7 @@ async function notifySafely(deps: PublishDeps, accountId: string, postId: string
     const title = reading.ok ? (reading.agenda.posts.find((post) => post.id === postId)?.titulo ?? postId) : postId;
     await deps.notify(accountId, { postId, title, code, detail });
   } catch (error) {
-    console.error(`[posts] alert failed: ${error instanceof Error ? error.name : "error"}`);
+    await reportJobError("scheduled-posts", error, { accountId });
   }
 }
 
@@ -165,7 +166,8 @@ async function publishClaimed(row: { id: string; accountId: string; postId: stri
   let result: PublishResult;
   try {
     result = await deps.publish(row.accountId, row.language, post, target);
-  } catch {
+  } catch (error) {
+    await reportJobError("scheduled-posts", error, { accountId: row.accountId });
     result = { ok: false, erro: "indisponivel" };
   }
   const attempts = row.attempts + 1;

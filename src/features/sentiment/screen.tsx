@@ -8,7 +8,7 @@ import { useEffect, useState, useTransition } from "react";
 
 import { advanceThemesAction, runCompetitorThemesAction, runOwnThemesAction, type SentimentActionResult } from "./actions";
 import type { SentimentView } from "./run";
-import { compareThemes, COMPETITORS_PER_RUN, THEME_ATTR, THEMES, type Theme, type ThemeShare } from "./themes";
+import { compareButton, compareThemes, COMPETITORS_PER_RUN, THEME_ATTR, THEMES, type Theme, type ThemeShare } from "./themes";
 
 type ThemesTexts = {
   ownTitle: string;
@@ -33,6 +33,7 @@ type ThemesTexts = {
   openCompetitors: string;
   pickLabel: (max: number) => string;
   compare: (n: number, credits: number) => string;
+  comparePick: (credits: number) => string;
   readerOff: string;
   reading: string;
   readFailed: string;
@@ -106,6 +107,7 @@ function useThemesTexts(name: string): ThemesTexts {
     openCompetitors: t("openCompetitors"),
     pickLabel: (max) => t("pickLabel", { max }),
     compare: (n, credits) => t("compare", { n, credits }),
+    comparePick: (credits) => t("comparePick", { credits }),
     readerOff: t("readerOff"),
     reading: t("reading"),
     readFailed: t("readFailed"),
@@ -164,6 +166,7 @@ export function ThemesScreen({
   const ready = analyses.filter((analysis) => analysis.status === "ready" && analysis.placeId);
   const comparison = own?.status === "ready" && ready.length ? compareThemes(own.themes, ready.map((analysis) => ({ id: analysis.id, name: analysis.name, themes: analysis.themes }))) : [];
   const total = competitorPrice * picked.length;
+  const compareLabel = compareButton(picked.length, competitorPrice, texts);
 
   return (
     <>
@@ -229,8 +232,8 @@ export function ThemesScreen({
                 </label>
               );
             })}
-            <button type="button" className="oml-btn2 rt-compare" disabled={pending || !picked.length} onClick={() => act(() => runCompetitorThemesAction(profileId, picked, total))}>
-              {texts.compare(Math.max(picked.length, 1), picked.length ? total : competitorPrice)}
+            <button type="button" className="oml-btn2 rt-compare" disabled={pending || compareLabel.disabled} onClick={() => act(() => runCompetitorThemesAction(profileId, picked, total))}>
+              {compareLabel.label}
             </button>
           </fieldset>
         )}

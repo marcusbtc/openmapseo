@@ -22,6 +22,7 @@ process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
 const { cancelSchedule, runDuePosts, schedulePost, scheduleOf } = await import("./scheduler");
+const { replaceJobReporter } = await import("@/platform/observability/jobs");
 const { changeAccountSchedule, readAccountSchedule } = await import("./schedule");
 const { dirPosts } = await import("./archive");
 const { readPublications, recordPublication } = await import("./published");
@@ -166,6 +167,26 @@ describe("the cron scheduler", () => {
     assert.deepEqual(mock.alerts, [{ postId: id, title: "Sourdough on Saturday", code: "indisponivel", detail: null }]);
     assert.equal((await runDuePosts(minutes(first, 60), mock.deps)).due, 0);
     assert.equal(mock.alerts.length, 1);
+  });
+
+  it("reports a publish call that throws, with the job and the account, and retries it like an outage", async () => {
+    const sent: Array<{ error: unknown; tags: Record<string, string> | undefined }> = [];
+    const restore = replaceJobReporter(async (error, ctx) => {
+      sent.push({ error, tags: ctx.tags });
+    });
+    try {
+      const { accountId, id } = await accountWithDraft("2027-03-06");
+      assert.ok((await schedulePost(accountId, { id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
+      const failure = new TypeError("boom");
+      const mock = google(() => {
+        throw failure;
+      });
+      assert.equal((await runDuePosts(new Date("2027-03-06T08:01:00Z"), mock.deps)).retried, 1);
+      assert.deepEqual(sent, [{ error: failure, tags: { job: "scheduled-posts", account_id: accountId } }]);
+      assert.deepEqual(await cancelSchedule(accountId, id), { ok: true });
+    } finally {
+      restore();
+    }
   });
 
   it("marks a refused post failed at once with Google's text", async () => {

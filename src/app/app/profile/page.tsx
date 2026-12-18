@@ -13,6 +13,8 @@ import "@/features/profile/profile.css";
 import "@/features/profile-edit/profile-edit.css";
 import { ProfileEditHistory } from "@/features/profile-edit/history";
 import { ProfileFieldsSection } from "@/features/profile-edit/section";
+import { DescriptionWriterSection } from "@/features/description-writer/section";
+import "@/features/description-writer/description-writer.css";
 import { Attributes, Description, type ParsedDetails, Photos, Hours, NoDetails, Services } from "@/features/profile/overview";
 import type { Translate } from "@/features/health/types";
 import { screenTitle } from "@/demo/health";
@@ -181,6 +183,10 @@ export default async function IdentityPage() {
 
       <Suspense fallback={null}>
         <ProfileFieldsSection accountId={user.accountId} profileId={profile.id} canEdit={canWrite} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <DescriptionWriterSection accountId={user.accountId} profileId={profile.id} canEdit={canWrite} />
       </Suspense>
 
       {googleListing}

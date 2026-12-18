@@ -1,6 +1,7 @@
 import "server-only";
 
 import { db } from "@/platform/db/db";
+import { reportJobError } from "@/platform/observability/jobs";
 
 import { autoSyncDue, autoSyncFreshMs, lastSyncedAt, nextAutoSyncAt, storedFrequency, type AutoSyncFrequency } from "./auto-sync-model";
 import { inboxProfiles, syncMarks } from "./inbox-store";
@@ -85,7 +86,7 @@ export async function runReviewAutoSync(deps: SyncDeps = realSyncDeps(), options
     let lastError: string | null = null;
     let finished = true;
     try {
-      const done = await syncInbox(account.accountId, { freshMs: autoSyncFreshMs(account.frequency) }, deps);
+      const done = await syncInbox(account.accountId, { freshMs: autoSyncFreshMs(account.frequency), job: "review-auto-sync" }, deps);
       if (done.ok) {
         out.locations += done.synced;
         out.reviews += done.reviews;
@@ -97,7 +98,7 @@ export async function runReviewAutoSync(deps: SyncDeps = realSyncDeps(), options
     } catch (error) {
       lastError = "error";
       out.errors += 1;
-      console.error(`[reviews] auto-sync failed: ${error instanceof Error ? error.name : "error"}`);
+      await reportJobError("review-auto-sync", error, { accountId: account.accountId });
     }
     await db.reviewAutoSync.update({ where: { accountId: account.accountId }, data: { claimedUntil: null, lastError, ...(finished ? { lastRunAt: now } : {}) } });
   }

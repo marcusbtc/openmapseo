@@ -7,6 +7,7 @@ import { useRef, useState, useTransition } from "react";
 
 import { deleteAccount, saveProfile, savePreferences, type AccountResult } from "@/features/account/actions";
 import { Avatar, type MenuUser } from "@/ui/app/account-menu";
+import { ProtectedEmailText } from "@/features/site/protected-email";
 import {
   PROFILE_PHOTO_FILENAME_HEADER,
   PROFILE_PHOTO_MIME_HEADER,
@@ -74,9 +75,15 @@ export function AccountPhoto({ user, desde }: { user: MenuUser; desde?: string }
     <div className="st-profile">
       <Avatar u={{ ...user, photo }} size={56} />
       <div className="st-profile-who">
-        <strong>{user.name || user.email}</strong>
+        <strong>{user.name || <ProtectedEmailText address={user.email} />}</strong>
         <span className="oml-s" title={user.email}>
-          {[user.name && user.name !== user.email ? user.email : null, desde].filter(Boolean).join(" · ")}
+          {user.name && user.name !== user.email ? (
+            <>
+              <ProtectedEmailText address={user.email} />
+              {desde ? " · " : null}
+            </>
+          ) : null}
+          {desde}
         </span>
       </div>
       <input

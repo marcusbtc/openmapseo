@@ -3,6 +3,7 @@ import "server-only";
 import { ConnectionError, isTokenFailure } from "@/features/connections/types";
 import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-business/local-posts-api";
 import { withLocationsGoogle, type LocationsGoogle } from "@/platform/google-business/replies";
+import { reportJobError } from "@/platform/observability/jobs";
 
 import { reviewsToAlert } from "./auto-sync-model";
 import type { InboxProfile } from "./inbox";
@@ -41,6 +42,10 @@ class StopRun extends Error {
   }
 }
 
+function unexpected(error: unknown): boolean {
+  return !(error instanceof LocalPostsError) && !(error instanceof StopRun) && !(error instanceof ConnectionError) && !isTokenFailure(error);
+}
+
 function googleCode(error: unknown): GoogleErrorCode {
   if (error instanceof LocalPostsError) return error.codigo;
   if (isTokenFailure(error) || error instanceof ConnectionError) return "token";
@@ -51,7 +56,7 @@ function outcome(profile: InboxProfile, status: LocationOutcome["status"], extra
   return { profileId: profile.id, name: profile.name, location: profile.location, status, reviews: null, error: null, until: null, ...extra };
 }
 
-export type SyncOptions = { force?: boolean; allowed?: readonly string[] | null; profileId?: string | null; freshMs?: number };
+export type SyncOptions = { force?: boolean; allowed?: readonly string[] | null; profileId?: string | null; freshMs?: number; job?: string };
 
 async function announce(deps: SyncDeps, accountId: string, profile: InboxProfile, created: ReviewInput[], previous: Date | null): Promise<void> {
   const fresh = reviewsToAlert(created, previous);
@@ -93,6 +98,7 @@ export async function syncInbox(accountId: string, options: SyncOptions = {}, de
             await announce(deps, accountId, profile, created, marks.get(profile.location)?.lastSyncAt ?? null);
             results.set(profile.location, outcome(profile, "synced", { reviews: reviews.length }));
           } catch (error) {
+            if (unexpected(error)) await reportJobError(options.job ?? "review-sync", error, { accountId });
             const code = googleCode(error);
             if (code === "token") throw new StopRun(code);
             const until = await markSyncFailed(accountId, profile.location, code, (failures) => backoffUntil(failures, deps.now()));
@@ -102,6 +108,7 @@ export async function syncInbox(accountId: string, options: SyncOptions = {}, de
         }
       });
     } catch (error) {
+      if (unexpected(error)) await reportJobError(options.job ?? "review-sync", error, { accountId });
       return { ok: false, codigo: `g_${error instanceof StopRun ? error.code : googleCode(error)}` };
     }
   }

@@ -1,0 +1,9 @@
+.dw-form { gap: var(--space-3); }
+.dw-notes { resize: vertical; min-block-size: 4rem; }
+.dw-language { max-inline-size: 20rem; }
+.dw-options { gap: var(--space-3); }
+.dw-option { display: flex; gap: var(--space-3); align-items: flex-start; cursor: pointer; }
+.dw-option[data-chosen="true"] { outline: 2px solid var(--color-accent); }
+.dw-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dw-edit { resize: vertical; min-block-size: 9rem; }
+.dw-problems { margin: 0; padding: 0; list-style: none; gap: var(--space-2); }

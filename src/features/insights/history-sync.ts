@@ -4,6 +4,7 @@ import { withConnection } from "@/features/connections/accounts";
 import { isTokenFailure } from "@/features/connections/types";
 import { db } from "@/platform/db/db";
 import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";
+import { reportJobError } from "@/platform/observability/jobs";
 
 import { syncLocation, type HistoryClient } from "./history-store";
 
@@ -62,7 +63,7 @@ export async function backfillInsightsHistory(deps: BackfillDeps = liveBackfillD
       });
     } catch (error) {
       summary.failed += 1;
-      console.warn(`[insights-history] account failed: ${error instanceof Error ? error.message : "error"}`);
+      if (!dropped(error)) await reportJobError("insights-history", error, { accountId: connection.accountId });
     }
   }
   return summary;

@@ -112,6 +112,7 @@ const runPreAnalysis = defineAction({
   }),
   output: z.object({
     creditsCharged: z.number(),
+    preAnalysisId: z.string().nullable().describe("Pass it to create_proposal as pre_analysis_id. null when the reading was not stored."),
     name: z.string(),
     category: z.string(),
     address: z.string(),
@@ -136,6 +137,7 @@ const runPreAnalysis = defineAction({
     const view = generated.vista;
     return {
       creditsCharged: done.charged,
+      preAnalysisId: done.snapshotId ?? null,
       name: view.nome,
       category: view.categoria,
       address: view.endereco,

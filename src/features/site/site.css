@@ -2817,3 +2817,10 @@ body:has(.showcase) {
 :is(.mini-bar span, .mini-tag, .mini-missing, .mini-float-gray, .mini-pdf, .mini-name, .mini-content) {
   font-weight: 500;
 }
+.rg-input { inline-size: 100%; min-block-size: 2.75rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-background); color: var(--color-ink); font: inherit; font-size: var(--text-lg); }
+.rg-input:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.rg-note { margin: 0; font-size: var(--text-sm); color: var(--color-secondary); }
+.rg-scroll { overflow-x: auto; max-inline-size: 100%; }
+.rg-table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.rg-table th, .rg-table td { padding: var(--space-2); border-bottom: 1px solid var(--color-line); text-align: start; vertical-align: top; }
+.rg-table td { font-variant-numeric: tabular-nums; }

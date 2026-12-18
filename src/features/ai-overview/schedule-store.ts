@@ -2,6 +2,7 @@ import "server-only";
 
 import { firstSlot, slotAfter } from "@/features/campaigns/model";
 import { db } from "@/platform/db/db";
+import { reportJobError } from "@/platform/observability/jobs";
 
 import type { VerifyResult } from "./check";
 import { AI_ENGINES, isAiCountry, type AiCountry, type MotorIa } from "./read";
@@ -118,7 +119,8 @@ async function runOnce(row: Row, slotAt: Date, confirmedCost: number, check: Run
   let result: VerifyResult | { ok: false; codigo: "sem_perfil" };
   try {
     result = await check(row.accountId, row.profileId, request);
-  } catch {
+  } catch (error) {
+    await reportJobError("ai-visibility-schedules", error, { accountId: row.accountId });
     result = { ok: false, codigo: "api" };
   }
   await db.aiVisibilitySchedule.update({ where: { id: row.id }, data: { lastAt: now, lastStatus: statusOf(result), claimedAt: null } });

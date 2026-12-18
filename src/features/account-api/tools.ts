@@ -11,6 +11,7 @@ import { inputErrorMessage } from "./input-errors";
 import { ACCOUNT_SELF_ACTIONS } from "./account-tools";
 import { AI_SCHEDULE_ACTIONS } from "./ai-schedule-tools";
 import { ANALYSIS_ACTIONS } from "./analysis-tools";
+import { ASSIST_ACTIONS } from "./assist-tools";
 import { CAMPAIGN_ACTIONS } from "./campaign-tools";
 import { CATALOG_ACTIONS } from "./catalog-tools";
 import { CLIENT_ACTIONS } from "./client-tools";
@@ -132,6 +133,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...LISTING_ACTIONS,
   ...PROTECTION_ACTIONS,
   ...PROFILE_EDIT_ACTIONS,
+  ...ASSIST_ACTIONS,
   ...CONTENT_ACTIONS,
   ...SCHEDULE_ACTIONS,
   ...CONNECTION_ACTIONS,

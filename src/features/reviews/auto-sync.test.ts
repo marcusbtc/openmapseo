@@ -28,6 +28,7 @@ const { inboxProfiles, listInbox } = await import("./inbox-store");
 const { EMPTY_FILTER } = await import("./inbox");
 const { SYNC_LOCATIONS_PER_RUN } = await import("./throttle");
 const { alertNewReviews } = await import("@/features/alerts/service");
+const { replaceJobReporter } = await import("@/platform/observability/jobs");
 
 type LocationsGoogle = import("@/platform/google-business/replies").LocationsGoogle;
 type InboxProfile = import("./inbox").InboxProfile;
@@ -220,6 +221,27 @@ describe("review auto-sync", () => {
     const row = await db.reviewAutoSync.findUniqueOrThrow({ where: { accountId: shop.accountId } });
     assert.equal(row.lastError, "g_token");
     assert.equal(row.lastRunAt?.getTime(), clock);
+  });
+
+  it("reports a failure that is not a dropped Google connection to error monitoring, once, with the job and the account", async () => {
+    const sent: Array<{ error: unknown; tags: Record<string, string> | undefined }> = [];
+    const restore = replaceJobReporter(async (error, ctx) => {
+      sent.push({ error, tags: ctx.tags });
+    });
+    try {
+      const broken = await account();
+      const failure = new TypeError("boom");
+      await runReviewAutoSync(fakeGoogle({}, failure).deps);
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0]!.error, failure);
+      assert.deepEqual(sent[0]!.tags, { job: "review-auto-sync", account_id: broken.accountId });
+      await db.connectedAccount.deleteMany({});
+      await account();
+      await runReviewAutoSync(fakeGoogle({}, new LocalPostsError("token")).deps);
+      assert.equal(sent.length, 1);
+    } finally {
+      restore();
+    }
   });
 
   it("reads and saves the setting, with the last sync time and the next run", async () => {

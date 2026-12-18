@@ -139,7 +139,10 @@ export type ReportData = {
   } | null;
   plan?: PlanStep[];
   rankTracking?: RankTracking;
+  nextSteps?: NextSteps | null;
 };
+
+export type NextSteps = { builtAt: string; actions: Array<{ title: string; detail: string }> };
 
 export type RankRun = { readAt: string; arp: number | null; atrp: number; solv: number; depth: number; total: number; best: number | null; worst: number | null; missing: number };
 export type RankKeyword = { keyword: string; latest: RankRun | null; previous: RankRun | null };
@@ -174,6 +177,7 @@ export type ReportInput = {
   healthItems?: HealthItemInput[];
   insights?: ReportData["insights"];
   campaigns?: { keywords: readonly string[]; runs: readonly CampaignRunInput[] };
+  nextSteps?: NextSteps | null;
 };
 
 const POST_TEXT = 280;
@@ -270,6 +274,7 @@ export function buildData(e: ReportInput): ReportData {
     aiOverview: aiOverview,
     plan: buildPlan({ health: health, reviews: reviews, posts: posts, grid: grade, aiOverview: aiOverview }, health ? (e.healthItems ?? []) : []),
     ...(e.campaigns ? { rankTracking: rankTrackingOf(e.campaigns.runs, e.campaigns.keywords, ate) } : {}),
+    ...(e.nextSteps?.actions.length ? { nextSteps: e.nextSteps } : {}),
   };
 }
 
@@ -452,7 +457,7 @@ export function readData(json: string): ReportData | null {
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
 export type Section = {
-  id: "saude" | "grade" | "rankTracking" | "insights" | "avaliacoes" | "postagens" | "visaoIa" | "plano";
+  id: "saude" | "grade" | "rankTracking" | "insights" | "avaliacoes" | "postagens" | "visaoIa" | "nextSteps" | "plano";
   titulo: string;
   destaque: string | null;
   linhas: string[];
@@ -600,6 +605,10 @@ export function sections(d: ReportData, t: Translate, language: ReportLanguage):
       rows.push(t("readOn", { date: shortDate(v.checkedAt, language) }));
       output.push({ id: "visaoIa", titulo: t("aiTitle"), destaque: `${num(v.cited)}/${num(v.checked)}`, linhas: rows });
     }
+  }
+
+  if (d.nextSteps?.actions.length) {
+    output.push({ id: "nextSteps", titulo: t("nextStepsTitle"), destaque: null, linhas: d.nextSteps.actions.map((a) => `${a.title}: ${a.detail}`), semNumero: true });
   }
 
   if (d.plan !== undefined) {

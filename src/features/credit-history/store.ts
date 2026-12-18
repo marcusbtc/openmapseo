@@ -71,12 +71,12 @@ export async function listCreditMovements(accountId: string, q: CreditQuery & { 
   };
 }
 
-export async function creditMovementsCsv(accountId: string, q: CreditQuery, texts: { header: CsvHeader; label: (key: string) => string; account?: string }): Promise<string> {
+export async function creditMovementsCsv(accountId: string, q: CreditQuery, texts: { header: CsvHeader; label: (key: string) => string; type: (type: MovementType) => string; account?: string }): Promise<string> {
   const [rows, names] = await Promise.all([db.creditMovement.findMany({ where: whereOf(accountId, q), orderBy: ORDER, take: CSV_LIMIT, select: SELECT }), profileNames(accountId)]);
   const ids = new Set(names.keys());
   const items = rows.map((row) => view(row, names, ids));
   return creditsCsv(
-    items.map((m) => ({ at: m.at, type: m.type, what: texts.label(m.label), profile: m.profile?.name ?? texts.account ?? null, credits: m.credits, balanceAfter: m.balanceAfter })),
+    items.map((m) => ({ at: m.at, type: m.type, typeLabel: texts.type(m.type), what: texts.label(m.label), profile: m.profile?.name ?? texts.account ?? null, credits: m.credits, balanceAfter: m.balanceAfter })),
     texts.header,
     q.timeZone,
   );

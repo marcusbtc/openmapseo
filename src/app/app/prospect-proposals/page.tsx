@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { screenTitle } from "@/demo/health";
+import { ProposalForm } from "@/features/proposals/create-form";
+import { RevokeProposalLink } from "@/features/proposals/revoke-button";
+import { listPreAnalysisSnapshots, listProposals } from "@/features/proposals/store";
+import "@/features/proposals/proposals.css";
+import { clientGuard } from "@/features/team/guard";
+import { can, sees } from "@/features/team/roles";
+import { currentScope } from "@/features/team/scope";
+import { db } from "@/platform/db/db";
+import { PageHeader } from "@/ui/app/page-header";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("app.titles");
+  return { title: { absolute: screenTitle(t("proposals")) } };
+}
+
+export default async function ProposalsPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
+  const lockout = await clientGuard();
+  if (lockout) return lockout;
+  const scope = await currentScope();
+  if (!scope) return null;
+  const [t, locale, sp] = await Promise.all([getTranslations("app.proposals"), getLocale(), searchParams]);
+  const [proposals, snapshots, profiles] = await Promise.all([
+    listProposals(scope.accountId),
+    listPreAnalysisSnapshots(scope.accountId),
+    db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, name: true, city: true } }),
+  ]);
+  const date = (d: Date) => d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const from = typeof sp.from === "string" ? sp.from : null;
+  const sources = {
+    profiles: profiles.filter((p) => sees(scope.perfis, p.id)).map((p) => ({ value: `profile:${p.id}`, label: [p.name, p.city].filter(Boolean).join(" · ") })),
+    preAnalyses: snapshots.map((s) => ({ value: `pre:${s.id}`, label: t("preOption", { name: s.name, date: date(s.createdAt) }) })),
+  };
+  const initial = from && snapshots.some((s) => s.id === from) ? `pre:${from}` : (sources.profiles[0]?.value ?? sources.preAnalyses[0]?.value ?? "");
+  const canEdit = can(scope.papel, "escrever");
+  return (
+    <div className="oml-page">
+      <PageHeader title={t("title")} lede={t("lede")} />
+      <section className="oml-card" aria-labelledby="proposal-new">
+        <div className="oml-col fg-head">
+          <h2 className="oml-h2" id="proposal-new">
+            {t("newTitle")}
+          </h2>
+          <p className="oml-s">{t("newLede")}</p>
+        </div>
+        <ProposalForm sources={sources} initialSource={initial} language={locale} canEdit={canEdit} />
+      </section>
+      <section className="oml-card" aria-labelledby="proposal-list">
+        <h2 className="oml-h2" id="proposal-list">
+          {t("listTitle")}
+        </h2>
+        {proposals.length ? (
+          <ul className="oml-col pp-list">
+            {proposals.map((p) => (
+              <li key={p.id} className="oml-row pp-item" data-proposal={p.id}>
+                <div className="oml-col pp-item-body">
+                  <strong className="oml-p">{p.prospectName}</strong>
+                  <span className="oml-s">
+                    {[p.source === "profile" ? t("fromProfile") : t("fromPreAnalysis"), t(`languages.${p.language}`), date(p.createdAt), p.pagePath ? t("linkOn") : t("linkOff")].join(" · ")}
+                  </span>
+                </div>
+                <div className="oml-row pp-actions">
+                  <a className="oml-btn2 oml-sm" href={`/app/prospect-proposals/${encodeURIComponent(p.id)}/pdf`} target="_blank" rel="noopener noreferrer" data-proposal-pdf="">
+                    {t("downloadPdf")}
+                  </a>
+                  {p.pagePath ? (
+                    <a className="oml-btn3 oml-sm" href={p.pagePath} target="_blank" rel="noopener noreferrer" data-proposal-link="">
+                      {t("openLink")}
+                    </a>
+                  ) : null}
+                  {p.pagePath && canEdit ? <RevokeProposalLink id={p.id} label={t("revoke")} busy={t("revoking")} /> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="oml-s">{t("empty")}</p>
+        )}
+      </section>
+    </div>
+  );
+}

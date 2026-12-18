@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { signOut } from "@/features/access/actions";
 import { roleLinks } from "@/features/admin/admin";
+import { ProtectedEmailText } from "@/features/site/protected-email";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { LanguageItems } from "./language-items";
@@ -85,7 +86,7 @@ export function AccountMenu({ user, admin = false }: { user: MenuUser; admin?: b
             <Avatar u={user} size={40} />
             <span className="cx-account-menu-who">
               <span className="cx-account-name">{user.name}</span>
-              <span className="cx-account-email">{user.email}</span>
+              <ProtectedEmailText className="cx-account-email" address={user.email} />
             </span>
           </div>
           {roleLinks(MENU_ITEMS, admin).map(({ href, labelKey, icon: I }) => (
@@ -129,7 +130,7 @@ export function AccountMenu({ user, admin = false }: { user: MenuUser; admin?: b
         <Avatar u={user} />
         <span className="cx-account-who">
           <span className="cx-account-name">{user.name}</span>
-          <span className="cx-account-email">{user.email}</span>
+          <ProtectedEmailText className="cx-account-email" address={user.email} />
         </span>
         <ChevronsUpDown size={16} strokeWidth={2} aria-hidden="true" className="cx-account-arrow" />
         <span className="cx-only-reader">{t("accountMenuOpen")}</span>

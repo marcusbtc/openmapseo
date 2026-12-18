@@ -122,4 +122,22 @@ describe("legal pages", () => {
       assert.doesNotMatch(body, /DataForSEO/);
     }
   });
+
+  it("says what each AI service receives, and that webhook, Slack and Discord addresses get the alerts", () => {
+    const words = {
+      en: { post: /post draft/, themes: /review themes/, competitors: /competitors/, image: /image description/ },
+      "pt-BR": { post: /rascunho de post/, themes: /temas das avaliações/, competitors: /concorrentes/, image: /descrição da imagem/ },
+      es: { post: /borrador de publicación/, themes: /temas de las reseñas/, competitors: /competidores/, image: /descripción de la imagen/ },
+    } as const;
+    for (const [locale, catalog] of [["en", en], ["pt-BR", pt], ["es", es]] as const) {
+      const body = catalog.site.legal.privacy.body;
+      const line = (name: string) => body.split("\n").find((text) => text.startsWith(`- **${name}`)) ?? "";
+      const anthropic = line("Anthropic");
+      for (const key of ["post", "themes", "competitors"] as const) assert.match(anthropic, words[locale][key], `${locale} ${key}`);
+      const gemini = line("Google (Gemini)");
+      assert.match(gemini, words[locale].image, locale);
+      assert.match(line("Webhooks"), /Slack/, locale);
+      assert.match(line("Webhooks"), /Discord/, locale);
+    }
+  });
 });

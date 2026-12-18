@@ -381,7 +381,7 @@ export function PostCalendar({
     calendarView === "month"
       ? new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(first)
       : week
-        ? new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).formatRange(new Date(`${week[0]}T00:00:00Z`), new Date(`${week[1]}T00:00:00Z`))
+        ? new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).formatRange(new Date(`${week[0]}T00:00:00Z`), new Date(`${week[1]}T00:00:00Z`)).replace(/\s+/g, " ")
         : new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${focus}T00:00:00Z`));
   const showsToday = calendarView === "month" ? mes === hoje.slice(0, 7) : calendarView === "week" ? Boolean(week && week[0] <= hoje && hoje <= week[1]) : focus === hoje;
   const writing = vista === "escrever";

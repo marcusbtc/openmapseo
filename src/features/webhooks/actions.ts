@@ -7,7 +7,7 @@ import { writerAccount } from "@/platform/auth/app-session";
 import { requirePermission } from "@/features/team/scope";
 
 import { isWebhookKind } from "./events";
-import { createEndpoint, deleteEndpoint, eventsFrom, rotateSecret, testEndpoint, updateEndpoint } from "./store";
+import { createEndpoint, deleteEndpoint, eventsFrom, rotateSecret, testEndpoint, TESTS_PER_HOUR, updateEndpoint } from "./store";
 
 const WEBHOOKS_ROUTE = "/app/alerts/webhooks";
 
@@ -56,6 +56,7 @@ export async function testWebhookAction(id: string): Promise<WebhookActionResult
   return guarded(async (accountId, t) => {
     const delivery = await testEndpoint(accountId, id, { title: t("testTitle"), lines: [t("testBody")], link: null });
     if (!delivery) return { ok: false, message: t("err.missing") };
+    if (delivery === "limit") return { ok: false, message: t("err.testLimit", { max: TESTS_PER_HOUR }) };
     if (delivery.status === "delivered") return { ok: true, message: t("testOk", { code: delivery.responseCode ?? 0 }) };
     const code = delivery.error ?? "";
     return { ok: false, message: t("testFailed", { reason: ["dns", "private", "https", "url"].includes(code) ? t(`err.${code}`) : code }) };

@@ -114,8 +114,8 @@ export function profileOfReference(reference: string, profileIds: ReadonlySet<st
   return null;
 }
 
-export type CsvRow = { at: Date; type: MovementType; what: string; profile: string | null; credits: number; balanceAfter: number };
-export type CsvHeader = Record<"date" | "type" | "what" | "profile" | "credits" | "balanceAfter", string>;
+export type CsvRow = { at: Date; type: MovementType; typeLabel: string; what: string; profile: string | null; credits: number; balanceAfter: number };
+export type CsvHeader = Record<"date" | "type" | "what" | "profile" | "credits" | "balanceAfter" | "typeCode", string>;
 
 function textCell(value: string | null): string {
   const s = value ?? "";
@@ -124,7 +124,7 @@ function textCell(value: string | null): string {
 }
 
 export function creditsCsv(rows: readonly CsvRow[], header: CsvHeader, timeZone: string): string {
-  const head = [header.date, header.type, header.what, header.profile, header.credits, header.balanceAfter].map(textCell).join(",");
-  const body = rows.map((r) => [isoInZone(r.at, timeZone), r.type, textCell(r.what), textCell(r.profile), String(r.credits), String(r.balanceAfter)].join(","));
+  const head = [header.date, header.type, header.what, header.profile, header.credits, header.balanceAfter, header.typeCode].map(textCell).join(",");
+  const body = rows.map((r) => [isoInZone(r.at, timeZone), textCell(r.typeLabel), textCell(r.what), textCell(r.profile), String(r.credits), String(r.balanceAfter), r.type].join(","));
   return [head, ...body, ""].join("\r\n");
 }

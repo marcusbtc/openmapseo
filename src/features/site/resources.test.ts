@@ -33,7 +33,7 @@ describe("public features", () => {
     assert.deepEqual(featureNumbers("campaigns"), { keywords: 20, size: 7, grid: 17, sample: 5, run: 85, month: 369, runRegular: 85, monthRegular: 369 });
     assert.deepEqual(featureNumbers("profile-protection"), { monitor: 10, auto: 12, monitorRegular: 10, autoRegular: 12, fields: 9, cap: 5, days: 30 });
     assert.deepEqual(featureNumbers("review-inbox"), { draft: 1, drafts: 50, publish: 20 });
-    assert.deepEqual(featureNumbers("posts"), { draft: 1, month: 8, profiles: 20, attempts: 3 });
+    assert.deepEqual(featureNumbers("posts"), { draft: 1, month: 8, profiles: 20, attempts: 3, image: 11 });
     assert.deepEqual(featureNumbers("mcp"), {});
     assert.deepEqual(featureNumbers("reports"), {});
     assert.deepEqual(featureNumbers("alerts"), {});
@@ -120,7 +120,7 @@ describe("public features", () => {
     assert.equal(protection?.monitor, CURRENT_PRICE.monitorMes);
     assert.equal(protection?.auto, CURRENT_PRICE.protecaoMes);
     assert.deepEqual(featureNumbers("review-inbox"), { draft: CURRENT_PRICE.rascunhoIaNossa, drafts: BULK_DRAFT_MAX, publish: PUBLISH_PER_RUN });
-    assert.deepEqual(featureNumbers("posts"), { draft: CURRENT_PRICE.rascunhoIaNossa, month: FILL_MONTH_MAX, profiles: PROFILES_PER_POST, attempts: MAX_ATTEMPTS });
+    assert.deepEqual(featureNumbers("posts"), { draft: CURRENT_PRICE.rascunhoIaNossa, month: FILL_MONTH_MAX, profiles: PROFILES_PER_POST, attempts: MAX_ATTEMPTS, image: CURRENT_PRICE.postImage });
   });
 
   it("writes every placeholder of the new pages with a value the page passes", () => {
@@ -163,6 +163,25 @@ describe("public features", () => {
       assert.match(items["profile-protection"].priceLaunch, /\{monitorRegular, plural/);
       assert.match(items["profile-protection"].cost, /\{monitorRegular, plural/);
       assert.match(items.campaigns.priceLaunch, /\{runRegular\}.*\{monthRegular\}.*\{run\}/s);
+    }
+  });
+});
+
+describe("feature pages match what shipped", () => {
+  const catalogs = [["en", en], ["pt-BR", pt], ["es", es]] as const;
+  it("say reviews come in on their own every 6 hours, and can be fetched by hand", () => {
+    for (const [locale, catalog] of catalogs) {
+      assert.match(catalog.site.items["review-inbox"].note, /6/, locale);
+      assert.match(catalog.site.items.reviews.lede, /6/, locale);
+    }
+  });
+  it("name Slack, Discord and webhooks for alerts, AI images and the week and day views for posts, and the newer screens", () => {
+    for (const [locale, catalog] of catalogs) {
+      const items = catalog.site.items;
+      for (const name of ["Slack", "Discord", "webhook"]) assert.match(items.alerts.lede, new RegExp(name), `${locale} ${name}`);
+      assert.match(items.posts.price, /\{image\}/, locale);
+      assert.match(items.reports.note, /18/, locale);
+      assert.match(items.credits.benefit, /CSV/, locale);
     }
   });
 });

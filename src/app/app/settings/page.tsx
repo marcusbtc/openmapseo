@@ -16,6 +16,7 @@ import { AccountTabs } from "@/features/account/tabs";
 import { addPersonAction, removePersonAction, saveSystemAction, saveProfileAction } from "@/features/settings/actions";
 
 import "@/ui/styles/settings.css";
+import { ProtectedEmailText } from "@/features/site/protected-email";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -52,14 +53,22 @@ export default async function Settings() {
         <Avatar u={{ name: me.nome, email: me.email, photo: photo?.profilePhoto ?? null }} size={56} />
         <div className="oml-col st-who">
           <span className="oml-h2">{me.nome}</span>
-          <span className="oml-s">{me.email}</span>
+          <ProtectedEmailText className="oml-s" address={me.email} />
         </div>
       </div>
 
       <section className="oml-card" aria-labelledby="st-you">
         <h2 id="st-you" className="oml-h2">{t("you")}</h2>
         <div>
-          <Expandable title={t("nameEmail")} summary={`${me.nome} · ${me.email}`}>
+          <Expandable
+            title={t("nameEmail")}
+            summary={`${me.nome} · ${me.email}`}
+            summaryNode={
+              <>
+                {me.nome} · <ProtectedEmailText address={me.email} />
+              </>
+            }
+          >
             <SettingsForm action={saveProfileAction} button={t("save")} secondary>
               <div className="st-form-grid">
                 <SettingsField label={t("name")} name="name" defaultValue={me.nome} autoComplete="name" />
@@ -122,7 +131,7 @@ export default async function Settings() {
                 <span>
                   {p.name} {p.id === me.id ? <span className="oml-tag">{t("youBadge")}</span> : null}
                 </span>
-                <span className="oml-s">{p.email}</span>
+                <ProtectedEmailText className="oml-s" address={p.email} />
               </span>
               {p.id === me.id ? null : <RemoveButton action={removePersonAction.bind(null, p.id)} name={p.name.split(" ")[0]} />}
             </li>

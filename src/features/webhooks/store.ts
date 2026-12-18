@@ -4,6 +4,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 
 import { decryptSecret, encryptSecret } from "@/platform/ai/vault";
 import { db } from "@/platform/db/db";
+import { reportJobError } from "@/platform/observability/jobs";
+import { limitExceeded } from "@/platform/rate-limit";
 
 import { checkUrl, type UrlProblem } from "./address";
 import { chatBody, type ChatMessage } from "./chat";
@@ -13,6 +15,7 @@ import { signatureHeader, SIGNATURE_HEADER } from "./signature";
 import { isProduction, pinnedSender, type Sender } from "./transport";
 
 export const MAX_ENDPOINTS = 10;
+export const TESTS_PER_HOUR = 10;
 const LOG_SIZE = 20;
 const CLAIM_MS = 60_000;
 const BATCH = 50;
@@ -164,13 +167,14 @@ export async function emitEvent(accountId: string, event: WebhookEvent, key: str
     const id = await queue(endpoint, event, `${event}:${key}`, content, now);
     if (id) ids.push(id);
   }
-  await Promise.all(ids.map((id) => attempt(id, deps).catch(() => null)));
+  await Promise.all(ids.map((id) => attempt(id, deps).catch((error: unknown) => reportJobError("webhook-delivery", error, { accountId }).then(() => null))));
   return ids.length;
 }
 
-export async function testEndpoint(accountId: string, endpointId: string, content: EventContent, deps: DeliveryDeps = liveDeliveryDeps()): Promise<DeliveryView | null> {
+export async function testEndpoint(accountId: string, endpointId: string, content: EventContent, deps: DeliveryDeps = liveDeliveryDeps()): Promise<DeliveryView | null | "limit"> {
   const endpoint = await db.webhookEndpoint.findFirst({ where: { id: endpointId, accountId }, select: { id: true, accountId: true, kind: true } });
   if (!endpoint) return null;
+  if (limitExceeded("webhook-test", endpoint.id, TESTS_PER_HOUR, 3_600_000)) return "limit";
   const id = await queue(endpoint, "test", `test:${randomUUID()}`, content, deps.now());
   if (!id) return null;
   const row = await attempt(id, deps);
@@ -183,12 +187,12 @@ export async function retryDue(deps: DeliveryDeps = liveDeliveryDeps()): Promise
     where: { status: "pending", OR: [{ nextAttemptAt: { lte: now }, claimedUntil: null }, { claimedUntil: { lt: now } }], attempts: { lt: MAX_ATTEMPTS } },
     orderBy: { nextAttemptAt: "asc" },
     take: BATCH,
-    select: { id: true },
+    select: { id: true, accountId: true },
   });
   let attempted = 0;
   let delivered = 0;
-  for (const { id } of due) {
-    const row = await attempt(id, deps).catch(() => null);
+  for (const { id, accountId } of due) {
+    const row = await attempt(id, deps).catch((error: unknown) => reportJobError("webhook-retries", error, { accountId }).then(() => null));
     if (!row) continue;
     attempted += 1;
     if (row.status === "delivered") delivered += 1;

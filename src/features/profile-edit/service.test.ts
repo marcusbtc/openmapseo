@@ -68,9 +68,20 @@ function fakeGoogle() {
 }
 
 let google = fakeGoogle();
+const anthropicCalls: Json[] = [];
+const AI_OPTIONS = [
+  "Padaria Bella is a bakery in São Paulo that bakes bread every morning and makes cakes to order for birthdays and parties.",
+  "In São Paulo, Padaria Bella bakes bread before sunrise and serves breakfast at the counter, with cakes made to order.",
+  "Padaria Bella is a neighbourhood bakery in São Paulo with fresh bread, breakfast and cakes made to order for any celebration.",
+];
+process.env.ANTHROPIC_API_KEY = "sk-test";
 globalThis.fetch = ((url: string | URL | Request, init?: RequestInit) => {
   const address = String(url instanceof Request ? url.url : url);
   if (address.startsWith(BASE)) return google.handler(address, init);
+  if (address === "https://api.anthropic.com/v1/messages") {
+    anthropicCalls.push(JSON.parse(String(init?.body)) as Json);
+    return Promise.resolve(new Response(JSON.stringify({ content: [{ type: "text", text: JSON.stringify({ refused: false, options: AI_OPTIONS }) }], usage: { input_tokens: 600, output_tokens: 700 } }), { status: 200 }));
+  }
   return Promise.reject(new Error("The network is off in tests."));
 }) as typeof fetch;
 
@@ -201,6 +212,30 @@ describe("profile edit: preview and write", () => {
     assert.equal(google.state.location.title, "Bella Pães");
   });
 
+  it("writes a new description, logs it and makes it the approved version under protection", async () => {
+    const { accountId, profileId } = await account();
+    const on = await protection.enableProtection(accountId, profileId, { autoRestore: true }, { ...deps(), notify: async () => {} });
+    assert.ok(on.ok);
+    const text = "Padaria Bella bakes bread and cakes in São Paulo every morning, with breakfast at the counter.";
+    const preview = await service.previewProfileEdit(accountId, profileId, { description: text }, deps());
+    assert.ok(preview.ok);
+    assert.deepEqual(preview.diffs, [{ field: "description", before: "Fresh bread every day.", after: text }]);
+    assert.equal(google.patches().length, 0);
+    const done = await service.applyProfileEdit(accountId, profileId, { description: text }, OWNER, deps());
+    assert.ok(done.ok);
+    assert.deepEqual(done.written, ["description"]);
+    assert.equal(done.protectionUpdated, true);
+    assert.deepEqual(
+      google.patches().map((c) => [c.path, c.body]),
+      [["/locations/222?updateMask=profile.description", { profile: { description: text } }]],
+    );
+    const approved = JSON.parse((await db.profileProtection.findFirstOrThrow({ where: { accountId, profileId } })).approvedJson) as Json;
+    assert.equal(approved.description, text);
+    const logged = await service.listProfileEdits(accountId, profileId);
+    assert.deepEqual(logged.map((e) => [e.field, e.before, e.after]), [["description", "Fresh bread every day.", text]]);
+    assert.deepEqual(await service.previewProfileEdit(accountId, profileId, { description: "Bread daily. Call 11 4000 1000 to order." }, deps()), { ok: false, code: "description_rules" });
+  });
+
   it("stops at the field Google refuses, keeps the ones written, and puts the approved value back for the rest", async () => {
     const { accountId, profileId } = await account();
     await protection.enableProtection(accountId, profileId, { autoRestore: false }, { ...deps(), notify: async () => {} });
@@ -277,6 +312,29 @@ describe("profile edit: account API", () => {
     );
     const categories = await call(accountId, owner, "search_google_categories", { profile_id: profileId, query: "cake", language: "es" });
     assert.deepEqual(categories.categories, [{ id: "categories/gcid:cake_shop", name: "Cake shop BR es" }]);
+  });
+
+  it("writes AI options for the description, compares one with Google and writes it", async () => {
+    const { accountId, profileId } = await account();
+    const owner = await keyFor(accountId, "dono", "dono-description");
+    const written = await call(accountId, owner, "write_business_description", { profile_id: profileId, notes: "wood oven", idempotency_key: "desc-0000001" });
+    assert.deepEqual(written.options, AI_OPTIONS);
+    assert.equal(written.language, "pt-BR");
+    assert.equal(written.creditsCharged, 1);
+    assert.equal(written.written, false);
+    assert.equal(google.patches().length, 0);
+    assert.match(String((anthropicCalls.at(-1) as { system: string }).system), /Brazilian Portuguese/);
+    const dry = await call(accountId, owner, "write_business_description", { profile_id: profileId, text: AI_OPTIONS[1], dry_run: true, idempotency_key: "desc-0000002" });
+    assert.deepEqual((dry.changes as Json[]).map((c) => [c.field, c.before, c.after]), [["description", ["Fresh bread every day."], [AI_OPTIONS[1]]]]);
+    assert.equal(dry.creditsCharged, 0);
+    assert.equal(await failure(call(accountId, owner, "write_business_description", { profile_id: profileId, text: AI_OPTIONS[1], idempotency_key: "desc-0000003" })), "400 confirm_required");
+    assert.equal(await failure(call(accountId, owner, "write_business_description", { profile_id: profileId, text: "Bread daily, see www.bella.example", confirm: true, idempotency_key: "desc-0000004" })), "400 description_rules");
+    const done = await call(accountId, owner, "write_business_description", { profile_id: profileId, text: AI_OPTIONS[1], confirm: true, idempotency_key: "desc-0000005" });
+    assert.equal(done.written, true);
+    assert.deepEqual(google.patches().map((c) => c.path), ["/locations/222?updateMask=profile.description"]);
+    const listed = (await call(accountId, owner, "list_profile_edits", { profile_id: profileId })).edits as Json[];
+    assert.deepEqual(listed.map((e) => [e.field, e.via]), [["description", "api"]]);
+    assert.equal((await db.creditBalance.findUniqueOrThrow({ where: { accountId } })).balance, 99);
   });
 
   it("refuses readers, nothing to change and bad values", async () => {

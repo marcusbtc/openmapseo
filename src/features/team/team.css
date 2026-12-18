@@ -18,7 +18,7 @@
 .eq-form { gap: var(--space-4); max-width: 640px; }
 .eq-clients { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .eq-clients-list { display: flex; flex-direction: column; gap: var(--space-0-5); max-height: 260px; overflow: auto; padding: var(--space-1); border: 1px solid var(--oml-line); border-radius: var(--radius-control); background: var(--oml-card); }
-.eq-client { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm); cursor: pointer; font-size: var(--text-base); color: var(--oml-ink); }
+.eq-client { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm); cursor: pointer; font-size: var(--text-base); color: var(--oml-ink); }
 .eq-client:hover { background: var(--oml-washed); }
 .eq-client[hidden] { display: none; }
 @media (max-width: 640px) {

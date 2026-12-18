@@ -53,7 +53,7 @@ export async function generatePreAnalysis(raw: unknown, key: unknown): Promise<G
     return { ok: false, mensagem: t(ERROR_KEYS[r.codigo]) };
   }
   const generated = gerarDeLeituras(read.pedido, r.readings, await documentBrand(user.accountId, copy.locale), copy);
-  return { ok: true, vista: generated.vista, pdfBase64: pdfBase64(generated.pdf) };
+  return { ok: true, vista: generated.vista, pdfBase64: pdfBase64(generated.pdf), ...(r.snapshotId ? { snapshotId: r.snapshotId } : {}) };
 }
 
 export type BusinessSearchAnswer = { ok: true; matches: BusinessMatch[]; charged: number } | { ok: false; mensagem: string };

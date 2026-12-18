@@ -22,6 +22,8 @@ import { ReviewTabs } from "@/features/reviews/tabs";
 import { queuedCount } from "@/features/reviews/inbox-store";
 import { PendingButton } from "@/features/reviews/pending-button";
 import { fetchedCount } from "@/features/reviews/fetch-result";
+import { ReviewGoalSection } from "@/features/review-goal/section";
+import "@/features/review-goal/review-goal.css";
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -126,6 +128,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         {none ? null : source}
       </PageHeader>
       <ReviewTabs current="profile" queued={queued} />
+      <ReviewGoalSection accountId={ctx.accountId} />
       {google.tipo === "caiu" ? <p className="oml-notice">{t("googleDropped")}</p> : null}
       {fetched !== null ? (
         <p className="oml-notice" data-tone="ok" role="status">

@@ -166,7 +166,7 @@ const getBillingPortalLink = defineAction({
 
 const exportCreditMovementsCsv = defineAction({
   name: "export_credit_movements_csv",
-  description: "The credit history as CSV, the same file the app downloads under Credits: date, type, what it was for, profile, credits and balance after. Filter by type and month as in list_credit_movements. Owner or manager key only.",
+  description: "The credit history as CSV, the same file the app downloads under Credits: date, type, what it was for, profile, credits, balance after and the type code (spend, refund, top_up, adjustment, payment_reversal or other), which does not change with the language. Filter by type and month as in list_credit_movements. Owner or manager key only.",
   scope: "read",
   method: "GET",
   path: "/credit-movements/csv",
@@ -187,8 +187,9 @@ const exportCreditMovementsCsv = defineAction({
       context.accountId,
       { type: (args.type as MovementType | undefined) ?? null, month, timeZone },
       {
-        header: { date: t("colDate"), type: t("colType"), what: t("colWhat"), profile: t("colProfile"), credits: t("colCredits"), balanceAfter: t("colBalance") },
+        header: { date: t("colDate"), type: t("colType"), what: t("colWhat"), profile: t("colProfile"), credits: t("colCredits"), balanceAfter: t("colBalance"), typeCode: t("colTypeCode") },
         label: (key) => t(`item.${key}`),
+        type: (type) => t(`type.${type}`),
         account: t("noProfile"),
       },
     );

@@ -106,3 +106,7 @@ export function readThemes(raw: string): ThemeShare[] {
     return [];
   }
 }
+
+export function compareButton(picked: number, price: number, texts: { compare: (n: number, credits: number) => string; comparePick: (credits: number) => string }): { label: string; disabled: boolean } {
+  return picked > 0 ? { label: texts.compare(picked, picked * price), disabled: false } : { label: texts.comparePick(price), disabled: true };
+}

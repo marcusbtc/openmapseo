@@ -63,8 +63,12 @@ export async function readEditableFields(accountId: string, profileId: string, d
 
 export type Preview = { ok: true; diffs: FieldDiff[]; reverification: boolean } | Missing | GoogleFailure | { ok: false; code: InputError | "nothing_changed" };
 
+async function profileName(accountId: string, profileId: string): Promise<string> {
+  return (await editableProfile(accountId, profileId))?.name ?? "";
+}
+
 export async function previewProfileEdit(accountId: string, profileId: string, raw: unknown, deps: EditDeps = liveEditDeps()): Promise<Preview> {
-  const read = readFieldsInput(raw);
+  const read = readFieldsInput(raw, await profileName(accountId, profileId));
   if (!read.ok) return { ok: false, code: read.error };
   const profile = await ready(accountId, profileId);
   if ("ok" in profile) return profile;
@@ -116,7 +120,7 @@ function localUpdate(written: readonly FieldDiff[]): { name?: string; phone?: st
 }
 
 export async function applyProfileEdit(accountId: string, profileId: string, raw: unknown, actor: Actor, deps: EditDeps = liveEditDeps()): Promise<Applied> {
-  const read = readFieldsInput(raw);
+  const read = readFieldsInput(raw, await profileName(accountId, profileId));
   if (!read.ok) return { ok: false, code: read.error, written: [] };
   const profile = await ready(accountId, profileId);
   if ("ok" in profile) return { ...profile, written: [] };

@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import type { ClientFormResult } from "./actions";
+import { CLIENTS_CHANGED } from "./events";
 
 type Profile = { id: string; name: string; city: string | null };
 
@@ -30,9 +31,19 @@ export function ClientForm({
   const [result, send] = useActionState(action, null);
   const [search, setSearch] = useState("");
   const form = useRef<HTMLFormElement>(null);
+  const latest = useRef(result);
+  const [hidden, setHidden] = useState<ClientFormResult | null>(null);
   useEffect(() => {
+    latest.current = result;
     if (result?.ok && !client) form.current?.reset();
   }, [result, client]);
+  useEffect(() => {
+    if (client) return;
+    const hide = () => setHidden(latest.current);
+    window.addEventListener(CLIENTS_CHANGED, hide);
+    return () => window.removeEventListener(CLIENTS_CHANGED, hide);
+  }, [client]);
+  const shown = result && result !== hidden ? result : null;
   const term = search.trim().toLowerCase();
   const visible = (p: Profile) => !term || `${p.name} ${p.city ?? ""}`.toLowerCase().includes(term);
   const prefix = client ? `cl-${client.id}` : "cl-new";
@@ -63,9 +74,9 @@ export function ClientForm({
       <div className="oml-row">
         <Send label={client ? t("save") : t("create")} primary={!client} />
       </div>
-      {result ? (
-        <p className={`oml-s ${result.ok ? "oml-ok" : "oml-bad"}`} role={result.ok ? "status" : "alert"}>
-          {result.ok ? t(client ? "saved" : "createdClient") : t(`errors.${result.code}`)}
+      {shown ? (
+        <p className={`oml-s ${shown.ok ? "oml-ok" : "oml-bad"}`} role={shown.ok ? "status" : "alert"}>
+          {shown.ok ? t(client ? "saved" : "createdClient") : t(`errors.${shown.code}`)}
         </p>
       ) : null}
     </form>

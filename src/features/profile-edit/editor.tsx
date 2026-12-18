@@ -96,47 +96,61 @@ export function ProfileFieldsEditor({ profileId, canEdit }: { profileId: string;
       ) : null}
       {phase.kind === "review" ? (
         <Window close={close}>
-          <section className="oml-col fg-board" data-profile-edit-review="">
-            <h3 className="oml-h2" id="ficha-google-janela">
-              {t("confirmTitle")}
-            </h3>
-            <p className="oml-s">{t("confirmText")}</p>
-            {phase.reverification ? (
-              <p className="oml-notice" data-tone="warn" data-profile-edit-warning="name">
-                {t("reverify")}
-              </p>
-            ) : null}
-            {phase.diffs.map((d) => (
-              <div key={d.field} className="oml-col fg-field" data-field={FIELD_ATTR[d.field]}>
-                <h4 className="oml-h3">{fieldName(d.field)}</h4>
-                <div className="oml-g2 fg-compare">
-                  <div className="oml-col fg-side">
-                    <p className="oml-k">{t("before")}</p>
-                    <Lines lines={d.before} empty={t("empty")} />
-                  </div>
-                  <div className="oml-col fg-side fg-side--new">
-                    <p className="oml-k">{t("after")}</p>
-                    <Lines lines={d.after} empty={t("empty")} />
-                  </div>
-                </div>
-              </div>
-            ))}
-            {phase.error ? (
-              <p className="oml-p oml-bad" role="alert">
-                {phase.error}
-              </p>
-            ) : null}
-            <div className="oml-row">
-              <button type="button" className="oml-btn" disabled={pending} aria-busy={pending} onClick={() => send(phase)} data-profile-edit-send="">
-                {pending ? t("sending") : t("send")}
-              </button>
-              <button type="button" className="oml-btn2" disabled={pending} onClick={() => setPhase({ kind: "editing", loaded: phase.loaded, form: phase.form })}>
-                {t("back")}
-              </button>
-            </div>
-          </section>
+          <ChangeReview
+            diffs={phase.diffs}
+            reverification={phase.reverification}
+            error={phase.error}
+            pending={pending}
+            send={() => send(phase)}
+            back={() => setPhase({ kind: "editing", loaded: phase.loaded, form: phase.form })}
+          />
         </Window>
       ) : null}
+    </section>
+  );
+}
+
+export function ChangeReview({ diffs, reverification, error, pending, send, back }: { diffs: DiffLine[]; reverification: boolean; error?: string; pending: boolean; send: () => void; back: () => void }) {
+  const t = useTranslations("app.profileEdit");
+  return (
+    <section className="oml-col fg-board" data-profile-edit-review="">
+      <h3 className="oml-h2" id="ficha-google-janela">
+        {t("confirmTitle")}
+      </h3>
+      <p className="oml-s">{t("confirmText")}</p>
+      {reverification ? (
+        <p className="oml-notice" data-tone="warn" data-profile-edit-warning="name">
+          {t("reverify")}
+        </p>
+      ) : null}
+      {diffs.map((d) => (
+        <div key={d.field} className="oml-col fg-field" data-field={FIELD_ATTR[d.field]}>
+          <h4 className="oml-h3">{t(`field.${d.field}`)}</h4>
+          <div className="oml-g2 fg-compare">
+            <div className="oml-col fg-side">
+              <p className="oml-k">{t("before")}</p>
+              <Lines lines={d.before} empty={t("empty")} />
+            </div>
+            <div className="oml-col fg-side fg-side--new">
+              <p className="oml-k">{t("after")}</p>
+              <Lines lines={d.after} empty={t("empty")} />
+            </div>
+          </div>
+        </div>
+      ))}
+      {error ? (
+        <p className="oml-p oml-bad" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <div className="oml-row">
+        <button type="button" className="oml-btn" disabled={pending} aria-busy={pending} onClick={send} data-profile-edit-send="">
+          {pending ? t("sending") : t("send")}
+        </button>
+        <button type="button" className="oml-btn2" disabled={pending} onClick={back}>
+          {t("back")}
+        </button>
+      </div>
     </section>
   );
 }

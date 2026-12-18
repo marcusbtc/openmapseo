@@ -98,10 +98,11 @@ describe("credit history", () => {
   });
 
   it("exports the filtered movements as CSV with translated labels", async () => {
-    const csv = await creditMovementsCsv(accountId, { type: "spend", month: null, timeZone: "UTC" }, { header: { date: "Date", type: "Type", what: "What", profile: "Profile", credits: "Credits", balanceAfter: "Balance after" }, label: (key) => `L:${key}` });
+    const csv = await creditMovementsCsv(accountId, { type: "spend", month: null, timeZone: "UTC" }, { header: { date: "Date", type: "Type", what: "What", profile: "Profile", credits: "Credits", balanceAfter: "Balance after", typeCode: "Type code" }, label: (key) => `L:${key}`, type: (type) => `T:${type}` });
     const lines = csv.trim().split("\r\n");
     assert.equal(lines.length, 4);
-    assert.equal(lines[1], "2027-02-01T02:30:00+00:00,spend,L:reviewsAnalysis,,-1,61");
-    assert.equal(lines[3], "2027-01-05T10:00:00+00:00,spend,L:gridPoint,Bakery Bella,-12,88");
+    assert.equal(lines[0], "Date,Type,What,Profile,Credits,Balance after,Type code");
+    assert.equal(lines[1], "2027-02-01T02:30:00+00:00,T:spend,L:reviewsAnalysis,,-1,61,spend");
+    assert.equal(lines[3], "2027-01-05T10:00:00+00:00,T:spend,L:gridPoint,Bakery Bella,-12,88,spend");
   });
 });

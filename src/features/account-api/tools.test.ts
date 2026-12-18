@@ -111,7 +111,7 @@ const inputFields = (action: Action) => Object.keys((inputJsonSchema(action) as 
 describe("account action prices in descriptions", () => {
   it("every fixed price written in a description is the regular price of what the action charges", async () => {
     const { regularPrice } = await import("@/features/gbp/prices");
-    const charged = { run_health: "saude", run_competitors: "concorrentes", run_citations: "citacoes", run_lead_search: "leads", run_rankings: "posicaoOrganica", run_keyword_gap: "lacunaPalavras", write_post_draft: "rascunhoIaNossa", fill_post_month: "rascunhoIaNossa", draft_review_reply: "rascunhoIaNossa", draft_review_replies_bulk: "rascunhoIaNossa", run_ai_overview: "visaoIaBusca", run_review_themes: "rascunhoIaNossa", run_competitor_review_themes: "competitorReviewThemes", generate_post_image: "postImage" } as const;
+    const charged = { run_health: "saude", run_competitors: "concorrentes", run_citations: "citacoes", run_lead_search: "leads", run_rankings: "posicaoOrganica", run_keyword_gap: "lacunaPalavras", write_post_draft: "rascunhoIaNossa", fill_post_month: "rascunhoIaNossa", draft_review_reply: "rascunhoIaNossa", draft_review_replies_bulk: "rascunhoIaNossa", run_ai_overview: "visaoIaBusca", run_review_themes: "rascunhoIaNossa", run_competitor_review_themes: "competitorReviewThemes", generate_post_image: "postImage", run_profile_recommendations: "rascunhoIaNossa" } as const;
     for (const [name, item] of Object.entries(charged)) {
       const description = actionByName(name)!.description;
       const written = [...description.matchAll(/Costs (\d+) credit/g)].map((match) => Number(match[1]));
@@ -176,7 +176,7 @@ describe("account action input rules", () => {
     const creates = [
       "create_checkout", "create_post_draft", "save_product", "save_service", "build_report", "publish_google_post", "set_tracking_schedule", "run_lead_search", "create_grid_link",
       "connect_profile", "save_google_listing", "send_google_services", "upload_post_photo", "build_all_reports", "invite_team_member", "update_profile_fields",
-      "create_client",
+      "create_client", "create_proposal",
     ];
     for (const action of ACCOUNT_ACTIONS) {
       const spends = /\bcosts? \d+ credits?\b|\(\d+ credits?\b/i.test(action.description);
@@ -200,6 +200,7 @@ describe("account action input rules", () => {
       "run_ai_visibility_schedule_now", "delete_ai_visibility_schedule",
       "update_profile_fields", "list_profile_edits", "search_google_categories",
       "check_protection", "find_grid_center",
+      "write_business_description", "get_profile_recommendations", "run_profile_recommendations", "calculate_review_goal", "create_proposal",
     ];
     assert.deepEqual(ACCOUNT_ACTIONS.filter((action) => inputFields(action).includes("profile_id")).map((action) => action.name).sort(), [...perProfile].sort());
     for (const action of ACCOUNT_ACTIONS) assert.doesNotMatch(action.description, /main profile/, action.name);

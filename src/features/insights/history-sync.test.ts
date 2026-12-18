@@ -21,6 +21,7 @@ globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."
 const { db } = await import("@/platform/db/db");
 const { METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
 const { backfillInsightsHistory } = await import("./history-sync");
+const { replaceJobReporter } = await import("@/platform/observability/jobs");
 
 type Deps = NonNullable<Parameters<typeof backfillInsightsHistory>[0]>;
 type Serie = Awaited<ReturnType<ReturnType<Parameters<Parameters<Deps["withGoogle"]>[1]>[0]>["daily"]>>;
@@ -38,13 +39,15 @@ async function account(connected: boolean, locations: Array<{ location: string |
   return created.id;
 }
 
-function fakeDeps(failing: Set<string> = new Set()) {
+function fakeDeps(failing: Set<string> = new Set(), broken: Map<string, Error> = new Map()) {
   const seen: Array<{ accountId: string; location: string; kind: string }> = [];
   const deps: Deps = {
     now: () => TODAY,
     clock: () => 0,
     async withGoogle(accountId, run) {
       if (failing.has(accountId)) throw new PerformanceError("token");
+      const failure = broken.get(accountId);
+      if (failure) throw failure;
       return run((location) => ({
         async daily() {
           seen.push({ accountId, location, kind: "daily" });
@@ -81,5 +84,21 @@ describe("daily insights backfill", () => {
     assert.equal(result.locations, 2);
     assert.equal(result.months, 2);
     assert.equal(await db.insightsDay.count({ where: { accountId: good } }), 2);
+  });
+
+  it("reports an account that fails for a reason other than a dropped connection, with the job and the account", async () => {
+    const sent: Array<{ error: unknown; tags: Record<string, string> | undefined }> = [];
+    const restore = replaceJobReporter(async (error, ctx) => {
+      sent.push({ error, tags: ctx.tags });
+    });
+    try {
+      const dropped = await account(true, [{ location: "accounts/8/locations/1" }]);
+      const failing = await account(true, [{ location: "accounts/8/locations/2" }]);
+      const failure = new TypeError("boom");
+      await backfillInsightsHistory(fakeDeps(new Set([dropped]), new Map([[failing, failure]])).deps, { maxMonths: 1 });
+      assert.deepEqual(sent, [{ error: failure, tags: { job: "insights-history", account_id: failing } }]);
+    } finally {
+      restore();
+    }
   });
 });

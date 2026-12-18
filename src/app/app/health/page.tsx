@@ -18,7 +18,9 @@ import "@/features/health/screen.css";
 
 import { auth } from "@/platform/auth/auth";
 import { currentScope } from "@/features/team/scope";
-import { sees } from "@/features/team/roles";
+import { can, sees } from "@/features/team/roles";
+import { RecommendationsPanel } from "@/features/recommendations/panel";
+import "@/features/recommendations/recommendations.css";
 import { prisma } from "@/platform/db/prisma";
 
 import { setPrimaryAction } from "@/features/businesses/actions";
@@ -73,6 +75,7 @@ export default async function HealthPage() {
   const reading = <ReadNow t={readTexts(t, balance, latest !== null)} destaque />;
 
   const automatic = <HealthTracking accountId={c.accountId!} perfilId={profile.id} />;
+  const nextSteps = <RecommendationsPanel accountId={c.accountId!} profileId={profile.id} canRun={scope ? can(scope.papel, "escrever") : false} />;
 
   if (!latest) {
     return (
@@ -81,6 +84,7 @@ export default async function HealthPage() {
           {selector}
         </Header>
         <NoReading nome={profile.name} t={t} leitura={reading} />
+        {nextSteps}
         {automatic}
       </div>
     );
@@ -92,7 +96,13 @@ export default async function HealthPage() {
       <Header titulo={t("title")} lede={t("ledeReal", { name: screenData.nome })}>
         {selector}
       </Header>
-      <HealthScreenContent tela={screenData} t={t} ts={ts} locale={locale} lidaEm={latest.readAt} leitura={reading} storage={`openmapseo:saude:manual:${profile.id}`} rodape={automatic} />
+      <HealthScreenContent tela={screenData} t={t} ts={ts} locale={locale} lidaEm={latest.readAt} leitura={reading} storage={`openmapseo:saude:manual:${profile.id}`} rodape={
+          <>
+            {nextSteps}
+            {automatic}
+          </>
+        }
+      />
     </div>
   );
 }

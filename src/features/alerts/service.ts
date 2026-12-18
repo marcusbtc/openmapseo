@@ -33,6 +33,7 @@ import { publishErrorKey } from "@/features/posts/publish-errors";
 import type { ReviewInput } from "@/features/reviews/machine";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import { forwardAlerts } from "@/features/webhooks/alerts-bridge";
+import { reportJobError } from "@/platform/observability/jobs";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 export const ALERTS_ROUTE = "/app/alerts";
@@ -271,7 +272,7 @@ export async function watchAll(): Promise<{ contas: number; novos: number; error
       errors += r.errors.length;
     } catch (e) {
       errors += 1;
-      console.error(`[alerts] account failed: ${e instanceof Error ? e.name : "error"}`);
+      await reportJobError("profile-alerts", e, { accountId: c.accountId });
     }
   }
   return { contas: accounts.length, novos: newItems, errors };

@@ -134,6 +134,7 @@ export function Sidebar({
       items: [
         { href: "/app/reports", label: t("clientReports"), icon: "package" },
         { href: "/app/clients", label: t("clients"), icon: "users" },
+        { href: "/app/prospect-proposals", label: t("proposals"), icon: "file" },
       ],
     },
     {

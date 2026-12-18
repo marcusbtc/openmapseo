@@ -142,7 +142,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-178 actions.
+185 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -286,8 +286,15 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`keep_profile_change`](#keep_profile_change) | `write` | POST | `/protection/changes/{change_id}/keep` |
 | [`restore_profile_change`](#restore_profile_change) | `write` | POST | `/protection/changes/{change_id}/restore` |
 | [`update_profile_fields`](#update_profile_fields) | `write` | POST | `/profile/fields` |
+| [`write_business_description`](#write_business_description) | `write` | POST | `/profile/description` |
 | [`list_profile_edits`](#list_profile_edits) | `read` | GET | `/profile/edits` |
 | [`search_google_categories`](#search_google_categories) | `read` | GET | `/profile/categories` |
+| [`get_profile_recommendations`](#get_profile_recommendations) | `read` | GET | `/profile/recommendations` |
+| [`run_profile_recommendations`](#run_profile_recommendations) | `run` | POST | `/profile/recommendations` |
+| [`calculate_review_goal`](#calculate_review_goal) | `read` | GET | `/reviews/goal` |
+| [`create_proposal`](#create_proposal) | `write` | POST | `/proposals` |
+| [`list_proposals`](#list_proposals) | `read` | GET | `/proposals` |
+| [`revoke_proposal_link`](#revoke_proposal_link) | `write` | POST | `/proposals/{id}/revoke` |
 | [`deliver_review_reply`](#deliver_review_reply) | `write` | POST | `/reviews/deliver` |
 | [`mark_reviews_seen`](#mark_reviews_seen) | `write` | POST | `/reviews/seen` |
 | [`set_post_phone`](#set_post_phone) | `write` | POST | `/post-calendar/phone` |
@@ -3086,6 +3093,7 @@ Returns:
 | Field | Type | Notes |
 | --- | --- | --- |
 | `creditsCharged` | number |  |
+| `preAnalysisId` | string \| null | Pass it to create_proposal as pre_analysis_id. null when the reading was not stored. |
 | `name` | string |  |
 | `category` | string |  |
 | `address` | string |  |
@@ -5883,7 +5891,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `update_profile_fields`
 
-Change the name, primary phone, website or categories of a Google Business Profile that the account's Google connection manages. Free. Start with dry_run true to see each change next to the value on Google now; then send the same fields with confirm true to write them. A name change can make Google ask the owner to verify the business again. When profile protection is on, the new values become the approved version, so protection keeps them. Every write is logged in list_profile_edits.
+Change the name, primary phone, website, categories or description of a Google Business Profile that the account's Google connection manages. Free. Start with dry_run true to see each change next to the value on Google now; then send the same fields with confirm true to write them. A name change can make Google ask the owner to verify the business again. When profile protection is on, the new values become the approved version, so protection keeps them. Every write is logged in list_profile_edits.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/profile/fields`
@@ -5899,6 +5907,7 @@ Input:
 | `website` | string | no | Website address. https:// is added when missing. An empty string removes it. |
 | `primary_category` | string | no | Google category id, such as categories/gcid:bakery or gcid:bakery. search_google_categories has the ids. |
 | `additional_categories` | string[] | no | The full list of additional categories, up to 9. Send an empty list to remove them. |
+| `description` | string | no | Business description, up to 750 characters, with no links, phone numbers, prices or promotions. write_business_description writes options with AI. |
 | `dry_run` | boolean \| true \| false | no | true to only compare with Google; nothing is written. |
 | `confirm` | boolean \| true \| false | no | Must be true to write. The change goes public on Google. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
@@ -5912,20 +5921,61 @@ Returns:
 | `profile.name` | string |  |
 | `dryRun` | boolean |  |
 | `changes` | object[] | Only the fields whose value changes. |
-| `changes[].field` | name \| phone \| website \| categories |  |
+| `changes[].field` | name \| phone \| website \| categories \| description |  |
 | `changes[].before` | string[] | The value on Google now, as text lines. Categories list the primary one first. |
 | `changes[].after` | string[] | The value after the change, as text lines. |
 | `reverificationRisk` | boolean | true when the name changes: Google may ask the owner to verify the business again. |
-| `written` | (name \| phone \| website \| categories)[] | Fields written to Google. Empty on a dry run. |
+| `written` | (name \| phone \| website \| categories \| description)[] | Fields written to Google. Empty on a dry run. |
 | `protectionUpdated` | boolean | true when profile protection now approves the new values. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/profile/fields"
 ```
 
+### `write_business_description`
+
+Write a profile's Google description. Without text, AI writes 3 options from name, categories, services, products and city in the profile's language, under Google's rules (750 characters, no links, phones, prices or promotions); costs 1 credit (reviewDraft in get_credits), refunded on failure, nothing written. These are regular prices; a launch discount may lower them, and get_credits has the price in force. With text: dry_run true compares with Google, confirm true writes it, both free; the edit is logged and protection approves it.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/profile/description`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `text` | string | no | The description to compare or write. Omit it to get 3 AI options. |
+| `notes` | string | no | Facts for the AI to use, such as a wood oven or free parking. Only used without text. |
+| `language` | auto \| en \| pt-BR \| es | no | Language of the options. auto follows the profile's country on Google. Default "auto". |
+| `dry_run` | boolean \| true \| false | no | With text: true to only compare with Google; nothing is written. |
+| `confirm` | boolean \| true \| false | no | With text: must be true to write. The description goes public on Google. |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `options` | string[] | AI options when text was not sent. Empty otherwise. |
+| `language` | en \| pt-BR \| es \| null | Language of the options. null when text was sent. |
+| `creditsCharged` | number |  |
+| `changes` | object[] | The description now on Google next to the new one. Empty when no text was sent. |
+| `changes[].field` | name \| phone \| website \| categories \| description |  |
+| `changes[].before` | string[] | The value on Google now, as text lines. Categories list the primary one first. |
+| `changes[].after` | string[] | The value after the change, as text lines. |
+| `written` | boolean | true when the description was written to Google. |
+| `protectionUpdated` | boolean | true when profile protection now approves the new description. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/profile/description"
+```
+
 ### `list_profile_edits`
 
-Edits of the name, phone, website and categories made from the app or with update_profile_fields: who made each one, when, and the value before and after. Newest first.
+Edits of the name, phone, website, categories and description made from the app or with update_profile_fields: who made each one, when, and the value before and after. Newest first.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/profile/edits`
@@ -5945,7 +5995,7 @@ Returns:
 | `profile.name` | string |  |
 | `edits` | object[] |  |
 | `edits[].id` | string |  |
-| `edits[].field` | name \| phone \| website \| categories |  |
+| `edits[].field` | name \| phone \| website \| categories \| description |  |
 | `edits[].before` | string[] |  |
 | `edits[].after` | string[] |  |
 | `edits[].by` | string | Name of the person, or of the API key's owner. |
@@ -5981,6 +6031,228 @@ Returns:
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/profile/categories?query=example"
+```
+
+### `get_profile_recommendations`
+
+The stored What to do next list of a profile: 5 to 8 actions built by AI from its latest stored readings (health, grids, reviews, posts, insights, competitors), each with the app screen that does it. Free. upToDate says whether new readings arrived since it was built.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/profile/recommendations`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `actions` | object[] | 5 to 8 actions, most impact first. Empty until run_profile_recommendations runs. |
+| `actions[].title` | string |  |
+| `actions[].detail` | string | Why, citing the reading that motivates it. |
+| `actions[].screen` | profile \| categories \| services \| products \| posts \| reviews \| reviewCard \| grid \| campaigns \| competitors \| citations \| siteAudit \| health \| insights \| keywords \| protection | Screen of the app that does it. |
+| `actions[].path` | string | Path of that screen in the app, such as /app/posts. |
+| `language` | en \| pt-BR \| es \| null |  |
+| `builtAt` | string \| null | ISO 8601 date and time, UTC. |
+| `upToDate` | boolean | true when no reading arrived after the list was built, so running again answers the same list for free. |
+| `hasReadings` | boolean | false when the profile has no stored reading to build from. |
+| `creditsCharged` | number |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/profile/recommendations"
+```
+
+### `run_profile_recommendations`
+
+Build the What to do next list of a profile with AI from its latest stored readings. Makes no new paid read. Costs 1 credit (reviewDraft in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. The list is kept per profile: while no new reading arrives, running again in the same language answers the kept list for free. A failed run is not charged. The monthly report shows the list when its language matches.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/profile/recommendations`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `language` | en \| pt-BR \| es | no | Language of the actions. Default "en". |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `actions` | object[] | 5 to 8 actions, most impact first. Empty until run_profile_recommendations runs. |
+| `actions[].title` | string |  |
+| `actions[].detail` | string | Why, citing the reading that motivates it. |
+| `actions[].screen` | profile \| categories \| services \| products \| posts \| reviews \| reviewCard \| grid \| campaigns \| competitors \| citations \| siteAudit \| health \| insights \| keywords \| protection | Screen of the app that does it. |
+| `actions[].path` | string | Path of that screen in the app, such as /app/posts. |
+| `language` | en \| pt-BR \| es \| null |  |
+| `builtAt` | string \| null | ISO 8601 date and time, UTC. |
+| `upToDate` | boolean | true when no reading arrived after the list was built, so running again answers the same list for free. |
+| `hasReadings` | boolean | false when the profile has no stored reading to build from. |
+| `creditsCharged` | number |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/profile/recommendations"
+```
+
+### `calculate_review_goal`
+
+How many new five-star reviews take a rating to a target, and how the profile compares with its top 3 stored competitors. Free, no AI. Leave rating and review_count out to use the profile's stored values; the comparison needs a stored competitors reading (run_competitors).
+
+- Scope: `read`
+- REST: `GET /api/account/v1/reviews/goal`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `rating` | number | no | Current rating. Omit to use the profile's. |
+| `review_count` | integer | no | Current number of reviews. Omit to use the profile's. |
+| `target_rating` | number | no | Rating to reach. Default 4.8. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object \| null |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `rating` | number |  |
+| `reviewCount` | number |  |
+| `targetRating` | number |  |
+| `fiveStarReviewsNeeded` | number \| null | null when the target is out of reach (5.0 with any review below five stars). |
+| `reachable` | boolean |  |
+| `averageAfter` | number | Average after those reviews, to 2 decimals. |
+| `competitors` | object[] |  |
+| `competitors[].name` | string |  |
+| `competitors[].rating` | number |  |
+| `competitors[].reviewCount` | number |  |
+| `competitors[].fiveStarReviewsToMatchRating` | number \| null |  |
+| `competitors[].reviewsToPassCount` | number |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/reviews/goal"
+```
+
+### `create_proposal`
+
+Build a branded proposal PDF for a prospect from a stored pre-analysis (pre_analysis_id from run_pre_analysis) or from a profile of the account (profile_id): health score and gaps, grid ranks, reviews against the top 3 competitors and the top 5 stored What to do next actions, then the agency's own plan and price as free text. Free: it reads stored data only and makes no paid read. The agency brand from get_brand goes on it. Answers a public page and PDF link, noindex, that revoke_proposal_link turns off.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/proposals`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `pre_analysis_id` | string | no | preAnalysisId from run_pre_analysis. Takes the place of profile_id. |
+| `prospect_name` | string | no | Name on the cover. Omit for the business name. |
+| `language` | en \| pt-BR \| es | no |  Default "en". |
+| `plan_name` | string | no |  |
+| `price` | string | no | The agency's price as text, such as R$ 890. |
+| `period` | string | no | Such as per month. |
+| `includes` | string[] | no | What the plan includes, one item each. |
+| `notes` | string | no |  |
+| `valid_until` | string | no | Validity as text, such as January 31. |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `prospectName` | string |  |
+| `source` | profile \| pre_analysis |  |
+| `profileId` | string \| null |  |
+| `preAnalysisId` | string \| null |  |
+| `language` | en \| pt-BR \| es |  |
+| `shared` | boolean | false after revoke_proposal_link. |
+| `pageUrl` | string \| null | Public page with the proposal, noindex. null after revoke_proposal_link. |
+| `pdfUrl` | string \| null | Public PDF of the proposal. null after revoke_proposal_link. |
+| `createdAt` | string | ISO 8601 date and time, UTC. |
+| `revokedAt` | string \| null | ISO 8601 date and time, UTC. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/proposals"
+```
+
+### `list_proposals`
+
+Proposals of the account, newest first, with their public page and PDF links while shared. Free.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/proposals`
+
+Input:
+
+No input.
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `proposals` | object[] |  |
+| `proposals[].id` | string |  |
+| `proposals[].prospectName` | string |  |
+| `proposals[].source` | profile \| pre_analysis |  |
+| `proposals[].profileId` | string \| null |  |
+| `proposals[].preAnalysisId` | string \| null |  |
+| `proposals[].language` | en \| pt-BR \| es |  |
+| `proposals[].shared` | boolean | false after revoke_proposal_link. |
+| `proposals[].pageUrl` | string \| null | Public page with the proposal, noindex. null after revoke_proposal_link. |
+| `proposals[].pdfUrl` | string \| null | Public PDF of the proposal. null after revoke_proposal_link. |
+| `proposals[].createdAt` | string | ISO 8601 date and time, UTC. |
+| `proposals[].revokedAt` | string \| null | ISO 8601 date and time, UTC. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/proposals"
+```
+
+### `revoke_proposal_link`
+
+Turn off the public page and PDF of a proposal. The address answers 404 from then on; the proposal stays in list_proposals and the owner can still download it in the app. Free.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/proposals/{id}/revoke`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | Proposal id from list_proposals. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `prospectName` | string |  |
+| `source` | profile \| pre_analysis |  |
+| `profileId` | string \| null |  |
+| `preAnalysisId` | string \| null |  |
+| `language` | en \| pt-BR \| es |  |
+| `shared` | boolean | false after revoke_proposal_link. |
+| `pageUrl` | string \| null | Public page with the proposal, noindex. null after revoke_proposal_link. |
+| `pdfUrl` | string \| null | Public PDF of the proposal. null after revoke_proposal_link. |
+| `createdAt` | string | ISO 8601 date and time, UTC. |
+| `revokedAt` | string \| null | ISO 8601 date and time, UTC. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/proposals/ID/revoke"
 ```
 
 ### `deliver_review_reply`
@@ -6749,7 +7021,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `test_webhook`
 
-Send a test event to a destination now and return the delivery, with the answer the destination gave. A failed test is not retried. Free.
+Send a test event to a destination now and return the delivery, with the answer the destination gave. A failed test is not retried. At most 10 tests per destination an hour. Free.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/webhooks/{id}/test`
@@ -6969,7 +7241,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `export_credit_movements_csv`
 
-The credit history as CSV, the same file the app downloads under Credits: date, type, what it was for, profile, credits and balance after. Filter by type and month as in list_credit_movements. Owner or manager key only.
+The credit history as CSV, the same file the app downloads under Credits: date, type, what it was for, profile, credits, balance after and the type code (spend, refund, top_up, adjustment, payment_reversal or other), which does not change with the language. Filter by type and month as in list_credit_movements. Owner or manager key only.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/credit-movements/csv`

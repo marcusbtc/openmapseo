@@ -112,7 +112,7 @@ const rotateWebhookSecret = defineAction({
 
 const testWebhook = defineAction({
   name: "test_webhook",
-  description: "Send a test event to a destination now and return the delivery, with the answer the destination gave. A failed test is not retried. Free.",
+  description: "Send a test event to a destination now and return the delivery, with the answer the destination gave. A failed test is not retried. At most 10 tests per destination an hour. Free.",
   scope: "write",
   method: "POST",
   path: "/webhooks/{id}/test",
@@ -120,6 +120,7 @@ const testWebhook = defineAction({
   output: delivery,
   async run({ accountId }, args) {
     const result = await testEndpoint(accountId, String(args.id), { title: "Test from Open Map SEO", lines: ["This destination receives your alerts."], link: null });
+    if (result === "limit") fail("webhook_teste_limite");
     return result ?? fail("nao_encontrado");
   },
 });

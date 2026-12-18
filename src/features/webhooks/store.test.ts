@@ -23,6 +23,7 @@ const { db } = await import("@/platform/db/db");
 const store = await import("./store");
 const { verifySignature } = await import("./signature");
 const { pinnedSender } = await import("./transport");
+const { replaceJobReporter } = await import("@/platform/observability/jobs");
 type SendRequest = import("./transport").SendRequest;
 type SendAnswer = import("./transport").SendAnswer;
 
@@ -154,6 +155,35 @@ describe("webhook deliveries", () => {
     assert.equal(mock.sent.length, 6);
   });
 
+  it("reports a retry that breaks on our side, with the job and the account, and goes on with the batch", async () => {
+    const sent: Array<{ error: unknown; tags: Record<string, string> | undefined }> = [];
+    const restore = replaceJobReporter(async (error, ctx) => {
+      sent.push({ error, tags: ctx.tags });
+    });
+    try {
+      const accountId = await account();
+      const hook = await store.createEndpoint(accountId, { kind: "webhook", url: "https://hooks.example.com/flaky" }, { production: true });
+      assert.ok(hook.ok);
+      const mock = sender([{ status: 503, error: "http 503", permanent: false }]);
+      await store.emitEvent(accountId, "post.failed", "post:flaky", sample, { send: mock.send, now: () => NOW });
+      const failure = new TypeError("boom");
+      let calls = 0;
+      const later = new Date(NOW.getTime() + 10 * 86_400_000);
+      const summary = await store.retryDue({
+        send: mock.send,
+        now: () => {
+          calls += 1;
+          if (calls >= 3) throw failure;
+          return later;
+        },
+      });
+      assert.equal(summary.attempted, 0);
+      assert.deepEqual(sent, [{ error: failure, tags: { job: "webhook-retries", account_id: accountId } }]);
+    } finally {
+      restore();
+    }
+  });
+
   it("stops at once when the address resolves to a private network", async () => {
     const accountId = await account();
     const hook = await store.createEndpoint(accountId, { kind: "webhook", url: "https://rebind.example.com/in" }, { production: true });
@@ -170,8 +200,20 @@ describe("webhook deliveries", () => {
     assert.ok(hook.ok);
     const mock = sender();
     const result = await store.testEndpoint(accountId, hook.endpoint.id, { title: "Test from Open Map SEO", lines: [], link: null }, { send: mock.send, now: () => NOW });
-    assert.deepEqual(result && [result.status, result.responseCode], ["delivered", 200]);
+    assert.deepEqual(result && result !== "limit" && [result.status, result.responseCode], ["delivered", 200]);
     assert.equal(JSON.parse(mock.sent[0].body).event, "test");
     assert.equal(await store.testEndpoint(await account(), hook.endpoint.id, { title: "x", lines: [], link: null }, { send: mock.send, now: () => NOW }), null);
+  });
+
+  it("allows 10 tests per destination an hour, then refuses without sending", async () => {
+    const accountId = await account();
+    const hook = await store.createEndpoint(accountId, { kind: "webhook", url: "https://hooks.example.com/busy" }, { production: true });
+    assert.ok(hook.ok);
+    const mock = sender();
+    const content = { title: "Test", lines: [], link: null };
+    for (let i = 0; i < store.TESTS_PER_HOUR; i += 1) assert.notEqual(await store.testEndpoint(accountId, hook.endpoint.id, content, { send: mock.send, now: () => NOW }), "limit");
+    assert.equal(await store.testEndpoint(accountId, hook.endpoint.id, content, { send: mock.send, now: () => NOW }), "limit");
+    assert.equal(mock.sent.length, store.TESTS_PER_HOUR);
+    assert.equal(store.TESTS_PER_HOUR, 10);
   });
 });

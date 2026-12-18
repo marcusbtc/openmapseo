@@ -29,6 +29,7 @@ export async function Rodape() {
           <Link href="/docs">{t("links.docs")}</Link>
           <Link href="/blog">{t("links.blog")}</Link>
           <Link href="/demo">{t("links.demo")}</Link>
+          <Link href="/tools/review-goal">{t("links.reviewGoal")}</Link>
         </nav>
         <nav aria-label={t("columns.account")}>
           <p className="footer-label">{t("columns.account")}</p>

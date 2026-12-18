@@ -4,6 +4,7 @@ export type ErrorContext = {
   metodo: string;
   rota: string;
   tipo: string;
+  tags?: Record<string, string>;
 };
 
 export type Dsn = { url: string; chave: string };
@@ -20,12 +21,25 @@ export function readDsn(dsn: string | undefined): Dsn | null {
   }
 }
 
+const MASKS: ReadonlyArray<[RegExp, string]> = [
+  [/\b(key|token|secret|password|access_token|refresh_token|code|signature)=[^&\s"']+/gi, "$1=[redacted]"],
+  [/\bBearer\s+[^\s"']+/gi, "Bearer [redacted]"],
+  [/\bya29\.[\w.\-]+/g, "[google-token]"],
+  [/\bAIza[\w\-]{10,}/g, "[api-key]"],
+  [/\bsk_(live|test)_[\w]+/g, "[stripe-key]"],
+  [/[^\s@"'<>()]+@[^\s@"'<>()]+\.[a-z]{2,}/gi, "[email]"],
+];
+
+export function maskSecrets(text: string): string {
+  return MASKS.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text);
+}
+
 function describe(error: unknown) {
   if (error instanceof Error) {
     const digest = "digest" in error ? String((error as { digest: unknown }).digest) : undefined;
-    return { tipo: error.name, mensagem: error.message, pilha: error.stack, digest };
+    return { tipo: error.name, mensagem: maskSecrets(error.message), pilha: error.stack === undefined ? undefined : maskSecrets(error.stack), digest };
   }
-  return { tipo: "Error", mensagem: String(error), pilha: undefined, digest: undefined };
+  return { tipo: "Error", mensagem: maskSecrets(String(error)), pilha: undefined, digest: undefined };
 }
 
 export function logLine(error: unknown, ctx: ErrorContext, now = new Date()) {
@@ -36,6 +50,7 @@ export function logLine(error: unknown, ctx: ErrorContext, now = new Date()) {
     metodo: ctx.metodo,
     rota: ctx.rota,
     origem: ctx.tipo,
+    ...(ctx.tags ? { tags: ctx.tags } : {}),
     tipo: d.tipo,
     mensagem: d.mensagem,
     digest: d.digest,
@@ -52,7 +67,7 @@ export function envelopeSentry(error: unknown, ctx: ErrorContext, dsn: string, n
     level: "error",
     environment: process.env.NODE_ENV ?? "production",
     transaction: `${ctx.metodo} ${ctx.rota}`,
-    tags: { origem: ctx.tipo, ...(d.digest ? { digest: d.digest } : {}) },
+    tags: { origem: ctx.tipo, ...ctx.tags, ...(d.digest ? { digest: d.digest } : {}) },
     exception: { values: [{ type: d.tipo, value: d.mensagem }] },
     extra: { pilha: d.pilha },
   };

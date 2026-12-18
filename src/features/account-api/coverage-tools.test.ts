@@ -234,8 +234,8 @@ describe("credit history CSV", () => {
     assert.match(String(out.filename), /^credits-\d{4}-\d{2}-\d{2}\.csv$/);
     const lines = String(out.csv).replace(/^\uFEFF/, "").trim().split(/\r?\n/);
     assert.equal(lines.length, 2);
-    assert.match(lines[0]!, /^Date,Type,What,Profile,Credits,Balance after$/i);
-    assert.match(lines[1]!, /,50,50$/);
+    assert.match(lines[0]!, /^Date,Type,What,Profile,Credits,Balance after,Type code$/i);
+    assert.match(lines[1]!, /,50,50,[a-z_]+$/);
   });
 
   it("the month filter and the manager rule apply", async () => {

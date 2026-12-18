@@ -14,6 +14,8 @@ import { readingShapeKey, storedRanks } from "@/features/grid/store";
 import { LEVEL_DEPTH, storedLevel } from "@/features/grid/model";
 import { storedKeywords } from "@/features/campaigns/model";
 import { knownOwnRating } from "@/features/gbp/own-rating-store";
+import { storedRecommendations } from "@/features/recommendations/service";
+import { reportJobError } from "@/platform/observability/jobs";
 
 import { clientBrand, reportBrand } from "./brand";
 import { emailSignature, readBrand } from "./brand-base";
@@ -154,7 +156,7 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
   const ate = now.getTime() < fim.getTime() ? now : fim;
   const untilReading = new Date(Math.min(now.getTime(), fim.getTime() + 7 * 86_400_000));
 
-  const [readings, reviews, posts, brand, grades, aiChecks, healthItemList, insights, known, campaigns] = await Promise.all([
+  const [readings, reviews, posts, brand, grades, aiChecks, healthItemList, insights, known, campaigns, recommended] = await Promise.all([
     db.healthReading.findMany({ where: { accountId, profileId: perfilId, readAt: { lt: ate } }, select: { readAt: true, score: true, missing: true, partial: true } }),
     latestReading<ReviewsResult>(accountId, "avaliacoes", profile, untilReading),
     latestReading<PostsResult>(accountId, "postagens", profile, untilReading),
@@ -165,10 +167,12 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
     insightsDoMes(accountId, profile.googleLocation, periodo, now),
     knownOwnRating(accountId, profile, ate),
     reportCampaigns(accountId, perfilId, ate),
+    storedRecommendations(accountId, perfilId),
   ]);
+  const nextSteps = recommended && recommended.language === language ? { builtAt: recommended.builtAt.toISOString(), actions: recommended.actions.map(({ title, detail }) => ({ title, detail })) } : null;
   const rated = { ...profile, ratingHundredths: known.rating === null ? null : Math.round(known.rating * 100), reviewCount: known.reviewCount };
 
-  const data = buildData({ periodo, agora: now, perfil: rated, readings, avaliacoes: reviews, postagens: posts, grades, aiChecks, healthItems: healthItemList, insights, campaigns });
+  const data = buildData({ periodo, agora: now, perfil: rated, readings, avaliacoes: reviews, postagens: posts, grades, aiChecks, healthItems: healthItemList, insights, campaigns, nextSteps });
   const common = { language, dataJson: JSON.stringify(data), brandJson: JSON.stringify(brand) };
   return db.clientReport.upsert({
     where: { accountId_profileId_period: { accountId, profileId: perfilId, period: periodo } },
@@ -272,7 +276,7 @@ export async function runScheduled(now = new Date(), limit = 50): Promise<Schedu
       await giveBack(ag.id, ag.nextAt, next, now);
       output.push({ agendaId: ag.id, periodo: period, estado: r.codigo === "semEmail" ? "semEmail" : "falhou" });
     } catch (error) {
-      console.error("[client-report] schedule", ag.id, error);
+      await reportJobError("client-reports", error, { accountId: ag.accountId });
       await giveBack(ag.id, ag.nextAt, next, now);
       output.push({ agendaId: ag.id, periodo: period, estado: "falhou" });
     }

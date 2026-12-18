@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { localizedPath, alternateLanguages, localizedRoute, splitLanguage } from "./locale-route";
+import { legacyRedirect, localizedPath, alternateLanguages, localizedRoute, splitLanguage } from "./locale-route";
 
 describe("routes per language", () => {
   it("splits the language prefix from the path", () => {
@@ -48,4 +48,15 @@ it("localizedPath keeps query and hash", () => {
   assert.equal(localizedPath("/#topo", "pt-BR"), "/pt#topo");
   assert.equal(localizedPath("/pt/pricing?x=1#y", "en"), "/pricing?x=1#y");
   assert.equal(localizedPath("/app?x=1", "es"), "/app?x=1");
+});
+
+it("sends an old page straight to the localized page that replaced it", () => {
+  assert.equal(legacyRedirect("/google-business-profile"), "/");
+  assert.equal(legacyRedirect("/google-business-profile/"), "/");
+  assert.equal(legacyRedirect("/pt/google-business-profile"), "/pt");
+  assert.equal(legacyRedirect("/es/google-business-profile"), "/es");
+  assert.equal(legacyRedirect("/google-business-profile", "pt-BR"), "/pt");
+  assert.equal(legacyRedirect("/es/google-business-profile", "pt-BR"), "/es");
+  assert.equal(legacyRedirect("/pricing"), null);
+  assert.equal(legacyRedirect("/pt/pricing"), null);
 });

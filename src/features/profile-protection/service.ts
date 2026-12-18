@@ -9,6 +9,7 @@ import type { ProtectionNotice } from "@/features/alerts/service";
 import { db } from "@/platform/db/db";
 import { fieldKey, type FieldValues, type ProtectedField } from "@/platform/google-business/location-fields";
 import { LocationFieldsError, locationFieldsClient, type LiveProfile, type LocationFieldsClient, type LocationFieldsErrorCode } from "@/platform/google-business/location-fields-api";
+import { reportJobError } from "@/platform/observability/jobs";
 
 import {
   approvedFrom,
@@ -538,10 +539,10 @@ export async function runProtectionChecks(deps: ProtectionDeps = liveDeps(), opt
     where: { status: "on", OR: [{ checkedAt: null }, { checkedAt: { lt: new Date(now.getTime() - CHECK_EVERY_MS) } }, { paidThrough: { lte: now } }] },
     orderBy: { checkedAt: "asc" },
     take: options.limit ?? 200,
-    select: { id: true },
+    select: { id: true, accountId: true },
   });
   const out: RunSummary = { due: due.length, checked: 0, changes: 0, restored: 0, failed: 0, paused: 0, charged: 0, errors: 0 };
-  for (const { id } of due) {
+  for (const { id, accountId } of due) {
     if (Date.now() - started > (options.budgetMs ?? 240_000)) break;
     try {
       const r = await checkProtection(id, deps);
@@ -554,7 +555,7 @@ export async function runProtectionChecks(deps: ProtectionDeps = liveDeps(), opt
       out.charged += r.charged;
     } catch (e) {
       out.errors += 1;
-      console.error(`[profile-protection] check failed: ${e instanceof Error ? e.name : "error"}`);
+      await reportJobError("profile-protection", e, { accountId });
       await db.profileProtection.updateMany({ where: { id }, data: { claimedUntil: null } }).catch(() => {});
     }
   }

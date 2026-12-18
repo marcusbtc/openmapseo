@@ -16,6 +16,7 @@ import { updateMemberAction, inviteAction, removeMemberAction, revokeInviteActio
 import "@/ui/styles/settings.css";
 import "@/features/team/team.css";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { ProtectedEmailText } from "@/features/site/protected-email";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export default async function TeamPage() {
                 <span className="eq-strong">
                   {m.name} {m.id === e.userId ? <span className="oml-tag">{t("you")}</span> : null}
                 </span>
-                <span className="oml-s eq-email">{m.email}</span>
+                <ProtectedEmailText className="oml-s eq-email" address={m.email} />
               </span>
               <span className="oml-col eq-role">
                 <span data-role={m.papel}>{t(`role.${m.papel}`)}</span>
@@ -120,7 +121,9 @@ export default async function TeamPage() {
               <tbody>
                 {openItems.map((c) => (
                   <tr key={c.id}>
-                    <td className="eq-strong">{c.email}</td>
+                    <td className="eq-strong">
+                      <ProtectedEmailText address={c.email} />
+                    </td>
                     <td>{t(`role.${c.papel}`)}</td>
                     <td className="oml-s">{asksClients(c.papel) ? clientsSummary(c.perfis) : t("clientsAllShort")}</td>
                     <td className="oml-s">{c.estado === "vencido" ? t("expired") : t("expires", { when: data.format(c.expiresAt) })}</td>

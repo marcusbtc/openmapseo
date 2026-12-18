@@ -285,7 +285,8 @@
       "docs": "Docs",
       "blog": "Blog",
       "pricing": "Precios",
-      "demo": "Demo"
+      "demo": "Demo",
+      "reviewGoal": "Calculadora de meta de reseñas"
     },
     "items": {
       "pre-analysis": {
@@ -314,8 +315,8 @@
       },
       "reviews": {
         "title": "Responde después de aprobar el borrador",
-        "lede": "Traes las reseñas de Google, filtras la lista y pides un borrador. Después lo apruebas o lo rechazas.",
-        "benefit": "La respuesta aprobada va a Google cuando pulsas publicar, o se abre en WhatsApp. Nada sale solo.",
+        "lede": "Las reseñas llegan de Google cada 6 horas, o cuando las traes. Filtras la lista y pides un borrador. Después lo apruebas o lo rechazas.",
+        "benefit": "La respuesta aprobada va a Google cuando pulsas publicar, o se abre en WhatsApp. Nada sale solo. Los temas de las reseñas las ordenan por asunto, como atención, precio y espera, y las comparan con hasta 3 competidores.",
         "price": "Un borrador con IA cuesta {draft, plural, one {# crédito} other {# créditos}}. Traer las reseñas y publicar la respuesta no gastan créditos. Analizar las reseñas de cualquier negocio cuesta {batch, plural, one {# crédito} other {# créditos}} por cada 100.",
         "name": "Reseñas",
         "cost": "{draft, plural, one {# crédito} other {# créditos}} por borrador con IA"
@@ -353,7 +354,7 @@
       "credits": {
         "title": "Compra créditos antes de correr una lectura",
         "lede": "{count} planes mensuales, o pago por uso. Todas las funciones sirven con cualquiera, y ves el costo en el botón antes de que se ejecute nada.",
-        "benefit": "Paga una vez, o quédate con un plan mensual que cancelas cuando quieras.",
+        "benefit": "Paga una vez, o quédate con un plan mensual que cancelas cuando quieras. El historial de créditos lista cada gasto, reembolso y entrada por mes y tipo, y se descarga como CSV.",
         "name": "Créditos",
         "cost": "Desde {price}"
       },
@@ -371,7 +372,7 @@
         "lede": "La lectura revisa el perfil en Google y le pone una nota de 0 a 100, en 11 elementos como categoría, horario, fotos y servicios",
         "benefit": "Cada elemento que falta muestra los puntos que frena, y sabes qué corregir primero. Una lista manual cubre lo que la app no puede leer.",
         "price": "Una lectura cuesta {read, plural, one {# crédito} other {# créditos}}. Una segunda lectura dentro de 10 minutos no se cobra.",
-        "note": "Puedes programar una lectura cada semana o cada mes. Cada lectura programada gasta los mismos créditos.",
+        "note": "Puedes programar una lectura cada semana o cada mes. Cada lectura programada gasta los mismos créditos. En la pantalla del perfil también cambias el nombre, el teléfono, el sitio y las categorías en Google, después de ver cada cambio.",
         "cost": "{read, plural, one {# crédito} other {# créditos}} por lectura"
       },
       "competitors": {
@@ -396,18 +397,18 @@
         "name": "Informes de clientes",
         "title": "Envía a cada cliente un informe mensual con tu marca",
         "lede": "Cada perfil recibe un informe mensual como enlace y como PDF, en inglés, portugués o español. Cuando el envío de correos está configurado, también va por correo el día que elijas",
-        "benefit": "El informe usa solo lecturas que ya corriste, y una parte sin lectura lo dice. El nombre, el logo y el color de tu agencia van en el informe y en el PDF, y en el correo cuando se envía. Puedes ocultar el crédito de Open Map SEO.",
+        "benefit": "El informe usa solo lecturas que ya corriste, y una parte sin lectura lo dice. El nombre, el logo y el color de tu agencia van en el informe y en el PDF, y en el correo cuando se envía. Puedes ocultar el crédito de Open Map SEO. Los paneles de clientes reúnen todas las ubicaciones de un cliente en una página en vivo, sin precios ni botones de edición. Cuando una campaña corre la cuadrícula de forma programada, el informe muestra cómo se movió cada palabra clave.",
         "price": "Armar y enviar un informe no gasta créditos.",
-        "note": "Cuando el envío de correos está configurado en el servidor, el informe va a hasta 10 correos por cliente. Hasta entonces, compartes tú el enlace o el PDF. El cliente abre el enlace sin iniciar sesión.",
+        "note": "Cuando el envío de correos está configurado en el servidor, el informe va a hasta 10 correos por cliente. Hasta entonces, compartes tú el enlace o el PDF. El cliente abre el enlace sin iniciar sesión. Con Google conectado, la app guarda hasta 18 meses de vistas, llamadas, clics al sitio y solicitudes de cómo llegar de cada perfil.",
         "cost": "Sin créditos"
       },
       "alerts": {
         "name": "Alertas",
         "title": "Recibe una alerta cuando el perfil cambie",
-        "lede": "Las alertas aparecen en la app cuando un perfil recibe una reseña negativa, alguien lo modifica, baja en la cuadrícula o Google lo suspende, y van por correo o WhatsApp cuando esos canales están configurados",
+        "lede": "Las alertas aparecen en la app cuando un perfil recibe una reseña negativa, alguien lo modifica, baja en la cuadrícula o Google lo suspende. También van a Slack, Discord o una dirección de webhook que agregues, y por correo o WhatsApp cuando esos canales están configurados",
         "benefit": "Eliges qué alertas quedan activas, quién las recibe, la nota que cuenta como negativa y el tamaño de la caída de posición.",
         "price": "Las alertas no gastan créditos. Las alertas de posición leen la cuadrícula programada, que gasta créditos cada vez que corre.",
-        "note": "Las alertas necesitan el Perfil de Empresa de Google conectado. La instalación estándar revisa cada 2 horas. El correo necesita el envío de correos configurado en el servidor, y WhatsApp necesita un servidor de WhatsApp configurado en Ajustes.",
+        "note": "Las alertas necesitan el Perfil de Empresa de Google conectado. La instalación estándar revisa cada 2 horas. El correo necesita el envío de correos configurado en el servidor, y WhatsApp necesita un servidor de WhatsApp configurado en Ajustes. Slack, Discord y los webhooks solo necesitan la dirección, y cada uno recibe los eventos que elijas.",
         "cost": "Sin créditos"
       },
       "campaigns": {
@@ -417,7 +418,7 @@
         "benefit": "Antes de guardar, la campaña muestra cuánto cuesta cada ejecución y cuánto cuesta el mes. Puedes pausarla, reanudarla o ejecutarla ahora. Si el saldo no cubre una ejecución, se salta y recibes una alerta. Una palabra clave que baja de posición también envía una alerta.",
         "price": "Cada ejecución cuesta una cuadrícula por palabra clave. Con {sample} palabras clave en una cuadrícula de {size}×{size} en el nivel estándar, una ejecución cuesta {run} créditos, y una campaña semanal unos {month} créditos al mes.",
         "priceLaunch": "Cada ejecución cuesta una cuadrícula por palabra clave. Con {sample} palabras clave en una cuadrícula de {size}×{size} en el nivel estándar, una ejecución cuesta {runRegular} créditos con el precio normal, así que una campaña semanal cuesta unos {monthRegular} créditos al mes. Con el precio de lanzamiento, la misma ejecución cuesta {run} créditos.",
-        "note": "Cada ejecución se guarda como una cuadrícula que lanzaste tú, así que sus resultados también aparecen en la pantalla de la cuadrícula de posición.",
+        "note": "Cada ejecución se guarda como una cuadrícula que lanzaste tú, así que sus resultados también aparecen en la pantalla de la cuadrícula de posición. Las verificaciones de visibilidad en IA también pueden correr cada semana o cada mes, desde la pantalla Resumen de IA.",
         "cost": "{grid} créditos por cuadrícula de {size}×{size}, por palabra clave"
       },
       "profile-protection": {
@@ -436,7 +437,7 @@
         "lede": "Las reseñas de todos los perfiles que administra tu cuenta de Google llegan a una sola lista. Filtras por perfil, calificación, respuesta y etapa, seleccionas reseñas y pides borradores con IA, hasta {drafts} a la vez.",
         "benefit": "Los borradores esperan en la cola de aprobación. Los editas, apruebas muchos a la vez y publicas, y cada respuesta va a Google en su propio perfil, hasta {publish} a la vez.",
         "price": "Un borrador con IA cuesta {draft, plural, one {# crédito} other {# créditos}}. Un borrador que falla no se cobra. Traer reseñas, aprobar y publicar no gastan créditos.",
-        "note": "Las reseñas llegan cuando pulsas Buscar reseñas. Nada se publica hasta que alguien lo aprueba.",
+        "note": "La app trae reseñas nuevas cada 6 horas por defecto. Puedes cambiarlo a una vez al día o apagarlo, y Buscar reseñas sigue funcionando cuando quieras. Nada se publica hasta que alguien lo aprueba.",
         "cost": "{draft, plural, one {# crédito} other {# créditos}} por borrador con IA"
       },
       "posts": {
@@ -444,8 +445,8 @@
         "title": "Escribe publicaciones con IA y publícalas el día que elijas",
         "lede": "Dale a la IA un tema corto y escribe un borrador de publicación a partir del perfil del negocio. También puede llenar el mes: hasta {month} borradores para las próximas semanas, en los días de la semana que elijas.",
         "benefit": "Los borradores siguen siendo borradores hasta que los apruebas y programas. El día programado la publicación va a Google mientras el perfil siga conectado, y una publicación puede ir a hasta {profiles} perfiles. Si Google falla, la app lo intenta {attempts} veces y luego envía una alerta.",
-        "price": "Un borrador de publicación con IA cuesta {draft, plural, one {# crédito} other {# créditos}}. Un borrador que la IA no pudo escribir no se cobra. Programar y publicar no gastan créditos.",
-        "note": "Programar en Google necesita el Perfil de Empresa de Google conectado. También puedes enviar el texto de una publicación a WhatsApp.",
+        "price": "Un borrador de publicación con IA cuesta {draft, plural, one {# crédito} other {# créditos}}, y una imagen con IA, {image} créditos. Un borrador que la IA no pudo escribir no se cobra. Programar y publicar no gastan créditos.",
+        "note": "Programar en Google necesita el Perfil de Empresa de Google conectado. El calendario muestra el mes, la semana o un día. Una publicación puede llevar una foto que subes, una del perfil de Google o una imagen que la IA crea a partir de la publicación. También puedes enviar el texto de una publicación a WhatsApp.",
         "cost": "{draft, plural, one {# crédito} other {# créditos}} por borrador con IA"
       }
     },
@@ -676,7 +677,7 @@
         "title": "Política de privacidad",
         "lede": "Qué guardamos y cómo lo borras",
         "updated": "Actualizada el {date}",
-        "body": "## Quién cuida tus datos\n\nOpen Map SEO en openmapseo.com lo opera Meridian AI Labs, LLC, sociedad de responsabilidad limitada de Delaware, con domicilio en 2810 North Church Street STE 91728, Wilmington, DE 19802, Estados Unidos, responsable de los datos de ese servicio. Una instalación de Open Map SEO en otra dirección la opera otra persona, que es la responsable allí. Para temas de privacidad, escribe a {email}.\n\n## Qué guardamos\n\n- **Cuenta:** nombre, correo, WhatsApp (si lo informas), foto de perfil y el ID de la cuenta de Google con la que entras. Open Map SEO no tiene una contraseña tuya y no guarda los tokens de inicio de sesión de Google.\n- **Negocios que sigues:** datos públicos del Perfil de Empresa de Google (nombre, categoría, dirección, reseñas, fotos) y las lecturas que pides, como cuadrícula de posición, salud del perfil y competidores.\n- **Conexiones:** el token de Google cuando conectas tu Perfil de Empresa. Queda cifrado en la base de datos.\n- **Créditos y pagos:** saldo e historial de créditos. La tarjeta queda en Stripe; no vemos el número.\n- **Registros técnicos:** errores del servidor con la ruta y el mensaje, sin cookies ni contenido de formularios.\n\n## Para qué lo usamos\n\nPara que el producto funcione: entrar a la cuenta, hacer las lecturas, mostrar informes y cobrar los créditos. La base legal es la ejecución del contrato contigo. No vendemos datos ni los usamos para publicidad.\n\n## Con quién lo compartimos\n\nSolo con los servicios que hacen funcionar el producto. Cada uno recibe solo lo necesario.\n\n- **Google:** entrar con Google, y tu Perfil de Empresa cuando lo conectas.\n- **Stripe:** pagos de los planes mensuales y del pago por uso.\n- **Anthropic:** la reseña (nombre del autor, calificación y texto) y el nombre del negocio cuando pides un borrador de respuesta con IA.\n- **Servicios de datos de mapas y de búsqueda:** las búsquedas detrás de rankings, perfiles, reseñas y competidores.\n- **Un servicio de correo:** correos de la cuenta, como confirmaciones, recibos y alertas.\n- **Un servicio de mensajes de WhatsApp:** alertas, si agregas un número de WhatsApp.\n- **Cloudflare:** red y seguridad. Todo acceso a openmapseo.com pasa por ella.\n- **Hostinger:** alojamiento del servidor y de la base de datos. Tus datos se guardan en sus servidores.\n- **OpenStreetMap (Nominatim):** búsqueda de direcciones. La dirección de un negocio se envía para ubicarlo en el mapa, y tu navegador carga las imágenes del mapa desde OpenStreetMap.\n\n## Transferencias internacionales\n\nMeridian AI Labs, LLC está en Estados Unidos, y los servicios de arriba pueden tratar tus datos en Estados Unidos y en otros países. Les enviamos tus datos para cumplir el contrato contigo, y cada uno recibe solo lo necesario.\n\n## Cookies\n\nUsamos una cookie de sesión para mantenerte conectado y una cookie con el idioma. Si eliges un plan antes de crear la cuenta, una cookie guarda esa elección por un día. No usamos cookies de rastreo ni de publicidad.\n\n## Cuánto tiempo guardamos\n\nMientras exista la cuenta. Al eliminarla, borramos sus datos en el momento. Las copias de respaldo desaparecen cuando rotan (hasta 14 días salvo otra configuración). Stripe guarda los registros de pago por el plazo que exige la ley.\n\n## Tus derechos\n\nPuedes ver y corregir tus datos en **Mi cuenta**, desconectar Google en **Conexiones** y eliminar la cuenta en **Mi cuenta → Eliminar cuenta**. Para pedir una copia de tus datos o cualquier duda, escribe a {email}.\n\n## Cambios\n\nCuando esta política cambie, la fecha de arriba cambia también. Los cambios grandes se avisan por correo."
+        "body": "## Quién cuida tus datos\n\nOpen Map SEO en openmapseo.com lo opera Meridian AI Labs, LLC, sociedad de responsabilidad limitada de Delaware, con domicilio en 2810 North Church Street STE 91728, Wilmington, DE 19802, Estados Unidos, responsable de los datos de ese servicio. Una instalación de Open Map SEO en otra dirección la opera otra persona, que es la responsable allí. Para temas de privacidad, escribe a {email}.\n\n## Qué guardamos\n\n- **Cuenta:** nombre, correo, WhatsApp (si lo informas), foto de perfil y el ID de la cuenta de Google con la que entras. Open Map SEO no tiene una contraseña tuya y no guarda los tokens de inicio de sesión de Google.\n- **Negocios que sigues:** datos públicos del Perfil de Empresa de Google (nombre, categoría, dirección, reseñas, fotos) y las lecturas que pides, como cuadrícula de posición, salud del perfil y competidores.\n- **Conexiones:** el token de Google cuando conectas tu Perfil de Empresa. Queda cifrado en la base de datos.\n- **Créditos y pagos:** saldo e historial de créditos. La tarjeta queda en Stripe; no vemos el número.\n- **Registros técnicos:** errores del servidor y tareas programadas que fallaron, con la ruta, el mensaje y el ID de la cuenta, sin cookies ni contenido de formularios.\n\n## Para qué lo usamos\n\nPara que el producto funcione: entrar a la cuenta, hacer las lecturas, mostrar informes y cobrar los créditos. La base legal es la ejecución del contrato contigo. No vendemos datos ni los usamos para publicidad.\n\n## Con quién lo compartimos\n\nSolo con los servicios que hacen funcionar el producto. Cada uno recibe solo lo necesario.\n\n- **Google:** entrar con Google, y tu Perfil de Empresa cuando lo conectas.\n- **Google (Gemini):** imágenes de publicaciones con IA. Recibe la descripción de la imagen, que la app completa a partir del título y el texto de la publicación y del nombre, la categoría y la ciudad del negocio, y que puedes editar antes de generar.\n- **Stripe:** pagos de los planes mensuales y del pago por uso.\n- **Anthropic:** borradores con IA y temas de las reseñas. En un borrador de respuesta, la reseña (nombre del autor, calificación y texto) y el nombre del negocio. En un borrador de publicación, el tema que indicas y el nombre, la categoría, la ciudad y los servicios del negocio. En los temas de las reseñas, la calificación y el texto de las reseñas analizadas, que pueden ser reseñas públicas de competidores que elijas.\n- **Servicios de datos de mapas y de búsqueda:** las búsquedas detrás de rankings, perfiles, reseñas y competidores.\n- **Un servicio de correo:** correos de la cuenta, como confirmaciones, recibos y alertas.\n- **Un servicio de mensajes de WhatsApp:** alertas, si agregas un número de WhatsApp.\n- **Webhooks, Slack y Discord:** si agregas un destino, los eventos de alerta que elijas van a esa dirección, con los detalles de la alerta y un enlace.\n- **Cloudflare:** red y seguridad. Todo acceso a openmapseo.com pasa por ella.\n- **Hostinger:** alojamiento del servidor y de la base de datos. Tus datos se guardan en sus servidores.\n- **OpenStreetMap (Nominatim):** búsqueda de direcciones. La dirección de un negocio se envía para ubicarlo en el mapa, y tu navegador carga las imágenes del mapa desde OpenStreetMap.\n\n## Transferencias internacionales\n\nMeridian AI Labs, LLC está en Estados Unidos, y los servicios de arriba pueden tratar tus datos en Estados Unidos y en otros países. Les enviamos tus datos para cumplir el contrato contigo, y cada uno recibe solo lo necesario.\n\n## Cookies\n\nUsamos una cookie de sesión para mantenerte conectado y una cookie con el idioma. Si eliges un plan antes de crear la cuenta, una cookie guarda esa elección por un día. No usamos cookies de rastreo ni de publicidad.\n\n## Cuánto tiempo guardamos\n\nMientras exista la cuenta. Al eliminarla, borramos sus datos en el momento. Las copias de respaldo desaparecen cuando rotan (hasta 14 días salvo otra configuración). Stripe guarda los registros de pago por el plazo que exige la ley.\n\n## Tus derechos\n\nPuedes ver y corregir tus datos en **Mi cuenta**, desconectar Google en **Conexiones** y eliminar la cuenta en **Mi cuenta → Eliminar cuenta**. Para pedir una copia de tus datos o cualquier duda, escribe a {email}.\n\n## Cambios\n\nCuando esta política cambie, la fecha de arriba cambia también. Los cambios grandes se avisan por correo."
       },
       "terms": {
         "title": "Términos de uso",
@@ -858,7 +859,20 @@
         "stateC": "Esperando aprobación"
       }
     },
-    "videoRecorded": "Grabado en la app con una panadería de demostración y datos de ejemplo, así que los nombres y los números son ejemplos."
+    "videoRecorded": "Grabado en la app con una panadería de demostración y datos de ejemplo, así que los nombres y los números son ejemplos.",
+    "tools": {
+      "reviewGoal": {
+        "kicker": "Herramienta gratis",
+        "title": "Calculadora de meta de reseñas",
+        "lede": "Escribe la calificación en Google, el número de reseñas y la calificación que quieres. La calculadora muestra cuántas reseñas de cinco estrellas faltan para llegar.",
+        "calculatorLabel": "Calculadora",
+        "howTitle": "Cómo funciona el cálculo",
+        "howBody": "El promedio después de n reseñas nuevas de cinco estrellas es (calificación × reseñas + 5 × n) ÷ (reseñas + n). La calculadora encuentra el menor n que llega al objetivo. Cuantas más reseñas tiene el perfil, más reseñas nuevas exige cada décima de estrella.",
+        "tipsBody": "Pide a cada cliente satisfecho, responde todas las reseñas y simplifica el pedido: una tarjeta con QR en el mostrador o un enlace después de la visita funciona mejor que una campaña al año.",
+        "appNote": "Dentro de Open Map SEO la calculadora también compara el perfil con sus tres principales competidores en Maps.",
+        "appLink": "Ver las herramientas de reseñas"
+      }
+    }
   },
   "blog": {
     "title": "3 guías para el perfil",
@@ -950,7 +964,8 @@
       "groupAI": "Visibilidad en IA",
       "campaigns": "Campañas",
       "protection": "Protección del perfil",
-      "clients": "Paneles de clientes"
+      "clients": "Paneles de clientes",
+      "proposals": "Propuestas"
     },
     "home": {
       "you": "Tú",
@@ -1207,7 +1222,8 @@
           "invalid": "Escribe al menos 2 letras del nombre y la ciudad.",
           "balance": "No hay créditos suficientes. La búsqueda cuesta {price} y el saldo es {balance}."
         }
-      }
+      },
+      "makeProposal": "Armar propuesta"
     },
     "leads": {
       "title": "Búsqueda de leads",
@@ -1569,7 +1585,8 @@
       "reviewsQueue": "Cola de aprobación",
       "protection": "Protección del perfil",
       "clients": "Paneles de clientes",
-      "credits": "Historial de créditos"
+      "credits": "Historial de créditos",
+      "proposals": "Propuestas"
     },
     "telas": {
       "connections": {
@@ -1641,7 +1658,7 @@
             },
             "sender": {
               "label": "Remitente",
-              "hint": "Un dominio verificado en Resend. Para probar: onboarding@resend.dev"
+              "hint": "Un dominio verificado en Resend. Para probar: <address>onboarding@resend.dev</address>"
             }
           }
         },
@@ -3199,7 +3216,7 @@
       "stepsPlaceholder": "1. Abrir la Cuadrícula de posición\n2. Elegir una palabra\n3. Pulsar Ejecutar",
       "techLabel": "Incluir detalles técnicos",
       "techHint": "Versión de la app {version}, tu navegador y el nombre de tu perfil principal de Google",
-      "replyTo": "La respuesta llega a {email}",
+      "replyTo": "La respuesta llega a <address>{email}</address>",
       "send": "Enviar informe",
       "sending": "Enviando…",
       "errors": {
@@ -3213,7 +3230,7 @@
         "falhou": "El correo no salió. Tu texto sigue aquí; inténtalo de nuevo en un momento."
       },
       "doneTitle": "Gracias, tu informe se envió",
-      "doneText": "Se fue por correo a quienes administran este Open Map SEO. Cualquier respuesta llegará a {email}.",
+      "doneText": "Se fue por correo a quienes administran este Open Map SEO. Cualquier respuesta llegará a <address>{email}</address>.",
       "another": "Informar otro",
       "beforeText": "Si el propio Google está caído, aparece primero en",
       "healthLink": "Salud del perfil",
@@ -4566,7 +4583,8 @@
         "title": "Nombre",
         "phone": "Teléfono",
         "website": "Sitio web",
-        "categories": "Categorías"
+        "categories": "Categorías",
+        "description": "Descripción"
       },
       "historyTitle": "Historial de ediciones",
       "historyEmpty": "Todavía no hay ediciones hechas desde la app o la API.",
@@ -4593,7 +4611,10 @@
         "refusedBy": "Google rechazó el cambio: {detail}",
         "nao_encontrado": "Google no encontró este perfil.",
         "indisponivel": "Google no respondió. Inténtalo de nuevo.",
-        "role": "Tu rol en el equipo no puede cambiar el perfil."
+        "role": "Tu rol en el equipo no puede cambiar el perfil.",
+        "description_empty": "Escribe una descripción primero.",
+        "description_long": "La descripción tiene más de 750 caracteres.",
+        "description_rules": "Google rechaza descripciones con enlaces, teléfonos, precios, promociones o palabras en mayúsculas. Quítalos y vuelve a intentarlo."
       }
     },
     "clients": {
@@ -4623,6 +4644,8 @@
       "copy": "Copiar enlace",
       "open": "Abrir panel",
       "revoke": "Revocar enlace",
+      "revokeAsk": "La dirección actual del cliente deja de funcionar al instante. Un enlace nuevo tiene otra dirección.",
+      "revokeConfirm": "Revocar ahora",
       "copied": "Enlace copiado.",
       "linkCreated": "Enlace creado.",
       "linkRevoked": "Enlace revocado. La dirección anterior ahora muestra una página que no existe.",
@@ -4745,7 +4768,8 @@
         "discord": "Usa la dirección de webhook de Discord, https://discord.com/api/webhooks/…",
         "dns": "No se encontró esa dirección",
         "limit": "Esta cuenta ya tiene el máximo de destinos. Elimina uno antes.",
-        "missing": "Ese destino ya no existe"
+        "missing": "Ese destino ya no existe",
+        "testLimit": "Puedes enviar {max} pruebas por destino cada hora. Vuelve a intentarlo más tarde."
       }
     },
     "reviewThemes": {
@@ -4783,6 +4807,7 @@
       "openCompetitors": "Abrir competidores",
       "pickLabel": "Elige hasta {max} competidores",
       "compare": "Comparar {n, plural, one {# competidor} other {# competidores}} por {credits, plural, one {# crédito} other {# créditos}}",
+      "comparePick": "Elige un competidor arriba · {credits, plural, one {# crédito} other {# créditos}} cada uno",
       "readerOff": "Esta instalación necesita el modelo de IA y el lector de reseñas para comparar con competidores.",
       "reading": "Leyendo reseñas",
       "readFailed": "La lectura falló, reembolsada",
@@ -4822,6 +4847,7 @@
       "colProfile": "Perfil",
       "colCredits": "Créditos",
       "colBalance": "Saldo después",
+      "colTypeCode": "Código del tipo",
       "noProfile": "Cuenta",
       "empty": "Aún no hay movimientos de crédito. Aparecen aquí después de una compra o de una lectura paga",
       "emptyFilter": "Ningún movimiento de crédito coincide con estos filtros",
@@ -4886,6 +4912,152 @@
         "postImage": "Imagen de publicación con IA",
         "competitorReviewThemes": "Temas de las reseñas de competidores"
       }
+    },
+    "descriptionWriter": {
+      "title": "Redactor de descripción",
+      "lede": "La IA escribe 3 descripciones a partir del nombre, las categorías, los servicios, los productos y la ciudad. Elige una, edítala y revisa el cambio antes de enviarlo a Google.",
+      "notes": "Notas para la IA (opcional)",
+      "notesHint": "Algo que el cliente debe saber, como horno de leña o estacionamiento.",
+      "language": "Idioma",
+      "languages": {
+        "auto": "Idioma del perfil",
+        "en": "Inglés",
+        "pt-BR": "Portugués",
+        "es": "Español"
+      },
+      "write": "Escribir 3 opciones · {n, plural, one {# crédito} other {# créditos}}",
+      "writeFree": "Escribir 3 opciones",
+      "writing": "Escribiendo…",
+      "pick": "Elige una descripción",
+      "option": "Opción {n}",
+      "edit": "Descripción a enviar",
+      "count": "{n} de {max} caracteres",
+      "saved": "La descripción se guardó en Google.",
+      "problems": {
+        "empty": "La descripción está vacía.",
+        "long": "Google acepta hasta 750 caracteres.",
+        "url": "Quita el enlace o la dirección web. Google los rechaza en la descripción.",
+        "phone": "Quita el teléfono. Ya aparece en el perfil.",
+        "price": "Quita precios, descuentos y promociones. Usa una publicación para ofertas.",
+        "caps": "Escribe las palabras en letra normal, no en mayúsculas."
+      },
+      "errors": {
+        "balance": "No hay créditos suficientes. Compra créditos en Cuenta.",
+        "off": "La redacción con IA no está configurada en este servidor.",
+        "ai": "La IA no pudo escribir las opciones. Se devolvió el crédito. Inténtalo de nuevo.",
+        "refused": "La IA rechazó estas notas. Describe el negocio en las notas y vuelve a intentarlo. Se devolvió el crédito.",
+        "repeat": "Esta solicitud ya se cobró. Inténtalo de nuevo.",
+        "role": "Solo quien puede editar la cuenta puede escribir la descripción.",
+        "no_profile": "Este perfil no está gestionado por la conexión con Google.",
+        "notes_long": "Las notas son demasiado largas. Usa hasta 500 caracteres.",
+        "key": "Recarga la página y vuelve a intentarlo."
+      }
+    },
+    "recommendations": {
+      "title": "Qué hacer ahora",
+      "lede": "La IA lee las últimas lecturas guardadas de este perfil (salud, cuadrículas, reseñas, publicaciones, vistas y competidores) y enumera las acciones que más importan. No hace ninguna lectura de pago nueva.",
+      "build": "Armar la lista · {n, plural, one {# crédito} other {# créditos}}",
+      "buildFree": "Armar la lista",
+      "update": "Actualizar la lista · {n, plural, one {# crédito} other {# créditos}}",
+      "updateFree": "Actualizar la lista",
+      "running": "Leyendo los datos…",
+      "upToDate": "La lista está al día con las últimas lecturas.",
+      "newReadings": "Llegaron lecturas nuevas desde que se armó esta lista.",
+      "empty": "Todavía no hay lista. Queda guardada hasta que lleguen lecturas nuevas.",
+      "off": "La redacción con IA no está configurada en este servidor.",
+      "noReadings": "Lee primero la salud del perfil, una cuadrícula o los competidores. La lista sale de las lecturas guardadas.",
+      "builtAt": "Armada el {date}.",
+      "errors": {
+        "no_profile": "Elige un perfil primero.",
+        "no_readings": "Todavía no hay lecturas guardadas.",
+        "off": "La redacción con IA no está configurada en este servidor.",
+        "balance": "No hay créditos suficientes. Compra créditos en Cuenta.",
+        "repeat": "Esta solicitud ya se cobró. Inténtalo de nuevo.",
+        "ai": "La IA no pudo armar la lista. Se devolvió el crédito. Inténtalo de nuevo.",
+        "role": "Solo quien puede editar la cuenta puede armar la lista.",
+        "key": "Recarga la página y vuelve a intentarlo."
+      },
+      "screens": {
+        "profile": "Abrir perfil",
+        "categories": "Abrir categorías",
+        "services": "Abrir servicios",
+        "products": "Abrir productos",
+        "posts": "Abrir publicaciones",
+        "reviews": "Abrir reseñas",
+        "reviewCard": "Abrir tarjeta de reseñas",
+        "grid": "Abrir cuadrícula",
+        "campaigns": "Abrir campañas",
+        "competitors": "Abrir competidores",
+        "citations": "Abrir citas",
+        "siteAudit": "Abrir auditoría del sitio",
+        "health": "Abrir salud",
+        "insights": "Abrir rendimiento",
+        "keywords": "Abrir palabras clave",
+        "protection": "Abrir protección"
+      },
+      "otherLanguage": "La lista guardada se armó en otro idioma. Ármala de nuevo en este idioma."
+    },
+    "proposals": {
+      "title": "Propuestas",
+      "lede": "Convierte un análisis previo o un perfil que sigues en una propuesta en PDF con tu marca, tu plan y tu precio. Gratis: usa solo datos guardados.",
+      "newTitle": "Nueva propuesta",
+      "newLede": "Los hallazgos salen de las últimas lecturas guardadas. La marca sale de Marca de la agencia.",
+      "source": "Basada en",
+      "sourceProfiles": "Perfiles de esta cuenta",
+      "sourcePreAnalyses": "Análisis previos",
+      "preOption": "{name}, análisis previo del {date}",
+      "prospectName": "Nombre del cliente",
+      "prospectHint": "Vacío: el nombre del negocio.",
+      "language": "Idioma",
+      "languages": {
+        "en": "Inglés",
+        "pt-BR": "Portugués",
+        "es": "Español"
+      },
+      "planName": "Nombre del plan",
+      "planNamePlaceholder": "Crecimiento local",
+      "price": "Precio",
+      "pricePlaceholder": "$ 490",
+      "period": "Período de cobro",
+      "periodPlaceholder": "por mes",
+      "includes": "Qué incluye el plan",
+      "includesPlaceholder": "Publicaciones semanales en Google\nRespuesta a todas las reseñas\nInforme mensual",
+      "includesHint": "Un elemento por línea, hasta {n}.",
+      "notes": "Notas",
+      "validUntil": "Válida hasta",
+      "validUntilPlaceholder": "31 de enero",
+      "create": "Crear propuesta",
+      "creating": "Creando…",
+      "created": "La propuesta para {name} está lista.",
+      "openPdf": "Abrir el PDF",
+      "listTitle": "Tus propuestas",
+      "empty": "Todavía no hay propuestas.",
+      "fromProfile": "De un perfil",
+      "fromPreAnalysis": "De un análisis previo",
+      "linkOn": "Enlace compartido",
+      "linkOff": "Enlace desactivado",
+      "downloadPdf": "Descargar PDF",
+      "openLink": "Abrir enlace",
+      "revoke": "Desactivar enlace",
+      "revoking": "Desactivando…",
+      "ownerOnly": "Solo quien puede editar la cuenta puede crear propuestas.",
+      "noSource": "Agrega un perfil o haz un análisis previo primero. La propuesta sale de datos guardados.",
+      "errors": {
+        "no_source": "Elige un perfil o un análisis previo.",
+        "no_profile": "Este perfil no está en la cuenta.",
+        "no_pre_analysis": "Este análisis previo ya no está guardado.",
+        "prospect_name": "El nombre del cliente es demasiado largo.",
+        "language": "Elige un idioma.",
+        "offer_planName": "El nombre del plan es demasiado largo.",
+        "offer_price": "El precio es demasiado largo.",
+        "offer_period": "El período de cobro es demasiado largo.",
+        "offer_includes": "Un elemento incluido es demasiado largo.",
+        "offer_includes_many": "Lista hasta 12 elementos incluidos.",
+        "offer_notes": "Las notas son demasiado largas.",
+        "offer_validUntil": "La validez es demasiado larga.",
+        "role": "Solo quien puede editar la cuenta puede crear propuestas.",
+        "not_found": "No se encontró esta propuesta."
+      }
     }
   },
   "acesso": {
@@ -4927,6 +5099,8 @@
       "inviteMismatch": "Esta invitación es para otro correo. Continúa con la cuenta de Google del correo invitado."
     },
     "signupPaywall": "Crear la cuenta es gratis. El uso empieza con un plan mensual o un pago, desde {price}.",
+    "signupChosenPlan": "Tu plan: {credits, number} créditos por {price} al mes, con la tarifa de procesamiento incluida. Pagas después de crear la cuenta.",
+    "signupChosenPayg": "Tu elección: pago por uso, desde {price} con la tarifa de procesamiento. Pagas después de crear la cuenta.",
     "signupGoogleTerms": "Al continuar con Google, aceptas los <terms>Términos de uso</terms> y la <privacy>Política de privacidad</privacy>.",
     "googleMissing": "El inicio de sesión con Google todavía no está configurado en este servidor. Quien lo administra debe definir GOOGLE_OAUTH_CLIENT_ID y GOOGLE_OAUTH_CLIENT_SECRET."
   },
@@ -5157,7 +5331,8 @@
     "rankNoPrevious": "Sin ronda de unos 30 días antes para comparar.",
     "rankPins": "Mejor punto #{best}, peor punto #{worst}, {missing} de {total} puntos fuera del top {depth}.",
     "rankPinsNone": "Ningún punto en el top {depth} entre los {total} puntos.",
-    "rankReadOn": "Rondas de la campaña hasta {date}."
+    "rankReadOn": "Rondas de la campaña hasta {date}.",
+    "nextStepsTitle": "Qué hacer ahora"
   },
   "alertas": {
     "field": {
@@ -5453,5 +5628,94 @@
     "portalError": "No se pudo abrir la página de la suscripción. Intenta de nuevo en un momento.",
     "yourPlanPrice": "Tu plan mensual: {price} al mes",
     "planEnded": "Este plan terminó el {date}. Los créditos ya sumados se quedan."
+  },
+  "reviewGoal": {
+    "rating": "Calificación actual",
+    "count": "Número de reseñas",
+    "target": "Calificación objetivo",
+    "needed": "{n, plural, one {reseña de cinco estrellas seguida lleva} other {reseñas de cinco estrellas seguidas llevan}} la calificación de {rating} a {target}, con {total} reseñas en total.",
+    "already": "La calificación es {rating}, ya igual o superior a {target}.",
+    "impossible": "Un promedio de 5,0 queda fuera de alcance cuando alguna reseña tiene menos de cinco estrellas. Apunta a 4,9.",
+    "first": "La primera reseña de cinco estrellas le da al perfil una calificación de 5,0.",
+    "note": "El cálculo cuenta solo reseñas nuevas de cinco estrellas. Google redondea la calificación que muestra a un decimal, así que el promedio real puede ser un poco distinto.",
+    "errors": {
+      "rating": "Escribe una calificación de 1 a 5.",
+      "count": "Escribe el número de reseñas como número entero.",
+      "target": "Escribe un objetivo de 1 a 5."
+    },
+    "rivalsTitle": "Frente a tus principales competidores",
+    "rivalName": "Competidor",
+    "rivalRating": "Calificación",
+    "rivalCount": "Reseñas",
+    "rivalMatch": "Reseñas de 5 estrellas para igualar la calificación",
+    "rivalPass": "Reseñas para superar el total",
+    "outOfReach": "Fuera de alcance",
+    "rivalsNone": "Todavía no hay una lectura de competidores guardada para este perfil.",
+    "rivalsLink": "Leer los competidores",
+    "appTitle": "Meta de reseñas",
+    "appLede": "Cuántas reseñas de cinco estrellas necesita este perfil para llegar a la calificación objetivo. Gratis, sin créditos."
+  },
+  "proposal": {
+    "kicker": "Propuesta",
+    "preparedBy": "Preparada por {brand} el {date}",
+    "intro": "Esto es lo que muestra hoy el Perfil de Empresa en Google y el trabajo que traerá más llamadas y visitas.",
+    "healthTitle": "Cómo está el perfil",
+    "healthScore": "Salud {score}/100",
+    "healthNone": "La salud del perfil no se leyó.",
+    "gapLine": "{item}: {state} ({points} puntos)",
+    "items": {
+      "reivindicado": "Reclamado",
+      "categoria": "Categoría principal",
+      "descricao": "Descripción",
+      "telefone": "Teléfono",
+      "site": "Sitio web",
+      "horario": "Horario",
+      "endereco": "Dirección",
+      "capa": "Foto de portada",
+      "fotos": "Fotos",
+      "servicos": "Servicios",
+      "atributos": "Atributos"
+    },
+    "states": {
+      "falta": "falta",
+      "parcial": "incompleto"
+    },
+    "gridTitle": "Posición en el mapa",
+    "gridLine": "{keyword}: posición media {arp}, top 3 en el {solv}% del área",
+    "reviewsTitle": "Reseñas frente a los competidores",
+    "youLine": "Este perfil: {rating} con {count} reseñas",
+    "youNoRating": "Este perfil todavía no tiene calificación",
+    "answered": "El {pct}% de las reseñas recientes tiene respuesta",
+    "rivalLine": "{name}: {rating} con {count} reseñas",
+    "rivalRating": "{name}: {rating}",
+    "rivalNoRating": "{name}: sin calificación",
+    "stepsTitle": "Lo que haremos primero",
+    "steps": {
+      "fix": {
+        "reivindicado": "Reclamar el perfil y confirmar el dueño",
+        "categoria": "Elegir la categoría principal que coincide con las búsquedas",
+        "descricao": "Escribir una descripción de hasta 750 caracteres",
+        "telefone": "Agregar el teléfono",
+        "site": "Agregar el sitio web",
+        "horario": "Completar el horario de todos los días",
+        "endereco": "Completar la dirección",
+        "capa": "Agregar una foto de portada",
+        "fotos": "Agregar fotos del lugar, el equipo y el trabajo",
+        "servicos": "Listar los servicios",
+        "atributos": "Completar los atributos"
+      },
+      "reply": "Responder todas las reseñas, empezando por las que no tienen respuesta (hoy el {pct}% tiene respuesta)",
+      "grid": "Subir la posición para {keyword}, hoy en el top 3 en el {solv}% del área",
+      "reviews": "Pedir reseñas a los clientes satisfechos para superar a {name}",
+      "posts": "Publicar una publicación en Google cada semana"
+    },
+    "offerTitle": "Plan y precio",
+    "priceLine": "Precio: {price}",
+    "validUntil": "Válida hasta {date}",
+    "offerEmpty": "Precio a acordar.",
+    "dataNote": "Datos leídos el {date}.",
+    "madeWith": "Hecho con Open Map SEO",
+    "downloadPdf": "Descargar PDF",
+    "pageTitle": "Propuesta para {name}"
   }
 }

@@ -5,6 +5,7 @@ import { runProfileGrid, storeDeps as gridStoreDeps } from "@/features/grid/stor
 import { storedGridCenter } from "@/features/grid/grid-center";
 import { spacingKm, storedLevel, type Center, type PinOffset } from "@/features/grid/model";
 import { db } from "@/platform/db/db";
+import { reportJobError } from "@/platform/observability/jobs";
 
 import { decideRun, fairOrder, OPEN_STATUSES, runKey, shapeFromRow, SOURCE_ERRORS, storedKeywords, type GridOutcome } from "./model";
 import { announceRunFinished } from "./run-finished";
@@ -57,8 +58,8 @@ export type SchedulerSummary = {
 
 type Claimed = NonNullable<Awaited<ReturnType<typeof claimRun>>>;
 
-function logError(scope: string, error: unknown) {
-  console.error(`[campaigns] ${scope} failed: ${error instanceof Error ? error.name : "error"}`);
+function reportFailure(error: unknown, accountId?: string): Promise<void> {
+  return reportJobError("campaigns", error, { accountId });
 }
 
 export function liveDeps(): SchedulerDeps {
@@ -106,7 +107,7 @@ export async function openDueSlots(deps: SchedulerDeps, limit: number, campaignI
     try {
       result = await openSlot(row, row.nextAt, now, { advance: true, shortBalance: "skip" });
     } catch (error) {
-      logError("open slot", error);
+      await reportFailure(error, row.accountId);
       continue;
     }
     if (result.ok) {
@@ -118,7 +119,7 @@ export async function openDueSlots(deps: SchedulerDeps, limit: number, campaignI
     if (result.codigo === "saldo") {
       skipped += 1;
       await refreshSummary(row.id, result.slotAt);
-      await deps.alertBalance(row.accountId, await noticeFor(row, result.slotAt, result.pedido, result.saldo)).catch((error: unknown) => logError("balance alert", error));
+      await deps.alertBalance(row.accountId, await noticeFor(row, result.slotAt, result.pedido, result.saldo)).catch((error: unknown) => reportFailure(error, row.accountId));
     }
   }
   return { opened, skipped };
@@ -180,7 +181,7 @@ async function rankDrop(run: Claimed, readingId: string, deps: SchedulerDeps): P
     orderBy: { readAt: "desc" },
     select: { nearAverage: true },
   });
-  if (previous) await deps.alertDrop(run.accountId, reading.profileId, reading.keyword, previous.nearAverage, reading.nearAverage).catch((error: unknown) => logError("rank alert", error));
+  if (previous) await deps.alertDrop(run.accountId, reading.profileId, reading.keyword, previous.nearAverage, reading.nearAverage).catch((error: unknown) => reportFailure(error, run.accountId));
 }
 
 type Outcome = "done" | "pending" | "failed" | "skipped_balance" | "cancelled" | "lost";
@@ -233,12 +234,12 @@ export async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ o
     await db.gridCampaignRun.updateMany({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: "pending" }, data: { status: "skipped_balance", error: "saldo", finishedAt: done, quotedCredits: 0 } });
     const balance = (await db.creditBalance.findUnique({ where: { accountId: run.accountId }, select: { balance: true } }))?.balance ?? 0;
     const open = await db.gridCampaignRun.count({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: "skipped_balance" } });
-    await deps.alertBalance(run.accountId, await noticeFor(campaign, run.slotAt, open * (run.quotedCredits || 0), balance)).catch((error: unknown) => logError("balance alert", error));
+    await deps.alertBalance(run.accountId, await noticeFor(campaign, run.slotAt, open * (run.quotedCredits || 0), balance)).catch((error: unknown) => reportFailure(error, run.accountId));
   }
   if (decision.status === "done") await rankDrop(run, decision.gridReadingId, deps);
   await refreshSummary(campaign.id, run.slotAt);
   if (deps.runFinished && decision.status !== "pending" && !(await db.gridCampaignRun.count({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: { in: [...OPEN_STATUSES] } } }))) {
-    await deps.runFinished(run.accountId, { campaignId: campaign.id, profileId: campaign.profileId, slotAt: run.slotAt }).catch((error: unknown) => logError("run finished", error));
+    await deps.runFinished(run.accountId, { campaignId: campaign.id, profileId: campaign.profileId, slotAt: run.slotAt }).catch((error: unknown) => reportFailure(error, run.accountId));
   }
   const source = !outcome.ok && SOURCE_ERRORS.has(outcome.codigo);
   return { outcome: decision.status, source };
@@ -248,7 +249,7 @@ export async function runCampaigns(deps: SchedulerDeps = liveDeps(), options: Pa
   const settings = { ...SCHEDULER_DEFAULTS, ...options };
   const started = deps.clock();
   const summary: SchedulerSummary = { adopted: 0, slotsOpened: 0, slotsSkipped: 0, claimed: 0, done: 0, retrying: 0, failed: 0, skippedBalance: 0, stoppedBy: "empty", accounts: 0 };
-  if (!settings.campaignId) summary.adopted = await adoptLegacySchedules().catch((error: unknown) => (logError("adopt", error), 0));
+  if (!settings.campaignId) summary.adopted = await adoptLegacySchedules().catch((error: unknown) => reportFailure(error).then(() => 0));
   const slots = await openDueSlots(deps, settings.dueLimit, settings.campaignId);
   summary.slotsOpened = slots.opened;
   summary.slotsSkipped = slots.skipped;
@@ -279,7 +280,7 @@ export async function runCampaigns(deps: SchedulerDeps = liveDeps(), options: Pa
       try {
         result = await processRun(run, deps);
       } catch (error) {
-        logError("run", error);
+        await reportFailure(error, run.accountId);
         result = { outcome: "lost", source: false };
       }
       if (result.source) sourceDown = true;

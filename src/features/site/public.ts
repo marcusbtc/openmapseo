@@ -8,6 +8,14 @@ export const DOCS = ["getting-started", "extension", "whatsapp", "mcp", "agent-s
 
 export const POSTS = ["complete-your-profile", "pick-a-category", "approve-the-reply"] as const;
 
+export const TOOLS = ["review-goal"] as const;
+
+export type SlugTool = (typeof TOOLS)[number];
+
+export function eTool(value: string): value is SlugTool {
+  return (TOOLS as readonly string[]).includes(value);
+}
+
 export type SlugDoc = (typeof DOCS)[number];
 export type SlugPost = (typeof POSTS)[number];
 
@@ -51,6 +59,7 @@ export function publicRoutes(): string[] {
     ...DOCS.map((slug) => `/docs/${slug}`),
     "/blog",
     ...POSTS.map((slug) => `/blog/${slug}`),
+    ...TOOLS.map((slug) => `/tools/${slug}`),
     "/",
     "/privacy",
     "/terms",

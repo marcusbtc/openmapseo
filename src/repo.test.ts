@@ -58,3 +58,11 @@ test("nothing points at the old central app anymore", () => {
   const found = execFileSync("git", ["grep", "-l", "/central"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
   assert.deepEqual(found.filter((file) => !/^(src\/repo\.test\.ts|src\/platform\/db\/database-url\.test\.ts|README(\.pt|\.es)?\.md)$/.test(file)), []);
 });
+
+test("a failed schema push on deploy is reported and does not keep the app stopped", () => {
+  const compose = readFileSync(path.join(root, "docker-compose.yml"), "utf8");
+  const app = compose.slice(compose.indexOf("\n  sistema:"), compose.indexOf("\n  agenda:"));
+  assert.match(app, /prepare:\n\s+condition: service_completed_successfully\n\s+required: false/);
+  const prepare = compose.slice(compose.indexOf("\n  prepare:"), compose.indexOf("\n  sistema:"));
+  assert.match(prepare, /node scripts\/db\.mjs --no-generate \|\| \{ node scripts\/report-failure\.mjs prepare '[^']+'; exit 1; \}/);
+});

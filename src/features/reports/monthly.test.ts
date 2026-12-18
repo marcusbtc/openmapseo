@@ -446,3 +446,27 @@ describe("monthly report: text, email and PDF", () => {
     assert.deepEqual(de("es"), de("en"));
   });
 });
+
+describe("monthly report: what to do next", () => {
+  const nextSteps = { builtAt: "2026-11-20T10:00:00.000Z", actions: [{ title: "Write a description", detail: "The description is missing." }, { title: "Reply to reviews", detail: "Only 41% have a reply." }] };
+
+  it("adds the stored AI actions as their own section, before the plan, in the PDF too", () => {
+    const d = buildData(input({ nextSteps }));
+    assert.deepEqual(d.nextSteps, nextSteps);
+    for (const language of ["pt-BR", "en", "es"] as const) {
+      const s = sections(d, reportTranslator(language), language);
+      assert.deepEqual(s.map((x) => x.id).slice(-2), ["nextSteps", "plano"]);
+      const part = s.find((x) => x.id === "nextSteps")!;
+      assert.equal(part.semNumero, true);
+      assert.deepEqual(part.linhas, ["Write a description: The description is missing.", "Reply to reviews: Only 41% have a reply."]);
+      assert.doesNotMatch(part.titulo, /clientReport\./);
+    }
+    const pdf = Buffer.from(reportPdf(d, normalizeBrand({}, "X"), reportTranslator("en"), "en")).toString("latin1");
+    assert.match(pdf, /Write a description: The description is missing\./);
+  });
+
+  it("leaves the section out when the profile has no stored actions", () => {
+    const s = sections(buildData(input()), reportTranslator("en"), "en");
+    assert.equal(s.some((x) => x.id === "nextSteps"), false);
+  });
+});

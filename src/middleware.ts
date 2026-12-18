@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, savedLocale } from "@/platform/i18n/locale";
-import { LANGUAGE_HEADER, localizedPath, localizedRoute, splitLanguage } from "@/features/site/locale-route";
+import { LANGUAGE_HEADER, legacyRedirect, localizedPath, localizedRoute, splitLanguage } from "@/features/site/locale-route";
 import { CHOSEN_PACK_COOKIE, CHOSEN_PACK_SECONDS, SIGNUP_PATH, chosenPackParam } from "@/features/paywall/chosen-pack";
 import { LEGACY_SESSION_COOKIE } from "@/features/access/cookies";
 import { laxCookie } from "@/platform/auth/secure-cookies";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-function redirectTo(request: NextRequest, path: string, status: 301 | 307) {
+function redirectTo(request: NextRequest, path: string, status: 301 | 307 | 308) {
   const url = request.nextUrl.clone();
   url.pathname = path;
   return NextResponse.redirect(url, status);
@@ -26,6 +26,14 @@ function route(request: NextRequest) {
   const cabecalhos = new Headers(request.headers);
   cabecalhos.delete(LANGUAGE_HEADER);
 
+  const saved = savedLocale((name) => request.cookies.get(name)?.value);
+  const legacy = legacyRedirect(path, isLocale(saved) ? saved : DEFAULT_LOCALE);
+  if (legacy) {
+    const response = redirectTo(request, legacy, 308);
+    response.headers.set("Vary", "Cookie");
+    return response;
+  }
+
   const separated = splitLanguage(path);
   if (separated) {
     if (!localizedRoute(separated.rest)) return redirectTo(request, separated.rest, 307);
@@ -40,9 +48,8 @@ function route(request: NextRequest) {
   }
 
   if (localizedRoute(path)) {
-    const chosen = savedLocale((name) => request.cookies.get(name)?.value);
-    if (isLocale(chosen) && chosen !== DEFAULT_LOCALE) {
-      const response = redirectTo(request, localizedPath(path, chosen), 307);
+    if (isLocale(saved) && saved !== DEFAULT_LOCALE) {
+      const response = redirectTo(request, localizedPath(path, saved), 307);
       response.headers.set("Vary", "Cookie");
       response.headers.set("Cache-Control", "private, no-store");
       return response;

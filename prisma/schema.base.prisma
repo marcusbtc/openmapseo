@@ -59,6 +59,9 @@ model Account {
   webhookDeliveries  WebhookDelivery[]
   reviewSentiments   ReviewSentiment[]
   profileEdits       ProfileEdit[]
+  recommendations    ProfileRecommendation[]
+  preAnalysisRuns    PreAnalysisSnapshot[]
+  proposals          Proposal[]
 
   @@map("contas")
 }
@@ -1439,4 +1442,53 @@ model ProfileEdit {
 
   @@index([accountId, profileId, createdAt])
   @@map("profile_edits")
+}
+
+model ProfileRecommendation {
+  id          String   @id @default(cuid())
+  accountId   String   @map("account_id")
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId   String   @map("profile_id")
+  language    String
+  readingsKey String   @map("readings_key")
+  actionsJson String   @map("actions_json") @db.Text
+  credits     Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([accountId, profileId])
+  @@map("profile_recommendations")
+}
+
+model PreAnalysisSnapshot {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  placeId   String   @map("place_id")
+  name      String
+  depth     String
+  dataJson  String   @map("data_json") @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([accountId, createdAt])
+  @@map("pre_analysis_snapshots")
+}
+
+model Proposal {
+  id            String    @id @default(cuid())
+  accountId     String    @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId     String?   @map("profile_id")
+  preAnalysisId String?   @map("pre_analysis_id")
+  prospectName  String    @map("prospect_name")
+  language      String
+  findingsJson  String    @map("findings_json") @db.Text
+  offerJson     String    @map("offer_json") @db.Text
+  brandJson     String    @map("brand_json") @db.Text
+  shareToken    String?   @unique @map("share_token")
+  revokedAt     DateTime? @map("revoked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([accountId, createdAt])
+  @@map("proposals")
 }

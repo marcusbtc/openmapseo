@@ -8,6 +8,7 @@ import { useFormStatus } from "react-dom";
 import { saveIntegrationAction, type IntegrationResult } from "@/features/settings/integration-actions";
 import type { Field, GroupId, Provider } from "@/features/settings/integration-catalog";
 import type { FieldSummary } from "@/platform/config";
+import { protectedAddress } from "@/features/site/protected-email";
 
 function SaveButton() {
   const { pending } = useFormStatus();
@@ -38,7 +39,7 @@ export function IntegrationForm({ group, provider, summary }: { group: GroupId; 
       ) : null}
       {provider.fields.map((field) => {
         const current = summary?.[field.id];
-        const hint = field.hint ? t(`${group}.fields.${field.id}.hint`) : null;
+        const hint = field.hint ? t.rich(`${group}.fields.${field.id}.hint`, { address: protectedAddress }) : null;
         return (
           <label key={field.id} className="oml-lb">
             <span>

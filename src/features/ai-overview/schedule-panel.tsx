@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 
 import { discounted, type Discount } from "@/features/billing/discount";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
@@ -32,6 +32,9 @@ export type ScheduleData = {
 type Notice = { ok: boolean; text: string; balance?: boolean } | null;
 
 const RUNS_PER_MONTH: Record<AiFrequency, number> = { weekly: 52 / 12, monthly: 1 };
+
+const subscribeNever = () => () => undefined;
+const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function AiSchedulePanel({
   schedule,
@@ -69,7 +72,8 @@ export function AiSchedulePanel({
   const searches = clearSearches(text.split("\n"));
   const perRun = discounted(searches.length * engines.length * unitPrice, discount);
   const perMonth = Math.ceil(perRun * RUNS_PER_MONTH[frequency]);
-  const timeZone = schedule?.timeZone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || defaultTimeZone);
+  const detectedZone = useSyncExternalStore(subscribeNever, browserZone, () => defaultTimeZone);
+  const timeZone = schedule?.timeZone ?? (detectedZone || defaultTimeZone);
 
   const toggle = (m: MotorIa) => setEngines((current) => (current.includes(m) ? current.filter((x) => x !== m) : AI_ENGINES.filter((x) => x === m || current.includes(x))));
 

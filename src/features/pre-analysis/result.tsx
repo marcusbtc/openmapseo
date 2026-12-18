@@ -9,12 +9,14 @@ export function PreAnalysisResult({
   t,
   titleIdValue,
   download,
+  proposalHref = null,
   ref,
 }: {
   vista: Vista;
   t: Translate;
   titleIdValue: string;
   download: () => void;
+  proposalHref?: string | null;
   ref?: Ref<HTMLElement>;
 }) {
   const summaries = [
@@ -30,9 +32,16 @@ export function PreAnalysisResult({
           <h2 id={titleIdValue} className="oml-h2 oml-h2-lg cx-pre-analysis-name">{vista.nome}</h2>
           <p className="oml-s">{[vista.categoria, vista.nota, vista.reivindicado].filter(Boolean).join(" · ")}</p>
         </div>
-        <button type="button" className="oml-btn" onClick={download}>
-          {t("download")}
-        </button>
+        <div className="oml-row">
+          <button type="button" className="oml-btn" onClick={download}>
+            {t("download")}
+          </button>
+          {proposalHref ? (
+            <a className="oml-btn2" href={proposalHref} data-pre-analysis-proposal="">
+              {t("makeProposal")}
+            </a>
+          ) : null}
+        </div>
       </header>
 
       {vista.sampleNotice ? (

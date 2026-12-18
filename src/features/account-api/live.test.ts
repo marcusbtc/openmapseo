@@ -153,6 +153,8 @@ async function readArguments(action: Action): Promise<Json> {
       return { id: await firstId("list_webhooks", "webhooks") };
     case "search_google_categories":
       return { query: "bakery" };
+    case "calculate_review_goal":
+      return { rating: 4.2, review_count: 37, target_rating: 4.6 };
     case "find_grid_center":
       await db.googleProfile.update({ where: { id: secondProfileId }, data: { latitude: 32.7767, longitude: -96.797, positionSource: "exact" } });
       return { profile_id: secondProfileId };

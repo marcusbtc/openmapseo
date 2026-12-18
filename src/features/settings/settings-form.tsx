@@ -6,14 +6,14 @@ import { useFormStatus } from "react-dom";
 
 import type { SettingsResult } from "@/features/settings/actions";
 
-export function Expandable({ title, summary, action, children }: { title: string; summary: string; action?: string; children: ReactNode }) {
+export function Expandable({ title, summary, summaryNode, action, children }: { title: string; summary: string; summaryNode?: ReactNode; action?: string; children: ReactNode }) {
   const t = useTranslations("app.telas.settings");
   return (
     <details className="st-expand">
       <summary>
         <span>{title}</span>
         <span className="st-expand-summary oml-s" title={summary}>
-          {summary}
+          {summaryNode ?? summary}
         </span>
         <span className="st-expand-action oml-btn2 oml-sm">{action ?? t("edit")}</span>
       </summary>

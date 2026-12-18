@@ -20,6 +20,7 @@ globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."
 
 const { db } = await import("@/platform/db/db");
 const { CURRENT_PRICE } = await import("@/features/gbp/prices");
+const { replaceJobReporter } = await import("@/platform/observability/jobs");
 const { saveAiSchedule, readAiSchedule, listAiSchedules, setAiScheduleActive, deleteAiSchedule, runAiScheduleNow, runDueAiSchedules } = await import("./schedule-store");
 
 type Check = NonNullable<Parameters<typeof runDueAiSchedules>[0]>["check"];
@@ -110,6 +111,29 @@ describe("AI visibility schedules", () => {
     const resumed = await setAiScheduleActive(accountId, profileId, true, new Date("2027-02-01T12:00:00Z"));
     assert.equal(resumed?.active, true);
     assert.equal(resumed?.nextAt.toISOString(), "2027-02-08T09:00:00.000Z");
+  });
+
+  it("report a check that throws, with the job and the account, and record it as failed", async () => {
+    const sent: Array<{ error: unknown; tags: Record<string, string> | undefined }> = [];
+    const restore = replaceJobReporter(async (error, ctx) => {
+      sent.push({ error, tags: ctx.tags });
+    });
+    try {
+      const { accountId, profileId } = await account();
+      const saved = await saveAiSchedule(accountId, profileId, INPUT, MONDAY);
+      const failure = new TypeError("boom");
+      const summary = await runDueAiSchedules({
+        now: () => new Date(saved.nextAt.getTime() + 1000),
+        check: async () => {
+          throw failure;
+        },
+      });
+      assert.equal(summary.failed, 1);
+      assert.deepEqual(sent, [{ error: failure, tags: { job: "ai-visibility-schedules", account_id: accountId } }]);
+      assert.equal((await readAiSchedule(accountId, profileId))?.lastStatus, "failed");
+    } finally {
+      restore();
+    }
   });
 
   it("record a run the balance did not cover", async () => {

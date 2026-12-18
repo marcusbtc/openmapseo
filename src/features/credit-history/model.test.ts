@@ -75,25 +75,26 @@ describe("credit history CSV", () => {
   it("writes one row per movement with the date in the user's time zone and quotes text that needs it", () => {
     const csv = creditsCsv(
       [
-        { at: new Date("2027-01-10T15:04:05Z"), type: "spend", what: "Rank grid point", profile: "Bakery, \"Centro\"", credits: -12, balanceAfter: 88 },
-        { at: new Date("2027-01-01T03:00:00Z"), type: "top_up", what: "Pay as you go", profile: null, credits: 100, balanceAfter: 100 },
+        { at: new Date("2027-01-10T15:04:05Z"), type: "spend", typeLabel: "Spent", what: "Rank grid point", profile: "Bakery, \"Centro\"", credits: -12, balanceAfter: 88 },
+        { at: new Date("2027-01-01T03:00:00Z"), type: "top_up", typeLabel: "Added", what: "Pay as you go", profile: null, credits: 100, balanceAfter: 100 },
       ],
-      { date: "Date", type: "Type", what: "What", profile: "Profile", credits: "Credits", balanceAfter: "Balance after" },
+      { date: "Date", type: "Type", what: "What", profile: "Profile", credits: "Credits", balanceAfter: "Balance after", typeCode: "Type code" },
       "America/Sao_Paulo",
     );
     assert.equal(
       csv,
       [
-        "Date,Type,What,Profile,Credits,Balance after",
-        '2027-01-10T12:04:05-03:00,spend,Rank grid point,"Bakery, ""Centro""",-12,88',
-        "2027-01-01T00:00:00-03:00,top_up,Pay as you go,,100,100",
+        "Date,Type,What,Profile,Credits,Balance after,Type code",
+        '2027-01-10T12:04:05-03:00,Spent,Rank grid point,"Bakery, ""Centro""",-12,88,spend',
+        "2027-01-01T00:00:00-03:00,Added,Pay as you go,,100,100,top_up",
         "",
       ].join("\r\n"),
     );
   });
 
   it("neutralises a cell a spreadsheet would run as a formula", () => {
-    const csv = creditsCsv([{ at: new Date("2027-01-10T15:04:05Z"), type: "spend", what: "x", profile: "=HYPERLINK(1)", credits: -1, balanceAfter: 0 }], { date: "D", type: "T", what: "W", profile: "P", credits: "C", balanceAfter: "B" }, "UTC");
+    const csv = creditsCsv([{ at: new Date("2027-01-10T15:04:05Z"), type: "spend", typeLabel: "=Spent", what: "x", profile: "=HYPERLINK(1)", credits: -1, balanceAfter: 0 }], { date: "D", type: "T", what: "W", profile: "P", credits: "C", balanceAfter: "B", typeCode: "K" }, "UTC");
     assert.ok(csv.includes(",'=HYPERLINK(1),"), csv);
+    assert.ok(csv.includes(",'=Spent,"), csv);
   });
 });
