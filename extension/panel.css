@@ -148,3 +148,35 @@ button.og-third:hover {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.og-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.og-field label {
+  color: #4c6074;
+  font-size: 13px;
+}
+
+.og-field input {
+  box-sizing: border-box;
+  width: 88px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #b8c3c9;
+  border-radius: 10px;
+  background: #fefffa;
+  color: #092742;
+  font: 500 13px/1.2 Geist, Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.og-export {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

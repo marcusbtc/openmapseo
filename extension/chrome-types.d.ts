@@ -14,7 +14,7 @@ declare const chrome: {
   runtime: {
     getURL(path: string): string;
     getManifest(): { version: string };
-    sendMessage(message: unknown): Promise<{ ok?: boolean; enabled?: boolean; code?: string; view?: Record<string, unknown>; openUrl?: string; origin?: string; name?: string } | null>;
+    sendMessage(message: unknown): Promise<{ ok?: boolean; enabled?: boolean; code?: string; view?: Record<string, unknown>; openUrl?: string; origin?: string; name?: string; url?: string; saved?: number } | null>;
     onMessage: {
       addListener(fn: (message: unknown, sender: unknown, responder: (response: unknown) => void) => boolean | void): void;
     };

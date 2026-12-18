@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Check, Copy, KeyRound, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -301,6 +302,19 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
         <div className="cx-api-block">
           <p className="oml-lb">{t("restApi")}</p>
           <pre className="oml-in oml-code cx-api-pre">{snippets.curl}</pre>
+        </div>
+
+        <div className="cx-api-block">
+          <p className="oml-lb">{t("automationTitle")}</p>
+          <p className="oml-s">{t("automationLede")}</p>
+          <div className="cx-api-new-actions">
+            <Link className="oml-btn2 oml-sm" href="/docs/automation">
+              {t("automationLink")}
+            </Link>
+            <a className="oml-btn2 oml-sm" href="/integrations/agent-skill.zip" download>
+              {t("agentSkill")}
+            </a>
+          </div>
         </div>
       </section>
     </div>

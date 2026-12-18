@@ -424,6 +424,7 @@ model LeadSearch {
   refunded  Int      @map("devolvidos")
   cost      Int      @map("custo")
   result    Json     @map("resultado")
+  source    String   @default("search")
   createdAt DateTime @default(now()) @map("criada_em")
 
   @@unique([accountId, key])

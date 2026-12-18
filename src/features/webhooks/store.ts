@@ -10,6 +10,7 @@ import { limitExceeded } from "@/platform/rate-limit";
 import { checkUrl, type UrlProblem } from "./address";
 import { chatBody, type ChatMessage } from "./chat";
 import { isWebhookEvent, readEvents, WEBHOOK_EVENTS, type WebhookEvent, type WebhookKind } from "./events";
+import { eventBody, type EventContent } from "./payload";
 import { MAX_ATTEMPTS, nextAttempt } from "./retry";
 import { signatureHeader, SIGNATURE_HEADER } from "./signature";
 import { isProduction, pinnedSender, type Sender } from "./transport";
@@ -26,7 +27,7 @@ export const liveDeliveryDeps = (): DeliveryDeps => ({ send: pinnedSender(), now
 export type EndpointView = { id: string; kind: WebhookKind; name: string; urlHint: string; events: WebhookEvent[]; active: boolean; createdAt: string };
 export type DeliveryStatus = "pending" | "delivered" | "failed";
 export type DeliveryView = { id: string; event: string; status: DeliveryStatus; attempts: number; responseCode: number | null; error: string | null; nextAttemptAt: string | null; deliveredAt: string | null; createdAt: string };
-export type EventContent = { title: string; lines: string[]; link: string | null; profileId?: string | null; data?: Record<string, unknown> };
+export type { EventContent };
 
 type EndpointRow = { id: string; kind: string; name: string; urlHint: string; eventsJson: string; active: boolean; createdAt: Date };
 type DeliveryRow = { id: string; event: string; status: string; attempts: number; responseCode: number | null; error: string | null; nextAttemptAt: Date; deliveredAt: Date | null; createdAt: Date };
@@ -121,7 +122,7 @@ function payloadOf(kind: WebhookKind, id: string, event: WebhookEvent | "test", 
     const message: ChatMessage = { event, title: content.title, lines: content.lines, link: content.link };
     return JSON.stringify(chatBody(kind, message));
   }
-  return JSON.stringify({ id, event, createdAt: at.toISOString(), data: { title: content.title, lines: content.lines, link: content.link, profileId: content.profileId ?? null, data: content.data ?? {} } });
+  return eventBody(id, event, content, at);
 }
 
 async function queue(endpoint: { id: string; accountId: string; kind: string }, event: WebhookEvent | "test", key: string, content: EventContent, now: Date): Promise<string | null> {

@@ -14,6 +14,9 @@ const KEYS = new Set([
   "version",
 ]);
 
+const ITEM_KEYS = new Set(["name", "rating", "reviewCount", "category", "address", "phone", "website", "mapsLink", "cid", "placeId"]);
+const ITEMS_MAX = 120;
+
 export function validOrigin(appOrigin) {
   let url;
   try {
@@ -36,11 +39,20 @@ function valueOk(value) {
   return !/<[a-z!/]/i.test(value);
 }
 
+function itemOk(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+  return Object.entries(item).every(([key, value]) => ITEM_KEYS.has(key) && valueOk(value));
+}
+
+function itemsOk(items) {
+  return Array.isArray(items) && items.length <= ITEMS_MAX && items.every(itemOk);
+}
+
 export function allowedBody(body) {
   if (body == null) return true;
   if (typeof body !== "object" || Array.isArray(body)) return false;
   for (const [key, value] of Object.entries(body)) {
-    if (!KEYS.has(key) || !valueOk(value)) return false;
+    if (key === "items" ? !itemsOk(value) : !KEYS.has(key) || !valueOk(value)) return false;
   }
   return true;
 }

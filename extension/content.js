@@ -1,6 +1,6 @@
 (async () => {
   const base = chrome.runtime.getURL("");
-  const [page, requestModule, panelModule, dom, photosModule, copyModule, questionsModule, textsModule, cardsModule, live, shortcutsModule] = await Promise.all([
+  const [page, requestModule, panelModule, dom, photosModule, copyModule, questionsModule, textsModule, cardsModule, live, shortcutsModule, mapsList] = await Promise.all([
     import(base + "lib/page.mjs"),
     import(base + "lib/request.mjs"),
     import(base + "lib/panel.mjs"),
@@ -12,6 +12,7 @@
     import(base + "lib/cards.mjs"),
     import(base + "lib/live.mjs"),
     import(base + "lib/shortcuts.mjs"),
+    import(base + "lib/maps-list.mjs"),
   ]);
 
   let request = live.readAndStamp(document);
@@ -25,17 +26,69 @@
   host.id = "openmapseo-panel";
   document.documentElement.append(host);
   const texts = catalogEntries(textsModule.EN_TEXTS);
+  let drawn = "";
+  let stopExport = false;
 
   const paint = () => {
-    const complete = { ...requestWithLinks(request, cardsModule), shortcuts: shortcutsModule.shortcuts(request, appOrigin, texts, state.profile?.category ?? null) };
-    dom.draw(host, panelModule.panelModel(state, texts, complete), {
+    const complete = { ...requestWithLinks(request, cardsModule), paired: Boolean(appOrigin), shortcuts: shortcutsModule.shortcuts(request, appOrigin, texts, state.profile?.category ?? null) };
+    const model = panelModule.panelModel(state, texts, complete);
+    const signature = JSON.stringify(model);
+    if (signature === drawn) return;
+    drawn = signature;
+    dom.draw(host, model, {
       stylesheet: chrome.runtime.getURL("panel.css"),
       onClick: (button) => onClick(button),
+      onInput: (id, value) => {
+        if (id === "cap" && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= mapsList.CAP_MAX) state = panelModule.reduce(state, { kind: "export-cap", cap: value });
+      },
     });
+  };
+
+  const resetExport = () => {
+    stopExport = true;
+    if (state.exportList.csvUrl) URL.revokeObjectURL(state.exportList.csvUrl);
+    state = panelModule.reduce(state, { kind: "export-reset" });
   };
 
   async function onClick(button) {
     if (!panelModule.clickAllowed(button)) return;
+    if (button.action === "export") {
+      if (state.exportList.csvUrl) URL.revokeObjectURL(state.exportList.csvUrl);
+      stopExport = false;
+      state = panelModule.reduce(state, { kind: "export-start" });
+      paint();
+      const items = await mapsList.collect({
+        cap: state.exportList.cap,
+        feed: () => mapsList.feedScroller(document),
+        read: () => mapsList.parseFeed(document),
+        ended: () => mapsList.listEnded(document),
+        wait: () => new Promise((resolve) => window.setTimeout(resolve, 1500)),
+        cancelled: () => stopExport,
+        onProgress: (count) => {
+          state = panelModule.reduce(state, { kind: "export-progress", count });
+          paint();
+        },
+      });
+      if (state.exportList.phase !== "loading") return;
+      const csvUrl = items.length > 0 ? URL.createObjectURL(new Blob([mapsList.listCsv(items, texts)], { type: "text/csv;charset=utf-8" })) : null;
+      state = panelModule.reduce(state, { kind: "export-ready", items, csvUrl, fileName: mapsList.csvName(request.search) });
+      paint();
+      return;
+    }
+    if (button.action === "export-stop") {
+      stopExport = true;
+      return;
+    }
+    if (button.action === "send-leads") {
+      state = panelModule.reduce(state, { kind: "export-sending" });
+      paint();
+      const saved = await chrome.runtime.sendMessage({ kind: "leads", search: request.search, items: mapsList.sendable(state.exportList.items) });
+      state = saved?.ok
+        ? panelModule.reduce(state, { kind: "export-sent", url: appUrl(saved.url), saved: saved.saved })
+        : panelModule.reduce(state, { kind: "notice", code: saved?.code ?? "response" });
+      paint();
+      return;
+    }
     if (button.action === "copy" || button.action === "copy-link") {
       copyModule.copyText(document, typeof button.text === "string" ? button.text : "");
       return;
@@ -88,7 +141,11 @@
       const newItem = live.readAndStamp(document);
       if (!newItem.kind) return;
       if (!live.samePlace(request, newItem)) {
+        resetExport();
         state = panelModule.reduce(panelModule.INITIAL_STATE, { kind: "enable-photos", enabled: state.photosOn });
+        request = newItem;
+      } else if (newItem.kind === "list" && newItem.search !== request.search && state.exportList.phase !== "loading") {
+        resetExport();
         request = newItem;
       } else {
         request = { ...newItem, placeId: request.placeId ?? newItem.placeId };

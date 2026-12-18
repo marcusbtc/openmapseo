@@ -327,6 +327,30 @@ export function nextSnapshot(before: StoredSnapshot | null, now: Snapshot): Stor
   };
 }
 
+export type CampaignBalanceNotice = { campaignId: string; profileId: string; keywords: string[]; needed: number; balance: number; slotAt: Date };
+
+export function campaignBalanceAlert(name: string, notice: CampaignBalanceNotice, t: Translate = ingles()): Alert {
+  return {
+    kind: "campaign_balance",
+    severity: "alto",
+    title: t("campaignBalance", { name, n: notice.keywords.length, needed: notice.needed, balance: notice.balance }),
+    detail: { campaignId: notice.campaignId, keywords: notice.keywords.slice(0, 20), needed: notice.needed, balance: notice.balance, slotAt: notice.slotAt.toISOString() },
+    key: `campaign_balance:${notice.campaignId}:${notice.slotAt.getTime().toString(36)}`,
+  };
+}
+
+export type PostFailure = { postId: string; title: string; code: string; detail: string | null };
+
+export function postFailedAlert(failure: PostFailure, reason: string, t: Translate = ingles(), now = new Date()): Alert {
+  return {
+    kind: "post_failed",
+    severity: "alto",
+    title: t("postFailed", { title: failure.title.slice(0, 80), reason }),
+    detail: { postId: failure.postId, code: failure.code, ...(failure.detail ? { text: failure.detail } : {}) },
+    key: `post-failed:${failure.postId}:${now.getTime()}`,
+  };
+}
+
 export type RankReading = { keyword: string; before: number | null; now: number | null };
 
 const OUTSIDE = 21;

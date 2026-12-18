@@ -8,9 +8,9 @@ import type { AccountAction, AccountContext } from "./action";
 import { databaseReplayStore } from "./idempotency-store";
 import { replayOnce, type ReplayStore } from "./idempotency";
 import { accountKeyFromHeader } from "./keys";
+import { CALLS_PER_MINUTE } from "./rate";
 import { AccountApiError, canUse, parseInput } from "./tools";
 
-const CALLS_PER_MINUTE = 60;
 const MINUTE_MS = 60_000;
 const RATE_BUCKET = "account-api";
 

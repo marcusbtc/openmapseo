@@ -743,19 +743,29 @@ const leadBusiness = z.object({
 
 const listLeadSearches = defineAction({
   name: "list_lead_searches",
-  description: "The latest lead searches of the account.",
+  description: "The latest lead searches of the account, including Google Maps lists sent from the Chrome extension.",
   scope: "read",
   method: "GET",
   path: "/lead-searches",
   input: z.object({}),
   output: z.object({
     searches: z.array(
-      z.object({ id: z.string(), term: z.string(), city: z.string(), country: z.string().nullable(), found: z.number().describe("Businesses Google Maps had."), returned: z.number().describe("Businesses stored in the search."), credits: z.number(), createdAt: isoDate }),
+      z.object({
+        id: z.string(),
+        term: z.string(),
+        city: z.string(),
+        country: z.string().nullable(),
+        found: z.number().describe("Businesses Google Maps had."),
+        returned: z.number().describe("Businesses stored in the search."),
+        credits: z.number(),
+        source: z.enum(["search", "extension"]).describe("search: a paid lead search. extension: a Google Maps result list sent free from the Chrome extension."),
+        createdAt: isoDate,
+      }),
     ),
   }),
   async run({ accountId }) {
     const searches = await listSearches(accountId);
-    return { searches: searches.map((s) => ({ id: s.id, term: s.term, city: s.city, country: s.country, found: s.found, returned: s.refunded, credits: s.cost, createdAt: s.createdAt })) };
+    return { searches: searches.map((s) => ({ id: s.id, term: s.term, city: s.city, country: s.country, found: s.found, returned: s.refunded, credits: s.cost, source: s.source, createdAt: s.createdAt })) };
   },
 });
 

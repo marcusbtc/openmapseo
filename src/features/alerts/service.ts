@@ -21,7 +21,10 @@ import {
   STATUSES,
   whatsappMessage,
   enabledKind,
+  campaignBalanceAlert,
+  postFailedAlert,
   type Alert,
+  type CampaignBalanceNotice,
   type Listing,
   type StoredSnapshot,
   type RankReading,
@@ -299,19 +302,12 @@ export async function alertNewReviews(accountId: string, profile: { id: string; 
   return { novos: newItems.length, sent: delivery.channels };
 }
 
-export type CampaignBalanceNotice = { campaignId: string; profileId: string; keywords: string[]; needed: number; balance: number; slotAt: Date };
+export type { CampaignBalanceNotice };
 
 export async function alertCampaignBalance(accountId: string, notice: CampaignBalanceNotice): Promise<{ novos: number; sent: string[] }> {
   const p = await readAccountPreferences(accountId);
   const profile = await db.googleProfile.findFirst({ where: { id: notice.profileId, accountId }, select: { name: true } });
-  const t = translator(p.language, "alertas");
-  const alert: Alert = {
-    kind: "campaign_balance",
-    severity: "alto",
-    title: t("campaignBalance", { name: profile?.name ?? "", n: notice.keywords.length, needed: notice.needed, balance: notice.balance }),
-    detail: { campaignId: notice.campaignId, keywords: notice.keywords.slice(0, 20), needed: notice.needed, balance: notice.balance, slotAt: notice.slotAt.toISOString() },
-    key: `campaign_balance:${notice.campaignId}:${notice.slotAt.getTime().toString(36)}`,
-  };
+  const alert = campaignBalanceAlert(profile?.name ?? "", notice, translator(p.language, "alertas"));
   const newItems = await storeNew(accountId, notice.profileId, [alert]);
   const delivery = await sendAlerts(accountId, p, newItems);
   return { novos: newItems.length, sent: delivery.channels };
@@ -320,13 +316,7 @@ export async function alertCampaignBalance(accountId: string, notice: CampaignBa
 export async function alertPostFailed(accountId: string, failure: { postId: string; title: string; code: string; detail: string | null }, now = new Date()): Promise<{ novos: number; sent: string[] }> {
   const p = await readAccountPreferences(accountId);
   const reason = translator(p.language, "app.calendario")(`publishError.${publishErrorKey(failure.code)}`);
-  const alert: Alert = {
-    kind: "post_failed",
-    severity: "alto",
-    title: translator(p.language, "alertas")("postFailed", { title: failure.title.slice(0, 80), reason }),
-    detail: { postId: failure.postId, code: failure.code, ...(failure.detail ? { text: failure.detail } : {}) },
-    key: `post-failed:${failure.postId}:${now.getTime()}`,
-  };
+  const alert = postFailedAlert(failure, reason, translator(p.language, "alertas"), now);
   const newItems = await storeNew(accountId, null, [alert]);
   const delivery = await sendAlerts(accountId, p, newItems);
   return { novos: newItems.length, sent: delivery.channels };

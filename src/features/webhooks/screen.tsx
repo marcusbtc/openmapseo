@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { dateFormatter } from "@/platform/i18n/dates";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -45,6 +46,7 @@ type WebhookTexts = {
   nextTry: (when: string) => string;
   signatureTitle: string;
   signatureBody: string;
+  automationLink: string;
 };
 
 type Row = EndpointView & { log: DeliveryView[] };
@@ -87,6 +89,7 @@ function useWebhookTexts(): WebhookTexts {
     nextTry: (when) => t("nextTry", { when }),
     signatureTitle: t("signatureTitle"),
     signatureBody: t("signatureBody"),
+    automationLink: t("automationLink"),
   };
 }
 
@@ -261,6 +264,9 @@ export function WebhooksScreen({ rows, locale, canAdd }: { rows: Row[]; locale: 
           <summary>{texts.signatureTitle}</summary>
           <p className="oml-s wh-signature">{texts.signatureBody}</p>
         </details>
+        <p className="oml-s">
+          <Link href="/docs/automation">{texts.automationLink}</Link>
+        </p>
       </section>
       <section className="oml-col wh-list" aria-labelledby="wh-list">
         <h2 id="wh-list" className="oml-h2">

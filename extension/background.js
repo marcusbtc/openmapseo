@@ -64,6 +64,14 @@ async function dispatch(message) {
     if (typeof response.openUrl === "string" && response.openUrl.startsWith("/")) response.openUrl = `${appOrigin}${response.openUrl}`;
     return response;
   }
+  if (msg.kind === "leads") {
+    const response = await call(appOrigin, "/api/extension/leads", token, {
+      search: typeof msg.search === "string" ? msg.search : null,
+      items: Array.isArray(msg.items) ? msg.items : [],
+    });
+    if (typeof response.url === "string" && response.url.startsWith("/")) response.url = `${appOrigin}${response.url}`;
+    return response;
+  }
   if (msg.kind === "report") {
     return call(appOrigin, "/api/extension/report", token, {
       url: typeof msg.url === "string" ? msg.url : "",

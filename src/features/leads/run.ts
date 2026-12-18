@@ -11,6 +11,7 @@ import { dataForSeoCredentials } from "@/features/engines/store";
 import { cityLocationCode } from "@/features/keywords/city-location";
 import { cityCenter } from "@/platform/geocode/city";
 
+import { EXTENSION_SOURCE, type ExtensionList } from "./extension-list";
 import { replySearch, type SavedSearch, type SearchDeps, type SearchResponse } from "./flow";
 import type { LeadBusiness } from "./types";
 
@@ -46,8 +47,17 @@ export type SearchSummary = {
   found: number;
   refunded: number;
   cost: number;
+  source: LeadSource;
   createdAt: string;
 };
+
+export type LeadSource = "search" | "extension";
+
+export type OpenedList = { id: string; term: string; city: string; source: LeadSource; items: LeadBusiness[] };
+
+function sourceOf(value: string): LeadSource {
+  return value === EXTENSION_SOURCE ? "extension" : "search";
+}
 
 function readItems(result: unknown): LeadBusiness[] {
   const read = z.array(businessSchema).safeParse(result);
@@ -65,12 +75,46 @@ export function searchEnabled(): boolean {
 
 export async function listSearches(accountId: string): Promise<SearchSummary[]> {
   const rows = await db.leadSearch.findMany({
-    where: { accountId, cost: { gt: 0 }, country: { not: null } },
-    orderBy: { createdAt: "desc" },
+    where: { accountId, OR: [{ cost: { gt: 0 }, country: { not: null } }, { source: EXTENSION_SOURCE }] },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 8,
-    select: { id: true, term: true, city: true, country: true, found: true, refunded: true, cost: true, createdAt: true },
+    select: { id: true, term: true, city: true, country: true, found: true, refunded: true, cost: true, source: true, createdAt: true },
   });
-  return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
+  return rows.map((row) => ({ ...row, source: sourceOf(row.source), createdAt: row.createdAt.toISOString() }));
+}
+
+export async function openList(accountId: string, id: string): Promise<OpenedList | null> {
+  const row = await db.leadSearch.findFirst({ where: { id, accountId }, select: { id: true, term: true, city: true, source: true, result: true } });
+  if (!row) return null;
+  return { id: row.id, term: row.term, city: row.city, source: sourceOf(row.source), items: readItems(row.result) };
+}
+
+export async function saveExtensionList(accountId: string, list: Extract<ExtensionList, { ok: true }>): Promise<{ id: string; repeated: boolean }> {
+  const before = await db.leadSearch.findUnique({ where: { accountId_key: { accountId, key: list.key } }, select: { id: true } });
+  if (before) return { id: before.id, repeated: true };
+  try {
+    const row = await db.leadSearch.create({
+      data: {
+        accountId,
+        key: list.key,
+        term: list.search,
+        city: "",
+        country: null,
+        limit: list.items.length,
+        found: list.items.length,
+        refunded: list.items.length,
+        cost: 0,
+        source: EXTENSION_SOURCE,
+        result: list.items,
+      },
+      select: { id: true },
+    });
+    return { id: row.id, repeated: false };
+  } catch (error) {
+    const stored = single(error) ? await db.leadSearch.findUnique({ where: { accountId_key: { accountId, key: list.key } }, select: { id: true } }) : null;
+    if (stored) return { id: stored.id, repeated: true };
+    throw error;
+  }
 }
 
 export async function readSearch(accountId: string, id: string): Promise<LeadBusiness[] | null> {

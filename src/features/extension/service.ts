@@ -1,5 +1,7 @@
 import type { KeyObject } from "node:crypto";
 
+import { readExtensionList, type ExtensionList } from "@/features/leads/extension-list";
+
 import { readProfileBody, type ExtensionListing, type ProfileRequest } from "./profile";
 import { summarizePreAnalysis } from "./pre-analysis";
 import { openToken, signToken } from "./token";
@@ -18,6 +20,7 @@ export type Deps = {
   account: (accountId: string) => Promise<{ name: string; balance: number } | null>;
   profile: (request: ProfileRequest) => Promise<ExtensionListing>;
   annotate: (bugReport: { url: string; selector: string; message: string; version: string }) => Promise<void>;
+  saveLeads: (accountId: string, list: Extract<ExtensionList, { ok: true }>) => Promise<{ id: string; repeated: boolean }>;
 };
 
 const BUG_REPORT_KEYS = new Set(["url", "selector", "message", "version"]);
@@ -37,13 +40,19 @@ export async function issuePairing(
   return { ok: true as const, token, exp };
 }
 
-async function resolveAccount(token: string, deps: Pick<Deps, "now" | "publicKey" | "store" | "account">) {
+async function pairedEntry(token: string, deps: Pick<Deps, "now" | "publicKey" | "store">) {
   const open = openToken(token, deps.publicKey, deps.now);
   if (!open.ok) return open;
   const entry = await deps.store.read(open.jti);
   if (!entry || entry.revokedAt != null) return { ok: false as const, code: "revoked" as const };
   if (entry.exp * 1000 <= deps.now) return { ok: false as const, code: "expired" as const };
-  return accountView(await deps.account(entry.accountId));
+  return { ok: true as const, accountId: entry.accountId };
+}
+
+async function resolveAccount(token: string, deps: Pick<Deps, "now" | "publicKey" | "store" | "account">) {
+  const paired = await pairedEntry(token, deps);
+  if (!paired.ok) return paired;
+  return accountView(await deps.account(paired.accountId));
 }
 
 function readBugReport(raw: unknown) {
@@ -99,6 +108,17 @@ export async function execute(method: "GET" | "POST", action: string, token: str
   if (action === "pre-analysis" && method === "POST") {
     const summary = summarizePreAnalysis(body);
     return { status: summary.ok ? 200 : 400, body: summary };
+  }
+  if (action === "leads" && method === "POST") {
+    const list = readExtensionList(body);
+    if (!list.ok) return { status: 400, body: list };
+    const paired = await pairedEntry(token, deps);
+    if (!paired.ok) return { status: 401, body: paired };
+    const stored = await deps.saveLeads(paired.accountId, list);
+    return {
+      status: 200,
+      body: { ok: true as const, listId: stored.id, url: `/app/leads?list=${encodeURIComponent(stored.id)}`, saved: list.items.length, duplicates: list.duplicates, repeated: stored.repeated },
+    };
   }
   if (action === "report" && method === "POST") {
     const read = readBugReport(body);

@@ -7,6 +7,7 @@ import { execute, issuePairing, tokenFromHeader, type Store, type Entry } from "
 import { accountLabel } from "./label";
 import { openToken, envKey } from "./token";
 import { accountHasPaid } from "@/features/paywall/store";
+import { saveExtensionList } from "@/features/leads/run";
 
 import { extensionOpen } from "./access";
 import { accountWithAdmin } from "./admin";
@@ -80,5 +81,6 @@ export async function executeRequest(method: "GET" | "POST", action: string, req
       const id = randomBytes(8).toString("base64url");
       await db.config.create({ data: { key: `extension.bug-report.${id}`, value: JSON.stringify(bugReport) } });
     },
+    saveLeads: saveExtensionList,
   });
 }

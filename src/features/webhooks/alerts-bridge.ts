@@ -4,16 +4,12 @@ import type { Alert } from "@/features/alerts/rules";
 import { reportJobError } from "@/platform/observability/jobs";
 
 import { eventOfAlert, type WebhookEvent } from "./events";
-import { emitEvent, type EventContent } from "./store";
-
-function linesOf(detail: Record<string, unknown>): string[] {
-  return ["texto", "text", "author", "keyword"].flatMap((key) => (typeof detail[key] === "string" && detail[key] ? [String(detail[key]).slice(0, 300)] : []));
-}
+import { alertContent, type EventContent } from "./payload";
+import { emitEvent } from "./store";
 
 export async function forwardAlerts(accountId: string, alerts: ReadonlyArray<Alert & { id: string }>, link: string | null): Promise<void> {
   for (const alert of alerts) {
-    const content: EventContent = { title: alert.title, lines: linesOf(alert.detail), link, data: { alertId: alert.id, kind: alert.kind, severity: alert.severity, detail: alert.detail } };
-    await emitEvent(accountId, eventOfAlert(alert.kind), alert.key, content).catch((error: unknown) => reportJobError("webhook-delivery", error, { accountId }));
+    await emitEvent(accountId, eventOfAlert(alert.kind), alert.key, alertContent(alert, link)).catch((error: unknown) => reportJobError("webhook-delivery", error, { accountId }));
   }
 }
 

@@ -6,7 +6,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { paraCsv } from "@/features/leads/csv";
-import type { SearchSummary } from "@/features/leads/run";
+import type { LeadSource, OpenedList, SearchSummary } from "@/features/leads/run";
 import type { SearchResponse } from "@/features/leads/flow";
 import type { LeadDefaults } from "@/features/leads/defaults";
 import { COUNTRIES } from "@/features/leads/maps";
@@ -28,6 +28,8 @@ function downloadCsv(items: readonly LeadBusiness[], name: string) {
   URL.revokeObjectURL(url);
 }
 
+type ListLabel = { term: string; city: string; source: LeadSource };
+
 function fileName(term: string, city: string): string {
   const base = `${term} ${city}`
     .normalize("NFD")
@@ -44,12 +46,14 @@ export function LeadsPanel({
   custo,
   enabled,
   defaults,
+  initialList,
 }: {
   initialBalance: number;
   history: SearchSummary[];
   custo: number;
   enabled: boolean;
   defaults: LeadDefaults;
+  initialList: OpenedList | null;
 }) {
   const t = useTranslations("app.leads");
   const locale = useLocale();
@@ -65,14 +69,14 @@ export function LeadsPanel({
   const limit = Math.trunc(Number(limitText));
   const limitOk = Number.isInteger(limit) && limit >= 1 && limit <= LIMIT_MAX;
   const [balance, setBalance] = useState(initialBalance);
-  const [items, setItems] = useState<LeadBusiness[] | null>(null);
-  const [label, setLabel] = useState({ term: "", city: "" });
+  const [items, setItems] = useState<LeadBusiness[] | null>(initialList?.items ?? null);
+  const [label, setLabel] = useState<ListLabel>(initialList ? { term: initialList.term, city: initialList.city, source: initialList.source } : { term: "", city: "", source: "search" });
   const [charged, setCharged] = useState<number | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [pending, start] = useTransition();
   const withoutBalance = balance < custo;
 
-  function show(list: LeadBusiness[], de: { term: string; city: string }) {
+  function show(list: LeadBusiness[], de: ListLabel) {
     setItems(list);
     setLabel(de);
     requestAnimationFrame(() => resultRef.current?.focus());
@@ -81,9 +85,9 @@ export function LeadsPanel({
   function search() {
     setError(null);
     setCharged(null);
-    const de = { term: term.trim(), city: city.trim() };
+    const de: ListLabel = { term: term.trim(), city: city.trim(), source: "search" };
     start(async () => {
-      const r = await searchLeadsAction({ ...de, country, limite: limit, chave: crypto.randomUUID() });
+      const r = await searchLeadsAction({ term: de.term, city: de.city, country, limite: limit, chave: crypto.randomUUID() });
       if (!r.ok) {
         setError(r.erro);
         if (typeof r.saldo === "number") setBalance(r.saldo);
@@ -105,7 +109,7 @@ export function LeadsPanel({
         setError("nao_achou");
         return;
       }
-      show(list, { term: searchQuery.term, city: searchQuery.city });
+      show(list, { term: searchQuery.term, city: searchQuery.city, source: searchQuery.source });
     });
   }
 
@@ -215,10 +219,10 @@ export function LeadsPanel({
               {historico.map((b) => (
                 <li key={b.id}>
                   <button type="button" className="oml-btn3 oml-wrap cx-leads-open" onClick={() => open(b)} disabled={pending}>
-                    {t("historyItem", { term: b.term, city: b.city })}
+                    {b.source === "extension" ? b.term || t("sourceExtension") : t("historyItem", { term: b.term, city: b.city })}
                   </button>
                   <span className="oml-hint">
-                    {t("historyMeta", { n: b.refunded, credits: b.cost })} ·{" "}
+                    {b.source === "extension" ? `${t("sourceExtension")} · ${t("extensionMeta", { n: b.refunded })}` : t("historyMeta", { n: b.refunded, credits: b.cost })} ·{" "}
                     {formatDate(b.createdAt, locale, { dateStyle: "medium", timeStyle: "short" })}
                   </span>
                 </li>
@@ -233,8 +237,9 @@ export function LeadsPanel({
           <div className="oml-row cx-leads-result-header">
             <div className="oml-col">
               <h2 id={resultTitle} className="oml-h2">
-                {t("resultTitle", { term: label.term, city: label.city })}
+                {label.source === "extension" ? label.term || t("sourceExtension") : t("resultTitle", { term: label.term, city: label.city })}
               </h2>
+              {label.source === "extension" ? <span className="oml-tag cx-leads-source">{t("sourceExtension")}</span> : null}
               <p className="oml-s" role="status">
                 {items.length === 0 ? t("none") : t("count", { n: items.length })}
                 {charged !== null ? ` · ${charged > 0 ? t("charged", { n: charged }) : t("notCharged")}` : ""}

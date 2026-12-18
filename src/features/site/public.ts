@@ -4,7 +4,7 @@ import { listPrice, type PriceItem } from "@/features/gbp/prices";
 
 import { SLUGS } from "./resources";
 
-export const DOCS = ["getting-started", "extension", "whatsapp", "mcp", "agent-setup", "self-host"] as const;
+export const DOCS = ["getting-started", "extension", "whatsapp", "mcp", "agent-setup", "automation", "self-host"] as const;
 
 export const POSTS = ["complete-your-profile", "pick-a-category", "approve-the-reply"] as const;
 

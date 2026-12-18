@@ -1,5 +1,6 @@
 import { listCategories, searchLink } from "./shortcuts.mjs";
 import { FULL_PRICE, QUICK_PRICE } from "./prices.mjs";
+import { CAP_DEFAULT, CAP_MAX, clampCap } from "./maps-list.mjs";
 
 export const ACTIONS = new Set([
   "read-profile",
@@ -13,7 +14,14 @@ export const ACTIONS = new Set([
   "category",
   "shortcut",
   "view-research",
+  "export",
+  "export-stop",
+  "download-csv",
+  "send-leads",
+  "open-leads",
 ]);
+
+export const EXPORT_IDLE = { phase: "idle", cap: CAP_DEFAULT, count: 0, items: [], csvUrl: null, fileName: null, url: null, saved: 0 };
 
 export const INITIAL_STATE = {
   screen: "profile",
@@ -23,6 +31,7 @@ export const INITIAL_STATE = {
   questions: [],
   photos: null,
   notice: null,
+  exportList: EXPORT_IDLE,
 };
 
 const UNPAIRED_CODES = new Set(["signedOut", "revoked", "expired", "signature", "malformed"]);
@@ -34,16 +43,71 @@ export function clickAllowed(button) {
 export function reduce(state, action) {
   if (!action || typeof action !== "object") return state;
   if (action.kind === "publish" || action.kind === "open-photo" || action.kind === "scroll") return state;
-  if (action.kind === "notice") return { ...state, notice: UNPAIRED_CODES.has(action.code) ? "signedOut" : action.code ? "failed" : null };
+  if (action.kind === "notice") {
+    const list = state.exportList ?? EXPORT_IDLE;
+    return { ...state, notice: UNPAIRED_CODES.has(action.code) ? "signedOut" : action.code ? "failed" : null, exportList: list.phase === "sending" ? { ...list, phase: "ready" } : list };
+  }
   if (action.kind === "enable-photos") return { ...state, photosOn: action.enabled === true };
   if (action.kind === "profile") return { ...state, screen: "profile", profile: action.profile ?? null, notice: null };
   if (action.kind === "analysis") return { ...state, screen: "analysis", analysis: action.analysis ?? null, notice: null };
   if (action.kind === "questions") return { ...state, screen: "questions", questions: Array.isArray(action.questions) ? action.questions : [] };
+  if (typeof action.kind === "string" && action.kind.startsWith("export-")) {
+    return { ...state, exportList: reduceExport(state.exportList ?? EXPORT_IDLE, action), notice: action.kind === "export-sent" ? null : state.notice };
+  }
   if (action.kind === "photos") {
     if (!state.photosOn) return { ...state, screen: "photos", photos: { enabled: false, photosByMonth: {}, lastYear: 0 } };
     return { ...state, screen: "photos", photos: action.photos ?? null };
   }
   return state;
+}
+
+function reduceExport(current, action) {
+  if (action.kind === "export-cap") return { ...current, cap: clampCap(action.cap) };
+  if (action.kind === "export-start") return { ...EXPORT_IDLE, cap: current.cap, phase: "loading" };
+  if (action.kind === "export-progress") return { ...current, count: Number.isInteger(action.count) ? action.count : current.count };
+  if (action.kind === "export-ready") {
+    const items = Array.isArray(action.items) ? action.items : [];
+    return { ...current, phase: "ready", items, count: items.length, csvUrl: items.length > 0 && typeof action.csvUrl === "string" ? action.csvUrl : null, fileName: typeof action.fileName === "string" ? action.fileName : null, url: null, saved: 0 };
+  }
+  if (action.kind === "export-sending") return current.items.length > 0 ? { ...current, phase: "sending" } : current;
+  if (action.kind === "export-sent") return { ...current, phase: "sent", url: typeof action.url === "string" ? action.url : null, saved: Number.isInteger(action.saved) ? action.saved : current.items.length };
+  if (action.kind === "export-failed") return { ...current, phase: current.items.length > 0 ? "ready" : "idle" };
+  if (action.kind === "export-reset") return { ...EXPORT_IDLE, cap: CAP_DEFAULT };
+  return current;
+}
+
+function exportPart(list, request, msg, top) {
+  const rows = top.rows;
+  const fields = top.fields;
+  const button = (item) => {
+    if (clickAllowed(item)) top.buttons.push(item);
+  };
+  const busy = list.phase === "loading" || list.phase === "sending";
+  if (list.phase === "loading") {
+    rows.push({ label: msg("panel_export_loading"), value: `${list.count} / ${list.cap}` });
+    button({ owner: "openmapseo", action: "export-stop", label: msg("panel_export_stop") });
+    return;
+  }
+  if (!busy) {
+    fields.push({ id: "cap", label: msg("panel_export_cap"), value: list.cap, min: 1, max: CAP_MAX });
+    button({ owner: "openmapseo", action: "export", label: msg("panel_export"), primary: list.phase === "idle" });
+  }
+  if (list.phase === "idle") return;
+  if (list.items.length === 0) {
+    rows.push({ label: msg("panel_export_none"), value: "" });
+    return;
+  }
+  rows.push({ label: msg("panel_export_ready"), value: String(list.items.length) });
+  if (list.csvUrl) button({ owner: "openmapseo", action: "download-csv", label: msg("panel_export_download"), href: list.csvUrl, download: list.fileName ?? "maps-list.csv" });
+  if (list.phase === "sending") rows.push({ label: msg("panel_export_sending"), value: "" });
+  if (list.phase === "sent") {
+    rows.push({ label: msg("panel_export_sent"), value: String(list.saved) });
+    if (list.url) button({ owner: "openmapseo", action: "open-leads", label: msg("panel_export_open"), href: list.url });
+    return;
+  }
+  if (list.phase !== "ready") return;
+  if (request.paired) button({ owner: "openmapseo", action: "send-leads", label: msg("panel_export_send"), primary: true });
+  else rows.push({ label: msg("panel_export_pair"), value: "" });
 }
 
 export function reviewLink(placeId) {
@@ -69,6 +133,7 @@ export function panelModel(state, texts, request) {
   const msg = (key) => texts[key].message;
   const rows = [];
   const buttons = [];
+  const top = { rows: [], fields: [], buttons: [] };
   const button = (item) => {
     if (clickAllowed(item)) buttons.push(item);
   };
@@ -92,6 +157,8 @@ export function panelModel(state, texts, request) {
     else if (profile.claimed === false) rows.push({ label: msg("panel_unclaimed"), value: "" });
     else rows.push({ label: msg("panel_claim_unknown"), value: "" });
   }
+
+  if (request?.kind === "list") exportPart(state.exportList ?? EXPORT_IDLE, request, msg, top);
 
   if (request?.kind === "list") {
     const total = (request.cards ?? []).length;
@@ -146,5 +213,5 @@ export function panelModel(state, texts, request) {
   rows.push({ label: msg("panel_processed"), value: "" });
   rows.push({ label: msg("panel_sent"), value: "" });
 
-  return { title: msg("panel_title"), rows: rows, buttons: buttons };
+  return { title: msg("panel_title"), top: top, rows: rows, buttons: buttons };
 }

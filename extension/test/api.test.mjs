@@ -81,3 +81,15 @@ test("an app that cannot be reached answers a failure instead of throwing", asyn
   assert.equal(account.notice, "response");
   assert.notEqual(await store.read(), null);
 });
+
+test("a Maps list goes out only as plain business fields, at most 120", () => {
+  const item = { name: "Odonto Oriente", rating: 5, reviewCount: 199, category: "Dentista", address: "Rua 1", phone: "+55 62 3333-4444", website: "https://odonto.example/", mapsLink: "https://www.google.com/maps?cid=1", cid: "1", placeId: null };
+  assert.equal(allowedBody({ search: "dentista goiania", items: [item] }), true);
+  assert.equal(allowedBody({ search: "dentista goiania", items: Array.from({ length: 120 }, () => item) }), true);
+  assert.equal(allowedBody({ search: "dentista goiania", items: Array.from({ length: 121 }, () => item) }), false);
+  assert.equal(allowedBody({ items: [{ ...item, html: "x" }] }), false);
+  assert.equal(allowedBody({ items: [{ ...item, name: "<img src=x>" }] }), false);
+  assert.equal(allowedBody({ items: [{ ...item, rating: { value: 5 } }] }), false);
+  assert.equal(allowedBody({ items: "Odonto Oriente" }), false);
+  assert.equal(allowedBody({ items: [null] }), false);
+});

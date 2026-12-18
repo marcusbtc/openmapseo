@@ -1682,7 +1682,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_lead_searches`
 
-The latest lead searches of the account.
+The latest lead searches of the account, including Google Maps lists sent from the Chrome extension.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/lead-searches`
@@ -1703,6 +1703,7 @@ Returns:
 | `searches[].found` | number | Businesses Google Maps had. |
 | `searches[].returned` | number | Businesses stored in the search. |
 | `searches[].credits` | number |  |
+| `searches[].source` | search \| extension | search: a paid lead search. extension: a Google Maps result list sent free from the Chrome extension. |
 | `searches[].createdAt` | string | ISO 8601 date and time, UTC. |
 
 ```bash

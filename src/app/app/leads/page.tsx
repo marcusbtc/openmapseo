@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { clientGuard } from "@/features/team/guard";
 import { leadsSearchCost } from "@/features/billing/credits/debit";
-import { searchEnabled, readBalance, listSearches } from "@/features/leads/run";
+import { searchEnabled, readBalance, listSearches, openList } from "@/features/leads/run";
 import { requireUser } from "@/platform/auth/session";
 import { activeBusinessPlace } from "@/features/businesses/region-store";
 import { leadDefaults } from "@/features/leads/defaults";
@@ -18,15 +18,24 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("leads")) } };
 }
 
-export default async function LeadsPage() {
+export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ list?: string | string[] }> }) {
   const lockout = await clientGuard();
   if (lockout) return lockout;
   const user = await requireUser();
-  const [t, history, balance, business, locale] = await Promise.all([getTranslations("app.leads"), listSearches(user.accountId), readBalance(user.accountId), activeBusinessPlace(user.accountId), getLocale()]);
+  const { list } = await searchParams;
+  const listId = typeof list === "string" && list.length <= 40 ? list : null;
+  const [t, history, balance, business, locale, initialList] = await Promise.all([
+    getTranslations("app.leads"),
+    listSearches(user.accountId),
+    readBalance(user.accountId),
+    activeBusinessPlace(user.accountId),
+    getLocale(),
+    listId ? openList(user.accountId, listId) : Promise.resolve(null),
+  ]);
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")} />
-      <LeadsPanel initialBalance={balance} history={history} custo={leadsSearchCost()} enabled={searchEnabled()} defaults={leadDefaults(business, locale)} />
+      <LeadsPanel initialBalance={balance} history={history} custo={leadsSearchCost()} enabled={searchEnabled()} defaults={leadDefaults(business, locale)} initialList={initialList} />
     </div>
   );
 }

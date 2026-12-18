@@ -45,3 +45,4 @@ a.cx-leads-contact:hover { text-decoration: underline; }
   .cx-leads-field--term { grid-column: 1 / -1; }
 }
 .cx-leads-rating { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.cx-leads-source { align-self: flex-start; }
