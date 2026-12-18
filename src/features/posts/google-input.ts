@@ -8,5 +8,5 @@ export const GOOGLE_CTA: Record<Post["cta"]["tipo"], CtaKind | "none"> = { nenhu
 export type GoogleInput = { texto: unknown; cta: unknown; ctaUrl: unknown; imagem: unknown };
 
 export function googleInputOf(post: Post, image?: unknown): GoogleInput {
-  return { texto: googleTextOf(post), cta: GOOGLE_CTA[post.cta.tipo], ctaUrl: "url" in post.cta ? post.cta.url : undefined, imagem: image };
+  return { texto: googleTextOf(post), cta: GOOGLE_CTA[post.cta.tipo], ctaUrl: "url" in post.cta ? post.cta.url : undefined, imagem: image ?? post.imageUrl };
 }

@@ -16,7 +16,7 @@ import { cancelSchedule, markPublishedNow, readSchedules, schedulePost as schedu
 import { addDays, FALLBACK_TIME_ZONE, todayIn } from "@/features/posts/time-zone";
 import { PROFILES_PER_POST, scheduleForProfiles } from "@/features/posts/multi-profile";
 import { CTA_KINDS } from "@/platform/google-business/local-posts";
-import { editState, preparePost, profileLocation, publishPost } from "@/platform/google-business/posts";
+import { editState, preparePost, profileLocation, profilePhotos, publishPost } from "@/platform/google-business/posts";
 
 import { defineAction, type AccountAction, type AccountContext } from "./action";
 import { PRICE_NOTE, priceOf } from "./price-text";
@@ -39,6 +39,7 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Calendar day, YYYY
 const postId = z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/).describe("Post id from list_posts.");
 const ctaKind = z.enum(CTA_NAMES).describe("Button under the post.");
 const ctaUrl = z.string().url().max(300).describe("https address for learn_more, book and order.");
+const imageUrl = z.string().url().max(2000).describe("https address of a photo for the post: one from list_profile_photos, or the url that upload_post_photo returns. Google fetches it when the post is published.");
 
 const post = z.object({
   id: z.string().describe("Pass it to publish_google_post as post_id once the post is approved."),
@@ -47,6 +48,7 @@ const post = z.object({
   text: z.string(),
   day,
   cta: z.object({ kind: z.enum(CTA_NAMES), url: z.string().nullable() }),
+  imageUrl: z.string().nullable().describe("https address of the photo sent with the post. null when the post has no photo."),
   phase: z.enum(["draft", "approved"]),
   approvedAt: isoDate.nullable(),
   published: z.boolean().describe("true when this post was sent to Google, by publish_google_post or by its schedule."),
@@ -90,6 +92,7 @@ function view(item: Post, publications: Publications, schedules: Record<string, 
     text: item.texto,
     day: item.dia,
     cta: { kind: CTA_NAME[item.cta.tipo], url: "url" in item.cta ? item.cta.url : null },
+    imageUrl: item.imageUrl ?? null,
     phase: item.fase === "aprovado" ? ("approved" as const) : ("draft" as const),
     approvedAt: item.fase === "aprovado" ? item.aprovadoEm : null,
     published: publication !== null,
@@ -175,6 +178,7 @@ const createPostDraft = defineAction({
     day,
     cta_kind: ctaKind.default("none"),
     cta_url: ctaUrl.optional(),
+    image_url: imageUrl.optional(),
     id: postId.optional().describe("Your own id for the post. Omit to get one."),
     idempotency_key: idempotencyKey,
   }),
@@ -182,13 +186,13 @@ const createPostDraft = defineAction({
   async run({ accountId }, args) {
     const id = typeof args.id === "string" ? args.id : `api-${randomBytes(6).toString("hex")}`;
     const cta = ctaOf(args) ?? { tipo: CTAS.none };
-    return change(accountId, { tipo: "criar", id, postType: KINDS[args.kind as KindName], titulo: String(args.title), texto: String(args.text), dia: String(args.day), cta }, id);
+    return change(accountId, { tipo: "criar", id, postType: KINDS[args.kind as KindName], titulo: String(args.title), texto: String(args.text), dia: String(args.day), cta, ...(typeof args.image_url === "string" ? { imageUrl: args.image_url } : {}) }, id);
   },
 });
 
 const updatePostDraft = defineAction({
   name: "update_post_draft",
-  description: "Change a post draft: kind, title, text, day or button. Only the fields sent change. Free. An approved post answers 409 wrong_phase: call reopen_post first.",
+  description: "Change a post draft: kind, title, text, day, button or photo. Only the fields sent change; image_url null removes the photo. Free. An approved post answers 409 wrong_phase: call reopen_post first.",
   scope: "write",
   method: "POST",
   path: "/posts/{id}",
@@ -200,6 +204,7 @@ const updatePostDraft = defineAction({
     day: day.optional(),
     cta_kind: ctaKind.optional(),
     cta_url: ctaUrl.optional().describe("https address for learn_more, book and order. Send cta_kind with it."),
+    image_url: imageUrl.nullable().optional(),
   }),
   output: post,
   async run({ accountId }, args) {
@@ -211,8 +216,9 @@ const updatePostDraft = defineAction({
       ...(typeof args.text === "string" ? { texto: args.text } : {}),
       ...(typeof args.day === "string" ? { dia: args.day } : {}),
       ...(cta ? { cta } : {}),
+      ...(args.image_url !== undefined ? { imageUrl: typeof args.image_url === "string" ? args.image_url : null } : {}),
     };
-    if (Object.keys(edit).length === 0) throw new AccountApiError(400, "invalid_params", "Send at least one of kind, title, text, day, cta_kind.");
+    if (Object.keys(edit).length === 0) throw new AccountApiError(400, "invalid_params", "Send at least one of kind, title, text, day, cta_kind, image_url.");
     return change(accountId, { tipo: "editar", id, ...edit }, id);
   },
 });
@@ -223,14 +229,14 @@ const profileIds = z.array(z.string().min(1).max(64)).min(1).max(PROFILES_PER_PO
 
 const schedulePost = defineAction({
   name: "schedule_post",
-  description: `Schedule a calendar post to go to the connected Google Business Profile at a local day and time. A draft is approved by this call. Send profile_ids to publish it to several connected profiles: the post goes to the first one and a copy is scheduled for each other one, one scheduled post per profile. The scheduler publishes each once, retries up to ${MAX_ATTEMPTS} times when Google does not answer, then marks it failed and sends an alert. Publishing is free. It goes out only while Google stays connected.`,
+  description: `Schedule a calendar post to go to the connected Google Business Profile at a local day and time. A draft is approved by this call. To move a post that is already scheduled and still waiting, call it again with the new day and time. Send profile_ids to publish it to several connected profiles: the post goes to the first one and a copy is scheduled for each other one, one scheduled post per profile. The scheduler publishes each once, retries up to ${MAX_ATTEMPTS} times when Google does not answer, then marks it failed and sends an alert. Publishing is free. It goes out only while Google stays connected.`,
   scope: "run",
   method: "POST",
   path: "/posts/{id}/schedule",
   input: z.object({
     id: postId,
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("Local time, HH:MM, 24 hours."),
-    day: day.optional().describe("Calendar day, YYYY-MM-DD. Omit to keep the post's day. Only a draft can change day."),
+    day: day.optional().describe("Calendar day, YYYY-MM-DD. Omit to keep the post's day. A draft, or a post whose schedule is still waiting, can change day; any other approved post needs reopen_post first."),
     time_zone: timeZoneArg,
     profile_ids: profileIds.optional().describe(`Connected profiles from list_profiles to publish to, up to ${PROFILES_PER_POST}. Omit for the profile the post already has, or the main profile.`),
     language,
@@ -530,6 +536,27 @@ function isDraftError(code: string): boolean {
   return ["texto_vazio", "texto_longo", "cta_invalido", "cta_url", "imagem_url"].includes(code);
 }
 
+const listProfilePhotos = defineAction({
+  name: "list_profile_photos",
+  description: "The photos on the connected Google Business Profile, read from Google, to use as image_url of a calendar post. Free. Needs Google Business connected.",
+  scope: "read",
+  method: "GET",
+  path: "/profile-photos",
+  input: z.object({ profile_id: googleProfileId }),
+  output: z.object({
+    connected: z.boolean().describe("false when Google Business Profile is not connected or the connection dropped; photos is then empty."),
+    photos: z.array(z.object({ url: z.string().describe("Pass it as image_url."), thumbnailUrl: z.string(), category: z.string().nullable().describe("Google photo category, for example EXTERIOR or LOGO.") })),
+  }),
+  async run({ accountId }, args) {
+    await checkGoogleProfile(accountId, args);
+    const location = typeof args.profile_id === "string" ? await profileLocation(accountId, args.profile_id) : null;
+    const result = await profilePhotos(accountId, location);
+    if (!result.ok && (result.erro === "desconectado" || result.erro === "caiu")) return { connected: false, photos: [] };
+    if (!result.ok) return fail(`g_${result.erro}`);
+    return { connected: true, photos: result.photos.map((photo) => ({ url: photo.url, thumbnailUrl: photo.thumbnailUrl, category: photo.category })) };
+  },
+});
+
 export const POST_ACTIONS: AccountAction[] = [
   listPosts,
   getPost,
@@ -544,4 +571,5 @@ export const POST_ACTIONS: AccountAction[] = [
   deletePost,
   listGooglePosts,
   publishGooglePost,
+  listProfilePhotos,
 ];

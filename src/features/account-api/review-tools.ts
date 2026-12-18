@@ -8,6 +8,8 @@ import { BULK_DRAFT_ITEM, BULK_DRAFT_MAX, bulkDraftCost, draftMany } from "@/fea
 import { dayAfter, dayStart, EMPTY_FILTER, type InboxRow, type InboxState } from "@/features/reviews/inbox";
 import { draftableNames, inboxProfiles, listInbox, neverFetched } from "@/features/reviews/inbox-store";
 import { syncInbox } from "@/features/reviews/inbox-sync";
+import { readAutoSync, saveAutoSync } from "@/features/reviews/auto-sync";
+import { AUTO_SYNC_FREQUENCIES } from "@/features/reviews/auto-sync-model";
 import { anthropicFromEnv } from "@/platform/ai/anthropic";
 import { filter, publishableText, type PhaseKind, type Review, type Stars } from "@/features/reviews/machine";
 import { approveReply, draftReply, publishReply, rejectReply, syncGoogleReviews } from "@/features/reviews/replies";
@@ -200,6 +202,44 @@ const syncReviews = defineAction({
   },
 });
 
+const autoSyncOutput = z.object({
+  frequency: z.enum(AUTO_SYNC_FREQUENCIES).describe("off, every_6_hours (the default) or daily."),
+  lastSyncedAt: isoDate.nullable().describe("When the reviews of the key's profiles were last fetched from Google, by hand or automatically. null before the first fetch."),
+  nextRunAt: isoDate.nullable().describe("About when the next automatic fetch runs. The server checks every hour. null when off."),
+});
+
+function autoSyncView(setting: Awaited<ReturnType<typeof readAutoSync>>) {
+  return { frequency: setting.frequency, lastSyncedAt: setting.lastSyncedAt?.toISOString() ?? null, nextRunAt: setting.nextRunAt?.toISOString() ?? null };
+}
+
+const getReviewAutoSync = defineAction({
+  name: "get_review_auto_sync",
+  description: "How often the server fetches the reviews of every connected profile on its own, when it last fetched them and about when it runs next. Free. New reviews land in the all-profiles list and send the new-review alerts.",
+  scope: "read",
+  method: "GET",
+  path: "/reviews/auto-sync",
+  input: z.object({}),
+  output: autoSyncOutput,
+  async run(context) {
+    return autoSyncView(await readAutoSync(context.accountId, { allowed: await visibleTo(context) }));
+  },
+});
+
+const setReviewAutoSync = defineAction({
+  name: "set_review_auto_sync",
+  description: "Set how often the server fetches the reviews of every connected profile on its own: off, every_6_hours (the default) or daily. Free. The person who created the key must still be able to change the account.",
+  scope: "write",
+  method: "POST",
+  path: "/reviews/auto-sync",
+  input: z.object({ frequency: z.enum(AUTO_SYNC_FREQUENCIES).describe("off, every_6_hours or daily.") }),
+  output: autoSyncOutput,
+  async run(context, args) {
+    await requireKeyWriter(context);
+    await saveAutoSync(context.accountId, args.frequency as (typeof AUTO_SYNC_FREQUENCIES)[number]);
+    return autoSyncView(await readAutoSync(context.accountId, { allowed: await visibleTo(context) }));
+  },
+});
+
 const draftReviewReply = defineAction({
   name: "draft_review_reply",
   description: `Write a reply draft for a review. Costs ${priceOf(BULK_DRAFT_ITEM)} when the server writes it with AI; a template reply is free when AI is not configured. ${PRICE_NOTE} A review that already has a draft returns it at no cost. The draft waits for approve_review_reply.`,
@@ -341,4 +381,4 @@ const approveReviewRepliesBulk = defineAction({
   },
 });
 
-export const REVIEW_ACTIONS: AccountAction[] = [listReviews, getReview, syncReviews, draftReviewReply, approveReviewReply, rejectReviewReply, publishReviewReply, draftReviewRepliesBulk, approveReviewRepliesBulk];
+export const REVIEW_ACTIONS: AccountAction[] = [listReviews, getReview, syncReviews, getReviewAutoSync, setReviewAutoSync, draftReviewReply, approveReviewReply, rejectReviewReply, publishReviewReply, draftReviewRepliesBulk, approveReviewRepliesBulk];

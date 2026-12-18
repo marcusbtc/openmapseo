@@ -86,6 +86,17 @@ const MORE_KNOWN: Record<string, Known> = {
   extensao_chave: { status: 503, code: "not_configured", message: "This server has no signing key for the Chrome extension." },
   extensao_fechada: { status: 403, code: "forbidden", message: "The Chrome extension opens after the first payment, a monthly plan or pay as you go." },
   outro_negocio: { status: 409, code: "other_business", message: "This profile is not the Google business the connection works on. Call set_main_profile with it first." },
+  post_image: invalid("image_url must be an https address."),
+  webhook_url: invalid("url is not a full http or https address, or it carries a user name, a password or an unusual port."),
+  webhook_https: invalid("url must be https on this server."),
+  webhook_private: invalid("url points to a private, loopback or link-local network address. Use a public address."),
+  webhook_slack: invalid("url must be a Slack incoming webhook address, https://hooks.slack.com/services/..."),
+  webhook_discord: invalid("url must be a Discord webhook address, https://discord.com/api/webhooks/..."),
+  webhook_dns: invalid("The host of url could not be resolved."),
+  webhook_limit: { status: 409, code: "limit_reached", message: "This account already has the most webhook destinations allowed. Delete one first." },
+  themes_empty: { status: 422, code: "no_reviews", message: "The profile has no stored reviews with text. Call sync_reviews first. Nothing was charged." },
+  themes_off: { status: 503, code: "not_configured", message: "This server has no AI model, or no review reader, for review themes. Nothing was charged." },
+  themes_failed: { status: 502, code: "analysis_failed", message: "The AI model could not classify the reviews. The credits were refunded." },
 };
 
 const KNOWN: Record<string, Known> = {

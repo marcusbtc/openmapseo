@@ -7,4 +7,10 @@ export const MODELS_WITHOUT_RELATION = [
   "profileWatch",
   "profileAlert",
   "gridCampaignRun",
+  "agencyClientLocation",
+  "agencyClient",
+  "insightsDay",
+  "insightsMonth",
+  "searchTermMonth",
+  "aiVisibilitySchedule",
 ] as const;

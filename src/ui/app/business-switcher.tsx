@@ -17,6 +17,7 @@ export function BusinessSwitcher({
   canSwitch,
   canAdd,
   expand,
+  planHref = "/app/account",
 }: {
   businesses: MenuBusiness[];
   total: number;
@@ -24,6 +25,7 @@ export function BusinessSwitcher({
   canSwitch: boolean;
   canAdd: boolean;
   expand?: () => void;
+  planHref?: string;
 }) {
   const t = useTranslations("app.nav");
   const router = useRouter();
@@ -138,7 +140,7 @@ export function BusinessSwitcher({
                 <Plus size={14} aria-hidden="true" /> {t("addBusiness")}
               </Link>
             ) : null}
-            <Link href="/app/account" className="cx-business-plan" onClick={() => setOpen(false)}>
+            <Link href={planHref} className="cx-business-plan" onClick={() => setOpen(false)}>
               <span className="cx-workspace-dot" aria-hidden="true" />
               {plan}
             </Link>

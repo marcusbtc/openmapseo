@@ -25,8 +25,10 @@ export function restricted(role: TeamRole): boolean {
 const ROUTES: Array<{ prefix: string; permissao: Permission }> = [
   { prefix: "/app/team", permissao: "gerirEquipe" },
   { prefix: "/app/brand", permissao: "gerirConta" },
+  { prefix: "/app/clients", permissao: "gerirConta" },
   { prefix: "/app/connections", permissao: "gerirConta" },
   { prefix: "/app/alerts", permissao: "gerirConta" },
+  { prefix: "/app/credits", permissao: "gerirConta" },
 ];
 
 export function routePermission(path: string): Permission | null {

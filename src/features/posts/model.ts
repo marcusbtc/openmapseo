@@ -67,6 +67,7 @@ type Body = {
   dia: Day;
   cta: Cta;
   profileId?: string;
+  imageUrl?: string;
 };
 
 export type Post = (Body & { fase: "rascunho" }) | (Body & { fase: "aprovado"; aprovadoEm: string });
@@ -85,11 +86,12 @@ export type PostInput = {
   dia: string;
   cta: { tipo: string; url?: string };
   profileId?: string;
+  imageUrl?: string;
 };
 
 export type Command =
   | ({ tipo: "criar"; postType: string } & Omit<PostInput, "tipo">)
-  | { tipo: "editar"; id: string; postType?: string; titulo?: string; texto?: string; dia?: string; cta?: PostInput["cta"] }
+  | { tipo: "editar"; id: string; postType?: string; titulo?: string; texto?: string; dia?: string; cta?: PostInput["cta"]; imageUrl?: string | null }
   | { tipo: "mover"; id: string; dia: string }
   | { tipo: "aprovar"; id: string; agora: string }
   | { tipo: "reabrir"; id: string }
@@ -98,7 +100,7 @@ export type Command =
   | { tipo: "apagar"; id: string };
 
 export type Ok<T> = { ok: true; valor: T };
-export const POST_ERRORS = ["id", "tipo", "titulo", "texto", "dia", "cta", "aprovarAntes", "telefone", "idRepetido", "fora", "hora", "reabrirAntes", "fuso"] as const;
+export const POST_ERRORS = ["id", "tipo", "titulo", "texto", "dia", "cta", "aprovarAntes", "telefone", "idRepetido", "fora", "hora", "reabrirAntes", "fuso", "image"] as const;
 export type PostErrorCode = (typeof POST_ERRORS)[number];
 export type PostError = { ok: false; erro: PostErrorCode };
 export type AgendaOk = { ok: true; agenda: Agenda };
@@ -108,6 +110,7 @@ const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const HOUR = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const URL = /^https:\/\/\S{3,300}$/;
+const IMAGE_URL = /^https:\/\/\S{3,2000}$/;
 const PROFILE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 export function isProfileId(value: unknown): value is string {
@@ -164,7 +167,18 @@ function bodyOf(input: PostInput): Ok<Body> | PostError {
   const cta = ctaDe(input.cta);
   if (!cta) return { ok: false, erro: "cta" };
   if (input.profileId !== undefined && !isProfileId(input.profileId)) return { ok: false, erro: "id" };
-  return { ok: true, valor: { id, tipo: input.tipo, titulo: title, texto: text, dia: day, cta, ...(input.profileId ? { profileId: input.profileId } : {}) } };
+  const imageUrl = input.imageUrl?.trim();
+  if (imageUrl !== undefined && imageUrl !== "" && !isImageUrl(imageUrl)) return { ok: false, erro: "image" };
+  return { ok: true, valor: { id, tipo: input.tipo, titulo: title, texto: text, dia: day, cta, ...(input.profileId ? { profileId: input.profileId } : {}), ...(imageUrl ? { imageUrl } : {}) } };
+}
+
+export function isImageUrl(value: unknown): value is string {
+  if (typeof value !== "string" || !IMAGE_URL.test(value)) return false;
+  try {
+    return new globalThis.URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export function createDraft(input: PostInput): Ok<Post> | PostError {
@@ -188,6 +202,7 @@ export function reopen(post: Post): Post {
     dia: post.dia,
     cta: post.cta,
     ...(post.profileId ? { profileId: post.profileId } : {}),
+    ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}),
     fase: "rascunho",
   };
 }
@@ -302,6 +317,7 @@ function postDe(raw: unknown): Post | null {
     dia: raw.dia,
     cta: { tipo: raw.cta.tipo, url: typeof raw.cta.url === "string" ? raw.cta.url : undefined },
     ...(isProfileId(raw.profileId) ? { profileId: raw.profileId } : {}),
+    ...(typeof raw.imageUrl === "string" ? { imageUrl: raw.imageUrl } : {}),
   });
   if (!created.ok) return null;
   if (raw.fase === "rascunho" || raw.fase === undefined) return created.valor;
@@ -324,6 +340,11 @@ export function agendaDe(raw: unknown): Agenda | null {
 
 function swap(agenda: Agenda, id: string, post: Post): Agenda {
   return { ...agenda, posts: agenda.posts.map((current) => (current.id === id ? post : current)) };
+}
+
+function imageOf(command: Command, current: Post): { imageUrl?: string } {
+  if (command.tipo === "editar" && command.imageUrl !== undefined) return command.imageUrl ? { imageUrl: command.imageUrl } : {};
+  return current.imageUrl ? { imageUrl: current.imageUrl } : {};
 }
 
 export function apply(agenda: Agenda, command: Command): AgendaOk | PostError {
@@ -366,6 +387,7 @@ export function apply(agenda: Agenda, command: Command): AgendaOk | PostError {
     dia: command.tipo === "mover" ? command.dia : command.tipo === "editar" && command.dia !== undefined ? command.dia : current.dia,
     cta: command.tipo === "editar" && command.cta ? command.cta : current.cta,
     ...(current.profileId ? { profileId: current.profileId } : {}),
+    ...imageOf(command, current),
   };
   const edited = createDraft(input);
   if (!edited.ok) return edited;

@@ -15,7 +15,7 @@ export const METRICAS = [
 ] as const;
 export type Metrica = (typeof METRICAS)[number];
 
-export const PERIODS = [30, 90, 180] as const;
+export const PERIODS = [30, 90, 180, 365, 545] as const;
 export type InsightsPeriod = (typeof PERIODS)[number];
 
 export function readInsightsPeriod(v: unknown): InsightsPeriod {
@@ -203,7 +203,7 @@ export function buildInsights(s: Serie, terms: Term[], days: InsightsPeriod, tod
   const j = windows(today, days);
   const current = totals(s, j.inicio, j.fim);
   const previous = totals(s, j.previousStart, j.previousEnd);
-  const step = days === 30 ? 1 : 7;
+  const step = days === 30 ? 1 : days <= 180 ? 7 : 14;
   const serie: Insights["serie"] = [];
   for (let d = new Date(`${j.inicio}T00:00:00Z`); isoDay(d) <= j.fim; d = sumDays(d, step)) {
     const de = isoDay(d);

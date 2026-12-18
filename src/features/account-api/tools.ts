@@ -8,13 +8,17 @@ import { prisma } from "@/platform/db/prisma";
 import { defineAction, type AccountAction, type AccountContext } from "./action";
 import { AccountApiError } from "./failures";
 import { inputErrorMessage } from "./input-errors";
+import { AI_SCHEDULE_ACTIONS } from "./ai-schedule-tools";
 import { ANALYSIS_ACTIONS } from "./analysis-tools";
 import { CAMPAIGN_ACTIONS } from "./campaign-tools";
 import { CATALOG_ACTIONS } from "./catalog-tools";
+import { CLIENT_ACTIONS } from "./client-tools";
 import { CONNECTION_ACTIONS } from "./connection-tools";
 import { CONTENT_ACTIONS } from "./content-tools";
+import { INSIGHTS_ACTIONS } from "./insights-tools";
 import { LISTING_ACTIONS } from "./listing-tools";
 import { POST_ACTIONS } from "./post-tools";
+import { PROFILE_EDIT_ACTIONS } from "./profile-edit-tools";
 import { PROTECTION_ACTIONS } from "./protection-tools";
 import { PROFILE_ACTIONS } from "./profile-tools";
 import { REPORT_ACTIONS } from "./report-tools";
@@ -26,6 +30,8 @@ import { SETUP_ACTIONS } from "./setup-tools";
 import { TEAM_ACTIONS } from "./team-tools";
 import { ACCOUNT_SCOPES, scopesOf } from "./scopes";
 import { GOOGLE_CONNECT_ACTIONS } from "./google-connect-tools";
+import { THEME_ACTIONS } from "./theme-tools";
+import { WEBHOOK_ACTIONS } from "./webhook-tools";
 
 export { AccountApiError };
 export type { AccountAction, AccountContext };
@@ -107,21 +113,27 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   listProfiles,
   ...GOOGLE_CONNECT_ACTIONS,
   ...PROFILE_ACTIONS,
+  ...INSIGHTS_ACTIONS,
   ...RUN_ACTIONS,
   ...CAMPAIGN_ACTIONS,
   ...SEARCH_ACTIONS,
+  ...AI_SCHEDULE_ACTIONS,
   ...ANALYSIS_ACTIONS,
   ...REVIEW_ACTIONS,
+  ...THEME_ACTIONS,
   ...POST_ACTIONS,
   ...REPORT_ACTIONS,
+  ...CLIENT_ACTIONS,
   ...CATALOG_ACTIONS,
   ...SETUP_ACTIONS,
   ...LISTING_ACTIONS,
   ...PROTECTION_ACTIONS,
+  ...PROFILE_EDIT_ACTIONS,
   ...CONTENT_ACTIONS,
   ...SCHEDULE_ACTIONS,
   ...CONNECTION_ACTIONS,
   ...TEAM_ACTIONS,
+  ...WEBHOOK_ACTIONS,
 ];
 
 export function actionByName(name: string): AccountAction | undefined {

@@ -131,7 +131,10 @@ export function Sidebar({
     },
     {
       label: t("groupReports"),
-      items: [{ href: "/app/reports", label: t("clientReports"), icon: "package" }],
+      items: [
+        { href: "/app/reports", label: t("clientReports"), icon: "package" },
+        { href: "/app/clients", label: t("clients"), icon: "users" },
+      ],
     },
     {
       label: t("groupContent"),
@@ -213,6 +216,7 @@ export function Sidebar({
           plan={plan}
           canSwitch={businesses.canSwitch}
           canAdd={businesses.canAdd}
+          planHref={allowedRoute(role, "/app/credits") ? "/app/credits" : "/app/account"}
           expand={collapsed ? toggle : undefined}
         />
 

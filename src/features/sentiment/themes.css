@@ -1,0 +1,13 @@
+.rt-card { gap: var(--space-3); }
+.rt-run { flex-wrap: wrap; gap: var(--space-3); }
+.rt-share { display: inline-flex; align-items: center; gap: var(--space-2); }
+.rt-bar { width: 120px; flex: none; }
+.rt-bar > .rt-good { background: var(--color-success); }
+.rt-pick { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.rt-check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; overflow-wrap: anywhere; }
+.rt-compare { align-self: flex-start; }
+.rt-status { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.rt-status [data-status="failed"] { color: var(--oml-bad); }
+@media (max-width: 640px) {
+  .rt-bar { width: 64px; }
+}

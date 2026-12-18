@@ -21,6 +21,7 @@ export const PUBLIC_ROUTES = [
   "/app/connections",
   "/app/account",
   "/app/purchase",
+  "/app/credits",
   "/app/extension",
   "/app/site-audit",
   "/app/citations",

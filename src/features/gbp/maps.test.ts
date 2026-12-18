@@ -34,6 +34,14 @@ describe("link do Maps", () => {
     assert.ok(readMapsLink("https://g.page/r/CabcDEF/review"));
   });
 
+  it("reads the CID from the place id inside a full Maps link and from ftid", () => {
+    const full = readMapsLink("https://www.google.com/maps/place/Padaria+Bella/@-23.55,-46.66,17z/data=!3m1!4b1!4m6!3m5!1s0x94ce59c8da0aa315:0xd59f9431f2c9776a!8m2!3d-23.55!4d-46.66");
+    assert.equal(full?.cid, "15393184993623242602");
+    assert.equal(full?.name, "Padaria Bella");
+    assert.equal(readMapsLink("https://maps.google.com/?ftid=0x94ce59c8da0aa315:0xd59f9431f2c9776a")?.cid, "15393184993623242602");
+    assert.equal(readMapsLink("https://www.google.com/maps/place/X/data=!1s0x0:0x0")?.cid, null);
+  });
+
   it("does not look up with the placeholder name", () => {
     assert.equal(queryName("", { cid: "4242", placeId: null, name: null, latitude: null, longitude: null }), null);
     assert.equal(queryName("Pet Shop Exemplo", null), "Pet Shop Exemplo");

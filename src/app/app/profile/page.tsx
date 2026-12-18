@@ -10,13 +10,16 @@ import { ProfileFormFields } from "@/features/profile/form";
 import { profileFormTexts } from "@/features/profile/form-copy";
 import "@/features/businesses/businesses.css";
 import "@/features/profile/profile.css";
+import "@/features/profile-edit/profile-edit.css";
+import { ProfileEditHistory } from "@/features/profile-edit/history";
+import { ProfileFieldsSection } from "@/features/profile-edit/section";
 import { Attributes, Description, type ParsedDetails, Photos, Hours, NoDetails, Services } from "@/features/profile/overview";
 import type { Translate } from "@/features/health/types";
 import { screenTitle } from "@/demo/health";
 import { buildCard } from "@/features/gbp/card";
 import { readPanel } from "@/features/gbp/record";
 import { currentScope } from "@/features/team/scope";
-import { sees } from "@/features/team/roles";
+import { can, sees } from "@/features/team/roles";
 import { prisma } from "@/platform/db/prisma";
 import { readLatestReading } from "@/features/health/store";
 import { auditProfile } from "@/features/health/health";
@@ -63,6 +66,7 @@ export default async function IdentityPage() {
   const details: ParsedDetails | null =
     latest && audit ? { perfil: latest.profile, states: Object.fromEntries(audit.items.map((i) => [i.id, i.estado])) } : null;
   const canEdit = role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
+  const canWrite = canEdit && (scope ? can(scope.papel, "escrever") : false);
   const selector = (
     <PrimaryPicker
       options={panel.perfis.filter((p) => sees(scope?.perfis ?? null, p.id)).map((p) => ({ id: p.id, nome: p.nome, cidade: p.cidade }))}
@@ -175,9 +179,14 @@ export default async function IdentityPage() {
         ) : null}
       </div>
 
+      <Suspense fallback={null}>
+        <ProfileFieldsSection accountId={user.accountId} profileId={profile.id} canEdit={canWrite} />
+      </Suspense>
+
       {googleListing}
 
       <div className="oml-col profile-folds">
+        <ProfileEditHistory accountId={user.accountId} profileId={profile.id} />
         <details className="profile-fold">
           <summary>{form.titulo}</summary>
           <div className="profile-fold-body">

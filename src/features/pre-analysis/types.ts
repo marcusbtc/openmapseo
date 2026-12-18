@@ -15,6 +15,10 @@ export function isPlaceId(value: string): value is PlaceId {
   return /^[A-Za-z0-9_-]{8,200}$/.test(value);
 }
 
+export function isCid(value: string): boolean {
+  return /^\d{8,20}$/.test(value);
+}
+
 type ItemState = "pronto" | "pendente";
 
 export type ItemAskId = "descricao" | "servicos" | "atributos" | "horario" | "faq-no-site";

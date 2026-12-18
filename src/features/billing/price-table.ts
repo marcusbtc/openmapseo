@@ -5,6 +5,7 @@ export type PriceRow = { id: string; items: readonly PriceItem[] };
 export const PRICE_TABLE = [
   { id: "quick", items: ["preAnaliseRapida"] },
   { id: "full", items: ["preAnaliseCompleta"] },
+  { id: "businessSearch", items: ["businessSearch"] },
   { id: "leads", items: ["leads"] },
   { id: "categories", items: ["categoriasPalavra"] },
   { id: "reviews", items: ["avaliacoesPor100"] },
@@ -25,6 +26,8 @@ export const PRICE_TABLE = [
   { id: "hotel", items: ["hotelAvaliacoes"] },
   { id: "draftOurs", items: ["rascunhoIaNossa"] },
   { id: "postDraft", items: ["rascunhoIaNossa"] },
+  { id: "reviewThemes", items: ["rascunhoIaNossa"] },
+  { id: "competitorThemes", items: ["competitorReviewThemes"] },
   { id: "connect", items: ["conectar"] },
   { id: "card", items: ["cardProprio"] },
 ] as const satisfies ReadonlyArray<PriceRow>;

@@ -53,6 +53,10 @@ describe("current prices", () => {
     assert.equal(CURRENT_PRICE.avaliacoesPor100, 2);
     assert.equal(CURRENT_PRICE.categoriasGradeReserva, 3);
   });
+
+  it("prices the business search that finds a business by name and city at 1 credit", () => {
+    assert.equal(CURRENT_PRICE.businessSearch, 1);
+  });
 });
 
 function withEnv<T>(values: Record<string, string | undefined>, run: () => T): T {

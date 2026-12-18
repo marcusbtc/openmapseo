@@ -57,7 +57,8 @@ type Context = Parameters<typeof runAccountAction>[0];
 type Json = Record<string, unknown>;
 
 const FREE_TEXT = /(name|title|text|keyword|keywords|term|search|searches|city|category|categories|address|site|domain|url|link|anchor|author|draft|label|detail|footer|description|price|owners|attributes|services|others|email|phone|account|group|location|page|property|button|target|csv|filename|message|nextSteps|errors|sentTo|emails)(\[\])?$/i;
-const isFreeText = (where: string) => FREE_TEXT.test(where);
+const GENERATED_ID = /(\.id|[a-z]Id)(\[\])?$/;
+const isFreeText = (where: string) => FREE_TEXT.test(where) || GENERATED_ID.test(where);
 
 let context: Context;
 let secondProfileId = "";
@@ -148,6 +149,10 @@ async function readArguments(action: Action): Promise<Json> {
       return { id: await firstId("list_reviews", "reviews") };
     case "get_post":
       return { id: "live-read-post" };
+    case "list_webhook_deliveries":
+      return { id: await firstId("list_webhooks", "webhooks") };
+    case "search_google_categories":
+      return { query: "bakery" };
     default:
       return {};
   }
@@ -157,6 +162,7 @@ describe("read actions against the local database", () => {
   before(async () => {
     await call("create_post_draft", { id: "live-read-post", title: "Holiday hours", text: "We open at 9am on Saturday.", day: "2027-03-10" });
     await call("save_product", { name: "Sourdough loaf", description: "Baked every morning", price: "$8" });
+    await call("create_webhook", { url: "https://hooks.example.com/live", events: ["review.new"] });
   });
 
   it("each one answers with exactly the fields it declares, all in English", async () => {
@@ -171,7 +177,8 @@ describe("read actions against the local database", () => {
       } catch (error) {
         const missing = error instanceof AccountApiError && error.code === "not_found" && Object.values(args).includes("missing-id");
         const noBilling = error instanceof AccountApiError && error.code === "billing_off" && action.name === "get_checkout";
-        assert.ok(missing || noBilling, `${action.name}: ${String(error)}`);
+        const noGoogle = error instanceof AccountApiError && error.code === "no_profile" && action.name === "search_google_categories";
+        assert.ok(missing || noBilling || noGoogle, `${action.name}: ${String(error)}`);
         continue;
       }
       answered += 1;
@@ -182,7 +189,7 @@ describe("read actions against the local database", () => {
       assert.deepEqual(portugueseInAnswer(plain), [], action.name);
       assert.deepEqual(portugueseCodes(plain, isFreeText), [], action.name);
     }
-    assert.ok(answered >= reads.length - 8, `only ${answered} of ${reads.length} read actions had data to answer with`);
+    assert.ok(answered >= reads.length - 9, `only ${answered} of ${reads.length} read actions had data to answer with`);
   });
 
   it("get_credits has the full price list and English movements", async () => {
@@ -321,6 +328,9 @@ describe("profile_id", () => {
     save_report_schedule: { active: false },
     create_campaign: { keywords: ["bakery"] },
     update_campaign: { id: "missing-id" },
+    run_competitor_review_themes: { place_ids: ["ChIJN1t_tDeuEmsRUsoyG83frY4"] },
+    save_ai_visibility_schedule: { searches: ["bakery"] },
+    search_google_categories: { query: "bakery" },
   };
   const withProfile = () => ACCOUNT_ACTIONS.filter((action) => "profile_id" in action.input.shape);
 
@@ -373,12 +383,26 @@ describe("paid runs on a server with no data source", () => {
       run_domain_analysis: { domain: "example.com", country: "BR" },
       run_analysis: { kind: "posts", maps_link: "https://www.google.com/maps/place/Example/@30.26,-97.74,17z/data=!4m6!3m5!1s0x0:0x1234!8m2!3d30.26!4d-97.74" },
       run_pre_analysis: { place_id: "ChIJN1t_tDeuEmsRUsoyG83frY4" },
+      find_business: { name: "Bella", city: "Austin", country: "US" },
     };
     for (const [name, input] of Object.entries(inputs)) {
       const failed = await failureOf(call(name, input));
       assert.ok(failed.status >= 400 && failed.status < 600 && /^[a-z_]+$/.test(failed.code), `${name}: ${failed.status} ${failed.code}`);
       assert.notEqual(failed.code, "internal", name);
     }
+    assert.equal((await call("get_credits")).balance, before);
+  });
+});
+
+describe("run_pre_analysis place", () => {
+  it("takes a Maps link, a Place ID or a CID, and explains a link without a business id before charging", async () => {
+    const before = (await call("get_credits")).balance;
+    for (const place of ["https://www.google.com/maps/place/Padaria/data=!1s0x94ce59c8da0aa315:0xd59f9431f2c9776a", "15393184993623242602", "ChIJN1t_tDeuEmsRUsoyG83frY4"]) {
+      assert.deepEqual(await failureOf(call("run_pre_analysis", { place })).then((f) => f.code), "not_configured", place);
+    }
+    assert.deepEqual(await failureOf(call("run_pre_analysis", { place: "https://www.google.com/maps/place/Padaria/@-23.5,-46.6,17z" })).then((f) => [f.status, f.code]), [400, "no_place_id"]);
+    assert.deepEqual(await failureOf(call("run_pre_analysis", { place: "just some words" })).then((f) => [f.status, f.code]), [400, "invalid_params"]);
+    assert.deepEqual(await failureOf(call("run_pre_analysis", {})).then((f) => [f.status, f.code]), [400, "invalid_params"]);
     assert.equal((await call("get_credits")).balance, before);
   });
 });

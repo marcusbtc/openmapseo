@@ -9,20 +9,20 @@ export type SyncMark = { lastSyncAt: Date | null; nextAllowedAt: Date | null };
 
 export type SyncTarget = { location: string };
 
-export function waitUntil(mark: SyncMark | undefined, force: boolean): Date | null {
+export function waitUntil(mark: SyncMark | undefined, force: boolean, freshMs: number = SYNC_FRESH_MS): Date | null {
   if (!mark) return null;
-  const fresh = mark.lastSyncAt && !force ? new Date(mark.lastSyncAt.getTime() + SYNC_FRESH_MS) : null;
+  const fresh = mark.lastSyncAt && !force ? new Date(mark.lastSyncAt.getTime() + freshMs) : null;
   const blocked = mark.nextAllowedAt;
   if (fresh && blocked) return fresh > blocked ? fresh : blocked;
   return fresh ?? blocked;
 }
 
-export function dueLocations<T extends SyncTarget>(targets: readonly T[], marks: ReadonlyMap<string, SyncMark>, now: Date, options: { force?: boolean; limit?: number } = {}): { due: T[]; waiting: Array<T & { until: Date }> } {
+export function dueLocations<T extends SyncTarget>(targets: readonly T[], marks: ReadonlyMap<string, SyncMark>, now: Date, options: { force?: boolean; limit?: number; freshMs?: number } = {}): { due: T[]; waiting: Array<T & { until: Date }> } {
   const limit = options.limit ?? SYNC_LOCATIONS_PER_RUN;
   const ready: T[] = [];
   const waiting: Array<T & { until: Date }> = [];
   for (const target of targets) {
-    const until = waitUntil(marks.get(target.location), Boolean(options.force));
+    const until = waitUntil(marks.get(target.location), Boolean(options.force), options.freshMs);
     if (until && until.getTime() > now.getTime()) waiting.push({ ...target, until });
     else ready.push(target);
   }

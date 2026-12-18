@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { attributesPatch, displayLines, fieldKey, locationPatch, maskFields, readFieldValues, sameValue } from "./location-fields";
-import { BUSINESS_INFO_V1, businessInfoBase, LocationFieldsError, locationFieldsClient } from "./location-fields-api";
+import { BUSINESS_INFO_V1, businessInfoBase, LocationFieldsError, locationFieldsClient, searchCategories } from "./location-fields-api";
 
 const LOCATION = {
   name: "locations/222",
@@ -122,5 +122,24 @@ describe("location fields: Google client", () => {
     await assert.rejects(client.write("phone", { primaryPhone: "x" }, null), (e: unknown) => e instanceof LocationFieldsError && e.code === "recusado" && e.detail === "Phone number is invalid.");
     await assert.rejects(client.write("title", "x", null), (e: unknown) => e instanceof LocationFieldsError && e.code === "permissao");
     assert.deepEqual(google.calls.at(-2)?.body, { phoneNumbers: { primaryPhone: "x", additionalPhones: [] } });
+  });
+
+  it("searches Google's category list by name for the business's country and language", async () => {
+    const base = "http://127.0.0.1:1/v1";
+    const google = mockGoogle({
+      [`GET ${base}/categories?`]: { status: 200, body: { categories: [{ name: "categories/gcid:bakery", displayName: "Padaria" }, { name: "categories/gcid:cake_shop", displayName: "Confeitaria" }, { displayName: "no id" }] } },
+    });
+    const found = await searchCategories({ token: "t", term: "  pada ", regionCode: "br", languageCode: "pt-BR", fetch: google.fetch, base });
+    assert.deepEqual(found, [
+      { name: "categories/gcid:bakery", displayName: "Padaria" },
+      { name: "categories/gcid:cake_shop", displayName: "Confeitaria" },
+    ]);
+    const url = new URL(google.calls[0]!.url);
+    assert.equal(url.searchParams.get("regionCode"), "BR");
+    assert.equal(url.searchParams.get("languageCode"), "pt-BR");
+    assert.equal(url.searchParams.get("filter"), "displayName=pada");
+    assert.equal(url.searchParams.get("view"), "BASIC");
+    assert.deepEqual(await searchCategories({ token: "t", term: " ", regionCode: "BR", languageCode: "pt-BR", fetch: google.fetch, base }), []);
+    assert.equal(google.calls.length, 1);
   });
 });

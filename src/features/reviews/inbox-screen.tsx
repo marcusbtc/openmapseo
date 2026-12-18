@@ -15,6 +15,8 @@ import type { InboxAccess } from "./inbox-access";
 import { countDraftable, inboxProfiles, listInbox, queueRows, syncMarks } from "./inbox-store";
 import { countParam, inboxErrorKey, inboxHref, reasonKey } from "./inbox-view";
 import { ReviewTabs } from "./tabs";
+import { readAutoSync } from "./auto-sync";
+import { AutoSyncPanel } from "./auto-sync-panel";
 import { QUEUE_STATES } from "./inbox";
 import { whenLabel } from "./ui";
 import { SYNC_FRESH_MS, SYNC_LOCATIONS_PER_RUN, waitUntil } from "./throttle";
@@ -79,11 +81,12 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
   const filter = filterFromSearch(sp);
   if (filter.profileId && !profiles.some((profile) => profile.id === filter.profileId)) filter.profileId = null;
   const page = pageOf(sp);
-  const [inbox, queued, marks, goodCount] = await Promise.all([
+  const [inbox, queued, marks, goodCount, autoSync] = await Promise.all([
     listInbox(access.accountId, profiles, filter, { offset: (page - 1) * INBOX_PAGE, limit: INBOX_PAGE }),
     queueRows(access.accountId, profiles, QUEUE_STATES, 500).then((rows) => rows.length),
     syncMarks(access.accountId),
     countDraftable(access.accountId, profiles, { profileId: filter.profileId, minStars: 4 }),
+    readAutoSync(access.accountId, { allowed: access.allowed }),
   ]);
   const price = bulkDraftPrice();
   const aiOn = anthropicFromEnv() !== null;
@@ -141,6 +144,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
         </section>
       ) : (
         <>
+          <AutoSyncPanel setting={autoSync} canEdit={access.canReply} back={back} saved={one(sp.auto) === "saved"} />
           <form className={`oml-card ${styles.filters}`} method="get" action="/app/reviews/all" aria-label={t("filters.label")}>
             <label className="oml-lb">
               {t("filters.profile")}

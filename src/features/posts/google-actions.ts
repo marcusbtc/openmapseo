@@ -9,7 +9,7 @@ import { primaryInScope, hasPermission } from "@/features/team/scope";
 import { PHOTO_INPUT_MAX, type PhotoError } from "@/platform/google-business/post-photo";
 import { uploadPostPhoto } from "@/platform/google-business/post-photo-upload";
 import type { Preview, PublishResult } from "@/platform/google-business/local-posts-api";
-import { preparePost, publishPost } from "@/platform/google-business/posts";
+import { preparePost, profileLocation, profilePhotos, publishPost, type PhotosResult } from "@/platform/google-business/posts";
 
 type NoOwner = { ok: false; erro: "dono" | "sessao" };
 
@@ -44,4 +44,11 @@ export async function uploadGooglePostPhoto(form: FormData): Promise<{ ok: true;
   if (f.size > PHOTO_INPUT_MAX) return { ok: false, erro: "foto_tamanho" };
   const r = await uploadPostPhoto(new Uint8Array(await f.arrayBuffer()));
   return r.ok ? { ok: true, url: r.url } : r;
+}
+
+export async function listProfilePhotosAction(profileId: unknown): Promise<PhotosResult | NoOwner> {
+  const d = await owner();
+  if ("erro" in d) return d;
+  const location = typeof profileId === "string" && profileId ? await profileLocation(d.accountId, profileId) : null;
+  return profilePhotos(d.accountId, location);
 }

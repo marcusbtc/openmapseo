@@ -7,6 +7,7 @@ import { ConnectionError, isTokenFailure, type Connection } from "@/features/con
 import { systemSecret } from "@/platform/crypto/secret";
 
 import type { GooglePost } from "./local-posts";
+import { listProfilePhotos, type ProfilePhoto } from "./media";
 import { localPostsClient, LocalPostsError, preparePreview, publishConfirmed, type LocalPostsClient, type GoogleErrorCode, type Preview, type PublishResult } from "./local-posts-api";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
@@ -58,4 +59,19 @@ export async function publishPost(accountId: string, language: string, p: { alvo
 export async function profileLocation(accountId: string, profileId: string): Promise<string | null> {
   const profile = await prisma.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { googleLocation: true } });
   return profile?.googleLocation ?? null;
+}
+
+export type PhotosResult = { ok: true; photos: ProfilePhoto[] } | { ok: false; erro: "desconectado" | "caiu" | GoogleErrorCode };
+
+export async function profilePhotos(accountId: string, location?: string | null): Promise<PhotosResult> {
+  const row = await prisma.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { validatedAt: true } });
+  if (!row) return { ok: false, erro: "desconectado" };
+  if (!row.validatedAt) return { ok: false, erro: "caiu" };
+  try {
+    const photos = await withConnection(accountId, NETWORK, (con) => listProfilePhotos({ token: con.token, location: location ?? con.externalAccountId }), droppedOnGoogle);
+    return { ok: true, photos };
+  } catch (e) {
+    if (droppedOnGoogle(e) || (e instanceof ConnectionError && e.failure === "expiredToken")) return { ok: false, erro: "caiu" };
+    return { ok: false, erro: e instanceof LocalPostsError ? e.codigo : "indisponivel" };
+  }
 }

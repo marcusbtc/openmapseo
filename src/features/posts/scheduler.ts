@@ -6,7 +6,7 @@ import { preparePost, profileLocation, publishPost } from "@/platform/google-bus
 
 import { dirPosts } from "./archive";
 import { googleInputOf } from "./google-input";
-import { apply, type Agenda, type Post, type PostErrorCode } from "./model";
+import { apply, dayOf, type Agenda, type Post, type PostErrorCode } from "./model";
 import { readPublications, recordPublication } from "./published";
 import { changeAccountScheduleWith, readAccountSchedule, serialized, storeAccountSchedule } from "./schedule";
 import { afterFailure, checkWhen, CLAIM_MS, type WhenProblem } from "./schedule-rules";
@@ -49,12 +49,18 @@ export type ScheduleProblem = PostErrorCode | WhenProblem | "ilegivel" | "conta"
 
 export type ScheduleOutcome = { ok: true; agenda: Agenda; post: Post } | { ok: false; erro: ScheduleProblem };
 
-function approvedOn(agenda: Agenda, id: string, day: string | undefined, nowIso: string): { ok: true; agenda: Agenda } | { ok: false; erro: PostErrorCode } {
+function movedApproved(agenda: Agenda, post: Post, day: string): { ok: true; agenda: Agenda } | { ok: false; erro: PostErrorCode } {
+  const target = dayOf(day);
+  if (!target) return { ok: false, erro: "dia" };
+  return { ok: true, agenda: { ...agenda, posts: agenda.posts.map((item) => (item.id === post.id ? { ...item, dia: target } : item)) } };
+}
+
+function approvedOn(agenda: Agenda, id: string, day: string | undefined, nowIso: string, waiting: boolean): { ok: true; agenda: Agenda } | { ok: false; erro: PostErrorCode } {
   const post = agenda.posts.find((item) => item.id === id);
   if (!post) return { ok: false, erro: "fora" };
   let current = agenda;
   if (day && day !== post.dia) {
-    if (post.fase === "aprovado") return { ok: false, erro: "reabrirAntes" };
+    if (post.fase === "aprovado") return waiting ? movedApproved(current, post, day) : { ok: false, erro: "reabrirAntes" };
     const moved = apply(current, { tipo: "mover", id, dia: day });
     if (!moved.ok) return moved;
     current = moved.agenda;
@@ -74,7 +80,7 @@ export async function schedulePost(accountId: string, request: ScheduleRequest, 
     const existing = await db.scheduledPost.findUnique({ where: { accountId_postId: { accountId, postId: request.id } } });
     if (existing?.status === "publishing") return { ok: false, erro: "ocupado" };
     if (existing?.status === "published") return { ok: false, erro: "publicado" };
-    const approved = approvedOn(reading.agenda, request.id, request.day, now.toISOString());
+    const approved = approvedOn(reading.agenda, request.id, request.day, now.toISOString(), existing?.status === "scheduled");
     if (!approved.ok) return approved;
     const post = approved.agenda.posts.find((item) => item.id === request.id)!;
     const publishAt = zonedInstant(post.dia, request.time, timeZone);

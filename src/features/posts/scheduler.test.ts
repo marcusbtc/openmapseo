@@ -95,7 +95,7 @@ describe("schedule a post", () => {
     assert.equal((await scheduleOf(accountId, id))?.publishAt, "2027-07-01T13:00:00.000Z");
   });
 
-  it("refuses without Google, in the past, with a bad zone, and moves only a draft to another day", async () => {
+  it("refuses without Google, in the past, with a bad zone, and moves only a draft or a waiting scheduled post to another day", async () => {
     const { accountId, id } = await accountWithDraft("2027-03-10");
     assert.deepEqual(await schedulePost(accountId, { id, time: "09:00", timeZone: "UTC", language: "en" }, NOW, async () => false), { ok: false, erro: "google" });
     assert.deepEqual(await schedulePost(accountId, { id, time: "09:00", timeZone: "UTC", day: "2027-02-01", language: "en" }, NOW, connected), { ok: false, erro: "passado" });
@@ -103,7 +103,25 @@ describe("schedule a post", () => {
     assert.deepEqual(await schedulePost(accountId, { id, time: "9h", timeZone: "UTC", language: "en" }, NOW, connected), { ok: false, erro: "hora" });
     assert.ok((await schedulePost(accountId, { id, time: "10:30", timeZone: "UTC", day: "2027-03-12", language: "en" }, NOW, connected)).ok);
     assert.equal((await scheduleOf(accountId, id))?.publishAt, "2027-03-12T10:30:00.000Z");
+    assert.deepEqual(await cancelSchedule(accountId, id), { ok: true });
     assert.deepEqual(await schedulePost(accountId, { id, time: "10:30", timeZone: "UTC", day: "2027-03-13", language: "en" }, NOW, connected), { ok: false, erro: "reabrirAntes" });
+  });
+
+  it("moves a waiting scheduled post to another day and time, and keeps it where it is once it failed", async () => {
+    const { accountId, id } = await accountWithDraft("2027-03-10");
+    assert.ok((await schedulePost(accountId, { id, time: "09:30", timeZone: "America/Sao_Paulo", language: "pt-BR" }, NOW, connected)).ok);
+    const moved = await schedulePost(accountId, { id, time: "15:30", day: "2027-03-12", timeZone: "America/Sao_Paulo", language: "pt-BR" }, NOW, connected);
+    assert.ok(moved.ok);
+    assert.equal(moved.post.dia, "2027-03-12");
+    const row = await scheduleOf(accountId, id);
+    assert.deepEqual([row?.state, row?.localDay, row?.localTime, row?.publishAt], ["scheduled", "2027-03-12", "15:30", "2027-03-12T18:30:00.000Z"]);
+    const reading = await readAccountSchedule(accountId);
+    assert.ok(reading.ok);
+    assert.deepEqual([reading.agenda.posts.find((post) => post.id === id)?.dia, reading.agenda.posts.find((post) => post.id === id)?.fase], ["2027-03-12", "aprovado"]);
+    assert.deepEqual(await schedulePost(accountId, { id, time: "15:30", day: "2027-02-12", timeZone: "America/Sao_Paulo", language: "pt-BR" }, NOW, connected), { ok: false, erro: "passado" });
+    assert.equal((await readAccountSchedule(accountId)).ok && (await scheduleOf(accountId, id))?.localDay, "2027-03-12");
+    await db.scheduledPost.updateMany({ where: { accountId, postId: id }, data: { status: "failed" } });
+    assert.deepEqual(await schedulePost(accountId, { id, time: "15:30", day: "2027-03-14", timeZone: "America/Sao_Paulo", language: "pt-BR" }, NOW, connected), { ok: false, erro: "reabrirAntes" });
   });
 });
 

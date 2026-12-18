@@ -11,12 +11,14 @@ import { readHome } from "@/features/home/data";
 import { listingState } from "@/platform/google-business/google-listing";
 import { DAYS } from "@/platform/google-business/listing";
 import { insightsState } from "@/platform/google-business/performance";
-import { readInsightsPeriod, PERIODS, type Insights, type Totals } from "@/platform/google-business/performance-api";
+import { readInsightsPeriod, PERIODS, type Totals } from "@/platform/google-business/performance-api";
+import type { InsightsWithHistory } from "@/features/insights/history-store";
 import { searchConsoleState } from "@/platform/google-business/search-console";
 import type { ScData } from "@/platform/google-business/search-console-api";
 
 import { defineAction, type AccountAction } from "./action";
 import { healthData } from "./run-tools";
+import { history, historyView, searchTermTrends, trendsView } from "./insights-views";
 import { accountProfile, checkGoogleProfile, CONNECTION_STATES, fail, googleConnection, googleProfileId, isoDate, language, profileId } from "./shared";
 
 const rating = (hundredths: number | null) => (hundredths === null ? null : hundredths / 100);
@@ -220,7 +222,7 @@ const getGoogleListing = defineAction({
   },
 });
 
-const totals = z.object({
+export const insightsTotals = z.object({
   views: z.number(),
   searchMobile: z.number(),
   searchDesktop: z.number(),
@@ -238,7 +240,7 @@ const totals = z.object({
   actions: z.number().describe("Calls, directions, website clicks, messages and bookings together."),
 });
 
-function totalsView(t: Totals) {
+export function totalsView(t: Totals) {
   return {
     views: t.vistas,
     searchMobile: t.buscaCelular,
@@ -258,7 +260,7 @@ function totalsView(t: Totals) {
   };
 }
 
-function insightsView(i: Insights) {
+function insightsView(i: InsightsWithHistory) {
   return {
     days: i.dias,
     from: i.inicio,
@@ -269,12 +271,14 @@ function insightsView(i: Insights) {
     searchTerms: i.termos.map((t) => ({ term: t.termo, impressions: t.valor, below: t.below })),
     searchTermMonths: { from: i.termMonths.de, to: i.termMonths.ate },
     empty: i.vazio,
+    history: historyView(i.history),
+    searchTermTrends: trendsView(i.trends),
   };
 }
 
 const getProfileInsights = defineAction({
   name: "get_profile_insights",
-  description: "Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the business connected to the account.",
+  description: "Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the business connected to the account. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.",
   scope: "read",
   method: "GET",
   path: "/insights",
@@ -285,7 +289,7 @@ const getProfileInsights = defineAction({
       .refine((value) => (PERIODS as readonly number[]).includes(value), { message: `days must be ${PERIODS.slice(0, -1).join(", ")} or ${PERIODS.at(-1)}` })
       .default(30)
       .meta({ enum: [...PERIODS] })
-      .describe(`Period in days. Only ${PERIODS.slice(0, -1).join(", ")} or ${PERIODS.at(-1)} is accepted.`),
+      .describe(`Period in days: 30 days, or 3, 6, 12 and 18 months. Only ${PERIODS.slice(0, -1).join(", ")} or ${PERIODS.at(-1)} is accepted.`),
     profile_id: googleProfileId,
   }),
   output: z.object({
@@ -296,12 +300,14 @@ const getProfileInsights = defineAction({
         days: z.number(),
         from: z.string().describe("First day of the period, YYYY-MM-DD."),
         to: z.string().describe("Last day of the period, YYYY-MM-DD."),
-        current: totals,
-        previous: totals.describe("The same length of time right before the period."),
+        current: insightsTotals,
+        previous: insightsTotals.describe("The same length of time right before the period."),
         series: z.array(z.object({ from: z.string(), views: z.number(), actions: z.number(), searchMobile: z.number(), searchDesktop: z.number(), mapsMobile: z.number(), mapsDesktop: z.number() })),
         searchTerms: z.array(z.object({ term: z.string(), impressions: z.number().nullable(), below: z.number().nullable().describe("Google only says the term had fewer impressions than this.") })),
         searchTermMonths: z.object({ from: z.string(), to: z.string() }),
         empty: z.boolean().describe("true when Google returned no data for the period."),
+        history,
+        searchTermTrends,
       })
       .nullable()
       .describe("null unless connection is connected."),

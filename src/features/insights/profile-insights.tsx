@@ -12,6 +12,8 @@ import {
   type Totals,
 } from "@/platform/google-business/performance-api";
 import type { InsightsState } from "@/platform/google-business/performance";
+import type { InsightsWithHistory } from "@/features/insights/history-store";
+import type { TermTrend } from "@/features/insights/history";
 
 import { axisLabelWidth, axisLabels } from "./axis";
 import { MenuInsights } from "./menu";
@@ -34,6 +36,13 @@ function hrefInsights(p: InsightsPeriod, meta: Meta) {
   if (meta !== "calls") q.set("meta", meta);
   const s = q.toString();
   return s ? `/app/insights?${s}` : "/app/insights";
+}
+
+const PERIOD_MONTHS: Partial<Record<InsightsPeriod, number>> = { 90: 3, 180: 6, 365: 12, 545: 18 };
+
+export function periodLabel(t: T, p: InsightsPeriod): string {
+  const months = PERIOD_MONTHS[p];
+  return months ? t("lastMonths", { n: months }) : t("lastDays", { n: p });
 }
 
 export function InsightsPeriods({
@@ -195,7 +204,53 @@ const ACTIONS: Array<{ k: keyof Totals; r: "calls" | "directions" | "website" | 
   { k: "reservas", r: "bookings" },
 ];
 
-function Connected({ local, i, meta, t, idioma }: { local: string; i: Insights; meta: Meta; t: T; idioma: string }) {
+function TrendList({ title, items, t, n, idioma, tone }: { title: string; items: TermTrend[]; t: T; n: (x: number) => string; idioma: string; tone: "ok" | "bad" }) {
+  return (
+    <div className="oml-col">
+      <h3 className="oml-h3">{title}</h3>
+      {items.length ? (
+        <ol className="ins-terms">
+          {items.map((k) => (
+            <li key={k.term} className="oml-li">
+              <span className="ins-term">{k.term}</span>
+              <span className={`ins-term-value oml-${tone}`}>
+                {t("trendChange", { change: `${k.change > 0 ? "+" : "−"}${n(Math.abs(k.change))}`, before: n(k.before), recent: n(k.recent) })}
+                {k.percent !== null ? ` · ${k.percent > 0 ? "+" : "−"}${Math.abs(k.percent).toLocaleString(idioma, { maximumFractionDigits: 1 })}%` : null}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="oml-s">{t("trendNone")}</p>
+      )}
+    </div>
+  );
+}
+
+function Trends({ i, t, n, idioma, fmtMes }: { i: InsightsWithHistory; t: T; n: (x: number) => string; idioma: string; fmtMes: (am: string) => string }) {
+  const tr = i.trends;
+  return (
+    <section className="oml-card" aria-labelledby="ins-trends" data-insights="trends">
+      <div className="oml-sp ins-head">
+        <h2 id="ins-trends" className="oml-h2">
+          {t("trendsTitle")}
+        </h2>
+        <p className="oml-s">{t("trendsRange", { recent: `${fmtMes(tr.recent.from)} – ${fmtMes(tr.recent.to)}`, before: `${fmtMes(tr.before.from)} – ${fmtMes(tr.before.to)}` })}</p>
+      </div>
+      {tr.ready ? (
+        <div className="oml-g2 oml-g-stack">
+          <TrendList title={t("rising")} items={tr.rising} t={t} n={n} idioma={idioma} tone="ok" />
+          <TrendList title={t("falling")} items={tr.falling} t={t} n={n} idioma={idioma} tone="bad" />
+        </div>
+      ) : (
+        <p className="oml-s">{t("trendsWaiting", { n: tr.missing })}</p>
+      )}
+      <p className="oml-s">{t("trendsHint")}</p>
+    </section>
+  );
+}
+
+function Connected({ local, i, meta, t, idioma }: { local: string; i: InsightsWithHistory; meta: Meta; t: T; idioma: string }) {
   const nf = new Intl.NumberFormat(idioma);
   const n = (x: number) => nf.format(x);
   const cf = new Intl.NumberFormat(idioma, { notation: "compact", maximumFractionDigits: 1 });
@@ -209,6 +264,9 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: Insights; 
   const [search, maps] = partes100([i.atual.busca, i.atual.maps]);
   const [cel, pc] = partes100([i.atual.celular, i.atual.computador]);
 
+  const compare = i.history.previousComplete;
+  const day = new Intl.DateTimeFormat(idioma, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const fmtDay = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`));
   const field = META_FIELD[meta];
   const withIntent = INTENT.includes(meta);
   const stages = [
@@ -221,8 +279,21 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: Insights; 
   return (
     <div className="ins" data-insights="connected">
       <p className="oml-s">
-        {t("profile", { local })} · {t("range", { from: fmtData(i.inicio), to: fmtData(i.fim) })}
+        {t("profile", { local })} · {t("range", { from: fmtDay(i.inicio), to: fmtDay(i.fim) })}
       </p>
+      <p className="oml-s" data-insights="history">
+        {i.history.since ? t("historySince", { date: fmtDay(i.history.since) }) : t("historyNone")} {t("historyKeep")}
+      </p>
+      {i.history.complete ? null : (
+        <p className="oml-notice" data-tone="warn" role="note">
+          {t("historyShort", { date: fmtDay(i.history.from) })}
+        </p>
+      )}
+      {i.history.complete && !compare ? (
+        <p className="oml-notice" data-tone="warn" role="note">
+          {t("historyNoCompare", { date: fmtDay(i.history.from) })}
+        </p>
+      ) : null}
 
       {i.vazio ? (
         <section className="oml-empty" data-insights-empty="">
@@ -238,13 +309,13 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: Insights; 
               </h2>
               <div className="ins-number-line">
                 <span className="oml-num oml-num-l">{n(i.atual.vistas)}</span>
-                <Variation atual={i.atual.vistas} anterior={i.anterior.vistas} t={t} idioma={idioma} shape="chip" />
+                {compare ? <Variation atual={i.atual.vistas} anterior={i.anterior.vistas} t={t} idioma={idioma} shape="chip" /> : null}
               </div>
-              <p className="oml-s">{t("vsBefore", { n: n(i.anterior.vistas), days: i.dias })}</p>
+              {compare ? <p className="oml-s">{t("vsBefore", { n: n(i.anterior.vistas), days: i.dias })}</p> : null}
             </div>
             <Chart
               serie={i.serie}
-              rotulo={t(i.dias === 30 ? "chartSplitDay" : "chartSplitWeek", { maps: n(i.atual.maps), search: n(i.atual.busca) })}
+              rotulo={t(i.dias === 30 ? "chartSplitDay" : i.dias <= 180 ? "chartSplitWeek" : "chartSplitTwoWeeks", { maps: n(i.atual.maps), search: n(i.atual.busca) })}
               fmtData={fmtData}
               compact={(v) => cf.format(v)}
             />
@@ -274,7 +345,7 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: Insights; 
                     </h3>
                     <div className="ins-number-line">
                       <span className="oml-num">{n(i.atual[field])}</span>
-                      <Variation atual={i.atual[field]} anterior={i.anterior[field]} t={t} idioma={idioma} shape="acento" />
+                      {compare ? <Variation atual={i.atual[field]} anterior={i.anterior[field]} t={t} idioma={idioma} shape="acento" /> : null}
                     </div>
                   </div>
                   <MenuInsights
@@ -314,11 +385,13 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: Insights; 
                 <div key={k} className="oml-tile">
                   <dt className="oml-s">{t(r)}</dt>
                   <dd className="oml-num">{n(i.atual[k])}</dd>
-                  <dd className="oml-s">
-                    {t("before", { n: n(i.anterior[k]) })}
-                    {variation(i.atual[k], i.anterior[k]) !== null ? " · " : null}
-                    <Variation atual={i.atual[k]} anterior={i.anterior[k]} t={t} idioma={idioma} shape="texto" />
-                  </dd>
+                  {compare ? (
+                    <dd className="oml-s">
+                      {t("before", { n: n(i.anterior[k]) })}
+                      {variation(i.atual[k], i.anterior[k]) !== null ? " · " : null}
+                      <Variation atual={i.atual[k]} anterior={i.anterior[k]} t={t} idioma={idioma} shape="texto" />
+                    </dd>
+                  ) : null}
                 </div>
               ))}
             </dl>
@@ -344,9 +417,7 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: Insights; 
                       <th scope="row">{t(ORIGIN_LABEL[o])}</th>
                       <td>{n(i.atual[o])}</td>
                       <td>{pct[ix]}%</td>
-                      <td>
-                        <Variation atual={i.atual[o]} anterior={i.anterior[o]} t={t} idioma={idioma} shape="texto" />
-                      </td>
+                      <td>{compare ? <Variation atual={i.atual[o]} anterior={i.anterior[o]} t={t} idioma={idioma} shape="texto" /> : "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -382,6 +453,8 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: Insights; 
           </div>
         </>
       )}
+
+      <Trends i={i} t={t} n={n} idioma={idioma} fmtMes={fmtMes} />
 
       <p className="oml-s">{t("source")}</p>
     </div>

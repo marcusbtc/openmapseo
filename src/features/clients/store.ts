@@ -1,0 +1,126 @@
+import "server-only";
+
+import { readAccountLocations } from "@/features/agency/locations-store";
+import { LEVEL_DEPTH, storedLevel } from "@/features/grid/model";
+import { storedRanks } from "@/features/grid/store";
+import { isShareToken, newShareToken } from "@/features/reports/share-token";
+import { db } from "@/platform/db/db";
+
+import { latestGrids, readClientName, readProfileIds, type ClientInputError, type PanelLocation } from "./model";
+
+export type ClientView = {
+  id: string;
+  name: string;
+  token: string | null;
+  sharedAt: Date | null;
+  createdAt: Date;
+  locations: Array<{ id: string; name: string; city: string | null }>;
+};
+
+export type ClientSaveResult = { ok: true; client: ClientView } | { ok: false; code: ClientInputError | "missing" };
+
+export type ClientPanel = { accountId: string; name: string; locations: PanelLocation[]; sharedAt: Date | null };
+
+const GRID_ROWS_PER_PROFILE = 40;
+
+async function ownProfiles(accountId: string, ids: readonly string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const rows = await db.googleProfile.findMany({ where: { accountId, active: true, id: { in: [...ids] } }, select: { id: true } });
+  const found = new Set(rows.map((r) => r.id));
+  return ids.filter((id) => found.has(id));
+}
+
+async function views(accountId: string, where: { id?: string } = {}): Promise<ClientView[]> {
+  const clients = await db.agencyClient.findMany({ where: { accountId, ...where }, orderBy: [{ name: "asc" }, { createdAt: "asc" }], include: { locations: { where: { accountId }, select: { profileId: true } } } });
+  const ids = [...new Set(clients.flatMap((c) => c.locations.map((l) => l.profileId)))];
+  const profiles = ids.length ? await db.googleProfile.findMany({ where: { accountId, active: true, id: { in: ids } }, orderBy: { name: "asc" }, select: { id: true, name: true, city: true } }) : [];
+  return clients.map((c) => {
+    const chosen = new Set(c.locations.map((l) => l.profileId));
+    return { id: c.id, name: c.name, token: c.shareToken, sharedAt: c.sharedAt, createdAt: c.createdAt, locations: profiles.filter((p) => chosen.has(p.id)) };
+  });
+}
+
+export async function listClients(accountId: string): Promise<ClientView[]> {
+  return views(accountId);
+}
+
+export async function readClient(accountId: string, id: string): Promise<ClientView | null> {
+  return (await views(accountId, { id }))[0] ?? null;
+}
+
+export async function createClient(accountId: string, input: { name: unknown; profileIds: unknown }): Promise<ClientSaveResult> {
+  const name = readClientName(input.name);
+  if (!name) return { ok: false, code: "name" };
+  const profileIds = await ownProfiles(accountId, readProfileIds(input.profileIds));
+  if (!profileIds.length) return { ok: false, code: "locations" };
+  const created = await db.agencyClient.create({ data: { accountId, name, locations: { create: profileIds.map((profileId) => ({ accountId, profileId })) } } });
+  const client = await readClient(accountId, created.id);
+  return client ? { ok: true, client } : { ok: false, code: "missing" };
+}
+
+export async function updateClient(accountId: string, id: string, input: { name?: unknown; profileIds?: unknown }): Promise<ClientSaveResult> {
+  const current = await db.agencyClient.findFirst({ where: { id, accountId }, select: { id: true } });
+  if (!current) return { ok: false, code: "missing" };
+  const name = input.name === undefined ? undefined : readClientName(input.name);
+  if (name === null) return { ok: false, code: "name" };
+  const profileIds = input.profileIds === undefined ? undefined : await ownProfiles(accountId, readProfileIds(input.profileIds));
+  if (profileIds && !profileIds.length) return { ok: false, code: "locations" };
+  await db.$transaction(async (tx) => {
+    if (name) await tx.agencyClient.update({ where: { id }, data: { name } });
+    if (profileIds) {
+      await tx.agencyClientLocation.deleteMany({ where: { clientId: id } });
+      await tx.agencyClientLocation.createMany({ data: profileIds.map((profileId) => ({ clientId: id, accountId, profileId })) });
+      await tx.agencyClient.update({ where: { id }, data: { updatedAt: new Date() } });
+    }
+  });
+  const client = await readClient(accountId, id);
+  return client ? { ok: true, client } : { ok: false, code: "missing" };
+}
+
+export async function deleteClient(accountId: string, id: string): Promise<boolean> {
+  const removed = await db.agencyClient.deleteMany({ where: { id, accountId } });
+  return removed.count === 1;
+}
+
+export async function shareClient(accountId: string, id: string, mint: () => string = newShareToken): Promise<string | null> {
+  const current = await db.agencyClient.findFirst({ where: { id, accountId }, select: { shareToken: true } });
+  if (!current) return null;
+  if (current.shareToken) return current.shareToken;
+  const token = mint();
+  const saved = await db.agencyClient.updateMany({ where: { id, accountId, shareToken: null }, data: { shareToken: token, sharedAt: new Date() } });
+  if (saved.count === 1) return token;
+  return (await db.agencyClient.findFirst({ where: { id, accountId }, select: { shareToken: true } }))?.shareToken ?? null;
+}
+
+export async function revokeClient(accountId: string, id: string): Promise<boolean> {
+  const saved = await db.agencyClient.updateMany({ where: { id, accountId }, data: { shareToken: null, sharedAt: null } });
+  return saved.count === 1;
+}
+
+async function panelLocations(accountId: string, profileIds: readonly string[]): Promise<PanelLocation[]> {
+  if (!profileIds.length) return [];
+  const ids = [...profileIds];
+  const [rows, grids, reports] = await Promise.all([
+    readAccountLocations(accountId, false, { id: { in: ids } }),
+    Promise.all(
+      ids.map((profileId) =>
+        db.gridReading.findMany({ where: { accountId, profileId, source: "real" }, orderBy: { readAt: "desc" }, take: GRID_ROWS_PER_PROFILE, select: { profileId: true, keyword: true, readAt: true, pointsJson: true, level: true } }),
+      ),
+    ),
+    db.clientReport.findMany({ where: { accountId, profileId: { in: ids } }, orderBy: [{ period: "desc" }, { createdAt: "desc" }], select: { profileId: true, token: true, period: true } }),
+  ]);
+  const latest = latestGrids(grids.flat().map((g) => ({ profileId: g.profileId, keyword: g.keyword, readAt: g.readAt, ranks: storedRanks(g.pointsJson), depth: LEVEL_DEPTH[storedLevel(g.level)] })));
+  const lastReport = new Map<string, { token: string; period: string }>();
+  for (const r of reports) if (!lastReport.has(r.profileId)) lastReport.set(r.profileId, { token: r.token, period: r.period });
+  return rows
+    .map((l) => ({ id: l.id, name: l.nome, city: l.cidade, category: l.categoria, health: l.saude, rating: l.nota, reviews: l.avaliacoes, grids: latest.get(l.id) ?? [], report: lastReport.get(l.id) ?? null }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function clientPanel(token: unknown): Promise<ClientPanel | null> {
+  if (!isShareToken(token)) return null;
+  const client = await db.agencyClient.findUnique({ where: { shareToken: token }, include: { locations: { select: { profileId: true, accountId: true } } } });
+  if (!client || client.shareToken !== token) return null;
+  const profileIds = client.locations.filter((l) => l.accountId === client.accountId).map((l) => l.profileId);
+  return { accountId: client.accountId, name: client.name, locations: await panelLocations(client.accountId, profileIds), sharedAt: client.sharedAt };
+}

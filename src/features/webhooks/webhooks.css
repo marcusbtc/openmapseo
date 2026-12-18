@@ -1,0 +1,17 @@
+.wh-form { gap: var(--space-4); }
+.wh-events { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; border: 0; min-width: 0; }
+.wh-events legend { width: 100%; margin-bottom: var(--space-2); }
+.wh-check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+.wh-save { margin-left: auto; }
+.wh-secret { flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.wh-secret-value { overflow-wrap: anywhere; user-select: all; }
+.wh-signature { overflow-wrap: anywhere; }
+.wh-list { gap: var(--space-4); }
+.wh-endpoint { gap: var(--space-3); }
+.wh-title { gap: var(--space-1); min-width: 0; }
+.wh-badges { gap: var(--space-2); }
+.wh-url { overflow-wrap: anywhere; }
+.wh-actions { flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 640px) {
+  .wh-save { margin-left: 0; }
+}

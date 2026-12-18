@@ -164,10 +164,11 @@ export async function markSyncFailed(accountId: string, location: string, errorC
   return nextAllowedAt;
 }
 
-export async function storeReviews(accountId: string, location: string, inputs: readonly ReviewInput[], now: Date): Promise<number> {
+export async function storeReviews(accountId: string, location: string, inputs: readonly ReviewInput[], now: Date): Promise<ReviewInput[]> {
   const names = inputs.map((input) => input.id);
   const existing = await db.profileReview.findMany({ where: { accountId, reviewName: { in: names } }, select: { reviewName: true, state: true, googleReply: true } });
   const byName = new Map(existing.map((row) => [row.reviewName, row]));
+  const created: ReviewInput[] = [];
   await db.$transaction(async (tx) => {
     for (const input of inputs) {
       const reviewedAt = new Date(input.criadaEm);
@@ -183,13 +184,14 @@ export async function storeReviews(accountId: string, location: string, inputs: 
       const current = byName.get(input.id);
       if (!current) {
         await tx.profileReview.create({ data: { accountId, reviewName: input.id, googleReply: input.respostaGoogle, ...fields } });
+        created.push(input);
         continue;
       }
       const googleReply = input.respostaGoogle ?? (current.state === "published" ? current.googleReply : null);
       await tx.profileReview.update({ where: { accountId_reviewName: { accountId, reviewName: input.id } }, data: { ...fields, googleReply } });
     }
   });
-  return inputs.length;
+  return created;
 }
 
 export async function discardDrafts(accountId: string, names: readonly string[], locations: readonly string[]): Promise<number> {

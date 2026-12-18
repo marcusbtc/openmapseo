@@ -45,6 +45,7 @@ describe("team guards on the pages", () => {
       ["src/app/app/connections/page.tsx", "/app/connections"],
       ["src/app/app/connections/businesses/page.tsx", "/app/connections/businesses"],
       ["src/app/app/alerts/page.tsx", "/app/alerts"],
+      ["src/app/app/clients/page.tsx", "/app/clients"],
     ] as const) {
       assert.match(read(file), new RegExp(`routeGuard\\("${route}"\\)`), file);
       assert.notEqual(routePermission(route), null, route);
@@ -54,6 +55,7 @@ describe("team guards on the pages", () => {
   it("sensitive server actions go through the role lock", () => {
     assert.match(read("src/features/team/actions.ts"), /requirePermission\("gerirEquipe"\)/);
     assert.match(read("src/features/agency/brand-actions.ts"), /requirePermission\("gerirConta"\)/);
+    assert.match(read("src/features/clients/actions.ts"), /hasPermission\("gerirConta"\)/);
     assert.equal(read("src/features/alerts/actions.ts").match(/await requirePermission\("gerirConta"\);\s*const \{ accountId \} = await writerAccount\(\);/g)?.length, 4);
     assert.match(read("src/platform/auth/app-session.ts"), /requirePermission\("escrever"\);\s*await requirePrimaryClient\(\);/);
     assert.match(read("src/features/connections/connect-route.ts"), /hasPermission\("gerirConta"\)/);

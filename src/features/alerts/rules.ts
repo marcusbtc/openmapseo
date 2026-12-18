@@ -210,6 +210,25 @@ function ratingViews(views: string[]): Map<string, number | null> {
 
 const stars = (t: Translate, n: number | null) => (n === null ? t("noRating") : t("stars", { n }));
 
+function newReviewAlert(name: string, profileId: string, a: ParsedReview, p: Pick<Preferences, "negativeRating">, t: Translate): Alert {
+  const negative = a.rating !== null && a.rating <= p.negativeRating;
+  return {
+    kind: negative ? "avaliacao_negativa" : "avaliacao_nova",
+    severity: negative ? "alto" : "info",
+    title: t(negative ? "reviewNegative" : "reviewNew", { name: name, stars: stars(t, a.rating), author: a.author }),
+    detail: { author: a.author, rating: a.rating, text: cutoff(a.text, 400), date: a.date, answered: a.answered },
+    key: `avaliacao:${profileId}:${a.id}`,
+  };
+}
+
+export function newReviewAlerts(name: string, profileId: string, reviews: readonly ParsedReview[], p: Pick<Preferences, "negativeRating">, t: Translate = ingles()): Alert[] {
+  return reviews.map((a) => newReviewAlert(name, profileId, a, p, t));
+}
+
+export function reviewIdOf(name: string): string {
+  return (name.split("/").at(-1) || name).slice(-200);
+}
+
 export function compareSnapshots(
   name: string,
   profileId: string,
@@ -261,13 +280,7 @@ export function compareSnapshots(
         }
         continue;
       }
-      alerts.push({
-        kind: negative ? "avaliacao_negativa" : "avaliacao_nova",
-        severity: negative ? "alto" : "info",
-        title: t(negative ? "reviewNegative" : "reviewNew", { name: name, stars: stars(t, a.rating), author: a.author }),
-        detail: { author: a.author, rating: a.rating, text: cutoff(a.text, 400), date: a.date, answered: a.answered },
-        key: `avaliacao:${profileId}:${a.id}`,
-      });
+      alerts.push(newReviewAlert(name, profileId, a, p, t));
     }
   }
 

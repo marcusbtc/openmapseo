@@ -322,3 +322,29 @@ test("posts without a date go to the end", () => {
     ["recente", "antigo", "sem data 1", "sem data 2"],
   );
 });
+
+test("a CID reads the listing by cid and the full reading follows the place id it returns", async () => {
+  const m = build();
+  const bodies: Array<{ endpoint: string; body: unknown }> = [];
+  const call = m.deps.chamar;
+  m.deps.chamar = async (endpoint, body) => {
+    if (body) bodies.push({ endpoint, body: body[0] });
+    return call(endpoint, body);
+  };
+  const read = requestOf({ placeId: "123", profundidade: "completa", esconderPendencias: false });
+  assert.equal(read.ok, false);
+  const byCid = requestOf({ placeId: "15393184993623242602", profundidade: "completa", esconderPendencias: false });
+  assert.ok(byCid.ok);
+  const info = envelope(20000, [{ items: [{ ...ITEM_INFO, cid: "15393184993623242602" }] }], "info-2");
+  const withCid = build({ info });
+  withCid.deps.chamar = async (endpoint, body) => {
+    if (body) bodies.push({ endpoint, body: body[0] });
+    return endpoint === ENDPOINTS_PRE.info ? { ok: true, corpo: info, erro: null } : call(endpoint, body);
+  };
+  const r = await readLivePreAnalysis({ accountId: "c1", pedido: byCid.pedido, chave: KEY, language: "en" }, withCid.deps);
+  assert.equal(r.ok, true);
+  assert.deepEqual((bodies.find((b) => b.endpoint === ENDPOINTS_PRE.info)?.body as { keyword: string }).keyword, "cid:15393184993623242602");
+  assert.equal((bodies.find((b) => b.endpoint === ENDPOINTS_PRE.reviewsPost)?.body as { place_id: string }).place_id, PLACE);
+  assert.equal((bodies.find((b) => b.endpoint === ENDPOINTS_PRE.updatesPost)?.body as { keyword: string }).keyword, `place_id:${PLACE}`);
+  assert.equal(listingFromBody(INFO, byCid.pedido.placeId), null);
+});

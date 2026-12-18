@@ -5,6 +5,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { EmptyCard, MapTile } from "@/features/reports/parts";
 import { VerifyAi } from "@/features/ai-overview/check-button";
+import { AiSchedulePanel, type ScheduleData } from "@/features/ai-overview/schedule-panel";
+import { readAiSchedule } from "@/features/ai-overview/schedule-store";
+import { hourLabel, weekdayNames } from "@/features/campaigns/campaigns-screen";
+import { DEFAULT_TIME_ZONE } from "@/features/campaigns/model";
 import { screenTitle } from "@/demo/health";
 import { CURRENT_PRICE } from "@/features/gbp/prices";
 import { siteDomain } from "@/features/reports/format";
@@ -40,6 +44,7 @@ export default async function AiOverviewPage() {
   if (lockout) return lockout;
   const [user, t, locale] = await Promise.all([requireUser(), getTranslations("app.aiOverview"), getLocale()]);
   const real = await readAiOverviewState(user.accountId);
+  const saved = real.profile ? await readAiSchedule(user.accountId, real.profile.id) : null;
   const state = real;
   const profile = real.profile;
   const shown = profile;
@@ -56,6 +61,27 @@ export default async function AiOverviewPage() {
     : suggestSearches([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, actualCity);
   const initialEngines = state.ultimas.motores.filter(ehMotorIa);
   const initialCountry: AiCountry = state.ultimas.country ?? (isAiCountry(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
+  const tc = await getTranslations("app.campaigns");
+  const zoned = (date: Date, timeZone: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone }).format(date);
+  const schedule: ScheduleData | null = saved
+    ? {
+        searches: saved.searches,
+        engines: saved.engines,
+        country: saved.country,
+        frequency: saved.schedule.frequency,
+        weekday: saved.schedule.weekday,
+        hour: saved.schedule.hour,
+        timeZone: saved.schedule.timeZone,
+        active: saved.active,
+        next: zoned(saved.nextAt, saved.schedule.timeZone),
+        when: tc(`when.${saved.schedule.frequency}`, { day: weekdayNames(locale, saved.schedule.frequency === "monthly" ? "long" : "short")[saved.schedule.weekday] ?? "", hour: hourLabel(saved.schedule.hour, locale) }),
+        last: saved.lastAt ? zoned(saved.lastAt, saved.schedule.timeZone) : null,
+        lastStatus: saved.lastStatus,
+        perRun: saved.cost.perRun,
+        perMonth: saved.cost.perMonth,
+        history: saved.history.map((h) => ({ round: h.round, at: day.format(h.at), checked: h.checked, cited: h.cited, percent: h.percent, change: h.change })),
+      }
+    : null;
 
   return (
     <div className="oml-page">
@@ -96,6 +122,20 @@ export default async function AiOverviewPage() {
               saldo={state.balance}
               configured={state.configured}
               empty={has ? undefined : t("tableEmpty")}
+            />
+          ) : null}
+
+          {profile ? (
+            <AiSchedulePanel
+              schedule={schedule}
+              initialSearches={initialSearches}
+              initialEngines={initialEngines}
+              initialCountry={initialCountry}
+              unitPrice={CURRENT_PRICE.visaoIaBusca}
+              discount={activeDiscount(new Date())}
+              weekdays={weekdayNames(locale)}
+              hours={Array.from({ length: 24 }, (_, h) => hourLabel(h, locale))}
+              defaultTimeZone={DEFAULT_TIME_ZONE}
             />
           ) : null}
 

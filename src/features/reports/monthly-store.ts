@@ -10,7 +10,9 @@ import { withConnection } from "@/features/connections/accounts";
 import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";
 import { isTokenFailure } from "@/features/connections/types";
 import { auditProfile, parseProfile } from "@/features/health/health";
-import { readingShapeKey } from "@/features/grid/store";
+import { readingShapeKey, storedRanks } from "@/features/grid/store";
+import { LEVEL_DEPTH, storedLevel } from "@/features/grid/model";
+import { storedKeywords } from "@/features/campaigns/model";
 import { knownOwnRating } from "@/features/gbp/own-rating-store";
 
 import { clientBrand, reportBrand } from "./brand";
@@ -30,6 +32,7 @@ import {
   type ReportLanguage,
   type HealthItemInput,
   type EngineReading,
+  type CampaignRunInput,
 } from "./monthly";
 import { reportTranslator } from "./copy";
 import { newShareToken } from "./share-token";
@@ -67,6 +70,24 @@ async function reportGrids(accountId: string, profileId: string, start: Date, at
     db.gridReading.findMany({ where: { ...base, readAt: { lt: start } }, orderBy: { readAt: "desc" }, distinct: ["keyword", "size", "pinsJson", "spacingMeters"], take: 100, select: GRADE }),
   ]);
   return [...doMes, ...before].map(({ pinsJson, spacingMeters, ...row }) => ({ ...row, shape: readingShapeKey({ size: row.size, pinsJson, spacingMeters }) }));
+}
+
+const RANK_LOOKBACK_MS = 75 * 86_400_000;
+
+async function reportCampaigns(accountId: string, profileId: string, ate: Date): Promise<{ keywords: string[]; runs: CampaignRunInput[] } | undefined> {
+  const campaigns = await db.gridCampaign.findMany({ where: { accountId, profileId }, orderBy: [{ active: "desc" }, { createdAt: "asc" }], select: { id: true, keywordsJson: true } });
+  if (!campaigns.length) return undefined;
+  const keywords = campaigns.flatMap((c) => storedKeywords(c.keywordsJson));
+  const done = await db.gridCampaignRun.findMany({ where: { accountId, campaignId: { in: campaigns.map((c) => c.id) }, status: "done", gridReadingId: { not: null } }, select: { gridReadingId: true } });
+  const ids = done.flatMap((r) => (r.gridReadingId ? [r.gridReadingId] : []));
+  const readings = ids.length
+    ? await db.gridReading.findMany({
+        where: { id: { in: ids }, accountId, profileId, readAt: { lt: ate, gte: new Date(ate.getTime() - RANK_LOOKBACK_MS) } },
+        select: { keyword: true, readAt: true, pointsJson: true, level: true },
+      })
+    : [];
+  const runs = readings.map((r) => ({ keyword: r.keyword, readAt: r.readAt, ranks: storedRanks(r.pointsJson).map((p) => p.rank), depth: LEVEL_DEPTH[storedLevel(r.level)] }));
+  return { keywords, runs };
 }
 
 const CHECK = { round: true, query: true, engine: true, hasAnswer: true, cited: true, sourceSite: true, doneAt: true } as const;
@@ -133,7 +154,7 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
   const ate = now.getTime() < fim.getTime() ? now : fim;
   const untilReading = new Date(Math.min(now.getTime(), fim.getTime() + 7 * 86_400_000));
 
-  const [readings, reviews, posts, brand, grades, aiChecks, healthItemList, insights, known] = await Promise.all([
+  const [readings, reviews, posts, brand, grades, aiChecks, healthItemList, insights, known, campaigns] = await Promise.all([
     db.healthReading.findMany({ where: { accountId, profileId: perfilId, readAt: { lt: ate } }, select: { readAt: true, score: true, missing: true, partial: true } }),
     latestReading<ReviewsResult>(accountId, "avaliacoes", profile, untilReading),
     latestReading<PostsResult>(accountId, "postagens", profile, untilReading),
@@ -143,10 +164,11 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
     healthItems(accountId, perfilId, ate),
     insightsDoMes(accountId, profile.googleLocation, periodo, now),
     knownOwnRating(accountId, profile, ate),
+    reportCampaigns(accountId, perfilId, ate),
   ]);
   const rated = { ...profile, ratingHundredths: known.rating === null ? null : Math.round(known.rating * 100), reviewCount: known.reviewCount };
 
-  const data = buildData({ periodo, agora: now, perfil: rated, readings, avaliacoes: reviews, postagens: posts, grades, aiChecks, healthItems: healthItemList, insights });
+  const data = buildData({ periodo, agora: now, perfil: rated, readings, avaliacoes: reviews, postagens: posts, grades, aiChecks, healthItems: healthItemList, insights, campaigns });
   const common = { language, dataJson: JSON.stringify(data), brandJson: JSON.stringify(brand) };
   return db.clientReport.upsert({
     where: { accountId_profileId_period: { accountId, profileId: perfilId, period: periodo } },

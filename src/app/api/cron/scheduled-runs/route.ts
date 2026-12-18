@@ -1,5 +1,7 @@
+import { runDueAiSchedules } from "@/features/ai-overview/schedule-store";
 import { runCampaigns } from "@/features/campaigns/scheduler";
 import { deleteUnusedClients } from "@/features/mcp-auth/store";
+import { runReviewAutoSync } from "@/features/reviews/auto-sync";
 import { runTrackings } from "@/features/tracking/store";
 import { cronHandler } from "@/platform/cron/route-handler";
 
@@ -7,8 +9,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const handler = cronHandler(async () => {
-  const [campaigns, health, unusedOAuthClients] = await Promise.all([runCampaigns(), runTrackings(), deleteUnusedClients()]);
-  return { campaigns, health, unusedOAuthClients };
+  const [campaigns, health, aiVisibility, unusedOAuthClients, reviews] = await Promise.all([runCampaigns(), runTrackings(), runDueAiSchedules(), deleteUnusedClients(), runReviewAutoSync()]);
+  return { campaigns, health, aiVisibility, unusedOAuthClients, reviews };
 });
 
 export const GET = handler;

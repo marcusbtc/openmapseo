@@ -1,0 +1,58 @@
+import { quote } from "@/features/gbp/prices";
+import { businessesFromBody, checkQuery, mapsRequest } from "@/features/leads/maps";
+
+export const BUSINESS_SEARCH_LIMIT = 5;
+
+export type BusinessQuery = { name: string; city: string; country: string };
+
+export type BusinessMatch = { id: string; name: string; address: string; category: string; rating: number | null; reviewCount: number };
+
+export type BusinessSearchDeps = {
+  credentials: () => boolean;
+  balance: (accountId: string) => Promise<number>;
+  cityCenter: (country: string, city: string) => Promise<{ latitude: number; longitude: number } | null>;
+  call: (endpoint: string, body: unknown[]) => Promise<{ ok: boolean; body: unknown }>;
+  spend: (accountId: string, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
+};
+
+export type BusinessSearchResult =
+  | { ok: true; matches: BusinessMatch[]; charged: number }
+  | { ok: false; code: "invalid" | "no_access" | "api" }
+  | { ok: false; code: "balance"; balance: number; price: number };
+
+const KEY = /^[A-Za-z0-9_-]{8,80}$/;
+
+export function businessSearchReference(key: string): string {
+  return `business-search:${key}`;
+}
+
+export function businessSearchPrice(): number {
+  return quote("businessSearch");
+}
+
+export async function searchBusinesses(accountId: string, query: BusinessQuery, key: string, deps: BusinessSearchDeps): Promise<BusinessSearchResult> {
+  const name = query.name.replace(/\s+/g, " ").trim();
+  const city = query.city.replace(/\s+/g, " ").trim();
+  const request = { term: name, city, country: query.country, limite: BUSINESS_SEARCH_LIMIT };
+  if (name.length < 2 || name.length > 120 || city.length > 80 || checkQuery(request) || !KEY.test(key)) return { ok: false, code: "invalid" };
+  if (!deps.credentials()) return { ok: false, code: "no_access" };
+  const price = businessSearchPrice();
+  const balance = await deps.balance(accountId);
+  if (balance < price) return { ok: false, code: "balance", balance, price };
+  const center = await deps.cityCenter(query.country, city).catch(() => null);
+  const { endpoint, corpo } = mapsRequest(request, null, center);
+  const answer = await deps.call(endpoint, corpo).catch(() => ({ ok: false, body: null }));
+  if (!answer.ok) return { ok: false, code: "api" };
+  const matches = businessesFromBody(answer.body, BUSINESS_SEARCH_LIMIT).items.map((b) => ({
+    id: b.placeId ?? b.id.replace(/^cid:/, ""),
+    name: b.name,
+    address: b.address,
+    category: b.category,
+    rating: b.rating,
+    reviewCount: b.reviewCount,
+  }));
+  if (!matches.length) return { ok: true, matches: [], charged: 0 };
+  const spent = await deps.spend(accountId, businessSearchReference(key));
+  if (!spent.ok) return { ok: false, code: "balance", balance: spent.balance, price };
+  return { ok: true, matches, charged: spent.charged };
+}

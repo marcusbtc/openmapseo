@@ -22,6 +22,7 @@ export function OffersScreen({
   notice,
   plan,
   payAction,
+  history = false,
 }: {
   t: Translate;
   offerT: Translate;
@@ -32,6 +33,7 @@ export function OffersScreen({
   notice: string | null;
   plan: ReactNode;
   payAction: (form: FormData) => Promise<void>;
+  history?: boolean;
 }) {
   return (
     <div className="oml-page">
@@ -45,6 +47,7 @@ export function OffersScreen({
         <article className="oml-card">
           <p className="oml-k">{t("balance")}</p>
           <p className="oml-num purchase-number">{t("balanceValue", { n: balance })}</p>
+          {history ? <HistoryLink t={t} /> : null}
         </article>
         {canPay ? (
           <section className="oml-col" aria-label={offerT("title")}>
@@ -63,7 +66,17 @@ export function OffersScreen({
   );
 }
 
-export function PurchaseScreen({ view, t, refreshHref, firstRun = false, discountNote = null, plan = null }: { view: Shown; t: Translate; refreshHref: string; firstRun?: boolean; discountNote?: string | null; plan?: ReactNode }) {
+function HistoryLink({ t }: { t: Translate }) {
+  return (
+    <p className="oml-s">
+      <Link href="/app/credits" data-credit-history="">
+        {t("historyLink")}
+      </Link>
+    </p>
+  );
+}
+
+export function PurchaseScreen({ view, t, refreshHref, firstRun = false, discountNote = null, plan = null, history = false }: { view: Shown; t: Translate; refreshHref: string; firstRun?: boolean; discountNote?: string | null; plan?: ReactNode; history?: boolean }) {
   const lede = view.state === "done" ? t("doneLede", { n: view.credits }) : t(view.state === "pending" ? "pendingLede" : "unknownLede");
   return (
     <div className="oml-page">
@@ -79,6 +92,7 @@ export function PurchaseScreen({ view, t, refreshHref, firstRun = false, discoun
           <article className="oml-card">
             <p className="oml-k">{t("balance")}</p>
             <p className="oml-num purchase-number">{t("balanceValue", { n: view.balance })}</p>
+            {history ? <HistoryLink t={t} /> : null}
           </article>
         </section>
         {view.state === "pending" ? <PurchaseRefresh /> : null}

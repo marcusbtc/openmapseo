@@ -245,6 +245,30 @@ The costs written in the action descriptions, here and in MCP \`tools/list\`, ar
 
 Grids saved before these fields existed get them computed from their stored pins. \`run_grid\`, \`create_campaign\` and \`update_campaign\` take an optional \`center\` to lay the pins around another point within ${CENTER_REACH_KM} km of the business; \`get_grid\` and \`list_grids\` return it as \`gridCenter\`, and \`center\` stays the business.
 
+## Webhooks, Slack and Discord
+
+\`create_webhook\` adds a destination for the alerts the account already raises. Events: \`review.new\`, \`rank.changed\`, \`profile.changed\`, \`run.finished\` (a campaign run ended), \`balance.low\` and \`post.failed\`; \`test_webhook\` sends \`test\`. A \`webhook\` destination gets a \`POST\` with the JSON \`{ "id", "event", "createdAt", "data": { "title", "lines", "link", "profileId", "data" } }\` and these headers:
+
+| Header | Meaning |
+| --- | --- |
+| \`X-OpenMapSEO-Event\` | The event name. |
+| \`X-OpenMapSEO-Delivery\` | The delivery id, the same as \`id\` in the body. A retry keeps it, so use it to drop repeats. |
+| \`X-OpenMapSEO-Signature\` | \`t=<unix time>,v1=<hex>\`, where \`v1\` is HMAC-SHA256 of \`<t>.<raw body>\` with the secret \`create_webhook\` returned. Compare it in constant time and refuse a \`t\` older than 5 minutes. |
+
+Slack and Discord destinations take an incoming-webhook address and get a formatted message instead. A delivery that does not get a 2xx answer within 10 seconds is retried after 1, 5 and 30 minutes, 2 and 12 hours, then marked failed; \`list_webhook_deliveries\` has the log. Addresses must be https; an address whose host resolves to a private, loopback or link-local network is refused when it is saved and again before every delivery, and redirects are not followed.
+
+## Client panels
+
+A client groups locations of the account under one name. \`create_client\` with \`share: true\`, or \`create_client_link\`, makes a read-only page at \`/panel/<token>\`: a long random address that shows every location of that client with its latest rank grid metrics (ARP, ATRP, SoLV), health score, rating, review count and a link to its last monthly report, under the agency brand. It shows no prices and no edit buttons, is not indexed, and reads the data live each time it opens. \`revoke_client_link\` turns the address off for good; a new link gets a new address. Only an owner or a manager key may manage clients.
+
+## Insights history and search term trends
+
+Every daily figure that \`get_profile_insights\` reads from Google is stored, and a daily job reads the rest for each connected business, with one month of search terms per call. \`get_profile_insights\` takes 30 days or 3, 6, 12 and 18 months (\`days\` 90, 180, 365, 545) and fills the days Google no longer keeps from the stored history; \`history\` says where it starts. \`get_insights_history\` returns the stored months, and both return \`searchTermTrends\`: the terms that rose or fell most over the last 3 full months against the 3 before.
+
+## Scheduled AI visibility checks
+
+\`save_ai_visibility_schedule\` asks the same searches weekly or monthly for a profile, at the price of \`run_ai_overview\` per run, and answers \`creditsPerRun\` and \`creditsPerMonth\`. A run the balance does not cover is skipped and recorded as \`balance\`. Pause, resume, run now and delete work like campaigns; \`history\` lists each run with the share of answers that named the business and the change from the run before.
+
 ## Errors
 
 REST answers with \`{ "error": { "code", "message" } }\` and an HTTP status. An MCP \`tools/call\` that fails answers with \`isError: true\`, a text block \`code: message\` and \`_meta.error: { "code", "status", "message" }\`, with the same code and status REST uses, so a client can branch on \`code\` on both. It carries no \`structuredContent\`, because MCP clients check \`structuredContent\` against the tool's output schema. Every \`429\` carries a \`Retry-After\` header in seconds on REST and \`retryAfterSeconds\` in \`_meta.error\` on MCP.

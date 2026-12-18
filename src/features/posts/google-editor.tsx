@@ -8,6 +8,7 @@ import type { PostView } from "@/features/engines/analyses";
 import { TEXT_MAX, CTA_KINDS, type GooglePost, type Draft, type CtaKind } from "@/platform/google-business/local-posts";
 
 import { PostCard, type CardTexts } from "./post-card";
+import { PHOTO_ORIGINAL_MAX, PHOTO_TYPES, shrinkPhoto } from "./photo-shrink";
 import { PostImage } from "./post-image";
 
 export type EditorTexts = Record<string, string> & {
@@ -245,27 +246,6 @@ const validHttps = (u: string) => {
     return false;
   }
 };
-
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const PHOTO_ORIGINAL_MAX = 20 * 1024 * 1024;
-const PHOTO_SIDE = 2048;
-
-async function shrinkPhoto(f: File): Promise<Blob> {
-  const bmp = await createImageBitmap(f).catch(() => {
-    throw new Error("foto_falhou");
-  });
-  if (bmp.width < 250 || bmp.height < 250) throw new Error("foto_pequena");
-  const k = Math.min(1, PHOTO_SIDE / Math.max(bmp.width, bmp.height));
-  const screen = document.createElement("canvas");
-  screen.width = Math.round(bmp.width * k);
-  screen.height = Math.round(bmp.height * k);
-  const ctx = screen.getContext("2d");
-  if (!ctx) throw new Error("foto_falhou");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, screen.width, screen.height);
-  ctx.drawImage(bmp, 0, 0, screen.width, screen.height);
-  return new Promise((ok, failure) => screen.toBlob((b) => (b ? ok(b) : failure(new Error("foto_falhou"))), "image/jpeg", 0.88));
-}
 
 function ImageField({ valor, changes, texts, busy }: { valor: string; changes: (v: string) => void; texts: EditorTexts; busy: (v: boolean) => void }) {
   const [vista, setVista] = useState(valor.trim());

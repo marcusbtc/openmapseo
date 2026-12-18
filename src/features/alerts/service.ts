@@ -16,6 +16,8 @@ import {
   readPreferences,
   nextSnapshot,
   rankDropAlerts,
+  newReviewAlerts,
+  reviewIdOf,
   STATUSES,
   whatsappMessage,
   enabledKind,
@@ -28,6 +30,9 @@ import {
 } from "./rules";
 import { sendWhatsapp, readConfig } from "./whatsapp";
 import { publishErrorKey } from "@/features/posts/publish-errors";
+import type { ReviewInput } from "@/features/reviews/machine";
+import { originalReviewText } from "@/platform/google-business/review-text";
+import { forwardAlerts } from "@/features/webhooks/alerts-bridge";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 export const ALERTS_ROUTE = "/app/alerts";
@@ -141,6 +146,7 @@ async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert
   const [{ systemName }, base] = await Promise.all([generalConfig(), publicUrl().catch(() => "")]);
   const link = base ? `${base}${ALERTS_ROUTE}` : null;
   const t = translator(p.language, "alertas");
+  await forwardAlerts(accountId, alerts, link);
 
   if (emails.length) {
     let was = 0;
@@ -278,6 +284,16 @@ export async function alertRankDrop(accountId: string, profileId: string, readin
   if (!profile) return { novos: 0, sent: [] };
   const alerts = rankDropAlerts(profile.name, profileId, readings, p.rankDrop, now.toISOString().slice(0, 10), translator(p.language, "alertas"));
   const newItems = await storeNew(accountId, profileId, alerts);
+  const delivery = await sendAlerts(accountId, p, newItems);
+  return { novos: newItems.length, sent: delivery.channels };
+}
+
+export async function alertNewReviews(accountId: string, profile: { id: string; name: string }, reviews: readonly ReviewInput[]): Promise<{ novos: number; sent: string[] }> {
+  if (!reviews.length) return { novos: 0, sent: [] };
+  const p = await readAccountPreferences(accountId);
+  const parsed = reviews.map((r) => ({ id: reviewIdOf(r.id), author: r.autor.slice(0, 80), rating: r.estrelas, text: originalReviewText(r.texto).slice(0, 600), date: r.criadaEm, answered: r.respostaGoogle !== null }));
+  const alerts = newReviewAlerts(profile.name, profile.id, parsed, p, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind));
+  const newItems = await storeNew(accountId, profile.id, alerts);
   const delivery = await sendAlerts(accountId, p, newItems);
   return { novos: newItems.length, sent: delivery.channels };
 }

@@ -86,7 +86,46 @@ export function locationFieldsClient({ token, location, fetch: f = fetch, base =
       const patch = locationPatch(field, value);
       await ask("PATCH", `${url}?updateMask=${patch.mask}`, patch.body);
     },
+    categories(term: string, regionCode: string, languageCode: string): Promise<GoogleCategory[]> {
+      return searchCategories({ token, term, regionCode, languageCode, fetch: f, base });
+    },
   };
 }
 
 export type LocationFieldsClient = ReturnType<typeof locationFieldsClient>;
+
+export type GoogleCategory = { name: string; displayName: string };
+
+const CATEGORY_PAGE = 10;
+
+export async function searchCategories({
+  token,
+  term,
+  regionCode,
+  languageCode,
+  fetch: f = fetch,
+  base = businessInfoBase(),
+}: {
+  token: string;
+  term: string;
+  regionCode: string;
+  languageCode: string;
+  fetch?: Fetch;
+  base?: string;
+}): Promise<GoogleCategory[]> {
+  const wanted = term.replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!wanted) return [];
+  const query = new URLSearchParams({ regionCode: regionCode.toUpperCase(), languageCode, filter: `displayName=${wanted}`, view: "BASIC", pageSize: String(CATEGORY_PAGE) });
+  let raw: unknown;
+  try {
+    raw = await requestGoogle(f, token, "GET", `${base}/categories?${query}`);
+  } catch (e) {
+    throw asFieldsError(e);
+  }
+  const list = (raw as { categories?: unknown } | null)?.categories;
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((c) => c as { name?: unknown; displayName?: unknown })
+    .filter((c): c is GoogleCategory => typeof c.name === "string" && c.name.startsWith("categories/") && typeof c.displayName === "string" && c.displayName.trim() !== "")
+    .map((c) => ({ name: c.name, displayName: c.displayName.trim() }));
+}

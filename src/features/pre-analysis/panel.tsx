@@ -5,16 +5,21 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
+import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 import type { Depth } from "@/features/pre-analysis/types";
 import type { Vista } from "@/features/pre-analysis/view";
 
-import { generatePreAnalysis } from "./actions";
+import { generatePreAnalysis, searchPreAnalysisBusinesses } from "./actions";
 import { PreAnalysisResult } from "./result";
 
 const OPTIONS: { id: Depth; titulo: "quick" | "full"; texto: "quickText" | "fullText" }[] = [
   { id: "rapida", titulo: "quick", texto: "quickText" },
   { id: "completa", titulo: "full", texto: "fullText" },
 ];
+
+type Mode = "link" | "name";
+
+export type SearchDefaults = { country: string; city: string; countries: readonly string[] };
 
 function downloadPdf(base64: string, name: string) {
   const binary = atob(base64);
@@ -30,38 +35,55 @@ function downloadPdf(base64: string, name: string) {
   URL.revokeObjectURL(url);
 }
 
-export function PreAnalysisPanel({ canPair = false, prices, defaultPlaceId = null }: { canPair?: boolean; prices: Record<Depth, number>; defaultPlaceId?: string | null }) {
+export function PreAnalysisPanel({
+  canPair = false,
+  prices,
+  searchPrice,
+  searchDefaults,
+  defaultPlaceId = null,
+}: {
+  canPair?: boolean;
+  prices: Record<Depth, number>;
+  searchPrice: number;
+  searchDefaults: SearchDefaults;
+  defaultPlaceId?: string | null;
+}) {
   const t = useTranslations("app.pre");
+  const tc = useTranslations("app.leads");
   const tipId = useId();
   const errorId = useId();
+  const searchTipId = useId();
   const titleIdValue = useId();
   const resultRef = useRef<HTMLElement>(null);
   const router = useRouter();
   const parameters = useSearchParams();
   const requestUrl = parameters.get("placeId");
-  const [placeId, setPlaceId] = useState(requestUrl && /^[A-Za-z0-9_-]{8,200}$/.test(requestUrl) ? requestUrl : (defaultPlaceId ?? ""));
+  const [mode, setMode] = useState<Mode>("link");
+  const [place, setPlace] = useState(requestUrl && /^[A-Za-z0-9_-]{8,200}$/.test(requestUrl) ? requestUrl : (defaultPlaceId ?? ""));
+  const [name, setName] = useState("");
+  const [city, setCity] = useState(searchDefaults.city);
+  const [country, setCountry] = useState(searchDefaults.country);
+  const [matches, setMatches] = useState<BusinessMatch[] | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [depth, setDepth] = useState<Depth>(parameters.get("depth") === "full" ? "completa" : "rapida");
   const [hidden, setHidden] = useState(false);
   const [vista, setVista] = useState<Vista | null>(null);
   const [pdfBase64, setPdfBase64] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [searching, startSearch] = useTransition();
 
   useEffect(() => {
     if (vista) resultRef.current?.focus();
   }, [vista, pdfBase64]);
 
+  const target = mode === "link" ? place.trim() : (picked ?? "");
+
   function generate() {
     setError(null);
     start(async () => {
-      const result = await generatePreAnalysis(
-        {
-          placeId,
-          profundidade: depth,
-          esconderPendencias: hidden,
-        },
-        crypto.randomUUID(),
-      );
+      const result = await generatePreAnalysis({ place: target, profundidade: depth, esconderPendencias: hidden }, crypto.randomUUID());
       if (!result.ok) {
         setVista(null);
         setPdfBase64(null);
@@ -71,6 +93,22 @@ export function PreAnalysisPanel({ canPair = false, prices, defaultPlaceId = nul
       setVista(result.vista);
       setPdfBase64(result.pdfBase64);
       if (!result.vista.sampleNotice) router.refresh();
+    });
+  }
+
+  function search() {
+    setError(null);
+    setNotice(null);
+    startSearch(async () => {
+      const result = await searchPreAnalysisBusinesses({ name, city, country }, crypto.randomUUID());
+      if (!result.ok) {
+        setError(result.mensagem);
+        return;
+      }
+      setMatches(result.matches);
+      setPicked(result.matches.length === 1 ? result.matches[0]!.id : null);
+      setNotice(result.matches.length ? t("search.found", { n: result.matches.length, charged: result.charged }) : t("search.none"));
+      if (result.charged > 0) router.refresh();
     });
   }
 
@@ -87,40 +125,111 @@ export function PreAnalysisPanel({ canPair = false, prices, defaultPlaceId = nul
             generate();
           }}
         >
-          <div className="cx-pre-analysis-field">
-            <label className="oml-lb" htmlFor="pre-analise-place">
-              {t("place")}
-            </label>
-            <input
-              id="pre-analise-place"
-              className="oml-in"
-              name="placeId"
-              value={placeId}
-              onChange={(event) => setPlaceId(event.target.value)}
-              autoComplete="off"
-              spellCheck={false}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${tipId} ${errorId}` : tipId}
-              aria-errormessage={error ? errorId : undefined}
-              required
-            />
-            <p id={tipId} className="oml-hint">
-              {t("placeHint")}
-            </p>
+          <div className="oml-seg" role="group" aria-label={t("from")} data-pre-analysis-mode={mode}>
+            <button type="button" aria-pressed={mode === "link"} onClick={() => setMode("link")}>
+              {t("fromLink")}
+            </button>
+            <button type="button" aria-pressed={mode === "name"} onClick={() => setMode("name")}>
+              {t("fromName")}
+            </button>
           </div>
+
+          {mode === "link" ? (
+            <div className="cx-pre-analysis-field">
+              <label className="oml-lb" htmlFor="pre-analise-place">
+                {t("place")}
+              </label>
+              <input
+                id="pre-analise-place"
+                className="oml-in"
+                name="place"
+                value={place}
+                onChange={(event) => setPlace(event.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${tipId} ${errorId}` : tipId}
+                aria-errormessage={error ? errorId : undefined}
+                required
+              />
+              <p id={tipId} className="oml-hint">
+                {t("placeHint")}
+              </p>
+            </div>
+          ) : (
+            <div className="cx-pre-analysis-column" data-pre-analysis-search="">
+              <div className="cx-pre-analysis-field">
+                <label className="oml-lb" htmlFor="pre-analise-name">
+                  {t("search.name")}
+                </label>
+                <input id="pre-analise-name" className="oml-in" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} autoComplete="off" />
+              </div>
+              <div className="cx-pre-analysis-pair">
+                <div className="cx-pre-analysis-field">
+                  <label className="oml-lb" htmlFor="pre-analise-city">
+                    {t("search.city")}
+                  </label>
+                  <input id="pre-analise-city" className="oml-in" value={city} onChange={(event) => setCity(event.target.value)} maxLength={80} autoComplete="address-level2" />
+                </div>
+                <div className="cx-pre-analysis-field">
+                  <label className="oml-lb" htmlFor="pre-analise-country">
+                    {t("search.country")}
+                  </label>
+                  <select id="pre-analise-country" className="oml-in" value={country} onChange={(event) => setCountry(event.target.value)}>
+                    {searchDefaults.countries.map((id) => (
+                      <option key={id} value={id}>
+                        {tc(`countries.${id}`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="oml-row">
+                <button
+                  type="button"
+                  className="oml-btn2"
+                  onClick={search}
+                  disabled={searching || name.trim().length < 2 || city.trim() === ""}
+                  aria-busy={searching}
+                  aria-describedby={searchTipId}
+                  data-pre-analysis-find=""
+                >
+                  {searching ? t("search.searching") : t("search.button", { n: searchPrice })}
+                </button>
+              </div>
+              <p id={searchTipId} className="oml-hint">
+                {t("search.hint", { n: searchPrice })}
+              </p>
+              {notice ? (
+                <p className="oml-s" role="status">
+                  {notice}
+                </p>
+              ) : null}
+              {matches && matches.length ? (
+                <fieldset className="cx-pre-analysis-fieldset">
+                  <legend className="oml-lb">{t("search.pick")}</legend>
+                  <div className="cx-pre-analysis-choice">
+                    {matches.map((m) => (
+                      <label key={m.id} className="cx-pre-analysis-option" data-pre-analysis-match="">
+                        <input type="radio" name="match" value={m.id} checked={picked === m.id} onChange={() => setPicked(m.id)} />
+                        <span className="oml-tile oml-choice">
+                          <span className="cx-pre-analysis-option-name">{m.name}</span>
+                          <span className="cx-pre-analysis-option-text">{[m.address, m.category, m.rating !== null ? t("search.rating", { rating: m.rating, n: m.reviewCount }) : null].filter(Boolean).join(" · ")}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : null}
+            </div>
+          )}
 
           <fieldset className="cx-pre-analysis-fieldset">
             <legend className="oml-lb">{t("type")}</legend>
             <div className="cx-pre-analysis-choice">
               {OPTIONS.map((option) => (
                 <label key={option.id} className="cx-pre-analysis-option">
-                  <input
-                    type="radio"
-                    name="profundidade"
-                    value={option.id}
-                    checked={depth === option.id}
-                    onChange={() => setDepth(option.id)}
-                  />
+                  <input type="radio" name="profundidade" value={option.id} checked={depth === option.id} onChange={() => setDepth(option.id)} />
                   <span className="oml-tile oml-choice">
                     <span className="cx-pre-analysis-option-top">
                       <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
@@ -145,12 +254,7 @@ export function PreAnalysisPanel({ canPair = false, prices, defaultPlaceId = nul
           </details>
 
           <div className="oml-row">
-            <button
-              type="submit"
-              className={hasResult ? "oml-btn2" : "oml-btn"}
-              disabled={pending || placeId.trim() === ""}
-              aria-busy={pending}
-            >
+            <button type="submit" className={hasResult ? "oml-btn2" : "oml-btn"} disabled={pending || target === ""} aria-busy={pending}>
               {pending ? t("generating") : t("generate")}
             </button>
             {error ? (

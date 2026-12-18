@@ -425,7 +425,7 @@ function Form({
   );
 }
 
-function Window({ close: closePanel, children }: { close: () => void; children: ReactNode }) {
+export function Window({ close: closePanel, children }: { close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;

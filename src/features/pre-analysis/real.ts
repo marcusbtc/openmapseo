@@ -116,8 +116,9 @@ export async function readLivePreAnalysis(
 
     if (pedido.profundidade === "completa") {
       const limit = deps.agora() + TASKS_TIMEOUT_MS;
-      const pa = reviewsRequest(pedido.placeId, read.coordinate, language);
-      const pp = postsRequest(pedido.placeId, read.coordinate, language);
+      const id = read.placeId ?? pedido.placeId;
+      const pa = reviewsRequest(id, read.coordinate, language);
+      const pp = postsRequest(id, read.coordinate, language);
       const category = read.ficha.categoria;
       const map = async () => {
         if (!read.coordinate || !category) return [];

@@ -2,6 +2,7 @@ import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
 import { isoDay, totals, type Serie, type Term } from "@/platform/google-business/performance-api";
 import type { ItemState, IdItem } from "@/features/health/health";
 import { DEFAULT_LEVEL, storedLevel, top3Percent, type GridLevel } from "@/features/grid/model";
+import { gridMetrics, roundMetric } from "@/features/grid/metrics";
 
 import { textColor } from "./brand-base";
 import { formatDate } from "@/platform/i18n/dates";
@@ -137,7 +138,13 @@ export type ReportData = {
     checkedAt: string;
   } | null;
   plan?: PlanStep[];
+  rankTracking?: RankTracking;
 };
+
+export type RankRun = { readAt: string; arp: number | null; atrp: number; solv: number; depth: number; total: number; best: number | null; worst: number | null; missing: number };
+export type RankKeyword = { keyword: string; latest: RankRun | null; previous: RankRun | null };
+export type RankTracking = { keywords: RankKeyword[] };
+export type CampaignRunInput = { keyword: string; readAt: Date; ranks: ReadonlyArray<number | null>; depth: number };
 
 export type PlanStep = { key: string; values?: Record<string, string | number> };
 
@@ -166,6 +173,7 @@ export type ReportInput = {
   aiChecks?: AiCheckInput[];
   healthItems?: HealthItemInput[];
   insights?: ReportData["insights"];
+  campaigns?: { keywords: readonly string[]; runs: readonly CampaignRunInput[] };
 };
 
 const POST_TEXT = 280;
@@ -261,7 +269,53 @@ export function buildData(e: ReportInput): ReportData {
     insights,
     aiOverview: aiOverview,
     plan: buildPlan({ health: health, reviews: reviews, posts: posts, grid: grade, aiOverview: aiOverview }, health ? (e.healthItems ?? []) : []),
+    ...(e.campaigns ? { rankTracking: rankTrackingOf(e.campaigns.runs, e.campaigns.keywords, ate) } : {}),
   };
+}
+
+const COMPARE_TARGET_MS = 30 * 86_400_000;
+const COMPARE_MIN_GAP_MS = 7 * 86_400_000;
+
+function rankRun(input: CampaignRunInput): RankRun {
+  const metrics = gridMetrics(input.ranks.map((rank) => ({ rank })), input.depth);
+  const found = input.ranks.filter((rank): rank is number => rank !== null && Number.isFinite(rank) && rank >= 1 && rank <= input.depth);
+  return {
+    readAt: input.readAt.toISOString(),
+    arp: roundMetric(metrics.arp),
+    atrp: roundMetric(metrics.atrp),
+    solv: metrics.solv,
+    depth: input.depth,
+    total: metrics.total,
+    best: found.length ? Math.min(...found) : null,
+    worst: found.length ? Math.max(...found) : null,
+    missing: metrics.total - metrics.found,
+  };
+}
+
+function closestEarlier(runs: readonly CampaignRunInput[], latest: CampaignRunInput): CampaignRunInput | null {
+  const target = latest.readAt.getTime() - COMPARE_TARGET_MS;
+  let best: CampaignRunInput | null = null;
+  for (const candidate of runs) {
+    if (candidate.readAt.getTime() > latest.readAt.getTime() - COMPARE_MIN_GAP_MS) continue;
+    if (!best || Math.abs(candidate.readAt.getTime() - target) < Math.abs(best.readAt.getTime() - target)) best = candidate;
+  }
+  return best;
+}
+
+export function rankTrackingOf(runs: readonly CampaignRunInput[], keywords: readonly string[], until: Date): RankTracking {
+  const key = (k: string) => k.trim().toLocaleLowerCase();
+  const seen = new Set<string>();
+  const out: RankKeyword[] = [];
+  for (const keyword of keywords) {
+    const k = key(keyword);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    const own = runs.filter((r) => key(r.keyword) === k && r.readAt.getTime() < until.getTime()).sort((a, b) => b.readAt.getTime() - a.readAt.getTime());
+    const latest = own[0];
+    const previous = latest ? closestEarlier(own, latest) : null;
+    out.push({ keyword: keyword.trim(), latest: latest ? rankRun(latest) : null, previous: previous ? rankRun(previous) : null });
+  }
+  return { keywords: out };
 }
 
 const GRIDS_IN_REPORT = 3;
@@ -398,12 +452,43 @@ export function readData(json: string): ReportData | null {
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
 export type Section = {
-  id: "saude" | "grade" | "insights" | "avaliacoes" | "postagens" | "visaoIa" | "plano";
+  id: "saude" | "grade" | "rankTracking" | "insights" | "avaliacoes" | "postagens" | "visaoIa" | "plano";
   titulo: string;
   destaque: string | null;
   linhas: string[];
   semNumero?: true;
+  brief?: string[];
 };
+
+function rankSection(tracking: RankTracking, t: Translate, language: ReportLanguage, num: (n: number, houses?: number) => string): Section {
+  const lines: string[] = [];
+  const brief: string[] = [];
+  const lowerIsBetter = (now: number | null, before: number | null) => {
+    if (now === null || before === null) return "—";
+    const change = -Math.round((now - before) * 10) / 10 || 0;
+    if (change === 0) return t("rankSame");
+    return change > 0 ? t("rankBetter", { n: num(change, 1) }) : t("rankWorse", { n: num(-change, 1) });
+  };
+  const solvChange = (now: number, before: number) => (now > before ? t("rankSolvUp", { n: now - before }) : now < before ? t("rankSolvDown", { n: before - now }) : t("rankSolvSame"));
+  for (const k of tracking.keywords) {
+    const r = k.latest;
+    if (!r) {
+      lines.push(t("rankNoRun", { keyword: k.keyword }));
+      continue;
+    }
+    const word = t("rankWord", { keyword: k.keyword, arp: r.arp === null ? "—" : num(r.arp, 1), atrp: num(r.atrp, 1), solv: r.solv });
+    lines.push(word);
+    brief.push(word);
+    const p = k.previous;
+    lines.push(p ? t("rankVs", { date: shortDate(p.readAt, language), arp: lowerIsBetter(r.arp, p.arp), atrp: lowerIsBetter(r.atrp, p.atrp), solv: solvChange(r.solv, p.solv) }) : t("rankNoPrevious"));
+    lines.push(r.best === null ? t("rankPinsNone", { total: r.total, depth: r.depth }) : t("rankPins", { best: r.best, worst: r.worst ?? r.best, missing: r.missing, total: r.total, depth: r.depth }));
+  }
+  const runs = tracking.keywords.flatMap((k) => (k.latest ? [k.latest] : []));
+  const latestAt = runs.map((r) => r.readAt).sort().at(-1);
+  if (latestAt) lines.push(t("rankReadOn", { date: shortDate(latestAt, language) }));
+  const average = runs.length ? Math.round(runs.reduce((sum, r) => sum + r.solv, 0) / runs.length) : null;
+  return { id: "rankTracking", titulo: t("rankTitle"), destaque: average === null ? null : `${num(average)}%`, linhas: lines, brief: brief.length ? brief : undefined };
+}
 
 export function monthName(period: string, language: ReportLanguage): string {
   const { inicio } = periodBounds(period);
@@ -453,6 +538,8 @@ export function sections(d: ReportData, t: Translate, language: ReportLanguage):
       output.push({ id: "grade", titulo: t("gridTitle"), destaque: t("gridPosition", { n: num(g.keywords[0].average, 1) }), linhas: rows });
     }
   }
+
+  if (d.rankTracking) output.push(rankSection(d.rankTracking, t, language, num));
 
   if (d.insights !== undefined) {
     const i = d.insights;
@@ -544,7 +631,7 @@ export function buildEmail(
   const parts = sections(d, t, language)
     .map((s) => {
       const highlight = s.destaque ? ` <strong>${escape(s.destaque)}</strong>` : "";
-      const rows = s.linhas.slice(0, 3).map((l) => `<li>${escape(l)}</li>`).join("");
+      const rows = (s.brief ?? s.linhas.slice(0, 3)).map((l) => `<li>${escape(l)}</li>`).join("");
       return `<div style="margin:12px 0 0;padding:16px 18px;border-radius:16px;background:#F1F3EE"><p style="margin:0 0 4px;font-size:14px;color:#092742"><b>${escape(s.titulo)}</b>${highlight}</p><ul style="margin:0;padding-left:18px;color:#33495E;font-size:14px;line-height:1.5">${rows}</ul></div>`;
     })
     .join("");

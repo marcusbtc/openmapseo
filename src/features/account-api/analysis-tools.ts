@@ -8,7 +8,9 @@ import type { Motor } from "@/features/engines/prices";
 import { listAnalyses } from "@/features/engines/store";
 import { readTarget } from "@/features/extension/target";
 import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
-import { readAccountPreAnalysis } from "@/features/pre-analysis/store";
+import { BUSINESS_SEARCH_LIMIT } from "@/features/pre-analysis/business-search";
+import { COUNTRIES } from "@/features/leads/maps";
+import { readAccountPreAnalysis, resolvePlace, searchAccountBusinesses } from "@/features/pre-analysis/store";
 import { documentBrand } from "@/features/reports/brand";
 import { latestAudit, runLimitedAudit } from "@/features/site-audit/run";
 
@@ -87,15 +89,22 @@ const runAnalysis = defineAction({
   },
 });
 
+const PLACE_ERRORS = {
+  invalid: new AccountApiError(400, "invalid_params", "place is not a Google Maps link, a Place ID or a CID."),
+  no_id: new AccountApiError(400, "no_place_id", "This Maps link has no business id. Open the business itself on Maps and copy that link, or use find_business with the name and city."),
+  unresolved: new AccountApiError(422, "link_unresolved", "The short Maps link did not lead to a business. Open it in a browser and copy the full link, or use find_business."),
+} as const;
+
 const runPreAnalysis = defineAction({
   name: "run_pre_analysis",
-  description: `Read any business by its Google Place ID and return a pre-sale checklist of what its profile is missing. quick costs ${priceOf("preAnaliseRapida")} and reads the listing; full costs ${priceOf("preAnaliseCompleta")} and adds posts, reviews and competitors. ${PRICE_NOTE} Set include_pdf to get the PDF as base64.`,
+  description: `Read any business and return a pre-sale checklist of what its profile is missing. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs ${priceOf("preAnaliseRapida")} and reads the listing; full costs ${priceOf("preAnaliseCompleta")} and adds posts, reviews and competitors. ${PRICE_NOTE} Set include_pdf to get the PDF as base64.`,
   scope: "run",
   method: "POST",
   path: "/pre-analyses",
   idempotency: "native",
   input: z.object({
-    place_id: z.string().regex(/^[A-Za-z0-9_-]{8,200}$/).describe("Google Place ID of the business."),
+    place: z.string().min(8).max(2000).optional().describe("Google Maps link, Place ID or CID of the business."),
+    place_id: z.string().regex(/^[A-Za-z0-9_-]{8,200}$/).optional().describe("Google Place ID or CID of the business. Kept for older clients; use place."),
     depth: z.enum(["quick", "full"]).default("quick"),
     hide_pending: flag.describe("true to leave pending items out of the PDF."),
     include_pdf: flag.describe("true to return the PDF as base64 in pdfBase64."),
@@ -116,7 +125,11 @@ const runPreAnalysis = defineAction({
     pdfBase64: z.string().optional().describe("Only when include_pdf is true."),
   }),
   async run({ accountId }, args) {
-    const request = pedidoDe({ placeId: args.place_id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
+    const typed = typeof args.place === "string" ? args.place : typeof args.place_id === "string" ? args.place_id : null;
+    if (!typed) throw new AccountApiError(400, "invalid_params", "Send place: a Google Maps link, a Place ID or a CID.");
+    const place = await resolvePlace(typed);
+    if (!place.ok) throw PLACE_ERRORS[place.code];
+    const request = pedidoDe({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
     if (!request.ok) throw new AccountApiError(400, "invalid_params", request.mensagem);
     const done = unwrap(await readAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en"));
     const generated = gerarDeLeituras(request.pedido, done.readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined);
@@ -135,6 +148,42 @@ const runPreAnalysis = defineAction({
       fileName: view.fileName,
       ...(isOn(args.include_pdf) ? { pdfBase64: Buffer.from(generated.pdf).toString("base64") } : {}),
     };
+  },
+});
+
+const findBusiness = defineAction({
+  name: "find_business",
+  description: `Find a business on Google Maps by name and city, to pick the one to pass to run_pre_analysis as place. Returns up to ${BUSINESS_SEARCH_LIMIT} matches. Costs ${priceOf("businessSearch")} when it finds at least one match; an empty search is free. ${PRICE_NOTE}`,
+  scope: "run",
+  method: "POST",
+  path: "/businesses/find",
+  idempotency: "native",
+  input: z.object({
+    name: z.string().min(2).max(120).describe("Business name, or part of it."),
+    city: z.string().min(1).max(80),
+    country: z.enum(COUNTRIES.map((c) => c.id) as [string, ...string[]]).describe("Country code of the city."),
+    idempotency_key: idempotencyKey,
+  }),
+  output: z.object({
+    creditsCharged: z.number(),
+    matches: z.array(
+      z.object({
+        id: z.string().describe("Place ID, or CID when Google gives no Place ID. Pass it to run_pre_analysis as place."),
+        name: z.string(),
+        address: z.string(),
+        category: z.string(),
+        rating: z.number().nullable(),
+        reviewCount: z.number(),
+      }),
+    ),
+  }),
+  async run({ accountId }, args) {
+    const found = await searchAccountBusinesses(accountId, { name: String(args.name), city: String(args.city), country: String(args.country) }, keyOf(args));
+    if (found.ok) return { creditsCharged: found.charged, matches: found.matches };
+    if (found.code === "balance") throw new AccountApiError(402, "insufficient_credits", `Not enough credits: the search costs ${found.price} and the balance is ${found.balance}.`);
+    if (found.code === "no_access") return fail("sem_acesso");
+    if (found.code === "api") return fail("api");
+    throw new AccountApiError(400, "invalid_params", "name needs at least 2 characters and city cannot be empty.");
   },
 });
 
@@ -173,4 +222,4 @@ const runSiteAudit = defineAction({
   },
 });
 
-export const ANALYSIS_ACTIONS: AccountAction[] = [listAnalysesAction, getAnalysis, runAnalysis, runPreAnalysis, getSiteAudit, runSiteAudit];
+export const ANALYSIS_ACTIONS: AccountAction[] = [listAnalysesAction, getAnalysis, runAnalysis, runPreAnalysis, findBusiness, getSiteAudit, runSiteAudit];

@@ -70,6 +70,7 @@ const SCREENS: Record<string, Screen> = {
   "/app/domain": { h1: "app.domain.title", sources: ["src/app/app/domain/page.tsx"], mustContain: ['"app.domain"', 't("title")'] },
   "/app/search-console": { h1: "app.searchConsole.title", sources: ["src/app/app/search-console/page.tsx"], mustContain: ['"app.searchConsole"', 't("title")'] },
   "/app/reports": { h1: "app.clientReports.title", sources: ["src/app/app/reports/page.tsx"], mustContain: ['"app.clientReports"', 't("title")'] },
+  "/app/clients": { h1: "app.clients.title", sources: ["src/app/app/clients/page.tsx", "src/features/clients/clients-screen.tsx"], mustContain: ['"app.clients"', 't("title")'] },
   "/app/posts": { h1: "app.calendario.title", sources: ["src/app/app/posts/page.tsx", "src/features/posts/calendar.tsx"], mustContain: ["PostCalendar", '"app.calendario"', 't("title")'] },
   "/app/posts/analyze": { h1: "app.alvo.postsTitle", sources: ["src/app/app/posts/analyze/page.tsx"], mustContain: ['"app.alvo"', 't("postsTitle")'] },
   "/app/ai-overview": { h1: "app.aiOverview.title", sources: ["src/app/app/ai-overview/page.tsx"], mustContain: ['"app.aiOverview"', 't("title")'] },
@@ -180,11 +181,12 @@ describe("copy: rules from the unslop pass", () => {
 
 const SAME_IN_EVERY_LANGUAGE = new Set([
   "Ana R.", "Apontador", "Argentina", "Backlinks", "Blog", "CID", "Café Central", "Café do Largo", "Caio M.", "ChIJ-example-largo", "ChatGPT", "Chile",
-  "Chrome Web Store", "Claude Code", "Client secret", "Colombia", "Demo", "Docs", "English", "Español", "Facebook", "Feature ID",
+  "Chrome Web Store", "Claude Code", "Client secret", "Colombia", "Demo", "Discord", "Docs", "English", "Español", "Facebook", "Feature ID",
   "Forno da Vila", "Foursquare", "Gemini", "Google", "Google Maps", "Info", "Júlia P.", "Legal", "Logo", "Maps", "No", "Ok", "Open Map SEO",
   "PDF", "Padaria do Largo", "Paraguay", "Pin", "Place ID", "Popup", "Portugal", "Português", "Postgres.", "Posts", "Premium, top 20",
-  "Pix", "Pão da Praça", "Search Console", "Selector", "Ultra, top 100", "Uruguay", "Vale Verde", "WhatsApp", "Wi-Fi", "{km} km", "{n} km", "{n} pts",
+  "Pix", "Pão da Praça", "Search Console", "Selector", "Slack", "Ultra, top 100", "Uruguay", "Vale Verde", "WhatsApp", "Webhook", "Wi-Fi", "{km} km", "{n} km", "{n} pts",
   "−6 pts", "−8 pts", "ARP", "ATRP", "SoLV", "ARP {arp} · ATRP {atrp} · SoLV {solv}%",
+  "“{keyword}”: ARP {arp} · ATRP {atrp} · SoLV {solv}%.",
 ]);
 
 describe("copy: translations", () => {

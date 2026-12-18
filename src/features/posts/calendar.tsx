@@ -25,6 +25,9 @@ import {
 
 import { cancelScheduleAction, scheduleProfilesAction, schedulePostAction, storePosts } from "./actions";
 import { AiPanel } from "./ai-panel";
+import { CalendarBoard } from "./calendar-board";
+import { calendarHref, CALENDAR_VIEWS, shiftDay, type CalendarView, type DropPlan } from "./calendar-views";
+import { ImagePicker } from "./image-picker";
 import type { AiPost, WritingLanguage } from "./ai-writer";
 import { FillMonth } from "./fill-month";
 import { statusOf, type PostStatus, type Publication, type ScheduleView } from "./schedule-rules";
@@ -43,6 +46,7 @@ type Fields = {
   dia: string;
   ctaType: (typeof BUTTONS)[number];
   ctaUrl: string;
+  imageUrl: string | null;
 };
 
 function addMes(mes: string, n: number): string {
@@ -57,7 +61,7 @@ function newId(): string {
 }
 
 function fieldsOf(post: Post | null, day: string): Fields {
-  if (!post) return { tipo: "novidade", titulo: "", texto: "", dia: day, ctaType: "nenhum", ctaUrl: "" };
+  if (!post) return { tipo: "novidade", titulo: "", texto: "", dia: day, ctaType: "nenhum", ctaUrl: "", imageUrl: null };
   return {
     tipo: post.tipo,
     titulo: post.titulo,
@@ -65,6 +69,7 @@ function fieldsOf(post: Post | null, day: string): Fields {
     dia: post.dia,
     ctaType: post.cta.tipo,
     ctaUrl: post.cta.tipo === "saber_mais" || post.cta.tipo === "reservar" || post.cta.tipo === "pedir" ? post.cta.url : "",
+    imageUrl: post.imageUrl ?? null,
   };
 }
 
@@ -89,7 +94,7 @@ function fieldsFromAi(fields: Fields, draft: AiPost): Fields {
 
 function sameFields(post: Post, fields: Fields): boolean {
   const current = fieldsOf(post, post.dia);
-  return current.tipo === fields.tipo && current.titulo === fields.titulo && current.texto === fields.texto && current.dia === fields.dia && current.ctaType === fields.ctaType && current.ctaUrl === fields.ctaUrl;
+  return current.tipo === fields.tipo && current.titulo === fields.titulo && current.texto === fields.texto && current.dia === fields.dia && current.ctaType === fields.ctaType && current.ctaUrl === fields.ctaUrl && current.imageUrl === fields.imageUrl;
 }
 
 function hrefVista(vista: Vista, mes: string, id: string | null): string {
@@ -119,6 +124,8 @@ export function PostCalendar({
   aiPrice,
   defaultLanguage,
   profiles = [],
+  calendarView = "month",
+  focusDay,
 }: {
   initialSchedule: Agenda;
   canStore: boolean;
@@ -136,9 +143,12 @@ export function PostCalendar({
   aiPrice: number;
   defaultLanguage: WritingLanguage;
   profiles?: Array<{ id: string; name: string }>;
+  calendarView?: CalendarView;
+  focusDay?: string;
 }) {
   const router = useRouter();
   const t = useTranslations("app.calendario");
+  const tg = useTranslations("app.postagensGoogle");
   const locale = useLocale();
   const texts: PostTexts = {
     locale,
@@ -206,7 +216,7 @@ export function PostCalendar({
     setError(null);
     setNotice(null);
     setAiOpen(openAi);
-    window.history.pushState(null, "", hrefVista(proxima, mes, target?.id ?? null));
+    window.history.pushState(null, "", proxima === "calendario" && calendarView !== "month" ? calendarHref(calendarView, focusDay ?? defaultDay) : hrefVista(proxima, mes, target?.id ?? null));
     window.scrollTo({ top: 0 });
   }
 
@@ -247,13 +257,33 @@ export function PostCalendar({
     };
   }
 
+  function planMove(item: Post, plan: DropPlan) {
+    if (!canStore) return;
+    if (plan.kind === "move") {
+      if (applyCommand({ tipo: "mover", id: item.id, dia: plan.day })) setNotice(t("views.moved", { title: item.titulo, day: shortDay(plan.day, locale) }));
+      return;
+    }
+    const schedule = schedules[item.id];
+    setError(null);
+    setNotice(null);
+    start(async () => {
+      const result = await schedulePostAction({ id: item.id, day: plan.day, time: plan.time, timeZone: schedule?.timeZone });
+      if (!result.ok) {
+        setError(result.erro);
+        return;
+      }
+      setNotice(t("views.rescheduled", { title: item.titulo, day: shortDay(plan.day, locale), time: plan.time }));
+      router.refresh();
+    });
+  }
+
   function scheduleNow(time: string, timeZone: string, targets: PublishTarget[] = []) {
     if (!post || !canStore) return;
     const ownProfile = post.profileId ?? profiles[0]?.id ?? null;
     const many = targets.length > 1 || targets.some((target) => target.profileId !== ownProfile || target.title || target.text);
     let next = agenda;
     if (post.fase === "rascunho" && !sameFields(post, fields)) {
-      const edited = apply(agenda, { tipo: "editar", id: post.id, postType: fields.tipo, titulo: fields.titulo, texto: fields.texto, dia: fields.dia, cta: ctaFromFields(fields) });
+      const edited = apply(agenda, { tipo: "editar", id: post.id, postType: fields.tipo, titulo: fields.titulo, texto: fields.texto, dia: fields.dia, cta: ctaFromFields(fields), imageUrl: fields.imageUrl });
       if (!edited.ok) {
         setError(messageOf(edited.erro));
         return;
@@ -322,6 +352,7 @@ export function PostCalendar({
         texto: fields.texto,
         dia: fields.dia,
         cta,
+        ...(fields.imageUrl ? { imageUrl: fields.imageUrl } : {}),
       });
       if (!proxima) return;
       setPreferred(id);
@@ -336,10 +367,20 @@ export function PostCalendar({
       texto: fields.texto,
       dia: fields.dia,
       cta,
+      imageUrl: fields.imageUrl,
     });
   }
 
   const first = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)) - 1, 1));
+  const focus = focusDay ?? defaultDay;
+  const week = calendarView === "week" ? [shiftDay(focus, -new Date(`${focus}T00:00:00Z`).getUTCDay()), shiftDay(focus, 6 - new Date(`${focus}T00:00:00Z`).getUTCDay())] : null;
+  const periodTitle =
+    calendarView === "month"
+      ? new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(first)
+      : week
+        ? new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).formatRange(new Date(`${week[0]}T00:00:00Z`), new Date(`${week[1]}T00:00:00Z`))
+        : new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${focus}T00:00:00Z`));
+  const showsToday = calendarView === "month" ? mes === hoje.slice(0, 7) : calendarView === "week" ? Boolean(week && week[0] <= hoje && hoje <= week[1]) : focus === hoje;
   const writing = vista === "escrever";
 
   const trailing = grade ? (7 - ((grade.empty + grade.dias.length) % 7)) % 7 : 0;
@@ -389,23 +430,30 @@ export function PostCalendar({
 
       {!writing ? (
         <section className="oml-card ap-cal" aria-label={t("titleCalendar")}>
+          <nav className="oml-seg ap-views" aria-label={t("views.label")}>
+            {CALENDAR_VIEWS.map((view) => (
+              <Link key={view} href={calendarHref(view, view === "month" ? `${mes}-01` : focus)} scroll={false} aria-current={calendarView === view ? "page" : undefined}>
+                {t(`views.${view}`)}
+              </Link>
+            ))}
+          </nav>
           <div className="oml-row oml-sp">
             <div className="oml-row ap-cal-month">
-              <Link href={hrefVista("calendario", addMes(mes, -1), null)} className="oml-btn3 ap-arrow" aria-label={t("prevMonth")} scroll={false}>
+              <Link href={calendarView === "month" ? hrefVista("calendario", addMes(mes, -1), null) : calendarHref(calendarView, shiftDay(focus, calendarView === "week" ? -7 : -1))} className="oml-btn3 ap-arrow" aria-label={t(calendarView === "month" ? "prevMonth" : calendarView === "week" ? "views.prevWeek" : "views.prevDay")} scroll={false}>
                 <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
               </Link>
-              <h2 className="oml-h2">{new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long", year: "numeric" }).format(first)}</h2>
-              <Link href={hrefVista("calendario", addMes(mes, 1), null)} className="oml-btn3 ap-arrow" aria-label={t("nextMonth")} scroll={false}>
+              <h2 className="oml-h2">{periodTitle}</h2>
+              <Link href={calendarView === "month" ? hrefVista("calendario", addMes(mes, 1), null) : calendarHref(calendarView, shiftDay(focus, calendarView === "week" ? 7 : 1))} className="oml-btn3 ap-arrow" aria-label={t(calendarView === "month" ? "nextMonth" : calendarView === "week" ? "views.nextWeek" : "views.nextDay")} scroll={false}>
                 <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
               </Link>
-              {mes !== hoje.slice(0, 7) ? (
-                <Link href="/app/posts" className="oml-btn3 oml-sm" scroll={false}>
+              {!showsToday ? (
+                <Link href={calendarView === "month" ? "/app/posts" : calendarHref(calendarView, hoje)} className="oml-btn3 oml-sm" scroll={false}>
                   {t("today")}
                 </Link>
               ) : null}
             </div>
             <div className="oml-row ap-cal-legend">
-              <span>{t("postsThisMonth", { count: doMes.length })}</span>
+              {calendarView === "month" ? <span>{t("postsThisMonth", { count: doMes.length })}</span> : null}
               <ul className="oml-row" aria-label={t("legend")}>
                 {KINDS.map((kind) => (
                   <li key={kind} className="ap-type" data-type={POST_KIND_ATTR[kind]}>
@@ -415,6 +463,24 @@ export function PostCalendar({
               </ul>
             </div>
           </div>
+          {calendarView !== "month" ? (
+            <div className="ap-board-scroll">
+              <CalendarBoard
+                view={calendarView}
+                focusDay={focus}
+                today={hoje}
+                locale={locale}
+                posts={agenda.posts}
+                schedules={schedules}
+                statusFor={statusFor}
+                pieceName={pieceName}
+                texts={{ allDay: t("views.allDay"), dayLink: (label) => t("views.openDay", { day: label }), slot: (label) => t("views.slot", { slot: label }), empty: t("views.emptyDay") }}
+                onOpen={(id) => irPara("escrever", id)}
+                onPlan={planMove}
+              />
+            </div>
+          ) : null}
+          {calendarView === "month" ? (
           <div className="ap-cal-grid">
             {weekdays(locale).map((day) => (
               <span key={day} className="oml-s ap-cal-week">
@@ -454,7 +520,8 @@ export function PostCalendar({
               <div key={`fim-${index}`} className="ap-cal-blank" />
             ))}
           </div>
-          <p className="oml-s">{t("dragHint")}</p>
+          ) : null}
+          <p className="oml-s">{calendarView === "month" ? t("dragHint") : t("views.dragHint")}</p>
           <div className="oml-col ap-month-list">
             <h3 className="oml-h3">{t("monthList")}</h3>
             {doMes.length ? (
@@ -550,6 +617,26 @@ export function PostCalendar({
                   <input className="oml-in" type="url" inputMode="url" placeholder="https://" value={fields.ctaUrl} disabled={locked} onChange={(event) => setFields({ ...fields, ctaUrl: event.target.value })} required />
                 </label>
               ) : null}
+              <ImagePicker
+                value={fields.imageUrl}
+                profileId={post?.profileId ?? null}
+                disabled={locked || pending || !canStore}
+                texts={{
+                  label: t("image.label"),
+                  none: t("image.none"),
+                  upload: t("image.upload"),
+                  uploading: t("image.uploading"),
+                  pick: t("image.pick"),
+                  loading: t("image.loading"),
+                  remove: t("image.remove"),
+                  pickerLabel: t("image.pickerLabel"),
+                  noPhotos: t("image.noPhotos"),
+                  choose: (n) => t("image.choose", { n }),
+                  alt: t("image.alt"),
+                  error: (code) => (code === "desconectado" ? tg("connectLede") : code === "caiu" ? tg("dropped") : tg.has(`errors.${code}`) ? tg(`errors.${code}`) : tg("errors.indisponivel")),
+                }}
+                onChange={(imageUrl) => setFields((current) => ({ ...current, imageUrl }))}
+              />
               <label className="oml-lb">
                 {t("fieldPhone")}
                 <input
@@ -630,6 +717,10 @@ export function PostCalendar({
             <p className="oml-k">{t("preview")}</p>
             <article className="oml-card ap-preview-card">
               <span className="oml-s">{[business, texts.tipo[fields.tipo], fields.dia ? shortDay(fields.dia, locale) : null].filter(Boolean).join(" · ")}</span>
+              {fields.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="ap-preview-img" src={fields.imageUrl} alt="" referrerPolicy="no-referrer" />
+              ) : null}
               <span className="oml-h3">{fields.titulo || t("previewTitle")}</span>
               <p className="oml-p ap-preview-text">{fields.texto || t("previewText")}</p>
               {fields.ctaType !== "nenhum" ? <span className="ap-preview-cta">{texts.cta[fields.ctaType]}</span> : null}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { ProfileInsights, readMeta, InsightsPeriods } from "@/features/insights/profile-insights";
+import { ProfileInsights, readMeta, InsightsPeriods, periodLabel } from "@/features/insights/profile-insights";
 import { screenTitle } from "@/demo/health";
 import { readInsightsPeriod } from "@/platform/google-business/performance-api";
 import { insightsState } from "@/platform/google-business/performance";
@@ -28,7 +28,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
-        {state.tipo === "conectado" ? <InsightsPeriods atual={days} meta={meta} titulo={t("period")} rotulo={(n) => t("lastDays", { n })} /> : null}
+        {state.tipo === "conectado" ? <InsightsPeriods atual={days} meta={meta} titulo={t("period")} rotulo={(n) => periodLabel(t, readInsightsPeriod(n))} /> : null}
       </PageHeader>
       <ProfileInsights estado={state} meta={meta} />
     </div>

@@ -1,0 +1,16 @@
+.ch-balance {
+  align-self: flex-start;
+  min-width: 220px;
+}
+
+.ch-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.ch-actions {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

@@ -6,7 +6,8 @@ import { storedGridCenter } from "@/features/grid/grid-center";
 import { spacingKm, storedLevel, type Center, type PinOffset } from "@/features/grid/model";
 import { db } from "@/platform/db/db";
 
-import { decideRun, fairOrder, runKey, shapeFromRow, SOURCE_ERRORS, storedKeywords, type GridOutcome } from "./model";
+import { decideRun, fairOrder, OPEN_STATUSES, runKey, shapeFromRow, SOURCE_ERRORS, storedKeywords, type GridOutcome } from "./model";
+import { announceRunFinished } from "./run-finished";
 import { adoptLegacySchedules, openSlot, refreshSummary, type CampaignRow } from "./store";
 
 export type GridRunRequest = {
@@ -30,7 +31,10 @@ export type SchedulerDeps = {
   runGrid: (request: GridRunRequest) => Promise<GridOutcome>;
   alertBalance: (accountId: string, notice: BalanceNotice) => Promise<void>;
   alertDrop: (accountId: string, profileId: string, keyword: string, before: number, now: number) => Promise<void>;
+  runFinished?: (accountId: string, notice: RunFinishedNotice) => Promise<void>;
 };
+
+export type RunFinishedNotice = { campaignId: string; profileId: string; slotAt: Date };
 
 export type SchedulerOptions = { maxGrids: number; budgetMs: number; concurrency: number; campaignId?: string; dueLimit: number };
 
@@ -80,6 +84,9 @@ export function liveDeps(): SchedulerDeps {
     },
     async alertDrop(accountId, profileId, keyword, before, now) {
       await alertRankDrop(accountId, profileId, [{ keyword, before, now }]);
+    },
+    async runFinished(accountId, notice) {
+      await announceRunFinished(accountId, notice);
     },
   };
 }
@@ -230,6 +237,9 @@ export async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ o
   }
   if (decision.status === "done") await rankDrop(run, decision.gridReadingId, deps);
   await refreshSummary(campaign.id, run.slotAt);
+  if (deps.runFinished && decision.status !== "pending" && !(await db.gridCampaignRun.count({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: { in: [...OPEN_STATUSES] } } }))) {
+    await deps.runFinished(run.accountId, { campaignId: campaign.id, profileId: campaign.profileId, slotAt: run.slotAt }).catch((error: unknown) => logError("run finished", error));
+  }
   const source = !outcome.ok && SOURCE_ERRORS.has(outcome.codigo);
   return { outcome: decision.status, source };
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { PageHeader } from "@/ui/app/page-header";
 
@@ -58,9 +59,10 @@ export type DetailProps = {
   prices: EnablePrices;
   upgrade: number;
   now: Date;
+  edits?: ReactNode;
 };
 
-export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, prices, upgrade, now }: DetailProps) {
+export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, prices, upgrade, now, edits = null }: DetailProps) {
   const { summary, profile } = detail;
   const on = summary.status === "on";
   const paidUntil = summary.paidThrough && summary.paidThrough.getTime() > now.getTime() ? summary.paidThrough : null;
@@ -171,6 +173,7 @@ export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, p
           </ul>
         )}
       </section>
+      {edits}
     </div>
   );
 }

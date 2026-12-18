@@ -12,7 +12,9 @@ import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { PageHeader } from "@/ui/app/page-header";
 
+import { ProfileEditHistory } from "@/features/profile-edit/history";
 import "@/features/profile-protection/protection.css";
+import "@/features/profile-edit/profile-edit.css";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +55,7 @@ export default async function ProfileProtectionDetailPage({ params }: { params: 
       prices={{ base, auto, chargeBase: base, chargeAuto: auto, cap: AUTO_RESTORE_DAILY_CAP }}
       upgrade={row ? upgradeCost(true, row.periodCredits, row.periodItem) : 0}
       now={new Date()}
+      edits={<ProfileEditHistory accountId={scope.accountId} profileId={profileId} folded={false} />}
     />
   );
 }

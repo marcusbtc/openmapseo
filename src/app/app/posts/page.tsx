@@ -14,7 +14,9 @@ import { quote } from "@/features/gbp/prices";
 
 import { context } from "@/platform/app-context";
 import { PostCalendar } from "@/features/posts/calendar";
+import { readView } from "@/features/posts/calendar-views";
 import "@/ui/app/reviews-posts.css";
+import "@/features/posts/posts.css";
 import "@/features/posts/posts-page.css";
 import { clientGuard } from "@/features/team/guard";
 import { currentScope } from "@/features/team/scope";
@@ -25,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("posts")) } };
 }
 
-export default async function PostsPage({ searchParams }: { searchParams: Promise<{ mes?: string; ver?: string; id?: string }> }) {
+export default async function PostsPage({ searchParams }: { searchParams: Promise<{ mes?: string; ver?: string; id?: string; view?: string; day?: string }> }) {
   const lockout = await clientGuard();
   if (lockout) return lockout;
   const c = await context();
@@ -36,7 +38,9 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const today = todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE);
   const todayKey = dayOf(today);
   if (!todayKey) return null;
-  const mes = typeof sp.mes === "string" && gradeDoMes(sp.mes) ? sp.mes : today.slice(0, 7);
+  const calendarView = readView(sp.view);
+  const focusDay = typeof sp.day === "string" && dayOf(sp.day) ? sp.day : today;
+  const mes = calendarView !== "month" ? focusDay.slice(0, 7) : typeof sp.mes === "string" && gradeDoMes(sp.mes) ? sp.mes : today.slice(0, 7);
   const t = await getTranslations("app.calendario");
   const accountId = c.accountId;
   const scope = await currentScope();
@@ -76,6 +80,8 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
         aiPrice={quote(AI_DRAFT_ITEM)}
         defaultLanguage={businessLanguage(place, locale)}
         profiles={profiles.map((profile) => ({ id: profile.id, name: profile.name }))}
+        calendarView={calendarView}
+        focusDay={focusDay}
       />
     </div>
   );

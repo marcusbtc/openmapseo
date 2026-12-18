@@ -5,7 +5,9 @@ import { withConnection } from "@/features/connections/accounts";
 import { isOAuthEnabled } from "@/features/connections/oauth";
 import { ConnectionError, isTokenFailure } from "@/features/connections/types";
 
-import { performanceClient, PerformanceError, readInsights, type Insights, type InsightsPeriod } from "./performance-api";
+import { readInsightsWithHistory, type InsightsWithHistory } from "@/features/insights/history-store";
+
+import { performanceClient, PerformanceError, type InsightsPeriod } from "./performance-api";
 import type { GoogleErrorCode } from "./local-posts-api";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
@@ -13,7 +15,7 @@ const NETWORK = "GOOGLE_BUSINESS" as const;
 export type InsightsState =
   | { tipo: "desconectado"; oauth: boolean }
   | { tipo: "caiu"; oauth: boolean; local: string }
-  | { tipo: "conectado"; local: string; insights: Insights }
+  | { tipo: "conectado"; local: string; insights: InsightsWithHistory }
   | { tipo: "erro"; oauth: boolean; local: string; codigo: GoogleErrorCode };
 
 const dropped = (e: unknown) => isTokenFailure(e) || (e instanceof PerformanceError && e.code === "token");
@@ -24,7 +26,7 @@ export async function insightsState(accountId: string, days: InsightsPeriod): Pr
   if (!l) return { tipo: "desconectado", oauth };
   if (!l.validatedAt) return { tipo: "caiu", oauth, local: l.displayName };
   try {
-    const insights = await withConnection(accountId, NETWORK, (con) => readInsights(performanceClient({ token: con.token, local: con.externalAccountId }), days), dropped);
+    const insights = await withConnection(accountId, NETWORK, (con) => readInsightsWithHistory(accountId, con.externalAccountId, performanceClient({ token: con.token, local: con.externalAccountId }), days), dropped);
     return { tipo: "conectado", local: l.displayName, insights };
   } catch (e) {
     if (dropped(e) || (e instanceof ConnectionError && e.failure === "expiredToken")) return { tipo: "caiu", oauth, local: l.displayName };

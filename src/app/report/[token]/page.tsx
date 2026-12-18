@@ -97,7 +97,7 @@ function Kpi({ rotulo, valor, sufixo, nota, d, vazio }: { rotulo: string; valor:
 function Card({ s, children, skip = 0 }: { s: Section; children?: ReactNode; skip?: number }) {
   const empty = s.destaque === null && !s.semNumero;
   return (
-    <section className="rp-card" data-empty={empty ? "" : undefined} aria-labelledby={`rp-${s.id}`}>
+    <section className="rp-card" data-empty={empty ? "" : undefined} data-wide={s.id === "rankTracking" ? "" : undefined} aria-labelledby={`rp-${s.id}`}>
       <h2 id={`rp-${s.id}`} className="rp-h2">
         {s.titulo}
       </h2>
@@ -146,7 +146,7 @@ function Bar({ parts }: { parts: Array<{ rotulo: string; valor: number; classNam
   );
 }
 
-function sectionBody(s: Section, d: ReportData, num: (n: number, houses?: number) => string, t: Translate): ReactNode {
+function sectionBody(s: Section, d: ReportData, num: (n: number, houses?: number) => string, t: Translate, lang: ReportLanguage): ReactNode {
   if (s.id === "saude" && d.health) {
     return (
       <div className="rp-highlight-line">
@@ -172,6 +172,55 @@ function sectionBody(s: Section, d: ReportData, num: (n: number, houses?: number
           </li>
         ))}
       </ul>
+    );
+  }
+  if (s.id === "rankTracking" && d.rankTracking) {
+    return (
+      <>
+        <p className="rp-number">{s.destaque ?? "—"}</p>
+        <p className="rp-sub-num">{t("ui.rankAverage")}</p>
+        <ul className="rp-ranks">
+          {d.rankTracking.keywords.map((k) => {
+            const r = k.latest;
+            const p = k.previous;
+            return (
+              <li key={k.keyword} data-rank-keyword="">
+                <b className="rp-rank-word">{k.keyword}</b>
+                {r ? (
+                  <>
+                    <dl className="rp-rank-metrics">
+                      <div>
+                        <dt>{t("ui.arp")}</dt>
+                        <dd className="rp-mono">
+                          {r.arp === null ? "—" : num(r.arp, 1)} <Chip d={r.arp === null ? null : delta(r.arp, p?.arp, (n) => num(n, 1), true)} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t("ui.atrp")}</dt>
+                        <dd className="rp-mono">
+                          {num(r.atrp, 1)} <Chip d={delta(r.atrp, p?.atrp, (n) => num(n, 1), true)} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t("ui.solv")}</dt>
+                        <dd className="rp-mono">
+                          {num(r.solv)}% <Chip d={delta(r.solv, p?.solv, (n) => num(n))} />
+                        </dd>
+                      </div>
+                    </dl>
+                    <p className="rp-rank-note">
+                      {r.best === null ? t("rankPinsNone", { total: r.total, depth: r.depth }) : t("rankPins", { best: r.best, worst: r.worst ?? r.best, missing: r.missing, total: r.total, depth: r.depth })}{" "}
+                      {p ? t("ui.rankSince", { date: shortDate(p.readAt, lang) }) : t("rankNoPrevious")}
+                    </p>
+                  </>
+                ) : (
+                  <p className="rp-rank-note">{t("ui.rankNoRun")}</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </>
     );
   }
   if (s.id === "insights" && d.insights) {
@@ -348,8 +397,8 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
         <h2 className="rp-section-title">{t("ui.details")}</h2>
         <div className="rp-grid">
           {cards.map((s) => (
-            <Card key={s.id} s={s} skip={s.id === "insights" && d.insights ? 2 : 0}>
-              {sectionBody(s, d, num, t)}
+            <Card key={s.id} s={s} skip={s.id === "insights" && d.insights ? 2 : s.id === "rankTracking" ? Math.max(0, s.linhas.length - 1) : 0}>
+              {sectionBody(s, d, num, t, idioma)}
             </Card>
           ))}
         </div>

@@ -73,6 +73,9 @@ export default async function AlertsPage() {
       <Header titulo={t("title")} lede={emailOn ? t("lede") : t("ledeNoEmail")}>
         <ActionButton acao={checkNowAction} rotulo={t("checkNow")} busy={t("checking")} />
         <ActionButton acao={testAlertsAction} rotulo={t("sendTest")} busy={t("sending")} variant="text" />
+        <Link href="/app/alerts/webhooks" className="oml-btn3 oml-sm">
+          {t("webhooksLink")}
+        </Link>
       </Header>
 
       {notice ? (

@@ -1,4 +1,4 @@
-import type { DayHours, HoursBand, Review, Competitor, Listing, PlaceId, Post, Weekday } from "./types";
+import { isCid, type DayHours, type HoursBand, type Review, type Competitor, type Listing, type PlaceId, type Post, type Weekday } from "./types";
 
 type Obj = Record<string, unknown>;
 
@@ -46,21 +46,25 @@ function local(c: Coordinate | null, radius = 200) {
   return c ? { location_coordinate: coordinate(c, radius) } : { location_code: DEFAULT_LOCATION };
 }
 
-export function listingRequest(placeId: PlaceId, language: string): ApiRequest {
-  return { endpoint: ENDPOINTS_PRE.info, corpo: [{ keyword: `place_id:${placeId}`, language_code: language, location_code: DEFAULT_LOCATION }] };
+function keywordOf(id: string): string {
+  return isCid(id) ? `cid:${id}` : `place_id:${id}`;
 }
 
-export function reviewsRequest(placeId: PlaceId, c: Coordinate | null, language: string): ApiRequest {
+export function listingRequest(placeId: PlaceId, language: string): ApiRequest {
+  return { endpoint: ENDPOINTS_PRE.info, corpo: [{ keyword: keywordOf(placeId), language_code: language, location_code: DEFAULT_LOCATION }] };
+}
+
+export function reviewsRequest(placeId: string, c: Coordinate | null, language: string): ApiRequest {
   return {
     endpoint: ENDPOINTS_PRE.reviewsPost,
-    corpo: [{ place_id: placeId, ...local(c), language_code: language, depth: PRE_ANALYSIS_REVIEWS, sort_by: "newest", priority: 2 }],
+    corpo: [{ ...(isCid(placeId) ? { cid: placeId } : { place_id: placeId }), ...local(c), language_code: language, depth: PRE_ANALYSIS_REVIEWS, sort_by: "newest", priority: 2 }],
   };
 }
 
-export function postsRequest(placeId: PlaceId, c: Coordinate | null, language: string): ApiRequest {
+export function postsRequest(placeId: string, c: Coordinate | null, language: string): ApiRequest {
   return {
     endpoint: ENDPOINTS_PRE.updatesPost,
-    corpo: [{ keyword: `place_id:${placeId}`, ...local(c), language_code: language, depth: 10, priority: 2 }],
+    corpo: [{ keyword: keywordOf(placeId), ...local(c), language_code: language, depth: 10, priority: 2 }],
   };
 }
 
@@ -137,7 +141,8 @@ export function listingFromBody(body: unknown, request: PlaceId): ParsedListing 
   const name = str(item.title);
   if (!name) return null;
   const placeId = str(item.place_id);
-  if (placeId && placeId !== request) return null;
+  const cid = str(item.cid);
+  if (isCid(request) ? cid !== request : placeId && placeId !== request) return null;
   const rating = obj(item.rating);
   const lat = num(item.latitude);
   const lng = num(item.longitude);
@@ -146,7 +151,7 @@ export function listingFromBody(body: unknown, request: PlaceId): ParsedListing 
     .filter((s): s is string => s !== null);
   return {
     placeId,
-    cid: str(item.cid),
+    cid,
     coordinate: lat !== null && lng !== null ? { latitude: lat, longitude: lng } : null,
     ficha: {
       nome: name,

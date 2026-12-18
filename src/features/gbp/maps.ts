@@ -30,6 +30,13 @@ export function queryName(name: string, hint: MapsHint | null): string | null {
   return null;
 }
 
+function cidOfFeature(feature: string | null): string | null {
+  const second = feature?.match(/^0x[0-9a-f]{1,16}:(0x[0-9a-f]{1,16})$/i)?.[1];
+  if (!second) return null;
+  const cid = BigInt(second);
+  return cid > BigInt(0) ? cid.toString() : null;
+}
+
 export function readMapsLink(raw: string): MapsHint | null {
   let url: URL;
   try {
@@ -41,6 +48,8 @@ export function readMapsLink(raw: string): MapsHint | null {
   if (!hostMaps(url)) return null;
 
   const hint: MapsHint = { ...EMPTY_LIST };
+  const featureCid = cidOfFeature(url.searchParams.get("ftid") ?? decodeURIComponent(url.pathname).match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/i)?.[1] ?? null);
+  if (featureCid) hint.cid = featureCid;
   const cid = url.searchParams.get("cid");
   if (cid && /^[0-9]+$/.test(cid)) hint.cid = cid;
 

@@ -35,6 +35,8 @@ export const PRICE_NAMES = {
   dominioVisao: "domainOverview",
   dominioBacklinks: "domainBacklinks",
   posicaoOrganica: "rankingKeyword",
+  competitorReviewThemes: "competitorReviewThemes",
+  businessSearch: "businessSearch",
 } as const satisfies Record<PriceItem, string>;
 
 export type PriceName = (typeof PRICE_NAMES)[PriceItem];

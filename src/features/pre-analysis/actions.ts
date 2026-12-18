@@ -2,9 +2,10 @@
 
 import { hasPermission } from "@/features/team/scope";
 import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
+import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 import { preAnalysisCopy } from "@/features/pre-analysis/copy";
 import { searchLanguageOf } from "@/features/pre-analysis/dataforseo";
-import { readAccountPreAnalysis } from "@/features/pre-analysis/store";
+import { readAccountPreAnalysis, resolvePlace, searchAccountBusinesses } from "@/features/pre-analysis/store";
 import type { LivePreAnalysisCode } from "@/features/pre-analysis/real";
 import type { GenerationResult } from "@/features/pre-analysis/view";
 import { documentBrand } from "@/features/reports/brand";
@@ -20,15 +21,29 @@ const ERROR_KEYS: Record<LivePreAnalysisCode, string> = {
   demorou: "errors.slow",
 };
 
+const PLACE_ERRORS = { invalid: "errors.placeId", unresolved: "errors.shortLink", no_id: "errors.noId" } as const;
+
 function pdfBase64(pdf: Uint8Array): string {
   return Buffer.from(pdf).toString("base64");
+}
+
+function fieldsOf(raw: unknown): Record<string, unknown> {
+  return raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+}
+
+function placeText(fields: Record<string, unknown>): string {
+  const value = typeof fields.place === "string" ? fields.place : typeof fields.placeId === "string" ? fields.placeId : "";
+  return value.slice(0, 2000);
 }
 
 export async function generatePreAnalysis(raw: unknown, key: unknown): Promise<GenerationResult> {
   const user = await requireUser();
   const copy = preAnalysisCopy(await currentLanguage());
   const { t } = copy;
-  const read = pedidoDe(raw);
+  const fields = fieldsOf(raw);
+  const place = await resolvePlace(placeText(fields));
+  if (!place.ok) return { ok: false, mensagem: t(PLACE_ERRORS[place.code]) };
+  const read = pedidoDe({ placeId: place.id, profundidade: fields.profundidade, esconderPendencias: fields.esconderPendencias });
   if (!read.ok) return { ok: false, mensagem: t("errors.placeId") };
   if (!(await hasPermission("escrever"))) return { ok: false, mensagem: t("errors.role") };
   if (typeof key !== "string") return { ok: false, mensagem: t(ERROR_KEYS.invalido) };
@@ -39,4 +54,20 @@ export async function generatePreAnalysis(raw: unknown, key: unknown): Promise<G
   }
   const generated = gerarDeLeituras(read.pedido, r.readings, await documentBrand(user.accountId, copy.locale), copy);
   return { ok: true, vista: generated.vista, pdfBase64: pdfBase64(generated.pdf) };
+}
+
+export type BusinessSearchAnswer = { ok: true; matches: BusinessMatch[]; charged: number } | { ok: false; mensagem: string };
+
+const SEARCH_ERRORS = { invalid: "search.errors.invalid", no_access: "errors.noAccess", api: "errors.api" } as const;
+
+export async function searchPreAnalysisBusinesses(raw: unknown, key: unknown): Promise<BusinessSearchAnswer> {
+  const user = await requireUser();
+  const { t } = preAnalysisCopy(await currentLanguage());
+  if (!(await hasPermission("escrever"))) return { ok: false, mensagem: t("errors.role") };
+  const fields = fieldsOf(raw);
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const found = await searchAccountBusinesses(user.accountId, { name: text(fields.name), city: text(fields.city), country: text(fields.country) }, text(key));
+  if (found.ok) return found;
+  if (found.code === "balance") return { ok: false, mensagem: t("search.errors.balance", { price: found.price, balance: found.balance }) };
+  return { ok: false, mensagem: t(SEARCH_ERRORS[found.code]) };
 }

@@ -3,6 +3,28 @@
   max-width: 100%;
 }
 
+.auto {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.autoText {
+  flex: 1 1 280px;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.autoForm {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
 .filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

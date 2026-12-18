@@ -75,9 +75,10 @@ export default async function PurchasePage({ searchParams }: { searchParams: Pro
         notice={offersNotice(query, translate, offer, locale, Boolean(plan))}
         plan={plan}
         payAction={payAction}
+        history={manages}
       />
     );
   }
   const refreshHref = `/app/purchase?${purchaseReturnQuery(sessionId ?? "", startedAt)}`;
-  return <PurchaseScreen view={view} t={translate} refreshHref={refreshHref} firstRun={profiles === 0} discountNote={discountNote} plan={plan} />;
+  return <PurchaseScreen view={view} t={translate} refreshHref={refreshHref} firstRun={profiles === 0} discountNote={discountNote} plan={plan} history={manages} />;
 }

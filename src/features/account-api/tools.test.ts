@@ -95,7 +95,7 @@ const inputFields = (action: Action) => Object.keys((inputJsonSchema(action) as 
 describe("account action prices in descriptions", () => {
   it("every fixed price written in a description is the regular price of what the action charges", async () => {
     const { regularPrice } = await import("@/features/gbp/prices");
-    const charged = { run_health: "saude", run_competitors: "concorrentes", run_citations: "citacoes", run_lead_search: "leads", run_rankings: "posicaoOrganica", run_keyword_gap: "lacunaPalavras", write_post_draft: "rascunhoIaNossa", fill_post_month: "rascunhoIaNossa", draft_review_reply: "rascunhoIaNossa", draft_review_replies_bulk: "rascunhoIaNossa", run_ai_overview: "visaoIaBusca" } as const;
+    const charged = { run_health: "saude", run_competitors: "concorrentes", run_citations: "citacoes", run_lead_search: "leads", run_rankings: "posicaoOrganica", run_keyword_gap: "lacunaPalavras", write_post_draft: "rascunhoIaNossa", fill_post_month: "rascunhoIaNossa", draft_review_reply: "rascunhoIaNossa", draft_review_replies_bulk: "rascunhoIaNossa", run_ai_overview: "visaoIaBusca", run_review_themes: "rascunhoIaNossa", run_competitor_review_themes: "competitorReviewThemes" } as const;
     for (const [name, item] of Object.entries(charged)) {
       const description = actionByName(name)!.description;
       const written = [...description.matchAll(/Costs (\d+) credit/g)].map((match) => Number(match[1]));
@@ -159,7 +159,8 @@ describe("account action input rules", () => {
   it("every action that spends credits or creates something takes idempotency_key, and no other does", () => {
     const creates = [
       "create_checkout", "create_post_draft", "save_product", "save_service", "build_report", "publish_google_post", "set_tracking_schedule", "run_lead_search", "create_grid_link",
-      "connect_profile", "save_google_listing", "send_google_services", "upload_post_photo", "build_all_reports", "invite_team_member",
+      "connect_profile", "save_google_listing", "send_google_services", "upload_post_photo", "build_all_reports", "invite_team_member", "update_profile_fields",
+      "create_client",
     ];
     for (const action of ACCOUNT_ACTIONS) {
       const spends = /\bcosts? \d+ credits?\b|\(\d+ credits?\b/i.test(action.description);
@@ -178,6 +179,10 @@ describe("account action input rules", () => {
       "get_google_listing", "get_profile_insights", "list_google_posts", "publish_google_post", "sync_reviews", "publish_review_reply",
       "save_google_listing", "import_google_services", "preview_google_services", "send_google_services", "get_report_schedule", "save_report_schedule",
       "list_campaigns", "create_campaign", "update_campaign", "list_reviews", "draft_review_replies_bulk", "enable_protection", "disable_protection", "list_profile_changes",
+      "list_profile_photos", "get_review_themes", "run_review_themes", "run_competitor_review_themes",
+      "get_insights_history", "list_ai_visibility_schedules", "save_ai_visibility_schedule", "pause_ai_visibility_schedule", "resume_ai_visibility_schedule",
+      "run_ai_visibility_schedule_now", "delete_ai_visibility_schedule",
+      "update_profile_fields", "list_profile_edits", "search_google_categories",
     ];
     assert.deepEqual(ACCOUNT_ACTIONS.filter((action) => inputFields(action).includes("profile_id")).map((action) => action.name).sort(), [...perProfile].sort());
     for (const action of ACCOUNT_ACTIONS) assert.doesNotMatch(action.description, /main profile/, action.name);
@@ -378,11 +383,11 @@ describe("account action input messages", () => {
   it("get_profile_insights lists the accepted periods as an enum and refuses others in words", () => {
     const action = actionByName("get_profile_insights")!;
     const days = (inputJsonSchema(action) as { properties: { days: { enum?: number[]; description?: string; default?: number } } }).properties.days;
-    assert.deepEqual(days.enum, [30, 90, 180]);
+    assert.deepEqual(days.enum, [30, 90, 180, 365, 545]);
     assert.equal(days.default, 30);
-    assert.match(String(days.description), /Only 30, 90 or 180 is accepted/);
-    assert.equal(parseInput(action, { days: "90" }).days, 90);
-    assert.equal(messageOf("get_profile_insights", { days: 7 }), "days must be 30, 90 or 180.");
+    assert.match(String(days.description), /Only 30, 90, 180, 365 or 545 is accepted/);
+    assert.equal(parseInput(action, { days: "545" }).days, 545);
+    assert.equal(messageOf("get_profile_insights", { days: 7 }), "days must be 30, 90, 180, 365 or 545.");
   });
 });
 
