@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { listPrice, regularPrice } from "@/features/gbp/prices";
 import { AUTO_RESTORE_DAILY_CAP, CHANGE_SOURCES, CHANGE_STATUSES, PERIOD_DAYS } from "@/features/profile-protection/model";
-import { disableProtection, enableProtection, keepChange, listChanges, protectionOverview, restoreChange, type ChangeView, type EnableResult } from "@/features/profile-protection/service";
+import { checkProtectionNow, disableProtection, enableProtection, keepChange, listChanges, protectionOverview, restoreChange, type ChangeView, type EnableResult } from "@/features/profile-protection/service";
 import { can, sees } from "@/features/team/roles";
 import { PROTECTED_FIELDS, displayLines } from "@/platform/google-business/location-fields";
 import { prisma } from "@/platform/db/prisma";
@@ -254,4 +254,55 @@ const restoreProfileChange = defineAction({
   },
 });
 
-export const PROTECTION_ACTIONS: AccountAction[] = [listProtection, enableProtectionAction, disableProtectionAction, listProfileChanges, keepProfileChange, restoreProfileChange];
+async function requireCheckManager(context: AccountContext): Promise<string[] | null> {
+  if (!context.key.createdById) return null;
+  const owner = await keyOwner(context);
+  if (!owner || !can(owner.role, "gerirConta")) throw new AccountApiError(403, "manager_only", "Only an account owner or manager may check profile protection now. Use a key that an owner or manager created in the app.");
+  return owner.profiles;
+}
+
+const CHECK_REFUSALS: Record<string, AccountApiError> = {
+  off: new AccountApiError(409, "protection_off", "Protection is not on for this profile. enable_protection turns it on."),
+  no_profile: new AccountApiError(404, "no_profile", "Protection was never turned on for this profile. list_protection has the ids."),
+  wait: new AccountApiError(429, "too_soon", "This profile was checked less than a minute ago. Try again shortly.", 60),
+};
+
+const checkProtectionAction = defineAction({
+  name: "check_protection",
+  description: `Check protected profiles against Google now instead of waiting for the hourly check, as Check now in the app. Send profile_id for one profile, or leave it out for every protected profile the key can see. Differences found wait in list_profile_changes, or are restored when auto_restore is on. Free, except that a profile whose paid ${PERIOD_DAYS}-day period ended renews at its monthly price, as in the hourly check. Once a minute per profile.`,
+  scope: "write",
+  method: "POST",
+  path: "/protection/check",
+  input: z.object({ profile_id: profileIdField.describe("Only this profile. Omit to check every protected profile.") }),
+  output: z.object({
+    checked: z.number().describe("Profiles read from Google."),
+    changes: z.number().describe("New differences found."),
+    creditsCharged: z.number().describe("Monthly renewals charged by this check."),
+    errors: z.array(z.object({ profileId: z.string(), code: z.string() })).describe("Profiles that could not be checked, with the reason code."),
+  }),
+  async run(context, args) {
+    const visible = await requireCheckManager(context);
+    const one = typeof args.profile_id === "string" ? args.profile_id : null;
+    if (one && !sees(visible, one)) throw new AccountApiError(403, "forbidden", "The person who created this key may not see this profile.");
+    const ids = one ? [one] : (await prisma.profileProtection.findMany({ where: { accountId: context.accountId, status: "on" }, select: { profileId: true } })).map((row) => row.profileId).filter((id) => sees(visible, id));
+    const total = { checked: 0, changes: 0, creditsCharged: 0, errors: [] as Array<{ profileId: string; code: string }> };
+    for (const profileId of ids) {
+      const r = await checkProtectionNow(context.accountId, profileId);
+      if (!r.ok) {
+        if (one) throw CHECK_REFUSALS[r.code]!;
+        total.errors.push({ profileId, code: r.code });
+        continue;
+      }
+      total.creditsCharged += r.summary.charged;
+      if (r.summary.error) {
+        total.errors.push({ profileId, code: r.summary.error });
+        continue;
+      }
+      total.checked += 1;
+      total.changes += r.summary.changes;
+    }
+    return total;
+  },
+});
+
+export const PROTECTION_ACTIONS: AccountAction[] = [listProtection, enableProtectionAction, disableProtectionAction, checkProtectionAction, listProfileChanges, keepProfileChange, restoreProfileChange];

@@ -30,6 +30,7 @@ import { calendarHref, CALENDAR_VIEWS, shiftDay, type CalendarView, type DropPla
 import { ImagePicker } from "./image-picker";
 import type { AiPost, WritingLanguage } from "./ai-writer";
 import { FillMonth } from "./fill-month";
+import { composeImagePrompt, imageSubject, type ImagePromptParts } from "./image-prompt";
 import { statusOf, type PostStatus, type Publication, type ScheduleView } from "./schedule-rules";
 import { SchedulePanel, type PublishTarget } from "./schedule-panel";
 import { StatusChip, StatusIcon } from "./status-chip";
@@ -122,6 +123,7 @@ export function PostCalendar({
   canSchedule,
   aiOn,
   aiPrice,
+  imageAi = null,
   defaultLanguage,
   profiles = [],
   calendarView = "month",
@@ -141,6 +143,7 @@ export function PostCalendar({
   canSchedule: boolean;
   aiOn: boolean;
   aiPrice: number;
+  imageAi?: { price: number; parts: ImagePromptParts } | null;
   defaultLanguage: WritingLanguage;
   profiles?: Array<{ id: string; name: string }>;
   calendarView?: CalendarView;
@@ -426,7 +429,7 @@ export function PostCalendar({
           </button>
         </div>
       ) : null}
-      {!writing && canStore ? <FillMonth aiOn={aiOn} price={aiPrice} defaultLanguage={defaultLanguage} timeZone={savedZone ?? "UTC"} /> : null}
+      {!writing && canStore ? <FillMonth aiOn={aiOn} price={aiPrice} imagePrice={imageAi?.price ?? null} defaultLanguage={defaultLanguage} timeZone={savedZone ?? "UTC"} /> : null}
 
       {!writing ? (
         <section className="oml-card ap-cal" aria-label={t("titleCalendar")}>
@@ -635,6 +638,7 @@ export function PostCalendar({
                   alt: t("image.alt"),
                   error: (code) => (code === "desconectado" ? tg("connectLede") : code === "caiu" ? tg("dropped") : tg.has(`errors.${code}`) ? tg(`errors.${code}`) : tg("errors.indisponivel")),
                 }}
+                ai={imageAi ? { price: imageAi.price, label: t("aiImage.open"), promptOf: () => composeImagePrompt(imageAi.parts, imageSubject(fields.titulo, fields.texto)) } : null}
                 onChange={(imageUrl) => setFields((current) => ({ ...current, imageUrl }))}
               />
               <label className="oml-lb">

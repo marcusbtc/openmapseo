@@ -5,8 +5,8 @@ import { z } from "zod";
 import { accountReviewsContext, readAccount } from "@/features/reviews/account";
 import { approveMany, APPROVE_MAX, PUBLISH_PER_RUN } from "@/features/reviews/bulk-publish";
 import { BULK_DRAFT_ITEM, BULK_DRAFT_MAX, bulkDraftCost, draftMany } from "@/features/reviews/bulk-drafts";
-import { dayAfter, dayStart, EMPTY_FILTER, type InboxRow, type InboxState } from "@/features/reviews/inbox";
-import { draftableNames, inboxProfiles, listInbox, neverFetched } from "@/features/reviews/inbox-store";
+import { dayAfter, dayStart, EMPTY_FILTER, locationsOf, type InboxRow, type InboxState } from "@/features/reviews/inbox";
+import { discardDrafts, draftableNames, inboxProfiles, listInbox, neverFetched } from "@/features/reviews/inbox-store";
 import { syncInbox } from "@/features/reviews/inbox-sync";
 import { readAutoSync, saveAutoSync } from "@/features/reviews/auto-sync";
 import { AUTO_SYNC_FREQUENCIES } from "@/features/reviews/auto-sync-model";
@@ -381,4 +381,20 @@ const approveReviewRepliesBulk = defineAction({
   },
 });
 
-export const REVIEW_ACTIONS: AccountAction[] = [listReviews, getReview, syncReviews, getReviewAutoSync, setReviewAutoSync, draftReviewReply, approveReviewReply, rejectReviewReply, publishReviewReply, draftReviewRepliesBulk, approveReviewRepliesBulk];
+const discardReviewRepliesBulk = defineAction({
+  name: "discard_review_replies_bulk",
+  description: `Discard reply drafts of the all-profiles list that wait for approval, were approved but not sent yet, or failed, as Discard selected in the app. The reviews go back to no_draft and nothing is sent to Google. Replies already published are left alone. At most ${APPROVE_MAX} per call. Free.`,
+  scope: "write",
+  method: "POST",
+  path: "/reviews/discard-bulk",
+  input: z.object({ ids: z.array(reviewId).min(1).max(APPROVE_MAX).describe("Review ids from list_reviews with all_profiles.") }),
+  output: z.object({ discarded: z.number().describe("Drafts discarded. Ids that had no draft to discard are not counted.") }),
+  async run(context, args) {
+    await requireKeyWriter(context);
+    const profiles = await keyProfiles(context, undefined);
+    const discarded = await discardDrafts(context.accountId, args.ids as string[], locationsOf(profiles, { profileId: null }));
+    return { discarded };
+  },
+});
+
+export const REVIEW_ACTIONS: AccountAction[] = [listReviews, getReview, syncReviews, getReviewAutoSync, setReviewAutoSync, draftReviewReply, approveReviewReply, rejectReviewReply, publishReviewReply, draftReviewRepliesBulk, approveReviewRepliesBulk, discardReviewRepliesBulk];

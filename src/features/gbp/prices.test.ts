@@ -57,6 +57,12 @@ describe("current prices", () => {
   it("prices the business search that finds a business by name and city at 1 credit", () => {
     assert.equal(CURRENT_PRICE.businessSearch, 1);
   });
+
+  it("prices one AI post image at 11 credits, listed last so the older items keep their order", () => {
+    assert.equal(CURRENT_PRICE.postImage, 11);
+    assert.equal(PRICE_ITEMS.at(-1), "postImage");
+    assert.equal(unitsPerPrice("postImage"), 1);
+  });
 });
 
 function withEnv<T>(values: Record<string, string | undefined>, run: () => T): T {

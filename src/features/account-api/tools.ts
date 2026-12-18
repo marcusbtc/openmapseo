@@ -8,6 +8,7 @@ import { prisma } from "@/platform/db/prisma";
 import { defineAction, type AccountAction, type AccountContext } from "./action";
 import { AccountApiError } from "./failures";
 import { inputErrorMessage } from "./input-errors";
+import { ACCOUNT_SELF_ACTIONS } from "./account-tools";
 import { AI_SCHEDULE_ACTIONS } from "./ai-schedule-tools";
 import { ANALYSIS_ACTIONS } from "./analysis-tools";
 import { CAMPAIGN_ACTIONS } from "./campaign-tools";
@@ -30,6 +31,7 @@ import { SETUP_ACTIONS } from "./setup-tools";
 import { TEAM_ACTIONS } from "./team-tools";
 import { ACCOUNT_SCOPES, scopesOf } from "./scopes";
 import { GOOGLE_CONNECT_ACTIONS } from "./google-connect-tools";
+import { GRID_CENTER_ACTIONS } from "./grid-center-tools";
 import { THEME_ACTIONS } from "./theme-tools";
 import { WEBHOOK_ACTIONS } from "./webhook-tools";
 
@@ -115,6 +117,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...PROFILE_ACTIONS,
   ...INSIGHTS_ACTIONS,
   ...RUN_ACTIONS,
+  ...GRID_CENTER_ACTIONS,
   ...CAMPAIGN_ACTIONS,
   ...SEARCH_ACTIONS,
   ...AI_SCHEDULE_ACTIONS,
@@ -134,6 +137,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...CONNECTION_ACTIONS,
   ...TEAM_ACTIONS,
   ...WEBHOOK_ACTIONS,
+  ...ACCOUNT_SELF_ACTIONS,
 ];
 
 export function actionByName(name: string): AccountAction | undefined {
@@ -175,8 +179,24 @@ export function parseInput(action: AccountAction, raw: unknown): Record<string, 
   throw new AccountApiError(400, "invalid_params", inputErrorMessage(issue, raw ?? {}));
 }
 
+function sameSchema(items: unknown[]): boolean {
+  return items.every((item) => JSON.stringify(item) === JSON.stringify(items[0]));
+}
+
+function portableTuples(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(portableTuples);
+  if (!node || typeof node !== "object") return node;
+  const { prefixItems, items, ...rest } = node as Record<string, unknown>;
+  const portable = Object.fromEntries(Object.entries(rest).map(([key, value]) => [key, portableTuples(value)]));
+  if (!Array.isArray(prefixItems)) return items === undefined ? portable : { ...portable, items: portableTuples(items) };
+  const tuple = prefixItems.map(portableTuples);
+  const closed = items === false || items === undefined;
+  const members = closed ? tuple : [...tuple, portableTuples(items)];
+  return { ...portable, items: sameSchema(members) ? members[0] : { anyOf: members }, minItems: tuple.length, ...(closed ? { maxItems: tuple.length } : {}) };
+}
+
 function jsonSchema(schema: z.ZodType, io: "input" | "output"): Record<string, unknown> {
-  const converted = z.toJSONSchema(schema, { io }) as Record<string, unknown>;
+  const converted = portableTuples(z.toJSONSchema(schema, { io })) as Record<string, unknown>;
   delete converted.$schema;
   return converted;
 }

@@ -120,11 +120,12 @@ Outside `tools/call`, MCP uses JSON-RPC errors: `-32602` for an unknown tool, `-
 
 ## App only
 
-These stay in the app on purpose, because they need a person in a browser or concern one person rather than the account:
+Every function of the app has an action, except these, which need a person in a browser on purpose. A test fails when a new server action has no action and is not on this list.
 
-- Connecting Google Business (the Google sign-in).
-- Creating an API key. A key can list keys and revoke one, including itself.
-- A person's own name, email, password and preferences.
+- Signing in with Google and signing out. connect_google_business returns the link for the Google Business connection itself.
+- Creating an API key, so a leaked key cannot make more. A key can list keys and revoke one, including itself.
+- Approving or declining an agent that signs in (OAuth consent). list_connected_agents and revoke_connected_agent manage the agents already approved.
+- A person's email address, password and photo. get_my_profile and update_my_profile cover the name, the WhatsApp number and email alerts.
 - Deleting the account.
 - Switching to another client account. A key reaches one account.
 - Server administrator settings.
@@ -141,7 +142,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-167 actions.
+178 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -179,6 +180,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`list_lead_searches`](#list_lead_searches) | `read` | GET | `/lead-searches` |
 | [`get_lead_search`](#get_lead_search) | `read` | GET | `/lead-searches/{id}` |
 | [`run_lead_search`](#run_lead_search) | `run` | POST | `/lead-searches` |
+| [`find_grid_center`](#find_grid_center) | `read` | GET | `/grid-center` |
 | [`list_campaigns`](#list_campaigns) | `read` | GET | `/campaigns` |
 | [`create_campaign`](#create_campaign) | `run` | POST | `/campaigns` |
 | [`update_campaign`](#update_campaign) | `run` | POST | `/campaigns/{id}` |
@@ -220,6 +222,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`publish_review_reply`](#publish_review_reply) | `run` | POST | `/reviews/publish` |
 | [`draft_review_replies_bulk`](#draft_review_replies_bulk) | `run` | POST | `/reviews/draft-bulk` |
 | [`approve_review_replies_bulk`](#approve_review_replies_bulk) | `run` | POST | `/reviews/approve-bulk` |
+| [`discard_review_replies_bulk`](#discard_review_replies_bulk) | `write` | POST | `/reviews/discard-bulk` |
 | [`get_review_themes`](#get_review_themes) | `read` | GET | `/review-themes` |
 | [`run_review_themes`](#run_review_themes) | `run` | POST | `/review-themes` |
 | [`run_competitor_review_themes`](#run_competitor_review_themes) | `run` | POST | `/review-themes/competitors` |
@@ -228,6 +231,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`create_post_draft`](#create_post_draft) | `write` | POST | `/posts` |
 | [`write_post_draft`](#write_post_draft) | `run` | POST | `/posts/write` |
 | [`fill_post_month`](#fill_post_month) | `run` | POST | `/posts/fill-month` |
+| [`generate_post_image`](#generate_post_image) | `run` | POST | `/posts/images` |
 | [`update_post_draft`](#update_post_draft) | `write` | POST | `/posts/{id}` |
 | [`schedule_post`](#schedule_post) | `run` | POST | `/posts/{id}/schedule` |
 | [`cancel_scheduled_post`](#cancel_scheduled_post) | `write` | POST | `/posts/{id}/cancel-schedule` |
@@ -277,6 +281,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`list_protection`](#list_protection) | `read` | GET | `/protection` |
 | [`enable_protection`](#enable_protection) | `run` | POST | `/protection/enable` |
 | [`disable_protection`](#disable_protection) | `write` | POST | `/protection/disable` |
+| [`check_protection`](#check_protection) | `write` | POST | `/protection/check` |
 | [`list_profile_changes`](#list_profile_changes) | `read` | GET | `/protection/changes` |
 | [`keep_profile_change`](#keep_profile_change) | `write` | POST | `/protection/changes/{change_id}/keep` |
 | [`restore_profile_change`](#restore_profile_change) | `write` | POST | `/protection/changes/{change_id}/restore` |
@@ -312,6 +317,13 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`rotate_webhook_secret`](#rotate_webhook_secret) | `write` | POST | `/webhooks/{id}/secret` |
 | [`test_webhook`](#test_webhook) | `write` | POST | `/webhooks/{id}/test` |
 | [`list_webhook_deliveries`](#list_webhook_deliveries) | `read` | GET | `/webhooks/{id}/deliveries` |
+| [`get_my_profile`](#get_my_profile) | `read` | GET | `/me` |
+| [`update_my_profile`](#update_my_profile) | `write` | POST | `/me` |
+| [`list_connected_agents`](#list_connected_agents) | `read` | GET | `/agents` |
+| [`revoke_connected_agent`](#revoke_connected_agent) | `write` | POST | `/agents/{id}/revoke` |
+| [`connect_google_with_token`](#connect_google_with_token) | `write` | POST | `/connections/google/token` |
+| [`get_billing_portal_link`](#get_billing_portal_link) | `billing` | POST | `/subscription/portal` |
+| [`export_credit_movements_csv`](#export_credit_movements_csv) | `read` | GET | `/credit-movements/csv` |
 
 ### `get_account`
 
@@ -947,6 +959,7 @@ Returns:
 | `prices.rankingKeyword` | number |  |
 | `prices.competitorReviewThemes` | number |  |
 | `prices.businessSearch` | number |  |
+| `prices.postImage` | number |  |
 | `regularPrices` | object | Credits per unit of every priced item without a discount. Equal to prices when no discount is running. |
 | `regularPrices.connectProfile` | number |  |
 | `regularPrices.health` | number |  |
@@ -982,6 +995,7 @@ Returns:
 | `regularPrices.rankingKeyword` | number |  |
 | `regularPrices.competitorReviewThemes` | number |  |
 | `regularPrices.businessSearch` | number |  |
+| `regularPrices.postImage` | number |  |
 | `discount` | object \| null | null when no discount is running. |
 | `discount.percent` | number | Percent taken off the credits of every paid read. |
 | `discount.until` | string | Last day of the discount as YYYY-MM-DD. |
@@ -1020,6 +1034,7 @@ Returns:
 | `priceUnits.rankingKeyword` | number |  |
 | `priceUnits.competitorReviewThemes` | number |  |
 | `priceUnits.businessSearch` | number |  |
+| `priceUnits.postImage` | number |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credits"
@@ -1764,6 +1779,39 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"term":"dentist","city":"Austin","country":"US"}' "https://openmapseo.com/api/account/v1/lead-searches"
+```
+
+### `find_grid_center`
+
+Where a rank grid centres, as the map in the grid and campaign screens shows it. Without address: the business position of the profile, the default centre of run_grid and create_campaign. With address: its coordinates, to pass as center to run_grid or create_campaign, and whether it is within the 50 km a grid centre may move from the business. Free.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/grid-center`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `address` | string | no | Street address, neighbourhood or place to centre on. Omit for the business itself. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object \| null | The profile the answer is about. null when the account has no profile. |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `center` | object |  |
+| `center.latitude` | number |  |
+| `center.longitude` | number |  |
+| `source` | exact \| address \| city \| search | exact: Google's pin of the business. address: its street address. city: the centre of its city, when nothing better was found. search: the address sent. |
+| `address` | string \| null | The business address, or the address sent. |
+| `distanceKm` | number \| null | Distance from the business. null when the business has no position. |
+| `withinReach` | boolean | true when the centre may be used: within 50 km of the business. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/grid-center"
 ```
 
 ### `list_campaigns`
@@ -3558,6 +3606,29 @@ Returns:
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"items":["example"],"confirm":true}' "https://openmapseo.com/api/account/v1/reviews/approve-bulk"
 ```
 
+### `discard_review_replies_bulk`
+
+Discard reply drafts of the all-profiles list that wait for approval, were approved but not sent yet, or failed, as Discard selected in the app. The reviews go back to no_draft and nothing is sent to Google. Replies already published are left alone. At most 50 per call. Free.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/reviews/discard-bulk`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `ids` | string[] | yes | Review ids from list_reviews with all_profiles. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `discarded` | number | Drafts discarded. Ids that had no draft to discard are not counted. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"ids":["example"]}' "https://openmapseo.com/api/account/v1/reviews/discard-bulk"
+```
+
 ### `get_review_themes`
 
 The latest review themes of a profile and of the competitors it was compared with: for each theme, how many reviews mention it and the positive and negative share. Analyses still reading move forward on this call. Also returns what run_review_themes would cost now. Free.
@@ -3866,7 +3937,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `write_post_draft`
 
-Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs 1 credit (reviewDraft in get_credits). These are regular prices; a launch discount may lower them, and get_credits has the price in force. A refused or failed draft is not charged. Nothing is sent to Google.
+Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs 1 credit (reviewDraft in get_credits). with_image also generates an image for the draft, 11 credits more (postImage in get_credits), charged only when the image is made. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A refused or failed draft is not charged. Nothing is sent to Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/write`
@@ -3881,6 +3952,7 @@ Input:
 | `language` | en \| pt-BR \| es | no | Language the AI writes in. Default "en". |
 | `tone` | plain \| friendly \| professional | no | Tone of the text. Default "friendly". |
 | `day` | string | no | Calendar day for the draft, YYYY-MM-DD. Omit for tomorrow. |
+| `with_image` | boolean \| true \| false | no | true to also generate an AI image for the draft, in the draft's language. Needs GEMINI_API_KEY on the server. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -3913,7 +3985,8 @@ Returns:
 | `post.schedule.error` | object \| null |  |
 | `post.schedule.error.code` | string |  |
 | `post.schedule.error.text` | string \| null | Google's own message, when Google sent one. |
-| `creditsCharged` | number |  |
+| `creditsCharged` | number | Credits for the draft plus the image, when one was made. |
+| `imageError` | string \| null | Why with_image made no image, as an error code such as image_blocked; the draft is kept and the image is not charged. null when no image was asked or it was made. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"topic":"example"}' "https://openmapseo.com/api/account/v1/posts/write"
@@ -3921,7 +3994,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `fill_post_month`
 
-Write 1 to 8 post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs 1 credit per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Nothing is sent to Google.
+Write 1 to 8 post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs 1 credit per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, 11 credits more per image (postImage in get_credits); images that fail are not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Nothing is sent to Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/fill-month`
@@ -3938,6 +4011,7 @@ Input:
 | `language` | en \| pt-BR \| es | no | Language the AI writes in. Default "en". |
 | `tone` | plain \| friendly \| professional | no | Tone of the text. Default "friendly". |
 | `start_day` | string | no | First day that can get a draft, YYYY-MM-DD. Omit for tomorrow. |
+| `with_image` | boolean \| true \| false | no | true to also generate an AI image for each draft. Needs GEMINI_API_KEY on the server; the whole price of drafts and images must be in the balance. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -3972,9 +4046,68 @@ Returns:
 | `posts[].schedule.error.text` | string \| null | Google's own message, when Google sent one. |
 | `creditsCharged` | number |  |
 | `failed` | number | Drafts the AI could not write. They were not charged. |
+| `imagesFailed` | number | Drafts left without an image because the image failed. Those images were not charged. 0 without with_image. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"count":1,"weekdays":["sunday"]}' "https://openmapseo.com/api/account/v1/posts/fill-month"
+```
+
+### `generate_post_image`
+
+Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 11 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Needs GEMINI_API_KEY.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/posts/images`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `prompt` | string | no | What the image shows. Leave it out to build it from post_id or text. |
+| `post_id` | string | no | Calendar post to draw from and attach the image to. |
+| `text` | string | no | Post text to draw from when there is no post_id. |
+| `language` | en \| pt-BR \| es | no | Language of the prompt the app writes from post_id or text. Default "en". |
+| `attach` | boolean \| true \| false | no | false to only return the image without attaching it to post_id. Default true. |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `imageId` | string | Id of the stored image. |
+| `url` | string | Public https address of the image. Pass it as image_url to update_post_draft or create_post_draft. |
+| `prompt` | string | The prompt the image was made from. |
+| `creditsCharged` | number |  |
+| `post` | object \| null | The post with its new image, when post_id was sent and attach was not false. null otherwise. |
+| `post.id` | string | Pass it to publish_google_post as post_id once the post is approved. |
+| `post.kind` | update \| offer \| event |  |
+| `post.title` | string |  |
+| `post.text` | string |  |
+| `post.day` | string | Calendar day, YYYY-MM-DD. |
+| `post.cta` | object |  |
+| `post.cta.kind` | none \| call \| learn_more \| book \| order |  |
+| `post.cta.url` | string \| null |  |
+| `post.imageUrl` | string \| null | https address of the photo sent with the post. null when the post has no photo. |
+| `post.phase` | draft \| approved |  |
+| `post.approvedAt` | string \| null | ISO 8601 date and time, UTC. |
+| `post.published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
+| `post.publishedAt` | string \| null | ISO 8601 date and time, UTC. |
+| `post.googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
+| `post.status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `post.schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
+| `post.schedule.publishAt` | string | When the post goes to Google, UTC. |
+| `post.schedule.day` | string | Calendar day, YYYY-MM-DD. |
+| `post.schedule.time` | string | Local time, HH:MM, in timeZone. |
+| `post.schedule.timeZone` | string | IANA time zone of day and time. |
+| `post.schedule.attempts` | number | Publish attempts so far. The scheduler tries up to 3 times when Google does not answer. |
+| `post.schedule.nextAttemptAt` | string \| null | Next try, UTC, while the status is scheduled. |
+| `post.schedule.error` | object \| null |  |
+| `post.schedule.error.code` | string |  |
+| `post.schedule.error.text` | string \| null | Google's own message, when Google sent one. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/posts/images"
 ```
 
 ### `update_post_draft`
@@ -5634,6 +5767,34 @@ Returns:
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"profile_id":"example"}' "https://openmapseo.com/api/account/v1/protection/disable"
 ```
 
+### `check_protection`
+
+Check protected profiles against Google now instead of waiting for the hourly check, as Check now in the app. Send profile_id for one profile, or leave it out for every protected profile the key can see. Differences found wait in list_profile_changes, or are restored when auto_restore is on. Free, except that a profile whose paid 30-day period ended renews at its monthly price, as in the hourly check. Once a minute per profile.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/protection/check`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Only this profile. Omit to check every protected profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `checked` | number | Profiles read from Google. |
+| `changes` | number | New differences found. |
+| `creditsCharged` | number | Monthly renewals charged by this check. |
+| `errors` | object[] | Profiles that could not be checked, with the reason code. |
+| `errors[].profileId` | string |  |
+| `errors[].code` | string |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/protection/check"
+```
+
 ### `list_profile_changes`
 
 Differences found between protected profiles and their approved versions, field by field, with who made them when Google tells (google or manager). Open ones wait for keep_profile_change or restore_profile_change. Protected profiles are checked every hour.
@@ -6648,4 +6809,187 @@ Returns:
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/webhooks/ID/deliveries"
+```
+
+### `get_my_profile`
+
+The person who created this key, as in My account in the app: name, email, WhatsApp number, whether email alerts are on, and their role. Free.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/me`
+
+Input:
+
+No input.
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `name` | string |  |
+| `email` | string |  |
+| `phone` | string \| null | Number for WhatsApp alerts. null when not set. |
+| `emailNotifications` | boolean | true when this person gets alerts and notices by email. |
+| `role` | owner \| manager \| analyst \| viewer |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/me"
+```
+
+### `update_my_profile`
+
+Change the name, WhatsApp number or email alerts of the person who created this key, as in My account in the app. Send only the fields to change; an empty phone removes the number. Free. The email address and the password stay in the app.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/me`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `name` | string | no |  |
+| `phone` | string | no | WhatsApp number with the country code, for example +1 512 555 0100. Empty to remove it. |
+| `email_notifications` | boolean \| true \| false | no | true to get alerts and notices by email. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `name` | string |  |
+| `email` | string |  |
+| `phone` | string \| null | Number for WhatsApp alerts. null when not set. |
+| `emailNotifications` | boolean | true when this person gets alerts and notices by email. |
+| `role` | owner \| manager \| analyst \| viewer |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/me"
+```
+
+### `list_connected_agents`
+
+AI agents connected to the account by sign-in (OAuth), as in Connections in the app: name, hosts, access, who connected each one and when it was last used. Never returns a token. Owner or manager key only.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/agents`
+
+Input:
+
+No input.
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `agents` | object[] |  |
+| `agents[].id` | string | Pass it to revoke_connected_agent. |
+| `agents[].name` | string | Name the agent gave when it connected. |
+| `agents[].hosts` | string[] | Hosts the agent's sign-in returns to. |
+| `agents[].scopes` | (read \| write \| run \| billing)[] |  |
+| `agents[].person` | string | Who connected it. |
+| `agents[].mine` | boolean | true when the person who created this key connected it. |
+| `agents[].connectedAt` | string | ISO 8601 date and time, UTC. |
+| `agents[].lastUsedAt` | string \| null | ISO 8601 date and time, UTC. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/agents"
+```
+
+### `revoke_connected_agent`
+
+Disconnect an AI agent from the account: its access and refresh tokens stop working at once and it must ask for access again. Owner or manager key; a manager may disconnect only the agents they connected. confirm must be true.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/agents/{id}/revoke`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | Agent id from list_connected_agents. |
+| `confirm` | true | yes | Must be true. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `revoked` | true |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"confirm":true}' "https://openmapseo.com/api/account/v1/agents/ID/revoke"
+```
+
+### `connect_google_with_token`
+
+Connect Google Business with an access or refresh token instead of the Google sign-in link, as the manual option under Connections in the app. The token is checked first; one that does not work changes nothing. A working one replaces the current Google connection, so confirm must be true. Call test_connection first to see which Google account it belongs to. Owner or manager key only.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/connections/google/token`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `token` | string | yes | Access or refresh token. |
+| `client_id` | string | no | OAuth client id, needed with a refresh token of your own app. |
+| `client_secret` | string | no |  |
+| `confirm` | true | yes | Must be true. A working token replaces the current Google connection. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `connected` | boolean |  |
+| `message` | string |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"token":"example","confirm":true}' "https://openmapseo.com/api/account/v1/connections/google/token"
+```
+
+### `get_billing_portal_link`
+
+A Stripe link where a person changes the card, sees invoices or cancels the monthly plan, the same page as Manage subscription in the app. Show it to the person; it works for a short time. Free. Owner or manager key only.
+
+- Scope: `billing`
+- REST: `POST /api/account/v1/subscription/portal`
+
+Input:
+
+No input.
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `url` | string | Stripe page for the person to open. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/subscription/portal"
+```
+
+### `export_credit_movements_csv`
+
+The credit history as CSV, the same file the app downloads under Credits: date, type, what it was for, profile, credits and balance after. Filter by type and month as in list_credit_movements. Owner or manager key only.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/credit-movements/csv`
+- CSV: REST answers the file itself as `text/csv`; MCP returns the CSV text as the tool text and `{ filename, csv }` in `structuredContent`.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `type` | spend \| refund \| top_up \| adjustment \| payment_reversal \| other | no | Only movements of this type. |
+| `month` | string | no | Only movements of this month, as YYYY-MM. |
+| `time_zone` | string | no | IANA time zone of the dates and the month, such as America/Sao_Paulo. Defaults to UTC. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `filename` | string |  |
+| `csv` | string | The CSV text. REST answers it as text/csv; MCP returns it as the tool text. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credit-movements/csv"
 ```

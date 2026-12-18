@@ -53,6 +53,8 @@ Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. W
 
 Review reply drafts use the Anthropic key in `ANTHROPIC_API_KEY`, or an AI key the account saved (`AiKey`).
 
+AI post images call Google's Gemini image model through `generateImage` in `src/platform/ai/image.ts` (`POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`, 4:3 frame, 60-second timeout) with `GEMINI_API_KEY` and `GEMINI_IMAGE_MODEL` (default `gemini-2.5-flash-image`). Without the key the action is hidden. `generatePostImage` in `src/features/posts/ai-image.ts` checks the prompt, charges `postImage`, stores the image like an uploaded post photo and refunds a blocked, failed or timed-out image.
+
 ## Credits
 
 `spendCredits` in `src/features/gbp/record.ts` is the debit used by every paid read. It refuses anything that is not a real read (`source: "real"`), locks the balance row, and writes one `CreditMovement` per reference, so a repeated request is not charged twice. Sample data never calls it.
@@ -75,6 +77,7 @@ Review reply drafts use the Anthropic key in `ANTHROPIC_API_KEY`, or an AI key t
 | Domain backlinks | `dominioBacklinks` | 15 |
 | AI overview | `visaoIaBusca` | 2, times the quantity read |
 | Review reply draft with the install's AI key | `rascunhoIaNossa` | 1 |
+| AI post image, charged only when the image is made | `postImage` | 11 |
 | Lead search | `leads` | 25 |
 
 `CURRENT_PRICE` has more rows than this table. The table lists the items that a `spendCredits` call debits today. `PENDING_INCREASES` stores proposed prices that are not charged.

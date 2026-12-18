@@ -5,6 +5,8 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import { AI_DRAFT_ITEM, fillMonth, writePostDraft } from "@/features/posts/ai-drafts";
+import { aiImagesOn, defaultImagePrompt, generatePostImage, POST_IMAGE_ITEM } from "@/features/posts/ai-image";
+import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
 import { FILL_MONTH_MAX, TONES, TOPIC_MAX, WRITING_LANGUAGES, type Tone, type WritingLanguage } from "@/features/posts/ai-writer";
 import { dirPosts } from "@/features/posts/archive";
 import { googleInputOf } from "@/features/posts/google-input";
@@ -22,7 +24,7 @@ import { defineAction, type AccountAction, type AccountContext } from "./action"
 import { PRICE_NOTE, priceOf } from "./price-text";
 import { AccountApiError } from "./failures";
 import { requireKeyWriter } from "./owner";
-import { checkGoogleProfile, CONNECTION_STATES, fail, googleConnection, googleProfileId, idempotencyKey, isoDate, keyOf, language } from "./shared";
+import { checkGoogleProfile, CONNECTION_STATES, fail, flag, googleConnection, googleProfileId, idempotencyKey, isoDate, keyOf, language } from "./shared";
 
 const KINDS = { update: "novidade", offer: "oferta", event: "evento" } as const;
 type KindName = keyof typeof KINDS;
@@ -287,7 +289,7 @@ const tone = z.enum(TONES).default("friendly").describe("Tone of the text.");
 
 const writePostDraftAction = defineAction({
   name: "write_post_draft",
-  description: `Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs ${priceOf(AI_DRAFT_ITEM)} (reviewDraft in get_credits). ${PRICE_NOTE} A refused or failed draft is not charged. Nothing is sent to Google.`,
+  description: `Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs ${priceOf(AI_DRAFT_ITEM)} (reviewDraft in get_credits). with_image also generates an image for the draft, ${priceOf(POST_IMAGE_ITEM)} more (postImage in get_credits), charged only when the image is made. ${PRICE_NOTE} A refused or failed draft is not charged. Nothing is sent to Google.`,
   scope: "run",
   method: "POST",
   path: "/posts/write",
@@ -298,24 +300,37 @@ const writePostDraftAction = defineAction({
     language: writingLanguage,
     tone,
     day: day.optional().describe("Calendar day for the draft, YYYY-MM-DD. Omit for tomorrow."),
+    with_image: flag.describe("true to also generate an AI image for the draft, in the draft's language. Needs GEMINI_API_KEY on the server."),
     idempotency_key: idempotencyKey,
   }),
-  output: z.object({ post, creditsCharged: z.number() }),
+  output: z.object({
+    post,
+    creditsCharged: z.number().describe("Credits for the draft plus the image, when one was made."),
+    imageError: z.string().nullable().describe("Why with_image made no image, as an error code such as image_blocked; the draft is kept and the image is not charged. null when no image was asked or it was made."),
+  }),
   async run({ accountId }, args) {
     const kind = KINDS[args.kind as KindName];
+    const withImage = args.with_image === true || args.with_image === "true";
+    if (withImage && !aiImagesOn()) return fail("image_off");
     const agenda = agendaOf(await readAccountSchedule(accountId));
     const target = typeof args.day === "string" ? args.day : addDays(todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE), 1);
-    const written = await writePostDraft(accountId, { topic: String(args.topic), kind, language: args.language as WritingLanguage, tone: args.tone as Tone }, keyOf(args));
+    const key = keyOf(args);
+    const writing = args.language as WritingLanguage;
+    const written = await writePostDraft(accountId, { topic: String(args.topic), kind, language: writing, tone: args.tone as Tone }, key);
     if (!written.ok) return fail(written.erro === "saldo" ? "saldo" : `post_${written.erro}`);
     const id = `ai-${randomBytes(6).toString("hex")}`;
     const created = await change(accountId, { tipo: "criar", id, postType: kind, titulo: written.draft.titulo, texto: written.draft.texto, dia: target, cta: written.draft.cta }, id);
-    return { post: created, creditsCharged: written.charged };
+    if (!withImage) return { post: created, creditsCharged: written.charged, imageError: null };
+    const image = await generatePostImage(accountId, await defaultImagePrompt(accountId, writing, written.draft), `${key}:image`);
+    if (!image.ok) return { post: created, creditsCharged: written.charged, imageError: `image_${image.erro}` };
+    const withPhoto = await change(accountId, { tipo: "editar", id, imageUrl: image.url }, id);
+    return { post: withPhoto, creditsCharged: written.charged + image.charged, imageError: null };
   },
 });
 
 const fillPostMonth = defineAction({
   name: "fill_post_month",
-  description: `Write 1 to ${FILL_MONTH_MAX} post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs ${priceOf(AI_DRAFT_ITEM)} per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. ${PRICE_NOTE} Nothing is sent to Google.`,
+  description: `Write 1 to ${FILL_MONTH_MAX} post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs ${priceOf(AI_DRAFT_ITEM)} per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, ${priceOf(POST_IMAGE_ITEM)} more per image (postImage in get_credits); images that fail are not charged. ${PRICE_NOTE} Nothing is sent to Google.`,
   scope: "run",
   method: "POST",
   path: "/posts/fill-month",
@@ -328,9 +343,15 @@ const fillPostMonth = defineAction({
     language: writingLanguage,
     tone,
     start_day: day.optional().describe("First day that can get a draft, YYYY-MM-DD. Omit for tomorrow."),
+    with_image: flag.describe("true to also generate an AI image for each draft. Needs GEMINI_API_KEY on the server; the whole price of drafts and images must be in the balance."),
     idempotency_key: idempotencyKey,
   }),
-  output: z.object({ posts: z.array(post), creditsCharged: z.number(), failed: z.number().describe("Drafts the AI could not write. They were not charged.") }),
+  output: z.object({
+    posts: z.array(post),
+    creditsCharged: z.number(),
+    failed: z.number().describe("Drafts the AI could not write. They were not charged."),
+    imagesFailed: z.number().describe("Drafts left without an image because the image failed. Those images were not charged. 0 without with_image."),
+  }),
   async run({ accountId }, args) {
     const agenda = agendaOf(await readAccountSchedule(accountId));
     const weekdays = (args.weekdays as string[]).map((name) => WEEKDAYS.indexOf(name as (typeof WEEKDAYS)[number]));
@@ -345,12 +366,51 @@ const fillPostMonth = defineAction({
         tone: args.tone as Tone,
         start: typeof args.start_day === "string" ? args.start_day : undefined,
         timeZone: agenda.timeZone ?? FALLBACK_TIME_ZONE,
+        withImage: args.with_image === true || args.with_image === "true",
       },
       keyOf(args),
     );
     if (!done.ok) return fail(done.erro === "saldo" ? "saldo" : `post_${done.erro}`);
     const toView = await viewsOf(accountId);
-    return { posts: done.created.map(toView), creditsCharged: done.charged, failed: done.failed };
+    return { posts: done.created.map(toView), creditsCharged: done.charged, failed: done.failed, imagesFailed: done.imagesFailed };
+  },
+});
+
+const generatePostImageTool = defineAction({
+  name: "generate_post_image",
+  description: `Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs ${priceOf(POST_IMAGE_ITEM)} per image (postImage in get_credits); a blocked or failed image is not charged. ${PRICE_NOTE} Needs GEMINI_API_KEY.`,
+  scope: "run",
+  method: "POST",
+  path: "/posts/images",
+  idempotency: "replay",
+  input: z.object({
+    prompt: z.string().max(IMAGE_PROMPT_MAX).optional().describe("What the image shows. Leave it out to build it from post_id or text."),
+    post_id: postId.optional().describe("Calendar post to draw from and attach the image to."),
+    text: z.string().max(1500).optional().describe("Post text to draw from when there is no post_id."),
+    language: writingLanguage.describe("Language of the prompt the app writes from post_id or text."),
+    attach: flag.describe("false to only return the image without attaching it to post_id. Default true."),
+    idempotency_key: idempotencyKey,
+  }),
+  output: z.object({
+    imageId: z.string().describe("Id of the stored image."),
+    url: z.string().describe("Public https address of the image. Pass it as image_url to update_post_draft or create_post_draft."),
+    prompt: z.string().describe("The prompt the image was made from."),
+    creditsCharged: z.number(),
+    post: post.nullable().describe("The post with its new image, when post_id was sent and attach was not false. null otherwise."),
+  }),
+  async run({ accountId }, args) {
+    const target = typeof args.post_id === "string" ? await findPost(accountId, args.post_id) : null;
+    const attach = target !== null && args.attach !== false && args.attach !== "false";
+    if (attach && target.fase !== "rascunho") return fail("post_reabrirAntes");
+    const writing = args.language as WritingLanguage;
+    const given = typeof args.prompt === "string" && args.prompt.trim() ? args.prompt : null;
+    const source = target ?? (typeof args.text === "string" && args.text.trim() ? { titulo: "", texto: args.text } : null);
+    if (!given && !source) return fail("image_source");
+    const prompt = given ?? (await defaultImagePrompt(accountId, writing, source!));
+    const image = await generatePostImage(accountId, prompt, keyOf(args));
+    if (!image.ok) return fail(image.erro === "saldo" ? "saldo" : `image_${image.erro}`);
+    const changed = attach ? await change(accountId, { tipo: "editar", id: target.id, imageUrl: image.url }, target.id) : null;
+    return { imageId: image.imageId, url: image.url, prompt: image.prompt, creditsCharged: image.charged, post: changed };
   },
 });
 
@@ -563,6 +623,7 @@ export const POST_ACTIONS: AccountAction[] = [
   createPostDraft,
   writePostDraftAction,
   fillPostMonth,
+  generatePostImageTool,
   updatePostDraft,
   schedulePost,
   cancelScheduledPost,

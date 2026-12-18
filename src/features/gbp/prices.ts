@@ -37,6 +37,7 @@ export const PRICE_ITEMS = [
   "posicaoOrganica",
   "competitorReviewThemes",
   "businessSearch",
+  "postImage",
 ] as const;
 
 export type PriceItem = (typeof PRICE_ITEMS)[number];
@@ -76,6 +77,7 @@ export const CURRENT_PRICE: Record<PriceItem, Credits> = {
   posicaoOrganica: credits(3),
   competitorReviewThemes: credits(6),
   businessSearch: credits(1),
+  postImage: credits(11),
 };
 
 export const PENDING_INCREASES = [

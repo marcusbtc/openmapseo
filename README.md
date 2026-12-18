@@ -144,6 +144,7 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | "Continue with Google", the only way to sign up and sign in, and "Connect with Google" (Business Profile and Search Console). Redirect URIs: `/api/auth/callback/google` and `/api/app/connect/google-empresa/callback` |
 | `BETTER_AUTH_SECRET` | Signs the sign-in sessions. 32+ random characters. Empty: derived from `APP_SECRET`. |
 | `SOURCE_CODE_URL` | Link to your source code in the site footer (AGPL section 13) |
+| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Optional. AI post images: "Generate image with AI" in the post editor and for "Fill the month". Empty key: the action is hidden. Model default: `gemini-2.5-flash-image`. |
 
 ### Running in production
 

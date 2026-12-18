@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { dirPosts, readScheduleFrom } from "@/features/posts/archive";
 import { dayOf, gradeDoMes } from "@/features/posts/model";
 import { aiWritingOn, AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
+import { aiImagesOn, imageFacts, POST_IMAGE_ITEM, promptPartsFor } from "@/features/posts/ai-image";
 import { activeBusinessPlace } from "@/features/businesses/region-store";
 import { businessLanguage } from "@/features/businesses/region";
 import { googleOwner } from "@/features/posts/owner";
@@ -60,6 +61,8 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const vista = sp.ver === "escrever" ? "escrever" : "calendario";
   const id = typeof sp.id === "string" && sp.id ? sp.id : null;
   const business = c.businessName || t("yourBusiness");
+  const defaultLanguage = businessLanguage(place, locale);
+  const imageAi = accountId && aiImagesOn() ? { price: quote(POST_IMAGE_ITEM), parts: promptPartsFor(defaultLanguage, await imageFacts(accountId)) } : null;
 
   return (
     <div className="oml-page ap">
@@ -78,7 +81,8 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
         canSchedule={!("erro" in owner)}
         aiOn={aiWritingOn()}
         aiPrice={quote(AI_DRAFT_ITEM)}
-        defaultLanguage={businessLanguage(place, locale)}
+        imageAi={imageAi}
+        defaultLanguage={defaultLanguage}
         profiles={profiles.map((profile) => ({ id: profile.id, name: profile.name }))}
         calendarView={calendarView}
         focusDay={focusDay}

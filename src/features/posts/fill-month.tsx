@@ -14,7 +14,7 @@ function weekdayNames(locale: string): string[] {
   return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(2023, 0, 1 + index))));
 }
 
-export function FillMonth({ aiOn, price, defaultLanguage, timeZone }: { aiOn: boolean; price: number; defaultLanguage: WritingLanguage; timeZone: string }) {
+export function FillMonth({ aiOn, price, imagePrice, defaultLanguage, timeZone }: { aiOn: boolean; price: number; imagePrice: number | null; defaultLanguage: WritingLanguage; timeZone: string }) {
   const t = useTranslations("app.calendario");
   const locale = useLocale();
   const router = useRouter();
@@ -24,9 +24,12 @@ export function FillMonth({ aiOn, price, defaultLanguage, timeZone }: { aiOn: bo
   const [topic, setTopic] = useState("");
   const [language, setLanguage] = useState<WritingLanguage>(defaultLanguage);
   const [tone, setTone] = useState<Tone>("friendly");
+  const [withImage, setWithImage] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [pending, start] = useTransition();
   const names = weekdayNames(locale);
+  const images = imagePrice !== null && withImage;
+  const total = (price + (images ? imagePrice : 0)) * count;
 
   function toggle(day: number) {
     setWeekdays((current) => (current.includes(day) ? current.filter((item) => item !== day) : [...current, day].sort()));
@@ -35,13 +38,14 @@ export function FillMonth({ aiOn, price, defaultLanguage, timeZone }: { aiOn: bo
   function run() {
     setMessage(null);
     start(async () => {
-      const result = await fillMonthAction({ count, weekdays, topic, language, tone, timeZone });
+      const result = await fillMonthAction({ count, weekdays, topic, language, tone, timeZone, withImage: images });
       if (!result.ok) {
         setMessage({ tone: "bad", text: result.erro });
         return;
       }
       const parts = [t("fill.done", { count: result.created })];
       if (result.failed) parts.push(t("fill.partial", { failed: result.failed }));
+      if (result.imagesFailed) parts.push(t("fill.partialImages", { failed: result.imagesFailed }));
       setMessage({ tone: "ok", text: parts.join(" ") });
       router.refresh();
     });
@@ -100,11 +104,20 @@ export function FillMonth({ aiOn, price, defaultLanguage, timeZone }: { aiOn: bo
               ))}
             </select>
           </label>
+          {imagePrice !== null ? (
+            <label className="ap-weekday ap-fill-image">
+              <input type="checkbox" checked={withImage} disabled={pending} onChange={(event) => setWithImage(event.target.checked)} data-fill-image="" />
+              <span>
+                {t("fill.withImage")}
+                <span className="oml-hint">{t("fill.withImageHint", { credits: imagePrice })}</span>
+              </span>
+            </label>
+          ) : null}
           <div className="oml-row ap-ai-actions">
             <button type="button" className="oml-btn2" disabled={pending || !weekdays.length} onClick={run}>
-              {pending ? t("fill.working") : t("fill.submitButton", { count })}
+              {pending ? (images ? t("fill.workingImages") : t("fill.working")) : t("fill.submitButton", { count })}
             </button>
-            <span className="oml-hint">{t("fill.cost", { credits: price * count })}</span>
+            <span className="oml-hint" data-fill-cost="">{t("fill.cost", { credits: total })}</span>
           </div>
           <p className={message ? "oml-notice" : "cx-only-reader"} data-tone={message?.tone} role="status" aria-live="polite">
             {message?.text ?? ""}

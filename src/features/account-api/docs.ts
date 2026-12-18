@@ -301,11 +301,12 @@ Outside \`tools/call\`, MCP uses JSON-RPC errors: \`-32602\` for an unknown tool
 
 ## App only
 
-These stay in the app on purpose, because they need a person in a browser or concern one person rather than the account:
+Every function of the app has an action, except these, which need a person in a browser on purpose. A test fails when a new server action has no action and is not on this list.
 
-- Connecting Google Business (the Google sign-in).
-- Creating an API key. A key can list keys and revoke one, including itself.
-- A person's own name, email, password and preferences.
+- Signing in with Google and signing out. connect_google_business returns the link for the Google Business connection itself.
+- Creating an API key, so a leaked key cannot make more. A key can list keys and revoke one, including itself.
+- Approving or declining an agent that signs in (OAuth consent). list_connected_agents and revoke_connected_agent manage the agents already approved.
+- A person's email address, password and photo. get_my_profile and update_my_profile cover the name, the WhatsApp number and email alerts.
 - Deleting the account.
 - Switching to another client account. A key reaches one account.
 - Server administrator settings.

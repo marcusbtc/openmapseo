@@ -9,6 +9,8 @@ import { writerAccount } from "@/platform/auth/app-session";
 import { TranslatableError } from "@/platform/i18n/error";
 import { agendaDe, type PostKind } from "@/features/posts/model";
 import { fillMonth, writePostDraft, type AiFailure } from "@/features/posts/ai-drafts";
+import { generatePostImage, type ImageFailure } from "@/features/posts/ai-image";
+import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
 import { isTone, isWritingLanguage, TOPIC_MAX, FILL_MONTH_MAX, type AiPost } from "@/features/posts/ai-writer";
 import { googleOwner } from "@/features/posts/owner";
 import { storeAccountSchedule } from "@/features/posts/schedule";
@@ -71,9 +73,9 @@ export async function writePostDraftAction(input: AiInput): Promise<{ ok: true; 
   return result;
 }
 
-type MonthInput = AiInput & { count?: unknown; weekdays?: unknown; timeZone?: unknown };
+type MonthInput = AiInput & { count?: unknown; weekdays?: unknown; timeZone?: unknown; withImage?: unknown };
 
-export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; created: number; failed: number; charged: number } | { ok: false; erro: string }> {
+export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; created: number; failed: number; imagesFailed: number; charged: number } | { ok: false; erro: string }> {
   let accountId: string;
   try {
     accountId = (await writerAccount()).accountId;
@@ -85,10 +87,28 @@ export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; cr
   const weekdays = Array.isArray(input.weekdays) ? input.weekdays.filter((day): day is number => typeof day === "number" && Number.isInteger(day) && day >= 0 && day <= 6) : [];
   if (!fields || count < 1 || count > FILL_MONTH_MAX || !weekdays.length) return { ok: false, erro: await aiError("input") };
   const timeZone = isTimeZone(input.timeZone) ? input.timeZone : "UTC";
-  const result = await fillMonth(accountId, { ...fields, count, weekdays, timeZone }, randomUUID());
+  const result = await fillMonth(accountId, { ...fields, count, weekdays, timeZone, withImage: input.withImage === true }, randomUUID());
   if (!result.ok) return { ok: false, erro: await aiError(result.erro) };
   revalidatePath(ROUTE);
-  return { ok: true, created: result.created.length, failed: result.failed, charged: result.charged };
+  return { ok: true, created: result.created.length, failed: result.failed, imagesFailed: result.imagesFailed, charged: result.charged };
+}
+
+async function imageError(code: ImageFailure | "input" | "noAccess"): Promise<string> {
+  const t = await getTranslations("app.calendario.aiImage.err");
+  return t(code, { max: IMAGE_PROMPT_MAX });
+}
+
+export async function generatePostImageAction(input: { prompt?: unknown }): Promise<{ ok: true; url: string; charged: number } | { ok: false; erro: string }> {
+  let accountId: string;
+  try {
+    accountId = (await writerAccount()).accountId;
+  } catch {
+    return { ok: false, erro: await imageError("noAccess") };
+  }
+  if (typeof input.prompt !== "string") return { ok: false, erro: await imageError("input") };
+  const result = await generatePostImage(accountId, input.prompt, randomUUID());
+  if (!result.ok) return { ok: false, erro: await imageError(result.erro) };
+  return { ok: true, url: result.url, charged: result.charged };
 }
 
 async function scheduleError(code: MultiProblem | "noAccess" | "save"): Promise<string> {

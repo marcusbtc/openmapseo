@@ -481,6 +481,7 @@
       "citations": "Revisión de citas",
       "keywords": "Investigación de palabras clave, por búsqueda",
       "postDraft": "Borrador de publicación con IA",
+      "postImage": "Imagen de publicación con IA",
       "domain": "Dominio y backlinks, por análisis",
       "organic": "Posición en Google, por palabra clave",
       "aiOverview": "Resumen de IA, por búsqueda en cada IA",
@@ -518,7 +519,7 @@
       "mcp": {
         "title": "Conecta el MCP de la cuenta",
         "lede": "Un cliente MCP puede iniciar sesión con Google en el navegador, o usar una clave de Conexiones, para llamar las acciones de la cuenta que sus alcances permiten",
-        "body": "Un cliente MCP que admite inicio de sesión se conecta a /api/account/mcp sin clave. Abre Open Map SEO en tu navegador, continúas con Google y apruebas el agente, y el cliente recibe su propio acceso. Solo el dueño de la cuenta o un gerente puede aprobar un agente. Los agentes aprobados aparecen en Conexiones, en API y MCP, donde puedes desconectarlos.\n\nUna clave también funciona. En Conexiones, en API y MCP, creas una clave. Empieza con oms_ y se muestra una vez.\n\nEl servidor acepta POST en /api/account/mcp. Con una clave, manda el encabezado Authorization Bearer con ella. Los mismos nombres funcionan en /api/account/v1.\n\nLas herramientas son las acciones de la cuenta que los alcances permiten. Un inicio de sesión o una clave tiene uno o más de cuatro alcances:\n\n- read: lee los datos guardados y los datos en vivo de la cuenta de Google conectada. No gasta ni cambia nada.\n- write: cambia lo guardado en la cuenta sin gastar créditos, como borradores, aprobaciones, el calendario de publicaciones y los ajustes de alertas.\n- run: gasta créditos y publica respuestas y publicaciones en Google. También crea programaciones que gastan créditos después.\n- billing: crea un enlace de pago de un plan mensual o del pago por uso, y lee o cancela el plan mensual.\n\nget_account funciona con cualquier clave y lista las acciones que alcanza."
+        "body": "Un cliente MCP que admite inicio de sesión se conecta a /api/account/mcp sin clave. Abre Open Map SEO en tu navegador, continúas con Google y apruebas el agente, y el cliente recibe su propio acceso. Solo el dueño de la cuenta o un gerente puede aprobar un agente. Los agentes aprobados aparecen en Conexiones, en API y MCP, donde puedes desconectarlos.\n\nUna clave también funciona. En Conexiones, en API y MCP, creas una clave. Empieza con oms_ y se muestra una vez.\n\nEl servidor acepta POST en /api/account/mcp. Con una clave, manda el encabezado Authorization Bearer con ella. Los mismos nombres funcionan en /api/account/v1.\n\nLas herramientas son las acciones de la cuenta que los alcances permiten. Un inicio de sesión o una clave tiene uno o más de cuatro alcances:\n\n- read: lee los datos guardados y los datos en vivo de la cuenta de Google conectada. No gasta ni cambia nada.\n- write: cambia lo guardado en la cuenta sin gastar créditos, como borradores, aprobaciones, el calendario de publicaciones y los ajustes de alertas.\n- run: gasta créditos y publica respuestas y publicaciones en Google. También crea programaciones que gastan créditos después.\n- billing: crea un enlace de pago de un plan mensual o del pago por uso, lee o cancela el plan mensual y abre la página de Stripe donde la persona cambia la tarjeta.\n\nCada función de la app tiene una herramienta. Solo quedan en el navegador, a propósito: entrar y salir, crear claves, aprobar un agente, tu correo y tu contraseña, eliminar la cuenta y los ajustes de administrador del servidor.\n\nget_account funciona con cualquier clave y lista las acciones que alcanza."
       },
       "agent-setup": {
         "title": "Apunta un agente a la cuenta",
@@ -3791,7 +3792,8 @@
           "days": "No quedan días libres en los días de la semana elegidos en las próximas semanas",
           "calendar": "No se pudieron guardar los borradores en el calendario. No se gastó ningún crédito.",
           "noAccess": "Sin acceso a Open Map SEO",
-          "input": "Revisa los campos e inténtalo de nuevo"
+          "input": "Revisa los campos e inténtalo de nuevo",
+          "imagesOff": "Las imágenes con IA no están configuradas en este servidor."
         }
       },
       "fill": {
@@ -3805,7 +3807,11 @@
         "working": "Escribiendo borradores…",
         "cost": "{credits, plural, =0 {Gratis en este servidor} one {Cuesta # crédito} other {Cuesta # créditos}}",
         "done": "{count, plural, one {# borrador añadido al calendario.} other {# borradores añadidos al calendario.}}",
-        "partial": "{failed, plural, one {# borrador no se pudo escribir y no se cobró.} other {# borradores no se pudieron escribir y no se cobraron.}}"
+        "partial": "{failed, plural, one {# borrador no se pudo escribir y no se cobró.} other {# borradores no se pudieron escribir y no se cobraron.}}",
+        "withImage": "Generar también una imagen para cada publicación",
+        "withImageHint": "{credits, plural, =0 {Las imágenes son gratis en este servidor.} one {# crédito más por imagen. Una imagen que falla no se cobra.} other {# créditos más por imagen. Una imagen que falla no se cobra.}}",
+        "workingImages": "Escribiendo borradores y generando imágenes…",
+        "partialImages": "{failed, plural, one {# imagen no se pudo generar y no se cobró.} other {# imágenes no se pudieron generar y no se cobraron.}}"
       },
       "schedule": {
         "title": "Publicar en Google",
@@ -3895,6 +3901,43 @@
         "noPhotos": "Tu perfil de Google todavía no tiene fotos",
         "choose": "Usar la foto {n}",
         "alt": "Imagen del post"
+      },
+      "aiImage": {
+        "open": "Generar imagen con IA",
+        "title": "Generar una imagen con IA",
+        "promptLabel": "Describe la imagen",
+        "promptHint": "Completado a partir de la publicación y de tu negocio. Edítalo como quieras. Describe una escena: sin texto, sin logotipos y sin personas reales.",
+        "generate": "{credits, plural, =0 {Generar imagen} one {Generar imagen · # crédito} other {Generar imagen · # créditos}}",
+        "generating": "Generando imagen…",
+        "each": "{credits, plural, =0 {Gratis en este servidor.} one {Cada intento cuesta # crédito, también cuando lo intentas de nuevo. Un intento que falla no se cobra.} other {Cada intento cuesta # créditos, también cuando lo intentas de nuevo. Un intento que falla no se cobra.}}",
+        "use": "Usar esta imagen",
+        "retry": "{credits, plural, =0 {Intentar de nuevo} one {Intentar de nuevo · # crédito} other {Intentar de nuevo · # créditos}}",
+        "resultLabel": "Imagen generada",
+        "resultAlt": "Imagen generada con IA para la publicación",
+        "charged": "{credits, plural, =0 {Imagen lista.} one {Imagen lista. # crédito gastado.} other {Imagen lista. # créditos gastados.}}",
+        "used": "La imagen está en la publicación. Guarda la publicación para conservarla.",
+        "close": "Cerrar",
+        "err": {
+          "short": "Describe la imagen con algunas palabras más",
+          "long": "Usa menos de {max} caracteres en la descripción",
+          "person": "La imagen no puede mostrar personas reales o famosas. Describe una escena sin ellas.",
+          "brand": "La imagen no puede mostrar marcas ni logotipos de otras empresas. Descríbela sin ellos.",
+          "text": "Una imagen hecha de palabras no funciona bien en una publicación. Describe una escena y pon las palabras en el texto de la publicación.",
+          "blocked": "El filtro de seguridad de Google rechazó esta imagen. Cambia la descripción e inténtalo de nuevo. No se gastó ningún crédito.",
+          "ia": "El modelo de imagen no respondió. No se gastó ningún crédito. Inténtalo de nuevo.",
+          "timeout": "La imagen tardó demasiado. No se gastó ningún crédito. Inténtalo de nuevo.",
+          "saldo": "No hay créditos suficientes para una imagen con IA",
+          "repeat": "Esta imagen ya se generó. Recarga la página.",
+          "off": "Las imágenes con IA no están configuradas en este servidor.",
+          "store": "No se pudo guardar la imagen. No se gastó ningún crédito.",
+          "noAccess": "Sin acceso a Open Map SEO",
+          "input": "Revisa la descripción e inténtalo de nuevo"
+        },
+        "prompt": {
+          "lead": "Una foto realista para una publicación del Perfil de Empresa en Google de {business}{category, select, none {} other {, {category}}}{city, select, none {} other {, en {city}}}.",
+          "scene": "Escena",
+          "style": "Luz natural, fiel a la realidad, formato 4:3. Sin texto, letras, logotipos ni marcas en la imagen, y sin rostros de personas reales identificables."
+        }
       }
     },
     "categoriasExemplo": {
@@ -4840,6 +4883,7 @@
         "stripe_dispute_won": "Disputa ganada",
         "other": "Otro",
         "businessSearch": "Búsqueda de negocio",
+        "postImage": "Imagen de publicación con IA",
         "competitorReviewThemes": "Temas de las reseñas de competidores"
       }
     }

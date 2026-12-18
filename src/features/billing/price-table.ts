@@ -26,6 +26,7 @@ export const PRICE_TABLE = [
   { id: "hotel", items: ["hotelAvaliacoes"] },
   { id: "draftOurs", items: ["rascunhoIaNossa"] },
   { id: "postDraft", items: ["rascunhoIaNossa"] },
+  { id: "postImage", items: ["postImage"] },
   { id: "reviewThemes", items: ["rascunhoIaNossa"] },
   { id: "competitorThemes", items: ["competitorReviewThemes"] },
   { id: "connect", items: ["conectar"] },

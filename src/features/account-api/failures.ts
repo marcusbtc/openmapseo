@@ -33,7 +33,26 @@ const UNREADABLE: Known = { status: 409, code: "unreadable", message: "The store
 
 const EMAIL_OFF: Known = { status: 503, code: "email_off", message: "This server has no email provider configured." };
 
+const IMAGES_OFF: Known = { status: 503, code: "not_configured", message: "AI images are not configured on this server. GEMINI_API_KEY turns them on." };
+
+const IMAGE_KNOWN: Record<string, Known> = {
+  image_short: invalid("prompt needs a few more words."),
+  image_long: invalid("prompt is longer than 1000 characters."),
+  image_person: invalid("prompt asks for real or famous people. Describe a scene without them."),
+  image_brand: invalid("prompt asks for another company's brand or logo. Describe the image without it."),
+  image_text: invalid("prompt asks for an image made of text. Describe a scene and put the words in the post text."),
+  image_source: invalid("Send prompt, post_id or text."),
+  image_blocked: { status: 422, code: "image_blocked", message: "Google's safety filter refused this image. Change the prompt and try again. No credit was spent." },
+  image_ia: { status: 502, code: "ai_failed", message: "The image model did not answer. No credit was spent. Try again." },
+  image_timeout: { status: 504, code: "ai_timeout", message: "The image model took more than 60 seconds. No credit was spent. Try again." },
+  image_store: { status: 503, code: "image_not_saved", message: "The image could not be saved. The server needs a public https address. No credit was spent." },
+  image_repeat: { status: 409, code: "already_charged", message: "This idempotency_key was already charged. Send a new one to generate again." },
+  image_off: IMAGES_OFF,
+  post_imagesOff: IMAGES_OFF,
+};
+
 const MORE_KNOWN: Record<string, Known> = {
+  ...IMAGE_KNOWN,
   listing_nada: invalid("Send at least one of description, hours, services."),
   descricao_longa: invalid("description is longer than 750 characters."),
   horario_invalido: invalid("hours: each period needs day, opens and closes as HH:MM, and opens must differ from closes."),

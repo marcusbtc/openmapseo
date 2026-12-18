@@ -56,8 +56,8 @@ export async function saveImageBuffer(rawBuffer: Buffer, subdir: string, filenam
   return buildUploadPublicUrl(storagePath);
 }
 
-export async function savePostPhoto(jpg: Buffer): Promise<string> {
-  const storagePath = `posts/photo-${randomUUID()}.jpg`;
+export async function savePostPhoto(jpg: Buffer, prefix: "photo" | "ai" = "photo"): Promise<string> {
+  const storagePath = `posts/${prefix}-${randomUUID()}.jpg`;
   await prisma.storedFile.create({ data: { path: storagePath, type: "image/jpeg", size: jpg.length, data: new Uint8Array(jpg) } });
   return buildUploadPublicUrl(storagePath);
 }

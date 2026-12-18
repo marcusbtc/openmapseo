@@ -144,6 +144,7 @@ Todas as variáveis estão explicadas no [`.env.example`](.env.example). As que 
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | "Continuar com o Google", o único jeito de criar conta e entrar, e "Conectar com o Google" (Perfil da Empresa e Search Console). URIs de redirecionamento: `/api/auth/callback/google` e `/api/app/connect/google-empresa/callback` |
 | `BETTER_AUTH_SECRET` | Assina as sessões de login. 32+ caracteres aleatórios. Vazio: derivado do `APP_SECRET`. |
 | `SOURCE_CODE_URL` | Link para o seu código-fonte no rodapé do site (seção 13 da AGPL) |
+| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Opcional. Imagens de post com IA: "Gerar imagem com IA" no editor de posts e em "Preencher o mês". Chave vazia: a ação fica escondida. Modelo padrão: `gemini-2.5-flash-image`. |
 
 ### Em produção
 

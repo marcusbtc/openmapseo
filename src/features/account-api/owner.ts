@@ -40,3 +40,9 @@ export async function requireKeyWriter(context: AccountContext, profileId?: stri
   if (profileId && !sees(owner.profiles, profileId)) throw PROFILE_HIDDEN;
   return owner;
 }
+
+export async function requireBillingManager(context: AccountContext): Promise<void> {
+  if (!context.key.createdById) return;
+  const owner = await keyOwner(context);
+  if (!owner || !can(owner.role, "gerirConta")) throw MANAGER_ONLY;
+}

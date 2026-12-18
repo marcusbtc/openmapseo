@@ -7,11 +7,11 @@ import { PHOTO_INPUT_MAX, preparePostPhoto, type PhotoError } from "./post-photo
 
 export type PostPhotoUpload = { ok: true; url: string; width: number; height: number } | { ok: false; erro: PhotoError | "foto_base" };
 
-export async function uploadPostPhoto(bytes: Uint8Array): Promise<PostPhotoUpload> {
+export async function uploadPostPhoto(bytes: Uint8Array, prefix: "photo" | "ai" = "photo"): Promise<PostPhotoUpload> {
   if (bytes.length > PHOTO_INPUT_MAX) return { ok: false, erro: "foto_tamanho" };
   const base = (process.env.OAUTH_BASE_URL?.trim() || (await publicUrl())).replace(/\/+$/, "");
   if (!base.startsWith("https://")) return { ok: false, erro: "foto_base" };
   const r = await preparePostPhoto(bytes);
   if (!r.ok) return r;
-  return { ok: true, url: base + (await savePostPhoto(r.jpg)), width: r.width, height: r.height };
+  return { ok: true, url: base + (await savePostPhoto(r.jpg, prefix)), width: r.width, height: r.height };
 }

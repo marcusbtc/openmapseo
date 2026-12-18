@@ -153,6 +153,9 @@ async function readArguments(action: Action): Promise<Json> {
       return { id: await firstId("list_webhooks", "webhooks") };
     case "search_google_categories":
       return { query: "bakery" };
+    case "find_grid_center":
+      await db.googleProfile.update({ where: { id: secondProfileId }, data: { latitude: 32.7767, longitude: -96.797, positionSource: "exact" } });
+      return { profile_id: secondProfileId };
     default:
       return {};
   }
@@ -178,7 +181,8 @@ describe("read actions against the local database", () => {
         const missing = error instanceof AccountApiError && error.code === "not_found" && Object.values(args).includes("missing-id");
         const noBilling = error instanceof AccountApiError && error.code === "billing_off" && action.name === "get_checkout";
         const noGoogle = error instanceof AccountApiError && error.code === "no_profile" && action.name === "search_google_categories";
-        assert.ok(missing || noBilling || noGoogle, `${action.name}: ${String(error)}`);
+        const noPlace = error instanceof AccountApiError && error.code === "no_location" && action.name === "find_grid_center";
+        assert.ok(missing || noBilling || noGoogle || noPlace, `${action.name}: ${String(error)}`);
         continue;
       }
       answered += 1;
@@ -563,6 +567,95 @@ describe("AI post tools and the post schedule", () => {
     const badZone = await failureOf(call("schedule_post", { id: created.id, time: "09:30", time_zone: "Mars/Base" }));
     assert.deepEqual([badZone.status, badZone.code], [400, "invalid_params"]);
     await call("delete_post", { id: created.id });
+  });
+});
+
+describe("AI post images", () => {
+  const offline = globalThis.fetch;
+  const imagePrompts: string[] = [];
+  let png = "";
+
+  before(async () => {
+    const sharp = (await import("sharp")).default;
+    png = (await sharp({ create: { width: 400, height: 300, channels: 3, background: "#c08040" } }).png().toBuffer()).toString("base64");
+    process.env.ANTHROPIC_API_KEY = "test-key";
+    process.env.OAUTH_BASE_URL = "https://app.example.test";
+    globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+      const address = String(url);
+      if (address.startsWith("https://api.anthropic.com/")) {
+        const answer = { refused: false, title: "Fresh bread", text: "Our bakers start at four, so the first loaves are out when we open the doors. Come by for a warm one.", button: "none" };
+        return new Response(JSON.stringify({ content: [{ type: "text", text: JSON.stringify(answer) }], usage: { input_tokens: 10, output_tokens: 10 } }), { status: 200 });
+      }
+      if (address === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent") {
+        const prompt = (JSON.parse(String(init?.body)) as { contents: Array<{ parts: Array<{ text: string }> }> }).contents[0].parts[0].text;
+        imagePrompts.push(prompt);
+        if (/volcano/.test(prompt)) return new Response(JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } }), { status: 200 });
+        return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: png } }] }, finishReason: "STOP" }] }), { status: 200 });
+      }
+      throw new Error("The network is off in tests.");
+    }) as typeof fetch;
+    await db.creditBalance.upsert({ where: { accountId: context.accountId }, create: { accountId: context.accountId, balance: 200 }, update: { balance: { increment: 200 } } });
+  });
+
+  after(() => {
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.OAUTH_BASE_URL;
+    globalThis.fetch = offline;
+  });
+
+  const balance = async () => (await db.creditBalance.findUniqueOrThrow({ where: { accountId: context.accountId } })).balance;
+
+  it("generate_post_image is not configured without GEMINI_API_KEY", async () => {
+    delete process.env.GEMINI_API_KEY;
+    const off = await failureOf(call("generate_post_image", { prompt: "Warm bread on a wooden counter at dawn", idempotency_key: retryKey("live-img-off-0001") }));
+    assert.deepEqual([off.status, off.code], [503, "not_configured"]);
+  });
+
+  it("generate_post_image draws from a post, attaches the image and charges the image price", async () => {
+    process.env.GEMINI_API_KEY = "test-gemini";
+    const created = await call("create_post_draft", { title: "Sourdough Saturday", text: "Fresh sourdough every Saturday at 7. Come early.", day: "2027-11-06", idempotency_key: retryKey("live-img-post-0001") });
+    const before = await balance();
+    const made = await call("generate_post_image", { post_id: created.id, language: "en", idempotency_key: retryKey("live-img-make-0001") });
+    assert.equal(made.creditsCharged, 11);
+    assert.match(String(made.url), /^https:\/\/app\.example\.test\/api\/uploads\/posts\/ai-/);
+    assert.match(String(made.imageId), /^ai-/);
+    assert.equal((made.post as Json).imageUrl, made.url);
+    assert.match(imagePrompts.at(-1)!, /Scene: Sourdough Saturday\. Fresh sourdough every Saturday at 7\./);
+    assert.equal(made.prompt, imagePrompts.at(-1));
+    assert.equal(await balance(), before - 11);
+    const again = await call("generate_post_image", { post_id: created.id, language: "en", idempotency_key: retryKey("live-img-make-0001") });
+    assert.deepEqual(again, made);
+    assert.equal(await balance(), before - 11);
+    await call("delete_post", { id: created.id });
+  });
+
+  it("generate_post_image refuses unsafe prompts and refunds a safety block", async () => {
+    process.env.GEMINI_API_KEY = "test-gemini";
+    const before = await balance();
+    const person = await failureOf(call("generate_post_image", { prompt: "A photo of Taylor Swift holding our bread", idempotency_key: retryKey("live-img-bad-0001") }));
+    assert.deepEqual([person.status, person.code], [400, "invalid_params"]);
+    const blocked = await failureOf(call("generate_post_image", { prompt: "A bakery next to an erupting volcano", idempotency_key: retryKey("live-img-bad-0002") }));
+    assert.deepEqual([blocked.status, blocked.code], [422, "image_blocked"]);
+    const nothing = await failureOf(call("generate_post_image", { idempotency_key: retryKey("live-img-bad-0003") }));
+    assert.equal(nothing.status, 400);
+    assert.equal(await balance(), before);
+  });
+
+  it("write_post_draft and fill_post_month add images with with_image", async () => {
+    process.env.GEMINI_API_KEY = "test-gemini";
+    const written = await call("write_post_draft", { topic: "sourdough on Saturday mornings", day: "2027-12-04", with_image: true, idempotency_key: retryKey("live-img-write-0001") });
+    assert.equal(written.creditsCharged, 1 + 11);
+    assert.match(String((written.post as Json).imageUrl), /\/api\/uploads\/posts\/ai-/);
+    assert.equal(written.imageError, null);
+    const filled = await call("fill_post_month", { count: 2, weekdays: ["monday"], start_day: "2028-01-01", with_image: true, idempotency_key: retryKey("live-img-month-0001") });
+    assert.equal(filled.creditsCharged, 2 + 22);
+    assert.equal(filled.imagesFailed, 0);
+    for (const item of filled.posts as Json[]) assert.match(String(item.imageUrl), /\/api\/uploads\/posts\/ai-/);
+    delete process.env.GEMINI_API_KEY;
+    const off = await failureOf(call("fill_post_month", { count: 1, weekdays: ["monday"], start_day: "2028-02-01", with_image: true, idempotency_key: retryKey("live-img-month-0002") }));
+    assert.deepEqual([off.status, off.code], [503, "not_configured"]);
+    for (const item of [written.post as Json, ...(filled.posts as Json[])]) await call("delete_post", { id: item.id });
   });
 });
 

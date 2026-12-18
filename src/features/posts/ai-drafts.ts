@@ -24,6 +24,8 @@ import {
   type TopicProblem,
   type WritingLanguage,
 } from "./ai-writer";
+import { chargeImages, defaultImagePrompt, imageFacts, makeImage, POST_IMAGE_ITEM, realImageDeps, refundImages, type ImageDeps } from "./ai-image";
+import { checkImagePrompt } from "./image-prompt";
 import { apply, type Agenda, type Post, type PostKind } from "./model";
 import { changeAccountScheduleWith, readAccountSchedule } from "./schedule";
 import { addDays, todayIn } from "./time-zone";
@@ -42,7 +44,7 @@ export function aiWritingOn(): boolean {
   return anthropicFromEnv() !== null;
 }
 
-export type AiFailure = TopicProblem | "refused" | "saldo" | "ia" | "off" | "repeat" | "days" | "calendar";
+export type AiFailure = TopicProblem | "refused" | "saldo" | "ia" | "off" | "repeat" | "days" | "calendar" | "imagesOff";
 
 export type DraftOutcome = { ok: true; draft: AiPost; charged: number } | { ok: false; erro: AiFailure };
 
@@ -102,9 +104,9 @@ export async function writePostDraft(accountId: string, request: DraftRequest, k
   return { ok: true, draft: written.post, charged: paid.charged };
 }
 
-export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string };
+export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string; withImage?: boolean };
 
-export type MonthOutcome = { ok: true; created: Post[]; charged: number; failed: number } | { ok: false; erro: AiFailure };
+export type MonthOutcome = { ok: true; created: Post[]; charged: number; failed: number; imagesFailed: number } | { ok: false; erro: AiFailure };
 
 async function inPool<T, R>(items: readonly T[], size: number, run: (item: T, index: number) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
@@ -137,11 +139,37 @@ function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; 
   return { agenda: current, created };
 }
 
-export async function fillMonth(accountId: string, request: MonthRequest, key: string, deps: AiDeps = realAiDeps()): Promise<MonthOutcome> {
+async function addImages(accountId: string, posts: Post[], language: WritingLanguage, deps: ImageDeps & { config: NonNullable<ImageDeps["config"]> }): Promise<Agenda | null> {
+  const facts = await imageFacts(accountId);
+  const made = await inPool(posts, PARALLEL, async (post) => {
+    const checked = checkImagePrompt(await defaultImagePrompt(accountId, language, post, facts), facts.name);
+    if (!checked.ok) return null;
+    const image = await makeImage(deps, checked.prompt);
+    return image.ok ? { id: post.id, url: image.url } : null;
+  });
+  const images = made.filter((item): item is { id: string; url: string } => item !== null);
+  if (!images.length) return null;
+  return changeAccountScheduleWith(accountId, (current: Agenda) => {
+    let next = current;
+    for (const image of images) {
+      const result = apply(next, { tipo: "editar", id: image.id, imageUrl: image.url });
+      if (result.ok) next = result.agenda;
+    }
+    return next;
+  });
+}
+
+function imageCount(agenda: Agenda | null, ids: readonly string[]): number {
+  return agenda ? agenda.posts.filter((post) => ids.includes(post.id) && post.imageUrl).length : 0;
+}
+
+export async function fillMonth(accountId: string, request: MonthRequest, key: string, deps: AiDeps = realAiDeps(), imageDeps: ImageDeps = realImageDeps()): Promise<MonthOutcome> {
   const topic = checkTopic(request.topic, true);
   if (!topic.ok) return { ok: false, erro: topic.erro };
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
+  const imageConfig = request.withImage ? imageDeps.config : null;
+  if (request.withImage && !imageConfig) return { ok: false, erro: "imagesOff" };
   const count = Math.max(1, Math.min(FILL_MONTH_MAX, Math.trunc(request.count)));
   const reading = await readAccountSchedule(accountId);
   if (!reading.ok) return { ok: false, erro: "calendar" };
@@ -151,8 +179,18 @@ export async function fillMonth(accountId: string, request: MonthRequest, key: s
   if (!days.length) return { ok: false, erro: "days" };
   const facts = await businessFacts(accountId);
   const reference = `post-month:${key.slice(0, 80)}`;
+  const imageReference = `post-month-image:${key.slice(0, 80)}`;
   const paid = await charge(accountId, days.length, reference);
   if (!paid.ok) return paid;
+  let imagesPaid = 0;
+  if (imageConfig) {
+    const images = await chargeImages(accountId, days.length, imageReference);
+    if (!images.ok) {
+      await refundDraft(accountId, paid.charged, reference);
+      return images;
+    }
+    imagesPaid = images.charged;
+  }
   const kind = request.kind ?? "novidade";
   const written = await inPool(days, PARALLEL, (day, index) =>
     writeOne({ ...deps, config }, facts, { topic: topic.topic, kind, language: request.language, tone: request.tone, day, angle: angleFor(index, facts) }),
@@ -173,7 +211,16 @@ export async function fillMonth(accountId: string, request: MonthRequest, key: s
   const keptCount = stored ? createdIds.length : 0;
   const owed = paid.charged - (keptCount ? quote(AI_DRAFT_ITEM, keptCount) : 0);
   if (owed > 0) await refundDraft(accountId, Math.min(owed, paid.charged), reference);
+  let imagesMade = 0;
+  if (imageConfig && stored && keptCount) {
+    const withImages = await addImages(accountId, stored.posts.filter((post) => createdIds.includes(post.id)), request.language, { ...imageDeps, config: imageConfig });
+    if (withImages) stored = withImages;
+    imagesMade = imageCount(withImages, createdIds);
+  }
+  const imagesOwed = imagesPaid - (imagesMade ? quote(POST_IMAGE_ITEM, imagesMade) : 0);
+  if (imagesOwed > 0) await refundImages(accountId, Math.min(imagesOwed, imagesPaid), imageReference);
   if (!keptCount) return { ok: false, erro: drafts.length ? "calendar" : refusedAll ? "refused" : "ia" };
   const created = stored!.posts.filter((post) => createdIds.includes(post.id));
-  return { ok: true, created, charged: paid.charged - Math.max(0, owed), failed: days.length - keptCount };
+  const charged = paid.charged - Math.max(0, owed) + imagesPaid - Math.max(0, imagesOwed);
+  return { ok: true, created, charged, failed: days.length - keptCount, imagesFailed: imageConfig ? keptCount - imagesMade : 0 };
 }

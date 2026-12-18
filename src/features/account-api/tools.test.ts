@@ -40,6 +40,22 @@ async function statusOf(run: Promise<unknown>): Promise<number | null> {
 }
 
 describe("account actions", () => {
+  it("every schema reads the same under draft-07 and 2020-12 JSON Schema, so MCP clients that validate with either accept the answers", () => {
+    const tupleKeywords = (node: unknown, path: string): string[] => {
+      if (Array.isArray(node)) return node.flatMap((item, index) => tupleKeywords(item, `${path}/${index}`));
+      if (!node || typeof node !== "object") return [];
+      const own = Object.entries(node as Record<string, unknown>).flatMap(([key, value]) => {
+        if (key === "prefixItems" || (key === "items" && (value === false || Array.isArray(value))) || key === "additionalItems") return [`${path}/${key}`];
+        return tupleKeywords(value, `${path}/${key}`);
+      });
+      return own;
+    };
+    for (const action of ACCOUNT_ACTIONS) {
+      assert.deepEqual(tupleKeywords(inputJsonSchema(action), "input"), [], action.name);
+      assert.deepEqual(tupleKeywords(outputJsonSchema(action), "output"), [], action.name);
+    }
+  });
+
   it("each has a unique snake_case name and a description that says what it does", () => {
     const names = ACCOUNT_ACTIONS.map((a) => a.name);
     assert.equal(new Set(names).size, names.length);
@@ -95,7 +111,7 @@ const inputFields = (action: Action) => Object.keys((inputJsonSchema(action) as 
 describe("account action prices in descriptions", () => {
   it("every fixed price written in a description is the regular price of what the action charges", async () => {
     const { regularPrice } = await import("@/features/gbp/prices");
-    const charged = { run_health: "saude", run_competitors: "concorrentes", run_citations: "citacoes", run_lead_search: "leads", run_rankings: "posicaoOrganica", run_keyword_gap: "lacunaPalavras", write_post_draft: "rascunhoIaNossa", fill_post_month: "rascunhoIaNossa", draft_review_reply: "rascunhoIaNossa", draft_review_replies_bulk: "rascunhoIaNossa", run_ai_overview: "visaoIaBusca", run_review_themes: "rascunhoIaNossa", run_competitor_review_themes: "competitorReviewThemes" } as const;
+    const charged = { run_health: "saude", run_competitors: "concorrentes", run_citations: "citacoes", run_lead_search: "leads", run_rankings: "posicaoOrganica", run_keyword_gap: "lacunaPalavras", write_post_draft: "rascunhoIaNossa", fill_post_month: "rascunhoIaNossa", draft_review_reply: "rascunhoIaNossa", draft_review_replies_bulk: "rascunhoIaNossa", run_ai_overview: "visaoIaBusca", run_review_themes: "rascunhoIaNossa", run_competitor_review_themes: "competitorReviewThemes", generate_post_image: "postImage" } as const;
     for (const [name, item] of Object.entries(charged)) {
       const description = actionByName(name)!.description;
       const written = [...description.matchAll(/Costs (\d+) credit/g)].map((match) => Number(match[1]));
@@ -183,6 +199,7 @@ describe("account action input rules", () => {
       "get_insights_history", "list_ai_visibility_schedules", "save_ai_visibility_schedule", "pause_ai_visibility_schedule", "resume_ai_visibility_schedule",
       "run_ai_visibility_schedule_now", "delete_ai_visibility_schedule",
       "update_profile_fields", "list_profile_edits", "search_google_categories",
+      "check_protection", "find_grid_center",
     ];
     assert.deepEqual(ACCOUNT_ACTIONS.filter((action) => inputFields(action).includes("profile_id")).map((action) => action.name).sort(), [...perProfile].sort());
     for (const action of ACCOUNT_ACTIONS) assert.doesNotMatch(action.description, /main profile/, action.name);

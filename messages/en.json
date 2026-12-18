@@ -481,6 +481,7 @@
       "citations": "Citation check",
       "keywords": "Keyword research, per search",
       "postDraft": "AI post draft",
+      "postImage": "AI image for a post",
       "domain": "Domain & backlinks, per analysis",
       "organic": "Google rankings, per keyword",
       "aiOverview": "AI overview, per search on each AI",
@@ -518,7 +519,7 @@
       "mcp": {
         "title": "Connect the account MCP",
         "lede": "An MCP client can sign in with Google in the browser, or use a key from Connections, to call the account actions its scopes allow",
-        "body": "An MCP client that supports sign-in connects to /api/account/mcp with no key. It opens Open Map SEO in your browser, you continue with Google and approve the agent, and the client gets its own access. Only an account owner or a manager can approve an agent. The agents you approved are listed in Connections, under API and MCP, where you can disconnect them.\n\nA key also works. Connections, under API and MCP, creates a key. The key starts with oms_ and is shown once.\n\nThe server accepts POST at /api/account/mcp. With a key, send an Authorization Bearer header with it. The same names work on /api/account/v1.\n\nThe tools are the account actions the scopes allow. A sign-in or a key has one or more of four scopes:\n\n- read: reads stored data and live data from the connected Google account. It spends nothing and changes nothing.\n- write: changes what is stored in the account without spending credits, such as drafts, approvals, the post calendar and alert settings.\n- run: spends credits and publishes replies and posts on Google. It also sets schedules that spend credits later.\n- billing: creates a checkout link for a monthly plan or pay as you go, and reads or cancels the monthly plan.\n\nget_account works with any key and lists the actions that key can reach."
+        "body": "An MCP client that supports sign-in connects to /api/account/mcp with no key. It opens Open Map SEO in your browser, you continue with Google and approve the agent, and the client gets its own access. Only an account owner or a manager can approve an agent. The agents you approved are listed in Connections, under API and MCP, where you can disconnect them.\n\nA key also works. Connections, under API and MCP, creates a key. The key starts with oms_ and is shown once.\n\nThe server accepts POST at /api/account/mcp. With a key, send an Authorization Bearer header with it. The same names work on /api/account/v1.\n\nThe tools are the account actions the scopes allow. A sign-in or a key has one or more of four scopes:\n\n- read: reads stored data and live data from the connected Google account. It spends nothing and changes nothing.\n- write: changes what is stored in the account without spending credits, such as drafts, approvals, the post calendar and alert settings.\n- run: spends credits and publishes replies and posts on Google. It also sets schedules that spend credits later.\n- billing: creates a checkout link for a monthly plan or pay as you go, reads or cancels the monthly plan, and opens the Stripe page where a person changes the card.\n\nEvery function of the app has a tool. Only these stay in the browser on purpose: signing in and out, creating keys, approving an agent, your email address and password, deleting the account and server administrator settings.\n\nget_account works with any key and lists the actions that key can reach."
       },
       "agent-setup": {
         "title": "Point an agent at the account",
@@ -3791,7 +3792,8 @@
           "days": "No free day left on the chosen weekdays in the next weeks",
           "calendar": "Could not save the drafts in the calendar. No credit was spent.",
           "noAccess": "No access to Open Map SEO",
-          "input": "Check the fields and try again"
+          "input": "Check the fields and try again",
+          "imagesOff": "AI images are not set up on this server."
         }
       },
       "fill": {
@@ -3805,7 +3807,11 @@
         "working": "Writing drafts…",
         "cost": "{credits, plural, =0 {Free on this server} one {Costs # credit} other {Costs # credits}}",
         "done": "{count, plural, one {# draft added to the calendar.} other {# drafts added to the calendar.}}",
-        "partial": "{failed, plural, one {# draft could not be written and was not charged.} other {# drafts could not be written and were not charged.}}"
+        "partial": "{failed, plural, one {# draft could not be written and was not charged.} other {# drafts could not be written and were not charged.}}",
+        "withImage": "Also generate an image for each post",
+        "withImageHint": "{credits, plural, =0 {Images are free on this server.} one {# more credit per image. An image that fails is not charged.} other {# more credits per image. An image that fails is not charged.}}",
+        "workingImages": "Writing drafts and generating images…",
+        "partialImages": "{failed, plural, one {# image could not be generated and was not charged.} other {# images could not be generated and were not charged.}}"
       },
       "schedule": {
         "title": "Publish on Google",
@@ -3895,6 +3901,43 @@
         "noPhotos": "Your Google profile has no photos yet",
         "choose": "Use photo {n}",
         "alt": "Post image"
+      },
+      "aiImage": {
+        "open": "Generate image with AI",
+        "title": "Generate an image with AI",
+        "promptLabel": "Describe the image",
+        "promptHint": "Filled in from the post and your business. Edit it as you like. Describe a scene: no text, no logos and no real people.",
+        "generate": "{credits, plural, =0 {Generate image} one {Generate image · # credit} other {Generate image · # credits}}",
+        "generating": "Generating image…",
+        "each": "{credits, plural, =0 {Free on this server.} one {Each try costs # credit, also when you try again. A try that fails is not charged.} other {Each try costs # credits, also when you try again. A try that fails is not charged.}}",
+        "use": "Use this image",
+        "retry": "{credits, plural, =0 {Try again} one {Try again · # credit} other {Try again · # credits}}",
+        "resultLabel": "Generated image",
+        "resultAlt": "Image generated by AI for the post",
+        "charged": "{credits, plural, =0 {Image ready.} one {Image ready. # credit spent.} other {Image ready. # credits spent.}}",
+        "used": "The image is on the post. Save the post to keep it.",
+        "close": "Close",
+        "err": {
+          "short": "Describe the image in a few more words",
+          "long": "Keep the description under {max} characters",
+          "person": "The image cannot show real or famous people. Describe a scene without them.",
+          "brand": "The image cannot show other companies' brands or logos. Describe it without them.",
+          "text": "An image made of words does not work well in a post. Describe a scene and put the words in the post text.",
+          "blocked": "Google's safety filter refused this image. Change the description and try again. No credit was spent.",
+          "ia": "The image model did not answer. No credit was spent. Try again.",
+          "timeout": "The image took too long. No credit was spent. Try again.",
+          "saldo": "Not enough credits for an AI image",
+          "repeat": "This image was already generated. Reload the page.",
+          "off": "AI images are not set up on this server.",
+          "store": "The image could not be saved. No credit was spent.",
+          "noAccess": "No access to Open Map SEO",
+          "input": "Check the description and try again"
+        },
+        "prompt": {
+          "lead": "A photo-realistic picture for a Google Business Profile post by {business}{category, select, none {} other {, {category}}}{city, select, none {} other {, in {city}}}.",
+          "scene": "Scene",
+          "style": "Natural light, true to life, 4:3 frame. No text, letters, logos or brand marks in the image, and no faces of real, identifiable people."
+        }
       }
     },
     "categoriasExemplo": {
@@ -4840,6 +4883,7 @@
         "stripe_dispute_won": "Dispute won",
         "other": "Other",
         "businessSearch": "Business search",
+        "postImage": "AI post image",
         "competitorReviewThemes": "Competitor review themes"
       }
     }

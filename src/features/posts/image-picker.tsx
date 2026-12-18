@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import type { ProfilePhoto } from "@/platform/google-business/media";
 
+import { AiImagePanel } from "./ai-image-panel";
 import { listProfilePhotosAction, uploadGooglePostPhoto } from "./google-actions";
 import { PHOTO_ORIGINAL_MAX, PHOTO_TYPES, shrinkPhoto } from "./photo-shrink";
 import { PostImage } from "./post-image";
@@ -23,11 +24,28 @@ export type ImagePickerTexts = {
   error: (code: string) => string;
 };
 
+export type AiImageSetup = { price: number; label: string; promptOf: () => string };
+
 type State = { kind: "idle" } | { kind: "busy"; what: "upload" | "photos" } | { kind: "error"; code: string };
 
-export function ImagePicker({ value, profileId, disabled, texts, onChange }: { value: string | null; profileId: string | null; disabled: boolean; texts: ImagePickerTexts; onChange: (url: string | null) => void }) {
+export function ImagePicker({
+  value,
+  profileId,
+  disabled,
+  texts,
+  ai = null,
+  onChange,
+}: {
+  value: string | null;
+  profileId: string | null;
+  disabled: boolean;
+  texts: ImagePickerTexts;
+  ai?: AiImageSetup | null;
+  onChange: (url: string | null) => void;
+}) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [photos, setPhotos] = useState<ProfilePhoto[] | null>(null);
+  const [aiPrompt, setAiPrompt] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const busy = state.kind === "busy";
 
@@ -70,6 +88,11 @@ export function ImagePicker({ value, profileId, disabled, texts, onChange }: { v
           <button type="button" className="oml-btn2 oml-sm" disabled={disabled || busy} aria-expanded={photos !== null} onClick={loadPhotos}>
             {state.kind === "busy" && state.what === "photos" ? texts.loading : texts.pick}
           </button>
+          {ai ? (
+            <button type="button" className="oml-btn2 oml-sm" disabled={disabled || busy} aria-expanded={aiPrompt !== null} onClick={() => setAiPrompt(aiPrompt === null ? ai.promptOf() : null)} data-ai-image-open="">
+              {ai.label}
+            </button>
+          ) : null}
           {value ? (
             <button type="button" className="oml-btn3 oml-sm" disabled={disabled || busy} onClick={() => onChange(null)}>
               {texts.remove}
@@ -78,6 +101,7 @@ export function ImagePicker({ value, profileId, disabled, texts, onChange }: { v
           <input ref={file} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={(event) => void upload(event.target.files?.[0])} />
         </div>
       </div>
+      {ai && aiPrompt !== null ? <AiImagePanel price={ai.price} initialPrompt={aiPrompt} disabled={disabled} onUse={(url) => onChange(url)} onClose={() => setAiPrompt(null)} /> : null}
       {state.kind === "error" ? (
         <p className="oml-s oml-bad" role="alert">
           {texts.error(state.code)}
