@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { hangUntilAborted } from "@/platform/test-support";
+
 import { DEFAULT_GEMINI_IMAGE_MODEL, generateImage, geminiImageConfig, IMAGE_ASPECT_RATIO } from "./image";
 
 const KEY = "AIza-test-key-123";
@@ -79,12 +81,7 @@ describe("generate one image", () => {
   });
 
   it("gives up after the timeout and says so", async () => {
-    const mock = fetcher(
-      (call) =>
-        new Promise<Response>((_resolve, reject) => {
-          call.init.signal?.addEventListener("abort", () => reject(call.init.signal?.reason));
-        }),
-    );
+    const mock = fetcher((call) => hangUntilAborted(call.init.signal));
     const started = Date.now();
     const answer = await generateImage(config, "x", mock.run, 50);
     assert.ok(Date.now() - started < 2000);

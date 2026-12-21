@@ -72,6 +72,11 @@ NEXT_PUBLIC_SITE_URL=""
 # Only the method, file route and message are sent; never cookies, headers or the query string.
 SENTRY_DSN=""
 
+# Telegram message to the operator after each credited Stripe purchase: amount, credits and pack only, never the buyer.
+# Both empty: no message. The bot must be a member of the chat; the chat id of a group starts with -.
+TELEGRAM_BOT_TOKEN=""
+TELEGRAM_SALES_CHAT_ID=""
+
 # Contact email shown on /privacy and /terms (the channel for data subjects under privacy laws).
 # Empty: the pages say "whoever runs this install".
 PRIVACY_EMAIL=""
