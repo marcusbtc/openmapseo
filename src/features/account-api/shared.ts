@@ -16,11 +16,15 @@ export const idempotencyKey = z
   .optional()
   .describe("Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -.");
 
+export const charge = { creditsCharged: z.number().describe("Credits taken by this call. 0 when the idempotency_key was already used."), repeated: z.boolean().describe("true when this idempotency_key was used before and nothing was charged.") };
+
 export const profileId = z.string().min(1).max(64).optional().describe("Profile id from list_profiles. Omit for the account's main profile.");
 
 export const profileRef = z.object({ id: z.string(), name: z.string() }).nullable().describe("The profile the answer is about. null when the account has no profile.");
 
 export const isoDate = z.string().describe("ISO 8601 date and time, UTC.");
+
+export const country = z.string().regex(/^[A-Za-z]{2}$/).describe("Two-letter country code, for example BR or US.");
 
 export const gridCenterInput = z
   .object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) })
@@ -34,6 +38,10 @@ export const flag = z.union([z.boolean(), z.enum(["true", "false"])]).optional()
 export const pageLimit = z.coerce.number().int().min(1).max(200).default(50);
 
 export const pageOffset = z.coerce.number().int().min(0).max(100_000).default(0);
+
+export const upper = (value: unknown) => String(value).toUpperCase();
+
+export const iso = (date: Date) => date.toISOString();
 
 export function isOn(value: unknown): boolean {
   return value === true || value === "true";
