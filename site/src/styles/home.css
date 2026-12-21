@@ -340,8 +340,21 @@
   }
 }
 
+.showcase .caps[data-ready] .caps-panels {
+  display: grid;
+}
+
+.showcase .caps[data-ready] .caps-panel {
+  grid-area: 1 / 1;
+}
+
+.showcase .caps[data-ready] .caps-panel:not([hidden]) {
+  z-index: 1;
+}
+
 .showcase .caps[data-ready] .caps-panel[hidden] {
-  display: none;
+  display: block;
+  visibility: hidden;
 }
 
 .showcase .caps[data-ready] .home-figure figcaption {
@@ -351,6 +364,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .showcase .caps[data-ready] .caps-panel:not([hidden]) {
     animation: tab-in 0.35s var(--ease-emphasized) both;
+  }
+
+  .showcase .caps[data-ready] .caps-panel[hidden] {
+    transition: visibility 0s linear 0.35s;
   }
 }
 
