@@ -16,7 +16,7 @@ export default async function ActivateAccountPage() {
   if (!user) redirect("/login");
   if (!(await accountLocked(user.accountId))) redirect("/app/account");
   const [row, t, account, frame] = await Promise.all([
-    db.user.findUnique({ where: { id: user.id }, select: { name: true, lastName: true, email: true, phone: true, role: true } }),
+    db.user.findUnique({ where: { id: user.id }, select: { name: true, lastName: true, email: true, role: true } }),
     getTranslations("paywall"),
     getTranslations("app.telas.account"),
     frameTexts(),
@@ -35,7 +35,7 @@ export default async function ActivateAccountPage() {
       </div>
       <div className="oml-col oml-settings pw-account">
         <section className="oml-card">
-          <ProfileForm nome={[row.name, row.lastName].filter(Boolean).join(" ")} email={row.email} telefone={row.phone ?? ""} />
+          <ProfileForm nome={[row.name, row.lastName].filter(Boolean).join(" ")} email={row.email} />
         </section>
         <details className="oml-fold oml-fold-box">
           <summary>{account("delete")}</summary>

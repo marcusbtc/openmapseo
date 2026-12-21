@@ -125,7 +125,7 @@ Every function of the app has an action, except these, which need a person in a 
 - Signing in with Google and signing out. connect_google_business returns the link for the Google Business connection itself.
 - Creating an API key, so a leaked key cannot make more. A key can list keys and revoke one, including itself.
 - Approving or declining an agent that signs in (OAuth consent). list_connected_agents and revoke_connected_agent manage the agents already approved.
-- A person's email address, password and photo. get_my_profile and update_my_profile cover the name, the WhatsApp number and email alerts.
+- A person's email address, password and photo. get_my_profile and update_my_profile cover the name and email alerts.
 - Deleting the account.
 - Switching to another client account. A key reaches one account.
 - Server administrator settings.
@@ -8239,7 +8239,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `get_my_profile`
 
-The person who created this key, as in My account in the app: name, email, WhatsApp number, whether email alerts are on, and their role. Free.
+The person who created this key, as in My account in the app: name, email, whether email alerts are on, and their role. Free.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/me`
@@ -8254,7 +8254,6 @@ Returns:
 | --- | --- | --- |
 | `name` | string |  |
 | `email` | string |  |
-| `phone` | string \| null | Number for WhatsApp alerts. null when not set. |
 | `emailNotifications` | boolean | true when this person gets alerts and notices by email. |
 | `role` | owner \| manager \| analyst \| viewer |  |
 
@@ -8264,7 +8263,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `update_my_profile`
 
-Change the name, WhatsApp number or email alerts of the person who created this key, as in My account in the app. Send only the fields to change; an empty phone removes the number. Free. The email address and the password stay in the app.
+Change the name or email alerts of the person who created this key, as in My account in the app. Send only the fields to change. Free. The email address and the password stay in the app.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/me`
@@ -8274,7 +8273,6 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string | no |  |
-| `phone` | string | no | WhatsApp number with the country code, for example +1 512 555 0100. Empty to remove it. |
 | `email_notifications` | boolean \| true \| false | no | true to get alerts and notices by email. |
 
 Returns:
@@ -8283,7 +8281,6 @@ Returns:
 | --- | --- | --- |
 | `name` | string |  |
 | `email` | string |  |
-| `phone` | string \| null | Number for WhatsApp alerts. null when not set. |
 | `emailNotifications` | boolean | true when this person gets alerts and notices by email. |
 | `role` | owner \| manager \| analyst \| viewer |  |
 
