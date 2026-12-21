@@ -130,7 +130,7 @@ describe("public features", () => {
   it("counts the tools in the index from the list of pages", () => {
     const page = readFileSync(new URL("../../app/(site)/features/page.tsx", import.meta.url), "utf8");
     assert.match(page, /t\("hub\.title", \{ count: SLUGS\.length \}\)/);
-    assert.equal(SLUGS.length, 20);
+    assert.equal(SLUGS.length, 19);
     for (const catalog of [en, pt, es]) assert.doesNotMatch(catalog.site.hub.title, /\d/);
   });
 });

@@ -183,7 +183,7 @@
       "rows": {
         "segunda": {
           "title": "Segunda",
-          "text": "Forno novo. Aprovado. Abre o WhatsApp."
+          "text": "Forno novo. Aprovado. Agendado no Google."
         },
         "quarta": {
           "title": "Quarta",
@@ -331,7 +331,7 @@
       "reviews": {
         "title": "Responda depois de aprovar o rascunho",
         "lede": "As avaliações chegam do Google a cada 6 horas, ou quando você busca. Você filtra a lista e pede um rascunho. Depois aprova ou recusa.",
-        "benefit": "A resposta aprovada vai para o Google quando você clica em publicar, ou abre no WhatsApp. Nada sai sozinho. Os temas das avaliações separam as avaliações por assunto, como atendimento, preço e espera, e comparam com até 3 concorrentes.",
+        "benefit": "A resposta aprovada vai para o Google quando você clica em publicar. Nada sai sozinho. Os temas das avaliações separam as avaliações por assunto, como atendimento, preço e espera, e comparam com até 3 concorrentes.",
         "name": "Avaliações"
       },
       "grid": {
@@ -352,12 +352,6 @@
         "lede": "Pareie o Chrome com um código de Minha conta. O popup mostra a conta e os créditos.",
         "benefit": "A página fica no seu navegador. O download abre em Minha conta depois da sua primeira compra de créditos, e você carrega a extensão à mão. Ela não está na Chrome Web Store.",
         "name": "Extensão"
-      },
-      "whatsapp": {
-        "title": "Abra o rascunho aprovado no WhatsApp",
-        "lede": "Depois que você aprova um post ou uma resposta, abre no celular",
-        "benefit": "A mensagem sai do seu WhatsApp. Ela não publica no Google sozinha.",
-        "name": "WhatsApp"
       },
       "credits": {
         "title": "Compre créditos antes de rodar uma leitura",
@@ -402,9 +396,9 @@
       "alerts": {
         "name": "Alertas do perfil",
         "title": "Receba um alerta quando o perfil mudar",
-        "lede": "Os alertas aparecem no app quando um perfil recebe uma avaliação negativa, tem a ficha alterada, cai na grade ou é suspenso pelo Google. Eles também vão para o Slack, o Discord ou um endereço de webhook que você adicionar, e por e-mail ou WhatsApp quando esses canais estão configurados",
+        "lede": "Os alertas aparecem no app quando um perfil recebe uma avaliação negativa, tem a ficha alterada, cai na grade ou é suspenso pelo Google. Eles também vão para o Slack, o Discord ou um endereço de webhook que você adicionar, e por e-mail quando o envio de e-mails está configurado",
         "benefit": "Você escolhe quais alertas ficam ligados, quem recebe, a nota que conta como negativa e o tamanho da queda de posição.",
-        "note": "Os alertas precisam do Perfil da Empresa no Google conectado. A instalação padrão confere a cada 2 horas. O e-mail precisa do envio de e-mails configurado no servidor, e o WhatsApp precisa de um servidor de WhatsApp configurado em Configurações. Slack, Discord e webhooks só precisam do endereço, e cada um recebe os eventos que você escolher."
+        "note": "Os alertas precisam do Perfil da Empresa no Google conectado. A instalação padrão confere a cada 2 horas. O e-mail precisa do envio de e-mails configurado no servidor. Slack, Discord e webhooks só precisam do endereço, e cada um recebe os eventos que você escolher."
       },
       "campaigns": {
         "name": "Campanhas",
@@ -432,7 +426,7 @@
         "title": "Escreva posts com IA e publique no dia que você escolher",
         "lede": "Dê à IA um tema curto e ela escreve um rascunho de post a partir do perfil do negócio. Ela também preenche o mês: até {month} rascunhos para as próximas semanas, nos dias da semana que você escolher.",
         "benefit": "Os rascunhos continuam rascunhos até você aprovar e agendar. No dia agendado o post vai para o Google enquanto o perfil continuar conectado, e um post pode ir para até {profiles} perfis. Se o Google falhar, o app tenta {attempts} vezes e depois manda um alerta.",
-        "note": "Agendar no Google precisa do Perfil da Empresa no Google conectado. O calendário mostra o mês, a semana ou um dia. Um post pode levar uma foto que você envia, uma do perfil no Google ou uma imagem que a IA cria a partir do post. Você também pode enviar o texto de um post para o WhatsApp."
+        "note": "Agendar no Google precisa do Perfil da Empresa no Google conectado. O calendário mostra o mês, a semana ou um dia. Um post pode levar uma foto que você envia, uma do perfil no Google ou uma imagem que a IA cria a partir do post."
       },
       "ai-visibility": {
         "name": "Visibilidade em IA",
@@ -508,11 +502,6 @@
         "title": "Pareie a extensão",
         "lede": "O popup mostra a conta e os créditos. Você carrega a extensão à mão.",
         "body": "O popup mostra a conta pareada e o saldo dela. O HTML da página fica no navegador. O servidor manda os dados.\n\nA extensão não está na Chrome Web Store. Depois da sua primeira compra de créditos, Minha conta mostra o download e um código de pareamento que vale sete dias. Descompacte o arquivo, abra chrome://extensions, ligue o Modo do desenvolvedor e carregue a pasta. Depois cole o código na extensão.\n\nNuma lista de resultados do Google Maps, Exportar lista rola a lista até o número que você escolher (60 por padrão, no máximo 120) e lê cada empresa no seu navegador: nome, nota, avaliações, categoria, endereço, telefone, site, link do Maps, CID e Place ID. Baixar CSV salva o arquivo. Enviar para Leads guarda a lista na Busca de leads com a origem Lista do Maps (extensão), grátis."
-      },
-      "whatsapp": {
-        "title": "Abra um rascunho no WhatsApp",
-        "lede": "Você aprova o texto primeiro. Aí o app abre o WhatsApp com esse texto.",
-        "body": "Aprove o post ou a resposta da avaliação primeiro. O app monta um link wa.me com o texto que você aprovou.\n\nVocê envia essa mensagem do seu próprio WhatsApp. Ela não publica no Google sozinha.\n\nOs rascunhos não passam por um servidor de WhatsApp. O link é a passagem. Os alertas do perfil são diferentes: o app envia por um servidor de WhatsApp configurado em Configurações."
       },
       "mcp": {
         "title": "Ligue o MCP da conta",
@@ -820,7 +809,7 @@
         "bDetail": "O telefone mudou",
         "c": "Queda de posição",
         "cDetail": "pão francês saiu do top 3",
-        "sent": "mostrado no app e enviado por WhatsApp"
+        "sent": "mostrado no app e enviado por e-mail"
       },
       "campaigns": {
         "window": "Campanhas",
@@ -921,7 +910,7 @@
       "approve-the-reply": {
         "title": "Aprove a resposta antes que ela saia",
         "lede": "Um rascunho continua rascunho até você aprovar",
-        "body": "Filtre as avaliações por estrelas e por já ter resposta. O rascunho espera.\n\n## Quem envia é você\n\nDepois de aprovar o texto, você pode abrir no WhatsApp. A mensagem sai do seu celular. Ela não publica no Google sozinha.\n\nAnalisar 100 avaliações custa {batch, plural, one {# crédito} other {# créditos}}. O botão mostra esse número antes da rodada."
+        "body": "Filtre as avaliações por estrelas e por já ter resposta. O rascunho espera.\n\n## Quem publica é você\n\nDepois de aprovar o texto, você clica em publicar e a resposta vai para o Google. Nada sai antes disso.\n\nAnalisar 100 avaliações custa {batch, plural, one {# crédito} other {# créditos}}. O botão mostra esse número antes da rodada."
       }
     },
     "updated": "Atualizado em {date}",
