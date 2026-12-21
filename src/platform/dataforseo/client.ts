@@ -1,4 +1,5 @@
 import { dollarsToMicroUsd, microUsd, type MicroUsd } from "@/features/gbp/money";
+import { callMonid } from "@/platform/dataforseo/monid";
 
 export const BUSINESS_INFO_LIVE = "business_data/google/my_business_info/live";
 export const BUSINESS_INFO_LIVE_COST = microUsd(5_400);
@@ -24,11 +25,23 @@ export type CallResponse = {
   body: unknown;
 };
 
+export type DataForSeoAccess = { via: "monid"; apiKey: string } | { via: "dataforseo"; login: string; password: string };
+
 type Deps = {
   fetch: typeof fetch;
-  login: string;
-  password: string;
+  access: DataForSeoAccess;
+  wait?: (ms: number) => Promise<void>;
 };
+
+export type ProviderReply = { httpStatus: number; body: unknown; error: string | null };
+
+export function dataForSeoCredentials(): DataForSeoAccess | null {
+  const apiKey = process.env.MONID_API_KEY?.trim() ?? "";
+  if (apiKey) return { via: "monid", apiKey };
+  const login = process.env.DATAFORSEO_LOGIN?.trim() ?? "";
+  const password = process.env.DATAFORSEO_PASSWORD?.trim() ?? "";
+  return login && password ? { via: "dataforseo", login, password } : null;
+}
 
 export const BUSINESS_INFO_LOCATION = 2840;
 
@@ -68,37 +81,45 @@ function statusApi(body: unknown): number | null {
   return typeof code === "number" ? code : null;
 }
 
-export async function callDataForSeo(call: DataForSeoCall, deps: Deps): Promise<CallResponse> {
-  const url = `https://api.dataforseo.com/v3/${call.endpoint}`;
-  const auth = Buffer.from(`${deps.login}:${deps.password}`).toString("base64");
+async function callDirect(call: DataForSeoCall, fetcher: typeof fetch, login: string, password: string): Promise<ProviderReply> {
+  const auth = Buffer.from(`${login}:${password}`).toString("base64");
+  const get = call.metodo === "GET";
+  const response = await fetcher(`https://api.dataforseo.com/v3/${call.endpoint}`, {
+    method: get ? "GET" : "POST",
+    headers: {
+      Authorization: `Basic ${auth}`,
+      "Content-Type": "application/json",
+    },
+    ...(get ? {} : { body: JSON.stringify(call.body) }),
+  });
+  const text = await response.text();
+  let body: unknown = null;
   try {
-    const get = call.metodo === "GET";
-    const response = await deps.fetch(url, {
-      method: get ? "GET" : "POST",
-      headers: {
-        Authorization: `Basic ${auth}`,
-        "Content-Type": "application/json",
-      },
-      ...(get ? {} : { body: JSON.stringify(call.body) }),
-    });
-    const text = await response.text();
-    let body: unknown = null;
-    try {
-      body = text ? JSON.parse(text) : null;
-    } catch {
-      body = null;
-    }
-    const code = statusApi(body);
-    const ok = response.ok && (code === null || code === 20000);
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    body = null;
+  }
+  return { httpStatus: response.status, body, error: null };
+}
+
+export async function callDataForSeo(call: DataForSeoCall, deps: Deps): Promise<CallResponse> {
+  try {
+    const { access } = deps;
+    const reply =
+      access.via === "monid"
+        ? await callMonid(call, { fetch: deps.fetch, apiKey: access.apiKey, wait: deps.wait })
+        : await callDirect(call, deps.fetch, access.login, access.password);
+    const code = statusApi(reply.body);
+    const ok = reply.httpStatus >= 200 && reply.httpStatus < 300 && (code === null || code === 20000);
     return {
-      body,
+      body: reply.body,
       registro: {
         endpoint: call.endpoint,
-        statusHttp: response.status,
-        costMicroUsd: bodyCost(body, call.quotedCostMicroUsd, ok),
-        taskId: taskId(body),
+        statusHttp: reply.httpStatus,
+        costMicroUsd: bodyCost(reply.body, call.quotedCostMicroUsd, ok),
+        taskId: taskId(reply.body),
         ok,
-        error: ok ? null : `HTTP ${response.status}`,
+        error: ok ? null : (reply.error ?? `HTTP ${reply.httpStatus}`),
       },
     };
   } catch (e) {

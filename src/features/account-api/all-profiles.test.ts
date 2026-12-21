@@ -19,7 +19,7 @@ registerHooks({
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "account-api-all-profiles-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "app.db")}`;
-for (const name of ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "STRIPE_SECRET_KEY", "OPENMAPSEO_ADMINS", "BILLING", "CREDIT_DISCOUNT_PERCENT", "GOOGLE_REVIEWS_API_URL", "GOOGLE_POSTS_API_URL", "ANTHROPIC_MODEL"]) delete process.env[name];
+for (const name of ["MONID_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "STRIPE_SECRET_KEY", "OPENMAPSEO_ADMINS", "BILLING", "CREDIT_DISCOUNT_PERCENT", "GOOGLE_REVIEWS_API_URL", "GOOGLE_POSTS_API_URL", "ANTHROPIC_MODEL"]) delete process.env[name];
 process.env.APP_SECRET = "s".repeat(40);
 process.env.ANTHROPIC_API_KEY = "test-key";
 

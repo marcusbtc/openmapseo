@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Chargeable } from "@/features/billing/credits/source";
-import { callDataForSeo, businessInfoRequest } from "@/platform/dataforseo/client";
+import { callDataForSeo, businessInfoRequest, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
 import type { Credits } from "@/features/gbp/money";
 import { identityFromDataForSeo, manualIdentity, type ProfileIdentity } from "@/features/gbp/identity";
@@ -106,12 +106,11 @@ export async function connectProfile(
   let costMicroUsd = 0;
   let warning: string | null = null;
   let warningCode: WarningCode | null = null;
-  const login = process.env.DATAFORSEO_LOGIN?.trim() ?? "";
-  const password = process.env.DATAFORSEO_PASSWORD?.trim() ?? "";
+  const access = dataForSeoCredentials();
   const keyword = queryName(name, mapsHint);
-  if (login && password && keyword) {
+  if (access && keyword) {
     const requested = businessInfoRequest(keyword, city || null);
-    const response = await callDataForSeo(requested, { fetch, login, password: password });
+    const response = await callDataForSeo(requested, { fetch, access });
     costMicroUsd = response.registro.costMicroUsd;
     await db.providerCall.create({
       data: {

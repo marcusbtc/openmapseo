@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { businessInfoRequest, businessKeyword, callDataForSeo } from "./client";
 
 const PASSWORD = "segredo-que-nao-pode-vazar";
+const DIRECT = { via: "dataforseo", login: "login", password: PASSWORD } as const;
 
 function fakeFetch(body: unknown, status = 200): typeof fetch {
   return (async (_url, init) => {
@@ -20,8 +21,7 @@ describe("DataForSEO client", () => {
     assert.equal(request.quotedCostMicroUsd, 5400);
     const r = await callDataForSeo(request, {
       fetch: fakeFetch({ cost: 0.0054, status_code: 20000, tasks: [{ id: "tarefa-1", result: [] }] }),
-      login: "login",
-      password: PASSWORD,
+      access: DIRECT,
     });
     assert.equal(r.registro.costMicroUsd, 5400);
     assert.equal(r.registro.taskId, "tarefa-1");
@@ -39,8 +39,7 @@ describe("DataForSEO client", () => {
     const request = businessInfoRequest("Pet Shop Exemplo", null);
     const r = await callDataForSeo(request, {
       fetch: fakeFetch({ status_code: 20000, tasks: [{ id: "t2" }] }),
-      login: "login",
-      password: PASSWORD,
+      access: DIRECT,
     });
     assert.equal(r.registro.costMicroUsd, 5400);
   });
@@ -49,8 +48,7 @@ describe("DataForSEO client", () => {
     const request = businessInfoRequest("Pet Shop Exemplo", null);
     const r = await callDataForSeo(request, {
       fetch: (async () => new Response("<html>502</html>", { status: 502 })) as typeof fetch,
-      login: "login",
-      password: PASSWORD,
+      access: DIRECT,
     });
     assert.equal(r.registro.ok, false);
     assert.equal(r.registro.costMicroUsd, 0);
@@ -62,8 +60,7 @@ describe("DataForSEO client", () => {
       fetch: (async () => {
         throw new Error("rede fora");
       }) as typeof fetch,
-      login: "login",
-      password: PASSWORD,
+      access: DIRECT,
     });
     assert.equal(r.registro.ok, false);
     assert.equal(r.registro.costMicroUsd, 0);

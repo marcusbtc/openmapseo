@@ -75,7 +75,7 @@ function depsDa(accountId: string): GapDeps {
       if (!cred || local === null) return null;
       const r = await callDataForSeo(
         { endpoint: GAP_ENDPOINT, body: gapRequest({ concorrente: competitor, voce: you, local, idioma: cfg.idioma }), quotedCostMicroUsd: microUsd(0) },
-        { fetch, login: cred.login, password: cred.senha },
+        { fetch, access: cred },
       );
       await db.providerCall.create({
         data: {

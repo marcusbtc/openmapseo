@@ -8,6 +8,7 @@ import { accountLabel } from "./label";
 import { openToken, envKey } from "./token";
 import { accountHasPaid } from "@/features/paywall/store";
 import { saveExtensionList } from "@/features/leads/run";
+import { dataForSeoCredentials } from "@/platform/dataforseo/client";
 
 import { extensionOpen } from "./access";
 import { accountWithAdmin } from "./admin";
@@ -71,11 +72,7 @@ export async function executeRequest(method: "GET" | "POST", action: string, req
       return { name: accountLabel(row.name, personName), balance: row.creditBalance?.balance ?? 0 };
     },
     profile(request) {
-      return queryProfile(request, {
-        fetch,
-        login: process.env.DATAFORSEO_LOGIN?.trim() ?? "",
-        password: process.env.DATAFORSEO_PASSWORD?.trim() ?? "",
-      });
+      return queryProfile(request, { fetch, access: dataForSeoCredentials() });
     },
     async annotate(bugReport) {
       const id = randomBytes(8).toString("base64url");

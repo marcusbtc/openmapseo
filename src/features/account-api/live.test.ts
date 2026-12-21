@@ -28,7 +28,7 @@ function pushSchema() {
 }
 
 process.env.DATABASE_URL = `file:${database}`;
-for (const name of ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "ANTHROPIC_API_KEY", "STRIPE_SECRET_KEY"]) delete process.env[name];
+for (const name of ["MONID_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "ANTHROPIC_API_KEY", "STRIPE_SECRET_KEY"]) delete process.env[name];
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 
 if (existsSync(localDatabase)) {

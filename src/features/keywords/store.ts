@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { callDataForSeo } from "@/platform/dataforseo/client";
+import { callDataForSeo, type DataForSeoAccess } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
 import { LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 import { microUsd } from "@/features/gbp/money";
@@ -57,11 +57,11 @@ function keep(key: string, value: Stored) {
   }
 }
 
-function callFrom(accountId: string, login: string, password: string): Call {
+function callFrom(accountId: string, access: DataForSeoAccess): Call {
   return async (endpoint, body) => {
     const r = await callDataForSeo(
       { endpoint, body, quotedCostMicroUsd: microUsd(0), metodo: body === undefined ? "GET" : "POST" },
-      { fetch, login, password: password },
+      { fetch, access },
     );
     if (body !== undefined) {
       await db.providerCall.create({
@@ -125,7 +125,7 @@ export async function researchKeywords(accountId: string | null, request: Resear
 
   let level: LocalAds["nivel"] = "pais";
   const source = dataForSeoSource({
-    chamar: callFrom(accountId, cred.login, cred.senha),
+    chamar: callFrom(accountId, cred),
     pais: cfg.pais,
     idioma: cfg.idioma,
     locationsCache: LOCATIONS,
@@ -182,7 +182,7 @@ export async function readKeywordVolumes(accountId: string, city: City, keywords
   if (spent.charged === 0 && quote(VOLUME_ITEM) > 0) return { ok: false, code: "repeat" };
   let level = "pais" as LocalAds["nivel"];
   const source = dataForSeoSource({
-    chamar: callFrom(accountId, cred.login, cred.senha),
+    chamar: callFrom(accountId, cred),
     pais: cfg.pais,
     idioma: cfg.idioma,
     locationsCache: LOCATIONS,
