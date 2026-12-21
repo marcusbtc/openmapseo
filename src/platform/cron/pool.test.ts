@@ -56,4 +56,30 @@ describe("forEachLimited", () => {
       /boom/,
     );
   });
+
+  it("after a failure starts no new items and waits for the ones in flight before rejecting", async () => {
+    const started: number[] = [];
+    const finished: number[] = [];
+    const run = forEachLimited([1, 2, 3, 4, 5], 2, async (item) => {
+      started.push(item);
+      if (item === 1) throw new Error("first");
+      await tick();
+      await tick();
+      finished.push(item);
+    });
+    await assert.rejects(run, /first/);
+    assert.deepEqual(started, [1, 2]);
+    assert.deepEqual(finished, [2]);
+  });
+
+  it("rejects with the first error when several steps fail", async () => {
+    await assert.rejects(
+      forEachLimited([1, 2], 2, async (item) => {
+        if (item === 2) throw new Error("second");
+        await tick();
+        throw new Error("late");
+      }),
+      /second/,
+    );
+  });
 });
