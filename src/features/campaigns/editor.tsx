@@ -14,7 +14,8 @@ import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { PageHeader } from "@/ui/app/page-header";
 
-import { CampaignForm, type CampaignFormTexts, type CampaignFormValue } from "./campaign-form";
+import { CampaignForm } from "./campaign-form";
+import type { CampaignFormTexts, CampaignFormValue } from "./campaign-form-setup";
 import { hourLabel, weekdayNames } from "./campaigns-screen";
 import { DEFAULT_HOUR, DEFAULT_TIME_ZONE, DEFAULT_WEEKDAY, runsPerMonth } from "./model";
 import { readCampaign } from "./store";

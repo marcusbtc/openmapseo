@@ -6,7 +6,7 @@ import { useId, useState, useTransition } from "react";
 
 import { ChangeReview } from "@/features/profile-edit/editor";
 import { previewProfileFieldsAction, saveProfileFieldsAction, type DiffLine } from "@/features/profile-edit/actions";
-import { Window } from "@/features/profile/google-listing-editor";
+import { Window } from "@/features/profile/google-listing-window";
 
 import { writeDescriptionAction } from "./actions";
 import { DESCRIPTION_MAX, NOTES_MAX, descriptionProblems } from "./model";
