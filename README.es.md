@@ -50,7 +50,7 @@ Open Map SEO no tiene relación, respaldo ni afiliación con Google, GBP Check, 
 | **Categorías y palabras clave** | Análisis de categorías a partir de los primeros resultados, volumen local de Google Ads y las palabras que tienen los competidores y tú no. |
 | **Posición en Google** | Posiciones orgánicas del sitio de la empresa en Google. |
 | **Reseñas y publicaciones** | Borradores de respuesta con el tono de la marca y un calendario mensual de publicaciones. |
-| **Alertas del perfil** | Reseñas nuevas o negativas, cambios en la ficha y suspensiones, por correo y WhatsApp. |
+| **Alertas del perfil** | Reseñas nuevas o negativas, cambios en la ficha y suspensiones, por correo. |
 | **Auditoría del sitio y Search Console** | Velocidad, revisiones en la página y rendimiento de búsqueda del sitio de la empresa. |
 | **Búsqueda de leads** | Empresas en Maps para una búsqueda y una ciudad, con enlace al análisis previo de cada una. |
 | **Agencias** | Ubicaciones, roles en el equipo, marca propia e informes mensuales para el cliente. |

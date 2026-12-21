@@ -10,7 +10,6 @@ prisma/schema.prisma
 next-env.d.ts
 servicos/*/node_modules
 servicos/*/.local
-servicos/whatsapp/.sessao
 servicos/*/.env
 .DS_Store
 public/uploads/

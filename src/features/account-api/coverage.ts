@@ -152,5 +152,5 @@ export const APP_ONLY_SERVER_ACTIONS: Readonly<Record<string, string>> = {
   "features/reports/unlock-action#unlockReport": "A client opens a shared report page with its password; there is no account or key on that page.",
   "features/settings/actions#saveSystemAction": "Server administrator setting (the public address of the server), not an account setting.",
   "features/settings/actions#addPersonAction": "Server administrator screen; people join an account through invite_team_member.",
-  "features/settings/integration-actions#saveIntegrationAction": "Server administrator credentials for email and WhatsApp, not an account setting.",
+  "features/settings/integration-actions#saveIntegrationAction": "Server administrator credentials for email, not an account setting.",
 };
