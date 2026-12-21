@@ -1,19 +1,5 @@
 (async () => {
-  const base = chrome.runtime.getURL("");
-  const [page, requestModule, panelModule, dom, photosModule, copyModule, questionsModule, textsModule, cardsModule, live, shortcutsModule, mapsList] = await Promise.all([
-    import(base + "lib/page.mjs"),
-    import(base + "lib/request.mjs"),
-    import(base + "lib/panel.mjs"),
-    import(base + "lib/dom.mjs"),
-    import(base + "lib/photos.mjs"),
-    import(base + "lib/copy.mjs"),
-    import(base + "lib/questions.mjs"),
-    import(base + "lib/popup-model.mjs"),
-    import(base + "lib/cards.mjs"),
-    import(base + "lib/live.mjs"),
-    import(base + "lib/shortcuts.mjs"),
-    import(base + "lib/maps-list.mjs"),
-  ]);
+  const { page, requestModule, panelModule, dom, photosModule, copyModule, questionsModule, textsModule, cardsModule, live, shortcutsModule, mapsList } = await loadLibraries(chrome.runtime.getURL(""));
 
   let request = live.readAndStamp(document);
   if (!request.kind) return;
@@ -154,6 +140,24 @@
     },
   });
 })();
+
+async function loadLibraries(base) {
+  const [page, requestModule, panelModule, dom, photosModule, copyModule, questionsModule, textsModule, cardsModule, live, shortcutsModule, mapsList] = await Promise.all([
+    import(base + "lib/page.mjs"),
+    import(base + "lib/request.mjs"),
+    import(base + "lib/panel.mjs"),
+    import(base + "lib/dom.mjs"),
+    import(base + "lib/photos.mjs"),
+    import(base + "lib/copy.mjs"),
+    import(base + "lib/questions.mjs"),
+    import(base + "lib/popup-model.mjs"),
+    import(base + "lib/cards.mjs"),
+    import(base + "lib/live.mjs"),
+    import(base + "lib/shortcuts.mjs"),
+    import(base + "lib/maps-list.mjs"),
+  ]);
+  return { page, requestModule, panelModule, dom, photosModule, copyModule, questionsModule, textsModule, cardsModule, live, shortcutsModule, mapsList };
+}
 
 function catalogEntries(base) {
   const output = { ...base };
