@@ -1,9 +1,50 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { join, relative } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
-import { siteOrigin, sitePage } from "./site-server";
+import { SITE_HEADER } from "./site-rewrite";
+import { SITE_PAGES, isSiteHome, markForSite, siteOrigin, sitePage, siteServes, siteTarget } from "./site-server";
+
+const PAGES_DIR = fileURLToPath(new URL("../../../site/src/pages/", import.meta.url));
+
+function astroPages(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return astroPages(path);
+    return entry.name.endsWith(".astro") ? [relative(PAGES_DIR, path)] : [];
+  });
+}
+
+function pageFile(pattern: string): string {
+  const segments = pattern.split("/").filter(Boolean).map((part) => (part.startsWith(":") ? `[${part.slice(1)}]` : part));
+  return join("[...lang]", ...segments, "index.astro");
+}
+
+async function withServer(handler: Parameters<typeof createServer>[1], run: (origin: string) => Promise<void>) {
+  const server = createServer(handler);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    await run(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
+  } finally {
+    server.close();
+  }
+}
+
+function withSitePort<T>(port: string | undefined, run: () => T): T {
+  const saved = process.env.SITE_PORT;
+  if (port === undefined) delete process.env.SITE_PORT;
+  else process.env.SITE_PORT = port;
+  try {
+    return run();
+  } finally {
+    if (saved === undefined) delete process.env.SITE_PORT;
+    else process.env.SITE_PORT = saved;
+  }
+}
 
 describe("site server", () => {
   it("is off until a port is configured", () => {
@@ -20,23 +61,76 @@ describe("site server", () => {
     for (const value of ["0", "65536", "abc", "43.21", "http://example.com", "-1"]) assert.equal(siteOrigin(value), null, value);
   });
 
-  it("relays the page body and status and never lets it be cached", async () => {
-    const server = createServer((request, response) => {
-      response.writeHead(request.url === "/pt" ? 200 : 404, { "content-type": "text/html; charset=utf-8", "set-cookie": "leak=1" });
-      response.end(`<h1>${request.url}</h1>`);
-    });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    try {
-      const page = await sitePage(origin, "/pt");
-      assert.equal(page.status, 200);
-      assert.equal(await page.text(), "<h1>/pt</h1>");
-      assert.equal(page.headers.get("content-type"), "text/html; charset=utf-8");
-      assert.match(page.headers.get("cache-control") ?? "", /no-store/);
-      assert.equal(page.headers.get("set-cookie"), null);
-      assert.equal((await sitePage(origin, "/nope")).status, 404);
-    } finally {
-      server.close();
-    }
+  it("serves the listed pages in every language and its own assets, and nothing else", () => {
+    for (const path of ["/", "/pt", "/es", "/_astro/site.css"]) assert.equal(siteServes(path), true, path);
+    for (const path of ["/app", "/login", "/api/site", "/pricing", "/pt/pricing", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
+  });
+
+  it("matches one path segment for each named part of a listed page", () => {
+    const pages = ["/", "/features", "/features/:slug"];
+    for (const path of ["/features", "/features/grid", "/pt/features/grid", "/es/features"]) assert.equal(siteServes(path, pages), true, path);
+    for (const path of ["/features/grid/extra", "/features/", "/pricing"]) assert.equal(siteServes(path, pages), false, path);
+  });
+
+  it("has an Astro page for every listed page and lists every Astro page", () => {
+    assert.deepEqual(astroPages(PAGES_DIR).sort(), SITE_PAGES.map(pageFile).sort());
+  });
+
+  it("marks a request for the site only when the site runs, and drops the app router headers", () => {
+    const request = () => new Headers({ rsc: "1", "next-router-state-tree": "x", "next-router-prefetch": "1", accept: "text/html" });
+    const marked = request();
+    withSitePort("4321", () => markForSite(marked, "/pt", "?ref=mail"));
+    assert.equal(marked.get(SITE_HEADER), "/pt?ref=mail");
+    for (const name of ["rsc", "next-router-state-tree", "next-router-prefetch"]) assert.equal(marked.get(name), null, name);
+    assert.equal(marked.get("accept"), "text/html");
+
+    const app = request();
+    withSitePort("4321", () => markForSite(app, "/pricing", ""));
+    assert.equal(app.get(SITE_HEADER), null);
+    assert.equal(app.get("rsc"), "1");
+
+    const off = request();
+    withSitePort(undefined, () => markForSite(off, "/", ""));
+    assert.equal(off.get(SITE_HEADER), null);
+  });
+
+  it("reads the mark back only for a path the site serves on this host", () => {
+    assert.deepEqual(siteTarget("/es?x=1"), { path: "/es", search: "?x=1" });
+    assert.deepEqual(siteTarget("/_astro/a.css"), { path: "/_astro/a.css", search: "" });
+    for (const marker of [null, "", "//evil.example/", "https://evil.example/", "/app", "/pricing"]) assert.equal(siteTarget(marker), null, String(marker));
+    assert.equal(isSiteHome({ path: "/pt", search: "" }), true);
+    assert.equal(isSiteHome({ path: "/_astro/a.css", search: "" }), false);
+  });
+
+  it("relays the page body and status and never lets a page be cached", async () => {
+    await withServer(
+      (request, response) => {
+        response.writeHead(request.url === "/pt?x=1" ? 200 : 404, { "content-type": "text/html; charset=utf-8", "set-cookie": "leak=1" });
+        response.end(`<h1>${request.url}</h1>`);
+      },
+      async (origin) => {
+        const page = await sitePage(origin, { path: "/pt", search: "?x=1" });
+        assert.equal(page.status, 200);
+        assert.equal(await page.text(), "<h1>/pt?x=1</h1>");
+        assert.equal(page.headers.get("content-type"), "text/html; charset=utf-8");
+        assert.match(page.headers.get("cache-control") ?? "", /no-store/);
+        assert.equal(page.headers.get("set-cookie"), null);
+        assert.equal((await sitePage(origin, { path: "/nope", search: "" })).status, 404);
+      },
+    );
+  });
+
+  it("keeps the long cache the site gives its hashed assets", async () => {
+    await withServer(
+      (_request, response) => {
+        response.writeHead(200, { "content-type": "text/css", "cache-control": "public, max-age=31536000, immutable" });
+        response.end("a{}");
+      },
+      async (origin) => {
+        const asset = await sitePage(origin, { path: "/_astro/a.css", search: "" });
+        assert.equal(asset.headers.get("cache-control"), "public, max-age=31536000, immutable");
+        assert.equal(asset.headers.get("content-type"), "text/css");
+      },
+    );
   });
 });
