@@ -64,12 +64,17 @@ describe("site server", () => {
 
   it("serves the listed pages in every language and its own assets, and nothing else", () => {
     for (const path of ["/", "/pt", "/es", "/_astro/site.css", "/features", "/pt/features", "/es/features/grid", "/pricing", "/pt/pricing"]) assert.equal(siteServes(path), true, path);
-    for (const path of ["/app", "/login", "/api/site", "/docs", "/pt/blog", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
+    for (const path of ["/app", "/login", "/api/site", "/demo", "/pt/tools/review-goal", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
   });
 
   it("serves every feature page and leaves an unknown feature to the app's not-found page", () => {
     for (const slug of SLUGS) assert.equal(siteServes(`/features/${slug}`), true, slug);
     for (const path of ["/features/nope", "/es/features/whatsapp", "/features/grid/extra", "/features/"]) assert.equal(siteServes(path), false, path);
+  });
+
+  it("serves only the docs and posts that exist, so an unknown slug keeps the app's not found page", () => {
+    for (const path of ["/docs", "/docs/mcp", "/pt/docs/self-host", "/blog", "/es/blog/pick-a-category", "/privacy", "/pt/terms"]) assert.equal(siteServes(path), true, path);
+    for (const path of ["/docs/whatsapp", "/docs/unknown", "/pt/blog/unknown", "/blog/pick-a-category/extra", "/privacy/x"]) assert.equal(siteServes(path), false, path);
   });
 
   it("matches one path segment for each named part of a listed page", () => {

@@ -3,10 +3,7 @@ import { localizedPath, alternateLanguages } from "./locale-route";
 import { listPrice, type PriceItem } from "@/features/gbp/prices";
 
 import { SLUGS } from "./resources";
-
-export const DOCS = ["getting-started", "extension", "mcp", "agent-setup", "automation", "looker-studio", "self-host"] as const;
-
-export const POSTS = ["complete-your-profile", "pick-a-category", "approve-the-reply"] as const;
+import { DOCS, POSTS, POST_UPDATED_AT, ePost } from "./slugs";
 
 export const TOOLS = ["review-goal"] as const;
 
@@ -15,15 +12,6 @@ export type SlugTool = (typeof TOOLS)[number];
 export function eTool(value: string): value is SlugTool {
   return (TOOLS as readonly string[]).includes(value);
 }
-
-export type SlugDoc = (typeof DOCS)[number];
-export type SlugPost = (typeof POSTS)[number];
-
-export const POST_UPDATED_AT: Record<SlugPost, string> = {
-  "complete-your-profile": "2026-11-29",
-  "pick-a-category": "2026-11-29",
-  "approve-the-reply": "2026-11-29",
-};
 
 export const PUBLIC_COSTS = [
   { id: "quick", item: "preAnaliseRapida" },
@@ -34,14 +22,6 @@ export const PUBLIC_COSTS = [
   { id: "pointPremium", item: "gradePontoPremium" },
   { id: "pointUltra", item: "gradePontoUltra" },
 ] as const satisfies ReadonlyArray<{ id: string; item: PriceItem }>;
-
-export function eDoc(value: string): value is SlugDoc {
-  return (DOCS as readonly string[]).includes(value);
-}
-
-export function ePost(value: string): value is SlugPost {
-  return (POSTS as readonly string[]).includes(value);
-}
 
 export function publicCredits(id: (typeof PUBLIC_COSTS)[number]["id"]): number {
   const row = PUBLIC_COSTS.find((item) => item.id === id);

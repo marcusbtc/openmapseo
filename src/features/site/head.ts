@@ -15,7 +15,7 @@ function sameAsNext(url: string): string {
 
 const meta = (key: "name" | "property", name: string, content: string): HeadTag => ({ element: "meta", attributes: { [key]: name, content } });
 
-export function pageHead(route: string, locale: Locale, page: { title: string; description: string }): PageHead {
+export function pageHead(route: string, locale: Locale, page: { title: string; description: string; type?: "website" | "article" }): PageHead {
   const og = pageOpenGraph(route, locale, page);
   const [image] = og.images;
   return {

@@ -1,0 +1,44 @@
+---
+import { ArrowRight } from "lucide-react";
+
+import { localizedPath, prefixLocale } from "@/features/site/locale-route";
+import { DOCS } from "@/features/site/slugs";
+import { translator } from "@/platform/i18n/translator";
+
+import "../../../styles/docs.css";
+
+import DocsNav from "../../../components/DocsNav.astro";
+import Site from "../../../layouts/Site.astro";
+import { staticMarkup } from "../../../lib/react";
+
+const locale = prefixLocale(Astro.params.lang);
+if (!locale) return new Response(null, { status: 404 });
+const site = translator(locale, "site");
+const title = site("docsHub.title", { count: DOCS.length });
+const lede = site("docsHub.lede");
+const arrow = staticMarkup(ArrowRight, { size: 16, "aria-hidden": true });
+---
+
+<Site locale={locale} route="/docs" title={title} description={lede}>
+  <div class="band band-first docs-layout">
+    <DocsNav locale={locale} />
+    <div class="docs-main">
+      <header class="docs-header">
+        <p class="docs-kicker">{site("docsHub.kicker")}</p>
+        <h1>{title}</h1>
+        <p class="docs-lede">{lede}</p>
+      </header>
+      <ol class="docs-cards">
+        {DOCS.map((slug, position) => (
+          <li>
+            <a class="docs-tile" href={localizedPath(`/docs/${slug}`, locale)}>
+              <span class="docs-index">{String(position + 1).padStart(2, "0")}</span>
+              <h2>{site(`docs.${slug}.title`)}<Fragment set:html={arrow} /></h2>
+              <p>{site(`docs.${slug}.lede`)}</p>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</Site>

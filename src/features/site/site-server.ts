@@ -1,10 +1,22 @@
 import { splitLanguage } from "@/features/site/locale-route";
 import { SLUGS } from "@/features/site/resources";
 import { SITE_HEADER } from "@/features/site/site-rewrite";
+import { DOCS, POSTS } from "@/features/site/slugs";
 
-export const SITE_PAGES = ["/", "/features", "/features/:feature", "/pricing"] as const;
+export const SITE_PAGES = [
+  "/",
+  "/features",
+  "/features/:feature",
+  "/pricing",
+  "/docs",
+  "/docs/:doc",
+  "/blog",
+  "/blog/:post",
+  "/privacy",
+  "/terms",
+] as const;
 
-const PAGE_VALUES: Readonly<Record<string, readonly string[]>> = { feature: SLUGS };
+const PAGE_VALUES: Readonly<Record<string, readonly string[]>> = { feature: SLUGS, doc: DOCS, post: POSTS };
 
 const NEXT_PAGES_WHEN_SIGNED_IN = ["/pricing"];
 

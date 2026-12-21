@@ -486,8 +486,13 @@
     },
     "docsHub": {
       "kicker": "Docs",
-      "title": "8 pages to start the account",
-      "lede": "How to set up the account and connect what you use with it"
+      "title": "{count} pages to start the account",
+      "lede": "How to set up the account and connect what you use with it",
+      "onThisPage": "On this page",
+      "previous": "Previous",
+      "next": "Next",
+      "copy": "Copy",
+      "copied": "Copied"
     },
     "landing": {
       "title": "Manage your Google Business Profile",
@@ -531,8 +536,7 @@
       "self-host": {
         "title": "Host it yourself",
         "lede": "Run Open Map SEO on your own server with Docker and your own keys",
-        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, copy `.env.example` to `.env`, add your DataForSEO login, and run `docker compose up -d` again. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits, nothing is charged, and you pay DataForSEO directly.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in the repository covers Postgres, backups, Cloudflare Tunnel and upgrades.",
-        "bodySoon": "The code will be public soon. When it is, this page will show how to run Open Map SEO on your own server with Docker."
+        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, copy `.env.example` to `.env`, add your DataForSEO login, and run `docker compose up -d` again. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits, nothing is charged, and you pay DataForSEO directly.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in [the repository]({repo}) covers Postgres, backups, Cloudflare Tunnel and upgrades."
       },
       "looker-studio": {
         "title": "Google Sheets and Looker Studio",
@@ -906,7 +910,7 @@
     }
   },
   "blog": {
-    "title": "3 guides for the profile",
+    "title": "{count} guides for the profile",
     "lede": "Short guides on what you can fix in your Google profile yourself",
     "posts": {
       "complete-your-profile": {

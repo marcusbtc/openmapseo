@@ -486,8 +486,13 @@
     },
     "docsHub": {
       "kicker": "Docs",
-      "title": "8 páginas para abrir a conta",
-      "lede": "Como configurar a conta e conectar o que você usa com ela"
+      "title": "{count} páginas para abrir a conta",
+      "lede": "Como configurar a conta e conectar o que você usa com ela",
+      "onThisPage": "Nesta página",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "copy": "Copiar",
+      "copied": "Copiado"
     },
     "landing": {
       "title": "Gerencie o seu Perfil da Empresa no Google",
@@ -531,8 +536,7 @@
       "self-host": {
         "title": "Instale no seu servidor",
         "lede": "Rode o Open Map SEO no seu próprio servidor, com Docker e as suas chaves",
-        "body": "Você precisa de um servidor com Docker. O app, o banco e as tarefas agendadas rodam em contêineres.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbra http://localhost:3000 e crie a conta de dono na primeira tela.\n\nPara ler dados reais, copie `.env.example` para `.env`, coloque o seu login da DataForSEO e rode `docker compose up -d` de novo. Cada variável está explicada no `.env.example`.\n\nUma instalação no seu servidor começa com `BILLING=off`. Cada leitura custa 0 créditos, nada é cobrado, e você paga a DataForSEO direto.\n\nPara abrir na internet, coloque atrás de um domínio com HTTPS e defina `APP_URL` com esse endereço. O README do repositório explica Postgres, backups, Cloudflare Tunnel e atualizações.",
-        "bodySoon": "O código vai ser público em breve. Quando for, esta página vai mostrar como rodar o Open Map SEO no seu próprio servidor com Docker."
+        "body": "Você precisa de um servidor com Docker. O app, o banco e as tarefas agendadas rodam em contêineres.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbra http://localhost:3000 e crie a conta de dono na primeira tela.\n\nPara ler dados reais, copie `.env.example` para `.env`, coloque o seu login da DataForSEO e rode `docker compose up -d` de novo. Cada variável está explicada no `.env.example`.\n\nUma instalação no seu servidor começa com `BILLING=off`. Cada leitura custa 0 créditos, nada é cobrado, e você paga a DataForSEO direto.\n\nPara abrir na internet, coloque atrás de um domínio com HTTPS e defina `APP_URL` com esse endereço. O README do [repositório]({repo}) explica Postgres, backups, Cloudflare Tunnel e atualizações."
       },
       "looker-studio": {
         "title": "Google Planilhas e Looker Studio",
@@ -906,7 +910,7 @@
     }
   },
   "blog": {
-    "title": "3 guias para o perfil",
+    "title": "{count} guias para o perfil",
     "lede": "Guias curtos sobre o que você mesmo pode ajustar no seu perfil do Google",
     "posts": {
       "complete-your-profile": {

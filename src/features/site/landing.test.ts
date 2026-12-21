@@ -113,11 +113,9 @@ describe("landing", () => {
       assert.ok(!("faq6aSoon" in catalog.site.home));
       assert.ok(!("soon" in catalog.site.announce));
     }
-    const docs = readFileSync(new URL("./doc-body.ts", import.meta.url), "utf8");
-    assert.match(docs, /repo \? t\("self-host\.body", \{ repo \}\) : t\("self-host\.bodySoon"\)/);
+    const articles = readFileSync(new URL("./articles.ts", import.meta.url), "utf8");
+    assert.match(articles, /if \(slug === "self-host"\) return \{ repo: publicRepoUrl\(\) \?\? "" \};/);
     for (const catalog of [en, pt, es]) {
-      assert.match(catalog.site.docs["self-host"].body, /git clone \{repo\} openmapseo/);
-      assert.doesNotMatch(catalog.site.docs["self-host"].bodySoon, /git clone|github/i);
       assert.doesNotMatch(JSON.stringify(catalog), /github\.com\/marcusbtc/);
     }
   });

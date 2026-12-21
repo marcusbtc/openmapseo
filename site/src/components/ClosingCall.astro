@@ -1,0 +1,24 @@
+---
+import { isBillingOn } from "@/features/billing/mode";
+import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import "../styles/home.css";
+
+import FinalCall from "./FinalCall.astro";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.home");
+const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
+---
+
+<FinalCall locale={locale} title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" stat={{ value: String(pins), label: t("finalStat", { size: CLAIM_GRID_SIDE }) }} />
+
+<script>
+  import { animateDots } from "../scripts/dots";
+
+  document.querySelectorAll<HTMLElement>(".final-call").forEach(animateDots);
+</script>

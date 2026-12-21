@@ -1,0 +1,44 @@
+---
+import { postUpdated } from "@/features/site/articles";
+import { localizedPath, prefixLocale } from "@/features/site/locale-route";
+import { POSTS } from "@/features/site/slugs";
+import { translator } from "@/platform/i18n/translator";
+
+import "../../../styles/blog.css";
+
+import DotArt from "../../../components/DotArt.astro";
+import ClosingCall from "../../../components/ClosingCall.astro";
+import Site from "../../../layouts/Site.astro";
+
+const locale = prefixLocale(Astro.params.lang);
+if (!locale) return new Response(null, { status: 404 });
+const blog = translator(locale, "blog");
+const home = translator(locale, "site.home");
+const title = blog("title", { count: POSTS.length });
+---
+
+<Site locale={locale} route="/blog" title={title} description={blog("lede")}>
+  <section class="band band-first blog-hero" aria-labelledby="blog-title">
+    <h1 id="blog-title">{title}</h1>
+    <p class="blog-lede">{blog("lede")}</p>
+    <a class="btn-solid" href={localizedPath("/signup", locale)}>{home("cta")}</a>
+    <DotArt art="blog" size={240} />
+  </section>
+  <section class="band blog-list">
+    <ol class="blog-cards">
+      {POSTS.map((slug, position) => (
+        <li>
+          <a class="blog-card" href={localizedPath(`/blog/${slug}`, locale)} data-tone={position % 2 ? "navy" : "light"}>
+            <span class="blog-card-art"><DotArt art={slug} size={132} /></span>
+            <span class="blog-card-text">
+              <span class="blog-card-date">{postUpdated(slug, locale)}</span>
+              <h2>{blog(`posts.${slug}.title`)}</h2>
+              <span class="blog-card-lede">{blog(`posts.${slug}.lede`)}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <ClosingCall locale={locale} />
+</Site>
