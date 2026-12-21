@@ -1,6 +1,6 @@
 import "server-only";
 
-import { liveDeps as protectionDeps, problemOf, type GoogleProblemCode, type GoogleRunner } from "@/features/profile-protection/service";
+import { liveDeps as protectionDeps, problemOf, type GoogleProblemCode, type GoogleRunner } from "@/features/profile-protection/deps";
 import { OPEN_CHANGE, readApproved, readJson } from "@/features/profile-protection/model";
 import { db } from "@/platform/db/db";
 import { attributeKeys, displayLines, type AttributeMeta, type FieldValues, type ProtectedField, type ServiceArea } from "@/platform/google-business/location-fields";

@@ -4,7 +4,9 @@ import { z } from "zod";
 
 import { listPrice, regularPrice } from "@/features/gbp/prices";
 import { AUTO_RESTORE_DAILY_CAP, CHANGE_SOURCES, CHANGE_STATUSES, PERIOD_DAYS } from "@/features/profile-protection/model";
-import { checkProtectionNow, disableProtection, enableProtection, keepChange, listChanges, protectionOverview, restoreChange, type ChangeView, type EnableResult } from "@/features/profile-protection/service";
+import { disableProtection, enableProtection, keepChange, restoreChange, type EnableResult } from "@/features/profile-protection/service";
+import { checkProtectionNow } from "@/features/profile-protection/checks";
+import { listChanges, protectionOverview, type ChangeView } from "@/features/profile-protection/overview";
 import { can, sees } from "@/features/team/roles";
 import { PROTECTED_FIELDS, displayLines } from "@/platform/google-business/location-fields";
 import { prisma } from "@/platform/db/prisma";

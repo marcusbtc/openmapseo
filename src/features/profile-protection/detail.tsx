@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { AutoRestoreToggle, ChangeActions, CheckNowButton, EnableForm, TurnOffButton, type EnablePrices } from "./controls";
-import type { ChangeView, ProtectionDetail } from "./service";
+import type { ChangeView, ProtectionDetail } from "./overview";
 import { dateText, reasonText, valueLines, type Translate } from "./values";
 
 function Value({ lines, t }: { lines: string[]; t: Translate }) {
