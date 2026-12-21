@@ -83,6 +83,14 @@ const SCREENS: Record<string, Screen> = {
   "/app/report-bug": { h1: "app.reportBug.title", sources: ["src/app/app/report-bug/page.tsx"], mustContain: ['"app.reportBug"', 't("title")'] },
 };
 
+const OFF_MENU_SCREENS: Record<string, Screen> = {
+  "/app/ai-overview/grid": { h1: "app.aiGrid.title", sources: ["src/app/app/ai-overview/grid/page.tsx"], mustContain: ['"app.aiGrid"', 't("title")'] },
+  "/app/ai-overview/prompts": { h1: "app.aiPrompts.title", sources: ["src/app/app/ai-overview/prompts/page.tsx"], mustContain: ['"app.aiPrompts"', 't("title")'] },
+  "/app/citations/build": { h1: "app.citationTracker.title", sources: ["src/app/app/citations/build/page.tsx"], mustContain: ['"app.citationTracker"', 't("title")'] },
+  "/app/reviews/analyze": { h1: "app.alvo.reviewsTitle", sources: ["src/app/app/reviews/analyze/page.tsx"], mustContain: ['"app.alvo"', 't("reviewsTitle")'] },
+  "/app/review-card": { h1: "app.alvo.cardTitle", sources: ["src/app/app/review-card/page.tsx"], mustContain: ['"app.alvo"', 't("cardTitle")'] },
+};
+
 function sidebarItems(): Array<{ href: string; key: string }> {
   const source = read("src/ui/app/sidebar.tsx");
   return [...source.matchAll(/\{ href: "([^"]+)", label: t\("([^"]+)"\)/g)].map((m) => ({ href: m[1], key: `app.nav.${m[2]}` }));
@@ -108,7 +116,7 @@ describe("copy: one name per screen", () => {
   });
 
   it("each SCREENS entry still points at the h1 the page renders", () => {
-    for (const [href, screen] of Object.entries(SCREENS)) {
+    for (const [href, screen] of Object.entries({ ...SCREENS, ...OFF_MENU_SCREENS })) {
       const source = screen.sources.map(read).join("\n");
       for (const needle of screen.mustContain) {
         assert.ok(source.includes(needle), `${href}: ${needle} is no longer in ${screen.sources.join(", ")}. The page title moved: point SCREENS["${href}"] at the key the PageHeader title now uses`);
@@ -130,6 +138,153 @@ describe("copy: one name per screen", () => {
         }
       }
     }
+  });
+
+  it("a tool screen outside the menu has its h1 as the browser tab title, in every language", () => {
+    const wrong = LOCALES.flatMap((locale) =>
+      Object.entries(OFF_MENU_SCREENS).flatMap(([href, screen]) => {
+        const titleKey = documentTitleKey(href);
+        assert.ok(titleKey, `${href} sets no screenTitle(t("…")) document title`);
+        const h1 = text(locale, screen.h1);
+        const title = text(locale, titleKey);
+        return title === h1 ? [] : [`${locale} ${titleKey} is "${title}" but the page title ${screen.h1} is "${h1}"`];
+      }),
+    );
+    assert.deepEqual(wrong, [], "the browser tab title must use the words of the page title");
+  });
+});
+
+const TOOL_TEXTS: Record<string, readonly string[]> = {
+  "app.nav.profile": [
+    "app.recommendations.screens.profile",
+    "app.competitors.missingAction",
+    "app.citationTracker.openProfile",
+    "app.citations.openProfile",
+    "app.siteAudit.openProfile",
+    "app.searchConsole.openProfile",
+    "app.rankings.noSiteAction",
+    "app.clientReports.noClientsAction",
+    "app.empresas.seeProfile",
+  ],
+  "app.nav.protection": ["app.credits.item.monitoringMonth", "app.credits.item.protectionMonth", "site.costs.protection", "site.costs.protectionAuto", "app.recommendations.screens.protection", "app.protection.back"],
+  "app.nav.products": ["app.recommendations.screens.products"],
+  "app.nav.services": ["app.recommendations.screens.services"],
+  "app.nav.categories": ["app.credits.item.categoriesAnalysis", "app.credits.item.categoriesGridFallback", "site.costs.categories", "app.recommendations.screens.categories"],
+  "app.nav.profileInsights": ["app.recommendations.screens.insights"],
+  "app.nav.pre": ["app.credits.item.preAnalysisQuick", "app.credits.item.preAnalysisFull", "site.costs.quick", "site.costs.full", "app.home.read"],
+  "app.nav.leads": ["app.credits.item.leadSearch", "site.costs.leads"],
+  "app.nav.grid": [
+    "app.credits.item.gridPoint",
+    "app.credits.item.gridPointPremium",
+    "app.credits.item.gridPointUltra",
+    "site.costs.point",
+    "site.costs.pointPremium",
+    "site.costs.pointUltra",
+    "app.recommendations.screens.grid",
+    "app.home.seeGrid",
+    "app.home.openGrid",
+    "app.competitors.gridLink",
+    "app.purchase.grid",
+    "app.rankings.gridLink",
+  ],
+  "app.nav.campaigns": ["app.recommendations.screens.campaigns", "app.campaigns.back"],
+  "app.nav.competitors": ["app.credits.item.competitors", "site.costs.competitors", "app.recommendations.screens.competitors", "app.reviewThemes.openCompetitors"],
+  "app.competitors.gapTitle": ["app.credits.item.keywordGap", "site.costs.gap"],
+  "app.nav.reviews": ["app.recommendations.screens.reviews", "app.aiOverview.tips.reviews.action"],
+  "app.alvo.reviewsTitle": ["app.credits.item.reviewsAnalysis", "app.credits.item.reviewsAnalysisPer100", "site.costs.reviews"],
+  "app.alvo.hotelTitle": ["app.credits.item.hotelReviewsAnalysis", "site.costs.hotel"],
+  "app.alvo.cardTitle": ["app.credits.item.reviewCard", "app.credits.item.reviewCardOtherBusiness", "site.costs.card", "app.recommendations.screens.reviewCard"],
+  "app.reviewThemes.title": ["app.credits.item.competitorReviewThemes", "site.costs.reviewThemes", "site.costs.competitorThemes"],
+  "app.nav.health": ["app.credits.item.health", "site.costs.health", "app.recommendations.screens.health", "app.home.actOpenHealth", "app.profile.seeHealth"],
+  "app.nav.alerts": ["app.webhooks.back"],
+  "app.nav.keywords": ["app.credits.item.localKeywords", "app.credits.item.localKeywordsLive", "site.costs.keywords", "app.recommendations.screens.keywords", "app.aiOverview.tips.words.action"],
+  "app.nav.rankings": ["app.credits.item.rankingKeyword", "site.costs.organic"],
+  "app.nav.siteAudit": ["app.recommendations.screens.siteAudit", "app.searchConsole.pagesLink"],
+  "app.nav.citations": ["app.recommendations.screens.citations"],
+  "app.citationTracker.tabCheck": ["app.credits.item.citations", "site.costs.citations", "app.citationTracker.napLink"],
+  "app.nav.domain": ["app.credits.item.domainOverview", "app.credits.item.domainBacklinks", "site.costs.domain"],
+  "app.nav.calendar": ["app.recommendations.screens.posts", "app.aiOverview.tips.posts.action"],
+  "app.nav.posts": ["app.credits.item.postsAnalysis", "site.costs.posts"],
+  "app.nav.aiOverview": ["app.credits.item.aiOverviewCheck", "app.credits.item.aiAnswerClaude", "app.credits.item.aiAnswerPerplexity", "site.costs.aiOverview", "site.costs.aiClaude", "site.costs.aiPerplexity"],
+  "app.aiGrid.title": ["app.aiOverview.schedule.gridLink"],
+  "app.aiPrompts.title": ["site.costs.aiPrompts"],
+  "app.nav.connections": ["app.alerts.goConnections", "app.calendario.schedule.connectLink", "app.empresas.backToConnections", "app.empresas.openConnections", "app.searchConsole.openConnections"],
+};
+
+const NOT_NAMED_AFTER_A_TOOL = new Set([
+  "app.credits.item.connectProfile",
+  "app.credits.item.categoriesCompletion",
+  "app.credits.item.keywordVolume",
+  "app.credits.item.reviewDraft",
+  "app.credits.item.reviewDraftOwnAiKey",
+  "app.credits.item.trendStandard",
+  "app.credits.item.trendLive",
+  "app.credits.item.businessSearch",
+  "app.credits.item.postImage",
+  "app.credits.item.monthlyPlan",
+  "app.credits.item.payAsYouGo",
+  "app.credits.item.creditPack",
+  "app.credits.item.adjustment",
+  "app.credits.item.stripe_refund",
+  "app.credits.item.stripe_dispute",
+  "app.credits.item.stripe_dispute_won",
+  "app.credits.item.other",
+  "site.costs.connect",
+  "site.costs.businessSearch",
+  "site.costs.draftOurs",
+  "site.costs.postDraft",
+  "site.costs.postImage",
+  "site.costs.keywordVolume",
+  "site.costs.keywordIdeas",
+]);
+
+const TOOL_NAMING_FAMILIES = ["app.credits.item.", "site.costs.", "app.recommendations.screens."];
+
+function namesTool(value: string, name: string): boolean {
+  const spellings = [name, name[0].toLowerCase() + name.slice(1)].map((spelling) => spelling.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(`(?<!\\p{L})(${spellings.join("|")})(?!\\p{L})`, "u").test(value);
+}
+
+const GRID_PRICE_TEXTS = [
+  "app.grid.levelOption.standard",
+  "app.grid.levelOption.premium",
+  "app.grid.levelOption.ultra",
+  "site.costs.point",
+  "site.costs.pointPremium",
+  "site.costs.pointUltra",
+  "demo.page.costs.gridCredits",
+  "ceu.rankLede",
+  "screens.grid.body",
+];
+
+const GRID_CELL_WORDS = /\b(points?|pins?|pontos?|puntos?)\b/g;
+
+describe("copy: one name per tool", () => {
+  it("credit history items, price rows and buttons say the tool's name from the menu or its screen title, in every language", () => {
+    const wrong = LOCALES.flatMap((locale) =>
+      Object.entries(TOOL_TEXTS).flatMap(([nameKey, keys]) => {
+        const name = text(locale, nameKey);
+        return keys.filter((key) => !namesTool(text(locale, key), name)).map((key) => `${locale} ${key} is "${text(locale, key)}" but the tool is "${name}" (${nameKey})`);
+      }),
+    );
+    assert.deepEqual(wrong, [], "use the tool's name from the menu, or from its screen title when it has no menu item");
+  });
+
+  it("every credit history item, price row and recommendation button is listed under its tool", () => {
+    const listed = new Set(Object.values(TOOL_TEXTS).flat());
+    const unlisted = [...TEXTS.en.keys()].filter((key) => TOOL_NAMING_FAMILIES.some((family) => key.startsWith(family)) && !listed.has(key) && !NOT_NAMED_AFTER_A_TOOL.has(key));
+    assert.deepEqual(unlisted, [], "add each key to TOOL_TEXTS under the tool it names, or to NOT_NAMED_AFTER_A_TOOL in src/features/copy/names.test.ts");
+  });
+
+  it("rank grid prices count the grid in the word the grid screen uses for one of its cells", () => {
+    const wrong = LOCALES.flatMap((locale) => {
+      const cell = text(locale, "app.grid.runPin").split(" ").at(-1) ?? "";
+      return GRID_PRICE_TEXTS.filter((key) => {
+        const words = withoutPlaceholders(text(locale, key)).match(GRID_CELL_WORDS) ?? [];
+        return words.length === 0 || words.some((word) => !word.startsWith(cell));
+      }).map((key) => `${locale} ${key} is "${text(locale, key)}" but the grid screen calls a cell "${cell}"`);
+    });
+    assert.deepEqual(wrong, [], "price the rank grid per cell with the grid screen's word");
   });
 });
 
@@ -186,7 +341,7 @@ const SAME_IN_EVERY_LANGUAGE = new Set([
   "Chrome Web Store", "Claude", "Claude Code", "Client secret", "Colombia", "Demo", "Discord", "Docs", "English", "Español", "Facebook", "Feature ID",
   "Forno da Vila", "Foursquare", "Gemini", "GitHub", "Google", "Google Maps", "Info", "Júlia P.", "Legal", "Logo", "Maps", "No", "Ok", "Open Map SEO",
   "PDF", "Padaria do Largo", "Paraguay", "Perplexity", "Pin", "Place ID", "Popup", "Portugal", "Português", "Postgres.", "Posts", "Premium, top 20",
-  "Pix", "Pão da Praça", "Search Console", "Selector", "Slack", "Ultra, top 100", "Uruguay", "Vale Verde", "WhatsApp", "Webhook", "Wi-Fi", "{km} km", "{n} km", "{n} pts",
+  "Pix", "Pão da Praça", "Search Console", "Selector", "Slack", "Ultra, top 100", "Uruguay", "Vale Verde", "Webhook", "Wi-Fi", "{km} km", "{n} km", "{n} pts",
   "−6 pts", "−8 pts", "ARP", "ATRP", "SoLV", "ARP {arp} · ATRP {atrp} · SoLV {solv}%",
   "“{keyword}”: ARP {arp} · ATRP {atrp} · SoLV {solv}%.",
   "CPC", "–", "Local", "General", "{n} / {total}", "{rating} ★",

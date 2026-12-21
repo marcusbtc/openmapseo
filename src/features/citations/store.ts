@@ -2,9 +2,8 @@ import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
-import { LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 
 import { urlDirectory } from "./directories";
 import { SEARCH_COST_MICRO_USD, htmlText, verifyNow, type CheckDeps, type NapBase, type CitationsActionResult, type CheckOutcome } from "./check";
@@ -88,17 +87,7 @@ function storeDeps(accountId: string): CheckDeps {
       const r = await spendCredits(account, "citacoes", 1, reference, { source: "real" });
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
     },
-    async refund(account, credits, reference) {
-      if (credits <= 0) return;
-      await db.$transaction(async (tx) => {
-        const ja = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
-        if (ja) return;
-        const balanceRow = await tx.creditBalance.upsert({ where: { accountId: account }, update: LOCK_BALANCE_ROW, create: { accountId: account, balance: 0 } });
-        const after = balanceRow.balance + credits;
-        await tx.creditBalance.update({ where: { accountId: account }, data: { balance: after } });
-        await tx.creditMovement.create({ data: { accountId: account, type: "reembolso", credits, item: "citacoes", reference, balanceAfter: after } });
-      });
-    },
+    refund: (account, credits, reference) => refundCharge(account, "citacoes", credits, reference),
     async gravar(v) {
       await db.citationCheck.create({
         data: {

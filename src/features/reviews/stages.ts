@@ -12,7 +12,7 @@ export type StoredStage = {
   publishedAt: Date | null;
 };
 
-const PHASE_RANK: Record<PhaseKind, number> = { sem_rascunho: 0, aguardando: 1, aprovada: 2, entregue: 3, publicada: 4 };
+const PHASE_RANK: Record<PhaseKind, number> = { sem_rascunho: 0, aguardando: 1, aprovada: 2, publicada: 3 };
 
 const ROW_RANK: Record<InboxState, number> = { none: 0, drafting: 0, awaiting: 1, approved: 2, publishing: 2, failed: 2, published: 3 };
 
@@ -41,7 +41,6 @@ function storedPhase(review: Review, row: StoredStage): Phase | null {
 
 function withText(phase: Phase, texto: string): Phase {
   if (phase.tipo === "sem_rascunho" || phase.texto === texto) return phase;
-  if (phase.tipo === "entregue") return phase;
   return { ...phase, texto };
 }
 
@@ -70,7 +69,7 @@ export function changedPhases(before: State, after: State): Review[] {
   });
 }
 
-const DRAFT_PHASES: readonly PhaseKind[] = ["aguardando", "aprovada", "entregue"];
+const DRAFT_PHASES: readonly PhaseKind[] = ["aguardando", "aprovada"];
 
 export function withoutDrafts(state: State, names: ReadonlySet<string>): { state: State; changed: number } {
   let changed = 0;

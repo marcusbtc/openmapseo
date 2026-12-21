@@ -9,6 +9,46 @@ export function decideSpend(input: { balance: number; referenceExists: boolean; 
   return { kind: "lancar", balance: input.balance, balanceAfter: input.balance - input.credits, credits: input.credits };
 }
 
+export const REFUND_REASONS = ["reembolso", "reembolso-gravar", "reembolso-saldo"] as const;
+
+export type RefundReason = (typeof REFUND_REASONS)[number];
+
+export type LedgerEntry = { reference: string; credits: number };
+
+export type ChargeState = { open: boolean; latest: string; next: string };
+
+function attemptReference(reference: string, attempt: number): string {
+  return attempt <= 1 ? reference : `${reference}#${attempt}`;
+}
+
+function attemptNumber(reference: string, entryReference: string): number | null {
+  if (entryReference === reference) return 1;
+  if (!entryReference.startsWith(`${reference}#`)) return null;
+  const suffix = entryReference.slice(reference.length + 1);
+  return /^[1-9][0-9]*$/.test(suffix) && suffix !== "1" ? Number(suffix) : null;
+}
+
+export function refundTarget(refundReference: string): { reason: RefundReason; charge: string } {
+  const reason = REFUND_REASONS.find((r) => refundReference.startsWith(`${r}:`));
+  if (!reason) throw new TypeError("refund reference");
+  return { reason, charge: refundReference.slice(reason.length + 1) };
+}
+
+export function chargeState(reference: string, entries: readonly LedgerEntry[]): ChargeState {
+  const debited = new Map<number, number>();
+  const refunded = new Map<number, number>();
+  for (const entry of entries) {
+    const reason = REFUND_REASONS.find((r) => entry.reference.startsWith(`${r}:`));
+    const attempt = attemptNumber(reference, reason ? entry.reference.slice(reason.length + 1) : entry.reference);
+    if (attempt === null) continue;
+    const book = reason ? refunded : debited;
+    book.set(attempt, (book.get(attempt) ?? 0) + Math.abs(entry.credits));
+  }
+  const latest = Math.max(0, ...debited.keys(), ...refunded.keys());
+  const open = (debited.get(latest) ?? 0) > (refunded.get(latest) ?? 0);
+  return { open, latest: attemptReference(reference, latest), next: attemptReference(reference, open ? latest : latest + 1) };
+}
+
 export type TopUpDecision =
   | { kind: "ausente" }
   | { kind: "ja_confirmada"; balance: number }

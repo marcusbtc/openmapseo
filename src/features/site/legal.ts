@@ -1,5 +1,5 @@
 
-export const LEGAL_UPDATED_AT = "2026-12-18";
+export const LEGAL_UPDATED_AT = "2026-12-21";
 
 export const REFUND_DAYS = 7;
 

@@ -6,7 +6,7 @@ import { prisma } from "@/platform/db/prisma";
 import type { AccountContext } from "./action";
 import { AccountApiError } from "./failures";
 
-export type KeyOwner = { userId: string; email: string; name: string; phone: string | null; role: TeamRole; profiles: string[] | null };
+export type KeyOwner = { userId: string; email: string; name: string; role: TeamRole; profiles: string[] | null };
 
 const OWNER_ONLY = new AccountApiError(403, "owner_only", "Only an account owner may do this. Use a key that an owner created in the app.");
 const MANAGER_ONLY = new AccountApiError(403, "manager_only", "Only an account owner or manager may do this. Use a key that an owner or manager created in the app.");
@@ -16,7 +16,7 @@ const PROFILE_HIDDEN = new AccountApiError(403, "forbidden", "The person who cre
 export async function keyOwner(context: AccountContext): Promise<KeyOwner | null> {
   const userId = context.key.createdById;
   if (!userId) return null;
-  const user = await prisma.user.findFirst({ where: { id: userId, accountId: context.accountId }, select: { id: true, email: true, name: true, phone: true, role: true } });
+  const user = await prisma.user.findFirst({ where: { id: userId, accountId: context.accountId }, select: { id: true, email: true, name: true, role: true } });
   if (!user) return null;
   const role = readRole(user.role);
   const [released, active] = await Promise.all([
@@ -24,7 +24,7 @@ export async function keyOwner(context: AccountContext): Promise<KeyOwner | null
     prisma.googleProfile.findMany({ where: { accountId: context.accountId, active: true }, select: { id: true } }),
   ]);
   const profiles = visibleProfiles(role, released.map((r) => r.profileId), active.map((a) => a.id));
-  return { userId: user.id, email: user.email, name: user.name, phone: user.phone?.trim() || null, role, profiles };
+  return { userId: user.id, email: user.email, name: user.name, role, profiles };
 }
 
 export async function requireKeyOwner(context: AccountContext, permission: Exclude<Permission, "escrever" | "verTodos">): Promise<KeyOwner> {

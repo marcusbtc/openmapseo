@@ -17,6 +17,7 @@ import { knownOwnRating } from "@/features/gbp/own-rating-store";
 import { aiGridReportRuns } from "@/features/ai-grid/report-store";
 import { storedRecommendations } from "@/features/recommendations/service";
 import { reportJobError } from "@/platform/observability/jobs";
+import { forEachLimited } from "@/platform/cron/pool";
 
 import { clientBrand, reportBrand } from "./brand";
 import { emailSignature, readBrand } from "./brand-base";
@@ -247,24 +248,27 @@ export async function sendReport(rel: SavedReport, emails: string[]): Promise<Se
 
 export type ScheduledRun = { agendaId: string; periodo: string; estado: "enviado" | "jaEnviado" | "semPerfil" | "falhou" | "semEmail" };
 
-export async function runScheduled(now = new Date(), limit = 50): Promise<ScheduledRun[]> {
+const REPORTS_PER_CALL = 200;
+const REPORTS_AT_ONCE = 3;
+
+export async function runScheduled(now = new Date(), limit = REPORTS_PER_CALL): Promise<ScheduledRun[]> {
   const due = await db.reportSchedule.findMany({ where: { active: true, nextAt: { lte: now } }, orderBy: { nextAt: "asc" }, take: limit });
   const output: ScheduledRun[] = [];
-  for (const ag of due) {
+  await forEachLimited(due, REPORTS_AT_ONCE, async (ag) => {
     const period = previousPeriod(ag.nextAt);
     const next = nextSend(ag.day, now);
     const reserved = await db.reportSchedule.updateMany({ where: { id: ag.id, nextAt: ag.nextAt }, data: { nextAt: next } });
-    if (reserved.count !== 1) continue;
+    if (reserved.count !== 1) return;
 
     const profile = await db.googleProfile.findFirst({ where: { id: ag.profileId, accountId: ag.accountId, active: true }, select: { id: true } });
     if (!profile) {
       output.push({ agendaId: ag.id, periodo: period, estado: "semPerfil" });
-      continue;
+      return;
     }
     const existing = await db.clientReport.findUnique({ where: { accountId_profileId_period: { accountId: ag.accountId, profileId: ag.profileId, period } } });
     if (existing?.sentAt) {
       output.push({ agendaId: ag.id, periodo: period, estado: "jaEnviado" });
-      continue;
+      return;
     }
     const language: ReportLanguage = isLanguage(ag.language) ? ag.language : "en";
     const emails = ag.emails.split(",").map((e) => e.trim()).filter(Boolean);
@@ -273,7 +277,7 @@ export async function runScheduled(now = new Date(), limit = 50): Promise<Schedu
       const r = rel ? await sendReport(rel, emails) : ({ ok: false, codigo: "dados" } as const);
       if (r.ok) {
         output.push({ agendaId: ag.id, periodo: period, estado: "enviado" });
-        continue;
+        return;
       }
       await giveBack(ag.id, ag.nextAt, next, now);
       output.push({ agendaId: ag.id, periodo: period, estado: r.codigo === "semEmail" ? "semEmail" : "falhou" });
@@ -282,7 +286,7 @@ export async function runScheduled(now = new Date(), limit = 50): Promise<Schedu
       await giveBack(ag.id, ag.nextAt, next, now);
       output.push({ agendaId: ag.id, periodo: period, estado: "falhou" });
     }
-  }
+  });
   return output;
 }
 

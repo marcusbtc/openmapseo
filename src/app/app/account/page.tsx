@@ -27,7 +27,7 @@ export default async function MyAccountPage() {
   if (!session?.user?.id) redirect("/login");
   const u = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { name: true, lastName: true, email: true, phone: true, profilePhoto: true, createdAt: true, emailNotifications: true, role: true },
+    select: { name: true, lastName: true, email: true, profilePhoto: true, createdAt: true, emailNotifications: true, role: true },
   });
   if (!u) redirect("/login");
   const name = [u.name, u.lastName].filter(Boolean).join(" ");
@@ -42,7 +42,7 @@ export default async function MyAccountPage() {
       <div className="oml-g2 st-account">
         <section className="oml-card">
           <AccountPhoto user={{ name, email: u.email, photo: u.profilePhoto }} desde={t("since", { when: fmtData(locale).format(u.createdAt) })} />
-          <ProfileForm nome={name} email={u.email} telefone={u.phone ?? ""} />
+          <ProfileForm nome={name} email={u.email} />
         </section>
         <div className="oml-col st-account-side">
           <section className="oml-card">

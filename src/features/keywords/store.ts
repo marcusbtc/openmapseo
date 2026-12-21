@@ -2,12 +2,11 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { callDataForSeo } from "@/platform/dataforseo/client";
+import { callDataForSeo, type DataForSeoAccess } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
-import { LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 import { microUsd } from "@/features/gbp/money";
 import { quote } from "@/features/gbp/prices";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
 import { ENDPOINT_VOLUME, SourceFailure, acceptedKeywords, dataForSeoSource, type Call, type LocalAds } from "./dataforseo";
@@ -57,11 +56,11 @@ function keep(key: string, value: Stored) {
   }
 }
 
-function callFrom(accountId: string, login: string, password: string): Call {
+function callFrom(accountId: string, access: DataForSeoAccess): Call {
   return async (endpoint, body) => {
     const r = await callDataForSeo(
       { endpoint, body, quotedCostMicroUsd: microUsd(0), metodo: body === undefined ? "GET" : "POST" },
-      { fetch, login, password: password },
+      { fetch, access },
     );
     if (body !== undefined) {
       await db.providerCall.create({
@@ -80,17 +79,8 @@ function callFrom(accountId: string, login: string, password: string): Call {
   };
 }
 
-async function refund(accountId: string, credits: number, reference: string, item: typeof PRICE_ITEM | typeof VOLUME_ITEM = PRICE_ITEM): Promise<void> {
-  if (credits <= 0) return;
-  const refundReference = `${reference}:refund`;
-  await db.$transaction(async (tx) => {
-    const done = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference: refundReference } } });
-    if (done) return;
-    const row = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
-    const after = row.balance + credits;
-    await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
-    await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item, reference: refundReference, balanceAfter: after } });
-  });
+function refund(accountId: string, credits: number, reference: string, item: typeof PRICE_ITEM | typeof VOLUME_ITEM = PRICE_ITEM): Promise<void> {
+  return refundCharge(accountId, item, credits, `reembolso:${reference}`);
 }
 
 export function storedResearch(request: ResearchRequest): KeywordsResult | null {
@@ -117,15 +107,13 @@ export async function researchKeywords(accountId: string | null, request: Resear
   });
   if (doneItems >= cfg.dailyLimit) return { tipo: "falha", motivo: "limite" };
 
-  const base = `keywords:${createHash("sha256").update(key).digest("hex").slice(0, 24)}:${new Date().toISOString().slice(0, 10)}`;
-  const refunds = await db.creditMovement.count({ where: { accountId, type: "reembolso", reference: { startsWith: `${base}:` } } });
-  const reference = `${base}:${refunds}`;
+  const reference = `keywords:${createHash("sha256").update(key).digest("hex").slice(0, 24)}:${new Date().toISOString().slice(0, 10)}`;
   const spent = await spendCredits(accountId, PRICE_ITEM, 1, reference, { source: "real" });
   if (!spent.ok) return { tipo: "falha", motivo: "saldo", balance: spent.balance };
 
   let level: LocalAds["nivel"] = "pais";
   const source = dataForSeoSource({
-    chamar: callFrom(accountId, cred.login, cred.senha),
+    chamar: callFrom(accountId, cred),
     pais: cfg.pais,
     idioma: cfg.idioma,
     locationsCache: LOCATIONS,
@@ -182,7 +170,7 @@ export async function readKeywordVolumes(accountId: string, city: City, keywords
   if (spent.charged === 0 && quote(VOLUME_ITEM) > 0) return { ok: false, code: "repeat" };
   let level = "pais" as LocalAds["nivel"];
   const source = dataForSeoSource({
-    chamar: callFrom(accountId, cred.login, cred.senha),
+    chamar: callFrom(accountId, cred),
     pais: cfg.pais,
     idioma: cfg.idioma,
     locationsCache: LOCATIONS,

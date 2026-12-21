@@ -15,7 +15,7 @@ flowchart LR
   api["/api"]
   prisma[Prisma client]
   database["SQLite file dados/app.db or Postgres"]
-  dfs[DataForSEO]
+  dfs["DataForSEO, through Monid"]
   google["Google OAuth, Business Profile, Search Console, PageSpeed"]
   stripe["Stripe, test or live mode"]
   mail["Resend or the outbox folder"]
@@ -51,9 +51,9 @@ Secrets saved in the app (API keys, OAuth tokens) are encrypted with a key deriv
 
 ## Provider calls
 
-DataForSEO calls go to `https://api.dataforseo.com/v3/` through `callDataForSeo` in `src/platform/dataforseo/client.ts`, with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the endpoint, the HTTP status and the cost DataForSEO reported.
+Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/client.ts`. With `MONID_API_KEY` set, `src/platform/dataforseo/monid.ts` sends each task as a Monid run (`POST https://api.monid.ai/v1/run`, provider `dataforseo`) and wraps the run's `output`, which is DataForSEO's `tasks[0].result`, back in a DataForSEO response, so the features read it unchanged. Monid serves Maps and organic results live only, so the task queue runs those live; reviews and posts come back as runs the app polls by run id. Without `MONID_API_KEY`, calls go to `https://api.dataforseo.com/v3/` with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the DataForSEO endpoint, the HTTP status, the run or task id and the cost the provider reported.
 
-Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When the two DataForSEO variables are set and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
+Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When DataForSEO access is set (`MONID_API_KEY`, or both DataForSEO variables) and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
 
 Review reply drafts use the Anthropic key in `ANTHROPIC_API_KEY`, or an AI key the account saved (`AiKey`).
 
@@ -91,12 +91,6 @@ AI post images call Google's Gemini image model through `generateImage` in `src/
 Stripe is used only when billing is on. `STRIPE_MODE` picks the mode in `src/features/billing/stripe/key.ts`: empty or anything other than `live` accepts only `sk_test_` and `rk_test_` keys, and `live` accepts only `sk_live_` and `rk_live_` keys. A key from the other mode is refused. The settings are in [`hosted.md`](hosted.md).
 
 The four packs in `APPROVED_PACKS` are US$ 7 for 350 credits, US$ 20 for 1,250, US$ 50 for 4,000 and US$ 100 for 10,000. Checkout refuses any other pack. The webhook is `POST /api/stripe/webhook`; it credits only events from the configured mode, and a repeated event adds nothing.
-
-## WhatsApp
-
-Posts and review replies are handed to WhatsApp as a link the person opens. After you approve a post, `linkWhatsapp` in `src/features/posts/model.ts` builds `https://wa.me/<number>?text=...`. A review reply uses `linkWhatsapp` in `src/features/reviews/machine.ts`, which builds `wa.me` when the number has digits and `https://api.whatsapp.com/send?text=...` when it does not.
-
-Profile alerts can also be sent to WhatsApp numbers through an Evolution API instance that you run and connect in Settings.
 
 ## Data
 
@@ -140,7 +134,7 @@ These carry an account id without a relation on `Account`: `OfferList`, `SiteAud
 
 Public pages: `/`, `/features`, `/features/[slug]`, `/pricing`, `/demo`, `/demo/[screen]`, `/docs`, `/docs/[slug]`, `/blog`, `/blog/[slug]`, `/privacy`, `/terms`. Portuguese and Spanish use the same paths under `/pt` and `/es`. `src/app/robots.ts` points at `/sitemap.xml`.
 
-Account pages: `/setup`, `/login`, `/signup`, `/invite/[token]`, all with "Continue with Google" only, and `/signed-in`, where Google sign-in lands before it sends the person on.
+Account pages: `/setup`, `/login`, `/signup`, `/invite/[token]`, all with "Continue with Google"; `/login` and `/signup` also take an email, whose link opens `/login/link`; and `/signed-in`, where every sign-in lands before it sends the person on.
 
 Signed-in pages under `/app`: `profile`, `health`, `reviews`, `reviews/analyze`, `review-card`, `posts`, `posts/analyze`, `grid`, `competitors`, `keywords`, `categories`, `rankings`, `citations`, `site-audit`, `domain`, `search-console`, `ai-overview`, `insights`, `alerts`, `leads`, `pre-analysis`, `reports`, `locations`, `products`, `services`, `connections`, `connections/businesses`, `extension`, `team`, `brand`, `account`, `settings`, `purchase`, `report-bug`.
 

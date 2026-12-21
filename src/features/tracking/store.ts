@@ -21,7 +21,8 @@ import {
   type TrackingKind,
 } from "./model";
 
-const HEALTH_READS_PER_CALL = 3;
+const HEALTH_READS_PER_CALL = 20;
+const HEALTH_READS_AT_ONCE = 3;
 
 const TRANSIENT = new Set(["saldo", "api", "sem_acesso", "erro"]);
 
@@ -132,5 +133,5 @@ function storeDeps(): DepsAgenda {
 }
 
 export async function runTrackings(): Promise<RunSummary> {
-  return runDue(storeDeps(), HEALTH_READS_PER_CALL);
+  return runDue(storeDeps(), HEALTH_READS_PER_CALL, HEALTH_READS_AT_ONCE);
 }

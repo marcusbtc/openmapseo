@@ -17,8 +17,8 @@ describe("merging the stored stage into the main list", () => {
   });
 
   it("keeps the main-list stage when it is further along or the row is in flight", () => {
-    const delivered: Review = { ...base, fase: { tipo: "entregue", texto: "Thanks", creditos: 1, origem: "nossa", link: "https://wa.me/1" } };
-    assert.equal(mergedReview(delivered, row({ state: "awaiting", draft: "Thanks" })), delivered);
+    const approved: Review = { ...base, fase: { tipo: "aprovada", texto: "Thanks", creditos: 1, origem: "nossa" } };
+    assert.equal(mergedReview(approved, row({ state: "awaiting", draft: "Thanks" })), approved);
     const waiting: Review = { ...base, fase: { tipo: "aguardando", texto: "Mine", creditos: 0, origem: "nossa" } };
     assert.equal(mergedReview(waiting, row({ state: "drafting" })), waiting);
     assert.equal(mergedReview(waiting, row({ state: "none" })), waiting);

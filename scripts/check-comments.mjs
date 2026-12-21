@@ -5,7 +5,7 @@ import ts from "typescript";
 
 import { ALLOWED_COMMENT } from "./allowed-comments.mjs";
 
-const IGNORED = /^src\/generated\//;
+const IGNORED = /^(?:src\/generated|\.agents\/plugins)\//;
 
 function cssComments(text) {
   const found = [];

@@ -1,4 +1,4 @@
-import { callDataForSeo, BUSINESS_INFO_LIVE_COST, type DataForSeoCall } from "@/platform/dataforseo/client";
+import { callDataForSeo, BUSINESS_INFO_LIVE_COST, type DataForSeoAccess, type DataForSeoCall } from "@/platform/dataforseo/client";
 import { identityFromDataForSeo, manualIdentity } from "@/features/gbp/identity";
 
 export type ProfileRequest = {
@@ -103,10 +103,10 @@ export function listingOf(request: ProfileRequest, body: unknown | null): Extens
 
 export async function queryProfile(
   request: ProfileRequest,
-  deps: { fetch: typeof fetch; login: string; password: string },
+  deps: { fetch: typeof fetch; access: DataForSeoAccess | null },
 ): Promise<ExtensionListing> {
   const call = buildCall(request);
-  if (!call || !deps.login || !deps.password) return listingOf(request, null);
-  const response = await callDataForSeo(call, deps);
+  if (!call || !deps.access) return listingOf(request, null);
+  const response = await callDataForSeo(call, { fetch: deps.fetch, access: deps.access });
   return listingOf(request, response.registro.ok ? response.body : null);
 }

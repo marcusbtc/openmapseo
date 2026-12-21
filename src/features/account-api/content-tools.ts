@@ -2,14 +2,13 @@ import "server-only";
 
 import { z } from "zod";
 
-import { changeAccountSchedule } from "@/features/posts/schedule";
-import { deliverReply, markReviewsSeen } from "@/features/reviews/replies";
+import { markReviewsSeen } from "@/features/reviews/replies";
 import { PHOTO_INPUT_MAX } from "@/platform/google-business/post-photo";
 import { uploadPostPhoto } from "@/platform/google-business/post-photo-upload";
 
 import { defineAction, type AccountAction } from "./action";
 import { AccountApiError } from "./failures";
-import { keyOwner, requireKeyWriter } from "./owner";
+import { requireKeyWriter } from "./owner";
 import { fail, idempotencyKey } from "./shared";
 
 const reviewId = z.string().min(1).max(300).describe("Review id from list_reviews.");
@@ -28,23 +27,6 @@ export function decodeBase64(value: string, field: string): Buffer {
   return Buffer.from(body, "base64");
 }
 
-const deliverReviewReply = defineAction({
-  name: "deliver_review_reply",
-  description: "Mark an approved reply as delivered: someone copies it and posts it on Google by hand. Returns a WhatsApp link with the reply text for that person. Free. Nothing is sent to Google. Delivering a delivered reply changes nothing.",
-  scope: "write",
-  method: "POST",
-  path: "/reviews/deliver",
-  input: z.object({ id: reviewId }),
-  output: z.object({ id: z.string(), phase: z.literal("delivered"), link: z.string().describe("WhatsApp link that carries the reply text, to the phone of the person who created this key when it has one.") }),
-  async run(context, args) {
-    const owner = await requireKeyWriter(context);
-    const phone = owner?.phone ?? (await keyOwner(context))?.phone ?? null;
-    const done = await deliverReply(context.accountId, String(args.id), phone);
-    if (!done.ok) return fail(done.codigo);
-    return { id: String(args.id), phase: "delivered" as const, link: done.link };
-  },
-});
-
 const markReviewsSeenAction = defineAction({
   name: "mark_reviews_seen",
   description: "Mark new and changed reviews as seen, so list_reviews with changed=true stops returning them. Send ids to mark only those; omit them for every review. Free.",
@@ -56,22 +38,6 @@ const markReviewsSeenAction = defineAction({
   async run(context, args) {
     await requireKeyWriter(context);
     return { marked: await markReviewsSeen(context.accountId, Array.isArray(args.ids) ? (args.ids as string[]) : undefined) };
-  },
-});
-
-const setPostPhone = defineAction({
-  name: "set_post_phone",
-  description: "Set the phone number that the Call button of calendar posts dials. Free. Nothing is sent to Google.",
-  scope: "write",
-  method: "POST",
-  path: "/post-calendar/phone",
-  input: z.object({ phone: z.string().min(4).max(40).describe("Phone with country code, for example +1 512 555 0100.") }),
-  output: z.object({ phone: z.string().describe("The number as stored, digits with country code.") }),
-  async run(context, args) {
-    await requireKeyWriter(context);
-    const changed = await changeAccountSchedule(context.accountId, { tipo: "telefone", telefone: String(args.phone) });
-    if (!changed.ok) return fail(changed.erro === "ilegivel" || changed.erro === "conta" ? changed.erro : `post_${changed.erro}`);
-    return { phone: changed.agenda.telefone };
   },
 });
 
@@ -92,4 +58,4 @@ const uploadPostPhotoAction = defineAction({
   },
 });
 
-export const CONTENT_ACTIONS: AccountAction[] = [deliverReviewReply, markReviewsSeenAction, setPostPhone, uploadPostPhotoAction];
+export const CONTENT_ACTIONS: AccountAction[] = [markReviewsSeenAction, uploadPostPhotoAction];

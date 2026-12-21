@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import Stripe from "stripe";
 
+import { sendPurchaseAlert } from "@/features/billing/purchase-alert";
 import { sendPurchaseReceipt } from "@/features/billing/receipt-delivery";
 import { receiveWebhook } from "@/features/billing/stripe/credit";
 import { feePercent } from "@/features/billing/stripe/fee";
@@ -41,7 +42,10 @@ export async function POST(request: Request) {
           invoice: (invoiceId) => readPaidInvoice(client(), invoiceId),
           subscription: (subscriptionId) => readSubscriptionState(client(), subscriptionId),
           percent: feePercent(),
-          onCredited: (purchase) => after(() => sendPurchaseReceipt(purchase)),
+          onCredited: (purchase) => {
+            after(() => sendPurchaseReceipt(purchase));
+            after(() => sendPurchaseAlert(purchase));
+          },
           reversals: {
             store: prismaReversalStore(db),
             charge: (chargeId) => readCharge(client(), chargeId),

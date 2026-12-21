@@ -65,5 +65,5 @@ test("a failed schema push on deploy is reported and does not keep the app stopp
   const app = compose.slice(compose.indexOf("\n  sistema:"), compose.indexOf("\n  agenda:"));
   assert.match(app, /prepare:\n\s+condition: service_completed_successfully\n\s+required: false/);
   const prepare = compose.slice(compose.indexOf("\n  prepare:"), compose.indexOf("\n  sistema:"));
-  assert.match(prepare, /node scripts\/db\.mjs --no-generate \|\| \{ node scripts\/report-failure\.mjs prepare '[^']+'; exit 1; \}/);
+  assert.match(prepare, /node scripts\/db\.mjs --no-generate --check-build \|\| \{ node scripts\/report-failure\.mjs prepare '[^']+'; exit 1; \}/);
 });

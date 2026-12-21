@@ -145,11 +145,11 @@ const listPosts = defineAction({
     month: z.string().regex(/^\d{4}-\d{2}$/).optional().describe("Only posts of this month, YYYY-MM."),
     status: z.enum(POST_STATUSES).optional().describe("Only posts with this status."),
   }),
-  output: z.object({ posts: z.array(post), phone: z.string().describe("Number the Call button dials. Empty until set_post_phone sets it."), timeZone: z.string().nullable().describe("Time zone the calendar schedules in. null until a post is scheduled.") }),
+  output: z.object({ posts: z.array(post), timeZone: z.string().nullable().describe("Time zone the calendar schedules in. null until a post is scheduled.") }),
   async run({ accountId }, args) {
     const [agenda, toView] = await Promise.all([readAccountSchedule(accountId).then(agendaOf), viewsOf(accountId)]);
     const posts = (typeof args.month === "string" ? postsDoMes(agenda.posts, args.month) : agenda.posts).map(toView);
-    return { posts: typeof args.status === "string" ? posts.filter((item) => item.status === args.status) : posts, phone: agenda.telefone, timeZone: agenda.timeZone ?? null };
+    return { posts: typeof args.status === "string" ? posts.filter((item) => item.status === args.status) : posts, timeZone: agenda.timeZone ?? null };
   },
 });
 

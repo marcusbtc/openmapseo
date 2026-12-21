@@ -1,0 +1,410 @@
+{
+  "runId": "01MACVGHN28MSBYGB6C9EFTCPT",
+  "provider": "dataforseo",
+  "endpoint": "/serp/google-maps",
+  "tenantId": "main",
+  "status": "COMPLETED",
+  "outputSizeBytes": 40513,
+  "providerResponse": {
+    "httpStatus": 200
+  },
+  "price": {
+    "type": "PER_CALL",
+    "amount": {
+      "value": 0.002,
+      "currency": "USD"
+    },
+    "notes": [
+      "Billed per page of 100 results; each further page adds the same price."
+    ]
+  },
+  "cost": {
+    "value": 0.002,
+    "currency": "USD"
+  },
+  "billing": {
+    "reportedCost": {
+      "currency": "USD",
+      "value": 2000,
+      "unit": "MICRO_DOLLAR"
+    }
+  },
+  "resultCount": 1,
+  "billedUnits": 1,
+  "createdAt": "2026-12-21T17:48:41.513Z",
+  "completedAt": "2026-12-21T17:48:45.395Z",
+  "output": [
+    {
+      "keyword": "dentist",
+      "type": "maps",
+      "se_domain": "google.com",
+      "location_code": 2840,
+      "language_code": "en",
+      "check_url": "https://google.com/maps/search/dentist/@40.758,-73.9855,14z?hl=en&gl=US&uule=w+CAIQIFISCQs2MuSEtepUEUK33kOSuTsc",
+      "datetime": "2026-12-21 17:48:44 +00:00",
+      "spell": null,
+      "refinement_chips": null,
+      "item_types": [
+        "maps_search"
+      ],
+      "se_results_count": 0,
+      "items_count": 3,
+      "items": [
+        {
+          "type": "maps_search",
+          "rank_group": 1,
+          "rank_absolute": 1,
+          "domain": "www.nymidtowndental.com",
+          "title": "New York Midtown Dental PC",
+          "original_title": null,
+          "url": "https://www.nymidtowndental.com/",
+          "contact_url": "http://nymidtowndental.com/",
+          "contributor_url": "https://maps.google.com/maps/contrib/114098601728204555557",
+          "book_online_url": null,
+          "rating": {
+            "rating_type": "Max5",
+            "value": 4.9,
+            "votes_count": 109,
+            "rating_max": null
+          },
+          "hotel_rating": null,
+          "price_level": null,
+          "rating_distribution": {
+            "1": 2,
+            "2": 0,
+            "3": 0,
+            "4": 1,
+            "5": 106
+          },
+          "snippet": "1560 Broadway #601, New York, NY 10036",
+          "address": "1560 Broadway #601, New York, NY 10036",
+          "address_info": {
+            "borough": "Manhattan",
+            "address": "1560 Broadway #601",
+            "city": "New York",
+            "zip": "10036",
+            "region": "New York",
+            "country_code": "US"
+          },
+          "place_id": "ChIJDcyu2_9YwokRNxCnvCaz904",
+          "phone": "+1212-278-8105",
+          "main_image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WglOvJL_oikHVWDUI_dh4H2mHeRFraUicicM15fd-ywVB_uPjed6QWK1vv4xGFF_ghAX-KhQtJoVovNC9zB5bPR6MnIEvlbgutA410BNGMZnmsidm3syKfA51I2hW8yxRPTRsrj=w408-h306-k-no",
+          "total_photos": 17,
+          "category": "Dentist",
+          "additional_categories": null,
+          "category_ids": null,
+          "work_hours": {
+            "timetable": {
+              "sunday": null,
+              "monday": [
+                {
+                  "open": {
+                    "hour": 9,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 18,
+                    "minute": 0
+                  }
+                }
+              ],
+              "tuesday": [
+                {
+                  "open": {
+                    "hour": 8,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 16,
+                    "minute": 0
+                  }
+                }
+              ],
+              "wednesday": [
+                {
+                  "open": {
+                    "hour": 8,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 16,
+                    "minute": 0
+                  }
+                }
+              ],
+              "thursday": [
+                {
+                  "open": {
+                    "hour": 9,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 18,
+                    "minute": 0
+                  }
+                }
+              ],
+              "friday": [
+                {
+                  "open": {
+                    "hour": 9,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 16,
+                    "minute": 0
+                  }
+                }
+              ],
+              "saturday": null
+            },
+            "current_status": "open"
+          },
+          "feature_id": "0x89c258ffdbaecc0d:0x4ef7b326bca71037",
+          "cid": "5690213633161105463",
+          "latitude": 40.7583413,
+          "longitude": -73.984189,
+          "is_claimed": true,
+          "local_justifications": null,
+          "is_directory_item": false
+        },
+        {
+          "type": "maps_search",
+          "rank_group": 2,
+          "rank_absolute": 2,
+          "domain": "www.newbroadwaydental.com",
+          "title": "New Broadway Dental",
+          "original_title": null,
+          "url": "http://www.newbroadwaydental.com/",
+          "contact_url": null,
+          "contributor_url": "https://maps.google.com/maps/contrib/108608417784948900605",
+          "book_online_url": "https://www.zocdoc.com/practice/new-broadway-dental-25144?LocIdent=41803&utm_source=reservewithgoogle&utm_medium=seosynd&utm_campaign=hai&entity_id=pt_5W0-zuOtYkiGcJ-Wf3_Z_h-lo_KYHUeB-5F0ShR6tyK_RUSx-entity&rwg_token=ALcMQYZvUYGT8-IMVpWLsH-TTHXEpjnDk7eTUfoFWvUuQagOn0fZIz_KqeGHKf68VKtYCk10zgiUJmxeHp-PlrTZwJ6baX_7Tw%3D%3D",
+          "rating": {
+            "rating_type": "Max5",
+            "value": 3.7,
+            "votes_count": 36,
+            "rating_max": null
+          },
+          "hotel_rating": null,
+          "price_level": null,
+          "rating_distribution": {
+            "1": 9,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 21
+          },
+          "snippet": "1501 Broadway #520, New York, NY 10036",
+          "address": "1501 Broadway #520, New York, NY 10036",
+          "address_info": {
+            "borough": "Manhattan",
+            "address": "1501 Broadway #520",
+            "city": "New York",
+            "zip": "10036",
+            "region": "New York",
+            "country_code": "US"
+          },
+          "place_id": "ChIJ1WQA5FRYwokRmOLYv053Wz0",
+          "phone": "+1212-398-1969",
+          "main_image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WgNuWhxN-sDGG5khhUAVoILbcQjGo7M_MAcEaMOu91BHhlaTJYamMPL-OPBX_VQrqBYJdUdaFTsCkIE3d_3YlHYdyWCfkjlHiN_XDd_ukhWeXoRdVtkBRzjNuXw8V1ZkPjn2lXk=w408-h257-k-no",
+          "total_photos": 8,
+          "category": "Dentist",
+          "additional_categories": null,
+          "category_ids": null,
+          "work_hours": {
+            "timetable": {
+              "sunday": null,
+              "monday": [
+                {
+                  "open": {
+                    "hour": 9,
+                    "minute": 30
+                  },
+                  "close": {
+                    "hour": 17,
+                    "minute": 0
+                  }
+                }
+              ],
+              "tuesday": [
+                {
+                  "open": {
+                    "hour": 9,
+                    "minute": 30
+                  },
+                  "close": {
+                    "hour": 17,
+                    "minute": 0
+                  }
+                }
+              ],
+              "wednesday": [
+                {
+                  "open": {
+                    "hour": 9,
+                    "minute": 30
+                  },
+                  "close": {
+                    "hour": 17,
+                    "minute": 0
+                  }
+                }
+              ],
+              "thursday": [
+                {
+                  "open": {
+                    "hour": 9,
+                    "minute": 30
+                  },
+                  "close": {
+                    "hour": 17,
+                    "minute": 0
+                  }
+                }
+              ],
+              "friday": [
+                {
+                  "open": {
+                    "hour": 9,
+                    "minute": 30
+                  },
+                  "close": {
+                    "hour": 17,
+                    "minute": 0
+                  }
+                }
+              ],
+              "saturday": null
+            },
+            "current_status": "open"
+          },
+          "feature_id": "0x89c25854e40064d5:0x3d5b774ebfd8e298",
+          "cid": "4421258639304090264",
+          "latitude": 40.7572371,
+          "longitude": -73.9866851,
+          "is_claimed": true,
+          "local_justifications": null,
+          "is_directory_item": false
+        },
+        {
+          "type": "maps_search",
+          "rank_group": 3,
+          "rank_absolute": 3,
+          "domain": "www.nycdentistrycenter.com",
+          "title": "Family Dentist Midtown",
+          "original_title": null,
+          "url": "https://www.nycdentistrycenter.com/family-dentistry/",
+          "contact_url": null,
+          "contributor_url": null,
+          "book_online_url": null,
+          "rating": {
+            "rating_type": "Max5",
+            "value": 5,
+            "votes_count": 3,
+            "rating_max": null
+          },
+          "hotel_rating": null,
+          "price_level": null,
+          "rating_distribution": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 3
+          },
+          "snippet": "157 W 46th St Ste 1211a, New York, NY 10036",
+          "address": "157 W 46th St Ste 1211a, New York, NY 10036",
+          "address_info": {
+            "borough": "Manhattan",
+            "address": "157 W 46th St Ste 1211a",
+            "city": "New York",
+            "zip": "10036",
+            "region": "New York",
+            "country_code": "US"
+          },
+          "place_id": "ChIJs2viJIVZwokRz0VBPkbq-Ug",
+          "phone": "+1646-813-7747",
+          "main_image": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=ATchcW2VjdcimMiXukHzlQ&cb_client=search.gws-prod.grass&w=408&h=240&yaw=46.346317&pitch=0&thumbfov=100",
+          "total_photos": 1,
+          "category": "Dentist",
+          "additional_categories": null,
+          "category_ids": null,
+          "work_hours": {
+            "timetable": {
+              "sunday": null,
+              "monday": [
+                {
+                  "open": {
+                    "hour": 8,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 18,
+                    "minute": 0
+                  }
+                }
+              ],
+              "tuesday": [
+                {
+                  "open": {
+                    "hour": 8,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 18,
+                    "minute": 0
+                  }
+                }
+              ],
+              "wednesday": [
+                {
+                  "open": {
+                    "hour": 8,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 18,
+                    "minute": 0
+                  }
+                }
+              ],
+              "thursday": [
+                {
+                  "open": {
+                    "hour": 8,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 18,
+                    "minute": 0
+                  }
+                }
+              ],
+              "friday": [
+                {
+                  "open": {
+                    "hour": 8,
+                    "minute": 0
+                  },
+                  "close": {
+                    "hour": 15,
+                    "minute": 0
+                  }
+                }
+              ],
+              "saturday": null
+            },
+            "current_status": "open"
+          },
+          "feature_id": "0x89c2598524e26bb3:0x48f9ea463e4145cf",
+          "cid": "5258491627344840143",
+          "latitude": 40.758436599999996,
+          "longitude": -73.9844359,
+          "is_claimed": false,
+          "local_justifications": null,
+          "is_directory_item": false
+        }
+      ]
+    }
+  ]
+}

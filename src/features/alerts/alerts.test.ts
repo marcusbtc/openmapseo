@@ -10,24 +10,20 @@ import {
   htmlEmail,
   readEmails,
   readPreferences,
-  readPhones,
   listingChanges,
   DEFAULT_PREFERENCES,
   formPreferences,
   nextSnapshot,
   rankDropAlerts as quedasDePosicaoEm,
-  whatsappMessage as textoWhatsappEm,
   enabledKind,
   type Listing,
   type Snapshot,
   type StoredSnapshot,
 } from "./rules";
-import { readConfig, sendRequest, testWhatsapp, type SearchForm } from "./whatsapp";
 
 const pt = translator("pt-BR", "alertas");
 const compareSnapshots = (...a: Parameters<typeof compareSnapshotsIn>) => compareSnapshotsIn(a[0], a[1], a[2], a[3], a[4], a[5], pt);
 const rankDrops = (...a: Parameters<typeof quedasDePosicaoEm>) => quedasDePosicaoEm(a[0], a[1], a[2], a[3], a[4], pt);
-const whatsappText = (...a: Parameters<typeof textoWhatsappEm>) => textoWhatsappEm(a[0], a[1], a[2], pt);
 
 const listing = (m: Partial<Listing> = {}): Listing => ({
   title: "Pet Shop do Largo",
@@ -48,18 +44,27 @@ const av = (id: string, rating: number | null, text = "") => ({ id, author: "Ana
 describe("preferences", () => {
   it("fills what is missing and blocks out-of-range values", () => {
     assert.deepEqual(readPreferences(null), DEFAULT_PREFERENCES);
-    const p = readPreferences({ negativeRating: 9, rankDrop: "5", email: { enabled: false, to: "a@b.com; ruim, A@B.com" }, whatsapp: { enabled: true, to: ["+55 (11) 99999-8888", "123"] } });
+    const p = readPreferences({ negativeRating: 9, rankDrop: "5", email: { enabled: false, to: "a@b.com; ruim, A@B.com" } });
     assert.equal(p.negativeRating, 3);
     assert.equal(p.rankDrop, 5);
     assert.deepEqual(p.email, { enabled: false, to: ["a@b.com"] });
-    assert.deepEqual(p.whatsapp, { enabled: true, to: ["5511999998888"] });
+  });
+
+  it("loads a stored rule that still has the old WhatsApp channel and drops it", () => {
+    const stored = { email: { enabled: true, to: ["a@b.com"] }, whatsapp: { enabled: true, to: ["5511999998888"] }, kinds: { negativeReview: true, newReview: true, listing: false, rank: true, suspension: true }, negativeRating: 2, rankDrop: 4, language: "es" };
+    assert.deepEqual(readPreferences(stored), {
+      email: { enabled: true, to: ["a@b.com"] },
+      kinds: { negativeReview: true, newReview: true, listing: false, rank: true, suspension: true },
+      negativeRating: 2,
+      rankDrop: 4,
+      language: "es",
+    });
   });
 
   it("reads the form: a missing checkbox is off", () => {
     const f = new Map<string, string>([["emailEnabled", "on"], ["emailTo", "x@y.com"], ["listing", "on"], ["negativeRating", "2"], ["rankDrop", "4"]]);
     const p = formPreferences(f);
     assert.equal(p.email.enabled, true);
-    assert.equal(p.whatsapp.enabled, false);
     assert.deepEqual(p.kinds, { negativeReview: false, newReview: false, listing: true, rank: false, suspension: false });
     assert.equal(p.negativeRating, 2);
     assert.equal(enabledKind(p, "recuperado"), false);
@@ -67,7 +72,7 @@ describe("preferences", () => {
 
   it("limits destinations and drops duplicates", () => {
     assert.equal(readEmails("a@a.com,b@b.com,c@c.com,d@d.com,e@e.com,f@f.com").length, 5);
-    assert.deepEqual(readPhones("5545999990000\n5545999990000"), ["5545999990000"]);
+    assert.deepEqual(readEmails("a@a.com\nA@a.com"), ["a@a.com"]);
   });
 });
 
@@ -108,7 +113,7 @@ describe("compare snapshots", () => {
     assert.equal(a[0].severity, "alto");
     assert.match(a[0].title, /telefone/);
     assert.match(a[1].title, /Google alterou/);
-    assert.match(whatsappText("Open Map SEO", [a[0]], null), /telefone: \+55 45 3333-0000 → \+55 45 9999-0000/);
+    assert.match(htmlEmail([a[0]], null, pt), /telefone: \+55 45 3333-0000 → \+55 45 9999-0000/);
   });
 
   it("spaces, case and category order do not count as a change", () => {
@@ -190,13 +195,12 @@ describe("rank drop", () => {
 });
 
 describe("messages", () => {
-  it("WhatsApp puts the critical one first and cuts at 10", () => {
+  it("email puts the critical one first and links to the app", () => {
     const alerts = rankDrops("Pet", "p", Array.from({ length: 12 }, (_, i) => ({ keyword: `p${i}`, before: 1, now: 9 })), 3, "d");
     const crit = compareSnapshots("Pet", "p", null, { listing: null, reviews: [], status: "suspensa" }, { negativeRating: 3 }, "2026-12-13");
-    const t = whatsappText("Open Map SEO", [...alerts, ...crit], "https://x/app/alerts");
-    assert.match(t.split("\n")[2], /🚨 Pet foi suspenso/);
-    assert.match(t, /E mais 3 aviso/);
-    assert.match(t, /https:\/\/x\/app\/alerts$/);
+    const h = htmlEmail([...alerts, ...crit], "https://x/app/alerts", pt);
+    assert.match(h, /^<p>[^<]*<\/p><ul[^>]*><li[^>]*><strong>🚨 Pet foi suspenso/);
+    assert.match(h, /href="https:\/\/x\/app\/alerts"/);
   });
 
   it("email escapes the review text", () => {
@@ -281,28 +285,6 @@ describe("readSnapshot: failures", () => {
   });
 });
 
-describe("WhatsApp (Evolution API)", () => {
-  it("config requires an http(s) address, instance and key", () => {
-    assert.equal(readConfig({ url: "evo.example", instance: "a", apiKey: "k" }), null);
-    assert.deepEqual(readConfig({ url: "https://evo.example/", instance: "minha loja", apiKey: "k" }), { url: "https://evo.example", instance: "minha loja", apiKey: "k" });
-  });
-
-  it("builds the message in the v2 format", () => {
-    const p = sendRequest({ url: "https://evo.example", instance: "minha loja", apiKey: "k" }, "+55 11 99999-8888", "oi");
-    assert.equal(p.url, "https://evo.example/message/sendText/minha%20loja");
-    assert.equal(p.init.headers.apikey, "k");
-    assert.deepEqual(JSON.parse(p.init.body), { number: "5511999998888", text: "oi" });
-  });
-
-  it("tests the connection state", async () => {
-    const response = (status: number, body: string): SearchForm => async () => ({ ok: status < 400, status, text: async () => body });
-    const c = { url: "https://evo.example", instance: "i", apiKey: "k" };
-    assert.equal((await testWhatsapp(response(200, '{"instance":{"state":"open"}}'), c)).ok, true);
-    assert.equal((await testWhatsapp(response(200, '{"instance":{"state":"close"}}'), c)).codigo, "desconectado");
-    assert.equal((await testWhatsapp(response(401, ""), c)).codigo, "chaveErrada");
-  });
-});
-
 describe("alerts in each language", () => {
   it("writes in English by default and in the language chosen in preferences", () => {
     assert.equal(DEFAULT_PREFERENCES.language, null);
@@ -317,6 +299,5 @@ describe("alerts in each language", () => {
     const two = [...es, ...es];
     assert.match(emailSubject(two, translator("es", "alertas")), /^2 avisos sobre tu perfil/);
     assert.match(htmlEmail(es, "https://x", translator("es", "alertas")), /Abrir en la app/);
-    assert.match(textoWhatsappEm("Open Map SEO", two, null), /profile protection/);
   });
 });

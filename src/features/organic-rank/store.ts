@@ -2,9 +2,8 @@ import "server-only";
 
 import { runQueuedDataForSeo } from "@/platform/dataforseo/queued-call";
 import { db } from "@/platform/db/db";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
-import { LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 
 import { ORGANIC_QUEUE, QUOTED_SERP_COST_MICRO, measurableDomain, isDevice, ehPais, buildRows, parseExtra, type Device, type CachedReading, type RankRow, type Pais } from "./read";
 import { track, type TrackDeps, type TrackResult } from "./track";
@@ -95,17 +94,7 @@ function storeDeps(accountId: string): TrackDeps {
       const r = await spendCredits(account, "posicaoOrganica", quantity, reference, { source: "real" });
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
     },
-    async refund(account, credits, reference) {
-      if (credits <= 0) return;
-      await db.$transaction(async (tx) => {
-        const ja = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
-        if (ja) return;
-        const balanceRow = await tx.creditBalance.upsert({ where: { accountId: account }, update: LOCK_BALANCE_ROW, create: { accountId: account, balance: 0 } });
-        const after = balanceRow.balance + credits;
-        await tx.creditBalance.update({ where: { accountId: account }, data: { balance: after } });
-        await tx.creditMovement.create({ data: { accountId: account, type: "reembolso", credits, item: "posicaoOrganica", reference, balanceAfter: after } });
-      });
-    },
+    refund: (account, credits, reference) => refundCharge(account, "posicaoOrganica", credits, reference),
     async gravar(rows) {
       await db.$transaction(
         rows.map((l) =>

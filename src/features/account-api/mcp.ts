@@ -8,7 +8,7 @@ import { NEW_PERSON_STEPS } from "@/features/mcp-auth/instructions";
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const SERVER_INFO = { name: "openmapseo", title: "Open Map SEO", version: "1.1.0" };
 const INSTRUCTIONS =
-  "Open Map SEO tools for Google Business Profile and local SEO. Start with get_account: it lists what this key can do now. tools/list has only the tools this key's scopes allow. If it says locked, the account has not bought credits yet: call list_credit_packs, then create_checkout, show the person the link or the QR code to pay, then call get_checkout with wait_seconds until it is paid; every tool opens then with the same key. Tools that need the run scope spend credits or change what the public sees on Google; get_credits has the balance and the price in force of each one; the costs in tool descriptions are regular prices that a launch discount may lower. Send idempotency_key on those to retry without paying twice. Tools work on the main profile unless profile_id is sent; list_profiles has the ids and set_main_profile changes the main one. A failed call returns isError with structuredContent { code, status, message }: branch on code. publish_review_reply, approve_review_replies_bulk and publish_google_post change what the public sees on Google. create_checkout returns a payment link for a person to open.";
+  "Open Map SEO tools for Google Business Profile and local SEO. Start with get_account: it lists what this key can do now. tools/list has only the tools this key's scopes allow. If it says locked, the account has not bought credits yet: call list_credit_packs, then create_checkout, show the person the link or the QR code to pay, then call get_checkout with wait_seconds until it is paid; every tool opens then with the same key. Tools that need the run scope spend credits or change what the public sees on Google; get_credits has the balance and the price in force of each one; the costs in tool descriptions are regular prices that a launch discount may lower. Send idempotency_key on those to retry without paying twice. Tools work on the main profile unless profile_id is sent; list_profiles has the ids and set_main_profile changes the main one. A failed call returns isError with the text code: message and _meta.error { code, status, message }: branch on code. publish_review_reply, approve_review_replies_bulk and publish_google_post change what the public sees on Google. create_checkout returns a payment link for a person to open.";
 
 export const MCP_PARSE_ERROR = -32700;
 export const MCP_AUTH_ERROR = -32001;
@@ -31,11 +31,26 @@ function initialize(message: McpMessage) {
   });
 }
 
+const LONG_TEXT_LENGTH = 500;
+
+const enforcedOnlyByServer = (keyword: string, value: unknown) =>
+  keyword === "minLength" || (keyword === "maxLength" && typeof value === "number" && value < LONG_TEXT_LENGTH) || (keyword === "additionalProperties" && value === false);
+
+function leanSchema(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(leanSchema);
+  if (!node || typeof node !== "object") return node;
+  return Object.fromEntries(
+    Object.entries(node)
+      .filter(([keyword, value]) => !enforcedOnlyByServer(keyword, value))
+      .map(([keyword, value]) => [keyword, keyword === "properties" ? Object.fromEntries(Object.entries(value as object).map(([field, schema]) => [field, leanSchema(schema)])) : leanSchema(value)]),
+  );
+}
+
 function listTools(context: AccountContext, message: McpMessage) {
   const tools = ACCOUNT_ACTIONS.filter((action) => canUse(context.key, action)).map((action) => ({
     name: action.name,
     description: action.description,
-    inputSchema: inputJsonSchema(action),
+    inputSchema: leanSchema(inputJsonSchema(action)),
     outputSchema: outputJsonSchema(action),
     annotations: { readOnlyHint: action.method === "GET", destructiveHint: action.destructive === true, idempotentHint: action.method === "GET" || action.idempotency !== undefined },
   }));
@@ -53,7 +68,7 @@ async function callTool(context: AccountContext, message: McpMessage) {
   if (!action) return mcpError(message.id, INVALID_PARAMS, `Unknown tool: ${name}`);
   try {
     const data = await runAccountAction(context, action, message.params?.arguments ?? {});
-    const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data, null, 2);
+    const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data);
     const image = imageBlock(action.image?.(data) ?? null);
     return mcpResult(message.id, { content: [{ type: "text", text }, ...image], structuredContent: data, isError: false });
   } catch (error) {

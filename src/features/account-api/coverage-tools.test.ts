@@ -19,7 +19,7 @@ registerHooks({
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "account-api-coverage-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "app.db")}`;
-for (const name of ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "STRIPE_SECRET_KEY", "OPENMAPSEO_ADMINS"]) delete process.env[name];
+for (const name of ["MONID_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "STRIPE_SECRET_KEY", "OPENMAPSEO_ADMINS"]) delete process.env[name];
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 process.chdir(directory);
@@ -98,24 +98,22 @@ after(async () => {
 describe("personal profile of the key's creator", () => {
   it("get_my_profile reads the person who created the key", async () => {
     const me = await call("get_my_profile");
-    assert.deepEqual(me, { name: "Olivia Owner", email: "owner@coverage.test", phone: "+1 512 555 0100", emailNotifications: true, role: "owner" });
+    assert.deepEqual(me, { name: "Olivia Owner", email: "owner@coverage.test", emailNotifications: true, role: "owner" });
   });
 
-  it("update_my_profile changes name, phone and email alerts, and only those sent", async () => {
+  it("update_my_profile changes name and email alerts, and only those sent", async () => {
     const changed = await call("update_my_profile", { name: "Olivia O.", email_notifications: false });
     assert.equal(changed.name, "Olivia O.");
-    assert.equal(changed.phone, "+1 512 555 0100");
     assert.equal(changed.emailNotifications, false);
-    const back = await call("update_my_profile", { name: "Olivia Owner", phone: "", email_notifications: true });
-    assert.equal(back.phone, null);
+    const back = await call("update_my_profile", { name: "Olivia Owner", email_notifications: true });
+    assert.equal(back.name, "Olivia Owner");
     const row = await db.user.findUniqueOrThrow({ where: { id: ownerId } });
     assert.equal(row.name, "Olivia Owner");
     assert.equal(row.emailNotifications, true);
   });
 
-  it("update_my_profile refuses a short name, a phone with too few digits, and an empty call", async () => {
+  it("update_my_profile refuses a short name and an empty call", async () => {
     assert.deepEqual(await failure(call("update_my_profile", { name: "O" })), [400, "invalid_params"]);
-    assert.deepEqual(await failure(call("update_my_profile", { phone: "12345" })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("update_my_profile", {})), [400, "invalid_params"]);
   });
 

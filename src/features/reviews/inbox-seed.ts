@@ -29,7 +29,6 @@ export function stageFields(review: Review): StageFields {
     case "sem_rascunho":
       return { state: "none", draft: null, draftCredits: 0, publishedAt: null, googleReply: review.respostaGoogle };
     case "aguardando":
-    case "entregue":
       return { state: "awaiting", draft: phase.texto, draftCredits: phase.creditos, publishedAt: null, googleReply: review.respostaGoogle };
     case "aprovada":
       return { state: "approved", draft: phase.texto, draftCredits: phase.creditos, publishedAt: null, googleReply: review.respostaGoogle };

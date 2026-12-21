@@ -45,6 +45,7 @@
     "node_modules",
     "servicos",
     "extension",
-    "site"
+    "site",
+    ".agents/plugins"
   ]
 }

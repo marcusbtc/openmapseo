@@ -112,7 +112,6 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/reviews/actions#requestDraftAction": ["draft_review_reply"],
   "features/reviews/actions#approveAction": ["approve_review_reply"],
   "features/reviews/actions#rejectAction": ["reject_review_reply"],
-  "features/reviews/actions#deliverAction": ["deliver_review_reply"],
   "features/reviews/actions#searchGoogleAction": ["sync_reviews"],
   "features/reviews/actions#publishGoogleAction": ["publish_review_reply"],
   "features/reviews/actions#markSeenAction": ["mark_reviews_seen"],
@@ -153,5 +152,5 @@ export const APP_ONLY_SERVER_ACTIONS: Readonly<Record<string, string>> = {
   "features/reports/unlock-action#unlockReport": "A client opens a shared report page with its password; there is no account or key on that page.",
   "features/settings/actions#saveSystemAction": "Server administrator setting (the public address of the server), not an account setting.",
   "features/settings/actions#addPersonAction": "Server administrator screen; people join an account through invite_team_member.",
-  "features/settings/integration-actions#saveIntegrationAction": "Server administrator credentials for email and WhatsApp, not an account setting.",
+  "features/settings/integration-actions#saveIntegrationAction": "Server administrator credentials for email, not an account setting.",
 };
