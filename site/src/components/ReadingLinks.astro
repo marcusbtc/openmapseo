@@ -1,0 +1,32 @@
+---
+import { ArrowRight } from "lucide-react";
+
+import { readingLink } from "@/features/site/reading";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import "../styles/reading.css";
+
+import { staticMarkup } from "../lib/react";
+
+type Props = { routes: readonly string[]; locale: Locale; heading: "h2" | "h3" };
+
+const { routes, locale, heading: Heading } = Astro.props;
+const links = routes.flatMap((route) => readingLink(route, locale) ?? []);
+const arrow = staticMarkup(ArrowRight, { size: 16, "aria-hidden": true });
+---
+
+<nav class="reading" aria-labelledby="reading-title">
+  <Heading id="reading-title">{translator(locale, "site.reading")("title")}</Heading>
+  <ul>
+    {links.map((link) => (
+      <li>
+        <a href={link.href}>
+          {link.kind ? <span class="reading-kind">{link.kind}</span> : null}
+          <span class="reading-title">{link.title}</span>
+          <Fragment set:html={arrow} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

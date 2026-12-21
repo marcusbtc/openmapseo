@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
-import { compareWithCompetitors, readGoalInput, reviewGoal, TARGET_DEFAULT, type Rival } from "./goal";
+import { compareWithCompetitors, readGoalInput, TARGET_DEFAULT, type Rival } from "./goal";
+import { goalAnswer, goalTemplates } from "./goal-text";
 
 export type GoalStart = { rating: number | null; count: number | null };
 
@@ -21,18 +22,9 @@ export function ReviewGoalCalculator({ start, rivals, competitorsHref, heading =
   const [count, setCount] = useState(start.count === null ? "" : String(start.count));
   const [target, setTarget] = useState(String(start.rating !== null && start.rating >= TARGET_DEFAULT ? Math.min(5, Math.round((start.rating + 0.1) * 10) / 10) : TARGET_DEFAULT));
   const read = readGoalInput({ rating, count, target });
-  const num = (n: number, digits = 1) => n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  const goal = read.ok ? reviewGoal(read.input) : null;
+  const num = (n: number) => n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const answer = goalAnswer({ rating, count, target }, goalTemplates(t), locale);
   const Heading = heading;
-  const result = !read.ok
-    ? t(`errors.${read.error}`)
-    : read.input.count === 0
-      ? t("first")
-      : !goal?.reachable
-        ? t("impossible")
-        : goal.needed === 0
-          ? t("already", { rating: num(read.input.rating), target: num(read.input.target) })
-          : t("needed", { n: goal.needed ?? 0, rating: num(read.input.rating), target: num(read.input.target), total: (read.input.count + (goal.needed ?? 0)).toLocaleString(locale) });
   const gaps = read.ok && rivals?.length ? compareWithCompetitors({ rating: read.input.rating, count: read.input.count }, rivals) : [];
   return (
     <div className="rg" data-review-goal="">
@@ -50,9 +42,9 @@ export function ReviewGoalCalculator({ start, rivals, competitorsHref, heading =
           <input className={c.input} inputMode="decimal" autoComplete="off" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="4.8" aria-describedby={`${id}-result`} data-review-goal-field="target" />
         </label>
       </div>
-      <p className="rg-result" id={`${id}-result`} role="status" aria-live="polite" data-review-goal-result={read.ok ? "ok" : "error"}>
-        {goal && read.ok && goal.reachable && (goal.needed ?? 0) > 0 && read.input.count > 0 ? <strong className="rg-number">{(goal.needed ?? 0).toLocaleString(locale)}</strong> : null}
-        <span>{result}</span>
+      <p className="rg-result" id={`${id}-result`} role="status" aria-live="polite" data-review-goal-result={answer.ok ? "ok" : "error"}>
+        {answer.number === null ? null : <strong className="rg-number">{answer.number}</strong>}
+        <span>{answer.text}</span>
       </p>
       <p className={c.note}>{t("note")}</p>
       {rivals ? (

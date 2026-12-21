@@ -2,6 +2,7 @@
 import { postJsonLd, postText, postUpdated } from "@/features/site/articles";
 import { localizedPath, prefixLocale } from "@/features/site/locale-route";
 import { renderProse } from "@/features/site/prose";
+import { postReading } from "@/features/site/reading";
 import { POSTS, ePost } from "@/features/site/slugs";
 import { translator } from "@/platform/i18n/translator";
 
@@ -9,6 +10,7 @@ import "../../../../styles/article.css";
 
 import ClosingCall from "../../../../components/ClosingCall.astro";
 import Prose from "../../../../components/Prose.astro";
+import ReadingLinks from "../../../../components/ReadingLinks.astro";
 import Site from "../../../../layouts/Site.astro";
 
 const locale = prefixLocale(Astro.params.lang);
@@ -20,7 +22,7 @@ const post = postText(slug, locale);
 const rendered = renderProse(post.body, { copy: hub("copy"), copied: hub("copied") });
 ---
 
-<Site locale={locale} route={`/blog/${slug}`} title={post.title} description={post.lede} type="article">
+<Site locale={locale} route={`/blog/${slug}`} type="article">
   <header class="band band-first article-head">
     <script type="application/ld+json" set:html={JSON.stringify(postJsonLd(slug, locale))} />
     <a class="article-kicker" href={localizedPath("/blog", locale)}>{blog("title", { count: POSTS.length })}</a>
@@ -30,6 +32,7 @@ const rendered = renderProse(post.body, { copy: hub("copy"), copied: hub("copied
   </header>
   <div class="band article-text">
     <Prose rendered={rendered} />
+    <ReadingLinks routes={postReading(slug)} locale={locale} heading="h2" />
   </div>
   <ClosingCall locale={locale} />
 </Site>

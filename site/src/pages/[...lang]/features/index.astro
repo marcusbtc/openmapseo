@@ -1,16 +1,13 @@
 ---
 import { prefixLocale } from "@/features/site/locale-route";
-import { SLUGS } from "@/features/site/resources";
-import { translator } from "@/platform/i18n/translator";
 
 import Features from "../../../components/Features.astro";
 import Site from "../../../layouts/Site.astro";
 
 const locale = prefixLocale(Astro.params.lang);
 if (!locale) return new Response(null, { status: 404 });
-const hub = translator(locale, "site.hub");
 ---
 
-<Site locale={locale} route="/features" title={hub("title", { count: SLUGS.length })} description={hub("lede")}>
+<Site locale={locale} route="/features">
   <Features locale={locale} />
 </Site>

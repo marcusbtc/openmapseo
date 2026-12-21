@@ -10,6 +10,8 @@ import "../styles/chrome.css";
 import { JsonLd } from "@/demo/components/json-ld";
 import { pageHead } from "@/features/site/head";
 import { publicRepoUrl } from "@/features/site/legal";
+import { searchText } from "@/features/site/search-text";
+import { breadcrumbJsonLd } from "@/features/site/structured-data";
 import { SIGNED_IN_COOKIE } from "@/platform/auth/session-cookie";
 import { htmlLanguage, type Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
@@ -18,10 +20,13 @@ import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { staticMarkup } from "../lib/react";
 
-type Props = { locale: Locale; route: string; title: string; description: string; type?: "website" | "article" };
+type Props = { locale: Locale; route: string; type?: "website" | "article" };
 
-const { locale, route, title, description, type } = Astro.props;
-const head = pageHead(route, locale, { title, description, type });
+const { locale, route, type } = Astro.props;
+const text = searchText(route, locale);
+if (!text) throw new Error(`No search title for ${route}`);
+const head = pageHead(route, locale, { ...text, type });
+const breadcrumb = breadcrumbJsonLd(route, locale);
 const site = translator(locale, "site");
 const announce = translator(locale, "site.announce");
 const repo = publicRepoUrl();
@@ -43,6 +48,7 @@ const repo = publicRepoUrl();
   <body>
     <div class="showcase">
       <Fragment set:html={staticMarkup(JsonLd, {})} />
+      {breadcrumb ? <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} /> : null}
       <a class="skip-link" href="#content">{site("chrome.skipToContent")}</a>
       <div class="shell">
         <aside aria-label={announce("label")}>

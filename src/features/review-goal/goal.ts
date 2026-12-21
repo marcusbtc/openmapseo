@@ -21,6 +21,10 @@ export function reviewGoal({ rating, count, target }: GoalInput): Goal {
   return { needed, reachable: true, average: round2((rating * count + RATING_MAX * needed) / (count + needed)) };
 }
 
+export function recoverFromOneStar(rating: number): number {
+  return Math.ceil((rating - RATING_MIN) / (RATING_MAX - rating) - EPSILON);
+}
+
 function decimal(raw: unknown): number | null {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
   if (typeof raw !== "string") return null;

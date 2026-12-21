@@ -41,6 +41,18 @@
   color: var(--navy-500);
 }
 
+.showcase .prose-body blockquote {
+  margin: 0 0 var(--space-4-5);
+  padding: var(--space-4) var(--space-4-5);
+  border-radius: var(--radius-tile);
+  background: var(--color-accent-soft);
+  color: var(--color-navy);
+}
+
+.showcase .prose-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
 .showcase .prose-body strong {
   color: var(--color-navy);
   font-weight: 600;
