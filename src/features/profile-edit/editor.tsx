@@ -2,32 +2,19 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 
 import { Window } from "@/features/profile/google-listing-window";
-import type { GoogleCategory } from "@/platform/google-business/location-fields-api";
 
-import { loadProfileFieldsAction, previewProfileFieldsAction, saveProfileFieldsAction, searchProfileCategoriesAction, type DiffLine, type LoadedFields } from "./actions";
-import { ADDITIONAL_CATEGORIES_MAX, FIELD_ATTR, TITLE_MAX, type CategoryRef, type EditableField } from "./model";
-
-type Form = { title: string; phone: string; website: string; primary: CategoryRef | null; additional: CategoryRef[] };
+import { loadProfileFieldsAction, previewProfileFieldsAction, saveProfileFieldsAction, type DiffLine, type LoadedFields } from "./actions";
+import { CategoryPicker } from "./category-picker";
+import { FIELD_ATTR, TITLE_MAX, type EditableField } from "./model";
+import { inputOf, type Form } from "./profile-form";
 
 type Phase =
   | { kind: "idle"; notice?: string; tone?: "ok" | "warn" }
   | { kind: "editing"; loaded: LoadedFields; form: Form; error?: string }
   | { kind: "review"; loaded: LoadedFields; form: Form; diffs: DiffLine[]; reverification: boolean; error?: string };
-
-function inputOf(form: Form, loaded: LoadedFields) {
-  const sameCategories = form.primary?.name === loaded.primary?.name && form.additional.map((c) => c.name).join("|") === loaded.additional.map((c) => c.name).join("|");
-  return {
-    title: form.title,
-    phone: form.phone,
-    website: form.website,
-    ...(sameCategories || !form.primary ? {} : { primaryCategory: form.primary, additionalCategories: form.additional }),
-  };
-}
-
-const label = (c: CategoryRef) => c.displayName ?? c.name.replace(/^categories\/gcid:/, "").replace(/_/g, " ");
 
 export function ProfileFieldsEditor({ profileId, canEdit }: { profileId: string; canEdit: boolean }) {
   const t = useTranslations("app.profileEdit");
@@ -188,43 +175,7 @@ function FieldsForm({
   const t = useTranslations("app.profileEdit");
   const id = useId();
   const { form, loaded } = phase;
-  const [term, setTerm] = useState("");
-  const [found, setFound] = useState<GoogleCategory[] | null>(null);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const [searching, startSearch] = useTransition();
   const nameChanged = form.title.trim() !== loaded.title.trim();
-  const chosen = new Set([form.primary?.name, ...form.additional.map((c) => c.name)]);
-
-  useEffect(() => {
-    const wanted = term.trim();
-    if (wanted.length < 2) return;
-    const timer = setTimeout(() => {
-      startSearch(async () => {
-        const r = await searchProfileCategoriesAction(profileId, wanted, loaded.regionCode, locale).catch(() => ({ ok: false as const, code: "indisponivel" }));
-        if (!r.ok) {
-          setSearchError(t.has(`errors.${r.code}`) ? t(`errors.${r.code}`) : t("errors.indisponivel"));
-          setFound(null);
-          return;
-        }
-        setSearchError(null);
-        setFound(r.categories);
-      });
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [term, profileId, loaded.regionCode, locale, t]);
-
-  const pick = (c: GoogleCategory, asPrimary: boolean) => {
-    const ref = { name: c.name, displayName: c.displayName };
-    if (asPrimary) {
-      const old = form.primary;
-      const rest = form.additional.filter((x) => x.name !== c.name);
-      change({ ...form, primary: ref, additional: old && old.name !== c.name && rest.length < ADDITIONAL_CATEGORIES_MAX ? [...rest, old] : rest });
-    } else if (form.additional.length < ADDITIONAL_CATEGORIES_MAX) {
-      change({ ...form, additional: [...form.additional, ref] });
-    }
-    setTerm("");
-    setFound(null);
-  };
 
   return (
     <form
@@ -262,58 +213,7 @@ function FieldsForm({
         <input className="oml-in" type="text" inputMode="url" value={form.website} maxLength={2000} onChange={(e) => change({ ...form, website: e.target.value })} autoComplete="off" spellCheck={false} data-profile-edit-field="website" />
       </label>
 
-      <fieldset className="oml-col fg-field pe-fieldset">
-        <legend className="oml-lb">{t("categories")}</legend>
-        <p className="oml-k">{t("primaryCategory")}</p>
-        {form.primary ? (
-          <ul className="profile-chips">
-            <li className="oml-chip profile-chip" data-tone="ok">
-              {label(form.primary)}
-            </li>
-          </ul>
-        ) : (
-          <p className="oml-s">{t("empty")}</p>
-        )}
-        <p className="oml-k">{t("additionalCategories")}</p>
-        {form.additional.length ? (
-          <ul className="profile-chips">
-            {form.additional.map((c) => (
-              <li key={c.name} className="oml-chip profile-chip">
-                {label(c)}
-                <button type="button" className="oml-btn3 oml-sm" aria-label={t("removeCategory", { name: label(c) })} onClick={() => change({ ...form, additional: form.additional.filter((x) => x.name !== c.name) })}>
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="oml-s">{t("empty")}</p>
-        )}
-        <label className="oml-col fg-field">
-          <span className="oml-lb">{t("categorySearch")}</span>
-          <input className="oml-in" type="search" value={term} onChange={(e) => setTerm(e.target.value)} aria-describedby={`${id}-cat`} autoComplete="off" data-profile-edit-field="category-search" />
-          <span className="oml-hint" id={`${id}-cat`} aria-live="polite">
-            {searching ? t("categorySearching") : searchError ? searchError : found && !found.length ? t("categoryNone") : t("categorySearchHint")}
-          </span>
-        </label>
-        {found && found.length ? (
-          <ul className="oml-col pe-results" data-profile-edit-results="">
-            {found.map((c) => (
-              <li key={c.name} className="oml-row oml-sp pe-result">
-                <span>{c.displayName}</span>
-                <span className="oml-row">
-                  <button type="button" className="oml-btn3 oml-sm" disabled={form.primary?.name === c.name} onClick={() => pick(c, true)}>
-                    {t("setPrimary")}
-                  </button>
-                  <button type="button" className="oml-btn3 oml-sm" disabled={chosen.has(c.name) || form.additional.length >= ADDITIONAL_CATEGORIES_MAX} onClick={() => pick(c, false)}>
-                    {t("addCategory")}
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </fieldset>
+      <CategoryPicker id={id} form={form} loaded={loaded} locale={locale} profileId={profileId} change={change} />
 
       {phase.error ? (
         <p className="oml-p oml-bad" role="alert">
