@@ -8,7 +8,7 @@ import ptBR from "../../../messages/pt-BR.json";
 import { translator } from "@/platform/i18n/translator";
 
 import { activeDiscount, discountDate, discountEnd, discounted, type Discount } from "./discount";
-import { discountSentence, gridLine, gridNote, regularTemplate, withRegular } from "./discount-texts";
+import { discountSentence, gridNote, regularTemplate, withRegular } from "./discount-texts";
 
 const BEFORE = new Date("2026-12-16T12:00:00Z");
 const ON = { CREDIT_DISCOUNT_PERCENT: "50", CREDIT_DISCOUNT_UNTIL: "2027-01-31" };
@@ -70,7 +70,7 @@ describe("credit discount", () => {
 describe("credit discount texts", () => {
   it("has the same keys in the three languages", () => {
     const keys = Object.keys(en.discount).sort();
-    assert.deepEqual(keys, ["gridLine", "gridNote", "regular", "sentenceHalf", "sentencePercent"]);
+    assert.deepEqual(keys, ["gridNote", "regular", "sentenceHalf", "sentencePercent"]);
     assert.deepEqual(Object.keys(ptBR.discount).sort(), keys);
     assert.deepEqual(Object.keys(es.discount).sort(), keys);
   });
@@ -95,7 +95,5 @@ describe("credit discount texts", () => {
     assert.equal(withRegular(t, "1 credit", 1, 1), "1 credit");
     assert.equal(regularTemplate(t), "regular {n}");
     assert.equal(gridNote(t, 25, 49), "The launch price applies to the whole read: a 7×7 grid costs 25 credits (regular 49).");
-    assert.equal(gridLine(translator("pt-BR", "discount"), 25, 49), "Grade 7×7, 25 créditos (normal 49)");
-    assert.equal(gridLine(translator("es", "discount"), 25, 49), "Cuadrícula de 7×7, 25 créditos (normal 49)");
   });
 });

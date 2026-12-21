@@ -6,9 +6,14 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import pt from "../../../messages/pt-BR.json";
 
+import { PROFILES_PER_POST } from "@/features/posts/limits";
+import { translator } from "@/platform/i18n/translator";
+
+import { faqAnswer } from "./home-content";
+
 const HERO = ["title", "lede"] as const;
 
-const HOME_HERO = ["title", "lede", "cta", "seeDemo"] as const;
+const HOME_HERO = ["titleLead", "titleAccent", "lede", "cta", "seeDemo"] as const;
 
 function texts(value: unknown): string[] {
   if (typeof value === "string") return [value];
@@ -60,22 +65,26 @@ describe("landing", () => {
     }
     const plans = readFileSync(new URL("./plans.tsx", import.meta.url), "utf8");
     const cards = readFileSync(new URL("./offer-cards.tsx", import.meta.url), "utf8");
+    const claims = readFileSync(new URL("./price-claims.ts", import.meta.url), "utf8");
     assert.match(cards, /MONTHLY_PLANS/);
     assert.match(cards, /PAY_AS_YOU_GO/);
-    assert.match(cards, /gridsPerMonth\(/);
+    assert.match(cards, /gridsLine\(/);
+    assert.match(claims, /gridsPerMonth\(/);
     assert.doesNotMatch(cards, /gridListCost\(/);
+    assert.doesNotMatch(claims, /gridListCost\(/);
     for (const source of [plans, cards]) {
       assert.doesNotMatch(source, /CURRENT_PRICE/);
       assert.doesNotMatch(source, /US\$ \d/);
     }
   });
 
-  it("the landing page builds the hero with the photo, the plans and the page links", () => {
+  it("the landing page builds the hero with the dot field, the product panel, a pricing link and the page links", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /\/site\/hero-cidade\.jpg/);
-    assert.match(landing, /<Plans \/>/);
+    assert.match(landing, /<DotPair /);
+    assert.match(landing, /className="home-panel"/);
+    assert.doesNotMatch(landing, /<Plans|<OfferCards/);
     for (const route of ["/demo", "/features", "/signup", "/pricing"]) {
-      assert.match(landing, new RegExp(`href="${route}"`), route);
+      assert.match(landing, new RegExp(`[hH]ref="${route}"`), route);
     }
     assert.doesNotMatch(landing, /US\$ \d/);
   });
@@ -94,17 +103,19 @@ describe("landing", () => {
     }
   });
 
-  it("links to the code only when PUBLIC_REPO_URL is set", () => {
+  it("links to the code through publicRepoUrl and answers that the code is public", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
     assert.doesNotMatch(landing, /github\.com/);
     assert.match(landing, /const repo = publicRepoUrl\(\);/);
-    assert.match(landing, /\{repo \? \(\n\s+<section className="home-open-source"/);
-    assert.match(landing, /item === 6 && !repo/);
-    const docs = readFileSync(new URL("./doc-body.ts", import.meta.url), "utf8");
-    assert.match(docs, /repo \? t\("self-host\.body", \{ repo \}\) : t\("self-host\.bodySoon"\)/);
+    const t = translator("en", "site.home");
+    assert.equal(faqAnswer(t, 6), t("faq6a"));
     for (const catalog of [en, pt, es]) {
-      assert.match(catalog.site.docs["self-host"].body, /git clone \{repo\} openmapseo/);
-      assert.doesNotMatch(catalog.site.docs["self-host"].bodySoon, /git clone|github/i);
+      assert.ok(!("faq6aSoon" in catalog.site.home));
+      assert.ok(!("soon" in catalog.site.announce));
+    }
+    const articles = readFileSync(new URL("./articles.ts", import.meta.url), "utf8");
+    assert.match(articles, /if \(slug === "self-host"\) return \{ repo: publicRepoUrl\(\) \?\? "" \};/);
+    for (const catalog of [en, pt, es]) {
       assert.doesNotMatch(JSON.stringify(catalog), /github\.com\/marcusbtc/);
     }
   });
@@ -134,20 +145,21 @@ describe("landing", () => {
       assert.doesNotMatch(catalog.site.home.faq2a, /one at a time|um de cada vez|uno a la vez/);
       assert.match(catalog.site.home.faq2a, /\{profiles\}/);
     }
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /faq2a", \{ profiles: PROFILES_PER_POST \}/);
+    const t = translator("en", "site.home");
+    assert.equal(faqAnswer(t, 2), t("faq2a", { profiles: PROFILES_PER_POST }));
   });
 
-  it("states the FAQ prices from the price list at the regular price, with the launch price beside them", () => {
+  it("answers the cost question by pointing to the pricing page, with no credit amount on the home page", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /healthPrice\(discount\)/);
-    assert.match(landing, /sampleGridPrice\(discount\)/);
-    assert.doesNotMatch(landing, /listPrice\(|gridListCost\(/);
+    assert.doesNotMatch(landing, /healthPrice|sampleGridPrice|listPrice\(|gridListCost\(|entryPrice/);
+    assert.match(landing, /href="\/pricing"/);
+    const t = translator("en", "site.home");
+    assert.equal(faqAnswer(t, 5), t("faq5a"));
     for (const catalog of [en, pt, es]) {
-      for (const key of ["health", "grid", "size", "launchHealth", "launchGrid", "date"]) assert.match(catalog.site.home.faq5aLaunch, new RegExp(`\\{${key}[,}]`), key);
+      assert.doesNotMatch(catalog.site.home.faq5a, /\{|\d/);
+      assert.match(catalog.site.home.faq5a, /pricing page|página de preços|página de precios/);
       assert.match(catalog.site.plans.gridsMonthLaunch, /\{launch, number\}/);
     }
-    assert.match(en.site.home.faq5aLaunch, /regular price/);
     assert.match(en.site.plans.gridsMonthLaunch, /regular price/);
   });
 });

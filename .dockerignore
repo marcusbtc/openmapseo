@@ -6,3 +6,5 @@ dados
 .env.*
 *.tsbuildinfo
 .DS_Store
+site/dist
+site/.astro

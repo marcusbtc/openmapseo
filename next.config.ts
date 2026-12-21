@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 import { SECURITY_HEADERS, VIDEO_CACHE_HEADERS } from "./src/features/site/headers";
+import { siteRewrite } from "./src/features/site/site-rewrite";
 
 const withNextIntl = createNextIntlPlugin("./src/platform/i18n/request.ts");
 
@@ -12,6 +13,9 @@ const config: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   poweredByHeader: false,
   distDir: process.env.APP_DIST || ".next",
+  async rewrites() {
+    return { beforeFiles: [siteRewrite()], afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [...SECURITY_HEADERS] },

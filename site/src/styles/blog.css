@@ -1,0 +1,189 @@
+.showcase .dot-art {
+  display: inline-flex;
+  color: var(--color-navy);
+}
+
+.showcase .dot-art svg {
+  overflow: visible;
+}
+
+.showcase .dot-art svg * {
+  stroke-width: 0.5;
+  stroke-dasharray: 0 1.1;
+  stroke-linecap: round;
+}
+
+.showcase .band.blog-hero {
+  align-items: center;
+  gap: var(--space-5);
+  padding-block: var(--space-9) 72px;
+  text-align: center;
+}
+
+.showcase .blog-hero h1 {
+  max-width: 14em;
+  margin: 0;
+  color: var(--color-navy);
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.showcase .blog-lede {
+  max-width: 560px;
+  margin: 0;
+  color: var(--navy-800);
+  font-size: var(--text-xl);
+  line-height: 1.5;
+}
+
+.showcase .blog-hero .dot-art {
+  margin-top: var(--space-6);
+}
+
+.showcase .blog-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase .blog-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--mist-400);
+  text-decoration: none;
+}
+
+.showcase .blog-card-art,
+.showcase .blog-card-text {
+  background: var(--color-ghost);
+  transition: background-color 0.3s var(--ease-standard);
+}
+
+.showcase .blog-card-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-tile) var(--radius-tile) 0 0;
+  background-image: radial-gradient(circle, rgb(9 39 66 / 0.1) 1.2px, transparent 1.6px);
+  background-size: 11px 11px;
+}
+
+.showcase .blog-card-text {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4-5) var(--space-5) var(--space-6);
+  border-top: 1px solid var(--color-line);
+  border-radius: 0 0 var(--radius-tile) var(--radius-tile);
+}
+
+.showcase .blog-card-date {
+  color: var(--navy-600);
+  font-family: var(--font-number);
+  font-size: var(--text-xs);
+}
+
+.showcase .blog-card h2 {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.showcase .blog-card-lede {
+  color: var(--navy-700);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.showcase .blog-card:hover :is(.blog-card-art, .blog-card-text) {
+  background-color: var(--color-accent-soft);
+}
+
+.showcase .blog-card[data-tone="navy"] :is(.blog-card-art, .blog-card-text) {
+  background-color: var(--color-navy);
+}
+
+.showcase .blog-card[data-tone="navy"] .blog-card-art {
+  background-image: radial-gradient(circle, var(--color-line-on-navy) 1.2px, transparent 1.6px);
+}
+
+.showcase .blog-card[data-tone="navy"] .blog-card-text {
+  border-top-color: var(--color-line-on-navy);
+}
+
+.showcase .blog-card[data-tone="navy"]:hover :is(.blog-card-art, .blog-card-text) {
+  background-color: var(--navy-850);
+}
+
+.showcase .blog-card[data-tone="navy"] .dot-art {
+  color: var(--color-accent);
+}
+
+.showcase .blog-card[data-tone="navy"] h2 {
+  color: var(--color-ghost);
+}
+
+.showcase .blog-card[data-tone="navy"] :is(.blog-card-date, .blog-card-lede) {
+  color: var(--color-line-on-navy-3);
+}
+
+.showcase .blog-card[data-tone="navy"]:focus-visible {
+  outline-color: var(--color-navy);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 901px) {
+  .showcase .blog-card .dot-art svg * {
+    animation: dot-flow 4s linear infinite;
+  }
+}
+
+@keyframes dot-flow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+
+  65%,
+  100% {
+    stroke-dashoffset: -2.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase :is(.blog-card-art, .blog-card-text) {
+    transition: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .showcase .blog-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .showcase .blog-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .showcase .blog-hero {
+    padding-block: 56px var(--space-7);
+  }
+
+  .showcase .blog-hero .dot-art svg {
+    width: 180px;
+    height: 180px;
+  }
+}

@@ -38,6 +38,8 @@ export const PRICE_TABLE = [
   { id: "card", items: ["cardProprio"] },
 ] as const satisfies ReadonlyArray<PriceRow>;
 
+export type PriceRowId = (typeof PRICE_TABLE)[number]["id"];
+
 export function rowPrice(row: PriceRow, now: Date = new Date()): { list: number; regular: number } {
   return {
     list: row.items.reduce((sum, item) => sum + listPrice(item, 1, now), 0),

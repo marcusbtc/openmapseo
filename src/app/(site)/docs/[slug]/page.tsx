@@ -5,8 +5,10 @@ import { getTranslations, getLocale } from "next-intl/server";
 
 import { Prose } from "@/demo/components/prose";
 import { DocsList } from "@/features/site/docs-list";
-import { docBody } from "@/features/site/doc-body";
-import { localizedCanonical, languagesOf, DOCS, eDoc, pageOpenGraph } from "@/features/site/public";
+import { docText } from "@/features/site/articles";
+import { parseLocale } from "@/platform/i18n/locale";
+import { localizedCanonical, languagesOf, pageOpenGraph } from "@/features/site/public";
+import { DOCS, eDoc } from "@/features/site/slugs";
 
 type Params = { slug: string };
 
@@ -45,7 +47,7 @@ export default async function DocPage({ params }: { params: Promise<Params> }) {
         <article className="article docs-card">
           <h1 className="h1">{t("title")}</h1>
           <p className="p">{t("lede")}</p>
-          <Prose texto={await docBody(slug)} />
+          <Prose texto={docText(slug, parseLocale(await getLocale())).body} />
         </article>
       </div>
     </div>
