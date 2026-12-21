@@ -65,15 +65,6 @@ export function sortProfiles(profiles: readonly HomeProfile[], order: Order, loc
   return list.sort((a, b) => STATE_WEIGHT[a.estado] - STATE_WEIGHT[b.estado] || (a.saude?.nota ?? 0) - (b.saude?.nota ?? 0));
 }
 
-export function googleRating(profiles: readonly HomeProfile[]): { nota: number | null; avaliacoes: number } {
-  const com = profiles.filter((p) => p.nota !== null);
-  const reviews = profiles.reduce((s, p) => s + (p.avaliacoes ?? 0), 0);
-  if (!com.length) return { nota: null, avaliacoes: reviews };
-  const pesos = com.map((p) => Math.max(1, p.avaliacoes ?? 0));
-  const soma = com.reduce((s, p, i) => s + (p.nota ?? 0) * pesos[i], 0);
-  return { nota: Math.round((soma / pesos.reduce((a, b) => a + b, 0)) * 10) / 10, avaliacoes: reviews };
-}
-
 export type AggregatedHealth = {
   nota: number;
   prontos: number;

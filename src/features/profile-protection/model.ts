@@ -1,4 +1,4 @@
-import { listPrice, quote, type PriceItem } from "@/features/gbp/prices";
+import { quote, type PriceItem } from "@/features/gbp/prices";
 import { PROTECTED_FIELDS, sameValue, type FieldValues, type ProtectedField } from "@/platform/google-business/location-fields";
 import type { LiveProfile } from "@/platform/google-business/location-fields-api";
 
@@ -24,10 +24,6 @@ export function priceItemFor(autoRestore: boolean): PriceItem {
 
 export function monthlyCredits(autoRestore: boolean): number {
   return quote(priceItemFor(autoRestore));
-}
-
-export function monthlyListCredits(autoRestore: boolean): number {
-  return listPrice(priceItemFor(autoRestore));
 }
 
 export type Difference = { field: ProtectedField; source: ChangeSource; after: unknown };

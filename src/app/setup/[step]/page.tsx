@@ -8,8 +8,6 @@ import { Logo } from "@/ui/app/logo";
 import { ProfileFormFields } from "@/features/profile/form";
 import { profileFormTexts } from "@/features/profile/form-copy";
 import type { Translate } from "@/features/health/types";
-import { userIsAdmin } from "@/features/admin/admin-access";
-import { } from "@/platform/config";
 import { SETUP_STEPS, type SetupStepId } from "@/features/onboarding/steps";
 import { db } from "@/platform/db/db";
 import { requireUser } from "@/platform/auth/session";
@@ -24,7 +22,6 @@ type StepId = SetupStepId;
 export default async function Step({ params }: { params: Promise<{ step: string }> }) {
   const u = await requireUser();
   const { step } = await params;
-  const admin = await userIsAdmin();
   const STEPS = SETUP_STEPS;
   const i = STEPS.findIndex((x) => x.id === step);
   if (i < 0) {

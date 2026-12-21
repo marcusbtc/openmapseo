@@ -3,7 +3,7 @@ import "server-only";
 import { liveDeps as protectionDeps, problemOf, type GoogleProblemCode, type GoogleRunner } from "@/features/profile-protection/deps";
 import { OPEN_CHANGE, readApproved, readJson } from "@/features/profile-protection/model";
 import { db } from "@/platform/db/db";
-import { attributeKeys, displayLines, type AttributeMeta, type FieldValues, type ProtectedField, type ServiceArea } from "@/platform/google-business/location-fields";
+import { displayLines, type AttributeMeta, type FieldValues, type ProtectedField, type ServiceArea } from "@/platform/google-business/location-fields";
 import type { GoogleCategory, LiveProfile, LocationFieldsClient } from "@/platform/google-business/location-fields-api";
 
 import {
@@ -314,10 +314,4 @@ export async function readAttributeOptions(accountId: string, profileId: string,
   } catch (e) {
     return { ok: false, ...problemOf(e) };
   }
-}
-
-export function attributeNamesChanged(before: unknown, after: unknown): string[] {
-  const a = attributeKeys(before);
-  const b = attributeKeys(after);
-  return [...new Set([...a.keys(), ...b.keys()])].filter((n) => a.get(n) !== b.get(n)).sort();
 }
