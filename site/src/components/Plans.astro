@@ -1,0 +1,78 @@
+---
+import { Check } from "lucide-react";
+
+import { activeDiscount } from "@/features/billing/discount";
+import { discountSentence } from "@/features/billing/discount-texts";
+import { entryCents, entryPriceText, packPrice, pricePerCredit } from "@/features/billing/fee-text";
+import { isBillingOn } from "@/features/billing/mode";
+import { MONTHLY_PLANS, PAY_AS_YOU_GO, paygCredits } from "@/features/billing/offer";
+import { signupHref } from "@/features/paywall/chosen-pack";
+import { localizedPath } from "@/features/site/locale-route";
+import { gridsLine } from "@/features/site/price-claims";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import { staticMarkup } from "../lib/react";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.plans");
+const discount = activeDiscount(new Date());
+const entry = packPrice({ usdCents: entryCents() }, locale);
+const highlight = MONTHLY_PLANS[0].id;
+const check = staticMarkup(Check, { size: 16, "aria-hidden": true });
+---
+
+<section class="plans" id="packs" aria-labelledby="planos-titulo">
+  <div class="plans-top">
+    <span class="plans-kicker">{t("kicker")}</span>
+    <h2 id="planos-titulo">{t("title", { price: entry.price })} <span class="plans-calm">{t("titleQuiet")}</span> {t("titleEnd")}</h2>
+    <p class="plans-lede">{t("lede")}</p>
+    {isBillingOn() ? <p class="plans-lede" data-paywall-note="true">{t("paywall", { from: entryPriceText(t, locale) })}</p> : null}
+    {discount ? <p class="plans-lede" data-discount={discount.percent}>{discountSentence(translator(locale, "discount"), discount, locale)}</p> : null}
+  </div>
+  <div class="plans-cards plans-packs" data-offer-cards="true">
+    {MONTHLY_PLANS.map((plan) => {
+      const price = packPrice(plan, locale);
+      return (
+        <article class="plan" data-pack={plan.id} data-highlight={plan.id === highlight ? "true" : "false"}>
+          <span class="plans-kicker">{t("kickerPlan")}</span>
+          <div class="plan-name">
+            <span>{t("planName", { credits: plan.credits })}</span>
+            <span class="plan-price">
+              <span>{price.price}</span>
+              <span data-fee-total>{price.percent > 0 ? t("planFee", { percent: price.percent, total: price.total }) : t("planPrice")}</span>
+            </span>
+          </div>
+          <hr />
+          <ul>
+            <li><Fragment set:html={check} />{t("perCredit", { price: pricePerCredit(plan, locale) })}</li>
+            <li><Fragment set:html={check} />{gridsLine(t, plan.credits, discount)}</li>
+            <li><Fragment set:html={check} />{t("addUp")}</li>
+            <li><Fragment set:html={check} />{t("cancelAnyTime")}</li>
+          </ul>
+          <a class="plan-cta" href={localizedPath(signupHref(plan.id), locale)}>{t("choosePlan")}</a>
+        </article>
+      );
+    })}
+    <article class="plan" data-pack={PAY_AS_YOU_GO.id} data-highlight={highlight === PAY_AS_YOU_GO.id ? "true" : "false"}>
+      <span class="plans-kicker">{t("kickerPayg")}</span>
+      <div class="plan-name">
+        <span>{t("paygName")}</span>
+        <span class="plan-price">
+          <span>{entry.price}</span>
+          <span data-fee-total>{entry.percent > 0 ? t("paygFee", { percent: entry.percent, total: entry.total }) : t("paygPrice")}</span>
+        </span>
+      </div>
+      <hr />
+      <ul>
+        <li><Fragment set:html={check} />{t("perCredit", { price: pricePerCredit(PAY_AS_YOU_GO.rate, locale) })}</li>
+        <li><Fragment set:html={check} />{t("paygCredits", { credits: paygCredits(PAY_AS_YOU_GO.minUsd), price: entry.price })}</li>
+        <li><Fragment set:html={check} />{t("onePayment")}</li>
+        <li><Fragment set:html={check} />{t("noExpiry")}</li>
+      </ul>
+      <a class="plan-cta" href={localizedPath(signupHref(PAY_AS_YOU_GO.id), locale)}>{t("choosePayg")}</a>
+    </article>
+  </div>
+</section>

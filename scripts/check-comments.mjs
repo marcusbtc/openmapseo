@@ -1,6 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
+import ts from "typescript";
+
+import { ALLOWED_COMMENT } from "./allowed-comments.mjs";
+
 const IGNORED = /^src\/generated\//;
 
 function cssComments(text) {
@@ -57,7 +61,32 @@ function htmlComments(text) {
   return found;
 }
 
+function scriptComments(code, offset) {
+  const found = new Set();
+  const visit = (node) => {
+    for (const range of [...(ts.getLeadingCommentRanges(code, node.pos) ?? []), ...(ts.getTrailingCommentRanges(code, node.end) ?? [])]) {
+      const body = code.slice(range.pos + 2, range.kind === ts.SyntaxKind.MultiLineCommentTrivia ? range.end - 2 : range.end);
+      if (!ALLOWED_COMMENT.test(body)) found.add(offset + range.pos);
+    }
+    for (const child of node.getChildren()) visit(child);
+  };
+  visit(ts.createSourceFile("block.ts", code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS));
+  return [...found];
+}
+
+function astroComments(text) {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  const found = frontmatter ? scriptComments(frontmatter[1], text.indexOf(frontmatter[1])) : [];
+  const template = frontmatter ? frontmatter.index + frontmatter[0].length : 0;
+  for (const m of text.slice(template).matchAll(/<script\b(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) {
+    found.push(...scriptComments(m[1], template + m.index + m[0].indexOf(">") + 1));
+  }
+  found.push(...[...text.slice(template).matchAll(/\{\s*\/[*/]/g)].map((m) => template + m.index));
+  return [...found, ...htmlComments(text.slice(template)).map((i) => template + i)];
+}
+
 function checkerFor(file) {
+  if (/\.astro$/.test(file)) return astroComments;
   if (/\.css$/.test(file)) return cssComments;
   if (/\.prisma$/.test(file)) return prismaComments;
   if (/\.(html|svg)$/.test(file)) return htmlComments;

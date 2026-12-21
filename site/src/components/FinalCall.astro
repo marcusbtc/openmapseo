@@ -1,0 +1,21 @@
+---
+import { DotPair } from "@/features/site/dot-field";
+import { localizedPath } from "@/features/site/locale-route";
+import type { Locale } from "@/platform/i18n/locale";
+
+import { staticMarkup } from "../lib/react";
+
+type Props = { locale: Locale; title: string; note: string | null; primary: string; secondary: string; secondaryHref: string };
+
+const { locale, title, note, primary, secondary, secondaryHref } = Astro.props;
+---
+
+<section class="final-call band" aria-labelledby="final-call-title">
+  <Fragment set:html={staticMarkup(DotPair, { seed: 41, width: 260, height: 360 })} />
+  <h2 id="final-call-title">{title}</h2>
+  {note ? <p class="final-call-note">{note}</p> : null}
+  <div class="home-actions">
+    <a class="btn-solid" href={localizedPath("/signup", locale)}>{primary}</a>
+    <a class="btn-line" href={localizedPath(secondaryHref, locale)}>{secondary}</a>
+  </div>
+</section>

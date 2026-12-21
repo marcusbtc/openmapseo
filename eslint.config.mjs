@@ -1,7 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 
-const ALLOWED_COMMENT = /^\s*(eslint-disable|eslint-enable|eslint-disable-next-line|eslint-disable-line|eslint\s+[\w@/-]+:|global\s|@ts-(expect-error|ignore|nocheck|check)\b|prettier-ignore\b|[#@]__PURE__|turbopackIgnore:|turbopackOptional:|webpackIgnore:|webpackChunkName:|@jsxImportSource\s|istanbul ignore\b|c8 ignore\b)|^!.*(@license|Copyright|SPDX-License-Identifier)|^\/\s*<reference\s/;
+import { ALLOWED_COMMENT } from "./scripts/allowed-comments.mjs";
 
 const noComments = {
   meta: {
@@ -30,7 +30,11 @@ const eslintConfig = defineConfig([
     plugins: { local: { rules: { "no-comments": noComments } } },
     rules: { "local/no-comments": "error" },
   },
-  globalIgnores(["src/generated/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts"]),
+  {
+    files: ["site/**"],
+    rules: { "@next/next/no-location-assign-relative-destination": "off" },
+  },
+  globalIgnores(["src/generated/**", ".next/**", "site/dist/**", "site/.astro/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts"]),
 ]);
 
 export default eslintConfig;

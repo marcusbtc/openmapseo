@@ -1,0 +1,15 @@
+---
+import { prefixLocale } from "@/features/site/locale-route";
+import { translator } from "@/platform/i18n/translator";
+
+import Home from "../../components/Home.astro";
+import Site from "../../layouts/Site.astro";
+
+const locale = prefixLocale(Astro.params.lang);
+if (!locale) return new Response(null, { status: 404 });
+const landing = translator(locale, "site.landing");
+---
+
+<Site locale={locale} route="/" title={landing("title")} description={landing("lede")}>
+  <Home locale={locale} />
+</Site>

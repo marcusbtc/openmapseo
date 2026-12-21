@@ -1,0 +1,265 @@
+---
+import { ArrowRight, MousePointer2 } from "lucide-react";
+
+import { PinBrand } from "@/demo/components/brand";
+import { SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "@/demo/grid";
+import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
+import { entryPriceText } from "@/features/billing/fee-text";
+import { isBillingOn } from "@/features/billing/mode";
+import { top3Percent } from "@/features/grid/model";
+import { DotPair } from "@/features/site/dot-field";
+import { HOME_FAQ, HOME_MENU, HOME_STEPS, HOME_WORKS, OPEN_SOURCE_POINTS, SAMPLE_PROFILES, faqAnswer, selfHostCommands } from "@/features/site/home-content";
+import { publicRepoUrl } from "@/features/site/legal";
+import { localizedPath } from "@/features/site/locale-route";
+import { Pins } from "@/features/site/pins";
+import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
+import { organization } from "@/features/site/public";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import { staticMarkup } from "../lib/react";
+import Figure from "./Figure.astro";
+import FinalCall from "./FinalCall.astro";
+import Plans from "./Plans.astro";
+import SiteVideo from "./SiteVideo.astro";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.home");
+const local = (href: string) => localizedPath(href, locale);
+const number = (value: number, houses = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: houses, maximumFractionDigits: houses }).format(value);
+const stats = sampleGridStats();
+const repo = publicRepoUrl();
+const now = new Date();
+const plans = translator(locale, "site.plans");
+const paywall = isBillingOn() ? plans("paywall", { from: entryPriceText(plans, locale) }) : null;
+const kpis = [
+  { label: t("panel.rank"), value: number(stats.average, 1), note: t("panel.rankNote", { points: stats.points }) },
+  { label: t("panel.top3"), value: t("panel.top3Value", { n: stats.inTop3, total: stats.points }), note: t("panel.top3Note", { percent: top3Percent(stats.inTop3, stats.points) }) },
+  { label: t("panel.health"), value: t("panel.healthValue", { score: SAMPLE_HEALTH_SCORE }), note: t("panel.healthNote", { open: healthCount().open }) },
+];
+const arrow = staticMarkup(ArrowRight, { size: 14, "aria-hidden": true });
+const cursor = staticMarkup(MousePointer2, { size: 20 });
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(organization())} />
+<div class="home">
+  <section class="home-hero band band-first" aria-labelledby="inicio-titulo">
+    <Fragment set:html={staticMarkup(DotPair, { seed: 11 })} />
+    <div class="home-hero-text">
+      {repo ? <a class="hero-badge" href={local("/docs/self-host")}><span>{t("openBadge")}</span>{t("openGuide")}<Fragment set:html={arrow} /></a> : null}
+      <h1 id="inicio-titulo">{t("titleLead")} <span class="accent">{t("titleAccent")}</span></h1>
+      <p class="home-hero-lede">{t("lede")}</p>
+      <div class="home-actions">
+        <a class="btn-solid" href={local("/signup")}>{t("cta")}</a>
+        <a class="btn-line" href={local("/demo")}>{t("seeDemo")}</a>
+      </div>
+    </div>
+    <div class="ring home-hero-demo">
+      <figure class="home-panel" role="img" aria-label={t("panel.label")}>
+        <div class="home-panel-inner">
+          <div class="home-panel-side">
+            <span class="home-panel-brand"><Fragment set:html={staticMarkup(PinBrand, { id: "painel", tamanho: 18 })} />Open Map SEO</span>
+            <span class="home-panel-profiles"><span>{t("panel.business")}</span><span>{t("panel.businessPlace")}</span></span>
+            {HOME_MENU.map((item, index) => <span class="home-panel-item" data-active={index === 0 ? "true" : "false"}>{t(`panel.${item}`)}</span>)}
+          </div>
+          <div class="home-panel-content">
+            <div class="home-panel-greeting">
+              <div>
+                <span>{t("panel.gridMeta", { points: stats.points })}</span>
+                <span>{t("panel.gridKeyword")}</span>
+              </div>
+              <span class="home-panel-tools">
+                <span class="home-panel-data">{t("panel.date")}</span>
+                <span class="home-panel-run">{t("panel.run")}<Fragment set:html={staticMarkup(MousePointer2, { className: "home-panel-cursor", size: 20, "aria-hidden": true })} /></span>
+              </span>
+            </div>
+            <div class="home-panel-charts">
+              <div class="home-panel-box home-panel-map">
+                <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: t("panel.gridTitle") })} />
+              </div>
+              <div class="home-panel-kpis">
+                {kpis.map((kpi) => (
+                  <div class="home-panel-kpi">
+                    <span>{kpi.label}</span>
+                    <span>{kpi.value}</span>
+                    <span data-up="false">{kpi.note}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="home-with band" aria-labelledby="home-with-title">
+    <h2 id="home-with-title" class="band-kicker">{t("worksWith")}</h2>
+    <ul>
+      {HOME_WORKS.map((item) => <li>{t(`works.${item}`)}</li>)}
+    </ul>
+  </section>
+
+  <section class="home-phrase band" aria-labelledby="home-phrase-title">
+    <div class="band-head">
+      <h2 id="home-phrase-title">{t("statement")} <span class="accent">{t("statementQuiet")}</span></h2>
+      <p class="band-sub">{t("statementBody", { size: CLAIM_GRID_SIDE, points: CLAIM_GRID_SIDE * CLAIM_GRID_SIDE })}</p>
+    </div>
+    <div class="band-body">
+      <p class="band-kicker">{t("videoTitle")}</p>
+      <div class="ring">
+        <SiteVideo id="demo" locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section band" aria-labelledby="inicio-funcoes">
+    <div class="band-head band-head-row">
+      <h2 id="inicio-funcoes">{t("featuresTitle")}</h2>
+      <a class="btn-line" href={local("/features")}>{t("seeFeatures")}<Fragment set:html={arrow} /></a>
+    </div>
+    <div class="home-figures">
+      <Figure title={t("figGridTitle")} caption={t("figGridCaption")} window={t("panel.menuGrid")} active={1}>
+        <span class="mini-tag">{t("figGridKeyword")}</span>
+        <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: t("figGridTitle"), grade: sampleGridRanks(SAMPLE_GRID_DATA) })} />
+        <Fragment slot="about">
+          <span class="mini-float mini-float-grid">
+            <span class="mini-float-gray">{t("figGridWhere")}</span>
+            <span class="mini-float-number">#1</span>
+            <span class="mini-float-up">{t("figGridUp")}</span>
+          </span>
+          <span class="mini-cursor mini-cursor-grid"><Fragment set:html={cursor} /></span>
+        </Fragment>
+      </Figure>
+      <Figure title={t("figReviewsTitle")} caption={t("figReviewsCaption")} window={t("panel.menuReviews")} active={2}>
+        {[0, 1, 2, 3].map(() => (
+          <span class="mini-line">
+            <i class="mini-ball"></i>
+            <span class="mini-stack">
+              <i class="mini-dash mini-dash-40" data-strong="true"></i>
+              <i class="mini-dash mini-dash-80"></i>
+            </span>
+          </span>
+        ))}
+        <Fragment slot="about">
+          <span class="mini-float mini-float-reviews">
+            <span class="mini-float-gray">★★☆☆☆ · {t("figReviewsWho")}</span>
+            <span class="hang-quote">{t("figReviewsQuote")}</span>
+            <span class="mini-float-draft">{t("figReviewsDraft")}</span>
+            <span class="mini-float-button">{t("figReviewsApprove")}</span>
+          </span>
+          <span class="mini-cursor mini-cursor-reviews"><Fragment set:html={cursor} /></span>
+        </Fragment>
+      </Figure>
+      <Figure title={t("figCalendarTitle")} caption={t("figCalendarCaption")} window={t("panel.menuPosts")} active={3}>
+        <i class="mini-dash mini-dash-36" data-strong="true"></i>
+        <span class="mini-calendar">
+          {Array.from({ length: 21 }, (_, day) => <span data-post={day === 1 || day === 5 || day === 15 ? "true" : "false"}>{day + 1}</span>)}
+        </span>
+        <Fragment slot="about">
+          <span class="mini-float mini-float-calendar">
+            <span>{t("figCalendarPost")}</span>
+            <span class="mini-float-gray">{t("figCalendarProfiles")}</span>
+          </span>
+          <span class="mini-cursor mini-cursor-calendar"><Fragment set:html={cursor} /></span>
+        </Fragment>
+      </Figure>
+      <Figure title={t("figCategoriesTitle")} caption={t("figCategoriesCaption")} window={t("panel.menuCategories")} active={4}>
+        {(["figCategoriesA", "figCategoriesB", "figCategoriesC"] as const).map((key, index) => (
+          <span class="mini-line">
+            <span class="mini-stack" data-line={index === 2 ? "true" : undefined}>
+              <span class="mini-name">{t(key)}</span>
+              {index === 2 ? <span class="mini-missing">{t("figCategoriesMissing")}</span> : null}
+            </span>
+            <span class="mini-meter"><i style={`width:${88 - index * 22}%`}></i></span>
+          </span>
+        ))}
+        <span class="mini-line"><i class="mini-dash mini-dash-50"></i></span>
+      </Figure>
+      <Figure title={t("figPreTitle")} caption={t("figPreCaption")} window={t("panel.menuDashboard")} active={0}>
+        <span class="mini-tag">{t("figPreReady")}</span>
+        {[0, 1, 2, 3, 4].map((row) => (
+          <span class="mini-line">
+            <i class={row < 3 ? "mini-ball mini-ball-ok" : "mini-ball"}></i>
+            <i class="mini-dash" style={`width:${70 - row * 6}%`}></i>
+          </span>
+        ))}
+        <Fragment slot="about">
+          <span class="mini-float mini-float-report">
+            <span class="mini-pdf">PDF</span>
+            <span>Padaria do Largo</span>
+          </span>
+        </Fragment>
+      </Figure>
+      <Figure title={t("figHomeTitle")} caption={t("figHomeCaption")} window={t("panel.menuDashboard")} active={0}>
+        <i class="mini-dash mini-dash-44" data-strong="true"></i>
+        <i class="mini-dash mini-dash-70"></i>
+        <Fragment slot="about">
+          <span class="mini-float mini-float-profiles">
+            <span class="mini-float-profile"><span>{t("figHomeAll")}</span><span>4</span></span>
+            {SAMPLE_PROFILES.map(([name, city, active]) => <span class="mini-float-profile" data-active={active ? "true" : "false"}><span>{name}</span><span>{city}</span></span>)}
+          </span>
+          <span class="mini-cursor mini-cursor-profiles"><Fragment set:html={cursor} /></span>
+        </Fragment>
+      </Figure>
+    </div>
+  </section>
+
+  <section class="home-steps-section band" aria-labelledby="inicio-passos">
+    <div class="band-head">
+      <h2 id="inicio-passos">{t("howTitle")}</h2>
+    </div>
+    <ol class="home-steps">
+      {HOME_STEPS.map((step) => (
+        <li class="ring">
+          <span class="ring-card">
+            <span class="home-step-n" aria-hidden="true">{String(step).padStart(2, "0")}</span>
+            <span class="home-step-title">{t(`step${step}Title`)}</span>
+            <span class="home-step-text">{t(`step${step}`)}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {repo ? (
+    <section class="home-open-source band" aria-labelledby="home-open-source-title">
+      <div class="home-open-source-text">
+        <span class="band-kicker">{t("openBadge")}</span>
+        <h2 id="home-open-source-title">{t("openTitle")}</h2>
+        <p>{t("openLede")}</p>
+        <ul>
+          {OPEN_SOURCE_POINTS.map((key) => <li>{t(key)}</li>)}
+        </ul>
+        <div class="home-actions home-actions-start">
+          <a class="btn-solid" href={repo}>{t("openCode")}</a>
+          <a class="btn-line" href={local("/docs/self-host")}>{t("openGuide")}</a>
+        </div>
+      </div>
+      <div class="code-window">
+        <div class="code-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>terminal</span></div>
+        <pre class="home-open-source-terminal" aria-label={t("openTerminal")}><code>{selfHostCommands(repo).map((command) => <span><span aria-hidden="true">$ </span>{command}{"\n"}</span>)}</code></pre>
+      </div>
+    </section>
+  ) : null}
+
+  <div class="band">
+    <Plans locale={locale} />
+  </div>
+
+  <section class="home-faq band" aria-labelledby="inicio-faq">
+    <h2 id="inicio-faq">{t("faqTitle")}</h2>
+    <div>
+      {HOME_FAQ.map((item) => (
+        <details open={item === 1}>
+          <summary>{t(`faq${item}q`)}<span aria-hidden="true">+</span></summary>
+          <p>{faqAnswer(t, item, { locale, repo, now })}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <FinalCall locale={locale} title={t("finalTitle")} note={paywall} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
+</div>

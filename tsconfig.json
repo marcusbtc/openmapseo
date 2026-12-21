@@ -44,6 +44,7 @@
   "exclude": [
     "node_modules",
     "servicos",
-    "extension"
+    "extension",
+    "site"
   ]
 }

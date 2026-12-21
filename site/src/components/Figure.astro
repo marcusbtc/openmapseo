@@ -1,0 +1,21 @@
+---
+type Props = { title: string; caption: string; window: string; active: number };
+
+const { title, caption, window: label, active } = Astro.props;
+---
+
+<figure class="home-figure">
+  <div class="mini-stage" aria-hidden="true">
+    <div class="mini-window">
+      <div class="mini-bar"><i></i><i></i><i></i><span>{label}</span></div>
+      <div class="mini-inner">
+        <div class="mini-side">
+          {[0, 1, 2, 3, 4, 5].map((item) => <span data-active={item === active ? "true" : "false"}><i></i><i></i></span>)}
+        </div>
+        <div class="mini-content"><slot /></div>
+      </div>
+    </div>
+    <slot name="about" />
+  </div>
+  <figcaption><span>{title}</span><span>{caption}</span></figcaption>
+</figure>
