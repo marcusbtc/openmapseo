@@ -14,7 +14,14 @@ export function providerOf(url) {
 }
 
 export function schemaProvider(schema) {
-  return schema.match(/provider\s*=\s*"(sqlite|postgresql)"/)?.[1] ?? null;
+  return schema.match(/datasource\s+\w+\s*\{[^}]*?provider\s*=\s*"(sqlite|postgresql)"/)?.[1] ?? null;
+}
+
+export function builtProviderMismatch(builtSchema, url) {
+  const built = schemaProvider(builtSchema);
+  const wanted = providerOf(url);
+  if (!built || !wanted || built === wanted) return null;
+  return `This build has a ${built} database client, but DATABASE_URL points to ${wanted}. Rebuild the image with DATABASE_BUILD_URL set to a ${wanted} URL.`;
 }
 
 export function sqliteFileFromUrl(url) {
