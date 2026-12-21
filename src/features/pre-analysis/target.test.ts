@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { hangUntilAborted } from "@/platform/test-support";
+
 import { followMapsLink, isCid, readPlaceInput, resolvePlaceInput } from "./target";
 
 const FULL = "https://www.google.com/maps/place/Padaria+Bella/@-23.55,-46.66,17z/data=!3m1!4b1!4m6!3m5!1s0x94ce59c8da0aa315:0xd59f9431f2c9776a!8m2!3d-23.55!4d-46.66";
@@ -42,10 +44,7 @@ describe("pre-analysis input", () => {
     assert.equal(await followMapsLink("https://maps.app.goo.gl/x", { fetch: away }), null);
     const loop = async (url: string) => new Response(null, { status: 302, headers: { location: `${url}x` } });
     assert.equal(await followMapsLink("https://maps.app.goo.gl/x", { fetch: loop }), null);
-    const slow = (_url: string, init: RequestInit) =>
-      new Promise<Response>((_resolve, reject) => {
-        init.signal?.addEventListener("abort", () => reject(new Error("aborted")));
-      });
+    const slow = (_url: string, init: RequestInit) => hangUntilAborted(init.signal);
     assert.equal(await followMapsLink("https://maps.app.goo.gl/x", { fetch: slow, timeoutMs: 20 }), null);
     const consent = async (url: string) =>
       url.startsWith("https://maps.app.goo.gl") ? new Response(null, { status: 302, headers: { location: `https://consent.google.com/m?continue=${encodeURIComponent(FULL)}` } }) : new Response("", { status: 200 });
