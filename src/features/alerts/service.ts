@@ -1,7 +1,7 @@
 import "server-only";
 
 import { translator } from "@/platform/i18n/translator";
-import { generalConfig, activeProvider, publicUrl } from "@/platform/config";
+import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
 import { sendEmail } from "@/platform/email";
 import { withConnection } from "@/features/connections/accounts";
@@ -19,7 +19,6 @@ import {
   newReviewAlerts,
   reviewIdOf,
   STATUSES,
-  whatsappMessage,
   enabledKind,
   campaignBalanceAlert,
   postFailedAlert,
@@ -31,7 +30,6 @@ import {
   type Preferences,
   type Status,
 } from "./rules";
-import { sendWhatsapp, readConfig } from "./whatsapp";
 import { publishErrorKey } from "@/features/posts/publish-errors";
 import type { ReviewInput } from "@/features/reviews/machine";
 import { originalReviewText } from "@/platform/google-business/review-text";
@@ -47,24 +45,15 @@ export async function readAccountPreferences(accountId: string): Promise<Prefere
   return readPreferences(l?.config ?? null);
 }
 
-export async function saveAccountPreferences(accountId: string, p: Preferences): Promise<{ ok: true } | { ok: false; codigo: "sem_whatsapp" }> {
-  if (p.whatsapp.enabled && !p.whatsapp.to.length) return { ok: false, codigo: "sem_whatsapp" };
-  await storePreferences(accountId, p);
-  return { ok: true };
-}
-
-async function storePreferences(accountId: string, p: Preferences): Promise<void> {
+export async function saveAccountPreferences(accountId: string, p: Preferences): Promise<void> {
   const config = JSON.parse(JSON.stringify(p));
   await db.alertPreference.upsert({ where: { accountId }, create: { accountId, config }, update: { config } });
 }
 
-async function destinations(accountId: string, p: Preferences): Promise<{ emails: string[]; phones: string[] }> {
-  let emails: string[] = [];
-  if (p.email.enabled) {
-    emails = p.email.to;
-    if (!emails.length) emails = (await db.user.findMany({ where: { accountId, emailNotifications: true }, select: { email: true } })).map((u) => u.email);
-  }
-  return { emails, phones: p.whatsapp.enabled ? p.whatsapp.to : [] };
+async function emailRecipients(accountId: string, p: Preferences): Promise<string[]> {
+  if (!p.email.enabled) return [];
+  if (p.email.to.length) return p.email.to;
+  return (await db.user.findMany({ where: { accountId, emailNotifications: true }, select: { email: true } })).map((u) => u.email);
 }
 
 function readStored(l: { profileCardJson: string; reviewsJson: string; status: string } | null): StoredSnapshot | null {
@@ -86,13 +75,17 @@ function readStored(l: { profileCardJson: string; reviewsJson: string; status: s
   return { listing: listing, seenReviews: views, status: status };
 }
 
+export type AlertChannel = "email";
+
+const isChannel = (value: string): value is AlertChannel => value === "email";
+
 export type AlertView = {
   id: string;
   kind: string;
   severity: string;
   title: string;
   detail: Record<string, unknown>;
-  sentVia: string[];
+  sentVia: AlertChannel[];
   sendError: string | null;
   read: boolean;
   createdAt: string;
@@ -113,7 +106,7 @@ export async function listAlerts(accountId: string, limit = 50): Promise<AlertVi
       severity: l.severity,
       title: l.title,
       detail,
-      sentVia: l.sentVia ? l.sentVia.split(",") : [],
+      sentVia: (l.sentVia ?? "").split(",").filter(isChannel),
       sendError: l.sendError,
       read: !!l.readAt,
       createdAt: l.createdAt.toISOString(),
@@ -147,8 +140,8 @@ async function storeNew(accountId: string, profileId: string | null, alerts: Ale
 async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert & { id: string }>): Promise<SendResult> {
   const r: SendResult = { channels: [], errors: [] };
   if (!alerts.length) return r;
-  const { emails, phones } = await destinations(accountId, p);
-  const [{ systemName }, base] = await Promise.all([generalConfig(), publicUrl().catch(() => "")]);
+  const emails = await emailRecipients(accountId, p);
+  const base = await publicUrl().catch(() => "");
   const link = base ? `${base}${ALERTS_ROUTE}` : null;
   const t = translator(p.language, "alertas");
   await forwardAlerts(accountId, alerts, link);
@@ -164,23 +157,6 @@ async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert
       }
     }
     if (was) r.channels.push("email");
-  }
-  if (phones.length) {
-    const cfg = readConfig((await activeProvider("whatsapp"))?.values);
-    if (!cfg) r.errors.push("WhatsApp: ligue a Evolution API em Ajustes → Sistema → WhatsApp.");
-    else {
-      let was = 0;
-      const text = whatsappMessage(systemName, alerts, link, t);
-      for (const n of phones) {
-        try {
-          await sendWhatsapp(fetch, cfg, n, text);
-          was += 1;
-        } catch (err) {
-          r.errors.push(`WhatsApp: ${err instanceof Error ? err.message.slice(0, 160) : "falhou"}`);
-        }
-      }
-      if (was) r.channels.push("whatsapp");
-    }
   }
   await db.profileAlert.updateMany({
     where: { accountId, id: { in: alerts.map((a) => a.id) } },
@@ -354,11 +330,11 @@ export async function alertProtection(accountId: string, notice: ProtectionNotic
 
 export async function sendTest(accountId: string): Promise<SendResult> {
   const p = await readAccountPreferences(accountId);
-  const { emails, phones } = await destinations(accountId, p);
+  const emails = await emailRecipients(accountId, p);
   const r: SendResult = { channels: [], errors: [] };
   const t = translator(p.language, "alertas");
   const sample: Alert[] = [{ kind: "avaliacao_negativa", severity: "alto", title: t("testTitle"), detail: { texto: t("testBody") }, key: "teste" }];
-  const [{ systemName }, base] = await Promise.all([generalConfig(), publicUrl().catch(() => "")]);
+  const base = await publicUrl().catch(() => "");
   const link = base ? `${base}${ALERTS_ROUTE}` : null;
   if (emails.length) {
     try {
@@ -367,17 +343,6 @@ export async function sendTest(accountId: string): Promise<SendResult> {
     } catch (e) {
       r.errors.push(`e-mail: ${e instanceof Error ? e.message.slice(0, 160) : "falhou"}`);
     }
-  }
-  if (phones.length) {
-    const cfg = readConfig((await activeProvider("whatsapp"))?.values);
-    if (!cfg) r.errors.push("WhatsApp: ligue a Evolution API em Ajustes → Sistema → WhatsApp.");
-    else
-      try {
-        await sendWhatsapp(fetch, cfg, phones[0], whatsappMessage(systemName, sample, link, t));
-        r.channels.push("whatsapp");
-      } catch (e) {
-        r.errors.push(`WhatsApp: ${e instanceof Error ? e.message.slice(0, 160) : "falhou"}`);
-      }
   }
   return r;
 }

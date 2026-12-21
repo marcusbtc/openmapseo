@@ -183,7 +183,7 @@
       "rows": {
         "segunda": {
           "title": "Segunda",
-          "text": "Forno novo. Aprovado. Abre o WhatsApp."
+          "text": "Forno novo. Aprovado. Agendado no Google."
         },
         "quarta": {
           "title": "Quarta",
@@ -317,7 +317,7 @@
       "reviews": {
         "title": "Responda depois de aprovar o rascunho",
         "lede": "As avaliações chegam do Google a cada 6 horas, ou quando você busca. Você filtra a lista e pede um rascunho. Depois aprova ou recusa.",
-        "benefit": "A resposta aprovada vai para o Google quando você clica em publicar, ou abre no WhatsApp. Nada sai sozinho. Os temas das avaliações separam as avaliações por assunto, como atendimento, preço e espera, e comparam com até 3 concorrentes.",
+        "benefit": "A resposta aprovada vai para o Google quando você clica em publicar. Nada sai sozinho. Os temas das avaliações separam as avaliações por assunto, como atendimento, preço e espera, e comparam com até 3 concorrentes.",
         "price": "Um rascunho com IA custa {draft, plural, one {# crédito} other {# créditos}}. Buscar as avaliações e publicar a resposta não gastam créditos. Analisar as avaliações de qualquer negócio custa {batch, plural, one {# crédito} other {# créditos}} a cada 100.",
         "name": "Avaliações",
         "cost": "{draft, plural, one {# crédito} other {# créditos}} por rascunho com IA"
@@ -344,13 +344,6 @@
         "benefit": "A página fica no seu navegador. O download abre em Minha conta depois da sua primeira compra de créditos, e você carrega a extensão à mão. Ela não está na Chrome Web Store.",
         "name": "Extensão",
         "cost": "Carregada à mão, fora da loja"
-      },
-      "whatsapp": {
-        "title": "Abra o rascunho aprovado no WhatsApp",
-        "lede": "Depois que você aprova um post ou uma resposta, abre no celular",
-        "benefit": "A mensagem sai do seu WhatsApp. Ela não publica no Google sozinha.",
-        "name": "WhatsApp",
-        "cost": "Abrir não gasta créditos"
       },
       "credits": {
         "title": "Compre créditos antes de rodar uma leitura",
@@ -406,10 +399,10 @@
       "alerts": {
         "name": "Alertas",
         "title": "Receba um alerta quando o perfil mudar",
-        "lede": "Os alertas aparecem no app quando um perfil recebe uma avaliação negativa, tem a ficha alterada, cai na grade ou é suspenso pelo Google. Eles também vão para o Slack, o Discord ou um endereço de webhook que você adicionar, e por e-mail ou WhatsApp quando esses canais estão configurados",
+        "lede": "Os alertas aparecem no app quando um perfil recebe uma avaliação negativa, tem a ficha alterada, cai na grade ou é suspenso pelo Google. Eles também vão para o Slack, o Discord ou um endereço de webhook que você adicionar, e por e-mail quando o envio de e-mails está configurado",
         "benefit": "Você escolhe quais alertas ficam ligados, quem recebe, a nota que conta como negativa e o tamanho da queda de posição.",
         "price": "Os alertas não gastam créditos. Os alertas de posição leem a grade agendada, que gasta créditos cada vez que roda.",
-        "note": "Os alertas precisam do Perfil da Empresa no Google conectado. A instalação padrão confere a cada 2 horas. O e-mail precisa do envio de e-mails configurado no servidor, e o WhatsApp precisa de um servidor de WhatsApp configurado em Configurações. Slack, Discord e webhooks só precisam do endereço, e cada um recebe os eventos que você escolher.",
+        "note": "Os alertas precisam do Perfil da Empresa no Google conectado. A instalação padrão confere a cada 2 horas. O e-mail precisa do envio de e-mails configurado no servidor. Slack, Discord e webhooks só precisam do endereço, e cada um recebe os eventos que você escolher.",
         "cost": "Sem créditos"
       },
       "campaigns": {
@@ -447,7 +440,7 @@
         "lede": "Dê à IA um tema curto e ela escreve um rascunho de post a partir do perfil do negócio. Ela também preenche o mês: até {month} rascunhos para as próximas semanas, nos dias da semana que você escolher.",
         "benefit": "Os rascunhos continuam rascunhos até você aprovar e agendar. No dia agendado o post vai para o Google enquanto o perfil continuar conectado, e um post pode ir para até {profiles} perfis. Se o Google falhar, o app tenta {attempts} vezes e depois manda um alerta.",
         "price": "Um rascunho de post com IA custa {draft, plural, one {# crédito} other {# créditos}}, e uma imagem com IA, {image} créditos. Um rascunho que a IA não conseguiu escrever não é cobrado. Agendar e publicar não gastam créditos.",
-        "note": "Agendar no Google precisa do Perfil da Empresa no Google conectado. O calendário mostra o mês, a semana ou um dia. Um post pode levar uma foto que você envia, uma do perfil no Google ou uma imagem que a IA cria a partir do post. Você também pode enviar o texto de um post para o WhatsApp.",
+        "note": "Agendar no Google precisa do Perfil da Empresa no Google conectado. O calendário mostra o mês, a semana ou um dia. Um post pode levar uma foto que você envia, uma do perfil no Google ou uma imagem que a IA cria a partir do post.",
         "cost": "{draft, plural, one {# crédito} other {# créditos}} por rascunho com IA"
       },
       "ai-visibility": {
@@ -526,11 +519,6 @@
         "title": "Pareie a extensão",
         "lede": "O popup mostra a conta e os créditos. Você carrega a extensão à mão.",
         "body": "O popup mostra a conta pareada e o saldo dela. O HTML da página fica no navegador. O servidor manda os dados.\n\nA extensão não está na Chrome Web Store. Depois da sua primeira compra de créditos, Minha conta mostra o download e um código de pareamento que vale sete dias. Descompacte o arquivo, abra chrome://extensions, ligue o Modo do desenvolvedor e carregue a pasta. Depois cole o código na extensão.\n\nNuma lista de resultados do Google Maps, Exportar lista rola a lista até o número que você escolher (60 por padrão, no máximo 120) e lê cada empresa no seu navegador: nome, nota, avaliações, categoria, endereço, telefone, site, link do Maps, CID e Place ID. Baixar CSV salva o arquivo. Enviar para Leads guarda a lista na Busca de leads com a origem Lista do Maps (extensão), grátis."
-      },
-      "whatsapp": {
-        "title": "Abra um rascunho no WhatsApp",
-        "lede": "Você aprova o texto primeiro. Aí o app abre o WhatsApp com esse texto.",
-        "body": "Aprove o post ou a resposta da avaliação primeiro. O app monta um link wa.me com o texto que você aprovou.\n\nVocê envia essa mensagem do seu próprio WhatsApp. Ela não publica no Google sozinha.\n\nOs rascunhos não passam por um servidor de WhatsApp. O link é a passagem. Os alertas do perfil são diferentes: o app envia por um servidor de WhatsApp configurado em Configurações."
       },
       "mcp": {
         "title": "Ligue o MCP da conta",
@@ -711,7 +699,7 @@
         "title": "Política de privacidade",
         "lede": "O que guardamos e como você apaga",
         "updated": "Atualizada em {date}",
-        "body": "## Quem cuida dos seus dados\n\nO Open Map SEO em openmapseo.com é operado pela Meridian AI Labs, LLC, sociedade de responsabilidade limitada de Delaware, com endereço em 2810 North Church Street STE 91728, Wilmington, DE 19802, Estados Unidos, controladora dos dados desse serviço. Uma instalação do Open Map SEO em outro endereço é operada por outra pessoa, que é a controladora nela. Para falar sobre privacidade, escreva para {email}.\n\n## O que guardamos\n\n- **Conta:** nome, e-mail, WhatsApp (se você informar), foto de perfil e o ID da conta Google com que você entra. O Open Map SEO não tem senha sua e não guarda os tokens de login do Google.\n- **Negócios que você acompanha:** dados públicos do Perfil da Empresa no Google (nome, categoria, endereço, avaliações, fotos) e as leituras que você pede, como grade de posição, saúde do perfil e concorrentes.\n- **Conexões:** o token do Google quando você conecta seu Perfil da Empresa. Fica cifrado no banco.\n- **Créditos e pagamentos:** saldo e histórico de créditos. O cartão fica no Stripe; nós não vemos o número.\n- **Registros técnicos:** erros do servidor e tarefas agendadas que falharam, com a rota, a mensagem e o ID da conta, sem cookies nem conteúdo do formulário.\n\n## Para que usamos\n\nPara fazer o produto funcionar: entrar na conta, rodar as leituras, mostrar relatórios e cobrar os créditos. A base legal é a execução do contrato com você (LGPD, art. 7º, V). Não vendemos dados e não usamos para anúncio.\n\n## Com quem compartilhamos\n\nSó com os serviços que fazem o produto funcionar. Cada um recebe só o necessário para o pedido.\n\n- **Google:** entrar com o Google, e o seu Perfil da Empresa quando você conectar.\n- **Google (Gemini):** imagens de post com IA. Recebe a descrição da imagem, que o app preenche a partir do título e do texto do post e do nome, da categoria e da cidade do negócio, e que você pode editar antes de gerar.\n- **Stripe:** pagamentos dos planos mensais e do pague pelo uso.\n- **Anthropic:** rascunhos com IA e temas das avaliações. Num rascunho de resposta, a avaliação (nome do autor, nota e texto) e o nome do negócio. Num rascunho de post, o tema que você indica e o nome, a categoria, a cidade e os serviços do negócio. Nos temas das avaliações, a nota e o texto das avaliações analisadas, que podem ser avaliações públicas de concorrentes que você escolher.\n- **Serviços de dados de mapa e de busca:** as buscas por trás de rankings, perfis, avaliações e concorrentes.\n- **Um serviço de e-mail:** e-mails da conta, como confirmações, recibos e alertas.\n- **Um serviço de mensagens de WhatsApp:** alertas, se você informar um número de WhatsApp.\n- **Webhooks, Slack e Discord:** se você adicionar um destino, os eventos de alerta que você escolher vão para esse endereço, com os detalhes do alerta e um link.\n- **Cloudflare:** rede e segurança. Todo acesso a openmapseo.com passa por ela.\n- **Hostinger:** hospedagem do servidor e do banco de dados. Os seus dados ficam guardados nos servidores dela.\n- **OpenStreetMap (Nominatim):** busca de endereços. O endereço de um negócio é enviado para posicioná-lo no mapa, e o seu navegador carrega as imagens do mapa do OpenStreetMap.\n\n## Transferência internacional\n\nA Meridian AI Labs, LLC fica nos Estados Unidos, e os serviços acima podem tratar os seus dados nos Estados Unidos e em outros países. Enviamos os dados a eles para executar o contrato com você, e cada um recebe só o necessário para o pedido.\n\n## Cookies\n\nUsamos um cookie de sessão para manter você conectado e um cookie com o idioma escolhido. Se você escolhe um plano antes de criar a conta, um cookie guarda essa escolha por um dia. Não usamos cookies de rastreamento nem de anúncios.\n\n## Quanto tempo guardamos\n\nEnquanto a conta existir. Ao excluir a conta, apagamos os dados dela na hora. Cópias de backup somem quando o backup gira (até 14 dias, salvo configuração diferente). O Stripe guarda os registros de pagamento pelo prazo que a lei exige.\n\n## Seus direitos\n\nVocê pode ver e corrigir seus dados em **Minha conta**, desconectar o Google em **Conexões** e excluir a conta inteira em **Minha conta → Excluir conta**. Para pedir uma cópia dos dados ou tirar dúvidas, escreva para {email}. Você também pode reclamar à ANPD.\n\n## Mudanças\n\nQuando esta política mudar, a data no topo muda junto. Mudanças grandes são avisadas por e-mail."
+        "body": "## Quem cuida dos seus dados\n\nO Open Map SEO em openmapseo.com é operado pela Meridian AI Labs, LLC, sociedade de responsabilidade limitada de Delaware, com endereço em 2810 North Church Street STE 91728, Wilmington, DE 19802, Estados Unidos, controladora dos dados desse serviço. Uma instalação do Open Map SEO em outro endereço é operada por outra pessoa, que é a controladora nela. Para falar sobre privacidade, escreva para {email}.\n\n## O que guardamos\n\n- **Conta:** nome, e-mail, telefone (se você informou um no passado), foto de perfil e o ID da conta Google com que você entra. O Open Map SEO não tem senha sua e não guarda os tokens de login do Google.\n- **Negócios que você acompanha:** dados públicos do Perfil da Empresa no Google (nome, categoria, endereço, avaliações, fotos) e as leituras que você pede, como grade de posição, saúde do perfil e concorrentes.\n- **Conexões:** o token do Google quando você conecta seu Perfil da Empresa. Fica cifrado no banco.\n- **Créditos e pagamentos:** saldo e histórico de créditos. O cartão fica no Stripe; nós não vemos o número.\n- **Registros técnicos:** erros do servidor e tarefas agendadas que falharam, com a rota, a mensagem e o ID da conta, sem cookies nem conteúdo do formulário.\n\n## Para que usamos\n\nPara fazer o produto funcionar: entrar na conta, rodar as leituras, mostrar relatórios e cobrar os créditos. A base legal é a execução do contrato com você (LGPD, art. 7º, V). Não vendemos dados e não usamos para anúncio.\n\n## Com quem compartilhamos\n\nSó com os serviços que fazem o produto funcionar. Cada um recebe só o necessário para o pedido.\n\n- **Google:** entrar com o Google, e o seu Perfil da Empresa quando você conectar.\n- **Google (Gemini):** imagens de post com IA. Recebe a descrição da imagem, que o app preenche a partir do título e do texto do post e do nome, da categoria e da cidade do negócio, e que você pode editar antes de gerar.\n- **Stripe:** pagamentos dos planos mensais e do pague pelo uso.\n- **Anthropic:** rascunhos com IA e temas das avaliações. Num rascunho de resposta, a avaliação (nome do autor, nota e texto) e o nome do negócio. Num rascunho de post, o tema que você indica e o nome, a categoria, a cidade e os serviços do negócio. Nos temas das avaliações, a nota e o texto das avaliações analisadas, que podem ser avaliações públicas de concorrentes que você escolher.\n- **Serviços de dados de mapa e de busca:** as buscas por trás de rankings, perfis, avaliações e concorrentes.\n- **Um serviço de e-mail:** e-mails da conta, como confirmações, recibos e alertas.\n- **Webhooks, Slack e Discord:** se você adicionar um destino, os eventos de alerta que você escolher vão para esse endereço, com os detalhes do alerta e um link.\n- **Cloudflare:** rede e segurança. Todo acesso a openmapseo.com passa por ela.\n- **Hostinger:** hospedagem do servidor e do banco de dados. Os seus dados ficam guardados nos servidores dela.\n- **OpenStreetMap (Nominatim):** busca de endereços. O endereço de um negócio é enviado para posicioná-lo no mapa, e o seu navegador carrega as imagens do mapa do OpenStreetMap.\n\n## Transferência internacional\n\nA Meridian AI Labs, LLC fica nos Estados Unidos, e os serviços acima podem tratar os seus dados nos Estados Unidos e em outros países. Enviamos os dados a eles para executar o contrato com você, e cada um recebe só o necessário para o pedido.\n\n## Cookies\n\nUsamos um cookie de sessão para manter você conectado e um cookie com o idioma escolhido. Se você escolhe um plano antes de criar a conta, um cookie guarda essa escolha por um dia. Não usamos cookies de rastreamento nem de anúncios.\n\n## Quanto tempo guardamos\n\nEnquanto a conta existir. Ao excluir a conta, apagamos os dados dela na hora. Cópias de backup somem quando o backup gira (até 14 dias, salvo configuração diferente). O Stripe guarda os registros de pagamento pelo prazo que a lei exige.\n\n## Seus direitos\n\nVocê pode ver e corrigir seus dados em **Minha conta**, desconectar o Google em **Conexões** e excluir a conta inteira em **Minha conta → Excluir conta**. Para pedir uma cópia dos dados ou tirar dúvidas, escreva para {email}. Você também pode reclamar à ANPD.\n\n## Mudanças\n\nQuando esta política mudar, a data no topo muda junto. Mudanças grandes são avisadas por e-mail."
       },
       "terms": {
         "title": "Termos de uso",
@@ -829,7 +817,7 @@
         "bDetail": "O telefone mudou",
         "c": "Queda de posição",
         "cDetail": "pão francês saiu do top 3",
-        "sent": "mostrado no app e enviado por WhatsApp"
+        "sent": "mostrado no app"
       },
       "campaigns": {
         "window": "Campanhas",
@@ -925,7 +913,7 @@
       "approve-the-reply": {
         "title": "Aprove a resposta antes que ela saia",
         "lede": "Um rascunho continua rascunho até você aprovar",
-        "body": "Filtre as avaliações por estrelas e por já ter resposta. O rascunho espera.\n\n## Quem envia é você\n\nDepois de aprovar o texto, você pode abrir no WhatsApp. A mensagem sai do seu celular. Ela não publica no Google sozinha.\n\nAnalisar 100 avaliações custa {batch, plural, one {# crédito} other {# créditos}}. O botão mostra esse número antes da rodada."
+        "body": "Filtre as avaliações por estrelas e por já ter resposta. O rascunho espera.\n\n## Quem publica é você\n\nDepois de aprovar o texto, você clica em publicar e a resposta vai para o Google. Nada sai antes disso.\n\nAnalisar 100 avaliações custa {batch, plural, one {# crédito} other {# créditos}}. O botão mostra esse número antes da rodada."
       }
     },
     "updated": "Atualizado em {date}",
@@ -1703,23 +1691,6 @@
               "hint": "Domínio verificado no Resend. Para testar: <address>onboarding@resend.dev</address>"
             }
           }
-        },
-        "whatsapp": {
-          "name": "WhatsApp",
-          "summary": "Envia os alertas do perfil (avaliação negativa, ficha alterada, queda de posição, suspensão) por um número de WhatsApp ligado à sua Evolution API.",
-          "fields": {
-            "url": {
-              "label": "Endereço da Evolution API"
-            },
-            "instance": {
-              "label": "Nome da instância",
-              "hint": "A instância onde o WhatsApp que envia está conectado (QR code lido)"
-            },
-            "apiKey": {
-              "label": "Chave de API",
-              "hint": "A apikey da instância ou a AUTHENTICATION_API_KEY global"
-            }
-          }
         }
       },
       "accountForms": {
@@ -1732,7 +1703,6 @@
         "removing": "Removendo…",
         "remove": "Remover",
         "yourData": "Seus dados",
-        "whatsapp": "WhatsApp",
         "saveData": "Salvar dados",
         "emailNotices": "Avisos por e-mail",
         "emailNoticesBody": "Receber os alertas do perfil quando os alertas não tiverem outro endereço",
@@ -2447,7 +2417,7 @@
     },
     "reviews": {
       "title": "Avaliações",
-      "lede": "Faça o rascunho da resposta, aprove e publique no Google ou envie pelo WhatsApp",
+      "lede": "Faça o rascunho da resposta, aprove e publique no Google",
       "noAccount": "Crie uma conta para guardar avaliações",
       "fetchGoogle": "Buscar avaliações",
       "fetching": "Buscando avaliações…",
@@ -2477,27 +2447,21 @@
       "draftReply": "Rascunho da resposta",
       "approvedReply": "Resposta aprovada",
       "publishedReply": "Resposta publicada no Google",
-      "sentReply": "Texto enviado ao WhatsApp",
       "googleReply": "Resposta que já está no Google",
       "draftButton": "{credits, plural, one {Rascunho · # crédito} other {Rascunho · # créditos}}",
       "approve": "Aprovar",
       "decline": "Recusar",
       "publishGoogle": "Publicar no Google",
-      "openWhatsapp": "Abrir no WhatsApp",
-      "openWhatsappAgain": "Abrir no WhatsApp de novo",
-      "newTab": "Abre em uma nova aba",
       "stageShort": {
         "sem_rascunho": "Sem rascunho",
         "aguardando": "Aguardando",
         "aprovada": "Aprovada",
-        "entregue": "No WhatsApp",
         "publicada": "No Google"
       },
       "stageLong": {
         "sem_rascunho": "Sem rascunho",
         "aguardando": "Aguardando aprovação",
         "aprovada": "Aprovada",
-        "entregue": "Texto pronto no WhatsApp",
         "publicada": "Publicada no Google"
       },
       "errors": {
@@ -3499,8 +3463,8 @@
     },
     "alerts": {
       "title": "Alertas do perfil",
-      "lede": "Um e-mail ou WhatsApp quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
-      "ledeNoEmail": "Os alertas aparecem aqui quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil, e vão por WhatsApp quando ele está configurado",
+      "lede": "Um e-mail quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
+      "ledeNoEmail": "Os alertas aparecem aqui quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
       "ledeNoAccount": "Entre com uma conta para receber alertas do seu perfil",
       "noGoogle": "Conecte o Perfil da Empresa no Google para os alertas começarem",
       "googleExpired": "A conexão com o Google parou de funcionar. Renove para os alertas seguirem.",
@@ -3515,8 +3479,6 @@
       "emailTo": "E-mails",
       "emailToHint": "Separe por vírgula. Vazio envia para quem da conta recebe avisos por e-mail.",
       "emailOff": "O e-mail ainda não está configurado neste servidor",
-      "whatsappTo": "Números de WhatsApp",
-      "whatsappToHint": "Só números, com código do país e DDD. O WhatsApp é ligado em Ajustes → Sistema.",
       "types": "Alertas",
       "type": {
         "negativeReview": "Avaliação negativa",
@@ -3553,8 +3515,7 @@
       "marking": "Salvando…",
       "statCritical": "{count, plural, one {# crítico} other {# críticos}}",
       "channel": {
-        "email": "E-mail",
-        "whatsapp": "WhatsApp"
+        "email": "E-mail"
       },
       "kind": {
         "avaliacao_negativa": "Avaliação negativa",
@@ -3761,7 +3722,7 @@
     "calendario": {
       "title": "Posts",
       "titleCalendar": "Calendário",
-      "subCalendar": "Escreva o rascunho, aprove e agende para o Google ou envie o texto para o WhatsApp.",
+      "subCalendar": "Escreva o rascunho, aprove e agende para o Google.",
       "back": "Voltar ao calendário",
       "newPost": "Novo post",
       "analyze": "Analisar posts",
@@ -3783,10 +3744,7 @@
       "fieldDay": "Dia",
       "fieldButton": "Botão",
       "fieldLink": "Link do botão",
-      "fieldPhone": "Número de WhatsApp que recebe o texto",
       "approve": "Aprovar",
-      "sendWhatsapp": "Enviar no WhatsApp",
-      "newTab": "Abre em uma nova aba",
       "reopen": "Reabrir rascunho",
       "saveDraft": "Salvar rascunho",
       "createDraft": "Criar rascunho",
@@ -3810,9 +3768,6 @@
       },
       "a11yApproved": "aprovado",
       "a11yDraft": "rascunho",
-      "waHeading": "Post no Google",
-      "waButton": "Botão",
-      "waFooter": "Cole isto num post do Google.",
       "err": {
         "id": "Este post não é válido. Recarregue a página e tente de novo.",
         "tipo": "Escolha novidade, oferta ou evento",
@@ -3821,7 +3776,6 @@
         "dia": "Escolha um dia válido",
         "cta": "O botão precisa de um link https, ou deixe sem botão",
         "aprovarAntes": "Aprove o rascunho antes de enviar",
-        "telefone": "O WhatsApp precisa do número completo, com código do país e DDD",
         "idRepetido": "Esse post já existe. Recarregue a página.",
         "fora": "Esse post não está no calendário",
         "hora": "Não deu para salvar a aprovação. Recarregue a página e tente de novo.",
@@ -5914,8 +5868,6 @@
     "position": "{n}º",
     "rankDrop": "{name} caiu em \"{keyword}\": de {before} para {after}",
     "empty": "vazio",
-    "whatsappTitle": "{system}: proteção do perfil",
-    "more": "{n, plural, one {E mais # aviso no app.} other {E mais # avisos no app.}}",
     "subjectMany": "{n} avisos sobre o seu perfil: {title}",
     "openApp": "Abrir no app",
     "emailIntro": "Vimos isto no seu Perfil da Empresa no Google:",
@@ -6011,7 +5963,6 @@
       "informeNome": "Informe seu nome.",
       "nomeLongo": "Nome muito longo.",
       "emailInvalido": "E-mail inválido.",
-      "whatsappFormato": "WhatsApp com DDD, só números.",
       "confiraCampos": "Confira os campos.",
       "dadosSalvos": "Dados salvos.",
       "preferenciasSalvas": "Preferências salvas.",
@@ -6028,7 +5979,6 @@
     },
     "alertas": {
       "falhou": "Não deu agora. Tente de novo.",
-      "digaWhatsapp": "Diga ao menos um WhatsApp, com código do país e DDD (ex.: 5511999998888).",
       "salvo": "Salvo.",
       "acabouConferir": "Acabou de conferir. Espere 2 minutos e tente de novo.",
       "semEmpresa": "Nenhuma empresa do Google em uso. Conecte o Perfil da Empresa no Google em Conexões e escolha as empresas.",
@@ -6038,7 +5988,7 @@
       "enviadoPor": "Enviado por {channels}.",
       "atencao": "Atenção: {error}",
       "acabouTestar": "Acabou de mandar um teste. Espere 2 minutos e tente de novo.",
-      "semCanal": "Nenhum canal ligado. Ligue o e-mail ou o WhatsApp e salve.",
+      "semCanal": "Nenhum canal ligado. Ligue o e-mail e salve.",
       "testeEnviado": "Teste enviado por {channels}.",
       "pronto": "Pronto."
     },
@@ -6083,18 +6033,9 @@
       "bom": "Olá, {name}. Obrigado pela avaliação."
     },
     "integracoes": {
-      "whatsappIncompleto": "Salvo, mas falta o endereço (com https://), a instância ou a API key.",
       "salvo": "Salvo.",
       "desconhecida": "Conexão desconhecida.",
-      "preencha": "Preencha: {field}.",
-      "semTeste": "Não deu para testar.",
-      "whatsapp": {
-        "semResposta": "Salvo, mas a Evolution API não respondeu nesse endereço.",
-        "chaveErrada": "A Evolution API está no ar, mas a API key não confere.",
-        "semInstancia": "A Evolution API não achou essa instância. Confira o nome.",
-        "conectado": "WhatsApp conectado. Os alertas do perfil já podem sair por ele.",
-        "desconectado": "Salvo, mas o WhatsApp da instância não está conectado (estado: {state}). Leia o QR code na Evolution API."
-      }
+      "preencha": "Preencha: {field}."
     },
     "receipt": {
       "subject": "Recibo: {credits} créditos adicionados",

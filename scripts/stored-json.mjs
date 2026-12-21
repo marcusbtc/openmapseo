@@ -195,7 +195,6 @@ export const STORED_JSON = [
       { tipos: "kinds", notaNegativa: "negativeRating", quedaPosicoes: "rankDrop", idioma: "language" },
       {
         email: CHANNEL_KEYS,
-        whatsapp: CHANNEL_KEYS,
         kinds: reshape({ avaliacaoNegativa: "negativeReview", avaliacaoNova: "newReview", ficha: "listing", posicao: "rank", suspensao: "suspension" }),
       },
     ),

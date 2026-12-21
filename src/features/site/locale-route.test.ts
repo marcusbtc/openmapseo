@@ -57,6 +57,9 @@ it("sends an old page straight to the localized page that replaced it", () => {
   assert.equal(legacyRedirect("/es/google-business-profile"), "/es");
   assert.equal(legacyRedirect("/google-business-profile", "pt-BR"), "/pt");
   assert.equal(legacyRedirect("/es/google-business-profile", "pt-BR"), "/es");
+  assert.equal(legacyRedirect("/features/whatsapp"), "/features/reviews");
+  assert.equal(legacyRedirect("/pt/features/whatsapp"), "/pt/features/reviews");
+  assert.equal(legacyRedirect("/es/docs/whatsapp"), "/es/docs/getting-started");
   assert.equal(legacyRedirect("/pricing"), null);
   assert.equal(legacyRedirect("/pt/pricing"), null);
 });

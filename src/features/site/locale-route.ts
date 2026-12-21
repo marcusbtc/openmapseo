@@ -41,7 +41,11 @@ export function localizedPath(path: string, locale: Locale): string {
   return `${base === "/" ? PREFIXES[locale] : `${PREFIXES[locale]}${base}`}${suffix}`;
 }
 
-const LEGACY: Record<string, string> = { "/google-business-profile": "/" };
+const LEGACY: Record<string, string> = {
+  "/google-business-profile": "/",
+  "/features/whatsapp": "/features/reviews",
+  "/docs/whatsapp": "/docs/getting-started",
+};
 
 export function legacyRedirect(path: string, preferred: Locale = DEFAULT_LOCALE): string | null {
   const separated = splitLanguage(path);

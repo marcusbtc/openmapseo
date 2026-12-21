@@ -92,12 +92,6 @@ Stripe is used only when billing is on. `STRIPE_MODE` picks the mode in `src/fea
 
 The four packs in `APPROVED_PACKS` are US$ 7 for 350 credits, US$ 20 for 1,250, US$ 50 for 4,000 and US$ 100 for 10,000. Checkout refuses any other pack. The webhook is `POST /api/stripe/webhook`; it credits only events from the configured mode, and a repeated event adds nothing.
 
-## WhatsApp
-
-Posts and review replies are handed to WhatsApp as a link the person opens. After you approve a post, `linkWhatsapp` in `src/features/posts/model.ts` builds `https://wa.me/<number>?text=...`. A review reply uses `linkWhatsapp` in `src/features/reviews/machine.ts`, which builds `wa.me` when the number has digits and `https://api.whatsapp.com/send?text=...` when it does not.
-
-Profile alerts can also be sent to WhatsApp numbers through an Evolution API instance that you run and connect in Settings.
-
 ## Data
 
 Every model is in `prisma/schema.base.prisma`. These have a relation on `Account`:

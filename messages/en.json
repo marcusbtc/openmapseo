@@ -183,7 +183,7 @@
       "rows": {
         "segunda": {
           "title": "Monday",
-          "text": "New oven. Approved. Opens WhatsApp."
+          "text": "New oven. Approved. Scheduled for Google."
         },
         "quarta": {
           "title": "Wednesday",
@@ -317,7 +317,7 @@
       "reviews": {
         "title": "Reply after you approve the draft",
         "lede": "Reviews come in from Google every 6 hours, or when you fetch them. You filter the list and ask for a draft, then approve or decline it.",
-        "benefit": "An approved reply goes to Google when you press publish, or opens in WhatsApp. Nothing goes out on its own. Review themes sort the reviews by topic, such as service, price and wait time, and set them next to up to 3 competitors.",
+        "benefit": "An approved reply goes to Google when you press publish. Nothing goes out on its own. Review themes sort the reviews by topic, such as service, price and wait time, and set them next to up to 3 competitors.",
         "price": "An AI draft costs {draft, plural, one {# credit} other {# credits}}. Fetching reviews and publishing a reply cost none. Analysing the reviews of any business costs {batch, plural, one {# credit} other {# credits}} per 100 reviews.",
         "name": "Reviews",
         "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
@@ -344,13 +344,6 @@
         "benefit": "The page stays in your browser. The download opens in My account after your first credit purchase, and you load the extension by hand. It is not in the Chrome Web Store.",
         "name": "Extension",
         "cost": "Loaded by hand, not from the store"
-      },
-      "whatsapp": {
-        "title": "Open the approved draft in WhatsApp",
-        "lede": "After you approve a post or a reply, you open it on your phone",
-        "benefit": "The message leaves from your WhatsApp. It does not publish to Google by itself.",
-        "name": "WhatsApp",
-        "cost": "No credits to open it"
       },
       "credits": {
         "title": "Buy credits before you run a read",
@@ -406,10 +399,10 @@
       "alerts": {
         "name": "Alerts",
         "title": "Get an alert when the profile changes",
-        "lede": "Alerts show in the app when a profile gets a bad review, its listing is edited, it drops in the grid or Google suspends it. They also go to Slack, Discord or a webhook address you add, and by email or WhatsApp when those are set up",
+        "lede": "Alerts show in the app when a profile gets a bad review, its listing is edited, it drops in the grid or Google suspends it. They also go to Slack, Discord or a webhook address you add, and by email when email sending is set up",
         "benefit": "You pick which alerts are on, who receives them, the rating that counts as bad and the size of a ranking drop.",
         "price": "Alerts cost no credits. Ranking alerts read the scheduled grid, which costs credits each time it runs.",
-        "note": "Alerts need Google Business Profile connected. The standard install checks every 2 hours. Email needs email sending set up on the server, and WhatsApp needs a WhatsApp server set up in Settings. Slack, Discord and webhooks need only the address, and each one receives the events you pick.",
+        "note": "Alerts need Google Business Profile connected. The standard install checks every 2 hours. Email needs email sending set up on the server. Slack, Discord and webhooks need only the address, and each one receives the events you pick.",
         "cost": "No credits"
       },
       "campaigns": {
@@ -447,7 +440,7 @@
         "lede": "Give the AI a short topic and it writes a post draft from the business profile. It can also fill the month: up to {month} drafts for the next weeks, on the weekdays you pick.",
         "benefit": "Drafts stay drafts until you approve and schedule them. On the scheduled day the post goes to Google while the profile stays connected, and one post can go to up to {profiles} profiles. If Google fails, the app tries {attempts} times and then sends an alert.",
         "price": "An AI post draft costs {draft, plural, one {# credit} other {# credits}}, and an AI image {image} credits. A draft the AI could not write is not charged. Scheduling and publishing cost nothing.",
-        "note": "Scheduling on Google needs Google Business Profile connected. The calendar shows a month, a week or a single day. A post can carry a photo you upload, one from the Google profile or an image the AI makes from the post. You can also send a post's text to WhatsApp.",
+        "note": "Scheduling on Google needs Google Business Profile connected. The calendar shows a month, a week or a single day. A post can carry a photo you upload, one from the Google profile or an image the AI makes from the post.",
         "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
       },
       "ai-visibility": {
@@ -526,11 +519,6 @@
         "title": "Pair the extension",
         "lede": "The popup shows the account and its balance. You load the extension by hand.",
         "body": "The popup shows the paired account and its balance. The HTML of the page stays in the browser. The server sends the data.\n\nThe extension is not in the Chrome Web Store. After your first credit purchase, My account shows the download and a pairing code that lasts seven days. Unzip the file, open chrome://extensions, turn on Developer mode and load the folder. Then paste the code into the extension.\n\nOn a Google Maps result list, Export list scrolls the list up to the number you choose (60 by default, at most 120) and reads each business in your browser: name, rating, reviews, category, address, phone, website, Maps link, CID and Place ID. Download CSV saves the file. Send to Leads stores it in Lead search as a list with the source Maps list (extension), free."
-      },
-      "whatsapp": {
-        "title": "Open a draft in WhatsApp",
-        "lede": "You approve the text first. Then the app opens WhatsApp with that text.",
-        "body": "Approve the post or the review reply first. The app then builds a wa.me link with the text you approved.\n\nYou send that message from your own WhatsApp. It does not publish to Google by itself.\n\nDrafts do not go through a WhatsApp server. The link is the handoff. Profile alerts are different: the app sends them through a WhatsApp server set up in Settings."
       },
       "mcp": {
         "title": "Connect the account MCP",
@@ -711,7 +699,7 @@
         "title": "Privacy policy",
         "lede": "What we keep and how you delete it",
         "updated": "Updated {date}",
-        "body": "## Who looks after your data\n\nOpen Map SEO at openmapseo.com is run by Meridian AI Labs, LLC, a Delaware limited liability company at 2810 North Church Street STE 91728, Wilmington, DE 19802, United States, the controller of the data in that service. An Open Map SEO install at another address is run by someone else, who is the controller there. For privacy questions, write to {email}.\n\n## What we keep\n\n- **Account:** name, email, WhatsApp (if you add it), profile photo and the ID of the Google account you sign in with. Open Map SEO has no password of yours and does not keep Google sign-in tokens.\n- **Businesses you follow:** public Google Business Profile data (name, category, address, reviews, photos) and the reads you ask for, such as rank grid, profile health and competitors.\n- **Connections:** the Google token when you connect your Business Profile. It is encrypted in the database.\n- **Credits and payments:** balance and credit history. Your card stays with Stripe; we never see the number.\n- **Technical logs:** server errors and failed scheduled jobs, with the route, the message and the account ID, without cookies or form content.\n\n## What we use it for\n\nTo run the product: sign in, run reads, show reports and charge credits. The legal basis is performing our contract with you. We do not sell data and do not use it for ads.\n\n## Who we share it with\n\nOnly with the services that make the product work. Each one gets only what the request needs.\n\n- **Google:** sign-in with Google, and your Business Profile when you connect it.\n- **Google (Gemini):** AI post images. It gets the image description, which the app fills in from the post title and text and the business name, category and city, and which you can edit before you generate.\n- **Stripe:** payments for monthly plans and pay as you go.\n- **Anthropic:** AI drafts and review themes. For a reply draft, the review (author name, rating and text) and the business name. For a post draft, the topic you give and the business name, category, city and services. For review themes, the rating and text of the reviews analysed, which can be public reviews of competitors you pick.\n- **Map and search data services:** the searches behind rankings, profiles, reviews and competitors.\n- **An email service:** account emails, such as confirmations, receipts and alerts.\n- **A WhatsApp messaging service:** alerts, if you add a WhatsApp number.\n- **Webhooks, Slack and Discord:** if you add a destination, the alert events you pick go to that address, with the alert details and a link.\n- **Cloudflare:** network and security. Every request to openmapseo.com passes through it.\n- **Hostinger:** server and database hosting. Your data is stored on its servers.\n- **OpenStreetMap (Nominatim):** address lookup. A business address is sent to it to place the business on the map, and your browser loads map images from OpenStreetMap.\n\n## International transfers\n\nMeridian AI Labs, LLC is in the United States, and the services above may process your data in the United States and in other countries. We send them your data to perform our contract with you, and each one gets only what the request needs.\n\n## Cookies\n\nWe use a session cookie to keep you signed in and a cookie with your language. If you pick a plan before you sign up, a cookie keeps that choice for one day. No tracking or ad cookies.\n\n## How long we keep it\n\nWhile the account exists. When you delete the account, its data is deleted right away. Backup copies disappear as backups rotate (up to 14 days unless configured otherwise). Stripe keeps payment records for the period the law requires.\n\n## Your rights\n\nYou can see and fix your data in **My account**, disconnect Google in **Connections** and delete the whole account in **My account → Delete account**. To ask for a copy of your data or anything else, write to {email}.\n\n## Changes\n\nWhen this policy changes, the date at the top changes too. Big changes are announced by email."
+        "body": "## Who looks after your data\n\nOpen Map SEO at openmapseo.com is run by Meridian AI Labs, LLC, a Delaware limited liability company at 2810 North Church Street STE 91728, Wilmington, DE 19802, United States, the controller of the data in that service. An Open Map SEO install at another address is run by someone else, who is the controller there. For privacy questions, write to {email}.\n\n## What we keep\n\n- **Account:** name, email, phone number (if you added one in the past), profile photo and the ID of the Google account you sign in with. Open Map SEO has no password of yours and does not keep Google sign-in tokens.\n- **Businesses you follow:** public Google Business Profile data (name, category, address, reviews, photos) and the reads you ask for, such as rank grid, profile health and competitors.\n- **Connections:** the Google token when you connect your Business Profile. It is encrypted in the database.\n- **Credits and payments:** balance and credit history. Your card stays with Stripe; we never see the number.\n- **Technical logs:** server errors and failed scheduled jobs, with the route, the message and the account ID, without cookies or form content.\n\n## What we use it for\n\nTo run the product: sign in, run reads, show reports and charge credits. The legal basis is performing our contract with you. We do not sell data and do not use it for ads.\n\n## Who we share it with\n\nOnly with the services that make the product work. Each one gets only what the request needs.\n\n- **Google:** sign-in with Google, and your Business Profile when you connect it.\n- **Google (Gemini):** AI post images. It gets the image description, which the app fills in from the post title and text and the business name, category and city, and which you can edit before you generate.\n- **Stripe:** payments for monthly plans and pay as you go.\n- **Anthropic:** AI drafts and review themes. For a reply draft, the review (author name, rating and text) and the business name. For a post draft, the topic you give and the business name, category, city and services. For review themes, the rating and text of the reviews analysed, which can be public reviews of competitors you pick.\n- **Map and search data services:** the searches behind rankings, profiles, reviews and competitors.\n- **An email service:** account emails, such as confirmations, receipts and alerts.\n- **Webhooks, Slack and Discord:** if you add a destination, the alert events you pick go to that address, with the alert details and a link.\n- **Cloudflare:** network and security. Every request to openmapseo.com passes through it.\n- **Hostinger:** server and database hosting. Your data is stored on its servers.\n- **OpenStreetMap (Nominatim):** address lookup. A business address is sent to it to place the business on the map, and your browser loads map images from OpenStreetMap.\n\n## International transfers\n\nMeridian AI Labs, LLC is in the United States, and the services above may process your data in the United States and in other countries. We send them your data to perform our contract with you, and each one gets only what the request needs.\n\n## Cookies\n\nWe use a session cookie to keep you signed in and a cookie with your language. If you pick a plan before you sign up, a cookie keeps that choice for one day. No tracking or ad cookies.\n\n## How long we keep it\n\nWhile the account exists. When you delete the account, its data is deleted right away. Backup copies disappear as backups rotate (up to 14 days unless configured otherwise). Stripe keeps payment records for the period the law requires.\n\n## Your rights\n\nYou can see and fix your data in **My account**, disconnect Google in **Connections** and delete the whole account in **My account → Delete account**. To ask for a copy of your data or anything else, write to {email}.\n\n## Changes\n\nWhen this policy changes, the date at the top changes too. Big changes are announced by email."
       },
       "terms": {
         "title": "Terms of use",
@@ -829,7 +817,7 @@
         "bDetail": "The phone changed",
         "c": "Ranking drop",
         "cDetail": "french bread left the top 3",
-        "sent": "shown in the app and sent by WhatsApp"
+        "sent": "shown in the app"
       },
       "campaigns": {
         "window": "Campaigns",
@@ -925,7 +913,7 @@
       "approve-the-reply": {
         "title": "Approve the reply before it leaves",
         "lede": "A draft stays a draft until you approve it",
-        "body": "Filter the reviews by stars and by whether you already replied. The draft waits.\n\n## You send it\n\nAfter you approve the words, you can open them in WhatsApp. The message leaves from your phone. It does not publish to Google by itself.\n\nAnalysing 100 reviews costs {batch, plural, one {# credit} other {# credits}}. The button shows that number before the run."
+        "body": "Filter the reviews by stars and by whether you already replied. The draft waits.\n\n## You publish it\n\nAfter you approve the words, you press publish and the reply goes to Google. Nothing goes out before that.\n\nAnalysing 100 reviews costs {batch, plural, one {# credit} other {# credits}}. The button shows that number before the run."
       }
     },
     "updated": "Updated {date}",
@@ -1703,23 +1691,6 @@
               "hint": "A domain verified in Resend. To test: <address>onboarding@resend.dev</address>"
             }
           }
-        },
-        "whatsapp": {
-          "name": "WhatsApp",
-          "summary": "Sends the profile alerts (bad review, profile edits, ranking drop, suspension) from a WhatsApp number connected to your own Evolution API.",
-          "fields": {
-            "url": {
-              "label": "Evolution API address"
-            },
-            "instance": {
-              "label": "Instance name",
-              "hint": "The instance where the sending WhatsApp number is connected (QR code read)"
-            },
-            "apiKey": {
-              "label": "API key",
-              "hint": "The instance apikey, or the global AUTHENTICATION_API_KEY"
-            }
-          }
         }
       },
       "accountForms": {
@@ -1732,7 +1703,6 @@
         "removing": "Removing…",
         "remove": "Remove",
         "yourData": "Your details",
-        "whatsapp": "WhatsApp",
         "saveData": "Save details",
         "emailNotices": "Email notices",
         "emailNoticesBody": "Send me the profile alerts when the alert settings list no other address",
@@ -2447,7 +2417,7 @@
     },
     "reviews": {
       "title": "Reviews",
-      "lede": "Draft a reply, approve it, then publish it on Google or send it by WhatsApp",
+      "lede": "Draft a reply, approve it, then publish it on Google",
       "noAccount": "Create an account to store reviews",
       "fetchGoogle": "Fetch reviews",
       "fetching": "Fetching reviews…",
@@ -2477,27 +2447,21 @@
       "draftReply": "Draft reply",
       "approvedReply": "Approved reply",
       "publishedReply": "Reply published on Google",
-      "sentReply": "Text sent to WhatsApp",
       "googleReply": "Reply already on Google",
       "draftButton": "{credits, plural, one {Draft · # credit} other {Draft · # credits}}",
       "approve": "Approve",
       "decline": "Decline",
       "publishGoogle": "Publish on Google",
-      "openWhatsapp": "Open in WhatsApp",
-      "openWhatsappAgain": "Open in WhatsApp again",
-      "newTab": "Opens in a new tab",
       "stageShort": {
         "sem_rascunho": "No draft",
         "aguardando": "Waiting",
         "aprovada": "Approved",
-        "entregue": "On WhatsApp",
         "publicada": "On Google"
       },
       "stageLong": {
         "sem_rascunho": "No draft",
         "aguardando": "Waiting for approval",
         "aprovada": "Approved",
-        "entregue": "Text ready on WhatsApp",
         "publicada": "Published on Google"
       },
       "errors": {
@@ -3499,8 +3463,8 @@
     },
     "alerts": {
       "title": "Profile alerts",
-      "lede": "An email or WhatsApp message when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
-      "ledeNoEmail": "Alerts show here when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it, and go by WhatsApp when it is set up",
+      "lede": "An email when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
+      "ledeNoEmail": "Alerts show here when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
       "ledeNoAccount": "Sign in with an account to get alerts about your profile",
       "noGoogle": "Connect Google Business Profile to start the alerts",
       "googleExpired": "The Google connection stopped working. Renew it to keep the alerts on.",
@@ -3515,8 +3479,6 @@
       "emailTo": "Emails",
       "emailToHint": "Separate with commas. Empty sends to everyone on the account who gets email notices.",
       "emailOff": "Email is not set up on this server yet",
-      "whatsappTo": "WhatsApp numbers",
-      "whatsappToHint": "Digits only, with country and area code. WhatsApp is set up in Settings → System.",
       "types": "Alerts",
       "type": {
         "negativeReview": "Bad review",
@@ -3553,8 +3515,7 @@
       "marking": "Saving…",
       "statCritical": "{count, plural, one {# critical} other {# critical}}",
       "channel": {
-        "email": "Email",
-        "whatsapp": "WhatsApp"
+        "email": "Email"
       },
       "kind": {
         "avaliacao_negativa": "Bad review",
@@ -3761,7 +3722,7 @@
     "calendario": {
       "title": "Posts",
       "titleCalendar": "Calendar",
-      "subCalendar": "Draft a post, approve it, then schedule it for Google or send the text to WhatsApp.",
+      "subCalendar": "Draft a post, approve it, then schedule it for Google.",
       "back": "Back to calendar",
       "newPost": "New post",
       "analyze": "Analyze posts",
@@ -3783,10 +3744,7 @@
       "fieldDay": "Day",
       "fieldButton": "Button",
       "fieldLink": "Button link",
-      "fieldPhone": "WhatsApp number that receives the text",
       "approve": "Approve",
-      "sendWhatsapp": "Send on WhatsApp",
-      "newTab": "Opens in a new tab",
       "reopen": "Reopen draft",
       "saveDraft": "Save draft",
       "createDraft": "Create draft",
@@ -3810,9 +3768,6 @@
       },
       "a11yApproved": "approved",
       "a11yDraft": "draft",
-      "waHeading": "Google post",
-      "waButton": "Button",
-      "waFooter": "Paste this into a Google post.",
       "err": {
         "id": "This post is not valid. Reload the page and try again.",
         "tipo": "Choose update, offer, or event",
@@ -3821,7 +3776,6 @@
         "dia": "Choose a valid day",
         "cta": "The button needs an https link, or leave it off",
         "aprovarAntes": "Approve the draft before sending",
-        "telefone": "WhatsApp needs the full number, with country and area code",
         "idRepetido": "That post already exists. Reload the page.",
         "fora": "That post is not on the calendar",
         "hora": "The approval could not be saved. Reload the page and try again.",
@@ -5914,8 +5868,6 @@
     "position": "#{n}",
     "rankDrop": "{name} dropped for \"{keyword}\": from {before} to {after}",
     "empty": "empty",
-    "whatsappTitle": "{system}: profile protection",
-    "more": "{n, plural, one {And # more alert in the app.} other {And # more alerts in the app.}}",
     "subjectMany": "{n} alerts about your profile: {title}",
     "openApp": "Open in the app",
     "emailIntro": "We saw this on your Google Business Profile:",
@@ -6011,7 +5963,6 @@
       "informeNome": "Enter your name.",
       "nomeLongo": "Name is too long.",
       "emailInvalido": "Invalid email.",
-      "whatsappFormato": "WhatsApp with area code, numbers only.",
       "confiraCampos": "Check the fields.",
       "dadosSalvos": "Details saved.",
       "preferenciasSalvas": "Preferences saved.",
@@ -6028,7 +5979,6 @@
     },
     "alertas": {
       "falhou": "Couldn't do it right now. Try again.",
-      "digaWhatsapp": "Enter at least one WhatsApp number, with country and area code (e.g.: 5511999998888).",
       "salvo": "Saved.",
       "acabouConferir": "Just checked. Wait 2 minutes and try again.",
       "semEmpresa": "No Google business in use. Connect Google Business Profile in Connections and choose the businesses.",
@@ -6038,7 +5988,7 @@
       "enviadoPor": "Sent by {channels}.",
       "atencao": "Heads up: {error}",
       "acabouTestar": "A test was just sent. Wait 2 minutes and try again.",
-      "semCanal": "No channel turned on. Turn on email or WhatsApp and save.",
+      "semCanal": "No channel turned on. Turn on email and save.",
       "testeEnviado": "Test sent by {channels}.",
       "pronto": "Done."
     },
@@ -6083,18 +6033,9 @@
       "bom": "Hi {name}, thanks for the review."
     },
     "integracoes": {
-      "whatsappIncompleto": "Saved, but the address (with https://), the instance or the API key is missing.",
       "salvo": "Saved.",
       "desconhecida": "Unknown connection.",
-      "preencha": "Fill in: {field}.",
-      "semTeste": "Couldn't run the test.",
-      "whatsapp": {
-        "semResposta": "Saved, but the Evolution API didn't answer at that address.",
-        "chaveErrada": "The Evolution API is up, but the API key doesn't match.",
-        "semInstancia": "The Evolution API couldn't find that instance. Check the name.",
-        "conectado": "WhatsApp connected. Profile alerts can go out through it now.",
-        "desconectado": "Saved, but the instance's WhatsApp isn't connected (status: {state}). Scan the QR code in the Evolution API."
-      }
+      "preencha": "Fill in: {field}."
     },
     "receipt": {
       "subject": "Receipt: {credits} credits added",

@@ -306,7 +306,7 @@ Every function of the app has an action, except these, which need a person in a 
 - Signing in with Google and signing out. connect_google_business returns the link for the Google Business connection itself.
 - Creating an API key, so a leaked key cannot make more. A key can list keys and revoke one, including itself.
 - Approving or declining an agent that signs in (OAuth consent). list_connected_agents and revoke_connected_agent manage the agents already approved.
-- A person's email address, password and photo. get_my_profile and update_my_profile cover the name, the WhatsApp number and email alerts.
+- A person's email address, password and photo. get_my_profile and update_my_profile cover the name and email alerts.
 - Deleting the account.
 - Switching to another client account. A key reaches one account.
 - Server administrator settings.

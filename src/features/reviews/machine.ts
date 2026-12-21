@@ -5,13 +5,12 @@ import type { Chargeable, WithSource } from "@/features/billing/credits/source";
 export type Stars = 1 | 2 | 3 | 4 | 5;
 export type AiOrigin = "chave_cliente" | "nossa";
 type Signal = "nova" | "mudou" | "visto";
-export type PhaseKind = "sem_rascunho" | "aguardando" | "aprovada" | "entregue" | "publicada";
+export type PhaseKind = "sem_rascunho" | "aguardando" | "aprovada" | "publicada";
 
 type Phase =
   | { tipo: "sem_rascunho" }
   | { tipo: "aguardando"; texto: string; creditos: 0 | 1; origem: AiOrigin }
   | { tipo: "aprovada"; texto: string; creditos: 0 | 1; origem: AiOrigin }
-  | { tipo: "entregue"; texto: string; creditos: 0 | 1; origem: AiOrigin; link: string }
   | { tipo: "publicada"; texto: string; creditos: 0 | 1; origem: AiOrigin; em: string };
 
 export type Review = {
@@ -76,20 +75,6 @@ export function sampleWriter(language?: string): Writer {
 }
 
 export const SAMPLE_WRITER: Writer = sampleWriter();
-
-export function linkWhatsapp(phone: string | null, text: string): string {
-  const query = encodeURIComponent(text);
-  const digits = whatsappNumber(phone);
-  if (!digits) return `https://api.whatsapp.com/send?text=${query}`;
-  return `https://wa.me/${digits}?text=${query}`;
-}
-
-function whatsappNumber(phone: string | null): string {
-  const digits = (phone ?? "").replace(/\D/g, "");
-  if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) return digits;
-  if (digits.length === 10 || digits.length === 11) return `55${digits}`;
-  return digits;
-}
 
 export function notice(state: State): { novas: number; changed: number } {
   let newItems = 0;
@@ -160,7 +145,7 @@ export function ingest(state: State, inputs: readonly ReviewInput[]): Result {
       reviews[index] = { ...current, autor: nova.autor, criadaEm: nova.criadaEm };
       continue;
     }
-    const phase = current.fase.tipo === "entregue" || current.fase.tipo === "publicada" ? ({ tipo: "sem_rascunho" } as const) : current.fase;
+    const phase = current.fase.tipo === "publicada" ? ({ tipo: "sem_rascunho" } as const) : current.fase;
     reviews[index] = {
       ...current,
       autor: nova.autor,
@@ -219,29 +204,11 @@ export function reject(state: State, id: string): Result {
   return swap(state, id, { ...current, fase: { tipo: "sem_rascunho" } });
 }
 
-export function deliver(state: State, id: string, phone: string | null): Result {
-  const current = find(state, id);
-  if (!current) return { ok: false, erro: "nao_encontrada", estado: state };
-  if (current.fase.tipo === "entregue") return { ok: true, estado: state };
-  if (current.fase.tipo !== "aprovada") return { ok: false, erro: "fase_errada", estado: state };
-  return swap(state, id, {
-    ...current,
-    respostaGoogle: current.respostaGoogle,
-    fase: {
-      tipo: "entregue",
-      texto: current.fase.texto,
-      creditos: current.fase.creditos,
-      origem: current.fase.origem,
-      link: linkWhatsapp(phone, current.fase.texto),
-    },
-  });
-}
-
 export function publish(state: State, id: string, text: string, em: string): Result {
   const current = find(state, id);
   if (!current) return { ok: false, erro: "nao_encontrada", estado: state };
   if (current.fase.tipo === "publicada" && current.fase.texto === text) return { ok: true, estado: state };
-  if (current.fase.tipo !== "aprovada" && current.fase.tipo !== "entregue") return { ok: false, erro: "fase_errada", estado: state };
+  if (current.fase.tipo !== "aprovada") return { ok: false, erro: "fase_errada", estado: state };
   if (current.fase.texto !== text) return { ok: false, erro: "fase_errada", estado: state };
   return swap(state, id, {
     ...current,
@@ -251,7 +218,7 @@ export function publish(state: State, id: string, text: string, em: string): Res
 }
 
 export function publishableText(a: Review): string | null {
-  return a.fase.tipo === "aprovada" || a.fase.tipo === "entregue" ? a.fase.texto : null;
+  return a.fase.tipo === "aprovada" ? a.fase.texto : null;
 }
 
 export function markSeen(state: State, ids?: readonly string[]): Result {
@@ -279,21 +246,27 @@ export function analyzeState(raw: unknown): State {
   return { avaliacoes: reviews, creditos: credits };
 }
 
+const STORED_DRAFT_KINDS: Record<string, Exclude<PhaseKind, "sem_rascunho">> = {
+  aguardando: "aguardando",
+  aprovada: "aprovada",
+  entregue: "aprovada",
+  publicada: "publicada",
+};
+
+function storedDraftKind(value: unknown): Exclude<PhaseKind, "sem_rascunho"> | null {
+  return typeof value === "string" && Object.hasOwn(STORED_DRAFT_KINDS, value) ? STORED_DRAFT_KINDS[value] : null;
+}
+
 function readPhase(raw: unknown): Phase | null {
   if (!raw || typeof raw !== "object") return null;
-  const kind = (raw as { tipo?: unknown }).tipo;
-  if (kind === "sem_rascunho") return { tipo: "sem_rascunho" };
-  if (kind !== "aguardando" && kind !== "aprovada" && kind !== "entregue" && kind !== "publicada") return null;
+  if ((raw as { tipo?: unknown }).tipo === "sem_rascunho") return { tipo: "sem_rascunho" };
+  const kind = storedDraftKind((raw as { tipo?: unknown }).tipo);
+  if (!kind) return null;
   const text = (raw as { texto?: unknown }).texto;
   const credits = (raw as { creditos?: unknown }).creditos;
   const origin = (raw as { origem?: unknown }).origem;
   if (typeof text !== "string" || (credits !== 0 && credits !== 1)) return null;
   if (origin !== "chave_cliente" && origin !== "nossa") return null;
-  if (kind === "entregue") {
-    const link = (raw as { link?: unknown }).link;
-    if (typeof link !== "string" || !link.startsWith("https://")) return null;
-    return { tipo: "entregue", texto: text, creditos: credits, origem: origin, link };
-  }
   if (kind === "publicada") {
     const em = (raw as { em?: unknown }).em;
     if (typeof em !== "string" || !em) return null;

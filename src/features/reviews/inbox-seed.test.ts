@@ -23,7 +23,6 @@ describe("copying the business-in-use reviews into the all-profiles list", () =>
         review("none", { tipo: "sem_rascunho" }),
         review("waiting", { tipo: "aguardando", texto: "Thanks, Ana", creditos: 1, origem: "nossa" }),
         review("approved", { tipo: "aprovada", texto: "Thanks!", creditos: 0, origem: "nossa" }),
-        review("delivered", { tipo: "entregue", texto: "Thanks via link", creditos: 1, origem: "nossa", link: "https://wa.me/1" }),
         review("published", { tipo: "publicada", texto: "Thank you", creditos: 1, origem: "nossa", em: "2027-01-06T10:00:00.000Z" }),
         review("bad-date", { tipo: "sem_rascunho" }, { criadaEm: "not a date" }),
         { ...review("other", { tipo: "sem_rascunho" }), id: "accounts/7/locations/other/reviews/x" },
@@ -37,7 +36,6 @@ describe("copying the business-in-use reviews into the all-profiles list", () =>
         ["none", "none", null, 0],
         ["waiting", "awaiting", "Thanks, Ana", 1],
         ["approved", "approved", "Thanks!", 0],
-        ["delivered", "awaiting", "Thanks via link", 1],
         ["published", "published", "Thank you", 1],
       ],
     );

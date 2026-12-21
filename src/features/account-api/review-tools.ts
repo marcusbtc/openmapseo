@@ -21,12 +21,12 @@ import { AccountApiError } from "./failures";
 import { requireKeyWriter, keyOwner } from "./owner";
 import { checkGoogleProfile, fail, flag, googleProfileId, idempotencyKey, isOn, isoDate, keyOf, language, pageLimit, pageOffset, unwrap } from "./shared";
 
-const PHASES = { no_draft: "sem_rascunho", awaiting_approval: "aguardando", approved: "aprovada", delivered: "entregue", published: "publicada" } as const satisfies Record<string, PhaseKind>;
+const PHASES = { no_draft: "sem_rascunho", awaiting_approval: "aguardando", approved: "aprovada", published: "publicada" } as const satisfies Record<string, PhaseKind>;
 type PhaseName = keyof typeof PHASES;
 type AnyPhase = PhaseName | "publishing" | "failed";
-const PHASE_NAMES: [AnyPhase, ...AnyPhase[]] = ["no_draft", "awaiting_approval", "approved", "delivered", "published", "publishing", "failed"];
+const PHASE_NAMES: [AnyPhase, ...AnyPhase[]] = ["no_draft", "awaiting_approval", "approved", "published", "publishing", "failed"];
 const INBOX_PHASE: Record<InboxState, AnyPhase> = { none: "no_draft", drafting: "no_draft", awaiting: "awaiting_approval", approved: "approved", publishing: "publishing", published: "published", failed: "failed" };
-const PHASE_STATES: Record<string, InboxState[]> = { no_draft: ["none", "drafting"], awaiting_approval: ["awaiting"], approved: ["approved"], delivered: [], published: ["published"], publishing: ["publishing"], failed: ["failed"] };
+const PHASE_STATES: Record<string, InboxState[]> = { no_draft: ["none", "drafting"], awaiting_approval: ["awaiting"], approved: ["approved"], published: ["published"], publishing: ["publishing"], failed: ["failed"] };
 const PHASE_NAME = Object.fromEntries(Object.entries(PHASES).map(([name, kind]) => [kind, name])) as Record<PhaseKind, PhaseName>;
 const SIGNAL = { nova: "new", mudou: "changed", visto: "seen" } as const;
 
@@ -252,7 +252,7 @@ const draftReviewReply = defineAction({
   async run({ accountId }, args) {
     const found = await findReview(accountId, args.id);
     if (found.fase.tipo === "aguardando") return { id: found.id, draft: found.fase.texto, creditsCharged: 0, repeated: true };
-    const context = accountReviewsContext(accountId, String(args.language), null);
+    const context = accountReviewsContext(accountId, String(args.language));
     const done = unwrap(await draftReply(context, found.id, keyOf(args)));
     return { id: found.id, draft: done.text, creditsCharged: done.charged, repeated: false };
   },

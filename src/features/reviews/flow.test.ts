@@ -10,7 +10,6 @@ import {
   approve,
   notice,
   draftCost,
-  deliver,
   SAMPLE_WRITER,
   EMPTY_STATE,
   filter,
@@ -24,7 +23,6 @@ import {
   type State,
 } from "./machine";
 
-const PHONE = "5541999990000";
 const TEST_AI: Writer = { source: "real", escrever: draftText };
 
 function stateAfter(r: { ok: boolean; estado: State }): State {
@@ -96,11 +94,11 @@ test("the monitor marks a new review, filters and flags the change", () => {
   assert.equal(other.avaliacoes.find((a) => a.id === "fic-ana")?.sinal, "visto");
 });
 
-test("a draft waits for approval and delivery opens WhatsApp without publishing on Google", () => {
+test("a draft waits for approval and approving does not publish on Google", () => {
   let state = stateAfter(ingest(EMPTY_STATE, FICTIONAL_REVIEWS));
   const googleResponseBefore = state.avaliacoes.find((a) => a.id === "fic-bruno")?.respostaGoogle ?? null;
 
-  const early = deliver(state, "fic-bruno", PHONE);
+  const early = approve(state, "fic-bruno");
   assert.equal(early.ok, false);
   if (!early.ok) assert.equal(early.erro, "fase_errada");
   assert.equal(early.estado.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo, "sem_rascunho");
@@ -125,9 +123,6 @@ test("a draft waits for approval and delivery opens WhatsApp without publishing 
   assert.equal(ana?.tipo, "aguardando");
   if (ana?.tipo === "aguardando") assert.equal(ana.creditos, 0);
 
-  const withoutApproval = deliver(state, "fic-bruno", PHONE);
-  assert.equal(withoutApproval.ok, false);
-
   state = stateAfter(approve(state, "fic-bruno"));
   state = stateAfter(approve(state, "fic-bruno"));
   assert.equal(state.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo, "aprovada");
@@ -135,36 +130,9 @@ test("a draft waits for approval and delivery opens WhatsApp without publishing 
     filter(state.avaliacoes, { estrelas: null, fase: "aprovada", changeOnly: false, onlyUnansweredGoogle: false }).map((a) => a.id),
     ["fic-bruno"],
   );
-
-  state = stateAfter(deliver(state, "fic-bruno", PHONE));
-  const delivered = state.avaliacoes.find((a) => a.id === "fic-bruno")?.fase;
-  assert.equal(delivered?.tipo, "entregue");
-  if (delivered?.tipo === "entregue") {
-    const url = new URL(delivered.link);
-    assert.equal(url.host, "wa.me");
-    assert.equal(url.pathname, `/${PHONE}`);
-    assert.match(decodeURIComponent(url.searchParams.get("text") ?? ""), /Bruno/);
-    assert.equal(url.host.includes("googleapis.com"), false);
-  }
   assert.equal(state.avaliacoes.find((a) => a.id === "fic-bruno")?.respostaGoogle, googleResponseBefore);
 
-  const second = stateAfter(deliver(state, "fic-bruno", PHONE));
-  assert.equal(
-    second.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo === "entregue" &&
-      (second.avaliacoes.find((a) => a.id === "fic-bruno")?.fase as { link: string }).link,
-    delivered?.tipo === "entregue" ? delivered.link : "",
-  );
-
-  const withoutNumber = stateAfter(deliver(stateAfter(approve(state, "fic-ana")), "fic-ana", null));
-  const linkAna = withoutNumber.avaliacoes.find((a) => a.id === "fic-ana")?.fase;
-  if (linkAna?.tipo === "entregue") {
-    const url = new URL(linkAna.link);
-    assert.equal(url.host, "api.whatsapp.com");
-    assert.equal(url.pathname, "/send");
-    assert.equal(url.searchParams.get("text")?.includes("Ana"), true);
-  }
-
-  const lateRejection = reject(withoutNumber, "fic-ana");
+  const lateRejection = reject(stateAfter(approve(state, "fic-ana")), "fic-ana");
   assert.equal(lateRejection.ok, false);
   const soAna = stateAfter(ingest(EMPTY_STATE, FICTIONAL_REVIEWS));
   const comAna = stateAfter(requestDraft(soAna, "fic-ana", "chave_cliente", TEST_AI));

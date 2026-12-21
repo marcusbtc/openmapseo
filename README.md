@@ -50,7 +50,7 @@ Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Ch
 | **Categories and keywords** | Category analysis from the top results, local keyword volume from Google Ads and the keyword gap with competitors. |
 | **Rank tracking** | Organic Google positions for the business website. |
 | **Reviews and posts** | Reply drafts in the brand's voice and a monthly post calendar. |
-| **Profile alerts** | New or negative reviews, listing edits and suspensions, by email and WhatsApp. |
+| **Profile alerts** | New or negative reviews, listing edits and suspensions, by email. |
 | **Site audit and Search Console** | Page speed, on-page checks and search performance for the business website. |
 | **Lead finder** | Businesses on Maps for a search and city, with a link to a pre-analysis of each one. |
 | **Agencies** | Locations, team roles, white-label brand and monthly client reports. |

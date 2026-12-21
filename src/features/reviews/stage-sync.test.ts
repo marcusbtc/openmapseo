@@ -94,7 +94,7 @@ describe("review stages between the main list and the all-profiles list", () => 
   it("a draft, an approval and a rejection in the main list show in the all-profiles list after the first copy", async () => {
     const { accountId } = await mainListAccount();
     assert.deepEqual(await allProfilesRows(accountId), { r1: { state: "none", draft: null }, r2: { state: "none", draft: null }, r3: { state: "none", draft: null } });
-    const context = accountReviewsContext(accountId, "en", null);
+    const context = accountReviewsContext(accountId, "en");
     const first = await draftReply(context, name("r1"));
     const second = await draftReply(context, name("r2"));
     assert.ok(first.ok && second.ok);
