@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/features/site/local-link";
+import { DotPair } from "@/features/site/dot-field";
 import { getTranslations, getLocale } from "next-intl/server";
 
 import { activeDiscount } from "@/features/billing/discount";
@@ -32,20 +33,25 @@ export default async function FeaturesPage() {
   const gridCost = activeDiscount(new Date()) ? gridLine(discountText, listPrice("gradePonto", SAMPLE_GRID_POINTS), regularPrice("gradePonto", SAMPLE_GRID_POINTS)) : null;
   return (
     <>
-      <section className="page-top">
-        <h1 className="h1">{t("hub.title", { count: SLUGS.length })}</h1>
-        <p className="p">{t("hub.lede", { from: lowestPaidPrice() })}</p>
-        <DiscountNote className="p" />
+      <section className="page-hero band band-first">
+        <DotPair seed={17} />
+        <h1>{t("hub.title", { count: SLUGS.length })}</h1>
+        <p className="page-hero-lede">{t("hub.lede", { from: lowestPaidPrice() })}</p>
+        <DiscountNote className="feature-note" />
       </section>
-      <div className="g3">
-        {SLUGS.map((slug) => (
-          <Link key={slug} className="tile" href={`/features/${slug}`}>
-            <span className="k">{t(`items.${slug}.name`)}</span>
-            <span className="h3">{t(`items.${slug}.title`)}</span>
-            <span className="s">{slug === "grid" && gridCost ? gridCost : slug === "credits" ? t("items.credits.cost", { price: from }) : t(`items.${slug}.cost`, featureCost(slug))}</span>
-          </Link>
-        ))}
-      </div>
+      <section className="band">
+        <div className="feature-related">
+          {SLUGS.map((slug) => (
+            <Link key={slug} className="ring tile-link" href={`/features/${slug}`}>
+              <span className="ring-card">
+                <span className="tile-name">{t(`items.${slug}.name`)}</span>
+                <span className="tile-title">{t(`items.${slug}.title`)}</span>
+                <span className="tile-cost">{slug === "grid" && gridCost ? gridCost : slug === "credits" ? t("items.credits.cost", { price: from }) : t(`items.${slug}.cost`, featureCost(slug))}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

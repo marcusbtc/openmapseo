@@ -272,6 +272,17 @@
       "title": "{count} ferramentas e quanto cada uma custa",
       "lede": "As leituras pagas começam em {from, plural, one {# crédito} other {# créditos}}. Algumas ferramentas não gastam nenhum."
     },
+    "featurePage": {
+      "docs": "Ler a documentação",
+      "cardsTitle": "Como funciona",
+      "cardsAccent": "O que você recebe e o que saber",
+      "get": "O que você recebe",
+      "know": "Bom saber",
+      "cost": "Quanto custa",
+      "relatedTitle": "Funções relacionadas",
+      "allFeatures": "Todas as funções",
+      "open": "Abrir"
+    },
     "columns": {
       "product": "Produto",
       "account": "Conta",
@@ -575,7 +586,8 @@
       "tagline": "Veja onde o seu Perfil da Empresa no Google aparece, em volta de cada local."
     },
     "home": {
-      "title": "Seja encontrado no mapa, rua por rua",
+      "titleLead": "Seja encontrado no mapa,",
+      "titleAccent": "rua por rua",
       "lede": "Veja a sua posição no Google em volta de cada local. Responda avaliações e planeje posts de todos os perfis que você conectar.",
       "cta": "Comece com um perfil",
       "seeDemo": "Ver a demo",

@@ -8,7 +8,7 @@ import pt from "../../../messages/pt-BR.json";
 
 const HERO = ["title", "lede"] as const;
 
-const HOME_HERO = ["title", "lede", "cta", "seeDemo"] as const;
+const HOME_HERO = ["titleLead", "titleAccent", "lede", "cta", "seeDemo"] as const;
 
 function texts(value: unknown): string[] {
   if (typeof value === "string") return [value];
@@ -70,12 +70,13 @@ describe("landing", () => {
     }
   });
 
-  it("the landing page builds the hero with the photo, the plans and the page links", () => {
+  it("the landing page builds the hero with the dot field, the product panel, the plans and the page links", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /\/site\/hero-cidade\.jpg/);
+    assert.match(landing, /<DotPair /);
+    assert.match(landing, /className="home-panel"/);
     assert.match(landing, /<Plans \/>/);
     for (const route of ["/demo", "/features", "/signup", "/pricing"]) {
-      assert.match(landing, new RegExp(`href="${route}"`), route);
+      assert.match(landing, new RegExp(`[hH]ref="${route}"`), route);
     }
     assert.doesNotMatch(landing, /US\$ \d/);
   });
@@ -98,7 +99,7 @@ describe("landing", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
     assert.doesNotMatch(landing, /github\.com/);
     assert.match(landing, /const repo = publicRepoUrl\(\);/);
-    assert.match(landing, /\{repo \? \(\n\s+<section className="home-open-source"/);
+    assert.match(landing, /\{repo \? \(\n\s+<section className="home-open-source[ "]/);
     assert.match(landing, /item === 6 && !repo/);
     const docs = readFileSync(new URL("./doc-body.ts", import.meta.url), "utf8");
     assert.match(docs, /repo \? t\("self-host\.body", \{ repo \}\) : t\("self-host\.bodySoon"\)/);

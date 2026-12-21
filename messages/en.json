@@ -272,6 +272,17 @@
       "title": "{count} tools and what each one costs",
       "lede": "Paid runs start at {from, plural, one {# credit} other {# credits}}. Some tools cost none."
     },
+    "featurePage": {
+      "docs": "Read the docs",
+      "cardsTitle": "How it works",
+      "cardsAccent": "What you get and what to know",
+      "get": "What you get",
+      "know": "Good to know",
+      "cost": "What it costs",
+      "relatedTitle": "Related features",
+      "allFeatures": "All features",
+      "open": "Open"
+    },
     "columns": {
       "product": "Product",
       "account": "Account",
@@ -575,7 +586,8 @@
       "tagline": "See where your Google Business Profile stands, around every location."
     },
     "home": {
-      "title": "Be found on the map, street by street",
+      "titleLead": "Be found on the map,",
+      "titleAccent": "street by street",
       "lede": "See your Google rank around every location. Reply to reviews and plan posts for every profile you connect.",
       "cta": "Start with one profile",
       "seeDemo": "See the demo",

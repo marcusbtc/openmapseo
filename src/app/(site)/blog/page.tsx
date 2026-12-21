@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/features/site/local-link";
+import { DotPair } from "@/features/site/dot-field";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { localizedCanonical, languagesOf, POST_UPDATED_AT, POSTS, pageOpenGraph } from "@/features/site/public";
@@ -21,20 +22,25 @@ export default async function BlogPage() {
   const format = new Intl.DateTimeFormat(await getLocale(), { dateStyle: "medium", timeZone: "UTC" });
   return (
     <>
-      <div className="page-top">
-        <h1 className="h1">{t("title")}</h1>
-        <p className="p">{t("lede")}</p>
-      </div>
-      <div className="g3">
-        {POSTS.map((slug) => (
-          <Link key={slug} className="tile" href={`/blog/${slug}`}>
-            <span className="k">{t("updated", { date: format.format(new Date(POST_UPDATED_AT[slug])) })}</span>
-            <span className="h3">{t(`posts.${slug}.title`)}</span>
-            <span className="s">{t(`posts.${slug}.lede`)}</span>
-            <span>{t("read")}</span>
-          </Link>
-        ))}
-      </div>
+      <section className="page-hero band band-first">
+        <DotPair seed={31} />
+        <h1>{t("title")}</h1>
+        <p className="page-hero-lede">{t("lede")}</p>
+      </section>
+      <section className="band">
+        <div className="feature-related">
+          {POSTS.map((slug) => (
+            <Link key={slug} className="ring tile-link" href={`/blog/${slug}`}>
+              <span className="ring-card">
+                <span className="tile-name">{t("updated", { date: format.format(new Date(POST_UPDATED_AT[slug])) })}</span>
+                <span className="tile-title">{t(`posts.${slug}.title`)}</span>
+                <span className="tile-cost">{t(`posts.${slug}.lede`)}</span>
+                <span className="tile-more">{t("read")}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

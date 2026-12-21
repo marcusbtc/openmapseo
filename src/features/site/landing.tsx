@@ -1,11 +1,12 @@
 import { ArrowRight, MousePointer2 } from "lucide-react";
-import Image from "next/image";
 import Link from "@/features/site/local-link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { PinBrand } from "@/demo/components/brand";
+import { DotPair } from "@/features/site/dot-field";
 import { Figure } from "@/features/site/figure";
+import { FinalCall } from "@/features/site/final-call";
 import { activeDiscount, discountDate } from "@/features/billing/discount";
 import { PROFILES_PER_POST } from "@/features/posts/limits";
 import { CLAIM_GRID_SIDE, healthPrice, sampleGridPrice } from "@/features/site/price-claims";
@@ -58,84 +59,100 @@ export async function Landing() {
   const paywall = isBillingOn() ? (await getTranslations("site.plans"))("paywall", { from: await entryPrice() }) : null;
   return (
     <div className="home">
-      <section className="home-hero" aria-labelledby="inicio-titulo">
-        <Image src="/site/hero-cidade.jpg" alt="" fill priority sizes="100vw" />
-        <div className="home-hero-veil" aria-hidden="true" />
+      <section className="home-hero band band-first" aria-labelledby="inicio-titulo">
+        <DotPair seed={11} />
         <div className="home-hero-text">
-          <h1 id="inicio-titulo">{t("title")}</h1>
+          {repo ? (
+            <Link className="hero-badge" href="/docs/self-host">
+              <span>{t("openBadge")}</span>
+              {t("openGuide")}
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          ) : null}
+          <h1 id="inicio-titulo">
+            {t("titleLead")} <span className="accent">{t("titleAccent")}</span>
+          </h1>
           <p className="home-hero-lede">{t("lede")}</p>
           <div className="home-actions">
-            <Link className="home-cta" href="/signup">
+            <Link className="btn-solid" href="/signup">
               {t("cta")}
-              <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link className="home-cta-sec" href="/demo">
+            <Link className="btn-line" href="/demo">
               {t("seeDemo")}
             </Link>
           </div>
         </div>
-        <figure className="home-panel" role="img" aria-label={t("panel.label")}>
-          <div className="home-panel-inner">
-            <div className="home-panel-side">
-              <span className="home-panel-brand">
-                <PinBrand id="painel" tamanho={18} />
-                Open Map SEO
-              </span>
-              <span className="home-panel-profiles">
-                <span>{t("panel.business")}</span>
-                <span>{t("panel.businessPlace")}</span>
-              </span>
-              {MENU.map((item, index) => (
-                <span key={item} className="home-panel-item" data-active={index === 0 ? "true" : "false"}>
-                  {t(`panel.${item}`)}
+        <div className="ring home-hero-demo">
+          <figure className="home-panel" role="img" aria-label={t("panel.label")}>
+            <div className="home-panel-inner">
+              <div className="home-panel-side">
+                <span className="home-panel-brand">
+                  <PinBrand id="painel" tamanho={18} />
+                  Open Map SEO
                 </span>
-              ))}
-            </div>
-            <div className="home-panel-content">
-              <div className="home-panel-greeting">
-                <div>
-                  <span>{t("panel.gridMeta", { points: stats.points })}</span>
-                  <span>{t("panel.gridKeyword")}</span>
-                </div>
-                <span className="home-panel-data">{t("panel.date")}</span>
+                <span className="home-panel-profiles">
+                  <span>{t("panel.business")}</span>
+                  <span>{t("panel.businessPlace")}</span>
+                </span>
+                {MENU.map((item, index) => (
+                  <span key={item} className="home-panel-item" data-active={index === 0 ? "true" : "false"}>
+                    {t(`panel.${item}`)}
+                  </span>
+                ))}
               </div>
-              <div className="home-panel-charts">
-                <div className="home-panel-box home-panel-map">
-                  <Pins voce={t("panel.you")} rotulo={t("panel.gridTitle")} />
+              <div className="home-panel-content">
+                <div className="home-panel-greeting">
+                  <div>
+                    <span>{t("panel.gridMeta", { points: stats.points })}</span>
+                    <span>{t("panel.gridKeyword")}</span>
+                  </div>
+                  <span className="home-panel-data">{t("panel.date")}</span>
                 </div>
-                <div className="home-panel-kpis">
-                  <Kpi rotulo={t("panel.rank")} valor={number(stats.average, 1)} nota={t("panel.rankNote", { points: stats.points })} />
-                  <Kpi rotulo={t("panel.top3")} valor={t("panel.top3Value", { n: stats.inTop3, total: stats.points })} nota={t("panel.top3Note", { percent: top3Percent(stats.inTop3, stats.points) })} />
-                  <Kpi rotulo={t("panel.health")} valor={t("panel.healthValue", { score: SAMPLE_HEALTH_SCORE })} nota={t("panel.healthNote", { open: healthCount().open })} />
+                <div className="home-panel-charts">
+                  <div className="home-panel-box home-panel-map">
+                    <Pins voce={t("panel.you")} rotulo={t("panel.gridTitle")} />
+                  </div>
+                  <div className="home-panel-kpis">
+                    <Kpi rotulo={t("panel.rank")} valor={number(stats.average, 1)} nota={t("panel.rankNote", { points: stats.points })} />
+                    <Kpi rotulo={t("panel.top3")} valor={t("panel.top3Value", { n: stats.inTop3, total: stats.points })} nota={t("panel.top3Note", { percent: top3Percent(stats.inTop3, stats.points) })} />
+                    <Kpi rotulo={t("panel.health")} valor={t("panel.healthValue", { score: SAMPLE_HEALTH_SCORE })} nota={t("panel.healthNote", { open: healthCount().open })} />
+                  </div>
                 </div>
               </div>
             </div>
+          </figure>
+        </div>
+      </section>
+
+      <section className="home-with band" aria-labelledby="home-with-title">
+        <h2 id="home-with-title" className="band-kicker">
+          {t("worksWith")}
+        </h2>
+        <ul>
+          {WORKS.map((item) => (
+            <li key={item}>{t(`works.${item}`)}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="home-phrase band" aria-labelledby="home-phrase-title">
+        <div className="band-head">
+          <h2 id="home-phrase-title">
+            {t("statement")} <span className="accent">{t("statementQuiet")}</span>
+          </h2>
+        </div>
+        <div className="band-body">
+          <p className="band-kicker">{t("videoTitle")}</p>
+          <div className="ring">
+            <SiteVideo id="demo" />
           </div>
-        </figure>
+        </div>
       </section>
 
-      <ul className="home-with" aria-label={t("worksWith")}>
-        <li>{t("worksWith")}</li>
-        {WORKS.map((item) => (
-          <li key={item}>{t(`works.${item}`)}</li>
-        ))}
-      </ul>
-
-      <section className="home-phrase">
-        <p>
-          {t("statement")} <span>{t("statementQuiet")}</span>
-        </p>
-      </section>
-
-      <section className="home-video" aria-labelledby="home-video-title">
-        <h2 id="home-video-title">{t("videoTitle")}</h2>
-        <SiteVideo id="demo" />
-      </section>
-
-      <section className="home-section" aria-labelledby="inicio-funcoes">
-        <div className="home-section-top">
+      <section className="home-section band" aria-labelledby="inicio-funcoes">
+        <div className="band-head band-head-row">
           <h2 id="inicio-funcoes">{t("featuresTitle")}</h2>
-          <Link className="home-link" href="/features">
+          <Link className="btn-line" href="/features">
             {t("seeFeatures")}
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
@@ -281,25 +298,29 @@ export async function Landing() {
         </div>
       </section>
 
-      <section className="home-steps-section" aria-labelledby="inicio-passos">
-        <h2 id="inicio-passos">{t("howTitle")}</h2>
+      <section className="home-steps-section band" aria-labelledby="inicio-passos">
+        <div className="band-head">
+          <h2 id="inicio-passos">{t("howTitle")}</h2>
+        </div>
         <ol className="home-steps">
           {([1, 2, 3] as const).map((step) => (
-            <li key={step}>
-              <span className="home-step-n" aria-hidden="true">
-                {step}
+            <li key={step} className="ring">
+              <span className="ring-card">
+                <span className="home-step-n" aria-hidden="true">
+                  {String(step).padStart(2, "0")}
+                </span>
+                <span className="home-step-title">{t(`step${step}Title`)}</span>
+                <span className="home-step-text">{t(`step${step}`)}</span>
               </span>
-              <span className="home-step-title">{t(`step${step}Title`)}</span>
-              <span className="home-step-text">{t(`step${step}`)}</span>
             </li>
           ))}
         </ol>
       </section>
 
       {repo ? (
-        <section className="home-open-source" aria-labelledby="home-open-source-title">
+        <section className="home-open-source band" aria-labelledby="home-open-source-title">
           <div className="home-open-source-text">
-            <span className="home-open-source-badge">{t("openBadge")}</span>
+            <span className="band-kicker">{t("openBadge")}</span>
             <h2 id="home-open-source-title">{t("openTitle")}</h2>
             <p>{t("openLede")}</p>
             <ul>
@@ -307,33 +328,42 @@ export async function Landing() {
                 <li key={key}>{t(key)}</li>
               ))}
             </ul>
-            <div className="home-open-source-actions">
-              <a className="home-cta" href={repo}>
+            <div className="home-actions home-actions-start">
+              <a className="btn-solid" href={repo}>
                 {t("openCode")}
-                <ArrowRight size={16} aria-hidden="true" />
               </a>
-              <Link className="home-open-source-guide" href="/docs/self-host">
+              <Link className="btn-line" href="/docs/self-host">
                 {t("openGuide")}
               </Link>
             </div>
           </div>
-          <pre className="home-open-source-terminal" aria-label={t("openTerminal")}>
-            <code>
-              {selfHostCommands(repo).map((command) => (
-                <span key={command}>
-                  <span aria-hidden="true">$ </span>
-                  {command}
-                  {"\n"}
-                </span>
-              ))}
-            </code>
-          </pre>
+          <div className="code-window">
+            <div className="code-window-bar" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span>terminal</span>
+            </div>
+            <pre className="home-open-source-terminal" aria-label={t("openTerminal")}>
+              <code>
+                {selfHostCommands(repo).map((command) => (
+                  <span key={command}>
+                    <span aria-hidden="true">$ </span>
+                    {command}
+                    {"\n"}
+                  </span>
+                ))}
+              </code>
+            </pre>
+          </div>
         </section>
       ) : null}
 
-      <Plans />
+      <div className="band">
+        <Plans />
+      </div>
 
-      <section className="home-faq" aria-labelledby="inicio-faq">
+      <section className="home-faq band" aria-labelledby="inicio-faq">
         <h2 id="inicio-faq">{t("faqTitle")}</h2>
         <div>
           {([1, 2, 3, 4, 5, 6] as const).map((item) => (
@@ -356,19 +386,7 @@ export async function Landing() {
         </div>
       </section>
 
-      <section className="home-final" aria-labelledby="inicio-final">
-        <h2 id="inicio-final">{t("finalTitle")}</h2>
-        {paywall ? <p className="home-final-note">{paywall}</p> : null}
-        <div className="home-actions">
-          <Link className="home-cta" href="/signup">
-            {t("cta")}
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          <Link className="home-cta-sec" href="/pricing">
-            {t("seePricing")}
-          </Link>
-        </div>
-      </section>
+      <FinalCall title={t("finalTitle")} note={paywall} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
     </div>
   );
 }
