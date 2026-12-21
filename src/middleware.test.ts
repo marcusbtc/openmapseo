@@ -39,7 +39,15 @@ describe("middleware routing to the public site", () => {
 
   it("leaves pages the site does not serve yet to the Next routes", () => {
     withSitePort("4321", () => {
-      for (const path of ["/pricing", "/pt/features/grid", "/app", "/login"]) assert.equal(visit(path).headers.get(FORWARDED), null, path);
+      for (const path of ["/demo", "/pt/demo", "/app", "/login"]) assert.equal(visit(path).headers.get(FORWARDED), null, path);
+    });
+  });
+
+  it("serves pricing from the site to signed-out visitors and from Next to signed-in ones", () => {
+    withSitePort("4321", () => {
+      assert.equal(visit("/pricing").headers.get(FORWARDED), "/pricing");
+      assert.equal(visit("/pricing", { cookie: "openmapseo.session_token=abc" }).headers.get(FORWARDED), null);
+      assert.equal(visit("/pt/features/grid", { cookie: "openmapseo.session_token=abc" }).headers.get(FORWARDED), "/pt/features/grid");
     });
   });
 
@@ -51,7 +59,7 @@ describe("middleware routing to the public site", () => {
 
   it("ignores a mark the visitor sends", () => {
     withSitePort("4321", () => {
-      assert.equal(visit("/pricing", { [SITE_HEADER]: "/" }).headers.get(FORWARDED), null);
+      assert.equal(visit("/demo", { [SITE_HEADER]: "/" }).headers.get(FORWARDED), null);
       assert.equal(visit("/site-page", { [SITE_HEADER]: "/" }).headers.get(FORWARDED), null);
     });
   });
