@@ -48,7 +48,6 @@ export const GLOSSARY = {
   googleRankings: { app: "app.nav.rankings", prices: ["organic"] },
   extension: { app: "app.telas.account.extension", page: "extension" },
   apiAndMcp: { app: "app.telas.connections.tabApi", page: "mcp" },
-  whatsapp: { app: "app.telas.integrations.whatsapp.name", page: "whatsapp" },
   credits: { app: "app.credits.colCredits", page: "credits" },
   madeWith: {
     app: "app.marca.poweredBy",

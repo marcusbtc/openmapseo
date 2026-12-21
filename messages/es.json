@@ -183,7 +183,7 @@
       "rows": {
         "segunda": {
           "title": "Lunes",
-          "text": "Horno nuevo. Aprobado. Abre WhatsApp."
+          "text": "Horno nuevo. Aprobado. Programado en Google."
         },
         "quarta": {
           "title": "Miércoles",
@@ -331,7 +331,7 @@
       "reviews": {
         "title": "Responde después de aprobar el borrador",
         "lede": "Las reseñas llegan de Google cada 6 horas, o cuando las traes. Filtras la lista y pides un borrador. Después lo apruebas o lo rechazas.",
-        "benefit": "La respuesta aprobada va a Google cuando pulsas publicar, o se abre en WhatsApp. Nada sale solo. Los temas de las reseñas las ordenan por asunto, como atención, precio y espera, y las comparan con hasta 3 competidores.",
+        "benefit": "La respuesta aprobada va a Google cuando pulsas publicar. Nada sale solo. Los temas de las reseñas las ordenan por asunto, como atención, precio y espera, y las comparan con hasta 3 competidores.",
         "name": "Reseñas"
       },
       "grid": {
@@ -352,12 +352,6 @@
         "lede": "Vincula Chrome con un código de Mi cuenta. El popup muestra la cuenta y los créditos.",
         "benefit": "La página se queda en tu navegador. La descarga se abre en Mi cuenta después de tu primera compra de créditos, y cargas la extensión a mano. No está en Chrome Web Store.",
         "name": "Extensión"
-      },
-      "whatsapp": {
-        "title": "Abre el borrador aprobado en WhatsApp",
-        "lede": "Después de aprobar una publicación o una respuesta, la abres en el teléfono",
-        "benefit": "El mensaje sale de tu WhatsApp. No se publica en Google solo.",
-        "name": "WhatsApp"
       },
       "credits": {
         "title": "Compra créditos antes de correr una lectura",
@@ -402,9 +396,9 @@
       "alerts": {
         "name": "Alertas del perfil",
         "title": "Recibe una alerta cuando el perfil cambie",
-        "lede": "Las alertas aparecen en la app cuando un perfil recibe una reseña negativa, alguien lo modifica, baja en la cuadrícula o Google lo suspende. También van a Slack, Discord o una dirección de webhook que agregues, y por correo o WhatsApp cuando esos canales están configurados",
+        "lede": "Las alertas aparecen en la app cuando un perfil recibe una reseña negativa, alguien lo modifica, baja en la cuadrícula o Google lo suspende. También van a Slack, Discord o una dirección de webhook que agregues, y por correo cuando el envío de correos está configurado",
         "benefit": "Eliges qué alertas quedan activas, quién las recibe, la nota que cuenta como negativa y el tamaño de la caída de posición.",
-        "note": "Las alertas necesitan el Perfil de Empresa de Google conectado. La instalación estándar revisa cada 2 horas. El correo necesita el envío de correos configurado en el servidor, y WhatsApp necesita un servidor de WhatsApp configurado en Ajustes. Slack, Discord y los webhooks solo necesitan la dirección, y cada uno recibe los eventos que elijas."
+        "note": "Las alertas necesitan el Perfil de Empresa de Google conectado. La instalación estándar revisa cada 2 horas. El correo necesita el envío de correos configurado en el servidor. Slack, Discord y los webhooks solo necesitan la dirección, y cada uno recibe los eventos que elijas."
       },
       "campaigns": {
         "name": "Campañas",
@@ -432,7 +426,7 @@
         "title": "Escribe publicaciones con IA y publícalas el día que elijas",
         "lede": "Dale a la IA un tema corto y escribe un borrador de publicación a partir del perfil del negocio. También puede llenar el mes: hasta {month} borradores para las próximas semanas, en los días de la semana que elijas.",
         "benefit": "Los borradores siguen siendo borradores hasta que los apruebas y programas. El día programado la publicación va a Google mientras el perfil siga conectado, y una publicación puede ir a hasta {profiles} perfiles. Si Google falla, la app lo intenta {attempts} veces y luego envía una alerta.",
-        "note": "Programar en Google necesita el Perfil de Empresa de Google conectado. El calendario muestra el mes, la semana o un día. Una publicación puede llevar una foto que subes, una del perfil de Google o una imagen que la IA crea a partir de la publicación. También puedes enviar el texto de una publicación a WhatsApp."
+        "note": "Programar en Google necesita el Perfil de Empresa de Google conectado. El calendario muestra el mes, la semana o un día. Una publicación puede llevar una foto que subes, una del perfil de Google o una imagen que la IA crea a partir de la publicación."
       },
       "ai-visibility": {
         "name": "Visibilidad en IA",
@@ -508,11 +502,6 @@
         "title": "Empareja la extensión",
         "lede": "El popup muestra la cuenta y los créditos. Cargas la extensión a mano.",
         "body": "El popup muestra la cuenta vinculada y su saldo. El HTML de la página se queda en el navegador. El servidor manda los datos.\n\nLa extensión no está en Chrome Web Store. Después de tu primera compra de créditos, Mi cuenta muestra la descarga y un código de vinculación que dura siete días. Descomprime el archivo, abre chrome://extensions, activa el Modo de desarrollador y carga la carpeta. Después pega el código en la extensión.\n\nEn una lista de resultados de Google Maps, Exportar lista desplaza la lista hasta el número que elijas (60 por defecto, como máximo 120) y lee cada negocio en tu navegador: nombre, calificación, reseñas, categoría, dirección, teléfono, sitio web, enlace de Maps, CID y Place ID. Descargar CSV guarda el archivo. Enviar a Leads guarda la lista en Búsqueda de leads con el origen Lista de Maps (extensión), gratis."
-      },
-      "whatsapp": {
-        "title": "Abre un borrador en WhatsApp",
-        "lede": "Apruebas el texto primero. Después la app abre WhatsApp con ese texto.",
-        "body": "Aprueba la publicación o la respuesta de la reseña primero. La app arma un enlace wa.me con el texto que aprobaste.\n\nEnvías ese mensaje desde tu propio WhatsApp. No se publica en Google solo.\n\nLos borradores no pasan por un servidor de WhatsApp. El enlace es el paso. Las alertas de la ficha son distintas: la app las envía por un servidor de WhatsApp configurado en Ajustes."
       },
       "mcp": {
         "title": "Conecta el MCP de la cuenta",
@@ -829,7 +818,7 @@
         "bDetail": "El teléfono cambió",
         "c": "Caída de posición",
         "cDetail": "pan francés salió del top 3",
-        "sent": "mostrada en la app y enviada por WhatsApp"
+        "sent": "mostrada en la app y enviada por correo"
       },
       "campaigns": {
         "window": "Campañas",
@@ -930,7 +919,7 @@
       "approve-the-reply": {
         "title": "Aprueba la respuesta antes de que salga",
         "lede": "Un borrador sigue siendo borrador hasta que lo apruebas",
-        "body": "Filtra las reseñas por estrellas y por si ya respondiste. El borrador espera.\n\n## Tú lo envías\n\nDespués de aprobar el texto, puedes abrirlo en WhatsApp. El mensaje sale de tu teléfono. No se publica en Google solo.\n\nAnalizar 100 reseñas cuesta {batch, plural, one {# crédito} other {# créditos}}. El botón muestra ese número antes de la corrida."
+        "body": "Filtra las reseñas por estrellas y por si ya respondiste. El borrador espera.\n\n## Tú lo publicas\n\nDespués de aprobar el texto, pulsas publicar y la respuesta va a Google. Nada sale antes de eso.\n\nAnalizar 100 reseñas cuesta {batch, plural, one {# crédito} other {# créditos}}. El botón muestra ese número antes de la corrida."
       }
     },
     "updated": "Actualizado el {date}",
