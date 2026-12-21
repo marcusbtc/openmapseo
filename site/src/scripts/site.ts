@@ -1,7 +1,12 @@
 import { isLocale, localeCookie } from "@/platform/i18n/locale";
 
+import { finePointer } from "./motion";
+
 const SCROLLED_AFTER = 12;
 const FOCUS_LANGUAGE = "openmapseo-focar-idioma";
+const HOVER_OPEN_MS = 80;
+const HOVER_CLOSE_MS = 160;
+const desktop = matchMedia("(min-width: 901px)");
 
 function trackScroll() {
   const root = document.documentElement;
@@ -37,18 +42,90 @@ function menu() {
   const panel = document.getElementById("menu-vitrine");
   if (!button || !panel) return;
   const label = button.querySelector<HTMLElement>(".sr");
-  const icons = { closed: button.querySelector<HTMLElement>('[data-menu-icon="closed"]'), open: button.querySelector<HTMLElement>('[data-menu-icon="open"]') };
   const set = (open: boolean) => {
     button.setAttribute("aria-expanded", String(open));
     panel.dataset.open = String(open);
-    if (icons.closed) icons.closed.style.display = open ? "none" : "contents";
-    if (icons.open) icons.open.style.display = open ? "contents" : "none";
     if (label) label.textContent = (open ? label.dataset.closeLabel : label.dataset.openLabel) ?? "";
   };
   button.addEventListener("click", () => set(panel.dataset.open !== "true"));
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && panel.dataset.open === "true") set(false);
   });
+}
+
+function navMenus() {
+  for (const box of document.querySelectorAll<HTMLElement>("[data-nav-menu]")) {
+    const trigger = box.querySelector<HTMLButtonElement>(".nav-trigger");
+    const panel = box.querySelector<HTMLElement>(".mega");
+    if (!trigger || !panel) continue;
+    let timer = 0;
+    const set = (open: boolean) => {
+      clearTimeout(timer);
+      panel.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+    };
+    const later = (open: boolean, ms: number) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => set(open), ms);
+    };
+    trigger.addEventListener("click", () => set(trigger.getAttribute("aria-expanded") !== "true"));
+    box.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse" && finePointer() && desktop.matches) later(true, HOVER_OPEN_MS);
+    });
+    box.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse" && finePointer() && desktop.matches) later(false, HOVER_CLOSE_MS);
+    });
+    box.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || panel.hidden) return;
+      set(false);
+      trigger.focus();
+    });
+    box.addEventListener("focusout", (event) => {
+      if (desktop.matches && !box.contains(event.relatedTarget as Node | null)) set(false);
+    });
+    document.addEventListener("mousedown", (event) => {
+      if (!panel.hidden && !box.contains(event.target as Node)) set(false);
+    });
+  }
+}
+
+function glide() {
+  const nav = document.querySelector<HTMLElement>("[data-glide]");
+  if (!nav || !finePointer()) return;
+  nav.addEventListener("pointerover", (event) => {
+    const item = (event.target as Element).closest<HTMLElement>(":scope > a, .nav-trigger");
+    if (!item || !desktop.matches) return;
+    const box = nav.getBoundingClientRect();
+    const target = item.getBoundingClientRect();
+    nav.style.setProperty("--glide-x", `${target.left - box.left}px`);
+    nav.style.setProperty("--glide-w", `${target.width}px`);
+    nav.dataset.glideOn = "true";
+  });
+  nav.addEventListener("pointerleave", () => delete nav.dataset.glideOn);
+}
+
+function spotlight() {
+  if (!finePointer()) return;
+  for (const ring of document.querySelectorAll<HTMLElement>("[data-spotlight]")) {
+    ring.addEventListener("pointermove", (event) => {
+      const box = ring.getBoundingClientRect();
+      ring.style.setProperty("--spot-x", `${event.clientX - box.left}px`);
+      ring.style.setProperty("--spot-y", `${event.clientY - box.top}px`);
+      ring.dataset.spot = "on";
+    });
+    ring.addEventListener("pointerleave", () => delete ring.dataset.spot);
+  }
+}
+
+function lazyWatermark() {
+  const canvas = document.querySelector<HTMLCanvasElement>("canvas[data-watermark]");
+  if (!canvas) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    void import("./watermark").then(({ watermark }) => watermark(canvas));
+  }, { rootMargin: "400px 0px" });
+  observer.observe(canvas);
 }
 
 function languages() {
@@ -111,4 +188,8 @@ function languages() {
 trackScroll();
 revealBands();
 menu();
+navMenus();
+glide();
+spotlight();
 languages();
+lazyWatermark();

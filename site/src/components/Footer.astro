@@ -15,7 +15,7 @@ const local = (href: string) => localizedPath(href, locale);
 const source = sourceCodeUrl();
 ---
 
-<footer class="footer-site">
+<footer class="footer-site footer-dark">
   <div class="footer-brand">
     <a class="brand" href={local("/")}><Fragment set:html={staticMarkup(PinBrand, { id: "rodape", tamanho: 24 })} />Open Map SEO</a>
     <p class="s">{t("chrome.tagline")}</p>
@@ -48,4 +48,5 @@ const source = sourceCodeUrl();
       {source ? <a href={source}>{t("legal.links.source")}</a> : null}
     </nav>
   </div>
+  <canvas class="footer-mark" data-watermark="Open Map SEO" aria-hidden="true"></canvas>
 </footer>
