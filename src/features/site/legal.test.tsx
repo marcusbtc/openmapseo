@@ -13,7 +13,7 @@ import { createTranslator, type Messages } from "next-intl";
 
 import { CHOSEN_PACK_COOKIE, CHOSEN_PACK_SECONDS } from "@/features/paywall/chosen-pack";
 
-import { emailLink, privacyContact, publicRepoUrl, REFUND_DAYS, sourceCodeUrl } from "./legal";
+import { emailLink, privacyContact, PROJECT_REPO_URL, publicRepoUrl, REFUND_DAYS, sourceCodeUrl } from "./legal";
 import { ProtectedEmail } from "./protected-email";
 
 function com(name: string, value: string | undefined, body: () => void) {
@@ -29,10 +29,11 @@ function com(name: string, value: string | undefined, body: () => void) {
 }
 
 describe("legal pages", () => {
-  it("only shows the source code link with https", () => {
-    com("SOURCE_CODE_URL", undefined, () => assert.equal(sourceCodeUrl(), null));
-    com("SOURCE_CODE_URL", "javascript:alert(1)", () => assert.equal(sourceCodeUrl(), null));
+  it("links the source code with https and falls back to the public repository", () => {
+    com("SOURCE_CODE_URL", undefined, () => assert.equal(sourceCodeUrl(), PROJECT_REPO_URL));
+    com("SOURCE_CODE_URL", "javascript:alert(1)", () => assert.equal(sourceCodeUrl(), PROJECT_REPO_URL));
     com("SOURCE_CODE_URL", " https://github.com/dono/repo ", () => assert.equal(sourceCodeUrl(), "https://github.com/dono/repo"));
+    com("PUBLIC_REPO_URL", "https://example.com/fork", () => com("SOURCE_CODE_URL", undefined, () => assert.equal(sourceCodeUrl(), "https://example.com/fork")));
   });
 
   it("only accepts a valid contact email", () => {
@@ -40,11 +41,12 @@ describe("legal pages", () => {
     com("PRIVACY_EMAIL", "dpo@example.com", () => assert.equal(privacyContact(), "dpo@example.com"));
   });
 
-  it("reads the public repository only as an https address", () => {
-    com("PUBLIC_REPO_URL", undefined, () => assert.equal(publicRepoUrl(), null));
-    com("PUBLIC_REPO_URL", "", () => assert.equal(publicRepoUrl(), null));
-    com("PUBLIC_REPO_URL", "http://example.com/repo", () => assert.equal(publicRepoUrl(), null));
-    com("PUBLIC_REPO_URL", "https://example.com/a\"b", () => assert.equal(publicRepoUrl(), null));
+  it("reads a public repository override only as an https address, else the project repository", () => {
+    assert.equal(PROJECT_REPO_URL, "https://github.com/marcusbtc/openmapseo");
+    com("PUBLIC_REPO_URL", undefined, () => assert.equal(publicRepoUrl(), PROJECT_REPO_URL));
+    com("PUBLIC_REPO_URL", "", () => assert.equal(publicRepoUrl(), PROJECT_REPO_URL));
+    com("PUBLIC_REPO_URL", "http://example.com/repo", () => assert.equal(publicRepoUrl(), PROJECT_REPO_URL));
+    com("PUBLIC_REPO_URL", "https://example.com/a\"b", () => assert.equal(publicRepoUrl(), PROJECT_REPO_URL));
     com("PUBLIC_REPO_URL", " https://example.com/owner/repo/ ", () => assert.equal(publicRepoUrl(), "https://example.com/owner/repo"));
   });
 
