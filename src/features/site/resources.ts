@@ -46,6 +46,12 @@ export const FIGURE_SLUGS = [
 
 export type FigureSlug = (typeof FIGURE_SLUGS)[number];
 
+const GRID_FIGURE_SLUGS: ReadonlySet<FeatureSlug> = new Set(["grid", "categories", "pre-analysis", "keywords"]);
+
+export function hasGridFigure(slug: FeatureSlug): boolean {
+  return GRID_FIGURE_SLUGS.has(slug);
+}
+
 export function hasFigure(slug: FeatureSlug): slug is FigureSlug {
   return (FIGURE_SLUGS as readonly string[]).includes(slug);
 }

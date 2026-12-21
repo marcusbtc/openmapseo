@@ -17,9 +17,7 @@ import { FeatureTabs, type FeatureTab } from "@/features/site/feature-tabs";
 import { isBillingOn } from "@/features/billing/mode";
 
 import { localizedCanonical, languagesOf, pageOpenGraph } from "@/features/site/public";
-import { eSlug, featureFacts, hasFigure, related, SLUGS, type FeatureSlug } from "@/features/site/resources";
-
-const COM_GRADE: ReadonlySet<FeatureSlug> = new Set(["grid", "categories", "pre-analysis", "keywords"]);
+import { eSlug, featureFacts, hasFigure, hasGridFigure, related, SLUGS } from "@/features/site/resources";
 
 type Params = { slug: string };
 
@@ -54,12 +52,13 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
   const video = featureVideo(slug);
   const stats = sampleGridStats();
   const page = await getTranslations("site.featurePage");
+  const figures = await getTranslations("site.figures");
   const note = t.has("note") ? t("note", values) : null;
   const cards = [
     { key: "get", text: t("benefit", values) },
     note ? { key: "know", text: note } : null,
   ].filter((card): card is { key: string; text: string } => card !== null);
-  const sample = COM_GRADE.has(slug) ? (
+  const sample = hasGridFigure(slug) ? (
     <>
       <pre className="code">{`$ ${ceu("exemploComando")}\n${ceu("exemploBloco", { points: stats.points, average: stats.average.toLocaleString(locale), health: SAMPLE_HEALTH_SCORE })}`}</pre>
       <p className="s">{ceu("exemploNota")}</p>
@@ -102,16 +101,16 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
           </Link>
         </div>
       </section>
-      {COM_GRADE.has(slug) || hasFigure(slug) ? (
+      {hasGridFigure(slug) || hasFigure(slug) ? (
         <div className="ring feature-demo">
           <div className="feature-demo-pane">
             <p className="feature-demo-label">{t("name")}</p>
-            {COM_GRADE.has(slug) ? (
+            {hasGridFigure(slug) ? (
               <div className="map">
                 <Pins grade={sampleGridRanks(SAMPLE_GRID_DATA)} voce={home("panel.you")} rotulo={home("panel.gridTitle")} />
               </div>
             ) : hasFigure(slug) ? (
-              <FeatureFigure slug={slug} />
+              <FeatureFigure slug={slug} t={(key, values) => figures(`${slug}.${key}`, values)} />
             ) : null}
           </div>
           <div className="feature-demo-pane feature-demo-side">
