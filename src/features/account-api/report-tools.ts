@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { readPreferences } from "@/features/alerts/rules";
+import { readPreferences } from "@/features/alerts/preferences";
 import { alertsSummary, listAlerts, markRead, readAccountPreferences, saveAccountPreferences } from "@/features/alerts/service";
 import { readKeyword } from "@/features/grid/model";
 import { REPORT_LANGUAGES } from "@/features/reports/monthly";
