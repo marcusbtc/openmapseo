@@ -1,7 +1,12 @@
 import { splitLanguage } from "@/features/site/locale-route";
+import { SLUGS } from "@/features/site/resources";
 import { SITE_HEADER } from "@/features/site/site-rewrite";
 
-export const SITE_PAGES = ["/"] as const;
+export const SITE_PAGES = ["/", "/features", "/features/:feature", "/pricing"] as const;
+
+const PAGE_VALUES: Readonly<Record<string, readonly string[]>> = { feature: SLUGS };
+
+const NEXT_PAGES_WHEN_SIGNED_IN = ["/pricing"];
 
 const SITE_ASSET_PREFIX = "/_astro/";
 
@@ -20,10 +25,15 @@ function pageRoute(path: string): string {
   return splitLanguage(path)?.rest ?? path;
 }
 
+function named(name: string, value: string): boolean {
+  const allowed = PAGE_VALUES[name];
+  return value !== "" && (!allowed || allowed.includes(value));
+}
+
 function matches(pattern: string, route: string): boolean {
   const wanted = pattern.split("/");
   const given = route.split("/");
-  return wanted.length === given.length && wanted.every((part, index) => (part.startsWith(":") ? given[index] !== "" : part === given[index]));
+  return wanted.length === given.length && wanted.every((part, index) => (part.startsWith(":") ? named(part.slice(1), given[index]) : part === given[index]));
 }
 
 export function siteServes(path: string, pages: readonly string[] = SITE_PAGES): boolean {
@@ -36,8 +46,9 @@ export function isSiteHome(target: SiteTarget): boolean {
   return pageRoute(target.path) === "/";
 }
 
-export function markForSite(headers: Headers, path: string, search: string) {
+export function markForSite(headers: Headers, path: string, search: string, signedIn: boolean) {
   if (!siteOrigin() || !siteServes(path)) return;
+  if (signedIn && NEXT_PAGES_WHEN_SIGNED_IN.includes(pageRoute(path))) return;
   headers.set(SITE_HEADER, `${path}${search}`);
   for (const name of ROUTER_HEADERS) headers.delete(name);
 }

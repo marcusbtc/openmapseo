@@ -8,7 +8,7 @@ import { LEGACY_SESSION_COOKIE } from "@/features/access/cookies";
 import { SITE_HEADER } from "@/features/site/site-rewrite";
 import { markForSite } from "@/features/site/site-server";
 import { laxCookie } from "@/platform/auth/secure-cookies";
-import { SIGNED_IN_COOKIE, SIGNED_IN_SECONDS, signedInHint } from "@/platform/auth/session-cookie";
+import { SIGNED_IN_COOKIE, SIGNED_IN_SECONDS, hasSessionCookie, signedInHint } from "@/platform/auth/session-cookie";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -29,6 +29,7 @@ function route(request: NextRequest) {
   const cabecalhos = new Headers(request.headers);
   cabecalhos.delete(LANGUAGE_HEADER);
   cabecalhos.delete(SITE_HEADER);
+  const signedIn = hasSessionCookie((name) => request.cookies.has(name));
 
   const saved = savedLocale((name) => request.cookies.get(name)?.value);
   const legacy = legacyRedirect(path, isLocale(saved) ? saved : DEFAULT_LOCALE);
@@ -44,7 +45,7 @@ function route(request: NextRequest) {
     cabecalhos.set(LANGUAGE_HEADER, separated.locale);
     const url = request.nextUrl.clone();
     url.pathname = separated.rest;
-    markForSite(cabecalhos, path, request.nextUrl.search);
+    markForSite(cabecalhos, path, request.nextUrl.search, signedIn);
     const response = NextResponse.rewrite(url, { request: { headers: cabecalhos } });
     if (!isLocale(request.cookies.get(LOCALE_COOKIE)?.value)) {
       response.cookies.set(LOCALE_COOKIE, separated.locale, laxCookie(ONE_YEAR));
@@ -61,7 +62,7 @@ function route(request: NextRequest) {
     }
     cabecalhos.set(LANGUAGE_HEADER, DEFAULT_LOCALE);
   }
-  markForSite(cabecalhos, path, request.nextUrl.search);
+  markForSite(cabecalhos, path, request.nextUrl.search, signedIn);
   return rememberChosenPack(request, path, NextResponse.next({ request: { headers: cabecalhos } }));
 }
 

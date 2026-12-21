@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { SITE_HEADER } from "./site-rewrite";
+import { SLUGS } from "./resources";
 import { SITE_PAGES, isSiteHome, markForSite, siteOrigin, sitePage, siteServes, siteTarget } from "./site-server";
 
 const PAGES_DIR = fileURLToPath(new URL("../../../site/src/pages/", import.meta.url));
@@ -62,13 +63,18 @@ describe("site server", () => {
   });
 
   it("serves the listed pages in every language and its own assets, and nothing else", () => {
-    for (const path of ["/", "/pt", "/es", "/_astro/site.css"]) assert.equal(siteServes(path), true, path);
-    for (const path of ["/app", "/login", "/api/site", "/pricing", "/pt/pricing", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
+    for (const path of ["/", "/pt", "/es", "/_astro/site.css", "/features", "/pt/features", "/es/features/grid", "/pricing", "/pt/pricing"]) assert.equal(siteServes(path), true, path);
+    for (const path of ["/app", "/login", "/api/site", "/docs", "/pt/blog", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
+  });
+
+  it("serves every feature page and leaves an unknown feature to the app's not-found page", () => {
+    for (const slug of SLUGS) assert.equal(siteServes(`/features/${slug}`), true, slug);
+    for (const path of ["/features/nope", "/es/features/whatsapp", "/features/grid/extra", "/features/"]) assert.equal(siteServes(path), false, path);
   });
 
   it("matches one path segment for each named part of a listed page", () => {
     const pages = ["/", "/features", "/features/:slug"];
-    for (const path of ["/features", "/features/grid", "/pt/features/grid", "/es/features"]) assert.equal(siteServes(path, pages), true, path);
+    for (const path of ["/features", "/features/anything", "/pt/features/grid", "/es/features"]) assert.equal(siteServes(path, pages), true, path);
     for (const path of ["/features/grid/extra", "/features/", "/pricing"]) assert.equal(siteServes(path, pages), false, path);
   });
 
@@ -79,25 +85,40 @@ describe("site server", () => {
   it("marks a request for the site only when the site runs, and drops the app router headers", () => {
     const request = () => new Headers({ rsc: "1", "next-router-state-tree": "x", "next-router-prefetch": "1", accept: "text/html" });
     const marked = request();
-    withSitePort("4321", () => markForSite(marked, "/pt", "?ref=mail"));
+    withSitePort("4321", () => markForSite(marked, "/pt", "?ref=mail", false));
     assert.equal(marked.get(SITE_HEADER), "/pt?ref=mail");
     for (const name of ["rsc", "next-router-state-tree", "next-router-prefetch"]) assert.equal(marked.get(name), null, name);
     assert.equal(marked.get("accept"), "text/html");
 
     const app = request();
-    withSitePort("4321", () => markForSite(app, "/pricing", ""));
+    withSitePort("4321", () => markForSite(app, "/app", "", false));
     assert.equal(app.get(SITE_HEADER), null);
     assert.equal(app.get("rsc"), "1");
 
     const off = request();
-    withSitePort(undefined, () => markForSite(off, "/", ""));
+    withSitePort(undefined, () => markForSite(off, "/", "", false));
     assert.equal(off.get(SITE_HEADER), null);
+  });
+
+  it("leaves the pricing page to the app for a signed-in visitor, who sees the checkout there", () => {
+    const visitor = (path: string, signedIn: boolean) => {
+      const headers = new Headers();
+      withSitePort("4321", () => markForSite(headers, path, "", signedIn));
+      return headers.get(SITE_HEADER);
+    };
+    assert.equal(visitor("/pricing", false), "/pricing");
+    assert.equal(visitor("/es/pricing", false), "/es/pricing");
+    assert.equal(visitor("/pricing", true), null);
+    assert.equal(visitor("/pt/pricing", true), null);
+    assert.equal(visitor("/features/grid", true), "/features/grid");
+    assert.equal(visitor("/", true), "/");
   });
 
   it("reads the mark back only for a path the site serves on this host", () => {
     assert.deepEqual(siteTarget("/es?x=1"), { path: "/es", search: "?x=1" });
     assert.deepEqual(siteTarget("/_astro/a.css"), { path: "/_astro/a.css", search: "" });
-    for (const marker of [null, "", "//evil.example/", "https://evil.example/", "/app", "/pricing"]) assert.equal(siteTarget(marker), null, String(marker));
+    assert.deepEqual(siteTarget("/pt/features/grid"), { path: "/pt/features/grid", search: "" });
+    for (const marker of [null, "", "//evil.example/", "https://evil.example/", "/app", "/features/nope"]) assert.equal(siteTarget(marker), null, String(marker));
     assert.equal(isSiteHome({ path: "/pt", search: "" }), true);
     assert.equal(isSiteHome({ path: "/_astro/a.css", search: "" }), false);
   });
