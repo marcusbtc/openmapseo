@@ -113,6 +113,23 @@ describe("the Astro home page as served", { timeout: 120_000 }, () => {
     }
   });
 
+  it("shows the calls each client had before and after, with where the numbers come from", async () => {
+    const grouped = { en: "1,024", "pt-BR": "1.024", es: "1.024" };
+    for (const home of HOMES) {
+      const text = visibleText(section(await page(home.path, null), "home-results"));
+      const t = translator(home.locale, "site.home.results");
+      for (const [after, before, months] of [
+        ["984", "37", 5],
+        [grouped[home.locale], "100", 4],
+        ["380", "30", 3],
+      ]) {
+        assert.ok(text.includes(`${after} ${t("unit")} ${t("before", { count: before, months })}`), `${home.path} ${after}`);
+      }
+      assert.ok(text.includes(t("lede")), home.path);
+      assert.ok(text.endsWith(t("note")), home.path);
+    }
+  });
+
   it("lists the agents under the headline and points each icon at its setup", async () => {
     for (const home of HOMES) {
       const html = await page(home.path, null);

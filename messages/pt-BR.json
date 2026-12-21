@@ -593,6 +593,25 @@
         "maps": "Google Maps",
         "search": "Busca do Google"
       },
+      "results": {
+        "title": "Ligações que vieram do perfil no Google",
+        "lede": "Negócios locais cuidados com o Open Map SEO. Os números são ligações por mês, lidos no relatório de desempenho do próprio Google.",
+        "unit": "ligações por mês",
+        "before": "Eram {count} por mês, {months} meses antes.",
+        "gynecology": {
+          "name": "Clínica de ginecologia",
+          "work": "Perfil completo, posts semanais e respostas a avaliações escritas com assistentes de IA."
+        },
+        "sandwich": {
+          "name": "Sanduicheria tradicional",
+          "work": "Cardápio no perfil, fotos organizadas e posts de ofertas com links rastreados."
+        },
+        "clinic": {
+          "name": "Clínica médica",
+          "work": "Categorias corrigidas, serviços descritos e página local no site."
+        },
+        "note": "Os seus resultados dependem do seu negócio, da sua região e do que você faz com o perfil."
+      },
       "statement": "Uma busca no seu celular mostra um ponto.",
       "statementQuiet": "A grade mostra a área inteira.",
       "featuresTitle": "Ranking, avaliações e posts de todos os locais",
