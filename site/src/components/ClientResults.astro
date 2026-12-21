@@ -1,0 +1,41 @@
+---
+import { CLIENT_RESULTS, beforeShare } from "@/features/site/client-results";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import "../styles/results.css";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.home.results");
+const count = new Intl.NumberFormat(locale, { useGrouping: "always" });
+---
+
+<section class="home-results band" aria-labelledby="home-results-title">
+  <div class="band-head">
+    <h2 id="home-results-title">{t("title")}</h2>
+    <p class="band-sub">{t("lede")}</p>
+  </div>
+  <ul class="results">
+    {
+      CLIENT_RESULTS.map((result) => (
+        <li class="ring">
+          <div class="ring-card result">
+            <h3>{t(`${result.id}.name`)}</h3>
+            <p class="result-now">
+              <strong>{count.format(result.after)}</strong> {t("unit")}
+            </p>
+            <div class="result-bars" aria-hidden="true">
+              <span class="result-bar" style={`width:${beforeShare(result)}`} />
+              <span class="result-bar result-bar-now" />
+            </div>
+            <p class="result-before">{t("before", { count: count.format(result.before), months: result.months })}</p>
+            <p class="result-work">{t(`${result.id}.work`)}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="results-note">{t("note")}</p>
+</section>

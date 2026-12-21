@@ -593,6 +593,25 @@
         "maps": "Google Maps",
         "search": "Google Search"
       },
+      "results": {
+        "title": "Calls that came from the Google profile",
+        "lede": "Local businesses managed with Open Map SEO. The numbers are calls a month, read in Google's own performance report.",
+        "unit": "calls a month",
+        "before": "It was {count} a month, {months} months earlier.",
+        "gynecology": {
+          "name": "Gynecology clinic",
+          "work": "Profile completed, weekly posts and replies to reviews written with AI assistants."
+        },
+        "sandwich": {
+          "name": "Traditional sandwich shop",
+          "work": "Menu on the profile, photos organized and offer posts with tracked links."
+        },
+        "clinic": {
+          "name": "Medical clinic",
+          "work": "Categories corrected, services described and a local page on the website."
+        },
+        "note": "Your results depend on your business, your area and what you do with the profile."
+      },
       "statement": "A search from your phone shows one pin.",
       "statementQuiet": "A grid shows the whole area.",
       "featuresTitle": "Rank, reviews and posts for every location",
