@@ -595,7 +595,7 @@
       },
       "results": {
         "title": "Llamadas que llegaron desde el perfil de Google",
-        "lede": "Tres negocios locales atendidos de cerca por quien creó Open Map SEO. Los números son llamadas al mes, leídos en el informe de rendimiento del propio Google.",
+        "lede": "Negocios locales gestionados con Open Map SEO. Los números son llamadas al mes, leídos en el informe de rendimiento del propio Google.",
         "unit": "llamadas al mes",
         "before": "Eran {count} al mes, {months} meses antes.",
         "gynecology": {
@@ -610,7 +610,7 @@
           "name": "Clínica médica",
           "work": "Categorías corregidas, servicios descritos y página local en el sitio."
         },
-        "note": "Estos resultados vienen del trabajo con clientes, no de cuentas de Open Map SEO. Los tuyos dependen de tu negocio, tu zona y lo que hagas con el perfil."
+        "note": "Tus resultados dependen de tu negocio, tu zona y lo que hagas con el perfil."
       },
       "statement": "Una búsqueda en tu teléfono muestra un punto.",
       "statementQuiet": "La cuadrícula muestra toda la zona.",
