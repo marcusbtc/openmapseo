@@ -17,7 +17,7 @@ const text = legalText(page, locale);
 const rendered = renderProse(text.body, { copy: hub("copy"), copied: hub("copied") });
 ---
 
-<Site locale={locale} route={`/${page}`} title={text.title} description={text.lede}>
+<Site locale={locale} route={`/${page}`}>
   <header class="band band-first article-head">
     <h1>{text.title}</h1>
     <p class="article-lede">{text.lede}</p>
