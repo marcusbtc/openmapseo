@@ -18,7 +18,7 @@ services:
       context: .
       args:
         DATABASE_URL: ${DATABASE_BUILD_URL:-file:./dados/app.db}
-    command: ["sh", "-c", "if [ -r /segredos/env ]; then . /segredos/env; fi; exec node node_modules/next/dist/bin/next start -H 0.0.0.0 -p \"$${PORT:-3000}\""]
+    command: ["sh", "-c", "if [ -r /segredos/env ]; then . /segredos/env; fi; exec node scripts/start.mjs -H 0.0.0.0 -p \"$${PORT:-3000}\""]
     env_file:
       - path: .env
         required: false

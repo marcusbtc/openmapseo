@@ -3,43 +3,43 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import en from "../../../messages/en.json";
-import { APPROVED_PACKS } from "@/features/gbp/prices";
-
 import es from "../../../messages/es.json";
 import pt from "../../../messages/pt-BR.json";
-import { CURRENT_PRICE } from "@/features/gbp/prices";
 
 import { KEYWORDS_MAX } from "@/features/campaigns/keywords";
+import { APPROVED_PACKS } from "@/features/gbp/prices";
+import { CENTER_REACH_KM } from "@/features/grid/grid-center";
+import { LEVEL_DEPTH, STANDARD_DEPTH } from "@/features/grid/model";
 import { FILL_MONTH_MAX } from "@/features/posts/ai-writer";
 import { PROFILES_PER_POST } from "@/features/posts/limits";
 import { MAX_ATTEMPTS } from "@/features/posts/schedule-rules";
-import { AUTO_RESTORE_DAILY_CAP, PERIOD_DAYS } from "@/features/profile-protection/model";
+import { AUTO_RESTORE_DAILY_CAP } from "@/features/profile-protection/model";
 import { BULK_DRAFT_MAX, PUBLISH_PER_RUN } from "@/features/reviews/limits";
 import { PROTECTED_FIELDS } from "@/platform/google-business/location-fields";
 
-import { FIGURE_SLUGS, SAMPLE_CAMPAIGN_KEYWORDS, SLUGS, featureNumbers, related } from "./resources";
+import { FIGURE_SLUGS, SLUGS, featureFacts, related } from "./resources";
+
+const FEATURE_KEYS = new Set(["name", "title", "lede", "benefit", "note"]);
+
+const CREDIT_AMOUNT = /(\d|\{\w+(, (plural|number)[^}]*)?\})\s*(credits?|cr[eé]ditos?)|# cr[eé]dit/i;
+
+function leaves(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (value && typeof value === "object") return Object.values(value).flatMap(leaves);
+  return [];
+}
 
 describe("public features", () => {
-  it("charges only the approved prices on the pages that show a number", () => {
-    assert.deepEqual(featureNumbers("pre-analysis"), { quick: 2, full: 5 });
-    assert.deepEqual(featureNumbers("leads"), { search: 25 });
-    assert.deepEqual(featureNumbers("categories"), { keyword: 5 });
-    assert.deepEqual(featureNumbers("reviews"), { draft: 1, batch: 2 });
-    assert.deepEqual(featureNumbers("grid"), { credits: 1, points: 3, grid: 17, premium: 2, ultra: 4 });
-    assert.deepEqual(featureNumbers("health"), { read: 3 });
-    assert.deepEqual(featureNumbers("competitors"), { search: 15, gap: 5 });
-    assert.deepEqual(featureNumbers("citations"), { check: 8 });
-    assert.deepEqual(featureNumbers("ai-visibility"), { check: 2, claude: 8, perplexity: 3, grid: 18, prompts: 1 });
-    assert.deepEqual(featureNumbers("keywords"), { search: 72 });
-    assert.deepEqual(featureNumbers("campaigns"), { keywords: 20, size: 7, grid: 17, sample: 5, run: 85, month: 369, runRegular: 85, monthRegular: 369 });
-    assert.deepEqual(featureNumbers("profile-protection"), { monitor: 10, auto: 12, monitorRegular: 10, autoRegular: 12, fields: 9, cap: 5, days: 30 });
-    assert.deepEqual(featureNumbers("review-inbox"), { draft: 1, drafts: 50, publish: 20 });
-    assert.deepEqual(featureNumbers("posts"), { draft: 1, month: 8, profiles: 20, attempts: 3, image: 11 });
-    assert.deepEqual(featureNumbers("mcp"), {});
-    assert.deepEqual(featureNumbers("reports"), {});
-    assert.deepEqual(featureNumbers("alerts"), {});
-    assert.equal(featureNumbers("extension"), null);
-    assert.equal(featureNumbers("credits"), null);
+  it("takes every number on a feature page from the code that enforces it", () => {
+    const facts = Object.fromEntries(SLUGS.map((slug) => [slug, featureFacts(slug)]));
+    assert.deepEqual(facts, {
+      ...Object.fromEntries(SLUGS.map((slug) => [slug, {}])),
+      grid: { reach: CENTER_REACH_KM, depth: STANDARD_DEPTH, ultra: LEVEL_DEPTH.ultra },
+      campaigns: { keywords: KEYWORDS_MAX },
+      "profile-protection": { fields: PROTECTED_FIELDS.length, cap: AUTO_RESTORE_DAILY_CAP },
+      "review-inbox": { drafts: BULK_DRAFT_MAX, publish: PUBLISH_PER_RUN },
+      posts: { month: FILL_MONTH_MAX, profiles: PROFILES_PER_POST, attempts: MAX_ATTEMPTS },
+    });
   });
 
   it("keeps the four legacy packs that already-open checkouts may still credit", () => {
@@ -63,14 +63,18 @@ describe("public features", () => {
     }
   });
 
-  it("writes a price line for every feature that has numbers, in the three languages", () => {
+  it("leaves credit amounts to the pricing page: no feature page, the index or the home page states one", () => {
     for (const catalog of [en, pt, es]) {
       for (const slug of SLUGS) {
-        const item: Record<string, string> = catalog.site.items[slug];
-        assert.equal(typeof item.name, "string", slug);
-        assert.equal(typeof item.cost, "string", slug);
-        if (featureNumbers(slug)) assert.equal(typeof item.price, "string", slug);
+        const extra = Object.keys(catalog.site.items[slug]).filter((key) => !FEATURE_KEYS.has(key));
+        assert.deepEqual(extra, [], `site.items.${slug} has ${extra.join(", ")}: prices live on /pricing only`);
       }
+      const { items, hub, featurePage, home, announce } = catalog.site;
+      for (const text of leaves({ items, hub, featurePage, home, announce })) assert.doesNotMatch(text, CREDIT_AMOUNT, text);
+    }
+    for (const file of ["../../app/(site)/features/page.tsx", "../../app/(site)/features/[slug]/page.tsx", "./landing.tsx"]) {
+      const source = readFileSync(new URL(file, import.meta.url), "utf8");
+      assert.doesNotMatch(source, /listPrice|regularPrice|entryPrice|OfferCards|<Plans|DiscountNote|Price\(/, file);
     }
   });
 
@@ -93,13 +97,6 @@ describe("public features", () => {
     }
   });
 
-  it("takes the prices of the newer features from the price list", () => {
-    assert.equal(featureNumbers("health")?.read, CURRENT_PRICE.saude);
-    assert.equal(featureNumbers("competitors")?.search, CURRENT_PRICE.concorrentes);
-    assert.equal(featureNumbers("competitors")?.gap, CURRENT_PRICE.lacunaPalavras);
-    assert.equal(featureNumbers("citations")?.check, CURRENT_PRICE.citacoes);
-  });
-
   it("has a page for each feature that shipped, linked both ways from the older pages", () => {
     for (const slug of ["campaigns", "profile-protection", "review-inbox", "posts"] as const) {
       assert.ok(SLUGS.includes(slug), slug);
@@ -108,24 +105,9 @@ describe("public features", () => {
     }
   });
 
-  it("takes every number on the new pages from the code that enforces it", () => {
-    const campaigns = featureNumbers("campaigns");
-    assert.equal(campaigns?.keywords, KEYWORDS_MAX);
-    assert.equal(campaigns?.sample, SAMPLE_CAMPAIGN_KEYWORDS);
-    assert.equal(campaigns?.run, (campaigns?.grid ?? 0) * SAMPLE_CAMPAIGN_KEYWORDS);
-    const protection = featureNumbers("profile-protection");
-    assert.equal(protection?.fields, PROTECTED_FIELDS.length);
-    assert.equal(protection?.cap, AUTO_RESTORE_DAILY_CAP);
-    assert.equal(protection?.days, PERIOD_DAYS);
-    assert.equal(protection?.monitor, CURRENT_PRICE.monitorMes);
-    assert.equal(protection?.auto, CURRENT_PRICE.protecaoMes);
-    assert.deepEqual(featureNumbers("review-inbox"), { draft: CURRENT_PRICE.rascunhoIaNossa, drafts: BULK_DRAFT_MAX, publish: PUBLISH_PER_RUN });
-    assert.deepEqual(featureNumbers("posts"), { draft: CURRENT_PRICE.rascunhoIaNossa, month: FILL_MONTH_MAX, profiles: PROFILES_PER_POST, attempts: MAX_ATTEMPTS, image: CURRENT_PRICE.postImage });
-  });
-
-  it("writes every placeholder of the new pages with a value the page passes", () => {
-    for (const slug of ["campaigns", "profile-protection", "review-inbox", "posts", "mcp", "alerts", "reports", "ai-visibility"] as const) {
-      const known = new Set(["count", ...Object.keys(featureNumbers(slug) ?? {})]);
+  it("writes every placeholder of a feature page with a value the page passes", () => {
+    for (const slug of SLUGS) {
+      const known = new Set(["count", ...Object.keys(featureFacts(slug))]);
       for (const catalog of [en, pt, es]) {
         const item: Record<string, string> = catalog.site.items[slug];
         for (const [key, text] of Object.entries(item)) {
@@ -141,7 +123,6 @@ describe("public features", () => {
       assert.match(mcp.lede, /Google/);
       assert.match(mcp.lede, /no key|sem chave|sin clave/);
       assert.match(mcp.lede, /Connections|Conexões|Conexiones/);
-      assert.doesNotMatch(mcp.cost, /^(Key from Connections|Chave em Conexões|Clave en Conexiones)$/);
       assert.match(catalog.site.docs.mcp.body, /\/api\/account\/mcp (with no key|sem chave|sin clave)/);
     }
   });
@@ -151,19 +132,6 @@ describe("public features", () => {
     assert.match(page, /t\("hub\.title", \{ count: SLUGS\.length \}\)/);
     assert.equal(SLUGS.length, 19);
     for (const catalog of [en, pt, es]) assert.doesNotMatch(catalog.site.hub.title, /\d/);
-  });
-
-  it("states recurring charges at the regular price while the launch price is on", () => {
-    const page = readFileSync(new URL("../../app/(site)/features/[slug]/page.tsx", import.meta.url), "utf8");
-    assert.match(page, /t\.has\("priceLaunch"\)/);
-    assert.equal(featureNumbers("profile-protection")?.monitorRegular, CURRENT_PRICE.monitorMes);
-    assert.equal(featureNumbers("profile-protection")?.autoRegular, CURRENT_PRICE.protecaoMes);
-    for (const catalog of [en, pt, es]) {
-      const items: Record<string, Record<string, string>> = catalog.site.items;
-      assert.match(items["profile-protection"].priceLaunch, /\{monitorRegular, plural/);
-      assert.match(items["profile-protection"].cost, /\{monitorRegular, plural/);
-      assert.match(items.campaigns.priceLaunch, /\{runRegular\}.*\{monthRegular\}.*\{run\}/s);
-    }
   });
 });
 
@@ -179,7 +147,7 @@ describe("feature pages match what shipped", () => {
     for (const [locale, catalog] of catalogs) {
       const items = catalog.site.items;
       for (const name of ["Slack", "Discord", "webhook"]) assert.match(items.alerts.lede, new RegExp(name), `${locale} ${name}`);
-      assert.match(items.posts.price, /\{image\}/, locale);
+      assert.match(items.posts.note, /\b(AI|IA)\b/, locale);
       assert.match(items.reports.note, /18/, locale);
       assert.match(items.credits.benefit, /CSV/, locale);
     }

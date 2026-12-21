@@ -5,17 +5,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { entryCents, packPrice, pricePerCredit } from "@/features/billing/fee-text";
 import { MONTHLY_PLANS, PAY_AS_YOU_GO, paygCredits } from "@/features/billing/offer";
 import { activeDiscount } from "@/features/billing/discount";
-import { CLAIM_GRID_SIDE, gridsPerMonth } from "@/features/site/price-claims";
+import { gridsLine } from "@/features/site/price-claims";
 import { signupHref } from "@/features/paywall/chosen-pack";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
-
-function gridsLine(t: Translate, credits: number, discount: ReturnType<typeof activeDiscount>): string {
-  const grids = gridsPerMonth(credits, discount);
-  return grids.launch === null
-    ? t("gridsMonth", { count: grids.regular, size: CLAIM_GRID_SIDE })
-    : t("gridsMonthLaunch", { count: grids.regular, launch: grids.launch, size: CLAIM_GRID_SIDE });
-}
 
 export async function OfferCards({ highlight = MONTHLY_PLANS[0].id, links = true }: { highlight?: string; links?: boolean }) {
   const t = await getTranslations("site.plans");

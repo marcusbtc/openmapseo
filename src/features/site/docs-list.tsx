@@ -1,7 +1,7 @@
 import Link from "@/features/site/local-link";
 import { getTranslations } from "next-intl/server";
 
-import { DOCS, type SlugDoc } from "@/features/site/public";
+import { DOCS, type SlugDoc } from "@/features/site/slugs";
 
 export async function DocsList({ atual }: { atual?: SlugDoc }) {
   const t = await getTranslations("site");

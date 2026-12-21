@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { legacyRedirect, localizedPath, alternateLanguages, localizedRoute, splitLanguage } from "./locale-route";
+import { legacyRedirect, localizedPath, alternateLanguages, localizedRoute, prefixLocale, splitLanguage } from "./locale-route";
 
 describe("routes per language", () => {
   it("splits the language prefix from the path", () => {
@@ -11,6 +11,13 @@ describe("routes per language", () => {
     assert.equal(splitLanguage("/pricing"), null);
     assert.equal(splitLanguage("/es2"), null);
     assert.equal(splitLanguage("/ptx/pricing"), null);
+  });
+
+  it("reads the language of a first path segment", () => {
+    assert.equal(prefixLocale(undefined), "en");
+    assert.equal(prefixLocale("pt"), "pt-BR");
+    assert.equal(prefixLocale("es"), "es");
+    for (const segment of ["en", "pt-BR", "fr", "pt/pricing", "es2"]) assert.equal(prefixLocale(segment), null, segment);
   });
 
   it("only localizes the public pages", () => {

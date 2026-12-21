@@ -1,7 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 
-const ALLOWED_COMMENT = /^\s*(eslint-disable|eslint-enable|eslint-disable-next-line|eslint-disable-line|eslint\s+[\w@/-]+:|global\s|@ts-(expect-error|ignore|nocheck|check)\b|prettier-ignore\b|[#@]__PURE__|turbopackIgnore:|turbopackOptional:|webpackIgnore:|webpackChunkName:|@jsxImportSource\s|istanbul ignore\b|c8 ignore\b)|^!.*(@license|Copyright|SPDX-License-Identifier)|^\/\s*<reference\s/;
+import { ALLOWED_COMMENT } from "./scripts/allowed-comments.mjs";
 
 const noComments = {
   meta: {
@@ -22,7 +22,7 @@ const noComments = {
   },
 };
 
-const PUBLIC_SITE_BEING_REWRITTEN = ["src/features/site/**", "src/app/(site)/**"];
+const OVER_THE_LIMIT_UNTIL_THE_SITE_WORK_ENDS = ["src/features/site/landing.tsx", "scripts/site-baseline.mjs"];
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -33,8 +33,12 @@ const eslintConfig = defineConfig([
     rules: { "local/no-comments": "error" },
   },
   {
-    files: ["src/**/*.{ts,tsx}", "scripts/**/*.{mjs,mts}", "extension/**/*.js"],
-    ignores: ["**/*.test.{ts,tsx,js}", ...PUBLIC_SITE_BEING_REWRITTEN],
+    files: ["site/**"],
+    rules: { "@next/next/no-location-assign-relative-destination": "off" },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}", "site/src/**/*.ts", "scripts/**/*.{mjs,mts}", "extension/**/*.js"],
+    ignores: ["**/*.test.{ts,tsx,js}", ...OVER_THE_LIMIT_UNTIL_THE_SITE_WORK_ENDS],
     rules: {
       "max-lines": ["error", { max: 400 }],
       "max-lines-per-function": ["error", { max: 150, IIFEs: true }],
@@ -44,7 +48,7 @@ const eslintConfig = defineConfig([
     files: ["**/*.test.{ts,tsx,js}"],
     rules: { "max-lines": ["error", { max: 600 }] },
   },
-  globalIgnores(["src/generated/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts", ".agents/plugins/**"]),
+  globalIgnores(["src/generated/**", ".next/**", "site/dist/**", "site/.astro/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts", ".agents/plugins/**"]),
 ]);
 
 export default eslintConfig;

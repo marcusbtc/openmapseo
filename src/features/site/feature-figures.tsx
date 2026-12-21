@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
@@ -273,12 +272,11 @@ const CONTENT: Record<FigureSlug, (t: Translate) => ReactNode> = {
   posts,
 };
 
-export async function FeatureFigure({ slug }: { slug: FigureSlug }) {
-  const t = await getTranslations(`site.figures.${slug}`);
+export function FeatureFigure({ slug, t }: { slug: FigureSlug; t: Translate }) {
   return (
     <div className="feature-figure">
       <Figure titulo={t("title")} legenda={t("caption")} window={t("window")} active={ACTIVE[slug]}>
-        {CONTENT[slug]((key, values) => t(key, values))}
+        {CONTENT[slug](t)}
       </Figure>
     </div>
   );
