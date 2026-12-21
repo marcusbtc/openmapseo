@@ -7,18 +7,19 @@ import { GridTracking } from "@/features/tracking/blocks";
 import { suggestConfig } from "@/features/keyword-suggestions/config";
 import { readKeywordList } from "@/features/keyword-lists/store";
 import "@/features/keyword-suggestions/suggestions.css";
-import { RunGrid, type LevelOption, type RunGridProps, type RunTexts, type SpacingOption } from "@/features/grid/run-grid";
+import type { RunGridProps } from "@/features/grid/run-grid";
+import { runOptions } from "@/features/grid/run-options";
+import { FirstScan, NextScan } from "@/features/grid/scan-plan";
+import { PreviousScans } from "@/features/grid/previous-scans";
 import { GridBusiness } from "@/features/grid/business";
-import { GridPlan } from "@/features/grid/grid-plan";
 import { PLAN_TEXT_KEYS, type PlanTexts } from "@/features/grid/plan";
 import { GRID_TEXTS_EN, GridEmpty, GridScreen, readingView, type GridTexts } from "@/features/grid/grid-screen";
 import { previewPlace, readGridState } from "@/features/grid/store";
-import { CENTER_REACH_KM } from "@/features/grid/grid-center";
 import { gridLinks, ownerPdfPath } from "@/features/grid/share-links";
 import { GridSharePanel } from "@/features/grid/share-panel";
 import { gridAccess } from "@/features/grid/share-store";
 import { publicUrl } from "@/platform/config";
-import { gridCost, gridRegularCost, listLevelRate, DEFAULT_SIZE, DEFAULT_SPACING, GRID_LEVELS, oddSize, oddSizes, PIN_LIMIT, readKeyword, readSize, SPACING_METERS } from "@/features/grid/model";
+import { DEFAULT_SIZE, DEFAULT_SPACING, oddSize, oddSizes, readKeyword, readSize } from "@/features/grid/model";
 
 import { regularTemplate } from "@/features/billing/discount-texts";
 import { context } from "@/platform/app-context";
@@ -31,7 +32,6 @@ import { sees } from "@/features/team/roles";
 import { currentScope, hasPermission } from "@/features/team/scope";
 import { auth } from "@/platform/auth/auth";
 import { prisma } from "@/platform/db/prisma";
-import { dateFormatter } from "@/platform/i18n/dates";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -42,11 +42,6 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const LIST_CHIPS = 30;
-
-
-function fill(model: string, values: Record<string, string | number>) {
-  return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), model);
-}
 
 export default async function GridPage({
   searchParams,
@@ -76,22 +71,9 @@ export default async function GridPage({
   }
 
   const { profile, leitura, previous, balance } = state;
-  const runTexts = Object.fromEntries(
-    (["keyword", "size", "sizeValue", "spacing", "credits", "cost", "balance", "run", "runPins", "runPin", "running", "done", "repeated", "errBalance", "errNoAccess", "errApi", "errNotFound", "errOtherProfile", "errNoLocation", "errInvalid", "errNoProfile", "errBusy", "errCenterFar", "topUp", "levelTitle"] as const).map((k) => [k, k === "balance" ? t("balance", { balance }) : k === "errCenterFar" ? fill(texts.errCenterFar, { km: CENTER_REACH_KM }) : texts[k]]),
-  ) as RunTexts;
-  const sizes = oddSizes();
-  const counts = Array.from({ length: PIN_LIMIT + 1 }, (_, n) => n);
-  const levels = GRID_LEVELS.map((id): LevelOption => ({
-    id,
-    label: t(`levelOption.${id}`, listLevelRate(id)),
-    costByCount: counts.map((n) => (n === 0 ? 0 : gridCost(id, n))),
-    regularByCount: counts.map((n) => (n === 0 ? 0 : gridRegularCost(id, n))),
-  }));
   const kilometers = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
-  const spacings = SPACING_METERS.map((meters): SpacingOption => {
-    const km = kilometers.format(meters / 1000);
-    return { meters, km, label: fill(texts.spacingValue, { km }) };
-  });
+  const { runTexts, levels, spacings } = runOptions({ t, texts, balance, kilometers });
+  const sizes = oddSizes();
   const scopeNow = await currentScope();
   const savedList = typeof sp.list === "string" && scopeNow ? await readKeywordList(c.accountId, sp.list, scopeNow.perfis) : null;
   const listKeyword = savedList?.items[0]?.keyword;
@@ -116,7 +98,6 @@ export default async function GridPage({
     suggest,
   };
   const formKey = `${profile.id}-${leitura?.id ?? "nova"}-${requestedKeyword}-${requestedSize}-${savedList?.id ?? ""}`;
-  const form = <RunGrid key={formKey} {...run} />;
   const planTexts = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, texts[key]])) as PlanTexts;
 
   const [session, withGoogle, scope, canWrite, businessText] = await Promise.all([
@@ -140,83 +121,16 @@ export default async function GridPage({
 
   const place = await previewPlace(c.accountId, profile.id);
 
-  if (!leitura) {
-    const noScan = fill(texts.noScan, { name: profile.name });
-    return (
-      <GridEmpty
-        lang={lang}
-        texts={texts}
-        business={business}
-        aviso={
-          place.position ? (
-            <div data-grid="no-reading">
-              <GridPlan key={formKey} center={place.position} texts={planTexts} lede={noScan} name={profile.name} address={place.address} city={place.city} source={place.position.source} lang={lang} run={run} />
-            </div>
-          ) : (
-            <section className="oml-empty" data-grid="no-reading">
-              <p className="oml-p">{noScan}</p>
-              <p className="oml-s" data-grid="no-map">
-                {texts.planNoMap}
-              </p>
-              {form}
-            </section>
-          )
-        }
-      />
-    );
-  }
+  const plan = { texts, planTexts, lang, name: profile.name, place, run, formKey };
 
-  const um = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const data = dateFormatter(lang, { dateStyle: "medium" });
-  const list =
-    previous.length > 1 ? (
-      <nav className="oml-card gr-previous" aria-label={texts.earlier}>
-        <h2 className="oml-h3">{texts.earlier}</h2>
-        <ul>
-          {previous.map((a) => (
-            <li key={a.id}>
-              <Link href={`/app/grid?leitura=${encodeURIComponent(a.id)}`} aria-current={a.id === leitura.id ? "true" : undefined}>
-                {data.format(a.readAt)}
-              </Link>{" "}
-              <span className="oml-s">
-                {a.custom || a.spacing !== DEFAULT_SPACING
-                  ? fill(texts.earlierPins, { keyword: a.keyword, total: a.total, step: kilometers.format(a.spacing / 1000), average: um.format(a.nearAverage) })
-                  : fill(texts.earlierItem, { keyword: a.keyword, n: a.size, average: um.format(a.nearAverage) })}
-                {a.level === "ultra" ? ` · ${texts.levelUltra}` : a.level === "premium" ? ` · ${texts.levelPremium}` : ""}</span>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    ) : null;
+  if (!leitura) return <GridEmpty lang={lang} texts={texts} business={business} aviso={<FirstScan {...plan} />} />;
+
+  const list = previous.length > 1 ? <PreviousScans texts={texts} lang={lang} kilometers={kilometers} previous={previous} currentId={leitura.id} /> : null;
 
   const [access, base] = await Promise.all([gridAccess(c.accountId, leitura.id), publicUrl()]);
   const share = <GridSharePanel key={leitura.id} gridId={leitura.id} initialUrl={access?.token ? gridLinks(base, access.token).page : null} pdfHref={ownerPdfPath(leitura.id)} />;
 
-  const nextCenter = place.position ?? { ...leitura.center, source: "exact" as const };
-  const samePlan = requestedSize === oddSize(leitura.tamanho);
-  const next = (
-    <section id="gr-next" className="oml-card gr-next" aria-labelledby="gr-next-title" data-grid="next">
-      <div className="gr-who-head">
-        <h2 id="gr-next-title" className="oml-h2">
-          {texts.nextTitle}
-        </h2>
-        <p className="oml-s">{texts.nextLede}</p>
-      </div>
-      <GridPlan
-        key={formKey}
-        center={nextCenter}
-        texts={planTexts}
-        name={profile.name}
-        address={place.address}
-        city={place.city}
-        source={nextCenter.source}
-        lang={lang}
-        pins={samePlan ? leitura.pins : null}
-        gridCenter={leitura.gridCenter}
-        run={run}
-      />
-    </section>
-  );
+  const next = <NextScan {...plan} leitura={leitura} />;
   const jump = (
     <a className="oml-btn2" href="#gr-next" data-grid="run-again">
       {texts.runAgain}
