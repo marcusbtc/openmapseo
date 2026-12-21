@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Chargeable } from "@/features/billing/credits/source";
 import { callDataForSeo, businessInfoRequest } from "@/platform/dataforseo/client";
-import { db } from "@/platform/db/db";
+import { db, isSqlite } from "@/platform/db/db";
 import type { Credits } from "@/features/gbp/money";
 import { identityFromDataForSeo, manualIdentity, type ProfileIdentity } from "@/features/gbp/identity";
 import { chargeState, decideSpend, decideTopUp, LOCK_BALANCE_ROW, REFUND_REASONS, refundTarget, type LedgerEntry } from "@/features/gbp/ledger";
@@ -226,9 +226,13 @@ type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 function chargeEntries(tx: Tx, accountId: string, reference: string): Promise<LedgerEntry[]> {
   const exact = [reference, ...REFUND_REASONS.map((reason) => `${reason}:${reference}`)];
   return tx.creditMovement.findMany({
-    where: { accountId, OR: exact.flatMap((r) => [{ reference: r }, { reference: { startsWith: `${r}#` } }]) },
+    where: { accountId, OR: exact.flatMap((r) => [{ reference: r }, { reference: { startsWith: likeLiteral(`${r}#`) } }]) },
     select: { reference: true, credits: true },
   });
+}
+
+function likeLiteral(text: string): string {
+  return isSqlite() ? text : text.replace(/[\\%_]/g, "\\$&");
 }
 
 export async function refundCharge(accountId: string, item: string, credits: number, refundReference: string): Promise<void> {

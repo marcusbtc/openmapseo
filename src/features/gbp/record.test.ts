@@ -82,6 +82,18 @@ describe("one idempotency key through the ledger", () => {
     assert.equal(await balanceOf(accountId), 10);
   });
 
+  it("follows the retries of a key that holds a backslash, a percent sign or an underscore", async () => {
+    for (const key of ["saude:p1:back\\slash", "saude:p1:per%cent", "saude:p1:under_score"]) {
+      const accountId = await account(10);
+      assert.equal(await charged(accountId, key), PRICE, key);
+      await refundCharge(accountId, "saude", PRICE, `reembolso:${key}`);
+      assert.equal(await charged(accountId, key), PRICE, key);
+      assert.equal(await charged(accountId, key), 0, key);
+      await refundCharge(accountId, "saude", PRICE, `reembolso:${key}`);
+      assert.equal(await balanceOf(accountId), 10, key);
+    }
+  });
+
   it("keeps the key of a charge that was refunded only in part, and frees it once the rest comes back", async () => {
     const accountId = await account(10);
     const key = "posicao:partial-key";
