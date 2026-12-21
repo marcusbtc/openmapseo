@@ -9,8 +9,7 @@ import { performanceClient, PerformanceError } from "@/platform/google-business/
 import { prisma } from "@/platform/db/prisma";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
-import { searchTermTrends, trendsView } from "@/features/account-api/insights-views";
-import { insightsTotals, totalsView } from "./profile-tools";
+import { insightsTotals, searchTermTrends, totalsView, trendsView } from "@/features/account-api/insights-views";
 import { accountProfile, profileId, profileRef } from "@/features/account-api/shared";
 
 const HISTORY_MONTHS = [3, 6, 12, 18] as const;

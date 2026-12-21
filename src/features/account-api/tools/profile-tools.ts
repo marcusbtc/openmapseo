@@ -11,14 +11,12 @@ import { readHome } from "@/features/home/data";
 import { listingState } from "@/platform/google-business/google-listing";
 import { DAYS } from "@/platform/google-business/listing";
 import { insightsState } from "@/platform/google-business/performance";
-import { readInsightsPeriod, PERIODS, type Totals } from "@/platform/google-business/performance-api";
-import type { InsightsWithHistory } from "@/features/insights/history-store";
-import { searchConsoleState } from "@/platform/google-business/search-console";
-import type { ScData } from "@/platform/google-business/search-console-api";
+import { readInsightsPeriod, PERIODS } from "@/platform/google-business/performance-api";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { healthData } from "./health-tools";
-import { history, historyView, searchTermTrends, trendsView } from "@/features/account-api/insights-views";
+import { getSearchConsole } from "./search-console-tools";
+import { history, insightsTotals, insightsView, searchTermTrends } from "@/features/account-api/insights-views";
 import { accountProfile, checkGoogleProfile, CONNECTION_STATES, fail, googleConnection, googleProfileId, isoDate, language, profileId } from "@/features/account-api/shared";
 
 const rating = (hundredths: number | null) => (hundredths === null ? null : hundredths / 100);
@@ -222,60 +220,6 @@ const getGoogleListing = defineAction({
   },
 });
 
-export const insightsTotals = z.object({
-  views: z.number(),
-  searchMobile: z.number(),
-  searchDesktop: z.number(),
-  mapsMobile: z.number(),
-  mapsDesktop: z.number(),
-  search: z.number(),
-  maps: z.number(),
-  mobile: z.number(),
-  desktop: z.number(),
-  calls: z.number(),
-  directions: z.number(),
-  websiteClicks: z.number(),
-  messages: z.number(),
-  bookings: z.number(),
-  actions: z.number().describe("Calls, directions, website clicks, messages and bookings together."),
-});
-
-export function totalsView(t: Totals) {
-  return {
-    views: t.vistas,
-    searchMobile: t.buscaCelular,
-    searchDesktop: t.buscaComputador,
-    mapsMobile: t.mapsCelular,
-    mapsDesktop: t.mapsComputador,
-    search: t.busca,
-    maps: t.maps,
-    mobile: t.celular,
-    desktop: t.computador,
-    calls: t.ligacoes,
-    directions: t.rotas,
-    websiteClicks: t.site,
-    messages: t.mensagens,
-    bookings: t.reservas,
-    actions: t.acoes,
-  };
-}
-
-function insightsView(i: InsightsWithHistory) {
-  return {
-    days: i.dias,
-    from: i.inicio,
-    to: i.fim,
-    current: totalsView(i.atual),
-    previous: totalsView(i.anterior),
-    series: i.serie.map((s) => ({ from: s.inicio, views: s.vistas, actions: s.acoes, searchMobile: s.origins.buscaCelular, searchDesktop: s.origins.buscaComputador, mapsMobile: s.origins.mapsCelular, mapsDesktop: s.origins.mapsComputador })),
-    searchTerms: i.termos.map((t) => ({ term: t.termo, impressions: t.valor, below: t.below })),
-    searchTermMonths: { from: i.termMonths.de, to: i.termMonths.ate },
-    empty: i.vazio,
-    history: historyView(i.history),
-    searchTermTrends: trendsView(i.trends),
-  };
-}
-
 const getProfileInsights = defineAction({
   name: "get_profile_insights",
   description: "Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the business connected to the account. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.",
@@ -318,61 +262,6 @@ const getProfileInsights = defineAction({
     const connected = googleConnection(state);
     if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, insights: null };
     return { connection: connected, location: state.local, insights: insightsView(state.insights) };
-  },
-});
-
-const searchTotals = z.object({ clicks: z.number(), impressions: z.number(), ctr: z.number().describe("Clicks divided by impressions, 0 to 1."), position: z.number().describe("Average position.") });
-
-const HIGHLIGHT = { pouco_clique: "few_clicks", perdeu_posicao: "lost_position" } as const;
-
-function searchConsoleView(d: ScData) {
-  const totalsOf = (t: ScData["totals"]) => ({ clicks: t.cliques, impressions: t.impressions, ctr: t.ctr, position: t.posicao });
-  return {
-    property: d.property,
-    period: { from: d.periodo.inicio, to: d.periodo.fim },
-    totals: totalsOf(d.totals),
-    previous: totalsOf(d.anterior),
-    weeks: d.weeks.map((w) => ({ from: w.inicio, clicks: w.cliques, impressions: w.impressions })),
-    searches: d.buscas.map((b) => ({ search: b.busca, clicks: b.cliques, impressions: b.impressions, ctr: b.ctr, position: b.posicao, positionBefore: b.positionBefore })),
-    pages: d.paginas.map((p) => ({ page: p.pagina, clicks: p.cliques, impressions: p.impressions, position: p.posicao })),
-    pagesWithImpressions: d.pagesWithImpressions,
-    highlights: d.highlights.map((h) => ({ search: h.busca, kind: HIGHLIGHT[h.tipo], impressions: h.impressions, ctr: h.ctr, position: h.posicao, positionBefore: h.positionBefore })),
-  };
-}
-
-const getSearchConsole = defineAction({
-  name: "get_search_console",
-  description: "Search Console data for a profile's website: clicks, impressions, top searches and pages. Needs Google Business connected with Search Console access.",
-  scope: "read",
-  method: "GET",
-  path: "/search-console",
-  input: z.object({ profile_id: profileId }),
-  output: z.object({
-    connection: z.enum([...CONNECTION_STATES, "no_property", "no_website", "missing_permission"]),
-    site: z.string().nullable(),
-    properties: z.array(z.string()).optional().describe("Search Console properties of the Google account. Only sent when connection is no_property."),
-    data: z
-      .object({
-        property: z.string(),
-        period: z.object({ from: z.string(), to: z.string() }),
-        totals: searchTotals,
-        previous: searchTotals,
-        weeks: z.array(z.object({ from: z.string(), clicks: z.number(), impressions: z.number() })),
-        searches: z.array(z.object({ search: z.string(), clicks: z.number(), impressions: z.number(), ctr: z.number(), position: z.number(), positionBefore: z.number().nullable() })),
-        pages: z.array(z.object({ page: z.string(), clicks: z.number(), impressions: z.number(), position: z.number() })),
-        pagesWithImpressions: z.number(),
-        highlights: z.array(z.object({ search: z.string(), kind: z.enum(["few_clicks", "lost_position"]), impressions: z.number(), ctr: z.number(), position: z.number(), positionBefore: z.number().nullable() })),
-      })
-      .nullable()
-      .describe("null unless connection is connected."),
-  }),
-  async run({ accountId }, args) {
-    const profile = await accountProfile(accountId, args.profile_id);
-    const state = await searchConsoleState(accountId, profile.site);
-    const connected = googleConnection(state);
-    if (state.tipo === "conectado") return { connection: connected, site: profile.site, data: searchConsoleView(state.dados) };
-    if (state.tipo === "sem_propriedade") return { connection: "no_property" as const, site: state.site, properties: state.properties, data: null };
-    return { connection: state.tipo === "sem_site" ? ("no_website" as const) : state.tipo === "sem_escopo" ? ("missing_permission" as const) : connected, site: profile.site, data: null };
   },
 });
 
