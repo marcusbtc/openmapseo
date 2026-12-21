@@ -30,7 +30,7 @@ const eslintConfig = defineConfig([
     plugins: { local: { rules: { "no-comments": noComments } } },
     rules: { "local/no-comments": "error" },
   },
-  globalIgnores(["src/generated/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts"]),
+  globalIgnores(["src/generated/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts", ".agents/plugins/**"]),
 ]);
 
 export default eslintConfig;

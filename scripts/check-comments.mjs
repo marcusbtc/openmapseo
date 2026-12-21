@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
-const IGNORED = /^src\/generated\//;
+const IGNORED = /^(?:src\/generated|\.agents\/plugins)\//;
 
 function cssComments(text) {
   const found = [];

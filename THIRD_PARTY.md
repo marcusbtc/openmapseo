@@ -43,6 +43,13 @@ The ranking grid and the competitors map load tiles from `tile.openstreetmap.org
 - Copyright: Copyright (c) 2026 Julien Thibeaut
 - Copies of `ui-skills-root`, `baseline-ui`, `fixing-accessibility` and `improve-ui` in `.claude/skills/`, each with its `LICENSE`. `ui-skills-root` has an extra section at the end, "Local copy in this repository", written here.
 
+## Antigravity plugin: pstack
+
+- Source: https://github.com/cursor/plugins/tree/6e5454d/pstack (version 0.15.51)
+- License: MIT
+- Copyright: Copyright (c) 2026 Lauren Tan
+- Copy in `.agents/plugins/pstack`, with `LICENSE` in the folder: skills, agents, docs, images and helper scripts. Two local changes in `agents/poteto-agent.md`: `model` is `inherit` instead of a Cursor-only model name, and the plugin lookup also searches `.agents/plugins/` and `~/.gemini/config/plugins/`. The model choices in `.agents/rules/pstack-models.md` were written here.
+
 ## What this repository does not include
 
 The My Business Q&A API was discontinued on 2025-11-03. There is no client for it here. `src/platform/google-business/index.ts` reads the account, profile and reviews, and does not call `/questions`.
