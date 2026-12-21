@@ -1,28 +1,20 @@
-import { ArrowRight, MousePointer2 } from "lucide-react";
-import Link from "@/features/site/local-link";
-import { getLocale, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
-import { PinBrand } from "@/demo/components/brand";
-import { DotPair } from "@/features/site/dot-field";
-import { Figure } from "@/features/site/figure";
-import { FinalCall } from "@/features/site/final-call";
-import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
-import { SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "@/demo/grid";
-import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
 import { isBillingOn } from "@/features/billing/mode";
-import { top3Percent } from "@/features/grid/model";
+import { DotPair } from "@/features/site/dot-field";
+import { FinalCall } from "@/features/site/final-call";
+import { HOME_FAQ, HOME_STEPS, HOME_WORKS, faqAnswer } from "@/features/site/home-content";
+import { HomeFigures } from "@/features/site/home-figures";
+import { HomeOpenSource } from "@/features/site/home-open-source";
+import { HomePanel } from "@/features/site/home-panel";
 import { publicRepoUrl } from "@/features/site/legal";
-import { Pins } from "@/features/site/pins";
+import Link from "@/features/site/local-link";
+import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
 import { SiteVideo } from "@/features/site/site-video";
-import { HOME_FAQ, HOME_MENU, HOME_STEPS, HOME_WORKS, OPEN_SOURCE_POINTS, SAMPLE_PROFILES, faqAnswer, selfHostCommands } from "@/features/site/home-content";
 
 export async function Landing() {
   const t = await getTranslations("site.home");
-  const locale = await getLocale();
-  const number = (value: number, houses = 0) =>
-    new Intl.NumberFormat(locale, { minimumFractionDigits: houses, maximumFractionDigits: houses }).format(value);
-  const stats = sampleGridStats();
   const repo = publicRepoUrl();
   return (
     <div className="home">
@@ -50,50 +42,7 @@ export async function Landing() {
           </div>
         </div>
         <div className="ring home-hero-demo">
-          <figure className="home-panel" role="img" aria-label={t("panel.label")}>
-            <div className="home-panel-inner">
-              <div className="home-panel-side">
-                <span className="home-panel-brand">
-                  <PinBrand id="painel" tamanho={18} />
-                  Open Map SEO
-                </span>
-                <span className="home-panel-profiles">
-                  <span>{t("panel.business")}</span>
-                  <span>{t("panel.businessPlace")}</span>
-                </span>
-                {HOME_MENU.map((item, index) => (
-                  <span key={item} className="home-panel-item" data-active={index === 0 ? "true" : "false"}>
-                    {t(`panel.${item}`)}
-                  </span>
-                ))}
-              </div>
-              <div className="home-panel-content">
-                <div className="home-panel-greeting">
-                  <div>
-                    <span>{t("panel.gridMeta", { points: stats.points })}</span>
-                    <span>{t("panel.gridKeyword")}</span>
-                  </div>
-                  <span className="home-panel-tools">
-                    <span className="home-panel-data">{t("panel.date")}</span>
-                    <span className="home-panel-run">
-                      {t("panel.run")}
-                      <MousePointer2 className="home-panel-cursor" size={20} aria-hidden="true" />
-                    </span>
-                  </span>
-                </div>
-                <div className="home-panel-charts">
-                  <div className="home-panel-box home-panel-map">
-                    <Pins voce={t("panel.you")} rotulo={t("panel.gridTitle")} />
-                  </div>
-                  <div className="home-panel-kpis">
-                    <Kpi rotulo={t("panel.rank")} valor={number(stats.average, 1)} nota={t("panel.rankNote", { points: stats.points })} />
-                    <Kpi rotulo={t("panel.top3")} valor={t("panel.top3Value", { n: stats.inTop3, total: stats.points })} nota={t("panel.top3Note", { percent: top3Percent(stats.inTop3, stats.points) })} />
-                    <Kpi rotulo={t("panel.health")} valor={t("panel.healthValue", { score: SAMPLE_HEALTH_SCORE })} nota={t("panel.healthNote", { open: healthCount().open })} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </figure>
+          <HomePanel />
         </div>
       </section>
 
@@ -131,145 +80,7 @@ export async function Landing() {
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
-        <div className="home-figures">
-          <Figure
-            titulo={t("figGridTitle")}
-            legenda={t("figGridCaption")}
-            window={t("panel.menuGrid")}
-            active={1}
-            about={
-              <>
-                <Floating place="grid">
-                  <span className="mini-float-gray">{t("figGridWhere")}</span>
-                  <span className="mini-float-number">#1</span>
-                  <span className="mini-float-up">{t("figGridUp")}</span>
-                </Floating>
-                <Cursor place="grid" />
-              </>
-            }
-          >
-            <span className="mini-tag">{t("figGridKeyword")}</span>
-            <Pins voce={t("panel.you")} rotulo={t("figGridTitle")} grade={sampleGridRanks(SAMPLE_GRID_DATA)} />
-          </Figure>
-          <Figure
-            titulo={t("figReviewsTitle")}
-            legenda={t("figReviewsCaption")}
-            window={t("panel.menuReviews")}
-            active={2}
-            about={
-              <>
-                <Floating place="reviews">
-                  <span className="mini-float-gray">★★☆☆☆ · {t("figReviewsWho")}</span>
-                  <span className="hang-quote">{t("figReviewsQuote")}</span>
-                  <span className="mini-float-draft">{t("figReviewsDraft")}</span>
-                  <span className="mini-float-button">{t("figReviewsApprove")}</span>
-                </Floating>
-                <Cursor place="reviews" />
-              </>
-            }
-          >
-            {[0, 1, 2, 3].map((row) => (
-              <span key={row} className="mini-line">
-                <i className="mini-ball" />
-                <span className="mini-stack">
-                  <i className="mini-dash mini-dash-40" data-strong="true" />
-                  <i className="mini-dash mini-dash-80" />
-                </span>
-              </span>
-            ))}
-          </Figure>
-          <Figure
-            titulo={t("figCalendarTitle")}
-            legenda={t("figCalendarCaption")}
-            window={t("panel.menuPosts")}
-            active={3}
-            about={
-              <>
-                <Floating place="calendar">
-                  <span>{t("figCalendarPost")}</span>
-                  <span className="mini-float-gray">{t("figCalendarProfiles")}</span>
-                </Floating>
-                <Cursor place="calendar" />
-              </>
-            }
-          >
-            <i className="mini-dash mini-dash-36" data-strong="true" />
-            <span className="mini-calendar">
-              {Array.from({ length: 21 }, (_, day) => (
-                <span key={day} data-post={day === 1 || day === 5 || day === 15 ? "true" : "false"}>
-                  {day + 1}
-                </span>
-              ))}
-            </span>
-          </Figure>
-          <Figure
-            titulo={t("figCategoriesTitle")}
-            legenda={t("figCategoriesCaption")}
-            window={t("panel.menuCategories")}
-            active={4}
-          >
-            {(["figCategoriesA", "figCategoriesB", "figCategoriesC"] as const).map((key, index) => (
-              <span key={key} className="mini-line">
-                <span className="mini-stack" data-line={index === 2 ? "true" : undefined}>
-                  <span className="mini-name">{t(key)}</span>
-                  {index === 2 ? <span className="mini-missing">{t("figCategoriesMissing")}</span> : null}
-                </span>
-                <span className="mini-meter">
-                  <i style={{ width: `${88 - index * 22}%` }} />
-                </span>
-              </span>
-            ))}
-            <span className="mini-line">
-              <i className="mini-dash mini-dash-50" />
-            </span>
-          </Figure>
-          <Figure
-            titulo={t("figPreTitle")}
-            legenda={t("figPreCaption")}
-            window={t("panel.menuDashboard")}
-            active={0}
-            about={
-              <Floating place="report">
-                <span className="mini-pdf">PDF</span>
-                <span>Padaria do Largo</span>
-              </Floating>
-            }
-          >
-            <span className="mini-tag">{t("figPreReady")}</span>
-            {[0, 1, 2, 3, 4].map((row) => (
-              <span key={row} className="mini-line">
-                <i className={row < 3 ? "mini-ball mini-ball-ok" : "mini-ball"} />
-                <i className="mini-dash" style={{ width: `${70 - row * 6}%` }} />
-              </span>
-            ))}
-          </Figure>
-          <Figure
-            titulo={t("figHomeTitle")}
-            legenda={t("figHomeCaption")}
-            window={t("panel.menuDashboard")}
-            active={0}
-            about={
-              <>
-                <Floating place="profiles">
-                  <span className="mini-float-profile">
-                    <span>{t("figHomeAll")}</span>
-                    <span>4</span>
-                  </span>
-                  {SAMPLE_PROFILES.map(([name, city, active]) => (
-                    <span key={`${name}-${city}`} className="mini-float-profile" data-active={active ? "true" : "false"}>
-                      <span>{name}</span>
-                      <span>{city}</span>
-                    </span>
-                  ))}
-                </Floating>
-                <Cursor place="profiles" />
-              </>
-            }
-          >
-            <i className="mini-dash mini-dash-44" data-strong="true" />
-            <i className="mini-dash mini-dash-70" />
-          </Figure>
-        </div>
+        <HomeFigures />
       </section>
 
       <section className="home-steps-section band" aria-labelledby="inicio-passos">
@@ -291,47 +102,7 @@ export async function Landing() {
         </ol>
       </section>
 
-      {repo ? (
-        <section className="home-open-source band" aria-labelledby="home-open-source-title">
-          <div className="home-open-source-text">
-            <span className="band-kicker">{t("openBadge")}</span>
-            <h2 id="home-open-source-title">{t("openTitle")}</h2>
-            <p>{t("openLede")}</p>
-            <ul>
-              {OPEN_SOURCE_POINTS.map((key) => (
-                <li key={key}>{t(key)}</li>
-              ))}
-            </ul>
-            <div className="home-actions home-actions-start">
-              <a className="btn-solid" href={repo}>
-                {t("openCode")}
-              </a>
-              <Link className="btn-line" href="/docs/self-host">
-                {t("openGuide")}
-              </Link>
-            </div>
-          </div>
-          <div className="code-window">
-            <div className="code-window-bar" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <span>terminal</span>
-            </div>
-            <pre className="home-open-source-terminal" aria-label={t("openTerminal")}>
-              <code>
-                {selfHostCommands(repo).map((command) => (
-                  <span key={command}>
-                    <span aria-hidden="true">$ </span>
-                    {command}
-                    {"\n"}
-                  </span>
-                ))}
-              </code>
-            </pre>
-          </div>
-        </section>
-      ) : null}
+      {repo ? <HomeOpenSource repo={repo} /> : null}
 
       <section className="band" aria-labelledby="home-pricing-title">
         <div className="band-head band-head-row">
@@ -361,42 +132,5 @@ export async function Landing() {
 
       <FinalCall title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
     </div>
-  );
-}
-
-function Kpi({ rotulo, valor, nota, sobe = false }: { rotulo: string; valor: string; nota: string; sobe?: boolean }) {
-  return (
-    <div className="home-panel-kpi">
-      <span>{rotulo}</span>
-      <span>{valor}</span>
-      <span data-up={sobe ? "true" : "false"}>{nota}</span>
-    </div>
-  );
-}
-
-const FLOATING = {
-  grid: "mini-float mini-float-grid",
-  reviews: "mini-float mini-float-reviews",
-  calendar: "mini-float mini-float-calendar",
-  report: "mini-float mini-float-report",
-  profiles: "mini-float mini-float-profiles",
-} as const;
-
-const CURSOR = {
-  grid: "mini-cursor mini-cursor-grid",
-  reviews: "mini-cursor mini-cursor-reviews",
-  calendar: "mini-cursor mini-cursor-calendar",
-  profiles: "mini-cursor mini-cursor-profiles",
-} as const;
-
-function Floating({ place, children }: { place: keyof typeof FLOATING; children: ReactNode }) {
-  return <span className={FLOATING[place]}>{children}</span>;
-}
-
-function Cursor({ place }: { place: keyof typeof CURSOR }) {
-  return (
-    <span className={CURSOR[place]}>
-      <MousePointer2 size={20} />
-    </span>
   );
 }

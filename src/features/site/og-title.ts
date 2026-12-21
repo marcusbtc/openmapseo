@@ -1,7 +1,6 @@
 import { SCREENS } from "@/demo/components/screens";
 import { translator } from "@/platform/i18n/translator";
-import { eTool } from "@/features/site/public";
-import { DOCS, POSTS, eDoc, ePost } from "@/features/site/slugs";
+import { DOCS, POSTS, eDoc, ePost, eTool } from "@/features/site/slugs";
 import { eSlug, SLUGS } from "@/features/site/resources";
 
 export function ogTitleFor(route: string, locale: string): string | null {

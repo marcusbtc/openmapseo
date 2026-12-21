@@ -1,5 +1,5 @@
 ---
-import { ClipboardCheck, MessageSquareReply, Newspaper, Tags, type LucideIcon } from "lucide-react";
+import { ClipboardCheck, ListChecks, LocateFixed, MapPinned, MessageSquareReply, Newspaper, Tags, type LucideIcon } from "lucide-react";
 
 import type { SlugPost } from "@/features/site/slugs";
 
@@ -9,6 +9,9 @@ type Props = { art: SlugPost | "blog"; size: number };
 
 const ART: Record<Props["art"], LucideIcon> = {
   blog: Newspaper,
+  "rank-higher-on-google-maps": MapPinned,
+  "check-google-maps-ranking": LocateFixed,
+  "profile-audit-checklist": ListChecks,
   "complete-your-profile": ClipboardCheck,
   "pick-a-category": Tags,
   "approve-the-reply": MessageSquareReply,

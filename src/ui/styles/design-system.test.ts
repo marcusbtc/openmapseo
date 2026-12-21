@@ -146,13 +146,13 @@ describe("design system: shared pieces stay shared", () => {
     const pear = /background(-color)?:\s*var\(--(color-accent|oml-accent)\)/;
     const height = /min-height:\s*var\(--control-height\)/;
     const problems = cssFiles
-      .filter((file) => file !== owner && file !== "src/features/site/site.css")
+      .filter((file) => file !== owner && !file.startsWith("src/features/site/"))
       .flatMap((file) => rules(read(file)).filter((rule) => pear.test(rule.body) && height.test(rule.body)).map((rule) => `${file}:${rule.line} ${rule.selector}`));
     assert.deepEqual(problems, []);
   });
 
   it("no app stylesheet builds a look-alike of a shared piece; use the oml-* piece or add a modifier to oml.css", () => {
-    const outsideApp = new Set([owner, "src/features/site/site.css", "src/features/access/access.css", "src/features/reports/shared-report.css", "src/features/grid/share.css"]);
+    const outsideApp = new Set([owner, ...cssFiles.filter((file) => file.startsWith("src/features/site/")), "src/features/access/access.css", "src/features/reports/shared-report.css", "src/features/grid/share.css"]);
     const own = new Map<string, { where: string; body: string }[]>();
     for (const file of cssFiles.filter((f) => !outsideApp.has(f))) {
       for (const rule of rules(read(file))) {
@@ -219,7 +219,7 @@ describe("design system: shared pieces stay shared", () => {
   it("the site and the sign-in pages share one display title size", () => {
     assert.match(read("src/ui/styles/tokens.css"), /--text-display:\s*clamp\(40px, 3\.9vw, 56px\);/);
     assert.match(read("src/features/access/access.css"), /\.ac-title \{[^}]*font-size: var\(--text-display\)/);
-    assert.match(read("src/features/site/site.css"), /\.showcase :is\(h1, \.h1\) \{[^}]*font-size: var\(--text-display\)/);
+    assert.match(read("src/features/site/styles/base.css"), /\.showcase :is\(h1, \.h1\) \{[^}]*font-size: var\(--text-display\)/);
     assert.deepEqual(cssFiles.filter((file) => file !== "src/ui/styles/tokens.css" && /clamp\(40px, 3\.9vw, 56px\)/.test(read(file))), []);
   });
 });
