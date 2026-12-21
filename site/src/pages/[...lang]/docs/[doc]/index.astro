@@ -1,0 +1,55 @@
+---
+import { ArrowLeft, ArrowRight } from "lucide-react";
+
+import { docText } from "@/features/site/articles";
+import { localizedPath, prefixLocale } from "@/features/site/locale-route";
+import { renderProse } from "@/features/site/prose";
+import { DOCS, eDoc } from "@/features/site/slugs";
+import { translator } from "@/platform/i18n/translator";
+
+import "../../../../styles/docs.css";
+
+import DocsNav from "../../../../components/DocsNav.astro";
+import Prose from "../../../../components/Prose.astro";
+import Toc from "../../../../components/Toc.astro";
+import Site from "../../../../layouts/Site.astro";
+import { staticMarkup } from "../../../../lib/react";
+
+const locale = prefixLocale(Astro.params.lang);
+const slug = Astro.params.doc ?? "";
+if (!locale || !eDoc(slug)) return new Response(null, { status: 404 });
+const site = translator(locale, "site");
+const hub = translator(locale, "site.docsHub");
+const doc = docText(slug, locale);
+const rendered = renderProse(doc.body, { copy: hub("copy"), copied: hub("copied") });
+const position = DOCS.indexOf(slug);
+const neighbor = (offset: -1 | 1) => {
+  const other = DOCS[position + offset];
+  return other ? { href: localizedPath(`/docs/${other}`, locale), title: site(`docs.${other}.title`) } : null;
+};
+const previous = neighbor(-1);
+const next = neighbor(1);
+const route = `/docs/${slug}`;
+---
+
+<Site locale={locale} route={route} title={doc.title} description={doc.lede}>
+  <div class="band band-first docs-layout" data-outline={rendered.headings.length ? "true" : undefined}>
+    <DocsNav locale={locale} current={slug} />
+    <article class="docs-main">
+      <header class="docs-header">
+        <a class="docs-kicker" href={localizedPath("/docs", locale)}>{hub("kicker")}</a>
+        <h1>{doc.title}</h1>
+        <p class="docs-lede">{doc.lede}</p>
+      </header>
+      {rendered.headings.length ? <Toc headings={rendered.headings} label={hub("onThisPage")} variant="inline" /> : null}
+      <div class="article-body">
+        <Prose rendered={rendered} />
+      </div>
+      <div class="docs-pager">
+        {previous ? <a class="docs-pager-link" href={previous.href} rel="prev"><span class="docs-pager-label"><Fragment set:html={staticMarkup(ArrowLeft, { size: 14, "aria-hidden": true })} />{hub("previous")}</span><span class="docs-pager-title">{previous.title}</span></a> : <span></span>}
+        {next ? <a class="docs-pager-link docs-pager-next" href={next.href} rel="next"><span class="docs-pager-label">{hub("next")}<Fragment set:html={staticMarkup(ArrowRight, { size: 14, "aria-hidden": true })} /></span><span class="docs-pager-title">{next.title}</span></a> : null}
+      </div>
+    </article>
+    {rendered.headings.length ? <Toc headings={rendered.headings} label={hub("onThisPage")} variant="side" /> : null}
+  </div>
+</Site>

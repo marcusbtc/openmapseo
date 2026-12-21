@@ -486,7 +486,12 @@
     "docsHub": {
       "kicker": "Docs",
       "title": "{count} pages to start the account",
-      "lede": "How to set up the account and connect what you use with it"
+      "lede": "How to set up the account and connect what you use with it",
+      "onThisPage": "On this page",
+      "previous": "Previous",
+      "next": "Next",
+      "copy": "Copy",
+      "copied": "Copied"
     },
     "landing": {
       "title": "Manage your Google Business Profile",

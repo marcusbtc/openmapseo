@@ -66,6 +66,11 @@ describe("site server", () => {
     for (const path of ["/app", "/login", "/api/site", "/pricing", "/pt/pricing", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
   });
 
+  it("serves only the docs that exist, so an unknown slug keeps the app's not found page", () => {
+    for (const path of ["/docs", "/docs/mcp", "/pt/docs/self-host", "/es/docs/automation"]) assert.equal(siteServes(path), true, path);
+    for (const path of ["/docs/whatsapp", "/docs/unknown", "/pt/docs/unknown", "/docs/mcp/extra"]) assert.equal(siteServes(path), false, path);
+  });
+
   it("matches one path segment for each named part of a listed page", () => {
     const pages = ["/", "/features", "/features/:slug"];
     for (const path of ["/features", "/features/grid", "/pt/features/grid", "/es/features"]) assert.equal(siteServes(path, pages), true, path);

@@ -486,7 +486,12 @@
     "docsHub": {
       "kicker": "Docs",
       "title": "{count} páginas para abrir la cuenta",
-      "lede": "Cómo configurar la cuenta y conectar lo que usas con ella"
+      "lede": "Cómo configurar la cuenta y conectar lo que usas con ella",
+      "onThisPage": "En esta página",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "copy": "Copiar",
+      "copied": "Copiado"
     },
     "landing": {
       "title": "Gestiona tu Perfil de Empresa de Google",

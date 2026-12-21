@@ -1,7 +1,10 @@
 import { splitLanguage } from "@/features/site/locale-route";
 import { SITE_HEADER } from "@/features/site/site-rewrite";
+import { DOCS } from "@/features/site/slugs";
 
-export const SITE_PAGES = ["/"] as const;
+export const SITE_PAGES = ["/", "/docs", "/docs/:doc"] as const;
+
+const PARAM_VALUES: Record<string, readonly string[]> = { doc: DOCS };
 
 const SITE_ASSET_PREFIX = "/_astro/";
 
@@ -20,10 +23,14 @@ function pageRoute(path: string): string {
   return splitLanguage(path)?.rest ?? path;
 }
 
+function fills(param: string, value: string): boolean {
+  return value !== "" && (PARAM_VALUES[param]?.includes(value) ?? true);
+}
+
 function matches(pattern: string, route: string): boolean {
   const wanted = pattern.split("/");
   const given = route.split("/");
-  return wanted.length === given.length && wanted.every((part, index) => (part.startsWith(":") ? given[index] !== "" : part === given[index]));
+  return wanted.length === given.length && wanted.every((part, index) => (part.startsWith(":") ? fills(part.slice(1), given[index]) : part === given[index]));
 }
 
 export function siteServes(path: string, pages: readonly string[] = SITE_PAGES): boolean {
