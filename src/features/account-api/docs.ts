@@ -188,7 +188,7 @@ const INTRO = `# Account API and MCP
 Every action of the signed-in app that a key can reach, over two transports that share one list:
 
 - REST: \`https://openmapseo.com/api/account/v1\`. \`GET\` actions read their input from the query string, \`POST\` actions from a JSON body. Path fields such as \`{id}\` go in the address.
-- MCP: \`https://openmapseo.com/api/account/mcp\`, JSON-RPC over HTTP \`POST\` with \`Accept: application/json, text/event-stream\`. Each action is a tool with the same name, the same input and the same answer. \`tools/list\` carries an \`inputSchema\` and an \`outputSchema\` for each tool, and \`tools/call\` returns the answer in \`structuredContent\`. \`tools/list\` lists only the tools the key's scopes allow, so a key without \`write\` sees no \`write\` tool; calling a tool left out answers \`403 missing_scope\`.
+- MCP: \`https://openmapseo.com/api/account/mcp\`, JSON-RPC over HTTP \`POST\` with \`Accept: application/json, text/event-stream\`. Each action is a tool with the same name, the same input and the same answer. \`tools/list\` carries an \`inputSchema\` and an \`outputSchema\` for each tool, and \`tools/call\` returns the answer in \`structuredContent\` and as compact JSON text. To keep \`tools/list\` short, its \`inputSchema\` leaves out \`minLength\`, any \`maxLength\` under 500 and \`additionalProperties: false\`; the server still enforces them and answers \`400 invalid_params\`. \`tools/list\` lists only the tools the key's scopes allow, so a key without \`write\` sees no \`write\` tool; calling a tool left out answers \`403 missing_scope\`.
 
 Every key and every listed value in an answer is in English. The fields of each answer are in the Returns table of its action.
 

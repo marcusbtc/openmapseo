@@ -2,10 +2,10 @@ import "server-only";
 
 import type { Chargeable } from "@/features/billing/credits/source";
 import { callDataForSeo, businessInfoRequest } from "@/platform/dataforseo/client";
-import { db } from "@/platform/db/db";
+import { db, isSqlite } from "@/platform/db/db";
 import type { Credits } from "@/features/gbp/money";
 import { identityFromDataForSeo, manualIdentity, type ProfileIdentity } from "@/features/gbp/identity";
-import { decideSpend, decideTopUp, LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
+import { chargeState, decideSpend, decideTopUp, LOCK_BALANCE_ROW, REFUND_REASONS, refundTarget, type LedgerEntry } from "@/features/gbp/ledger";
 import { readMapsLink, queryName } from "@/features/gbp/maps";
 import { quote, type PriceItem } from "@/features/gbp/prices";
 import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
@@ -200,8 +200,8 @@ export async function spendCredits(
       update: LOCK_BALANCE_ROW,
       create: { accountId, balance: 0 },
     });
-    const existing = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference } } });
-    const decision = decideSpend({ balance: balanceRow.balance, referenceExists: Boolean(existing), credits: charged, held: await paymentsHeld(tx, accountId) });
+    const attempt = chargeState(reference, await chargeEntries(tx, accountId, reference));
+    const decision = decideSpend({ balance: balanceRow.balance, referenceExists: attempt.open, credits: charged, held: await paymentsHeld(tx, accountId) });
     if (decision.kind === "insuficiente") return { ok: false as const, codigo: "insuficiente" as const, balance: decision.balance, requested: decision.requested };
     if (decision.kind === "ja_lancado") return { ok: true as const, balance: decision.balance, charged: 0 };
     if (decision.credits > 0) {
@@ -212,12 +212,40 @@ export async function spendCredits(
           type: "gasto",
           credits: -decision.credits,
           item,
-          reference,
+          reference: attempt.next,
           balanceAfter: decision.balanceAfter,
         },
       });
     }
     return { ok: true as const, balance: decision.balanceAfter, charged: decision.credits };
+  });
+}
+
+type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
+
+function chargeEntries(tx: Tx, accountId: string, reference: string): Promise<LedgerEntry[]> {
+  const exact = [reference, ...REFUND_REASONS.map((reason) => `${reason}:${reference}`)];
+  return tx.creditMovement.findMany({
+    where: { accountId, OR: exact.flatMap((r) => [{ reference: r }, { reference: { startsWith: likeLiteral(`${r}#`) } }]) },
+    select: { reference: true, credits: true },
+  });
+}
+
+function likeLiteral(text: string): string {
+  return isSqlite() ? text : text.replace(/[\\%_]/g, "\\$&");
+}
+
+export async function refundCharge(accountId: string, item: string, credits: number, refundReference: string): Promise<void> {
+  if (credits <= 0) return;
+  const { reason, charge } = refundTarget(refundReference);
+  await db.$transaction(async (tx) => {
+    const balanceRow = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
+    const entries = await chargeEntries(tx, accountId, charge);
+    const reference = `${reason}:${chargeState(charge, entries).latest}`;
+    if (entries.some((entry) => entry.reference === reference)) return;
+    const after = balanceRow.balance + credits;
+    await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
+    await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item, reference, balanceAfter: after } });
   });
 }
 
