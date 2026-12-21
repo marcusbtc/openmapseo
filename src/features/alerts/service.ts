@@ -37,6 +37,7 @@ import type { ReviewInput } from "@/features/reviews/machine";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import { forwardAlerts } from "@/features/webhooks/alerts-bridge";
 import { reportJobError } from "@/platform/observability/jobs";
+import { forEachLimited } from "@/platform/cron/pool";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 export const ALERTS_ROUTE = "/app/alerts";
@@ -264,11 +265,13 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
   return res;
 }
 
+const ACCOUNTS_WATCHED_AT_ONCE = 3;
+
 export async function watchAll(): Promise<{ contas: number; novos: number; errors: number }> {
   const accounts = await db.connectedAccount.findMany({ where: { network: NETWORK, validatedAt: { not: null } }, select: { accountId: true } });
   let newItems = 0;
   let errors = 0;
-  for (const c of accounts) {
+  await forEachLimited(accounts, ACCOUNTS_WATCHED_AT_ONCE, async (c) => {
     try {
       const r = await watchAccount(c.accountId);
       newItems += r.novos;
@@ -277,7 +280,7 @@ export async function watchAll(): Promise<{ contas: number; novos: number; error
       errors += 1;
       await reportJobError("profile-alerts", e, { accountId: c.accountId });
     }
-  }
+  });
   return { contas: accounts.length, novos: newItems, errors };
 }
 
