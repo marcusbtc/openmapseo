@@ -1,0 +1,247 @@
+import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+
+export const TYPES = {
+  feat: "type: feature",
+  fix: "type: fix",
+  perf: "type: performance",
+  refactor: "type: refactor",
+  docs: "type: docs",
+  test: "type: maintenance",
+  build: "type: maintenance",
+  ci: "type: maintenance",
+  chore: "type: maintenance",
+};
+
+export const AREAS = [
+  { label: "area: site", paths: ["site/", "src/app/(site)/", "src/features/site/"] },
+  { label: "area: api", paths: ["src/features/account-api/", "src/features/mcp-auth/", "docs/account-api.md"] },
+  { label: "area: billing", paths: ["src/features/billing/", "src/features/gbp/ledger", "src/features/gbp/record", "src/features/gbp/prices"] },
+  { label: "area: extension", paths: ["extension/"] },
+  { label: "area: platform", paths: ["src/platform/", "prisma/"] },
+  { label: "area: deploy", paths: ["Dockerfile", "docker/", "docker-compose.yml", "ecosystem.config.cjs", "scripts/"] },
+  { label: "area: app", paths: ["src/", "messages/"] },
+  { label: "area: repository", paths: [""] },
+];
+
+export const BREAKING_LABEL = "breaking";
+export const SKIP_NOTES_LABEL = "skip release notes";
+
+export const LABELS = [
+  { name: "type: feature", color: "1f6feb", description: "Adds something a user or an API client can do" },
+  { name: "type: fix", color: "d73a4a", description: "Corrects wrong behavior" },
+  { name: "type: performance", color: "8250df", description: "Makes existing behavior faster or cheaper" },
+  { name: "type: refactor", color: "6e7781", description: "Changes structure, not behavior" },
+  { name: "type: docs", color: "0075ca", description: "Changes documentation only" },
+  { name: "type: maintenance", color: "bfc5cc", description: "Tests, build, CI, dependencies and tooling" },
+  { name: "area: site", color: "c2e0c6", description: "Public website" },
+  { name: "area: api", color: "c2e0c6", description: "Account API and MCP" },
+  { name: "area: billing", color: "c2e0c6", description: "Credits, ledger and payments" },
+  { name: "area: extension", color: "c2e0c6", description: "Chrome extension" },
+  { name: "area: platform", color: "c2e0c6", description: "Shared infrastructure and database" },
+  { name: "area: deploy", color: "c2e0c6", description: "Docker, boot and operations scripts" },
+  { name: "area: app", color: "c2e0c6", description: "Signed-in app" },
+  { name: "area: repository", color: "c2e0c6", description: "Contributor tooling, docs and configuration" },
+  { name: BREAKING_LABEL, color: "b60205", description: "Needs a change from self-hosters or API clients on upgrade" },
+  { name: SKIP_NOTES_LABEL, color: "ededed", description: "Leave out of the generated release notes" },
+];
+
+export const BODY_SECTIONS = ["Why", "What changed", "Verification"];
+export const TITLE_MAX = 80;
+export const AREA_SHARE = 0.2;
+export const FIRST_ENFORCED_PULL_REQUEST = 14;
+export const FIRST_ENFORCED_RELEASE = [2, 0, 0];
+
+const TYPE_NAMES = Object.keys(TYPES).join("|");
+const TITLE = new RegExp(`^(${TYPE_NAMES})(\\([a-z0-9-]+\\))?(!)?: \\S.*[^.\\s]$`);
+const BRANCH = new RegExp(`^(${TYPE_NAMES})/[a-z0-9]+(?:[.-][a-z0-9]+)*$`);
+const VERSION = /^v(\d+)\.(\d+)\.(\d+)$/;
+const GENERATED = new Set(["package-lock.json"]);
+
+export function parseTitle(title) {
+  const match = TITLE.exec(title);
+  return match ? { type: match[1], breaking: Boolean(match[3]) } : null;
+}
+
+export function areaLabels(files) {
+  const lines = new Map();
+  let total = 0;
+  for (const file of files) {
+    if (GENERATED.has(file.path)) continue;
+    const { label } = AREAS.find((area) => area.paths.some((prefix) => file.path.startsWith(prefix)));
+    lines.set(label, (lines.get(label) ?? 0) + file.changes);
+    total += file.changes;
+  }
+  const ranked = [...lines].sort((a, b) => b[1] - a[1]);
+  return ranked.filter(([, count], index) => index === 0 || count / total >= AREA_SHARE).map(([label]) => label);
+}
+
+export function expectedLabels(pullRequest) {
+  const title = parseTitle(pullRequest.title);
+  const type = title?.type ?? BRANCH.exec(pullRequest.branch)?.[1];
+  return [
+    ...(type ? [TYPES[type]] : []),
+    ...areaLabels(pullRequest.files),
+    ...(title?.breaking || pullRequest.labels.includes(BREAKING_LABEL) ? [BREAKING_LABEL] : []),
+  ];
+}
+
+const managed = (label) => label.startsWith("type: ") || label.startsWith("area: ") || label === BREAKING_LABEL;
+
+export function labelChanges(pullRequest) {
+  const expected = expectedLabels(pullRequest);
+  return {
+    add: expected.filter((label) => !pullRequest.labels.includes(label)),
+    remove: pullRequest.labels.filter((label) => managed(label) && !expected.includes(label)),
+  };
+}
+
+export function pullRequestProblems(pullRequest) {
+  const problems = [];
+  const { add, remove } = labelChanges(pullRequest);
+  if (add.length) problems.push(`missing labels: ${add.join(", ")}`);
+  if (remove.length) problems.push(`wrong labels: ${remove.join(", ")}`);
+  if (pullRequest.number < FIRST_ENFORCED_PULL_REQUEST) return problems;
+
+  const title = parseTitle(pullRequest.title);
+  if (!title) problems.push(`title is not "type(scope): summary" with a type in ${TYPE_NAMES}, or it ends with a period`);
+  if (pullRequest.title.length > TITLE_MAX) problems.push(`title has ${pullRequest.title.length} characters, the limit is ${TITLE_MAX}`);
+  if (title && !title.breaking && pullRequest.labels.includes(BREAKING_LABEL)) problems.push(`label "${BREAKING_LABEL}" needs "!" before the colon in the title`);
+  if (!pullRequest.fork && !BRANCH.test(pullRequest.branch)) problems.push(`branch "${pullRequest.branch}" is not "type/kebab-case-name"`);
+  for (const section of BODY_SECTIONS) {
+    if (!new RegExp(`^## ${section}\\s*$`, "m").test(pullRequest.body)) problems.push(`description has no "## ${section}" section`);
+  }
+  return problems;
+}
+
+export function parseVersion(tag) {
+  const match = VERSION.exec(tag);
+  return match ? match.slice(1).map(Number) : null;
+}
+
+export function compareVersions(a, b) {
+  const index = a.findIndex((part, position) => part !== b[position]);
+  return index < 0 ? 0 : a[index] - b[index];
+}
+
+export function nextVersion(tag, pullRequests) {
+  const [major, minor, patch] = parseVersion(tag);
+  if (pullRequests.some((pullRequest) => pullRequest.labels.includes(BREAKING_LABEL))) return `v${major + 1}.0.0`;
+  if (pullRequests.some((pullRequest) => pullRequest.labels.includes(TYPES.feat))) return `v${major}.${minor + 1}.0`;
+  return `v${major}.${minor}.${patch + 1}`;
+}
+
+export function releaseProblems(release) {
+  const version = parseVersion(release.tag);
+  if (!version) return ["tag is not vMAJOR.MINOR.PATCH"];
+  const problems = [];
+  if (!release.onMain) problems.push("tag points to a commit outside main");
+  if (compareVersions(version, FIRST_ENFORCED_RELEASE) >= 0 && `v${release.packageVersion}` !== release.tag) {
+    problems.push(`package.json says ${release.packageVersion} at this tag`);
+  }
+  return problems;
+}
+
+function gh(...args) {
+  return execFileSync("gh", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+}
+
+const api = (path) => JSON.parse(gh("api", `repos/{owner}/{repo}/${path}`));
+const apiPages = (path) => JSON.parse(gh("api", "--paginate", "--slurp", `repos/{owner}/{repo}/${path}`)).flat();
+
+function toPullRequest(raw) {
+  return {
+    number: raw.number,
+    title: raw.title,
+    body: (raw.body ?? "").replaceAll("\r\n", "\n"),
+    branch: raw.head.ref,
+    fork: raw.head.repo?.full_name !== raw.base.repo.full_name,
+    labels: raw.labels.map((label) => label.name),
+    files: apiPages(`pulls/${raw.number}/files?per_page=100`).map((file) => ({ path: file.filename, changes: file.changes })),
+  };
+}
+
+const readPullRequest = (number) => toPullRequest(api(`pulls/${number}`));
+
+function readPullRequests() {
+  return apiPages("pulls?state=all&per_page=100")
+    .filter((raw) => raw.state === "open" || raw.merged_at)
+    .sort((a, b) => a.number - b.number)
+    .map(toPullRequest);
+}
+
+const readReleases = () => apiPages("releases?per_page=100").filter((release) => !release.draft);
+
+function readRelease(release) {
+  const tag = release.tag_name;
+  const { status } = api(`compare/main...${tag}`);
+  const file = api(`contents/package.json?ref=${tag}`);
+  return {
+    tag,
+    onMain: status === "identical" || status === "behind",
+    packageVersion: JSON.parse(Buffer.from(file.content, "base64").toString("utf8")).version,
+  };
+}
+
+function report(name, problems) {
+  console.log(problems.length ? `FAIL ${name}` : `ok   ${name}`);
+  for (const problem of problems) console.log(`     ${problem}`);
+  if (problems.length) process.exitCode = 1;
+}
+
+function syncLabels() {
+  for (const { name, color, description } of LABELS) gh("label", "create", name, "--color", color, "--description", description, "--force");
+  console.log(`${LABELS.length} labels synced`);
+}
+
+function applyLabels(pullRequest) {
+  const { add, remove } = labelChanges(pullRequest);
+  const flags = [...add.flatMap((label) => ["--add-label", label]), ...remove.flatMap((label) => ["--remove-label", label])];
+  if (flags.length) gh("pr", "edit", String(pullRequest.number), ...flags);
+  console.log(`#${pullRequest.number} ${expectedLabels(pullRequest).join(", ")}${flags.length ? "" : " (unchanged)"}`);
+}
+
+function audit() {
+  for (const pullRequest of readPullRequests()) report(`#${pullRequest.number} ${pullRequest.title}`, pullRequestProblems(pullRequest));
+  for (const release of readReleases()) report(release.tag_name, releaseProblems(readRelease(release)));
+}
+
+function next() {
+  const latest = readReleases()
+    .map((release) => release.tag_name)
+    .filter(parseVersion)
+    .sort((a, b) => compareVersions(parseVersion(b), parseVersion(a)))[0];
+  if (!latest) throw new Error("No published release to count from.");
+  const pages = JSON.parse(gh("api", "--paginate", "--slurp", `repos/{owner}/{repo}/compare/${latest}...main?per_page=100`));
+  const numbers = pages.flatMap((page) => page.commits).flatMap((commit) => /^Merge pull request #(\d+) /.exec(commit.commit.message)?.[1] ?? []);
+  if (!numbers.length) {
+    console.log(`Nothing merged since ${latest}`);
+    return;
+  }
+  const pullRequests = [...new Set(numbers)].map((number) => readPullRequest(Number(number)));
+  console.log(`${latest} -> ${nextVersion(latest, pullRequests)}`);
+  for (const pullRequest of pullRequests) console.log(`#${pullRequest.number} [${pullRequest.labels.join(", ")}] ${pullRequest.title}`);
+}
+
+const USAGE = `Usage: node scripts/repository-standards.mjs <command>
+  labels            create or update the repository labels
+  label <n|all>     set the type and area labels of a pull request
+  check <n>         check the title, branch, description and labels of a pull request
+  audit             check every open or merged pull request and every release
+  next              print the next version and the pull requests in it`;
+
+function main([command, target]) {
+  const number = Number(target);
+  if (command === "labels") syncLabels();
+  else if (command === "label" && target === "all") readPullRequests().forEach(applyLabels);
+  else if (command === "label" && number > 0) applyLabels(readPullRequest(number));
+  else if (command === "check" && number > 0) report(`#${number}`, pullRequestProblems(readPullRequest(number)));
+  else if (command === "audit") audit();
+  else if (command === "next") next();
+  else {
+    console.error(USAGE);
+    process.exitCode = 2;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
