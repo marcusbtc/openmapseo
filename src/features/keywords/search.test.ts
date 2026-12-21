@@ -99,6 +99,15 @@ test("zero and a missing number become low search", () => {
   assert.equal(metrics[1]?.volume.tipo, "pouca_busca");
 });
 
+test("reads the cost per click when Google Ads has one", () => {
+  const metrics = readGoogleAdsResult([
+    { keyword: "a", search_volume: 10, cpc: 2.456 },
+    { keyword: "b", search_volume: 10, cpc: null },
+    { keyword: "c", search_volume: 5 },
+  ]);
+  assert.deepEqual(metrics.map((metric) => metric.cpc), [2.46, null, null]);
+});
+
 test("a synonym equal to the service does not repeat the phrase", async () => {
   const research = await runResearch({ ...request, synonyms: ["banho e tosa"] }, googleAdsSourceStub());
   assert.equal(research.ok, true);

@@ -142,7 +142,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-185 actions.
+217 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -204,6 +204,12 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`resume_ai_visibility_schedule`](#resume_ai_visibility_schedule) | `run` | POST | `/ai-overview/schedules/resume` |
 | [`run_ai_visibility_schedule_now`](#run_ai_visibility_schedule_now) | `run` | POST | `/ai-overview/schedules/run` |
 | [`delete_ai_visibility_schedule`](#delete_ai_visibility_schedule) | `write` | POST | `/ai-overview/schedules/delete` |
+| [`run_ai_grid`](#run_ai_grid) | `run` | POST | `/ai-grid` |
+| [`list_ai_grids`](#list_ai_grids) | `read` | GET | `/ai-grid` |
+| [`get_ai_grid`](#get_ai_grid) | `read` | GET | `/ai-grid/read` |
+| [`get_ai_prompts`](#get_ai_prompts) | `read` | GET | `/ai-prompts` |
+| [`save_ai_prompts`](#save_ai_prompts) | `write` | POST | `/ai-prompts` |
+| [`research_ai_prompts`](#research_ai_prompts) | `run` | POST | `/ai-prompts/research` |
 | [`list_analyses`](#list_analyses) | `read` | GET | `/analyses` |
 | [`get_analysis`](#get_analysis) | `read` | GET | `/analyses/{id}` |
 | [`run_analysis`](#run_analysis) | `run` | POST | `/analyses` |
@@ -211,6 +217,19 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`find_business`](#find_business) | `run` | POST | `/businesses/find` |
 | [`get_site_audit`](#get_site_audit) | `read` | GET | `/site-audit` |
 | [`run_site_audit`](#run_site_audit) | `write` | POST | `/site-audit` |
+| [`run_site_crawl`](#run_site_crawl) | `write` | POST | `/site-crawls` |
+| [`list_site_crawls`](#list_site_crawls) | `read` | GET | `/site-crawls` |
+| [`get_site_crawl`](#get_site_crawl) | `read` | GET | `/site-crawls/{id}` |
+| [`export_site_crawl_csv`](#export_site_crawl_csv) | `read` | GET | `/site-crawls/{id}/csv` |
+| [`get_citation_tracker`](#get_citation_tracker) | `read` | GET | `/citation-tracker` |
+| [`update_citation_listing`](#update_citation_listing) | `write` | POST | `/citation-tracker/listing` |
+| [`add_citation_directory`](#add_citation_directory) | `write` | POST | `/citation-tracker/directories` |
+| [`remove_citation_directory`](#remove_citation_directory) | `write` | POST | `/citation-tracker/directories/remove` |
+| [`check_citation_listing`](#check_citation_listing) | `write` | POST | `/citation-tracker/check` |
+| [`export_citation_tracker_csv`](#export_citation_tracker_csv) | `read` | GET | `/citation-tracker/csv` |
+| [`get_data_feed`](#get_data_feed) | `read` | GET | `/data-feed` |
+| [`revoke_data_feed_token`](#revoke_data_feed_token) | `write` | POST | `/data-feed/revoke` |
+| [`get_data_feed_table`](#get_data_feed_table) | `read` | GET | `/data-feed/{table}` |
 | [`list_reviews`](#list_reviews) | `read` | GET | `/reviews` |
 | [`get_review`](#get_review) | `read` | GET | `/reviews/detail` |
 | [`sync_reviews`](#sync_reviews) | `write` | POST | `/reviews/sync` |
@@ -289,12 +308,25 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`write_business_description`](#write_business_description) | `write` | POST | `/profile/description` |
 | [`list_profile_edits`](#list_profile_edits) | `read` | GET | `/profile/edits` |
 | [`search_google_categories`](#search_google_categories) | `read` | GET | `/profile/categories` |
+| [`list_profile_attributes`](#list_profile_attributes) | `read` | GET | `/profile/attributes` |
+| [`get_profile_address`](#get_profile_address) | `read` | GET | `/profile/address` |
 | [`get_profile_recommendations`](#get_profile_recommendations) | `read` | GET | `/profile/recommendations` |
 | [`run_profile_recommendations`](#run_profile_recommendations) | `run` | POST | `/profile/recommendations` |
 | [`calculate_review_goal`](#calculate_review_goal) | `read` | GET | `/reviews/goal` |
 | [`create_proposal`](#create_proposal) | `write` | POST | `/proposals` |
 | [`list_proposals`](#list_proposals) | `read` | GET | `/proposals` |
 | [`revoke_proposal_link`](#revoke_proposal_link) | `write` | POST | `/proposals/{id}/revoke` |
+| [`suggest_keywords`](#suggest_keywords) | `read` | GET | `/keywords/suggestions` |
+| [`suggest_keywords_ai`](#suggest_keywords_ai) | `run` | POST | `/keywords/suggestions/ai` |
+| [`get_keyword_volume`](#get_keyword_volume) | `run` | POST | `/keywords/volume` |
+| [`list_keyword_lists`](#list_keyword_lists) | `read` | GET | `/keyword-lists` |
+| [`get_keyword_list`](#get_keyword_list) | `read` | GET | `/keyword-lists/{id}` |
+| [`create_keyword_list`](#create_keyword_list) | `write` | POST | `/keyword-lists` |
+| [`update_keyword_list`](#update_keyword_list) | `write` | POST | `/keyword-lists/{id}` |
+| [`delete_keyword_list`](#delete_keyword_list) | `write` | POST | `/keyword-lists/{id}/delete` |
+| [`cluster_keyword_list`](#cluster_keyword_list) | `run` | POST | `/keyword-lists/{id}/clusters` |
+| [`add_keyword_list_volume`](#add_keyword_list_volume) | `run` | POST | `/keyword-lists/{id}/volume` |
+| [`get_present_link`](#get_present_link) | `read` | GET | `/present-link` |
 | [`deliver_review_reply`](#deliver_review_reply) | `write` | POST | `/reviews/deliver` |
 | [`mark_reviews_seen`](#mark_reviews_seen) | `write` | POST | `/reviews/seen` |
 | [`set_post_phone`](#set_post_phone) | `write` | POST | `/post-calendar/phone` |
@@ -967,6 +999,8 @@ Returns:
 | `prices.competitorReviewThemes` | number |  |
 | `prices.businessSearch` | number |  |
 | `prices.postImage` | number |  |
+| `prices.aiAnswerClaude` | number |  |
+| `prices.aiAnswerPerplexity` | number |  |
 | `regularPrices` | object | Credits per unit of every priced item without a discount. Equal to prices when no discount is running. |
 | `regularPrices.connectProfile` | number |  |
 | `regularPrices.health` | number |  |
@@ -1003,6 +1037,8 @@ Returns:
 | `regularPrices.competitorReviewThemes` | number |  |
 | `regularPrices.businessSearch` | number |  |
 | `regularPrices.postImage` | number |  |
+| `regularPrices.aiAnswerClaude` | number |  |
+| `regularPrices.aiAnswerPerplexity` | number |  |
 | `discount` | object \| null | null when no discount is running. |
 | `discount.percent` | number | Percent taken off the credits of every paid read. |
 | `discount.until` | string | Last day of the discount as YYYY-MM-DD. |
@@ -1042,6 +1078,8 @@ Returns:
 | `priceUnits.competitorReviewThemes` | number |  |
 | `priceUnits.businessSearch` | number |  |
 | `priceUnits.postImage` | number |  |
+| `priceUnits.aiAnswerClaude` | number |  |
+| `priceUnits.aiAnswerPerplexity` | number |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credits"
@@ -2398,14 +2436,15 @@ Returns:
 | `profile.id` | string |  |
 | `profile.name` | string |  |
 | `configured` | boolean | false when this server cannot run new checks. |
-| `creditsPerCheck` | number |  |
+| `creditsPerCheck` | number | Price of one search on Google's AI answer, AI Mode, ChatGPT or Gemini. |
+| `creditsPerEngine` | map | Price of one search on each engine, with any running discount. |
 | `latest` | object | Input of the latest run. |
 | `latest.searches` | string[] |  |
 | `latest.engines` | string[] |  |
 | `latest.country` | string \| null |  |
 | `rows` | object[] |  |
 | `rows[].search` | string |  |
-| `rows[].engine` | google \| chatgpt \| gemini |  |
+| `rows[].engine` | google \| ai_mode \| chatgpt \| gemini \| claude \| perplexity |  |
 | `rows[].readAt` | string | ISO 8601 date and time, UTC. |
 | `rows[].hasAnswer` | boolean |  |
 | `rows[].text` | string | The AI answer, empty when there was none. |
@@ -2416,6 +2455,14 @@ Returns:
 | `rows[].sources[].url` | string \| null |  |
 | `rows[].sources[].title` | string \| null |  |
 | `rows[].others` | string[] | Other businesses the answer names. |
+| `rows[].position` | number \| null | Position of the business among the businesses the answer names; null when not named or read before positions were kept. |
+| `rows[].sentiment` | positive \| neutral \| negative \| null | Tone of the sentence that names the business, read with a word list. |
+| `rows[].mentions` | string[] | Businesses the answer names, matched against the profile's competitors and Maps results, in order. |
+| `shareOfVoice` | object[] | Businesses named across these answers, ranked by share, the profile included. |
+| `shareOfVoice[].name` | string |  |
+| `shareOfVoice[].answers` | number |  |
+| `shareOfVoice[].percent` | number |  |
+| `shareOfVoice[].you` | boolean |  |
 | `runs` | object[] |  |
 | `runs[].readAt` | string | ISO 8601 date and time, UTC. |
 | `runs[].checked` | number |  |
@@ -2427,7 +2474,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_ai_overview`
 
-Check whether AI answers cite a profile for up to 5 searches on the chosen engines. Costs 2 credits per search and engine; checks that fail are returned. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Read the result with get_ai_overview.
+Check whether AI answers cite a profile for up to 5 searches on the chosen engines. Costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini; Claude takes 8 credits and Perplexity 3 credits per search. Checks that fail are returned. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Read the result with get_ai_overview.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/ai-overview`
@@ -2438,7 +2485,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `searches` | string[] | yes |  |
-| `engines` | google \| chatgpt \| gemini[] | no |  Default ["google"]. |
+| `engines` | google \| ai_mode \| chatgpt \| gemini \| claude \| perplexity[] | no |  Default ["google"]. |
 | `country` | string | yes | Two-letter country code, for example BR or US. |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
@@ -2668,7 +2715,7 @@ Returns:
 | `schedules[].profile.id` | string |  |
 | `schedules[].profile.name` | string |  |
 | `schedules[].searches` | string[] |  |
-| `schedules[].engines` | (google \| chatgpt \| gemini)[] |  |
+| `schedules[].engines` | (google \| ai_mode \| chatgpt \| gemini \| claude \| perplexity)[] |  |
 | `schedules[].country` | BR \| PT \| PY \| AR \| MX \| ES \| US |  |
 | `schedules[].frequency` | weekly \| monthly |  |
 | `schedules[].weekday` | sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday |  |
@@ -2678,8 +2725,13 @@ Returns:
 | `schedules[].nextAt` | string | When the next run is due. |
 | `schedules[].lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `schedules[].lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `schedules[].creditsPerRun` | number | Price of one run with any running discount. |
+| `schedules[].creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
 | `schedules[].creditsPerMonth` | number | Estimated credits a month at this frequency. |
+| `schedules[].grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
+| `schedules[].grid.prompt` | string |  |
+| `schedules[].grid.engines` | (google \| ai_mode)[] |  |
+| `schedules[].grid.size` | integer |  |
+| `schedules[].grid.spacing_km` | number |  |
 | `schedules[].history` | object[] | Scheduled and run-now runs, newest first, up to 24. |
 | `schedules[].history[].at` | string | ISO 8601 date and time, UTC. |
 | `schedules[].history[].checked` | number | Answers read. |
@@ -2693,7 +2745,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `save_ai_visibility_schedule`
 
-Create or change the AI visibility schedule of a profile: up to 5 searches asked weekly or monthly on the chosen engines. One schedule per profile. Each run asks every search on every engine and costs 2 credits per search and engine, the same as run_ai_overview. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A run the balance does not cover is skipped. Changing the day, hour or frequency moves the next run.
+Create or change the AI visibility schedule of a profile: up to 5 searches asked weekly or monthly on the chosen engines. One schedule per profile. Each run asks every search on every engine and costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini, 8 credits on Claude and 3 credits on Perplexity, the same as run_ai_overview. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A run the balance does not cover is skipped. Changing the day, hour or frequency moves the next run.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/ai-overview/schedules`
@@ -2705,12 +2757,13 @@ Input:
 | --- | --- | --- | --- |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
 | `searches` | string[] | yes |  |
-| `engines` | google \| chatgpt \| gemini[] | no |  Default ["google"]. |
+| `engines` | google \| ai_mode \| chatgpt \| gemini \| claude \| perplexity[] | no |  Default ["google"]. |
 | `country` | BR \| PT \| PY \| AR \| MX \| ES \| US | no | Search country. Default "US". |
 | `frequency` | weekly \| monthly | no | weekly, or monthly on the first chosen weekday of each month. Default "weekly". |
 | `weekday` | sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday | no |  Default "monday". |
 | `hour` | integer | no | Hour of the day in time_zone, 0 to 23. Default 9. |
 | `time_zone` | string | no | IANA time zone of weekday and hour. Defaults to America/Sao_Paulo. |
+| `grid` | object \| null | no | AI grid to read on every run, priced at 2 credits per point and engine on top of the checks. null removes it; leave it out to keep the current one. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -2722,7 +2775,7 @@ Returns:
 | `profile.id` | string |  |
 | `profile.name` | string |  |
 | `searches` | string[] |  |
-| `engines` | (google \| chatgpt \| gemini)[] |  |
+| `engines` | (google \| ai_mode \| chatgpt \| gemini \| claude \| perplexity)[] |  |
 | `country` | BR \| PT \| PY \| AR \| MX \| ES \| US |  |
 | `frequency` | weekly \| monthly |  |
 | `weekday` | sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday |  |
@@ -2732,8 +2785,13 @@ Returns:
 | `nextAt` | string | When the next run is due. |
 | `lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `creditsPerRun` | number | Price of one run with any running discount. |
+| `creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
+| `grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
+| `grid.prompt` | string |  |
+| `grid.engines` | (google \| ai_mode)[] |  |
+| `grid.size` | integer |  |
+| `grid.spacing_km` | number |  |
 | `history` | object[] | Scheduled and run-now runs, newest first, up to 24. |
 | `history[].at` | string | ISO 8601 date and time, UTC. |
 | `history[].checked` | number | Answers read. |
@@ -2767,7 +2825,7 @@ Returns:
 | `profile.id` | string |  |
 | `profile.name` | string |  |
 | `searches` | string[] |  |
-| `engines` | (google \| chatgpt \| gemini)[] |  |
+| `engines` | (google \| ai_mode \| chatgpt \| gemini \| claude \| perplexity)[] |  |
 | `country` | BR \| PT \| PY \| AR \| MX \| ES \| US |  |
 | `frequency` | weekly \| monthly |  |
 | `weekday` | sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday |  |
@@ -2777,8 +2835,13 @@ Returns:
 | `nextAt` | string | When the next run is due. |
 | `lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `creditsPerRun` | number | Price of one run with any running discount. |
+| `creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
+| `grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
+| `grid.prompt` | string |  |
+| `grid.engines` | (google \| ai_mode)[] |  |
+| `grid.size` | integer |  |
+| `grid.spacing_km` | number |  |
 | `history` | object[] | Scheduled and run-now runs, newest first, up to 24. |
 | `history[].at` | string | ISO 8601 date and time, UTC. |
 | `history[].checked` | number | Answers read. |
@@ -2812,7 +2875,7 @@ Returns:
 | `profile.id` | string |  |
 | `profile.name` | string |  |
 | `searches` | string[] |  |
-| `engines` | (google \| chatgpt \| gemini)[] |  |
+| `engines` | (google \| ai_mode \| chatgpt \| gemini \| claude \| perplexity)[] |  |
 | `country` | BR \| PT \| PY \| AR \| MX \| ES \| US |  |
 | `frequency` | weekly \| monthly |  |
 | `weekday` | sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday |  |
@@ -2822,8 +2885,13 @@ Returns:
 | `nextAt` | string | When the next run is due. |
 | `lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `creditsPerRun` | number | Price of one run with any running discount. |
+| `creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
+| `grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
+| `grid.prompt` | string |  |
+| `grid.engines` | (google \| ai_mode)[] |  |
+| `grid.size` | integer |  |
+| `grid.spacing_km` | number |  |
 | `history` | object[] | Scheduled and run-now runs, newest first, up to 24. |
 | `history[].at` | string | ISO 8601 date and time, UTC. |
 | `history[].checked` | number | Answers read. |
@@ -2837,7 +2905,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_ai_visibility_schedule_now`
 
-Run the AI visibility schedule of a profile now, outside its timing; the next scheduled run stays. Each run asks every search on every engine and costs 2 credits per search and engine, the same as run_ai_overview. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Refused with insufficient_credits when the balance does not cover the run. Send idempotency_key so a retry cannot run it twice.
+Run the AI visibility schedule of a profile now, outside its timing; the next scheduled run stays. Each run asks every search on every engine and costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini, 8 credits on Claude and 3 credits on Perplexity, the same as run_ai_overview. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Refused with insufficient_credits when the balance does not cover the run. Send idempotency_key so a retry cannot run it twice.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/ai-overview/schedules/run`
@@ -2860,7 +2928,7 @@ Returns:
 | `schedule.profile.id` | string |  |
 | `schedule.profile.name` | string |  |
 | `schedule.searches` | string[] |  |
-| `schedule.engines` | (google \| chatgpt \| gemini)[] |  |
+| `schedule.engines` | (google \| ai_mode \| chatgpt \| gemini \| claude \| perplexity)[] |  |
 | `schedule.country` | BR \| PT \| PY \| AR \| MX \| ES \| US |  |
 | `schedule.frequency` | weekly \| monthly |  |
 | `schedule.weekday` | sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday |  |
@@ -2870,8 +2938,13 @@ Returns:
 | `schedule.nextAt` | string | When the next run is due. |
 | `schedule.lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `schedule.lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `schedule.creditsPerRun` | number | Price of one run with any running discount. |
+| `schedule.creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
 | `schedule.creditsPerMonth` | number | Estimated credits a month at this frequency. |
+| `schedule.grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
+| `schedule.grid.prompt` | string |  |
+| `schedule.grid.engines` | (google \| ai_mode)[] |  |
+| `schedule.grid.size` | integer |  |
+| `schedule.grid.spacing_km` | number |  |
 | `schedule.history` | object[] | Scheduled and run-now runs, newest first, up to 24. |
 | `schedule.history[].at` | string | ISO 8601 date and time, UTC. |
 | `schedule.history[].checked` | number | Answers read. |
@@ -2909,6 +2982,243 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/ai-overview/schedules/delete"
+```
+
+### `run_ai_grid`
+
+Ask one question from every point of a 3x3 or 5x5 grid around the business (or around center) on Google's AI answer and Google AI Mode, which take a map point, and store the share of AI voice, the position among the businesses named, the tone of the sentence that names the business and the other businesses named. Costs 2 credits per point and engine; lookups that fail are refunded. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Read the result with get_ai_grid.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/ai-grid`
+- Retry: a repeated `idempotency_key` charges nothing and answers with `repeated: true`.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `prompt` | string | yes | The question, the way a customer would ask an AI assistant. |
+| `engines` | google \| ai_mode[] | no |  Default ["ai_mode"]. |
+| `size` | integer | no |  Default 3. |
+| `spacing_km` | number | no |  Default 1. |
+| `country` | BR \| PT \| PY \| AR \| MX \| ES \| US | no | Country and language of the answers. Default "US". |
+| `center` | object | no | Centre of the grid, when it should not be the business: the pins are laid out around this point. It must be within 50 km of the business, or the call fails with center_too_far and charges nothing. Leave it out to centre the grid on the business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `answers` | number |  |
+| `failed` | number | Lookups that failed and were not charged. |
+| `shareOfAiVoice` | number |  |
+| `creditsCharged` | number |  |
+| `repeated` | boolean |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"prompt":"example"}' "https://openmapseo.com/api/account/v1/ai-grid"
+```
+
+### `list_ai_grids`
+
+AI grids read for a profile, newest first: question, engines, size, share of AI voice and date. Read one with get_ai_grid.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/ai-grid`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object \| null | The profile the answer is about. null when the account has no profile. |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `creditsPerPoint` | number | Price per point and engine, with any running discount. |
+| `grids` | object[] |  |
+| `grids[].id` | string |  |
+| `grids[].prompt` | string |  |
+| `grids[].engines` | (google \| ai_mode)[] |  |
+| `grids[].size` | number |  |
+| `grids[].shareOfAiVoice` | number |  |
+| `grids[].answers` | number |  |
+| `grids[].mentioned` | number |  |
+| `grids[].readAt` | string | ISO 8601 date and time, UTC. |
+| `grids[].scheduled` | boolean |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/ai-grid"
+```
+
+### `get_ai_grid`
+
+One AI grid with every point and answer: share of AI voice overall and per engine, position, tone, the businesses named and their share. Omit id for the newest grid of the profile.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/ai-grid/read`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | no | Grid id from list_ai_grids. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `grid` | object \| null | null when the profile has no AI grid yet. |
+| `grid.id` | string |  |
+| `grid.prompt` | string |  |
+| `grid.engines` | (google \| ai_mode)[] |  |
+| `grid.country` | BR \| PT \| PY \| AR \| MX \| ES \| US |  |
+| `grid.size` | number | Points per side: 3 or 5. |
+| `grid.spacingKm` | number |  |
+| `grid.center` | object |  |
+| `grid.center.latitude` | number |  |
+| `grid.center.longitude` | number |  |
+| `grid.readAt` | string | ISO 8601 date and time, UTC. |
+| `grid.scheduled` | boolean | true when the AI visibility schedule ran it. |
+| `grid.creditsCharged` | number |  |
+| `grid.summary` | object |  |
+| `grid.summary.answers` | number | Answers read (points times engines that answered). |
+| `grid.summary.failed` | number | Lookups that failed and were not charged. |
+| `grid.summary.mentioned` | number | Answers that name the business. |
+| `grid.summary.shareOfAiVoice` | number | mentioned / answers, 0 to 100. |
+| `grid.summary.byEngine` | object[] |  |
+| `grid.summary.byEngine[].engine` | google \| ai_mode |  |
+| `grid.summary.byEngine[].answers` | number |  |
+| `grid.summary.byEngine[].mentioned` | number |  |
+| `grid.summary.byEngine[].shareOfAiVoice` | number |  |
+| `grid.summary.averagePosition` | number \| null | Average position among the businesses each answer names, over the answers that name the business. |
+| `grid.summary.sentiment` | object | Tone of the sentence that names the business, read with a word list. |
+| `grid.summary.sentiment.positive` | number |  |
+| `grid.summary.sentiment.neutral` | number |  |
+| `grid.summary.sentiment.negative` | number |  |
+| `grid.summary.competitors` | object[] | Businesses the answers name, ranked by share of AI voice, the profile included. |
+| `grid.summary.competitors[].name` | string |  |
+| `grid.summary.competitors[].answers` | number | Answers that name this business. |
+| `grid.summary.competitors[].percent` | number | Share of the answers read, 0 to 100. |
+| `grid.summary.competitors[].you` | boolean | true for the profile's own business. |
+| `grid.points` | object[] |  |
+| `grid.points[].row` | number |  |
+| `grid.points[].column` | number |  |
+| `grid.points[].latitude` | number |  |
+| `grid.points[].longitude` | number |  |
+| `grid.points[].bestPosition` | number \| null | Best position of the business across engines at this point; null when no answer named it. |
+| `grid.points[].mentioned` | number |  |
+| `grid.points[].checked` | number |  |
+| `grid.answers` | object[] |  |
+| `grid.answers[].row` | number |  |
+| `grid.answers[].column` | number |  |
+| `grid.answers[].engine` | google \| ai_mode |  |
+| `grid.answers[].ok` | boolean | false when the lookup failed and was refunded. |
+| `grid.answers[].hasAnswer` | boolean |  |
+| `grid.answers[].cited` | boolean |  |
+| `grid.answers[].position` | number \| null |  |
+| `grid.answers[].sentiment` | positive \| neutral \| negative \| null |  |
+| `grid.answers[].sentence` | string \| null | The sentence that names the business. |
+| `grid.answers[].mentions` | string[] | Other businesses the answer names, in order. |
+| `grid.answers[].sources` | string[] | Domains the answer cites. |
+| `grid.answers[].text` | string | The answer, cut at 1200 characters. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/ai-grid/read"
+```
+
+### `get_ai_prompts`
+
+The saved list of questions people ask AI assistants for this profile, used as inputs for run_ai_overview, the AI visibility schedule and run_ai_grid.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/ai-prompts`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object \| null | The profile the answer is about. null when the account has no profile. |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `prompts` | string[] |  |
+| `source` | ai \| manual \| null | ai when the list came from research_ai_prompts, manual after an edit; null when nothing is saved. |
+| `updatedAt` | string \| null | ISO 8601 date and time, UTC. |
+| `researchAvailable` | boolean | false when this server has no AI model for research_ai_prompts. |
+| `creditsPerResearch` | number |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/ai-prompts"
+```
+
+### `save_ai_prompts`
+
+Replace the saved list of AI questions of a profile with up to 30 questions. Repeats and empty lines are dropped. Free.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/ai-prompts`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `prompts` | string[] | yes |  |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object \| null | The profile the answer is about. null when the account has no profile. |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `prompts` | string[] |  |
+| `source` | ai \| manual \| null | ai when the list came from research_ai_prompts, manual after an edit; null when nothing is saved. |
+| `updatedAt` | string \| null | ISO 8601 date and time, UTC. |
+| `researchAvailable` | boolean | false when this server has no AI model for research_ai_prompts. |
+| `creditsPerResearch` | number |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"prompts":["example"]}' "https://openmapseo.com/api/account/v1/ai-prompts"
+```
+
+### `research_ai_prompts`
+
+Write about 20 questions people ask AI assistants for this business, from its categories, services, city and tracked keywords, in the chosen language, and save them as the profile's list (replacing it). Costs 1 credit, the price of one AI draft; refunded when the model fails. These are regular prices; a launch discount may lower them, and get_credits has the price in force.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/ai-prompts/research`
+- Retry: a repeated `idempotency_key` charges nothing and answers with `repeated: true`.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `language` | en \| pt-BR \| es | no | Language of the questions. Default "en". |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `prompts` | string[] |  |
+| `creditsCharged` | number |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/ai-prompts/research"
 ```
 
 ### `list_analyses`
@@ -3233,6 +3543,420 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/site-audit"
+```
+
+### `run_site_crawl`
+
+Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, and home page speed). Free. 10 crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/site-crawls`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `max_pages` | integer | no | Most pages to read, 5 to 200. Default 50. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `status` | "running" |  |
+| `maxPages` | number |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/site-crawls"
+```
+
+### `list_site_crawls`
+
+The latest crawls of a profile's website, newest first, with status and score.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/site-crawls`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `crawls` | object[] |  |
+| `crawls[].id` | string |  |
+| `crawls[].site` | string |  |
+| `crawls[].status` | running \| done \| failed |  |
+| `crawls[].error` | string \| null | Why it failed: unreachable, home_error, failed or interrupted. null otherwise. |
+| `crawls[].maxPages` | number |  |
+| `crawls[].pages` | number | Pages read. |
+| `crawls[].score` | number \| null | 0 to 100. null until it is done. |
+| `crawls[].issueCount` | number |  |
+| `crawls[].startedAt` | string | ISO 8601 date and time, UTC. |
+| `crawls[].finishedAt` | string \| null | ISO 8601 date and time, UTC. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/site-crawls"
+```
+
+### `get_site_crawl`
+
+One website crawl: score, every issue with the page it is on, each page's title, description and H1, and what changed since the crawl before.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/site-crawls/{id}`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | Crawl id from list_site_crawls or run_site_crawl. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `site` | string |  |
+| `status` | running \| done \| failed |  |
+| `error` | string \| null | Why it failed: unreachable, home_error, failed or interrupted. null otherwise. |
+| `maxPages` | number |  |
+| `pages` | number | Pages read. |
+| `score` | number \| null | 0 to 100. null until it is done. |
+| `issueCount` | number |  |
+| `startedAt` | string | ISO 8601 date and time, UTC. |
+| `finishedAt` | string \| null | ISO 8601 date and time, UTC. |
+| `issues` | object[] |  |
+| `issues[].code` | broken_page \| missing_title \| duplicate_title \| long_title \| missing_description \| duplicate_description \| missing_h1 \| multiple_h1 \| noindex \| canonical_offsite \| canonical_elsewhere \| hreflang_invalid \| mixed_content \| images_without_alt \| schema_invalid \| schema_missing \| schema_incomplete \| schema_name_mismatch \| schema_phone_mismatch \| schema_address_mismatch \| schema_geo_far \| schema_hours_mismatch \| nap_name_missing \| nap_phone_missing \| nap_address_missing \| nap_phone_other \| no_click_to_call \| no_map \| service_page_missing \| city_page_missing \| slow_home |  |
+| `issues[].name` | string | The issue in plain words. |
+| `issues[].severity` | high \| medium \| low |  |
+| `issues[].page` | string \| null | Page the issue is on. null for the whole site. |
+| `issues[].detail` | string \| null |  |
+| `pageList` | object[] |  |
+| `pageList[].url` | string |  |
+| `pageList[].status` | number |  |
+| `pageList[].title` | string \| null |  |
+| `pageList[].description` | string \| null |  |
+| `pageList[].h1` | string \| null |  |
+| `robotsBlocked` | number | Links skipped because robots.txt disallows them. |
+| `leftInQueue` | number | Links found but not read because of max_pages. |
+| `homeSpeed` | number \| null | PageSpeed score of the home page on mobile, 0 to 100, when Google answered. |
+| `sincePrevious` | object \| null |  |
+| `sincePrevious.previousId` | string |  |
+| `sincePrevious.scoreChange` | number \| null |  |
+| `sincePrevious.newIssues` | number |  |
+| `sincePrevious.fixedIssues` | number |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/site-crawls/ID"
+```
+
+### `export_site_crawl_csv`
+
+The issues of one website crawl as CSV, the same file the app downloads: severity, issue, page and detail.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/site-crawls/{id}/csv`
+- CSV: REST answers the file itself as `text/csv`; MCP returns the CSV text as the tool text and `{ filename, csv }` in `structuredContent`.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | Crawl id from list_site_crawls or run_site_crawl. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `filename` | string |  |
+| `csv` | string | The CSV text. REST answers it as text/csv; MCP returns it as the tool text. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/site-crawls/ID/csv"
+```
+
+### `get_citation_tracker`
+
+The citation building tracker of a profile: the details to copy into each directory (name, address, phone, website, categories, hours, description), each directory with its add-listing link, status (todo, submitted, live, needs_fix), listing link, notes and last check, and the progress. Open Map SEO does not submit listings: the owner adds them in each directory and marks them here.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/citation-tracker`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `details` | object |  |
+| `details.name` | string |  |
+| `details.address` | string \| null |  |
+| `details.phone` | string \| null |  |
+| `details.website` | string \| null |  |
+| `details.description` | string \| null |  |
+| `details.categories` | string[] |  |
+| `details.hours` | string[] |  |
+| `progress` | object |  |
+| `progress.total` | number |  |
+| `progress.live` | number |  |
+| `progress.submitted` | number |  |
+| `progress.needsFix` | number |  |
+| `progress.todo` | number |  |
+| `progress.percent` | number | Share of directories marked live. |
+| `directories` | object[] |  |
+| `directories[].directory` | string |  |
+| `directories[].name` | string |  |
+| `directories[].addListingUrl` | string | Where the business adds or claims its listing. |
+| `directories[].custom` | boolean |  |
+| `directories[].status` | todo \| submitted \| live \| needs_fix |  |
+| `directories[].listingUrl` | string \| null |  |
+| `directories[].notes` | string |  |
+| `directories[].lastCheck` | object \| null | Last check of the listing page against the profile. null until checked. |
+| `directories[].lastCheck.at` | string | ISO 8601 date and time, UTC. |
+| `directories[].lastCheck.result` | consistent \| divergent \| incomplete \| not_found \| unreadable |  |
+| `directories[].lastCheck.nameMatches` | boolean \| null |  |
+| `directories[].lastCheck.phone` | match \| different \| missing \| null |  |
+| `directories[].lastCheck.address` | match \| missing \| null |  |
+| `directories[].foundByCitationCheck` | object \| null | What the last run_citations found in this directory. |
+| `directories[].foundByCitationCheck.state` | consistent \| divergent \| incomplete |  |
+| `directories[].foundByCitationCheck.url` | string |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/citation-tracker"
+```
+
+### `update_citation_listing`
+
+Set the status, the listing link or the notes of one directory in the citation building tracker. Free. Only changes the tracker, never the directory.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/citation-tracker/listing`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `directory` | string | yes | Directory id from get_citation_tracker, such as bing or custom:1a2b3c. |
+| `status` | todo \| submitted \| live \| needs_fix | no |  |
+| `listing_url` | string \| null | no | Link to the listing once it exists. null or an empty string clears it. |
+| `notes` | string | no |  |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `directory` | string |  |
+| `name` | string |  |
+| `addListingUrl` | string | Where the business adds or claims its listing. |
+| `custom` | boolean |  |
+| `status` | todo \| submitted \| live \| needs_fix |  |
+| `listingUrl` | string \| null |  |
+| `notes` | string |  |
+| `lastCheck` | object \| null | Last check of the listing page against the profile. null until checked. |
+| `lastCheck.at` | string | ISO 8601 date and time, UTC. |
+| `lastCheck.result` | consistent \| divergent \| incomplete \| not_found \| unreadable |  |
+| `lastCheck.nameMatches` | boolean \| null |  |
+| `lastCheck.phone` | match \| different \| missing \| null |  |
+| `lastCheck.address` | match \| missing \| null |  |
+| `foundByCitationCheck` | object \| null | What the last run_citations found in this directory. |
+| `foundByCitationCheck.state` | consistent \| divergent \| incomplete |  |
+| `foundByCitationCheck.url` | string |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"directory":"example"}' "https://openmapseo.com/api/account/v1/citation-tracker/listing"
+```
+
+### `add_citation_directory`
+
+Add a directory of your own to the citation building tracker, with the page where a business adds its listing. Adding the same name again returns the existing one.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/citation-tracker/directories`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `name` | string | yes |  |
+| `add_listing_url` | string | yes | http or https address. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `directory` | string |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"name":"Teeth whitening","add_listing_url":"example"}' "https://openmapseo.com/api/account/v1/citation-tracker/directories"
+```
+
+### `remove_citation_directory`
+
+Remove a directory you added to the citation building tracker, with its status and notes. The 22 built-in directories cannot be removed.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/citation-tracker/directories/remove`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `directory` | string | yes | Directory id from get_citation_tracker, such as bing or custom:1a2b3c. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `removed` | boolean |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"directory":"example"}' "https://openmapseo.com/api/account/v1/citation-tracker/directories/remove"
+```
+
+### `check_citation_listing`
+
+Open the saved listing link of one directory and compare its name, address and phone with the profile, the same comparison run_citations makes. Free. 30 checks per account an hour. Some directories block automated reads; the result is then unreadable.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/citation-tracker/check`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `directory` | string | yes | Directory id from get_citation_tracker, such as bing or custom:1a2b3c. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `at` | string | ISO 8601 date and time, UTC. |
+| `result` | consistent \| divergent \| incomplete \| not_found \| unreadable |  |
+| `nameMatches` | boolean \| null |  |
+| `phone` | match \| different \| missing \| null |  |
+| `address` | match \| missing \| null |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"directory":"example"}' "https://openmapseo.com/api/account/v1/citation-tracker/check"
+```
+
+### `export_citation_tracker_csv`
+
+The citation building tracker as CSV, the same file the app downloads: directory, status, listing link, add-listing link, last check, checked on and notes.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/citation-tracker/csv`
+- CSV: REST answers the file itself as `text/csv`; MCP returns the CSV text as the tool text and `{ filename, csv }` in `structuredContent`.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `filename` | string |  |
+| `csv` | string | The CSV text. REST answers it as text/csv; MCP returns it as the tool text. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/citation-tracker/csv"
+```
+
+### `get_data_feed`
+
+The account's read-only data feed for Google Sheets and Looker Studio: whether a token is active, and the link of each table (CSV or JSON). The token itself is shown once, when an owner or manager creates it in the app under Connections, API and MCP. Feed links allow 120 requests an hour per token and 600 per IP address.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/data-feed`
+
+Input:
+
+No input.
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `active` | boolean |  |
+| `prefix` | string \| null | First characters of the active token. |
+| `createdAt` | string \| null | ISO 8601 date and time, UTC. |
+| `lastUsedAt` | string \| null | ISO 8601 date and time, UTC. |
+| `tables` | object[] |  |
+| `tables[].table` | grids \| campaign-runs \| reviews-daily \| insights-daily \| health \| credits |  |
+| `tables[].csv` | string | Link with TOKEN where the token goes. |
+| `tables[].json` | string |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/data-feed"
+```
+
+### `revoke_data_feed_token`
+
+Revoke the account's data feed token. Every Google Sheets or Looker Studio link that uses it stops working at once and answers 401. A new token is created in the app.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/data-feed/revoke`
+
+Input:
+
+No input.
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `revoked` | boolean | false when no token was active. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/data-feed/revoke"
+```
+
+### `get_data_feed_table`
+
+One table of the data feed as rows, the same data the feed links return: grids (ARP, ATRP and SoLV per run and keyword), campaign-runs, reviews-daily, insights-daily, health or credits. Dates are UTC; about 400 days back.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/data-feed/{table}`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `table` | grids \| campaign-runs \| reviews-daily \| insights-daily \| health \| credits | yes |  |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `table` | grids \| campaign-runs \| reviews-daily \| insights-daily \| health \| credits |  |
+| `columns` | string[] |  |
+| `rows` | map[] |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/data-feed/TABLE"
 ```
 
 ### `list_reviews`
@@ -5892,7 +6616,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `update_profile_fields`
 
-Change the name, primary phone, website, categories or description of a Google Business Profile that the account's Google connection manages. Free. Start with dry_run true to see each change next to the value on Google now; then send the same fields with confirm true to write them. A name change can make Google ask the owner to verify the business again. When profile protection is on, the new values become the approved version, so protection keeps them. Every write is logged in list_profile_edits.
+Change the name, primary phone, website, categories, description, address, service areas or attributes of a Google Business Profile that the account's Google connection manages. Free. Start with dry_run true to see each change next to the value on Google now; then send the same fields with confirm true to write them. A name or address change can make Google ask the owner to verify the business again. When profile protection is on, the new values become the approved version, so protection keeps them. Every write is logged in list_profile_edits.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/profile/fields`
@@ -5909,6 +6633,10 @@ Input:
 | `primary_category` | string | no | Google category id, such as categories/gcid:bakery or gcid:bakery. search_google_categories has the ids. |
 | `additional_categories` | string[] | no | The full list of additional categories, up to 9. Send an empty list to remove them. |
 | `description` | string | no | Business description, up to 750 characters, with no links, phone numbers, prices or promotions. write_business_description writes options with AI. |
+| `address` | object | no | The storefront address. The country stays the one on Google. Google may ask the owner to verify the business again. |
+| `hide_address` | boolean | no | true hides the address from customers and keeps only the service areas (the profile needs at least one). false shows it again; send address too when it was hidden. |
+| `keep_service_areas` | string[] | no | Service areas to keep, by name or place id, from get_profile_address. Areas left out are removed. New areas are added on Google. |
+| `attributes` | object | no | Attribute id from list_profile_attributes mapped to its new value: true or false, one choice, a list of choices, a link, or null to clear it. Attributes left out stay as they are. |
 | `dry_run` | boolean \| true \| false | no | true to only compare with Google; nothing is written. |
 | `confirm` | boolean \| true \| false | no | Must be true to write. The change goes public on Google. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
@@ -5922,11 +6650,11 @@ Returns:
 | `profile.name` | string |  |
 | `dryRun` | boolean |  |
 | `changes` | object[] | Only the fields whose value changes. |
-| `changes[].field` | name \| phone \| website \| categories \| description |  |
+| `changes[].field` | name \| phone \| website \| categories \| description \| address \| service_areas \| attributes |  |
 | `changes[].before` | string[] | The value on Google now, as text lines. Categories list the primary one first. |
 | `changes[].after` | string[] | The value after the change, as text lines. |
-| `reverificationRisk` | boolean | true when the name changes: Google may ask the owner to verify the business again. |
-| `written` | (name \| phone \| website \| categories \| description)[] | Fields written to Google. Empty on a dry run. |
+| `reverificationRisk` | boolean | true when the name or the address changes: Google may ask the owner to verify the business again. |
+| `written` | (name \| phone \| website \| categories \| description \| address \| service_areas \| attributes)[] | Fields written to Google. Empty on a dry run. |
 | `protectionUpdated` | boolean | true when profile protection now approves the new values. |
 
 ```bash
@@ -5964,7 +6692,7 @@ Returns:
 | `language` | en \| pt-BR \| es \| null | Language of the options. null when text was sent. |
 | `creditsCharged` | number |  |
 | `changes` | object[] | The description now on Google next to the new one. Empty when no text was sent. |
-| `changes[].field` | name \| phone \| website \| categories \| description |  |
+| `changes[].field` | name \| phone \| website \| categories \| description \| address \| service_areas \| attributes |  |
 | `changes[].before` | string[] | The value on Google now, as text lines. Categories list the primary one first. |
 | `changes[].after` | string[] | The value after the change, as text lines. |
 | `written` | boolean | true when the description was written to Google. |
@@ -5976,7 +6704,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_profile_edits`
 
-Edits of the name, phone, website, categories and description made from the app or with update_profile_fields: who made each one, when, and the value before and after. Newest first.
+Edits of the name, phone, website, categories, description, address, service areas and attributes made from the app or with update_profile_fields: who made each one, when, and the value before and after. Newest first.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/profile/edits`
@@ -5996,7 +6724,7 @@ Returns:
 | `profile.name` | string |  |
 | `edits` | object[] |  |
 | `edits[].id` | string |  |
-| `edits[].field` | name \| phone \| website \| categories \| description |  |
+| `edits[].field` | name \| phone \| website \| categories \| description \| address \| service_areas \| attributes |  |
 | `edits[].before` | string[] |  |
 | `edits[].after` | string[] |  |
 | `edits[].by` | string | Name of the person, or of the API key's owner. |
@@ -6032,6 +6760,78 @@ Returns:
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/profile/categories?query=example"
+```
+
+### `list_profile_attributes`
+
+Attributes Google offers for a profile's category, such as Wi-Fi, wheelchair access or a menu link, in the profile's language, with the value set now. Free. Change them with update_profile_fields and attributes.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/profile/attributes`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `language` | string | Language of the names, from the profile on Google. |
+| `attributes` | object[] |  |
+| `attributes[].id` | string | Pass it as a key of attributes in update_profile_fields. |
+| `attributes[].name` | string |  |
+| `attributes[].group` | string |  |
+| `attributes[].type` | boolean \| choice \| choices \| url |  |
+| `attributes[].choices` | object[] | Values for choice and choices. Empty otherwise. |
+| `attributes[].choices[].value` | string |  |
+| `attributes[].choices[].name` | string |  |
+| `attributes[].value` | boolean \| string \| string[] \| null | Value on Google now. null when it is not set. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/profile/attributes"
+```
+
+### `get_profile_address`
+
+The storefront address and service areas of a profile, read live from Google, as update_profile_fields takes them. Free.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/profile/address`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `address` | object \| null | null when the profile has no address or hides it. |
+| `address.lines` | string[] |  |
+| `address.district` | string \| null |  |
+| `address.city` | string \| null |  |
+| `address.state` | string \| null |  |
+| `address.postal_code` | string \| null |  |
+| `address.country` | string \| null |  |
+| `addressHidden` | boolean | true when customers see only the service areas. |
+| `serviceAreas` | object[] |  |
+| `serviceAreas[].name` | string |  |
+| `serviceAreas[].placeId` | string \| null |  |
+| `pendingOnGoogle` | boolean | true while Google still reviews an earlier address change. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/profile/address"
 ```
 
 ### `get_profile_recommendations`
@@ -6254,6 +7054,416 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/proposals/ID/revoke"
+```
+
+### `suggest_keywords`
+
+8 to 12 keyword ideas for a grid or a campaign of a profile, free, from data the account already has: the primary and additional categories, the services and products, the Google searches stored from the insights with their counts, and the keywords already tracked. The business name is left out.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/keywords/suggestions`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object \| null | The profile the answer is about. null when the account has no profile. |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `suggestions` | object[] |  |
+| `suggestions[].keyword` | string |  |
+| `suggestions[].source` | category \| searchTerm \| service \| product \| tracked \| list \| ai | category, searchTerm (a search Google showed the profile for), service, product, tracked (already in a grid, campaign or organic rank), list or ai. |
+| `suggestions[].searches` | number \| null | Searches that showed the profile in the stored insights of the last 6 months. null when unknown or hidden by Google. |
+| `suggestions[].searchesBelow` | number \| null | Google hides small counts: the searches were below this number. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/keywords/suggestions"
+```
+
+### `suggest_keywords_ai`
+
+Up to 12 more keyword ideas for a profile, written by AI from its name, category, city and services, leaving out the ones suggest_keywords already gives. Costs 1 credit (reviewDraft in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed call is refunded.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/keywords/suggestions/ai`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `language` | en \| pt-BR \| es | no | Language of the ideas. Default "en". |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profile` | object |  |
+| `profile.id` | string |  |
+| `profile.name` | string |  |
+| `ideas` | string[] |  |
+| `creditsCharged` | number |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/keywords/suggestions/ai"
+```
+
+### `get_keyword_volume`
+
+Monthly Google Ads search volume and CPC for up to 100 keywords, in the city of a profile when Google Ads has it, otherwise the country. One read costs 18 credits (keywordVolume in get_credits) whatever the number of keywords; These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded and the reads count in the daily keyword limit.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/keywords/volume`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `keywords` | string[] | yes |  |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `volumeLevel` | city \| country |  |
+| `keywords` | object[] |  |
+| `keywords[].keyword` | string |  |
+| `keywords[].monthlySearches` | number \| null | null when Google Ads has too few searches to show. |
+| `keywords[].cpc` | number \| null | Average cost per click in the Google Ads account currency. null when unknown. |
+| `creditsCharged` | number |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"keywords":["dentist near me"]}' "https://openmapseo.com/api/account/v1/keywords/volume"
+```
+
+### `list_keyword_lists`
+
+Saved keyword lists of the account, newest change first, with how many keywords each has. Free.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/keyword-lists`
+
+Input:
+
+No input.
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `lists` | object[] |  |
+| `lists[].id` | string |  |
+| `lists[].name` | string |  |
+| `lists[].profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `lists[].keywordCount` | number |  |
+| `lists[].withVolume` | number | Keywords with a known monthly search volume. |
+| `lists[].createdAt` | string | ISO 8601 date and time, UTC. |
+| `lists[].updatedAt` | string | ISO 8601 date and time, UTC. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/keyword-lists"
+```
+
+### `get_keyword_list`
+
+One keyword list with its keywords, the monthly searches and CPC when known, the free groups by intent, and the AI groups when they were built. Free.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/keyword-lists/{id}`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | List id from list_keyword_lists. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `name` | string |  |
+| `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `keywordCount` | number |  |
+| `withVolume` | number | Keywords with a known monthly search volume. |
+| `createdAt` | string | ISO 8601 date and time, UTC. |
+| `updatedAt` | string | ISO 8601 date and time, UTC. |
+| `keywords` | object[] |  |
+| `keywords[].keyword` | string |  |
+| `keywords[].monthlySearches` | number \| null | null when unknown; 0 when Google Ads showed too few searches. |
+| `keywords[].cpc` | number \| null |  |
+| `clusters` | object[] | Free grouping by shared words, the city and near me. Always up to date. |
+| `clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `clusters[].keywords` | string[] |  |
+| `clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `aiClusters` | object \| null | Groups from cluster_keyword_list with method ai. null until it runs, and again after the keywords change. |
+| `aiClusters.clusters` | object[] |  |
+| `aiClusters.clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `aiClusters.clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `aiClusters.clusters[].keywords` | string[] |  |
+| `aiClusters.clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `aiClusters.language` | string |  |
+| `aiClusters.builtAt` | string | ISO 8601 date and time, UTC. |
+| `appUrl` | string | The list in the app, for a signed-in member. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/keyword-lists/ID"
+```
+
+### `create_keyword_list`
+
+Create a keyword list, optionally tied to a profile and filled with keywords (from research_keywords, suggest_keywords or your own). Up to 50 lists per account and 500 keywords per list; repeats that differ only in case or accents are kept once. Free.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/keyword-lists`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `name` | string | yes |  |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for a list of the whole account; its volume reads use the main profile's city. |
+| `keywords` | string \| object[] | no |  |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `name` | string |  |
+| `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `keywordCount` | number |  |
+| `withVolume` | number | Keywords with a known monthly search volume. |
+| `createdAt` | string | ISO 8601 date and time, UTC. |
+| `updatedAt` | string | ISO 8601 date and time, UTC. |
+| `keywords` | object[] |  |
+| `keywords[].keyword` | string |  |
+| `keywords[].monthlySearches` | number \| null | null when unknown; 0 when Google Ads showed too few searches. |
+| `keywords[].cpc` | number \| null |  |
+| `clusters` | object[] | Free grouping by shared words, the city and near me. Always up to date. |
+| `clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `clusters[].keywords` | string[] |  |
+| `clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `aiClusters` | object \| null | Groups from cluster_keyword_list with method ai. null until it runs, and again after the keywords change. |
+| `aiClusters.clusters` | object[] |  |
+| `aiClusters.clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `aiClusters.clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `aiClusters.clusters[].keywords` | string[] |  |
+| `aiClusters.clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `aiClusters.language` | string |  |
+| `aiClusters.builtAt` | string | ISO 8601 date and time, UTC. |
+| `appUrl` | string | The list in the app, for a signed-in member. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"name":"Teeth whitening"}' "https://openmapseo.com/api/account/v1/keyword-lists"
+```
+
+### `update_keyword_list`
+
+Rename a keyword list, tie it to another profile, add keywords or remove keywords, in one call. Removing runs before adding. Free.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/keyword-lists/{id}`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | List id from list_keyword_lists. |
+| `name` | string | no |  |
+| `profile_id` | string | no | Profile id from list_profiles to tie the list to. Omit to keep the current one. |
+| `add` | string \| object[] | no |  |
+| `remove` | string[] | no | Keywords to take out, matched ignoring case and accents. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `name` | string |  |
+| `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `keywordCount` | number |  |
+| `withVolume` | number | Keywords with a known monthly search volume. |
+| `createdAt` | string | ISO 8601 date and time, UTC. |
+| `updatedAt` | string | ISO 8601 date and time, UTC. |
+| `keywords` | object[] |  |
+| `keywords[].keyword` | string |  |
+| `keywords[].monthlySearches` | number \| null | null when unknown; 0 when Google Ads showed too few searches. |
+| `keywords[].cpc` | number \| null |  |
+| `clusters` | object[] | Free grouping by shared words, the city and near me. Always up to date. |
+| `clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `clusters[].keywords` | string[] |  |
+| `clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `aiClusters` | object \| null | Groups from cluster_keyword_list with method ai. null until it runs, and again after the keywords change. |
+| `aiClusters.clusters` | object[] |  |
+| `aiClusters.clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `aiClusters.clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `aiClusters.clusters[].keywords` | string[] |  |
+| `aiClusters.clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `aiClusters.language` | string |  |
+| `aiClusters.builtAt` | string | ISO 8601 date and time, UTC. |
+| `appUrl` | string | The list in the app, for a signed-in member. |
+| `added` | number |  |
+| `skipped` | number | Keywords left out because the list reached its limit. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/keyword-lists/ID"
+```
+
+### `delete_keyword_list`
+
+Delete a keyword list and its keywords. It cannot be undone.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/keyword-lists/{id}/delete`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | List id from list_keyword_lists. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `deleted` | boolean |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/keyword-lists/ID/delete"
+```
+
+### `cluster_keyword_list`
+
+Group a keyword list into search-intent clusters. method free (default) groups by shared words, the city and near me, the same way every time, at no cost. method ai has the AI name the groups and costs 1 credit per 100 keywords (reviewDraft in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. The AI groups are kept until the keywords change, so asking again in the same language is free; a failed call is refunded.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/keyword-lists/{id}/clusters`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | List id from list_keyword_lists. |
+| `method` | free \| ai | no |  Default "free". |
+| `language` | en \| pt-BR \| es | no | Language of the AI group names. Default "en". |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `method` | free \| ai |  |
+| `clusters` | object[] |  |
+| `clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `clusters[].keywords` | string[] |  |
+| `clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `creditsCharged` | number |  |
+| `csv` | string | The list as CSV: keyword, volume, CPC, group and intent. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/keyword-lists/ID/clusters"
+```
+
+### `add_keyword_list_volume`
+
+Read the monthly Google Ads search volume and CPC of every keyword in a list (up to 500) and store them on the list, in the city of the list's profile when Google Ads has it, otherwise the country. One read costs 18 credits (keywordVolume in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/keyword-lists/{id}/volume`
+- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | yes | List id from list_keyword_lists. |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string |  |
+| `name` | string |  |
+| `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `keywordCount` | number |  |
+| `withVolume` | number | Keywords with a known monthly search volume. |
+| `createdAt` | string | ISO 8601 date and time, UTC. |
+| `updatedAt` | string | ISO 8601 date and time, UTC. |
+| `keywords` | object[] |  |
+| `keywords[].keyword` | string |  |
+| `keywords[].monthlySearches` | number \| null | null when unknown; 0 when Google Ads showed too few searches. |
+| `keywords[].cpc` | number \| null |  |
+| `clusters` | object[] | Free grouping by shared words, the city and near me. Always up to date. |
+| `clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `clusters[].keywords` | string[] |  |
+| `clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `aiClusters` | object \| null | Groups from cluster_keyword_list with method ai. null until it runs, and again after the keywords change. |
+| `aiClusters.clusters` | object[] |  |
+| `aiClusters.clusters[].name` | string | Shared head term of the group, or the AI's name for it. Empty for keywords with only modifiers such as near me. |
+| `aiClusters.clusters[].intent` | urgent \| price \| best \| info \| local \| general | urgent (24 hours, open now), price, best, info (questions), local (city, near me) or general. |
+| `aiClusters.clusters[].keywords` | string[] |  |
+| `aiClusters.clusters[].monthlySearches` | number | Sum of the known monthly searches of the group. |
+| `aiClusters.language` | string |  |
+| `aiClusters.builtAt` | string | ISO 8601 date and time, UTC. |
+| `appUrl` | string | The list in the app, for a signed-in member. |
+| `volumeLevel` | city \| country |  |
+| `creditsCharged` | number |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/keyword-lists/ID/volume"
+```
+
+### `get_present_link`
+
+Link to the full-screen Present mode for a sales call and the slides it shows: the business against its top competitors, health score and top issues, latest rank grid, reviews with the five-star reviews needed to catch up, top 5 actions and, when a proposal exists, its offer. Built from a pre-analysis, a proposal or a profile (the default). The link opens in the app for a signed-in member; arrow keys or a clicker move the slides. Free.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/present-link`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `pre_analysis_id` | string | no | preAnalysisId from run_pre_analysis. Takes the place of profile_id. |
+| `proposal_id` | string | no | Proposal id from list_proposals. Takes the place of profile_id. |
+| `language` | en \| pt-BR \| es | no | Language of the slides when no proposal sets one. Default "en". |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `url` | string |  |
+| `source` | profile \| pre_analysis \| proposal |  |
+| `language` | en \| pt-BR \| es |  |
+| `businessName` | string |  |
+| `slides` | (cover \| rivals \| health \| grid \| reviews \| actions \| offer)[] | Slides in order. A slide without data is left out. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/present-link"
 ```
 
 ### `deliver_review_reply`

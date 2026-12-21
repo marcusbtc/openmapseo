@@ -5,9 +5,21 @@ import { z } from "zod";
 import { DESCRIPTION_MAX, NOTES_MAX, descriptionLanguageOf } from "@/features/description-writer/model";
 import { writeDescriptionOptions } from "@/features/description-writer/service";
 import { AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
-import { ADDITIONAL_CATEGORIES_MAX, TITLE_MAX, type EditableField, type FieldDiff, type InputError } from "@/features/profile-edit/model";
-import { applyProfileEdit, listProfileEdits, previewProfileEdit, readEditableFields, searchEditCategories } from "@/features/profile-edit/service";
-import { displayLines } from "@/platform/google-business/location-fields";
+import {
+  ADDITIONAL_CATEGORIES_MAX,
+  ADDRESS_LINES_MAX,
+  ADDRESS_PART_MAX,
+  changedAttributeLines,
+  editLines,
+  POSTAL_CODE_MAX,
+  TITLE_MAX,
+  type EditableField,
+  type EditProblem,
+  type FieldDiff,
+  type InputError,
+} from "@/features/profile-edit/model";
+import { applyProfileEdit, listProfileEdits, previewProfileEdit, readAttributeOptions, readEditableFields, searchEditCategories } from "@/features/profile-edit/service";
+import { refusalKind, type AttributeType, type RefusalKind } from "@/platform/google-business/location-fields";
 
 import { defineAction, type AccountAction, type AccountContext } from "./action";
 import { AccountApiError } from "./failures";
@@ -16,13 +28,31 @@ import { priceOf, PRICE_NOTE } from "./price-text";
 import { scopesOf } from "./scopes";
 import { accountProfile, fail, flag, idempotencyKey, isOn, isoDate, keyOf, profileId } from "./shared";
 
-const API_FIELDS = ["name", "phone", "website", "categories", "description"] as const;
+const REFUSAL_TEXT: Record<RefusalKind, string> = {
+  country: "The country of the address cannot change.",
+  pin: "Google needs the map pin placed for this address: set it in Google Business Profile.",
+  storefront: "This category needs a visible address, so it cannot be hidden or removed.",
+  serviceArea: "Google refused these service areas for this business.",
+  attribute: "Google refused an attribute value; list_profile_attributes has the accepted ones.",
+  address: "Check the street, city, state and postal code.",
+};
+
+const API_FIELDS = ["name", "phone", "website", "categories", "description", "address", "service_areas", "attributes"] as const;
 type ApiField = (typeof API_FIELDS)[number];
 
-const API_NAME: Record<EditableField, ApiField> = { title: "name", phone: "phone", website: "website", categories: "categories", description: "description" };
+const API_NAME: Record<EditableField, ApiField> = {
+  title: "name",
+  phone: "phone",
+  website: "website",
+  categories: "categories",
+  description: "description",
+  address: "address",
+  serviceArea: "service_areas",
+  attributes: "attributes",
+};
 
-const INPUT_MESSAGES: Record<InputError | "nothing_changed", AccountApiError> = {
-  nothing: new AccountApiError(400, "invalid_params", "Send at least one of name, phone, website, primary_category, additional_categories, description."),
+const INPUT_MESSAGES: Record<InputError | EditProblem | "nothing_changed" | "attributes_unreadable", AccountApiError> = {
+  nothing: new AccountApiError(400, "invalid_params", "Send at least one of name, phone, website, primary_category, additional_categories, description, address, hide_address, keep_service_areas, attributes."),
   title_empty: new AccountApiError(400, "invalid_params", "name cannot be empty."),
   title_long: new AccountApiError(400, "invalid_params", `name is longer than ${TITLE_MAX} characters.`),
   phone_invalid: new AccountApiError(400, "invalid_params", "phone needs 6 to 20 digits, with only +, spaces, dots, dashes and brackets around them."),
@@ -33,6 +63,16 @@ const INPUT_MESSAGES: Record<InputError | "nothing_changed", AccountApiError> = 
   description_empty: new AccountApiError(400, "invalid_params", "description cannot be empty."),
   description_long: new AccountApiError(400, "invalid_params", `description is longer than ${DESCRIPTION_MAX} characters.`),
   description_rules: new AccountApiError(400, "description_rules", "Google refuses descriptions with links, phone numbers, prices, discounts, promotions or words in capital letters. Remove them and send it again."),
+  address_empty: new AccountApiError(400, "address_empty", "address.lines needs at least one street line. Showing a hidden address again also needs the address."),
+  address_long: new AccountApiError(400, "invalid_params", `address takes up to ${ADDRESS_LINES_MAX} lines of up to ${ADDRESS_PART_MAX} characters, and postal_code up to ${POSTAL_CODE_MAX}.`),
+  address_invalid: new AccountApiError(400, "invalid_params", "address.lines, hide_address or keep_service_areas has the wrong type."),
+  attribute_invalid: new AccountApiError(400, "invalid_params", "attributes maps attribute ids from list_profile_attributes to true or false, a choice, a list of choices, a link, or null to clear it."),
+  area_needed: new AccountApiError(400, "area_needed", "A business with a hidden address needs at least one service area. Keep one area, or show the address."),
+  area_unknown: new AccountApiError(400, "area_unknown", "keep_service_areas lists an area the profile does not have. The API can only keep or remove areas; add new ones on Google."),
+  attribute_unknown: new AccountApiError(400, "attribute_unknown", "Google does not offer one of these attributes for this business's category. list_profile_attributes has the ones it offers."),
+  attribute_value: new AccountApiError(400, "attribute_value", "An attribute value has the wrong kind: send true or false for a yes/no attribute, one of its choices, or a list of its choices. list_profile_attributes has them."),
+  attribute_url: new AccountApiError(400, "attribute_url", "A link attribute needs an http or https address."),
+  attributes_unreadable: new AccountApiError(409, "attributes_unreadable", "Google did not return the attributes of this profile, so they cannot be changed from here."),
   nothing_changed: new AccountApiError(409, "nothing_changed", "Google already has these values."),
 };
 
@@ -51,7 +91,11 @@ function failure(code: string, detail: string | null = null, written: readonly E
   const known = INPUT_MESSAGES[code as InputError];
   if (known) throw known;
   const saved = written.length ? ` These fields were saved before it stopped: ${written.map((f) => API_NAME[f]).join(", ")}.` : "";
-  if (code === "recusado") throw new AccountApiError(422, "google_refused", `${detail ? `Google refused the change: ${detail}` : "Google refused the change."}${saved}`);
+  if (code === "recusado") {
+    const kind = refusalKind(detail);
+    const clear = kind ? ` ${REFUSAL_TEXT[kind]}` : "";
+    throw new AccountApiError(422, "google_refused", `${detail ? `Google refused the change: ${detail}` : "Google refused the change."}${clear}${saved}`);
+  }
   const error = GOOGLE_ERRORS[code] ?? GOOGLE_ERRORS.indisponivel!;
   throw saved ? new AccountApiError(error.status, error.code, `${error.message}${saved}`) : error;
 }
@@ -64,8 +108,19 @@ async function writerProfile(context: AccountContext, args: Record<string, unkno
 
 const categoryInput = z.string().min(1).max(160).describe("Google category id, such as categories/gcid:bakery or gcid:bakery. search_google_categories has the ids.");
 
+function addressInput(v: unknown): Record<string, unknown> | undefined {
+  if (!v || typeof v !== "object") return undefined;
+  const a = v as Record<string, unknown>;
+  return { addressLines: a.lines, sublocality: a.district, locality: a.city, administrativeArea: a.state, postalCode: a.postal_code };
+}
+
 function editInput(args: Record<string, unknown>): Record<string, unknown> {
+  const address = addressInput(args.address);
   return {
+    ...(address ? { address } : {}),
+    ...(typeof args.hide_address === "boolean" ? { hideAddress: args.hide_address } : {}),
+    ...(Array.isArray(args.keep_service_areas) ? { keepServiceAreas: args.keep_service_areas } : {}),
+    ...(args.attributes && typeof args.attributes === "object" ? { attributes: args.attributes } : {}),
     ...(typeof args.name === "string" ? { title: args.name } : {}),
     ...(typeof args.phone === "string" ? { phone: args.phone } : {}),
     ...(typeof args.website === "string" ? { website: args.website } : {}),
@@ -75,8 +130,11 @@ function editInput(args: Record<string, unknown>): Record<string, unknown> {
   };
 }
 
-function changeView(d: FieldDiff) {
-  return { field: API_NAME[d.field], before: displayLines(d.field, d.before), after: displayLines(d.field, d.after) };
+const YES_NO = { yes: "yes", no: "no" };
+
+function changeView(d: FieldDiff, labels: ReadonlyMap<string, string> = new Map()) {
+  if (d.field === "attributes") return { field: API_NAME[d.field], ...changedAttributeLines(d.before, d.after, labels, YES_NO) };
+  return { field: API_NAME[d.field], before: editLines(d.field, d.before), after: editLines(d.field, d.after) };
 }
 
 const changeOutput = z.object({
@@ -88,7 +146,7 @@ const changeOutput = z.object({
 const updateProfileFields = defineAction({
   name: "update_profile_fields",
   description:
-    "Change the name, primary phone, website, categories or description of a Google Business Profile that the account's Google connection manages. Free. Start with dry_run true to see each change next to the value on Google now; then send the same fields with confirm true to write them. A name change can make Google ask the owner to verify the business again. When profile protection is on, the new values become the approved version, so protection keeps them. Every write is logged in list_profile_edits.",
+    "Change the name, primary phone, website, categories, description, address, service areas or attributes of a Google Business Profile that the account's Google connection manages. Free. Start with dry_run true to see each change next to the value on Google now; then send the same fields with confirm true to write them. A name or address change can make Google ask the owner to verify the business again. When profile protection is on, the new values become the approved version, so protection keeps them. Every write is logged in list_profile_edits.",
   scope: "write",
   method: "POST",
   path: "/profile/fields",
@@ -102,6 +160,23 @@ const updateProfileFields = defineAction({
     primary_category: categoryInput.optional(),
     additional_categories: z.array(categoryInput).max(ADDITIONAL_CATEGORIES_MAX).optional().describe(`The full list of additional categories, up to ${ADDITIONAL_CATEGORIES_MAX}. Send an empty list to remove them.`),
     description: z.string().min(1).max(DESCRIPTION_MAX + 50).optional().describe(`Business description, up to ${DESCRIPTION_MAX} characters, with no links, phone numbers, prices or promotions. write_business_description writes options with AI.`),
+    address: z
+      .object({
+        lines: z.array(z.string().max(ADDRESS_PART_MAX)).min(1).max(ADDRESS_LINES_MAX).describe("Street lines, such as street and number, then unit."),
+        district: z.string().max(ADDRESS_PART_MAX).optional(),
+        city: z.string().max(ADDRESS_PART_MAX).optional(),
+        state: z.string().max(ADDRESS_PART_MAX).optional(),
+        postal_code: z.string().max(POSTAL_CODE_MAX).optional(),
+      })
+      .strict()
+      .optional()
+      .describe("The storefront address. The country stays the one on Google. Google may ask the owner to verify the business again."),
+    hide_address: z.boolean().optional().describe("true hides the address from customers and keeps only the service areas (the profile needs at least one). false shows it again; send address too when it was hidden."),
+    keep_service_areas: z.array(z.string().max(200)).max(20).optional().describe("Service areas to keep, by name or place id, from get_profile_address. Areas left out are removed. New areas are added on Google."),
+    attributes: z
+      .record(z.string().max(160), z.union([z.boolean(), z.string().max(2000), z.array(z.string().max(200)).max(50), z.null()]))
+      .optional()
+      .describe("Attribute id from list_profile_attributes mapped to its new value: true or false, one choice, a list of choices, a link, or null to clear it. Attributes left out stay as they are."),
     dry_run: flag.describe("true to only compare with Google; nothing is written."),
     confirm: flag.describe("Must be true to write. The change goes public on Google."),
     idempotency_key: idempotencyKey,
@@ -110,7 +185,7 @@ const updateProfileFields = defineAction({
     profile: z.object({ id: z.string(), name: z.string() }),
     dryRun: z.boolean(),
     changes: z.array(changeOutput).describe("Only the fields whose value changes."),
-    reverificationRisk: z.boolean().describe("true when the name changes: Google may ask the owner to verify the business again."),
+    reverificationRisk: z.boolean().describe("true when the name or the address changes: Google may ask the owner to verify the business again."),
     written: z.array(z.enum(API_FIELDS)).describe("Fields written to Google. Empty on a dry run."),
     protectionUpdated: z.boolean().describe("true when profile protection now approves the new values."),
   }),
@@ -120,19 +195,19 @@ const updateProfileFields = defineAction({
     if (isOn(args.dry_run)) {
       const preview = await previewProfileEdit(context.accountId, profile.id, input);
       if (!preview.ok) return failure(preview.code, "detail" in preview ? preview.detail : null);
-      return { profile: { id: profile.id, name: profile.name }, dryRun: true, changes: preview.diffs.map(changeView), reverificationRisk: preview.reverification, written: [], protectionUpdated: false };
+      return { profile: { id: profile.id, name: profile.name }, dryRun: true, changes: preview.diffs.map((d) => changeView(d, preview.labels)), reverificationRisk: preview.reverification, written: [], protectionUpdated: false };
     }
     if (!isOn(args.confirm)) throw new AccountApiError(400, "confirm_required", "Send confirm true to write to Google, or dry_run true to only compare.");
     const owner = await keyOwner(context);
     const done = await applyProfileEdit(context.accountId, profile.id, input, { label: owner?.name || owner?.email || context.key.name, via: "api" });
     if (!done.ok) return failure(done.code, "detail" in done ? done.detail : null, done.written);
-    return { profile: { id: profile.id, name: profile.name }, dryRun: false, changes: done.diffs.map(changeView), reverificationRisk: done.reverification, written: done.written.map((f) => API_NAME[f]), protectionUpdated: done.protectionUpdated };
+    return { profile: { id: profile.id, name: profile.name }, dryRun: false, changes: done.diffs.map((d) => changeView(d, done.labels)), reverificationRisk: done.reverification, written: done.written.map((f) => API_NAME[f]), protectionUpdated: done.protectionUpdated };
   },
 });
 
 const listProfileEditsAction = defineAction({
   name: "list_profile_edits",
-  description: "Edits of the name, phone, website, categories and description made from the app or with update_profile_fields: who made each one, when, and the value before and after. Newest first.",
+  description: "Edits of the name, phone, website, categories, description, address, service areas and attributes made from the app or with update_profile_fields: who made each one, when, and the value before and after. Newest first.",
   scope: "read",
   method: "GET",
   path: "/profile/edits",
@@ -146,7 +221,7 @@ const listProfileEditsAction = defineAction({
     const edits = await listProfileEdits(accountId, profile.id, 50);
     return {
       profile: { id: profile.id, name: profile.name },
-      edits: edits.map((e) => ({ id: e.id, field: API_NAME[e.field], before: displayLines(e.field, e.before), after: displayLines(e.field, e.after), by: e.actor, via: e.via, at: e.at.toISOString() })),
+      edits: edits.map((e) => ({ id: e.id, ...changeView({ field: e.field, before: e.before, after: e.after }), by: e.actor, via: e.via, at: e.at.toISOString() })),
     };
   },
 });
@@ -173,6 +248,74 @@ const searchGoogleCategories = defineAction({
   },
 });
 
+
+const ATTRIBUTE_TYPE: Record<AttributeType, "boolean" | "choice" | "choices" | "url"> = { BOOL: "boolean", ENUM: "choice", REPEATED_ENUM: "choices", URL: "url" };
+
+const getProfileAddress = defineAction({
+  name: "get_profile_address",
+  description: "The storefront address and service areas of a profile, read live from Google, as update_profile_fields takes them. Free.",
+  scope: "read",
+  method: "GET",
+  path: "/profile/address",
+  input: z.object({ profile_id: profileId }),
+  output: z.object({
+    profile: z.object({ id: z.string(), name: z.string() }),
+    address: z
+      .object({ lines: z.array(z.string()), district: z.string().nullable(), city: z.string().nullable(), state: z.string().nullable(), postal_code: z.string().nullable(), country: z.string().nullable() })
+      .nullable()
+      .describe("null when the profile has no address or hides it."),
+    addressHidden: z.boolean().describe("true when customers see only the service areas."),
+    serviceAreas: z.array(z.object({ name: z.string(), placeId: z.string().nullable() })),
+    pendingOnGoogle: z.boolean().describe("true while Google still reviews an earlier address change."),
+  }),
+  async run({ accountId }, args) {
+    const profile = await accountProfile(accountId, args.profile_id);
+    const read = await readEditableFields(accountId, profile.id);
+    if (!read.ok) return failure(read.code, "detail" in read ? read.detail : null);
+    const a = read.values.address as Record<string, unknown> | null;
+    const text = (v: unknown) => (typeof v === "string" && v ? v : null);
+    return {
+      profile: { id: profile.id, name: profile.name },
+      address: a ? { lines: Array.isArray(a.addressLines) ? a.addressLines.map(String) : [], district: text(a.sublocality), city: text(a.locality), state: text(a.administrativeArea), postal_code: text(a.postalCode), country: text(a.regionCode) } : null,
+      addressHidden: !a && read.serviceArea?.businessType === "CUSTOMER_LOCATION_ONLY",
+      serviceAreas: (read.serviceArea?.places ?? []).map((p) => ({ name: p.placeName, placeId: p.placeId })),
+      pendingOnGoogle: read.pendingFields.includes("address"),
+    };
+  },
+});
+
+const listProfileAttributes = defineAction({
+  name: "list_profile_attributes",
+  description: "Attributes Google offers for a profile's category, such as Wi-Fi, wheelchair access or a menu link, in the profile's language, with the value set now. Free. Change them with update_profile_fields and attributes.",
+  scope: "read",
+  method: "GET",
+  path: "/profile/attributes",
+  input: z.object({ profile_id: profileId }),
+  output: z.object({
+    profile: z.object({ id: z.string(), name: z.string() }),
+    language: z.string().describe("Language of the names, from the profile on Google."),
+    attributes: z.array(
+      z.object({
+        id: z.string().describe("Pass it as a key of attributes in update_profile_fields."),
+        name: z.string(),
+        group: z.string(),
+        type: z.enum(["boolean", "choice", "choices", "url"]),
+        choices: z.array(z.object({ value: z.string(), name: z.string() })).describe("Values for choice and choices. Empty otherwise."),
+        value: z.union([z.boolean(), z.string(), z.array(z.string()), z.null()]).describe("Value on Google now. null when it is not set."),
+      }),
+    ),
+  }),
+  async run({ accountId }, args) {
+    const profile = await accountProfile(accountId, args.profile_id);
+    const found = await readAttributeOptions(accountId, profile.id);
+    if (!found.ok) return failure(found.code, "detail" in found ? found.detail : null);
+    return {
+      profile: { id: profile.id, name: profile.name },
+      language: found.language,
+      attributes: found.options.map((o) => ({ id: o.name.replace(/^attributes\//, ""), name: o.label, group: o.group, type: ATTRIBUTE_TYPE[o.valueType], choices: o.choices.map((c) => ({ value: c.value, name: c.label })), value: o.current })),
+    };
+  },
+});
 
 const DESCRIPTION_ERRORS: Record<string, AccountApiError> = {
   off: new AccountApiError(503, "not_configured", "AI writing is not configured on this server. Nothing was charged."),
@@ -229,14 +372,14 @@ const writeBusinessDescription = defineAction({
     if (isOn(args.dry_run)) {
       const preview = await previewProfileEdit(context.accountId, profile.id, input);
       if (!preview.ok) return failure(preview.code, "detail" in preview ? preview.detail : null);
-      return { ...base, options: [], language: null, creditsCharged: 0, changes: preview.diffs.map(changeView), written: false, protectionUpdated: false };
+      return { ...base, options: [], language: null, creditsCharged: 0, changes: preview.diffs.map((d) => changeView(d)), written: false, protectionUpdated: false };
     }
     if (!isOn(args.confirm)) throw new AccountApiError(400, "confirm_required", "Send confirm true to write the description to Google, dry_run true to only compare, or no text to get AI options.");
     const owner = await keyOwner(context);
     const done = await applyProfileEdit(context.accountId, profile.id, input, { label: owner?.name || owner?.email || context.key.name, via: "api" });
     if (!done.ok) return failure(done.code, "detail" in done ? done.detail : null, done.written);
-    return { ...base, options: [], language: null, creditsCharged: 0, changes: done.diffs.map(changeView), written: done.written.length > 0, protectionUpdated: done.protectionUpdated };
+    return { ...base, options: [], language: null, creditsCharged: 0, changes: done.diffs.map((d) => changeView(d)), written: done.written.length > 0, protectionUpdated: done.protectionUpdated };
   },
 });
 
-export const PROFILE_EDIT_ACTIONS: AccountAction[] = [updateProfileFields, writeBusinessDescription, listProfileEditsAction, searchGoogleCategories];
+export const PROFILE_EDIT_ACTIONS: AccountAction[] = [updateProfileFields, writeBusinessDescription, listProfileEditsAction, searchGoogleCategories, listProfileAttributes, getProfileAddress];

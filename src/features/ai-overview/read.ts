@@ -1,11 +1,37 @@
+import type { PriceItem } from "@/features/gbp/prices";
+
+import type { Sentiment } from "./mentions";
+
 type Obj = Record<string, unknown>;
 
 const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
 const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
-export const AI_ENGINES = ["google", "chatgpt", "gemini"] as const;
+export const AI_ENGINES = ["google", "ai_mode", "chatgpt", "gemini", "claude", "perplexity"] as const;
 export type MotorIa = (typeof AI_ENGINES)[number];
+
+export const GRID_ENGINES = ["google", "ai_mode"] as const satisfies readonly MotorIa[];
+export type GridEngine = (typeof GRID_ENGINES)[number];
+
+export function isGridEngine(v: unknown): v is GridEngine {
+  return typeof v === "string" && (GRID_ENGINES as readonly string[]).includes(v);
+}
+
+export const ENGINE_PRICE_ITEM: Record<MotorIa, PriceItem> = {
+  google: "visaoIaBusca",
+  ai_mode: "visaoIaBusca",
+  chatgpt: "visaoIaBusca",
+  gemini: "visaoIaBusca",
+  claude: "aiAnswerClaude",
+  perplexity: "aiAnswerPerplexity",
+};
+
+const QUOTED_MICRO: Record<MotorIa, number> = { google: 2_000, ai_mode: 4_000, chatgpt: 4_000, gemini: 4_000, claude: 30_000, perplexity: 7_000 };
+
+export function engineQuotedMicro(motor: MotorIa): number {
+  return QUOTED_MICRO[motor];
+}
 
 export function ehMotorIa(v: unknown): v is MotorIa {
   return typeof v === "string" && (AI_ENGINES as readonly string[]).includes(v);
@@ -28,11 +54,18 @@ export function isAiCountry(v: unknown): v is AiCountry {
 
 const ENDPOINTS_IA: Record<MotorIa, string> = {
   google: "serp/google/organic/live/advanced",
+  ai_mode: "serp/google/ai_mode/live/advanced",
   chatgpt: "ai_optimization/chat_gpt/llm_scraper/live/advanced",
   gemini: "ai_optimization/gemini/llm_scraper/live/advanced",
+  claude: "ai_optimization/claude/llm_responses/live",
+  perplexity: "ai_optimization/perplexity/llm_responses/live",
 };
 
-export const QUOTED_AI_COST_MICRO = 4_000;
+export const CLAUDE_MODEL = "claude-haiku-4-5";
+export const PERPLEXITY_MODEL = "sonar";
+const ANSWER_TOKENS = 700;
+const ORGANIC_RADIUS = 200;
+const AI_MODE_ZOOM = 14;
 
 export const MAX_SEARCHES = 5;
 export const MAX_SEARCH_LENGTH = 120;
@@ -40,15 +73,32 @@ const MAX_TEXT = 6_000;
 const MAX_SOURCES = 12;
 const MAX_CITED = 12;
 
-export function aiRequest(motor: MotorIa, search: string, country: AiCountry): { endpoint: string; corpo: unknown } {
+export type AiPlace = { point?: { latitude: number; longitude: number }; city?: string | null };
+
+const coordinate = (point: { latitude: number; longitude: number }, tail: string) => `${point.latitude.toFixed(7)},${point.longitude.toFixed(7)},${tail}`;
+
+export function aiRequest(motor: MotorIa, search: string, country: AiCountry, place: AiPlace = {}): { endpoint: string; corpo: unknown } {
   const { local, language } = AI_COUNTRIES[country];
+  const endpoint = ENDPOINTS_IA[motor];
   if (motor === "google") {
+    const where = place.point ? { location_coordinate: coordinate(place.point, String(ORGANIC_RADIUS)) } : { location_name: local };
+    return { endpoint, corpo: [{ keyword: search, ...where, language_code: language, device: "desktop", depth: 10, load_async_ai_overview: true }] };
+  }
+  if (motor === "ai_mode") {
+    const where = place.point ? { location_coordinate: coordinate(place.point, `${AI_MODE_ZOOM}z`) } : { location_name: local };
+    return { endpoint, corpo: [{ keyword: search, ...where, language_code: language }] };
+  }
+  if (motor === "claude") {
+    const city = place.city?.trim();
     return {
-      endpoint: ENDPOINTS_IA.google,
-      corpo: [{ keyword: search, location_name: local, language_code: language, device: "desktop", depth: 10, load_async_ai_overview: true }],
+      endpoint,
+      corpo: [{ user_prompt: search, model_name: CLAUDE_MODEL, max_output_tokens: ANSWER_TOKENS, web_search: true, force_web_search: true, web_search_country_iso_code: country, ...(city ? { web_search_city: city } : {}) }],
     };
   }
-  return { endpoint: ENDPOINTS_IA[motor], corpo: [{ keyword: search, location_name: local, language_code: language, force_web_search: true }] };
+  if (motor === "perplexity") {
+    return { endpoint, corpo: [{ user_prompt: search, model_name: PERPLEXITY_MODEL, max_output_tokens: ANSWER_TOKENS, web_search_country_iso_code: country }] };
+  }
+  return { endpoint, corpo: [{ keyword: search, location_name: local, language_code: language, force_web_search: true }] };
 }
 
 export function clearSearches(input: readonly unknown[]): string[] {
@@ -117,7 +167,13 @@ export type AiReading = {
   others: string[];
   cited: boolean;
   siteIsSource: boolean;
+  mentions?: string[];
+  position?: number | null;
+  sentiment?: Sentiment | null;
+  sentence?: string | null;
 };
+
+const SENTIMENT_VALUES: readonly string[] = ["positive", "neutral", "negative"];
 
 type Profile = { name: string; site: string | null };
 
@@ -214,8 +270,32 @@ export function readAssistant(body: unknown, profile: Profile): AiReading | null
   };
 }
 
+export function readModelAnswer(body: unknown, profile: Profile): AiReading | null {
+  const r = resultado0(body);
+  if (!r) return null;
+  const sections = list(r.items)
+    .filter((i) => i.type === "message")
+    .flatMap((i) => list(i.sections))
+    .filter((s) => s.type === "text");
+  const markdown = sections
+    .map((s) => str(s.text))
+    .filter((t): t is string => t !== null)
+    .join("\n\n");
+  const sources = sourcesOf(sections.flatMap((s) => list(s.annotations)));
+  return {
+    hasAnswer: markdown.length > 0,
+    text: truncate(markdown),
+    sources,
+    others: othersOf(negritos(markdown), profile),
+    cited: mentionsName(markdown, profile.name),
+    siteIsSource: sources.some((f) => sameSite(f.domain, profile.site)),
+  };
+}
+
 export function readResponse(motor: MotorIa, body: unknown, profile: Profile): AiReading | null {
-  return motor === "google" ? readGoogle(body, profile) : readAssistant(body, profile);
+  if (motor === "google" || motor === "ai_mode") return readGoogle(body, profile);
+  if (motor === "claude" || motor === "perplexity") return readModelAnswer(body, profile);
+  return readAssistant(body, profile);
 }
 
 export function parseReading(v: unknown): AiReading | null {
@@ -226,7 +306,15 @@ export function parseReading(v: unknown): AiReading | null {
     return domain ? [{ domain, url: str(f.url), title: str(f.title) }] : [];
   });
   const others = Array.isArray(o.others) ? o.others.filter((x): x is string => typeof x === "string") : [];
-  return { hasAnswer: o.hasAnswer, text: o.text, sources, others, cited: o.cited, siteIsSource: o.siteIsSource };
+  const base: AiReading = { hasAnswer: o.hasAnswer, text: o.text, sources, others, cited: o.cited, siteIsSource: o.siteIsSource };
+  if (!Array.isArray(o.mentions)) return base;
+  return {
+    ...base,
+    mentions: o.mentions.filter((x): x is string => typeof x === "string"),
+    position: typeof o.position === "number" && Number.isInteger(o.position) && o.position > 0 ? o.position : null,
+    sentiment: typeof o.sentiment === "string" && SENTIMENT_VALUES.includes(o.sentiment) ? (o.sentiment as Sentiment) : null,
+    sentence: str(o.sentence),
+  };
 }
 
 export type VerifiedRow = {

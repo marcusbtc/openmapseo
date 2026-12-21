@@ -129,8 +129,46 @@ async function firstId(list: string, field: string): Promise<string> {
   return rows[0]?.id ?? "missing-id";
 }
 
+const GOOGLE_READS = new Set(["list_profile_attributes", "get_profile_address"]);
+const FAKE_GOOGLE = "http://127.0.0.1:3996/v1";
+
+async function withFakeGoogle<T>(name: string, run: () => Promise<T>): Promise<T> {
+  if (!GOOGLE_READS.has(name)) return run();
+  const { encryptSecret } = await import("@/platform/ai/vault");
+  const previousFetch = globalThis.fetch;
+  process.env.GOOGLE_BUSINESS_INFO_API_URL = FAKE_GOOGLE;
+  await db.connectedAccount.create({ data: { accountId: context.accountId, network: "GOOGLE_BUSINESS", encryptedToken: encryptSecret("ya29.live-test-token-0000000"), externalAccountId: "accounts/1/locations/9", displayName: "Second location", validatedAt: new Date(), expiresAt: new Date(Date.now() + 3_600_000) } });
+  await db.googleProfile.update({ where: { id: secondProfileId }, data: { googleLocation: "accounts/1/locations/9" } });
+  globalThis.fetch = (async (url: string | URL | Request) => {
+    const address = new URL(String(url instanceof Request ? url.url : url));
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+    if (address.pathname === "/v1/locations/9") return json({ name: "locations/9", title: "Second location", languageCode: "en", storefrontAddress: { regionCode: "US", addressLines: ["1 Main St"], locality: "Dallas", administrativeArea: "TX" }, metadata: {} });
+    if (address.pathname === "/v1/locations/9/attributes") return json({ attributes: [{ name: "attributes/has_wifi", values: [true] }] });
+    if (address.pathname === "/v1/attributes") return json({ attributeMetadata: [{ parent: "attributes/has_wifi", valueType: "BOOL", displayName: "Wi-Fi", groupDisplayName: "Amenities" }] });
+    return new Response("{}", { status: 404 });
+  }) as typeof fetch;
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = previousFetch;
+    delete process.env.GOOGLE_BUSINESS_INFO_API_URL;
+    await db.googleProfile.update({ where: { id: secondProfileId }, data: { googleLocation: null } });
+    await db.connectedAccount.deleteMany({ where: { accountId: context.accountId, network: "GOOGLE_BUSINESS", externalAccountId: "accounts/1/locations/9" } });
+  }
+}
+
 async function readArguments(action: Action): Promise<Json> {
   switch (action.name) {
+    case "get_data_feed_table":
+      return { table: "credits" };
+    case "get_site_crawl":
+    case "export_site_crawl_csv": {
+      const crawl = await db.siteCrawl.create({ data: { accountId: context.accountId, profileId: mainProfileId, site: "https://example.com/", maxPages: 5, status: "done", score: 90, pages: 1, issueCount: 1, summaryJson: JSON.stringify({ score: 90, pages: 1, htmlPages: 1, brokenPages: 0, robotsBlocked: 0, leftInQueue: 0, stoppedEarly: false, speed: null, issues: [{ code: "missing_h1", severity: "medium", url: "https://example.com/", detail: null }] }), pagesJson: JSON.stringify([{ url: "https://example.com/", status: 200, title: "Home", description: null, h1: null, ms: 10 }]) } });
+      return { id: crawl.id };
+    }
+    case "list_profile_attributes":
+    case "get_profile_address":
+      return { profile_id: secondProfileId };
     case "get_profile":
       return { id: mainProfileId };
     case "get_grid":
@@ -153,6 +191,8 @@ async function readArguments(action: Action): Promise<Json> {
       return { id: await firstId("list_webhooks", "webhooks") };
     case "search_google_categories":
       return { query: "bakery" };
+    case "get_keyword_list":
+      return { id: await firstId("list_keyword_lists", "lists") };
     case "calculate_review_goal":
       return { rating: 4.2, review_count: 37, target_rating: 4.6 };
     case "find_grid_center":
@@ -168,6 +208,7 @@ describe("read actions against the local database", () => {
     await call("create_post_draft", { id: "live-read-post", title: "Holiday hours", text: "We open at 9am on Saturday.", day: "2027-03-10" });
     await call("save_product", { name: "Sourdough loaf", description: "Baked every morning", price: "$8" });
     await call("create_webhook", { url: "https://hooks.example.com/live", events: ["review.new"] });
+    await call("create_keyword_list", { name: "Live list", keywords: ["bakery", { keyword: "bakery near me", volume: 90, cpc: 1.2 }] });
   });
 
   it("each one answers with exactly the fields it declares, all in English", async () => {
@@ -178,7 +219,7 @@ describe("read actions against the local database", () => {
       const args = await readArguments(action);
       let answer: unknown;
       try {
-        answer = await action.run(context, action.input.parse(args));
+        answer = await withFakeGoogle(action.name, () => action.run(context, action.input.parse(args)));
       } catch (error) {
         const missing = error instanceof AccountApiError && error.code === "not_found" && Object.values(args).includes("missing-id");
         const noBilling = error instanceof AccountApiError && error.code === "billing_off" && action.name === "get_checkout";
@@ -336,7 +377,16 @@ describe("profile_id", () => {
     update_campaign: { id: "missing-id" },
     run_competitor_review_themes: { place_ids: ["ChIJN1t_tDeuEmsRUsoyG83frY4"] },
     save_ai_visibility_schedule: { searches: ["bakery"] },
+    run_ai_grid: { prompt: "best bakery near me" },
+    save_ai_prompts: { prompts: ["best bakery near me"] },
     search_google_categories: { query: "bakery" },
+    get_keyword_volume: { keywords: ["bakery"] },
+    create_keyword_list: { name: "Bakery ideas" },
+    update_keyword_list: { id: "missing-id" },
+    update_citation_listing: { directory: "bing", status: "live" },
+    remove_citation_directory: { directory: "custom:000000000000" },
+    check_citation_listing: { directory: "bing" },
+    add_citation_directory: { name: "Guide", add_listing_url: "https://guide.example" },
   };
   const withProfile = () => ACCOUNT_ACTIONS.filter((action) => "profile_id" in action.input.shape);
 

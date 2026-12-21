@@ -14,7 +14,6 @@ const EXCLUDED: Partial<Record<PriceItem, string>> = {
   categoriasGradeReserva: NOT_CHARGED,
   completarCategorias: NOT_CHARGED,
   palavrasLocalAoVivo: NOT_CHARGED,
-  palavrasVolume: NOT_CHARGED,
   cardFora: NOT_CHARGED,
   tendenciaStandard: NOT_CHARGED,
   tendenciaLive: NOT_CHARGED,

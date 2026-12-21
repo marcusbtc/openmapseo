@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
+import { presentHref } from "@/features/present/link";
 import { ProposalForm } from "@/features/proposals/create-form";
 import { RevokeProposalLink } from "@/features/proposals/revoke-button";
 import { listPreAnalysisSnapshots, listProposals } from "@/features/proposals/store";
@@ -50,6 +51,44 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
         </div>
         <ProposalForm sources={sources} initialSource={initial} language={locale} canEdit={canEdit} />
       </section>
+      {sources.profiles.length || sources.preAnalyses.length ? (
+        <section className="oml-card" aria-labelledby="proposal-present">
+          <div className="oml-col fg-head">
+            <h2 className="oml-h2" id="proposal-present">
+              {t("presentTitle")}
+            </h2>
+            <p className="oml-s">{t("presentLede")}</p>
+          </div>
+          <form className="oml-row pp-present" method="get" action="/present" data-proposal-present-form="">
+            <label className="oml-lb pp-present-source">
+              {t("source")}
+              <select className="oml-in" name="from" defaultValue={initial}>
+                {sources.profiles.length ? (
+                  <optgroup label={t("sourceProfiles")}>
+                    {sources.profiles.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
+                {sources.preAnalyses.length ? (
+                  <optgroup label={t("sourcePreAnalyses")}>
+                    {sources.preAnalyses.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
+              </select>
+            </label>
+            <button type="submit" className="oml-btn2">
+              {t("present")}
+            </button>
+          </form>
+        </section>
+      ) : null}
       <section className="oml-card" aria-labelledby="proposal-list">
         <h2 className="oml-h2" id="proposal-list">
           {t("listTitle")}
@@ -67,6 +106,9 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
                 <div className="oml-row pp-actions">
                   <a className="oml-btn2 oml-sm" href={`/app/prospect-proposals/${encodeURIComponent(p.id)}/pdf`} target="_blank" rel="noopener noreferrer" data-proposal-pdf="">
                     {t("downloadPdf")}
+                  </a>
+                  <a className="oml-btn3 oml-sm" href={presentHref({ kind: "proposal", id: p.id })} data-proposal-present="">
+                    {t("present")}
                   </a>
                   {p.pagePath ? (
                     <a className="oml-btn3 oml-sm" href={p.pagePath} target="_blank" rel="noopener noreferrer" data-proposal-link="">

@@ -49,12 +49,14 @@ export function KeywordList({
   t,
   locale,
   sampleText,
+  save,
 }: {
   termos: readonly SearchTerm[];
   cidade: string;
   t: KeywordTexts;
   locale: string;
   sampleText?: ReactNode;
+  save?: ReactNode;
 }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("todas");
@@ -119,6 +121,8 @@ export function KeywordList({
           </button>
         </p>
       ) : null}
+
+      {save}
 
       {visible.length === 0 ? (
         <p className="oml-p">{fill(t.noMatch, { total: termos.length })}</p>

@@ -1,0 +1,11 @@
+.oml-page .sc-card { gap: var(--space-4); }
+.oml-page .sc-run { gap: var(--space-2); }
+.oml-page .sc-run-line { flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.oml-page .sc-pages { align-items: center; gap: var(--space-2); }
+.oml-page .sc-select { width: auto; min-width: 5rem; }
+.oml-page .sc-url { max-width: 28ch; overflow-wrap: anywhere; }
+.oml-page .sc-detail { max-width: 36ch; overflow-wrap: anywhere; }
+.oml-page .sc-sev[data-severity="high"] { color: var(--oml-bad); }
+.oml-page .sc-sev[data-severity="medium"] { color: var(--oml-notice); }
+.oml-page .sc-sev[data-severity="low"] { color: var(--oml-t3); }
+.oml-page .sc-history { margin: 0; padding: 0; list-style: none; }

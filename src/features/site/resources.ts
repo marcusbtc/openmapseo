@@ -9,6 +9,8 @@ import { AUTO_RESTORE_DAILY_CAP, PERIOD_DAYS } from "@/features/profile-protecti
 import { BULK_DRAFT_MAX, PUBLISH_PER_RUN } from "@/features/reviews/limits";
 import { PROTECTED_FIELDS } from "@/platform/google-business/location-fields";
 
+const AI_GRID_SAMPLE_POINTS = 9;
+
 export const SLUGS = [
   "pre-analysis",
   "leads",
@@ -29,6 +31,7 @@ export const SLUGS = [
   "citations",
   "reports",
   "alerts",
+  "ai-visibility",
 ] as const;
 
 export type FeatureSlug = (typeof SLUGS)[number];
@@ -67,10 +70,11 @@ const RELATED = {
   mcp: ["extension"],
   health: ["profile-protection", "citations", "reports"],
   "profile-protection": ["alerts", "health"],
-  competitors: ["grid", "keywords"],
+  competitors: ["grid", "keywords", "ai-visibility"],
   citations: ["health"],
   reports: ["health", "alerts"],
   alerts: ["profile-protection", "reviews", "grid"],
+  "ai-visibility": ["grid", "competitors", "reports"],
 } as const satisfies Record<FeatureSlug, readonly FeatureSlug[]>;
 
 export function eSlug(value: string): value is FeatureSlug {
@@ -120,6 +124,7 @@ export function featureNumbers(slug: FeatureSlug): Record<string, number> | null
   if (slug === "health") return { read: listPrice("saude") };
   if (slug === "competitors") return { search: listPrice("concorrentes"), gap: listPrice("lacunaPalavras") };
   if (slug === "citations") return { check: listPrice("citacoes") };
+  if (slug === "ai-visibility") return { check: listPrice("visaoIaBusca"), claude: listPrice("aiAnswerClaude"), perplexity: listPrice("aiAnswerPerplexity"), grid: listPrice("visaoIaBusca", AI_GRID_SAMPLE_POINTS), prompts: listPrice("rascunhoIaNossa") };
   if (slug === "keywords") return { search: listPrice("palavrasLocal") };
   if (slug === "campaigns") return campaignNumbers();
   if (slug === "profile-protection") {

@@ -139,8 +139,29 @@ export type ReportData = {
   } | null;
   plan?: PlanStep[];
   rankTracking?: RankTracking;
+  aiVisibility?: AiVisibilityReport;
   nextSteps?: NextSteps | null;
 };
+
+export type AiGridReportInput = { readAt: Date; prompt: string; saiv: number; competitors: ReadonlyArray<{ name: string; percent: number; answers: number; you: boolean }> };
+export type AiVisibilityReport = {
+  latest: { prompt: string; saiv: number; readAt: string; competitors: Array<{ name: string; percent: number; you: boolean }> };
+  trend: Array<{ readAt: string; saiv: number }>;
+};
+
+const AI_TREND_RUNS = 6;
+const AI_TOP_NAMED = 3;
+
+export function aiVisibilityOf(runs: readonly AiGridReportInput[], until: Date): AiVisibilityReport | null {
+  const before = runs.filter((r) => r.readAt.getTime() < until.getTime()).sort((a, b) => b.readAt.getTime() - a.readAt.getTime());
+  const latest = before[0];
+  if (!latest) return null;
+  const same = before.filter((r) => r.prompt === latest.prompt).slice(0, AI_TREND_RUNS).reverse();
+  return {
+    latest: { prompt: latest.prompt, saiv: latest.saiv, readAt: latest.readAt.toISOString(), competitors: latest.competitors.slice(0, 5).map((c) => ({ name: c.name, percent: c.percent, you: c.you })) },
+    trend: same.map((r) => ({ readAt: r.readAt.toISOString(), saiv: r.saiv })),
+  };
+}
 
 export type NextSteps = { builtAt: string; actions: Array<{ title: string; detail: string }> };
 
@@ -177,6 +198,7 @@ export type ReportInput = {
   healthItems?: HealthItemInput[];
   insights?: ReportData["insights"];
   campaigns?: { keywords: readonly string[]; runs: readonly CampaignRunInput[] };
+  aiGrids?: readonly AiGridReportInput[];
   nextSteps?: NextSteps | null;
 };
 
@@ -254,6 +276,7 @@ export function buildData(e: ReportInput): ReportData {
   const grade = gradeDoMes(e.grades ?? [], inicio, ate);
   const aiOverview = monthAiOverview(e.aiChecks ?? [], inicio, ate);
   const insights = e.insights ?? null;
+  const aiVisibility = e.aiGrids ? aiVisibilityOf(e.aiGrids, ate) : null;
 
   return {
     version: 1,
@@ -274,6 +297,7 @@ export function buildData(e: ReportInput): ReportData {
     aiOverview: aiOverview,
     plan: buildPlan({ health: health, reviews: reviews, posts: posts, grid: grade, aiOverview: aiOverview }, health ? (e.healthItems ?? []) : []),
     ...(e.campaigns ? { rankTracking: rankTrackingOf(e.campaigns.runs, e.campaigns.keywords, ate) } : {}),
+    ...(aiVisibility ? { aiVisibility } : {}),
     ...(e.nextSteps?.actions.length ? { nextSteps: e.nextSteps } : {}),
   };
 }
@@ -457,7 +481,7 @@ export function readData(json: string): ReportData | null {
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
 export type Section = {
-  id: "saude" | "grade" | "rankTracking" | "insights" | "avaliacoes" | "postagens" | "visaoIa" | "nextSteps" | "plano";
+  id: "saude" | "grade" | "rankTracking" | "insights" | "avaliacoes" | "postagens" | "visaoIa" | "aiVisibility" | "nextSteps" | "plano";
   titulo: string;
   destaque: string | null;
   linhas: string[];
@@ -607,6 +631,15 @@ export function sections(d: ReportData, t: Translate, language: ReportLanguage):
     }
   }
 
+  if (d.aiVisibility) {
+    const v = d.aiVisibility;
+    const rows = [t("saivLatest", { prompt: v.latest.prompt, saiv: v.latest.saiv, date: shortDate(v.latest.readAt, language) })];
+    if (v.trend.length > 1) rows.push(t("saivTrend", { trend: v.trend.map((x) => `${x.saiv}%`).join(" → ") }));
+    const others = v.latest.competitors.filter((c) => !c.you).slice(0, AI_TOP_NAMED);
+    if (others.length) rows.push(t("saivTop", { names: others.map((c) => `${c.name} (${c.percent}%)`).join(", ") }));
+    output.push({ id: "aiVisibility", titulo: t("saivTitle"), destaque: `${v.latest.saiv}%`, linhas: rows });
+  }
+
   if (d.nextSteps?.actions.length) {
     output.push({ id: "nextSteps", titulo: t("nextStepsTitle"), destaque: null, linhas: d.nextSteps.actions.map((a) => `${a.title}: ${a.detail}`), semNumero: true });
   }
@@ -618,7 +651,7 @@ export function sections(d: ReportData, t: Translate, language: ReportLanguage):
   return output;
 }
 
-const ENGINES: Record<string, string> = { google: "Google AI Overview", chatgpt: "ChatGPT", gemini: "Gemini" };
+const ENGINES: Record<string, string> = { google: "Google AI Overview", ai_mode: "Google AI Mode", chatgpt: "ChatGPT", gemini: "Gemini", claude: "Claude", perplexity: "Perplexity" };
 const engineName = (m: string) => ENGINES[m] ?? m;
 
 function escape(text: string): string {

@@ -10,14 +10,18 @@ import { AccountApiError } from "./failures";
 import { inputErrorMessage } from "./input-errors";
 import { ACCOUNT_SELF_ACTIONS } from "./account-tools";
 import { AI_SCHEDULE_ACTIONS } from "./ai-schedule-tools";
+import { AI_VISIBILITY_ACTIONS } from "./ai-visibility-tools";
 import { ANALYSIS_ACTIONS } from "./analysis-tools";
 import { ASSIST_ACTIONS } from "./assist-tools";
 import { CAMPAIGN_ACTIONS } from "./campaign-tools";
 import { CATALOG_ACTIONS } from "./catalog-tools";
+import { CITATION_TRACKER_ACTIONS } from "./citation-tracker-tools";
 import { CLIENT_ACTIONS } from "./client-tools";
 import { CONNECTION_ACTIONS } from "./connection-tools";
 import { CONTENT_ACTIONS } from "./content-tools";
+import { DATA_FEED_ACTIONS } from "./data-feed-tools";
 import { INSIGHTS_ACTIONS } from "./insights-tools";
+import { KEYWORD_ACTIONS } from "./keyword-tools";
 import { LISTING_ACTIONS } from "./listing-tools";
 import { POST_ACTIONS } from "./post-tools";
 import { PROFILE_EDIT_ACTIONS } from "./profile-edit-tools";
@@ -29,6 +33,7 @@ import { RUN_ACTIONS } from "./run-tools";
 import { SCHEDULE_ACTIONS } from "./schedule-tools";
 import { SEARCH_ACTIONS } from "./search-tools";
 import { SETUP_ACTIONS } from "./setup-tools";
+import { SITE_CRAWL_ACTIONS } from "./site-crawl-tools";
 import { TEAM_ACTIONS } from "./team-tools";
 import { ACCOUNT_SCOPES, scopesOf } from "./scopes";
 import { GOOGLE_CONNECT_ACTIONS } from "./google-connect-tools";
@@ -122,7 +127,11 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...CAMPAIGN_ACTIONS,
   ...SEARCH_ACTIONS,
   ...AI_SCHEDULE_ACTIONS,
+  ...AI_VISIBILITY_ACTIONS,
   ...ANALYSIS_ACTIONS,
+  ...SITE_CRAWL_ACTIONS,
+  ...CITATION_TRACKER_ACTIONS,
+  ...DATA_FEED_ACTIONS,
   ...REVIEW_ACTIONS,
   ...THEME_ACTIONS,
   ...POST_ACTIONS,
@@ -134,6 +143,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...PROTECTION_ACTIONS,
   ...PROFILE_EDIT_ACTIONS,
   ...ASSIST_ACTIONS,
+  ...KEYWORD_ACTIONS,
   ...CONTENT_ACTIONS,
   ...SCHEDULE_ACTIONS,
   ...CONNECTION_ACTIONS,

@@ -3,7 +3,7 @@ export type ProtectedField = (typeof PROTECTED_FIELDS)[number];
 
 export type FieldValues = Partial<Record<ProtectedField, unknown>>;
 
-export const LIVE_READ_MASK = ["name", "title", "phoneNumbers", "websiteUri", "storefrontAddress", "categories", "regularHours", "profile", "openInfo", "metadata"].join(",");
+export const LIVE_READ_MASK = ["name", "title", "languageCode", "phoneNumbers", "websiteUri", "storefrontAddress", "serviceArea", "categories", "regularHours", "profile", "openInfo", "metadata"].join(",");
 
 const UPDATE_MASK: Record<Exclude<ProtectedField, "attributes">, string> = {
   title: "title",
@@ -72,7 +72,7 @@ function readHours(v: unknown): unknown {
   return periods.length ? { periods } : null;
 }
 
-function readAddress(v: unknown): unknown {
+export function readAddress(v: unknown): unknown {
   const a = obj(v);
   const lines = list(a.addressLines).map(str).filter((x): x is string => x !== null);
   const out: Obj = {};
@@ -280,4 +280,92 @@ export function attributesPatch(location: string, approved: unknown, live: unkno
     .filter((a) => typeof a.name === "string" && wanted.has(String(a.name).replace(/^.*attributes\//, "attributes/")))
     .map((a) => ({ ...a, name: String(a.name).replace(/^.*attributes\//, "attributes/") }));
   return { mask: names.join(","), body: { name: `${location}/attributes`, attributes } };
+}
+
+export const SERVICE_AREA_TYPES = ["CUSTOMER_LOCATION_ONLY", "CUSTOMER_AND_BUSINESS_LOCATION"] as const;
+export type ServiceAreaType = (typeof SERVICE_AREA_TYPES)[number];
+export type ServiceAreaPlace = { placeName: string; placeId: string | null };
+export type ServiceArea = { businessType: ServiceAreaType; regionCode: string | null; places: ServiceAreaPlace[] };
+
+export function readServiceArea(v: unknown): ServiceArea | null {
+  const a = obj(v);
+  const businessType = (SERVICE_AREA_TYPES as readonly unknown[]).includes(a.businessType) ? (a.businessType as ServiceAreaType) : null;
+  if (!businessType) return null;
+  const places = list(obj(a.places).placeInfos)
+    .map(obj)
+    .map((p) => ({ placeName: str(p.placeName), placeId: str(p.placeId) }))
+    .filter((p): p is ServiceAreaPlace => p.placeName !== null);
+  return { businessType, regionCode: str(a.regionCode), places };
+}
+
+export function readLanguage(location: unknown): string | null {
+  return str(obj(location).languageCode);
+}
+
+function serviceAreaBody(area: ServiceArea | null): Obj {
+  if (!area) return {};
+  return {
+    serviceArea: {
+      businessType: area.businessType,
+      ...(area.regionCode ? { regionCode: area.regionCode } : {}),
+      places: { placeInfos: area.places.map((p) => ({ placeName: p.placeName, ...(p.placeId ? { placeId: p.placeId } : {}) })) },
+    },
+  };
+}
+
+export type LocationEdit = { address?: unknown; serviceArea?: ServiceArea | null };
+
+export function locationEditPatch(edit: LocationEdit): LocationPatch {
+  const mask: string[] = [];
+  let body: Obj = {};
+  if ("address" in edit) {
+    mask.push("storefrontAddress");
+    if (edit.address !== null && edit.address !== undefined) body = { ...body, storefrontAddress: edit.address };
+  }
+  if ("serviceArea" in edit) {
+    mask.push("serviceArea");
+    body = { ...body, ...serviceAreaBody(edit.serviceArea ?? null) };
+  }
+  return { mask: mask.join(","), body };
+}
+
+export const ATTRIBUTE_TYPES = ["BOOL", "ENUM", "URL", "REPEATED_ENUM"] as const;
+export type AttributeType = (typeof ATTRIBUTE_TYPES)[number];
+export type AttributeChoice = { value: string; label: string };
+export type AttributeMeta = { name: string; valueType: AttributeType; label: string; group: string; repeatable: boolean; choices: AttributeChoice[] };
+
+export function attributeId(name: string): string {
+  return name.replace(/^.*attributes\//, "attributes/");
+}
+
+export function readAttributeMetadata(raw: unknown): AttributeMeta[] {
+  return list(obj(raw).attributeMetadata)
+    .map(obj)
+    .filter((m) => m.deprecated !== true)
+    .flatMap((m): AttributeMeta[] => {
+      const parent = str(m.parent);
+      const valueType = (ATTRIBUTE_TYPES as readonly unknown[]).includes(m.valueType) ? (m.valueType as AttributeType) : null;
+      if (!parent || !valueType) return [];
+      const choices = list(m.valueMetadata)
+        .map(obj)
+        .flatMap((c) => (c.value === undefined || c.value === null ? [] : [{ value: String(c.value), label: str(c.displayName) ?? String(c.value) }]));
+      return [{ name: attributeId(parent), valueType, label: str(m.displayName) ?? attributeId(parent).replace(/^attributes\//, "").replace(/_/g, " "), group: str(m.groupDisplayName) ?? "", repeatable: m.repeatable === true, choices }];
+    });
+}
+
+export const REFUSAL_KINDS = ["country", "pin", "storefront", "serviceArea", "attribute", "address"] as const;
+export type RefusalKind = (typeof REFUSAL_KINDS)[number];
+
+const REFUSAL_PATTERNS: Array<[RefusalKind, RegExp]> = [
+  ["country", /ADDRESS_EDIT_CHANGES_COUNTRY|ADDRESS_MISSING_REGION_CODE|region ?code|country/i],
+  ["pin", /PIN_DROP_REQUIRED|pin drop|latlng|LAT_LNG/i],
+  ["storefront", /STOREFRONT_REQUIRED_FOR_CATEGORY|ADDRESS_REMOVAL_NOT_ALLOWED/i],
+  ["serviceArea", /SERVICE_AREA|INVALID_CATEGORY_FOR_SAB|service area/i],
+  ["attribute", /ATTRIBUTE_|attribute/i],
+  ["address", /ADDRESS|address/],
+];
+
+export function refusalKind(detail: string | null | undefined): RefusalKind | null {
+  if (!detail) return null;
+  return REFUSAL_PATTERNS.find(([, pattern]) => pattern.test(detail))?.[0] ?? null;
 }

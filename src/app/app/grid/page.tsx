@@ -4,6 +4,9 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { GridTracking } from "@/features/tracking/blocks";
+import { suggestConfig } from "@/features/keyword-suggestions/config";
+import { readKeywordList } from "@/features/keyword-lists/store";
+import "@/features/keyword-suggestions/suggestions.css";
 import { RunGrid, type LevelOption, type RunGridProps, type RunTexts, type SpacingOption } from "@/features/grid/run-grid";
 import { GridBusiness } from "@/features/grid/business";
 import { GridPlan } from "@/features/grid/grid-plan";
@@ -38,6 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
+const LIST_CHIPS = 30;
+
 
 function fill(model: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), model);
@@ -46,7 +51,7 @@ function fill(model: string, values: Record<string, string | number>) {
 export default async function GridPage({
   searchParams,
 }: {
-  searchParams: Promise<{ n?: string | string[]; q?: string | string[]; leitura?: string | string[] }>;
+  searchParams: Promise<{ n?: string | string[]; q?: string | string[]; leitura?: string | string[]; list?: string | string[] }>;
 }) {
   const lockout = await clientGuard();
   if (lockout) return lockout;
@@ -87,7 +92,15 @@ export default async function GridPage({
     const km = kilometers.format(meters / 1000);
     return { meters, km, label: fill(texts.spacingValue, { km }) };
   });
-  const requestedKeyword = typeof sp.q === "string" && sp.q.trim() ? readKeyword(sp.q) : (leitura?.palavra ?? profile.category?.trim().toLowerCase() ?? "");
+  const scopeNow = await currentScope();
+  const savedList = typeof sp.list === "string" && scopeNow ? await readKeywordList(c.accountId, sp.list, scopeNow.perfis) : null;
+  const listKeyword = savedList?.items[0]?.keyword;
+  const requestedKeyword = typeof sp.q === "string" && sp.q.trim() ? readKeyword(sp.q) : listKeyword ? readKeyword(listKeyword) : (leitura?.palavra ?? profile.category?.trim().toLowerCase() ?? "");
+  const suggest = await suggestConfig(
+    c.accountId,
+    profile.id,
+    savedList ? { initial: savedList.items.slice(0, LIST_CHIPS).map((i) => ({ keyword: i.keyword, source: "list" as const, searches: null, below: null })), fixed: true, titleKey: "listTitle" } : {},
+  );
   const requestedSize = oddSize(readSize(rawSize, leitura?.tamanho ?? DEFAULT_SIZE));
   const tracking = requestedKeyword ? <GridTracking accountId={c.accountId} palavra={requestedKeyword} tamanho={requestedSize} /> : null;
   const run: RunGridProps = {
@@ -100,8 +113,9 @@ export default async function GridPage({
     levels,
     regularText: regularTemplate(discountText as unknown as (key: string, values?: Record<string, string | number>) => string),
     saldo: balance,
+    suggest,
   };
-  const formKey = `${profile.id}-${leitura?.id ?? "nova"}-${requestedKeyword}-${requestedSize}`;
+  const formKey = `${profile.id}-${leitura?.id ?? "nova"}-${requestedKeyword}-${requestedSize}-${savedList?.id ?? ""}`;
   const form = <RunGrid key={formKey} {...run} />;
   const planTexts = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, texts[key]])) as PlanTexts;
 

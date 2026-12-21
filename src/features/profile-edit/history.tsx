@@ -1,9 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { dateFormatter } from "@/platform/i18n/dates";
-import { displayLines } from "@/platform/google-business/location-fields";
-
-import { FIELD_ATTR } from "./model";
+import { changedAttributeLines, editLines, FIELD_ATTR } from "./model";
 import { listProfileEdits } from "./service";
 
 export async function ProfileEditHistory({ accountId, profileId, folded = true }: { accountId: string; profileId: string; folded?: boolean }) {
@@ -12,8 +10,9 @@ export async function ProfileEditHistory({ accountId, profileId, folded = true }
   const body = edits.length ? (
     <ul className="oml-col pe-history" data-profile-edit-history="">
       {edits.map((e) => {
-        const before = displayLines(e.field, e.before).join(", ") || t("empty");
-        const after = displayLines(e.field, e.after).join(", ") || t("empty");
+        const changed = e.field === "attributes" ? changedAttributeLines(e.before, e.after, new Map(), { yes: t("yes"), no: t("no") }) : { before: editLines(e.field, e.before), after: editLines(e.field, e.after) };
+        const before = changed.before.join(", ") || t("empty");
+        const after = changed.after.join(", ") || t("empty");
         return (
           <li key={e.id} className="oml-col pe-history-item" data-field={FIELD_ATTR[e.field]} data-via={e.via}>
             <p className="oml-p">{t("historyLine", { field: t(`field.${e.field}`), by: e.actor, when: when.format(e.at) })}</p>

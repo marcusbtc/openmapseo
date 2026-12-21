@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import type { SearchTerm } from "@/features/keywords/types";
 
@@ -24,6 +25,7 @@ export function KeywordsScreen({
   balance = 0,
   waiting = false,
   action,
+  save,
 }: {
   cidade: string | null;
   service: string;
@@ -38,6 +40,7 @@ export function KeywordsScreen({
   balance?: number;
   waiting?: boolean;
   action?: (form: FormData) => Promise<void>;
+  save?: ReactNode;
 }) {
   if (!cidade) {
     return (
@@ -101,7 +104,7 @@ export function KeywordsScreen({
         </p>
       ) : termos ? (
         <div className="keywords-result" data-keywords="result" data-origin={ORIGIN_ATTR[origem]}>
-          <KeywordList termos={termos} cidade={cidade} t={t} locale={locale} sampleText={<p className="oml-s pk-width">{origem === "pais" ? t.realCountry : t.realCity}</p>} />
+          <KeywordList termos={termos} cidade={cidade} t={t} locale={locale} save={save} sampleText={<p className="oml-s pk-width">{origem === "pais" ? t.realCountry : t.realCity}</p>} />
           <details className="oml-fold">
             <summary>{t.notesTitle}</summary>
             <ul className="oml-s pk-notes">

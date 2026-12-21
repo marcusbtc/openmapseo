@@ -24,6 +24,7 @@ import {
   summarizeMonthInsights,
   sections,
   monthAiOverview,
+  aiVisibilityOf,
   type ReportData,
   type ReportInput,
 } from "./monthly";
@@ -470,3 +471,35 @@ describe("monthly report: what to do next", () => {
     assert.equal(s.some((x) => x.id === "nextSteps"), false);
   });
 });
+
+describe("monthly report: share of AI voice", () => {
+  const runs = [
+    { readAt: new Date("2026-11-25T10:00:00Z"), prompt: "best pet shop", saiv: 56, competitors: [{ name: "Pet Center", percent: 67, answers: 6, you: false }, { name: "Pet Teste", percent: 56, answers: 5, you: true }, { name: "Dog Spa", percent: 22, answers: 2, you: false }] },
+    { readAt: new Date("2026-11-10T10:00:00Z"), prompt: "best pet shop", saiv: 33, competitors: [] },
+    { readAt: new Date("2026-11-12T10:00:00Z"), prompt: "grooming near me", saiv: 11, competitors: [] },
+    { readAt: new Date("2026-12-03T10:00:00Z"), prompt: "best pet shop", saiv: 90, competitors: [] },
+  ];
+
+  it("keeps the newest grid before the end of the month and the trend of its question", () => {
+    const v = aiVisibilityOf(runs, new Date("2026-12-01T00:00:00Z"))!;
+    assert.equal(v.latest.saiv, 56);
+    assert.deepEqual(v.trend.map((x) => x.saiv), [33, 56]);
+    assert.deepEqual(v.latest.competitors.map((c) => c.name), ["Pet Center", "Pet Teste", "Dog Spa"]);
+    assert.equal(aiVisibilityOf([], new Date("2026-12-01T00:00:00Z")), null);
+    assert.equal(buildData(input()).aiVisibility, undefined);
+    assert.equal(buildData(input({ aiGrids: runs })).aiVisibility?.latest.saiv, 56);
+  });
+
+  it("becomes a report section in the three languages, with the trend and the businesses named most", () => {
+    const d = buildData(input({ aiGrids: runs }));
+    for (const language of ["pt-BR", "en", "es"] as const) {
+      const s = sections(d, reportTranslator(language), language).find((x) => x.id === "aiVisibility")!;
+      assert.equal(s.destaque, "56%");
+      assert.doesNotMatch(JSON.stringify(s), /clientReport\.|\{[a-z]+\}/, language);
+      assert.match(s.linhas.join(" "), /33% → 56%/);
+      assert.match(s.linhas.join(" "), /Pet Center \(67%\)/);
+    }
+    assert.equal(sections(buildData(input()), reportTranslator("en"), "en").some((x) => x.id === "aiVisibility"), false);
+  });
+});
+

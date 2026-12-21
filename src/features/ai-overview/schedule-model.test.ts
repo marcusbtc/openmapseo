@@ -29,8 +29,10 @@ describe("AI visibility schedule price", () => {
     delete process.env.CREDIT_DISCOUNT_PERCENT;
     try {
       const unit = CURRENT_PRICE.visaoIaBusca;
-      assert.deepEqual(aiScheduleCost(3, 2, "weekly"), { perRun: 6 * unit, perMonth: Math.ceil(6 * unit * (52 / 12)) });
-      assert.deepEqual(aiScheduleCost(3, 2, "monthly"), { perRun: 6 * unit, perMonth: 6 * unit });
+      assert.deepEqual(aiScheduleCost(3, ["google", "chatgpt"], "weekly"), { perRun: 6 * unit, perMonth: Math.ceil(6 * unit * (52 / 12)) });
+      assert.deepEqual(aiScheduleCost(3, ["google", "chatgpt"], "monthly"), { perRun: 6 * unit, perMonth: 6 * unit });
+      assert.deepEqual(aiScheduleCost(1, ["google", "perplexity"], "monthly"), { perRun: unit + CURRENT_PRICE.aiAnswerPerplexity, perMonth: unit + CURRENT_PRICE.aiAnswerPerplexity });
+      assert.deepEqual(aiScheduleCost(1, ["google"], "monthly", 18), { perRun: unit + 18, perMonth: unit + 18 });
     } finally {
       if (saved.billing !== undefined) process.env.BILLING = saved.billing;
       if (saved.percent !== undefined) process.env.CREDIT_DISCOUNT_PERCENT = saved.percent;

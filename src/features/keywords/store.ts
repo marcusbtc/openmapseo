@@ -10,14 +10,17 @@ import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
-import { ENDPOINT_VOLUME, SourceFailure, dataForSeoSource, type Call, type LocalAds } from "./dataforseo";
+import { ENDPOINT_VOLUME, SourceFailure, acceptedKeywords, dataForSeoSource, type Call, type LocalAds } from "./dataforseo";
+import { readGoogleAdsResult } from "./google-ads";
 import { runResearch } from "./search";
-import { termKey, type ResearchRequest, type ResearchReady } from "./types";
+import { foldKey, termKey, type City, type ResearchRequest, type ResearchReady } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_CACHE = 200;
 const DEFAULT_DAILY_LIMIT = 30;
 const PRICE_ITEM = "palavrasLocal" as const;
+export const VOLUME_ITEM = "palavrasVolume" as const;
+export const VOLUME_READ_MAX = 500;
 
 export type KeywordsResult =
   | { readonly tipo: "real"; readonly research: ResearchReady; readonly nivel: LocalAds["nivel"]; readonly charged: number }
@@ -77,7 +80,7 @@ function callFrom(accountId: string, login: string, password: string): Call {
   };
 }
 
-async function refund(accountId: string, credits: number, reference: string): Promise<void> {
+async function refund(accountId: string, credits: number, reference: string, item: typeof PRICE_ITEM | typeof VOLUME_ITEM = PRICE_ITEM): Promise<void> {
   if (credits <= 0) return;
   const refundReference = `${reference}:refund`;
   await db.$transaction(async (tx) => {
@@ -86,7 +89,7 @@ async function refund(accountId: string, credits: number, reference: string): Pr
     const row = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
     const after = row.balance + credits;
     await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
-    await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item: PRICE_ITEM, reference: refundReference, balanceAfter: after } });
+    await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item, reference: refundReference, balanceAfter: after } });
   });
 }
 
@@ -143,6 +146,63 @@ export async function researchKeywords(accountId: string | null, request: Resear
     if (e instanceof SourceFailure) {
       console.error(`[keywords] DataForSEO: ${e.message}`);
       return { tipo: "falha", motivo: e.motivo };
+    }
+    throw e;
+  }
+}
+
+export function keywordVolumeCredits(): number {
+  return quote(VOLUME_ITEM);
+}
+
+export function keywordVolumeOn(): boolean {
+  return dataForSeoCredentials() !== null;
+}
+
+export type VolumeRow = { keyword: string; volume: number | null; cpc: number | null };
+
+export type VolumeResult =
+  | { ok: true; rows: VolumeRow[]; level: "city" | "country"; charged: number }
+  | { ok: false; code: "off" | "empty" | "limit" | "provider" | "local" | "repeat" }
+  | { ok: false; code: "balance"; balance: number };
+
+export async function readKeywordVolumes(accountId: string, city: City, keywords: readonly string[], key: string): Promise<VolumeResult> {
+  const cred = dataForSeoCredentials();
+  if (!cred) return { ok: false, code: "off" };
+  const accepted = acceptedKeywords(keywords).slice(0, VOLUME_READ_MAX);
+  if (!accepted.length) return { ok: false, code: "empty" };
+  const cfg = configuration();
+  const doneItems = await db.providerCall.count({
+    where: { accountId, provider: "dataforseo", endpoint: ENDPOINT_VOLUME, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
+  });
+  if (doneItems >= cfg.dailyLimit) return { ok: false, code: "limit" };
+  const reference = `keyword-volume:${key.slice(0, 80)}`;
+  const spent = await spendCredits(accountId, VOLUME_ITEM, 1, reference, { source: "real" });
+  if (!spent.ok) return { ok: false, code: "balance", balance: spent.balance };
+  if (spent.charged === 0 && quote(VOLUME_ITEM) > 0) return { ok: false, code: "repeat" };
+  let level = "pais" as LocalAds["nivel"];
+  const source = dataForSeoSource({
+    chamar: callFrom(accountId, cred.login, cred.senha),
+    pais: cfg.pais,
+    idioma: cfg.idioma,
+    locationsCache: LOCATIONS,
+    onResolveLocation: (local) => {
+      level = local.nivel;
+    },
+  });
+  try {
+    const metrics = readGoogleAdsResult(await source.volume({ palavras: accepted, cidade: city }));
+    const byKey = new Map(metrics.map((m) => [foldKey(m.keyword), m]));
+    const rows = accepted.map((keyword) => {
+      const metric = byKey.get(foldKey(keyword));
+      return { keyword, volume: metric && metric.volume.tipo === "numero" ? metric.volume.valor : null, cpc: metric?.cpc ?? null };
+    });
+    return { ok: true, rows, level: level === "cidade" ? "city" : "country", charged: spent.charged };
+  } catch (e) {
+    await refund(accountId, spent.charged, reference, VOLUME_ITEM);
+    if (e instanceof SourceFailure) {
+      console.error(`[keywords] DataForSEO volume: ${e.message}`);
+      return { ok: false, code: e.motivo === "local" ? "local" : "provider" };
     }
     throw e;
   }

@@ -47,6 +47,7 @@ export type PanelLocation = {
   reviews: number | null;
   grids: PanelGrid[];
   report: { token: string; period: string } | null;
+  ai?: { saiv: number; prompt: string; readAt: Date; top: { name: string; percent: number } | null } | null;
 };
 
 export type PanelSummary = { locations: number; averageHealth: number | null; averageRating: number | null; reviews: number; averageSolv: number | null };

@@ -10,6 +10,7 @@ import type { GridLevel } from "@/features/grid/model";
 import type { PlanRequest } from "@/features/grid/plan";
 import { LevelChoice, SizeMenu, SpacingChoice, type LevelOption, type SpacingOption } from "@/features/grid/shape-controls";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { KeywordSuggestions, type SuggestConfig } from "@/features/keyword-suggestions/chips";
 
 export type { LevelOption, SpacingOption };
 
@@ -70,9 +71,10 @@ export type RunGridProps = {
   regularText?: string;
   saldo: number;
   plan?: RunPlan;
+  suggest?: SuggestConfig;
 };
 
-export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", saldo, plan }: RunGridProps) {
+export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", saldo, plan, suggest }: RunGridProps) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [keyword, setKeyword] = useState(initialKeyword);
@@ -152,6 +154,7 @@ export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spac
         {t.keyword}
         <input className="oml-in" name="q" value={keyword} onChange={(e) => setKeyword(e.target.value)} maxLength={80} autoComplete="off" required disabled={pending} />
       </label>
+      {suggest ? <KeywordSuggestions config={suggest} picked={[keyword]} onPick={setKeyword} disabled={pending} /> : null}
       <SizeMenu label={t.size} sizes={sizes} size={size} sizeText={sizeText} disabled={pending} onPick={pickSize} />
       <SpacingChoice label={t.spacing} spacings={spacings} spacing={spacing} disabled={pending} onPick={pickSpacing} />
       <div className="oml-row">

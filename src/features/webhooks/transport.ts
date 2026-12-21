@@ -17,7 +17,7 @@ export const systemLookup: Lookup = async (host) => (await dnsLookup(host, { all
 
 export const isProduction = () => process.env.NODE_ENV === "production";
 
-function pinned(address: string, family: number): LookupFunction {
+export function pinned(address: string, family: number): LookupFunction {
   return (_host, options, callback) => {
     if (options && typeof options === "object" && "all" in options && options.all) (callback as unknown as (error: null, list: Array<{ address: string; family: number }>) => void)(null, [{ address, family }]);
     else callback(null, address, family);

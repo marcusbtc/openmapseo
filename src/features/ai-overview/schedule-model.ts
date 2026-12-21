@@ -29,8 +29,8 @@ export function readAiScheduleInput(raw: { searches?: unknown; engines?: unknown
   return { searches, engines, country: raw.country, schedule: { ...schedule, frequency: raw.frequency } };
 }
 
-export function aiScheduleCost(searches: number, engines: number, frequency: AiFrequency): { perRun: number; perMonth: number } {
-  const perRun = runCost(searches, engines);
+export function aiScheduleCost(searches: number, engines: readonly MotorIa[], frequency: AiFrequency, extraPerRun = 0): { perRun: number; perMonth: number } {
+  const perRun = runCost(searches, engines) + extraPerRun;
   return { perRun, perMonth: Math.ceil(perRun * runsPerMonth(frequency)) };
 }
 

@@ -12,6 +12,7 @@ const itemSchema = z.object({
   keyword: z.string().trim().min(1),
   search_volume: z.number().nullable().optional(),
   competition: z.string().nullable().optional(),
+  cpc: z.number().nullable().optional(),
   monthly_searches: z.array(mesSchema).nullable().optional(),
 });
 
@@ -20,6 +21,7 @@ export type GoogleAdsMetric = {
   readonly volume: MonthlyVolume;
   readonly concorrencia: AdCompetition;
   readonly tendencia: YearTrend;
+  readonly cpc: number | null;
 };
 
 const COMPETITION: Record<string, AdCompetition> = {
@@ -74,5 +76,6 @@ export function readGoogleAdsResult(raw: unknown): readonly GoogleAdsMetric[] {
     volume: volumeDe(item.search_volume),
     concorrencia: competitionOf(item.competition),
     tendencia: trendOf(item.monthly_searches),
+    cpc: item.cpc != null && Number.isFinite(item.cpc) && item.cpc >= 0 ? Math.round(item.cpc * 100) / 100 : null,
   }));
 }

@@ -2,8 +2,9 @@ import "server-only";
 
 import { z } from "zod";
 
-import { runCost as aiOverviewCost } from "@/features/ai-overview/check";
-import { AI_ENGINES, clearSearches } from "@/features/ai-overview/read";
+import { clearEngines, runCost as aiOverviewCost } from "@/features/ai-overview/check";
+import { SENTIMENTS, shareOfVoice } from "@/features/ai-overview/mentions";
+import { AI_ENGINES, ENGINE_PRICE_ITEM, clearSearches } from "@/features/ai-overview/read";
 import { readAiOverviewState, verifyAccount } from "@/features/ai-overview/store";
 import type { GapReading } from "@/features/competitors/gap";
 import { readGapState, searchAccountGap } from "@/features/competitors/gap-store";
@@ -226,7 +227,8 @@ const getAiOverview = defineAction({
   output: z.object({
     profile: profileRef,
     configured: z.boolean().describe("false when this server cannot run new checks."),
-    creditsPerCheck: z.number(),
+    creditsPerCheck: z.number().describe("Price of one search on Google's AI answer, AI Mode, ChatGPT or Gemini."),
+    creditsPerEngine: z.record(z.string(), z.number()).describe("Price of one search on each engine, with any running discount."),
     latest: z.object({ searches: z.array(z.string()), engines: z.array(z.string()), country: z.string().nullable() }).describe("Input of the latest run."),
     rows: z.array(
       z.object({
@@ -239,8 +241,12 @@ const getAiOverview = defineAction({
         siteIsSource: z.boolean().describe("true when the answer links to the profile's website."),
         sources: z.array(z.object({ domain: z.string(), url: z.string().nullable(), title: z.string().nullable() })),
         others: z.array(z.string()).describe("Other businesses the answer names."),
+        position: z.number().nullable().describe("Position of the business among the businesses the answer names; null when not named or read before positions were kept."),
+        sentiment: z.enum(SENTIMENTS).nullable().describe("Tone of the sentence that names the business, read with a word list."),
+        mentions: z.array(z.string()).describe("Businesses the answer names, matched against the profile's competitors and Maps results, in order."),
       }),
     ),
+    shareOfVoice: z.array(z.object({ name: z.string(), answers: z.number(), percent: z.number(), you: z.boolean() })).describe("Businesses named across these answers, ranked by share, the profile included."),
     runs: z.array(z.object({ readAt: isoDate, checked: z.number(), cited: z.number() })),
   }),
   async run({ accountId }, args) {
@@ -249,6 +255,7 @@ const getAiOverview = defineAction({
       profile: state.profile ? { id: state.profile.id, name: state.profile.name } : null,
       configured: state.configured,
       creditsPerCheck: quote("visaoIaBusca"),
+      creditsPerEngine: Object.fromEntries(AI_ENGINES.map((engine) => [engine, quote(ENGINE_PRICE_ITEM[engine])])),
       latest: { searches: state.ultimas.buscas, engines: state.ultimas.motores, country: state.ultimas.country },
       rows: state.linhas.map((r) => ({
         search: r.busca,
@@ -260,7 +267,11 @@ const getAiOverview = defineAction({
         siteIsSource: r.leitura?.siteIsSource ?? false,
         sources: (r.leitura?.sources ?? []).map((s) => ({ domain: s.domain, url: s.url, title: s.title })),
         others: r.leitura?.others ?? [],
+        position: r.leitura?.position ?? null,
+        sentiment: r.leitura?.sentiment ?? null,
+        mentions: r.leitura?.mentions ?? [],
       })),
+      shareOfVoice: state.profile ? shareOfVoice(state.linhas.flatMap((r) => (r.leitura?.hasAnswer && r.leitura.mentions ? [{ cited: r.leitura.cited, mentions: r.leitura.mentions }] : [])), state.profile.name) : [],
       runs: state.runs.map((r) => ({ readAt: iso(r.feitaEm), checked: r.verificadas, cited: r.citado })),
     };
   },
@@ -268,7 +279,7 @@ const getAiOverview = defineAction({
 
 const runAiOverview = defineAction({
   name: "run_ai_overview",
-  description: `Check whether AI answers cite a profile for up to 5 searches on the chosen engines. Costs ${priceOf("visaoIaBusca")} per search and engine; checks that fail are returned. ${PRICE_NOTE} Read the result with get_ai_overview.`,
+  description: `Check whether AI answers cite a profile for up to 5 searches on the chosen engines. Costs ${priceOf("visaoIaBusca")} per search on Google's AI answer, AI Mode, ChatGPT and Gemini; Claude takes ${priceOf("aiAnswerClaude")} and Perplexity ${priceOf("aiAnswerPerplexity")} per search. Checks that fail are returned. ${PRICE_NOTE} Read the result with get_ai_overview.`,
   scope: "run",
   method: "POST",
   path: "/ai-overview",
@@ -285,7 +296,7 @@ const runAiOverview = defineAction({
     const searches = args.searches as string[];
     const engines = [...new Set(args.engines as string[])];
     const done = unwrap(
-      await verifyAccount(accountId, { buscas: searches, motores: engines, pais: upper(args.country), chave: keyOf(args), confirmedCost: aiOverviewCost(clearSearches(searches).length, engines.length) }, await profileIdOf(accountId, args)),
+      await verifyAccount(accountId, { buscas: searches, motores: engines, pais: upper(args.country), chave: keyOf(args), confirmedCost: aiOverviewCost(clearSearches(searches).length, clearEngines(engines)) }, await profileIdOf(accountId, args)),
     );
     return { checked: done.feitas, failed: done.falharam, cited: done.citado, creditsCharged: done.charged, repeated: done.repetida };
   },

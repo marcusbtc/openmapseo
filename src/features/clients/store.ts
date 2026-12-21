@@ -1,5 +1,7 @@
 import "server-only";
 
+import { aiGridReportRuns } from "@/features/ai-grid/report-store";
+
 import { readAccountLocations } from "@/features/agency/locations-store";
 import { LEVEL_DEPTH, storedLevel } from "@/features/grid/model";
 import { storedRanks } from "@/features/grid/store";
@@ -97,10 +99,18 @@ export async function revokeClient(accountId: string, id: string): Promise<boole
   return saved.count === 1;
 }
 
+async function latestAiGrid(accountId: string, profileId: string): Promise<PanelLocation["ai"]> {
+  const profile = await db.googleProfile.findFirst({ where: { accountId, id: profileId }, select: { name: true } });
+  const [run] = await aiGridReportRuns(accountId, profileId, profile?.name ?? "", new Date(), 1);
+  if (!run) return null;
+  const top = run.competitors.find((c) => !c.you) ?? null;
+  return { saiv: run.saiv, prompt: run.prompt, readAt: run.readAt, top: top ? { name: top.name, percent: top.percent } : null };
+}
+
 async function panelLocations(accountId: string, profileIds: readonly string[]): Promise<PanelLocation[]> {
   if (!profileIds.length) return [];
   const ids = [...profileIds];
-  const [rows, grids, reports] = await Promise.all([
+  const [rows, grids, reports, ai] = await Promise.all([
     readAccountLocations(accountId, false, { id: { in: ids } }),
     Promise.all(
       ids.map((profileId) =>
@@ -108,12 +118,14 @@ async function panelLocations(accountId: string, profileIds: readonly string[]):
       ),
     ),
     db.clientReport.findMany({ where: { accountId, profileId: { in: ids } }, orderBy: [{ period: "desc" }, { createdAt: "desc" }], select: { profileId: true, token: true, period: true } }),
+    Promise.all(ids.map(async (profileId) => [profileId, await latestAiGrid(accountId, profileId)] as const)),
   ]);
+  const aiByProfile = new Map(ai);
   const latest = latestGrids(grids.flat().map((g) => ({ profileId: g.profileId, keyword: g.keyword, readAt: g.readAt, ranks: storedRanks(g.pointsJson), depth: LEVEL_DEPTH[storedLevel(g.level)] })));
   const lastReport = new Map<string, { token: string; period: string }>();
   for (const r of reports) if (!lastReport.has(r.profileId)) lastReport.set(r.profileId, { token: r.token, period: r.period });
   return rows
-    .map((l) => ({ id: l.id, name: l.nome, city: l.cidade, category: l.categoria, health: l.saude, rating: l.nota, reviews: l.avaliacoes, grids: latest.get(l.id) ?? [], report: lastReport.get(l.id) ?? null }))
+    .map((l) => ({ id: l.id, name: l.nome, city: l.cidade, category: l.categoria, health: l.saude, rating: l.nota, reviews: l.avaliacoes, grids: latest.get(l.id) ?? [], report: lastReport.get(l.id) ?? null, ai: aiByProfile.get(l.id) ?? null }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

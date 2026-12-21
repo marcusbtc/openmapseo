@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { RunAuditButton } from "@/features/site-audit/run-button";
+import { CrawlSection } from "@/features/site-crawl/section";
+import { can } from "@/features/team/roles";
+import { currentScope } from "@/features/team/scope";
 import { EmptyCard, MapTile, CardTop } from "@/features/reports/parts";
 import { CHECKS, type CheckState, type CheckResult } from "@/features/site-audit/analyze";
 import { latestAudit } from "@/features/site-audit/run";
@@ -43,6 +46,8 @@ export default async function SiteAuditPage() {
   const site = siteDomain(profile?.site);
   const latest = profile && user.accountId && site ? await latestAudit(user.accountId, profile.id) : null;
   const r = latest?.result ?? null;
+  const scope = await currentScope();
+  const canRun = Boolean(scope && can(scope.papel, "escrever"));
 
   const detail = (c: CheckResult) => {
     const v = { ...(c.values ?? {}) };
@@ -156,6 +161,8 @@ export default async function SiteAuditPage() {
           )}
         </>
       ) : null}
+
+      {profile && user.accountId && site ? <CrawlSection accountId={user.accountId} profileId={profile.id} canRun={canRun} /> : null}
 
       <details className="oml-fold oml-fold-box">
         <summary>{t("readTitle")}</summary>

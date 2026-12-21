@@ -39,6 +39,8 @@ model Account {
   providerCalls      ProviderCall[]
   engineAnalyses     EngineAnalysis[]
   aiOverviewChecks   AiOverviewCheck[]
+  aiGridRuns         AiGridRun[]
+  aiPromptSets       AiPromptSet[]
   organicRanks       OrganicRank[]
   stripeEvents       StripeEvent[]
   paymentReversals   PaymentReversal[]
@@ -62,6 +64,10 @@ model Account {
   recommendations    ProfileRecommendation[]
   preAnalysisRuns    PreAnalysisSnapshot[]
   proposals          Proposal[]
+  keywordLists       KeywordList[]
+  siteCrawls         SiteCrawl[]
+  citationListings   CitationListing[]
+  dataFeedTokens     DataFeedToken[]
 
   @@map("contas")
 }
@@ -930,6 +936,48 @@ model AiOverviewCheck {
   @@map("verificacoes_ia")
 }
 
+model AiGridRun {
+  id              String   @id @default(cuid())
+  accountId       String   @map("account_id")
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId       String   @map("profile_id")
+  reference       String
+  scheduleId      String?  @map("schedule_id")
+  prompt          String
+  enginesJson     String   @map("engines_json")
+  country         String
+  size            Int
+  spacingMeters   Int      @map("spacing_meters")
+  centerLatitude  Float    @map("center_latitude")
+  centerLongitude Float    @map("center_longitude")
+  cellsJson       String   @map("cells_json") @db.Text
+  answers         Int
+  failed          Int
+  mentioned       Int
+  saiv            Int
+  credits         Int      @default(0)
+  costMicroUsd    Int      @default(0) @map("cost_micro_usd")
+  doneAt          DateTime @default(now()) @map("done_at")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, doneAt])
+  @@map("ai_grid_runs")
+}
+
+model AiPromptSet {
+  id          String   @id @default(cuid())
+  accountId   String   @map("account_id")
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId   String   @map("profile_id")
+  promptsJson String   @map("prompts_json") @db.Text
+  source      String   @default("manual")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId])
+  @@map("ai_prompt_sets")
+}
+
 model OrganicRank {
   id           String   @id @default(cuid())
   accountId    String   @map("account_id")
@@ -1421,6 +1469,7 @@ model AiVisibilitySchedule {
   claimedAt    DateTime? @map("claimed_at")
   lastAt       DateTime? @map("last_at")
   lastStatus   String?   @map("last_status")
+  gridJson     String?   @map("grid_json")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
@@ -1492,4 +1541,76 @@ model Proposal {
 
   @@index([accountId, createdAt])
   @@map("proposals")
+}
+
+model KeywordList {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String?  @map("profile_id")
+  name         String
+  itemsJson    String   @default("[]") @map("items_json") @db.Text
+  clustersJson String?  @map("clusters_json") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([accountId, updatedAt])
+  @@map("keyword_lists")
+}
+
+model SiteCrawl {
+  id          String    @id @default(cuid())
+  accountId   String    @map("account_id")
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId   String    @map("profile_id")
+  site        String
+  status      String    @default("running")
+  error       String?
+  maxPages    Int       @map("max_pages")
+  pages       Int       @default(0)
+  score       Int?
+  issueCount  Int       @default(0) @map("issue_count")
+  summaryJson String?   @map("summary_json") @db.Text
+  pagesJson   String?   @map("pages_json") @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at")
+  finishedAt  DateTime? @map("finished_at")
+
+  @@index([accountId, profileId, createdAt])
+  @@index([accountId, createdAt])
+  @@map("site_crawls")
+}
+
+model CitationListing {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String    @map("profile_id")
+  directory    String
+  customName   String?   @map("custom_name")
+  customUrl    String?   @map("custom_url")
+  status       String    @default("todo")
+  listingUrl   String?   @map("listing_url")
+  notes        String    @default("") @db.Text
+  checkedAt    DateTime? @map("checked_at")
+  checkJson    String?   @map("check_json") @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId, directory])
+  @@index([accountId, profileId])
+  @@map("citation_listings")
+}
+
+model DataFeedToken {
+  id         String    @id @default(cuid())
+  accountId  String    @map("account_id")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  prefix     String
+  hash       String    @unique
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  @@index([accountId])
+  @@map("data_feed_tokens")
 }

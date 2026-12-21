@@ -1,5 +1,21 @@
 import { LocalPostsError, requestGoogle, type GoogleErrorCode } from "./local-posts-api";
-import { attributesPatch, LIVE_READ_MASK, locationPatch, maskFields, readAttributes, readFieldValues, type FieldValues, type ProtectedField } from "./location-fields";
+import {
+  attributesPatch,
+  LIVE_READ_MASK,
+  locationEditPatch,
+  locationPatch,
+  maskFields,
+  readAttributeMetadata,
+  readAttributes,
+  readFieldValues,
+  readLanguage,
+  readServiceArea,
+  type AttributeMeta,
+  type FieldValues,
+  type LocationEdit,
+  type ProtectedField,
+  type ServiceArea,
+} from "./location-fields";
 
 export const BUSINESS_INFO_V1 = "https://mybusinessbusinessinformation.googleapis.com/v1";
 
@@ -16,6 +32,8 @@ export type LiveProfile = {
   googleFields: ProtectedField[];
   pendingFields: ProtectedField[];
   attributesRead: boolean;
+  serviceArea?: ServiceArea | null;
+  languageCode?: string | null;
 };
 
 export type LocationFieldsErrorCode = Exclude<GoogleErrorCode, "nada_mudou" | "nao_editavel">;
@@ -74,7 +92,7 @@ export function locationFieldsClient({ token, location, fetch: f = fetch, base =
         const all = readFieldValues(updated?.location);
         google = Object.fromEntries(googleFields.map((f) => [f, all[f] ?? null]));
       }
-      return { values, google, googleFields, pendingFields, attributesRead: attrs.read };
+      return { values, google, googleFields, pendingFields, attributesRead: attrs.read, serviceArea: readServiceArea((raw as { serviceArea?: unknown } | null)?.serviceArea), languageCode: readLanguage(raw) };
     },
     async write(field: ProtectedField, value: unknown, live: unknown): Promise<void> {
       if (field === "attributes") {
@@ -86,6 +104,24 @@ export function locationFieldsClient({ token, location, fetch: f = fetch, base =
       const patch = locationPatch(field, value);
       await ask("PATCH", `${url}?updateMask=${patch.mask}`, patch.body);
     },
+    async writeLocation(edit: LocationEdit): Promise<void> {
+      const patch = locationEditPatch(edit);
+      if (!patch.mask) return;
+      await ask("PATCH", `${url}?updateMask=${encodeURIComponent(patch.mask)}`, patch.body);
+    },
+    async attributeMetadata(languageCode: string, scope: { categoryName: string | null; regionCode: string | null } = { categoryName: null, regionCode: null }): Promise<AttributeMeta[]> {
+      const found: AttributeMeta[] = [];
+      let token: string | null = null;
+      const where: Record<string, string> = scope.categoryName && scope.regionCode ? { categoryName: scope.categoryName, regionCode: scope.regionCode, languageCode } : { parent: id };
+      for (let page = 0; page < ATTRIBUTE_PAGES; page++) {
+        const query = new URLSearchParams({ ...where, pageSize: "200", ...(token ? { pageToken: token } : {}) });
+        const raw = (await ask("GET", `${base}/attributes?${query}`)) as { nextPageToken?: unknown } | null;
+        found.push(...readAttributeMetadata(raw));
+        token = typeof raw?.nextPageToken === "string" && raw.nextPageToken ? raw.nextPageToken : null;
+        if (!token) break;
+      }
+      return found;
+    },
     categories(term: string, regionCode: string, languageCode: string): Promise<GoogleCategory[]> {
       return searchCategories({ token, term, regionCode, languageCode, fetch: f, base });
     },
@@ -93,6 +129,8 @@ export function locationFieldsClient({ token, location, fetch: f = fetch, base =
 }
 
 export type LocationFieldsClient = ReturnType<typeof locationFieldsClient>;
+
+const ATTRIBUTE_PAGES = 5;
 
 export type GoogleCategory = { name: string; displayName: string };
 

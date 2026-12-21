@@ -2,12 +2,12 @@ import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
-import { spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
-import { LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 
-import { QUOTED_AI_COST_MICRO, ehMotorIa, isAiCountry, parseReading, type VerifiedRow, type AiCountry } from "./read";
+import { engineQuotedMicro, ehMotorIa, isAiCountry, parseReading, type VerifiedRow, type AiCountry } from "./read";
 import { verify, type VerifyDeps, type VerifyResult } from "./check";
+import { knownBusinesses } from "./known-store";
+import { debitAiCredits, refundAiCredits } from "./credit-store";
 
 type AiOverviewProfile = { id: string; name: string; city: string | null; site: string | null; category: string | null };
 
@@ -86,25 +86,13 @@ function storeDeps(accountId: string): VerifyDeps {
   return {
     agora: () => new Date(),
     credentials: () => dataForSeoCredentials() !== null,
-    chamar: (request) => callDataForSeoLogged(accountId, request, QUOTED_AI_COST_MICRO),
+    chamar: (request, motor) => callDataForSeoLogged(accountId, request, engineQuotedMicro(motor)),
+    known: knownBusinesses,
     async alreadyRan(account, run) {
       return db.aiOverviewCheck.count({ where: { accountId: account, round: run } });
     },
-    async debitar(account, quantity, reference) {
-      const r = await spendCredits(account, "visaoIaBusca", quantity, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
-    },
-    async refund(account, credits, reference) {
-      if (credits <= 0) return;
-      await db.$transaction(async (tx) => {
-        const ja = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
-        if (ja) return;
-        const balanceRow = await tx.creditBalance.upsert({ where: { accountId: account }, update: LOCK_BALANCE_ROW, create: { accountId: account, balance: 0 } });
-        const after = balanceRow.balance + credits;
-        await tx.creditBalance.update({ where: { accountId: account }, data: { balance: after } });
-        await tx.creditMovement.create({ data: { accountId: account, type: "reembolso", credits, item: "visaoIaBusca", reference, balanceAfter: after } });
-      });
-    },
+    debitar: debitAiCredits,
+    refund: refundAiCredits,
     async gravar(rows) {
       await db.$transaction(
         rows.map((l) =>
@@ -141,7 +129,7 @@ export async function verifyAccount(
   const profile = await db.googleProfile.findFirst({
     where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
     orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { id: true, name: true, site: true },
+    select: { id: true, name: true, site: true, city: true },
   });
   if (!profile) return { ok: false, codigo: "sem_perfil" };
   if (!isAiCountry(request.pais)) return { ok: false, codigo: "invalido" };

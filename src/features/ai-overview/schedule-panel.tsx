@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore, useTransition } from "react";
 
 import { discounted, type Discount } from "@/features/billing/discount";
+import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
 import { AI_COUNTRIES, AI_ENGINES, MAX_SEARCHES, clearSearches, type AiCountry, type MotorIa } from "./read";
@@ -26,6 +27,7 @@ export type ScheduleData = {
   lastStatus: string | null;
   perRun: number;
   perMonth: number;
+  grid: { prompt: string; size: number } | null;
   history: Array<{ round: string; at: string; checked: number; cited: number; percent: number | null; change: number | null }>;
 };
 
@@ -41,7 +43,8 @@ export function AiSchedulePanel({
   initialSearches,
   initialEngines,
   initialCountry,
-  unitPrice,
+  enginePrice,
+  gridCost = 0,
   discount = null,
   weekdays,
   hours,
@@ -51,7 +54,8 @@ export function AiSchedulePanel({
   initialSearches: string[];
   initialEngines: MotorIa[];
   initialCountry: AiCountry;
-  unitPrice: number;
+  enginePrice: Record<MotorIa, number>;
+  gridCost?: number;
   discount?: Discount | null;
   weekdays: string[];
   hours: string[];
@@ -70,7 +74,7 @@ export function AiSchedulePanel({
   const [pending, start] = useTransition();
 
   const searches = clearSearches(text.split("\n"));
-  const perRun = discounted(searches.length * engines.length * unitPrice, discount);
+  const perRun = engineRunCost(searches.length, engines, enginePrice, discount) + discounted(gridCost, discount);
   const perMonth = Math.ceil(perRun * RUNS_PER_MONTH[frequency]);
   const detectedZone = useSyncExternalStore(subscribeNever, browserZone, () => defaultTimeZone);
   const timeZone = schedule?.timeZone ?? (detectedZone || defaultTimeZone);
@@ -112,6 +116,11 @@ export function AiSchedulePanel({
             {t("price", { perRun: schedule.perRun, perMonth: schedule.perMonth })}
             {schedule.last ? ` · ${t("last", { when: schedule.last, status: schedule.lastStatus ?? "none" })}` : null}
           </p>
+          {schedule.grid ? (
+            <p className="oml-s" data-ai="schedule-grid">
+              {t("gridLine", { prompt: schedule.grid.prompt, size: schedule.grid.size })} <Link href="/app/ai-overview/grid">{t("gridLink")}</Link>
+            </p>
+          ) : null}
           <div className="oml-row">
             {confirm === "run" ? (
               <>
@@ -217,6 +226,7 @@ export function AiSchedulePanel({
           </div>
           <p className="oml-s" data-ai="schedule-price">
             {t("estimate", { searches: searches.length, engines: engines.length, perRun, perMonth })}
+            {schedule?.grid ? ` ${t("estimateGrid")}` : null}
           </p>
           <p className="oml-hint">{t("timeZoneHint", { zone: timeZone })}</p>
           <div className="oml-row">

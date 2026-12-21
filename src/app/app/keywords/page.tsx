@@ -8,9 +8,14 @@ import { runKeywordResearchAction } from "@/features/keywords/actions";
 import { keywordForm } from "@/features/keywords/request";
 import { keywordResearchCredits, storedResearch } from "@/features/keywords/store";
 import { prisma } from "@/platform/db/prisma";
+import { listKeywordLists } from "@/features/keyword-lists/store";
+import { SaveToList } from "@/features/keyword-lists/save-research";
+import { can } from "@/features/team/roles";
+import { currentScope } from "@/features/team/scope";
 
 import { context } from "@/platform/app-context";
 import "@/features/keywords/keywords.css";
+import "@/features/keyword-lists/keyword-lists.css";
 import { clientGuard } from "@/features/team/guard";
 import { PageHeader } from "@/ui/app/page-header";
 
@@ -50,10 +55,24 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   const waiting = Boolean(prepared.request) && !failure && !result;
   const balance = c.accountId ? ((await prisma.creditBalance.findUnique({ where: { accountId: c.accountId }, select: { balance: true } }))?.balance ?? 0) : 0;
 
+  const scope = terms ? await currentScope() : null;
+  const listTexts = (messages as unknown as { app: { keywordLists: { saveLabel: string; saveNew: string; saveShown: string; saving: string; savedTo: string; openList: string; errors: Record<string, string> } } }).app.keywordLists;
+  const save =
+    scope && terms && can(scope.papel, "escrever") ? (
+      <SaveToList
+        config={{
+          lists: (await listKeywordLists(scope.accountId, scope.perfis)).map((l) => ({ id: l.id, name: l.name })),
+          newName: [service, city].filter(Boolean).join(" · ").slice(0, 80),
+          texts: { label: listTexts.saveLabel, newList: listTexts.saveNew, save: listTexts.saveShown, saving: listTexts.saving, saved: listTexts.savedTo, open: listTexts.openList, errors: listTexts.errors },
+        }}
+        items={terms.map((x) => ({ keyword: x.texto, volume: x.volume.tipo === "numero" ? x.volume.valor : 0 }))}
+      />
+    ) : undefined;
+
   return (
     <div className="oml-page pk">
       <PageHeader title={texts.title} lede={texts.lede} />
-      <KeywordsScreen cidade={city} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} termos={terms} texts={texts} locale={locale} origem={origin} falha={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} />
+      <KeywordsScreen cidade={city} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} termos={terms} texts={texts} locale={locale} origem={origin} falha={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} save={save} />
     </div>
   );
 }

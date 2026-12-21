@@ -2,9 +2,11 @@ import "server-only";
 
 import { z } from "zod";
 
-import { AI_COUNTRIES, AI_ENGINES, MAX_SEARCHES, type AiCountry } from "@/features/ai-overview/read";
+import { AI_COUNTRIES, AI_ENGINES, GRID_ENGINES, MAX_SEARCHES, type AiCountry } from "@/features/ai-overview/read";
 import { AI_FREQUENCIES, readAiScheduleInput, type AiScheduleError } from "@/features/ai-overview/schedule-model";
-import { deleteAiSchedule, listAiSchedules, readAiSchedule, runAiScheduleNow, saveAiSchedule, setAiScheduleActive, type AiScheduleView } from "@/features/ai-overview/schedule-store";
+import { deleteAiSchedule, listAiSchedules, readAiSchedule, runAiScheduleNow, saveAiSchedule, setAiScheduleActive, setAiScheduleGrid, type AiScheduleView } from "@/features/ai-overview/schedule-store";
+import { AI_GRID_SIZES, MAX_PROMPT_LENGTH, readScheduleGrid } from "@/features/ai-grid/model";
+import { SPACING_METERS } from "@/features/grid/lattice";
 import { WEEKDAYS } from "@/features/campaigns/model";
 
 import { defineAction, type AccountAction } from "./action";
@@ -25,7 +27,7 @@ const INPUT_ERRORS: Record<AiScheduleError, string> = {
   time_zone: "time_zone is not a known IANA time zone, for example America/Sao_Paulo.",
 };
 
-const PRICES = `Each run asks every search on every engine and costs ${priceOf("visaoIaBusca")} per search and engine, the same as run_ai_overview. ${PRICE_NOTE}`;
+const PRICES = `Each run asks every search on every engine and costs ${priceOf("visaoIaBusca")} per search on Google's AI answer, AI Mode, ChatGPT and Gemini, ${priceOf("aiAnswerClaude")} on Claude and ${priceOf("aiAnswerPerplexity")} on Perplexity, the same as run_ai_overview. ${PRICE_NOTE}`;
 
 const historyRun = z.object({
   at: isoDate,
@@ -33,6 +35,13 @@ const historyRun = z.object({
   cited: z.number().describe("Answers that named the business."),
   percent: z.number().nullable().describe("cited / checked, 0 to 100."),
   change: z.number().nullable().describe("Points up or down from the run before. null for the first run."),
+});
+
+const scheduleGrid = z.object({
+  prompt: z.string().min(3).max(MAX_PROMPT_LENGTH),
+  engines: z.array(z.enum(GRID_ENGINES)).min(1).max(GRID_ENGINES.length),
+  size: z.coerce.number().int().refine((n) => (AI_GRID_SIZES as readonly number[]).includes(n), "size must be 3 or 5"),
+  spacing_km: z.coerce.number().refine((n) => SPACING_METERS.map((m) => m / 1000).includes(n), "spacing_km is not a grid spacing"),
 });
 
 const schedule = z.object({
@@ -49,8 +58,9 @@ const schedule = z.object({
   nextAt: isoDate.describe("When the next run is due."),
   lastAt: isoDate.nullable(),
   lastStatus: z.enum(["ok", "partial", "balance", "failed", "no_profile"]).nullable().describe("ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged."),
-  creditsPerRun: z.number().describe("Price of one run with any running discount."),
+  creditsPerRun: z.number().describe("Price of one run with any running discount, the AI grid included."),
   creditsPerMonth: z.number().describe("Estimated credits a month at this frequency."),
+  grid: scheduleGrid.nullable().describe("AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true."),
   history: z.array(historyRun).describe("Scheduled and run-now runs, newest first, up to 24."),
 });
 
@@ -73,6 +83,7 @@ function view(s: AiScheduleView) {
     lastStatus: LAST_STATUSES.find((x) => x === s.lastStatus) ?? null,
     creditsPerRun: s.cost.perRun,
     creditsPerMonth: s.cost.perMonth,
+    grid: s.grid ? { prompt: s.grid.prompt, engines: s.grid.engines, size: s.grid.size, spacing_km: s.grid.spacing / 1000 } : null,
     history: s.history.map((h) => ({ at: h.at.toISOString(), checked: h.checked, cited: h.cited, percent: h.percent, change: h.change })),
   };
 }
@@ -114,6 +125,7 @@ const saveSchedule = defineAction({
     weekday: z.enum(WEEKDAYS).default("monday"),
     hour: z.coerce.number().int().min(0).max(23).default(9).describe("Hour of the day in time_zone, 0 to 23."),
     time_zone: z.string().max(64).optional().describe("IANA time zone of weekday and hour. Defaults to America/Sao_Paulo."),
+    grid: scheduleGrid.nullable().optional().describe(`AI grid to read on every run, priced at ${priceOf("visaoIaBusca")} per point and engine on top of the checks. null removes it; leave it out to keep the current one.`),
     idempotency_key: idempotencyKey,
   }),
   output: schedule,
@@ -122,7 +134,12 @@ const saveSchedule = defineAction({
     await requireKeyWriter(context, profile.id);
     const parsed = readAiScheduleInput({ searches: args.searches, engines: args.engines, country: args.country, frequency: args.frequency, weekday: args.weekday, hour: args.hour, timeZone: args.time_zone });
     if (typeof parsed === "string") throw new AccountApiError(400, "invalid_params", INPUT_ERRORS[parsed]);
-    return view(await saveAiSchedule(context.accountId, profile.id, parsed));
+    const saved = await saveAiSchedule(context.accountId, profile.id, parsed);
+    if (args.grid === undefined) return view(saved);
+    const raw = args.grid as { prompt: string; engines: string[]; size: number; spacing_km: number } | null;
+    const grid = readScheduleGrid(raw ? { prompt: raw.prompt, engines: raw.engines, size: raw.size, spacing: Math.round(raw.spacing_km * 1000) } : null);
+    if (grid === "invalid") throw new AccountApiError(400, "invalid_params", "grid: send prompt, engines (google, ai_mode), size 3 or 5 and spacing_km.");
+    return view((await setAiScheduleGrid(context.accountId, profile.id, grid)) ?? saved);
   },
 });
 

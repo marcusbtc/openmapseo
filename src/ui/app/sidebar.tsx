@@ -122,6 +122,7 @@ export function Sidebar({
       label: t("groupResearch"),
       items: [
         { href: "/app/keywords", label: t("keywords"), icon: "search" },
+        { href: "/app/keyword-lists", label: t("keywordLists"), icon: "tags" },
         { href: "/app/rankings", label: t("rankings"), icon: "trend" },
         { href: "/app/site-audit", label: t("siteAudit"), icon: "check" },
         { href: "/app/citations", label: t("citations"), icon: "file" },

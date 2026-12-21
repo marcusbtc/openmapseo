@@ -6,6 +6,7 @@ import { CopyButton } from "@/ui/app/copy-button";
 import { EmptyCard, MapTile, CardTop } from "@/features/reports/parts";
 import { VerifyNow, type VerifyTexts } from "@/features/citations/check-now";
 import { PrimaryPicker } from "@/features/businesses/main-business";
+import { CitationTabs } from "@/features/citation-tracker/tabs";
 import { auth } from "@/platform/auth/auth";
 import { currentScope } from "@/features/team/scope";
 import { sees } from "@/features/team/roles";
@@ -38,6 +39,7 @@ type T = Awaited<ReturnType<typeof getTranslations<"app.citations">>>;
 function Header({ t, children }: { t: T; children?: ReactNode }) {
   return (
     <PageHeader title={t("title")} lede={t("lede")}>
+      <CitationTabs current="check" />
       {children}
     </PageHeader>
   );

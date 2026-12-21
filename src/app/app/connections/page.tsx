@@ -8,6 +8,7 @@ import { AccountApiContent } from "@/features/account-api/content";
 import { readNotice } from "@/features/connections/connect-route";
 
 import { ConnectionsContent } from "@/features/connections/content";
+import { DataFeedContent } from "@/features/data-feed/content";
 import { ConnectedAgents } from "@/features/mcp-auth/agents";
 
 import { context } from "@/platform/app-context";
@@ -50,6 +51,7 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
           <ConnectionTabs api {...tabs} />
         </PageHeader>
         <AccountApiContent accountId={c.accountId} />
+        <DataFeedContent accountId={c.accountId} />
         <ConnectedAgents accountId={c.accountId} />
       </div>
     );

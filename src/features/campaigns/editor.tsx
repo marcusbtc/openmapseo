@@ -8,6 +8,7 @@ import { PLAN_TEXT_KEYS, type PlanTexts } from "@/features/grid/plan";
 import type { LevelOption, SpacingOption } from "@/features/grid/shape-controls";
 import { previewPlace } from "@/features/grid/store";
 import { searchLanguage } from "@/features/grid/scan";
+import { suggestConfig } from "@/features/keyword-suggestions/config";
 import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
@@ -19,6 +20,7 @@ import { DEFAULT_HOUR, DEFAULT_TIME_ZONE, DEFAULT_WEEKDAY, runsPerMonth } from "
 import { readCampaign } from "./store";
 
 import "@/features/grid/grid.css";
+import "@/features/keyword-suggestions/suggestions.css";
 import "./campaigns.css";
 
 const FORM_ERRORS = ["keywords", "too_many_keywords", "shape", "level", "frequency", "weekday", "hour", "time_zone", "language", "center", "center_too_far", "sessao", "papel", "sem_perfil", "nao_achou", "falhou"] as const;
@@ -27,7 +29,7 @@ function fill(model: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), model);
 }
 
-export async function CampaignEditor({ id, keyword, size }: { id?: string; keyword?: string; size?: number }) {
+export async function CampaignEditor({ id, keyword, size, keywords: listKeywords }: { id?: string; keyword?: string; size?: number; keywords?: readonly string[] }) {
   const scope = await currentScope();
   const [t, grid, locale] = await Promise.all([getTranslations("app.campaigns"), getTranslations("app.grid"), getLocale()]);
   const title = id ? t("editTitle") : t("newTitle");
@@ -88,7 +90,7 @@ export async function CampaignEditor({ id, keyword, size }: { id?: string; keywo
       }
     : {
         profileId: visible[0]!.id,
-        keywords: keyword ? [keyword] : [],
+        keywords: listKeywords?.length ? [...listKeywords] : keyword ? [keyword] : [],
         size: size ?? DEFAULT_SIZE,
         spacing: DEFAULT_SPACING,
         pins: null,
@@ -100,7 +102,7 @@ export async function CampaignEditor({ id, keyword, size }: { id?: string; keywo
         timeZone: DEFAULT_TIME_ZONE,
         language: searchLanguage(locale),
       };
-  const place = await previewPlace(scope.accountId, initial.profileId);
+  const [place, suggest] = await Promise.all([previewPlace(scope.accountId, initial.profileId), suggestConfig(scope.accountId, initial.profileId)]);
   const gridText = (key: string) => String(grid.raw(key));
   const planTexts = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, gridText(key)])) as PlanTexts;
   const counts = Array.from({ length: PIN_LIMIT + 1 }, (_, n) => n);
@@ -161,6 +163,7 @@ export async function CampaignEditor({ id, keyword, size }: { id?: string; keywo
         balance={texts.balance}
         hours={Array.from({ length: 24 }, (_, hour) => hourLabel(hour, locale))}
         lang={locale}
+        suggest={suggest}
       />
     </div>
   );

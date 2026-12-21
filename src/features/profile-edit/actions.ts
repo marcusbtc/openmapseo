@@ -5,11 +5,13 @@ import { revalidatePath } from "next/cache";
 import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { requireUser } from "@/platform/auth/session";
-import { displayLines } from "@/platform/google-business/location-fields";
+import { getTranslations } from "next-intl/server";
+
+import type { AttributeChoice, AttributeType, ServiceArea } from "@/platform/google-business/location-fields";
 import type { GoogleCategory } from "@/platform/google-business/location-fields-api";
 
-import type { CategoryRef, EditableField, FieldDiff } from "./model";
-import { applyProfileEdit, previewProfileEdit, readEditableFields, searchEditCategories } from "./service";
+import { changedAttributeLines, editLines, type AttributeValue, type CategoryRef, type EditableField, type FieldDiff } from "./model";
+import { applyProfileEdit, previewProfileEdit, readAttributeOptions, readEditableFields, searchEditCategories } from "./service";
 
 export type EditFailure = { ok: false; code: string; detail?: string | null; written?: EditableField[] };
 
@@ -51,8 +53,10 @@ export async function loadProfileFieldsAction(profileId: string): Promise<Loaded
   };
 }
 
-function lines(diffs: readonly FieldDiff[]): DiffLine[] {
-  return diffs.map((d) => ({ field: d.field, before: displayLines(d.field, d.before), after: displayLines(d.field, d.after) }));
+async function lines(diffs: readonly FieldDiff[], labels: ReadonlyMap<string, string>): Promise<DiffLine[]> {
+  const t = await getTranslations("app.profileEdit");
+  const words = { yes: t("yes"), no: t("no") };
+  return diffs.map((d) => (d.field === "attributes" ? { field: d.field, ...changedAttributeLines(d.before, d.after, labels, words) } : { field: d.field, before: editLines(d.field, d.before), after: editLines(d.field, d.after) }));
 }
 
 export async function previewProfileFieldsAction(profileId: string, input: unknown): Promise<{ ok: true; diffs: DiffLine[]; reverification: boolean } | EditFailure> {
@@ -60,7 +64,49 @@ export async function previewProfileFieldsAction(profileId: string, input: unkno
   if ("ok" in who) return who;
   const preview = await previewProfileEdit(who.accountId, profileId, input);
   if (!preview.ok) return { ok: false, code: preview.code, ...("detail" in preview ? { detail: preview.detail } : {}) };
-  return { ok: true, diffs: lines(preview.diffs), reverification: preview.reverification };
+  return { ok: true, diffs: await lines(preview.diffs, preview.labels), reverification: preview.reverification };
+}
+
+export type LoadedAddress = {
+  ok: true;
+  address: { lines: string; sublocality: string; locality: string; administrativeArea: string; postalCode: string; regionCode: string | null };
+  hidden: boolean;
+  serviceArea: ServiceArea | null;
+  pending: EditableField[];
+};
+
+const text = (v: unknown) => (typeof v === "string" ? v : "");
+
+export async function loadProfileAddressAction(profileId: string): Promise<LoadedAddress | EditFailure> {
+  const who = await allowed(profileId);
+  if ("ok" in who) return who;
+  const read = await readEditableFields(who.accountId, profileId);
+  if (!read.ok) return { ok: false, code: read.code };
+  const a = (read.values.address ?? {}) as Record<string, unknown>;
+  return {
+    ok: true,
+    address: {
+      lines: (Array.isArray(a.addressLines) ? a.addressLines : []).map(text).join("\n"),
+      sublocality: text(a.sublocality),
+      locality: text(a.locality),
+      administrativeArea: text(a.administrativeArea),
+      postalCode: text(a.postalCode),
+      regionCode: text(a.regionCode) || read.serviceArea?.regionCode || read.regionCode,
+    },
+    hidden: !read.values.address && read.serviceArea?.businessType === "CUSTOMER_LOCATION_ONLY",
+    serviceArea: read.serviceArea,
+    pending: read.pendingFields.filter((f) => f === "address"),
+  };
+}
+
+export type LoadedAttribute = { name: string; label: string; group: string; valueType: AttributeType; choices: AttributeChoice[]; current: AttributeValue };
+
+export async function loadProfileAttributesAction(profileId: string, language: string): Promise<{ ok: true; language: string; attributes: LoadedAttribute[] } | EditFailure> {
+  const who = await allowed(profileId);
+  if ("ok" in who) return who;
+  const found = await readAttributeOptions(who.accountId, profileId, ["en", "pt-BR", "es"].includes(language) ? language : "en");
+  if (!found.ok) return { ok: false, code: found.code };
+  return { ok: true, language: found.language, attributes: found.options.map((o) => ({ name: o.name, label: o.label, group: o.group, valueType: o.valueType, choices: o.choices, current: o.current })) };
 }
 
 export async function saveProfileFieldsAction(profileId: string, input: unknown): Promise<{ ok: true; written: EditableField[]; protectionUpdated: boolean } | EditFailure> {

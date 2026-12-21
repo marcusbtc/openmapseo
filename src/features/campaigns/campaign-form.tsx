@@ -12,6 +12,8 @@ import { CenterControl } from "@/features/grid/center-control";
 import { shiftCenter, withinReach } from "@/features/grid/grid-center";
 import type { Center } from "@/features/grid/lattice";
 import { LevelChoice, SizeMenu, SpacingChoice, type LevelOption, type SpacingOption } from "@/features/grid/shape-controls";
+import { KeywordSuggestions, type SuggestConfig } from "@/features/keyword-suggestions/chips";
+import { foldKey } from "@/features/keywords/types";
 
 import { campaignPreviewAction, saveCampaignAction, type PreviewResult } from "./actions";
 import { KEYWORDS_MAX, readKeywords } from "./keywords";
@@ -80,6 +82,7 @@ export function CampaignForm({
   balance,
   hours,
   lang,
+  suggest,
 }: {
   t: CampaignFormTexts;
   planTexts: PlanTexts;
@@ -93,6 +96,7 @@ export function CampaignForm({
   balance: string;
   hours: readonly string[];
   lang: string;
+  suggest?: SuggestConfig;
 }) {
   const router = useRouter();
   const [pending, begin] = useTransition();
@@ -126,6 +130,13 @@ export function CampaignForm({
     const next = shiftCenter(gridCenter ?? business, north, east);
     if (withinReach(business, next)) setGridCenter(next);
   };
+
+  function toggleKeyword(keyword: string) {
+    const key = foldKey(keyword);
+    const current = readKeywords(keywordsText);
+    const next = current.some((k) => foldKey(k) === key) ? current.filter((k) => foldKey(k) !== key) : [...current, keyword];
+    setKeywordsText(next.join("\n"));
+  }
 
   function pickProfile(id: string) {
     setProfileId(id);
@@ -200,6 +211,7 @@ export function CampaignForm({
             {t.keywordsHint} {fill(t.keywordsCount, { n: keywords.length, max: KEYWORDS_MAX })}
           </span>
         </label>
+        {suggest ? <KeywordSuggestions config={{ ...suggest, profileId }} picked={keywords} onPick={toggleKeyword} disabled={pending} /> : null}
       </section>
 
       <section className="oml-card cp-section" aria-labelledby="cp-shape">

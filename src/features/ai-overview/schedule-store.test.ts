@@ -21,7 +21,7 @@ globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."
 const { db } = await import("@/platform/db/db");
 const { CURRENT_PRICE } = await import("@/features/gbp/prices");
 const { replaceJobReporter } = await import("@/platform/observability/jobs");
-const { saveAiSchedule, readAiSchedule, listAiSchedules, setAiScheduleActive, deleteAiSchedule, runAiScheduleNow, runDueAiSchedules } = await import("./schedule-store");
+const { saveAiSchedule, readAiSchedule, listAiSchedules, setAiScheduleActive, setAiScheduleGrid, deleteAiSchedule, runAiScheduleNow, runDueAiSchedules } = await import("./schedule-store");
 
 type Check = NonNullable<Parameters<typeof runDueAiSchedules>[0]>["check"];
 
@@ -158,5 +158,27 @@ describe("AI visibility schedules", () => {
     assert.equal(view?.nextAt.toISOString(), saved.nextAt.toISOString());
     assert.equal(await deleteAiSchedule(accountId, profileId), true);
     assert.equal(await readAiSchedule(accountId, profileId), null);
+  });
+
+  it("repeat an AI grid with the schedule, priced into each run, and run it with its own key", async () => {
+    const { accountId, profileId } = await account();
+    await saveAiSchedule(accountId, profileId, INPUT, MONDAY);
+    const grid = { prompt: "best bakery near me", size: 3 as const, spacing: 1000 as const, engines: ["ai_mode" as const] };
+    const withGrid = await setAiScheduleGrid(accountId, profileId, grid);
+    assert.deepEqual(withGrid?.grid, grid);
+    assert.equal(withGrid?.cost.perRun, 4 * CURRENT_PRICE.visaoIaBusca + 9 * CURRENT_PRICE.visaoIaBusca);
+    const { check, calls } = fakeCheck();
+    const grids: Array<{ key: string; scheduleId: string; prompt: string }> = [];
+    const runGrid = async (_a: string, _p: string, g: { prompt: string }, _c: string, key: string, scheduleId: string) => {
+      grids.push({ key, scheduleId, prompt: g.prompt });
+      return { ok: true as const, id: "g1", repeated: false, charged: 18, answers: 9, failed: 0, saiv: 33 };
+    };
+    const done = await runAiScheduleNow(accountId, profileId, withGrid!.cost.perRun, new Date("2026-12-22T10:00:00Z"), check, runGrid);
+    assert.equal(done.ok, true);
+    assert.equal(calls[0]?.confirmedCost, 4 * CURRENT_PRICE.visaoIaBusca);
+    assert.equal(grids.length, 1);
+    assert.equal(grids[0]?.key, `${calls[0]?.chave}-g`);
+    assert.equal(grids[0]?.scheduleId, withGrid?.id);
+    assert.equal((await setAiScheduleGrid(accountId, profileId, null))?.grid, null);
   });
 });

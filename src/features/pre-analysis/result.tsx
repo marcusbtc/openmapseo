@@ -10,6 +10,7 @@ export function PreAnalysisResult({
   titleIdValue,
   download,
   proposalHref = null,
+  presentHref = null,
   ref,
 }: {
   vista: Vista;
@@ -17,6 +18,7 @@ export function PreAnalysisResult({
   titleIdValue: string;
   download: () => void;
   proposalHref?: string | null;
+  presentHref?: string | null;
   ref?: Ref<HTMLElement>;
 }) {
   const summaries = [
@@ -39,6 +41,11 @@ export function PreAnalysisResult({
           {proposalHref ? (
             <a className="oml-btn2" href={proposalHref} data-pre-analysis-proposal="">
               {t("makeProposal")}
+            </a>
+          ) : null}
+          {presentHref ? (
+            <a className="oml-btn2" href={presentHref} data-pre-analysis-present="">
+              {t("present")}
             </a>
           ) : null}
         </div>

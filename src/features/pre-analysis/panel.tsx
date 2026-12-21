@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 import type { Depth } from "@/features/pre-analysis/types";
+import { presentHref } from "@/features/present/link";
 import type { Vista } from "@/features/pre-analysis/view";
 
 import { generatePreAnalysis, searchPreAnalysisBusinesses } from "./actions";
@@ -274,7 +275,7 @@ export function PreAnalysisPanel({
         ) : null}
       </div>
 
-      {vista && pdfBase64 ? <PreAnalysisResult ref={resultRef} vista={vista} t={t} titleIdValue={titleIdValue} download={() => downloadPdf(pdfBase64, vista.fileName)} proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null} /> : null}
+      {vista && pdfBase64 ? <PreAnalysisResult ref={resultRef} vista={vista} t={t} titleIdValue={titleIdValue} download={() => downloadPdf(pdfBase64, vista.fileName)} proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null} presentHref={snapshotId ? presentHref({ kind: "pre", id: snapshotId }) : null} /> : null}
     </div>
   );
 }

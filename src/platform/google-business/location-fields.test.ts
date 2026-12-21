@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { attributesPatch, displayLines, fieldKey, locationPatch, maskFields, readFieldValues, sameValue } from "./location-fields";
+import { attributesPatch, displayLines, fieldKey, locationEditPatch, locationPatch, maskFields, readAttributeMetadata, readFieldValues, readServiceArea, refusalKind, sameValue } from "./location-fields";
 import { BUSINESS_INFO_V1, businessInfoBase, LocationFieldsError, locationFieldsClient, searchCategories } from "./location-fields-api";
 
 const LOCATION = {
@@ -141,5 +141,115 @@ describe("location fields: Google client", () => {
     assert.equal(url.searchParams.get("view"), "BASIC");
     assert.deepEqual(await searchCategories({ token: "t", term: " ", regionCode: "BR", languageCode: "pt-BR", fetch: google.fetch, base }), []);
     assert.equal(google.calls.length, 1);
+  });
+});
+
+describe("location fields: address, service area and attributes", () => {
+  it("reads the service area with its business type and places", () => {
+    const area = readServiceArea({ businessType: "CUSTOMER_AND_BUSINESS_LOCATION", regionCode: "BR", places: { placeInfos: [{ placeName: "Pinheiros, São Paulo", placeId: "ChIJ1" }, { placeName: "" }] } });
+    assert.deepEqual(area, { businessType: "CUSTOMER_AND_BUSINESS_LOCATION", regionCode: "BR", places: [{ placeName: "Pinheiros, São Paulo", placeId: "ChIJ1" }] });
+    assert.equal(readServiceArea(undefined), null);
+    assert.equal(readServiceArea({ businessType: "OTHER" }), null);
+  });
+
+  it("writes an address and a service area in one patch, clearing the address when it is hidden", () => {
+    const area = { businessType: "CUSTOMER_LOCATION_ONLY" as const, regionCode: "BR", places: [{ placeName: "Pinheiros", placeId: "ChIJ1" }] };
+    assert.deepEqual(locationEditPatch({ address: null, serviceArea: area }), {
+      mask: "storefrontAddress,serviceArea",
+      body: { serviceArea: { businessType: "CUSTOMER_LOCATION_ONLY", regionCode: "BR", places: { placeInfos: [{ placeName: "Pinheiros", placeId: "ChIJ1" }] } } },
+    });
+    const address = { regionCode: "BR", addressLines: ["Rua B, 20"], locality: "São Paulo" };
+    assert.deepEqual(locationEditPatch({ address }), { mask: "storefrontAddress", body: { storefrontAddress: address } });
+  });
+
+  it("reads the attributes Google offers for a business, skipping deprecated ones", () => {
+    const list = readAttributeMetadata({
+      attributeMetadata: [
+        { parent: "attributes/has_wifi", valueType: "BOOL", displayName: "Wi-Fi", groupDisplayName: "Amenities" },
+        { parent: "attributes/pay_type", valueType: "REPEATED_ENUM", displayName: "Payments", groupDisplayName: "Payments", valueMetadata: [{ value: "pix", displayName: "Pix" }] },
+        { parent: "attributes/url_menu", valueType: "URL", displayName: "Menu link" },
+        { parent: "attributes/wheelchair", valueType: "ENUM", displayName: "Wheelchair", valueMetadata: [{ value: "yes", displayName: "Yes" }, { value: "no", displayName: "No" }] },
+        { parent: "attributes/old", valueType: "BOOL", displayName: "Old", deprecated: true },
+        { valueType: "BOOL" },
+      ],
+    });
+    assert.deepEqual(list.map((a) => [a.name, a.valueType, a.group]), [
+      ["attributes/has_wifi", "BOOL", "Amenities"],
+      ["attributes/pay_type", "REPEATED_ENUM", "Payments"],
+      ["attributes/url_menu", "URL", ""],
+      ["attributes/wheelchair", "ENUM", ""],
+    ]);
+    assert.deepEqual(list[3]!.choices, [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }]);
+  });
+
+  it("lists the attributes for the primary category and region in the profile language, following pages", async () => {
+    const base = "http://127.0.0.1:1/v1";
+    const google = mockGoogle({
+      [`GET ${base}/attributes?categoryName=categories%2Fgcid%3Abakery&regionCode=BR&languageCode=pt-BR&pageSize=200&pageToken=p2`]: { status: 200, body: { attributeMetadata: [{ parent: "attributes/has_wifi", valueType: "BOOL", displayName: "Wi-Fi" }] } },
+      [`GET ${base}/attributes?categoryName=categories%2Fgcid%3Abakery&regionCode=BR&languageCode=pt-BR&pageSize=200`]: { status: 200, body: { attributeMetadata: [{ parent: "attributes/url_menu", valueType: "URL", displayName: "Cardápio" }], nextPageToken: "p2" } },
+    });
+    const client = locationFieldsClient({ token: "t", location: "accounts/111/locations/222", fetch: google.fetch, base });
+    const found = await client.attributeMetadata("pt-BR", { categoryName: "categories/gcid:bakery", regionCode: "BR" });
+    assert.deepEqual(found.map((a) => a.name), ["attributes/url_menu", "attributes/has_wifi"]);
+    assert.equal(google.calls.length, 2);
+  });
+
+  it("asks by location alone when the category or the region is unknown, since Google refuses a language next to the location", async () => {
+    const base = "http://127.0.0.1:1/v1";
+    const google = mockGoogle({
+      [`GET ${base}/attributes?parent=locations%2F222&pageSize=200`]: { status: 200, body: { attributeMetadata: [{ parent: "attributes/has_wifi", valueType: "BOOL", displayName: "Wi-Fi" }] } },
+    });
+    const client = locationFieldsClient({ token: "t", location: "accounts/111/locations/222", fetch: google.fetch, base });
+    const found = await client.attributeMetadata("pt-BR", { categoryName: null, regionCode: "BR" });
+    assert.deepEqual(found.map((a) => a.name), ["attributes/has_wifi"]);
+  });
+
+  it("reads the service area and the language with the profile", async () => {
+    const base = "http://127.0.0.1:1/v1";
+    const google = mockGoogle({
+      [`GET ${base}/locations/222?`]: { status: 200, body: { ...LOCATION, languageCode: "pt-BR", serviceArea: { businessType: "CUSTOMER_LOCATION_ONLY", places: { placeInfos: [{ placeName: "Moema", placeId: "ChIJ2" }] } } } },
+      [`GET ${base}/locations/222/attributes`]: { status: 200, body: { attributes: [] } },
+    });
+    const live = await locationFieldsClient({ token: "t", location: "accounts/111/locations/222", fetch: google.fetch, base }).read();
+    assert.equal(live.languageCode, "pt-BR");
+    assert.deepEqual(live.serviceArea, { businessType: "CUSTOMER_LOCATION_ONLY", regionCode: null, places: [{ placeName: "Moema", placeId: "ChIJ2" }] });
+    assert.match(google.calls[0]!.url, /serviceArea/);
+  });
+
+  it("sends the address and service area together", async () => {
+    const base = "http://127.0.0.1:1/v1";
+    const google = mockGoogle({ [`PATCH ${base}/locations/222?updateMask=storefrontAddress%2CserviceArea`]: { status: 200, body: {} } });
+    const client = locationFieldsClient({ token: "t", location: "accounts/111/locations/222", fetch: google.fetch, base });
+    await client.writeLocation({ address: null, serviceArea: { businessType: "CUSTOMER_LOCATION_ONLY", regionCode: null, places: [{ placeName: "Moema", placeId: "ChIJ2" }] } });
+    assert.deepEqual(google.calls[0]!.body, { serviceArea: { businessType: "CUSTOMER_LOCATION_ONLY", places: { placeInfos: [{ placeName: "Moema", placeId: "ChIJ2" }] } } });
+  });
+
+  it("labels an address and a hidden address", () => {
+    assert.deepEqual(displayLines("address", { addressLines: ["Rua B, 20"], locality: "São Paulo", administrativeArea: "SP", postalCode: "01000-000" }), ["Rua B, 20, São Paulo, SP, 01000-000"]);
+  });
+});
+
+describe("location fields: Google refusals", () => {
+  it("names the kind of refusal from Google's reason codes and text", () => {
+    assert.equal(refusalKind("Request contains an invalid argument. (ADDRESS_EDIT_CHANGES_COUNTRY)"), "country");
+    assert.equal(refusalKind("Invalid argument (PIN_DROP_REQUIRED)"), "pin");
+    assert.equal(refusalKind("x (STOREFRONT_REQUIRED_FOR_CATEGORY)"), "storefront");
+    assert.equal(refusalKind("x (INVALID_SERVICE_AREA_PLACE_ID)"), "serviceArea");
+    assert.equal(refusalKind("x (ATTRIBUTE_INVALID_ENUM_VALUE)"), "attribute");
+    assert.equal(refusalKind("The address could not be verified."), "address");
+    assert.equal(refusalKind("Phone number is invalid."), null);
+    assert.equal(refusalKind(null), null);
+  });
+
+  it("keeps Google's reason codes next to its message", async () => {
+    const base = "http://127.0.0.1:1/v1";
+    const google = mockGoogle({
+      [`PATCH ${base}/locations/222?updateMask=storefrontAddress`]: {
+        status: 400,
+        body: { error: { message: "Request contains an invalid argument.", details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "PIN_DROP_REQUIRED" }, { fieldViolations: [{ reason: "PIN_DROP_REQUIRED" }] }] } },
+      },
+    });
+    const client = locationFieldsClient({ token: "t", location: "accounts/111/locations/222", fetch: google.fetch, base });
+    await assert.rejects(client.writeLocation({ address: { addressLines: ["x"] } }), (e: unknown) => e instanceof LocationFieldsError && e.detail === "Request contains an invalid argument. (PIN_DROP_REQUIRED)");
   });
 });

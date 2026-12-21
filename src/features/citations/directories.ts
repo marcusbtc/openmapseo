@@ -33,6 +33,10 @@ const DIRETORIOS: readonly Directory[] = [
   { id: "paginasamarelas", nome: "Páginas Amarelas", dominios: ["pai.pt"], countries: ["PT"], cadastro: "https://www.pai.pt/" },
 ] as const;
 
+export function allDirectories(): Directory[] {
+  return [...DIRETORIOS];
+}
+
 export function countryDirectories(country: Country): Directory[] {
   return DIRETORIOS.filter((d) => d.countries.length === 0 || d.countries.includes(country));
 }

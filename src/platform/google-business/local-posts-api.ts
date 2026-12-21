@@ -30,9 +30,23 @@ export function codeOf(status: number, body: unknown): GoogleErrorCode {
   return "indisponivel";
 }
 
+function googleReasons(body: unknown): string[] {
+  const details = (body as { error?: { details?: unknown } } | null)?.error?.details;
+  if (!Array.isArray(details)) return [];
+  return details.flatMap((d) => {
+    const reason = (d as { reason?: unknown } | null)?.reason;
+    const violations = (d as { fieldViolations?: unknown } | null)?.fieldViolations;
+    const fromViolations = Array.isArray(violations) ? violations.map((v) => (v as { reason?: unknown } | null)?.reason) : [];
+    return [reason, ...fromViolations].filter((r): r is string => typeof r === "string" && /^[A-Z0-9_]{3,80}$/.test(r));
+  });
+}
+
 function googleMessage(body: unknown): string | null {
   const m = (body as { error?: { message?: unknown } } | null)?.error?.message;
-  return typeof m === "string" && m.trim() ? m.replace(/\s+/g, " ").trim().slice(0, 200) : null;
+  const text = typeof m === "string" && m.trim() ? m.replace(/\s+/g, " ").trim().slice(0, 200) : null;
+  const reasons = [...new Set(googleReasons(body))].slice(0, 3);
+  if (!reasons.length) return text;
+  return `${text ?? "Refused"} (${reasons.join(", ")})`;
 }
 
 export async function requestGoogle(fetchImpl: Fetch, token: string, method: "GET" | "POST" | "PATCH" | "PUT", url: string, body?: unknown): Promise<unknown> {

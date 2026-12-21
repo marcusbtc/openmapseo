@@ -1,9 +1,8 @@
-import { shareCredits, sharesOf } from "@/features/billing/credits/share";
-import { quote } from "@/features/gbp/prices";
+import { chargeGroups, groupsCost, keptTotal, priceGroups, refundKept, settlePieces, type Debit, type Refund } from "./charges";
+import { withAnalysis } from "./mentions";
+import { readResponse, clearSearches, aiRequest, taskStatus, AI_ENGINES, ENGINE_PRICE_ITEM, type AiReading, type MotorIa, type AiCountry } from "./read";
 
-import { readResponse, clearSearches, aiRequest, taskStatus, AI_ENGINES, type AiReading, type MotorIa, type AiCountry } from "./read";
-
-export type AiProfile = { id: string; name: string; site: string | null };
+export type AiProfile = { id: string; name: string; site: string | null; city?: string | null };
 
 export type StoredRow = {
   accountId: string;
@@ -20,14 +19,17 @@ export type StoredRow = {
   feitaEm: Date;
 };
 
+export type AiCall = (request: { endpoint: string; corpo: unknown }, motor: MotorIa) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
+
 export type VerifyDeps = {
   agora: () => Date;
   credentials: () => boolean;
-  chamar: (request: { endpoint: string; corpo: unknown }) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
+  chamar: AiCall;
   alreadyRan: (accountId: string, run: string) => Promise<number>;
-  debitar: (accountId: string, quantity: number, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
-  refund: (accountId: string, credits: number, reference: string) => Promise<void>;
+  debitar: Debit;
+  refund: Refund;
   gravar: (rows: StoredRow[]) => Promise<void>;
+  known?: (accountId: string, profileId: string) => Promise<string[]>;
 };
 
 export type VerifyResult =
@@ -36,11 +38,11 @@ export type VerifyResult =
   | { ok: false; codigo: "confirmar"; custo: number }
   | { ok: false; codigo: "sem_acesso" | "sem_buscas" | "sem_motor" | "invalido" | "api" };
 
-export function runCost(searches: number, engines: number): number {
-  return searches > 0 && engines > 0 ? quote("visaoIaBusca", searches * engines) : 0;
+export function runCost(searches: number, engines: readonly MotorIa[]): number {
+  return groupsCost(priceGroups(searches, engines));
 }
 
-function clearEngines(input: readonly unknown[]): MotorIa[] {
+export function clearEngines(input: readonly unknown[]): MotorIa[] {
   return AI_ENGINES.filter((m) => input.includes(m));
 }
 
@@ -61,45 +63,49 @@ export async function verify(
   if (storedItems > 0) return { ok: true, feitas: storedItems, falharam: 0, citado: 0, charged: 0, repetida: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
-  const cost = runCost(searches.length, engines.length);
+  const groups = priceGroups(searches.length, engines);
+  const cost = groupsCost(groups);
   if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", custo: cost };
-  const debit = await deps.debitar(accountId, searches.length * engines.length, reference);
-  if (!debit.ok) return { ok: false, codigo: "saldo", saldo: debit.saldo, custo: cost };
+  const charged = await chargeGroups(accountId, groups, reference, deps);
+  if (!charged.ok) return { ok: false, codigo: "saldo", saldo: charged.saldo, custo: cost };
 
-  const shares = shareCredits(cost, searches.length * engines.length);
   const now = deps.agora();
+  const known = deps.known ? await deps.known(accountId, perfil.id).catch(() => []) : [];
   const pairs = searches.flatMap((search) => engines.map((motor) => ({ busca: search, motor })));
   const rows = await Promise.all(
-    pairs.map(async ({ busca, motor }, index): Promise<StoredRow> => {
-      const base = { accountId, perfilId: perfil.id, run, busca, motor, pais, feitaEm: now };
-      let r: Awaited<ReturnType<VerifyDeps["chamar"]>>;
+    pairs.map(async ({ busca, motor }): Promise<StoredRow> => {
+      const base = { accountId, perfilId: perfil.id, run, busca, motor, pais, feitaEm: now, creditos: 0 };
+      let r: Awaited<ReturnType<AiCall>>;
       try {
-        r = await deps.chamar(aiRequest(motor, busca, pais));
+        r = await deps.chamar(aiRequest(motor, busca, pais, { city: perfil.city ?? null }), motor);
       } catch (e) {
-        return { ...base, ok: false, leitura: null, erro: e instanceof Error ? e.message.slice(0, 200) : "falha", creditos: 0, costMicroUsd: 0 };
+        return { ...base, ok: false, leitura: null, erro: e instanceof Error ? e.message.slice(0, 200) : "falha", costMicroUsd: 0 };
       }
       const status = taskStatus(r.corpo);
-      const reading = r.ok && (status === null || status === 20000) ? readResponse(motor, r.corpo, perfil) : null;
-      if (!reading) {
+      const read = r.ok && (status === null || status === 20000) ? readResponse(motor, r.corpo, perfil) : null;
+      if (!read) {
         const error = r.erro ?? (status !== null && status !== 20000 ? `tarefa ${status}` : "sem resultado");
-        return { ...base, ok: false, leitura: null, erro: error.slice(0, 200), creditos: 0, costMicroUsd: r.costMicroUsd };
+        return { ...base, ok: false, leitura: null, erro: error.slice(0, 200), costMicroUsd: r.costMicroUsd };
       }
-      return { ...base, ok: true, leitura: reading, erro: null, creditos: shares[index] ?? 0, costMicroUsd: r.costMicroUsd };
+      return { ...base, ok: true, leitura: withAnalysis(read, perfil.name, known), erro: null, costMicroUsd: r.costMicroUsd };
     }),
   );
 
   const failed = rows.filter((l) => !l.ok).length;
-  const giveBack = Math.min(debit.charged, sharesOf(shares, (index) => !rows[index]?.ok));
-  if (giveBack > 0) await deps.refund(accountId, giveBack, `reembolso:${reference}`);
-  if (debit.charged === 0) for (const l of rows) l.creditos = 0;
+  const settled = await settlePieces(
+    accountId,
+    charged.charges,
+    rows.map((row) => ({ item: ENGINE_PRICE_ITEM[row.motor], ok: row.ok })),
+    deps.refund,
+  );
+  rows.forEach((row, index) => (row.creditos = settled.shares[index] ?? 0));
 
   try {
     await deps.gravar(rows);
   } catch {
-    const rest = debit.charged - giveBack;
-    if (rest > 0) await deps.refund(accountId, rest, `reembolso-gravar:${reference}`);
+    await refundKept(accountId, settled, deps.refund);
     return { ok: false, codigo: "api" };
   }
   if (failed === rows.length) return { ok: false, codigo: "api" };
-  return { ok: true, feitas: rows.length - failed, falharam: failed, citado: rows.filter((l) => l.leitura?.cited).length, charged: debit.charged - giveBack, repetida: false };
+  return { ok: true, feitas: rows.length - failed, falharam: failed, citado: rows.filter((l) => l.leitura?.cited).length, charged: keptTotal(settled), repetida: false };
 }

@@ -14,6 +14,7 @@ export async function docBody(slug: SlugDoc): Promise<string> {
     const repo = publicRepoUrl();
     return repo ? t("self-host.body", { repo }) : t("self-host.bodySoon");
   }
+  if (slug === "looker-studio") return t("looker-studio.body", { origin: publicOrigin() });
   if (slug === "getting-started") return t("getting-started.body", { from: await entryPrice() });
   return t(`${slug}.body`);
 }

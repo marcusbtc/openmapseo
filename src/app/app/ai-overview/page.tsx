@@ -10,11 +10,14 @@ import { readAiSchedule } from "@/features/ai-overview/schedule-store";
 import { hourLabel, weekdayNames } from "@/features/campaigns/campaigns-screen";
 import { DEFAULT_TIME_ZONE } from "@/features/campaigns/model";
 import { screenTitle } from "@/demo/health";
-import { CURRENT_PRICE } from "@/features/gbp/prices";
+import { AiTabs } from "@/features/ai-overview/tabs";
+import { shareOfVoice } from "@/features/ai-overview/mentions";
 import { siteDomain } from "@/features/reports/format";
 import { requireUser } from "@/platform/auth/session";
 import { readAiOverviewState } from "@/features/ai-overview/store";
-import { ehMotorIa, isAiCountry, summarize, suggestSearches, type AiCountry } from "@/features/ai-overview/read";
+import { MAX_SEARCHES, ehMotorIa, isAiCountry, summarize, suggestSearches, type AiCountry } from "@/features/ai-overview/read";
+import { readPromptSet } from "@/features/ai-prompts/store";
+import { enginePrices } from "@/features/ai-overview/charges";
 
 import "@/features/reports/reports.css";
 import "@/features/reports/tools.css";
@@ -32,6 +35,7 @@ const TIPS = [
 ] as const;
 
 const LANGUAGE_COUNTRY: Record<string, AiCountry> = { "pt-BR": "BR", es: "MX", en: "US" };
+const ENGINE_PRICE = enginePrices();
 const MAX_SNIPPET = 1_500;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,7 +48,7 @@ export default async function AiOverviewPage() {
   if (lockout) return lockout;
   const [user, t, locale] = await Promise.all([requireUser(), getTranslations("app.aiOverview"), getLocale()]);
   const real = await readAiOverviewState(user.accountId);
-  const saved = real.profile ? await readAiSchedule(user.accountId, real.profile.id) : null;
+  const [saved, promptSet] = real.profile ? await Promise.all([readAiSchedule(user.accountId, real.profile.id), readPromptSet(user.accountId, real.profile.id)]) : [null, null];
   const state = real;
   const profile = real.profile;
   const shown = profile;
@@ -52,13 +56,17 @@ export default async function AiOverviewPage() {
   const city = shown?.city?.trim() || null;
   const site = siteDomain(shown?.site);
   const summary = summarize(state.linhas);
+  const analyzed = state.linhas.flatMap((l) => (l.leitura?.hasAnswer && l.leitura.mentions ? [{ cited: l.leitura.cited, mentions: l.leitura.mentions }] : []));
+  const voices = profile ? shareOfVoice(analyzed, profile.name, 8) : [];
   const has = summary.verificadas > 0;
   const day = dateFormatter(locale, { day: "numeric", month: "short", year: "numeric" });
   const pct = (n: number) => (summary.verificadas ? Math.round((n / summary.verificadas) * 100) : 0);
 
   const initialSearches = state.ultimas.buscas.length
     ? state.ultimas.buscas
-    : suggestSearches([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, actualCity);
+    : promptSet?.prompts.length
+      ? promptSet.prompts.slice(0, MAX_SEARCHES)
+      : suggestSearches([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, actualCity);
   const initialEngines = state.ultimas.motores.filter(ehMotorIa);
   const initialCountry: AiCountry = state.ultimas.country ?? (isAiCountry(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
   const tc = await getTranslations("app.campaigns");
@@ -79,6 +87,7 @@ export default async function AiOverviewPage() {
         lastStatus: saved.lastStatus,
         perRun: saved.cost.perRun,
         perMonth: saved.cost.perMonth,
+        grid: saved.grid ? { prompt: saved.grid.prompt, size: saved.grid.size } : null,
         history: saved.history.map((h) => ({ round: h.round, at: day.format(h.at), checked: h.checked, cited: h.cited, percent: h.percent, change: h.change })),
       }
     : null;
@@ -86,6 +95,7 @@ export default async function AiOverviewPage() {
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")} />
+      <AiTabs current="checks" />
 
       {!profile ? (
         <EmptyCard titulo={t("noProfileTitle")} texto={t("noProfileText")} acao={{ href: "/app/profile", rotulo: t("noProfileAction"), principal: true }} />
@@ -111,14 +121,30 @@ export default async function AiOverviewPage() {
               {t("topLabel")}: {summary.mostCited.nome} · {t("topTimes", { n: summary.mostCited.vezes })}
             </p>
           ) : null}
+          {voices.length > 1 ? (
+            <section className="oml-card" aria-labelledby="ia-voice" data-ai="voice">
+              <h2 id="ia-voice" className="oml-h3">
+                {t("voiceTitle")}
+              </h2>
+              <p className="oml-s">{t("voiceLede")}</p>
+              <ul className="cx-report-list">
+                {voices.map((v) => (
+                  <li key={v.name} className="oml-li">
+                    <span className={v.you ? "oml-ok" : undefined}>{v.you ? t("voiceYou", { name: v.name }) : v.name}</span>
+                    <span className="oml-s">{t("voiceShare", { percent: v.percent, n: v.answers })}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {profile ? (
             <VerifyAi
               initialSearches={initialSearches}
               initialEngines={initialEngines}
               initialCountry={initialCountry}
-              unitPrice={CURRENT_PRICE.visaoIaBusca}
-            discount={activeDiscount(new Date())}
+              enginePrice={ENGINE_PRICE}
+              discount={activeDiscount(new Date())}
               saldo={state.balance}
               configured={state.configured}
               empty={has ? undefined : t("tableEmpty")}
@@ -131,7 +157,8 @@ export default async function AiOverviewPage() {
               initialSearches={initialSearches}
               initialEngines={initialEngines}
               initialCountry={initialCountry}
-              unitPrice={CURRENT_PRICE.visaoIaBusca}
+              enginePrice={ENGINE_PRICE}
+              gridCost={saved?.grid ? saved.grid.size * saved.grid.size * saved.grid.engines.reduce((sum, engine) => sum + ENGINE_PRICE[engine], 0) : 0}
               discount={activeDiscount(new Date())}
               weekdays={weekdayNames(locale)}
               hours={Array.from({ length: 24 }, (_, h) => hourLabel(h, locale))}
@@ -161,7 +188,11 @@ export default async function AiOverviewPage() {
                           <td>{l.busca}</td>
                           <td>{t(`engines.${l.motor}`)}</td>
                           <td>{reading.hasAnswer ? t("yes") : t("noAnswer")}</td>
-                          <td className={reading.cited ? "oml-ok" : undefined}>{reading.hasAnswer ? (reading.cited ? t("named") : t("notNamed")) : "—"}</td>
+                          <td className={reading.cited ? "oml-ok" : undefined}>
+                            {reading.hasAnswer ? (reading.cited ? t("named") : t("notNamed")) : "—"}
+                            {reading.cited && reading.position ? ` · ${t("positionShort", { n: reading.position })}` : null}
+                            {reading.cited && reading.sentiment ? ` · ${t(`sentiment.${reading.sentiment}`)}` : null}
+                          </td>
                           <td>
                             {reading.sources.length}
                             {reading.siteIsSource ? ` · ${t("yourSite")}` : null}

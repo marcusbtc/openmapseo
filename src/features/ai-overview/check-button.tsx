@@ -1,6 +1,7 @@
 "use client";
 
-import { discounted, type Discount } from "@/features/billing/discount";
+import type { Discount } from "@/features/billing/discount";
+import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
@@ -19,7 +20,7 @@ export function VerifyAi({
   initialSearches,
   initialEngines,
   initialCountry,
-  unitPrice,
+  enginePrice,
   discount = null,
   saldo: balance,
   configured,
@@ -28,7 +29,7 @@ export function VerifyAi({
   initialSearches: string[];
   initialEngines: MotorIa[];
   initialCountry: AiCountry;
-  unitPrice: number;
+  enginePrice: Record<MotorIa, number>;
   discount?: Discount | null;
   saldo: number;
   configured: boolean;
@@ -43,7 +44,7 @@ export function VerifyAi({
   const key = useRef<string | null>(null);
 
   const searches = clearSearches(text.split("\n"));
-  const cost = discounted(searches.length * engines.length * unitPrice, discount);
+  const cost = engineRunCost(searches.length, engines, enginePrice, discount);
   const can = configured && searches.length > 0 && engines.length > 0 && !pending;
 
   function toggle(m: MotorIa) {
@@ -121,7 +122,7 @@ export function VerifyAi({
             {AI_ENGINES.map((m) => (
               <label key={m} className="cx-report-mark">
                 <input type="checkbox" checked={engines.includes(m)} onChange={() => toggle(m)} />
-                <span>{t(`engines.${m}`)}</span>
+                <span>{t("engineLine", { engine: t(`engines.${m}`), credits: enginePrice[m] })}</span>
               </label>
             ))}
           </div>
@@ -141,7 +142,7 @@ export function VerifyAi({
         </details>
         <div className="cx-tool-run">
           <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
-            {pending ? t("running") : t("run")}
+            {pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}
           </button>
           <p className="oml-s">
             {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}

@@ -14,6 +14,7 @@ import { readingShapeKey, storedRanks } from "@/features/grid/store";
 import { LEVEL_DEPTH, storedLevel } from "@/features/grid/model";
 import { storedKeywords } from "@/features/campaigns/model";
 import { knownOwnRating } from "@/features/gbp/own-rating-store";
+import { aiGridReportRuns } from "@/features/ai-grid/report-store";
 import { storedRecommendations } from "@/features/recommendations/service";
 import { reportJobError } from "@/platform/observability/jobs";
 
@@ -156,7 +157,7 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
   const ate = now.getTime() < fim.getTime() ? now : fim;
   const untilReading = new Date(Math.min(now.getTime(), fim.getTime() + 7 * 86_400_000));
 
-  const [readings, reviews, posts, brand, grades, aiChecks, healthItemList, insights, known, campaigns, recommended] = await Promise.all([
+  const [readings, reviews, posts, brand, grades, aiChecks, healthItemList, insights, known, campaigns, recommended, aiGrids] = await Promise.all([
     db.healthReading.findMany({ where: { accountId, profileId: perfilId, readAt: { lt: ate } }, select: { readAt: true, score: true, missing: true, partial: true } }),
     latestReading<ReviewsResult>(accountId, "avaliacoes", profile, untilReading),
     latestReading<PostsResult>(accountId, "postagens", profile, untilReading),
@@ -168,11 +169,12 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
     knownOwnRating(accountId, profile, ate),
     reportCampaigns(accountId, perfilId, ate),
     storedRecommendations(accountId, perfilId),
+    aiGridReportRuns(accountId, perfilId, profile.name, ate),
   ]);
   const nextSteps = recommended && recommended.language === language ? { builtAt: recommended.builtAt.toISOString(), actions: recommended.actions.map(({ title, detail }) => ({ title, detail })) } : null;
   const rated = { ...profile, ratingHundredths: known.rating === null ? null : Math.round(known.rating * 100), reviewCount: known.reviewCount };
 
-  const data = buildData({ periodo, agora: now, perfil: rated, readings, avaliacoes: reviews, postagens: posts, grades, aiChecks, healthItems: healthItemList, insights, campaigns, nextSteps });
+  const data = buildData({ periodo, agora: now, perfil: rated, readings, avaliacoes: reviews, postagens: posts, grades, aiChecks, healthItems: healthItemList, insights, campaigns, nextSteps, ...(aiGrids.length ? { aiGrids } : {}) });
   const common = { language, dataJson: JSON.stringify(data), brandJson: JSON.stringify(brand) };
   return db.clientReport.upsert({
     where: { accountId_profileId_period: { accountId, profileId: perfilId, period: periodo } },

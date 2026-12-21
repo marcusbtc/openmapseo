@@ -58,10 +58,16 @@ describe("current prices", () => {
     assert.equal(CURRENT_PRICE.businessSearch, 1);
   });
 
-  it("prices one AI post image at 11 credits, listed last so the older items keep their order", () => {
+  it("prices one AI post image at 11 credits, after the older items so they keep their order", () => {
     assert.equal(CURRENT_PRICE.postImage, 11);
-    assert.equal(PRICE_ITEMS.at(-1), "postImage");
+    assert.equal(PRICE_ITEMS.indexOf("postImage"), 34);
     assert.equal(unitsPerPrice("postImage"), 1);
+  });
+
+  it("prices a Claude answer at 8 credits and a Perplexity answer at 3, listed after every older item", () => {
+    assert.equal(CURRENT_PRICE.aiAnswerClaude, 8);
+    assert.equal(CURRENT_PRICE.aiAnswerPerplexity, 3);
+    assert.deepEqual(PRICE_ITEMS.slice(-2), ["aiAnswerClaude", "aiAnswerPerplexity"]);
   });
 });
 

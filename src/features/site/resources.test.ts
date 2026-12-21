@@ -29,6 +29,7 @@ describe("public features", () => {
     assert.deepEqual(featureNumbers("health"), { read: 3 });
     assert.deepEqual(featureNumbers("competitors"), { search: 15, gap: 5 });
     assert.deepEqual(featureNumbers("citations"), { check: 8 });
+    assert.deepEqual(featureNumbers("ai-visibility"), { check: 2, claude: 8, perplexity: 3, grid: 18, prompts: 1 });
     assert.deepEqual(featureNumbers("keywords"), { search: 72 });
     assert.deepEqual(featureNumbers("campaigns"), { keywords: 20, size: 7, grid: 17, sample: 5, run: 85, month: 369, runRegular: 85, monthRegular: 369 });
     assert.deepEqual(featureNumbers("profile-protection"), { monitor: 10, auto: 12, monitorRegular: 10, autoRegular: 12, fields: 9, cap: 5, days: 30 });
@@ -124,7 +125,7 @@ describe("public features", () => {
   });
 
   it("writes every placeholder of the new pages with a value the page passes", () => {
-    for (const slug of ["campaigns", "profile-protection", "review-inbox", "posts", "mcp", "alerts", "reports"] as const) {
+    for (const slug of ["campaigns", "profile-protection", "review-inbox", "posts", "mcp", "alerts", "reports", "ai-visibility"] as const) {
       const known = new Set(["count", ...Object.keys(featureNumbers(slug) ?? {})]);
       for (const catalog of [en, pt, es]) {
         const item: Record<string, string> = catalog.site.items[slug];
@@ -149,7 +150,7 @@ describe("public features", () => {
   it("counts the tools in the index from the list of pages", () => {
     const page = readFileSync(new URL("../../app/(site)/features/page.tsx", import.meta.url), "utf8");
     assert.match(page, /t\("hub\.title", \{ count: SLUGS\.length \}\)/);
-    assert.equal(SLUGS.length, 19);
+    assert.equal(SLUGS.length, 20);
     for (const catalog of [en, pt, es]) assert.doesNotMatch(catalog.site.hub.title, /\d/);
   });
 

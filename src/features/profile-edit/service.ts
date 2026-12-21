@@ -3,10 +3,25 @@ import "server-only";
 import { liveDeps as protectionDeps, problemOf, type GoogleProblemCode, type GoogleRunner } from "@/features/profile-protection/service";
 import { OPEN_CHANGE, readApproved, readJson } from "@/features/profile-protection/model";
 import { db } from "@/platform/db/db";
-import type { FieldValues } from "@/platform/google-business/location-fields";
-import type { GoogleCategory, LiveProfile } from "@/platform/google-business/location-fields-api";
+import { attributeKeys, displayLines, type AttributeMeta, type FieldValues, type ProtectedField, type ServiceArea } from "@/platform/google-business/location-fields";
+import type { GoogleCategory, LiveProfile, LocationFieldsClient } from "@/platform/google-business/location-fields-api";
 
-import { EDITABLE_FIELDS, fieldDiffs, isEditableField, needsReverification, readFieldsInput, wantedValues, type EditableField, type FieldDiff, type InputError } from "./model";
+import {
+  editProblem,
+  fieldDiffs,
+  isEditableField,
+  isProtectedField,
+  needsReverification,
+  readFieldsInput,
+  wantedValues,
+  type AttributeValue,
+  type EditableField,
+  type EditProblem,
+  type EditValues,
+  type FieldDiff,
+  type FieldsInput,
+  type InputError,
+} from "./model";
 
 export type EditDeps = { now: () => Date; google: GoogleRunner };
 
@@ -39,8 +54,35 @@ async function ready(accountId: string, profileId: string): Promise<EditableProf
   return profile;
 }
 
-function editableValues(live: LiveProfile): FieldValues {
-  return Object.fromEntries(EDITABLE_FIELDS.map((f) => [f, live.values[f] ?? null])) as FieldValues;
+function editableValues(live: LiveProfile): EditValues {
+  const values: EditValues = {
+    title: live.values.title ?? null,
+    phone: live.values.phone ?? null,
+    website: live.values.website ?? null,
+    categories: live.values.categories ?? null,
+    description: live.values.description ?? null,
+    address: live.values.address ?? null,
+    serviceArea: live.serviceArea ?? null,
+  };
+  if (live.attributesRead) values.attributes = live.values.attributes ?? null;
+  return values;
+}
+
+export const DEFAULT_ATTRIBUTE_LANGUAGE = "en";
+
+function languageOf(live: LiveProfile, fallback = DEFAULT_ATTRIBUTE_LANGUAGE): string {
+  return live.languageCode || fallback;
+}
+
+async function readWithMeta(client: LocationFieldsClient, input: FieldsInput): Promise<{ live: LiveProfile; meta: AttributeMeta[] }> {
+  const live = await client.read();
+  const meta = input.attributes && live.attributesRead ? await client.attributeMetadata(languageOf(live), attributeScope(live)) : [];
+  return { live, meta };
+}
+
+function attributeScope(live: LiveProfile): { categoryName: string | null; regionCode: string | null } {
+  const primary = (live.values.categories as { primaryCategory?: { name?: unknown } | null } | null)?.primaryCategory?.name;
+  return { categoryName: typeof primary === "string" && /^categories\/[\w:.-]+$/.test(primary) ? primary : null, regionCode: regionOf(live) };
 }
 
 function regionOf(live: LiveProfile): string | null {
@@ -48,20 +90,45 @@ function regionOf(live: LiveProfile): string | null {
   return typeof code === "string" && /^[A-Za-z]{2}$/.test(code) ? code.toUpperCase() : null;
 }
 
-export type ReadFields = { ok: true; values: FieldValues; regionCode: string | null; pendingFields: EditableField[] } | Missing | GoogleFailure;
+export type ReadFields =
+  | { ok: true; values: EditValues; regionCode: string | null; pendingFields: EditableField[]; serviceArea: ServiceArea | null; languageCode: string | null; attributesRead: boolean }
+  | Missing
+  | GoogleFailure;
 
 export async function readEditableFields(accountId: string, profileId: string, deps: EditDeps = liveEditDeps()): Promise<ReadFields> {
   const profile = await ready(accountId, profileId);
   if ("ok" in profile) return profile;
   try {
     const live = await deps.google(accountId, profile.googleLocation, (c) => c.read());
-    return { ok: true, values: editableValues(live), regionCode: regionOf(live), pendingFields: live.pendingFields.filter(isEditableField) };
+    return {
+      ok: true,
+      values: editableValues(live),
+      regionCode: regionOf(live),
+      pendingFields: live.pendingFields.filter((f): f is ProtectedField & EditableField => isEditableField(f)),
+      serviceArea: live.serviceArea ?? null,
+      languageCode: live.languageCode ?? null,
+      attributesRead: live.attributesRead,
+    };
   } catch (e) {
     return { ok: false, ...problemOf(e) };
   }
 }
 
-export type Preview = { ok: true; diffs: FieldDiff[]; reverification: boolean } | Missing | GoogleFailure | { ok: false; code: InputError | "nothing_changed" };
+export type Preview = { ok: true; diffs: FieldDiff[]; reverification: boolean; labels: Map<string, string> } | Missing | GoogleFailure | { ok: false; code: InputError | EditProblem | "nothing_changed" };
+
+function logged(field: EditableField, value: unknown, labels: ReadonlyMap<string, string>): unknown {
+  if (field !== "attributes" || !Array.isArray(value)) return value ?? null;
+  return value.map((a) => {
+    if (!a || typeof a !== "object") return a;
+    const name = String((a as { name?: unknown }).name ?? "").replace(/^.*?(attributes\/)/, "$1");
+    const label = labels.get(name);
+    return label ? { ...(a as object), displayName: label } : a;
+  });
+}
+
+function labelsOf(meta: readonly AttributeMeta[]): Map<string, string> {
+  return new Map(meta.map((m) => [m.name, m.label]));
+}
 
 async function profileName(accountId: string, profileId: string): Promise<string> {
   return (await editableProfile(accountId, profileId))?.name ?? "";
@@ -72,20 +139,23 @@ export async function previewProfileEdit(accountId: string, profileId: string, r
   if (!read.ok) return { ok: false, code: read.error };
   const profile = await ready(accountId, profileId);
   if ("ok" in profile) return profile;
-  let live: LiveProfile;
+  let read2: { live: LiveProfile; meta: AttributeMeta[] };
   try {
-    live = await deps.google(accountId, profile.googleLocation, (c) => c.read());
+    read2 = await deps.google(accountId, profile.googleLocation, (c) => readWithMeta(c, read.input));
   } catch (e) {
     return { ok: false, ...problemOf(e) };
   }
-  const diffs = fieldDiffs(live.values, wantedValues(read.input, live.values));
+  const values = editableValues(read2.live);
+  const problem = editProblem(read.input, values, read2.meta);
+  if (problem) return { ok: false, code: problem };
+  const diffs = fieldDiffs(values, wantedValues(read.input, values, read2.meta));
   if (!diffs.length) return { ok: false, code: "nothing_changed" };
-  return { ok: true, diffs, reverification: needsReverification(diffs) };
+  return { ok: true, diffs, reverification: needsReverification(diffs), labels: labelsOf(read2.meta) };
 }
 
 export type Applied =
-  | { ok: true; diffs: FieldDiff[]; written: EditableField[]; reverification: boolean; protectionUpdated: boolean }
-  | { ok: false; code: "no_profile" | "no_google" | InputError | "nothing_changed"; written: EditableField[] }
+  | { ok: true; diffs: FieldDiff[]; written: EditableField[]; reverification: boolean; protectionUpdated: boolean; labels: Map<string, string> }
+  | { ok: false; code: "no_profile" | "no_google" | InputError | EditProblem | "nothing_changed"; written: EditableField[] }
   | { ok: false; code: GoogleProblemCode; detail: string | null; written: EditableField[] };
 
 async function setApproved(accountId: string, profileId: string, values: FieldValues, now: Date): Promise<FieldValues | null> {
@@ -93,7 +163,7 @@ async function setApproved(accountId: string, profileId: string, values: FieldVa
     const row = await tx.profileProtection.findUnique({ where: { accountId_profileId: { accountId, profileId } } });
     if (!row) return null;
     const approved = readApproved(row.approvedJson);
-    const previous = Object.fromEntries(Object.keys(values).map((f) => [f, approved[f as EditableField] ?? null])) as FieldValues;
+    const previous = Object.fromEntries(Object.keys(values).map((f) => [f, approved[f as keyof FieldValues] ?? null])) as FieldValues;
     await tx.profileProtection.update({ where: { id: row.id }, data: { approvedJson: JSON.stringify({ ...approved, ...values }), approvedAt: now } });
     return previous;
   });
@@ -105,8 +175,10 @@ function categoryLabel(v: unknown): string | null {
   return typeof label === "string" && label ? label : null;
 }
 
-function localUpdate(written: readonly FieldDiff[]): { name?: string; phone?: string | null; site?: string | null; category?: string | null } {
-  const data: { name?: string; phone?: string | null; site?: string | null; category?: string | null } = {};
+type LocalProfile = { name?: string; phone?: string | null; site?: string | null; category?: string | null; address?: string | null; city?: string | null };
+
+function localUpdate(written: readonly FieldDiff[]): LocalProfile {
+  const data: LocalProfile = {};
   for (const d of written) {
     if (d.field === "title" && typeof d.after === "string") data.name = d.after;
     if (d.field === "website") data.site = typeof d.after === "string" ? d.after : null;
@@ -115,6 +187,11 @@ function localUpdate(written: readonly FieldDiff[]): { name?: string; phone?: st
       data.phone = typeof primary === "string" ? primary : null;
     }
     if (d.field === "categories") data.category = categoryLabel(d.after);
+    if (d.field === "address") {
+      data.address = displayLines("address", d.after)[0] ?? null;
+      const locality = (d.after as { locality?: unknown } | null)?.locality;
+      if (typeof locality === "string" && locality) data.city = locality;
+    }
   }
   return data;
 }
@@ -129,29 +206,44 @@ export async function applyProfileEdit(accountId: string, profileId: string, raw
   let diffs: FieldDiff[] = [];
   let previous: FieldValues | null = null;
   let failure: { code: GoogleProblemCode; detail: string | null } | null = null;
+  let refused: EditProblem | null = null;
+  let labels = new Map<string, string>();
   try {
     await deps.google(accountId, profile.googleLocation, async (client) => {
-      const live = await client.read();
-      diffs = fieldDiffs(live.values, wantedValues(read.input, live.values));
+      const { live, meta } = await readWithMeta(client, read.input);
+      labels = labelsOf(meta);
+      const values = editableValues(live);
+      refused = editProblem(read.input, values, meta);
+      if (refused) return;
+      diffs = fieldDiffs(values, wantedValues(read.input, values, meta));
       if (!diffs.length) return;
-      previous = await setApproved(accountId, profileId, Object.fromEntries(diffs.map((d) => [d.field, d.after])) as FieldValues, now);
+      const approvedNow = diffs.filter((d) => isProtectedField(d.field));
+      if (approvedNow.length) previous = await setApproved(accountId, profileId, Object.fromEntries(approvedNow.map((d) => [d.field, d.after])) as FieldValues, now);
+      const location = diffs.filter((d) => d.field === "address" || d.field === "serviceArea");
+      if (location.length) {
+        await client.writeLocation(Object.fromEntries(location.map((d) => [d.field, d.after])));
+        written.push(...location);
+      }
       for (const d of diffs) {
-        await client.write(d.field, d.after, live.values[d.field] ?? null);
+        if (d.field === "address" || d.field === "serviceArea") continue;
+        await client.write(d.field, d.after, values[d.field] ?? null);
         written.push(d);
       }
     });
   } catch (e) {
     failure = problemOf(e);
   }
+  const blocked: EditProblem | null = refused;
+  if (blocked) return { ok: false, code: blocked, written: [] };
   if (!failure && !diffs.length) return { ok: false, code: "nothing_changed", written: [] };
-  const restore = diffs.filter((d) => !written.includes(d));
+  const restore = diffs.filter((d) => !written.includes(d) && isProtectedField(d.field));
   const before: FieldValues | null = previous;
   if (before && restore.length) {
     await db.$transaction(async (tx) => {
       const row = await tx.profileProtection.findUnique({ where: { accountId_profileId: { accountId, profileId } } });
       if (!row) return;
       const approved = readApproved(row.approvedJson);
-      for (const d of restore) approved[d.field] = before[d.field] ?? null;
+      for (const d of restore) if (isProtectedField(d.field)) approved[d.field] = before[d.field] ?? null;
       await tx.profileProtection.update({ where: { id: row.id }, data: { approvedJson: JSON.stringify(approved) } });
     });
   }
@@ -160,17 +252,17 @@ export async function applyProfileEdit(accountId: string, profileId: string, raw
     await db.$transaction(async (tx) => {
       if (before) {
         const row = await tx.profileProtection.findUnique({ where: { accountId_profileId: { accountId, profileId } }, select: { id: true } });
-        if (row) await tx.profileChange.updateMany({ where: { protectionId: row.id, field: { in: fields }, status: { in: [...OPEN_CHANGE] } }, data: { status: "cleared", resolvedAt: now } });
+        if (row) await tx.profileChange.updateMany({ where: { protectionId: row.id, field: { in: fields.filter(isProtectedField) }, status: { in: [...OPEN_CHANGE] } }, data: { status: "cleared", resolvedAt: now } });
       }
       await tx.profileEdit.createMany({
-        data: written.map((d) => ({ accountId, profileId, field: d.field, beforeJson: JSON.stringify(d.before ?? null), afterJson: JSON.stringify(d.after ?? null), actor: actor.label, via: actor.via, createdAt: now })),
+        data: written.map((d) => ({ accountId, profileId, field: d.field, beforeJson: JSON.stringify(logged(d.field, d.before, labels)), afterJson: JSON.stringify(logged(d.field, d.after, labels)), actor: actor.label, via: actor.via, createdAt: now })),
       });
       await tx.googleProfile.update({ where: { id: profileId }, data: localUpdate(written) });
     });
   }
   const fields = written.map((d) => d.field);
   if (failure) return { ok: false, ...failure, written: fields };
-  return { ok: true, diffs, written: fields, reverification: needsReverification(diffs), protectionUpdated: before !== null };
+  return { ok: true, diffs, written: fields, reverification: needsReverification(diffs), protectionUpdated: before !== null, labels };
 }
 
 export type EditEntry = { id: string; field: EditableField; before: unknown; after: unknown; actor: string; via: "app" | "api"; at: Date };
@@ -193,4 +285,39 @@ export async function searchEditCategories(accountId: string, profileId: string,
   } catch (e) {
     return { ok: false, ...problemOf(e) };
   }
+}
+
+export type AttributeOption = AttributeMeta & { current: AttributeValue };
+export type AttributeOptions = { ok: true; language: string; options: AttributeOption[] } | Missing | GoogleFailure | { ok: false; code: "attributes_unreadable" };
+
+function currentAttribute(raw: unknown, meta: AttributeMeta): AttributeValue {
+  const a = raw as { values?: unknown[]; uriValues?: Array<{ uri?: unknown }>; repeatedEnumValue?: { setValues?: unknown[] } } | undefined;
+  if (!a) return null;
+  if (meta.valueType === "URL") return typeof a.uriValues?.[0]?.uri === "string" ? a.uriValues[0].uri : null;
+  if (meta.valueType === "REPEATED_ENUM") return (a.repeatedEnumValue?.setValues ?? []).filter((v): v is string => typeof v === "string");
+  const v = a.values?.[0];
+  return typeof v === "boolean" || typeof v === "string" ? v : null;
+}
+
+export async function readAttributeOptions(accountId: string, profileId: string, fallbackLanguage = DEFAULT_ATTRIBUTE_LANGUAGE, deps: EditDeps = liveEditDeps()): Promise<AttributeOptions> {
+  const profile = await ready(accountId, profileId);
+  if ("ok" in profile) return profile;
+  try {
+    return await deps.google(accountId, profile.googleLocation, async (client): Promise<AttributeOptions> => {
+      const live = await client.read();
+      if (!live.attributesRead) return { ok: false, code: "attributes_unreadable" };
+      const language = languageOf(live, fallbackLanguage);
+      const meta = await client.attributeMetadata(language, attributeScope(live));
+      const current = new Map((Array.isArray(live.values.attributes) ? live.values.attributes : []).map((a) => [String((a as { name?: unknown }).name ?? "").replace(/^.*attributes\//, "attributes/"), a]));
+      return { ok: true, language, options: meta.map((m) => ({ ...m, current: currentAttribute(current.get(m.name), m) })) };
+    });
+  } catch (e) {
+    return { ok: false, ...problemOf(e) };
+  }
+}
+
+export function attributeNamesChanged(before: unknown, after: unknown): string[] {
+  const a = attributeKeys(before);
+  const b = attributeKeys(after);
+  return [...new Set([...a.keys(), ...b.keys()])].filter((n) => a.get(n) !== b.get(n)).sort();
 }

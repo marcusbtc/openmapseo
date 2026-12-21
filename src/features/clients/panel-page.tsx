@@ -78,6 +78,12 @@ function Location({ l, t, lang }: { l: PanelLocation; t: T; lang: string }) {
         </ul>
       ) : null}
       <ul className="rp-lines">
+        {l.ai ? (
+          <li data-panel="ai">
+            {t("aiLine", { saiv: l.ai.saiv, prompt: l.ai.prompt })}
+            {l.ai.top ? ` · ${t("aiTop", { name: l.ai.top.name, percent: l.ai.top.percent })}` : null}
+          </li>
+        ) : null}
         {l.grids.length ? null : <li>{t("noGrid")}</li>}
         {l.health === null ? <li>{t("noHealth")}</li> : null}
         <li>

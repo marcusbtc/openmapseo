@@ -147,8 +147,8 @@ function deps(responses: Record<string, unknown>, balance = 100) {
     async alreadyRan(_c, run) {
       return state.storedItems.filter((g) => g.run === run).length;
     },
-    async debitar(_c, q, ref) {
-      const cost = q * CURRENT_PRICE.visaoIaBusca;
+    async debitar(_c, item, q, ref) {
+      const cost = q * CURRENT_PRICE[item];
       if (state.debitos.some((x) => x.ref === ref)) return { ok: true, charged: 0 };
       if (cost > state.saldo) return { ok: false, saldo: state.saldo };
       state.saldo -= cost;
@@ -170,12 +170,12 @@ function deps(responses: Record<string, unknown>, balance = 100) {
 const INPUT = { accountId: "c1", perfil: profile, buscas: ["dentista em Curitiba", "melhor dentista"], motores: ["google", "chatgpt", "gemini"], pais: "BR" as const, chave: "chave-12345" };
 
 describe("AI overview: run", () => {
-  const cost = runCost(2, 3);
+  const cost = runCost(2, ["google", "chatgpt", "gemini"]);
 
   it("costs the table price per search and place", () => {
     assert.equal(CURRENT_PRICE.visaoIaBusca, 2);
     assert.equal(cost, 12);
-    assert.equal(runCost(0, 3), 0);
+    assert.equal(runCost(0, ["google"]), 0);
   });
 
   it("charges once, stores one row per search and place and does not charge again with the same key", async () => {
