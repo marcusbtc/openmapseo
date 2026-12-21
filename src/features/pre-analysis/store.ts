@@ -19,7 +19,7 @@ async function callProvider(accountId: string, endpoint: string, body: unknown[]
   const cred = dataForSeoCredentials();
   if (!cred) return { ok: false, corpo: null, erro: "DataForSEO not configured" };
   const get = body === undefined;
-  const r = await callDataForSeo({ endpoint, body, quotedCostMicroUsd: microUsd(0), metodo: get ? "GET" : "POST" }, { fetch, login: cred.login, password: cred.senha });
+  const r = await callDataForSeo({ endpoint, body, quotedCostMicroUsd: microUsd(0), metodo: get ? "GET" : "POST" }, { fetch, access: cred });
   if (!get || r.registro.costMicroUsd > 0) {
     await db.providerCall.create({
       data: {

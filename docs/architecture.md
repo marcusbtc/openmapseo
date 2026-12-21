@@ -15,7 +15,7 @@ flowchart LR
   api["/api"]
   prisma[Prisma client]
   database["SQLite file dados/app.db or Postgres"]
-  dfs[DataForSEO]
+  dfs["DataForSEO, through Monid"]
   google["Google OAuth, Business Profile, Search Console, PageSpeed"]
   stripe["Stripe, test or live mode"]
   mail["Resend or the outbox folder"]
@@ -51,9 +51,9 @@ Secrets saved in the app (API keys, OAuth tokens) are encrypted with a key deriv
 
 ## Provider calls
 
-DataForSEO calls go to `https://api.dataforseo.com/v3/` through `callDataForSeo` in `src/platform/dataforseo/client.ts`, with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the endpoint, the HTTP status and the cost DataForSEO reported.
+Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/client.ts`. With `MONID_API_KEY` set, `src/platform/dataforseo/monid.ts` sends each task as a Monid run (`POST https://api.monid.ai/v1/run`, provider `dataforseo`) and wraps the run's `output`, which is DataForSEO's `tasks[0].result`, back in a DataForSEO response, so the features read it unchanged. Monid serves Maps and organic results live only, so the task queue runs those live; reviews and posts come back as runs the app polls by run id. Without `MONID_API_KEY`, calls go to `https://api.dataforseo.com/v3/` with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the DataForSEO endpoint, the HTTP status, the run or task id and the cost the provider reported.
 
-Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When the two DataForSEO variables are set and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
+Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When DataForSEO access is set (`MONID_API_KEY`, or both DataForSEO variables) and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
 
 Review reply drafts use the Anthropic key in `ANTHROPIC_API_KEY`, or an AI key the account saved (`AiKey`).
 

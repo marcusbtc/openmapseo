@@ -98,7 +98,8 @@ export function aiRequest(motor: MotorIa, search: string, country: AiCountry, pl
   if (motor === "perplexity") {
     return { endpoint, corpo: [{ user_prompt: search, model_name: PERPLEXITY_MODEL, max_output_tokens: ANSWER_TOKENS, web_search_country_iso_code: country }] };
   }
-  return { endpoint, corpo: [{ keyword: search, location_name: local, language_code: language, force_web_search: true }] };
+  const forced = motor === "chatgpt" ? { force_web_search: true } : {};
+  return { endpoint, corpo: [{ keyword: search, location_name: local, language_code: language, ...forced }] };
 }
 
 export function clearSearches(input: readonly unknown[]): string[] {

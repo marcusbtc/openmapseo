@@ -559,7 +559,7 @@
       "self-host": {
         "title": "Instale no seu servidor",
         "lede": "Rode o Open Map SEO no seu próprio servidor, com Docker e as suas chaves",
-        "body": "Você precisa de um servidor com Docker. O app, o banco e as tarefas agendadas rodam em contêineres.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbra http://localhost:3000 e crie a conta de dono na primeira tela.\n\nPara ler dados reais, copie `.env.example` para `.env`, coloque o seu login da DataForSEO e rode `docker compose up -d` de novo. Cada variável está explicada no `.env.example`.\n\nUma instalação no seu servidor começa com `BILLING=off`. Cada leitura custa 0 créditos, nada é cobrado, e você paga a DataForSEO direto.\n\nPara abrir na internet, coloque atrás de um domínio com HTTPS e defina `APP_URL` com esse endereço. O README do repositório explica Postgres, backups, Cloudflare Tunnel e atualizações.",
+        "body": "Você precisa de um servidor com Docker. O app, o banco e as tarefas agendadas rodam em contêineres.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbra http://localhost:3000 e crie a conta de dono na primeira tela.\n\nPara ler dados reais, crie uma conta na Monid (monid.ai), coloque saldo na carteira e copie a chave de API. Depois copie `.env.example` para `.env`, coloque a chave em `MONID_API_KEY` e rode `docker compose up -d` de novo. A Monid cobra cada chamada de dados dessa carteira pré-paga. Cada variável está explicada no `.env.example`.\n\nUma instalação no seu servidor começa com `BILLING=off`. Cada leitura custa 0 créditos no app, nada é cobrado, e você paga a Monid direto pelas chamadas de dados.\n\nPara abrir na internet, coloque atrás de um domínio com HTTPS e defina `APP_URL` com esse endereço. O README do repositório explica Postgres, backups, Cloudflare Tunnel e atualizações.",
         "bodySoon": "O código vai ser público em breve. Quando for, esta página vai mostrar como rodar o Open Map SEO no seu próprio servidor com Docker."
       },
       "looker-studio": {
@@ -653,7 +653,7 @@
       "openBadge": "AGPL-3.0 · Código aberto",
       "openTitle": "Código aberto: rode no seu servidor ou deixe com a gente",
       "openLede": "O app inteiro é código público sob a GNU AGPL-3.0. Hospede de graça no seu próprio servidor, ou use a versão hospedada e pague por leitura.",
-      "openPoint1": "No seu servidor, você usa as suas próprias chaves da DataForSEO e paga esses serviços direto.",
+      "openPoint1": "No seu servidor, você usa a sua própria chave da Monid e paga cada chamada de dados da sua carteira.",
       "openPoint2": "Sem conta no Stripe e sem conta com a gente. Cada leitura na sua instalação custa 0 créditos.",
       "openPoint3": "Seus dados ficam em SQLite ou Postgres no seu próprio servidor.",
       "openCode": "Ver o código",

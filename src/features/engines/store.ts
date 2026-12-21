@@ -1,6 +1,6 @@
 import "server-only";
 
-import { callDataForSeo } from "@/platform/dataforseo/client";
+import { callDataForSeo, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
 import type { Target } from "@/features/extension/target";
 import { microUsd } from "@/features/gbp/money";
@@ -40,11 +40,7 @@ function fromRow(l: NonNullable<AnalysisRow>): LogEntry {
   };
 }
 
-export function dataForSeoCredentials(): { login: string; senha: string } | null {
-  const login = process.env.DATAFORSEO_LOGIN?.trim() ?? "";
-  const password = process.env.DATAFORSEO_PASSWORD?.trim() ?? "";
-  return login && password ? { login, senha: password } : null;
-}
+export { dataForSeoCredentials } from "@/platform/dataforseo/client";
 
 function callFrom(accountId: string): CallFn {
   return async (endpoint, body) => {
@@ -52,7 +48,7 @@ function callFrom(accountId: string): CallFn {
     if (!cred) return { ok: false, body: null, costMicroUsd: 0, error: "DataForSEO not configured" };
     const r = await callDataForSeo(
       { endpoint, body, quotedCostMicroUsd: microUsd(0), metodo: body === undefined ? "GET" : "POST" },
-      { fetch, login: cred.login, password: cred.senha },
+      { fetch, access: cred },
     );
     if (body !== undefined || r.registro.costMicroUsd > 0) {
       await db.providerCall.create({

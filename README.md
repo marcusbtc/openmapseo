@@ -34,7 +34,7 @@ Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Ch
 
 ## Why Open Map SEO?
 
-- **Pay for data, not seats.** No monthly seat whether you run one read or a thousand. In the cloud you buy credits; self-hosted you pay DataForSEO directly, at its own prices.
+- **Pay for data, not seats.** No monthly seat whether you run one read or a thousand. In the cloud you buy credits; self-hosted you pay for each data call from your own Monid wallet.
 - **Every cost up front.** Each paid read shows its price before it runs and lands in a ledger you can audit.
 - **Nothing goes out without you.** Review replies, posts and profile edits stay drafts until you approve them.
 - **Built for agencies.** Team roles, a white-label brand and client reports with a private link and PDF.
@@ -89,9 +89,11 @@ git clone https://github.com/marcusbtc/openmapseo openmapseo && cd openmapseo
 docker compose up -d
 ```
 
-Open http://localhost:3000 and create the owner account. That is all: the database, the encryption secret and the scheduled jobs (ranking runs, profile alerts, client reports) are set up for you inside the containers. Add your DataForSEO login and other keys in a `.env` file next to `docker-compose.yml` (copy [`.env.example`](.env.example)) and run `docker compose up -d` again.
+Open http://localhost:3000 and create the owner account. That is all: the database, the encryption secret and the scheduled jobs (ranking runs, profile alerts, client reports) are set up for you inside the containers. Add your Monid API key and other keys in a `.env` file next to `docker-compose.yml` (copy [`.env.example`](.env.example)) and run `docker compose up -d` again.
 
-A self-hosted install needs no Stripe account and no account with us. Docker starts with `BILLING=off`: every read costs 0 credits, nothing is charged, and you pay DataForSEO and Google directly with your own keys.
+Map, ranking and keyword data comes from DataForSEO through [Monid](https://monid.ai), which bills each call from a prepaid wallet: create a Monid account, add funds and put its API key in `MONID_API_KEY`. There is no subscription to sign.
+
+A self-hosted install needs no Stripe account and no account with us. Docker starts with `BILLING=off`: every read costs 0 credits, nothing is charged, and you pay Monid and Google directly with your own keys.
 
 ### Without Docker
 
@@ -136,7 +138,8 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 | `DATABASE_URL` | `file:./dados/app.db` (SQLite, default) or `postgresql://…` |
 | `APP_SECRET` | Encrypts saved keys and tokens. 32+ random characters. Empty: the app writes a random one to `dados/.segredo`. |
 | `APP_URL` | Public address, used for OAuth callbacks, sitemap and canonical links |
-| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Real data. Each call writes its cost. |
+| `MONID_API_KEY` | Real data, billed per call from your Monid wallet. Each call writes its cost. |
+| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Only for an install that already has a DataForSEO account. `MONID_API_KEY` wins when both are set. |
 | `BILLING` | `off` makes every read free; the app shows "unlimited reads" instead of a balance. Docker uses `off` unless you set it. |
 | `CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL` | Time-limited discount on the credits of every paid read: a whole percent from 1 to 90 and its last day as `YYYY-MM-DD`. Without both there is no discount. |
 | `OPENMAPSEO_ADMINS` | Comma-separated admin emails. They see the admin screens and get bug reports. |
@@ -177,7 +180,7 @@ Open Map SEO is open source under the [AGPL-3.0](LICENSE). Both versions run the
 | | Cloud | Self-hosted |
 | --- | --- | --- |
 | Setup | Sign up and go | Docker or Node.js on your own server |
-| Map, ranking and keyword data | Included, paid per read with prepaid credits | Your own DataForSEO account, billed by DataForSEO |
+| Map, ranking and keyword data | Included, paid per read with prepaid credits | Your own Monid key, billed per call from your Monid wallet |
 | Credits and billing | Prepaid credit packs | Off with `BILLING=off` (the Docker default): every read is free in the app |
 | Sign-up, email and Google sign-in | Ready | You configure email and the Google OAuth app |
 | Scheduled runs, alerts and reports | Ready | Included in Docker, or your own cron |

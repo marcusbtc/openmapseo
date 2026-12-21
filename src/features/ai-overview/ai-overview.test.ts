@@ -111,12 +111,13 @@ describe("AI overview: reading", () => {
     assert.deepEqual(suggestSearches(["{category} in {city}", "{category} near me"], "Dentist", null), ["dentist near me"]);
   });
 
-  it("the Google request loads the async AI answer; the assistants' request forces web search", () => {
+  it("the Google request loads the async AI answer; only the ChatGPT request forces web search", () => {
     assert.deepEqual(aiRequest("google", "dentista", "BR"), {
       endpoint: "serp/google/organic/live/advanced",
       corpo: [{ keyword: "dentista", location_name: "Brazil", language_code: "pt", device: "desktop", depth: 10, load_async_ai_overview: true }],
     });
-    assert.deepEqual(aiRequest("gemini", "dentista", "PY").corpo, [{ keyword: "dentista", location_name: "Paraguay", language_code: "es", force_web_search: true }]);
+    assert.deepEqual(aiRequest("chatgpt", "dentista", "PY").corpo, [{ keyword: "dentista", location_name: "Paraguay", language_code: "es", force_web_search: true }]);
+    assert.deepEqual(aiRequest("gemini", "dentista", "PY").corpo, [{ keyword: "dentista", location_name: "Paraguay", language_code: "es" }]);
   });
 
   it("what comes back from the database is checked; the summary counts only the good rows", () => {
