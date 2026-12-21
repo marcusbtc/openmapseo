@@ -1,0 +1,46 @@
+---
+import { SAMPLE_CENTER_RANK, SAMPLE_GRID_DATA, SAMPLE_GRID_SIDE, sampleGridStats } from "@/demo/grid";
+import { Pins } from "@/features/site/pins";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import { staticMarkup } from "../lib/react";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.home");
+const center = (SAMPLE_GRID_SIDE - 1) / 2;
+const reach = (index: number) => Math.max(Math.abs(Math.floor(index / SAMPLE_GRID_SIDE) - center), Math.abs((index % SAMPLE_GRID_SIDE) - center));
+const average = (value: number) => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+
+function scope(radius: number) {
+  const side = radius * 2 + 1;
+  const pins = side * side;
+  if (radius === 0) return { radius, label: t("comparePhone"), pins, result: t("comparePhoneResult", { rank: SAMPLE_CENTER_RANK }) };
+  const stats = sampleGridStats(SAMPLE_GRID_DATA.filter((_, index) => reach(index) <= radius), side);
+  return { radius, label: t("compareGrid", { size: side }), pins, result: t("compareGridResult", { average: average(stats.average), count: stats.points, top3: stats.inTop3 }) };
+}
+
+const scopes = [0, 1, center].map(scope);
+const shown = scopes.length - 1;
+---
+
+<div class="ring compare" data-spotlight>
+  <div class="compare-card" data-tabs data-auto data-value={scopes[shown].radius}>
+    <div class="compare-tabs" role="tablist" aria-label={t("compareLabel")}>
+      {scopes.map((item, index) => (
+        <button type="button" role="tab" class="compare-tab" id={`compare-tab-${index}`} aria-controls="compare-panel" aria-selected={index === shown ? "true" : "false"} tabindex={index === shown ? 0 : -1} data-value={item.radius}>
+          <svg class="tab-timer" viewBox="0 0 20 20" aria-hidden="true"><circle class="tab-timer-track" cx="10" cy="10" r="8" /><circle class="tab-timer-fill" cx="10" cy="10" r="8" pathLength="100" /></svg>
+          <span class="compare-tab-text"><span>{item.label}</span><span>{t("comparePins", { count: item.pins })}</span></span>
+        </button>
+      ))}
+    </div>
+    <div class="compare-panel" id="compare-panel" role="tabpanel" aria-labelledby={`compare-tab-${shown}`} tabindex="0">
+      <div class="compare-map">
+        <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: t("panel.gridTitle") })} />
+      </div>
+      {scopes.map((item, index) => <p class="compare-result" data-for={item.radius} hidden={index !== shown}>{item.result}</p>)}
+    </div>
+  </div>
+</div>

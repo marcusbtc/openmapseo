@@ -8,14 +8,16 @@ export function privacyContact(): string | null {
   return v && /^[^\s@]+@[^\s@]+$/.test(v) ? v : null;
 }
 
-export function sourceCodeUrl(): string | null {
+export const PROJECT_REPO_URL = "https://github.com/marcusbtc/openmapseo";
+
+export function sourceCodeUrl(): string {
   const v = process.env.SOURCE_CODE_URL?.trim();
-  return v && /^https:\/\/\S+$/.test(v) ? v : null;
+  return v && /^https:\/\/\S+$/.test(v) ? v : publicRepoUrl();
 }
 
-export function publicRepoUrl(): string | null {
+export function publicRepoUrl(): string {
   const v = process.env.PUBLIC_REPO_URL?.trim();
-  return v && /^https:\/\/[^\s"'<>]+$/.test(v) ? v.replace(/\/+$/, "") : null;
+  return v && /^https:\/\/[^\s"'<>]+$/.test(v) ? v.replace(/\/+$/, "") : PROJECT_REPO_URL;
 }
 
 export function emailLink(address: string): string {

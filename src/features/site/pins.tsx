@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { SAMPLE_GRID_DATA, type SamplePin } from "@/demo/grid";
 
 function band(rank: SamplePin): string {
@@ -8,11 +10,23 @@ function band(rank: SamplePin): string {
   return "r3";
 }
 
+function distanceFromCenter(index: number, side: number): number {
+  const center = (side - 1) / 2;
+  return Math.max(Math.abs(Math.floor(index / side) - center), Math.abs((index % side) - center));
+}
+
 export function Pins({ grade = SAMPLE_GRID_DATA, voce, rotulo }: { grade?: readonly SamplePin[]; voce: string; rotulo: string }) {
+  const side = Math.round(Math.sqrt(grade.length));
   return (
     <div className="pins" role="img" aria-label={rotulo}>
       {grade.map((rank, index) => (
-        <span key={index} className={`pin ${band(rank)}`} aria-hidden="true">
+        <span
+          key={index}
+          className={`pin ${band(rank)}`}
+          data-ring={distanceFromCenter(index, side)}
+          style={{ "--pin-ring": distanceFromCenter(index, side), "--pin-order": index % 3 } as CSSProperties}
+          aria-hidden="true"
+        >
           {rank === "voce" ? voce : rank === null ? "–" : rank}
         </span>
       ))}
