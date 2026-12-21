@@ -65,7 +65,8 @@ describe("legal pages", () => {
       assert.match(terms.body, /Meridian AI Labs, LLC/);
       assert.match(terms.body, /2810 North Church Street STE 91728, Wilmington, DE 19802/);
       assert.match(terms.body, /Delaware/);
-      for (const name of ["Google", "Stripe", "Anthropic", "WhatsApp"]) assert.match(privacy.body, new RegExp(name));
+      for (const name of ["Google", "Stripe", "Anthropic"]) assert.match(privacy.body, new RegExp(name));
+      assert.doesNotMatch(privacy.body, /WhatsApp/);
       assert.doesNotMatch(privacy.body, /DataForSEO/);
       assert.match(terms.body, /\{fee\}/);
       assert.match(terms.fee, /\{percent\}%/);
