@@ -315,7 +315,7 @@ describe("a discount on the credits of every read", () => {
       await db.creditBalance.update({ where: { accountId }, data: { balance: 100 } });
       const failed = await researchKeywords(accountId, request);
       assert.equal(failed.tipo, "falha");
-      const rows = await db.creditMovement.findMany({ where: { accountId, reference: { startsWith: "keywords:" } }, orderBy: { createdAt: "asc" } });
+      const rows = await db.creditMovement.findMany({ where: { accountId, reference: { contains: "keywords:" } }, orderBy: { createdAt: "asc" } });
       assert.deepEqual(rows.map((row) => [row.type, row.credits, row.item]), [["gasto", -price, "palavrasLocal"], ["reembolso", price, "palavrasLocal"]]);
       assert.equal((await db.creditBalance.findUnique({ where: { accountId } }))?.balance, 100);
       await researchKeywords(accountId, request);
@@ -326,7 +326,7 @@ describe("a discount on the credits of every read", () => {
         if (value === undefined) delete process.env[name];
         else process.env[name] = value;
       }
-      await db.creditMovement.deleteMany({ where: { accountId, reference: { startsWith: "keywords:" } } });
+      await db.creditMovement.deleteMany({ where: { accountId, reference: { contains: "keywords:" } } });
       await db.creditBalance.update({ where: { accountId }, data: { balance: original } });
     }
   });
