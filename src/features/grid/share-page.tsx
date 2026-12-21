@@ -4,7 +4,7 @@ import { BrandMark } from "@/features/reports/brand-mark";
 import { textColor, type ClientBrand } from "@/features/reports/brand-base";
 import { contrast } from "@/ui/accessible-color";
 
-import type { PointView, VistaGrade } from "./grid-screen";
+import type { PointView, VistaGrade } from "./grid-view";
 import { BusinessPin } from "./business-pin";
 import { RANK_BAND_ATTR, type RankBand } from "./model";
 import { fillText, shareDateLine, shareReading, shareView, type ShareTexts, type ShareView } from "./share-model";

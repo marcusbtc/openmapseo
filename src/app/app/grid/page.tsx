@@ -11,7 +11,9 @@ import { RunGrid, type LevelOption, type RunGridProps, type RunTexts, type Spaci
 import { GridBusiness } from "@/features/grid/business";
 import { GridPlan } from "@/features/grid/grid-plan";
 import { PLAN_TEXT_KEYS, type PlanTexts } from "@/features/grid/plan";
-import { GRID_TEXTS_EN, GridEmpty, GridScreen, readingView, type GridTexts } from "@/features/grid/grid-screen";
+import { GridEmpty, GridScreen } from "@/features/grid/grid-screen";
+import { GRID_TEXTS_EN, type GridTexts } from "@/features/grid/grid-texts";
+import { readingView } from "@/features/grid/grid-view";
 import { previewPlace, readGridState } from "@/features/grid/store";
 import { CENTER_REACH_KM } from "@/features/grid/grid-center";
 import { gridLinks, ownerPdfPath } from "@/features/grid/share-links";
