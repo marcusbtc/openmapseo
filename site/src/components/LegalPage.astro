@@ -1,0 +1,29 @@
+---
+import { legalText, type LegalPage } from "@/features/site/articles";
+import { renderProse } from "@/features/site/prose";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import "../styles/article.css";
+
+import Site from "../layouts/Site.astro";
+import Prose from "./Prose.astro";
+
+type Props = { page: LegalPage; locale: Locale };
+
+const { page, locale } = Astro.props;
+const hub = translator(locale, "site.docsHub");
+const text = legalText(page, locale);
+const rendered = renderProse(text.body, { copy: hub("copy"), copied: hub("copied") });
+---
+
+<Site locale={locale} route={`/${page}`} title={text.title} description={text.lede}>
+  <header class="band band-first article-head">
+    <h1>{text.title}</h1>
+    <p class="article-lede">{text.lede}</p>
+    <p class="article-meta">{text.updated}</p>
+  </header>
+  <div class="band article-text">
+    <Prose rendered={rendered} />
+  </div>
+</Site>

@@ -12,7 +12,8 @@ import * as rotaSitemap from "@/app/sitemap";
 import { LOCALES } from "@/platform/i18n/locale";
 
 import { ogTitleFor } from "./og-title";
-import { PUBLIC_COSTS, DOCS, POSTS, POST_UPDATED_AT, canonico, ogImagePath, pageOpenGraph, publicCredits, organization, publicOrigin, publicRoutes } from "./public";
+import { PUBLIC_COSTS, canonico, ogImagePath, pageOpenGraph, publicCredits, organization, publicOrigin, publicRoutes } from "./public";
+import { DOCS, POSTS, POST_UPDATED_AT } from "./slugs";
 
 const FORBIDDEN = /trustpilot|whatsmeow|US\$\s*9\b|US\$\s*49\b|\d+%/;
 

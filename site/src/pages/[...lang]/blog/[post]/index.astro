@@ -1,0 +1,35 @@
+---
+import { postJsonLd, postText, postUpdated } from "@/features/site/articles";
+import { localizedPath, prefixLocale } from "@/features/site/locale-route";
+import { renderProse } from "@/features/site/prose";
+import { POSTS, ePost } from "@/features/site/slugs";
+import { translator } from "@/platform/i18n/translator";
+
+import "../../../../styles/article.css";
+
+import ClosingCall from "../../../../components/ClosingCall.astro";
+import Prose from "../../../../components/Prose.astro";
+import Site from "../../../../layouts/Site.astro";
+
+const locale = prefixLocale(Astro.params.lang);
+const slug = Astro.params.post ?? "";
+if (!locale || !ePost(slug)) return new Response(null, { status: 404 });
+const blog = translator(locale, "blog");
+const hub = translator(locale, "site.docsHub");
+const post = postText(slug, locale);
+const rendered = renderProse(post.body, { copy: hub("copy"), copied: hub("copied") });
+---
+
+<Site locale={locale} route={`/blog/${slug}`} title={post.title} description={post.lede} type="article">
+  <header class="band band-first article-head">
+    <script type="application/ld+json" set:html={JSON.stringify(postJsonLd(slug, locale))} />
+    <a class="article-kicker" href={localizedPath("/blog", locale)}>{blog("title", { count: POSTS.length })}</a>
+    <h1>{post.title}</h1>
+    <p class="article-lede">{post.lede}</p>
+    <p class="article-meta">{postUpdated(slug, locale)}</p>
+  </header>
+  <div class="band article-text">
+    <Prose rendered={rendered} />
+  </div>
+  <ClosingCall locale={locale} />
+</Site>

@@ -24,4 +24,5 @@ jobs:
       - run: npm run lint
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
       - run: npm test
+      - run: npm run site:build
       - run: npx next build
