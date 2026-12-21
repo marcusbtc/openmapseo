@@ -1,12 +1,12 @@
 {
   "name": "openmapseo",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "See where your Google Business Profile stands, and what a read costs before you spend a credit.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
-    "node": ">=22.24.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",

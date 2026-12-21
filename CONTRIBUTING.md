@@ -4,7 +4,7 @@ Thanks for helping. This file covers how to run the project, what a good pull re
 
 ## Setup
 
-Requires Node.js 22.24.0 or newer.
+Requires Node.js 22.23.4 or newer.
 
 ```bash
 npm install
@@ -38,6 +38,8 @@ A good pull request:
 - keeps user-facing text in `messages/en.json`, `messages/pt-BR.json` and `messages/es.json`, with the same keys in all three;
 - touches credit balances, the ledger or Stripe events only with a test that covers concurrent writes (the ledger decisions are in `src/features/gbp/ledger.ts`);
 - does not add a dependency without a reason in the description.
+
+Name the branch `type/short-name` and the pull request `type(scope): summary`, such as `fix/cron-throughput` and `fix(cron): run a few jobs at a time`. The types are `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci` and `chore`. Put `!` before the colon when a self-hoster or an API client has to change something on upgrade. Maintainers add the labels.
 
 Code has no comments: `npm run lint` rejects them, except tool directives and license notices. Commit messages, PR titles and PR descriptions are in English.
 
