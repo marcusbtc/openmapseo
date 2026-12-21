@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { CheckNowButton } from "./controls";
-import type { ProtectionOverview, ProtectionSummary } from "./service";
+import type { ProtectionOverview, ProtectionSummary } from "./overview";
 import { dateText, reasonText, type Translate } from "./values";
 
 function statusTag(t: Translate, p: ProtectionSummary) {

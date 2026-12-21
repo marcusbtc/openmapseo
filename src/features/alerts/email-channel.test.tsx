@@ -7,7 +7,7 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import pt from "../../../messages/pt-BR.json";
 
-import { formPreferences } from "./rules";
+import { formPreferences } from "./preferences";
 import { EmailChannel, type EmailChannelTexts } from "./email-channel";
 
 function texts(catalog: typeof en): EmailChannelTexts {

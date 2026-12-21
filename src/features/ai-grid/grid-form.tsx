@@ -33,6 +33,31 @@ function newKey(): string {
   return `g${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
+function GridSchedule({ schedule, cost, pending, ready, onRepeat }: { schedule: GridFormProps["schedule"]; cost: number; pending: boolean; ready: boolean; onRepeat: (on: boolean) => void }) {
+  const t = useTranslations("app.aiGrid");
+  return (
+    <>
+      {schedule.exists ? (
+        <div className="oml-row">
+          <button type="button" className="oml-btn3 oml-sm" disabled={pending || !ready} onClick={() => onRepeat(true)} data-ai="grid-schedule">
+            {t("scheduleAdd", { credits: cost })}
+          </button>
+          {schedule.gridPrompt ? (
+            <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={() => onRepeat(false)}>
+              {t("scheduleRemove")}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <p className="oml-hint">
+          {t("scheduleNone")} <Link href="/app/ai-overview">{t("scheduleLink")}</Link>
+        </p>
+      )}
+      {schedule.gridPrompt ? <p className="oml-s">{t("scheduleCurrent", { prompt: schedule.gridPrompt })}</p> : null}
+    </>
+  );
+}
+
 export function AiGridForm(props: GridFormProps) {
   const t = useTranslations("app.aiGrid");
   const ta = useTranslations("app.aiOverview");
@@ -167,23 +192,7 @@ export function AiGridForm(props: GridFormProps) {
           </p>
         </div>
         {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
-        {props.schedule.exists ? (
-          <div className="oml-row">
-            <button type="button" className="oml-btn3 oml-sm" disabled={pending || clean.length < 3 || !engines.length} onClick={() => repeat(true)} data-ai="grid-schedule">
-              {t("scheduleAdd", { credits: cost })}
-            </button>
-            {props.schedule.gridPrompt ? (
-              <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={() => repeat(false)}>
-                {t("scheduleRemove")}
-              </button>
-            ) : null}
-          </div>
-        ) : (
-          <p className="oml-hint">
-            {t("scheduleNone")} <Link href="/app/ai-overview">{t("scheduleLink")}</Link>
-          </p>
-        )}
-        {props.schedule.gridPrompt ? <p className="oml-s">{t("scheduleCurrent", { prompt: props.schedule.gridPrompt })}</p> : null}
+        <GridSchedule schedule={props.schedule} cost={cost} pending={pending} ready={clean.length >= 3 && engines.length > 0} onRepeat={repeat} />
         {notice ? (
           <p className={notice.ok ? "oml-p oml-ok" : "oml-p oml-bad cx-report-error"} role="status">
             {notice.text} {notice.balance ? <Link href={PURCHASE_PATH}>{ta("topUp")}</Link> : null}

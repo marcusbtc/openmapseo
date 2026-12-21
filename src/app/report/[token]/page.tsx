@@ -5,7 +5,9 @@ import type { CSSProperties, ReactNode } from "react";
 import { contrast } from "@/ui/accessible-color";
 import { top3Percent } from "@/features/grid/model";
 import { textColor } from "@/features/reports/brand-base";
-import { shortDate, monthName, nextPeriod, sections, type ReportData, type ReportLanguage, type Section, type Translate } from "@/features/reports/monthly";
+import { shortDate, monthName, nextPeriod, type ReportLanguage } from "@/features/reports/report-period";
+import { sections, type Section, type Translate } from "@/features/reports/report-sections";
+import type { ReportData } from "@/features/reports/report-data";
 import { markOpened } from "@/features/reports/monthly-store";
 import { reportTranslator } from "@/features/reports/copy";
 

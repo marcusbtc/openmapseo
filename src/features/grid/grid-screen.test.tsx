@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { GridScreen, vistaGrade } from "./grid-screen";
+import { GridScreen } from "./grid-screen";
+import { vistaGrade } from "./grid-view";
 
 function htmlDa(input: { rawSize?: string; rawKeyword?: string | string[] } = {}) {
   return renderToStaticMarkup(<GridScreen vista={vistaGrade(input)} />);
@@ -47,7 +48,7 @@ test("an invalid size goes back to 7×7 and the URL keyword stays in the links",
 
 test("a grid read on Maps has no sample badge, with the date and the other businesses in the table", async () => {
   const { gridPoints, gridSize } = await import("@/features/grid/model");
-  const { readingView } = await import("./grid-screen");
+  const { readingView } = await import("./grid-view");
   const size = gridSize(3)!;
   const points = gridPoints({ latitude: -25.5, longitude: -54.6 }, size).map((p, i) => ({ ...p, rank: i === 0 ? null : 4 }));
   const vista = readingView({
@@ -77,7 +78,7 @@ test("a grid read on Maps has no sample badge, with the date and the other busin
 
 test("an ultra grid keeps the first ten businesses and folds the rest, with ranks past 20 on the pins", async () => {
   const { gridPoints, gridSize } = await import("@/features/grid/model");
-  const { readingView } = await import("./grid-screen");
+  const { readingView } = await import("./grid-view");
   const size = gridSize(3)!;
   const points = gridPoints({ latitude: -25.5, longitude: -54.6 }, size).map((p, i) => ({ ...p, rank: i === 0 ? null : i === 1 ? 45 : 2 }));
   const vista = readingView({

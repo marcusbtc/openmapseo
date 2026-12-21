@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { checkAlertsNow, testAlertsNow } from "@/features/alerts/run-now";
-import { REPORT_LANGUAGES } from "@/features/reports/monthly";
+import { REPORT_LANGUAGES } from "@/features/reports/report-period";
 import { listAccountReports } from "@/features/reports/monthly-store";
 import { buildAllReports, readReportSchedule, saveReportSchedule, sendReportNow, type SavedSchedule } from "@/features/reports/schedule-store";
 import { publicUrl } from "@/platform/config";

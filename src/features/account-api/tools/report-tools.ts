@@ -2,10 +2,10 @@ import "server-only";
 
 import { z } from "zod";
 
-import { readPreferences } from "@/features/alerts/rules";
+import { readPreferences } from "@/features/alerts/preferences";
 import { alertsSummary, listAlerts, markRead, readAccountPreferences, saveAccountPreferences } from "@/features/alerts/service";
 import { readKeyword } from "@/features/grid/model";
-import { REPORT_LANGUAGES } from "@/features/reports/monthly";
+import { REPORT_LANGUAGES } from "@/features/reports/report-period";
 import { PASSWORD_MAX, PASSWORD_MIN, readPassword } from "@/features/reports/lock";
 import { buildRequestedReport, listAccountReports, reportLinks, reportSummary, setReportPassword, type ReportSummary } from "@/features/reports/monthly-store";
 import type { FrequencyChoice, TrackingKind } from "@/features/tracking/model";
