@@ -84,10 +84,10 @@ const classNames = (selector: string) => [...selector.replace(/\[[^\]]*\]/g, "")
 const wholeWord = (name: string) => new RegExp(`(?<![\\w-])${name.replace(/[-]/g, "\\-")}(?![\\w-])`);
 
 const templateFamilies: Record<string, { prefix: string; file: string }> = {
-  "ins-stage--0": { prefix: "ins-stage--${", file: "src/features/insights/profile-insights.tsx" },
-  "ins-stage--1": { prefix: "ins-stage--${", file: "src/features/insights/profile-insights.tsx" },
-  "ins-stage--2": { prefix: "ins-stage--${", file: "src/features/insights/profile-insights.tsx" },
-  "ins-stage--meta": { prefix: "ins-stage--${", file: "src/features/insights/profile-insights.tsx" },
+  "ins-stage--0": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
+  "ins-stage--1": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
+  "ins-stage--2": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
+  "ins-stage--meta": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
   "oml-r1": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
   "oml-r2": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
   "oml-r3": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
