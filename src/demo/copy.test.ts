@@ -6,6 +6,8 @@ import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 import pt from "../../messages/pt-BR.json";
 
+import { readHomeSource } from "@/features/site/home-source";
+
 function leaves(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (value && typeof value === "object") return Object.values(value).flatMap(leaves);
@@ -29,7 +31,7 @@ describe("copy", () => {
   });
 
   it("names one sample business on the home page and in the demo", () => {
-    const landing = readFileSync(new URL("../features/site/landing.tsx", import.meta.url), "utf8");
+    const landing = readHomeSource();
     assert.match(landing, /Padaria do Largo/);
     assert.doesNotMatch(landing, /Pet Shop/);
     for (const catalogo of [en, es, pt]) {

@@ -20,7 +20,7 @@ const INDIRECT: Record<string, RegExp | null> = {
   "scripts/backup.mjs": null,
   "scripts/db.mjs": null,
   "scripts/setup.mjs": null,
-  "scripts/site-baseline.mjs": null,
+  "scripts/site-baseline/browser.mjs": null,
   "scripts/start.mjs": null,
   "scripts/test.mjs": null,
 };

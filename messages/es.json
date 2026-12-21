@@ -306,7 +306,7 @@
       "blog": "Blog",
       "pricing": "Precios",
       "demo": "Demo",
-      "reviewGoal": "Calculadora de meta de reseñas",
+      "reviewGoal": "Calculadora de reseñas de Google",
       "agents": "Conecta tu agente",
       "automation": "Zapier, Make y n8n",
       "github": "GitHub"
@@ -337,7 +337,7 @@
         "name": "Reseñas"
       },
       "grid": {
-        "title": "Tu posición en cada punto del mapa",
+        "title": "Mira tu posición en Google Maps en cada punto del mapa",
         "lede": "Elige una palabra clave y una cuadrícula de 3×3 a 15×15, con puntos a 0,5, 1, 2 o 5 km entre sí. La app busca en Google Maps desde cada punto y muestra tu posición en cada uno.",
         "benefit": "Los puntos tienen el color de la posición: 1 a 3, 4 a 10, 11 a 20 y fuera de los 20 primeros. El resumen trae ARP, ATRP y cuota de voz local. Una lista muestra los negocios encontrados en los puntos, ordenados por media cercana, para que veas quién queda delante de ti.",
         "name": "Cuadrícula de posición",
@@ -369,7 +369,7 @@
       },
       "health": {
         "name": "Salud del perfil",
-        "title": "Mira lo que todavía le falta al perfil",
+        "title": "Audita tu Perfil de Empresa de Google y mira qué falta",
         "lede": "La lectura revisa el perfil en Google y le pone una nota de 0 a 100, en 11 elementos como categoría, horario, fotos y servicios",
         "benefit": "Cada elemento que falta muestra los puntos que frena, y sabes qué corregir primero. Una lista manual cubre lo que la app no puede leer.",
         "note": "Puedes programar una lectura cada semana o cada mes. En la pantalla del perfil también cambias en Google el nombre, el teléfono, el sitio, las categorías, la descripción, la dirección, las zonas de servicio y los atributos, después de ver cada cambio. Un nombre o una dirección nuevos pueden hacer que Google pida verificar el negocio otra vez. La pantalla de auditoría del sitio también rastrea hasta 200 páginas del sitio del negocio en busca de problemas de SEO local."
@@ -556,7 +556,7 @@
     "home": {
       "titleLead": "Tu posición en Maps cambia cada pocas calles,",
       "titleAccent": "míralo todo",
-      "lede": "Mira tu posición en Google Maps calle por calle, responde reseñas y programa publicaciones en todos los perfiles que conectes. Hazlo en la app o pídeselo a tu agente de IA. Tú decides qué va a Google.",
+      "lede": "Software de SEO local de código abierto: mira tu posición en Google Maps calle por calle, responde reseñas y programa publicaciones en todos los perfiles que conectes. Hazlo en la app o pídeselo a tu agente de IA. Tú decides qué va a Google.",
       "cta": "Empieza con un perfil",
       "seeDemo": "Ver la demo",
       "panel": {
@@ -964,40 +964,279 @@
     "tools": {
       "reviewGoal": {
         "kicker": "Herramienta gratis",
-        "title": "Calculadora de meta de reseñas",
+        "title": "Calculadora de reseñas de Google",
         "lede": "Escribe la calificación en Google, el número de reseñas y la calificación que quieres. La calculadora muestra cuántas reseñas de cinco estrellas faltan para llegar.",
         "calculatorLabel": "Calculadora",
         "howTitle": "Cómo funciona el cálculo",
         "howBody": "El promedio después de n reseñas nuevas de cinco estrellas es (calificación × reseñas + 5 × n) ÷ (reseñas + n). La calculadora encuentra el menor n que llega al objetivo. Cuantas más reseñas tiene el perfil, más reseñas nuevas exige cada décima de estrella.",
-        "tipsBody": "Pide a cada cliente satisfecho, responde todas las reseñas y simplifica el pedido: una tarjeta con QR en el mostrador o un enlace después de la visita funciona mejor que una campaña al año.",
+        "tipsBody": "Pide a todos los clientes, y no solo a los que crees que están contentos: Google no permite elegir quién recibe el pedido ni ofrecer algo a cambio. Usa el enlace o el código QR de tu perfil y responde las reseñas que recibas.",
         "appNote": "Dentro de Open Map SEO la calculadora también compara el perfil con sus tres principales competidores en Maps.",
-        "appLink": "Ver las herramientas de reseñas"
+        "appLink": "Ver las herramientas de reseñas",
+        "tipsTitle": "Pide reseñas como Google lo permite",
+        "recoverTitle": "Cuánto cuesta una mala reseña",
+        "recoverBody": "Cuanto más alto es el promedio, más reseñas de cinco estrellas hacen falta para anular una sola de una estrella y volver a donde estabas.",
+        "recoverRating": "Promedio antes",
+        "recoverCount": "Reseñas de cinco estrellas para anular una de una estrella",
+        "googleTitle": "Cuándo muestra Google la calificación nueva",
+        "googleBody": "Google calcula la calificación como el promedio de las reseñas publicadas, y puede tardar hasta dos semanas en mostrar el cambio después de una reseña nueva."
       }
     },
     "announce": {
       "label": "Aviso",
       "open": "Código abierto bajo AGPL-3.0",
       "openLink": "Ver el código"
+    },
+    "search": {
+      "home": {
+        "title": "Software de SEO local para Google My Business",
+        "description": "Mira tu posición en Google Maps calle por calle, responde reseñas y programa publicaciones en todos los perfiles. Código abierto, en la app o con tu agente de IA."
+      },
+      "features": {
+        "title": "Herramientas de SEO local para Google Maps",
+        "description": "Cuadrícula de posición, auditoría del perfil, reseñas, publicaciones, citas, competidores e informes. Cada herramienta tiene una página que muestra cómo funciona."
+      },
+      "pricing": {
+        "title": "Precios: plan mensual o pago por uso",
+        "description": "Compara los planes mensuales con el pago por uso y mira cuánto cuesta cada lectura antes de empezar. Los créditos no vencen y cancelas cuando quieras."
+      },
+      "docs": {
+        "title": "Documentación: app, API, MCP y servidor propio",
+        "description": "Crea la cuenta, empareja la extensión de Chrome, conecta un agente de IA por MCP, automatiza con webhooks o corre Open Map SEO en tu propio servidor."
+      },
+      "blog": {
+        "title": "Guías del Perfil de Empresa de Google",
+        "description": "Guías paso a paso para subir en Google Maps, auditar el perfil, elegir la categoría, completar cada campo y responder reseñas, según la ayuda de Google."
+      },
+      "privacy": {
+        "title": "Política de privacidad",
+        "description": "Qué guarda Open Map SEO sobre tu cuenta y tu Perfil de Empresa de Google, por qué lo guarda, quién lo recibe y cómo pedir que se borre."
+      },
+      "terms": {
+        "title": "Términos del servicio",
+        "description": "Las reglas para usar Open Map SEO: tu cuenta, los pagos y reembolsos, qué puedes hacer con los datos y de qué responde cada parte."
+      },
+      "featuresPage": {
+        "pre-analysis": {
+          "title": "Análisis de un perfil de Google en PDF",
+          "description": "Escribe un Place ID y recibe una lectura rápida o completa de cualquier perfil de Google en PDF, para llevar a la reunión con un cliente nuevo."
+        },
+        "leads": {
+          "title": "Encuentra leads de negocios en Google Maps",
+          "description": "Busca negocios en Google Maps por nicho y ciudad, hasta 200 por búsqueda, mira cuáles necesitan ayuda y descarga la lista en CSV."
+        },
+        "categories": {
+          "title": "Categorías en Google Maps: mira quién lidera",
+          "description": "Mira qué categoría de Google lidera alrededor de tu negocio para una palabra clave y cuál de ellas todavía le falta a tu perfil."
+        },
+        "reviews": {
+          "title": "Borradores con IA para responder reseñas",
+          "description": "Trae las reseñas de un perfil de Google, filtra la lista y pide un borrador con IA. Apruebas o rechazas cada respuesta antes de que vaya a Google."
+        },
+        "grid": {
+          "title": "Ver tu posición en Google Maps punto a punto",
+          "description": "Revisa la posición de tu negocio en Google Maps en cada punto de una cuadrícula de 3×3 a 15×15 y mira qué competidores aparecen antes que tú."
+        },
+        "keywords": {
+          "title": "Investigación de palabras clave por ciudad",
+          "description": "Escribe un servicio y mira el volumen mensual de búsquedas, la tendencia de 12 meses y la competencia en anuncios de cada frase en tu ciudad."
+        },
+        "extension": {
+          "title": "Extensión de Chrome para SEO en Google Maps",
+          "description": "Abre un negocio en Google Maps y lee su perfil desde la extensión de Chrome. La emparejas con tu cuenta usando un código de la app."
+        },
+        "credits": {
+          "title": "Créditos: mira el costo antes de cada lectura",
+          "description": "Cómo funcionan los créditos en Open Map SEO: cómpralos con un plan mensual o por uso y mira el costo en el botón antes de cada lectura."
+        },
+        "mcp": {
+          "title": "Servidor MCP y API para Google My Business",
+          "description": "Conecta Claude, ChatGPT, Cursor u otro cliente MCP a tus perfiles de Google, o llama a las mismas acciones con una API REST."
+        },
+        "health": {
+          "title": "Auditoría del Perfil de Empresa de Google",
+          "description": "Audita tu perfil en Google en 11 elementos, recibe una nota de 0 a 100 y mira qué campo que falta conviene corregir primero."
+        },
+        "competitors": {
+          "title": "Análisis de competidores en Google Maps",
+          "description": "Mira los 10 primeros lugares que Google Maps muestra para tu categoría en tu ciudad, dónde apareces y cómo se comparan los perfiles."
+        },
+        "citations": {
+          "title": "Citas locales: revisa nombre y dirección",
+          "description": "Revisa el nombre, la dirección y el teléfono de tu negocio en hasta 22 directorios y mira qué fichas coinciden con Google y cuáles hay que corregir."
+        },
+        "reports": {
+          "title": "Informe de SEO local con tu marca",
+          "description": "Envía a cada cliente un informe mensual de SEO local con tu marca, en enlace y PDF: posiciones en Maps, reseñas, salud del perfil y métricas."
+        },
+        "alerts": {
+          "title": "Alertas del Perfil de Empresa de Google",
+          "description": "Recibe una alerta cuando el perfil tiene una mala reseña, alguien edita la ficha, baja en el mapa o Google lo suspende. En la app, Slack o Discord."
+        },
+        "campaigns": {
+          "title": "Seguimiento de posiciones en Maps programado",
+          "description": "Sigue la posición en Google Maps de las palabras clave de un negocio cada semana, cada dos semanas o cada mes, siempre con la misma cuadrícula."
+        },
+        "profile-protection": {
+          "title": "Vigila los cambios en tu perfil de Google",
+          "description": "Cada hora la app compara el perfil con la versión que aprobaste y muestra si el cambio vino de una sugerencia de Google o de una edición."
+        },
+        "review-inbox": {
+          "title": "Gestión de reseñas de Google en una lista",
+          "description": "Lee y responde las reseñas de Google de todos los perfiles que administras en una lista. Pide borradores con IA, edítalos y aprueba antes de publicar."
+        },
+        "posts": {
+          "title": "Programar publicaciones en Google My Business",
+          "description": "Escribe publicaciones para tu perfil de Google con IA a partir de los datos del negocio, planea un mes y publica cada una el día que elijas."
+        },
+        "ai-visibility": {
+          "title": "Mira si la IA recomienda tu negocio",
+          "description": "Revisa si las respuestas de IA de Google, ChatGPT, Gemini, Claude y Perplexity nombran tu negocio, en qué posición y a quién nombran en tu lugar."
+        }
+      },
+      "docsPage": {
+        "getting-started": {
+          "title": "Primeros pasos en Open Map SEO",
+          "description": "Entra con tu cuenta de Google, elige un plan o paga por uso, conecta un Perfil de Empresa de Google y corre la primera lectura."
+        },
+        "extension": {
+          "title": "Instala y empareja la extensión de Chrome",
+          "description": "Cómo cargar la extensión de Open Map SEO en Chrome a mano, emparejarla con un código de tu cuenta y revisar el saldo en su ventana."
+        },
+        "mcp": {
+          "title": "Servidor MCP para perfiles de Google: conexión",
+          "description": "Conecta un cliente MCP a tu cuenta de Open Map SEO entrando con Google o con una clave, y mira las acciones que cada permiso habilita."
+        },
+        "agent-setup": {
+          "title": "Configura un agente de IA para SEO local",
+          "description": "Copia el comando o el bloque JSON de la pantalla Conexiones y apunta Claude Code, Cursor u otro agente a tu cuenta de Open Map SEO."
+        },
+        "automation": {
+          "title": "Automatiza con Zapier, Make y n8n",
+          "description": "Envía eventos de Open Map SEO a Zapier, Make o n8n por webhook y llama a la API de vuelta con el paso HTTP que cada herramienta ya tiene."
+        },
+        "self-host": {
+          "title": "SEO local de código abierto en tu servidor",
+          "description": "Corre Open Map SEO en tu propio servidor con Docker, tu base de datos y tus claves. Los pasos, las variables y cómo actualizar."
+        },
+        "looker-studio": {
+          "title": "SEO local en Looker Studio y Google Sheets",
+          "description": "Lleva cuadrículas de posición, reseñas, insights y salud del perfil a Google Sheets o Looker Studio con un enlace de solo lectura."
+        }
+      },
+      "blogPage": {
+        "rank-higher-on-google-maps": {
+          "title": "Cómo subir tu negocio en Google Maps",
+          "description": "Qué dice Google que decide la posición local, qué puedes cambiar en tu perfil esta semana y cómo medir tu posición por la ciudad."
+        },
+        "check-google-maps-ranking": {
+          "title": "Cómo ver tu posición en Google Maps gratis",
+          "description": "Cómo revisar a mano en qué lugar aparece tu negocio en Google Maps, por qué la posición cambia de un lugar a otro y cómo leer los números."
+        },
+        "profile-audit-checklist": {
+          "title": "Auditoría del Perfil de Empresa: checklist",
+          "description": "18 puntos para revisar a mano en tu perfil de Google: propiedad, nombre, categoría, horario, fotos y reseñas, con qué corregir en cada uno."
+        },
+        "complete-your-profile": {
+          "title": "Cómo optimizar tu perfil de Google",
+          "description": "Qué escribir en el nombre, la categoría, el horario, la descripción, los servicios y las fotos de tu perfil de Google, y qué no permite Google."
+        },
+        "pick-a-category": {
+          "title": "Categorías de Google My Business: cuál usar",
+          "description": "Cómo elegir la categoría principal, cuándo agregar otras, cómo compararla con los negocios de cerca y cómo cambiarla sin sorpresas."
+        },
+        "approve-the-reply": {
+          "title": "Cómo responder reseñas de Google: ejemplos",
+          "description": "Ejemplos de respuesta para reseñas positivas, negativas e injustas en Google, qué no escribir nunca en público y cuánto tarda en aparecer."
+        }
+      },
+      "toolsPage": {
+        "review-goal": {
+          "title": "Calculadora de reseñas de Google",
+          "description": "Calculadora gratis: escribe tu calificación y el número de reseñas en Google y mira cuántas de cinco estrellas faltan para la que quieres."
+        }
+      }
+    },
+    "featureFaq": {
+      "grid": {
+        "q1": "¿Cómo veo la posición de mi negocio en Google Maps?",
+        "q2": "¿Por qué cambia la posición de una calle a otra?",
+        "q3": "¿Qué significan ARP, ATRP y cuota de voz local?",
+        "a1": "Una búsqueda en tu celular muestra una sola posición, la del lugar donde estás. La cuadrícula repite la misma palabra clave en cada punto alrededor del negocio y muestra la posición en cada uno.",
+        "a2": "Google dice que los resultados locales dependen sobre todo de la relevancia, la distancia y la popularidad. La distancia cambia con el lugar de la búsqueda, así que un negocio puede liderar cerca de su puerta y quedar atrás al otro lado de la ciudad.",
+        "a3": "ARP es la posición media en los puntos donde aparece el negocio. ATRP es la media de todos los puntos, y un punto donde no aparece cuenta como una posición después de la última leída. La cuota de voz local es la parte de los puntos donde el negocio está entre los 3 primeros."
+      },
+      "health": {
+        "q1": "¿Qué revisa una auditoría del Perfil de Empresa?",
+        "q2": "¿Puedo auditar un perfil que no es mío?",
+        "q3": "¿Una nota de 100 me pone primero en Google?",
+        "a1": "La lectura cubre 11 elementos: si el perfil fue reclamado, categoría principal, descripción, teléfono, sitio web, horario, dirección, foto de portada, cantidad de fotos, servicios y atributos.",
+        "a2": "Sí, con el preanálisis. Escribes el Place ID de cualquier perfil de Google y recibes una lectura rápida o completa en PDF.",
+        "a3": "No. La nota dice que el perfil está completo. Google también mira a qué distancia está la persona y qué tan conocido es el negocio, y dice que no hay forma de pedir ni pagar una mejor posición local."
+      },
+      "citations": {
+        "q1": "¿Qué es una cita local?",
+        "q2": "¿Qué hago cuando una ficha muestra un teléfono viejo?",
+        "q3": "¿Qué países tienen directorios?",
+        "a1": "Es una mención del nombre, la dirección y el teléfono de tu negocio en otro sitio, como un directorio o una app de mapas.",
+        "a2": "Corrígelo en el sitio del propio directorio. La revisión marca la ficha como divergente, y el seguimiento guarda los datos correctos y el enlace al lado.",
+        "a3": "Brasil, México, Argentina, Chile, Colombia, Uruguay, Paraguay, España, Portugal y Estados Unidos. La lista cambia con el país del negocio."
+      },
+      "review-inbox": {
+        "q1": "¿Puedo responder reseñas de muchos negocios a la vez?",
+        "q2": "¿La IA publica una respuesta por su cuenta?",
+        "q3": "¿Puedo borrar una mala reseña?",
+        "a1": "Sí. Cuando conectas la cuenta de Google que administra los perfiles, las reseñas llegan a una sola lista. Puedes pedir borradores para varias juntas y aprobar muchas a la vez.",
+        "a2": "No. La IA escribe un borrador. Una persona lo lee, lo edita si hace falta y lo aprueba antes de que vaya a Google.",
+        "a3": "No, y ninguna herramienta puede hacerlo por ti. Puedes denunciar una reseña que rompe las reglas de Google, y Google decide. En las demás, una respuesta tranquila y útil es lo que lee el próximo cliente."
+      },
+      "reports": {
+        "q1": "¿Qué lleva un informe de SEO local?",
+        "q2": "¿Mi cliente necesita una cuenta para abrirlo?",
+        "q3": "¿Puedo usar los datos en Looker Studio?",
+        "a1": "Las posiciones en Maps, las reseñas, la salud del perfil y los números de Google que ya leíste en la app: vistas, llamadas, clics al sitio y solicitudes de cómo llegar. Una parte sin lectura lo dice.",
+        "a2": "No. El cliente abre el enlace sin iniciar sesión, o le envías el PDF.",
+        "a3": "Sí. Un enlace de feed de solo lectura lleva cuadrículas, reseñas, insights y salud a Google Sheets, y Looker Studio lee la hoja."
+      }
+    },
+    "reading": {
+      "title": "Sigue leyendo",
+      "guide": "Guía",
+      "tool": "Herramienta gratis"
     }
   },
   "blog": {
     "title": "{count} guías para el perfil",
-    "lede": "Guías cortas sobre lo que tú mismo puedes ajustar en tu perfil de Google",
+    "lede": "Guías basadas en la ayuda de Google y en lo que lee la app: cómo subir en el mapa, ver la posición, auditar el perfil, completarlo, elegir la categoría y responder reseñas",
     "posts": {
+      "rank-higher-on-google-maps": {
+        "title": "Cómo subir tu negocio en Google Maps",
+        "lede": "Qué dice Google que tiene en cuenta, cómo medir dónde estás y qué cambiar primero",
+        "body": "Para subir tu negocio en Google Maps, mantén el perfil completo y correcto, elige la categoría que coincide con lo que la gente busca y sigue recibiendo reseñas reales. Nadie puede venderte una posición mejor, y nadie puede acercar tu local a la persona que está buscando.\n\nEse es el resumen de la [página de Google sobre la clasificación local](https://support.google.com/business/answer/7091?hl=es). El resto de esta guía lo convierte en pasos, en el orden que te ahorra más trabajo. Una nota sobre el nombre: Google My Business hoy se llama Perfil de Empresa de Google. Es la misma herramienta.\n\n## Las tres cosas que mira Google\n\n- **Relevancia** es cuánto coincide tu perfil con la búsqueda. Google pide información completa y detallada para poder hacer esa conexión.\n- **Distancia** es qué tan lejos está el negocio de la persona que busca. Cuando la persona no comparte dónde está, Google usa lo que sabe sobre su ubicación.\n- **Prominencia** es qué tan conocido es el negocio. Google menciona la cantidad de sitios web que te enlazan y la cantidad de reseñas, y dice que más reseñas y calificaciones positivas pueden ayudar.\n\nControlas la primera casi por completo y la tercera con el tiempo. La distancia no la controlas, y eso explica la mayoría de las sorpresas con la posición.\n\n## Mide antes de cambiar nada\n\nBuscar tu palabra clave desde el mostrador te dice una sola cosa: tu posición en el mostrador. La distancia forma parte de la clasificación, así que un cliente a dos kilómetros puede ver otra lista.\n\nRevisa la misma palabra clave desde varios puntos alrededor del negocio. Puedes hacerlo a mano, buscando desde lugares distintos y anotando la posición. Una [cuadrícula de posición](/features/grid) lo hace en una sola corrida: busca en Google Maps desde cada punto del mapa y muestra tu posición en cada uno.\n\nAnota tres cosas antes de tocar el perfil:\n\n1. La palabra clave que revisaste, con las palabras exactas.\n2. Los lugares donde estás entre los tres primeros y los lugares donde desapareces.\n3. Los negocios que quedan delante de ti donde estás débil.\n\nSin esa primera lectura, después no puedes saber si un cambio funcionó.\n\n## Arregla primero la relevancia\n\nEsta es la parte que puedes terminar esta misma semana.\n\n1. **Verifica el perfil.** Google dice que un negocio verificado tiene más probabilidades de aparecer en los resultados.\n2. **Revisa la categoría principal.** Debe ser la más específica que describe tu actividad principal. Si los negocios que van delante usan una categoría que tú no usas, piensa si también te describe a ti. Hay una guía completa sobre [cómo elegir la categoría](/blog/pick-a-category).\n3. **Completa lo básico.** Dirección o zona de servicio, teléfono, sitio web y horario, con el horario especial de los feriados.\n4. **Describe lo que ofreces.** Agrega servicios o productos, atributos y una descripción sencilla del negocio.\n5. **Sube fotos actuales.** La fachada, el interior, el equipo y el trabajo que haces.\n\nUsa el nombre real del negocio. Poner la ciudad o el servicio en el nombre va contra las [directrices de Google](https://support.google.com/business/answer/3038177?hl=es), y pueden suspender el perfil por eso.\n\n## Después trabaja la prominencia\n\nLas reseñas son la parte de la prominencia que mueves con un hábito, sin necesidad de una campaña.\n\n- Pídelas a todos los clientes, y no solo a los que parecen contentos. Google no permite pedir reseñas positivas de forma selectiva.\n- Hazlo fácil. Google te da un enlace y un código QR para pedir reseñas.\n- Nunca ofrezcas un descuento o un regalo a cambio. Google lo prohíbe.\n- Responde. Google lo recomienda, y el próximo cliente lee tu respuesta. La guía sobre [cómo responder reseñas de Google](/blog/approve-the-reply) trae ejemplos.\n\nLos enlaces también cuentan. Los que valen la pena vienen de quienes ya te conocen: proveedores, asociaciones, periódicos de la zona, eventos que apoyas y directorios donde tu cliente busca.\n\n## Acepta el efecto de la distancia\n\nSi apareces bien cerca del local y mal al otro lado de la ciudad, el perfil puede estar bien. La persona que busca simplemente está más cerca de otro negocio. Lo que puedes hacer es coincidir mejor con la búsqueda y ser más conocido, y seguir si crece la zona donde apareces.\n\nAbrir una dirección falsa para estar cerca de más gente no lo resuelve. Google pide un lugar real donde atiendes a los clientes, o una zona de servicio si tú vas hasta ellos.\n\n## Cambia una cosa a la vez\n\nSi cambias la categoría, la descripción y las fotos el mismo día, no sabrás cuál importó. Cambia una, anota la fecha y mide la misma palabra clave desde los mismos puntos unas semanas después. Google no publica cuánto tarda un cambio en afectar la posición, así que toma cualquier plazo fijo como una suposición.\n\n## Lo que nadie puede venderte\n\nGoogle es directo: no hay forma de solicitar ni pagar una mejor clasificación local. Los anuncios aparecen como anuncios. Si alguien te garantiza el primer lugar en Google Maps, pregúntale cómo piensa cambiar la distancia entre tu local y el cliente.\n\n## Un plan para el primer mes\n\n- **Semana 1:** mide tu palabra clave principal desde varios puntos y guarda el resultado.\n- **Semana 2:** verifica el perfil, revisa la categoría y completa lo que está vacío. La [lista de auditoría](/blog/profile-audit-checklist) trae cada elemento.\n- **Semana 3:** empieza a pedir una reseña a todos los clientes y responde las que ya tienes.\n- **Semana 4:** mide otra vez desde los mismos puntos y compara.\n\nDespués repite las dos últimas semanas cada mes. Quien mantiene el hábito tiene un registro de lo que cambió y de lo que pasó después."
+      },
+      "check-google-maps-ranking": {
+        "title": "Cómo ver la posición de tu negocio en Google Maps",
+        "lede": "Revísala a mano y gratis, lee bien el resultado y aprende cuándo una sola búsqueda no alcanza",
+        "body": "Para ver la posición de tu negocio en Google Maps, busca tu palabra clave principal en Maps desde un lugar donde están tus clientes, salta los resultados patrocinados y cuenta hasta llegar a tu negocio. Después repite la misma búsqueda en otros lugares. La posición cambia en cada uno, así que un número solo dice muy poco.\n\n## Por qué tu propia búsqueda engaña\n\nGoogle dice que los resultados locales dependen sobre todo de la relevancia, la distancia y la prominencia, que es qué tan conocido es el negocio. [La distancia es qué tan lejos está cada negocio de quien busca](https://support.google.com/business/answer/7091?hl=es). Cuando buscas desde el local, esa distancia es casi cero, y ves la mejor versión de tu posición.\n\nUn cliente al otro lado de la ciudad busca desde allí. Para esa persona, otros negocios están más cerca, y la lista puede ser otra.\n\n## Dónde Google no la muestra\n\nEl informe de rendimiento del Perfil de Empresa, antes Google My Business, muestra [vistas, búsquedas, llamadas, indicaciones y clics en el sitio web](https://support.google.com/business/answer/9918094?hl=es). La lista de métricas no incluye la posición. Ves qué palabras usó la gente para encontrarte, pero no en qué lugar apareciste.\n\nEsas palabras siguen siendo útiles: son el mejor sitio para elegir la palabra clave que vas a revisar.\n\n## Revísala a mano, gratis\n\n1. **Elige una palabra clave.** Usa las palabras que escribiría un cliente, como \"plomero de urgencia\", sin el nombre de tu negocio.\n2. **Elige los lugares.** El local y otros cuatro a ocho puntos donde viven o trabajan tus clientes. Anota las direcciones para poder volver a ellas.\n3. **Busca en cada lugar.** Abre Google Maps en un celular que esté de verdad allí. Alguien del equipo puede hacerlo camino a casa.\n4. **Salta los anuncios.** Un resultado marcado como patrocinado es pagado y no cuenta.\n5. **Cuenta hasta tu negocio.** Detente en el 20. Si no aparece, anota \"fuera de los 20 primeros\".\n6. **Anota quién está delante.** Bastan los tres primeros nombres de cada lugar.\n\nGuarda la fecha, la palabra clave exacta y los lugares en la misma hoja. Sin eso no puedes repetir la revisión.\n\n## Cómo leer el resultado\n\nMira la forma antes que el promedio. Busca tres formas:\n\n- **Fuerte cerca del local, débil lejos.** Es el efecto de la distancia. Trabaja para coincidir mejor con la búsqueda y ser más conocido, y mira si la zona fuerte crece.\n- **Débil incluso en la puerta.** Aquí el motivo no es la distancia. Empieza por la categoría y los campos vacíos, con la [checklist de auditoría](/blog/profile-audit-checklist).\n- **Débil de un solo lado.** Mira quién lidera allí. Un competidor fuerte en la zona es lo primero que conviene revisar.\n\n## Tres números que lo resumen\n\nDigamos que revisaste nueve lugares y encontraste las posiciones 1, 2, 2, 3, 5, 7, 9 y 14, y en un lugar quedaste fuera de los 20 primeros.\n\n- **Posición media donde apareces (ARP):** las ocho posiciones suman 43, y 43 dividido entre 8 da 5,4. Ignora el lugar donde no estás.\n- **Posición media en todos los lugares (ATRP):** el lugar sin ti cuenta como 21, una posición después de la última leída. El total es 64, y 64 dividido entre 9 da 7,1.\n- **Lugares entre los 3 primeros:** 4 de 9. También se llama cuota de voz local.\n\nUsa el segundo número para comparar dos fechas. El primero puede mejorar solo porque desapareciste de los lugares difíciles.\n\n## Cada cuánto revisarla\n\nNuestra sugerencia es una vez al mes, siempre con la misma palabra clave y los mismos lugares. Revisa otra vez unas semanas después de un cambio de verdad, como una nueva categoría principal. Las posiciones varían un poco de un día a otro, así que perder un lugar en un día no es una tendencia.\n\n## Cuándo la revisión a mano deja de funcionar\n\nNueve lugares y una palabra clave llevan una tarde. Cinco palabras clave o diez negocios no caben en la semana de nadie.\n\nUna [cuadrícula de posición](/features/grid) hace la misma revisión de una vez. Eliges la palabra clave y una cuadrícula de 3×3 a 15×15, y busca en Google Maps desde cada punto, pinta cada uno según la posición y calcula los tres números de arriba. La [demo](/demo) muestra una cuadrícula hecha con datos de ejemplo, y puedes verla gratis.\n\n## Qué hacer con la respuesta\n\nConocer la posición no la cambia. Elige la zona más débil que le importa a tu negocio, mira quién lidera allí y cambia una cosa. La guía sobre [cómo subir tu negocio en Google Maps](/blog/rank-higher-on-google-maps) pone los cambios en orden."
+      },
+      "profile-audit-checklist": {
+        "title": "Auditoría de tu Perfil de Empresa de Google: 18 puntos",
+        "lede": "Recorre el perfil en el orden en que lo lee un cliente y termina con una lista de lo que hay que corregir",
+        "body": "Una auditoría del Perfil de Empresa de Google responde dos preguntas: si todo lo que dice el perfil es verdad y si falta algo. Esta lista tiene 18 puntos en seis grupos. Abre tu perfil al lado, marca cada línea como correcta, incorrecta o vacía, y corrige las incorrectas antes que las vacías. Un dato incorrecto lleva al cliente hasta una puerta cerrada.\n\nGoogle My Business es el nombre antiguo del Perfil de Empresa. Las reglas de Google que citamos abajo vienen de sus páginas de ayuda y de sus [directrices para representar tu negocio](https://support.google.com/business/answer/3038177?hl=es). Quién debe ser dueño de la cuenta, la fecha de las reseñas y dónde apareces (puntos 2, 15 y 18) son consejo nuestro.\n\n## Propiedad: 3 puntos\n\n1. **El perfil está reclamado y verificado.** Solo un perfil verificado puede responder reseñas, y Google dice que los negocios verificados tienen más probabilidades de aparecer en los resultados.\n2. **La cuenta propietaria es del negocio.** Mira quién tiene acceso. Una agencia o un exempleado no debería ser el único propietario.\n3. **Hay un perfil por local.** Busca tu nombre y tu teléfono en Google Maps. Si aparece un segundo perfil del mismo lugar, los clientes y las reseñas se están repartiendo entre dos páginas.\n\n## Identidad: 5 puntos\n\n4. **El nombre es el real.** Debe ser igual al del letrero de la puerta. Eslóganes, teléfonos, horarios, servicios y ciudades no van ahí, y Google puede suspender el perfil por eso.\n5. **La categoría principal es específica.** El ejemplo de Google es \"Salón de manicura\" en lugar de \"Salón\". Si tienes dudas, lee [cómo elegir la categoría](/blog/pick-a-category).\n6. **Las categorías adicionales son pocas.** Úsalas para departamentos reales, y no para cada producto o servicio.\n7. **La dirección es donde atiendes.** Los apartados postales no valen. Si tú vas hasta el cliente y nadie viene a ti, usa una zona de servicio y oculta la dirección.\n8. **La zona de servicio es realista.** Google acepta hasta 20 zonas y sugiere que queden a unas dos horas en auto de tu base, como máximo.\n\n## Contacto y horario: 3 puntos\n\n9. **El negocio contesta el teléfono.** Llama para comprobarlo. Usa un número local cuando lo tengas.\n10. **El enlace del sitio abre la página correcta.** Si el negocio tiene varios locales, enlaza la página de ese local y pruébala en el celular.\n11. **El horario es verdadero, también el especial.** Revisa ahora el próximo feriado, y no ese mismo día.\n\n## Contenido: 3 puntos\n\n12. **La descripción dice qué haces y dónde.** Google te da hasta 750 caracteres. Deja fuera enlaces, precios y promociones.\n13. **Los servicios o productos están en la lista.** Usa los nombres que usa el cliente cuando los pide. Completa también los atributos, como accesibilidad y formas de pago.\n14. **Las fotos son recientes y son tuyas.** Google recomienda al menos 720 por 720 píxeles, en JPG o PNG. Empieza por la fachada, para que la persona reconozca el lugar al llegar.\n\n## Reseñas: 3 puntos\n\n15. **Siguen llegando reseñas nuevas.** Mira la fecha de la última, y no solo el total. Si ya pasaron meses, pedirlas no forma parte de la rutina.\n16. **Toda reseña que necesita respuesta la tiene.** Empieza por las de clientes descontentos. Mira [cómo responder reseñas de Google](/blog/approve-the-reply).\n17. **Ninguna reseña fue comprada, cambiada o filtrada.** Dar descuentos por reseñas y pedirlas solo a clientes satisfechos van contra la [política de Google](https://support.google.com/business/answer/7400114?hl=es).\n\n## Posición: 1 punto\n\n18. **Sabes dónde apareces.** Elige la palabra clave que trae a los mejores clientes y revísala desde varios puntos alrededor del negocio, porque la distancia cambia la lista. Una [cuadrícula de posición](/features/grid) muestra tu posición en cada punto.\n\n## Qué corregir primero\n\nSepara lo que encontraste en tres grupos:\n\n- **Incorrecto:** un teléfono que nadie contesta, un horario viejo, una dirección que ya dejaste, un nombre con palabras de más. Corrígelo hoy.\n- **Vacío:** descripción, servicios, atributos, fotos, horario especial. Date una semana.\n- **Lento:** reseñas y posición. Dependen de una rutina, así que pon una fecha en el calendario.\n\nDespués de editar el nombre, la dirección o la categoría, Google puede pedirte que verifiques el negocio otra vez. Es normal. Si puedes, evita cambiar los tres el mismo día.\n\n## Cada cuánto repetirla\n\nGoogle puede actualizar un perfil con información de usuarios y de otras fuentes, así que un perfil correcto en enero puede estar mal en marzo. Nuestra sugerencia es una vez al mes. Repítela antes de un feriado, después de una mudanza y cada vez que cambies el teléfono o el horario.\n\n## Hacerla a mano o con la ayuda de una lectura\n\nLa lista de arriba funciona solo con tus ojos, y vale la pena hacerla a mano una vez. Si cuidas varios perfiles, una [lectura de salud del perfil](/features/health) lee el perfil público y busca los campos detrás de 9 de estos puntos, pone una nota de 0 a 100 y muestra cuántos puntos frena cada elemento que falta. Ve si el campo está lleno, no si es verdad: no sabe si alguien contesta el teléfono ni si la foto muestra la fachada actual. Esos puntos siguen siendo tuyos.\n\nCuando la lista esté limpia, sigue con [el perfil, campo por campo](/blog/complete-your-profile), donde cada campo tiene su explicación."
+      },
       "complete-your-profile": {
-        "title": "Completa el perfil que el cliente ya abrió",
-        "lede": "Horario, teléfono y categoría son campos que puedes revisar tú",
-        "body": "Una persona en Google Maps mira unos campos antes de visitar. Puedes completar esos campos hoy.\n\n## Empieza por lo que puedes probar\n\nPon el horario real, el teléfono que contestas y la página de ese local. Si un campo está vacío, la lectura de salud lo marca abierto.\n\n## Después mira la categoría\n\nLa categoría principal es la etiqueta del perfil. Una cuadrícula alrededor del local muestra qué categorías ya aparecen cerca. Una palabra en esa lectura cuesta {keyword, plural, one {# crédito} other {# créditos}}."
+        "title": "Cómo optimizar tu Perfil de Empresa de Google, campo por campo",
+        "lede": "Qué escribir en cada campo del perfil, qué no permite Google y por dónde empezar",
+        "body": "Optimizar tu Perfil de Empresa de Google es completar cada campo con información verdadera y específica, para que Google relacione tu negocio con una búsqueda y el cliente decida sin tener que llamar. Empieza por la categoría, el horario y el teléfono. Son los campos que pierden clientes cuando están mal.\n\nGoogle My Business es el nombre antiguo de esta herramienta, y editarlo todo es gratis. Busca el nombre de tu negocio en Google con la cuenta propietaria iniciada y elige **Editar perfil**. Si el negocio todavía no tiene perfil, [agrégalo o reclámalo aquí](https://support.google.com/business/answer/2911778?hl=es).\n\n## Antes de empezar: verifica\n\nGoogle solo te da el control completo después de confirmar que representas al negocio. Según el caso, el método puede ser una llamada o un mensaje, un correo, un video o una postal. Google elige qué métodos puedes usar. Tus fotos y tus respuestas a las reseñas también dependen de eso.\n\n## Nombre\n\nUsa el nombre del letrero, del recibo y del sitio web, y nada más. \"Clínica Moreno\" es un nombre. \"Clínica Moreno, el Mejor Dentista del Centro, Abierta los Sábados\" es un anuncio, y Google puede suspender el perfil por eso. Las palabras que busca la gente van en otros campos.\n\n## Categoría\n\nLa categoría principal le dice a Google qué es el negocio. Elige la más específica de la lista de Google que describe tu actividad principal, y agrega otras solo si tienes otros departamentos. Google dice que las categorías que eliges afectan tu clasificación local, así que dale a este campo diez minutos, y no diez segundos. La guía sobre [cómo elegir la categoría](/blog/pick-a-category) muestra cómo comparar la tuya con las de los negocios que aparecen cerca.\n\nEn Open Map SEO, revisar las categorías alrededor del negocio para una palabra clave cuesta {keyword, plural, one {# crédito} other {# créditos}}.\n\n## Dirección y zona de servicio\n\nSi el cliente viene a ti, usa la dirección exacta, con la oficina o el piso. Si tú vas hasta el cliente, define una zona de servicio y deja la dirección oculta. Si haces las dos cosas, usa las dos. Google acepta hasta 20 zonas y pide que todo el territorio quede a unas dos horas en auto de tu base, como máximo.\n\n## Teléfono y sitio web\n\nUsa un teléfono que el negocio conteste, y un número local siempre que sea posible. El enlace del sitio debe abrir la página de ese local. Si tienes tres locales, son tres páginas, y no la misma página de inicio tres veces.\n\n## Horario\n\nCompleta primero el horario normal y después el especial, de feriados y eventos. Según Google, algunos tipos de negocio deben dejar el campo vacío, como los que atienden solo con cita.\n\nPon un recordatorio en el calendario para una semana antes de cada feriado. Es el campo que más cambia y el que más molesta cuando está mal.\n\n## Descripción\n\nTienes hasta 750 caracteres. Usa las dos primeras frases para decir qué haces, para quién y dónde. Después cuenta qué hay de distinto en tu forma de trabajar, con hechos: años de experiencia, idiomas que hablas, qué haces en el lugar.\n\nUn formato sencillo que funciona:\n\n- **Primera frase:** qué es el negocio y el barrio o la ciudad.\n- **Segunda frase:** las dos o tres cosas que más clientes te traen.\n- **Tercera frase:** un hecho que ayuda a elegir, como estacionamiento, visitas a domicilio u horario de noche.\n\nDeja fuera enlaces, precios y promociones. Google lo pide en sus [directrices](https://support.google.com/business/answer/3038177?hl=es).\n\n## Servicios, productos y atributos\n\nHaz la lista de lo que vendes con las palabras del cliente. \"Limpieza dental\" es más fácil de reconocer que \"profilaxis\". Agrega una descripción corta cuando el nombre solo no lo explica.\n\nLos atributos son los datos pequeños que aparecen en el perfil: acceso para silla de ruedas, formas de pago, mesas al aire libre. Las opciones cambian con la categoría, así que míralas otra vez después de cambiarla.\n\n## Fotos\n\nGoogle recomienda imágenes de al menos 720 por 720 píxeles, en JPG o PNG, entre 10 KB y 5 MB. Los videos pueden durar hasta 30 segundos. Súbelas en este orden:\n\n1. La fachada, vista desde donde llega la gente.\n2. El logo y la foto de portada.\n3. El interior, como se ve en un día normal.\n4. El equipo trabajando y el trabajo terminado.\n\nUsa fotos tuyas. Una imagen de archivo le muestra al cliente un lugar que no existe.\n\n## Reseñas\n\nEsta parte no la escribes tú, pero puedes mantenerla en movimiento. Pide una a todos los clientes con el enlace o el código QR que te da Google y [responde las reseñas](/blog/approve-the-reply) que recibas.\n\n## Por dónde empezar si solo tienes una hora\n\n1. Llama a tu propio número y revisa el horario de hoy. (5 minutos)\n2. Revisa el nombre y la categoría principal. (10 minutos)\n3. Escribe la descripción de tres frases. (15 minutos)\n4. Haz la lista de tus servicios principales. (15 minutos)\n5. Sube cinco fotos desde el celular. (15 minutos)\n\nUna [lectura de salud del perfil](/features/health) revisa 11 elementos en Google, pone una nota de 0 a 100 y muestra qué campo vacío frena más puntos. Para revisar todo a mano una vez, usa la [auditoría de 18 puntos](/blog/profile-audit-checklist).\n\n## Después de guardar\n\nGoogle revisa los cambios antes de mostrarlos, y algunos, como un nombre, una dirección o una categoría nuevos, pueden traer otro pedido de verificación. Mira el perfil público otra vez unos días después, en el celular y sin iniciar sesión, como lo ve un cliente."
       },
       "pick-a-category": {
-        "title": "Elige la categoría que la gente ya encuentra",
-        "lede": "La cuadrícula muestra la etiqueta que gana cerca. Tú decides si cambias la tuya.",
-        "body": "La categoría principal es la etiqueta del perfil. Las adicionales quedan detrás.\n\n## Lee la cuadrícula primero\n\nCorre una cuadrícula alrededor del local. Open Map SEO sugiere una categoría cuando lidera en al menos 40 por ciento de esos puntos. Una palabra cuesta {keyword, plural, one {# crédito} other {# créditos}}.\n\n## Cámbiala tú\n\nLa sugerencia se queda en la pantalla hasta que editas el perfil en Google. La app no cambia la categoría por ti."
+        "title": "Categorías de Google My Business: cómo elegir la tuya",
+        "lede": "Elige la categoría principal que coincide con lo que más haces y compárala con los negocios que aparecen cerca",
+        "body": "Elige la categoría más específica de la lista de Google que describe tu actividad principal y úsala como principal. Después agrega pocas más, solo para otros departamentos reales. No puedes crear tu propia categoría, y no necesitas una para cada producto.\n\nLa elección importa porque, según Google, las categorías que seleccionas [afectan tu clasificación local](https://support.google.com/business/answer/7249669?hl=es). Google My Business hoy se llama Perfil de Empresa de Google, y la regla es la misma.\n\n## Qué hace la categoría principal\n\nLe dice a Google qué es el negocio. Google da este ejemplo: un negocio con \"Pizzería\" como categoría principal puede aparecer cuando alguien busca restaurantes, restaurantes italianos o pizza. Una categoría específica ya cubre las búsquedas más amplias que la rodean.\n\nTambién cambia lo que el perfil puede mostrar. Los restaurantes pueden agregar un menú, los hoteles pueden listar servicios, y los negocios de salud y belleza pueden tener un botón de citas. Si a tu perfil le falta una función, la categoría puede ser el motivo.\n\n## Cómo elegir la categoría principal\n\nResponde estas preguntas en orden:\n\n1. **¿A qué viene la mayoría de los clientes?** Piensa en el trabajo que llena tu semana, y no en el que te gustaría vender más.\n2. **¿Hay un nombre específico para eso en la lista?** Escríbelo en el campo de categoría y lee las sugerencias. El consejo de Google es elegir \"Salón de manicura\" en lugar de \"Salón\".\n3. **Si no lo hay, ¿cuál es la general más cercana?** Google pide usar una categoría general cuando la específica no existe.\n4. **¿Un cliente estaría de acuerdo?** Si alguien entrara esperando esa categoría, ¿estaría en el lugar correcto?\n\nSi dos categorías parecen servir igual de bien, no lo dejes a la suerte. Mira el mapa.\n\n## Mira quién aparece cerca\n\nBusca tu palabra clave principal en Google Maps y abre los primeros cinco o diez negocios. La categoría aparece debajo del nombre. Anótala y repite la búsqueda desde otra parte de la ciudad, porque la distancia cambia la lista.\n\nBuscas un patrón. Si la mayoría de los negocios que van delante usan \"Clínica dental\" y tú usas \"Dentista\", esa es una pista que vale la pena revisar. No es una orden. Una categoría que no te describe trae al cliente equivocado, aunque aparezca bien.\n\nHacerlo a mano funciona para una palabra clave. La función de [categorías](/features/categories) de Open Map SEO lo hace desde cada punto de una cuadrícula: lee qué categorías lideran alrededor del negocio y sugiere una cuando lidera en al menos 40 por ciento de los puntos. Cada palabra clave cuesta {keyword, plural, one {# crédito} other {# créditos}}. La app no cambia la categoría por su cuenta. Tú ves el cambio y lo apruebas.\n\n## Cuándo agregar más categorías\n\nUsa las adicionales para departamentos o servicios que se sostienen por sí solos. En el ejemplo de Google, un supermercado con panadería y charcutería usa \"Supermercado\" como categoría principal, con \"Panadería\" y \"Charcutería\" como adicionales.\n\nDéjalas fuera en estos casos:\n\n- **Para cada producto que vendes.** Google pide no hacerlo. Los productos y los servicios tienen sus propios campos.\n- **Para un negocio que no es tuyo.** Si una cafetería independiente funciona dentro de tu gimnasio, necesita su propio perfil. No agregues \"Cafetería\" al tuyo.\n- **Para algo que piensas ofrecer algún día.** Agrega la categoría cuando el cliente ya lo pueda comprar.\n\n## Errores fáciles de corregir\n\n- **Demasiado amplia:** \"Tienda\" cuando la lista tiene el tipo exacto de tienda.\n- **Un deseo:** el servicio con mejor margen en lugar del que trae a la gente.\n- **Una colección larga:** ocho o nueve categorías que confunden qué es el negocio. Google pide la menor cantidad posible.\n- **Vieja:** el negocio cambió y la categoría no.\n- **Distinta en cada local sin motivo:** dos locales que hacen lo mismo deben tener la misma categoría principal.\n\n## Cómo cambiarla\n\n1. Abre tu Perfil de Empresa y selecciona **Editar perfil**.\n2. Junto a **Categoría de la empresa**, selecciona el icono de edición.\n3. Escribe la nueva categoría principal y elígela de la lista.\n4. Selecciona **Añadir otra categoría** si necesitas una más y guarda.\n\nGoogle puede pedirte que verifiques el negocio otra vez después de este cambio. Planéalo para una semana en la que puedas atender ese pedido, y no para la víspera de un feriado.\n\n## Mide antes y después\n\nAntes de cambiar la categoría, revisa tu posición para la palabra clave desde varios puntos y guarda el resultado. Una [cuadrícula de posición](/features/grid) lo guarda por ti. Después cambia solo la categoría, espera unas semanas y revisa la misma palabra clave desde los mismos puntos.\n\nSi subiste, déjala. Si nada cambió, probablemente la categoría no era lo que te frenaba, y la guía sobre [cómo subir tu negocio en Google Maps](/blog/rank-higher-on-google-maps) muestra dónde mirar después. Si bajaste, tienes un registro de la fecha y de la categoría anterior, y puedes volver atrás.\n\n## Una revisión rápida cada pocos meses\n\nGoogle agrega categorías y les cambia el nombre. Escribe otra vez tu actividad principal en el campo dos o tres veces al año y mira si apareció una opción más específica. Toma un minuto, y es el tipo de detalle que un competidor ocupado olvida."
       },
       "approve-the-reply": {
-        "title": "Aprueba la respuesta antes de que salga",
-        "lede": "Un borrador sigue siendo borrador hasta que lo apruebas",
-        "body": "Filtra las reseñas por estrellas y por si ya respondiste. El borrador espera.\n\n## Tú lo publicas\n\nDespués de aprobar el texto, pulsas publicar y la respuesta va a Google. Nada sale antes de eso.\n\nAnalizar 100 reseñas cuesta {batch, plural, one {# crédito} other {# créditos}}. El botón muestra ese número antes de la corrida."
+        "title": "Cómo responder reseñas de Google, con ejemplos",
+        "lede": "Respuestas cortas para adaptar a reseñas buenas, malas e injustas, y lo que Google pide evitar",
+        "body": "Para responder una reseña de Google, abre tu Perfil de Empresa verificado, selecciona **Leer reseñas**, elige la reseña y selecciona **Responder**. Escribe poco, usa el nombre de la persona y menciona algo específico de lo que contó. Cualquiera puede leerlo, así que escribe para el próximo cliente tanto como para este.\n\nLos consejos de abajo siguen las [recomendaciones de Google para responder mejor](https://support.google.com/business/answer/3474122?hl=es). Los ejemplos son nuestros y usan situaciones inventadas. Cambia los detalles por los tuyos antes de usarlos.\n\n## Cómo responder una reseña positiva\n\nGoogle sugiere no mandar el mismo \"gracias\" a todos. Un detalle real alcanza para mostrar que una persona escribió la respuesta.\n\n**Reseña:** \"Me arreglaron los frenos el mismo día y me explicaron todo.\"\n\n> Gracias, Laura. Mostrar la pieza gastada es algo que a Daniel le gusta hacer en cada trabajo de frenos. Las pastillas nuevas necesitan unos días para asentarse, así que llámanos si oyes algo raro. Ana, recepción\n\n**Reseña:** cinco estrellas, sin texto.\n\n> Gracias por la visita, Marcos. Nos vemos en el próximo cambio de aceite. Ana\n\nQué dejar fuera: descuentos, ofertas y la lista de tus servicios. La persona ya es cliente, y Google pide una conversación, y no una promoción.\n\n## Cómo responder una reseña negativa\n\nLéela dos veces, espera a estar en calma y responde el mismo día si puedes. Cuatro pasos resuelven la mayoría de los casos:\n\n1. **Nombra el problema.** Muestra que la leíste.\n2. **Di lo que es verdad.** Admite el error si lo hubo. Si algo estaba fuera de tu control, explica qué puedes hacer y qué no.\n3. **Discúlpate cuando sea justo.** Una frase alcanza.\n4. **Lleva los detalles a un canal privado.** Da un teléfono o un correo con el nombre de una persona.\n\n**Reseña:** \"Esperé 50 minutos con cita. Nadie dijo nada.\"\n\n> Hola, Paulo. Tienes razón, y te pido disculpas. Esa mañana llegaron dos urgencias y nadie avisó a quienes estaban esperando. Ahora avisamos a todos cuando el retraso pasa de 15 minutos. Quiero saber qué pasó: llama a la clínica y pregunta por Beatriz.\n\nEscribe que algo cambió solo si de verdad cambió. Una promesa en público es fácil de comprobar en la próxima visita.\n\n## Cómo responder cuando la reseña es injusta\n\nMantén la cortesía y cuenta los hechos una vez. No discutas línea por línea.\n\n> Hola, Carla. No encontramos una visita a tu nombre y queremos entender qué pasó. ¿Puedes llamarnos y preguntar por Rafael? Si la reseña era para otro local, no hay problema.\n\nSi la reseña rompe las reglas de Google, por ejemplo spam o un insulto, puedes denunciarla. Una reseña negativa y honesta no rompe las reglas, y denunciarla no hará que desaparezca.\n\n## Lo que nunca va en una respuesta\n\n- **Información privada.** Nada de diagnósticos, facturas, direcciones ni otra cosa que la persona no haya publicado. Importa más en salud, derecho y finanzas, donde confirmar que alguien es cliente ya puede ser un problema.\n- **Ataques.** Quien lee después no sabe quién tiene razón. Solo ve quién mantuvo la calma.\n- **Un intercambio.** Nunca ofrezcas un reembolso, un regalo o un descuento por cambiar o borrar una reseña. Google lo prohíbe.\n\n## ¿Una respuesta puede cambiar la reseña?\n\nPuede. Google avisa a la persona cuando respondes, y ella puede editar la reseña después. Google dice que una respuesta constructiva y un seguimiento real pueden llevar al cliente a actualizarla. No pidas el cambio en la respuesta. Resuelve el problema y deja que la persona decida.\n\nSi quieres saber qué le hace una mala reseña a tu promedio, la [calculadora de reseñas](/tools/review-goal) muestra cuántas reseñas de cinco estrellas faltan para llegar a la calificación que quieres.\n\n## Cuánto tarda en aparecer\n\nGoogle revisa cada respuesta antes de publicarla. Suele tardar hasta 10 minutos y a veces llega a 30 días. Puedes editar o borrar tu respuesta después.\n\n## Una rutina que dura\n\n- Elige una hora fija, como diez minutos cada mañana.\n- Empieza por las de una y dos estrellas, sigue con las que traen una pregunta y termina con el resto.\n- Ten tres o cuatro puntos de partida para situaciones comunes y reescribe cada uno antes de enviarlo.\n- Decide quién firma. Un nombre o unas iniciales al final hacen personal la respuesta.\n\n## Si cuidas muchos perfiles\n\nAbrir cada perfil para buscar reseñas nuevas es donde se rompe la rutina. En Open Map SEO, [las reseñas de todos tus perfiles](/features/review-inbox) llegan a una sola lista, y puedes pedirle un borrador a la IA. El borrador sigue siendo borrador: lo editas, lo apruebas, y solo entonces la respuesta va a Google.\n\nLa misma pantalla puede analizar las reseñas para mostrar lo que más repite la gente. Analizar 100 reseñas cuesta {batch, plural, one {# crédito} other {# créditos}}, y el botón muestra el número antes de la corrida.\n\nLas reseñas también forman parte de cómo mide Google qué tan conocido es un negocio. La guía sobre [cómo subir tu negocio en Google Maps](/blog/rank-higher-on-google-maps) explica dónde encajan."
       }
     },
     "updated": "Actualizado el {date}",

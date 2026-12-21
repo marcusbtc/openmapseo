@@ -1,0 +1,15 @@
+---
+import { prefixLocale } from "@/features/site/locale-route";
+import { eTool } from "@/features/site/slugs";
+
+import ReviewGoal from "../../../../components/ReviewGoal.astro";
+import Site from "../../../../layouts/Site.astro";
+
+const locale = prefixLocale(Astro.params.lang);
+const slug = Astro.params.tool ?? "";
+if (!locale || !eTool(slug)) return new Response(null, { status: 404 });
+---
+
+<Site locale={locale} route={`/tools/${slug}`}>
+  <ReviewGoal locale={locale} />
+</Site>

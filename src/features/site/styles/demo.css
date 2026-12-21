@@ -1,0 +1,242 @@
+.showcase .demo-screens {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.showcase .demo-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .showcase .demo-screens {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.showcase .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  height: 180px;
+}
+
+.showcase .bars .col {
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1-5);
+  height: 100%;
+}
+
+.showcase .bars .bar {
+  width: 100%;
+  max-width: 44px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--color-navy);
+}
+
+.showcase .bars .col:last-child .bar {
+  background: var(--color-accent);
+}
+
+.showcase details > summary {
+  color: var(--color-navy);
+  font-size: var(--text-base);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.showcase details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.showcase details.li {
+  display: block;
+}
+
+.showcase details.li > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.showcase details.li > summary::after {
+  content: "+";
+  color: var(--s-t3);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1;
+  transition: transform var(--duration) var(--curve);
+}
+
+.showcase details.li[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.showcase details > p {
+  margin-top: var(--space-2);
+}
+
+.showcase .screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.showcase .kicker,
+.showcase .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--s-t3);
+  font-size: var(--text-sm);
+}
+
+.showcase .eyebrow-dot {
+  display: none;
+}
+
+.showcase .sub {
+  margin: 0;
+  color: var(--s-t2);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.showcase .numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.showcase .screen-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-tile);
+  background: var(--color-ghost);
+}
+
+.showcase .label {
+  margin: 0;
+  color: var(--s-t3);
+  font-size: var(--text-sm);
+}
+
+.showcase .number {
+  margin: 0;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.showcase .back {
+  color: var(--s-t3);
+  font-size: var(--text-sm);
+}
+
+.showcase .list {
+  display: flex;
+  flex-direction: column;
+}
+
+.showcase .line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3-5) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.showcase .line:first-child {
+  border-top: 0;
+}
+
+.showcase .line h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.showcase .line p {
+  margin: 0;
+  color: var(--s-t2);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.showcase .grid {
+  display: grid;
+  grid-template-columns: repeat(7, 28px);
+  gap: var(--space-2-5);
+}
+
+.showcase .cell {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px 14px 14px 4px;
+  color: var(--color-ghost);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.showcase .popup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  max-width: 360px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-tile);
+  background: var(--color-ghost);
+  color: var(--color-navy);
+}
+
+.showcase .popup strong {
+  font-weight: 500;
+}
+
+.showcase .example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.showcase .example figcaption,
+.showcase .example p {
+  margin: 0;
+  color: var(--s-t3);
+  font-size: var(--text-sm);
+}
+
+.showcase .example pre {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-ghost);
+  color: var(--color-navy);
+  font-family: var(--font-number);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.showcase .example-prompt {
+  color: var(--s-t3);
+}

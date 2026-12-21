@@ -5,8 +5,9 @@ import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
 import { emailLink, LEGAL_UPDATED_AT, privacyContact, publicRepoUrl, REFUND_DAYS } from "./legal";
-import { localizedCanonical, publicOrigin } from "./public";
-import { POST_UPDATED_AT, type SlugDoc, type SlugPost } from "./slugs";
+import { localizedPath } from "./locale-route";
+import { canonico, localizedCanonical, ogImagePath, organization, publicOrigin } from "./public";
+import { POST_PUBLISHED_AT, POST_UPDATED_AT, type SlugDoc, type SlugPost } from "./slugs";
 
 export type LegalPage = "privacy" | "terms";
 
@@ -25,21 +26,33 @@ export function docText(slug: SlugDoc, locale: Locale): ArticleText {
   return { title: t("title"), lede: t("lede"), body: t("body", docValues(slug, locale)) };
 }
 
+function linksInLanguage(body: string, locale: Locale): string {
+  return body.replace(/\]\((\/[^)\s]*)\)/g, (_, path: string) => `](${localizedPath(path, locale)})`);
+}
+
 export function postText(slug: SlugPost, locale: Locale): ArticleText {
   const t = translator(locale, `blog.posts.${slug}`);
-  return { title: t("title"), lede: t("lede"), body: t("body", { keyword: listPrice("categoriasPalavra"), batch: listPrice("avaliacoesPor100") }) };
+  return { title: t("title"), lede: t("lede"), body: linksInLanguage(t("body", { keyword: listPrice("categoriasPalavra"), batch: listPrice("avaliacoesPor100") }), locale) };
 }
 
 export function postJsonLd(slug: SlugPost, locale: Locale) {
   const { title, lede } = postText(slug, locale);
+  const route = `/blog/${slug}`;
+  const url = localizedCanonical(route, locale);
+  const { name, url: home, logo } = organization();
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: title,
     description: lede,
-    url: localizedCanonical(`/blog/${slug}`, locale),
+    url,
+    mainEntityOfPage: url,
+    image: canonico(ogImagePath(route, locale)),
     inLanguage: locale,
+    datePublished: POST_PUBLISHED_AT[slug],
     dateModified: POST_UPDATED_AT[slug],
+    author: { "@type": "Organization", name, url: home },
+    publisher: { "@type": "Organization", name, url: home, logo },
   };
 }
 

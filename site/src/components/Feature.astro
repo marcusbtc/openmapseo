@@ -11,6 +11,8 @@ import { HOME_WORKS } from "@/features/site/home-content";
 import { localizedPath } from "@/features/site/locale-route";
 import { Pins } from "@/features/site/pins";
 import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
+import { featureQuestions } from "@/features/site/feature-questions";
+import { featureReading } from "@/features/site/reading";
 import { SLUGS, featureFacts, hasFigure, hasGridFigure, related, type FeatureSlug } from "@/features/site/resources";
 import { featureVideo } from "@/features/site/videos";
 import type { Locale } from "@/platform/i18n/locale";
@@ -23,6 +25,7 @@ import { staticMarkup } from "../lib/react";
 import FeatureLink from "./FeatureLink.astro";
 import FeatureTabs from "./FeatureTabs.astro";
 import FinalCall from "./FinalCall.astro";
+import ReadingLinks from "./ReadingLinks.astro";
 import SiteVideo from "./SiteVideo.astro";
 
 type Props = { slug: FeatureSlug; locale: Locale };
@@ -48,10 +51,11 @@ const tabs = [{ id: "sample", label: page("sampleTab") }, ...(note ? [{ id: "kno
 const cards = [{ key: "get", text: t("benefit", values) }, ...(note ? [{ key: "know", text: note }] : [])];
 const billing = isBillingOn();
 const faq = [
-  { key: "cost", q: page("faqCostQ"), a: page("faqCostA") },
-  ...(billing ? [{ key: "try", q: page("faqTryQ"), a: page("faqTryA") }] : []),
-  { key: "expire", q: page("faqExpireQ"), a: page("faqExpireA") },
-  { key: "approve", q: page("faqApproveQ"), a: home("faq3a") },
+  ...featureQuestions(slug, locale),
+  { q: page("faqCostQ"), a: page("faqCostA") },
+  ...(billing ? [{ q: page("faqTryQ"), a: page("faqTryA") }] : []),
+  { q: page("faqExpireQ"), a: page("faqExpireA") },
+  { q: page("faqApproveQ"), a: home("faq3a") },
 ];
 const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
 ---
@@ -144,6 +148,7 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
     <div class="feature-related" data-count={related(slug).length}>
       {related(slug).map((item) => <FeatureLink slug={item} locale={locale} />)}
     </div>
+    <ReadingLinks routes={featureReading(slug)} locale={locale} heading="h3" />
   </section>
 
   <FinalCall locale={locale} title={home("finalTitle")} note={billing ? home("finalNote") : null} primary={home("cta")} secondary={home("seePricing")} secondaryHref="/pricing" stat={{ value: String(pins), label: home("finalStat", { size: CLAIM_GRID_SIDE }) }} />

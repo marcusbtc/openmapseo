@@ -3,15 +3,7 @@ import { localizedPath, alternateLanguages } from "./locale-route";
 import { listPrice, type PriceItem } from "@/features/gbp/prices";
 
 import { SLUGS } from "./resources";
-import { DOCS, POSTS, POST_UPDATED_AT, ePost } from "./slugs";
-
-export const TOOLS = ["review-goal"] as const;
-
-export type SlugTool = (typeof TOOLS)[number];
-
-export function eTool(value: string): value is SlugTool {
-  return (TOOLS as readonly string[]).includes(value);
-}
+import { DOCS, POSTS, POST_UPDATED_AT, TOOLS, ePost } from "./slugs";
 
 export const PUBLIC_COSTS = [
   { id: "quick", item: "preAnaliseRapida" },
