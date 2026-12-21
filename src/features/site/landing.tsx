@@ -347,8 +347,8 @@ export async function Landing() {
       <section className="home-faq band" aria-labelledby="inicio-faq">
         <h2 id="inicio-faq">{t("faqTitle")}</h2>
         <div>
-          {HOME_FAQ.map((item) => (
-            <details key={item} open={item === 1}>
+          {HOME_FAQ.map((item, index) => (
+            <details key={item} open={index === 0}>
               <summary>
                 {t(`faq${item}q`)}
                 <span aria-hidden="true">+</span>
