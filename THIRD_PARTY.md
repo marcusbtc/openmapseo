@@ -17,6 +17,13 @@ Open Map SEO is distributed under the AGPL-3.0-only (`LICENSE`) by Meridian AI L
 
 `public/site/hero-cidade.jpg` and the images under `public/app/background-*` were generated with AI by the project owner. They carry no third-party rights.
 
+## Agent icons: Lobe Icons
+
+- Source: https://github.com/lobehub/lobe-icons, from the npm package `@lobehub/icons-static-svg` 1.107.0
+- License: MIT
+- Copyright: Copyright (c) 2023 LobeHub
+- The paths of ten one-color icons are in `site/src/lib/agent-icons.ts`: Claude Code, Cursor, OpenAI, Grok, Codex, Gemini CLI, Perplexity, Manus, OpenClaw and Hermes. The Hermes path has its coordinates rounded to one decimal place. The names and logos belong to their owners and are shown only to say which agents can connect.
+
 ## npm packages
 
 `npm install` downloads these runtime dependencies from `package.json`. They are not copied into this repository, and each keeps its own license.

@@ -16,6 +16,16 @@ export const SAMPLE_GRID_DATA: readonly SamplePin[] = [
   null, 12, 10, 11, 14, null, null,
 ];
 
+export const SAMPLE_GRID_BEFORE: readonly SamplePin[] = [
+  7, 5, 4, 8, 11, 13, null,
+  5, 3, 3, 4, 9, 12, 16,
+  8, 3, 2, 3, 6, 10, 15,
+  9, 4, 2, "voce", 7, 11, null,
+  14, 8, 6, 7, 10, 14, null,
+  17, 12, 10, 11, 13, null, null,
+  null, 16, 14, 15, 18, null, null,
+];
+
 export function sampleGridRanks(grid: readonly SamplePin[] = SAMPLE_GRID_DATA): Array<number | null> {
   return grid.map((rank) => (rank === "voce" ? SAMPLE_CENTER_RANK : rank));
 }
