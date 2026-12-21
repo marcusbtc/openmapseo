@@ -4,9 +4,11 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { chosenPlanText } from "@/features/access/chosen-plan";
+import { EmailSection } from "@/features/access/email-section";
 import { GoogleSignIn } from "@/features/access/google-button";
 import { AccessScreen } from "@/features/access/screen";
 import { signupOpen } from "@/features/access/signup";
+import { TermsLine } from "@/features/access/terms-line";
 import { entryPrice } from "@/features/billing/fee-text";
 import { isBillingOn } from "@/features/billing/mode";
 import { CHOSEN_PACK_COOKIE } from "@/features/paywall/chosen-pack";
@@ -16,6 +18,7 @@ import { isInstalled } from "@/platform/config";
 import { parseLocale } from "@/platform/i18n/locale";
 import { sessionUser } from "@/platform/auth/session";
 
+import "@/ui/styles/oml.css";
 import "@/features/access/access.css";
 
 export const dynamic = "force-dynamic";
@@ -48,30 +51,16 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
           </Link>
         </p>
       }
+      legal={<TermsLine locale={locale} />}
     >
       {plan ? (
         <p className="ac-notice" data-signup="plan">
           {plan}
         </p>
       ) : null}
+      <EmailSection locale={locale} />
       <div data-signup="google">
         <GoogleSignIn intent={{ kind: "signup" }} error={query.error} />
-        <p className="ac-consent">
-          <span>
-            {t.rich("signupGoogleTerms", {
-              terms: (text) => (
-                <Link href={localizedPath("/terms", locale)} target="_blank">
-                  {text}
-                </Link>
-              ),
-              privacy: (text) => (
-                <Link href={localizedPath("/privacy", locale)} target="_blank">
-                  {text}
-                </Link>
-              ),
-            })}
-          </span>
-        </p>
       </div>
     </AccessScreen>
   );

@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 
+import { createEmailLink } from "@/features/access/email-link";
 import { readGoogleSignInEnv } from "@/features/access/google-sign-in";
 import { createProvisioning } from "@/features/access/provisioning";
 import { agentRules } from "@/features/mcp-auth/agent-rules";
@@ -24,6 +25,7 @@ export function authSecret(): string {
 export function authServer(): Auth {
   if (instance) return instance;
   const base = configuredBaseUrl();
+  const provisioning = createProvisioning(db);
   instance = createAuth({
     prisma: db,
     secret: authSecret(),
@@ -31,7 +33,8 @@ export function authServer(): Auth {
     trustedOrigins: base ? [new URL(base).origin] : [],
     secureCookies: secureCookies(base),
     google: readGoogleSignInEnv() ?? { clientId: "", clientSecret: "" },
-    provisioning: createProvisioning(db),
+    provisioning,
+    emailLink: createEmailLink(db, provisioning),
     agents: agentRules(base ?? LOCAL_BASE),
   });
   return instance;
