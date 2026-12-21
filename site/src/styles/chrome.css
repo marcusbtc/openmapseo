@@ -282,10 +282,18 @@
     flex-direction: column;
   }
 
+  .showcase .top-actions[data-open="true"] {
+    padding: var(--space-3);
+  }
+
+  .showcase .top-actions .nav > a,
+  .showcase .nav-trigger {
+    min-height: 48px;
+    font-size: var(--text-2xl);
+  }
+
   .showcase .nav-trigger {
     justify-content: space-between;
-    min-height: 44px;
-    font-size: var(--text-lg);
   }
 
   .showcase .mega {
