@@ -7,17 +7,14 @@ import { PinBrand } from "@/demo/components/brand";
 import { DotPair } from "@/features/site/dot-field";
 import { Figure } from "@/features/site/figure";
 import { FinalCall } from "@/features/site/final-call";
-import { activeDiscount, discountDate } from "@/features/billing/discount";
 import { PROFILES_PER_POST } from "@/features/posts/limits";
-import { CLAIM_GRID_SIDE, healthPrice, sampleGridPrice } from "@/features/site/price-claims";
+import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
 import { SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "@/demo/grid";
 import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
-import { entryPrice } from "@/features/billing/fee-text";
 import { isBillingOn } from "@/features/billing/mode";
 import { top3Percent } from "@/features/grid/model";
 import { publicRepoUrl } from "@/features/site/legal";
 import { Pins } from "@/features/site/pins";
-import { Plans } from "@/features/site/plans";
 import { SiteVideo } from "@/features/site/site-video";
 
 const MENU = ["menuGrid", "menuCompetitors", "menuKeywords", "menuHealth", "menuReviews", "menuPosts", "menuLeads"] as const;
@@ -25,6 +22,8 @@ const MENU = ["menuGrid", "menuCompetitors", "menuKeywords", "menuHealth", "menu
 const WORKS = ["gbp", "maps", "search"] as const;
 
 const OPEN_SOURCE_POINTS = ["openPoint1", "openPoint2", "openPoint3"] as const;
+
+const FAQ = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 function selfHostCommands(repo: string): string[] {
   return [`git clone ${repo} openmapseo`, "cd openmapseo", "docker compose up -d"];
@@ -37,17 +36,6 @@ const PROFILES = [
   ["Café do Largo", "Vale Verde", false],
 ] as const;
 
-type Translate = (key: string, values?: Record<string, string | number>) => string;
-
-function faqPriceAnswer(t: Translate, locale: string): string {
-  const discount = activeDiscount(new Date());
-  const health = healthPrice(discount);
-  const grid = sampleGridPrice(discount);
-  const values = { health: health.regular, grid: grid.regular, size: CLAIM_GRID_SIDE };
-  if (!discount || health.launch === null || grid.launch === null) return t("faq5a", values);
-  return t("faq5aLaunch", { ...values, launchHealth: health.launch, launchGrid: grid.launch, date: discountDate(discount.until, locale) });
-}
-
 export async function Landing() {
   const t = await getTranslations("site.home");
   const locale = await getLocale();
@@ -55,8 +43,6 @@ export async function Landing() {
     new Intl.NumberFormat(locale, { minimumFractionDigits: houses, maximumFractionDigits: houses }).format(value);
   const stats = sampleGridStats();
   const repo = publicRepoUrl();
-  const priceAnswer = faqPriceAnswer((key, values) => t(key, values), locale);
-  const paywall = isBillingOn() ? (await getTranslations("site.plans"))("paywall", { from: await entryPrice() }) : null;
   return (
     <div className="home">
       <section className="home-hero band band-first" aria-labelledby="inicio-titulo">
@@ -366,25 +352,30 @@ export async function Landing() {
         </section>
       ) : null}
 
-      <div className="band">
-        <Plans />
-      </div>
+      <section className="band" aria-labelledby="home-pricing-title">
+        <div className="band-head band-head-row">
+          <h2 id="home-pricing-title">{t("pricingTitle")}</h2>
+          <Link className="btn-line" href="/pricing">
+            {t("seePricing")}
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+        <p className="band-sub">{t("pricingLede")}</p>
+      </section>
 
       <section className="home-faq band" aria-labelledby="inicio-faq">
         <h2 id="inicio-faq">{t("faqTitle")}</h2>
         <div>
-          {([1, 2, 3, 4, 5, 6] as const).map((item) => (
+          {FAQ.map((item) => (
             <details key={item} open={item === 1}>
               <summary>
                 {t(`faq${item}q`)}
                 <span aria-hidden="true">+</span>
               </summary>
               <p>
-                {item === 5
-                  ? priceAnswer
-                  : item === 2
-                    ? t("faq2a", { profiles: PROFILES_PER_POST })
-                    : item === 6 && !repo
+                {item === 2
+                  ? t("faq2a", { profiles: PROFILES_PER_POST })
+                  : item === 6 && !repo
                     ? t("faq6aSoon")
                     : t(`faq${item}a`)}
               </p>
@@ -393,7 +384,7 @@ export async function Landing() {
         </div>
       </section>
 
-      <FinalCall title={t("finalTitle")} note={paywall} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
+      <FinalCall title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
     </div>
   );
 }

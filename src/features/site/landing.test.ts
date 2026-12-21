@@ -70,11 +70,11 @@ describe("landing", () => {
     }
   });
 
-  it("the landing page builds the hero with the dot field, the product panel, the plans and the page links", () => {
+  it("the landing page builds the hero with the dot field, the product panel, a pricing link and the page links", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
     assert.match(landing, /<DotPair /);
     assert.match(landing, /className="home-panel"/);
-    assert.match(landing, /<Plans \/>/);
+    assert.doesNotMatch(landing, /<Plans|<OfferCards/);
     for (const route of ["/demo", "/features", "/signup", "/pricing"]) {
       assert.match(landing, new RegExp(`[hH]ref="${route}"`), route);
     }
@@ -139,16 +139,15 @@ describe("landing", () => {
     assert.match(landing, /faq2a", \{ profiles: PROFILES_PER_POST \}/);
   });
 
-  it("states the FAQ prices from the price list at the regular price, with the launch price beside them", () => {
+  it("answers the cost question by pointing to the pricing page, with no credit amount on the home page", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /healthPrice\(discount\)/);
-    assert.match(landing, /sampleGridPrice\(discount\)/);
-    assert.doesNotMatch(landing, /listPrice\(|gridListCost\(/);
+    assert.doesNotMatch(landing, /healthPrice|sampleGridPrice|listPrice\(|gridListCost\(|entryPrice/);
+    assert.match(landing, /href="\/pricing"/);
     for (const catalog of [en, pt, es]) {
-      for (const key of ["health", "grid", "size", "launchHealth", "launchGrid", "date"]) assert.match(catalog.site.home.faq5aLaunch, new RegExp(`\\{${key}[,}]`), key);
+      assert.doesNotMatch(catalog.site.home.faq5a, /\{|\d/);
+      assert.match(catalog.site.home.faq5a, /pricing page|página de preços|página de precios/);
       assert.match(catalog.site.plans.gridsMonthLaunch, /\{launch, number\}/);
     }
-    assert.match(en.site.home.faq5aLaunch, /regular price/);
     assert.match(en.site.plans.gridsMonthLaunch, /regular price/);
   });
 });

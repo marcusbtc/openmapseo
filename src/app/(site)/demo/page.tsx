@@ -86,7 +86,7 @@ export default async function DemoPage() {
           <Sample
             rotulo={t("ceu.exemploRotulo")}
             command={t("ceu.exemploComando")}
-            bloco={t("ceu.exemploBloco", { quick: listPrice("preAnaliseRapida"), points: stats.points, average: stats.average.toLocaleString(locale), health: SAMPLE_HEALTH_SCORE })}
+            bloco={t("ceu.exemploBloco", { points: stats.points, average: stats.average.toLocaleString(locale), health: SAMPLE_HEALTH_SCORE })}
             nota={t("ceu.exemploNota")}
           />
         </div>

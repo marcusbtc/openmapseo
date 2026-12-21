@@ -2513,6 +2513,14 @@ body:has(.showcase) {
   text-decoration: underline;
 }
 
+.showcase p.announce {
+  margin: 0;
+}
+
+.showcase p.announce:hover {
+  text-decoration: none;
+}
+
 .showcase .top-wrap {
   position: sticky;
   top: 0;
@@ -3314,15 +3322,6 @@ body:has(.showcase) {
   font-size: var(--text-2xl);
   line-height: 1.45;
   text-wrap: pretty;
-}
-
-.showcase .feature-note {
-  position: relative;
-  z-index: 1;
-  max-width: 600px;
-  margin: 0;
-  color: var(--navy-600);
-  font-size: var(--text-base);
 }
 
 .showcase .feature-demo {

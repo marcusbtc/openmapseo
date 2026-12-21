@@ -10,22 +10,14 @@ import { SAMPLE_HEALTH_SCORE } from "@/demo/health";
 import { FeatureFigure } from "@/features/site/feature-figures";
 import { SiteVideo } from "@/features/site/site-video";
 import { featureVideo } from "@/features/site/videos";
-import { activeDiscount } from "@/features/billing/discount";
-import { DiscountNote } from "@/features/billing/discount-note";
-import { gridNote } from "@/features/billing/discount-texts";
 import { MONTHLY_PLANS } from "@/features/billing/offer";
-import { listPrice, regularPrice } from "@/features/gbp/prices";
 import { DotPair } from "@/features/site/dot-field";
 import { FinalCall } from "@/features/site/final-call";
-import { OfferCards } from "@/features/site/offer-cards";
 import { FeatureTabs, type FeatureTab } from "@/features/site/feature-tabs";
-import { entryPrice } from "@/features/billing/fee-text";
 import { isBillingOn } from "@/features/billing/mode";
 
 import { localizedCanonical, languagesOf, pageOpenGraph } from "@/features/site/public";
-import { eSlug, featureCost, featureNumbers, hasFigure, related, SLUGS, type FeatureSlug } from "@/features/site/resources";
-
-const SAMPLE_GRID_POINTS = 7 * 7;
+import { eSlug, featureFacts, hasFigure, related, SLUGS, type FeatureSlug } from "@/features/site/resources";
 
 const COM_GRADE: ReadonlySet<FeatureSlug> = new Set(["grid", "categories", "pre-analysis", "keywords"]);
 
@@ -40,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!eSlug(slug)) return {};
   const t = await getTranslations(`site.items.${slug}`);
   const url = localizedCanonical(`/features/${slug}`, await getLocale());
-  const lede = t("lede", { count: MONTHLY_PLANS.length, ...featureCost(slug) });
+  const lede = t("lede", { count: MONTHLY_PLANS.length, ...featureFacts(slug) });
   return {
     title: t("title"),
     description: lede,
@@ -58,12 +50,7 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
   const ceu = await getTranslations("ceu");
   const home = await getTranslations("site.home");
   const locale = await getLocale();
-  const numbers = featureNumbers(slug);
-  const discountText = (await getTranslations("discount")) as unknown as (key: string, values?: Record<string, string | number>) => string;
-  const gridRow = slug === "grid" && activeDiscount(new Date()) ? gridNote(discountText, listPrice("gradePonto", SAMPLE_GRID_POINTS), regularPrice("gradePonto", SAMPLE_GRID_POINTS)) : null;
-  const launch = activeDiscount(new Date()) !== null && t.has("priceLaunch");
-  const row = gridRow ?? (numbers ? t(launch ? "priceLaunch" : "price", numbers) : null);
-  const values = { count: MONTHLY_PLANS.length, ...(numbers ?? {}) };
+  const values = { count: MONTHLY_PLANS.length, ...featureFacts(slug) };
   const video = featureVideo(slug);
   const stats = sampleGridStats();
   const page = await getTranslations("site.featurePage");
@@ -71,11 +58,10 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
   const cards = [
     { key: "get", text: t("benefit", values) },
     note ? { key: "know", text: note } : null,
-    row ? { key: "cost", text: row } : null,
   ].filter((card): card is { key: string; text: string } => card !== null);
   const sample = COM_GRADE.has(slug) ? (
     <>
-      <pre className="code">{`$ ${ceu("exemploComando")}\n${ceu("exemploBloco", { quick: listPrice("preAnaliseRapida"), points: stats.points, average: stats.average.toLocaleString(locale), health: SAMPLE_HEALTH_SCORE })}`}</pre>
+      <pre className="code">{`$ ${ceu("exemploComando")}\n${ceu("exemploBloco", { points: stats.points, average: stats.average.toLocaleString(locale), health: SAMPLE_HEALTH_SCORE })}`}</pre>
       <p className="s">{ceu("exemploNota")}</p>
     </>
   ) : (
@@ -86,14 +72,13 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
   );
   const candidates: Array<FeatureTab | null> = [
     { id: "sample", label: page("sampleTab"), content: sample },
-    row ? { id: "cost", label: page("cost"), content: <p className="p">{row}</p> } : null,
     note ? { id: "know", label: page("know"), content: <p className="p">{note}</p> } : null,
   ];
   const tabs = candidates.filter((tab): tab is FeatureTab => tab !== null);
-  const paywall = isBillingOn() ? (await getTranslations("site.plans"))("paywall", { from: await entryPrice() }) : null;
+  const billing = isBillingOn();
   const faq = [
-    row ? { key: "cost", q: page("faqCostQ"), a: row } : null,
-    paywall ? { key: "try", q: page("faqTryQ"), a: paywall } : null,
+    { key: "cost", q: page("faqCostQ"), a: page("faqCostA") },
+    billing ? { key: "try", q: page("faqTryQ"), a: page("faqTryA") } : null,
     { key: "expire", q: page("faqExpireQ"), a: page("faqExpireA") },
     { key: "approve", q: page("faqApproveQ"), a: home("faq3a") },
   ].filter((item): item is { key: string; q: string; a: string } => item !== null);
@@ -116,7 +101,6 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
             {video ? home("seeDemo") : page("docs")}
           </Link>
         </div>
-        {numbers && Object.keys(numbers).length > 0 ? <DiscountNote className="feature-note" /> : null}
       </section>
       {COM_GRADE.has(slug) || hasFigure(slug) ? (
         <div className="ring feature-demo">
@@ -158,7 +142,6 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
             </article>
           ))}
         </div>
-        {slug === "credits" ? <OfferCards /> : null}
       </section>
       <section className="band" aria-labelledby="feature-related-title">
         <div className="band-head band-head-row">
@@ -196,7 +179,7 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
           ))}
         </div>
       </section>
-      <FinalCall title={home("finalTitle")} note={paywall} primary={home("cta")} secondary={home("seePricing")} secondaryHref="/pricing" />
+      <FinalCall title={home("finalTitle")} note={billing ? home("finalNote") : null} primary={home("cta")} secondary={home("seePricing")} secondaryHref="/pricing" />
     </>
   );
 }

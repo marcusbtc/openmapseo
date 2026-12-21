@@ -26,6 +26,3 @@ export function gridNote(t: Translate, price: number, regular: number): string {
   return t("gridNote", { grid: price, regular: regularNote(t, regular) });
 }
 
-export function gridLine(t: Translate, price: number, regular: number): string {
-  return t("gridLine", { grid: price, regular: regularNote(t, regular) });
-}
