@@ -11,8 +11,11 @@ const { handleMcpMessages } = await import("./mcp");
 const { ACCOUNT_SCOPES } = await import("./scopes");
 
 type Json = Record<string, unknown>;
-type Tool = { name: string; inputSchema: Json };
+type Tool = { name: string; description: string; inputSchema: Json; outputSchema: Json };
 type Context = Parameters<typeof handleMcpMessages>[0];
+
+const MODEL_FACING_CEILING = 143_000;
+const ANSWER_CEILING = 445_000;
 
 const context = {
   accountId: "budget-account",
@@ -28,7 +31,17 @@ async function result(method: string, params?: Json): Promise<Json> {
 const listTools = async () => (await result("tools/list")).tools as Tool[];
 const errorCode = (answer: Json) => (answer._meta as { error: { code: string } }).error.code;
 
-describe("tools/list input schemas", () => {
+describe("tools/list token budget", () => {
+  it("keeps the names, descriptions and input schemas that clients send to the model under the ceiling", async () => {
+    const size = JSON.stringify((await listTools()).map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))).length;
+    assert.ok(size <= MODEL_FACING_CEILING, `tools/list sends ${size} characters to the model, over the ${MODEL_FACING_CEILING} ceiling. Shorten descriptions or input schemas, or raise the ceiling in the same change and say why.`);
+  });
+
+  it("keeps the whole tools/list answer under the ceiling", async () => {
+    const size = JSON.stringify(await listTools()).length;
+    assert.ok(size <= ANSWER_CEILING, `tools/list answers ${size} characters, over the ${ANSWER_CEILING} ceiling.`);
+  });
+
   it("leaves out of inputSchema the limits that the server still enforces", async () => {
     const runGrid = (await listTools()).find((tool) => tool.name === "run_grid")!;
     assert.deepEqual(runGrid.inputSchema.additionalProperties, undefined);
