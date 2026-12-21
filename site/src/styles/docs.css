@@ -12,7 +12,7 @@
 
 .showcase .docs-index {
   flex: none;
-  color: var(--navy-500);
+  color: var(--navy-600);
   font-family: var(--font-number);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
