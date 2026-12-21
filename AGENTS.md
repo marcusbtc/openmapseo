@@ -19,6 +19,8 @@ Every pull request in this repository finishes in the same cycle.
 
 Stacked pull requests go in from the bottom up, one at a time. No force-push. No direct push to `main`.
 
+Before you name a branch, open or label a pull request, or cut a release, read `.agents/skills/repository-standards/SKILL.md`.
+
 ## Where code goes
 
 - `src/app/` holds Next.js routes only: `page`, `layout`, `route`, `template`, `not-found`, `opengraph-image`. Anything else a route needs lives in a feature.
