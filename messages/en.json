@@ -559,7 +559,7 @@
       "self-host": {
         "title": "Host it yourself",
         "lede": "Run Open Map SEO on your own server with Docker and your own keys",
-        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, copy `.env.example` to `.env`, add your DataForSEO login, and run `docker compose up -d` again. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits, nothing is charged, and you pay DataForSEO directly.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in the repository covers Postgres, backups, Cloudflare Tunnel and upgrades.",
+        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, create a Monid account at monid.ai, add funds to its wallet and copy its API key. Then copy `.env.example` to `.env`, put the key in `MONID_API_KEY`, and run `docker compose up -d` again. Monid bills each data call from that prepaid wallet. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits in the app, nothing is charged, and you pay Monid directly for the data calls.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in the repository covers Postgres, backups, Cloudflare Tunnel and upgrades.",
         "bodySoon": "The code will be public soon. When it is, this page will show how to run Open Map SEO on your own server with Docker."
       },
       "looker-studio": {
@@ -653,7 +653,7 @@
       "openBadge": "AGPL-3.0 · Open source",
       "openTitle": "Open source: run it yourself or let us run it",
       "openLede": "The whole app is public code under the GNU AGPL-3.0. Host it on your own server for free, or use the hosted version and pay per read.",
-      "openPoint1": "Self-hosted, you bring your own DataForSEO key and pay those providers directly.",
+      "openPoint1": "Self-hosted, you bring your own Monid key and pay for each data call from your Monid wallet.",
       "openPoint2": "No Stripe account and no account with us. Every read on your install costs 0 credits.",
       "openPoint3": "Your data stays in SQLite or Postgres on your own server.",
       "openCode": "View the code",
