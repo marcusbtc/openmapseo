@@ -4,9 +4,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { CallFn } from "@/features/engines/flow";
-import { LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 import { quote, type PriceItem } from "@/features/gbp/prices";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import type { AnthropicAnswer } from "@/platform/ai/anthropic";
 import { db } from "@/platform/db/db";
 
@@ -67,15 +66,7 @@ function viewOf(row: Row): SentimentView {
 }
 
 async function refund(accountId: string, credits: number, reference: string, item: PriceItem): Promise<void> {
-  if (credits <= 0) return;
-  const refundReference = `reembolso:${reference}`;
-  await db.$transaction(async (tx) => {
-    if (await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference: refundReference } } })) return;
-    const row = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
-    const after = row.balance + credits;
-    await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
-    await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item, reference: refundReference, balanceAfter: after } });
-  });
+  await refundCharge(accountId, item, credits, `reembolso:${reference}`);
 }
 
 async function classify(reviews: readonly ReviewInput[], ask: SentimentDeps["ask"]): Promise<ThemeShare[] | null> {

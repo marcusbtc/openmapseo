@@ -2,9 +2,8 @@ import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
-import { LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 
 import { readNow, type ReadingTarget, type ReadingDeps, type ReadingResult } from "./reading";
 import { parseProfile, type PublicProfile } from "./health";
@@ -62,17 +61,7 @@ function storeDeps(accountId: string): ReadingDeps {
       const r = await spendCredits(account, "saude", 1, reference, { source: "real" });
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
-    async refund(account, credits, reference) {
-      if (credits <= 0) return;
-      await db.$transaction(async (tx) => {
-        const existing = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
-        if (existing) return;
-        const balanceRow = await tx.creditBalance.upsert({ where: { accountId: account }, update: LOCK_BALANCE_ROW, create: { accountId: account, balance: 0 } });
-        const after = balanceRow.balance + credits;
-        await tx.creditBalance.update({ where: { accountId: account }, data: { balance: after } });
-        await tx.creditMovement.create({ data: { accountId: account, type: "reembolso", credits, item: "saude", reference, balanceAfter: after } });
-      });
-    },
+    refund: (account, credits, reference) => refundCharge(account, "saude", credits, reference),
     async save(l) {
       await db.healthReading.create({
         data: {
