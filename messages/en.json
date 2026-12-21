@@ -183,7 +183,7 @@
       "rows": {
         "segunda": {
           "title": "Monday",
-          "text": "New oven. Approved. Opens WhatsApp."
+          "text": "New oven. Approved. Scheduled for Google."
         },
         "quarta": {
           "title": "Wednesday",
@@ -317,7 +317,7 @@
       "reviews": {
         "title": "Reply after you approve the draft",
         "lede": "Reviews come in from Google every 6 hours, or when you fetch them. You filter the list and ask for a draft, then approve or decline it.",
-        "benefit": "An approved reply goes to Google when you press publish, or opens in WhatsApp. Nothing goes out on its own. Review themes sort the reviews by topic, such as service, price and wait time, and set them next to up to 3 competitors.",
+        "benefit": "An approved reply goes to Google when you press publish. Nothing goes out on its own. Review themes sort the reviews by topic, such as service, price and wait time, and set them next to up to 3 competitors.",
         "price": "An AI draft costs {draft, plural, one {# credit} other {# credits}}. Fetching reviews and publishing a reply cost none. Analysing the reviews of any business costs {batch, plural, one {# credit} other {# credits}} per 100 reviews.",
         "name": "Reviews",
         "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
@@ -344,13 +344,6 @@
         "benefit": "The page stays in your browser. The download opens in My account after your first credit purchase, and you load the extension by hand. It is not in the Chrome Web Store.",
         "name": "Extension",
         "cost": "Loaded by hand, not from the store"
-      },
-      "whatsapp": {
-        "title": "Open the approved draft in WhatsApp",
-        "lede": "After you approve a post or a reply, you open it on your phone",
-        "benefit": "The message leaves from your WhatsApp. It does not publish to Google by itself.",
-        "name": "WhatsApp",
-        "cost": "No credits to open it"
       },
       "credits": {
         "title": "Buy credits before you run a read",
@@ -406,10 +399,10 @@
       "alerts": {
         "name": "Alerts",
         "title": "Get an alert when the profile changes",
-        "lede": "Alerts show in the app when a profile gets a bad review, its listing is edited, it drops in the grid or Google suspends it. They also go to Slack, Discord or a webhook address you add, and by email or WhatsApp when those are set up",
+        "lede": "Alerts show in the app when a profile gets a bad review, its listing is edited, it drops in the grid or Google suspends it. They also go to Slack, Discord or a webhook address you add, and by email when email sending is set up",
         "benefit": "You pick which alerts are on, who receives them, the rating that counts as bad and the size of a ranking drop.",
         "price": "Alerts cost no credits. Ranking alerts read the scheduled grid, which costs credits each time it runs.",
-        "note": "Alerts need Google Business Profile connected. The standard install checks every 2 hours. Email needs email sending set up on the server, and WhatsApp needs a WhatsApp server set up in Settings. Slack, Discord and webhooks need only the address, and each one receives the events you pick.",
+        "note": "Alerts need Google Business Profile connected. The standard install checks every 2 hours. Email needs email sending set up on the server. Slack, Discord and webhooks need only the address, and each one receives the events you pick.",
         "cost": "No credits"
       },
       "campaigns": {
@@ -447,7 +440,7 @@
         "lede": "Give the AI a short topic and it writes a post draft from the business profile. It can also fill the month: up to {month} drafts for the next weeks, on the weekdays you pick.",
         "benefit": "Drafts stay drafts until you approve and schedule them. On the scheduled day the post goes to Google while the profile stays connected, and one post can go to up to {profiles} profiles. If Google fails, the app tries {attempts} times and then sends an alert.",
         "price": "An AI post draft costs {draft, plural, one {# credit} other {# credits}}, and an AI image {image} credits. A draft the AI could not write is not charged. Scheduling and publishing cost nothing.",
-        "note": "Scheduling on Google needs Google Business Profile connected. The calendar shows a month, a week or a single day. A post can carry a photo you upload, one from the Google profile or an image the AI makes from the post. You can also send a post's text to WhatsApp.",
+        "note": "Scheduling on Google needs Google Business Profile connected. The calendar shows a month, a week or a single day. A post can carry a photo you upload, one from the Google profile or an image the AI makes from the post.",
         "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
       },
       "ai-visibility": {
@@ -526,11 +519,6 @@
         "title": "Pair the extension",
         "lede": "The popup shows the account and its balance. You load the extension by hand.",
         "body": "The popup shows the paired account and its balance. The HTML of the page stays in the browser. The server sends the data.\n\nThe extension is not in the Chrome Web Store. After your first credit purchase, My account shows the download and a pairing code that lasts seven days. Unzip the file, open chrome://extensions, turn on Developer mode and load the folder. Then paste the code into the extension.\n\nOn a Google Maps result list, Export list scrolls the list up to the number you choose (60 by default, at most 120) and reads each business in your browser: name, rating, reviews, category, address, phone, website, Maps link, CID and Place ID. Download CSV saves the file. Send to Leads stores it in Lead search as a list with the source Maps list (extension), free."
-      },
-      "whatsapp": {
-        "title": "Open a draft in WhatsApp",
-        "lede": "You approve the text first. Then the app opens WhatsApp with that text.",
-        "body": "Approve the post or the review reply first. The app then builds a wa.me link with the text you approved.\n\nYou send that message from your own WhatsApp. It does not publish to Google by itself.\n\nDrafts do not go through a WhatsApp server. The link is the handoff. Profile alerts are different: the app sends them through a WhatsApp server set up in Settings."
       },
       "mcp": {
         "title": "Connect the account MCP",
@@ -829,7 +817,7 @@
         "bDetail": "The phone changed",
         "c": "Ranking drop",
         "cDetail": "french bread left the top 3",
-        "sent": "shown in the app and sent by WhatsApp"
+        "sent": "shown in the app"
       },
       "campaigns": {
         "window": "Campaigns",
@@ -925,7 +913,7 @@
       "approve-the-reply": {
         "title": "Approve the reply before it leaves",
         "lede": "A draft stays a draft until you approve it",
-        "body": "Filter the reviews by stars and by whether you already replied. The draft waits.\n\n## You send it\n\nAfter you approve the words, you can open them in WhatsApp. The message leaves from your phone. It does not publish to Google by itself.\n\nAnalysing 100 reviews costs {batch, plural, one {# credit} other {# credits}}. The button shows that number before the run."
+        "body": "Filter the reviews by stars and by whether you already replied. The draft waits.\n\n## You publish it\n\nAfter you approve the words, you press publish and the reply goes to Google. Nothing goes out before that.\n\nAnalysing 100 reviews costs {batch, plural, one {# credit} other {# credits}}. The button shows that number before the run."
       }
     },
     "updated": "Updated {date}",
