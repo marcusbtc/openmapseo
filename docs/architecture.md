@@ -41,7 +41,7 @@ flowchart LR
 
 `/` shows the landing when a user exists and the visitor is logged out. It redirects to `/setup` when there is no user, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `/google-business-profile` permanently redirects to `/` in one hop, and `/pt/google-business-profile` and `/es/google-business-profile` to `/pt` and `/es`.
 
-`scripts/db.mjs` generates `prisma/schema.prisma` from `prisma/schema.base.prisma`, generates the Prisma client into `src/generated/prisma` and pushes the schema to the database. The provider is `sqlite` or `postgresql`, chosen from `DATABASE_URL`. The local default in `.env.example` is `file:./dados/app.db`. Money columns are integer cents, and provider costs are integer micro-dollars.
+`scripts/db.mjs` joins `prisma/schema.base.prisma` and every file in `prisma/models/` into `prisma/schema.prisma`, generates the Prisma client into `src/generated/prisma` and pushes the schema to the database. The provider is `sqlite` or `postgresql`, chosen from `DATABASE_URL`. The local default in `.env.example` is `file:./dados/app.db`. Money columns are integer cents, and provider costs are integer micro-dollars.
 
 With Docker Compose, the one-shot `prepare` service pushes the schema (`scripts/db.mjs --no-generate`) before the app starts. Compose stops and recreates the old `sistema` container before it starts `prepare`, so every deploy has a short window with no app, and the push cannot run while the old container still serves. Plain Compose has no start-first update, so this window stays until deploys move to a rolling update. The app depends on `prepare` with `required: false`. When the push fails, for example on a change that would lose data, `prepare` exits 1, `scripts/report-failure.mjs` sends one event tagged `job: prepare` to the error tracker, and Compose logs a warning and starts the new app anyway. The site stays up, but the database keeps the previous schema, so a screen that reads a new table or column fails, and those errors also reach the tracker, until the schema change is fixed and deployed again. `docker compose logs prepare` shows the cause.
 
@@ -94,7 +94,7 @@ The four packs in `APPROVED_PACKS` are US$ 7 for 350 credits, US$ 20 for 1,250, 
 
 ## Data
 
-Every model is in `prisma/schema.base.prisma`. These have a relation on `Account`:
+Every model is in `prisma/models/`, one file per domain. These have a relation on `Account`:
 
 ```mermaid
 erDiagram

@@ -1,0 +1,144 @@
+enum AiProvider {
+  ANTHROPIC
+  OPENAI
+  GOOGLE
+  DEEPSEEK
+  XAI
+  OPENROUTER
+
+  @@map("ProvedorIA")
+}
+
+enum SocialNetwork {
+  INSTAGRAM
+  YOUTUBE
+  LINKEDIN
+  X
+  GOOGLE_BUSINESS @map("GOOGLE_EMPRESA")
+
+  @@map("RedeSocial")
+}
+
+model ConnectedAccount {
+  id                    String        @id @default(cuid())
+  accountId             String        @map("account_id")
+  account               Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  network               SocialNetwork @map("rede")
+  encryptedToken        String        @map("token_cifrado") @db.Text
+  encryptedRefreshToken String?       @map("refresh_cifrado") @db.Text
+  encryptedApp          String?       @map("app_cifrado") @db.Text
+  externalAccountId     String        @map("conta_externa_id")
+  displayName           String        @map("nome_exibicao")
+  expiresAt             DateTime?     @map("expira_em")
+  validatedAt           DateTime?     @map("valida_em")
+  locationsListedAt     DateTime?     @map("locais_listados_em")
+  createdAt             DateTime      @default(now()) @map("criado_em")
+
+  @@unique([accountId, network])
+  @@index([network, expiresAt])
+  @@map("contas_conectadas")
+}
+
+model AiKey {
+  id           String     @id @default(cuid())
+  accountId    String     @map("account_id")
+  account      Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  provider     AiProvider @map("provedor")
+  encryptedKey String     @map("chave_cifrada") @db.Text
+  last4        String     @map("ultimos4")
+  model        String     @map("modelo")
+  validatedAt  DateTime?  @map("valida_em")
+  createdAt    DateTime   @default(now()) @map("criado_em")
+
+  @@unique([accountId, provider])
+  @@map("chaves_ia")
+}
+
+model AccountApiKey {
+  id          String    @id @default(cuid())
+  accountId   String    @map("account_id")
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name        String    @map("nome")
+  prefix      String    @map("prefixo")
+  hash        String    @unique @map("hash_chave")
+  scopes      Json      @default("[]") @map("escopos")
+  createdById String?   @map("criado_por_id")
+  createdAt   DateTime  @default(now()) @map("criado_em")
+  lastUsedAt  DateTime? @map("ultimo_uso_em")
+  revokedAt   DateTime? @map("revogada_em")
+
+  @@index([accountId])
+  @@map("chaves_conta")
+}
+
+model ApiIdempotency {
+  id         String   @id @default(cuid())
+  accountId  String   @map("account_id")
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  action     String
+  key        String
+  resultJson String?  @map("result_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([accountId, action, key])
+  @@map("api_idempotency")
+}
+
+model DataFeedToken {
+  id         String    @id @default(cuid())
+  accountId  String    @map("account_id")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  prefix     String
+  hash       String    @unique
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  @@index([accountId])
+  @@map("data_feed_tokens")
+}
+
+model WebhookEndpoint {
+  id              String            @id @default(cuid())
+  accountId       String            @map("account_id")
+  account         Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  kind            String
+  name            String            @default("")
+  urlEncrypted    String            @map("url_encrypted") @db.Text
+  urlHint         String            @map("url_hint")
+  secretEncrypted String?           @map("secret_encrypted") @db.Text
+  eventsJson      String            @default("[]") @map("events_json")
+  active          Boolean           @default(true)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  deliveries      WebhookDelivery[]
+
+  @@index([accountId])
+  @@map("webhook_endpoints")
+}
+
+model WebhookDelivery {
+  id            String          @id @default(cuid())
+  endpointId    String          @map("endpoint_id")
+  endpoint      WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  accountId     String          @map("account_id")
+  account       Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  event         String
+  key           String
+  payloadJson   String          @map("payload_json") @db.Text
+  status        String          @default("pending")
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime        @map("next_attempt_at")
+  claimedUntil  DateTime?       @map("claimed_until")
+  responseCode  Int?            @map("response_code")
+  error         String?
+  deliveredAt   DateTime?       @map("delivered_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  @@unique([endpointId, key])
+  @@index([status, nextAttemptAt])
+  @@index([endpointId, createdAt])
+  @@index([accountId, createdAt])
+  @@map("webhook_deliveries")
+}

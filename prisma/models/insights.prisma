@@ -1,0 +1,42 @@
+model InsightsDay {
+  accountId      String   @map("account_id")
+  location       String
+  day            String
+  searchMobile   Int      @default(0) @map("search_mobile")
+  searchDesktop  Int      @default(0) @map("search_desktop")
+  mapsMobile     Int      @default(0) @map("maps_mobile")
+  mapsDesktop    Int      @default(0) @map("maps_desktop")
+  calls          Int      @default(0)
+  directions     Int      @default(0)
+  website        Int      @default(0)
+  messages       Int      @default(0)
+  bookings       Int      @default(0)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@id([accountId, location, day])
+  @@map("insights_days")
+}
+
+model InsightsMonth {
+  accountId String   @map("account_id")
+  location  String
+  month     String
+  terms     Int      @default(0)
+  fetchedAt DateTime @map("fetched_at")
+
+  @@id([accountId, location, month])
+  @@map("insights_months")
+}
+
+model SearchTermMonth {
+  accountId   String @map("account_id")
+  location    String
+  month       String
+  term        String
+  impressions Int?
+  below       Int?
+
+  @@id([accountId, location, month, term])
+  @@index([accountId, location, month])
+  @@map("search_term_months")
+}

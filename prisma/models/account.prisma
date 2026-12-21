@@ -1,0 +1,130 @@
+model Account {
+  id                 String              @id @default(cuid())
+  name               String              @map("nome")
+  email              String?
+  createdAt          DateTime            @default(now()) @map("criada_em")
+  users              User[]
+  connectedAccounts  ConnectedAccount[]
+  aiKeys             AiKey[]
+  apiKeys            AccountApiKey[]
+  apiIdempotencies   ApiIdempotency[]
+  googleProfiles     GoogleProfile[]
+  googleLocations    GoogleLocation[]
+  healthReadings     HealthReading[]
+  citationChecks     CitationCheck[]
+  domainAnalyses     DomainAnalysis[]
+  competitorReadings CompetitorReading[]
+  keywordGapReadings KeywordGapReading[]
+  scheduledRuns      ScheduledRun[]
+  gridCampaigns      GridCampaign[]
+  gridReadings       GridReading[]
+  creditBalance      CreditBalance?
+  creditMovements    CreditMovement[]
+  creditTopUps       CreditTopUp[]
+  providerCalls      ProviderCall[]
+  engineAnalyses     EngineAnalysis[]
+  aiOverviewChecks   AiOverviewCheck[]
+  aiGridRuns         AiGridRun[]
+  aiPromptSets       AiPromptSet[]
+  organicRanks       OrganicRank[]
+  stripeEvents       StripeEvent[]
+  paymentReversals   PaymentReversal[]
+  paymentDisputes    PaymentDispute[]
+  subscriptions      BillingSubscription[]
+  stripeCustomer     StripeCustomer?
+  leadSearches       LeadSearch[]
+  teamInvites        TeamInvite[]
+  profileReviews     ProfileReview[]
+  reviewSyncs        ReviewSync[]
+  agencyBrand        AgencyBrand?
+  oauthGrants        OAuthGrant[]
+  scheduledPosts     ScheduledPost[]
+  profileProtections ProfileProtection[]
+  profileChanges     ProfileChange[]
+  reviewAutoSync     ReviewAutoSync?
+  webhookEndpoints   WebhookEndpoint[]
+  webhookDeliveries  WebhookDelivery[]
+  reviewSentiments   ReviewSentiment[]
+  profileEdits       ProfileEdit[]
+  recommendations    ProfileRecommendation[]
+  preAnalysisRuns    PreAnalysisSnapshot[]
+  proposals          Proposal[]
+  keywordLists       KeywordList[]
+  siteCrawls         SiteCrawl[]
+  citationListings   CitationListing[]
+  dataFeedTokens     DataFeedToken[]
+
+  @@map("contas")
+}
+
+model User {
+  id                  String                  @id @default(cuid())
+  accountId           String                  @map("account_id")
+  account             Account                 @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name                String                  @map("nome")
+  lastName            String?                 @map("sobrenome")
+  email               String                  @unique
+  phone               String?                 @map("telefone")
+  profilePhoto        String?                 @map("foto_perfil")
+  passwordHash        String                  @default("") @map("senha_hash")
+  sessionVersion      Int                     @default(1) @map("versao_sessao")
+  emailConfirmed      Boolean                 @default(true) @map("email_confirmado")
+  panelTheme          String?                 @map("tema_panel")
+  darkTheme           Boolean                 @default(false) @map("tema_escuro")
+  emailNotifications  Boolean                 @default(true) @map("notificacoes_email")
+  role                String                  @default("dono") @map("papel")
+  createdAt           DateTime                @default(now()) @map("criado_em")
+  updatedAt           DateTime                @default(now()) @updatedAt @map("updated_at")
+  tokens              PasswordToken[]
+  profileAccesses     ProfileAccess[]
+  oauthGrants         OAuthGrant[]
+  authSessions        AuthSession[]
+  authAccounts        AuthAccount[]
+  agentClients        AuthOAuthClient[]
+  agentRefreshTokens  AuthOAuthRefreshToken[]
+  agentAccessTokens   AuthOAuthAccessToken[]
+  agentConsents       AuthOAuthConsent[]
+
+  @@map("usuarios")
+}
+
+model ProfileAccess {
+  userId    String        @map("usuario_id")
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileId String        @map("perfil_id")
+  profile   GoogleProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now()) @map("criado_em")
+
+  @@id([userId, profileId])
+  @@index([profileId])
+  @@map("acessos_perfil")
+}
+
+model TeamInvite {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  email        String
+  role         String    @map("papel")
+  profilesJson String    @default("[]") @map("perfis_json")
+  hash         String    @unique
+  createdById  String?   @map("criado_por_id")
+  expiresAt    DateTime  @map("expira_em")
+  acceptedAt   DateTime? @map("aceito_em")
+  createdAt    DateTime  @default(now()) @map("criado_em")
+
+  @@index([accountId, acceptedAt])
+  @@map("convites_equipe")
+}
+
+model PasswordToken {
+  id        String    @id @default(cuid())
+  type      String    @default("senha") @map("tipo")
+  userId    String    @map("usuario_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hash      String    @unique
+  expiresAt DateTime  @map("expira_em")
+  usedAt    DateTime? @map("usado_em")
+
+  @@map("tokens_senha")
+}

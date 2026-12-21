@@ -1,0 +1,116 @@
+model GridReading {
+  id              String   @id @default(cuid())
+  accountId       String   @map("account_id")
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId       String   @map("perfil_id")
+  scheduledRunId  String?  @map("acompanhamento_id")
+  reference       String   @map("referencia")
+  keyword         String   @map("palavra")
+  size            Int      @map("tamanho")
+  level           String   @default("standard")
+  source          String   @map("fonte")
+  latitude        Float?
+  longitude       Float?
+  placeId         String?  @map("place_id")
+  cid             String?
+  pointsJson      String   @map("pontos_json") @db.Text
+  competitorsJson String   @default("[]") @map("concorrentes_json") @db.Text
+  average         Float    @map("media")
+  nearAverage     Float    @map("media_perto")
+  inTop3          Int      @map("no_topo3")
+  inTop20         Int      @map("no_topo20")
+  total           Int
+  credits         Int      @default(0) @map("creditos")
+  costMicroUsd    Int      @default(0) @map("custo_micro_usd")
+  readAt          DateTime @default(now()) @map("lida_em")
+  shareToken      String?  @map("share_token")
+  pinsJson        String?  @map("pins_json")
+  spacingMeters   Int?     @map("spacing_meters")
+  centerLatitude  Float?   @map("center_latitude")
+  centerLongitude Float?   @map("center_longitude")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, keyword, readAt])
+  @@index([accountId, profileId, readAt])
+  @@index([shareToken])
+  @@map("leituras_grade")
+}
+
+model GridCampaign {
+  id              String            @id @default(cuid())
+  accountId       String            @map("account_id")
+  account         Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId       String            @map("profile_id")
+  keywordsJson    String            @map("keywords_json") @db.Text
+  size            Int
+  spacingMeters   Int               @default(1000) @map("spacing_meters")
+  level           String            @default("standard")
+  pinsJson        String?           @map("pins_json") @db.Text
+  centerLatitude  Float?            @map("center_latitude")
+  centerLongitude Float?            @map("center_longitude")
+  language        String            @default("pt")
+  frequency       String
+  weekday         Int
+  hour            Int
+  timeZone        String            @default("America/Sao_Paulo") @map("time_zone")
+  active          Boolean           @default(true)
+  nextAt          DateTime          @map("next_at")
+  lastAt          DateTime?         @map("last_at")
+  lastStatus      String?           @map("last_status")
+  lastSummaryJson String?           @map("last_summary_json") @db.Text
+  legacyRunId     String?           @unique @map("legacy_run_id")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  runs            GridCampaignRun[]
+
+  @@index([active, nextAt])
+  @@index([accountId, profileId])
+  @@map("grid_campaigns")
+}
+
+model GridCampaignRun {
+  id            String       @id @default(cuid())
+  campaignId    String       @map("campaign_id")
+  campaign      GridCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  accountId     String       @map("account_id")
+  keyword       String
+  slotAt        DateTime     @map("slot_at")
+  status        String       @default("pending")
+  attempts      Int          @default(0)
+  quotedCredits Int          @default(0) @map("quoted_credits")
+  credits       Int          @default(0)
+  readyAt       DateTime     @map("ready_at")
+  claimedAt     DateTime?    @map("claimed_at")
+  finishedAt    DateTime?    @map("finished_at")
+  gridReadingId String?      @map("grid_reading_id")
+  error         String?
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  @@unique([campaignId, keyword, slotAt])
+  @@index([status, readyAt])
+  @@index([accountId, status])
+  @@map("grid_campaign_runs")
+}
+
+model ScheduledRun {
+  id         String    @id @default(cuid())
+  accountId  String    @map("account_id")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId  String    @map("perfil_id")
+  type       String    @map("tipo")
+  frequency  String    @map("frequencia")
+  keyword    String    @default("") @map("palavra")
+  size       Int       @default(0) @map("tamanho")
+  active     Boolean   @default(true) @map("ativo")
+  nextAt     DateTime  @map("proxima_em")
+  lastAt     DateTime? @map("ultima_em")
+  lastStatus String?   @map("ultimo_status")
+  campaignId String?   @map("campaign_id")
+  createdAt  DateTime  @default(now()) @map("criado_em")
+  updatedAt  DateTime  @updatedAt @map("atualizado_em")
+
+  @@unique([accountId, profileId, type, keyword])
+  @@index([active, nextAt])
+  @@map("acompanhamentos")
+}

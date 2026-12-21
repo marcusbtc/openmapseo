@@ -1,0 +1,115 @@
+model AgencyBrand {
+  accountId   String   @id @map("account_id")
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name        String   @map("nome")
+  logoUrl     String?  @map("logo_url")
+  color       String   @default("#1F6FEB") @map("cor")
+  site        String?
+  email       String?
+  phone       String?  @map("telefone")
+  footer      String?  @map("rodape")
+  hideOpenMap Boolean  @default(false) @map("ocultar_open_map")
+  updatedAt   DateTime @updatedAt @map("atualizada_em")
+
+  @@map("marcas_agencia")
+}
+
+model AgencyClient {
+  id          String                 @id @default(cuid())
+  accountId   String                 @map("account_id")
+  name        String
+  shareToken  String?                @unique @map("share_token")
+  sharedAt    DateTime?              @map("shared_at")
+  createdAt   DateTime               @default(now()) @map("created_at")
+  updatedAt   DateTime               @updatedAt @map("updated_at")
+  locations   AgencyClientLocation[]
+
+  @@index([accountId, name])
+  @@map("agency_clients")
+}
+
+model AgencyClientLocation {
+  clientId  String       @map("client_id")
+  client    AgencyClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  accountId String       @map("account_id")
+  profileId String       @map("profile_id")
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@id([clientId, profileId])
+  @@index([accountId, profileId])
+  @@map("agency_client_locations")
+}
+
+model ClientReport {
+  id        String    @id @default(cuid())
+  accountId String    @map("account_id")
+  profileId String    @map("perfil_id")
+  period    String    @map("periodo")
+  language  String    @default("pt-BR") @map("idioma")
+  token     String    @unique
+  dataJson  String    @map("dados_json") @db.Text
+  brandJson String    @map("marca_json") @db.Text
+  createdAt DateTime  @default(now()) @map("criado_em")
+  updatedAt DateTime  @updatedAt @map("atualizado_em")
+  sentAt    DateTime? @map("enviado_em")
+  sentTo    String?   @map("enviado_para")
+  sendError String?   @map("erro_envio")
+  openedAt  DateTime? @map("aberto_em")
+  opens     Int       @default(0) @map("aberturas")
+  passwordHash String? @map("password_hash")
+
+  @@unique([accountId, profileId, period])
+  @@index([accountId, createdAt])
+  @@map("relatorios_cliente")
+}
+
+model ReportSchedule {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  profileId String   @map("perfil_id")
+  emails    String
+  day       Int      @default(1) @map("dia")
+  language  String   @default("pt-BR") @map("idioma")
+  active    Boolean  @default(true) @map("ativo")
+  nextAt    DateTime @map("proximo_em")
+  createdAt DateTime @default(now()) @map("criado_em")
+  updatedAt DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([accountId, profileId])
+  @@index([active, nextAt])
+  @@map("agendas_relatorio")
+}
+
+model PreAnalysisSnapshot {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  placeId   String   @map("place_id")
+  name      String
+  depth     String
+  dataJson  String   @map("data_json") @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([accountId, createdAt])
+  @@map("pre_analysis_snapshots")
+}
+
+model Proposal {
+  id            String    @id @default(cuid())
+  accountId     String    @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId     String?   @map("profile_id")
+  preAnalysisId String?   @map("pre_analysis_id")
+  prospectName  String    @map("prospect_name")
+  language      String
+  findingsJson  String    @map("findings_json") @db.Text
+  offerJson     String    @map("offer_json") @db.Text
+  brandJson     String    @map("brand_json") @db.Text
+  shareToken    String?   @unique @map("share_token")
+  revokedAt     DateTime? @map("revoked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([accountId, createdAt])
+  @@map("proposals")
+}

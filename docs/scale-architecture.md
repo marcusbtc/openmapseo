@@ -223,7 +223,7 @@ All three fixes share one `forEachLimited(items, concurrency, work)` helper in `
 
 ## Data model map
 
-[schema.base.prisma](../prisma/schema.base.prisma) defines 83 models and 2 enums (`AiProvider`, `SocialNetwork`). `Account` has 51 relation fields; the diagram shows a subset. Fourteen models carry `accountId` without a foreign-key relation on `Account`, so deleting an `Account` row does not cascade them; `removeAccountData` in [delete-account.ts](../src/features/account/delete-account.ts) deletes them in the same transaction from the list in [unrelated-models.ts](../src/features/account/unrelated-models.ts), and [delete-account.test.ts](../src/features/account/delete-account.test.ts) fails if a model with `accountId` neither cascades nor appears on that list.
+[prisma/models](../prisma/models) defines 83 models and 2 enums (`AiProvider`, `SocialNetwork`). `Account` has 51 relation fields; the diagram shows a subset. Fourteen models carry `accountId` without a foreign-key relation on `Account`, so deleting an `Account` row does not cascade them; `removeAccountData` in [delete-account.ts](../src/features/account/delete-account.ts) deletes them in the same transaction from the list in [unrelated-models.ts](../src/features/account/unrelated-models.ts), and [delete-account.test.ts](../src/features/account/delete-account.test.ts) fails if a model with `accountId` neither cascades nor appears on that list.
 
 ```mermaid
 erDiagram
@@ -266,7 +266,7 @@ Models without a direct foreign-key relation on `Account` (32 models; with `Acco
 - Tied through `User` or `GoogleProfile` instead of `Account`: `PasswordToken`, `ProfileAccess`.
 - Better Auth and MCP OAuth tables: `AuthSession`, `AuthAccount`, `AuthVerification`, `AuthOAuthClient`, `AuthOAuthResource`, `AuthOAuthClientResource`, `AuthOAuthRefreshToken`, `AuthOAuthAccessToken`, `AuthOAuthConsent`, `AuthOAuthClientAssertion`, `OAuthClient`, `OAuthCode`, `OAuthToken`.
 
-(Verify the total with `grep -c '^model ' prisma/schema.base.prisma`, which returns 83.)
+(Verify the total with `cat prisma/models/*.prisma | grep -c '^model '`, which returns 83.)
 
 ## Capacity and bottleneck table (100 to 500 accounts)
 
@@ -287,5 +287,5 @@ Models without a direct foreign-key relation on `Account` (32 models; with `Acco
 
 - Citation check price: `docs/architecture.md` lists `3` credits for `citacoes`, while [prices.ts:76](../src/features/gbp/prices.ts#L76) charges `8` credits.
 - Profile health price: `docs/architecture.md` lists `2` credits for `saude`, while [prices.ts:49](../src/features/gbp/prices.ts#L49) charges `3` credits.
-- `ApiIdempotency`: present in [schema.base.prisma](../prisma/schema.base.prisma) with a relation on `Account`, missing from the ER diagram in `docs/architecture.md`.
+- `ApiIdempotency`: present in [integrations.prisma](../prisma/models/integrations.prisma) with a relation on `Account`, missing from the ER diagram in `docs/architecture.md`.
 - `CURRENT_PRICE` holds 37 price items in [prices.ts](../src/features/gbp/prices.ts), while the table in `docs/architecture.md` lists 18; that doc states the table covers only the items a `spendCredits` call debits today.

@@ -149,7 +149,7 @@ The app runs with `next start` (self-hosted). `export const maxDuration = 300` i
 ## ADR-011: Unlinked `accountId` tables and deletion integrity
 
 - **Status.** Adopted.
-- **Context.** Fourteen models store `accountId` without a foreign-key relation on `Account`: `OfferList`, `SiteAudit`, `ClientReport`, `ReportSchedule`, `AlertPreference`, `ProfileWatch`, `ProfileAlert`, `GridCampaignRun`, `AgencyClient`, `AgencyClientLocation`, `InsightsDay`, `InsightsMonth`, `SearchTermMonth`, and `AiVisibilitySchedule` ([schema.base.prisma](../prisma/schema.base.prisma)). Deleting an `Account` row alone would leave orphan records in those tables.
+- **Context.** Fourteen models store `accountId` without a foreign-key relation on `Account`: `OfferList`, `SiteAudit`, `ClientReport`, `ReportSchedule`, `AlertPreference`, `ProfileWatch`, `ProfileAlert`, `GridCampaignRun`, `AgencyClient`, `AgencyClientLocation`, `InsightsDay`, `InsightsMonth`, `SearchTermMonth`, and `AiVisibilitySchedule` ([prisma/models](../prisma/models)). Deleting an `Account` row alone would leave orphan records in those tables.
 - **Decision.** Keep the single transactional deletion function: `removeAccountData` in [delete-account.ts](../src/features/account/delete-account.ts) deletes every model in `MODELS_WITHOUT_RELATION` ([unrelated-models.ts](../src/features/account/unrelated-models.ts)) and the account's `Config` rows before deleting the `Account`. [delete-account.test.ts](../src/features/account/delete-account.test.ts) fails when a model with `accountId` neither cascades nor appears on the list.
 - **Alternatives rejected.**
   - *Leaving cleanup implicit.* Violates privacy deletion expectations and leaks disk space over time.

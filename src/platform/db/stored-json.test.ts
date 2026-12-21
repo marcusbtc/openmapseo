@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 
+import { readSchemaSource } from "@/platform/db/schema-files.mjs";
+
 import { migrateStoredJson, renameKeys, rewrite, STORED_JSON } from "../../../scripts/stored-json.mjs";
 
 const Database = createRequire(import.meta.url)("better-sqlite3");
@@ -185,8 +187,7 @@ describe("stored JSON keys", () => {
   });
 
   it("only touches tables and columns the schema maps", async () => {
-    const { readFileSync } = await import("node:fs");
-    const schema = readFileSync(new URL("../../../prisma/schema.base.prisma", import.meta.url), "utf8");
+    const schema = readSchemaSource(process.cwd());
     for (const { table, column } of STORED_JSON) {
       const model = schema.split(/\nmodel /).find((block) => block.includes(`@@map("${table}")`));
       assert.ok(model, table);

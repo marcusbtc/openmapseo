@@ -1,0 +1,126 @@
+model CreditBalance {
+  accountId String   @id @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  balance   Int      @default(0) @map("saldo")
+  updatedAt DateTime @updatedAt @map("atualizado_em")
+
+  @@map("saldos_credito")
+}
+
+model CreditMovement {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  type         String   @map("tipo")
+  credits      Int      @map("creditos")
+  item         String
+  reference    String   @map("referencia")
+  balanceAfter Int      @map("saldo_depois")
+  createdAt    DateTime @default(now()) @map("criado_em")
+
+  @@unique([accountId, reference])
+  @@map("movimentos_credito")
+}
+
+model CreditTopUp {
+  id          String    @id @default(cuid())
+  accountId   String    @map("account_id")
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  packId      String    @map("pacote_id")
+  credits     Int       @map("creditos")
+  usdCents    Int       @map("centavos_usd")
+  status      String
+  createdAt   DateTime  @default(now()) @map("criada_em")
+  confirmedAt DateTime? @map("confirmada_em")
+
+  @@index([accountId, status])
+  @@map("recargas_credito")
+}
+
+model StripeEvent {
+  eventId   String   @id @map("evento_id")
+  sessionId String   @unique @map("sessao_id")
+  accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  packId    String   @map("pacote_id")
+  credits   Int      @map("creditos")
+  createdAt DateTime @default(now()) @map("criado_em")
+
+  @@map("eventos_stripe")
+}
+
+model StripeCustomer {
+  accountId  String   @id @map("account_id")
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  customerId String   @unique @map("customer_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("stripe_customers")
+}
+
+model BillingSubscription {
+  id                String    @id
+  accountId         String    @map("account_id")
+  account           Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  customerId        String    @map("customer_id")
+  planId            String?   @map("plan_id")
+  credits           Int?
+  status            String
+  cancelAtPeriodEnd Boolean   @default(false) @map("cancel_at_period_end")
+  currentPeriodEnd  DateTime? @map("current_period_end")
+  checkoutSessionId String?   @unique @map("checkout_session_id")
+  firstInvoiceId    String?   @map("first_invoice_id")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  @@index([accountId])
+  @@map("billing_subscriptions")
+}
+
+model PaymentReversal {
+  eventId    String   @id @map("event_id")
+  accountId  String   @map("account_id")
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  purchaseId String   @map("purchase_id")
+  chargeId   String   @map("charge_id")
+  disputeId  String?  @map("dispute_id")
+  kind       String
+  claimed    Int
+  credits    Int
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([purchaseId])
+  @@index([disputeId])
+  @@map("payment_reversals")
+}
+
+model PaymentDispute {
+  id         String   @id
+  accountId  String   @map("account_id")
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  chargeId   String   @map("charge_id")
+  purchaseId String   @map("purchase_id")
+  status     String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([accountId])
+  @@map("payment_disputes")
+}
+
+model ProviderCall {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  provider     String   @map("provedor")
+  endpoint     String
+  costMicroUsd Int      @map("custo_micro_usd")
+  credits      Int      @default(0) @map("creditos")
+  httpStatus   Int      @map("status_http")
+  taskId       String?  @map("tarefa_id")
+  error        String?  @map("erro")
+  createdAt    DateTime @default(now()) @map("criada_em")
+
+  @@index([accountId, createdAt])
+  @@map("chamadas_provedor")
+}

@@ -1,0 +1,90 @@
+model AiOverviewCheck {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String   @map("perfil_id")
+  round        String   @map("rodada")
+  query        String   @map("busca")
+  engine       String   @map("motor")
+  country      String   @map("pais")
+  status       String
+  hasAnswer    Boolean  @default(false) @map("tem_resposta")
+  cited        Boolean  @default(false) @map("citado")
+  sourceSite   Boolean  @default(false) @map("site_fonte")
+  resultJson   String?  @map("resultado_json") @db.Text
+  error        String?  @map("erro")
+  credits      Int      @default(0) @map("creditos")
+  costMicroUsd Int      @default(0) @map("custo_micro_usd")
+  doneAt       DateTime @default(now()) @map("feita_em")
+
+  @@unique([accountId, round, engine, query])
+  @@index([accountId, profileId, doneAt])
+  @@map("verificacoes_ia")
+}
+
+model AiGridRun {
+  id              String   @id @default(cuid())
+  accountId       String   @map("account_id")
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId       String   @map("profile_id")
+  reference       String
+  scheduleId      String?  @map("schedule_id")
+  prompt          String
+  enginesJson     String   @map("engines_json")
+  country         String
+  size            Int
+  spacingMeters   Int      @map("spacing_meters")
+  centerLatitude  Float    @map("center_latitude")
+  centerLongitude Float    @map("center_longitude")
+  cellsJson       String   @map("cells_json") @db.Text
+  answers         Int
+  failed          Int
+  mentioned       Int
+  saiv            Int
+  credits         Int      @default(0)
+  costMicroUsd    Int      @default(0) @map("cost_micro_usd")
+  doneAt          DateTime @default(now()) @map("done_at")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, doneAt])
+  @@map("ai_grid_runs")
+}
+
+model AiPromptSet {
+  id          String   @id @default(cuid())
+  accountId   String   @map("account_id")
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId   String   @map("profile_id")
+  promptsJson String   @map("prompts_json") @db.Text
+  source      String   @default("manual")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId])
+  @@map("ai_prompt_sets")
+}
+
+model AiVisibilitySchedule {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  profileId    String    @map("profile_id")
+  searchesJson String    @map("searches_json")
+  enginesJson  String    @map("engines_json")
+  country      String
+  frequency    String
+  weekday      Int
+  hour         Int
+  timeZone     String    @default("America/Sao_Paulo") @map("time_zone")
+  active       Boolean   @default(true)
+  nextAt       DateTime  @map("next_at")
+  claimedAt    DateTime? @map("claimed_at")
+  lastAt       DateTime? @map("last_at")
+  lastStatus   String?   @map("last_status")
+  gridJson     String?   @map("grid_json")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId])
+  @@index([active, nextAt])
+  @@map("ai_visibility_schedules")
+}

@@ -1,0 +1,35 @@
+model ScheduledPost {
+  id            String    @id @default(cuid())
+  accountId     String    @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  postId        String    @map("post_id")
+  publishAt     DateTime  @map("publish_at")
+  localDay      String    @map("local_day")
+  localTime     String    @map("local_time")
+  timeZone      String    @map("time_zone")
+  language      String
+  status        String
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @map("next_attempt_at")
+  claimedUntil  DateTime? @map("claimed_until")
+  errorCode     String?   @map("error_code")
+  errorText     String?   @map("error_text")
+  googleName    String?   @map("google_name")
+  publishedAt   DateTime? @map("published_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, postId])
+  @@index([status, nextAttemptAt])
+  @@map("scheduled_posts")
+}
+
+model OfferList {
+  id        String   @id @default(cuid())
+  accountId String   @unique @map("account_id")
+  products  Json     @default("[]") @map("produtos")
+  services  Json     @default("[]") @map("servicos")
+  updatedAt DateTime @updatedAt @map("atualizada_em")
+
+  @@map("listas_ofertas")
+}

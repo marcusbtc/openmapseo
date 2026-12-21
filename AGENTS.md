@@ -39,7 +39,7 @@ Everything in this repository is written in English. The only exception is user-
 
 User-facing text never lives in code. Put it in `messages/en.json`, `messages/pt-BR.json` and `messages/es.json` and read it through the i18n helpers. English is the source; add the key to all three files in the same change.
 
-Database table and column names that are already mapped with `@@map` or `@map` in `prisma/schema.base.prisma` may keep their current names. Renaming them is a data migration and needs its own pull request. The Prisma model and field names in TypeScript must still be English.
+Database table and column names that are already mapped with `@@map` or `@map` in `prisma/models/` may keep their current names. Renaming them is a data migration and needs its own pull request. The Prisma model and field names in TypeScript must still be English.
 
 Legacy Portuguese names are still being removed. Write all new code in English. When a change touches a Portuguese name, rename it in a dedicated rename pull request instead of mixing the rename into a feature change, so parallel work does not conflict.
 

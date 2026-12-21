@@ -1,0 +1,24 @@
+model Config {
+  key       String   @id @map("chave")
+  value     String   @map("valor")
+  updatedAt DateTime @updatedAt @map("atualizadoEm")
+}
+
+model StoredFile {
+  id        String   @id @default(cuid())
+  path      String   @unique @map("caminho")
+  type      String   @map("tipo")
+  size      Int      @map("tamanho")
+  data      Bytes    @map("dados")
+  createdAt DateTime @default(now()) @map("criado_em")
+
+  @@map("arquivos")
+}
+
+model AccessAttempt {
+  key   String   @id @map("chave")
+  n     Int
+  until DateTime @map("ate")
+
+  @@map("tentativas_acesso")
+}
