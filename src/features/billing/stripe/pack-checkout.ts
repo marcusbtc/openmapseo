@@ -14,8 +14,6 @@ export function suffix(): string {
   return output;
 }
 
-export type PackCheckout = { ok: true; url: string; sessionId: string; totalCents: number; feeCents: number; feePercent: number; expiresAt: Date } | { ok: false; code: "chave" | "preco" | "sessao" };
-
 export function returnUrls(base: string, locked: boolean, fromApp = false): { successUrl: string; cancelUrl: string } {
   return checkoutReturnUrls(base, { locked, fromApp });
 }
