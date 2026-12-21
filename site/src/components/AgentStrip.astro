@@ -1,0 +1,25 @@
+---
+import { AGENTS_BEHIND_MORE, AGENTS_IN_HERO } from "@/features/site/agents";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import AgentCopy from "./AgentCopy.astro";
+import AgentIcon from "./AgentIcon.astro";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.home.agents");
+const others = AGENTS_BEHIND_MORE.map((agent) => agent.name).join(", ");
+---
+
+<div class="agent-strip">
+  <p id="agent-strip-title">{t("strip")}</p>
+  <ul aria-labelledby="agent-strip-title">
+    {AGENTS_IN_HERO.map((agent) => (
+      <li><a href={`#agent-${agent.id}`} aria-label={agent.name} data-tip={agent.name}><AgentIcon id={agent.id} /></a></li>
+    ))}
+    <li><a class="agent-strip-more" href={`#agent-${AGENTS_BEHIND_MORE[0].id}`} aria-label={t("more", { count: AGENTS_BEHIND_MORE.length, names: others })} data-tip={others}>+{AGENTS_BEHIND_MORE.length}</a></li>
+  </ul>
+  <AgentCopy locale={locale} />
+</div>

@@ -6,7 +6,7 @@ import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 import pt from "../../messages/pt-BR.json";
 
-import { SAMPLE_CENTER_RANK, SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "./grid";
+import { SAMPLE_CENTER_RANK, SAMPLE_GRID_BEFORE, SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "./grid";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -18,6 +18,17 @@ describe("sample grid", () => {
     const inTop3 = ranks.filter((rank) => rank !== null && rank <= 3).length;
     assert.deepEqual(sampleGridStats(), { points: 49, average: 7.8, inTop3 });
     assert.equal(SAMPLE_GRID_DATA.filter((rank) => rank === "voce").length, 1);
+  });
+
+  it("keeps the earlier grid the same size and behind the current one", () => {
+    const before = sampleGridRanks(SAMPLE_GRID_BEFORE);
+    const now = sampleGridRanks();
+    const oneKmNorth = 17;
+    assert.equal(before.length, now.length);
+    assert.equal(before[oneKmNorth], 3);
+    assert.equal(now[oneKmNorth], 1);
+    assert.ok(before.every((rank, index) => (rank ?? 21) >= (now[index] ?? 21)));
+    assert.ok(sampleGridStats(SAMPLE_GRID_BEFORE).average > sampleGridStats().average);
   });
 
   it("the home page and the demo take the numbers from the sample modules", () => {

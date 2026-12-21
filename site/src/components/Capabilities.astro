@@ -1,9 +1,11 @@
 ---
-import { MousePointer2 } from "lucide-react";
+import { Check, FileText, MousePointer2 } from "lucide-react";
 
-import { SAMPLE_GRID_DATA, sampleGridRanks } from "@/demo/grid";
-import { SAMPLE_PROFILES } from "@/features/site/home-content";
+import { SAMPLE_GRID_BEFORE, SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "@/demo/grid";
+import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
+import { SAMPLE_PROFILES, SAMPLE_PROFILE_SCORES } from "@/features/site/home-content";
 import { Pins } from "@/features/site/pins";
+import { SAMPLE_POSTS, sampleCalendar } from "@/features/site/sample-week";
 import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
@@ -14,116 +16,162 @@ type Props = { locale: Locale };
 
 const { locale } = Astro.props;
 const t = translator(locale, "site.home");
-const cursor = staticMarkup(MousePointer2, { size: 20 });
-const figures = ["Grid", "Reviews", "Calendar", "Categories", "Pre", "Home"] as const;
-const label = (figure: (typeof figures)[number]) => ({ title: t(`fig${figure}Title`), caption: t(`fig${figure}Caption`) });
+const posts = translator(locale, "site.figures.posts");
+const inbox = translator(locale, "site.figures.review-inbox");
+const health = translator(locale, "site.figures.health");
+const cursor = staticMarkup(MousePointer2, { size: 22, className: "cap-cursor" });
+const check = staticMarkup(Check, { size: 14 });
+const figures = [
+  { key: "Grid", menu: "menuGrid" },
+  { key: "Reviews", menu: "menuReviews" },
+  { key: "Calendar", menu: "menuPosts" },
+  { key: "Categories", menu: "menuCategories" },
+  { key: "Pre", menu: "menuHealth" },
+  { key: "Home", menu: "menuDashboard" },
+] as const;
+const stats = sampleGridStats();
+const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const average = decimal.format(stats.average);
+const averageBefore = decimal.format(sampleGridStats(SAMPLE_GRID_BEFORE).average);
+const runs = [
+  { date: t("figGridBefore"), pins: sampleGridRanks(SAMPLE_GRID_BEFORE), before: true },
+  { date: t("panel.date"), pins: sampleGridRanks(SAMPLE_GRID_DATA), before: false },
+];
+const queue = [
+  { who: "whoA", where: "whereA", state: "stateA", tone: undefined },
+  { who: "whoB", where: "whereB", state: "stateB", tone: undefined },
+  { who: "whoC", where: "whereC", state: "stateC", tone: "ok" },
+] as const;
+const calendar = sampleCalendar(locale);
+const TOP_SHOPS = 10;
+const categories = [
+  { key: "figCategoriesA", shops: 9, have: true },
+  { key: "figCategoriesB", shops: 7, have: true },
+  { key: "figCategoriesC", shops: 4, have: false },
+] as const;
+const checklist = [
+  { label: t("panel.menuCategories"), points: null },
+  { label: health("itemD"), points: null },
+  { label: health("itemC"), points: null },
+  { label: health("itemA"), points: health("itemAPoints") },
+  { label: health("itemB"), points: health("itemBPoints") },
+];
 ---
 
 <div class="caps" data-tabs data-auto data-value="0">
   <div class="caps-tabs" role="tablist" aria-labelledby="inicio-funcoes" aria-orientation="vertical">
-    {figures.map((figure, index) => (
+    {figures.map(({ key }, index) => (
       <button type="button" role="tab" class="caps-tab" id={`caps-tab-${index}`} aria-controls={`caps-panel-${index}`} aria-selected={index === 0 ? "true" : "false"} tabindex={index === 0 ? 0 : -1} data-value={index}>
-        <span class="caps-tab-title">{label(figure).title}</span>
-        <span class="caps-tab-caption">{label(figure).caption}</span>
+        <span class="caps-tab-title">{t(`fig${key}Title`)}</span>
+        <span class="caps-tab-caption">{t(`fig${key}Caption`)}</span>
         <i class="tab-timer caps-timer" aria-hidden="true"></i>
       </button>
     ))}
   </div>
   <div class="caps-panels">
-    <div class="caps-panel" role="tabpanel" id="caps-panel-0" aria-labelledby="caps-tab-0" data-value="0">
-      <Figure title={label("Grid").title} caption={label("Grid").caption} window={t("panel.menuGrid")} active={1}>
-        <span class="mini-tag">{t("figGridKeyword")}</span>
-        <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: t("figGridTitle"), grade: sampleGridRanks(SAMPLE_GRID_DATA) })} />
-        <Fragment slot="about">
-          <span class="mini-float mini-float-grid">
-            <span class="mini-float-gray">{t("figGridWhere")}</span>
-            <span class="mini-float-number">#1</span>
-            <span class="mini-float-up">{t("figGridUp")}</span>
-          </span>
-          <span class="mini-cursor mini-cursor-grid"><Fragment set:html={cursor} /></span>
-        </Fragment>
-      </Figure>
-    </div>
-    <div class="caps-panel" role="tabpanel" id="caps-panel-1" aria-labelledby="caps-tab-1" data-value="1">
-      <Figure title={label("Reviews").title} caption={label("Reviews").caption} window={t("panel.menuReviews")} active={2}>
-        {[0, 1, 2, 3].map(() => (
-          <span class="mini-line">
-            <i class="mini-ball"></i>
-            <span class="mini-stack">
-              <i class="mini-dash mini-dash-40" data-strong="true"></i>
-              <i class="mini-dash mini-dash-80"></i>
-            </span>
-          </span>
-        ))}
-        <Fragment slot="about">
-          <span class="mini-float mini-float-reviews">
-            <span class="mini-float-gray">★★☆☆☆ · {t("figReviewsWho")}</span>
-            <span class="hang-quote">{t("figReviewsQuote")}</span>
-            <span class="mini-float-draft">{t("figReviewsDraft")}</span>
-            <span class="mini-float-button">{t("figReviewsApprove")}</span>
-          </span>
-          <span class="mini-cursor mini-cursor-reviews"><Fragment set:html={cursor} /></span>
-        </Fragment>
-      </Figure>
-    </div>
-    <div class="caps-panel" role="tabpanel" id="caps-panel-2" aria-labelledby="caps-tab-2" data-value="2">
-      <Figure title={label("Calendar").title} caption={label("Calendar").caption} window={t("panel.menuPosts")} active={3}>
-        <i class="mini-dash mini-dash-36" data-strong="true"></i>
-        <span class="mini-calendar">
-          {Array.from({ length: 21 }, (_, day) => <span data-post={day === 1 || day === 5 || day === 15 ? "true" : "false"}>{day + 1}</span>)}
-        </span>
-        <Fragment slot="about">
-          <span class="mini-float mini-float-calendar">
-            <span>{t("figCalendarPost")}</span>
-            <span class="mini-float-gray">{t("figCalendarProfiles")}</span>
-          </span>
-          <span class="mini-cursor mini-cursor-calendar"><Fragment set:html={cursor} /></span>
-        </Fragment>
-      </Figure>
-    </div>
-    <div class="caps-panel" role="tabpanel" id="caps-panel-3" aria-labelledby="caps-tab-3" data-value="3">
-      <Figure title={label("Categories").title} caption={label("Categories").caption} window={t("panel.menuCategories")} active={4}>
-        {(["figCategoriesA", "figCategoriesB", "figCategoriesC"] as const).map((key, index) => (
-          <span class="mini-line">
-            <span class="mini-stack" data-line={index === 2 ? "true" : undefined}>
-              <span class="mini-name">{t(key)}</span>
-              {index === 2 ? <span class="mini-missing">{t("figCategoriesMissing")}</span> : null}
-            </span>
-            <span class="mini-meter"><i style={`width:${88 - index * 22}%`}></i></span>
-          </span>
-        ))}
-        <span class="mini-line"><i class="mini-dash mini-dash-50"></i></span>
-      </Figure>
-    </div>
-    <div class="caps-panel" role="tabpanel" id="caps-panel-4" aria-labelledby="caps-tab-4" data-value="4">
-      <Figure title={label("Pre").title} caption={label("Pre").caption} window={t("panel.menuDashboard")} active={0}>
-        <span class="mini-tag">{t("figPreReady")}</span>
-        {[0, 1, 2, 3, 4].map((row) => (
-          <span class="mini-line">
-            <i class={row < 3 ? "mini-ball mini-ball-ok" : "mini-ball"}></i>
-            <i class="mini-dash" style={`width:${70 - row * 6}%`}></i>
-          </span>
-        ))}
-        <Fragment slot="about">
-          <span class="mini-float mini-float-report">
-            <span class="mini-pdf">PDF</span>
-            <span>Padaria do Largo</span>
-          </span>
-        </Fragment>
-      </Figure>
-    </div>
-    <div class="caps-panel" role="tabpanel" id="caps-panel-5" aria-labelledby="caps-tab-5" data-value="5">
-      <Figure title={label("Home").title} caption={label("Home").caption} window={t("panel.menuDashboard")} active={0}>
-        <i class="mini-dash mini-dash-44" data-strong="true"></i>
-        <i class="mini-dash mini-dash-70"></i>
-        <Fragment slot="about">
-          <span class="mini-float mini-float-profiles">
-            <span class="mini-float-profile"><span>{t("figHomeAll")}</span><span>4</span></span>
-            {SAMPLE_PROFILES.map(([name, city, active]) => <span class="mini-float-profile" data-active={active ? "true" : "false"}><span>{name}</span><span>{city}</span></span>)}
-          </span>
-          <span class="mini-cursor mini-cursor-profiles"><Fragment set:html={cursor} /></span>
-        </Fragment>
-      </Figure>
-    </div>
+    {figures.map(({ key, menu }, index) => (
+      <div class="caps-panel" role="tabpanel" id={`caps-panel-${index}`} aria-labelledby={`caps-tab-${index}`} data-value={index}>
+        <Figure locale={locale} title={t(`fig${key}Title`)} caption={t(`fig${key}Caption`)} menu={menu}>
+          {key === "Grid" ? (
+            <div class="cap-grid">
+              <span class="cap-label">{t("figGridKeyword")}</span>
+              <div class="cap-runs">
+                {runs.map((run) => (
+                  <div class="cap-run" data-before={run.before ? "true" : undefined}>
+                    <span>{run.date}</span>
+                    <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: `${t("panel.gridTitle")}, ${run.date}`, grade: run.pins })} />
+                  </div>
+                ))}
+              </div>
+              <div class="cap-results">
+                <div class="cap-card cap-now"><span>{t("figGridWhere")}</span><span class="cap-number">#1</span><span class="cap-up">{t("figGridUp")}</span></div>
+                <div class="cap-card"><span>{t("panel.rank")}</span><span class="cap-number">{average}</span><span class="cap-up">{t("figGridAverageUp", { average: averageBefore })}</span></div>
+              </div>
+            </div>
+          ) : key === "Reviews" ? (
+            <div class="cap-reviews">
+              <div class="cap-list">
+                <span class="cap-label">{inbox("queue")}</span>
+                {queue.map((row, position) => (
+                  <div class="cap-person" data-active={position === 0 ? "true" : undefined}>
+                    <span class="cap-avatar">{inbox(row.who).charAt(0)}</span>
+                    <span class="cap-pair"><span>{inbox(row.who)}</span><span>{inbox(row.where)}</span></span>
+                  </div>
+                ))}
+              </div>
+              <div class="cap-card cap-reply">
+                <span class="cap-stars">★★<span>★★★</span></span>
+                <span class="cap-quote">{t("figReviewsQuote")}</span>
+                <span class="cap-draft">{t("figReviewsDraft")}</span>
+                <span class="cap-action"><span class="cap-button">{t("figReviewsApprove")}<Fragment set:html={cursor} /></span></span>
+              </div>
+            </div>
+          ) : key === "Calendar" ? (
+            <div class="cap-month">
+              <span class="cap-label">{calendar.month}</span>
+              <div class="cap-days">
+                {calendar.weekdays.map((day) => <span class="cap-weekday">{day}</span>)}
+                {calendar.days.map((day) => (
+                  <span class="cap-day" data-out={day.inMonth ? undefined : "true"} data-tone={day.post?.tone}>
+                    <span>{day.number}</span>
+                  </span>
+                ))}
+              </div>
+              <div class="cap-agenda">
+                {SAMPLE_POSTS.map((post) => (
+                  <div data-tone={post.tone}><span>{posts(post.day)}</span><span>{posts(post.title)}</span><span class="cap-chip" data-tone={post.tone}>{posts(post.state)}</span></div>
+                ))}
+              </div>
+            </div>
+          ) : key === "Categories" ? (
+            <div class="cap-table">
+              <span class="cap-label">{t("figCategoriesUse")}</span>
+              {categories.map((category) => (
+                <div class="cap-card cap-category" data-missing={category.have ? undefined : "true"}>
+                  <span class="cap-category-name">{t(category.key)}</span>
+                  <span class="cap-chip" data-tone={category.have ? "ok" : "bad"}>{t(category.have ? "figCategoriesHave" : "figCategoriesMissing")}</span>
+                  <span class="cap-meter"><i style={`width:${(category.shops / TOP_SHOPS) * 100}%`}></i></span>
+                  <span class="cap-share">{t("figCategoriesShare", { n: category.shops, total: TOP_SHOPS })}</span>
+                </div>
+              ))}
+            </div>
+          ) : key === "Pre" ? (
+            <div class="cap-pre">
+              <div class="cap-list">
+                <span class="cap-label">{t("figPreReady")}</span>
+                {checklist.map((item) => (
+                  <div class="cap-check" data-open={item.points ? "true" : undefined}>
+                    <span class="cap-tick">{item.points ? null : <Fragment set:html={check} />}</span>
+                    <span>{item.label}</span>
+                    {item.points ? <span class="cap-chip" data-tone="bad">{item.points}</span> : null}
+                  </div>
+                ))}
+              </div>
+              <div class="cap-card cap-pdf">
+                <span class="cap-pdf-top"><Fragment set:html={staticMarkup(FileText, { size: 16 })} />PDF</span>
+                <span class="cap-pair"><span>{t("panel.business")}</span><span>{t("panel.businessPlace")}</span></span>
+                <span><span class="cap-number">{SAMPLE_HEALTH_SCORE}</span> {health("outOf")}</span>
+                <span class="cap-meter"><i style={`width:${SAMPLE_HEALTH_SCORE}%`}></i></span>
+                <span>{health("missing", { open: healthCount().open })}</span>
+              </div>
+            </div>
+          ) : (
+            <div class="cap-home">
+              <div class="cap-switch"><span>{t("figHomeAll")}</span><span class="cap-chip">{SAMPLE_PROFILES.length}</span></div>
+              <div class="cap-profiles">
+                {SAMPLE_PROFILES.map(([name, city, active], position) => (
+                  <div class="cap-card" data-active={active ? "true" : undefined}>
+                    <span class="cap-pair"><span>{name}</span><span>{city}</span></span>
+                    <span class="cap-score"><span class="cap-number">{SAMPLE_PROFILE_SCORES[position]}</span><span>{t("panel.menuHealth")}</span></span>
+                    <span class="cap-meter"><i style={`width:${SAMPLE_PROFILE_SCORES[position]}%`}></i></span>
+                    {active ? <Fragment set:html={cursor} /> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Figure>
+      </div>
+    ))}
   </div>
 </div>

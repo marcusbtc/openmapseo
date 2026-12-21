@@ -1,9 +1,9 @@
 ---
-import { ArrowRight, Copy } from "lucide-react";
+import { ArrowRight, Check, Copy } from "lucide-react";
 
 import { isBillingOn } from "@/features/billing/mode";
 import { DotPair } from "@/features/site/dot-field";
-import { HOME_FAQ, HOME_STEPS, HOME_WORKS, OPEN_SOURCE_POINTS, faqAnswer, selfHostCommands } from "@/features/site/home-content";
+import { HOME_FAQ, HOME_STEPS, OPEN_SOURCE_POINTS, faqAnswer, selfHostCommands } from "@/features/site/home-content";
 import { publicRepoUrl } from "@/features/site/legal";
 import { localizedPath } from "@/features/site/locale-route";
 import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
@@ -12,24 +12,36 @@ import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
 import "../styles/home.css";
+import "../styles/agents.css";
+import "../styles/caps.css";
 
 import { staticMarkup } from "../lib/react";
+import AgentConnect from "./AgentConnect.astro";
+import AgentCopy from "./AgentCopy.astro";
+import AgentStrip from "./AgentStrip.astro";
 import Capabilities from "./Capabilities.astro";
 import FinalCall from "./FinalCall.astro";
 import GithubMark from "./GithubMark.astro";
 import GridCompare from "./GridCompare.astro";
 import HeroPanel from "./HeroPanel.astro";
 import SiteVideo from "./SiteVideo.astro";
+import StepArt from "./StepArt.astro";
 
 type Props = { locale: Locale };
 
 const { locale } = Astro.props;
 const t = translator(locale, "site.home");
+const plans = translator(locale, "site.plans");
 const local = (href: string) => localizedPath(href, locale);
 const repo = publicRepoUrl();
 const arrow = staticMarkup(ArrowRight, { size: 14, "aria-hidden": true });
+const check = staticMarkup(Check, { size: 16, "aria-hidden": true });
 const commands = selfHostCommands(repo);
 const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
+const payments = [
+  { name: plans("kickerPlan"), lines: [plans("addUp"), plans("cancelAnyTime"), plans("allFeatures")] },
+  { name: plans("kickerPayg"), lines: [plans("onePayment"), plans("noExpiry"), plans("allFeatures")] },
+];
 ---
 
 <script type="application/ld+json" set:html={JSON.stringify(organization())} />
@@ -37,22 +49,15 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
   <section class="home-hero band band-first" aria-labelledby="inicio-titulo">
     <Fragment set:html={staticMarkup(DotPair, { seed: 11 })} />
     <div class="home-hero-text">
-      <a class="hero-badge" href={local("/docs/self-host")}><span>{t("openBadge")}</span>{t("openGuide")}<Fragment set:html={arrow} /></a>
       <h1 id="inicio-titulo">{t("titleLead")} <span class="accent">{t("titleAccent")}</span></h1>
       <p class="home-hero-lede">{t("lede")}</p>
       <div class="home-actions">
         <a class="btn-solid" href={local("/signup")}>{t("cta")}</a>
         <a class="btn-line" href={local("/demo")}>{t("seeDemo")}</a>
       </div>
+      <AgentStrip locale={locale} />
     </div>
     <HeroPanel locale={locale} />
-  </section>
-
-  <section class="home-with band" aria-labelledby="home-with-title">
-    <h2 id="home-with-title" class="band-kicker">{t("worksWith")}</h2>
-    <ul>
-      {HOME_WORKS.map((item) => <li>{t(`works.${item}`)}</li>)}
-    </ul>
   </section>
 
   <section class="home-phrase band" aria-labelledby="home-phrase-title">
@@ -75,6 +80,7 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
       <a class="btn-line" href={local("/features")}>{t("seeFeatures")}<Fragment set:html={arrow} /></a>
     </div>
     <Capabilities locale={locale} />
+    <p class="caps-sample">{translator(locale, "site.figures")("sample")}</p>
   </section>
 
   <section class="home-steps-section band" aria-labelledby="inicio-passos">
@@ -85,6 +91,7 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
       {HOME_STEPS.map((step) => (
         <li class="ring" data-spotlight>
           <span class="ring-card">
+            <StepArt locale={locale} step={step} />
             <span class="home-step-n" aria-hidden="true">{String(step).padStart(2, "0")}</span>
             <span class="home-step-title">{t(`step${step}Title`)}</span>
             <span class="home-step-text">{t(`step${step}`)}</span>
@@ -93,6 +100,8 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
       ))}
     </ol>
   </section>
+
+  <AgentConnect locale={locale} />
 
   <section class="home-open-source band" aria-labelledby="home-open-source-title">
     <div class="home-open-source-text">
@@ -116,18 +125,28 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
   </section>
 
   <section class="home-pricing band" aria-labelledby="home-pricing-title">
-    <div class="band-head band-head-row">
+    <div class="band-head">
       <h2 id="home-pricing-title">{t("pricingTitle")}</h2>
+      <p class="band-sub">{t("pricingLede")}</p>
       <a class="btn-line" href={local("/pricing")}>{t("seePricing")}<Fragment set:html={arrow} /></a>
     </div>
-    <p class="band-sub">{t("pricingLede")}</p>
+    <ul class="home-payments">
+      {payments.map((payment) => (
+        <li class="ring">
+          <span class="ring-card">
+            <h3>{payment.name}</h3>
+            <ul>{payment.lines.map((line) => <li><Fragment set:html={check} />{line}</li>)}</ul>
+          </span>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="home-faq band" aria-labelledby="inicio-faq">
     <h2 id="inicio-faq">{t("faqTitle")}</h2>
     <div>
-      {HOME_FAQ.map((item) => (
-        <details open={item === 1}>
+      {HOME_FAQ.map((item, index) => (
+        <details open={index === 0}>
           <summary>{t(`faq${item}q`)}<span aria-hidden="true">+</span></summary>
           <p>{faqAnswer(t, item)}</p>
         </details>
@@ -135,7 +154,9 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
     </div>
   </section>
 
-  <FinalCall locale={locale} title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" stat={{ value: String(pins), label: t("finalStat", { size: CLAIM_GRID_SIDE }) }} />
+  <FinalCall locale={locale} title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" stat={{ value: String(pins), label: t("finalStat", { size: CLAIM_GRID_SIDE }) }}>
+    <p class="final-agent">{translator(locale, "site.home.agents")("closing")} <AgentCopy locale={locale} /></p>
+  </FinalCall>
 </div>
 
 <script>
