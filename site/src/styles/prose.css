@@ -107,20 +107,21 @@
 .showcase .prose-heading a::after {
   position: absolute;
   top: 50%;
-  right: -26px;
+  left: -26px;
   width: 16px;
   height: 16px;
   background: var(--navy-500);
   content: "";
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") center / contain no-repeat;
   opacity: 0;
-  translate: -4px -50%;
+  translate: 4px -50%;
   transition:
     opacity 0.15s var(--ease-standard),
     translate 0.15s var(--ease-standard);
 }
 
-.showcase .prose-heading a:is(:hover, :focus-visible)::after {
+.showcase .prose-heading:hover a::after,
+.showcase .prose-heading a:focus-visible::after {
   opacity: 1;
   translate: 0 -50%;
 }
@@ -218,13 +219,15 @@
   }
 }
 
+@media (max-width: 860px) {
+  .showcase .prose-heading a::after {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .showcase .article-body {
     font-size: var(--text-md);
-  }
-
-  .showcase .prose-heading a::after {
-    display: none;
   }
 
   .showcase .code-block {
