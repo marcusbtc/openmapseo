@@ -16,6 +16,7 @@ import { BusinessSwitcher, type MenuBusiness } from "@/ui/app/business-switcher"
 
 type Item = { href: string; label: string; icon: IconName };
 type NavGroup = { label: string | null; items: Item[] };
+type NavTranslator = ReturnType<typeof useTranslations<"app.nav">>;
 
 const MENU_EVENT = "openmapseo-menu";
 const COLLAPSED_VALUES = new Set(["collapsed", "recolhido"]);
@@ -41,52 +42,8 @@ function saveMenu(collapsed: boolean) {
   window.dispatchEvent(new Event(MENU_EVENT));
 }
 
-export function Sidebar({
-  plan,
-  user,
-  admin = false,
-  role = "dono",
-  businesses = { list: [], total: 0, canSwitch: false, canAdd: false },
-}: {
-  plan: string;
-  user: MenuUser;
-  admin?: boolean;
-  role?: TeamRole;
-  businesses?: { list: MenuBusiness[]; total: number; canSwitch: boolean; canAdd: boolean };
-}) {
-  const t = useTranslations("app.nav");
-  const pathname = usePathname();
-  const [openAt, setOpenAt] = useState<string | null>(null);
-  const open = openAt === pathname;
-  const collapsed = useSyncExternalStore(subscribeToMenu, isMenuCollapsed, () => false);
-
-  useEffect(() => {
-    document.documentElement.dataset.menu = collapsed ? "collapsed" : "open";
-  }, [collapsed]);
-  const toggle = useCallback(() => {
-    saveMenu(!isMenuCollapsed());
-  }, []);
-  useEffect(() => {
-    const onShortcut = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
-        e.preventDefault();
-        toggle();
-      }
-    };
-    window.addEventListener("keydown", onShortcut);
-    return () => window.removeEventListener("keydown", onShortcut);
-  }, [toggle]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !(e.target as HTMLElement).closest(".cx-account-menu")) setOpenAt(null);
-    };
-    window.addEventListener("keydown", onEscape);
-    return () => window.removeEventListener("keydown", onEscape);
-  }, [open]);
-
-  const groups: NavGroup[] = [
+function navGroups(t: NavTranslator): NavGroup[] {
+  return [
     {
       label: null,
       items: [
@@ -160,7 +117,54 @@ export function Sidebar({
       ],
     },
   ];
-  const visibleGroups = groups
+}
+
+export function Sidebar({
+  plan,
+  user,
+  admin = false,
+  role = "dono",
+  businesses = { list: [], total: 0, canSwitch: false, canAdd: false },
+}: {
+  plan: string;
+  user: MenuUser;
+  admin?: boolean;
+  role?: TeamRole;
+  businesses?: { list: MenuBusiness[]; total: number; canSwitch: boolean; canAdd: boolean };
+}) {
+  const t = useTranslations("app.nav");
+  const pathname = usePathname();
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const collapsed = useSyncExternalStore(subscribeToMenu, isMenuCollapsed, () => false);
+
+  useEffect(() => {
+    document.documentElement.dataset.menu = collapsed ? "collapsed" : "open";
+  }, [collapsed]);
+  const toggle = useCallback(() => {
+    saveMenu(!isMenuCollapsed());
+  }, []);
+  useEffect(() => {
+    const onShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggle();
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [toggle]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !(e.target as HTMLElement).closest(".cx-account-menu")) setOpenAt(null);
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [open]);
+
+  const visibleGroups = navGroups(t)
     .map((g) => ({ ...g, items: g.items.filter((it) => (admin || !adminRoute(it.href)) && allowedRoute(role, it.href)) }))
     .filter((g) => g.items.length > 0);
   const matches = (href: string) => (href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`));

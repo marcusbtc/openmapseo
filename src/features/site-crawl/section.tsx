@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { CardTop, MapTile } from "@/features/reports/parts";
 import { dateFormatter } from "@/platform/i18n/dates";
 
+import type { Issue } from "./checks";
 import { CRAWL_MAX_PAGES } from "./crawl";
 import { CrawlRunner } from "./run";
 import { CRAWLS_PER_DAY, crawlsLeftToday, latestCrawl, listCrawls } from "./store";
@@ -11,6 +12,8 @@ import "./site-crawl.css";
 
 const FIRST_ROWS = 60;
 const SEVERITY_ATTR = { high: "high", medium: "medium", low: "low" } as const;
+
+type CrawlTranslator = Awaited<ReturnType<typeof getTranslations<"app.siteCrawl">>>;
 
 function shortPath(url: string): string {
   try {
@@ -21,16 +24,8 @@ function shortPath(url: string): string {
   }
 }
 
-export async function CrawlSection({ accountId, profileId, canRun }: { accountId: string; profileId: string; canRun: boolean }) {
-  const [t, locale, latest, history, left] = await Promise.all([getTranslations("app.siteCrawl"), getLocale(), latestCrawl(accountId, profileId), listCrawls(accountId, profileId), crawlsLeftToday(accountId)]);
-  const when = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
-  const running = latest?.status === "running" ? { id: latest.id, pages: latest.pages, max: latest.maxPages } : null;
-  const done = history.find((c) => c.status === "done");
-  const shown = latest?.status === "done" ? latest : null;
-  const summary = shown?.summary ?? null;
-  const counts = { high: 0, medium: 0, low: 0 };
-  for (const i of summary?.issues ?? []) counts[i.severity] += 1;
-  const issueRow = (i: NonNullable<typeof summary>["issues"][number], key: string) => (
+function CrawlIssues({ issues, t }: { issues: Issue[]; t: CrawlTranslator }) {
+  const issueRow = (i: Issue, key: string) => (
     <tr key={key} data-severity={SEVERITY_ATTR[i.severity]}>
       <td data-label={t("colSeverity")}>
         <span className="oml-chip sc-sev" data-severity={SEVERITY_ATTR[i.severity]}>
@@ -52,7 +47,6 @@ export async function CrawlSection({ accountId, profileId, canRun }: { accountId
       </td>
     </tr>
   );
-  const issues = summary?.issues ?? [];
   const head = (
     <thead>
       <tr>
@@ -63,6 +57,49 @@ export async function CrawlSection({ accountId, profileId, canRun }: { accountId
       </tr>
     </thead>
   );
+
+  return (
+    <>
+      <h3 className="oml-h3" id="site-crawl-issues">
+        {t("issuesTitle")}
+      </h3>
+      {issues.length ? (
+        <>
+          <div className="oml-t-scroll">
+            <table className="oml-t oml-t-rowhead oml-t-stack" aria-labelledby="site-crawl-issues">
+              {head}
+              <tbody>{issues.slice(0, FIRST_ROWS).map((i, n) => issueRow(i, `${n}`))}</tbody>
+            </table>
+          </div>
+          {issues.length > FIRST_ROWS ? (
+            <details className="oml-fold">
+              <summary>{t("showMore", { n: issues.length })}</summary>
+              <div className="oml-t-scroll">
+                <table className="oml-t oml-t-rowhead oml-t-stack">
+                  {head}
+                  <tbody>{issues.slice(FIRST_ROWS).map((i, n) => issueRow(i, `more-${n}`))}</tbody>
+                </table>
+              </div>
+            </details>
+          ) : null}
+        </>
+      ) : (
+        <p className="oml-s">{t("noIssues")}</p>
+      )}
+    </>
+  );
+}
+
+export async function CrawlSection({ accountId, profileId, canRun }: { accountId: string; profileId: string; canRun: boolean }) {
+  const [t, locale, latest, history, left] = await Promise.all([getTranslations("app.siteCrawl"), getLocale(), latestCrawl(accountId, profileId), listCrawls(accountId, profileId), crawlsLeftToday(accountId)]);
+  const when = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
+  const running = latest?.status === "running" ? { id: latest.id, pages: latest.pages, max: latest.maxPages } : null;
+  const done = history.find((c) => c.status === "done");
+  const shown = latest?.status === "done" ? latest : null;
+  const summary = shown?.summary ?? null;
+  const counts = { high: 0, medium: 0, low: 0 };
+  for (const i of summary?.issues ?? []) counts[i.severity] += 1;
+  const issues = summary?.issues ?? [];
 
   return (
     <section className="oml-card sc-card" aria-labelledby="site-crawl-title" data-site-crawl="">
@@ -100,32 +137,7 @@ export async function CrawlSection({ accountId, profileId, canRun }: { accountId
           </div>
           {summary.leftInQueue > 0 ? <p className="oml-s">{t("limitNote", { n: summary.leftInQueue })}</p> : null}
 
-          <h3 className="oml-h3" id="site-crawl-issues">
-            {t("issuesTitle")}
-          </h3>
-          {issues.length ? (
-            <>
-              <div className="oml-t-scroll">
-                <table className="oml-t oml-t-rowhead oml-t-stack" aria-labelledby="site-crawl-issues">
-                  {head}
-                  <tbody>{issues.slice(0, FIRST_ROWS).map((i, n) => issueRow(i, `${n}`))}</tbody>
-                </table>
-              </div>
-              {issues.length > FIRST_ROWS ? (
-                <details className="oml-fold">
-                  <summary>{t("showMore", { n: issues.length })}</summary>
-                  <div className="oml-t-scroll">
-                    <table className="oml-t oml-t-rowhead oml-t-stack">
-                      {head}
-                      <tbody>{issues.slice(FIRST_ROWS).map((i, n) => issueRow(i, `more-${n}`))}</tbody>
-                    </table>
-                  </div>
-                </details>
-              ) : null}
-            </>
-          ) : (
-            <p className="oml-s">{t("noIssues")}</p>
-          )}
+          <CrawlIssues issues={issues} t={t} />
 
           <details className="oml-fold oml-fold-box">
             <summary>{t("pagesTitle")}</summary>

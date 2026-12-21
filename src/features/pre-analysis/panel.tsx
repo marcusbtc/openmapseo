@@ -5,12 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
-import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 import type { Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
 import type { Vista } from "@/features/pre-analysis/view";
 
-import { generatePreAnalysis, searchPreAnalysisBusinesses } from "./actions";
+import { generatePreAnalysis } from "./actions";
+import { BusinessLookupFields, useBusinessLookup, type SearchDefaults } from "./business-lookup";
 import { PreAnalysisResult } from "./result";
 
 const OPTIONS: { id: Depth; titulo: "quick" | "full"; texto: "quickText" | "fullText" }[] = [
@@ -19,8 +19,6 @@ const OPTIONS: { id: Depth; titulo: "quick" | "full"; texto: "quickText" | "full
 ];
 
 type Mode = "link" | "name";
-
-export type SearchDefaults = { country: string; city: string; countries: readonly string[] };
 
 function downloadPdf(base64: string, name: string) {
   const binary = atob(base64);
@@ -34,6 +32,29 @@ function downloadPdf(base64: string, name: string) {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
+}
+
+function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (depth: Depth) => void; prices: Record<Depth, number> }) {
+  const t = useTranslations("app.pre");
+  return (
+    <fieldset className="cx-pre-analysis-fieldset">
+      <legend className="oml-lb">{t("type")}</legend>
+      <div className="cx-pre-analysis-choice">
+        {OPTIONS.map((option) => (
+          <label key={option.id} className="cx-pre-analysis-option">
+            <input type="radio" name="profundidade" value={option.id} checked={depth === option.id} onChange={() => setDepth(option.id)} />
+            <span className="oml-tile oml-choice">
+              <span className="cx-pre-analysis-option-top">
+                <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
+                <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
+              </span>
+              <span className="cx-pre-analysis-option-text">{t(option.texto)}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 export function PreAnalysisPanel({
@@ -50,7 +71,6 @@ export function PreAnalysisPanel({
   defaultPlaceId?: string | null;
 }) {
   const t = useTranslations("app.pre");
-  const tc = useTranslations("app.leads");
   const tipId = useId();
   const errorId = useId();
   const searchTipId = useId();
@@ -61,26 +81,20 @@ export function PreAnalysisPanel({
   const requestUrl = parameters.get("placeId");
   const [mode, setMode] = useState<Mode>("link");
   const [place, setPlace] = useState(requestUrl && /^[A-Za-z0-9_-]{8,200}$/.test(requestUrl) ? requestUrl : (defaultPlaceId ?? ""));
-  const [name, setName] = useState("");
-  const [city, setCity] = useState(searchDefaults.city);
-  const [country, setCountry] = useState(searchDefaults.country);
-  const [matches, setMatches] = useState<BusinessMatch[] | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
   const [depth, setDepth] = useState<Depth>(parameters.get("depth") === "full" ? "completa" : "rapida");
   const [hidden, setHidden] = useState(false);
   const [vista, setVista] = useState<Vista | null>(null);
   const [pdfBase64, setPdfBase64] = useState<string | null>(null);
   const [snapshotId, setSnapshotId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const [searching, startSearch] = useTransition();
+  const lookup = useBusinessLookup(searchDefaults, setError);
 
   useEffect(() => {
     if (vista) resultRef.current?.focus();
   }, [vista, pdfBase64]);
 
-  const target = mode === "link" ? place.trim() : (picked ?? "");
+  const target = mode === "link" ? place.trim() : (lookup.picked ?? "");
 
   function generate() {
     setError(null);
@@ -96,22 +110,6 @@ export function PreAnalysisPanel({
       setPdfBase64(result.pdfBase64);
       setSnapshotId(result.snapshotId ?? null);
       if (!result.vista.sampleNotice) router.refresh();
-    });
-  }
-
-  function search() {
-    setError(null);
-    setNotice(null);
-    startSearch(async () => {
-      const result = await searchPreAnalysisBusinesses({ name, city, country }, crypto.randomUUID());
-      if (!result.ok) {
-        setError(result.mensagem);
-        return;
-      }
-      setMatches(result.matches);
-      setPicked(result.matches.length === 1 ? result.matches[0]!.id : null);
-      setNotice(result.matches.length ? t("search.found", { n: result.matches.length, charged: result.charged }) : t("search.none"));
-      if (result.charged > 0) router.refresh();
     });
   }
 
@@ -160,90 +158,10 @@ export function PreAnalysisPanel({
               </p>
             </div>
           ) : (
-            <div className="cx-pre-analysis-column" data-pre-analysis-search="">
-              <div className="cx-pre-analysis-field">
-                <label className="oml-lb" htmlFor="pre-analise-name">
-                  {t("search.name")}
-                </label>
-                <input id="pre-analise-name" className="oml-in" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} autoComplete="off" />
-              </div>
-              <div className="cx-pre-analysis-pair">
-                <div className="cx-pre-analysis-field">
-                  <label className="oml-lb" htmlFor="pre-analise-city">
-                    {t("search.city")}
-                  </label>
-                  <input id="pre-analise-city" className="oml-in" value={city} onChange={(event) => setCity(event.target.value)} maxLength={80} autoComplete="address-level2" />
-                </div>
-                <div className="cx-pre-analysis-field">
-                  <label className="oml-lb" htmlFor="pre-analise-country">
-                    {t("search.country")}
-                  </label>
-                  <select id="pre-analise-country" className="oml-in" value={country} onChange={(event) => setCountry(event.target.value)}>
-                    {searchDefaults.countries.map((id) => (
-                      <option key={id} value={id}>
-                        {tc(`countries.${id}`)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="oml-row">
-                <button
-                  type="button"
-                  className="oml-btn2"
-                  onClick={search}
-                  disabled={searching || name.trim().length < 2 || city.trim() === ""}
-                  aria-busy={searching}
-                  aria-describedby={searchTipId}
-                  data-pre-analysis-find=""
-                >
-                  {searching ? t("search.searching") : t("search.button", { n: searchPrice })}
-                </button>
-              </div>
-              <p id={searchTipId} className="oml-hint">
-                {t("search.hint", { n: searchPrice })}
-              </p>
-              {notice ? (
-                <p className="oml-s" role="status">
-                  {notice}
-                </p>
-              ) : null}
-              {matches && matches.length ? (
-                <fieldset className="cx-pre-analysis-fieldset">
-                  <legend className="oml-lb">{t("search.pick")}</legend>
-                  <div className="cx-pre-analysis-choice">
-                    {matches.map((m) => (
-                      <label key={m.id} className="cx-pre-analysis-option" data-pre-analysis-match="">
-                        <input type="radio" name="match" value={m.id} checked={picked === m.id} onChange={() => setPicked(m.id)} />
-                        <span className="oml-tile oml-choice">
-                          <span className="cx-pre-analysis-option-name">{m.name}</span>
-                          <span className="cx-pre-analysis-option-text">{[m.address, m.category, m.rating !== null ? t("search.rating", { rating: m.rating, n: m.reviewCount }) : null].filter(Boolean).join(" · ")}</span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              ) : null}
-            </div>
+            <BusinessLookupFields lookup={lookup} countries={searchDefaults.countries} searchPrice={searchPrice} searchTipId={searchTipId} />
           )}
 
-          <fieldset className="cx-pre-analysis-fieldset">
-            <legend className="oml-lb">{t("type")}</legend>
-            <div className="cx-pre-analysis-choice">
-              {OPTIONS.map((option) => (
-                <label key={option.id} className="cx-pre-analysis-option">
-                  <input type="radio" name="profundidade" value={option.id} checked={depth === option.id} onChange={() => setDepth(option.id)} />
-                  <span className="oml-tile oml-choice">
-                    <span className="cx-pre-analysis-option-top">
-                      <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
-                      <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
-                    </span>
-                    <span className="cx-pre-analysis-option-text">{t(option.texto)}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <DepthChoice depth={depth} setDepth={setDepth} prices={prices} />
 
           <details className="oml-fold">
             <summary>{t("options")}</summary>
