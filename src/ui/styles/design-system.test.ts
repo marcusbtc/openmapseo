@@ -88,14 +88,14 @@ const templateFamilies: Record<string, { prefix: string; file: string }> = {
   "ins-stage--1": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
   "ins-stage--2": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
   "ins-stage--meta": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
-  "oml-r1": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
-  "oml-r2": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
-  "oml-r3": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
-  "oml-r4": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
-  "rp-r1": { prefix: "rp-${", file: "src/app/report/[token]/page.tsx" },
-  "rp-r2": { prefix: "rp-${", file: "src/app/report/[token]/page.tsx" },
-  "rp-r3": { prefix: "rp-${", file: "src/app/report/[token]/page.tsx" },
-  "rp-r4": { prefix: "rp-${", file: "src/app/report/[token]/page.tsx" },
+  "oml-r1": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
+  "oml-r2": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
+  "oml-r3": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
+  "oml-r4": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
+  "rp-r1": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
+  "rp-r2": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
+  "rp-r3": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
+  "rp-r4": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
 };
 
 const hooksWithoutRule = ["cx-pre-analysis-receipt", "payg", "primary"];
