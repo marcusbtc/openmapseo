@@ -37,7 +37,7 @@ export function createEmailLink(db: PrismaClient, provisioning: Pick<Provisionin
     const mail = known
       ? composeEmail(t("emailMailSubject"), [t("emailMailBody"), { link }, t("emailMailFoot")])
       : composeEmail(t("emailNewSubject"), [t("emailNewBody"), { link }, t("emailNewFoot")]);
-    await sendEmail(email, mail.subject, mail.html, { text: mail.text });
+    await sendEmail(email, mail.subject, mail.html, { text: mail.text, requireProvider: process.env.NODE_ENV === "production" });
   }
 
   return { send };
