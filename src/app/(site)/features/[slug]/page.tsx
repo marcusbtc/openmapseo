@@ -18,6 +18,9 @@ import { listPrice, regularPrice } from "@/features/gbp/prices";
 import { DotPair } from "@/features/site/dot-field";
 import { FinalCall } from "@/features/site/final-call";
 import { OfferCards } from "@/features/site/offer-cards";
+import { FeatureTabs, type FeatureTab } from "@/features/site/feature-tabs";
+import { entryPrice } from "@/features/billing/fee-text";
+import { isBillingOn } from "@/features/billing/mode";
 
 import { localizedCanonical, languagesOf, pageOpenGraph } from "@/features/site/public";
 import { eSlug, featureCost, featureNumbers, hasFigure, related, SLUGS, type FeatureSlug } from "@/features/site/resources";
@@ -70,6 +73,30 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
     note ? { key: "know", text: note } : null,
     row ? { key: "cost", text: row } : null,
   ].filter((card): card is { key: string; text: string } => card !== null);
+  const sample = COM_GRADE.has(slug) ? (
+    <>
+      <pre className="code">{`$ ${ceu("exemploComando")}\n${ceu("exemploBloco", { quick: listPrice("preAnaliseRapida"), points: stats.points, average: stats.average.toLocaleString(locale), health: SAMPLE_HEALTH_SCORE })}`}</pre>
+      <p className="s">{ceu("exemploNota")}</p>
+    </>
+  ) : (
+    <>
+      <p className="p">{t("benefit", values)}</p>
+      <p className="s">{site("figures.sample")}</p>
+    </>
+  );
+  const candidates: Array<FeatureTab | null> = [
+    { id: "sample", label: page("sampleTab"), content: sample },
+    row ? { id: "cost", label: page("cost"), content: <p className="p">{row}</p> } : null,
+    note ? { id: "know", label: page("know"), content: <p className="p">{note}</p> } : null,
+  ];
+  const tabs = candidates.filter((tab): tab is FeatureTab => tab !== null);
+  const paywall = isBillingOn() ? (await getTranslations("site.plans"))("paywall", { from: await entryPrice() }) : null;
+  const faq = [
+    row ? { key: "cost", q: page("faqCostQ"), a: row } : null,
+    paywall ? { key: "try", q: page("faqTryQ"), a: paywall } : null,
+    { key: "expire", q: page("faqExpireQ"), a: page("faqExpireA") },
+    { key: "approve", q: page("faqApproveQ"), a: home("faq3a") },
+  ].filter((item): item is { key: string; q: string; a: string } => item !== null);
   return (
     <>
       <section className="feature-hero band band-first">
@@ -104,17 +131,7 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
             ) : null}
           </div>
           <div className="feature-demo-pane feature-demo-side">
-            <p className="feature-demo-label">
-              <span>{site("figures.sample")}</span>
-            </p>
-            {COM_GRADE.has(slug) ? (
-              <>
-                <pre className="code">{`$ ${ceu("exemploComando")}\n${ceu("exemploBloco", { quick: listPrice("preAnaliseRapida"), points: stats.points, average: stats.average.toLocaleString(locale), health: SAMPLE_HEALTH_SCORE })}`}</pre>
-                <p className="s">{ceu("exemploNota")}</p>
-              </>
-            ) : (
-              <p className="p">{note ?? t("benefit", values)}</p>
-            )}
+            <FeatureTabs label={page("tabsLabel")} tabs={tabs} />
           </div>
         </div>
       ) : null}
@@ -165,7 +182,21 @@ export default async function FeaturePage({ params }: { params: Promise<Params> 
           ))}
         </div>
       </section>
-      <FinalCall title={home("finalTitle")} primary={home("cta")} secondary={home("seePricing")} secondaryHref="/pricing" />
+      <section className="home-faq band" aria-labelledby="feature-faq-title">
+        <h2 id="feature-faq-title">{page("faqTitle", { name: t("name") })}</h2>
+        <div>
+          {faq.map((item, index) => (
+            <details key={item.key} open={index === 0}>
+              <summary>
+                {item.q}
+                <span aria-hidden="true">+</span>
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <FinalCall title={home("finalTitle")} note={paywall} primary={home("cta")} secondary={home("seePricing")} secondaryHref="/pricing" />
     </>
   );
 }

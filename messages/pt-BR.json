@@ -281,7 +281,15 @@
       "cost": "Quanto custa",
       "relatedTitle": "Funções relacionadas",
       "allFeatures": "Todas as funções",
-      "open": "Abrir"
+      "open": "Abrir",
+      "faqTitle": "{name}: perguntas respondidas",
+      "faqCostQ": "Quanto custa?",
+      "faqTryQ": "Dá para testar antes de pagar?",
+      "faqExpireQ": "Os créditos vencem?",
+      "faqExpireA": "Não. Os créditos que sobram se acumulam e não vencem, e você cancela o plano mensal quando quiser.",
+      "faqApproveQ": "Algo muda no Google sem mim?",
+      "tabsLabel": "Exemplo, custo e observações",
+      "sampleTab": "Exemplo"
     },
     "columns": {
       "product": "Produto",
@@ -586,9 +594,9 @@
       "tagline": "Veja onde o seu Perfil da Empresa no Google aparece, em volta de cada local."
     },
     "home": {
-      "titleLead": "Seja encontrado no mapa,",
+      "titleLead": "Veja onde você aparece no Google Maps,",
       "titleAccent": "rua por rua",
-      "lede": "Veja a sua posição no Google em volta de cada local. Responda avaliações e planeje posts de todos os perfis que você conectar.",
+      "lede": "Rode uma grade de posição em volta de cada local e veja sua posição no Google em cada pino. Responda avaliações e agende posts de todos os perfis. Nada é publicado sem a sua aprovação.",
       "cta": "Comece com um perfil",
       "seeDemo": "Ver a demo",
       "panel": {
@@ -616,7 +624,8 @@
         "healthNote": "{open, plural, one {# item para corrigir} other {# itens para corrigir}}",
         "gridKeyword": "pão francês",
         "menuCategories": "Categorias",
-        "menuDashboard": "Início"
+        "menuDashboard": "Início",
+        "run": "Rodar grade"
       },
       "worksWith": "Funciona com",
       "works": {
@@ -624,9 +633,9 @@
         "maps": "Google Maps",
         "search": "Busca do Google"
       },
-      "statement": "O Open Map SEO confere onde o seu perfil do Google aparece em cada ponto de uma grade no mapa em volta da loja.",
-      "statementQuiet": "Você vê quanto cada leitura custa antes de rodar.",
-      "featuresTitle": "O que você faz no Open Map SEO toda semana",
+      "statement": "Sua posição no Google muda a cada poucas ruas.",
+      "statementQuiet": "A grade mostra onde.",
+      "featuresTitle": "Ranking, avaliações e posts de todos os locais",
       "seeFeatures": "Ver todas as funções",
       "videoTitle": "Veja em 75 segundos",
       "figGridTitle": "Veja a sua posição, rua por rua",
@@ -655,7 +664,7 @@
       "figHomeTitle": "Todos os seus locais juntos",
       "figHomeCaption": "No seletor, você sai dos quatro perfis e abre só a loja do Centro",
       "figHomeAll": "Todos os perfis",
-      "howTitle": "Três passos até a sua primeira varredura",
+      "howTitle": "Do nome da empresa à sua primeira grade",
       "step1Title": "Adicione o seu negócio",
       "step1": "Busque por nome e cidade, ou cole o link do Google Maps. Nada muda no Google.",
       "step2Title": "Varra o mapa em volta de cada loja",
@@ -671,7 +680,7 @@
       "openCode": "Ver o código",
       "openGuide": "Ler o guia de instalação",
       "openTerminal": "Comandos que instalam o Open Map SEO com Docker",
-      "faqTitle": "Perguntas frequentes",
+      "faqTitle": "Perguntas respondidas",
       "faq1q": "A Padaria do Largo existe?",
       "faq1a": "Não. É uma loja de exemplo, e as telas e figuras deste site usam os dados inventados dela. Os vídeos foram gravados no app com a mesma loja de exemplo.",
       "faq2q": "Posso gerenciar mais de um local?",
@@ -685,10 +694,11 @@
       "faq5aLaunch": "Você escolhe um plano mensal ou paga pelo uso, e o app abre depois do primeiro pagamento. O botão mostra os créditos antes de uma leitura paga. No preço normal, a leitura de saúde custa {health, plural, one {# crédito} other {# créditos}} e uma grade {size}×{size} custa {grid} créditos. Até {date}, o preço de lançamento baixa esses valores para {launchHealth} e {launchGrid} créditos.",
       "faq6q": "É código aberto?",
       "faq6a": "Sim. O código é público sob a GNU AGPL-3.0, e você pode rodar no seu servidor com as suas chaves. Se você oferecer uma versão modificada para outras pessoas pela internet, a licença pede que você compartilhe o seu código-fonte com elas.",
-      "finalTitle": "Leia o seu primeiro perfil hoje",
+      "finalTitle": "Veja hoje onde você aparece",
       "seePricing": "Ver preços",
       "figCategoriesMissing": "Falta no seu perfil",
-      "faq6aSoon": "Ainda não. O código vai ser público em breve, sob a GNU AGPL-3.0."
+      "faq6aSoon": "Ainda não. O código vai ser público em breve, sob a GNU AGPL-3.0.",
+      "statementBody": "O Google ordena as lojas pelo lugar de onde cada pessoa busca. Uma busca no seu celular mostra um ponto. Uma grade {size}×{size} confere {points}."
     },
     "plans": {
       "kicker": "Preços",

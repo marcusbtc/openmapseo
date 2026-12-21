@@ -281,7 +281,15 @@
       "cost": "What it costs",
       "relatedTitle": "Related features",
       "allFeatures": "All features",
-      "open": "Open"
+      "open": "Open",
+      "faqTitle": "{name}, answered",
+      "faqCostQ": "What does it cost?",
+      "faqTryQ": "Can I try it before I pay?",
+      "faqExpireQ": "Do credits expire?",
+      "faqExpireA": "No. Credits that are left over add up and do not expire, and you can cancel a monthly plan any time.",
+      "faqApproveQ": "Does anything change on Google without me?",
+      "tabsLabel": "Sample, cost and notes",
+      "sampleTab": "Example"
     },
     "columns": {
       "product": "Product",
@@ -586,9 +594,9 @@
       "tagline": "See where your Google Business Profile stands, around every location."
     },
     "home": {
-      "titleLead": "Be found on the map,",
+      "titleLead": "See where you rank on Google Maps,",
       "titleAccent": "street by street",
-      "lede": "See your Google rank around every location. Reply to reviews and plan posts for every profile you connect.",
+      "lede": "Run a rank grid around each location and see your Google rank at every pin. Reply to reviews and schedule posts for every profile you connect. Nothing goes out until you approve it.",
       "cta": "Start with one profile",
       "seeDemo": "See the demo",
       "panel": {
@@ -616,7 +624,8 @@
         "healthNote": "{open, plural, one {# item to fix} other {# items to fix}}",
         "gridKeyword": "french bread",
         "menuCategories": "Categories",
-        "menuDashboard": "Home"
+        "menuDashboard": "Home",
+        "run": "Run grid"
       },
       "worksWith": "Works with",
       "works": {
@@ -624,9 +633,9 @@
         "maps": "Google Maps",
         "search": "Google Search"
       },
-      "statement": "Open Map SEO checks where your Google profile shows up at every point of a map grid around the shop.",
-      "statementQuiet": "You see what each read costs before it runs.",
-      "featuresTitle": "What you do in Open Map SEO every week",
+      "statement": "Your Google rank changes every few streets.",
+      "statementQuiet": "A grid shows you where.",
+      "featuresTitle": "Rank, reviews and posts for every location",
       "seeFeatures": "See every feature",
       "videoTitle": "See it in 75 seconds",
       "figGridTitle": "See your rank, street by street",
@@ -655,7 +664,7 @@
       "figHomeTitle": "All your locations together",
       "figHomeCaption": "From the switcher, you go from all four profiles to just the Centro shop",
       "figHomeAll": "All profiles",
-      "howTitle": "Three steps to your first scan",
+      "howTitle": "From a business name to your first grid",
       "step1Title": "Add your business",
       "step1": "Search by name and city, or paste the Google Maps link. Nothing changes on Google.",
       "step2Title": "Scan the map around each shop",
@@ -671,7 +680,7 @@
       "openCode": "View the code",
       "openGuide": "Read the self-host guide",
       "openTerminal": "Commands that install Open Map SEO with Docker",
-      "faqTitle": "Common questions",
+      "faqTitle": "Questions, answered",
       "faq1q": "Is Padaria do Largo real?",
       "faq1a": "No. It's a sample shop, and the screens and figures on this site use its made-up data. The videos were recorded in the app with the same sample shop.",
       "faq2q": "Can I manage more than one location?",
@@ -685,10 +694,11 @@
       "faq5aLaunch": "You choose a monthly plan or pay as you go, and the app opens after your first payment. The button shows the credits before a paid run. At the regular price, a health reading is {health, plural, one {# credit} other {# credits}} and a {size}×{size} grid is {grid} credits. Until {date}, the launch price brings them down to {launchHealth} and {launchGrid} credits.",
       "faq6q": "Is it open source?",
       "faq6a": "Yes. The code is public under the GNU AGPL-3.0, and you can run it on your own server with your own keys. If you offer a changed version to other people over the internet, the license asks you to share your source code with them.",
-      "finalTitle": "Read your first profile today",
+      "finalTitle": "See where you rank today",
       "seePricing": "See pricing",
       "figCategoriesMissing": "Not on your profile",
-      "faq6aSoon": "Not yet. The code will be public soon, under the GNU AGPL-3.0."
+      "faq6aSoon": "Not yet. The code will be public soon, under the GNU AGPL-3.0.",
+      "statementBody": "Google ranks a shop by where each person searches from. A search on your own phone shows one point. A {size}×{size} grid checks {points}."
     },
     "plans": {
       "kicker": "Pricing",

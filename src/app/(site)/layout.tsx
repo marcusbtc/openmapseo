@@ -11,6 +11,7 @@ import { SiteMenu } from "@/demo/components/site-menu";
 import { Rodape } from "@/demo/components/footer";
 import { publicRepoUrl } from "@/features/site/legal";
 import { publicOrigin } from "@/features/site/public";
+import { ScrollMotion } from "@/features/site/scroll-motion";
 import { signedInUser } from "@/platform/auth/session";
 
 import "@/features/site/site.css";
@@ -43,6 +44,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     <NextIntlClientProvider locale={locale} messages={messages}>
       <div className={`showcase ${rethink.variable}`}>
         <JsonLd />
+        <ScrollMotion />
         <a className="skip-link" href="#content">
           {site("chrome.skipToContent")}
         </a>

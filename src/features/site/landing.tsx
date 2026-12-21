@@ -106,7 +106,13 @@ export async function Landing() {
                     <span>{t("panel.gridMeta", { points: stats.points })}</span>
                     <span>{t("panel.gridKeyword")}</span>
                   </div>
-                  <span className="home-panel-data">{t("panel.date")}</span>
+                  <span className="home-panel-tools">
+                    <span className="home-panel-data">{t("panel.date")}</span>
+                    <span className="home-panel-run">
+                      {t("panel.run")}
+                      <MousePointer2 className="home-panel-cursor" size={20} aria-hidden="true" />
+                    </span>
+                  </span>
                 </div>
                 <div className="home-panel-charts">
                   <div className="home-panel-box home-panel-map">
@@ -140,6 +146,7 @@ export async function Landing() {
           <h2 id="home-phrase-title">
             {t("statement")} <span className="accent">{t("statementQuiet")}</span>
           </h2>
+          <p className="band-sub">{t("statementBody", { size: CLAIM_GRID_SIDE, points: CLAIM_GRID_SIDE * CLAIM_GRID_SIDE })}</p>
         </div>
         <div className="band-body">
           <p className="band-kicker">{t("videoTitle")}</p>

@@ -281,7 +281,15 @@
       "cost": "Cuánto cuesta",
       "relatedTitle": "Funciones relacionadas",
       "allFeatures": "Todas las funciones",
-      "open": "Abrir"
+      "open": "Abrir",
+      "faqTitle": "{name}: preguntas respondidas",
+      "faqCostQ": "¿Cuánto cuesta?",
+      "faqTryQ": "¿Puedo probarlo antes de pagar?",
+      "faqExpireQ": "¿Vencen los créditos?",
+      "faqExpireA": "No. Los créditos que sobran se acumulan y no vencen, y cancelas el plan mensual cuando quieras.",
+      "faqApproveQ": "¿Cambia algo en Google sin mí?",
+      "tabsLabel": "Ejemplo, costo y notas",
+      "sampleTab": "Ejemplo"
     },
     "columns": {
       "product": "Producto",
@@ -586,9 +594,9 @@
       "tagline": "Mira dónde aparece tu Perfil de Empresa de Google, alrededor de cada local."
     },
     "home": {
-      "titleLead": "Que te encuentren en el mapa,",
+      "titleLead": "Mira dónde apareces en Google Maps,",
       "titleAccent": "calle por calle",
-      "lede": "Mira tu posición en Google alrededor de cada local. Responde reseñas y planifica publicaciones de todos los perfiles que conectes.",
+      "lede": "Ejecuta una cuadrícula de posición alrededor de cada local y mira tu posición en Google en cada pin. Responde reseñas y programa publicaciones de todos los perfiles. Nada se publica sin tu aprobación.",
       "cta": "Empieza con un perfil",
       "seeDemo": "Ver la demo",
       "panel": {
@@ -616,7 +624,8 @@
         "healthNote": "{open, plural, one {# elemento por corregir} other {# elementos por corregir}}",
         "gridKeyword": "pan francés",
         "menuCategories": "Categorías",
-        "menuDashboard": "Inicio"
+        "menuDashboard": "Inicio",
+        "run": "Ejecutar cuadrícula"
       },
       "worksWith": "Funciona con",
       "works": {
@@ -624,9 +633,9 @@
         "maps": "Google Maps",
         "search": "Búsqueda de Google"
       },
-      "statement": "Open Map SEO revisa dónde aparece tu perfil de Google en cada punto de una cuadrícula del mapa alrededor de la tienda.",
-      "statementQuiet": "Ves cuánto cuesta cada lectura antes de ejecutarla.",
-      "featuresTitle": "Lo que haces en Open Map SEO cada semana",
+      "statement": "Tu posición en Google cambia cada pocas calles.",
+      "statementQuiet": "La cuadrícula te muestra dónde.",
+      "featuresTitle": "Ranking, reseñas y publicaciones de todos los locales",
       "seeFeatures": "Ver todas las funciones",
       "videoTitle": "Míralo en 75 segundos",
       "figGridTitle": "Mira tu posición, calle por calle",
@@ -655,7 +664,7 @@
       "figHomeTitle": "Todos tus locales juntos",
       "figHomeCaption": "Desde el selector pasas de los cuatro perfiles a solo la tienda del Centro",
       "figHomeAll": "Todos los perfiles",
-      "howTitle": "Tres pasos hasta tu primer escaneo",
+      "howTitle": "Del nombre del negocio a tu primera cuadrícula",
       "step1Title": "Añade tu negocio",
       "step1": "Busca por nombre y ciudad, o pega el enlace de Google Maps. Nada cambia en Google.",
       "step2Title": "Escanea el mapa alrededor de cada tienda",
@@ -671,7 +680,7 @@
       "openCode": "Ver el código",
       "openGuide": "Leer la guía de instalación",
       "openTerminal": "Comandos que instalan Open Map SEO con Docker",
-      "faqTitle": "Preguntas frecuentes",
+      "faqTitle": "Preguntas respondidas",
       "faq1q": "¿Padaria do Largo existe?",
       "faq1a": "No. Es una tienda de ejemplo, y las pantallas y figuras de este sitio usan sus datos inventados. Los videos se grabaron en la app con la misma tienda de ejemplo.",
       "faq2q": "¿Puedo gestionar más de un local?",
@@ -685,10 +694,11 @@
       "faq5aLaunch": "Eliges un plan mensual o el pago por uso, y la app se abre después del primer pago. El botón muestra los créditos antes de una lectura de pago. Con el precio normal, la lectura de salud cuesta {health, plural, one {# crédito} other {# créditos}} y una cuadrícula de {size}×{size} cuesta {grid} créditos. Hasta el {date}, el precio de lanzamiento los baja a {launchHealth} y {launchGrid} créditos.",
       "faq6q": "¿Es código abierto?",
       "faq6a": "Sí. El código es público bajo la GNU AGPL-3.0, y puedes correrlo en tu propio servidor con tus claves. Si ofreces una versión modificada a otras personas por internet, la licencia te pide compartir tu código fuente con ellas.",
-      "finalTitle": "Lee tu primer perfil hoy",
+      "finalTitle": "Mira hoy dónde apareces",
       "seePricing": "Ver precios",
       "figCategoriesMissing": "Falta en tu perfil",
-      "faq6aSoon": "Todavía no. El código será público pronto, bajo la GNU AGPL-3.0."
+      "faq6aSoon": "Todavía no. El código será público pronto, bajo la GNU AGPL-3.0.",
+      "statementBody": "Google ordena las tiendas según desde dónde busca cada persona. Una búsqueda en tu teléfono muestra un punto. Una cuadrícula de {size}×{size} revisa {points}."
     },
     "plans": {
       "kicker": "Precios",
