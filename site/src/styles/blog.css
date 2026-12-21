@@ -16,7 +16,7 @@
 .showcase .band.blog-hero {
   align-items: center;
   gap: var(--space-5);
-  padding-block: 96px 72px;
+  padding-block: var(--space-9) 72px;
   text-align: center;
 }
 
@@ -179,7 +179,7 @@
   }
 
   .showcase .blog-hero {
-    padding-block: 56px 48px;
+    padding-block: 56px var(--space-7);
   }
 
   .showcase .blog-hero .dot-art svg {

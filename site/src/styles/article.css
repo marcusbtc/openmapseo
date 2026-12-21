@@ -60,7 +60,7 @@
 
 @media (max-width: 680px) {
   .showcase .band.article-head {
-    padding-block: 48px var(--space-6);
+    padding-block: var(--space-7) var(--space-6);
   }
 
   .showcase .band.article-text {

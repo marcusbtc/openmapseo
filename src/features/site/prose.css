@@ -107,7 +107,7 @@
 .showcase .prose-heading a::after {
   position: absolute;
   top: 50%;
-  left: -26px;
+  left: calc(-1 * var(--space-5));
   width: 16px;
   height: 16px;
   background: var(--navy-500);
