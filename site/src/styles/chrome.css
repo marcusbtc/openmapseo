@@ -67,7 +67,7 @@
   z-index: -1;
   width: var(--glide-w, 0);
   border-radius: var(--radius-pill);
-  background: var(--color-page);
+  background: var(--mist-400);
   opacity: 0;
   translate: var(--glide-x, 0) 0;
   pointer-events: none;
@@ -225,8 +225,8 @@
   background: var(--color-navy-light);
 }
 
-.showcase .cta-nav:hover {
-  background: var(--color-page);
+.showcase .cta.cta-nav:hover {
+  background: var(--mist-300);
 }
 
 .showcase .burger {

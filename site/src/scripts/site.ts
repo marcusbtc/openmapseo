@@ -93,8 +93,8 @@ function glide() {
   const nav = document.querySelector<HTMLElement>("[data-glide]");
   if (!nav || !finePointer()) return;
   nav.addEventListener("pointerover", (event) => {
-    const item = (event.target as Element).closest<HTMLElement>(":scope > a, .nav-trigger");
-    if (!item || !desktop.matches) return;
+    const item = (event.target as Element).closest<HTMLElement>("a, .nav-trigger");
+    if (!item || !desktop.matches || (item.parentElement !== nav && !item.matches(".nav-trigger"))) return;
     const box = nav.getBoundingClientRect();
     const target = item.getBoundingClientRect();
     nav.style.setProperty("--glide-x", `${target.left - box.left}px`);

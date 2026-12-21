@@ -542,6 +542,7 @@
     "chrome": {
       "getStarted": "Get started",
       "chooseLanguage": "Choose a language",
+      "mainNav": "Main",
       "skipToContent": "Skip to content",
       "tagline": "See where your Google Business Profile stands, around every location."
     },

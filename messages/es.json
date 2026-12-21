@@ -542,6 +542,7 @@
     "chrome": {
       "getStarted": "Empezar",
       "chooseLanguage": "Elige un idioma",
+      "mainNav": "Principal",
       "skipToContent": "Saltar al contenido",
       "tagline": "Mira dónde aparece tu Perfil de Empresa de Google, alrededor de cada local."
     },

@@ -40,7 +40,7 @@ const arrow = staticMarkup(ArrowRight, { size: 14, "aria-hidden": true });
       <span class="sr" data-open-label={nav("openMenu")} data-close-label={nav("closeMenu")}>{nav("openMenu")}</span>
     </button>
     <div class="top-actions" id="menu-vitrine" data-open="false">
-      <nav class="nav" aria-label={nav("demo")} data-glide>
+      <nav class="nav" aria-label={site("chrome.mainNav")} data-glide>
         <span class="nav-glide" aria-hidden="true"></span>
         {before.map((link) => <a href={local(link.href)} style="--i:0" aria-current={here === local(link.href) ? "page" : undefined}>{nav(link.key)}</a>)}
         <div class="nav-menu" data-nav-menu style="--i:1">
