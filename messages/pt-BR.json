@@ -1703,23 +1703,6 @@
               "hint": "Domínio verificado no Resend. Para testar: <address>onboarding@resend.dev</address>"
             }
           }
-        },
-        "whatsapp": {
-          "name": "WhatsApp",
-          "summary": "Envia os alertas do perfil (avaliação negativa, ficha alterada, queda de posição, suspensão) por um número de WhatsApp ligado à sua Evolution API.",
-          "fields": {
-            "url": {
-              "label": "Endereço da Evolution API"
-            },
-            "instance": {
-              "label": "Nome da instância",
-              "hint": "A instância onde o WhatsApp que envia está conectado (QR code lido)"
-            },
-            "apiKey": {
-              "label": "Chave de API",
-              "hint": "A apikey da instância ou a AUTHENTICATION_API_KEY global"
-            }
-          }
         }
       },
       "accountForms": {
@@ -3499,8 +3482,8 @@
     },
     "alerts": {
       "title": "Alertas do perfil",
-      "lede": "Um e-mail ou WhatsApp quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
-      "ledeNoEmail": "Os alertas aparecem aqui quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil, e vão por WhatsApp quando ele está configurado",
+      "lede": "Um e-mail quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
+      "ledeNoEmail": "Os alertas aparecem aqui quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
       "ledeNoAccount": "Entre com uma conta para receber alertas do seu perfil",
       "noGoogle": "Conecte o Perfil da Empresa no Google para os alertas começarem",
       "googleExpired": "A conexão com o Google parou de funcionar. Renove para os alertas seguirem.",
@@ -3515,8 +3498,6 @@
       "emailTo": "E-mails",
       "emailToHint": "Separe por vírgula. Vazio envia para quem da conta recebe avisos por e-mail.",
       "emailOff": "O e-mail ainda não está configurado neste servidor",
-      "whatsappTo": "Números de WhatsApp",
-      "whatsappToHint": "Só números, com código do país e DDD. O WhatsApp é ligado em Ajustes → Sistema.",
       "types": "Alertas",
       "type": {
         "negativeReview": "Avaliação negativa",
@@ -3553,8 +3534,7 @@
       "marking": "Salvando…",
       "statCritical": "{count, plural, one {# crítico} other {# críticos}}",
       "channel": {
-        "email": "E-mail",
-        "whatsapp": "WhatsApp"
+        "email": "E-mail"
       },
       "kind": {
         "avaliacao_negativa": "Avaliação negativa",
@@ -5914,8 +5894,6 @@
     "position": "{n}º",
     "rankDrop": "{name} caiu em \"{keyword}\": de {before} para {after}",
     "empty": "vazio",
-    "whatsappTitle": "{system}: proteção do perfil",
-    "more": "{n, plural, one {E mais # aviso no app.} other {E mais # avisos no app.}}",
     "subjectMany": "{n} avisos sobre o seu perfil: {title}",
     "openApp": "Abrir no app",
     "emailIntro": "Vimos isto no seu Perfil da Empresa no Google:",
@@ -6028,7 +6006,6 @@
     },
     "alertas": {
       "falhou": "Não deu agora. Tente de novo.",
-      "digaWhatsapp": "Diga ao menos um WhatsApp, com código do país e DDD (ex.: 5511999998888).",
       "salvo": "Salvo.",
       "acabouConferir": "Acabou de conferir. Espere 2 minutos e tente de novo.",
       "semEmpresa": "Nenhuma empresa do Google em uso. Conecte o Perfil da Empresa no Google em Conexões e escolha as empresas.",
@@ -6038,7 +6015,7 @@
       "enviadoPor": "Enviado por {channels}.",
       "atencao": "Atenção: {error}",
       "acabouTestar": "Acabou de mandar um teste. Espere 2 minutos e tente de novo.",
-      "semCanal": "Nenhum canal ligado. Ligue o e-mail ou o WhatsApp e salve.",
+      "semCanal": "Nenhum canal ligado. Ligue o e-mail e salve.",
       "testeEnviado": "Teste enviado por {channels}.",
       "pronto": "Pronto."
     },
@@ -6083,18 +6060,9 @@
       "bom": "Olá, {name}. Obrigado pela avaliação."
     },
     "integracoes": {
-      "whatsappIncompleto": "Salvo, mas falta o endereço (com https://), a instância ou a API key.",
       "salvo": "Salvo.",
       "desconhecida": "Conexão desconhecida.",
-      "preencha": "Preencha: {field}.",
-      "semTeste": "Não deu para testar.",
-      "whatsapp": {
-        "semResposta": "Salvo, mas a Evolution API não respondeu nesse endereço.",
-        "chaveErrada": "A Evolution API está no ar, mas a API key não confere.",
-        "semInstancia": "A Evolution API não achou essa instância. Confira o nome.",
-        "conectado": "WhatsApp conectado. Os alertas do perfil já podem sair por ele.",
-        "desconectado": "Salvo, mas o WhatsApp da instância não está conectado (estado: {state}). Leia o QR code na Evolution API."
-      }
+      "preencha": "Preencha: {field}."
     },
     "receipt": {
       "subject": "Recibo: {credits} créditos adicionados",

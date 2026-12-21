@@ -324,6 +324,15 @@ describe("reports and alerts", () => {
     assert.deepEqual(await failure(call("check_alerts", {}, keys.analyst)), [403, "manager_only"]);
     assert.deepEqual(await failure(call("send_test_alert", {}, keys.legacy)), [403, "manager_only"]);
   });
+
+  it("list_alerts keeps only the email channel of an alert that also went out by the old WhatsApp channel", async () => {
+    await db.profileAlert.create({ data: { accountId, type: "avaliacao_negativa", severity: "alto", title: "2 stars from Ann", key: "legacy-whatsapp", sentVia: "email,whatsapp" } });
+    await db.profileAlert.create({ data: { accountId, type: "ficha", severity: "alto", title: "Listing edited", key: "legacy-whatsapp-only", sentVia: "whatsapp" } });
+    const { alerts } = (await call("list_alerts")) as { alerts: Array<{ title: string; sentVia: string[] }> };
+    const sentVia = Object.fromEntries(alerts.map((alert) => [alert.title, alert.sentVia]));
+    assert.deepEqual(sentVia["2 stars from Ann"], ["email"]);
+    assert.deepEqual(sentVia["Listing edited"], []);
+  });
 });
 
 describe("connections, keys and Google businesses", () => {

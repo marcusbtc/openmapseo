@@ -5408,7 +5408,7 @@ Returns:
 | `alerts[].severity` | critical \| high \| info |  |
 | `alerts[].title` | string |  |
 | `alerts[].detail` | map | What changed. The fields depend on kind: before and after for suspension, recovered and listing; author, rating and text for reviews; keyword, before and now for rank. |
-| `alerts[].sentVia` | string[] | Channels the alert went out on: email, whatsapp. |
+| `alerts[].sentVia` | string[] | Channels the alert went out on: email. |
 | `alerts[].sendError` | string \| null |  |
 | `alerts[].read` | boolean |  |
 | `alerts[].createdAt` | string | ISO 8601 date and time, UTC. |
@@ -5434,8 +5434,6 @@ Returns:
 | --- | --- | --- |
 | `emailEnabled` | boolean |  |
 | `emailTo` | string[] | Empty to email the account's users. |
-| `whatsappEnabled` | boolean |  |
-| `whatsappTo` | string[] |  |
 | `kinds` | object | Which alerts are on. |
 | `kinds.negativeReview` | boolean |  |
 | `kinds.newReview` | boolean |  |
@@ -5463,8 +5461,6 @@ Input:
 | --- | --- | --- | --- |
 | `email_enabled` | boolean | no |  |
 | `email_to` | string[] | no | Leave empty to email the account's users. |
-| `whatsapp_enabled` | boolean | no |  |
-| `whatsapp_to` | string[] | no | Phone numbers with country code. |
 | `negative_review` | boolean | no |  |
 | `new_review` | boolean | no |  |
 | `listing` | boolean | no |  |
@@ -5480,8 +5476,6 @@ Returns:
 | --- | --- | --- |
 | `emailEnabled` | boolean |  |
 | `emailTo` | string[] | Empty to email the account's users. |
-| `whatsappEnabled` | boolean |  |
-| `whatsappTo` | string[] |  |
 | `kinds` | object | Which alerts are on. |
 | `kinds.negativeReview` | boolean |  |
 | `kinds.newReview` | boolean |  |

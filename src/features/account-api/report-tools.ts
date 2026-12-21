@@ -161,7 +161,7 @@ const listAlertsAction = defineAction({
         severity: z.enum(SEVERITY_NAMES),
         title: z.string(),
         detail: z.record(z.string(), z.unknown()).describe("What changed. The fields depend on kind: before and after for suspension, recovered and listing; author, rating and text for reviews; keyword, before and now for rank."),
-        sentVia: z.array(z.string()).describe("Channels the alert went out on: email, whatsapp."),
+        sentVia: z.array(z.string()).describe("Channels the alert went out on: email."),
         sendError: z.string().nullable(),
         read: z.boolean(),
         createdAt: isoDate,
@@ -180,8 +180,6 @@ const listAlertsAction = defineAction({
 const alertSettings = z.object({
   emailEnabled: z.boolean(),
   emailTo: z.array(z.string()).describe("Empty to email the account's users."),
-  whatsappEnabled: z.boolean(),
-  whatsappTo: z.array(z.string()),
   kinds: z.object({ negativeReview: z.boolean(), newReview: z.boolean(), listing: z.boolean(), rank: z.boolean(), suspension: z.boolean() }).describe("Which alerts are on."),
   negativeRating: z.number().describe("Reviews with this rating or lower count as negative."),
   rankDrop: z.number().describe("Positions lost in the grid that raise an alert."),
@@ -192,8 +190,6 @@ function settingsView(p: Awaited<ReturnType<typeof readAccountPreferences>>) {
   return {
     emailEnabled: p.email.enabled,
     emailTo: p.email.to,
-    whatsappEnabled: p.whatsapp.enabled,
-    whatsappTo: p.whatsapp.to,
     kinds: { negativeReview: p.kinds.negativeReview, newReview: p.kinds.newReview, listing: p.kinds.listing, rank: p.kinds.rank, suspension: p.kinds.suspension },
     negativeRating: p.negativeRating,
     rankDrop: p.rankDrop,
@@ -223,8 +219,6 @@ const updateAlertSettings = defineAction({
   input: z.object({
     email_enabled: z.boolean().optional(),
     email_to: z.array(z.string().email().max(200)).max(5).optional().describe("Leave empty to email the account's users."),
-    whatsapp_enabled: z.boolean().optional(),
-    whatsapp_to: z.array(z.string().min(10).max(20)).max(5).optional().describe("Phone numbers with country code."),
     negative_review: z.boolean().optional(),
     new_review: z.boolean().optional(),
     listing: z.boolean().optional(),
@@ -240,7 +234,6 @@ const updateAlertSettings = defineAction({
     const pick = <T>(value: unknown, fallback: T): T => (value === undefined ? fallback : (value as T));
     const next = readPreferences({
       email: { enabled: pick(args.email_enabled, current.email.enabled), to: pick(args.email_to, current.email.to) },
-      whatsapp: { enabled: pick(args.whatsapp_enabled, current.whatsapp.enabled), to: pick(args.whatsapp_to, current.whatsapp.to) },
       kinds: {
         negativeReview: pick(args.negative_review, current.kinds.negativeReview),
         newReview: pick(args.new_review, current.kinds.newReview),
@@ -252,7 +245,7 @@ const updateAlertSettings = defineAction({
       rankDrop: pick(args.rank_drop, current.rankDrop),
       language: pick(args.language, current.language),
     });
-    unwrap(await saveAccountPreferences(accountId, next));
+    await saveAccountPreferences(accountId, next);
     return settingsView(next);
   },
 });

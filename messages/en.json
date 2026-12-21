@@ -1703,23 +1703,6 @@
               "hint": "A domain verified in Resend. To test: <address>onboarding@resend.dev</address>"
             }
           }
-        },
-        "whatsapp": {
-          "name": "WhatsApp",
-          "summary": "Sends the profile alerts (bad review, profile edits, ranking drop, suspension) from a WhatsApp number connected to your own Evolution API.",
-          "fields": {
-            "url": {
-              "label": "Evolution API address"
-            },
-            "instance": {
-              "label": "Instance name",
-              "hint": "The instance where the sending WhatsApp number is connected (QR code read)"
-            },
-            "apiKey": {
-              "label": "API key",
-              "hint": "The instance apikey, or the global AUTHENTICATION_API_KEY"
-            }
-          }
         }
       },
       "accountForms": {
@@ -3499,8 +3482,8 @@
     },
     "alerts": {
       "title": "Profile alerts",
-      "lede": "An email or WhatsApp message when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
-      "ledeNoEmail": "Alerts show here when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it, and go by WhatsApp when it is set up",
+      "lede": "An email when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
+      "ledeNoEmail": "Alerts show here when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
       "ledeNoAccount": "Sign in with an account to get alerts about your profile",
       "noGoogle": "Connect Google Business Profile to start the alerts",
       "googleExpired": "The Google connection stopped working. Renew it to keep the alerts on.",
@@ -3515,8 +3498,6 @@
       "emailTo": "Emails",
       "emailToHint": "Separate with commas. Empty sends to everyone on the account who gets email notices.",
       "emailOff": "Email is not set up on this server yet",
-      "whatsappTo": "WhatsApp numbers",
-      "whatsappToHint": "Digits only, with country and area code. WhatsApp is set up in Settings → System.",
       "types": "Alerts",
       "type": {
         "negativeReview": "Bad review",
@@ -3553,8 +3534,7 @@
       "marking": "Saving…",
       "statCritical": "{count, plural, one {# critical} other {# critical}}",
       "channel": {
-        "email": "Email",
-        "whatsapp": "WhatsApp"
+        "email": "Email"
       },
       "kind": {
         "avaliacao_negativa": "Bad review",
@@ -5914,8 +5894,6 @@
     "position": "#{n}",
     "rankDrop": "{name} dropped for \"{keyword}\": from {before} to {after}",
     "empty": "empty",
-    "whatsappTitle": "{system}: profile protection",
-    "more": "{n, plural, one {And # more alert in the app.} other {And # more alerts in the app.}}",
     "subjectMany": "{n} alerts about your profile: {title}",
     "openApp": "Open in the app",
     "emailIntro": "We saw this on your Google Business Profile:",
@@ -6028,7 +6006,6 @@
     },
     "alertas": {
       "falhou": "Couldn't do it right now. Try again.",
-      "digaWhatsapp": "Enter at least one WhatsApp number, with country and area code (e.g.: 5511999998888).",
       "salvo": "Saved.",
       "acabouConferir": "Just checked. Wait 2 minutes and try again.",
       "semEmpresa": "No Google business in use. Connect Google Business Profile in Connections and choose the businesses.",
@@ -6038,7 +6015,7 @@
       "enviadoPor": "Sent by {channels}.",
       "atencao": "Heads up: {error}",
       "acabouTestar": "A test was just sent. Wait 2 minutes and try again.",
-      "semCanal": "No channel turned on. Turn on email or WhatsApp and save.",
+      "semCanal": "No channel turned on. Turn on email and save.",
       "testeEnviado": "Test sent by {channels}.",
       "pronto": "Done."
     },
@@ -6083,18 +6060,9 @@
       "bom": "Hi {name}, thanks for the review."
     },
     "integracoes": {
-      "whatsappIncompleto": "Saved, but the address (with https://), the instance or the API key is missing.",
       "salvo": "Saved.",
       "desconhecida": "Unknown connection.",
-      "preencha": "Fill in: {field}.",
-      "semTeste": "Couldn't run the test.",
-      "whatsapp": {
-        "semResposta": "Saved, but the Evolution API didn't answer at that address.",
-        "chaveErrada": "The Evolution API is up, but the API key doesn't match.",
-        "semInstancia": "The Evolution API couldn't find that instance. Check the name.",
-        "conectado": "WhatsApp connected. Profile alerts can go out through it now.",
-        "desconectado": "Saved, but the instance's WhatsApp isn't connected (status: {state}). Scan the QR code in the Evolution API."
-      }
+      "preencha": "Fill in: {field}."
     },
     "receipt": {
       "subject": "Receipt: {credits} credits added",

@@ -144,7 +144,6 @@ const KNOWN: Record<string, Known> = {
   sem_motor: invalid("engines has no supported engine."),
   dominio: invalid("domain is not a valid domain."),
   alvo: invalid("The Google Maps link or keyword does not identify a business for this analysis."),
-  sem_whatsapp: invalid("whatsapp_to needs at least one number when whatsapp_enabled is true."),
   nome_vazio: invalid("name is empty."),
   nome_longo: invalid("name is too long."),
   descricao_longa: invalid("description is too long."),
