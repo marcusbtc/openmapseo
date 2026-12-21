@@ -58,9 +58,10 @@ const arrow = staticMarkup(ArrowRight, { size: 14, "aria-hidden": true });
       </nav>
       <div class="top-right">
         <div class="langs" data-langs>
-          <button type="button" class="langs-button" aria-haspopup="menu" aria-expanded="false" aria-controls="idiomas-lista" aria-label={`${nav("language")}: ${LANGUAGE_NAMES[locale]}`}>
+          <button type="button" class="langs-button" aria-haspopup="menu" aria-expanded="false" aria-controls="idiomas-lista">
             <Fragment set:html={staticMarkup(Flag, { locale })} />
-            <span aria-hidden="true">{locale.slice(0, 2).toUpperCase()}</span>
+            <span class="sr">{`${nav("language")}: ${LANGUAGE_NAMES[locale]}`} </span>
+            <span>{locale.slice(0, 2).toUpperCase()}</span>
             <Fragment set:html={staticMarkup(ChevronDown, { size: 12, "aria-hidden": true })} />
           </button>
           <ul class="langs-list" id="idiomas-lista" role="menu" aria-label={site("chrome.chooseLanguage")} hidden>

@@ -45,7 +45,9 @@ const repo = publicRepoUrl();
       <Fragment set:html={staticMarkup(JsonLd, {})} />
       <a class="skip-link" href="#content">{site("chrome.skipToContent")}</a>
       <div class="shell">
-        {repo ? <a class="announce" href={repo}><span>{announce("open")} · {announce("openLink")}</span></a> : <p class="announce">{announce("soon")}</p>}
+        <aside aria-label={announce("label")}>
+          {repo ? <a class="announce" href={repo}><span>{announce("open")} · {announce("openLink")}</span></a> : <p class="announce">{announce("soon")}</p>}
+        </aside>
         <Header locale={locale} route={route} />
         <main class="page" id="content" tabindex="-1">
           <slot />

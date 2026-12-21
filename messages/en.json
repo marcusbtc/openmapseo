@@ -898,6 +898,7 @@
       }
     },
     "announce": {
+      "label": "Announcement",
       "open": "Open Map SEO is open source under the GNU AGPL-3.0",
       "openLink": "See the code",
       "soon": "Open Map SEO goes open source under the GNU AGPL-3.0. The code will be public soon."

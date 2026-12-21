@@ -898,6 +898,7 @@
       }
     },
     "announce": {
+      "label": "Aviso",
       "open": "O Open Map SEO é código aberto, sob a GNU AGPL-3.0",
       "openLink": "Ver o código",
       "soon": "O Open Map SEO vai ser código aberto, sob a GNU AGPL-3.0. O código vai ser público em breve."

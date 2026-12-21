@@ -124,6 +124,7 @@ describe("the Astro home page as served", { timeout: 120_000 }, () => {
       assert.doesNotMatch(closed, /class="copy-button"/);
       assert.doesNotMatch(closed, /class="hero-badge"/);
       assert.ok(visibleText(closed).includes(announce("soon")), home.path);
+      assert.ok(closed.includes(`<aside aria-label="${announce("label")}">`), home.path);
       assert.ok(visibleText(section(closed, "home-faq")).includes(t("faq6aSoon")), home.path);
 
       const open = await page(home.path, REPO);
