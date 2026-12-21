@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { signedInHint } from "./session-cookie";
+import { hasSessionCookie, signedInHint } from "./session-cookie";
 
 const jar = (...names: string[]) => (name: string) => names.includes(name);
 
@@ -21,5 +21,11 @@ describe("signed-in hint cookie", () => {
 
   it("does nothing for a visitor who never signed in", () => {
     assert.equal(signedInHint(jar("openmapseo-locale"), undefined), "keep");
+  });
+
+  it("sees a session from either session cookie name and not from the hint alone", () => {
+    assert.equal(hasSessionCookie(jar("openmapseo.session_token")), true);
+    assert.equal(hasSessionCookie(jar("__Secure-openmapseo.session_token")), true);
+    assert.equal(hasSessionCookie(jar("openmapseo-signed-in")), false);
   });
 });

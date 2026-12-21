@@ -8,7 +8,11 @@ const SESSION_COOKIES = [`${AUTH_COOKIE_PREFIX}.session_token`, `__Secure-${AUTH
 
 export type SignedInHint = "set" | "clear" | "keep";
 
+export function hasSessionCookie(hasCookie: (name: string) => boolean): boolean {
+  return SESSION_COOKIES.some(hasCookie);
+}
+
 export function signedInHint(hasCookie: (name: string) => boolean, hint: string | undefined): SignedInHint {
-  if (SESSION_COOKIES.some(hasCookie)) return hint === "1" ? "keep" : "set";
+  if (hasSessionCookie(hasCookie)) return hint === "1" ? "keep" : "set";
   return hint === undefined ? "keep" : "clear";
 }
