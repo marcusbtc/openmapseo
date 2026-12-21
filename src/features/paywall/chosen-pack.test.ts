@@ -35,7 +35,7 @@ describe("offer chosen on the public site", () => {
     const cards = read("../site/offer-cards.tsx");
     assert.match(cards, /href=\{signupHref\(plan\.id\)\}/);
     assert.match(cards, /href=\{signupHref\(PAY_AS_YOU_GO\.id\)\}/);
-    for (const file of ["../site/plans.tsx", "../../app/(site)/demo/page.tsx", "../../app/(site)/features/[slug]/page.tsx"]) {
+    for (const file of ["../site/plans.tsx", "../../app/(site)/demo/page.tsx"]) {
       assert.match(read(file), /<OfferCards/, file);
     }
   });

@@ -4,6 +4,8 @@ import { PAY_AS_YOU_GO } from "./offer";
 import { usd } from "./usd";
 import { checkoutTotalCents, feeCents, feePercent } from "./stripe/fee";
 
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+
 export type PackPrice = { price: string; percent: number; fee: string; total: string; totalCents: number };
 
 export function packPrice(pack: { usdCents: number }, locale: string, percent: number = feePercent()): PackPrice {
@@ -20,8 +22,12 @@ export function entryCents(): number {
   return PAY_AS_YOU_GO.minUsd * 100;
 }
 
-export async function entryPrice(): Promise<string> {
-  const [locale, t] = await Promise.all([getLocale(), getTranslations("site.plans")]);
+export function entryPriceText(t: Translate, locale: string): string {
   const first = packPrice({ usdCents: entryCents() }, locale);
   return first.percent > 0 ? t("priceWithFee", { price: first.price, percent: first.percent }) : first.price;
+}
+
+export async function entryPrice(): Promise<string> {
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("site.plans")]);
+  return entryPriceText((key, values) => t(key, values), locale);
 }

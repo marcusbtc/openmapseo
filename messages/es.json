@@ -101,7 +101,7 @@
     "exemploRotulo": "Ejemplo",
     "exemploComando": "revisar Padaria do Largo",
     "exemploNota": "Perfil de ejemplo en Vale Verde. Este bloque no gasta nada.",
-    "exemploBloco": "palabra         puntos   media\npan francés     {points}       {average}\ncategoría       Panadería\nsalud           {health}\nlectura rápida  {quick, plural, one {# crédito} other {# créditos}}"
+    "exemploBloco": "palabra         puntos   media\npan francés     {points}       {average}\ncategoría       Panadería\nsalud           {health}"
   },
   "screens": {
     "profile": {
@@ -269,8 +269,28 @@
   },
   "site": {
     "hub": {
-      "title": "{count} herramientas y cuánto cuesta cada una",
-      "lede": "Las lecturas de pago empiezan en {from, plural, one {# crédito} other {# créditos}}. Algunas herramientas no gastan ninguno."
+      "title": "{count} herramientas en una sola cuenta",
+      "lede": "Cada página muestra qué hace la herramienta y qué conviene saber antes de usarla. Todas funcionan con un plan mensual o con el pago por uso."
+    },
+    "featurePage": {
+      "docs": "Leer la documentación",
+      "cardsTitle": "Cómo funciona",
+      "cardsAccent": "Lo que recibes y lo que conviene saber",
+      "get": "Lo que recibes",
+      "know": "Conviene saber",
+      "relatedTitle": "Funciones relacionadas",
+      "allFeatures": "Todas las funciones",
+      "open": "Abrir",
+      "faqTitle": "{name}: preguntas respondidas",
+      "faqCostQ": "¿Cuánto cuesta?",
+      "faqTryQ": "¿Puedo probarlo antes de pagar?",
+      "faqExpireQ": "¿Vencen los créditos?",
+      "faqExpireA": "No. Los créditos que sobran se acumulan y no vencen, y cancelas el plan mensual cuando quieras.",
+      "faqApproveQ": "¿Cambia algo en Google sin mí?",
+      "tabsLabel": "Ejemplo y notas",
+      "sampleTab": "Ejemplo",
+      "faqCostA": "La página de precios lista los créditos de cada lectura de pago. En la app, ves los créditos antes de que empiece una lectura.",
+      "faqTryA": "La demo es gratis para mirar, con datos de ejemplo. La app se abre después de tu primer pago."
     },
     "columns": {
       "product": "Producto",
@@ -287,170 +307,134 @@
       "pricing": "Precios",
       "demo": "Demo",
       "reviewGoal": "Calculadora de meta de reseñas",
-      "automation": "Zapier, Make y n8n"
+      "automation": "Zapier, Make y n8n",
+      "github": "GitHub"
     },
     "items": {
       "pre-analysis": {
         "title": "Lee el perfil antes de ofrecer",
         "lede": "Escribe el Place ID y recibe la lectura rápida o completa de cualquier perfil de Google, en PDF",
         "benefit": "Ves los huecos antes de escribir la propuesta. El botón Presentar convierte el resultado en diapositivas a pantalla completa para la reunión de venta, con la marca de tu agencia, y avanza con las flechas o un presentador.",
-        "price": "Lectura rápida, {quick, plural, one {# crédito} other {# créditos}}. Completa, {full} créditos.",
-        "name": "Preanálisis",
-        "cost": "{quick} o {full} créditos"
+        "name": "Preanálisis"
       },
       "leads": {
         "title": "Encuentra en Maps a quién ayudar",
         "lede": "Busca negocios por nicho y ciudad, hasta 200 por búsqueda, y descarga la lista en CSV",
         "benefit": "Abres el preanálisis de cada lead y llegas a la conversación con las fallas del perfil en la mano.",
-        "price": "Una búsqueda cuesta {search} créditos y solo cobra cuando Maps devuelve negocios.",
-        "name": "Búsqueda de leads",
-        "cost": "{search} créditos por búsqueda"
+        "name": "Búsqueda de leads"
       },
       "categories": {
         "title": "Usa la categoría que gana cerca",
         "lede": "Ves qué categoría aparece más y cuál falta en el perfil",
         "benefit": "La app lista los pasos. La categoría la cambias tú en Google.",
-        "price": "Una comparación cuesta {keyword} créditos, por palabra o por perfil.",
-        "name": "Categorías",
-        "cost": "{keyword} créditos por comparación"
+        "name": "Categorías"
       },
       "reviews": {
         "title": "Responde después de aprobar el borrador",
         "lede": "Las reseñas llegan de Google cada 6 horas, o cuando las traes. Filtras la lista y pides un borrador. Después lo apruebas o lo rechazas.",
         "benefit": "La respuesta aprobada va a Google cuando pulsas publicar. Nada sale solo. Los temas de las reseñas las ordenan por asunto, como atención, precio y espera, y las comparan con hasta 3 competidores.",
-        "price": "Un borrador con IA cuesta {draft, plural, one {# crédito} other {# créditos}}. Traer las reseñas y publicar la respuesta no gastan créditos. Analizar las reseñas de cualquier negocio cuesta {batch, plural, one {# crédito} other {# créditos}} por cada 100.",
-        "name": "Reseñas",
-        "cost": "{draft, plural, one {# crédito} other {# créditos}} por borrador con IA"
+        "name": "Reseñas"
       },
       "grid": {
-        "title": "Mira tu posición alrededor del local",
-        "lede": "Eliges una palabra clave y el tamaño de la cuadrícula, de 3×3 a 15×15, con puntos a 0,5, 1, 2 o 5 km entre sí. Antes de ejecutarla puedes apagar puntos o añadir un anillo alrededor del cuadrado. El mapa muestra tu posición en cada punto.",
-        "benefit": "Los pines verdes marcan las posiciones del 1 al 3. Debajo del campo de la palabra aparecen de 8 a 12 sugerencias gratis, sacadas de las categorías y servicios del perfil, de las búsquedas en Google de sus insights y de las palabras que ya sigues. Más ideas con IA y el volumen de búsqueda por mes cuestan créditos, y el botón muestra el precio antes.",
-        "price": "El nivel estándar cuesta {credits, plural, one {# crédito} other {# créditos}} por cada {points} puntos, redondeado hacia arriba una vez por cuadrícula: una cuadrícula de 7×7 cuesta {grid} créditos. El nivel premium cuesta {premium} créditos por punto y el nivel ultra, {ultra}.",
+        "title": "Tu posición en cada punto del mapa",
+        "lede": "Elige una palabra clave y una cuadrícula de 3×3 a 15×15, con puntos a 0,5, 1, 2 o 5 km entre sí. La app busca en Google Maps desde cada punto y muestra tu posición en cada uno.",
+        "benefit": "Los puntos tienen el color de la posición: 1 a 3, 4 a 10, 11 a 20 y fuera de los 20 primeros. El resumen trae ARP, ATRP y cuota de voz local. Una lista muestra los negocios encontrados en los puntos, ordenados por media cercana, para que veas quién queda delante de ti.",
         "name": "Cuadrícula de posición",
-        "cost": "{credits, plural, one {# crédito} other {# créditos}} por cada {points} puntos"
+        "note": "Antes de ejecutarla puedes dejar puntos fuera, agregar un anillo alrededor del cuadrado o mover el centro hasta {reach} km del negocio, para una zona de servicio. El nivel ultra lee el top {ultra} en cada punto, en vez del top {depth}. Cualquier cuadrícula puede tener un enlace público y un PDF para un cliente."
       },
       "keywords": {
         "title": "Mira qué busca la gente en tu ciudad",
         "lede": "Escribes un servicio y lees el volumen mensual, la tendencia de 12 meses y la competencia de anuncios de cada frase en la ciudad del perfil",
-        "benefit": "Algunas frases quedan marcadas como buenas para la cuadrícula. Cuando Google Ads no separa la ciudad, el volumen es del país. Puedes guardar las frases en una lista de palabras, agrupar la lista por intención de búsqueda gratis o con IA, exportarla en CSV y enviarla a una cuadrícula o a una campaña.",
-        "name": "Palabras",
-        "cost": "{search} créditos por búsqueda",
-        "price": "Una búsqueda cuesta {search} créditos. La misma búsqueda en el mismo día no se cobra otra vez, y la búsqueda que no encuentra nada se devuelve."
+        "benefit": "Algunas frases quedan marcadas como buenas para la cuadrícula. Cuando Google Ads no separa la ciudad, el volumen es del país. Puedes guardar las frases en una lista de palabras, agrupar la lista por las palabras en común o por intención de búsqueda con IA, exportarla en CSV y enviarla a una cuadrícula o a una campaña.",
+        "name": "Palabras clave"
       },
       "extension": {
         "title": "Lee el perfil que ya tienes abierto",
         "lede": "Vincula Chrome con un código de Mi cuenta. El popup muestra la cuenta y los créditos.",
         "benefit": "La página se queda en tu navegador. La descarga se abre en Mi cuenta después de tu primera compra de créditos, y cargas la extensión a mano. No está en Chrome Web Store.",
-        "name": "Extensión",
-        "cost": "Se carga a mano, fuera de la tienda"
+        "name": "Extensión"
       },
       "credits": {
         "title": "Compra créditos antes de correr una lectura",
         "lede": "{count} planes mensuales, o pago por uso. Todas las funciones sirven con cualquiera, y ves el costo en el botón antes de que se ejecute nada.",
         "benefit": "Paga una vez, o quédate con un plan mensual que cancelas cuando quieras. El historial de créditos lista cada gasto, reembolso y entrada por mes y tipo, y se descarga como CSV.",
-        "name": "Créditos",
-        "cost": "Desde {price}"
+        "name": "Créditos"
       },
       "mcp": {
         "title": "Deja que tu agente trabaje en esta cuenta",
         "lede": "Apunta un cliente MCP al MCP de la cuenta e inicia sesión con Google en el navegador, sin clave. Una clave creada en Conexiones también funciona, en el MCP y en la API REST, que tienen las mismas acciones.",
         "benefit": "Apruebas cada agente que inicia sesión y puedes desconectarlo en Conexiones. Los inicios de sesión y las claves tienen alcances. Leer (read) solo lee. Escribir (write) cambia borradores, aprobaciones, el calendario de publicaciones y ajustes. Ejecutar (run) gasta créditos y publica respuestas y publicaciones en Google. Cobro (billing) crea un enlace de pago. Da a la clave solo los alcances que el agente necesita.",
-        "name": "API y MCP",
-        "cost": "Inicia sesión desde el agente o usa una clave",
-        "price": "Iniciar sesión y crear una clave no cuestan nada. Una lectura iniciada por el agente gasta los mismos créditos que en la app."
+        "name": "API y MCP"
       },
       "health": {
         "name": "Salud del perfil",
         "title": "Mira lo que todavía le falta al perfil",
         "lede": "La lectura revisa el perfil en Google y le pone una nota de 0 a 100, en 11 elementos como categoría, horario, fotos y servicios",
         "benefit": "Cada elemento que falta muestra los puntos que frena, y sabes qué corregir primero. Una lista manual cubre lo que la app no puede leer.",
-        "price": "Una lectura cuesta {read, plural, one {# crédito} other {# créditos}}. Una segunda lectura dentro de 10 minutos no se cobra.",
-        "note": "Puedes programar una lectura cada semana o cada mes. Cada lectura programada gasta los mismos créditos. En la pantalla del perfil también cambias en Google el nombre, el teléfono, el sitio, las categorías, la descripción, la dirección, las zonas de servicio y los atributos, después de ver cada cambio. Un nombre o una dirección nuevos pueden hacer que Google pida verificar el negocio otra vez. La pantalla de auditoría del sitio también rastrea hasta 200 páginas del sitio del negocio en busca de problemas de SEO local, gratis.",
-        "cost": "{read, plural, one {# crédito} other {# créditos}} por lectura"
+        "note": "Puedes programar una lectura cada semana o cada mes. En la pantalla del perfil también cambias en Google el nombre, el teléfono, el sitio, las categorías, la descripción, la dirección, las zonas de servicio y los atributos, después de ver cada cambio. Un nombre o una dirección nuevos pueden hacer que Google pida verificar el negocio otra vez. La pantalla de auditoría del sitio también rastrea hasta 200 páginas del sitio del negocio en busca de problemas de SEO local."
       },
       "competitors": {
         "name": "Competidores",
         "title": "Mira quién aparece a tu lado en Maps",
         "lede": "La búsqueda consulta tu categoría principal en tu ciudad en Google Maps, como lo haría un cliente. Muestra los 10 primeros lugares y dónde apareces tú.",
         "benefit": "Comparas nota, reseñas, sitio web y distancia. La brecha de palabras lista hasta 100 búsquedas de Google en las que aparece el sitio de un competidor y el tuyo no.",
-        "price": "Una búsqueda de competidores cuesta {search} créditos. Una brecha de palabras cuesta {gap} créditos por competidor.",
-        "note": "La brecha de palabras necesita un sitio web en tu perfil y en el del competidor. Una búsqueda que no encuentra nada no se cobra.",
-        "cost": "{search} créditos por búsqueda"
+        "note": "La brecha de palabras necesita un sitio web en tu perfil y en el del competidor. Una búsqueda que no encuentra nada no se cobra."
       },
       "citations": {
         "name": "Citas",
         "title": "Revisa nombre, dirección y teléfono en los directorios",
         "lede": "La revisión busca tu negocio en hasta 22 directorios, según el país, y compara cada ficha con la de Google",
         "benefit": "Cada ficha queda marcada como consistente, divergente o incompleta. Los directorios sin ficha traen el enlace de registro.",
-        "price": "Una revisión cuesta {check} créditos. Una segunda revisión dentro de 10 minutos no se cobra.",
-        "note": "La app no crea ni edita fichas por ti. El seguimiento de alta en directorios trae los datos para copiar y el enlace de alta de cada directorio, y marcas cada uno como por hacer, enviado, publicado o necesita arreglo. Revisar un enlace de ficha guardado no cuesta nada.",
-        "cost": "{check} créditos por revisión"
+        "note": "La app no crea ni edita fichas por ti. El seguimiento de alta en directorios trae los datos para copiar y el enlace de alta de cada directorio, y marcas cada uno como por hacer, enviado, publicado o necesita arreglo."
       },
       "reports": {
         "name": "Informes de clientes",
         "title": "Envía a cada cliente un informe mensual con tu marca",
         "lede": "Cada perfil recibe un informe mensual como enlace y como PDF, en inglés, portugués o español. Cuando el envío de correos está configurado, también va por correo el día que elijas",
-        "benefit": "El informe usa solo lecturas que ya corriste, y una parte sin lectura lo dice. El nombre, el logo y el color de tu agencia van en el informe y en el PDF, y en el correo cuando se envía. Puedes ocultar el crédito de Open Map SEO. Los paneles de clientes reúnen todas las ubicaciones de un cliente en una página en vivo, sin precios ni botones de edición. Cuando una campaña corre la cuadrícula de forma programada, el informe muestra cómo se movió cada palabra clave.",
-        "price": "Armar y enviar un informe no gasta créditos.",
-        "note": "Cuando el envío de correos está configurado en el servidor, el informe va a hasta 10 correos por cliente. Hasta entonces, compartes tú el enlace o el PDF. El cliente abre el enlace sin iniciar sesión. Con Google conectado, la app guarda hasta 18 meses de vistas, llamadas, clics al sitio y solicitudes de cómo llegar de cada perfil. Un enlace de feed de solo lectura lleva cuadrículas, reseñas, insights, salud y créditos a Google Sheets o Looker Studio.",
-        "cost": "Sin créditos"
+        "benefit": "El informe usa solo lecturas que ya corriste, y una parte sin lectura lo dice. El nombre, el logo y el color de tu agencia van en el informe y en el PDF, y en el correo cuando se envía. Puedes ocultar el “Hecho con Open Map SEO”. Los paneles de clientes reúnen todas las ubicaciones de un cliente en una página en vivo, sin precios ni botones de edición. Cuando una campaña corre la cuadrícula de forma programada, el informe muestra cómo se movió cada palabra clave.",
+        "note": "Cuando el envío de correos está configurado en el servidor, el informe va a hasta 10 correos por cliente. Hasta entonces, compartes tú el enlace o el PDF. El cliente abre el enlace sin iniciar sesión. Con Google conectado, la app guarda hasta 18 meses de vistas, llamadas, clics al sitio y solicitudes de cómo llegar de cada perfil. Un enlace de feed de solo lectura lleva cuadrículas, reseñas, insights, salud y créditos a Google Sheets o Looker Studio."
       },
       "alerts": {
-        "name": "Alertas",
+        "name": "Alertas del perfil",
         "title": "Recibe una alerta cuando el perfil cambie",
         "lede": "Las alertas aparecen en la app cuando un perfil recibe una reseña negativa, alguien lo modifica, baja en la cuadrícula o Google lo suspende. También van a Slack, Discord o una dirección de webhook que agregues, y por correo cuando el envío de correos está configurado",
         "benefit": "Eliges qué alertas quedan activas, quién las recibe, la nota que cuenta como negativa y el tamaño de la caída de posición.",
-        "price": "Las alertas no gastan créditos. Las alertas de posición leen la cuadrícula programada, que gasta créditos cada vez que corre.",
-        "note": "Las alertas necesitan el Perfil de Empresa de Google conectado. La instalación estándar revisa cada 2 horas. El correo necesita el envío de correos configurado en el servidor. Slack, Discord y los webhooks solo necesitan la dirección, y cada uno recibe los eventos que elijas.",
-        "cost": "Sin créditos"
+        "note": "Las alertas necesitan el Perfil de Empresa de Google conectado. La instalación estándar revisa cada 2 horas. El correo necesita el envío de correos configurado en el servidor. Slack, Discord y los webhooks solo necesitan la dirección, y cada uno recibe los eventos que elijas."
       },
       "campaigns": {
         "name": "Campañas",
         "title": "Ejecuta la cuadrícula de posición con calendario",
         "lede": "Una campaña ejecuta la misma cuadrícula de posición para hasta {keywords} palabras clave de un negocio, cada semana, cada 2 semanas o cada mes. Defines el tamaño de la cuadrícula, los puntos, la separación y el nivel una sola vez.",
-        "benefit": "Antes de guardar, la campaña muestra cuánto cuesta cada ejecución y cuánto cuesta el mes. Puedes pausarla, reanudarla o ejecutarla ahora. Si el saldo no cubre una ejecución, se salta y recibes una alerta. Una palabra clave que baja de posición también envía una alerta. El campo de palabras muestra las mismas sugerencias gratis de la cuadrícula, y una lista de palabras guardada lo completa con un clic.",
-        "price": "Cada ejecución cuesta una cuadrícula por palabra clave. Con {sample} palabras clave en una cuadrícula de {size}×{size} en el nivel estándar, una ejecución cuesta {run} créditos, y una campaña semanal unos {month} créditos al mes.",
-        "priceLaunch": "Cada ejecución cuesta una cuadrícula por palabra clave. Con {sample} palabras clave en una cuadrícula de {size}×{size} en el nivel estándar, una ejecución cuesta {runRegular} créditos con el precio normal, así que una campaña semanal cuesta unos {monthRegular} créditos al mes. Con el precio de lanzamiento, la misma ejecución cuesta {run} créditos.",
-        "note": "Cada ejecución se guarda como una cuadrícula que lanzaste tú, así que sus resultados también aparecen en la pantalla de la cuadrícula de posición. Las verificaciones de visibilidad en IA también pueden correr cada semana o cada mes, desde la pantalla Resumen de IA.",
-        "cost": "{grid} créditos por cuadrícula de {size}×{size}, por palabra clave"
+        "benefit": "Antes de guardar, la campaña muestra cuánto cuesta cada ejecución y cuánto cuesta el mes. Puedes pausarla, reanudarla o ejecutarla ahora. Si el saldo no cubre una ejecución, se salta y recibes una alerta. Una palabra clave que baja de posición también envía una alerta. El campo de palabras muestra las mismas sugerencias de la cuadrícula, y una lista de palabras guardada lo completa con un clic.",
+        "note": "Cada ejecución se guarda como una cuadrícula que lanzaste tú, así que sus resultados también aparecen en la pantalla de la cuadrícula de posición. Las verificaciones de visibilidad en IA también pueden correr cada semana o cada mes, desde la pantalla Resumen de IA."
       },
       "profile-protection": {
         "name": "Protección del perfil",
         "title": "Mantén el perfil de Google como lo aprobaste",
         "lede": "Cada hora la app compara cada perfil protegido con la versión que aprobaste, en {fields} campos como el nombre, las categorías, el teléfono, el sitio web y el horario. Cada diferencia dice si la sugirió Google o si alguien editó el perfil.",
         "benefit": "Para cada diferencia, conservas el cambio o restauras el valor aprobado en Google. Con la restauración automática activada, la app lo revierte en la revisión siguiente, hasta {cap} veces al día por perfil, y envía una alerta cada vez.",
-        "price": "La protección cuesta {monitor, plural, one {# crédito} other {# créditos}} por perfil cada {days} días, o {auto, plural, one {# crédito} other {# créditos}} con restauración automática. Se cobra al activarla y cada {days} días mientras siga activa.",
-        "priceLaunch": "Con el precio normal, la protección cuesta {monitorRegular, plural, one {# crédito} other {# créditos}} por perfil cada {days} días, o {autoRegular, plural, one {# crédito} other {# créditos}} con restauración automática. Con el precio de lanzamiento cuesta {monitor} o {auto}. Se cobra al activarla y cada {days} días mientras siga activa.",
-        "note": "La protección necesita el Perfil de Empresa de Google conectado con una cuenta de Google que administre el perfil.",
-        "cost": "{monitorRegular, plural, one {# crédito} other {# créditos}} por perfil al mes"
+        "note": "La protección necesita el Perfil de Empresa de Google conectado con una cuenta de Google que administre el perfil."
       },
       "review-inbox": {
-        "name": "Bandeja de reseñas",
+        "name": "Reseñas de todos los perfiles",
         "title": "Responde las reseñas de todos los perfiles en una lista",
         "lede": "Las reseñas de todos los perfiles que administra tu cuenta de Google llegan a una sola lista. Filtras por perfil, calificación, respuesta y etapa, seleccionas reseñas y pides borradores con IA, hasta {drafts} a la vez.",
         "benefit": "Los borradores esperan en la cola de aprobación. Los editas, apruebas muchos a la vez y publicas, y cada respuesta va a Google en su propio perfil, hasta {publish} a la vez.",
-        "price": "Un borrador con IA cuesta {draft, plural, one {# crédito} other {# créditos}}. Un borrador que falla no se cobra. Traer reseñas, aprobar y publicar no gastan créditos.",
-        "note": "La app trae reseñas nuevas cada 6 horas por defecto. Puedes cambiarlo a una vez al día o apagarlo, y Buscar reseñas sigue funcionando cuando quieras. Nada se publica hasta que alguien lo aprueba.",
-        "cost": "{draft, plural, one {# crédito} other {# créditos}} por borrador con IA"
+        "note": "La app trae reseñas nuevas cada 6 horas por defecto. Puedes cambiarlo a una vez al día o apagarlo, y Buscar reseñas sigue funcionando cuando quieras. Nada se publica hasta que alguien lo aprueba."
       },
       "posts": {
-        "name": "Publicaciones con IA",
+        "name": "Publicaciones",
         "title": "Escribe publicaciones con IA y publícalas el día que elijas",
         "lede": "Dale a la IA un tema corto y escribe un borrador de publicación a partir del perfil del negocio. También puede llenar el mes: hasta {month} borradores para las próximas semanas, en los días de la semana que elijas.",
         "benefit": "Los borradores siguen siendo borradores hasta que los apruebas y programas. El día programado la publicación va a Google mientras el perfil siga conectado, y una publicación puede ir a hasta {profiles} perfiles. Si Google falla, la app lo intenta {attempts} veces y luego envía una alerta.",
-        "price": "Un borrador de publicación con IA cuesta {draft, plural, one {# crédito} other {# créditos}}, y una imagen con IA, {image} créditos. Un borrador que la IA no pudo escribir no se cobra. Programar y publicar no gastan créditos.",
-        "note": "Programar en Google necesita el Perfil de Empresa de Google conectado. El calendario muestra el mes, la semana o un día. Una publicación puede llevar una foto que subes, una del perfil de Google o una imagen que la IA crea a partir de la publicación.",
-        "cost": "{draft, plural, one {# crédito} other {# créditos}} por borrador con IA"
+        "note": "Programar en Google necesita el Perfil de Empresa de Google conectado. El calendario muestra el mes, la semana o un día. Una publicación puede llevar una foto que subes, una del perfil de Google o una imagen que la IA crea a partir de la publicación."
       },
       "ai-visibility": {
         "name": "Visibilidad en IA",
         "title": "Mira si los asistentes de IA nombran tu negocio",
         "lede": "Una verificación le hace a la respuesta de IA de Google, al Modo IA de Google, a ChatGPT, a Gemini, a Claude y a Perplexity las preguntas que hacen tus clientes. Muestra si la respuesta nombra tu negocio, en qué posición y qué negocios nombra en su lugar.",
         "benefit": "La cuadrícula de IA hace una pregunta desde 9 o 25 puntos alrededor del negocio en la respuesta de IA de Google y en el Modo IA, para que veas en qué parte del mapa te nombran. La participación en las respuestas de IA es la parte de esas respuestas que te nombra, junto a la de cada competidor. La app también sugiere de 15 a 30 preguntas que la gente le hace a la IA para tus categorías, servicios y ciudad.",
-        "price": "Una verificación cuesta {check} créditos por pregunta en la respuesta de IA de Google, el Modo IA, ChatGPT o Gemini, {claude} en Claude y {perplexity} en Perplexity. Una cuadrícula de IA 3×3 en un motor cuesta {grid} créditos. Las sugerencias de preguntas cuestan {prompts, plural, one {# crédito} other {# créditos}}.",
-        "note": "Las respuestas de IA cambian de un día a otro, así que toma los números como una muestra y repite las mismas preguntas con una agenda. El tono de la frase que te nombra se lee con una lista de palabras, no con IA. ChatGPT, Gemini, Claude y Perplexity responden por país, por eso solo los dos motores de Google aceptan un punto del mapa.",
-        "cost": "{check} créditos por pregunta"
+        "note": "Las respuestas de IA cambian de un día a otro, así que toma los números como una muestra y repite las mismas preguntas con una agenda. El tono de la frase que te nombra se lee con una lista de palabras, no con IA. ChatGPT, Gemini, Claude y Perplexity responden por país, por eso solo los dos motores de Google aceptan un punto del mapa."
       }
     },
     "pricing": {
@@ -483,7 +467,7 @@
       "competitors": "Búsqueda de competidores",
       "gap": "Brecha de palabras, por competidor",
       "citations": "Revisión de citas",
-      "keywords": "Investigación de palabras clave, por búsqueda",
+      "keywords": "Palabras clave, por búsqueda",
       "postDraft": "Borrador de publicación con IA",
       "postImage": "Imagen de publicación con IA",
       "domain": "Dominio y backlinks, por análisis",
@@ -502,8 +486,13 @@
     },
     "docsHub": {
       "kicker": "Docs",
-      "title": "8 páginas para abrir la cuenta",
-      "lede": "Cómo configurar la cuenta y conectar lo que usas con ella"
+      "title": "{count} páginas para abrir la cuenta",
+      "lede": "Cómo configurar la cuenta y conectar lo que usas con ella",
+      "onThisPage": "En esta página",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "copy": "Copiar",
+      "copied": "Copiado"
     },
     "landing": {
       "title": "Gestiona tu Perfil de Empresa de Google",
@@ -547,8 +536,7 @@
       "self-host": {
         "title": "Instálalo en tu servidor",
         "lede": "Corre Open Map SEO en tu propio servidor, con Docker y tus propias claves",
-        "body": "Necesitas un servidor con Docker. La app, la base de datos y las tareas programadas corren en contenedores.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbre http://localhost:3000 y crea la cuenta de dueño en la primera pantalla.\n\nPara leer datos reales, crea una cuenta en Monid (monid.ai), carga saldo en la billetera y copia la clave de API. Después copia `.env.example` a `.env`, pon la clave en `MONID_API_KEY` y corre `docker compose up -d` otra vez. Monid cobra cada llamada de datos desde esa billetera prepaga. Cada variable está explicada en `.env.example`.\n\nUna instalación en tu servidor empieza con `BILLING=off`. Cada lectura cuesta 0 créditos en la app, no se cobra nada y le pagas directo a Monid por las llamadas de datos.\n\nPara abrirla a internet, ponla detrás de un dominio con HTTPS y define `APP_URL` con esa dirección. El README del repositorio explica Postgres, copias de seguridad, Cloudflare Tunnel y actualizaciones.",
-        "bodySoon": "El código será público pronto. Cuando lo sea, esta página mostrará cómo correr Open Map SEO en tu propio servidor con Docker."
+        "body": "Necesitas un servidor con Docker. La app, la base de datos y las tareas programadas corren en contenedores.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbre http://localhost:3000 y crea la cuenta de dueño en la primera pantalla.\n\nPara leer datos reales, crea una cuenta en Monid (monid.ai), carga saldo en la billetera y copia la clave de API. Después copia `.env.example` a `.env`, pon la clave en `MONID_API_KEY` y corre `docker compose up -d` otra vez. Monid cobra cada llamada de datos desde esa billetera prepaga. Cada variable está explicada en `.env.example`.\n\nUna instalación en tu servidor empieza con `BILLING=off`. Cada lectura cuesta 0 créditos en la app, no se cobra nada y le pagas directo a Monid por las llamadas de datos.\n\nPara abrirla a internet, ponla detrás de un dominio con HTTPS y define `APP_URL` con esa dirección. El README del [repositorio]({repo}) explica Postgres, copias de seguridad, Cloudflare Tunnel y actualizaciones."
       },
       "looker-studio": {
         "title": "Google Sheets y Looker Studio",
@@ -558,13 +546,16 @@
     },
     "chrome": {
       "getStarted": "Empezar",
+      "github": "Open Map SEO en GitHub",
       "chooseLanguage": "Elige un idioma",
+      "mainNav": "Principal",
       "skipToContent": "Saltar al contenido",
       "tagline": "Mira dónde aparece tu Perfil de Empresa de Google, alrededor de cada local."
     },
     "home": {
-      "title": "Que te encuentren en el mapa, calle por calle",
-      "lede": "Mira tu posición en Google alrededor de cada local. Responde reseñas y planifica publicaciones de todos los perfiles que conectes.",
+      "titleLead": "Tu posición en Maps cambia cada pocas calles,",
+      "titleAccent": "míralo todo",
+      "lede": "Ejecuta una cuadrícula de posición alrededor de cada local y mira tu posición en Google Maps en cada punto. Responde reseñas y programa publicaciones de todos los perfiles que conectes. Nada va a Google sin tu aprobación.",
       "cta": "Empieza con un perfil",
       "seeDemo": "Ver la demo",
       "panel": {
@@ -592,7 +583,8 @@
         "healthNote": "{open, plural, one {# elemento por corregir} other {# elementos por corregir}}",
         "gridKeyword": "pan francés",
         "menuCategories": "Categorías",
-        "menuDashboard": "Inicio"
+        "menuDashboard": "Inicio",
+        "run": "Correr la cuadrícula"
       },
       "worksWith": "Funciona con",
       "works": {
@@ -600,13 +592,13 @@
         "maps": "Google Maps",
         "search": "Búsqueda de Google"
       },
-      "statement": "Open Map SEO revisa dónde aparece tu perfil de Google en cada punto de una cuadrícula del mapa alrededor de la tienda.",
-      "statementQuiet": "Ves cuánto cuesta cada lectura antes de ejecutarla.",
-      "featuresTitle": "Lo que haces en Open Map SEO cada semana",
+      "statement": "Una búsqueda en tu teléfono muestra un punto.",
+      "statementQuiet": "La cuadrícula muestra toda la zona.",
+      "featuresTitle": "Ranking, reseñas y publicaciones de todos los locales",
       "seeFeatures": "Ver todas las funciones",
       "videoTitle": "Míralo en 75 segundos",
       "figGridTitle": "Mira tu posición, calle por calle",
-      "figGridCaption": "En el pin a 1 km al norte, la tienda ya aparece primera",
+      "figGridCaption": "En el punto a 1 km al norte, la tienda ya aparece primera",
       "figGridKeyword": "pan francés",
       "figGridWhere": "1 km al norte",
       "figGridUp": "subió del 3.º",
@@ -631,7 +623,7 @@
       "figHomeTitle": "Todos tus locales juntos",
       "figHomeCaption": "Desde el selector pasas de los cuatro perfiles a solo la tienda del Centro",
       "figHomeAll": "Todos los perfiles",
-      "howTitle": "Tres pasos hasta tu primer escaneo",
+      "howTitle": "Del nombre del negocio a tu primera cuadrícula",
       "step1Title": "Añade tu negocio",
       "step1": "Busca por nombre y ciudad, o pega el enlace de Google Maps. Nada cambia en Google.",
       "step2Title": "Escanea el mapa alrededor de cada tienda",
@@ -639,32 +631,48 @@
       "step3Title": "Responde reseñas y planifica publicaciones",
       "step3": "Conecta Google para traer tus reseñas. Los borradores esperan en la pantalla hasta que los apruebes.",
       "openBadge": "AGPL-3.0 · Código abierto",
-      "openTitle": "Código abierto: córrelo en tu servidor o déjalo en nuestras manos",
-      "openLede": "Toda la app es código público bajo la GNU AGPL-3.0. Alójala gratis en tu propio servidor, o usa la versión alojada y paga por lectura.",
+      "openTitle": "Córrelo en tu servidor o usa la app alojada",
+      "openLede": "Toda la app es código público bajo la GNU AGPL-3.0. Alójala tú mismo con Docker, o usa la app alojada y paga por las lecturas que inicies.",
       "openPoint1": "En tu servidor, usas tu propia clave de Monid y pagas cada llamada de datos desde tu billetera.",
-      "openPoint2": "Sin cuenta de Stripe y sin cuenta con nosotros. Cada lectura en tu instalación cuesta 0 créditos.",
+      "openPoint2": "Una instalación con Docker empieza con el cobro apagado. No necesita cuenta con nosotros y no cobra nada.",
       "openPoint3": "Tus datos quedan en SQLite o Postgres en tu propio servidor.",
       "openCode": "Ver el código",
+      "starOnGithub": "Dar una estrella en GitHub",
       "openGuide": "Leer la guía de instalación",
       "openTerminal": "Comandos que instalan Open Map SEO con Docker",
-      "faqTitle": "Preguntas frecuentes",
+      "faqTitle": "Preguntas respondidas",
       "faq1q": "¿Padaria do Largo existe?",
       "faq1a": "No. Es una tienda de ejemplo, y las pantallas y figuras de este sitio usan sus datos inventados. Los videos se grabaron en la app con la misma tienda de ejemplo.",
       "faq2q": "¿Puedo gestionar más de un local?",
-      "faq2a": "Sí. Locales muestra todos los perfiles que sigues, y cambias entre ellos desde la barra lateral. La cuadrícula, la salud y los competidores funcionan en cualquiera de ellos. Las reseñas de todos los perfiles que administra la cuenta de Google conectada llegan a una sola lista, donde escribes borradores con IA para muchas a la vez y los apruebas en una cola. Cada respuesta va a su propio perfil, y una publicación puede ir a hasta {profiles} perfiles.",
+      "faq2a": "Sí. Locales muestra todos los perfiles que sigues, y cambias entre ellos desde la barra lateral. La cuadrícula, la salud y los competidores funcionan en cualquiera de ellos. Las reseñas de todos los perfiles que conectes llegan a una sola lista, donde escribes borradores con IA para muchas a la vez y los apruebas en una cola. Una publicación puede ir a hasta {profiles} perfiles.",
       "faq3q": "¿Se publica algo sin mí?",
       "faq3a": "No. Las respuestas a reseñas y las publicaciones esperan en la pantalla hasta que las apruebes. Una respuesta va a Google cuando alguien pulsa publicar, y una publicación sale cuando alguien pulsa publicar o a la hora que alguien programó después de aprobarla. Una clave de API con los alcances write y run puede aprobar, programar y publicar por ti, así que da esos alcances solo a un agente en el que confíes.",
-      "faq4q": "¿En qué idiomas está?",
-      "faq4a": "Inglés, portugués y español. Cámbialo arriba en cualquier página.",
+      "faq4q": "¿Por qué la cuadrícula muestra una posición distinta a la de mi teléfono?",
+      "faq4a": "Google Maps ordena los negocios según desde dónde sale cada búsqueda. Tu teléfono busca desde donde estás, que es un punto. La cuadrícula hace la misma búsqueda desde cada punto alrededor del negocio, así que ves la posición en toda la zona.",
       "faq5q": "¿Cuánto cuesta una lectura?",
-      "faq5a": "Eliges un plan mensual o el pago por uso, y la app se abre después del primer pago. El botón muestra los créditos antes de una lectura de pago: la lectura de salud cuesta {health, plural, one {# crédito} other {# créditos}}, y una cuadrícula de {size}×{size} cuesta {grid} créditos.",
-      "faq5aLaunch": "Eliges un plan mensual o el pago por uso, y la app se abre después del primer pago. El botón muestra los créditos antes de una lectura de pago. Con el precio normal, la lectura de salud cuesta {health, plural, one {# crédito} other {# créditos}} y una cuadrícula de {size}×{size} cuesta {grid} créditos. Hasta el {date}, el precio de lanzamiento los baja a {launchHealth} y {launchGrid} créditos.",
+      "faq5a": "Las lecturas de pago gastan créditos, y la app muestra los créditos antes de que empiece cada una. Eliges un plan mensual o el pago por uso, y los créditos no vencen. La página de precios lista los créditos de cada lectura.",
       "faq6q": "¿Es código abierto?",
       "faq6a": "Sí. El código es público bajo la GNU AGPL-3.0, y puedes correrlo en tu propio servidor con tus claves. Si ofreces una versión modificada a otras personas por internet, la licencia te pide compartir tu código fuente con ellas.",
-      "finalTitle": "Lee tu primer perfil hoy",
+      "finalTitle": "Mira hoy dónde apareces",
       "seePricing": "Ver precios",
       "figCategoriesMissing": "Falta en tu perfil",
-      "faq6aSoon": "Todavía no. El código será público pronto, bajo la GNU AGPL-3.0."
+      "statementBody": "Google Maps ordena los negocios según desde dónde sale cada búsqueda. Una cuadrícula de {size}×{size} hace la misma búsqueda desde {points} puntos alrededor del negocio y muestra tu posición en cada uno.",
+      "pricingTitle": "Paga por las lecturas que inicies",
+      "pricingLede": "Elige un plan mensual o el pago por uso. Todas las herramientas funcionan con cualquiera de los dos. Los créditos no vencen, y la app muestra los créditos antes de que empiece una lectura de pago.",
+      "faq7q": "¿Puedo mostrarle una cuadrícula a un cliente?",
+      "faq7a": "Sí. Cualquier cuadrícula puede tener un enlace público, que se abre sin iniciar sesión, y un PDF. Los informes de clientes le dan a cada local un informe mensual en enlace y PDF, con el nombre, el logo y el color de tu agencia.",
+      "faq8q": "¿En qué idiomas está?",
+      "faq8a": "Inglés, portugués y español. Cámbialo en la cabecera del sitio o en el menú de la cuenta dentro de la app.",
+      "finalNote": "La app se abre después de tu primer pago. La demo es gratis para mirar, con datos de ejemplo.",
+      "compareLabel": "Un punto o toda la zona",
+      "comparePhone": "Tu teléfono",
+      "compareGrid": "Cuadrícula de {size}×{size}",
+      "comparePins": "{count, plural, one {# punto} other {# puntos}}",
+      "comparePhoneResult": "Posición {rank} donde estás. El resto de la zona queda sin respuesta.",
+      "compareGridResult": "Posición media {average} en los {count} puntos, {top3} de ellos en el top 3.",
+      "finalStat": "puntos en una cuadrícula de {size}×{size}, cada uno una búsqueda en Google Maps desde su propio lugar",
+      "copyCommands": "Copiar los comandos",
+      "copied": "Copiado"
     },
     "plans": {
       "kicker": "Precios",
@@ -894,10 +902,15 @@
         "appNote": "Dentro de Open Map SEO la calculadora también compara el perfil con sus tres principales competidores en Maps.",
         "appLink": "Ver las herramientas de reseñas"
       }
+    },
+    "announce": {
+      "label": "Aviso",
+      "open": "Open Map SEO es código abierto, bajo la GNU AGPL-3.0",
+      "openLink": "Ver el código"
     }
   },
   "blog": {
-    "title": "3 guías para el perfil",
+    "title": "{count} guías para el perfil",
     "lede": "Guías cortas sobre lo que tú mismo puedes ajustar en tu perfil de Google",
     "posts": {
       "complete-your-profile": {
@@ -6109,8 +6122,7 @@
     "sentenceHalf": "Precio de lanzamiento: cada lectura cuesta la mitad de los créditos, redondeada hacia arriba, hasta el {date}.",
     "sentencePercent": "Precio de lanzamiento: cada lectura cuesta {percent}% menos créditos, con redondeo hacia arriba, hasta el {date}.",
     "regular": "normal {n}",
-    "gridNote": "El precio de lanzamiento se aplica a la lectura completa: una cuadrícula de 7×7 cuesta {grid} créditos ({regular}).",
-    "gridLine": "Cuadrícula de 7×7, {grid} créditos ({regular})"
+    "gridNote": "El precio de lanzamiento se aplica a la lectura completa: una cuadrícula de 7×7 cuesta {grid} créditos ({regular})."
   },
   "offer": {
     "title": "Plan mensual o pago por uso",

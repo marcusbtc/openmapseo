@@ -101,7 +101,7 @@
     "exemploRotulo": "Example",
     "exemploComando": "check Padaria do Largo",
     "exemploNota": "Sample profile in Vale Verde. This block spends nothing.",
-    "exemploBloco": "keyword         points   average\nfrench bread    {points}       {average}\ncategory        Bakery\nhealth          {health}\nquick read      {quick, plural, one {# credit} other {# credits}}"
+    "exemploBloco": "keyword         pins     average\nfrench bread    {points}       {average}\ncategory        Bakery\nhealth          {health}"
   },
   "screens": {
     "profile": {
@@ -269,8 +269,28 @@
   },
   "site": {
     "hub": {
-      "title": "{count} tools and what each one costs",
-      "lede": "Paid runs start at {from, plural, one {# credit} other {# credits}}. Some tools cost none."
+      "title": "{count} tools in one account",
+      "lede": "Each page shows what the tool does and what to know before you use it. Every tool works with a monthly plan or pay as you go."
+    },
+    "featurePage": {
+      "docs": "Read the docs",
+      "cardsTitle": "How it works",
+      "cardsAccent": "What you get and what to know",
+      "get": "What you get",
+      "know": "Good to know",
+      "relatedTitle": "Related features",
+      "allFeatures": "All features",
+      "open": "Open",
+      "faqTitle": "{name}, answered",
+      "faqCostQ": "What does it cost?",
+      "faqTryQ": "Can I try it before I pay?",
+      "faqExpireQ": "Do credits expire?",
+      "faqExpireA": "No. Credits that are left over add up and do not expire, and you can cancel a monthly plan any time.",
+      "faqApproveQ": "Does anything change on Google without me?",
+      "tabsLabel": "Sample and notes",
+      "sampleTab": "Example",
+      "faqCostA": "The pricing page lists the credits for every paid run. In the app, you see the credits before a run starts.",
+      "faqTryA": "The demo is free to look at, with sample data. The app opens after your first payment."
     },
     "columns": {
       "product": "Product",
@@ -287,170 +307,134 @@
       "pricing": "Pricing",
       "demo": "Demo",
       "reviewGoal": "Review goal calculator",
-      "automation": "Zapier, Make and n8n"
+      "automation": "Zapier, Make and n8n",
+      "github": "GitHub"
     },
     "items": {
       "pre-analysis": {
         "title": "Read the profile before you pitch",
         "lede": "Enter a Place ID and get a quick or a full read of any Google profile, as a PDF",
         "benefit": "You see the gaps before you write the proposal. The Present button turns the result into full-screen slides for a sales call, with your agency brand, and moves with the arrow keys or a clicker.",
-        "price": "Quick read, {quick, plural, one {# credit} other {# credits}}. Full read, {full} credits.",
-        "name": "Pre-analysis",
-        "cost": "{quick} or {full} credits"
+        "name": "Pre-analysis"
       },
       "leads": {
         "title": "Find who needs help on Maps",
         "lede": "Search businesses by niche and city, up to 200 per search, and download the list as a CSV",
         "benefit": "You open a pre-analysis for each lead and start the conversation with the profile gaps in hand.",
-        "price": "A search costs {search} credits, charged only when Maps returns businesses.",
-        "name": "Lead search",
-        "cost": "{search} credits per search"
+        "name": "Lead search"
       },
       "categories": {
         "title": "Use the category that wins nearby",
         "lede": "You see which category shows up most, and which one the profile is missing",
         "benefit": "The app lists the steps. You change the category yourself in Google.",
-        "price": "A comparison costs {keyword} credits, by keyword or by profile.",
-        "name": "Categories",
-        "cost": "{keyword} credits a comparison"
+        "name": "Categories"
       },
       "reviews": {
         "title": "Reply after you approve the draft",
         "lede": "Reviews come in from Google every 6 hours, or when you fetch them. You filter the list and ask for a draft, then approve or decline it.",
         "benefit": "An approved reply goes to Google when you press publish. Nothing goes out on its own. Review themes sort the reviews by topic, such as service, price and wait time, and set them next to up to 3 competitors.",
-        "price": "An AI draft costs {draft, plural, one {# credit} other {# credits}}. Fetching reviews and publishing a reply cost none. Analysing the reviews of any business costs {batch, plural, one {# credit} other {# credits}} per 100 reviews.",
-        "name": "Reviews",
-        "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
+        "name": "Reviews"
       },
       "grid": {
-        "title": "See your rank around the shop",
-        "lede": "You pick a keyword and a grid size, from 3×3 to 15×15, with pins 0.5, 1, 2 or 5 km apart. You can switch single pins off or add a ring around the square before it runs. The map shows your rank at each pin.",
-        "benefit": "Green pins mark ranks 1 to 3. Under the keyword field you get 8 to 12 free suggestions from the profile's categories, services, the Google searches in its insights and the keywords you already track. More ideas from AI and the monthly search volume cost credits, and the button shows the price first.",
-        "price": "The standard level costs {credits, plural, one {# credit} other {# credits}} for every {points} pins, rounded up once per grid: a 7×7 grid costs {grid} credits. The premium level costs {premium} credits per pin and the ultra level {ultra}.",
+        "title": "Your rank at every pin on the map",
+        "lede": "Pick a keyword and a grid from 3×3 to 15×15, with pins 0.5, 1, 2 or 5 km apart. The app searches Google Maps from every pin and shows your rank at each one.",
+        "benefit": "Pins are colored by rank: 1 to 3, 4 to 10, 11 to 20 and outside the top 20. The summary gives ARP, ATRP and share of local voice. A list shows the businesses found at the pins, ranked by nearby average, so you see who ranks ahead of you.",
         "name": "Rank grid",
-        "cost": "{credits, plural, one {# credit} other {# credits}} per {points} pins"
+        "note": "Before it runs, you can leave pins out, add a ring around the square or move the centre up to {reach} km from the business, for a service area. The ultra level reads the top {ultra} at each pin instead of the top {depth}. Any grid can get a public link and a PDF for a client."
       },
       "keywords": {
         "title": "See what people search in your city",
         "lede": "You type a service and read the monthly volume, the 12-month trend and the ad competition for each phrase in the profile's city",
-        "benefit": "Some phrases come marked as good for the grid. When Google Ads does not split out the city, the volume is for the country. You can save the phrases to a keyword list, group the list by search intent for free or with AI, export it as CSV, and send it to a rank grid or a campaign.",
-        "name": "Keywords",
-        "cost": "{search} credits a search",
-        "price": "A search costs {search} credits. The same search on the same day is not charged again, and a search that finds nothing is refunded."
+        "benefit": "Some phrases come marked as good for the grid. When Google Ads does not split out the city, the volume is for the country. You can save the phrases to a keyword list, group the list by shared words or by search intent with AI, export it as CSV, and send it to a rank grid or a campaign.",
+        "name": "Keywords"
       },
       "extension": {
         "title": "Read the profile you already have open",
         "lede": "Pair Chrome with a code from My account. The popup shows the account and its balance.",
         "benefit": "The page stays in your browser. The download opens in My account after your first credit purchase, and you load the extension by hand. It is not in the Chrome Web Store.",
-        "name": "Extension",
-        "cost": "Loaded by hand, not from the store"
+        "name": "Extension"
       },
       "credits": {
         "title": "Buy credits before you run a read",
         "lede": "{count} monthly plans, or pay as you go. Every feature works with any of them, and you see the cost on the button before anything runs.",
         "benefit": "Pay once, or take a monthly plan you can cancel any time. The credit history lists every charge, refund and top-up by month and type, and downloads as a CSV.",
-        "name": "Credits",
-        "cost": "From {price}"
+        "name": "Credits"
       },
       "mcp": {
         "title": "Let your agent work in this account",
         "lede": "Point an MCP client at the account MCP and sign in with Google in the browser, with no key. A key from Connections also works, for the MCP and the REST API, which have the same actions.",
         "benefit": "You approve each agent that signs in, and you can disconnect it in Connections. Sign-ins and keys have scopes. Read only reads. Write changes drafts, approvals, the post calendar and settings. Run spends credits and publishes replies and posts on Google. Billing creates a checkout link. Give a key only the scopes the agent needs.",
-        "name": "API and MCP",
-        "cost": "Sign in from the agent, or use a key",
-        "price": "Signing in and creating a key cost nothing. A run started by an agent costs the same credits as in the app."
+        "name": "API and MCP"
       },
       "health": {
         "name": "Profile health",
         "title": "See what the profile is still missing",
         "lede": "A reading checks the profile on Google and scores it from 0 to 100, across 11 items such as category, hours, photos and services",
         "benefit": "Each missing item shows the points it holds back, so you know what to fix first. A manual checklist covers what the app cannot read.",
-        "price": "A reading costs {read, plural, one {# credit} other {# credits}}. A second reading within 10 minutes is not charged.",
-        "note": "You can schedule a reading every week or every month. Each scheduled reading costs the same credits. From the profile screen you can also change the name, phone, website, categories, description, address, service areas and attributes on Google, after you see each change. A new name or address can make Google ask you to verify the business again. The website audit screen also crawls up to 200 pages of the business site for local SEO issues, for free.",
-        "cost": "{read, plural, one {# credit} other {# credits}} a reading"
+        "note": "You can schedule a reading every week or every month. From the profile screen you can also change the name, phone, website, categories, description, address, service areas and attributes on Google, after you see each change. A new name or address can make Google ask you to verify the business again. The website audit screen also crawls up to 200 pages of the business site for local SEO issues."
       },
       "competitors": {
         "name": "Competitors",
         "title": "See who shows up next to you on Maps",
         "lede": "The search looks up your main category in your city on Google Maps, the way a customer would. It shows the first 10 places and where you show up.",
         "benefit": "You compare rating, reviews, website and distance. The keyword gap lists up to 100 Google searches where a competitor's site shows up and yours does not.",
-        "price": "A competitor search costs {search} credits. A keyword gap costs {gap} credits per competitor.",
-        "note": "The keyword gap needs a website on your profile and on the competitor's. A search that finds nothing is not charged.",
-        "cost": "{search} credits a search"
+        "note": "The keyword gap needs a website on your profile and on the competitor's. A search that finds nothing is not charged."
       },
       "citations": {
         "name": "Citations",
         "title": "Check your name, address and phone in directories",
         "lede": "A check looks for your business in up to 22 directories, depending on the country, and compares each listing with the Google profile",
         "benefit": "Each listing is marked consistent, mismatch or incomplete. Directories with no listing come with a sign-up link.",
-        "price": "A check costs {check} credits. A second check within 10 minutes is not charged.",
-        "note": "The app does not create or edit listings for you. The citation building tracker gives you the details to copy and each directory's add-listing link, and you mark each one as to do, submitted, live or needs fix. Checking a saved listing link costs nothing.",
-        "cost": "{check} credits a check"
+        "note": "The app does not create or edit listings for you. The citation building tracker gives you the details to copy and each directory's add-listing link, and you mark each one as to do, submitted, live or needs fix."
       },
       "reports": {
         "name": "Client reports",
         "title": "Send each client a monthly report with your brand",
         "lede": "Each profile gets a monthly report as a link and a PDF, in English, Portuguese or Spanish. When email sending is set up, it also goes by email on the day you pick",
-        "benefit": "The report uses only readings you already ran, and a part with no reading says so. Your agency name, logo and color go on the report and the PDF, and on the email when it is sent. You can hide the Open Map SEO credit. Client panels put all of a client's locations on one live page, with no prices and no edit buttons. When a campaign runs the grid on a schedule, the report shows how each keyword moved.",
-        "price": "Building and sending a report costs no credits.",
-        "note": "When email sending is set up on the server, a report goes to up to 10 emails per client. Until then, you share the link or the PDF yourself. The client opens the link without signing in. With Google connected, the app keeps up to 18 months of each profile's views, calls, website clicks and direction requests. A read-only feed link sends grids, reviews, insights, health and credits to Google Sheets or Looker Studio.",
-        "cost": "No credits"
+        "benefit": "The report uses only readings you already ran, and a part with no reading says so. Your agency name, logo and color go on the report and the PDF, and on the email when it is sent. You can hide the “Made with Open Map SEO” line. Client panels put all of a client's locations on one live page, with no prices and no edit buttons. When a campaign runs the grid on a schedule, the report shows how each keyword moved.",
+        "note": "When email sending is set up on the server, a report goes to up to 10 emails per client. Until then, you share the link or the PDF yourself. The client opens the link without signing in. With Google connected, the app keeps up to 18 months of each profile's views, calls, website clicks and direction requests. A read-only feed link sends grids, reviews, insights, health and credits to Google Sheets or Looker Studio."
       },
       "alerts": {
-        "name": "Alerts",
+        "name": "Profile alerts",
         "title": "Get an alert when the profile changes",
         "lede": "Alerts show in the app when a profile gets a bad review, its listing is edited, it drops in the grid or Google suspends it. They also go to Slack, Discord or a webhook address you add, and by email when email sending is set up",
         "benefit": "You pick which alerts are on, who receives them, the rating that counts as bad and the size of a ranking drop.",
-        "price": "Alerts cost no credits. Ranking alerts read the scheduled grid, which costs credits each time it runs.",
-        "note": "Alerts need Google Business Profile connected. The standard install checks every 2 hours. Email needs email sending set up on the server. Slack, Discord and webhooks need only the address, and each one receives the events you pick.",
-        "cost": "No credits"
+        "note": "Alerts need Google Business Profile connected. The standard install checks every 2 hours. Email needs email sending set up on the server. Slack, Discord and webhooks need only the address, and each one receives the events you pick."
       },
       "campaigns": {
         "name": "Campaigns",
         "title": "Run the rank grid on a schedule",
         "lede": "A campaign runs the same rank grid for up to {keywords} keywords of one business, every week, every 2 weeks or every month. You set the grid size, pins, spacing and level once.",
-        "benefit": "Before you save, the campaign shows what a run costs and what a month costs. You can pause it, resume it or run it now. If the balance does not cover a run, the run is skipped and you get an alert. A keyword that drops in rank also sends an alert. The keyword box offers the same free suggestions as the rank grid, and a saved keyword list fills it in one click.",
-        "price": "A run costs one grid for each keyword. With {sample} keywords on a {size}×{size} grid at the standard level, a run costs {run} credits, and a weekly campaign about {month} credits a month.",
-        "priceLaunch": "A run costs one grid for each keyword. With {sample} keywords on a {size}×{size} grid at the standard level, a run costs {runRegular} credits at the regular price, so a weekly campaign costs about {monthRegular} credits a month. During the launch price the same run costs {run} credits.",
-        "note": "Each run is saved like a grid you start yourself, so its results also show on the rank grid screen. AI visibility checks can also run every week or every month, from the AI overview screen.",
-        "cost": "{grid} credits per {size}×{size} grid, per keyword"
+        "benefit": "Before you save, the campaign shows what a run costs and what a month costs. You can pause it, resume it or run it now. If the balance does not cover a run, the run is skipped and you get an alert. A keyword that drops in rank also sends an alert. The keyword box offers the same suggestions as the rank grid, and a saved keyword list fills it in one click.",
+        "note": "Each run is saved like a grid you start yourself, so its results also show on the rank grid screen. AI visibility checks can also run every week or every month, from the AI overview screen."
       },
       "profile-protection": {
         "name": "Profile protection",
         "title": "Keep the Google profile the way you approved it",
         "lede": "Every hour the app compares each protected profile with the version you approved, across {fields} fields such as the name, categories, phone, website and hours. Each difference says whether Google suggested it or someone edited the profile.",
         "benefit": "For each difference you keep the change or restore the approved value on Google. With automatic restore on, the app puts it back at the next check, up to {cap} times a day per profile, and sends an alert each time.",
-        "price": "Protection costs {monitor, plural, one {# credit} other {# credits}} per profile every {days} days, or {auto, plural, one {# credit} other {# credits}} with automatic restore. It is charged when you turn it on and every {days} days while it stays on.",
-        "priceLaunch": "At the regular price, protection costs {monitorRegular, plural, one {# credit} other {# credits}} per profile every {days} days, or {autoRegular, plural, one {# credit} other {# credits}} with automatic restore. During the launch price it costs {monitor} or {auto}. It is charged when you turn it on and every {days} days while it stays on.",
-        "note": "Protection needs Google Business Profile connected with a Google account that manages the profile.",
-        "cost": "{monitorRegular, plural, one {# credit} other {# credits}} per profile a month"
+        "note": "Protection needs Google Business Profile connected with a Google account that manages the profile."
       },
       "review-inbox": {
-        "name": "Review inbox",
+        "name": "Reviews of all profiles",
         "title": "Answer the reviews of every profile in one list",
         "lede": "The reviews of every profile your Google account manages come into one list. You filter by profile, rating, reply and stage, select reviews and ask for AI drafts, up to {drafts} at a time.",
         "benefit": "The drafts wait in the approval queue. You edit them, approve many at once and publish, and each reply goes to Google on its own profile, up to {publish} at a time.",
-        "price": "An AI draft costs {draft, plural, one {# credit} other {# credits}}. A draft that fails is not charged. Fetching reviews, approving and publishing cost nothing.",
-        "note": "The app fetches new reviews every 6 hours by default. You can change that to once a day or turn it off, and Fetch reviews still works any time. Nothing is published until someone approves it.",
-        "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
+        "note": "The app fetches new reviews every 6 hours by default. You can change that to once a day or turn it off, and Fetch reviews still works any time. Nothing is published until someone approves it."
       },
       "posts": {
-        "name": "AI posts",
+        "name": "Posts",
         "title": "Write posts with AI and publish them on the day you pick",
         "lede": "Give the AI a short topic and it writes a post draft from the business profile. It can also fill the month: up to {month} drafts for the next weeks, on the weekdays you pick.",
         "benefit": "Drafts stay drafts until you approve and schedule them. On the scheduled day the post goes to Google while the profile stays connected, and one post can go to up to {profiles} profiles. If Google fails, the app tries {attempts} times and then sends an alert.",
-        "price": "An AI post draft costs {draft, plural, one {# credit} other {# credits}}, and an AI image {image} credits. A draft the AI could not write is not charged. Scheduling and publishing cost nothing.",
-        "note": "Scheduling on Google needs Google Business Profile connected. The calendar shows a month, a week or a single day. A post can carry a photo you upload, one from the Google profile or an image the AI makes from the post.",
-        "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
+        "note": "Scheduling on Google needs Google Business Profile connected. The calendar shows a month, a week or a single day. A post can carry a photo you upload, one from the Google profile or an image the AI makes from the post."
       },
       "ai-visibility": {
         "name": "AI visibility",
         "title": "See if AI assistants name your business",
         "lede": "A check asks Google's AI answer, Google AI Mode, ChatGPT, Gemini, Claude and Perplexity the questions your customers ask. It shows whether the answer names your business, in what position, and which businesses it names instead.",
         "benefit": "The AI grid asks one question from 9 or 25 points around the business on Google's AI answer and AI Mode, so you see where on the map you are named. Share of AI voice is the part of those answers that name you, next to the share of each competitor. The app can also suggest 15 to 30 questions people ask AI for your categories, services and city.",
-        "price": "A check costs {check} credits per question on Google's AI answer, AI Mode, ChatGPT or Gemini, {claude} on Claude and {perplexity} on Perplexity. A 3×3 AI grid on one engine costs {grid} credits. Question suggestions cost {prompts, plural, one {# credit} other {# credits}}.",
-        "note": "AI answers change from one day to the next, so treat the numbers as a sample and repeat the same questions on a schedule. The tone of the sentence that names you is read with a word list, not by AI. ChatGPT, Gemini, Claude and Perplexity answer by country, so only Google's two engines take a map point.",
-        "cost": "{check} credits a question"
+        "note": "AI answers change from one day to the next, so treat the numbers as a sample and repeat the same questions on a schedule. The tone of the sentence that names you is read with a word list, not by AI. ChatGPT, Gemini, Claude and Perplexity answer by country, so only Google's two engines take a map point."
       }
     },
     "pricing": {
@@ -502,8 +486,13 @@
     },
     "docsHub": {
       "kicker": "Docs",
-      "title": "8 pages to start the account",
-      "lede": "How to set up the account and connect what you use with it"
+      "title": "{count} pages to start the account",
+      "lede": "How to set up the account and connect what you use with it",
+      "onThisPage": "On this page",
+      "previous": "Previous",
+      "next": "Next",
+      "copy": "Copy",
+      "copied": "Copied"
     },
     "landing": {
       "title": "Manage your Google Business Profile",
@@ -547,8 +536,7 @@
       "self-host": {
         "title": "Host it yourself",
         "lede": "Run Open Map SEO on your own server with Docker and your own keys",
-        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, create a Monid account at monid.ai, add funds to its wallet and copy its API key. Then copy `.env.example` to `.env`, put the key in `MONID_API_KEY`, and run `docker compose up -d` again. Monid bills each data call from that prepaid wallet. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits in the app, nothing is charged, and you pay Monid directly for the data calls.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in the repository covers Postgres, backups, Cloudflare Tunnel and upgrades.",
-        "bodySoon": "The code will be public soon. When it is, this page will show how to run Open Map SEO on your own server with Docker."
+        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, create a Monid account at monid.ai, add funds to its wallet and copy its API key. Then copy `.env.example` to `.env`, put the key in `MONID_API_KEY`, and run `docker compose up -d` again. Monid bills each data call from that prepaid wallet. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits in the app, nothing is charged, and you pay Monid directly for the data calls.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in [the repository]({repo}) covers Postgres, backups, Cloudflare Tunnel and upgrades."
       },
       "looker-studio": {
         "title": "Google Sheets and Looker Studio",
@@ -558,13 +546,16 @@
     },
     "chrome": {
       "getStarted": "Get started",
+      "github": "Open Map SEO on GitHub",
       "chooseLanguage": "Choose a language",
+      "mainNav": "Main",
       "skipToContent": "Skip to content",
       "tagline": "See where your Google Business Profile stands, around every location."
     },
     "home": {
-      "title": "Be found on the map, street by street",
-      "lede": "See your Google rank around every location. Reply to reviews and plan posts for every profile you connect.",
+      "titleLead": "Your Maps rank changes every few streets,",
+      "titleAccent": "see all of it",
+      "lede": "Run a rank grid around each location and see your Google Maps rank at every pin. Reply to reviews and schedule posts for every profile you connect. Nothing goes to Google until you approve it.",
       "cta": "Start with one profile",
       "seeDemo": "See the demo",
       "panel": {
@@ -579,12 +570,12 @@
         "menuReviews": "Reviews",
         "menuPosts": "Posts",
         "menuLeads": "Lead search",
-        "gridMeta": "{points} points · 1 km apart",
+        "gridMeta": "{points} pins · 1 km apart",
         "gridTitle": "Rank grid · french bread · Vale Verde",
         "you": "You",
         "rank": "Average rank",
-        "rankNote": "across {points} points",
-        "top3": "Points in the top 3",
+        "rankNote": "across {points} pins",
+        "top3": "Top 3 pins",
         "top3Value": "{n} of {total}",
         "top3Note": "{percent}% of the map",
         "health": "Profile health",
@@ -592,7 +583,8 @@
         "healthNote": "{open, plural, one {# item to fix} other {# items to fix}}",
         "gridKeyword": "french bread",
         "menuCategories": "Categories",
-        "menuDashboard": "Home"
+        "menuDashboard": "Home",
+        "run": "Run the grid"
       },
       "worksWith": "Works with",
       "works": {
@@ -600,9 +592,9 @@
         "maps": "Google Maps",
         "search": "Google Search"
       },
-      "statement": "Open Map SEO checks where your Google profile shows up at every point of a map grid around the shop.",
-      "statementQuiet": "You see what each read costs before it runs.",
-      "featuresTitle": "What you do in Open Map SEO every week",
+      "statement": "A search from your phone shows one pin.",
+      "statementQuiet": "A grid shows the whole area.",
+      "featuresTitle": "Rank, reviews and posts for every location",
       "seeFeatures": "See every feature",
       "videoTitle": "See it in 75 seconds",
       "figGridTitle": "See your rank, street by street",
@@ -631,40 +623,56 @@
       "figHomeTitle": "All your locations together",
       "figHomeCaption": "From the switcher, you go from all four profiles to just the Centro shop",
       "figHomeAll": "All profiles",
-      "howTitle": "Three steps to your first scan",
+      "howTitle": "From a business name to your first grid",
       "step1Title": "Add your business",
       "step1": "Search by name and city, or paste the Google Maps link. Nothing changes on Google.",
       "step2Title": "Scan the map around each shop",
-      "step2": "Pick a keyword and a grid size. The map shows your rank at every point.",
+      "step2": "Pick a keyword and a grid size. The map shows your rank at every pin.",
       "step3Title": "Answer reviews and plan posts",
       "step3": "Connect Google to bring your reviews in. Drafts wait on the screen until you approve them.",
       "openBadge": "AGPL-3.0 · Open source",
-      "openTitle": "Open source: run it yourself or let us run it",
-      "openLede": "The whole app is public code under the GNU AGPL-3.0. Host it on your own server for free, or use the hosted version and pay per read.",
+      "openTitle": "Run it on your own server, or use the hosted app",
+      "openLede": "The whole app is public code under the GNU AGPL-3.0. Host it yourself with Docker, or use the hosted app and pay for the runs you start.",
       "openPoint1": "Self-hosted, you bring your own Monid key and pay for each data call from your Monid wallet.",
-      "openPoint2": "No Stripe account and no account with us. Every read on your install costs 0 credits.",
+      "openPoint2": "A Docker install starts with billing off. It needs no account with us and charges nothing.",
       "openPoint3": "Your data stays in SQLite or Postgres on your own server.",
       "openCode": "View the code",
+      "starOnGithub": "Star on GitHub",
       "openGuide": "Read the self-host guide",
       "openTerminal": "Commands that install Open Map SEO with Docker",
-      "faqTitle": "Common questions",
+      "faqTitle": "Questions, answered",
       "faq1q": "Is Padaria do Largo real?",
       "faq1a": "No. It's a sample shop, and the screens and figures on this site use its made-up data. The videos were recorded in the app with the same sample shop.",
       "faq2q": "Can I manage more than one location?",
-      "faq2a": "Yes. Locations lists every profile you follow, and you switch between them in the sidebar. Grid, health and competitor reads work on any of them. The reviews of every profile your connected Google account manages come into one list, where you write AI drafts for many at once and approve them in a queue. Each reply goes to its own profile, and one post can go to up to {profiles} profiles.",
+      "faq2a": "Yes. Locations lists every profile you follow, and you switch between them in the sidebar. Grid, health and competitor reads work on any of them. Reviews from every profile you connect come into one list, where you draft AI replies for many at once and approve them in a queue. One post can go to up to {profiles} profiles.",
       "faq3q": "Does anything get posted without me?",
       "faq3a": "No. Review replies and posts wait on the screen until you approve them. A reply goes to Google when someone presses publish, and a post goes out when someone presses publish or at the time someone scheduled after approving it. An API key with the write and run scopes can approve, schedule and publish for you, so give those scopes only to an agent you trust.",
-      "faq4q": "Which languages does it support?",
-      "faq4a": "English, Portuguese and Spanish. Change it at the top of any page.",
-      "faq5q": "How much does a read cost?",
-      "faq5a": "You choose a monthly plan or pay as you go, and the app opens after your first payment. The button shows the credits before a paid run: a health reading is {health, plural, one {# credit} other {# credits}}, and a {size}×{size} grid is {grid} credits.",
-      "faq5aLaunch": "You choose a monthly plan or pay as you go, and the app opens after your first payment. The button shows the credits before a paid run. At the regular price, a health reading is {health, plural, one {# credit} other {# credits}} and a {size}×{size} grid is {grid} credits. Until {date}, the launch price brings them down to {launchHealth} and {launchGrid} credits.",
+      "faq4q": "Why does the grid show a different rank than my phone?",
+      "faq4a": "Google Maps ranks businesses by where each search comes from. Your phone searches from where you stand, which is one pin. The grid runs the same search from every pin around the business, so you see the rank across the whole area.",
+      "faq5q": "What does a run cost?",
+      "faq5a": "Paid runs spend credits, and the app shows the credits before each one starts. You choose a monthly plan or pay as you go, and credits do not expire. The pricing page lists the credits for every run.",
       "faq6q": "Is it open source?",
       "faq6a": "Yes. The code is public under the GNU AGPL-3.0, and you can run it on your own server with your own keys. If you offer a changed version to other people over the internet, the license asks you to share your source code with them.",
-      "finalTitle": "Read your first profile today",
+      "finalTitle": "See where you rank today",
       "seePricing": "See pricing",
       "figCategoriesMissing": "Not on your profile",
-      "faq6aSoon": "Not yet. The code will be public soon, under the GNU AGPL-3.0."
+      "statementBody": "Google Maps ranks businesses by where each search comes from. A {size}×{size} grid runs the same search from {points} pins around the business and shows your rank at each one.",
+      "pricingTitle": "Pay for the runs you start",
+      "pricingLede": "Choose a monthly plan or pay as you go. Every tool works with either one. Credits do not expire, and the app shows the credits before a paid run starts.",
+      "faq7q": "Can I show a grid to a client?",
+      "faq7a": "Yes. Any grid can get a public link that opens without signing in, and a PDF. Client reports give each location a monthly report as a link and a PDF, with your agency name, logo and color.",
+      "faq8q": "Which languages does it support?",
+      "faq8a": "English, Portuguese and Spanish. Change it in the site header, or in the account menu inside the app.",
+      "finalNote": "The app opens after your first payment. The demo is free to look at, with sample data.",
+      "compareLabel": "One pin or the whole area",
+      "comparePhone": "Your phone",
+      "compareGrid": "{size}×{size} grid",
+      "comparePins": "{count, plural, one {# pin} other {# pins}}",
+      "comparePhoneResult": "Rank {rank} where you stand. The rest of the area stays unknown.",
+      "compareGridResult": "Average rank {average} across {count} pins, {top3} of them in the top 3.",
+      "finalStat": "pins in one {size}×{size} grid, each one a Google Maps search from its own spot",
+      "copyCommands": "Copy the commands",
+      "copied": "Copied"
     },
     "plans": {
       "kicker": "Pricing",
@@ -894,10 +902,15 @@
         "appNote": "Inside Open Map SEO the calculator also compares the profile with its top three competitors on Maps.",
         "appLink": "See the review tools"
       }
+    },
+    "announce": {
+      "label": "Announcement",
+      "open": "Open Map SEO is open source under the GNU AGPL-3.0",
+      "openLink": "See the code"
     }
   },
   "blog": {
-    "title": "3 guides for the profile",
+    "title": "{count} guides for the profile",
     "lede": "Short guides on what you can fix in your Google profile yourself",
     "posts": {
       "complete-your-profile": {
@@ -6109,8 +6122,7 @@
     "sentenceHalf": "Launch price: every read costs half the credits, rounded up, until {date}.",
     "sentencePercent": "Launch price: every read costs {percent}% fewer credits, rounded up, until {date}.",
     "regular": "regular {n}",
-    "gridNote": "The launch price applies to the whole read: a 7×7 grid costs {grid} credits ({regular}).",
-    "gridLine": "7×7 grid, {grid} credits ({regular})"
+    "gridNote": "The launch price applies to the whole read: a 7×7 grid costs {grid} credits ({regular})."
   },
   "offer": {
     "title": "Monthly plan or pay as you go",
