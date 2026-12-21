@@ -14,6 +14,7 @@ export type EmailFormText = {
   invalid: string;
   busy: string;
   failed: string;
+  again: string;
 };
 
 type Outcome = "sent" | "invalid" | "busy" | "failed";
@@ -55,11 +56,15 @@ export function EmailSignIn({ text, locale, errorPage }: { text: EmailFormText; 
 
   const problem = outcome && outcome !== "sent" ? text[outcome] : null;
   return (
-    <div className="ac-email-box">
+    <div className="oml-page ac-email-box">
       <p role="status" className="ac-sent">
         {outcome === "sent" ? text.sent.replace("{email}", sentTo) : null}
       </p>
-      {outcome === "sent" ? null : (
+      {outcome === "sent" ? (
+        <button type="button" className="oml-btn3 ac-again" onClick={() => setOutcome(null)}>
+          {text.again}
+        </button>
+      ) : (
         <form onSubmit={submit} className="oml-page ac-email" aria-busy={pending} noValidate>
           <label className="oml-lb">
             {text.label}
@@ -70,6 +75,8 @@ export function EmailSignIn({ text, locale, errorPage }: { text: EmailFormText; 
               autoComplete="email"
               spellCheck={false}
               required
+              defaultValue={sentTo}
+              autoFocus={sentTo !== ""}
               className="oml-in"
               placeholder={text.placeholder}
               aria-invalid={outcome === "invalid" ? true : undefined}

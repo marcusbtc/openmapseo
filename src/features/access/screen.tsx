@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { LanguageSelect } from "@/ui/app/language-switch";
 import { Logo } from "@/ui/app/logo";
 
+import { DotField } from "./dot-field";
+
 export async function AccessScreen({
   titulo,
   sub,
@@ -23,6 +25,7 @@ export async function AccessScreen({
   const [nav, locale] = await Promise.all([getTranslations("nav"), getLocale()]);
   return (
     <div className="ac-page">
+      <DotField />
       <div className="ac-side" data-side="start" aria-hidden="true" />
       <div className="ac-side" data-side="end" aria-hidden="true" />
       <header className="ac-top">

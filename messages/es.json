@@ -5655,6 +5655,7 @@
     "emailInvalid": "Escribe un correo válido.",
     "emailBusy": "Demasiados intentos. Espera 15 minutos y vuelve a intentarlo.",
     "emailFailed": "No pudimos enviar el enlace. Inténtalo de nuevo en un momento o continúa con Google.",
+    "emailAgain": "Usar otro correo",
     "emailLinkError": {
       "expired": "Este enlace de acceso venció o ya se usó. Pide uno nuevo.",
       "failed": "No pudimos iniciar sesión con este enlace. Pide uno nuevo."

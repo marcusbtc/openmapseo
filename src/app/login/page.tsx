@@ -82,6 +82,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
               invalid: t("emailInvalid"),
               busy: t("emailBusy"),
               failed: t("emailFailed"),
+              again: t("emailAgain"),
             }}
           />
           <p className="ac-or">

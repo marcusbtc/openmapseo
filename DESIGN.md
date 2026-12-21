@@ -139,6 +139,8 @@ Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. D
 | `--curve` | `cubic-bezier(0.22, 1, 0.36, 1)` |
 | `--fade-out` | Eased stops for a mask or scrim that fades to nothing |
 
+The sign-in screens add one decorative effect: a scan runs once from the logo pin across the dot field and lights the two diamonds, and runs again when a sign-in link is sent. On devices with a mouse, dots near the pointer light up. Nothing loops, and `prefers-reduced-motion: reduce` turns all of it off.
+
 Gradients that fade use eased stops (`--fade-out`, or several stops), never two linear stops. Full screens use `svh`. Shadows are tinted with navy, never black.
 
 ## Stacking
