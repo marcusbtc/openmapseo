@@ -3,6 +3,7 @@ import { ArrowRight, Check, ChevronDown } from "lucide-react";
 
 import { Flag } from "@/demo/components/flag";
 import { PinBrand } from "@/demo/components/brand";
+import { publicRepoUrl } from "@/features/site/legal";
 import { localizedPath } from "@/features/site/locale-route";
 import { SLUGS } from "@/features/site/resources";
 import { LOCALES, type Locale } from "@/platform/i18n/locale";
@@ -10,6 +11,7 @@ import { translator } from "@/platform/i18n/translator";
 import { LANGUAGE_NAMES } from "@/ui/app/language-items";
 
 import { staticMarkup } from "../lib/react";
+import GithubMark from "./GithubMark.astro";
 
 type Props = { locale: Locale; route: string };
 
@@ -28,11 +30,13 @@ const after = [
 ];
 const chevron = staticMarkup(ChevronDown, { size: 14, "aria-hidden": true });
 const arrow = staticMarkup(ArrowRight, { size: 14, "aria-hidden": true });
+const repo = publicRepoUrl();
 ---
 
 <div class="top-wrap">
   <header class="top">
     <a class="brand" href={local("/")}><Fragment set:html={staticMarkup(PinBrand, { id: "topo", tamanho: 26 })} />Open Map SEO</a>
+    <a class="github-link github-link-bar" href={repo} aria-label={site("chrome.github")}><GithubMark size={18} /></a>
     <a class="cta cta-nav cta-nav-bar" href={local("/login")} data-session-when="out">{site("links.signIn")}</a>
     <a class="cta cta-nav cta-nav-bar" href="/app" data-session-when="in">{nav("openApp")}</a>
     <button type="button" class="menu-button" aria-expanded="false" aria-controls="menu-vitrine" data-menu-button>
@@ -76,6 +80,7 @@ const arrow = staticMarkup(ArrowRight, { size: 14, "aria-hidden": true });
             ))}
           </ul>
         </div>
+        <a class="github-link github-link-menu" href={repo} aria-label={site("chrome.github")}><GithubMark size={18} /></a>
         <a class="cta cta-nav cta-nav-menu" href={local("/login")} data-session-when="out">{site("links.signIn")}</a>
         <a class="top-start" href={local("/signup")} data-session-when="out">{site("chrome.getStarted")}<Fragment set:html={arrow} /></a>
         <a class="top-start" href="/app" data-session-when="in">{nav("openApp")}<Fragment set:html={arrow} /></a>

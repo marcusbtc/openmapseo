@@ -353,7 +353,7 @@ export async function Landing() {
                 {t(`faq${item}q`)}
                 <span aria-hidden="true">+</span>
               </summary>
-              <p>{faqAnswer((key, values) => t(key, values), item, repo)}</p>
+              <p>{faqAnswer((key, values) => t(key, values), item)}</p>
             </details>
           ))}
         </div>

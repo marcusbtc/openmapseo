@@ -12,6 +12,7 @@ import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
 import { HOME_FAQ } from "./home-content";
+import { PROJECT_REPO_URL } from "./legal";
 import { localizedPath } from "./locale-route";
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
@@ -64,6 +65,10 @@ function decoded(html: string): string {
     .replace(/&amp;/g, "&");
 }
 
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function visibleText(html: string): string {
   const body = html.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ");
   return decoded(body).replace(/\s+/g, " ").trim();
@@ -114,26 +119,23 @@ describe("the Astro home page as served", { timeout: 120_000 }, () => {
     }
   });
 
-  it("shows the code, the copy button and a linked announcement only when PUBLIC_REPO_URL is set", async () => {
+  it("links the header, the announcement, the open source block and the footer to the project repository", async () => {
     for (const home of HOMES) {
-      const t = translator(home.locale, "site.home");
-      const announce = translator(home.locale, "site.announce");
-
-      const closed = await page(home.path, null);
-      assert.doesNotMatch(closed, /class="home-open-source[ "]/);
-      assert.doesNotMatch(closed, /class="copy-button"/);
-      assert.doesNotMatch(closed, /class="hero-badge"/);
-      assert.ok(visibleText(closed).includes(announce("soon")), home.path);
-      assert.ok(closed.includes(`<aside aria-label="${announce("label")}">`), home.path);
-      assert.ok(visibleText(section(closed, "home-faq")).includes(t("faq6aSoon")), home.path);
-
-      const open = await page(home.path, REPO);
-      const code = section(open, "home-open-source");
-      assert.ok(code.includes(`href="${REPO}"`), home.path);
-      assert.match(code, /class="copy-button" data-copy="git clone https:\/\/example\.com\/openmapseo/);
-      assert.match(open, new RegExp(`<a class="announce" href="${REPO.replace(/[.]/g, "\\.")}"`));
-      assert.ok(visibleText(section(open, "home-faq")).includes(t("faq6a")), home.path);
-      assert.ok(!visibleText(open).includes(announce("soon")), home.path);
+      for (const [override, repo] of [[null, PROJECT_REPO_URL], [REPO, REPO]] as const) {
+        const html = await page(home.path, override);
+        const t = translator(home.locale, "site.home");
+        const site = translator(home.locale, "site");
+        const href = `href="${repo}"`;
+        assert.match(html, new RegExp(`<a class="github-link github-link-bar" ${escaped(href)} aria-label="${site("chrome.github")}">`), home.path);
+        assert.match(html, new RegExp(`<a class="announce" ${escaped(href)}>`), home.path);
+        const code = section(html, "home-open-source");
+        assert.match(code, new RegExp(`<a class="btn-solid btn-github" ${escaped(href)}>[\\s\\S]*?${t("starOnGithub")}</a>`), home.path);
+        assert.ok(code.includes(`href="${localizedPath("/docs/self-host", home.locale)}"`), home.path);
+        assert.ok(code.includes(`data-copy="git clone ${repo} openmapseo`), home.path);
+        assert.ok(html.includes(`<a ${href}>${site("links.github")}</a>`), home.path);
+        assert.ok(visibleText(section(html, "home-faq")).includes(t("faq6a")), home.path);
+        if (override) assert.ok(!html.includes(PROJECT_REPO_URL), home.path);
+      }
     }
   });
 });

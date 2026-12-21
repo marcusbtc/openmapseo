@@ -1,6 +1,6 @@
 ---
 import { PinBrand } from "@/demo/components/brand";
-import { sourceCodeUrl } from "@/features/site/legal";
+import { publicRepoUrl, sourceCodeUrl } from "@/features/site/legal";
 import { localizedPath } from "@/features/site/locale-route";
 import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
@@ -12,7 +12,6 @@ type Props = { locale: Locale };
 const { locale } = Astro.props;
 const t = translator(locale, "site");
 const local = (href: string) => localizedPath(href, locale);
-const source = sourceCodeUrl();
 ---
 
 <footer class="footer-site footer-dark">
@@ -27,6 +26,7 @@ const source = sourceCodeUrl();
       <a href={local("/")}>{t("links.home")}</a>
       <a href={local("/features")}>{t("links.features")}</a>
       <a href={local("/pricing")}>{t("links.pricing")}</a>
+      <a href={publicRepoUrl()}>{t("links.github")}</a>
     </nav>
     <nav aria-label={t("columns.learn")}>
       <p class="footer-label">{t("columns.learn")}</p>
@@ -45,7 +45,7 @@ const source = sourceCodeUrl();
       <p class="footer-label">{t("legal.links.legal")}</p>
       <a href={local("/privacy")}>{t("legal.links.privacy")}</a>
       <a href={local("/terms")}>{t("legal.links.terms")}</a>
-      {source ? <a href={source}>{t("legal.links.source")}</a> : null}
+      <a href={sourceCodeUrl()}>{t("legal.links.source")}</a>
     </nav>
   </div>
   <canvas class="footer-mark" data-watermark="Open Map SEO" aria-hidden="true"></canvas>

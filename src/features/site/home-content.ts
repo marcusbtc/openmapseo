@@ -23,8 +23,7 @@ export function selfHostCommands(repo: string): string[] {
   return [`git clone ${repo} openmapseo`, "cd openmapseo", "docker compose up -d"];
 }
 
-export function faqAnswer(t: Translate, item: (typeof HOME_FAQ)[number], repo: string | null): string {
+export function faqAnswer(t: Translate, item: (typeof HOME_FAQ)[number]): string {
   if (item === 2) return t("faq2a", { profiles: PROFILES_PER_POST });
-  if (item === 6 && !repo) return t("faq6aSoon");
   return t(`faq${item}a`);
 }

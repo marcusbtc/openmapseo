@@ -103,14 +103,16 @@ describe("landing", () => {
     }
   });
 
-  it("links to the code only when PUBLIC_REPO_URL is set", () => {
+  it("links to the code through publicRepoUrl and answers that the code is public", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
     assert.doesNotMatch(landing, /github\.com/);
     assert.match(landing, /const repo = publicRepoUrl\(\);/);
-    assert.match(landing, /\{repo \? \(\n\s+<section className="home-open-source[ "]/);
     const t = translator("en", "site.home");
-    assert.equal(faqAnswer(t, 6, null), t("faq6aSoon"));
-    assert.equal(faqAnswer(t, 6, "https://example.com/repo"), t("faq6a"));
+    assert.equal(faqAnswer(t, 6), t("faq6a"));
+    for (const catalog of [en, pt, es]) {
+      assert.ok(!("faq6aSoon" in catalog.site.home));
+      assert.ok(!("soon" in catalog.site.announce));
+    }
     const docs = readFileSync(new URL("./doc-body.ts", import.meta.url), "utf8");
     assert.match(docs, /repo \? t\("self-host\.body", \{ repo \}\) : t\("self-host\.bodySoon"\)/);
     for (const catalog of [en, pt, es]) {
@@ -146,7 +148,7 @@ describe("landing", () => {
       assert.match(catalog.site.home.faq2a, /\{profiles\}/);
     }
     const t = translator("en", "site.home");
-    assert.equal(faqAnswer(t, 2, null), t("faq2a", { profiles: PROFILES_PER_POST }));
+    assert.equal(faqAnswer(t, 2), t("faq2a", { profiles: PROFILES_PER_POST }));
   });
 
   it("answers the cost question by pointing to the pricing page, with no credit amount on the home page", () => {
@@ -154,7 +156,7 @@ describe("landing", () => {
     assert.doesNotMatch(landing, /healthPrice|sampleGridPrice|listPrice\(|gridListCost\(|entryPrice/);
     assert.match(landing, /href="\/pricing"/);
     const t = translator("en", "site.home");
-    assert.equal(faqAnswer(t, 5, null), t("faq5a"));
+    assert.equal(faqAnswer(t, 5), t("faq5a"));
     for (const catalog of [en, pt, es]) {
       assert.doesNotMatch(catalog.site.home.faq5a, /\{|\d/);
       assert.match(catalog.site.home.faq5a, /pricing page|página de preços|página de precios/);

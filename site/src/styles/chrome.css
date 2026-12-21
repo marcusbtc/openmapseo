@@ -622,3 +622,60 @@
     display: none;
   }
 }
+
+.showcase .github-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  color: var(--color-navy);
+  transition: background-color 0.15s var(--ease-standard);
+}
+
+.showcase .github-link:hover {
+  background: var(--mist-400);
+}
+
+.showcase .github-link-bar {
+  display: none;
+}
+
+.showcase .btn-github .github-mark {
+  flex: none;
+}
+
+@media (max-width: 900px) {
+  .showcase .github-link-bar {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+  }
+
+  .showcase .github-link-bar ~ .cta.cta-nav-bar {
+    margin-left: 0;
+  }
+
+  .showcase .github-link-menu {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .showcase .github-link-bar {
+    display: none;
+  }
+
+  .showcase .github-link-bar ~ .cta.cta-nav-bar {
+    margin-left: auto;
+  }
+
+  .showcase .github-link-menu {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+  }
+}

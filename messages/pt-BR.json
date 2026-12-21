@@ -307,7 +307,8 @@
       "pricing": "Preços",
       "demo": "Demo",
       "reviewGoal": "Calculadora de meta de avaliações",
-      "automation": "Zapier, Make e n8n"
+      "automation": "Zapier, Make e n8n",
+      "github": "GitHub"
     },
     "items": {
       "pre-analysis": {
@@ -541,6 +542,7 @@
     },
     "chrome": {
       "getStarted": "Começar",
+      "github": "Open Map SEO no GitHub",
       "chooseLanguage": "Escolha um idioma",
       "mainNav": "Principal",
       "skipToContent": "Pular para o conteúdo",
@@ -631,6 +633,7 @@
       "openPoint2": "Uma instalação com Docker começa com a cobrança desligada. Ela não precisa de conta com a gente e não cobra nada.",
       "openPoint3": "Seus dados ficam em SQLite ou Postgres no seu próprio servidor.",
       "openCode": "Ver o código",
+      "starOnGithub": "Dar uma estrela no GitHub",
       "openGuide": "Ler o guia de instalação",
       "openTerminal": "Comandos que instalam o Open Map SEO com Docker",
       "faqTitle": "Perguntas respondidas",
@@ -649,7 +652,6 @@
       "finalTitle": "Veja hoje onde você aparece",
       "seePricing": "Ver preços",
       "figCategoriesMissing": "Falta no seu perfil",
-      "faq6aSoon": "Ainda não. O código vai ser público em breve, sob a GNU AGPL-3.0.",
       "statementBody": "O Google Maps ordena os negócios pelo lugar de onde cada busca sai. Uma grade {size}×{size} faz a mesma busca de {points} pontos em volta do negócio e mostra a sua posição em cada um.",
       "pricingTitle": "Pague pelas leituras que você iniciar",
       "pricingLede": "Escolha um plano mensal ou pague pelo uso. Todas as ferramentas funcionam com qualquer um. Os créditos não vencem, e o app mostra os créditos antes de uma leitura paga começar.",
@@ -900,8 +902,7 @@
     "announce": {
       "label": "Aviso",
       "open": "O Open Map SEO é código aberto, sob a GNU AGPL-3.0",
-      "openLink": "Ver o código",
-      "soon": "O Open Map SEO vai ser código aberto, sob a GNU AGPL-3.0. O código vai ser público em breve."
+      "openLink": "Ver o código"
     }
   },
   "blog": {

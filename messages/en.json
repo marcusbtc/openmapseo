@@ -307,7 +307,8 @@
       "pricing": "Pricing",
       "demo": "Demo",
       "reviewGoal": "Review goal calculator",
-      "automation": "Zapier, Make and n8n"
+      "automation": "Zapier, Make and n8n",
+      "github": "GitHub"
     },
     "items": {
       "pre-analysis": {
@@ -541,6 +542,7 @@
     },
     "chrome": {
       "getStarted": "Get started",
+      "github": "Open Map SEO on GitHub",
       "chooseLanguage": "Choose a language",
       "mainNav": "Main",
       "skipToContent": "Skip to content",
@@ -631,6 +633,7 @@
       "openPoint2": "A Docker install starts with billing off. It needs no account with us and charges nothing.",
       "openPoint3": "Your data stays in SQLite or Postgres on your own server.",
       "openCode": "View the code",
+      "starOnGithub": "Star on GitHub",
       "openGuide": "Read the self-host guide",
       "openTerminal": "Commands that install Open Map SEO with Docker",
       "faqTitle": "Questions, answered",
@@ -649,7 +652,6 @@
       "finalTitle": "See where you rank today",
       "seePricing": "See pricing",
       "figCategoriesMissing": "Not on your profile",
-      "faq6aSoon": "Not yet. The code will be public soon, under the GNU AGPL-3.0.",
       "statementBody": "Google Maps ranks businesses by where each search comes from. A {size}×{size} grid runs the same search from {points} pins around the business and shows your rank at each one.",
       "pricingTitle": "Pay for the runs you start",
       "pricingLede": "Choose a monthly plan or pay as you go. Every tool works with either one. Credits do not expire, and the app shows the credits before a paid run starts.",
@@ -900,8 +902,7 @@
     "announce": {
       "label": "Announcement",
       "open": "Open Map SEO is open source under the GNU AGPL-3.0",
-      "openLink": "See the code",
-      "soon": "Open Map SEO goes open source under the GNU AGPL-3.0. The code will be public soon."
+      "openLink": "See the code"
     }
   },
   "blog": {

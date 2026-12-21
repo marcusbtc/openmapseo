@@ -307,7 +307,8 @@
       "pricing": "Precios",
       "demo": "Demo",
       "reviewGoal": "Calculadora de meta de reseñas",
-      "automation": "Zapier, Make y n8n"
+      "automation": "Zapier, Make y n8n",
+      "github": "GitHub"
     },
     "items": {
       "pre-analysis": {
@@ -541,6 +542,7 @@
     },
     "chrome": {
       "getStarted": "Empezar",
+      "github": "Open Map SEO en GitHub",
       "chooseLanguage": "Elige un idioma",
       "mainNav": "Principal",
       "skipToContent": "Saltar al contenido",
@@ -631,6 +633,7 @@
       "openPoint2": "Una instalación con Docker empieza con el cobro apagado. No necesita cuenta con nosotros y no cobra nada.",
       "openPoint3": "Tus datos quedan en SQLite o Postgres en tu propio servidor.",
       "openCode": "Ver el código",
+      "starOnGithub": "Dar una estrella en GitHub",
       "openGuide": "Leer la guía de instalación",
       "openTerminal": "Comandos que instalan Open Map SEO con Docker",
       "faqTitle": "Preguntas respondidas",
@@ -649,7 +652,6 @@
       "finalTitle": "Mira hoy dónde apareces",
       "seePricing": "Ver precios",
       "figCategoriesMissing": "Falta en tu perfil",
-      "faq6aSoon": "Todavía no. El código será público pronto, bajo la GNU AGPL-3.0.",
       "statementBody": "Google Maps ordena los negocios según desde dónde sale cada búsqueda. Una cuadrícula de {size}×{size} hace la misma búsqueda desde {points} puntos alrededor del negocio y muestra tu posición en cada uno.",
       "pricingTitle": "Paga por las lecturas que inicies",
       "pricingLede": "Elige un plan mensual o el pago por uso. Todas las herramientas funcionan con cualquiera de los dos. Los créditos no vencen, y la app muestra los créditos antes de que empiece una lectura de pago.",
@@ -900,8 +902,7 @@
     "announce": {
       "label": "Aviso",
       "open": "Open Map SEO es código abierto, bajo la GNU AGPL-3.0",
-      "openLink": "Ver el código",
-      "soon": "Open Map SEO será código abierto, bajo la GNU AGPL-3.0. El código será público pronto."
+      "openLink": "Ver el código"
     }
   },
   "blog": {

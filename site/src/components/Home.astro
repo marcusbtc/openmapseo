@@ -16,6 +16,7 @@ import "../styles/home.css";
 import { staticMarkup } from "../lib/react";
 import Capabilities from "./Capabilities.astro";
 import FinalCall from "./FinalCall.astro";
+import GithubMark from "./GithubMark.astro";
 import GridCompare from "./GridCompare.astro";
 import HeroPanel from "./HeroPanel.astro";
 import SiteVideo from "./SiteVideo.astro";
@@ -27,7 +28,7 @@ const t = translator(locale, "site.home");
 const local = (href: string) => localizedPath(href, locale);
 const repo = publicRepoUrl();
 const arrow = staticMarkup(ArrowRight, { size: 14, "aria-hidden": true });
-const commands = repo ? selfHostCommands(repo) : [];
+const commands = selfHostCommands(repo);
 const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
 ---
 
@@ -36,7 +37,7 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
   <section class="home-hero band band-first" aria-labelledby="inicio-titulo">
     <Fragment set:html={staticMarkup(DotPair, { seed: 11 })} />
     <div class="home-hero-text">
-      {repo ? <a class="hero-badge" href={local("/docs/self-host")}><span>{t("openBadge")}</span>{t("openGuide")}<Fragment set:html={arrow} /></a> : null}
+      <a class="hero-badge" href={local("/docs/self-host")}><span>{t("openBadge")}</span>{t("openGuide")}<Fragment set:html={arrow} /></a>
       <h1 id="inicio-titulo">{t("titleLead")} <span class="accent">{t("titleAccent")}</span></h1>
       <p class="home-hero-lede">{t("lede")}</p>
       <div class="home-actions">
@@ -93,28 +94,26 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
     </ol>
   </section>
 
-  {repo ? (
-    <section class="home-open-source band" aria-labelledby="home-open-source-title">
-      <div class="home-open-source-text">
-        <span class="band-kicker">{t("openBadge")}</span>
-        <h2 id="home-open-source-title">{t("openTitle")}</h2>
-        <p>{t("openLede")}</p>
-        <ul>
-          {OPEN_SOURCE_POINTS.map((key) => <li>{t(key)}</li>)}
-        </ul>
-        <div class="home-actions home-actions-start">
-          <a class="btn-solid" href={repo}>{t("openCode")}</a>
-          <a class="btn-line" href={local("/docs/self-host")}>{t("openGuide")}</a>
-        </div>
+  <section class="home-open-source band" aria-labelledby="home-open-source-title">
+    <div class="home-open-source-text">
+      <span class="band-kicker">{t("openBadge")}</span>
+      <h2 id="home-open-source-title">{t("openTitle")}</h2>
+      <p>{t("openLede")}</p>
+      <ul>
+        {OPEN_SOURCE_POINTS.map((key) => <li>{t(key)}</li>)}
+      </ul>
+      <div class="home-actions home-actions-start">
+        <a class="btn-solid btn-github" href={repo}><GithubMark />{t("starOnGithub")}</a>
+        <a class="btn-line" href={local("/docs/self-host")}>{t("openGuide")}</a>
       </div>
-      <div class="code-window">
-        <div class="code-window-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span aria-hidden="true">terminal</span>
-          <button type="button" class="copy-button" data-copy={commands.join("\n")} data-copied={t("copied")}><Fragment set:html={staticMarkup(Copy, { size: 14, "aria-hidden": true })} /><span>{t("copyCommands")}</span></button>
-        </div>
-        <pre class="home-open-source-terminal" aria-label={t("openTerminal")}><code>{commands.map((command) => <span><span aria-hidden="true">$ </span>{command}{"\n"}</span>)}</code></pre>
+    </div>
+    <div class="code-window">
+      <div class="code-window-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span aria-hidden="true">terminal</span>
+        <button type="button" class="copy-button" data-copy={commands.join("\n")} data-copied={t("copied")}><Fragment set:html={staticMarkup(Copy, { size: 14, "aria-hidden": true })} /><span>{t("copyCommands")}</span></button>
       </div>
-    </section>
-  ) : null}
+      <pre class="home-open-source-terminal" aria-label={t("openTerminal")}><code>{commands.map((command) => <span><span aria-hidden="true">$ </span>{command}{"\n"}</span>)}</code></pre>
+    </div>
+  </section>
 
   <section class="home-pricing band" aria-labelledby="home-pricing-title">
     <div class="band-head band-head-row">
@@ -130,7 +129,7 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
       {HOME_FAQ.map((item) => (
         <details open={item === 1}>
           <summary>{t(`faq${item}q`)}<span aria-hidden="true">+</span></summary>
-          <p>{faqAnswer(t, item, repo)}</p>
+          <p>{faqAnswer(t, item)}</p>
         </details>
       ))}
     </div>

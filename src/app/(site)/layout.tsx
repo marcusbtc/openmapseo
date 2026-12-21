@@ -30,7 +30,6 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const messages = await getMessages();
   const site = await getTranslations("site");
   const signedIn = Boolean(await signedInUser());
-  const repo = publicRepoUrl();
   const announce = await getTranslations("site.announce");
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
@@ -41,15 +40,11 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           {site("chrome.skipToContent")}
         </a>
         <div className="shell">
-          {repo ? (
-            <a className="announce" href={repo}>
-              <span>
-                {announce("open")} · {announce("openLink")}
-              </span>
-            </a>
-          ) : (
-            <p className="announce">{announce("soon")}</p>
-          )}
+          <a className="announce" href={publicRepoUrl()}>
+            <span>
+              {announce("open")} · {announce("openLink")}
+            </span>
+          </a>
           <div className="top-wrap">
             <header className="top">
               <Link className="brand" href="/">
