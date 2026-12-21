@@ -17,7 +17,7 @@ const home = translator(locale, "site.home");
 const title = blog("title", { count: POSTS.length });
 ---
 
-<Site locale={locale} route="/blog" title={title} description={blog("lede")}>
+<Site locale={locale} route="/blog">
   <section class="band band-first blog-hero" aria-labelledby="blog-title">
     <h1 id="blog-title">{title}</h1>
     <p class="blog-lede">{blog("lede")}</p>

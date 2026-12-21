@@ -14,8 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return LOCALES.map((locale): MetadataRoute.Sitemap[number] => ({
       url: `${origin}${localizedPath(route, locale)}`,
       ...(lastModified ? { lastModified } : {}),
-      changeFrequency: "monthly",
-      priority: route === "/demo" ? 1 : 0.7,
       alternates: { languages },
     }));
   });
