@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 
+import { createEmailLink } from "@/features/access/email-link";
 import { readGoogleSignInEnv } from "@/features/access/google-sign-in";
 import { createProvisioning } from "@/features/access/provisioning";
 import { agentRules } from "@/features/mcp-auth/agent-rules";
@@ -32,6 +33,7 @@ export function authServer(): Auth {
     secureCookies: secureCookies(base),
     google: readGoogleSignInEnv() ?? { clientId: "", clientSecret: "" },
     provisioning: createProvisioning(db),
+    emailLink: createEmailLink(db),
     agents: agentRules(base ?? LOCAL_BASE),
   });
   return instance;

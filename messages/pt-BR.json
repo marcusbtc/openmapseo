@@ -5606,7 +5606,7 @@
   "acesso": {
     "back": "Voltar para a página inicial",
     "loginTitle": "Entrar",
-    "loginSub": "Use a sua conta Google",
+    "loginSub": "Use o seu e-mail ou a sua conta Google",
     "setupTitle": "Criar a conta",
     "setupSub": "Continue com o Google para criar a conta do dono. O seu nome e o seu e-mail vêm do Google. Os passos seguintes podem ser pulados.",
     "dbLocal": "O banco é um arquivo local",
@@ -5645,6 +5645,28 @@
     "signupChosenPlan": "Seu plano: {credits, number} créditos por {price} por mês, já com a taxa de processamento. Você paga depois de criar a conta.",
     "signupChosenPayg": "Sua escolha: pague pelo uso, a partir de {price} com a taxa de processamento. Você paga depois de criar a conta.",
     "signupGoogleTerms": "Ao continuar com o Google, você aceita os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>.",
+    "loginTerms": "Ao continuar, você aceita os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "voce@empresa.com",
+    "emailContinue": "Continuar com e-mail",
+    "emailSending": "Enviando…",
+    "or": "ou",
+    "emailSent": "Confira a sua caixa de entrada. Se {email} tiver uma conta, um link de acesso está a caminho. Ele funciona uma vez, em até 10 minutos.",
+    "emailInvalid": "Digite um e-mail válido.",
+    "emailBusy": "Muitas tentativas. Espere 15 minutos e tente de novo.",
+    "emailFailed": "Não conseguimos enviar o link. Tente de novo em instantes ou continue com o Google.",
+    "emailLinkError": {
+      "expired": "Este link de acesso expirou ou já foi usado. Peça um novo.",
+      "failed": "Não conseguimos entrar com este link. Peça um novo."
+    },
+    "emailMailSubject": "Seu link de acesso ao Open Map SEO",
+    "emailMailBody": "Use este link para entrar no Open Map SEO. Ele funciona uma vez e expira em 10 minutos.",
+    "emailMailFoot": "Se você não pediu este link, pode ignorar este e-mail.",
+    "linkTitle": "Terminar de entrar",
+    "linkSub": "Toque no botão para entrar neste dispositivo.",
+    "linkSubmit": "Entrar",
+    "linkMissingTitle": "Este link não funciona",
+    "linkBack": "Voltar para o login",
     "googleMissing": "O login com Google ainda não está configurado neste servidor. Quem cuida dele precisa definir GOOGLE_OAUTH_CLIENT_ID e GOOGLE_OAUTH_CLIENT_SECRET."
   },
   "mcpAuth": {
