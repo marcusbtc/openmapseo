@@ -332,10 +332,10 @@ describe("receipt after the credit", () => {
     assert.equal(receipts[0].customerEmail, "old@example.com");
   });
 
-  it("the webhook route sends the receipt after answering", async () => {
+  it("the webhook route sends the receipt and the purchase alert after answering", async () => {
     const { readFileSync } = await import("node:fs");
     const route = readFileSync(new URL("../../../app/api/stripe/webhook/route.ts", import.meta.url), "utf8");
-    assert.match(route, /\(purchase\) => after\(\(\) => sendPurchaseReceipt\(purchase\)\)/);
+    assert.match(route, /onCredited: \(purchase\) => \{\s+after\(\(\) => sendPurchaseReceipt\(purchase\)\);\s+after\(\(\) => sendPurchaseAlert\(purchase\)\);\s+\}/);
     const delivery = readFileSync(new URL("../receipt-delivery.ts", import.meta.url), "utf8");
     assert.match(delivery, /try \{[\s\S]+await sendEmail\([\s\S]+\} catch \(error\) \{\s+console\.error/);
   });
