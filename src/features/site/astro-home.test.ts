@@ -11,9 +11,11 @@ import { promisify } from "node:util";
 import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
+import { AGENTS, AGENTS_BEHIND_MORE, AGENTS_IN_HERO, agentSetup, mcpAddress } from "./agents";
 import { HOME_FAQ } from "./home-content";
 import { PROJECT_REPO_URL } from "./legal";
 import { localizedPath } from "./locale-route";
+import { publicOrigin } from "./public";
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
 
@@ -108,6 +110,45 @@ describe("the Astro home page as served", { timeout: 120_000 }, () => {
       const faq = section(html, "home-faq");
       const questions = [...faq.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].map((match) => visibleText(match[1]).replace(/ \+$/, ""));
       assert.deepEqual(questions, HOME_FAQ.map((item) => t(`faq${item}q`)));
+    }
+  });
+
+  it("lists the agents under the headline and points each icon at its setup", async () => {
+    for (const home of HOMES) {
+      const html = await page(home.path, null);
+      const strip = html.match(/<div class="agent-strip">[\s\S]*?<\/div>/)?.[0] ?? "";
+      const links = [...strip.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+      assert.deepEqual(links, [...AGENTS_IN_HERO, AGENTS_BEHIND_MORE[0]].map((agent) => `agent-${agent.id}`), home.path);
+      assert.ok(visibleText(strip).includes(`+${AGENTS_BEHIND_MORE.length}`), home.path);
+      for (const id of links) assert.ok(html.includes(`role="tabpanel" id="${id}"`), `${home.path} ${id}`);
+    }
+  });
+
+  it("shows the setup of every agent with the address of this server", async () => {
+    const url = mcpAddress(publicOrigin());
+    for (const home of HOMES) {
+      const agents = decoded(section(await page(home.path, null), "home-agents"));
+      assert.equal(agents.match(/role="tabpanel"/g)?.length, AGENTS.length, home.path);
+      for (const agent of AGENTS) {
+        assert.ok(agents.includes(`data-copy="${agentSetup(agent.id, url).code}"`), `${home.path} ${agent.id}`);
+      }
+    }
+  });
+
+  it("draws the hero grid as 49 pins to pick from, one of them picked", async () => {
+    for (const home of HOMES) {
+      const hero = section(await page(home.path, null), "home-hero");
+      const radios = hero.match(/<input type="radio"[^>]*>/g) ?? [];
+      assert.equal(radios.length, 49, home.path);
+      assert.equal(radios.filter((radio) => /\schecked/.test(radio)).length, 1, home.path);
+    }
+  });
+
+  it("opens only the first question", async () => {
+    for (const home of HOMES) {
+      const faq = section(await page(home.path, null), "home-faq");
+      const open = [...faq.matchAll(/<details([^>]*)>/g)].map((match) => /\sopen/.test(match[1]));
+      assert.deepEqual(open, HOME_FAQ.map((_, index) => index === 0), home.path);
     }
   });
 

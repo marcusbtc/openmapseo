@@ -31,8 +31,8 @@ const shown = scopes.length - 1;
     <div class="compare-tabs" role="tablist" aria-label={t("compareLabel")}>
       {scopes.map((item, index) => (
         <button type="button" role="tab" class="compare-tab" id={`compare-tab-${index}`} aria-controls="compare-panel" aria-selected={index === shown ? "true" : "false"} tabindex={index === shown ? 0 : -1} data-value={item.radius}>
-          <svg class="tab-timer" viewBox="0 0 20 20" aria-hidden="true"><circle class="tab-timer-track" cx="10" cy="10" r="8" /><circle class="tab-timer-fill" cx="10" cy="10" r="8" pathLength="100" /></svg>
           <span class="compare-tab-text"><span>{item.label}</span><span>{t("comparePins", { count: item.pins })}</span></span>
+          <i class="tab-timer caps-timer" aria-hidden="true"></i>
         </button>
       ))}
     </div>
