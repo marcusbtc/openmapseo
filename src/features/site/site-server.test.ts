@@ -66,9 +66,9 @@ describe("site server", () => {
     for (const path of ["/app", "/login", "/api/site", "/pricing", "/pt/pricing", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
   });
 
-  it("serves only the docs that exist, so an unknown slug keeps the app's not found page", () => {
-    for (const path of ["/docs", "/docs/mcp", "/pt/docs/self-host", "/es/docs/automation"]) assert.equal(siteServes(path), true, path);
-    for (const path of ["/docs/whatsapp", "/docs/unknown", "/pt/docs/unknown", "/docs/mcp/extra"]) assert.equal(siteServes(path), false, path);
+  it("serves only the docs and posts that exist, so an unknown slug keeps the app's not found page", () => {
+    for (const path of ["/docs", "/docs/mcp", "/pt/docs/self-host", "/blog", "/es/blog/pick-a-category"]) assert.equal(siteServes(path), true, path);
+    for (const path of ["/docs/whatsapp", "/docs/unknown", "/pt/blog/unknown", "/blog/pick-a-category/extra"]) assert.equal(siteServes(path), false, path);
   });
 
   it("matches one path segment for each named part of a listed page", () => {
