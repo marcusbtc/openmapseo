@@ -4,7 +4,6 @@ import { ArrowRight, MousePointer2 } from "lucide-react";
 import { PinBrand } from "@/demo/components/brand";
 import { SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "@/demo/grid";
 import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
-import { entryPriceText } from "@/features/billing/fee-text";
 import { isBillingOn } from "@/features/billing/mode";
 import { top3Percent } from "@/features/grid/model";
 import { DotPair } from "@/features/site/dot-field";
@@ -20,7 +19,6 @@ import { translator } from "@/platform/i18n/translator";
 import { staticMarkup } from "../lib/react";
 import Figure from "./Figure.astro";
 import FinalCall from "./FinalCall.astro";
-import Plans from "./Plans.astro";
 import SiteVideo from "./SiteVideo.astro";
 
 type Props = { locale: Locale };
@@ -31,9 +29,6 @@ const local = (href: string) => localizedPath(href, locale);
 const number = (value: number, houses = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: houses, maximumFractionDigits: houses }).format(value);
 const stats = sampleGridStats();
 const repo = publicRepoUrl();
-const now = new Date();
-const plans = translator(locale, "site.plans");
-const paywall = isBillingOn() ? plans("paywall", { from: entryPriceText(plans, locale) }) : null;
 const kpis = [
   { label: t("panel.rank"), value: number(stats.average, 1), note: t("panel.rankNote", { points: stats.points }) },
   { label: t("panel.top3"), value: t("panel.top3Value", { n: stats.inTop3, total: stats.points }), note: t("panel.top3Note", { percent: top3Percent(stats.inTop3, stats.points) }) },
@@ -245,9 +240,13 @@ const cursor = staticMarkup(MousePointer2, { size: 20 });
     </section>
   ) : null}
 
-  <div class="band">
-    <Plans locale={locale} />
-  </div>
+  <section class="band" aria-labelledby="home-pricing-title">
+    <div class="band-head band-head-row">
+      <h2 id="home-pricing-title">{t("pricingTitle")}</h2>
+      <a class="btn-line" href={local("/pricing")}>{t("seePricing")}<Fragment set:html={arrow} /></a>
+    </div>
+    <p class="band-sub">{t("pricingLede")}</p>
+  </section>
 
   <section class="home-faq band" aria-labelledby="inicio-faq">
     <h2 id="inicio-faq">{t("faqTitle")}</h2>
@@ -255,11 +254,11 @@ const cursor = staticMarkup(MousePointer2, { size: 20 });
       {HOME_FAQ.map((item) => (
         <details open={item === 1}>
           <summary>{t(`faq${item}q`)}<span aria-hidden="true">+</span></summary>
-          <p>{faqAnswer(t, item, { locale, repo, now })}</p>
+          <p>{faqAnswer(t, item, repo)}</p>
         </details>
       ))}
     </div>
   </section>
 
-  <FinalCall locale={locale} title={t("finalTitle")} note={paywall} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
+  <FinalCall locale={locale} title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
 </div>

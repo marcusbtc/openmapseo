@@ -10,7 +10,6 @@ import { PROFILES_PER_POST } from "@/features/posts/limits";
 import { translator } from "@/platform/i18n/translator";
 
 import { faqAnswer } from "./home-content";
-import { CLAIM_GRID_SIDE, healthPrice, sampleGridPrice } from "./price-claims";
 
 const HERO = ["title", "lede"] as const;
 
@@ -79,11 +78,11 @@ describe("landing", () => {
     }
   });
 
-  it("the landing page builds the hero with the dot field, the product panel, the plans and the page links", () => {
+  it("the landing page builds the hero with the dot field, the product panel, a pricing link and the page links", () => {
     const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
     assert.match(landing, /<DotPair /);
     assert.match(landing, /className="home-panel"/);
-    assert.match(landing, /<Plans \/>/);
+    assert.doesNotMatch(landing, /<Plans|<OfferCards/);
     for (const route of ["/demo", "/features", "/signup", "/pricing"]) {
       assert.match(landing, new RegExp(`[hH]ref="${route}"`), route);
     }
@@ -113,9 +112,8 @@ describe("landing", () => {
     assert.match(astroHome, /const repo = publicRepoUrl\(\);/);
     assert.match(astroHome, /\{repo \? \(\n\s+<section class="home-open-source[ "]/);
     const t = translator("en", "site.home");
-    const context = { locale: "en", now: new Date() };
-    assert.equal(faqAnswer(t, 6, { ...context, repo: null }), t("faq6aSoon"));
-    assert.equal(faqAnswer(t, 6, { ...context, repo: "https://example.com/repo" }), t("faq6a"));
+    assert.equal(faqAnswer(t, 6, null), t("faq6aSoon"));
+    assert.equal(faqAnswer(t, 6, "https://example.com/repo"), t("faq6a"));
     const docs = readFileSync(new URL("./doc-body.ts", import.meta.url), "utf8");
     assert.match(docs, /repo \? t\("self-host\.body", \{ repo \}\) : t\("self-host\.bodySoon"\)/);
     for (const catalog of [en, pt, es]) {
@@ -151,34 +149,20 @@ describe("landing", () => {
       assert.match(catalog.site.home.faq2a, /\{profiles\}/);
     }
     const t = translator("en", "site.home");
-    assert.equal(faqAnswer(t, 2, { locale: "en", repo: null, now: new Date() }), t("faq2a", { profiles: PROFILES_PER_POST }));
+    assert.equal(faqAnswer(t, 2, null), t("faq2a", { profiles: PROFILES_PER_POST }));
   });
 
-  it("states the FAQ prices from the price list at the regular price, with the launch price beside them", () => {
+  it("answers the cost question by pointing to the pricing page, with no credit amount on the home page", () => {
+    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(landing, /healthPrice|sampleGridPrice|listPrice\(|gridListCost\(|entryPrice/);
+    assert.match(landing, /href="\/pricing"/);
     const t = translator("en", "site.home");
-    const regular = { health: healthPrice(null).regular, grid: sampleGridPrice(null).regular, size: CLAIM_GRID_SIDE };
-    const saved = { percent: process.env.CREDIT_DISCOUNT_PERCENT, until: process.env.CREDIT_DISCOUNT_UNTIL };
-    try {
-      delete process.env.CREDIT_DISCOUNT_PERCENT;
-      assert.equal(faqAnswer(t, 5, { locale: "en", repo: null, now: new Date() }), t("faq5a", regular));
-      process.env.CREDIT_DISCOUNT_PERCENT = "50";
-      process.env.CREDIT_DISCOUNT_UNTIL = "2030-01-31";
-      const launch = { percent: 50, until: "2030-01-31" };
-      assert.equal(
-        faqAnswer(t, 5, { locale: "en", repo: null, now: new Date("2029-06-01T00:00:00Z") }),
-        t("faq5aLaunch", { ...regular, launchHealth: healthPrice(launch).launch ?? 0, launchGrid: sampleGridPrice(launch).launch ?? 0, date: "January 31, 2030" }),
-      );
-    } finally {
-      for (const [name, value] of [["CREDIT_DISCOUNT_PERCENT", saved.percent], ["CREDIT_DISCOUNT_UNTIL", saved.until]] as const) {
-        if (value === undefined) delete process.env[name];
-        else process.env[name] = value;
-      }
-    }
+    assert.equal(faqAnswer(t, 5, null), t("faq5a"));
     for (const catalog of [en, pt, es]) {
-      for (const key of ["health", "grid", "size", "launchHealth", "launchGrid", "date"]) assert.match(catalog.site.home.faq5aLaunch, new RegExp(`\\{${key}[,}]`), key);
+      assert.doesNotMatch(catalog.site.home.faq5a, /\{|\d/);
+      assert.match(catalog.site.home.faq5a, /pricing page|página de preços|página de precios/);
       assert.match(catalog.site.plans.gridsMonthLaunch, /\{launch, number\}/);
     }
-    assert.match(en.site.home.faq5aLaunch, /regular price/);
     assert.match(en.site.plans.gridsMonthLaunch, /regular price/);
   });
 });

@@ -9,7 +9,6 @@ import "../styles/session.css";
 import { JsonLd } from "@/demo/components/json-ld";
 import { pageHead } from "@/features/site/head";
 import { publicRepoUrl } from "@/features/site/legal";
-import { localizedPath } from "@/features/site/locale-route";
 import { SIGNED_IN_COOKIE } from "@/platform/auth/session-cookie";
 import { htmlLanguage, type Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
@@ -23,7 +22,7 @@ type Props = { locale: Locale; route: string; title: string; description: string
 const { locale, route, title, description } = Astro.props;
 const head = pageHead(route, locale, { title, description });
 const site = translator(locale, "site");
-const home = translator(locale, "site.home");
+const announce = translator(locale, "site.announce");
 const repo = publicRepoUrl();
 ---
 
@@ -45,7 +44,7 @@ const repo = publicRepoUrl();
       <Fragment set:html={staticMarkup(JsonLd, {})} />
       <a class="skip-link" href="#content">{site("chrome.skipToContent")}</a>
       <div class="shell">
-        {repo ? <a class="announce" href={localizedPath("/docs/self-host", locale)}>{home("openTitle")}</a> : null}
+        {repo ? <a class="announce" href={repo}><span>{announce("open")} · {announce("openLink")}</span></a> : <p class="announce">{announce("soon")}</p>}
         <Header locale={locale} route={route} />
         <main class="page" id="content" tabindex="-1">
           <slot />

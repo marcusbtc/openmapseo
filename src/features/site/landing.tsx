@@ -10,16 +10,12 @@ import { FinalCall } from "@/features/site/final-call";
 import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
 import { SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "@/demo/grid";
 import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
-import { entryPrice } from "@/features/billing/fee-text";
 import { isBillingOn } from "@/features/billing/mode";
 import { top3Percent } from "@/features/grid/model";
 import { publicRepoUrl } from "@/features/site/legal";
 import { Pins } from "@/features/site/pins";
-import { Plans } from "@/features/site/plans";
 import { SiteVideo } from "@/features/site/site-video";
 import { HOME_FAQ, HOME_MENU, HOME_STEPS, HOME_WORKS, OPEN_SOURCE_POINTS, SAMPLE_PROFILES, faqAnswer, selfHostCommands } from "@/features/site/home-content";
-
-type Translate = (key: string, values?: Record<string, string | number>) => string;
 
 export async function Landing() {
   const t = await getTranslations("site.home");
@@ -28,9 +24,6 @@ export async function Landing() {
     new Intl.NumberFormat(locale, { minimumFractionDigits: houses, maximumFractionDigits: houses }).format(value);
   const stats = sampleGridStats();
   const repo = publicRepoUrl();
-  const translate: Translate = (key, values) => t(key, values);
-  const now = new Date();
-  const paywall = isBillingOn() ? (await getTranslations("site.plans"))("paywall", { from: await entryPrice() }) : null;
   return (
     <div className="home">
       <section className="home-hero band band-first" aria-labelledby="inicio-titulo">
@@ -340,9 +333,16 @@ export async function Landing() {
         </section>
       ) : null}
 
-      <div className="band">
-        <Plans />
-      </div>
+      <section className="band" aria-labelledby="home-pricing-title">
+        <div className="band-head band-head-row">
+          <h2 id="home-pricing-title">{t("pricingTitle")}</h2>
+          <Link className="btn-line" href="/pricing">
+            {t("seePricing")}
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+        <p className="band-sub">{t("pricingLede")}</p>
+      </section>
 
       <section className="home-faq band" aria-labelledby="inicio-faq">
         <h2 id="inicio-faq">{t("faqTitle")}</h2>
@@ -353,13 +353,13 @@ export async function Landing() {
                 {t(`faq${item}q`)}
                 <span aria-hidden="true">+</span>
               </summary>
-              <p>{faqAnswer(translate, item, { locale, repo, now })}</p>
+              <p>{faqAnswer((key, values) => t(key, values), item, repo)}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <FinalCall title={t("finalTitle")} note={paywall} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
+      <FinalCall title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
     </div>
   );
 }

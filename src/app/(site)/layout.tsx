@@ -31,7 +31,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const site = await getTranslations("site");
   const signedIn = Boolean(await signedInUser());
   const repo = publicRepoUrl();
-  const home = await getTranslations("site.home");
+  const announce = await getTranslations("site.announce");
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <div className="showcase">
@@ -42,10 +42,14 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         </a>
         <div className="shell">
           {repo ? (
-            <Link className="announce" href="/docs/self-host">
-              {home("openTitle")}
-            </Link>
-          ) : null}
+            <a className="announce" href={repo}>
+              <span>
+                {announce("open")} · {announce("openLink")}
+              </span>
+            </a>
+          ) : (
+            <p className="announce">{announce("soon")}</p>
+          )}
           <div className="top-wrap">
             <header className="top">
               <Link className="brand" href="/">
