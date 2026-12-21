@@ -667,7 +667,16 @@
       "faq7a": "Sí. Cualquier cuadrícula puede tener un enlace público, que se abre sin iniciar sesión, y un PDF. Los informes de clientes le dan a cada local un informe mensual en enlace y PDF, con el nombre, el logo y el color de tu agencia.",
       "faq8q": "¿En qué idiomas está?",
       "faq8a": "Inglés, portugués y español. Cámbialo en la cabecera del sitio o en el menú de la cuenta dentro de la app.",
-      "finalNote": "La app se abre después de tu primer pago. La demo es gratis para mirar, con datos de ejemplo."
+      "finalNote": "La app se abre después de tu primer pago. La demo es gratis para mirar, con datos de ejemplo.",
+      "compareLabel": "Un punto o toda la zona",
+      "comparePhone": "Tu teléfono",
+      "compareGrid": "Cuadrícula de {size}×{size}",
+      "comparePins": "{count, plural, one {# punto} other {# puntos}}",
+      "comparePhoneResult": "Posición {rank} donde estás. El resto de la zona queda sin respuesta.",
+      "compareGridResult": "Posición media {average} en los {count} puntos, {top3} de ellos en el top 3.",
+      "finalStat": "puntos en una cuadrícula de {size}×{size}, cada uno una búsqueda en Google Maps desde su propio lugar",
+      "copyCommands": "Copiar los comandos",
+      "copied": "Copiado"
     },
     "plans": {
       "kicker": "Precios",

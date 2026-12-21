@@ -1,0 +1,65 @@
+---
+import { MousePointer2 } from "lucide-react";
+
+import { PinBrand } from "@/demo/components/brand";
+import { sampleGridStats } from "@/demo/grid";
+import { top3Percent } from "@/features/grid/model";
+import { Pins } from "@/features/site/pins";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import { staticMarkup } from "../lib/react";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.home");
+const stats = sampleGridStats();
+const average = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(stats.average);
+const kpis = [
+  { label: t("panel.rank"), value: average, note: t("panel.rankNote", { points: stats.points }) },
+  { label: t("panel.top3"), value: t("panel.top3Value", { n: stats.inTop3, total: stats.points }), note: t("panel.top3Note", { percent: top3Percent(stats.inTop3, stats.points) }) },
+];
+const filler = [62, 46, 70, 54, 40, 58];
+const keyword = t("panel.gridKeyword");
+---
+
+<div class="ring home-hero-demo" data-spotlight>
+  <figure class="home-panel" role="img" aria-label={t("panel.label")}>
+    <div class="home-panel-inner">
+      <div class="home-panel-side">
+        <span class="home-panel-brand"><Fragment set:html={staticMarkup(PinBrand, { id: "painel", tamanho: 18 })} />Open Map SEO</span>
+        <span class="home-panel-profiles"><span>{t("panel.business")}</span><span>{t("panel.businessPlace")}</span></span>
+        <span class="home-panel-item" data-active="true">{t("panel.menuGrid")}</span>
+        {filler.map((width) => <span class="home-panel-item"><i class="panel-bar" style={`width:${width}%`}></i></span>)}
+      </div>
+      <div class="home-panel-content">
+        <div class="home-panel-greeting">
+          <div>
+            <span>{t("panel.gridMeta", { points: stats.points })}</span>
+            <span class="home-panel-keyword" style={`--type-steps:${keyword.length}`}>{keyword}</span>
+          </div>
+          <span class="home-panel-tools">
+            <span class="home-panel-data"><i class="panel-bar" style="width:64px"></i></span>
+            <span class="home-panel-run">{t("panel.run")}<Fragment set:html={staticMarkup(MousePointer2, { className: "home-panel-cursor", size: 20, "aria-hidden": true })} /></span>
+          </span>
+        </div>
+        <div class="home-panel-charts">
+          <div class="home-panel-box home-panel-map">
+            <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: t("panel.gridTitle") })} />
+          </div>
+          <div class="home-panel-kpis">
+            {kpis.map((kpi) => (
+              <div class="home-panel-kpi">
+                <span>{kpi.label}</span>
+                <span>{kpi.value}</span>
+                <span data-up="false">{kpi.note}</span>
+              </div>
+            ))}
+            <div class="home-panel-kpi home-panel-kpi-filler" aria-hidden="true"><i class="panel-bar" style="width:58%"></i><i class="panel-bar" style="width:36%"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

@@ -667,7 +667,16 @@
       "faq7a": "Sim. Qualquer grade pode ganhar um link público, que abre sem entrar na conta, e um PDF. Os relatórios de clientes dão a cada local um relatório mensal em link e PDF, com o nome, o logo e a cor da sua agência.",
       "faq8q": "Em quais idiomas ele está?",
       "faq8a": "Inglês, português e espanhol. Troque no topo do site ou no menu da conta dentro do app.",
-      "finalNote": "O app abre depois do seu primeiro pagamento. A demo é grátis para olhar, com dados de exemplo."
+      "finalNote": "O app abre depois do seu primeiro pagamento. A demo é grátis para olhar, com dados de exemplo.",
+      "compareLabel": "Um ponto ou a área inteira",
+      "comparePhone": "Seu celular",
+      "compareGrid": "Grade {size}×{size}",
+      "comparePins": "{count, plural, one {# ponto} other {# pontos}}",
+      "comparePhoneResult": "Posição {rank} onde você está. O resto da área fica sem resposta.",
+      "compareGridResult": "Posição média {average} nos {count} pontos, {top3} deles no top 3.",
+      "finalStat": "pontos numa grade {size}×{size}, cada um uma busca no Google Maps feita do seu próprio lugar",
+      "copyCommands": "Copiar os comandos",
+      "copied": "Copiado"
     },
     "plans": {
       "kicker": "Preços",

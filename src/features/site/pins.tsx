@@ -23,6 +23,7 @@ export function Pins({ grade = SAMPLE_GRID_DATA, voce, rotulo }: { grade?: reado
         <span
           key={index}
           className={`pin ${band(rank)}`}
+          data-ring={distanceFromCenter(index, side)}
           style={{ "--pin-ring": distanceFromCenter(index, side), "--pin-order": index % 3 } as CSSProperties}
           aria-hidden="true"
         >

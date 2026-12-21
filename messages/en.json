@@ -667,7 +667,16 @@
       "faq7a": "Yes. Any grid can get a public link that opens without signing in, and a PDF. Client reports give each location a monthly report as a link and a PDF, with your agency name, logo and color.",
       "faq8q": "Which languages does it support?",
       "faq8a": "English, Portuguese and Spanish. Change it in the site header, or in the account menu inside the app.",
-      "finalNote": "The app opens after your first payment. The demo is free to look at, with sample data."
+      "finalNote": "The app opens after your first payment. The demo is free to look at, with sample data.",
+      "compareLabel": "One pin or the whole area",
+      "comparePhone": "Your phone",
+      "compareGrid": "{size}×{size} grid",
+      "comparePins": "{count, plural, one {# pin} other {# pins}}",
+      "comparePhoneResult": "Rank {rank} where you stand. The rest of the area stays unknown.",
+      "compareGridResult": "Average rank {average} across {count} pins, {top3} of them in the top 3.",
+      "finalStat": "pins in one {size}×{size} grid, each one a Google Maps search from its own spot",
+      "copyCommands": "Copy the commands",
+      "copied": "Copied"
     },
     "plans": {
       "kicker": "Pricing",

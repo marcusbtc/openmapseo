@@ -1,24 +1,23 @@
 ---
-import { ArrowRight, MousePointer2 } from "lucide-react";
+import { ArrowRight, Copy } from "lucide-react";
 
-import { PinBrand } from "@/demo/components/brand";
-import { SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "@/demo/grid";
-import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
 import { isBillingOn } from "@/features/billing/mode";
-import { top3Percent } from "@/features/grid/model";
 import { DotPair } from "@/features/site/dot-field";
-import { HOME_FAQ, HOME_MENU, HOME_STEPS, HOME_WORKS, OPEN_SOURCE_POINTS, SAMPLE_PROFILES, faqAnswer, selfHostCommands } from "@/features/site/home-content";
+import { HOME_FAQ, HOME_STEPS, HOME_WORKS, OPEN_SOURCE_POINTS, faqAnswer, selfHostCommands } from "@/features/site/home-content";
 import { publicRepoUrl } from "@/features/site/legal";
 import { localizedPath } from "@/features/site/locale-route";
-import { Pins } from "@/features/site/pins";
 import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
 import { organization } from "@/features/site/public";
 import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
+import "../styles/home.css";
+
 import { staticMarkup } from "../lib/react";
-import Figure from "./Figure.astro";
+import Capabilities from "./Capabilities.astro";
 import FinalCall from "./FinalCall.astro";
+import GridCompare from "./GridCompare.astro";
+import HeroPanel from "./HeroPanel.astro";
 import SiteVideo from "./SiteVideo.astro";
 
 type Props = { locale: Locale };
@@ -26,16 +25,10 @@ type Props = { locale: Locale };
 const { locale } = Astro.props;
 const t = translator(locale, "site.home");
 const local = (href: string) => localizedPath(href, locale);
-const number = (value: number, houses = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: houses, maximumFractionDigits: houses }).format(value);
-const stats = sampleGridStats();
 const repo = publicRepoUrl();
-const kpis = [
-  { label: t("panel.rank"), value: number(stats.average, 1), note: t("panel.rankNote", { points: stats.points }) },
-  { label: t("panel.top3"), value: t("panel.top3Value", { n: stats.inTop3, total: stats.points }), note: t("panel.top3Note", { percent: top3Percent(stats.inTop3, stats.points) }) },
-  { label: t("panel.health"), value: t("panel.healthValue", { score: SAMPLE_HEALTH_SCORE }), note: t("panel.healthNote", { open: healthCount().open }) },
-];
 const arrow = staticMarkup(ArrowRight, { size: 14, "aria-hidden": true });
-const cursor = staticMarkup(MousePointer2, { size: 20 });
+const commands = repo ? selfHostCommands(repo) : [];
+const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
 ---
 
 <script type="application/ld+json" set:html={JSON.stringify(organization())} />
@@ -51,43 +44,7 @@ const cursor = staticMarkup(MousePointer2, { size: 20 });
         <a class="btn-line" href={local("/demo")}>{t("seeDemo")}</a>
       </div>
     </div>
-    <div class="ring home-hero-demo">
-      <figure class="home-panel" role="img" aria-label={t("panel.label")}>
-        <div class="home-panel-inner">
-          <div class="home-panel-side">
-            <span class="home-panel-brand"><Fragment set:html={staticMarkup(PinBrand, { id: "painel", tamanho: 18 })} />Open Map SEO</span>
-            <span class="home-panel-profiles"><span>{t("panel.business")}</span><span>{t("panel.businessPlace")}</span></span>
-            {HOME_MENU.map((item, index) => <span class="home-panel-item" data-active={index === 0 ? "true" : "false"}>{t(`panel.${item}`)}</span>)}
-          </div>
-          <div class="home-panel-content">
-            <div class="home-panel-greeting">
-              <div>
-                <span>{t("panel.gridMeta", { points: stats.points })}</span>
-                <span>{t("panel.gridKeyword")}</span>
-              </div>
-              <span class="home-panel-tools">
-                <span class="home-panel-data">{t("panel.date")}</span>
-                <span class="home-panel-run">{t("panel.run")}<Fragment set:html={staticMarkup(MousePointer2, { className: "home-panel-cursor", size: 20, "aria-hidden": true })} /></span>
-              </span>
-            </div>
-            <div class="home-panel-charts">
-              <div class="home-panel-box home-panel-map">
-                <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: t("panel.gridTitle") })} />
-              </div>
-              <div class="home-panel-kpis">
-                {kpis.map((kpi) => (
-                  <div class="home-panel-kpi">
-                    <span>{kpi.label}</span>
-                    <span>{kpi.value}</span>
-                    <span data-up="false">{kpi.note}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </figure>
-    </div>
+    <HeroPanel locale={locale} />
   </section>
 
   <section class="home-with band" aria-labelledby="home-with-title">
@@ -100,8 +57,9 @@ const cursor = staticMarkup(MousePointer2, { size: 20 });
   <section class="home-phrase band" aria-labelledby="home-phrase-title">
     <div class="band-head">
       <h2 id="home-phrase-title">{t("statement")} <span class="accent">{t("statementQuiet")}</span></h2>
-      <p class="band-sub">{t("statementBody", { size: CLAIM_GRID_SIDE, points: CLAIM_GRID_SIDE * CLAIM_GRID_SIDE })}</p>
+      <p class="band-sub">{t("statementBody", { size: CLAIM_GRID_SIDE, points: pins })}</p>
     </div>
+    <GridCompare locale={locale} />
     <div class="band-body">
       <p class="band-kicker">{t("videoTitle")}</p>
       <div class="ring">
@@ -115,91 +73,7 @@ const cursor = staticMarkup(MousePointer2, { size: 20 });
       <h2 id="inicio-funcoes">{t("featuresTitle")}</h2>
       <a class="btn-line" href={local("/features")}>{t("seeFeatures")}<Fragment set:html={arrow} /></a>
     </div>
-    <div class="home-figures">
-      <Figure title={t("figGridTitle")} caption={t("figGridCaption")} window={t("panel.menuGrid")} active={1}>
-        <span class="mini-tag">{t("figGridKeyword")}</span>
-        <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: t("figGridTitle"), grade: sampleGridRanks(SAMPLE_GRID_DATA) })} />
-        <Fragment slot="about">
-          <span class="mini-float mini-float-grid">
-            <span class="mini-float-gray">{t("figGridWhere")}</span>
-            <span class="mini-float-number">#1</span>
-            <span class="mini-float-up">{t("figGridUp")}</span>
-          </span>
-          <span class="mini-cursor mini-cursor-grid"><Fragment set:html={cursor} /></span>
-        </Fragment>
-      </Figure>
-      <Figure title={t("figReviewsTitle")} caption={t("figReviewsCaption")} window={t("panel.menuReviews")} active={2}>
-        {[0, 1, 2, 3].map(() => (
-          <span class="mini-line">
-            <i class="mini-ball"></i>
-            <span class="mini-stack">
-              <i class="mini-dash mini-dash-40" data-strong="true"></i>
-              <i class="mini-dash mini-dash-80"></i>
-            </span>
-          </span>
-        ))}
-        <Fragment slot="about">
-          <span class="mini-float mini-float-reviews">
-            <span class="mini-float-gray">★★☆☆☆ · {t("figReviewsWho")}</span>
-            <span class="hang-quote">{t("figReviewsQuote")}</span>
-            <span class="mini-float-draft">{t("figReviewsDraft")}</span>
-            <span class="mini-float-button">{t("figReviewsApprove")}</span>
-          </span>
-          <span class="mini-cursor mini-cursor-reviews"><Fragment set:html={cursor} /></span>
-        </Fragment>
-      </Figure>
-      <Figure title={t("figCalendarTitle")} caption={t("figCalendarCaption")} window={t("panel.menuPosts")} active={3}>
-        <i class="mini-dash mini-dash-36" data-strong="true"></i>
-        <span class="mini-calendar">
-          {Array.from({ length: 21 }, (_, day) => <span data-post={day === 1 || day === 5 || day === 15 ? "true" : "false"}>{day + 1}</span>)}
-        </span>
-        <Fragment slot="about">
-          <span class="mini-float mini-float-calendar">
-            <span>{t("figCalendarPost")}</span>
-            <span class="mini-float-gray">{t("figCalendarProfiles")}</span>
-          </span>
-          <span class="mini-cursor mini-cursor-calendar"><Fragment set:html={cursor} /></span>
-        </Fragment>
-      </Figure>
-      <Figure title={t("figCategoriesTitle")} caption={t("figCategoriesCaption")} window={t("panel.menuCategories")} active={4}>
-        {(["figCategoriesA", "figCategoriesB", "figCategoriesC"] as const).map((key, index) => (
-          <span class="mini-line">
-            <span class="mini-stack" data-line={index === 2 ? "true" : undefined}>
-              <span class="mini-name">{t(key)}</span>
-              {index === 2 ? <span class="mini-missing">{t("figCategoriesMissing")}</span> : null}
-            </span>
-            <span class="mini-meter"><i style={`width:${88 - index * 22}%`}></i></span>
-          </span>
-        ))}
-        <span class="mini-line"><i class="mini-dash mini-dash-50"></i></span>
-      </Figure>
-      <Figure title={t("figPreTitle")} caption={t("figPreCaption")} window={t("panel.menuDashboard")} active={0}>
-        <span class="mini-tag">{t("figPreReady")}</span>
-        {[0, 1, 2, 3, 4].map((row) => (
-          <span class="mini-line">
-            <i class={row < 3 ? "mini-ball mini-ball-ok" : "mini-ball"}></i>
-            <i class="mini-dash" style={`width:${70 - row * 6}%`}></i>
-          </span>
-        ))}
-        <Fragment slot="about">
-          <span class="mini-float mini-float-report">
-            <span class="mini-pdf">PDF</span>
-            <span>Padaria do Largo</span>
-          </span>
-        </Fragment>
-      </Figure>
-      <Figure title={t("figHomeTitle")} caption={t("figHomeCaption")} window={t("panel.menuDashboard")} active={0}>
-        <i class="mini-dash mini-dash-44" data-strong="true"></i>
-        <i class="mini-dash mini-dash-70"></i>
-        <Fragment slot="about">
-          <span class="mini-float mini-float-profiles">
-            <span class="mini-float-profile"><span>{t("figHomeAll")}</span><span>4</span></span>
-            {SAMPLE_PROFILES.map(([name, city, active]) => <span class="mini-float-profile" data-active={active ? "true" : "false"}><span>{name}</span><span>{city}</span></span>)}
-          </span>
-          <span class="mini-cursor mini-cursor-profiles"><Fragment set:html={cursor} /></span>
-        </Fragment>
-      </Figure>
-    </div>
+    <Capabilities locale={locale} />
   </section>
 
   <section class="home-steps-section band" aria-labelledby="inicio-passos">
@@ -208,7 +82,7 @@ const cursor = staticMarkup(MousePointer2, { size: 20 });
     </div>
     <ol class="home-steps">
       {HOME_STEPS.map((step) => (
-        <li class="ring">
+        <li class="ring" data-spotlight>
           <span class="ring-card">
             <span class="home-step-n" aria-hidden="true">{String(step).padStart(2, "0")}</span>
             <span class="home-step-title">{t(`step${step}Title`)}</span>
@@ -234,13 +108,15 @@ const cursor = staticMarkup(MousePointer2, { size: 20 });
         </div>
       </div>
       <div class="code-window">
-        <div class="code-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>terminal</span></div>
-        <pre class="home-open-source-terminal" aria-label={t("openTerminal")}><code>{selfHostCommands(repo).map((command) => <span><span aria-hidden="true">$ </span>{command}{"\n"}</span>)}</code></pre>
+        <div class="code-window-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span aria-hidden="true">terminal</span>
+          <button type="button" class="copy-button" data-copy={commands.join("\n")} data-copied={t("copied")}><Fragment set:html={staticMarkup(Copy, { size: 14, "aria-hidden": true })} /><span>{t("copyCommands")}</span></button>
+        </div>
+        <pre class="home-open-source-terminal" aria-label={t("openTerminal")}><code>{commands.map((command) => <span><span aria-hidden="true">$ </span>{command}{"\n"}</span>)}</code></pre>
       </div>
     </section>
   ) : null}
 
-  <section class="band" aria-labelledby="home-pricing-title">
+  <section class="home-pricing band" aria-labelledby="home-pricing-title">
     <div class="band-head band-head-row">
       <h2 id="home-pricing-title">{t("pricingTitle")}</h2>
       <a class="btn-line" href={local("/pricing")}>{t("seePricing")}<Fragment set:html={arrow} /></a>
@@ -260,5 +136,9 @@ const cursor = staticMarkup(MousePointer2, { size: 20 });
     </div>
   </section>
 
-  <FinalCall locale={locale} title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" />
+  <FinalCall locale={locale} title={t("finalTitle")} note={isBillingOn() ? t("finalNote") : null} primary={t("cta")} secondary={t("seePricing")} secondaryHref="/pricing" stat={{ value: String(pins), label: t("finalStat", { size: CLAIM_GRID_SIDE }) }} />
 </div>
+
+<script>
+  import "../scripts/home.ts";
+</script>
