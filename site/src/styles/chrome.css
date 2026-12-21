@@ -611,6 +611,18 @@
   }
 }
 
+@media (max-width: 1599px) {
+  .showcase .final-call.band[data-stat] .dot-field-left {
+    translate: -40% 0;
+  }
+}
+
+@media (max-width: 1300px) {
+  .showcase .final-call.band[data-stat] .dot-field-left {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .final-call.band[data-stat] {
     grid-template-columns: minmax(0, 1fr);

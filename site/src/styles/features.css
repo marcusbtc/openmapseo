@@ -204,6 +204,10 @@
   font-size: var(--text-lg);
 }
 
+.showcase .pricing-costs td.m {
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .showcase .tile-link:is(:hover, :focus-visible) .tile-more svg {
     translate: none;
@@ -234,4 +238,14 @@
 .showcase .feature-demo pre.code {
   overflow-x: auto;
   white-space: pre;
+}
+
+@media (max-width: 1519px) {
+  .showcase :is(.feature-hero, .page-hero, .pricing-hero) .dot-field-left {
+    translate: -40% 0;
+  }
+
+  .showcase :is(.feature-hero, .page-hero, .pricing-hero) .dot-field-right {
+    translate: 40% 0;
+  }
 }
