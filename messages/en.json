@@ -417,13 +417,13 @@
         "name": "Client reports",
         "title": "Send each client a monthly report with your brand",
         "lede": "Each profile gets a monthly report as a link and a PDF, in English, Portuguese or Spanish. When email sending is set up, it also goes by email on the day you pick",
-        "benefit": "The report uses only readings you already ran, and a part with no reading says so. Your agency name, logo and color go on the report and the PDF, and on the email when it is sent. You can hide the Open Map SEO credit. Client panels put all of a client's locations on one live page, with no prices and no edit buttons. When a campaign runs the grid on a schedule, the report shows how each keyword moved.",
+        "benefit": "The report uses only readings you already ran, and a part with no reading says so. Your agency name, logo and color go on the report and the PDF, and on the email when it is sent. You can hide the “Made with Open Map SEO” line. Client panels put all of a client's locations on one live page, with no prices and no edit buttons. When a campaign runs the grid on a schedule, the report shows how each keyword moved.",
         "price": "Building and sending a report costs no credits.",
         "note": "When email sending is set up on the server, a report goes to up to 10 emails per client. Until then, you share the link or the PDF yourself. The client opens the link without signing in. With Google connected, the app keeps up to 18 months of each profile's views, calls, website clicks and direction requests. A read-only feed link sends grids, reviews, insights, health and credits to Google Sheets or Looker Studio.",
         "cost": "No credits"
       },
       "alerts": {
-        "name": "Alerts",
+        "name": "Profile alerts",
         "title": "Get an alert when the profile changes",
         "lede": "Alerts show in the app when a profile gets a bad review, its listing is edited, it drops in the grid or Google suspends it. They also go to Slack, Discord or a webhook address you add, and by email or WhatsApp when those are set up",
         "benefit": "You pick which alerts are on, who receives them, the rating that counts as bad and the size of a ranking drop.",
@@ -452,7 +452,7 @@
         "cost": "{monitorRegular, plural, one {# credit} other {# credits}} per profile a month"
       },
       "review-inbox": {
-        "name": "Review inbox",
+        "name": "Reviews of all profiles",
         "title": "Answer the reviews of every profile in one list",
         "lede": "The reviews of every profile your Google account manages come into one list. You filter by profile, rating, reply and stage, select reviews and ask for AI drafts, up to {drafts} at a time.",
         "benefit": "The drafts wait in the approval queue. You edit them, approve many at once and publish, and each reply goes to Google on its own profile, up to {publish} at a time.",
@@ -461,7 +461,7 @@
         "cost": "{draft, plural, one {# credit} other {# credits}} an AI draft"
       },
       "posts": {
-        "name": "AI posts",
+        "name": "Posts",
         "title": "Write posts with AI and publish them on the day you pick",
         "lede": "Give the AI a short topic and it writes a post draft from the business profile. It can also fill the month: up to {month} drafts for the next weeks, on the weekdays you pick.",
         "benefit": "Drafts stay drafts until you approve and schedule them. On the scheduled day the post goes to Google while the profile stays connected, and one post can go to up to {profiles} profiles. If Google fails, the app tries {attempts} times and then sends an alert.",
@@ -497,19 +497,19 @@
       "leads": "Lead search, up to 200",
       "categories": "Categories, per comparison",
       "reviews": "Review analysis, per 100 reviews",
-      "point": "Grid, standard level, per 3 points",
-      "pointPremium": "Grid, premium level, per point",
-      "pointUltra": "Grid, ultra level, per point",
+      "point": "Rank grid, standard level, per 3 pins",
+      "pointPremium": "Rank grid, premium level, per pin",
+      "pointUltra": "Rank grid, ultra level, per pin",
       "health": "Profile health",
       "posts": "Posts analysis",
       "hotel": "Hotel reviews",
       "draftOurs": "AI reply draft",
       "connect": "Connect a profile",
       "card": "Your own review card",
-      "competitors": "Competitor search",
+      "competitors": "Competitors, per search",
       "gap": "Keyword gap, per competitor",
-      "citations": "Citation check",
-      "keywords": "Keyword research, per search",
+      "citations": "Citations, per check",
+      "keywords": "Keywords, per search",
       "postDraft": "AI post draft",
       "postImage": "AI image for a post",
       "domain": "Domain & backlinks, per analysis",
@@ -611,12 +611,12 @@
         "menuReviews": "Reviews",
         "menuPosts": "Posts",
         "menuLeads": "Lead search",
-        "gridMeta": "{points} points · 1 km apart",
+        "gridMeta": "{points} pins · 1 km apart",
         "gridTitle": "Rank grid · french bread · Vale Verde",
         "you": "You",
         "rank": "Average rank",
-        "rankNote": "across {points} points",
-        "top3": "Points in the top 3",
+        "rankNote": "across {points} pins",
+        "top3": "Top 3 pins",
         "top3Value": "{n} of {total}",
         "top3Note": "{percent}% of the map",
         "health": "Profile health",
@@ -625,7 +625,7 @@
         "gridKeyword": "french bread",
         "menuCategories": "Categories",
         "menuDashboard": "Home",
-        "run": "Run grid"
+        "run": "Run the grid"
       },
       "worksWith": "Works with",
       "works": {
@@ -668,7 +668,7 @@
       "step1Title": "Add your business",
       "step1": "Search by name and city, or paste the Google Maps link. Nothing changes on Google.",
       "step2Title": "Scan the map around each shop",
-      "step2": "Pick a keyword and a grid size. The map shows your rank at every point.",
+      "step2": "Pick a keyword and a grid size. The map shows your rank at every pin.",
       "step3Title": "Answer reviews and plan posts",
       "step3": "Connect Google to bring your reviews in. Drafts wait on the screen until you approve them.",
       "openBadge": "AGPL-3.0 · Open source",
@@ -698,7 +698,7 @@
       "seePricing": "See pricing",
       "figCategoriesMissing": "Not on your profile",
       "faq6aSoon": "Not yet. The code will be public soon, under the GNU AGPL-3.0.",
-      "statementBody": "Google ranks a shop by where each person searches from. A search on your own phone shows one point. A {size}×{size} grid checks {points}."
+      "statementBody": "Google ranks a shop by where each person searches from. A search on your own phone shows one pin. A {size}×{size} grid checks {points}."
     },
     "plans": {
       "kicker": "Pricing",

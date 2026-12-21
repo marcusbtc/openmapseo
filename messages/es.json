@@ -344,7 +344,7 @@
       "grid": {
         "title": "Mira tu posición alrededor del local",
         "lede": "Eliges una palabra clave y el tamaño de la cuadrícula, de 3×3 a 15×15, con puntos a 0,5, 1, 2 o 5 km entre sí. Antes de ejecutarla puedes apagar puntos o añadir un anillo alrededor del cuadrado. El mapa muestra tu posición en cada punto.",
-        "benefit": "Los pines verdes marcan las posiciones del 1 al 3. Debajo del campo de la palabra aparecen de 8 a 12 sugerencias gratis, sacadas de las categorías y servicios del perfil, de las búsquedas en Google de sus insights y de las palabras que ya sigues. Más ideas con IA y el volumen de búsqueda por mes cuestan créditos, y el botón muestra el precio antes.",
+        "benefit": "Los puntos verdes marcan las posiciones del 1 al 3. Debajo del campo de la palabra aparecen de 8 a 12 sugerencias gratis, sacadas de las categorías y servicios del perfil, de las búsquedas en Google de sus insights y de las palabras que ya sigues. Más ideas con IA y el volumen de búsqueda por mes cuestan créditos, y el botón muestra el precio antes.",
         "price": "El nivel estándar cuesta {credits, plural, one {# crédito} other {# créditos}} por cada {points} puntos, redondeado hacia arriba una vez por cuadrícula: una cuadrícula de 7×7 cuesta {grid} créditos. El nivel premium cuesta {premium} créditos por punto y el nivel ultra, {ultra}.",
         "name": "Cuadrícula de posición",
         "cost": "{credits, plural, one {# crédito} other {# créditos}} por cada {points} puntos"
@@ -353,7 +353,7 @@
         "title": "Mira qué busca la gente en tu ciudad",
         "lede": "Escribes un servicio y lees el volumen mensual, la tendencia de 12 meses y la competencia de anuncios de cada frase en la ciudad del perfil",
         "benefit": "Algunas frases quedan marcadas como buenas para la cuadrícula. Cuando Google Ads no separa la ciudad, el volumen es del país. Puedes guardar las frases en una lista de palabras, agrupar la lista por intención de búsqueda gratis o con IA, exportarla en CSV y enviarla a una cuadrícula o a una campaña.",
-        "name": "Palabras",
+        "name": "Palabras clave",
         "cost": "{search} créditos por búsqueda",
         "price": "Una búsqueda cuesta {search} créditos. La misma búsqueda en el mismo día no se cobra otra vez, y la búsqueda que no encuentra nada se devuelve."
       },
@@ -417,13 +417,13 @@
         "name": "Informes de clientes",
         "title": "Envía a cada cliente un informe mensual con tu marca",
         "lede": "Cada perfil recibe un informe mensual como enlace y como PDF, en inglés, portugués o español. Cuando el envío de correos está configurado, también va por correo el día que elijas",
-        "benefit": "El informe usa solo lecturas que ya corriste, y una parte sin lectura lo dice. El nombre, el logo y el color de tu agencia van en el informe y en el PDF, y en el correo cuando se envía. Puedes ocultar el crédito de Open Map SEO. Los paneles de clientes reúnen todas las ubicaciones de un cliente en una página en vivo, sin precios ni botones de edición. Cuando una campaña corre la cuadrícula de forma programada, el informe muestra cómo se movió cada palabra clave.",
+        "benefit": "El informe usa solo lecturas que ya corriste, y una parte sin lectura lo dice. El nombre, el logo y el color de tu agencia van en el informe y en el PDF, y en el correo cuando se envía. Puedes ocultar el “Hecho con Open Map SEO”. Los paneles de clientes reúnen todas las ubicaciones de un cliente en una página en vivo, sin precios ni botones de edición. Cuando una campaña corre la cuadrícula de forma programada, el informe muestra cómo se movió cada palabra clave.",
         "price": "Armar y enviar un informe no gasta créditos.",
         "note": "Cuando el envío de correos está configurado en el servidor, el informe va a hasta 10 correos por cliente. Hasta entonces, compartes tú el enlace o el PDF. El cliente abre el enlace sin iniciar sesión. Con Google conectado, la app guarda hasta 18 meses de vistas, llamadas, clics al sitio y solicitudes de cómo llegar de cada perfil. Un enlace de feed de solo lectura lleva cuadrículas, reseñas, insights, salud y créditos a Google Sheets o Looker Studio.",
         "cost": "Sin créditos"
       },
       "alerts": {
-        "name": "Alertas",
+        "name": "Alertas del perfil",
         "title": "Recibe una alerta cuando el perfil cambie",
         "lede": "Las alertas aparecen en la app cuando un perfil recibe una reseña negativa, alguien lo modifica, baja en la cuadrícula o Google lo suspende. También van a Slack, Discord o una dirección de webhook que agregues, y por correo o WhatsApp cuando esos canales están configurados",
         "benefit": "Eliges qué alertas quedan activas, quién las recibe, la nota que cuenta como negativa y el tamaño de la caída de posición.",
@@ -452,7 +452,7 @@
         "cost": "{monitorRegular, plural, one {# crédito} other {# créditos}} por perfil al mes"
       },
       "review-inbox": {
-        "name": "Bandeja de reseñas",
+        "name": "Reseñas de todos los perfiles",
         "title": "Responde las reseñas de todos los perfiles en una lista",
         "lede": "Las reseñas de todos los perfiles que administra tu cuenta de Google llegan a una sola lista. Filtras por perfil, calificación, respuesta y etapa, seleccionas reseñas y pides borradores con IA, hasta {drafts} a la vez.",
         "benefit": "Los borradores esperan en la cola de aprobación. Los editas, apruebas muchos a la vez y publicas, y cada respuesta va a Google en su propio perfil, hasta {publish} a la vez.",
@@ -461,7 +461,7 @@
         "cost": "{draft, plural, one {# crédito} other {# créditos}} por borrador con IA"
       },
       "posts": {
-        "name": "Publicaciones con IA",
+        "name": "Publicaciones",
         "title": "Escribe publicaciones con IA y publícalas el día que elijas",
         "lede": "Dale a la IA un tema corto y escribe un borrador de publicación a partir del perfil del negocio. También puede llenar el mes: hasta {month} borradores para las próximas semanas, en los días de la semana que elijas.",
         "benefit": "Los borradores siguen siendo borradores hasta que los apruebas y programas. El día programado la publicación va a Google mientras el perfil siga conectado, y una publicación puede ir a hasta {profiles} perfiles. Si Google falla, la app lo intenta {attempts} veces y luego envía una alerta.",
@@ -497,19 +497,19 @@
       "leads": "Búsqueda de leads, hasta 200",
       "categories": "Categorías, por comparación",
       "reviews": "Análisis de reseñas, cada 100",
-      "point": "Cuadrícula, nivel estándar, por cada 3 puntos",
-      "pointPremium": "Cuadrícula, nivel premium, por punto",
-      "pointUltra": "Cuadrícula, nivel ultra, por punto",
+      "point": "Cuadrícula de posición, nivel estándar, por cada 3 puntos",
+      "pointPremium": "Cuadrícula de posición, nivel premium, por punto",
+      "pointUltra": "Cuadrícula de posición, nivel ultra, por punto",
       "health": "Salud del perfil",
       "posts": "Análisis de publicaciones",
       "hotel": "Reseñas de hotel",
       "draftOurs": "Borrador de respuesta con IA",
       "connect": "Conectar un perfil",
-      "card": "Tarjeta de reseñas de tu negocio",
+      "card": "Tarjeta de reseña de tu negocio",
       "competitors": "Búsqueda de competidores",
       "gap": "Brecha de palabras, por competidor",
       "citations": "Revisión de citas",
-      "keywords": "Investigación de palabras clave, por búsqueda",
+      "keywords": "Palabras clave, por búsqueda",
       "postDraft": "Borrador de publicación con IA",
       "postImage": "Imagen de publicación con IA",
       "domain": "Dominio y backlinks, por análisis",
@@ -596,7 +596,7 @@
     "home": {
       "titleLead": "Mira dónde apareces en Google Maps,",
       "titleAccent": "calle por calle",
-      "lede": "Ejecuta una cuadrícula de posición alrededor de cada local y mira tu posición en Google en cada pin. Responde reseñas y programa publicaciones de todos los perfiles. Nada se publica sin tu aprobación.",
+      "lede": "Ejecuta una cuadrícula de posición alrededor de cada local y mira tu posición en Google en cada punto. Responde reseñas y programa publicaciones de todos los perfiles. Nada se publica sin tu aprobación.",
       "cta": "Empieza con un perfil",
       "seeDemo": "Ver la demo",
       "panel": {
@@ -625,7 +625,7 @@
         "gridKeyword": "pan francés",
         "menuCategories": "Categorías",
         "menuDashboard": "Inicio",
-        "run": "Ejecutar cuadrícula"
+        "run": "Correr la cuadrícula"
       },
       "worksWith": "Funciona con",
       "works": {
@@ -639,7 +639,7 @@
       "seeFeatures": "Ver todas las funciones",
       "videoTitle": "Míralo en 75 segundos",
       "figGridTitle": "Mira tu posición, calle por calle",
-      "figGridCaption": "En el pin a 1 km al norte, la tienda ya aparece primera",
+      "figGridCaption": "En el punto a 1 km al norte, la tienda ya aparece primera",
       "figGridKeyword": "pan francés",
       "figGridWhere": "1 km al norte",
       "figGridUp": "subió del 3.º",

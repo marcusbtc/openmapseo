@@ -344,7 +344,7 @@
       "grid": {
         "title": "Veja a sua posição em volta da loja",
         "lede": "Você escolhe uma palavra-chave e o tamanho da grade, de 3×3 a 15×15, com pontos a 0,5, 1, 2 ou 5 km um do outro. Antes de rodar, dá para desligar pontos ou adicionar um anel ao redor do quadrado. O mapa mostra a sua posição em cada ponto.",
-        "benefit": "Os pinos verdes marcam as posições de 1 a 3. Embaixo do campo da palavra aparecem de 8 a 12 sugestões grátis, tiradas das categorias e dos serviços do perfil, das buscas no Google mostradas nos insights e das palavras que você já acompanha. Mais ideias com IA e o volume de busca por mês custam créditos, e o botão mostra o preço antes.",
+        "benefit": "Os pontos verdes marcam as posições de 1 a 3. Embaixo do campo da palavra aparecem de 8 a 12 sugestões grátis, tiradas das categorias e dos serviços do perfil, das buscas no Google mostradas nos insights e das palavras que você já acompanha. Mais ideias com IA e o volume de busca por mês custam créditos, e o botão mostra o preço antes.",
         "price": "O nível padrão custa {credits, plural, one {# crédito} other {# créditos}} a cada {points} pontos, arredondado para cima uma vez por grade: uma grade 7×7 custa {grid} créditos. O nível premium custa {premium} créditos por ponto e o nível ultra, {ultra}.",
         "name": "Grade de posição",
         "cost": "{credits, plural, one {# crédito} other {# créditos}} a cada {points} pontos"
@@ -353,7 +353,7 @@
         "title": "Veja o que as pessoas buscam na sua cidade",
         "lede": "Você digita um serviço e lê o volume mensal, a tendência de 12 meses e a concorrência de anúncios de cada frase na cidade do perfil",
         "benefit": "Algumas frases vêm marcadas como boas para a grade. Quando o Google Ads não separa a cidade, o volume é do país. Você pode salvar as frases numa lista de palavras, agrupar a lista por intenção de busca de graça ou com IA, exportar em CSV e mandar para uma grade ou uma campanha.",
-        "name": "Palavras",
+        "name": "Palavras-chave",
         "cost": "{search} créditos por busca",
         "price": "Uma busca custa {search} créditos. A mesma busca no mesmo dia não é cobrada de novo, e a busca que não acha nada é devolvida."
       },
@@ -417,13 +417,13 @@
         "name": "Relatórios de clientes",
         "title": "Envie a cada cliente um relatório mensal com a sua marca",
         "lede": "Cada perfil ganha um relatório mensal em link e em PDF, em inglês, português ou espanhol. Quando o envio de e-mails está configurado, ele também vai por e-mail no dia que você escolher",
-        "benefit": "O relatório usa só leituras que você já rodou, e uma parte sem leitura avisa isso. O nome, o logo e a cor da sua agência vão no relatório e no PDF, e no e-mail quando ele é enviado. Você pode esconder o crédito do Open Map SEO. Os painéis de clientes reúnem todos os locais de um cliente numa página ao vivo, sem preços e sem botões de edição. Quando uma campanha roda a grade de forma agendada, o relatório mostra como cada palavra-chave se moveu.",
+        "benefit": "O relatório usa só leituras que você já rodou, e uma parte sem leitura avisa isso. O nome, o logo e a cor da sua agência vão no relatório e no PDF, e no e-mail quando ele é enviado. Você pode esconder o “Feito com Open Map SEO”. Os painéis de clientes reúnem todos os locais de um cliente numa página ao vivo, sem preços e sem botões de edição. Quando uma campanha roda a grade de forma agendada, o relatório mostra como cada palavra-chave se moveu.",
         "price": "Montar e enviar um relatório não gasta créditos.",
         "note": "Quando o envio de e-mails está configurado no servidor, o relatório vai para até 10 e-mails por cliente. Até lá, você mesmo compartilha o link ou o PDF. O cliente abre o link sem entrar em conta nenhuma. Com o Google conectado, o app guarda até 18 meses de visualizações, ligações, cliques no site e pedidos de rota de cada perfil. Um link de feed só de leitura leva grades, avaliações, insights, saúde e créditos para o Google Planilhas ou o Looker Studio.",
         "cost": "Sem créditos"
       },
       "alerts": {
-        "name": "Alertas",
+        "name": "Alertas do perfil",
         "title": "Receba um alerta quando o perfil mudar",
         "lede": "Os alertas aparecem no app quando um perfil recebe uma avaliação negativa, tem a ficha alterada, cai na grade ou é suspenso pelo Google. Eles também vão para o Slack, o Discord ou um endereço de webhook que você adicionar, e por e-mail ou WhatsApp quando esses canais estão configurados",
         "benefit": "Você escolhe quais alertas ficam ligados, quem recebe, a nota que conta como negativa e o tamanho da queda de posição.",
@@ -452,7 +452,7 @@
         "cost": "{monitorRegular, plural, one {# crédito} other {# créditos}} por perfil ao mês"
       },
       "review-inbox": {
-        "name": "Caixa de avaliações",
+        "name": "Avaliações de todos os perfis",
         "title": "Responda as avaliações de todos os perfis em uma lista",
         "lede": "As avaliações de todos os perfis que a sua conta Google administra chegam em uma lista só. Você filtra por perfil, nota, resposta e etapa, seleciona avaliações e pede rascunhos com IA, até {drafts} de uma vez.",
         "benefit": "Os rascunhos esperam na fila de aprovação. Você edita, aprova vários de uma vez e publica, e cada resposta vai para o Google no próprio perfil, até {publish} de cada vez.",
@@ -461,7 +461,7 @@
         "cost": "{draft, plural, one {# crédito} other {# créditos}} por rascunho com IA"
       },
       "posts": {
-        "name": "Posts com IA",
+        "name": "Posts",
         "title": "Escreva posts com IA e publique no dia que você escolher",
         "lede": "Dê à IA um tema curto e ela escreve um rascunho de post a partir do perfil do negócio. Ela também preenche o mês: até {month} rascunhos para as próximas semanas, nos dias da semana que você escolher.",
         "benefit": "Os rascunhos continuam rascunhos até você aprovar e agendar. No dia agendado o post vai para o Google enquanto o perfil continuar conectado, e um post pode ir para até {profiles} perfis. Se o Google falhar, o app tenta {attempts} vezes e depois manda um alerta.",
@@ -497,19 +497,19 @@
       "leads": "Busca de leads, até 200",
       "categories": "Categorias, por comparação",
       "reviews": "Análise de avaliações, a cada 100",
-      "point": "Grade, nível padrão, a cada 3 pontos",
-      "pointPremium": "Grade, nível premium, por ponto",
-      "pointUltra": "Grade, nível ultra, por ponto",
+      "point": "Grade de posição, nível padrão, a cada 3 pontos",
+      "pointPremium": "Grade de posição, nível premium, por ponto",
+      "pointUltra": "Grade de posição, nível ultra, por ponto",
       "health": "Saúde do perfil",
       "posts": "Análise de posts",
       "hotel": "Avaliações de hotel",
       "draftOurs": "Rascunho de resposta com IA",
       "connect": "Conectar um perfil",
-      "card": "Cartão de avaliação do seu negócio",
+      "card": "Card de avaliação do seu negócio",
       "competitors": "Busca de concorrentes",
       "gap": "Lacuna de palavras, por concorrente",
       "citations": "Checagem de citações",
-      "keywords": "Pesquisa de palavras-chave, por busca",
+      "keywords": "Palavras-chave, por busca",
       "postDraft": "Rascunho de post com IA",
       "postImage": "Imagem de post com IA",
       "domain": "Domínio e backlinks, por análise",
@@ -596,7 +596,7 @@
     "home": {
       "titleLead": "Veja onde você aparece no Google Maps,",
       "titleAccent": "rua por rua",
-      "lede": "Rode uma grade de posição em volta de cada local e veja sua posição no Google em cada pino. Responda avaliações e agende posts de todos os perfis. Nada é publicado sem a sua aprovação.",
+      "lede": "Rode uma grade de posição em volta de cada local e veja sua posição no Google em cada ponto. Responda avaliações e agende posts de todos os perfis. Nada é publicado sem a sua aprovação.",
       "cta": "Comece com um perfil",
       "seeDemo": "Ver a demo",
       "panel": {
@@ -625,7 +625,7 @@
         "gridKeyword": "pão francês",
         "menuCategories": "Categorias",
         "menuDashboard": "Início",
-        "run": "Rodar grade"
+        "run": "Rodar a grade"
       },
       "worksWith": "Funciona com",
       "works": {
@@ -639,7 +639,7 @@
       "seeFeatures": "Ver todas as funções",
       "videoTitle": "Veja em 75 segundos",
       "figGridTitle": "Veja a sua posição, rua por rua",
-      "figGridCaption": "No pino 1 km ao norte, a loja já aparece em primeiro",
+      "figGridCaption": "No ponto 1 km ao norte, a loja já aparece em primeiro",
       "figGridKeyword": "pão francês",
       "figGridWhere": "1 km ao norte",
       "figGridUp": "subiu do 3º",
