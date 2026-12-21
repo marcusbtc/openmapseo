@@ -20,6 +20,7 @@ const INDIRECT: Record<string, RegExp | null> = {
   "scripts/backup.mjs": null,
   "scripts/db.mjs": null,
   "scripts/setup.mjs": null,
+  "scripts/site-baseline.mjs": null,
 };
 
 const DIRECT = /process\.env(?:\.([A-Za-z_]\w*)|\[\s*["'](\w+)["']\s*\])/g;
