@@ -19,6 +19,7 @@ const TARGETS: ReadonlyArray<{ route: string; terms: Record<Locale, string> }> =
   { route: "/features/review-inbox", terms: { en: "google review management", "pt-BR": "avaliações do google", es: "reseñas de google" } },
   { route: "/features/reports", terms: { en: "local seo report", "pt-BR": "relatório de seo local", es: "informe de seo local" } },
   { route: "/blog/rank-higher-on-google-maps", terms: { en: "rank higher on google maps", "pt-BR": "empresa no google maps", es: "negocio en google maps" } },
+  { route: "/blog/check-google-maps-ranking", terms: { en: "check your google maps ranking", "pt-BR": "posição no google maps", es: "posición en google maps" } },
   { route: "/blog/profile-audit-checklist", terms: { en: "google business profile audit checklist", "pt-BR": "google meu negócio", es: "perfil de empresa" } },
   { route: "/blog/complete-your-profile", terms: { en: "google business profile optimization", "pt-BR": "otimizar o google meu negócio", es: "optimizar" } },
   { route: "/blog/pick-a-category", terms: { en: "google business profile categories", "pt-BR": "categoria", es: "categoría" } },

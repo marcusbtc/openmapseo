@@ -7,6 +7,7 @@ import type { FeatureSlug } from "./resources";
 import type { SlugPost } from "./slugs";
 
 const RANK_HIGHER = "/blog/rank-higher-on-google-maps";
+const CHECK_RANKING = "/blog/check-google-maps-ranking";
 const AUDIT = "/blog/profile-audit-checklist";
 const COMPLETE = "/blog/complete-your-profile";
 const CATEGORY = "/blog/pick-a-category";
@@ -20,9 +21,9 @@ const FEATURE_READING: Record<FeatureSlug, readonly string[]> = {
   reviews: [REPLY, CALCULATOR],
   "review-inbox": [REPLY, CALCULATOR],
   posts: [COMPLETE],
-  grid: [RANK_HIGHER, CATEGORY],
-  campaigns: [RANK_HIGHER],
-  keywords: [RANK_HIGHER],
+  grid: [CHECK_RANKING, RANK_HIGHER],
+  campaigns: [CHECK_RANKING, RANK_HIGHER],
+  keywords: [CHECK_RANKING, RANK_HIGHER],
   extension: ["/docs/extension"],
   credits: ["/pricing"],
   mcp: ["/docs/agent-setup", "/docs/mcp"],
@@ -36,7 +37,8 @@ const FEATURE_READING: Record<FeatureSlug, readonly string[]> = {
 };
 
 const POST_READING: Record<SlugPost, readonly string[]> = {
-  "rank-higher-on-google-maps": ["/features/grid", CATEGORY, REPLY],
+  "rank-higher-on-google-maps": [CHECK_RANKING, CATEGORY, REPLY],
+  "check-google-maps-ranking": ["/features/grid", RANK_HIGHER, AUDIT],
   "profile-audit-checklist": ["/features/health", COMPLETE, CATEGORY],
   "complete-your-profile": ["/features/health", AUDIT, CATEGORY],
   "pick-a-category": ["/features/categories", "/features/grid", RANK_HIGHER],

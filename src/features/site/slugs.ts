@@ -1,6 +1,6 @@
 export const DOCS = ["getting-started", "extension", "mcp", "agent-setup", "automation", "looker-studio", "self-host"] as const;
 
-export const POSTS = ["rank-higher-on-google-maps", "profile-audit-checklist", "complete-your-profile", "pick-a-category", "approve-the-reply"] as const;
+export const POSTS = ["rank-higher-on-google-maps", "check-google-maps-ranking", "profile-audit-checklist", "complete-your-profile", "pick-a-category", "approve-the-reply"] as const;
 
 export const TOOLS = ["review-goal"] as const;
 
@@ -10,6 +10,7 @@ export type SlugTool = (typeof TOOLS)[number];
 
 export const POST_PUBLISHED_AT: Record<SlugPost, string> = {
   "rank-higher-on-google-maps": "2026-12-21",
+  "check-google-maps-ranking": "2026-12-21",
   "profile-audit-checklist": "2026-12-21",
   "complete-your-profile": "2026-11-29",
   "pick-a-category": "2026-11-29",
@@ -18,6 +19,7 @@ export const POST_PUBLISHED_AT: Record<SlugPost, string> = {
 
 export const POST_UPDATED_AT: Record<SlugPost, string> = {
   "rank-higher-on-google-maps": "2026-12-21",
+  "check-google-maps-ranking": "2026-12-21",
   "profile-audit-checklist": "2026-12-21",
   "complete-your-profile": "2026-12-21",
   "pick-a-category": "2026-12-21",
