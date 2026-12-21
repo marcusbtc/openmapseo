@@ -22,8 +22,6 @@ const noComments = {
   },
 };
 
-const OVER_THE_LIMIT_UNTIL_THE_SITE_WORK_ENDS = ["src/features/site/landing.tsx", "scripts/site-baseline.mjs"];
-
 const eslintConfig = defineConfig([
   ...nextVitals,
   {
@@ -38,7 +36,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx}", "site/src/**/*.ts", "scripts/**/*.{mjs,mts}", "extension/**/*.js"],
-    ignores: ["**/*.test.{ts,tsx,js}", ...OVER_THE_LIMIT_UNTIL_THE_SITE_WORK_ENDS],
+    ignores: ["**/*.test.{ts,tsx,js}"],
     rules: {
       "max-lines": ["error", { max: 400 }],
       "max-lines-per-function": ["error", { max: 150, IIFEs: true }],

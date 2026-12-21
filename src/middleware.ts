@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, savedLocale } from "@/platform/i18n/locale";
+import { canonicalAddress } from "@/features/site/canonical-host";
 import { LANGUAGE_HEADER, legacyRedirect, localizedPath, localizedRoute, splitLanguage } from "@/features/site/locale-route";
 import { CHOSEN_PACK_COOKIE, CHOSEN_PACK_SECONDS, SIGNUP_PATH, chosenPackParam } from "@/features/paywall/chosen-pack";
 import { LEGACY_SESSION_COOKIE } from "@/features/access/cookies";
+import { publicOrigin } from "@/features/site/public";
 import { SITE_HEADER } from "@/features/site/site-rewrite";
 import { markForSite } from "@/features/site/site-server";
 import { laxCookie } from "@/platform/auth/secure-cookies";
@@ -22,6 +24,13 @@ function rememberChosenPack(request: NextRequest, route: string, response: NextR
   const pack = route === SIGNUP_PATH ? chosenPackParam(request.nextUrl.searchParams.get("pack")) : null;
   if (pack) response.cookies.set(CHOSEN_PACK_COOKIE, pack, laxCookie(CHOSEN_PACK_SECONDS, { httpOnly: true }));
   return response;
+}
+
+function canonicalRedirect(request: NextRequest): NextResponse | null {
+  const { pathname: path, search } = request.nextUrl;
+  if (path.startsWith("/api/")) return null;
+  const address = canonicalAddress({ origin: publicOrigin(), method: request.method, host: request.headers.get("host"), visitor: request.headers.get("cf-visitor"), path, search });
+  return address ? NextResponse.redirect(address, 308) : null;
 }
 
 function route(request: NextRequest) {
@@ -73,6 +82,8 @@ function mirrorSignedIn(request: NextRequest, response: NextResponse) {
 }
 
 export function middleware(request: NextRequest) {
+  const canonical = canonicalRedirect(request);
+  if (canonical) return canonical;
   const response = route(request);
   mirrorSignedIn(request, response);
   if (request.cookies.has(LEGACY_SESSION_COOKIE)) response.cookies.delete(LEGACY_SESSION_COOKIE);

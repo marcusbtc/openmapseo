@@ -16,9 +16,12 @@ import { signupHref } from "@/features/paywall/chosen-pack";
 import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
+import { featureQuestions } from "./feature-questions";
 import { pageHead } from "./head";
 import { localizedPath } from "./locale-route";
+import { featureReading, readingLink } from "./reading";
 import { SLUGS, featureFacts, related } from "./resources";
+import { searchText } from "./search-text";
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
 
@@ -122,13 +125,14 @@ describe("the Astro feature pages and pricing as served", { timeout: 120_000 }, 
     for (const locale of LOCALES) {
       const page_ = translator(locale, "site.featurePage");
       const home = translator(locale, "site.home");
-      const questions = [page_("faqCostQ"), ...(isBillingOn() ? [page_("faqTryQ")] : []), page_("faqExpireQ"), page_("faqApproveQ")];
+      const common = [page_("faqCostQ"), ...(isBillingOn() ? [page_("faqTryQ")] : []), page_("faqExpireQ"), page_("faqApproveQ")];
       for (const slug of SLUGS) {
         const path = localizedPath(`/features/${slug}`, locale);
         const html = await page(path);
         const item = translator(locale, `site.items.${slug}`);
         const lede = item("lede", { count: MONTHLY_PLANS.length, ...featureFacts(slug) });
-        const head = pageHead(`/features/${slug}`, locale, { title: item("title"), description: lede });
+        const head = pageHead(`/features/${slug}`, locale, searchText(`/features/${slug}`, locale)!);
+        const questions = featureQuestions(slug, locale);
         assert.equal(heading(html), `${item("name")}. ${item("title")}`, path);
         assert.equal(title(html), head.title, path);
         assert.equal(canonical(html), head.tags.find((tag) => tag.attributes.rel === "canonical")?.attributes.href, path);
@@ -137,7 +141,9 @@ describe("the Astro feature pages and pricing as served", { timeout: 120_000 }, 
         assert.deepEqual(linked, related(slug).map((other) => localizedPath(`/features/${other}`, locale)), path);
         const faq = section(html, "feature-faq-title");
         const asked = [...faq.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].map((match) => visibleText(match[1]).replace(/ \+$/, ""));
-        assert.deepEqual(asked, questions, path);
+        assert.deepEqual(asked, [...questions.map((item_) => item_.q), ...common], path);
+        for (const { a } of questions) assert.ok(visibleText(faq).includes(a), `${path}: ${a}`);
+        for (const route of featureReading(slug)) assert.ok(html.includes(`<a href="${readingLink(route, locale)!.href}"> <span`) || html.includes(`<a href="${readingLink(route, locale)!.href}"><span`), `${path} ${route}`);
         assert.ok(visibleText(faq).includes(page_("faqCostA")), path);
         assert.ok(visibleText(faq).includes(home("faq3a")), path);
         assert.ok(faq.includes(`href="${localizedPath("/pricing", locale)}"`), path);

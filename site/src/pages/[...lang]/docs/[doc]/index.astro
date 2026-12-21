@@ -32,7 +32,7 @@ const next = neighbor(1);
 const route = `/docs/${slug}`;
 ---
 
-<Site locale={locale} route={route} title={doc.title} description={doc.lede}>
+<Site locale={locale} route={route}>
   <div class="band band-first docs-layout" data-outline={rendered.headings.length ? "true" : undefined}>
     <DocsNav locale={locale} current={slug} />
     <article class="docs-main">
