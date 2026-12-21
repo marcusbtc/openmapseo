@@ -7,8 +7,9 @@ import type { PrismaClient } from "@/generated/prisma/client";
 
 import { AGENT_SCOPES, AGENT_TOKEN_PREFIXES, AGENT_TOKEN_SECONDS, type AgentRules } from "@/features/mcp-auth/agent-rules";
 
+import { AUTH_COOKIE_PREFIX } from "./session-cookie";
+
 export const AUTH_BASE_PATH = "/api/auth";
-export const AUTH_COOKIE_PREFIX = "openmapseo";
 export const GOOGLE_PROVIDER = "google";
 export const SIGN_IN_PAGE = "/oauth/sign-in";
 export const CONSENT_PAGE = "/oauth/consent";
