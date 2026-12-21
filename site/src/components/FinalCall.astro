@@ -22,6 +22,7 @@ const PITCH = 10;
       <a class="btn-solid" href={localizedPath("/signup", locale)}>{primary}</a>
       <a class="btn-line" href={localizedPath(secondaryHref, locale)}>{secondary}</a>
     </div>
+    <slot />
   </div>
   {stat && matrix ? (
     <p class="final-stat">
