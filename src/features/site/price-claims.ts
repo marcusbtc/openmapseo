@@ -1,6 +1,8 @@
 import { discounted, type Discount } from "@/features/billing/discount";
 import { regularPrice, type PriceItem } from "@/features/gbp/prices";
 
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+
 export const CLAIM_GRID_SIDE = 7;
 
 const GRID_ITEM: PriceItem = "gradePonto";
@@ -25,4 +27,11 @@ export function healthPrice(discount: Discount | null): PriceClaim {
 export function gridsPerMonth(planCredits: number, discount: Discount | null, side = CLAIM_GRID_SIDE): PriceClaim {
   const grid = sampleGridPrice(discount, side);
   return { regular: Math.floor(planCredits / grid.regular), launch: grid.launch ? Math.floor(planCredits / grid.launch) : null };
+}
+
+export function gridsLine(t: Translate, planCredits: number, discount: Discount | null): string {
+  const grids = gridsPerMonth(planCredits, discount);
+  return grids.launch === null
+    ? t("gridsMonth", { count: grids.regular, size: CLAIM_GRID_SIDE })
+    : t("gridsMonthLaunch", { count: grids.regular, launch: grids.launch, size: CLAIM_GRID_SIDE });
 }

@@ -7,9 +7,7 @@ import { PinBrand } from "@/demo/components/brand";
 import { DotPair } from "@/features/site/dot-field";
 import { Figure } from "@/features/site/figure";
 import { FinalCall } from "@/features/site/final-call";
-import { activeDiscount, discountDate } from "@/features/billing/discount";
-import { PROFILES_PER_POST } from "@/features/posts/limits";
-import { CLAIM_GRID_SIDE, healthPrice, sampleGridPrice } from "@/features/site/price-claims";
+import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
 import { SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "@/demo/grid";
 import { SAMPLE_HEALTH_SCORE, healthCount } from "@/demo/health";
 import { entryPrice } from "@/features/billing/fee-text";
@@ -19,34 +17,9 @@ import { publicRepoUrl } from "@/features/site/legal";
 import { Pins } from "@/features/site/pins";
 import { Plans } from "@/features/site/plans";
 import { SiteVideo } from "@/features/site/site-video";
-
-const MENU = ["menuGrid", "menuCompetitors", "menuKeywords", "menuHealth", "menuReviews", "menuPosts", "menuLeads"] as const;
-
-const WORKS = ["gbp", "maps", "search"] as const;
-
-const OPEN_SOURCE_POINTS = ["openPoint1", "openPoint2", "openPoint3"] as const;
-
-function selfHostCommands(repo: string): string[] {
-  return [`git clone ${repo} openmapseo`, "cd openmapseo", "docker compose up -d"];
-}
-
-const PROFILES = [
-  ["Padaria do Largo", "Vale Verde", false],
-  ["Padaria do Largo", "Centro", true],
-  ["Padaria do Largo", "Jardim", false],
-  ["Café do Largo", "Vale Verde", false],
-] as const;
+import { HOME_FAQ, HOME_MENU, HOME_STEPS, HOME_WORKS, OPEN_SOURCE_POINTS, SAMPLE_PROFILES, faqAnswer, selfHostCommands } from "@/features/site/home-content";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
-
-function faqPriceAnswer(t: Translate, locale: string): string {
-  const discount = activeDiscount(new Date());
-  const health = healthPrice(discount);
-  const grid = sampleGridPrice(discount);
-  const values = { health: health.regular, grid: grid.regular, size: CLAIM_GRID_SIDE };
-  if (!discount || health.launch === null || grid.launch === null) return t("faq5a", values);
-  return t("faq5aLaunch", { ...values, launchHealth: health.launch, launchGrid: grid.launch, date: discountDate(discount.until, locale) });
-}
 
 export async function Landing() {
   const t = await getTranslations("site.home");
@@ -55,7 +28,8 @@ export async function Landing() {
     new Intl.NumberFormat(locale, { minimumFractionDigits: houses, maximumFractionDigits: houses }).format(value);
   const stats = sampleGridStats();
   const repo = publicRepoUrl();
-  const priceAnswer = faqPriceAnswer((key, values) => t(key, values), locale);
+  const translate: Translate = (key, values) => t(key, values);
+  const now = new Date();
   const paywall = isBillingOn() ? (await getTranslations("site.plans"))("paywall", { from: await entryPrice() }) : null;
   return (
     <div className="home">
@@ -94,7 +68,7 @@ export async function Landing() {
                   <span>{t("panel.business")}</span>
                   <span>{t("panel.businessPlace")}</span>
                 </span>
-                {MENU.map((item, index) => (
+                {HOME_MENU.map((item, index) => (
                   <span key={item} className="home-panel-item" data-active={index === 0 ? "true" : "false"}>
                     {t(`panel.${item}`)}
                   </span>
@@ -135,7 +109,7 @@ export async function Landing() {
           {t("worksWith")}
         </h2>
         <ul>
-          {WORKS.map((item) => (
+          {HOME_WORKS.map((item) => (
             <li key={item}>{t(`works.${item}`)}</li>
           ))}
         </ul>
@@ -288,7 +262,7 @@ export async function Landing() {
                     <span>{t("figHomeAll")}</span>
                     <span>4</span>
                   </span>
-                  {PROFILES.map(([name, city, active]) => (
+                  {SAMPLE_PROFILES.map(([name, city, active]) => (
                     <span key={`${name}-${city}`} className="mini-float-profile" data-active={active ? "true" : "false"}>
                       <span>{name}</span>
                       <span>{city}</span>
@@ -310,7 +284,7 @@ export async function Landing() {
           <h2 id="inicio-passos">{t("howTitle")}</h2>
         </div>
         <ol className="home-steps">
-          {([1, 2, 3] as const).map((step) => (
+          {HOME_STEPS.map((step) => (
             <li key={step} className="ring">
               <span className="ring-card">
                 <span className="home-step-n" aria-hidden="true">
@@ -373,21 +347,13 @@ export async function Landing() {
       <section className="home-faq band" aria-labelledby="inicio-faq">
         <h2 id="inicio-faq">{t("faqTitle")}</h2>
         <div>
-          {([1, 2, 3, 4, 5, 6] as const).map((item) => (
+          {HOME_FAQ.map((item) => (
             <details key={item} open={item === 1}>
               <summary>
                 {t(`faq${item}q`)}
                 <span aria-hidden="true">+</span>
               </summary>
-              <p>
-                {item === 5
-                  ? priceAnswer
-                  : item === 2
-                    ? t("faq2a", { profiles: PROFILES_PER_POST })
-                    : item === 6 && !repo
-                    ? t("faq6aSoon")
-                    : t(`faq${item}a`)}
-              </p>
+              <p>{faqAnswer(translate, item, { locale, repo, now })}</p>
             </details>
           ))}
         </div>

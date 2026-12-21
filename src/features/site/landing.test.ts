@@ -6,6 +6,12 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import pt from "../../../messages/pt-BR.json";
 
+import { PROFILES_PER_POST } from "@/features/posts/limits";
+import { translator } from "@/platform/i18n/translator";
+
+import { faqAnswer } from "./home-content";
+import { CLAIM_GRID_SIDE, healthPrice, sampleGridPrice } from "./price-claims";
+
 const HERO = ["title", "lede"] as const;
 
 const HOME_HERO = ["titleLead", "titleAccent", "lede", "cta", "seeDemo"] as const;
@@ -60,10 +66,13 @@ describe("landing", () => {
     }
     const plans = readFileSync(new URL("./plans.tsx", import.meta.url), "utf8");
     const cards = readFileSync(new URL("./offer-cards.tsx", import.meta.url), "utf8");
+    const claims = readFileSync(new URL("./price-claims.ts", import.meta.url), "utf8");
     assert.match(cards, /MONTHLY_PLANS/);
     assert.match(cards, /PAY_AS_YOU_GO/);
-    assert.match(cards, /gridsPerMonth\(/);
+    assert.match(cards, /gridsLine\(/);
+    assert.match(claims, /gridsPerMonth\(/);
     assert.doesNotMatch(cards, /gridListCost\(/);
+    assert.doesNotMatch(claims, /gridListCost\(/);
     for (const source of [plans, cards]) {
       assert.doesNotMatch(source, /CURRENT_PRICE/);
       assert.doesNotMatch(source, /US\$ \d/);
@@ -100,7 +109,10 @@ describe("landing", () => {
     assert.doesNotMatch(landing, /github\.com/);
     assert.match(landing, /const repo = publicRepoUrl\(\);/);
     assert.match(landing, /\{repo \? \(\n\s+<section className="home-open-source[ "]/);
-    assert.match(landing, /item === 6 && !repo/);
+    const t = translator("en", "site.home");
+    const context = { locale: "en", now: new Date() };
+    assert.equal(faqAnswer(t, 6, { ...context, repo: null }), t("faq6aSoon"));
+    assert.equal(faqAnswer(t, 6, { ...context, repo: "https://example.com/repo" }), t("faq6a"));
     const docs = readFileSync(new URL("./doc-body.ts", import.meta.url), "utf8");
     assert.match(docs, /repo \? t\("self-host\.body", \{ repo \}\) : t\("self-host\.bodySoon"\)/);
     for (const catalog of [en, pt, es]) {
@@ -135,15 +147,30 @@ describe("landing", () => {
       assert.doesNotMatch(catalog.site.home.faq2a, /one at a time|um de cada vez|uno a la vez/);
       assert.match(catalog.site.home.faq2a, /\{profiles\}/);
     }
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /faq2a", \{ profiles: PROFILES_PER_POST \}/);
+    const t = translator("en", "site.home");
+    assert.equal(faqAnswer(t, 2, { locale: "en", repo: null, now: new Date() }), t("faq2a", { profiles: PROFILES_PER_POST }));
   });
 
   it("states the FAQ prices from the price list at the regular price, with the launch price beside them", () => {
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /healthPrice\(discount\)/);
-    assert.match(landing, /sampleGridPrice\(discount\)/);
-    assert.doesNotMatch(landing, /listPrice\(|gridListCost\(/);
+    const t = translator("en", "site.home");
+    const regular = { health: healthPrice(null).regular, grid: sampleGridPrice(null).regular, size: CLAIM_GRID_SIDE };
+    const saved = { percent: process.env.CREDIT_DISCOUNT_PERCENT, until: process.env.CREDIT_DISCOUNT_UNTIL };
+    try {
+      delete process.env.CREDIT_DISCOUNT_PERCENT;
+      assert.equal(faqAnswer(t, 5, { locale: "en", repo: null, now: new Date() }), t("faq5a", regular));
+      process.env.CREDIT_DISCOUNT_PERCENT = "50";
+      process.env.CREDIT_DISCOUNT_UNTIL = "2030-01-31";
+      const launch = { percent: 50, until: "2030-01-31" };
+      assert.equal(
+        faqAnswer(t, 5, { locale: "en", repo: null, now: new Date("2029-06-01T00:00:00Z") }),
+        t("faq5aLaunch", { ...regular, launchHealth: healthPrice(launch).launch ?? 0, launchGrid: sampleGridPrice(launch).launch ?? 0, date: "January 31, 2030" }),
+      );
+    } finally {
+      for (const [name, value] of [["CREDIT_DISCOUNT_PERCENT", saved.percent], ["CREDIT_DISCOUNT_UNTIL", saved.until]] as const) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    }
     for (const catalog of [en, pt, es]) {
       for (const key of ["health", "grid", "size", "launchHealth", "launchGrid", "date"]) assert.match(catalog.site.home.faq5aLaunch, new RegExp(`\\{${key}[,}]`), key);
       assert.match(catalog.site.plans.gridsMonthLaunch, /\{launch, number\}/);
