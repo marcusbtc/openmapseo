@@ -2,7 +2,6 @@ import "server-only";
 
 import { z } from "zod";
 
-import { changeAccountSchedule } from "@/features/posts/schedule";
 import { markReviewsSeen } from "@/features/reviews/replies";
 import { PHOTO_INPUT_MAX } from "@/platform/google-business/post-photo";
 import { uploadPostPhoto } from "@/platform/google-business/post-photo-upload";
@@ -42,22 +41,6 @@ const markReviewsSeenAction = defineAction({
   },
 });
 
-const setPostPhone = defineAction({
-  name: "set_post_phone",
-  description: "Set the phone number that the Call button of calendar posts dials. Free. Nothing is sent to Google.",
-  scope: "write",
-  method: "POST",
-  path: "/post-calendar/phone",
-  input: z.object({ phone: z.string().min(4).max(40).describe("Phone with country code, for example +1 512 555 0100.") }),
-  output: z.object({ phone: z.string().describe("The number as stored, digits with country code.") }),
-  async run(context, args) {
-    await requireKeyWriter(context);
-    const changed = await changeAccountSchedule(context.accountId, { tipo: "telefone", telefone: String(args.phone) });
-    if (!changed.ok) return fail(changed.erro === "ilegivel" || changed.erro === "conta" ? changed.erro : `post_${changed.erro}`);
-    return { phone: changed.agenda.telefone };
-  },
-});
-
 const uploadPostPhotoAction = defineAction({
   name: "upload_post_photo",
   description: "Upload a photo for a Google post and get the https address to pass to publish_google_post as image_url. JPEG, PNG or WebP, at least 250 pixels on a side; it is turned into a JPEG of at most 2048 pixels. Free. Nothing is sent to Google.",
@@ -75,4 +58,4 @@ const uploadPostPhotoAction = defineAction({
   },
 });
 
-export const CONTENT_ACTIONS: AccountAction[] = [markReviewsSeenAction, setPostPhone, uploadPostPhotoAction];
+export const CONTENT_ACTIONS: AccountAction[] = [markReviewsSeenAction, uploadPostPhotoAction];

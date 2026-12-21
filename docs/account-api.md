@@ -142,7 +142,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-216 actions.
+215 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -328,7 +328,6 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`add_keyword_list_volume`](#add_keyword_list_volume) | `run` | POST | `/keyword-lists/{id}/volume` |
 | [`get_present_link`](#get_present_link) | `read` | GET | `/present-link` |
 | [`mark_reviews_seen`](#mark_reviews_seen) | `write` | POST | `/reviews/seen` |
-| [`set_post_phone`](#set_post_phone) | `write` | POST | `/post-calendar/phone` |
 | [`upload_post_photo`](#upload_post_photo) | `write` | POST | `/google-posts/photos` |
 | [`get_report_schedule`](#get_report_schedule) | `read` | GET | `/reports/schedule` |
 | [`save_report_schedule`](#save_report_schedule) | `write` | POST | `/reports/schedule` |
@@ -4557,7 +4556,6 @@ Returns:
 | `posts[].schedule.error` | object \| null |  |
 | `posts[].schedule.error.code` | string |  |
 | `posts[].schedule.error.text` | string \| null | Google's own message, when Google sent one. |
-| `phone` | string | Number the Call button dials. Empty until set_post_phone sets it. |
 | `timeZone` | string \| null | Time zone the calendar schedules in. null until a post is scheduled. |
 
 ```bash
@@ -7480,29 +7478,6 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/reviews/seen"
-```
-
-### `set_post_phone`
-
-Set the phone number that the Call button of calendar posts dials. Free. Nothing is sent to Google.
-
-- Scope: `write`
-- REST: `POST /api/account/v1/post-calendar/phone`
-
-Input:
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `phone` | string | yes | Phone with country code, for example +1 512 555 0100. |
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `phone` | string | The number as stored, digits with country code. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"phone":"example"}' "https://openmapseo.com/api/account/v1/post-calendar/phone"
 ```
 
 ### `upload_post_photo`

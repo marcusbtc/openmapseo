@@ -159,7 +159,6 @@ const KNOWN: Record<string, Known> = {
   post_texto: invalid("text is empty or too long."),
   post_dia: invalid("day is not a calendar day in the form YYYY-MM-DD."),
   post_cta: invalid("cta_url must be an https address for this cta_kind."),
-  post_telefone: invalid("phone is not valid."),
   post_hora: invalid("The time is not valid."),
   post_idRepetido: { status: 409, code: "duplicate", message: "A post with this id already exists." },
   post_reabrirAntes: { status: 409, code: "wrong_phase", message: "The post is approved. Call reopen_post before changing it." },

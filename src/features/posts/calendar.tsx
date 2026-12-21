@@ -12,7 +12,6 @@ import {
   gradeDoMes,
   TEXT_LIMIT,
   TITLE_LIMIT,
-  linkWhatsapp,
   postsDoMes,
   type Agenda,
   type PostErrorCode,
@@ -159,9 +158,6 @@ export function PostCalendar({
     cta: { nenhum: t("cta.nenhum"), ligar: t("cta.ligar"), saber_mais: t("cta.saber_mais"), reservar: t("cta.reservar"), pedir: t("cta.pedir") },
     aprovado: t("a11yApproved"),
     rascunho: t("a11yDraft"),
-    postGoogle: t("waHeading"),
-    botao: t("waButton"),
-    rodape: t("waFooter"),
   };
   const messageOf = (code: PostErrorCode) => t(`err.${code}`, { max: code === "titulo" ? TITLE_LIMIT : TEXT_LIMIT });
   const defaultDay = hoje.startsWith(mes) ? hoje : `${mes}-01`;
@@ -171,7 +167,6 @@ export function PostCalendar({
   const [vista, setVista] = useState<Vista>(initialView);
   const [chosen, setPreferred] = useState<string | null>(initialPost?.id ?? null);
   const [fields, setFields] = useState<Fields>(() => fieldsOf(initialPost, defaultDay));
-  const [phone, setPhone] = useState(initialSchedule.telefone);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
@@ -179,7 +174,6 @@ export function PostCalendar({
   if (base !== initialSchedule) {
     setBase(initialSchedule);
     setAgenda(initialSchedule);
-    setPhone(initialSchedule.telefone);
   }
 
   const currentPosts = useRef(agenda.posts);
@@ -204,7 +198,6 @@ export function PostCalendar({
   const doMes = postsDoMes(agenda.posts, mes);
   const post = agenda.posts.find((item) => item.id === chosen) ?? null;
   const locked = post?.fase === "aprovado";
-  const link = post ? linkWhatsapp(post, agenda.telefone, texts) : null;
   const statusFor = (item: Post): PostStatus => statusOf(item, schedules[item.id] ?? null, publications[item.id] ?? null);
   const statusLabel = (status: PostStatus) => t(`status.${status}`);
   const pieceName = (item: Post) => `${item.titulo}. ${texts.tipo[item.tipo]}, ${statusLabel(statusFor(item))}, ${shortDay(item.dia, locale)}`;
@@ -641,32 +634,11 @@ export function PostCalendar({
                 ai={imageAi ? { price: imageAi.price, label: t("aiImage.open"), promptOf: () => composeImagePrompt(imageAi.parts, imageSubject(fields.titulo, fields.texto)) } : null}
                 onChange={(imageUrl) => setFields((current) => ({ ...current, imageUrl }))}
               />
-              <label className="oml-lb">
-                {t("fieldPhone")}
-                <input
-                  className="oml-in oml-mono"
-                  type="tel"
-                  inputMode="tel"
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  onBlur={() => {
-                    if (phone === agenda.telefone) return;
-                    const proxima = applyCommand({ tipo: "telefone", telefone: phone });
-                    if (proxima) setPhone(proxima.telefone);
-                  }}
-                />
-              </label>
               <div className="oml-row">
                 {post && !locked ? (
                   <button type="button" className="oml-btn" disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, agora: new Date().toISOString() })}>
                     {t("approve")}
                   </button>
-                ) : null}
-                {post && link?.ok ? (
-                  <a className="oml-btn" href={link.valor.url} target="_blank" rel="noopener noreferrer">
-                    {t("sendWhatsapp")}
-                    <span className="cx-only-reader"> {t("newTab")}</span>
-                  </a>
                 ) : null}
                 {locked && post ? (
                   <button type="button" className="oml-btn2" disabled={pending} onClick={() => applyCommand({ tipo: "reabrir", id: post.id })}>
@@ -694,11 +666,6 @@ export function PostCalendar({
                   </button>
                 ) : null}
               </div>
-              {post && statusFor(post) === "approved" && link && !link.ok ? (
-                <p className="oml-s oml-bad" role="alert">
-                  {messageOf(link.erro)}
-                </p>
-              ) : null}
             </form>
             {post ? (
               <SchedulePanel

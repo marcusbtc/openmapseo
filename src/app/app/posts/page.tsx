@@ -35,7 +35,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   if (!c) return null;
   const sp = await searchParams;
   const reading = c.accountId ? await readScheduleFrom(dirPosts(), c.accountId) : { ok: false as const, erro: "ausente" as const };
-  const agenda = reading.ok ? reading.agenda : { telefone: "", posts: [] };
+  const agenda = reading.ok ? reading.agenda : { posts: [] };
   const today = todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE);
   const todayKey = dayOf(today);
   if (!todayKey) return null;

@@ -9,7 +9,6 @@ export const POST_KIND_ATTR: Record<PostKind, string> = { novidade: "update", of
 export const TITLE_LIMIT = 58;
 export const TEXT_LIMIT = 1500;
 
-const SAMPLE_PHONE = "+5545998887766";
 export const SAMPLE_BUSINESS = "Pet do Iguaçu";
 
 type Cta =
@@ -25,9 +24,6 @@ export type PostTexts = {
   cta: Record<Cta["tipo"], string>;
   aprovado: string;
   rascunho: string;
-  postGoogle: string;
-  botao: string;
-  rodape: string;
 };
 
 export const POST_TEXTS_EN: PostTexts = {
@@ -36,9 +32,6 @@ export const POST_TEXTS_EN: PostTexts = {
   cta: { nenhum: "No button", ligar: "Call", saber_mais: "Learn more", reservar: "Book", pedir: "Order" },
   aprovado: "approved",
   rascunho: "draft",
-  postGoogle: "Google post",
-  botao: "Button",
-  rodape: "Paste this into the Google post. Open Map SEO does not publish to Google.",
 };
 
 type SampleText = { titulo: string; texto: string };
@@ -73,7 +66,6 @@ type Body = {
 export type Post = (Body & { fase: "rascunho" }) | (Body & { fase: "aprovado"; aprovadoEm: string });
 
 export type Agenda = {
-  telefone: string;
   posts: Post[];
   timeZone?: string;
 };
@@ -95,12 +87,11 @@ export type Command =
   | { tipo: "mover"; id: string; dia: string }
   | { tipo: "aprovar"; id: string; agora: string }
   | { tipo: "reabrir"; id: string }
-  | { tipo: "telefone"; telefone: string }
   | { tipo: "fuso"; timeZone: string }
   | { tipo: "apagar"; id: string };
 
 export type Ok<T> = { ok: true; valor: T };
-export const POST_ERRORS = ["id", "tipo", "titulo", "texto", "dia", "cta", "aprovarAntes", "telefone", "idRepetido", "fora", "hora", "reabrirAntes", "fuso", "image"] as const;
+export const POST_ERRORS = ["id", "tipo", "titulo", "texto", "dia", "cta", "aprovarAntes", "idRepetido", "fora", "hora", "reabrirAntes", "fuso", "image"] as const;
 export type PostErrorCode = (typeof POST_ERRORS)[number];
 export type PostError = { ok: false; erro: PostErrorCode };
 export type AgendaOk = { ok: true; agenda: Agenda };
@@ -207,16 +198,6 @@ export function reopen(post: Post): Post {
   };
 }
 
-function whatsappPhone(raw: string): string | null {
-  const text = raw.trim();
-  const digits = text.replace(/\D/g, "");
-  const complete = (number: string) => (number.length >= 8 && number.length <= 15 ? `+${number}` : null);
-  if (text.startsWith("+")) return complete(digits);
-  if (text.startsWith("00")) return complete(digits.slice(2));
-  if (digits.length === 10 || digits.length === 11) return `+55${digits}`;
-  return digits.length >= 12 ? complete(digits) : null;
-}
-
 function formatDay(day: Day, locale: string): string {
   const [year, mes, dayOfMonth] = day.split("-").map(Number);
   return new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "long" }).format(new Date(Date.UTC(year, mes - 1, dayOfMonth)));
@@ -225,30 +206,6 @@ function formatDay(day: Day, locale: string): string {
 export function accessibleName(post: Post, texts: PostTexts = POST_TEXTS_EN): string {
   const phase = post.fase === "aprovado" ? texts.aprovado : texts.rascunho;
   return `${post.titulo}. ${texts.tipo[post.tipo]}, ${phase}, ${formatDay(post.dia, texts.locale)}`;
-}
-
-function whatsappText(post: Post, texts: PostTexts = POST_TEXTS_EN): string {
-  const rows = [
-    `${texts.postGoogle} · ${texts.tipo[post.tipo]}`,
-    formatDay(post.dia, texts.locale),
-    "",
-    post.titulo,
-    "",
-    post.texto,
-  ];
-  if (post.cta.tipo !== "nenhum") {
-    rows.push("", `${texts.botao}: ${texts.cta[post.cta.tipo]}`);
-    if (post.cta.tipo !== "ligar") rows.push(post.cta.url);
-  }
-  rows.push("", texts.rodape);
-  return rows.join("\n");
-}
-
-export function linkWhatsapp(post: Post, phone: string, texts: PostTexts = POST_TEXTS_EN): Ok<{ url: string }> | PostError {
-  if (post.fase !== "aprovado") return { ok: false, erro: "aprovarAntes" };
-  const number = whatsappPhone(phone);
-  if (!number) return { ok: false, erro: "telefone" };
-  return { ok: true, valor: { url: `https://wa.me/${number.slice(1)}?text=${encodeURIComponent(whatsappText(post, texts))}` } };
 }
 
 export function postsDoMes(posts: readonly Post[], mes: string): Post[] {
@@ -302,7 +259,7 @@ export function fictionalPosts(today: Day, sample: PostSample = SAMPLE_POSTS_EN)
 }
 
 export function sampleSchedule(today: Day, sample: PostSample = SAMPLE_POSTS_EN): Agenda {
-  return { telefone: SAMPLE_PHONE, posts: fictionalPosts(today, sample) };
+  return { posts: fictionalPosts(today, sample) };
 }
 
 function postDe(raw: unknown): Post | null {
@@ -326,16 +283,14 @@ function postDe(raw: unknown): Post | null {
 }
 
 export function agendaDe(raw: unknown): Agenda | null {
-  if (!isRecord(raw) || typeof raw.telefone !== "string" || !Array.isArray(raw.posts)) return null;
-  const phone = raw.telefone === "" ? "" : whatsappPhone(raw.telefone);
-  if (phone === null) return null;
+  if (!isRecord(raw) || !Array.isArray(raw.posts)) return null;
   const posts: Post[] = [];
   for (const item of raw.posts) {
     const post = postDe(item);
     if (!post || posts.some((current) => current.id === post.id)) return null;
     posts.push(post);
   }
-  return validTimeZone(raw.timeZone) ? { telefone: phone, posts, timeZone: raw.timeZone } : { telefone: phone, posts };
+  return validTimeZone(raw.timeZone) ? { posts, timeZone: raw.timeZone } : { posts };
 }
 
 function swap(agenda: Agenda, id: string, post: Post): Agenda {
@@ -348,11 +303,6 @@ function imageOf(command: Command, current: Post): { imageUrl?: string } {
 }
 
 export function apply(agenda: Agenda, command: Command): AgendaOk | PostError {
-  if (command.tipo === "telefone") {
-    const phone = whatsappPhone(command.telefone);
-    if (!phone) return { ok: false, erro: "telefone" };
-    return { ok: true, agenda: { ...agenda, telefone: phone } };
-  }
   if (command.tipo === "fuso") {
     if (!validTimeZone(command.timeZone)) return { ok: false, erro: "fuso" };
     return { ok: true, agenda: { ...agenda, timeZone: command.timeZone } };

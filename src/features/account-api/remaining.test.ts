@@ -112,7 +112,6 @@ const VALID: Record<string, { input: Json; required: string | null }> = {
   preview_google_services: { input: {}, required: null },
   send_google_services: { input: { services: [{ name: "Bread" }], signature: "sig", confirm: true }, required: "confirm" },
   mark_reviews_seen: { input: {}, required: null },
-  set_post_phone: { input: { phone: "+1 512 555 0100" }, required: "phone" },
   upload_post_photo: { input: { photo_base64: "aGVsbG8=" }, required: "photo_base64" },
   get_report_schedule: { input: {}, required: null },
   save_report_schedule: { input: { active: false }, required: "active" },
@@ -138,7 +137,7 @@ const NEW_ACTIONS = Object.keys(VALID);
 
 describe("the remaining actions: schemas", () => {
   it("each exists and accepts its valid input", () => {
-    assert.equal(NEW_ACTIONS.length, 33);
+    assert.equal(NEW_ACTIONS.length, 32);
     for (const name of NEW_ACTIONS) assert.doesNotThrow(() => parseInput(actionByName(name)!, VALID[name]!.input), name);
   });
 
@@ -256,13 +255,6 @@ describe("reviews and the post calendar", () => {
     assert.equal((await call("list_reviews", { changed: true })).total, 1);
     assert.equal((await call("mark_reviews_seen")).marked, 1);
     assert.equal((await call("list_reviews", { changed: true })).total, 0);
-  });
-
-  it("set_post_phone stores the Call button number and list_posts shows it", async () => {
-    const saved = await call("set_post_phone", { phone: "+1 512 555 0100" });
-    assert.match(String(saved.phone), /^\+?1?5125550100$|^15125550100$/);
-    assert.equal((await call("list_posts")).phone, saved.phone);
-    assert.deepEqual(await failure(call("set_post_phone", { phone: "abcd" })), [400, "invalid_params"]);
   });
 
   it("upload_post_photo stores a JPEG and returns its https address, with the app's limits", async () => {

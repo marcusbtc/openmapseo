@@ -2,7 +2,7 @@ import { dirPosts, readScheduleFrom, storeScheduleIn } from "./archive";
 import { apply, type Agenda, type Command, type PostError } from "./model";
 import { dropStaleSchedules } from "./schedule-store";
 
-const EMPTY_SCHEDULE: Agenda = { telefone: "", posts: [] };
+const EMPTY_SCHEDULE: Agenda = { posts: [] };
 
 export type ScheduleFailure = { ok: false; erro: "ilegivel" | "conta" };
 
