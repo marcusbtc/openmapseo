@@ -82,7 +82,7 @@ function canonical(html: string): string | undefined {
 }
 
 function articleBody(html: string): string {
-  const start = html.indexOf('<div class="article-body">');
+  const start = html.indexOf('<div class="prose-body">');
   assert.notEqual(start, -1);
   return html.slice(start);
 }

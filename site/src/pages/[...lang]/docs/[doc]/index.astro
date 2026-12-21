@@ -42,9 +42,7 @@ const route = `/docs/${slug}`;
         <p class="docs-lede">{doc.lede}</p>
       </header>
       {rendered.headings.length ? <Toc headings={rendered.headings} label={hub("onThisPage")} variant="inline" /> : null}
-      <div class="article-body">
-        <Prose rendered={rendered} />
-      </div>
+      <Prose rendered={rendered} />
       <div class="docs-pager">
         {previous ? <a class="docs-pager-link" href={previous.href} rel="prev"><span class="docs-pager-label"><Fragment set:html={staticMarkup(ArrowLeft, { size: 14, "aria-hidden": true })} />{hub("previous")}</span><span class="docs-pager-title">{previous.title}</span></a> : <span></span>}
         {next ? <a class="docs-pager-link docs-pager-next" href={next.href} rel="next"><span class="docs-pager-label">{hub("next")}<Fragment set:html={staticMarkup(ArrowRight, { size: 14, "aria-hidden": true })} /></span><span class="docs-pager-title">{next.title}</span></a> : null}

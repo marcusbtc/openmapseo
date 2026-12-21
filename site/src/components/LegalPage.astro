@@ -24,8 +24,6 @@ const rendered = renderProse(text.body, { copy: hub("copy"), copied: hub("copied
     <p class="article-meta">{text.updated}</p>
   </header>
   <div class="band article-text">
-    <div class="article-body">
-      <Prose rendered={rendered} />
-    </div>
+    <Prose rendered={rendered} />
   </div>
 </Site>

@@ -29,9 +29,7 @@ const rendered = renderProse(post.body, { copy: hub("copy"), copied: hub("copied
     <p class="article-meta">{postUpdated(slug, locale)}</p>
   </header>
   <div class="band article-text">
-    <div class="article-body">
-      <Prose rendered={rendered} />
-    </div>
+    <Prose rendered={rendered} />
   </div>
   <ClosingCall locale={locale} />
 </Site>

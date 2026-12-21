@@ -1,4 +1,4 @@
-.showcase .article-body {
+.showcase .prose-body {
   --code-foreground: var(--color-ghost);
   --code-background: transparent;
   --code-token-keyword: var(--color-accent);
@@ -226,7 +226,7 @@
 }
 
 @media (max-width: 640px) {
-  .showcase .article-body {
+  .showcase .prose-body {
     font-size: var(--text-md);
   }
 
