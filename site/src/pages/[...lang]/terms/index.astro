@@ -1,0 +1,10 @@
+---
+import { prefixLocale } from "@/features/site/locale-route";
+
+import LegalPage from "../../../components/LegalPage.astro";
+
+const locale = prefixLocale(Astro.params.lang);
+if (!locale) return new Response(null, { status: 404 });
+---
+
+<LegalPage page="terms" locale={locale} />

@@ -2,7 +2,7 @@ import { splitLanguage } from "@/features/site/locale-route";
 import { SITE_HEADER } from "@/features/site/site-rewrite";
 import { DOCS, POSTS } from "@/features/site/slugs";
 
-export const SITE_PAGES = ["/", "/docs", "/docs/:doc", "/blog", "/blog/:post"] as const;
+export const SITE_PAGES = ["/", "/docs", "/docs/:doc", "/blog", "/blog/:post", "/privacy", "/terms"] as const;
 
 const PARAM_VALUES: Record<string, readonly string[]> = { doc: DOCS, post: POSTS };
 

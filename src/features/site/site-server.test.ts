@@ -67,8 +67,8 @@ describe("site server", () => {
   });
 
   it("serves only the docs and posts that exist, so an unknown slug keeps the app's not found page", () => {
-    for (const path of ["/docs", "/docs/mcp", "/pt/docs/self-host", "/blog", "/es/blog/pick-a-category"]) assert.equal(siteServes(path), true, path);
-    for (const path of ["/docs/whatsapp", "/docs/unknown", "/pt/blog/unknown", "/blog/pick-a-category/extra"]) assert.equal(siteServes(path), false, path);
+    for (const path of ["/docs", "/docs/mcp", "/pt/docs/self-host", "/blog", "/es/blog/pick-a-category", "/privacy", "/pt/terms"]) assert.equal(siteServes(path), true, path);
+    for (const path of ["/docs/whatsapp", "/docs/unknown", "/pt/blog/unknown", "/blog/pick-a-category/extra", "/privacy/x"]) assert.equal(siteServes(path), false, path);
   });
 
   it("matches one path segment for each named part of a listed page", () => {
