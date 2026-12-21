@@ -99,7 +99,7 @@ describe("stored JSON keys", () => {
     const change = (table: string) => STORED_JSON.find((m) => m.table === table)!.change;
     assert.deepEqual(change("preferencias_alerta")({ email: { ligado: true, para: ["a@b.com"] }, whatsapp: { ligado: false, para: [] }, tipos: { avaliacaoNegativa: true, avaliacaoNova: false, ficha: true, posicao: true, suspensao: false }, notaNegativa: 2, quedaPosicoes: 4, idioma: "es" }), {
       email: { enabled: true, to: ["a@b.com"] },
-      whatsapp: { enabled: false, to: [] },
+      whatsapp: { ligado: false, para: [] },
       kinds: { negativeReview: true, newReview: false, listing: true, rank: true, suspension: false },
       negativeRating: 2,
       rankDrop: 4,

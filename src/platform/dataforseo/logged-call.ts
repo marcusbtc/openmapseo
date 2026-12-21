@@ -19,7 +19,7 @@ export async function callDataForSeoLogged(
   if (!cred) return { ok: false, corpo: null, costMicroUsd: 0, erro: "DataForSEO not configured" };
   const r = await callDataForSeo(
     { endpoint: request.endpoint, body: request.corpo, quotedCostMicroUsd: microUsd(quotedMicroUsd) },
-    { fetch, login: cred.login, password: cred.senha },
+    { fetch, access: cred },
   );
   const log = db.providerCall.create({
     data: {

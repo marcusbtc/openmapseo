@@ -19,7 +19,7 @@ registerHooks({
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "account-api-remaining-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "app.db")}`;
-for (const name of ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "STRIPE_SECRET_KEY", "OPENMAPSEO_ADMINS", "OPENMAPSEO_EXTENSION_PRIVATE_KEY"]) delete process.env[name];
+for (const name of ["MONID_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "STRIPE_SECRET_KEY", "OPENMAPSEO_ADMINS", "OPENMAPSEO_EXTENSION_PRIVATE_KEY"]) delete process.env[name];
 process.env.OAUTH_BASE_URL = "https://app.example.com";
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
@@ -111,9 +111,7 @@ const VALID: Record<string, { input: Json; required: string | null }> = {
   import_google_services: { input: {}, required: null },
   preview_google_services: { input: {}, required: null },
   send_google_services: { input: { services: [{ name: "Bread" }], signature: "sig", confirm: true }, required: "confirm" },
-  deliver_review_reply: { input: { id: "r1" }, required: "id" },
   mark_reviews_seen: { input: {}, required: null },
-  set_post_phone: { input: { phone: "+1 512 555 0100" }, required: "phone" },
   upload_post_photo: { input: { photo_base64: "aGVsbG8=" }, required: "photo_base64" },
   get_report_schedule: { input: {}, required: null },
   save_report_schedule: { input: { active: false }, required: "active" },
@@ -139,7 +137,7 @@ const NEW_ACTIONS = Object.keys(VALID);
 
 describe("the remaining actions: schemas", () => {
   it("each exists and accepts its valid input", () => {
-    assert.equal(NEW_ACTIONS.length, 34);
+    assert.equal(NEW_ACTIONS.length, 32);
     for (const name of NEW_ACTIONS) assert.doesNotThrow(() => parseInput(actionByName(name)!, VALID[name]!.input), name);
   });
 
@@ -242,24 +240,13 @@ describe("Google listing and services without a Google connection", () => {
 describe("reviews and the post calendar", () => {
   before(async () => {
     const { applyAccount } = await import("@/features/reviews/account");
-    const { ingest, requestDraft, approve, sampleWriter } = await import("@/features/reviews/machine");
-    await applyAccount(accountId, (state) => {
-      let next = ingest(state, [
+    const { ingest } = await import("@/features/reviews/machine");
+    await applyAccount(accountId, (state) =>
+      ingest(state, [
         { id: "review-a", autor: "Ann", estrelas: 5, texto: "Great bread", criadaEm: "2026-12-01T10:00:00Z", respostaGoogle: null },
         { id: "review-b", autor: "Bob", estrelas: 4, texto: "Good coffee", criadaEm: "2026-12-02T10:00:00Z", respostaGoogle: null },
-      ]).estado;
-      next = requestDraft(next, "review-a", "nossa", sampleWriter("en")).estado;
-      return approve(next, "review-a").estado;
-    });
-  });
-
-  it("deliver_review_reply marks an approved reply delivered and refuses one without a draft", async () => {
-    const done = await call("deliver_review_reply", { id: "review-a" });
-    assert.equal(done.phase, "delivered");
-    assert.match(String(done.link), /^https:\/\/(wa\.me|api\.whatsapp\.com)/);
-    assert.equal(((await call("get_review", { id: "review-a" })) as Json).phase, "delivered");
-    assert.deepEqual(await failure(call("deliver_review_reply", { id: "review-b" })), [409, "wrong_phase"]);
-    assert.deepEqual(await failure(call("deliver_review_reply", { id: "nope" })), [404, "not_found"]);
+      ]).estado,
+    );
   });
 
   it("mark_reviews_seen clears changed=true, for a list of ids or for all", async () => {
@@ -268,13 +255,6 @@ describe("reviews and the post calendar", () => {
     assert.equal((await call("list_reviews", { changed: true })).total, 1);
     assert.equal((await call("mark_reviews_seen")).marked, 1);
     assert.equal((await call("list_reviews", { changed: true })).total, 0);
-  });
-
-  it("set_post_phone stores the Call button number and list_posts shows it", async () => {
-    const saved = await call("set_post_phone", { phone: "+1 512 555 0100" });
-    assert.match(String(saved.phone), /^\+?1?5125550100$|^15125550100$/);
-    assert.equal((await call("list_posts")).phone, saved.phone);
-    assert.deepEqual(await failure(call("set_post_phone", { phone: "abcd" })), [400, "invalid_params"]);
   });
 
   it("upload_post_photo stores a JPEG and returns its https address, with the app's limits", async () => {
@@ -323,6 +303,15 @@ describe("reports and alerts", () => {
     assert.deepEqual(await failure(call("send_test_alert")), [429, "too_soon"]);
     assert.deepEqual(await failure(call("check_alerts", {}, keys.analyst)), [403, "manager_only"]);
     assert.deepEqual(await failure(call("send_test_alert", {}, keys.legacy)), [403, "manager_only"]);
+  });
+
+  it("list_alerts keeps only the email channel of an alert that also went out by the old WhatsApp channel", async () => {
+    await db.profileAlert.create({ data: { accountId, type: "avaliacao_negativa", severity: "alto", title: "2 stars from Ann", key: "legacy-whatsapp", sentVia: "email,whatsapp" } });
+    await db.profileAlert.create({ data: { accountId, type: "ficha", severity: "alto", title: "Listing edited", key: "legacy-whatsapp-only", sentVia: "whatsapp" } });
+    const { alerts } = (await call("list_alerts")) as { alerts: Array<{ title: string; sentVia: string[] }> };
+    const sentVia = Object.fromEntries(alerts.map((alert) => [alert.title, alert.sentVia]));
+    assert.deepEqual(sentVia["2 stars from Ann"], ["email"]);
+    assert.deepEqual(sentVia["Listing edited"], []);
   });
 });
 

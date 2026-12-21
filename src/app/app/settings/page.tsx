@@ -36,7 +36,7 @@ export default async function Settings() {
     db.user.findMany({ where: { accountId: me.accountId }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, profilePhoto: true } }),
     db.user.findUnique({ where: { id: me.id }, select: { profilePhoto: true } }),
   ]);
-  const groups: GroupId[] = ["email", "whatsapp"];
+  const groups: GroupId[] = ["email"];
   const t = await getTranslations("app.telas.settings");
   const ti = await getTranslations("app.telas.integrations");
   const ta = await getTranslations("app.telas.account");

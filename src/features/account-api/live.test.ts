@@ -28,7 +28,7 @@ function pushSchema() {
 }
 
 process.env.DATABASE_URL = `file:${database}`;
-for (const name of ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "ANTHROPIC_API_KEY", "STRIPE_SECRET_KEY"]) delete process.env[name];
+for (const name of ["MONID_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "ANTHROPIC_API_KEY", "STRIPE_SECRET_KEY"]) delete process.env[name];
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 
 if (existsSync(localDatabase)) {
@@ -315,7 +315,7 @@ describe("a discount on the credits of every read", () => {
       await db.creditBalance.update({ where: { accountId }, data: { balance: 100 } });
       const failed = await researchKeywords(accountId, request);
       assert.equal(failed.tipo, "falha");
-      const rows = await db.creditMovement.findMany({ where: { accountId, reference: { startsWith: "keywords:" } }, orderBy: { createdAt: "asc" } });
+      const rows = await db.creditMovement.findMany({ where: { accountId, reference: { contains: "keywords:" } }, orderBy: { createdAt: "asc" } });
       assert.deepEqual(rows.map((row) => [row.type, row.credits, row.item]), [["gasto", -price, "palavrasLocal"], ["reembolso", price, "palavrasLocal"]]);
       assert.equal((await db.creditBalance.findUnique({ where: { accountId } }))?.balance, 100);
       await researchKeywords(accountId, request);
@@ -326,7 +326,7 @@ describe("a discount on the credits of every read", () => {
         if (value === undefined) delete process.env[name];
         else process.env[name] = value;
       }
-      await db.creditMovement.deleteMany({ where: { accountId, reference: { startsWith: "keywords:" } } });
+      await db.creditMovement.deleteMany({ where: { accountId, reference: { contains: "keywords:" } } });
       await db.creditBalance.update({ where: { accountId }, data: { balance: original } });
     }
   });
@@ -1062,6 +1062,7 @@ describe("MCP answers", () => {
       const parsed = actionByName(name)!.output.safeParse(result.structuredContent);
       assert.ok(parsed.success, name);
       assert.deepEqual(parsed.data, result.structuredContent, name);
+      assert.equal((result.content as Array<{ text: string }>)[0]!.text, JSON.stringify(result.structuredContent), name);
       assert.deepEqual(result.structuredContent, await (await rest("GET", route)).json(), name);
     }
   });

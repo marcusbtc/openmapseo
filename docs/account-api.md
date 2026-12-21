@@ -3,7 +3,7 @@
 Every action of the signed-in app that a key can reach, over two transports that share one list:
 
 - REST: `https://openmapseo.com/api/account/v1`. `GET` actions read their input from the query string, `POST` actions from a JSON body. Path fields such as `{id}` go in the address.
-- MCP: `https://openmapseo.com/api/account/mcp`, JSON-RPC over HTTP `POST` with `Accept: application/json, text/event-stream`. Each action is a tool with the same name, the same input and the same answer. `tools/list` carries an `inputSchema` and an `outputSchema` for each tool, and `tools/call` returns the answer in `structuredContent`. `tools/list` lists only the tools the key's scopes allow, so a key without `write` sees no `write` tool; calling a tool left out answers `403 missing_scope`.
+- MCP: `https://openmapseo.com/api/account/mcp`, JSON-RPC over HTTP `POST` with `Accept: application/json, text/event-stream`. Each action is a tool with the same name, the same input and the same answer. `tools/list` carries an `inputSchema` and an `outputSchema` for each tool, and `tools/call` returns the answer in `structuredContent` and as compact JSON text. To keep `tools/list` short, its `inputSchema` leaves out `minLength`, any `maxLength` under 500 and `additionalProperties: false`; the server still enforces them and answers `400 invalid_params`. `tools/list` lists only the tools the key's scopes allow, so a key without `write` sees no `write` tool; calling a tool left out answers `403 missing_scope`.
 
 Every key and every listed value in an answer is in English. The fields of each answer are in the Returns table of its action.
 
@@ -125,7 +125,7 @@ Every function of the app has an action, except these, which need a person in a 
 - Signing in with Google and signing out. connect_google_business returns the link for the Google Business connection itself.
 - Creating an API key, so a leaked key cannot make more. A key can list keys and revoke one, including itself.
 - Approving or declining an agent that signs in (OAuth consent). list_connected_agents and revoke_connected_agent manage the agents already approved.
-- A person's email address, password and photo. get_my_profile and update_my_profile cover the name, the WhatsApp number and email alerts.
+- A person's email address, password and photo. get_my_profile and update_my_profile cover the name and email alerts.
 - Deleting the account.
 - Switching to another client account. A key reaches one account.
 - Server administrator settings.
@@ -142,7 +142,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-217 actions.
+215 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -327,9 +327,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`cluster_keyword_list`](#cluster_keyword_list) | `run` | POST | `/keyword-lists/{id}/clusters` |
 | [`add_keyword_list_volume`](#add_keyword_list_volume) | `run` | POST | `/keyword-lists/{id}/volume` |
 | [`get_present_link`](#get_present_link) | `read` | GET | `/present-link` |
-| [`deliver_review_reply`](#deliver_review_reply) | `write` | POST | `/reviews/deliver` |
 | [`mark_reviews_seen`](#mark_reviews_seen) | `write` | POST | `/reviews/seen` |
-| [`set_post_phone`](#set_post_phone) | `write` | POST | `/post-calendar/phone` |
 | [`upload_post_photo`](#upload_post_photo) | `write` | POST | `/google-posts/photos` |
 | [`get_report_schedule`](#get_report_schedule) | `read` | GET | `/reports/schedule` |
 | [`save_report_schedule`](#save_report_schedule) | `write` | POST | `/reports/schedule` |
@@ -3974,7 +3972,7 @@ Input:
 | `profile_id` | string | no | Only reviews of this profile, from list_profiles. Implies all_profiles. |
 | `stars` | integer | no | Only reviews with this rating. |
 | `min_stars` | integer | no | Only reviews with at least this rating. With all_profiles. |
-| `phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | no |  |
+| `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | no |  |
 | `unanswered` | boolean \| true \| false | no | true for reviews without a reply on Google. |
 | `replied` | boolean \| true \| false | no | true for reviews with a reply on Google, false for reviews without one. With all_profiles. |
 | `since` | string | no | Only reviews written on or after this day, YYYY-MM-DD. With all_profiles. |
@@ -3996,7 +3994,7 @@ Returns:
 | `reviews[].createdAt` | string |  |
 | `reviews[].replyOnGoogle` | string \| null | The reply that is live on Google, when there is one. |
 | `reviews[].signal` | new \| changed \| seen |  |
-| `reviews[].phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | Where the reply draft is. |
+| `reviews[].phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `reviews[].draft` | string \| null | The reply text. null in phase no_draft. |
 | `reviews[].publishedAt` | string \| null |  |
 | `reviews[].canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
@@ -4037,7 +4035,7 @@ Returns:
 | `createdAt` | string |  |
 | `replyOnGoogle` | string \| null | The reply that is live on Google, when there is one. |
 | `signal` | new \| changed \| seen |  |
-| `phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | Where the reply draft is. |
+| `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
 | `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
@@ -4184,7 +4182,7 @@ Returns:
 | `createdAt` | string |  |
 | `replyOnGoogle` | string \| null | The reply that is live on Google, when there is one. |
 | `signal` | new \| changed \| seen |  |
-| `phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | Where the reply draft is. |
+| `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
 | `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
@@ -4223,7 +4221,7 @@ Returns:
 | `createdAt` | string |  |
 | `replyOnGoogle` | string \| null | The reply that is live on Google, when there is one. |
 | `signal` | new \| changed \| seen |  |
-| `phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | Where the reply draft is. |
+| `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
 | `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
@@ -4558,7 +4556,6 @@ Returns:
 | `posts[].schedule.error` | object \| null |  |
 | `posts[].schedule.error.code` | string |  |
 | `posts[].schedule.error.text` | string \| null | Google's own message, when Google sent one. |
-| `phone` | string | Number the Call button dials. Empty until set_post_phone sets it. |
 | `timeZone` | string \| null | Time zone the calendar schedules in. null until a post is scheduled. |
 
 ```bash
@@ -5408,7 +5405,7 @@ Returns:
 | `alerts[].severity` | critical \| high \| info |  |
 | `alerts[].title` | string |  |
 | `alerts[].detail` | map | What changed. The fields depend on kind: before and after for suspension, recovered and listing; author, rating and text for reviews; keyword, before and now for rank. |
-| `alerts[].sentVia` | string[] | Channels the alert went out on: email, whatsapp. |
+| `alerts[].sentVia` | string[] | Channels the alert went out on: email. |
 | `alerts[].sendError` | string \| null |  |
 | `alerts[].read` | boolean |  |
 | `alerts[].createdAt` | string | ISO 8601 date and time, UTC. |
@@ -5434,8 +5431,6 @@ Returns:
 | --- | --- | --- |
 | `emailEnabled` | boolean |  |
 | `emailTo` | string[] | Empty to email the account's users. |
-| `whatsappEnabled` | boolean |  |
-| `whatsappTo` | string[] |  |
 | `kinds` | object | Which alerts are on. |
 | `kinds.negativeReview` | boolean |  |
 | `kinds.newReview` | boolean |  |
@@ -5463,8 +5458,6 @@ Input:
 | --- | --- | --- | --- |
 | `email_enabled` | boolean | no |  |
 | `email_to` | string[] | no | Leave empty to email the account's users. |
-| `whatsapp_enabled` | boolean | no |  |
-| `whatsapp_to` | string[] | no | Phone numbers with country code. |
 | `negative_review` | boolean | no |  |
 | `new_review` | boolean | no |  |
 | `listing` | boolean | no |  |
@@ -5480,8 +5473,6 @@ Returns:
 | --- | --- | --- |
 | `emailEnabled` | boolean |  |
 | `emailTo` | string[] | Empty to email the account's users. |
-| `whatsappEnabled` | boolean |  |
-| `whatsappTo` | string[] |  |
 | `kinds` | object | Which alerts are on. |
 | `kinds.negativeReview` | boolean |  |
 | `kinds.newReview` | boolean |  |
@@ -7466,31 +7457,6 @@ Returns:
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/present-link"
 ```
 
-### `deliver_review_reply`
-
-Mark an approved reply as delivered: someone copies it and posts it on Google by hand. Returns a WhatsApp link with the reply text for that person. Free. Nothing is sent to Google. Delivering a delivered reply changes nothing.
-
-- Scope: `write`
-- REST: `POST /api/account/v1/reviews/deliver`
-
-Input:
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `id` | string | yes | Review id from list_reviews. |
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | string |  |
-| `phase` | "delivered" |  |
-| `link` | string | WhatsApp link that carries the reply text, to the phone of the person who created this key when it has one. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"id":"ID"}' "https://openmapseo.com/api/account/v1/reviews/deliver"
-```
-
 ### `mark_reviews_seen`
 
 Mark new and changed reviews as seen, so list_reviews with changed=true stops returning them. Send ids to mark only those; omit them for every review. Free.
@@ -7512,29 +7478,6 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/reviews/seen"
-```
-
-### `set_post_phone`
-
-Set the phone number that the Call button of calendar posts dials. Free. Nothing is sent to Google.
-
-- Scope: `write`
-- REST: `POST /api/account/v1/post-calendar/phone`
-
-Input:
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `phone` | string | yes | Phone with country code, for example +1 512 555 0100. |
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `phone` | string | The number as stored, digits with country code. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"phone":"example"}' "https://openmapseo.com/api/account/v1/post-calendar/phone"
 ```
 
 ### `upload_post_photo`
@@ -8296,7 +8239,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `get_my_profile`
 
-The person who created this key, as in My account in the app: name, email, WhatsApp number, whether email alerts are on, and their role. Free.
+The person who created this key, as in My account in the app: name, email, whether email alerts are on, and their role. Free.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/me`
@@ -8311,7 +8254,6 @@ Returns:
 | --- | --- | --- |
 | `name` | string |  |
 | `email` | string |  |
-| `phone` | string \| null | Number for WhatsApp alerts. null when not set. |
 | `emailNotifications` | boolean | true when this person gets alerts and notices by email. |
 | `role` | owner \| manager \| analyst \| viewer |  |
 
@@ -8321,7 +8263,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `update_my_profile`
 
-Change the name, WhatsApp number or email alerts of the person who created this key, as in My account in the app. Send only the fields to change; an empty phone removes the number. Free. The email address and the password stay in the app.
+Change the name or email alerts of the person who created this key, as in My account in the app. Send only the fields to change. Free. The email address and the password stay in the app.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/me`
@@ -8331,7 +8273,6 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `name` | string | no |  |
-| `phone` | string | no | WhatsApp number with the country code, for example +1 512 555 0100. Empty to remove it. |
 | `email_notifications` | boolean \| true \| false | no | true to get alerts and notices by email. |
 
 Returns:
@@ -8340,7 +8281,6 @@ Returns:
 | --- | --- | --- |
 | `name` | string |  |
 | `email` | string |  |
-| `phone` | string \| null | Number for WhatsApp alerts. null when not set. |
 | `emailNotifications` | boolean | true when this person gets alerts and notices by email. |
 | `role` | owner \| manager \| analyst \| viewer |  |
 

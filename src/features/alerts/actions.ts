@@ -26,11 +26,9 @@ export async function saveAlertsAction(_: SettingsResult, f: FormData): Promise<
   try {
     await requirePermission("gerirConta");
     const { accountId } = await writerAccount();
-    const t = await texts();
-    const saved = await saveAccountPreferences(accountId, formPreferences(f));
-    if (!saved.ok) return { ok: false, message: t("digaWhatsapp") };
+    await saveAccountPreferences(accountId, formPreferences(f));
     revalidatePath(ALERTS_ROUTE);
-    return { ok: true, message: t("salvo") };
+    return { ok: true, message: (await texts())("salvo") };
   } catch (e) {
     return await failed(e);
   }

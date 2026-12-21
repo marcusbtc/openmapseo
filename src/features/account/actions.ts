@@ -23,24 +23,18 @@ async function currentUser(t: Translate) {
 
 const profileSchema = (t: Translate) => z.object({
   nome: z.string().trim().min(2, t("informeNome")).max(80, t("nomeLongo")),
-  telefone: z
-    .string()
-    .trim()
-    .max(20)
-    .transform((v) => v.replace(/[^\d+()\s-]/g, ""))
-    .refine((v) => !v || v.replace(/\D/g, "").length >= 10, t("whatsappFormato")),
 });
 
 export async function saveProfile(form: FormData): Promise<AccountResult> {
   const t = await texts();
   const u = await currentUser(t);
   if ("erro" in u) return { ok: false, mensagem: u.erro! };
-  const d = profileSchema(t).safeParse({ nome: form.get("nome") ?? "", telefone: form.get("telefone") ?? "" });
+  const d = profileSchema(t).safeParse({ nome: form.get("nome") ?? "" });
   if (!d.success) {
     const i = d.error.issues[0];
     return { ok: false, mensagem: i?.message ?? t("confiraCampos"), campo: String(i?.path[0] ?? "") };
   }
-  await prisma.user.update({ where: { id: u.id }, data: { name: d.data.nome, phone: d.data.telefone || null } });
+  await prisma.user.update({ where: { id: u.id }, data: { name: d.data.nome } });
   revalidatePath("/app", "layout");
   return { ok: true, mensagem: t("dadosSalvos") };
 }

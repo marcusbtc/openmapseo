@@ -23,7 +23,7 @@ describe("post image", () => {
   });
 
   it("sets, keeps and removes the image through edits", () => {
-    const start: Agenda = { telefone: "", posts: [] };
+    const start: Agenda = { posts: [] };
     const created = apply(start, { tipo: "criar", id: "bread-01", postType: "novidade", titulo: base.titulo, texto: base.texto, dia: base.dia, cta: base.cta });
     assert.ok(created.ok);
     const withImage = apply(created.agenda, { tipo: "editar", id: "bread-01", imageUrl: photo });

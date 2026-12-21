@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import { hangUntilAborted } from "@/platform/test-support";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -47,9 +48,7 @@ function gemini(answers: Answer[]) {
     const body = JSON.parse(String(init?.body)) as { contents: Array<{ parts: Array<{ text: string }> }> };
     prompts.push(body.contents[0].parts[0].text);
     const answer = answers[Math.min(prompts.length - 1, answers.length - 1)];
-    if (answer === "hang") {
-      return new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)));
-    }
+    if (answer === "hang") return hangUntilAborted(init?.signal);
     if (answer === "down") return new Response("{}", { status: 503 });
     return new Response(JSON.stringify(answer === "image" ? imageBody : blockedBody), { status: 200 });
   }) as typeof fetch;

@@ -7,7 +7,6 @@ import pt from "../../../messages/pt-BR.json";
 
 import {
   POST_ERRORS,
-  POST_TEXTS_EN,
   apply,
   agendaDe,
   sampleSchedule,
@@ -15,7 +14,6 @@ import {
   createDraft,
   dayOf,
   gradeDoMes,
-  linkWhatsapp,
   accessibleName,
   postsDoMes,
   fictionalPosts,
@@ -90,51 +88,6 @@ describe("approval", () => {
   });
 });
 
-describe("whatsapp", () => {
-  it("only builds wa.me after approval and does not point to Google", () => {
-    assert.equal(draft.ok, true);
-    if (!draft.ok) return;
-    const early = linkWhatsapp(draft.valor, "45998887766");
-    assert.equal(early.ok, false);
-    const approvedItem = approve(draft.valor, "2026-11-02T15:00:00.000Z");
-    const link = linkWhatsapp(approvedItem, "(45) 99888-7766");
-    assert.equal(link.ok, true);
-    if (!link.ok) return;
-    const url = new URL(link.valor.url);
-    assert.equal(url.hostname, "wa.me");
-    assert.equal(url.pathname, "/5545998887766");
-    const text = url.searchParams.get("text") ?? "";
-    assert.match(text, /Horários de banho e tosa/);
-    assert.match(text, /quarta, 14h e 16h/);
-    assert.match(text, /does not publish to Google/);
-    assert.equal(/googleapis|mybusiness/i.test(link.valor.url), false);
-  });
-
-  it("accepts a number from any country when it comes with the country code", () => {
-    assert.equal(draft.ok, true);
-    if (!draft.ok) return;
-    const approvedItem = approve(draft.valor, "2026-11-02T15:00:00.000Z");
-    const path = (phone: string) => {
-      const link = linkWhatsapp(approvedItem, phone);
-      return link.ok ? new URL(link.valor.url).pathname : null;
-    };
-    assert.equal(path("+595 981 123 456"), "/595981123456");
-    assert.equal(path("00 1 (415) 555-0132"), "/14155550132");
-    assert.equal(path("+14155550132"), "/14155550132");
-    assert.equal(path("5511999990000"), "/5511999990000");
-    assert.equal(path("(11) 99999-0000"), "/5511999990000");
-    assert.equal(path("12345"), null);
-    assert.equal(path("+12"), null);
-  });
-
-  it("rejects a number without an area code", () => {
-    assert.equal(draft.ok, true);
-    if (!draft.ok) return;
-    const link = linkWhatsapp(approve(draft.valor, "2026-11-02T15:00:00.000Z"), "9999");
-    assert.equal(link.ok, false);
-  });
-});
-
 describe("calendar", () => {
   it("shows only the month's posts and the November 2026 grid", () => {
     assert.ok(today);
@@ -163,16 +116,25 @@ describe("calendar", () => {
     const read = agendaDe(agenda);
     assert.ok(read);
     assert.equal(read.posts.length, 3);
-    assert.equal(agendaDe({ telefone: "123", posts: [] }), null);
+    assert.equal(agendaDe({ posts: "x" }), null);
     assert.equal(agendaDe(null), null);
+  });
+
+  it("loads a stored calendar that still has the old WhatsApp number and drops it", () => {
+    assert.ok(today);
+    const stored = JSON.parse(JSON.stringify({ ...sampleSchedule(today), telefone: "+5545998887766", timeZone: "America/Sao_Paulo" }));
+    const read = agendaDe(stored);
+    assert.ok(read);
+    assert.deepEqual(Object.keys(read).sort(), ["posts", "timeZone"]);
+    assert.deepEqual(read.posts, sampleSchedule(today).posts);
   });
 });
 
 describe("apply", () => {
   it("creates, moves the draft to another day and approving twice does not change the time", () => {
     assert.ok(today);
-    const empty = { telefone: "", posts: [] as const };
-    const created = apply({ telefone: "", posts: [] }, {
+    const empty = { posts: [] as const };
+    const created = apply({ posts: [] }, {
       tipo: "criar",
       id: "feira-01",
       postType: "evento",
@@ -198,27 +160,11 @@ describe("apply", () => {
     assert.equal(locked.ok, false);
     assert.equal(empty.posts.length, 0);
     assert.equal(reopen(one.agenda.posts[0]).fase, "rascunho");
-    const withNumber = apply(two.agenda, { tipo: "telefone", telefone: "(45) 98888-0000" });
-    assert.equal(withNumber.ok, true);
-    if (!withNumber.ok) return;
-    assert.equal(withNumber.agenda.telefone, "+5545988880000");
-    assert.equal(apply(withNumber.agenda, { tipo: "telefone", telefone: "12" }).ok, false);
   });
 });
 
 describe("posts in each language", () => {
-  it("builds the WhatsApp text with each language's catalog", () => {
-    for (const [locale, catalogo] of [["en", en], ["pt-BR", pt], ["es", es]] as const) {
-      const c = catalogo.app.calendario;
-      const posts = fictionalPosts(today!);
-      assert.equal(posts.length, 3);
-      const texts = { ...POST_TEXTS_EN, locale, tipo: c.type, cta: c.cta, postGoogle: c.waHeading, botao: c.waButton, rodape: c.waFooter };
-      const approvedItem = posts.find((post) => post.fase === "aprovado");
-      assert.ok(approvedItem);
-      const link = linkWhatsapp(approvedItem, "45998887766", texts);
-      assert.equal(link.ok, true);
-      if (link.ok) assert.match(decodeURIComponent(link.valor.url), new RegExp(c.waFooter.slice(0, 20)));
-    }
+  it("has a message for every post error in each language", () => {
     for (const code of POST_ERRORS) {
       for (const catalogo of [en, pt, es]) assert.equal(typeof catalogo.app.calendario.err[code], "string");
     }

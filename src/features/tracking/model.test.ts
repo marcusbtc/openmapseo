@@ -131,6 +131,23 @@ describe("rodarVencidos", () => {
     assert.equal(r.ok, 1);
     assert.deepEqual(r.failures, [{ id: "a1", codigo: "erro" }]);
   });
+
+  it("runs several items at once without passing the concurrency limit", async () => {
+    const list = Array.from({ length: 9 }, (_, i) => item({ id: `a${i}` }));
+    let running = 0;
+    let peak = 0;
+    const f = fake(list, async () => {
+      running += 1;
+      peak = Math.max(peak, running);
+      await new Promise<void>((resolve) => setTimeout(resolve, 1));
+      running -= 1;
+      return { ok: true };
+    });
+    const r = await runDue(f.deps, 20, 3);
+    assert.deepEqual({ ran: r.ran, ok: r.ok }, { ran: 9, ok: 9 });
+    assert.equal(peak, 3);
+    assert.equal(new Set(f.keys).size, 9);
+  });
 });
 
 describe("mudancaGrade", () => {

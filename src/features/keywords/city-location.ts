@@ -13,7 +13,7 @@ async function countryList(country: string): Promise<readonly unknown[]> {
   if (!credentials) return [];
   const response = await callDataForSeo(
     { endpoint: `keywords_data/google_ads/locations/${country.toLowerCase()}`, body: null, quotedCostMicroUsd: microUsd(0), metodo: "GET" },
-    { fetch, login: credentials.login, password: credentials.senha },
+    { fetch, access: credentials },
   );
   const tasks = (response.body as { tasks?: { result?: unknown }[] } | null)?.tasks;
   const result = Array.isArray(tasks) ? tasks[0]?.result : null;

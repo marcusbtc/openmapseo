@@ -466,7 +466,7 @@
       "card": "Card de avaliação do seu negócio",
       "competitors": "Busca de concorrentes",
       "gap": "Lacuna de palavras, por concorrente",
-      "citations": "Checagem de citações",
+      "citations": "Verificação de citações",
       "keywords": "Palavras-chave, por busca",
       "postDraft": "Rascunho de post com IA",
       "postImage": "Imagem de post com IA",
@@ -480,8 +480,8 @@
       "competitorThemes": "Temas das avaliações de um concorrente",
       "keywordVolume": "Volume de busca e CPC de uma lista ou das sugestões, uma leitura",
       "keywordIdeas": "Ideias de palavras com IA, ou agrupamento de uma lista com IA a cada 100 palavras",
-      "aiClaude": "Visibilidade em IA no Claude, por busca",
-      "aiPerplexity": "Visibilidade em IA no Perplexity, por busca",
+      "aiClaude": "Visão geral de IA, por busca no Claude",
+      "aiPerplexity": "Visão geral de IA, por busca no Perplexity",
       "aiPrompts": "Perguntas que as pessoas fazem à IA, 20 sugestões"
     },
     "docsHub": {
@@ -536,7 +536,7 @@
       "self-host": {
         "title": "Instale no seu servidor",
         "lede": "Rode o Open Map SEO no seu próprio servidor, com Docker e as suas chaves",
-        "body": "Você precisa de um servidor com Docker. O app, o banco e as tarefas agendadas rodam em contêineres.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbra http://localhost:3000 e crie a conta de dono na primeira tela.\n\nPara ler dados reais, copie `.env.example` para `.env`, coloque o seu login da DataForSEO e rode `docker compose up -d` de novo. Cada variável está explicada no `.env.example`.\n\nUma instalação no seu servidor começa com `BILLING=off`. Cada leitura custa 0 créditos, nada é cobrado, e você paga a DataForSEO direto.\n\nPara abrir na internet, coloque atrás de um domínio com HTTPS e defina `APP_URL` com esse endereço. O README do [repositório]({repo}) explica Postgres, backups, Cloudflare Tunnel e atualizações."
+        "body": "Você precisa de um servidor com Docker. O app, o banco e as tarefas agendadas rodam em contêineres.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbra http://localhost:3000 e crie a conta de dono na primeira tela.\n\nPara ler dados reais, crie uma conta na Monid (monid.ai), coloque saldo na carteira e copie a chave de API. Depois copie `.env.example` para `.env`, coloque a chave em `MONID_API_KEY` e rode `docker compose up -d` de novo. A Monid cobra cada chamada de dados dessa carteira pré-paga. Cada variável está explicada no `.env.example`.\n\nUma instalação no seu servidor começa com `BILLING=off`. Cada leitura custa 0 créditos no app, nada é cobrado, e você paga a Monid direto pelas chamadas de dados.\n\nPara abrir na internet, coloque atrás de um domínio com HTTPS e defina `APP_URL` com esse endereço. O README do [repositório]({repo}) explica Postgres, backups, Cloudflare Tunnel e atualizações."
       },
       "looker-studio": {
         "title": "Google Planilhas e Looker Studio",
@@ -633,7 +633,7 @@
       "openBadge": "AGPL-3.0 · Código aberto",
       "openTitle": "Rode no seu servidor ou use o app hospedado",
       "openLede": "O app inteiro é código público sob a GNU AGPL-3.0. Hospede você mesmo com Docker, ou use o app hospedado e pague pelas leituras que iniciar.",
-      "openPoint1": "No seu servidor, você usa as suas próprias chaves dos provedores de dados e paga esses provedores direto.",
+      "openPoint1": "No seu servidor, você usa a sua própria chave da Monid e paga cada chamada de dados da sua carteira.",
       "openPoint2": "Uma instalação com Docker começa com a cobrança desligada. Ela não precisa de conta com a gente e não cobra nada.",
       "openPoint3": "Seus dados ficam em SQLite ou Postgres no seu próprio servidor.",
       "openCode": "Ver o código",
@@ -707,7 +707,7 @@
         "title": "Política de privacidade",
         "lede": "O que guardamos e como você apaga",
         "updated": "Atualizada em {date}",
-        "body": "## Quem cuida dos seus dados\n\nO Open Map SEO em openmapseo.com é operado pela Meridian AI Labs, LLC, sociedade de responsabilidade limitada de Delaware, com endereço em 2810 North Church Street STE 91728, Wilmington, DE 19802, Estados Unidos, controladora dos dados desse serviço. Uma instalação do Open Map SEO em outro endereço é operada por outra pessoa, que é a controladora nela. Para falar sobre privacidade, escreva para {email}.\n\n## O que guardamos\n\n- **Conta:** nome, e-mail, WhatsApp (se você informar), foto de perfil e o ID da conta Google com que você entra. O Open Map SEO não tem senha sua e não guarda os tokens de login do Google.\n- **Negócios que você acompanha:** dados públicos do Perfil da Empresa no Google (nome, categoria, endereço, avaliações, fotos) e as leituras que você pede, como grade de posição, saúde do perfil e concorrentes.\n- **Conexões:** o token do Google quando você conecta seu Perfil da Empresa. Fica cifrado no banco.\n- **Créditos e pagamentos:** saldo e histórico de créditos. O cartão fica no Stripe; nós não vemos o número.\n- **Registros técnicos:** erros do servidor e tarefas agendadas que falharam, com a rota, a mensagem e o ID da conta, sem cookies nem conteúdo do formulário.\n\n## Para que usamos\n\nPara fazer o produto funcionar: entrar na conta, rodar as leituras, mostrar relatórios e cobrar os créditos. A base legal é a execução do contrato com você (LGPD, art. 7º, V). Não vendemos dados e não usamos para anúncio.\n\n## Com quem compartilhamos\n\nSó com os serviços que fazem o produto funcionar. Cada um recebe só o necessário para o pedido.\n\n- **Google:** entrar com o Google, e o seu Perfil da Empresa quando você conectar.\n- **Google (Gemini):** imagens de post com IA. Recebe a descrição da imagem, que o app preenche a partir do título e do texto do post e do nome, da categoria e da cidade do negócio, e que você pode editar antes de gerar.\n- **Stripe:** pagamentos dos planos mensais e do pague pelo uso.\n- **Anthropic:** rascunhos com IA e temas das avaliações. Num rascunho de resposta, a avaliação (nome do autor, nota e texto) e o nome do negócio. Num rascunho de post, o tema que você indica e o nome, a categoria, a cidade e os serviços do negócio. Nos temas das avaliações, a nota e o texto das avaliações analisadas, que podem ser avaliações públicas de concorrentes que você escolher.\n- **Serviços de dados de mapa e de busca:** as buscas por trás de rankings, perfis, avaliações e concorrentes.\n- **Um serviço de e-mail:** e-mails da conta, como confirmações, recibos e alertas.\n- **Um serviço de mensagens de WhatsApp:** alertas, se você informar um número de WhatsApp.\n- **Webhooks, Slack e Discord:** se você adicionar um destino, os eventos de alerta que você escolher vão para esse endereço, com os detalhes do alerta e um link.\n- **Cloudflare:** rede e segurança. Todo acesso a openmapseo.com passa por ela.\n- **Hostinger:** hospedagem do servidor e do banco de dados. Os seus dados ficam guardados nos servidores dela.\n- **OpenStreetMap (Nominatim):** busca de endereços. O endereço de um negócio é enviado para posicioná-lo no mapa, e o seu navegador carrega as imagens do mapa do OpenStreetMap.\n\n## Transferência internacional\n\nA Meridian AI Labs, LLC fica nos Estados Unidos, e os serviços acima podem tratar os seus dados nos Estados Unidos e em outros países. Enviamos os dados a eles para executar o contrato com você, e cada um recebe só o necessário para o pedido.\n\n## Cookies\n\nUsamos um cookie de sessão para manter você conectado e um cookie com o idioma escolhido. Se você escolhe um plano antes de criar a conta, um cookie guarda essa escolha por um dia. Não usamos cookies de rastreamento nem de anúncios.\n\n## Quanto tempo guardamos\n\nEnquanto a conta existir. Ao excluir a conta, apagamos os dados dela na hora. Cópias de backup somem quando o backup gira (até 14 dias, salvo configuração diferente). O Stripe guarda os registros de pagamento pelo prazo que a lei exige.\n\n## Seus direitos\n\nVocê pode ver e corrigir seus dados em **Minha conta**, desconectar o Google em **Conexões** e excluir a conta inteira em **Minha conta → Excluir conta**. Para pedir uma cópia dos dados ou tirar dúvidas, escreva para {email}. Você também pode reclamar à ANPD.\n\n## Mudanças\n\nQuando esta política mudar, a data no topo muda junto. Mudanças grandes são avisadas por e-mail."
+        "body": "## Quem cuida dos seus dados\n\nO Open Map SEO em openmapseo.com é operado pela Meridian AI Labs, LLC, sociedade de responsabilidade limitada de Delaware, com endereço em 2810 North Church Street STE 91728, Wilmington, DE 19802, Estados Unidos, controladora dos dados desse serviço. Uma instalação do Open Map SEO em outro endereço é operada por outra pessoa, que é a controladora nela. Para falar sobre privacidade, escreva para {email}.\n\n## O que guardamos\n\n- **Conta:** nome, e-mail, telefone (se você informou um no passado), foto de perfil e o ID da conta Google com que você entra. O Open Map SEO não tem senha sua e não guarda os tokens de login do Google.\n- **Negócios que você acompanha:** dados públicos do Perfil da Empresa no Google (nome, categoria, endereço, avaliações, fotos) e as leituras que você pede, como grade de posição, saúde do perfil e concorrentes.\n- **Conexões:** o token do Google quando você conecta seu Perfil da Empresa. Fica cifrado no banco.\n- **Créditos e pagamentos:** saldo e histórico de créditos. O cartão fica no Stripe; nós não vemos o número.\n- **Registros técnicos:** erros do servidor e tarefas agendadas que falharam, com a rota, a mensagem e o ID da conta, sem cookies nem conteúdo do formulário.\n\n## Para que usamos\n\nPara fazer o produto funcionar: entrar na conta, rodar as leituras, mostrar relatórios e cobrar os créditos. A base legal é a execução do contrato com você (LGPD, art. 7º, V). Não vendemos dados e não usamos para anúncio.\n\n## Com quem compartilhamos\n\nSó com os serviços que fazem o produto funcionar. Cada um recebe só o necessário para o pedido.\n\n- **Google:** entrar com o Google, e o seu Perfil da Empresa quando você conectar.\n- **Google (Gemini):** imagens de post com IA. Recebe a descrição da imagem, que o app preenche a partir do título e do texto do post e do nome, da categoria e da cidade do negócio, e que você pode editar antes de gerar.\n- **Stripe:** pagamentos dos planos mensais e do pague pelo uso.\n- **Anthropic:** rascunhos com IA e temas das avaliações. Num rascunho de resposta, a avaliação (nome do autor, nota e texto) e o nome do negócio. Num rascunho de post, o tema que você indica e o nome, a categoria, a cidade e os serviços do negócio. Nos temas das avaliações, a nota e o texto das avaliações analisadas, que podem ser avaliações públicas de concorrentes que você escolher.\n- **Serviços de dados de mapa e de busca:** as buscas por trás de rankings, perfis, avaliações e concorrentes.\n- **Um serviço de e-mail:** e-mails da conta, como confirmações, recibos e alertas.\n- **Webhooks, Slack e Discord:** se você adicionar um destino, os eventos de alerta que você escolher vão para esse endereço, com os detalhes do alerta e um link.\n- **Cloudflare:** rede e segurança. Todo acesso a openmapseo.com passa por ela.\n- **Hostinger:** hospedagem do servidor e do banco de dados. Os seus dados ficam guardados nos servidores dela.\n- **OpenStreetMap (Nominatim):** busca de endereços. O endereço de um negócio é enviado para posicioná-lo no mapa, e o seu navegador carrega as imagens do mapa do OpenStreetMap.\n\n## Transferência internacional\n\nA Meridian AI Labs, LLC fica nos Estados Unidos, e os serviços acima podem tratar os seus dados nos Estados Unidos e em outros países. Enviamos os dados a eles para executar o contrato com você, e cada um recebe só o necessário para o pedido.\n\n## Cookies\n\nUsamos um cookie de sessão para manter você conectado e um cookie com o idioma escolhido. Se você escolhe um plano antes de criar a conta, um cookie guarda essa escolha por um dia. Não usamos cookies de rastreamento nem de anúncios.\n\n## Quanto tempo guardamos\n\nEnquanto a conta existir. Ao excluir a conta, apagamos os dados dela na hora. Cópias de backup somem quando o backup gira (até 14 dias, salvo configuração diferente). O Stripe guarda os registros de pagamento pelo prazo que a lei exige.\n\n## Seus direitos\n\nVocê pode ver e corrigir seus dados em **Minha conta**, desconectar o Google em **Conexões** e excluir a conta inteira em **Minha conta → Excluir conta**. Para pedir uma cópia dos dados ou tirar dúvidas, escreva para {email}. Você também pode reclamar à ANPD.\n\n## Mudanças\n\nQuando esta política mudar, a data no topo muda junto. Mudanças grandes são avisadas por e-mail."
       },
       "terms": {
         "title": "Termos de uso",
@@ -1029,7 +1029,7 @@
       "actRead": "Fazer uma leitura de saúde",
       "actCredits": "Adicionar créditos",
       "actConnect": "Conectar com o Google",
-      "seeGrid": "Ver a grade",
+      "seeGrid": "Ver a grade de posição",
       "healthTitle": "Saúde do perfil",
       "healthOutOf": "de 0 a 100",
       "healthAvg": "média de {n} perfis",
@@ -1474,7 +1474,7 @@
       "noProfileText": "A busca usa a categoria e a cidade do seu perfil do Google. Adicione o perfil para buscar.",
       "noProfileAction": "Adicionar o perfil",
       "missingText": "A busca procura a categoria principal do perfil na cidade dele. Complete o perfil para buscar.",
-      "missingAction": "Abrir o perfil",
+      "missingAction": "Abrir Perfil da empresa",
       "search": "Buscar concorrentes",
       "refresh": "Buscar de novo",
       "searching": "Buscando no Maps…",
@@ -1530,8 +1530,8 @@
       "you": "Você",
       "ofTotal": "{n} de {total}",
       "readText": "A posição é a ordem do Maps numa busca pela cidade inteira. Perto do seu endereço ela costuma ser melhor, longe dele pior. Para ver bairro a bairro, use a grade.",
-      "gridLink": "Abrir a grade",
-      "gapTitle": "Palavras que eles têm e você não",
+      "gridLink": "Abrir a grade de posição",
+      "gapTitle": "Lacuna de palavras",
       "gapLede": "Buscas do Google em que o site de um concorrente aparece e {you} não. Mostra as 100 de maior volume no país.",
       "gapLedeNoSite": "Buscas do Google em que o site de um concorrente aparece e o seu não",
       "gapPick": "Concorrente",
@@ -1628,7 +1628,7 @@
       "proposals": "Propostas",
       "keywordLists": "Listas de palavras",
       "aiGrid": "Grade de IA",
-      "aiPrompts": "Perguntas para IA",
+      "aiPrompts": "Perguntas que as pessoas fazem à IA",
       "citationBuilding": "Cadastro em diretórios"
     },
     "telas": {
@@ -1704,23 +1704,6 @@
               "hint": "Domínio verificado no Resend. Para testar: <address>onboarding@resend.dev</address>"
             }
           }
-        },
-        "whatsapp": {
-          "name": "WhatsApp",
-          "summary": "Envia os alertas do perfil (avaliação negativa, ficha alterada, queda de posição, suspensão) por um número de WhatsApp ligado à sua Evolution API.",
-          "fields": {
-            "url": {
-              "label": "Endereço da Evolution API"
-            },
-            "instance": {
-              "label": "Nome da instância",
-              "hint": "A instância onde o WhatsApp que envia está conectado (QR code lido)"
-            },
-            "apiKey": {
-              "label": "Chave de API",
-              "hint": "A apikey da instância ou a AUTHENTICATION_API_KEY global"
-            }
-          }
         }
       },
       "accountForms": {
@@ -1733,7 +1716,6 @@
         "removing": "Removendo…",
         "remove": "Remover",
         "yourData": "Seus dados",
-        "whatsapp": "WhatsApp",
         "saveData": "Salvar dados",
         "emailNotices": "Avisos por e-mail",
         "emailNoticesBody": "Receber os alertas do perfil quando os alertas não tiverem outro endereço",
@@ -2448,7 +2430,7 @@
     },
     "reviews": {
       "title": "Avaliações",
-      "lede": "Faça o rascunho da resposta, aprove e publique no Google ou envie pelo WhatsApp",
+      "lede": "Faça o rascunho da resposta, aprove e publique no Google",
       "noAccount": "Crie uma conta para guardar avaliações",
       "fetchGoogle": "Buscar avaliações",
       "fetching": "Buscando avaliações…",
@@ -2478,27 +2460,21 @@
       "draftReply": "Rascunho da resposta",
       "approvedReply": "Resposta aprovada",
       "publishedReply": "Resposta publicada no Google",
-      "sentReply": "Texto enviado ao WhatsApp",
       "googleReply": "Resposta que já está no Google",
       "draftButton": "{credits, plural, one {Rascunho · # crédito} other {Rascunho · # créditos}}",
       "approve": "Aprovar",
       "decline": "Recusar",
       "publishGoogle": "Publicar no Google",
-      "openWhatsapp": "Abrir no WhatsApp",
-      "openWhatsappAgain": "Abrir no WhatsApp de novo",
-      "newTab": "Abre em uma nova aba",
       "stageShort": {
         "sem_rascunho": "Sem rascunho",
         "aguardando": "Aguardando",
         "aprovada": "Aprovada",
-        "entregue": "No WhatsApp",
         "publicada": "No Google"
       },
       "stageLong": {
         "sem_rascunho": "Sem rascunho",
         "aguardando": "Aguardando aprovação",
         "aprovada": "Aprovada",
-        "entregue": "Texto pronto no WhatsApp",
         "publicada": "Publicada no Google"
       },
       "errors": {
@@ -2931,7 +2907,7 @@
         "posts": {
           "title": "Publique sobre seu serviço principal",
           "text": "Um post recente com o nome do serviço",
-          "action": "Abrir Publicações"
+          "action": "Abrir Posts"
         }
       },
       "readTitle": "Como ler",
@@ -3500,8 +3476,8 @@
     },
     "alerts": {
       "title": "Alertas do perfil",
-      "lede": "Um e-mail ou WhatsApp quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
-      "ledeNoEmail": "Os alertas aparecem aqui quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil, e vão por WhatsApp quando ele está configurado",
+      "lede": "Um e-mail quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
+      "ledeNoEmail": "Os alertas aparecem aqui quando um perfil leva avaliação negativa, a ficha muda, a posição cai ou a Google suspende o perfil",
       "ledeNoAccount": "Entre com uma conta para receber alertas do seu perfil",
       "noGoogle": "Conecte o Perfil da Empresa no Google para os alertas começarem",
       "googleExpired": "A conexão com o Google parou de funcionar. Renove para os alertas seguirem.",
@@ -3516,8 +3492,6 @@
       "emailTo": "E-mails",
       "emailToHint": "Separe por vírgula. Vazio envia para quem da conta recebe avisos por e-mail.",
       "emailOff": "O e-mail ainda não está configurado neste servidor",
-      "whatsappTo": "Números de WhatsApp",
-      "whatsappToHint": "Só números, com código do país e DDD. O WhatsApp é ligado em Ajustes → Sistema.",
       "types": "Alertas",
       "type": {
         "negativeReview": "Avaliação negativa",
@@ -3554,8 +3528,7 @@
       "marking": "Salvando…",
       "statCritical": "{count, plural, one {# crítico} other {# críticos}}",
       "channel": {
-        "email": "E-mail",
-        "whatsapp": "WhatsApp"
+        "email": "E-mail"
       },
       "kind": {
         "avaliacao_negativa": "Avaliação negativa",
@@ -3762,7 +3735,7 @@
     "calendario": {
       "title": "Posts",
       "titleCalendar": "Calendário",
-      "subCalendar": "Escreva o rascunho, aprove e agende para o Google ou envie o texto para o WhatsApp.",
+      "subCalendar": "Escreva o rascunho, aprove e agende para o Google.",
       "back": "Voltar ao calendário",
       "newPost": "Novo post",
       "analyze": "Analisar posts",
@@ -3784,10 +3757,7 @@
       "fieldDay": "Dia",
       "fieldButton": "Botão",
       "fieldLink": "Link do botão",
-      "fieldPhone": "Número de WhatsApp que recebe o texto",
       "approve": "Aprovar",
-      "sendWhatsapp": "Enviar no WhatsApp",
-      "newTab": "Abre em uma nova aba",
       "reopen": "Reabrir rascunho",
       "saveDraft": "Salvar rascunho",
       "createDraft": "Criar rascunho",
@@ -3811,9 +3781,6 @@
       },
       "a11yApproved": "aprovado",
       "a11yDraft": "rascunho",
-      "waHeading": "Post no Google",
-      "waButton": "Botão",
-      "waFooter": "Cole isto num post do Google.",
       "err": {
         "id": "Este post não é válido. Recarregue a página e tente de novo.",
         "tipo": "Escolha novidade, oferta ou evento",
@@ -3822,7 +3789,6 @@
         "dia": "Escolha um dia válido",
         "cta": "O botão precisa de um link https, ou deixe sem botão",
         "aprovarAntes": "Aprove o rascunho antes de enviar",
-        "telefone": "O WhatsApp precisa do número completo, com código do país e DDD",
         "idRepetido": "Esse post já existe. Recarregue a página.",
         "fora": "Esse post não está no calendário",
         "hora": "Não deu para salvar a aprovação. Recarregue a página e tente de novo.",
@@ -4813,7 +4779,7 @@
       "title": "Webhooks e alertas no chat",
       "lede": "Mande os alertas da conta para os seus sistemas como JSON assinado, ou para um canal do Slack ou do Discord. Até {max} destinos.",
       "ledeNoAccount": "Crie uma conta para mandar alertas para webhooks, Slack ou Discord.",
-      "back": "Voltar aos alertas",
+      "back": "Voltar para Alertas do perfil",
       "addTitle": "Adicionar um destino",
       "kind": "Destino",
       "kinds": {
@@ -5005,7 +4971,7 @@
         "preAnalysisQuick": "Pré-análise rápida",
         "preAnalysisFull": "Pré-análise completa",
         "competitors": "Concorrentes",
-        "keywordGap": "Lacuna de palavras-chave",
+        "keywordGap": "Lacuna de palavras",
         "reviewsAnalysisPer100": "Análise de avaliações",
         "postsAnalysis": "Análise de posts",
         "leadSearch": "Busca de leads",
@@ -5014,11 +4980,11 @@
         "trendStandard": "Tendência de palavra-chave",
         "trendLive": "Tendência de palavra-chave, ao vivo",
         "hotelReviewsAnalysis": "Análise de avaliações de hotel",
-        "aiOverviewCheck": "Checagem da Visão geral de IA",
-        "citations": "Checagem de citações",
-        "domainOverview": "Visão do domínio",
-        "domainBacklinks": "Backlinks do domínio",
-        "rankingKeyword": "Posição orgânica",
+        "aiOverviewCheck": "Verificação da Visão geral de IA",
+        "citations": "Verificação de citações",
+        "domainOverview": "Domínio e backlinks, visão geral",
+        "domainBacklinks": "Domínio e backlinks, lista de backlinks",
+        "rankingKeyword": "Posição no Google",
         "reviewsAnalysis": "Análise de avaliações",
         "monthlyPlan": "Plano mensal",
         "payAsYouGo": "Pague pelo uso",
@@ -5031,8 +4997,8 @@
         "businessSearch": "Busca de negócio",
         "postImage": "Imagem de post com IA",
         "competitorReviewThemes": "Temas das avaliações de concorrentes",
-        "aiAnswerClaude": "Verificação de IA no Claude",
-        "aiAnswerPerplexity": "Verificação de IA no Perplexity"
+        "aiAnswerClaude": "Verificação da Visão geral de IA no Claude",
+        "aiAnswerPerplexity": "Verificação da Visão geral de IA no Perplexity"
       }
     },
     "descriptionWriter": {
@@ -5100,22 +5066,22 @@
         "key": "Recarregue a página e tente de novo."
       },
       "screens": {
-        "profile": "Abrir perfil",
+        "profile": "Abrir perfil da empresa",
         "categories": "Abrir categorias",
         "services": "Abrir serviços",
         "products": "Abrir produtos",
         "posts": "Abrir posts",
         "reviews": "Abrir avaliações",
-        "reviewCard": "Abrir cartão de avaliação",
-        "grid": "Abrir grade",
+        "reviewCard": "Abrir card de avaliação",
+        "grid": "Abrir grade de posição",
         "campaigns": "Abrir campanhas",
         "competitors": "Abrir concorrentes",
         "citations": "Abrir citações",
         "siteAudit": "Abrir auditoria do site",
-        "health": "Abrir saúde",
-        "insights": "Abrir desempenho",
+        "health": "Abrir saúde do perfil",
+        "insights": "Abrir desempenho do perfil",
         "keywords": "Abrir palavras-chave",
-        "protection": "Abrir proteção"
+        "protection": "Abrir proteção do perfil"
       },
       "otherLanguage": "A lista salva foi montada em outro idioma. Monte de novo neste idioma."
     },
@@ -5566,7 +5532,7 @@
       },
       "noProfileTitle": "Nenhum negócio ainda",
       "noProfileText": "Adicione o perfil do negócio primeiro.",
-      "openProfile": "Abrir o perfil",
+      "openProfile": "Abrir Perfil da empresa",
       "colDirectory": "Diretório",
       "colStatus": "Situação",
       "colListing": "Cadastro",
@@ -5607,7 +5573,7 @@
   "acesso": {
     "back": "Voltar para a página inicial",
     "loginTitle": "Entrar",
-    "loginSub": "Use a sua conta Google",
+    "loginSub": "Use o seu e-mail ou a sua conta Google",
     "setupTitle": "Criar a conta",
     "setupSub": "Continue com o Google para criar a conta do dono. O seu nome e o seu e-mail vêm do Google. Os passos seguintes podem ser pulados.",
     "dbLocal": "O banco é um arquivo local",
@@ -5645,7 +5611,33 @@
     "signupPaywall": "Criar a conta é grátis. O uso começa com um plano mensal ou um pagamento, a partir de {price}.",
     "signupChosenPlan": "Seu plano: {credits, number} créditos por {price} por mês, já com a taxa de processamento. Você paga depois de criar a conta.",
     "signupChosenPayg": "Sua escolha: pague pelo uso, a partir de {price} com a taxa de processamento. Você paga depois de criar a conta.",
-    "signupGoogleTerms": "Ao continuar com o Google, você aceita os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>.",
+    "loginTerms": "Ao continuar, você aceita os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "voce@empresa.com",
+    "emailContinue": "Continuar com e-mail",
+    "emailSending": "Enviando…",
+    "or": "ou",
+    "emailSent": "Confira a sua caixa de entrada. Se {email} tiver uma conta, um link de acesso está a caminho. Ele funciona uma vez, em até 10 minutos.",
+    "emailSentOpen": "Confira a sua caixa de entrada. Enviamos um link para {email}. Abra o link para confirmar o e-mail e continuar. Ele funciona uma vez, em até 10 minutos.",
+    "emailInvalid": "Digite um e-mail válido.",
+    "emailBusy": "Muitas tentativas. Espere um pouco e tente de novo, ou continue com o Google.",
+    "emailFailed": "Não conseguimos enviar o link. Tente de novo em instantes ou continue com o Google.",
+    "emailAgain": "Usar outro e-mail",
+    "emailLinkError": {
+      "expired": "Este link de acesso expirou ou já foi usado. Peça um novo.",
+      "failed": "Não conseguimos entrar com este link. Peça um novo."
+    },
+    "emailMailSubject": "Seu link de acesso ao Open Map SEO",
+    "emailMailBody": "Use este link para entrar no Open Map SEO. Ele funciona uma vez e expira em 10 minutos.",
+    "emailMailFoot": "Se você não pediu este link, pode ignorar este e-mail.",
+    "emailNewSubject": "Confirme seu e-mail para criar a conta no Open Map SEO",
+    "emailNewBody": "Use este link para confirmar seu e-mail e criar a sua conta no Open Map SEO. Ele funciona uma vez e expira em 10 minutos.",
+    "emailNewFoot": "Se você não pediu isto, ignore este e-mail. Nenhuma conta é criada sem a sua confirmação.",
+    "linkTitle": "Confirme seu e-mail",
+    "linkSub": "Toque no botão para confirmar que este e-mail é seu e continuar neste dispositivo.",
+    "linkSubmit": "Confirmar e continuar",
+    "linkMissingTitle": "Este link não funciona",
+    "linkBack": "Voltar para o login",
     "googleMissing": "O login com Google ainda não está configurado neste servidor. Quem cuida dele precisa definir GOOGLE_OAUTH_CLIENT_ID e GOOGLE_OAUTH_CLIENT_SECRET."
   },
   "mcpAuth": {
@@ -5915,8 +5907,6 @@
     "position": "{n}º",
     "rankDrop": "{name} caiu em \"{keyword}\": de {before} para {after}",
     "empty": "vazio",
-    "whatsappTitle": "{system}: proteção do perfil",
-    "more": "{n, plural, one {E mais # aviso no app.} other {E mais # avisos no app.}}",
     "subjectMany": "{n} avisos sobre o seu perfil: {title}",
     "openApp": "Abrir no app",
     "emailIntro": "Vimos isto no seu Perfil da Empresa no Google:",
@@ -6012,7 +6002,6 @@
       "informeNome": "Informe seu nome.",
       "nomeLongo": "Nome muito longo.",
       "emailInvalido": "E-mail inválido.",
-      "whatsappFormato": "WhatsApp com DDD, só números.",
       "confiraCampos": "Confira os campos.",
       "dadosSalvos": "Dados salvos.",
       "preferenciasSalvas": "Preferências salvas.",
@@ -6029,7 +6018,6 @@
     },
     "alertas": {
       "falhou": "Não deu agora. Tente de novo.",
-      "digaWhatsapp": "Diga ao menos um WhatsApp, com código do país e DDD (ex.: 5511999998888).",
       "salvo": "Salvo.",
       "acabouConferir": "Acabou de conferir. Espere 2 minutos e tente de novo.",
       "semEmpresa": "Nenhuma empresa do Google em uso. Conecte o Perfil da Empresa no Google em Conexões e escolha as empresas.",
@@ -6039,7 +6027,7 @@
       "enviadoPor": "Enviado por {channels}.",
       "atencao": "Atenção: {error}",
       "acabouTestar": "Acabou de mandar um teste. Espere 2 minutos e tente de novo.",
-      "semCanal": "Nenhum canal ligado. Ligue o e-mail ou o WhatsApp e salve.",
+      "semCanal": "Nenhum canal ligado. Ligue o e-mail e salve.",
       "testeEnviado": "Teste enviado por {channels}.",
       "pronto": "Pronto."
     },
@@ -6084,18 +6072,9 @@
       "bom": "Olá, {name}. Obrigado pela avaliação."
     },
     "integracoes": {
-      "whatsappIncompleto": "Salvo, mas falta o endereço (com https://), a instância ou a API key.",
       "salvo": "Salvo.",
       "desconhecida": "Conexão desconhecida.",
-      "preencha": "Preencha: {field}.",
-      "semTeste": "Não deu para testar.",
-      "whatsapp": {
-        "semResposta": "Salvo, mas a Evolution API não respondeu nesse endereço.",
-        "chaveErrada": "A Evolution API está no ar, mas a API key não confere.",
-        "semInstancia": "A Evolution API não achou essa instância. Confira o nome.",
-        "conectado": "WhatsApp conectado. Os alertas do perfil já podem sair por ele.",
-        "desconectado": "Salvo, mas o WhatsApp da instância não está conectado (estado: {state}). Leia o QR code na Evolution API."
-      }
+      "preencha": "Preencha: {field}."
     },
     "receipt": {
       "subject": "Recibo: {credits} créditos adicionados",

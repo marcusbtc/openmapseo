@@ -144,7 +144,7 @@ function storeDeps(accountId: string): SearchDeps {
     async chamar(endpoint, body) {
       const cred = dataForSeoCredentials();
       if (!cred) return { ok: false, corpo: null };
-      const r = await callDataForSeo({ endpoint, body, quotedCostMicroUsd: microUsd(0) }, { fetch, login: cred.login, password: cred.senha });
+      const r = await callDataForSeo({ endpoint, body, quotedCostMicroUsd: microUsd(0) }, { fetch, access: cred });
       await db.providerCall.create({
         data: {
           accountId,

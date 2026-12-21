@@ -2,15 +2,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { EmailSection } from "@/features/access/email-section";
+import { EMAIL_ERROR_SOURCE, emailLinkError } from "@/features/access/email-sign-in";
 import { GoogleSignIn } from "@/features/access/google-button";
 import { AccessScreen } from "@/features/access/screen";
 import { signupOpen } from "@/features/access/signup";
+import { TermsLine } from "@/features/access/terms-line";
 import { localizedPath } from "@/features/site/locale-route";
 import { pageOpenGraph } from "@/features/site/public";
 import { isInstalled } from "@/platform/config";
 import { parseLocale } from "@/platform/i18n/locale";
 import { sessionUser } from "@/platform/auth/session";
 
+import "@/ui/styles/oml.css";
 import "@/features/access/access.css";
 
 export const dynamic = "force-dynamic";
@@ -21,15 +25,17 @@ export async function generateMetadata() {
   return { ...page, openGraph: pageOpenGraph("/login", await getLocale(), page) };
 }
 
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string | string[]; via?: string | string[] }> }) {
   const t = await getTranslations("acesso");
   if (!(await isInstalled())) redirect("/setup");
   if (await sessionUser()) redirect("/app");
   const locale = parseLocale(await getLocale());
+  const query = await searchParams;
+  const fromEmail = query.via === EMAIL_ERROR_SOURCE;
+  const linkProblem = fromEmail ? emailLinkError(query.error) : null;
   return (
     <AccessScreen
       titulo={t("loginTitle")}
-      sub={t("loginSub")}
       rodape={
         signupOpen() ? (
           <p className="ac-footer">
@@ -47,8 +53,15 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           </p>
         )
       }
+      legal={<TermsLine locale={locale} />}
     >
-      <GoogleSignIn intent={{ kind: "login" }} error={(await searchParams).error} />
+      {linkProblem ? (
+        <div role="alert" className="ac-notice ac-notice--error">
+          <p className="ac-notice-text">{t(`emailLinkError.${linkProblem}`)}</p>
+        </div>
+      ) : null}
+      <EmailSection locale={locale} />
+      <GoogleSignIn intent={{ kind: "login" }} error={fromEmail ? undefined : query.error} />
     </AccessScreen>
   );
 }

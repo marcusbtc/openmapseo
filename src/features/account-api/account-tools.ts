@@ -34,20 +34,19 @@ async function person(context: AccountContext): Promise<KeyOwner> {
 const myProfile = z.object({
   name: z.string(),
   email: z.string(),
-  phone: z.string().nullable().describe("Number for WhatsApp alerts. null when not set."),
   emailNotifications: z.boolean().describe("true when this person gets alerts and notices by email."),
   role: z.enum(["owner", "manager", "analyst", "viewer"]),
 });
 
 async function profileOf(context: AccountContext) {
   const owner = await person(context);
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: owner.userId }, select: { name: true, email: true, phone: true, emailNotifications: true } });
-  return { name: user.name, email: user.email, phone: user.phone?.trim() || null, emailNotifications: user.emailNotifications, role: ROLE_NAMES[owner.role] };
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: owner.userId }, select: { name: true, email: true, emailNotifications: true } });
+  return { name: user.name, email: user.email, emailNotifications: user.emailNotifications, role: ROLE_NAMES[owner.role] };
 }
 
 const getMyProfile = defineAction({
   name: "get_my_profile",
-  description: "The person who created this key, as in My account in the app: name, email, WhatsApp number, whether email alerts are on, and their role. Free.",
+  description: "The person who created this key, as in My account in the app: name, email, whether email alerts are on, and their role. Free.",
   scope: "read",
   method: "GET",
   path: "/me",
@@ -58,34 +57,23 @@ const getMyProfile = defineAction({
   },
 });
 
-const PHONE_DIGITS_MIN = 10;
-
 const updateMyProfile = defineAction({
   name: "update_my_profile",
-  description: "Change the name, WhatsApp number or email alerts of the person who created this key, as in My account in the app. Send only the fields to change; an empty phone removes the number. Free. The email address and the password stay in the app.",
+  description: "Change the name or email alerts of the person who created this key, as in My account in the app. Send only the fields to change. Free. The email address and the password stay in the app.",
   scope: "write",
   method: "POST",
   path: "/me",
   input: z.object({
     name: z.string().trim().min(2).max(80).optional(),
-    phone: z
-      .string()
-      .trim()
-      .max(20)
-      .transform((value) => value.replace(/[^\d+()\s-]/g, ""))
-      .refine((value) => !value || value.replace(/\D/g, "").length >= PHONE_DIGITS_MIN, `phone needs at least ${PHONE_DIGITS_MIN} digits, with the country code.`)
-      .optional()
-      .describe("WhatsApp number with the country code, for example +1 512 555 0100. Empty to remove it."),
     email_notifications: flag.describe("true to get alerts and notices by email."),
   }),
   output: myProfile,
   async run(context, args) {
     const owner = await person(context);
-    const data: { name?: string; phone?: string | null; emailNotifications?: boolean } = {};
+    const data: { name?: string; emailNotifications?: boolean } = {};
     if (typeof args.name === "string") data.name = args.name;
-    if (typeof args.phone === "string") data.phone = args.phone || null;
     if (args.email_notifications !== undefined) data.emailNotifications = args.email_notifications === true || args.email_notifications === "true";
-    if (!Object.keys(data).length) throw new AccountApiError(400, "invalid_params", "Send at least one of name, phone, email_notifications.");
+    if (!Object.keys(data).length) throw new AccountApiError(400, "invalid_params", "Send at least one of name, email_notifications.");
     await prisma.user.update({ where: { id: owner.userId }, data });
     return profileOf(context);
   },

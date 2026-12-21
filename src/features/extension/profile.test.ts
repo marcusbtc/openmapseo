@@ -28,8 +28,7 @@ describe("extension profile", () => {
     assert.equal(JSON.stringify(call).includes("<"), false);
     let url = "";
     const listing = await queryProfile(read.request, {
-      login: "login",
-      password: "password",
+      access: { via: "dataforseo", login: "login", password: "password" },
       fetch: async (input) => {
         url = String(input);
         return new Response(JSON.stringify(BODY), { status: 200 });
@@ -44,7 +43,7 @@ describe("extension profile", () => {
   });
 
   it("without the provider key returns only what the page identified", async () => {
-    const listing = await queryProfile(REQUEST, { login: "", password: "", fetch });
+    const listing = await queryProfile(REQUEST, { access: null, fetch });
     assert.equal(listing.name, null);
     assert.equal(listing.claimed, null);
     assert.equal(listing.cid, "99887766");

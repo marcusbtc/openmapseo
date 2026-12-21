@@ -10,7 +10,7 @@ export function insideApp(path: string | null): boolean {
 export function NotFoundLinks({ home, app }: { home: string; app: string }) {
   const path = usePathname();
   return (
-    <nav className="ac-footer ac-footer--left ac-exits">
+    <nav className="ac-footer ac-exits">
       {insideApp(path) ? (
         <Link href="/app" className="ac-back">
           {app}

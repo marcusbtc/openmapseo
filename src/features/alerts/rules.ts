@@ -49,7 +49,6 @@ type EnabledKinds = {
 
 export type Preferences = {
   email: { enabled: boolean; to: string[] };
-  whatsapp: { enabled: boolean; to: string[] };
   kinds: EnabledKinds;
   negativeRating: number;
   rankDrop: number;
@@ -58,7 +57,6 @@ export type Preferences = {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   email: { enabled: true, to: [] },
-  whatsapp: { enabled: false, to: [] },
   kinds: { negativeReview: true, newReview: false, listing: true, rank: true, suspension: true },
   negativeRating: 3,
   rankDrop: 3,
@@ -80,16 +78,6 @@ export function readEmails(v: unknown): string[] {
   return [...seenItems].slice(0, MAX_DESTINATIONS);
 }
 
-export function readPhones(v: unknown): string[] {
-  const raw = Array.isArray(v) ? v.join(",") : typeof v === "string" ? v : "";
-  const seenItems = new Set<string>();
-  for (const part of raw.split(/[,;\n]+/)) {
-    const n = part.replace(/\D/g, "");
-    if (n.length >= 10 && n.length <= 15) seenItems.add(n);
-  }
-  return [...seenItems].slice(0, MAX_DESTINATIONS);
-}
-
 const integer = (v: unknown, min: number, max: number, defaultValue: number): number => {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
   return Number.isInteger(n) && n >= min && n <= max ? n : defaultValue;
@@ -101,12 +89,10 @@ const bool = (v: unknown, defaultValue: boolean): boolean => (typeof v === "bool
 export function readPreferences(raw: unknown): Preferences {
   const p = obj(raw);
   const email = obj(p.email);
-  const whats = obj(p.whatsapp);
   const kinds = obj(p.kinds);
   const d = DEFAULT_PREFERENCES;
   return {
     email: { enabled: bool(email.enabled, d.email.enabled), to: readEmails(email.to) },
-    whatsapp: { enabled: bool(whats.enabled, d.whatsapp.enabled), to: readPhones(whats.to) },
     kinds: {
       negativeReview: bool(kinds.negativeReview, d.kinds.negativeReview),
       newReview: bool(kinds.newReview, d.kinds.newReview),
@@ -124,7 +110,6 @@ export function formPreferences(f: { get(name: string): unknown }): Preferences 
   const marked = (n: string) => f.get(n) === "on" || f.get(n) === "true";
   return readPreferences({
     email: { enabled: marked("emailEnabled"), to: f.get("emailTo") },
-    whatsapp: { enabled: marked("whatsappEnabled"), to: f.get("whatsappTo") },
     kinds: {
       negativeReview: marked("negativeReview"),
       newReview: marked("newReview"),
@@ -395,19 +380,6 @@ function extraRow(a: Alert, t: Translate): string | null {
       .join("\n");
   }
   return null;
-}
-
-export function whatsappMessage(system: string, alerts: Alert[], link: string | null, t: Translate = ingles()): string {
-  const rows = [`*${t("whatsappTitle", { system: system })}*`, ""];
-  for (const a of sort(alerts).slice(0, 10)) {
-    rows.push(`${SYMBOL[a.severity]} ${a.title}`);
-    const extra = extraRow(a, t);
-    if (extra) rows.push(extra);
-    rows.push("");
-  }
-  if (alerts.length > 10) rows.push(t("more", { n: alerts.length - 10 }));
-  if (link) rows.push(link);
-  return rows.join("\n").trim();
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

@@ -79,7 +79,7 @@ async function searchMaps(search: { accountId: string; term: string; city: strin
   const request = mapsSearchRequest({ term: search.term, city: search.city, center, depth: PLACES_IN_SEARCH, cityCode });
   const response = await callDataForSeo(
     { endpoint: request.endpoint, body: request.body, quotedCostMicroUsd: microUsd(MAPS_SEARCH_COST_MICRO_USD) },
-    { fetch, login: credentials.login, password: credentials.senha },
+    { fetch, access: credentials },
   );
   await db.providerCall.create({
     data: {

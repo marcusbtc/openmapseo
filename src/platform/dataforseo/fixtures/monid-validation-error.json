@@ -1,0 +1,5 @@
+{
+  "code": 400,
+  "message": "Invalid input for /keywords/google-ads-locations: queryParams.country: Invalid input: expected string, received undefined. \"country\" is a queryParams field: pass it in input.queryParams, not input.body",
+  "errorCode": "VALIDATION_FAILED"
+}

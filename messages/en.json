@@ -79,7 +79,7 @@
         "categories": "Categories, per comparison",
         "categoriesGet": "Which categories bring searches",
         "grid": "Rank grid",
-        "gridCredits": "{credits} per {points} points",
+        "gridCredits": "{credits} per {points} pins",
         "gridGet": "A 7 by 7 grid costs {grid} credits",
         "reviews": "Review analysis, per 100 reviews",
         "reviewsGet": "What people say in the reviews of any business",
@@ -95,7 +95,7 @@
   "ceu": {
     "faq": "Questions",
     "creditosUnidade": "credits",
-    "rankLede": "You run a grid around the shop and spend 1 credit for every 3 points",
+    "rankLede": "You run a grid around the shop and spend 1 credit for every 3 pins",
     "precoTitle": "Credits, in plain numbers",
     "precoLede": "{count} monthly plans, or pay as you go. Every feature works with any of them, and you see the cost of a run before it starts.",
     "exemploRotulo": "Example",
@@ -155,7 +155,7 @@
     "grid": {
       "section": "Rank grid",
       "title": "french bread",
-      "body": "7×7 in Vale Verde. {credits} credits for the 49 points.",
+      "body": "7×7 in Vale Verde. {credits} credits for the 49 pins.",
       "metric": "Average position",
       "label": "Sample 7 by 7 grid: the greener the cell, the better the rank"
     },
@@ -466,7 +466,7 @@
       "card": "Your own review card",
       "competitors": "Competitors, per search",
       "gap": "Keyword gap, per competitor",
-      "citations": "Citations, per check",
+      "citations": "Citation check",
       "keywords": "Keywords, per search",
       "postDraft": "AI post draft",
       "postImage": "AI image for a post",
@@ -480,8 +480,8 @@
       "competitorThemes": "Review themes of a competitor",
       "keywordVolume": "Search volume and CPC of a keyword list or the suggestions, one read",
       "keywordIdeas": "AI keyword ideas, or AI grouping of a list per 100 keywords",
-      "aiClaude": "AI visibility on Claude, per search",
-      "aiPerplexity": "AI visibility on Perplexity, per search",
+      "aiClaude": "AI overview, per search on Claude",
+      "aiPerplexity": "AI overview, per search on Perplexity",
       "aiPrompts": "Questions people ask AI, 20 suggestions"
     },
     "docsHub": {
@@ -536,7 +536,7 @@
       "self-host": {
         "title": "Host it yourself",
         "lede": "Run Open Map SEO on your own server with Docker and your own keys",
-        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, copy `.env.example` to `.env`, add your DataForSEO login, and run `docker compose up -d` again. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits, nothing is charged, and you pay DataForSEO directly.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in [the repository]({repo}) covers Postgres, backups, Cloudflare Tunnel and upgrades."
+        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, create a Monid account at monid.ai, add funds to its wallet and copy its API key. Then copy `.env.example` to `.env`, put the key in `MONID_API_KEY`, and run `docker compose up -d` again. Monid bills each data call from that prepaid wallet. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits in the app, nothing is charged, and you pay Monid directly for the data calls.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in [the repository]({repo}) covers Postgres, backups, Cloudflare Tunnel and upgrades."
       },
       "looker-studio": {
         "title": "Google Sheets and Looker Studio",
@@ -633,7 +633,7 @@
       "openBadge": "AGPL-3.0 · Open source",
       "openTitle": "Run it on your own server, or use the hosted app",
       "openLede": "The whole app is public code under the GNU AGPL-3.0. Host it yourself with Docker, or use the hosted app and pay for the runs you start.",
-      "openPoint1": "On your own server, you add your own data provider keys and pay those providers directly.",
+      "openPoint1": "Self-hosted, you bring your own Monid key and pay for each data call from your Monid wallet.",
       "openPoint2": "A Docker install starts with billing off. It needs no account with us and charges nothing.",
       "openPoint3": "Your data stays in SQLite or Postgres on your own server.",
       "openCode": "View the code",
@@ -707,7 +707,7 @@
         "title": "Privacy policy",
         "lede": "What we keep and how you delete it",
         "updated": "Updated {date}",
-        "body": "## Who looks after your data\n\nOpen Map SEO at openmapseo.com is run by Meridian AI Labs, LLC, a Delaware limited liability company at 2810 North Church Street STE 91728, Wilmington, DE 19802, United States, the controller of the data in that service. An Open Map SEO install at another address is run by someone else, who is the controller there. For privacy questions, write to {email}.\n\n## What we keep\n\n- **Account:** name, email, WhatsApp (if you add it), profile photo and the ID of the Google account you sign in with. Open Map SEO has no password of yours and does not keep Google sign-in tokens.\n- **Businesses you follow:** public Google Business Profile data (name, category, address, reviews, photos) and the reads you ask for, such as rank grid, profile health and competitors.\n- **Connections:** the Google token when you connect your Business Profile. It is encrypted in the database.\n- **Credits and payments:** balance and credit history. Your card stays with Stripe; we never see the number.\n- **Technical logs:** server errors and failed scheduled jobs, with the route, the message and the account ID, without cookies or form content.\n\n## What we use it for\n\nTo run the product: sign in, run reads, show reports and charge credits. The legal basis is performing our contract with you. We do not sell data and do not use it for ads.\n\n## Who we share it with\n\nOnly with the services that make the product work. Each one gets only what the request needs.\n\n- **Google:** sign-in with Google, and your Business Profile when you connect it.\n- **Google (Gemini):** AI post images. It gets the image description, which the app fills in from the post title and text and the business name, category and city, and which you can edit before you generate.\n- **Stripe:** payments for monthly plans and pay as you go.\n- **Anthropic:** AI drafts and review themes. For a reply draft, the review (author name, rating and text) and the business name. For a post draft, the topic you give and the business name, category, city and services. For review themes, the rating and text of the reviews analysed, which can be public reviews of competitors you pick.\n- **Map and search data services:** the searches behind rankings, profiles, reviews and competitors.\n- **An email service:** account emails, such as confirmations, receipts and alerts.\n- **A WhatsApp messaging service:** alerts, if you add a WhatsApp number.\n- **Webhooks, Slack and Discord:** if you add a destination, the alert events you pick go to that address, with the alert details and a link.\n- **Cloudflare:** network and security. Every request to openmapseo.com passes through it.\n- **Hostinger:** server and database hosting. Your data is stored on its servers.\n- **OpenStreetMap (Nominatim):** address lookup. A business address is sent to it to place the business on the map, and your browser loads map images from OpenStreetMap.\n\n## International transfers\n\nMeridian AI Labs, LLC is in the United States, and the services above may process your data in the United States and in other countries. We send them your data to perform our contract with you, and each one gets only what the request needs.\n\n## Cookies\n\nWe use a session cookie to keep you signed in and a cookie with your language. If you pick a plan before you sign up, a cookie keeps that choice for one day. No tracking or ad cookies.\n\n## How long we keep it\n\nWhile the account exists. When you delete the account, its data is deleted right away. Backup copies disappear as backups rotate (up to 14 days unless configured otherwise). Stripe keeps payment records for the period the law requires.\n\n## Your rights\n\nYou can see and fix your data in **My account**, disconnect Google in **Connections** and delete the whole account in **My account → Delete account**. To ask for a copy of your data or anything else, write to {email}.\n\n## Changes\n\nWhen this policy changes, the date at the top changes too. Big changes are announced by email."
+        "body": "## Who looks after your data\n\nOpen Map SEO at openmapseo.com is run by Meridian AI Labs, LLC, a Delaware limited liability company at 2810 North Church Street STE 91728, Wilmington, DE 19802, United States, the controller of the data in that service. An Open Map SEO install at another address is run by someone else, who is the controller there. For privacy questions, write to {email}.\n\n## What we keep\n\n- **Account:** name, email, phone number (if you added one in the past), profile photo and the ID of the Google account you sign in with. Open Map SEO has no password of yours and does not keep Google sign-in tokens.\n- **Businesses you follow:** public Google Business Profile data (name, category, address, reviews, photos) and the reads you ask for, such as rank grid, profile health and competitors.\n- **Connections:** the Google token when you connect your Business Profile. It is encrypted in the database.\n- **Credits and payments:** balance and credit history. Your card stays with Stripe; we never see the number.\n- **Technical logs:** server errors and failed scheduled jobs, with the route, the message and the account ID, without cookies or form content.\n\n## What we use it for\n\nTo run the product: sign in, run reads, show reports and charge credits. The legal basis is performing our contract with you. We do not sell data and do not use it for ads.\n\n## Who we share it with\n\nOnly with the services that make the product work. Each one gets only what the request needs.\n\n- **Google:** sign-in with Google, and your Business Profile when you connect it.\n- **Google (Gemini):** AI post images. It gets the image description, which the app fills in from the post title and text and the business name, category and city, and which you can edit before you generate.\n- **Stripe:** payments for monthly plans and pay as you go.\n- **Anthropic:** AI drafts and review themes. For a reply draft, the review (author name, rating and text) and the business name. For a post draft, the topic you give and the business name, category, city and services. For review themes, the rating and text of the reviews analysed, which can be public reviews of competitors you pick.\n- **Map and search data services:** the searches behind rankings, profiles, reviews and competitors.\n- **An email service:** account emails, such as confirmations, receipts and alerts.\n- **Webhooks, Slack and Discord:** if you add a destination, the alert events you pick go to that address, with the alert details and a link.\n- **Cloudflare:** network and security. Every request to openmapseo.com passes through it.\n- **Hostinger:** server and database hosting. Your data is stored on its servers.\n- **OpenStreetMap (Nominatim):** address lookup. A business address is sent to it to place the business on the map, and your browser loads map images from OpenStreetMap.\n\n## International transfers\n\nMeridian AI Labs, LLC is in the United States, and the services above may process your data in the United States and in other countries. We send them your data to perform our contract with you, and each one gets only what the request needs.\n\n## Cookies\n\nWe use a session cookie to keep you signed in and a cookie with your language. If you pick a plan before you sign up, a cookie keeps that choice for one day. No tracking or ad cookies.\n\n## How long we keep it\n\nWhile the account exists. When you delete the account, its data is deleted right away. Backup copies disappear as backups rotate (up to 14 days unless configured otherwise). Stripe keeps payment records for the period the law requires.\n\n## Your rights\n\nYou can see and fix your data in **My account**, disconnect Google in **Connections** and delete the whole account in **My account → Delete account**. To ask for a copy of your data or anything else, write to {email}.\n\n## Changes\n\nWhen this policy changes, the date at the top changes too. Big changes are announced by email."
       },
       "terms": {
         "title": "Terms of use",
@@ -1029,7 +1029,7 @@
       "actRead": "Run a health reading",
       "actCredits": "Add credits",
       "actConnect": "Connect with Google",
-      "seeGrid": "See the grid",
+      "seeGrid": "See the rank grid",
       "healthTitle": "Profile health",
       "healthOutOf": "out of 100",
       "healthAvg": "average of {n} profiles",
@@ -1405,9 +1405,9 @@
       "levelUltra": "Ultra, top 100",
       "levelTitle": "Reading level",
       "levelOption": {
-        "standard": "Standard · queued, top 20 · {credits, plural, one {# credit} other {# credits}} per {points} points",
-        "premium": "Premium · answer in seconds, top 20 · {credits, plural, one {# credit} other {# credits}} per point",
-        "ultra": "Ultra · answer in seconds, top 100 · {credits, plural, one {# credit} other {# credits}} per point"
+        "standard": "Standard · queued, top 20 · {credits, plural, one {# credit} other {# credits}} per {points} pins",
+        "premium": "Premium · answer in seconds, top 20 · {credits, plural, one {# credit} other {# credits}} per pin",
+        "ultra": "Ultra · answer in seconds, top 100 · {credits, plural, one {# credit} other {# credits}} per pin"
       },
       "top3Share": "Top 3 share",
       "top3Count": "{top3} of {total} pins",
@@ -1474,7 +1474,7 @@
       "noProfileText": "The search uses the category and city of your Google profile. Add the profile to search.",
       "noProfileAction": "Add the profile",
       "missingText": "The search looks up the profile's main category in its city. Fill in the profile to search.",
-      "missingAction": "Open the profile",
+      "missingAction": "Open Business profile",
       "search": "Find competitors",
       "refresh": "Search again",
       "searching": "Searching Maps…",
@@ -1530,8 +1530,8 @@
       "you": "You",
       "ofTotal": "{n} of {total}",
       "readText": "The rank is the Maps order for a search across the whole city. Near your address it is usually better, far from it worse. To see it street by street, use the grid.",
-      "gridLink": "Open the grid",
-      "gapTitle": "Keywords they have and you don't",
+      "gridLink": "Open the rank grid",
+      "gapTitle": "Keyword gap",
       "gapLede": "Google searches where a competitor's site shows up and {you} doesn't. Shows the 100 with the most volume in the country.",
       "gapLedeNoSite": "Google searches where a competitor's site shows up and yours doesn't",
       "gapPick": "Competitor",
@@ -1628,7 +1628,7 @@
       "proposals": "Proposals",
       "keywordLists": "Keyword lists",
       "aiGrid": "AI grid",
-      "aiPrompts": "AI prompts",
+      "aiPrompts": "Questions people ask AI",
       "citationBuilding": "Citation building"
     },
     "telas": {
@@ -1704,23 +1704,6 @@
               "hint": "A domain verified in Resend. To test: <address>onboarding@resend.dev</address>"
             }
           }
-        },
-        "whatsapp": {
-          "name": "WhatsApp",
-          "summary": "Sends the profile alerts (bad review, profile edits, ranking drop, suspension) from a WhatsApp number connected to your own Evolution API.",
-          "fields": {
-            "url": {
-              "label": "Evolution API address"
-            },
-            "instance": {
-              "label": "Instance name",
-              "hint": "The instance where the sending WhatsApp number is connected (QR code read)"
-            },
-            "apiKey": {
-              "label": "API key",
-              "hint": "The instance apikey, or the global AUTHENTICATION_API_KEY"
-            }
-          }
         }
       },
       "accountForms": {
@@ -1733,7 +1716,6 @@
         "removing": "Removing…",
         "remove": "Remove",
         "yourData": "Your details",
-        "whatsapp": "WhatsApp",
         "saveData": "Save details",
         "emailNotices": "Email notices",
         "emailNoticesBody": "Send me the profile alerts when the alert settings list no other address",
@@ -2448,7 +2430,7 @@
     },
     "reviews": {
       "title": "Reviews",
-      "lede": "Draft a reply, approve it, then publish it on Google or send it by WhatsApp",
+      "lede": "Draft a reply, approve it, then publish it on Google",
       "noAccount": "Create an account to store reviews",
       "fetchGoogle": "Fetch reviews",
       "fetching": "Fetching reviews…",
@@ -2478,27 +2460,21 @@
       "draftReply": "Draft reply",
       "approvedReply": "Approved reply",
       "publishedReply": "Reply published on Google",
-      "sentReply": "Text sent to WhatsApp",
       "googleReply": "Reply already on Google",
       "draftButton": "{credits, plural, one {Draft · # credit} other {Draft · # credits}}",
       "approve": "Approve",
       "decline": "Decline",
       "publishGoogle": "Publish on Google",
-      "openWhatsapp": "Open in WhatsApp",
-      "openWhatsappAgain": "Open in WhatsApp again",
-      "newTab": "Opens in a new tab",
       "stageShort": {
         "sem_rascunho": "No draft",
         "aguardando": "Waiting",
         "aprovada": "Approved",
-        "entregue": "On WhatsApp",
         "publicada": "On Google"
       },
       "stageLong": {
         "sem_rascunho": "No draft",
         "aguardando": "Waiting for approval",
         "aprovada": "Approved",
-        "entregue": "Text ready on WhatsApp",
         "publicada": "Published on Google"
       },
       "errors": {
@@ -3054,7 +3030,7 @@
         "label": "AI visibility sections",
         "checks": "Checks",
         "grid": "AI grid",
-        "prompts": "Prompts"
+        "prompts": "Questions"
       },
       "engineLine": "{engine} · {credits, plural, one {# credit} other {# credits}}",
       "positionShort": "position {n}",
@@ -3500,8 +3476,8 @@
     },
     "alerts": {
       "title": "Profile alerts",
-      "lede": "An email or WhatsApp message when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
-      "ledeNoEmail": "Alerts show here when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it, and go by WhatsApp when it is set up",
+      "lede": "An email when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
+      "ledeNoEmail": "Alerts show here when a profile gets a bad review, its listing changes, it drops in the rankings or Google suspends it",
       "ledeNoAccount": "Sign in with an account to get alerts about your profile",
       "noGoogle": "Connect Google Business Profile to start the alerts",
       "googleExpired": "The Google connection stopped working. Renew it to keep the alerts on.",
@@ -3516,8 +3492,6 @@
       "emailTo": "Emails",
       "emailToHint": "Separate with commas. Empty sends to everyone on the account who gets email notices.",
       "emailOff": "Email is not set up on this server yet",
-      "whatsappTo": "WhatsApp numbers",
-      "whatsappToHint": "Digits only, with country and area code. WhatsApp is set up in Settings → System.",
       "types": "Alerts",
       "type": {
         "negativeReview": "Bad review",
@@ -3554,8 +3528,7 @@
       "marking": "Saving…",
       "statCritical": "{count, plural, one {# critical} other {# critical}}",
       "channel": {
-        "email": "Email",
-        "whatsapp": "WhatsApp"
+        "email": "Email"
       },
       "kind": {
         "avaliacao_negativa": "Bad review",
@@ -3762,7 +3735,7 @@
     "calendario": {
       "title": "Posts",
       "titleCalendar": "Calendar",
-      "subCalendar": "Draft a post, approve it, then schedule it for Google or send the text to WhatsApp.",
+      "subCalendar": "Draft a post, approve it, then schedule it for Google.",
       "back": "Back to calendar",
       "newPost": "New post",
       "analyze": "Analyze posts",
@@ -3784,10 +3757,7 @@
       "fieldDay": "Day",
       "fieldButton": "Button",
       "fieldLink": "Button link",
-      "fieldPhone": "WhatsApp number that receives the text",
       "approve": "Approve",
-      "sendWhatsapp": "Send on WhatsApp",
-      "newTab": "Opens in a new tab",
       "reopen": "Reopen draft",
       "saveDraft": "Save draft",
       "createDraft": "Create draft",
@@ -3811,9 +3781,6 @@
       },
       "a11yApproved": "approved",
       "a11yDraft": "draft",
-      "waHeading": "Google post",
-      "waButton": "Button",
-      "waFooter": "Paste this into a Google post.",
       "err": {
         "id": "This post is not valid. Reload the page and try again.",
         "tipo": "Choose update, offer, or event",
@@ -3822,7 +3789,6 @@
         "dia": "Choose a valid day",
         "cta": "The button needs an https link, or leave it off",
         "aprovarAntes": "Approve the draft before sending",
-        "telefone": "WhatsApp needs the full number, with country and area code",
         "idRepetido": "That post already exists. Reload the page.",
         "fora": "That post is not on the calendar",
         "hora": "The approval could not be saved. Reload the page and try again.",
@@ -4813,7 +4779,7 @@
       "title": "Webhooks and chat alerts",
       "lede": "Send the account's alerts to your own systems as signed JSON, or to a Slack or Discord channel. Up to {max} destinations.",
       "ledeNoAccount": "Create an account to send alerts to webhooks, Slack or Discord.",
-      "back": "Back to alerts",
+      "back": "Back to Profile alerts",
       "addTitle": "Add a destination",
       "kind": "Destination",
       "kinds": {
@@ -5006,7 +4972,7 @@
         "preAnalysisFull": "Full pre-analysis",
         "competitors": "Competitors",
         "keywordGap": "Keyword gap",
-        "reviewsAnalysisPer100": "Reviews analysis",
+        "reviewsAnalysisPer100": "Review analysis",
         "postsAnalysis": "Posts analysis",
         "leadSearch": "Lead search",
         "reviewCardOtherBusiness": "Review card of another business",
@@ -5014,12 +4980,12 @@
         "trendStandard": "Keyword trend",
         "trendLive": "Keyword trend, live",
         "hotelReviewsAnalysis": "Hotel reviews analysis",
-        "aiOverviewCheck": "AI Overview check",
-        "citations": "Citations check",
-        "domainOverview": "Domain overview",
-        "domainBacklinks": "Domain backlinks",
-        "rankingKeyword": "Organic ranking",
-        "reviewsAnalysis": "Reviews analysis",
+        "aiOverviewCheck": "AI overview check",
+        "citations": "Citation check",
+        "domainOverview": "Domain & backlinks, overview",
+        "domainBacklinks": "Domain & backlinks, backlink list",
+        "rankingKeyword": "Google rankings",
+        "reviewsAnalysis": "Review analysis",
         "monthlyPlan": "Monthly plan",
         "payAsYouGo": "Pay as you go",
         "creditPack": "Credit purchase",
@@ -5031,8 +4997,8 @@
         "businessSearch": "Business search",
         "postImage": "AI post image",
         "competitorReviewThemes": "Competitor review themes",
-        "aiAnswerClaude": "AI check on Claude",
-        "aiAnswerPerplexity": "AI check on Perplexity"
+        "aiAnswerClaude": "AI overview check on Claude",
+        "aiAnswerPerplexity": "AI overview check on Perplexity"
       }
     },
     "descriptionWriter": {
@@ -5100,22 +5066,22 @@
         "key": "Reload the page and try again."
       },
       "screens": {
-        "profile": "Open profile",
+        "profile": "Open Business profile",
         "categories": "Open categories",
         "services": "Open services",
         "products": "Open products",
         "posts": "Open posts",
         "reviews": "Open reviews",
         "reviewCard": "Open review card",
-        "grid": "Open grid",
+        "grid": "Open rank grid",
         "campaigns": "Open campaigns",
         "competitors": "Open competitors",
         "citations": "Open citations",
         "siteAudit": "Open site audit",
-        "health": "Open health",
-        "insights": "Open insights",
+        "health": "Open profile health",
+        "insights": "Open profile insights",
         "keywords": "Open keywords",
-        "protection": "Open protection"
+        "protection": "Open profile protection"
       },
       "otherLanguage": "The saved list was built in another language. Build it again in this language."
     },
@@ -5566,7 +5532,7 @@
       },
       "noProfileTitle": "No business yet",
       "noProfileText": "Add the business profile first.",
-      "openProfile": "Open the profile",
+      "openProfile": "Open Business profile",
       "colDirectory": "Directory",
       "colStatus": "Status",
       "colListing": "Listing",
@@ -5607,7 +5573,7 @@
   "acesso": {
     "back": "Back to the home page",
     "loginTitle": "Sign in",
-    "loginSub": "Use your Google account",
+    "loginSub": "Use your email or your Google account",
     "setupTitle": "Create the account",
     "setupSub": "Continue with Google to create the owner account. Your name and email come from Google. Later steps can be skipped.",
     "dbLocal": "The database is a local file",
@@ -5645,7 +5611,33 @@
     "signupPaywall": "Creating the account is free. Using it starts with a monthly plan or a payment, from {price}.",
     "signupChosenPlan": "Your plan: {credits, number} credits for {price} a month, processing fee included. You pay after you create the account.",
     "signupChosenPayg": "Your choice: pay as you go, from {price} with the processing fee. You pay after you create the account.",
-    "signupGoogleTerms": "By continuing with Google, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
+    "loginTerms": "By continuing, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@company.com",
+    "emailContinue": "Continue with email",
+    "emailSending": "Sending…",
+    "or": "or",
+    "emailSent": "Check your inbox. If {email} has an account, a sign-in link is on its way. It works once, within 10 minutes.",
+    "emailSentOpen": "Check your inbox. We sent a link to {email}. Open it to confirm your email and continue. It works once, within 10 minutes.",
+    "emailInvalid": "Enter a valid email address.",
+    "emailBusy": "Too many tries. Wait a while and try again, or continue with Google.",
+    "emailFailed": "We could not send the link. Try again in a moment or continue with Google.",
+    "emailAgain": "Use another email",
+    "emailLinkError": {
+      "expired": "This sign-in link has expired or was already used. Ask for a new one.",
+      "failed": "We could not sign you in with this link. Ask for a new one."
+    },
+    "emailMailSubject": "Your Open Map SEO sign-in link",
+    "emailMailBody": "Use this link to sign in to Open Map SEO. It works once and expires in 10 minutes.",
+    "emailMailFoot": "If you did not ask for this link, you can ignore this email.",
+    "emailNewSubject": "Confirm your email to create your Open Map SEO account",
+    "emailNewBody": "Use this link to confirm your email and create your Open Map SEO account. It works once and expires in 10 minutes.",
+    "emailNewFoot": "If you did not ask for this, ignore this email. No account is created without your confirmation.",
+    "linkTitle": "Confirm your email",
+    "linkSub": "Press the button to confirm this email is yours and continue on this device.",
+    "linkSubmit": "Confirm and continue",
+    "linkMissingTitle": "This link does not work",
+    "linkBack": "Back to sign in",
     "googleMissing": "Google sign-in is not set up on this server yet. The person who runs it needs to set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET."
   },
   "mcpAuth": {
@@ -5915,8 +5907,6 @@
     "position": "#{n}",
     "rankDrop": "{name} dropped for \"{keyword}\": from {before} to {after}",
     "empty": "empty",
-    "whatsappTitle": "{system}: profile protection",
-    "more": "{n, plural, one {And # more alert in the app.} other {And # more alerts in the app.}}",
     "subjectMany": "{n} alerts about your profile: {title}",
     "openApp": "Open in the app",
     "emailIntro": "We saw this on your Google Business Profile:",
@@ -6012,7 +6002,6 @@
       "informeNome": "Enter your name.",
       "nomeLongo": "Name is too long.",
       "emailInvalido": "Invalid email.",
-      "whatsappFormato": "WhatsApp with area code, numbers only.",
       "confiraCampos": "Check the fields.",
       "dadosSalvos": "Details saved.",
       "preferenciasSalvas": "Preferences saved.",
@@ -6029,7 +6018,6 @@
     },
     "alertas": {
       "falhou": "Couldn't do it right now. Try again.",
-      "digaWhatsapp": "Enter at least one WhatsApp number, with country and area code (e.g.: 5511999998888).",
       "salvo": "Saved.",
       "acabouConferir": "Just checked. Wait 2 minutes and try again.",
       "semEmpresa": "No Google business in use. Connect Google Business Profile in Connections and choose the businesses.",
@@ -6039,7 +6027,7 @@
       "enviadoPor": "Sent by {channels}.",
       "atencao": "Heads up: {error}",
       "acabouTestar": "A test was just sent. Wait 2 minutes and try again.",
-      "semCanal": "No channel turned on. Turn on email or WhatsApp and save.",
+      "semCanal": "No channel turned on. Turn on email and save.",
       "testeEnviado": "Test sent by {channels}.",
       "pronto": "Done."
     },
@@ -6084,18 +6072,9 @@
       "bom": "Hi {name}, thanks for the review."
     },
     "integracoes": {
-      "whatsappIncompleto": "Saved, but the address (with https://), the instance or the API key is missing.",
       "salvo": "Saved.",
       "desconhecida": "Unknown connection.",
-      "preencha": "Fill in: {field}.",
-      "semTeste": "Couldn't run the test.",
-      "whatsapp": {
-        "semResposta": "Saved, but the Evolution API didn't answer at that address.",
-        "chaveErrada": "The Evolution API is up, but the API key doesn't match.",
-        "semInstancia": "The Evolution API couldn't find that instance. Check the name.",
-        "conectado": "WhatsApp connected. Profile alerts can go out through it now.",
-        "desconectado": "Saved, but the instance's WhatsApp isn't connected (status: {state}). Scan the QR code in the Evolution API."
-      }
+      "preencha": "Fill in: {field}."
     },
     "receipt": {
       "subject": "Receipt: {credits} credits added",

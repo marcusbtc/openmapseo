@@ -34,7 +34,7 @@ const eslintConfig = defineConfig([
     files: ["site/**"],
     rules: { "@next/next/no-location-assign-relative-destination": "off" },
   },
-  globalIgnores(["src/generated/**", ".next/**", "site/dist/**", "site/.astro/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts"]),
+  globalIgnores(["src/generated/**", ".next/**", "site/dist/**", "site/.astro/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts", ".agents/plugins/**"]),
 ]);
 
 export default eslintConfig;

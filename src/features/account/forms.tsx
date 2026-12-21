@@ -112,7 +112,7 @@ export function AccountPhoto({ user, desde }: { user: MenuUser; desde?: string }
   );
 }
 
-export function ProfileForm({ nome, email, telefone }: { nome: string; email: string; telefone: string }) {
+export function ProfileForm({ nome, email }: { nome: string; email: string }) {
   const t = useTranslations("app.telas.accountForms");
   const ts = useTranslations("app.telas.settings");
   const router = useRouter();
@@ -140,10 +140,6 @@ export function ProfileForm({ nome, email, telefone }: { nome: string; email: st
         <span id="conta-email-hint" className="oml-hint">
           {t("emailGoogleHint")}
         </span>
-      </label>
-      <label className="oml-lb" htmlFor="conta-telefone">
-        {t("whatsapp")}
-        <input id="conta-telefone" name="telefone" type="tel" inputMode="tel" className="oml-in oml-mono" defaultValue={telefone} autoComplete="tel" maxLength={20} placeholder="(32) 99999-9999" aria-invalid={r?.campo === "telefone"} />
       </label>
       <div className="st-form-actions">
         <button type="submit" className="oml-btn" disabled={pending}>

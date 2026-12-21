@@ -120,7 +120,7 @@ export default async function AlertsPage() {
                     <span className="al-title">{a.title}</span>
                     {typeof a.detail.text === "string" && a.detail.text ? <span className="oml-s al-quote hang-quote">“{a.detail.text}”</span> : null}
                     <span className="oml-hint">
-                      {when.format(new Date(a.createdAt))} · {a.sentVia.length ? t("sentBy", { channels: a.sentVia.map((x) => t(`channel.${x === "whatsapp" ? "whatsapp" : "email"}`)).join(", ") }) : t("onlyHere")}
+                      {when.format(new Date(a.createdAt))} · {a.sentVia.length ? t("sentBy", { channels: a.sentVia.map((channel) => t(`channel.${channel}`)).join(", ") }) : t("onlyHere")}
                       {a.sendError ? <span className="oml-bad"> · {a.sendError}</span> : null}
                     </span>
                   </span>
@@ -156,15 +156,6 @@ export default async function AlertsPage() {
                 placeholder={defaultEmails}
                 texts={{ channel: t("channel.email"), emailTo: t("emailTo"), emailToHint: t("emailToHint"), emailOff: t("emailOff") }}
               />
-              <label className="al-check">
-                <input type="checkbox" name="whatsappEnabled" defaultChecked={p.whatsapp.enabled} />
-                <span>{t("channel.whatsapp")}</span>
-              </label>
-              <label className="oml-lb al-target">
-                {t("whatsappTo")}
-                <input className="oml-in" name="whatsappTo" type="text" inputMode="tel" defaultValue={p.whatsapp.to.join(", ")} placeholder="5511999998888" autoComplete="off" />
-                <span className="oml-hint">{t("whatsappToHint")}</span>
-              </label>
             </fieldset>
           </div>
           <details className="oml-fold oml-fold-line">
