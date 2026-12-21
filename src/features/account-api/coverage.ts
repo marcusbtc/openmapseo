@@ -112,7 +112,6 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/reviews/actions#requestDraftAction": ["draft_review_reply"],
   "features/reviews/actions#approveAction": ["approve_review_reply"],
   "features/reviews/actions#rejectAction": ["reject_review_reply"],
-  "features/reviews/actions#deliverAction": ["deliver_review_reply"],
   "features/reviews/actions#searchGoogleAction": ["sync_reviews"],
   "features/reviews/actions#publishGoogleAction": ["publish_review_reply"],
   "features/reviews/actions#markSeenAction": ["mark_reviews_seen"],

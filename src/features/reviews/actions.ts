@@ -9,7 +9,7 @@ import { requirePrimaryClient, requirePermission } from "@/features/team/scope";
 
 import { reviewsContext } from "./account";
 import { fetchedDestination } from "./fetch-result";
-import { approveReply, deliverReply, draftReply, markReviewsSeen, publishReply, rejectReply, syncGoogleReviews } from "./replies";
+import { approveReply, draftReply, markReviewsSeen, publishReply, rejectReply, syncGoogleReviews } from "./replies";
 
 async function requireAccount() {
   const ctx = await reviewsContext();
@@ -63,17 +63,6 @@ export async function rejectAction(form: FormData) {
   const ctx = await requireAccount();
   const r = await rejectReply(ctx.accountId, String(form.get("id") ?? ""));
   await goBack(form, r.ok);
-}
-
-export async function deliverAction(form: FormData) {
-  const ctx = await requireAccount();
-  const r = await deliverReply(ctx.accountId, String(form.get("id") ?? ""), ctx.telefone);
-  if (!r.ok) {
-    await goBack(form, false);
-    return;
-  }
-  revalidateReviews();
-  redirect(r.link);
 }
 
 export async function searchGoogleAction(form: FormData) {

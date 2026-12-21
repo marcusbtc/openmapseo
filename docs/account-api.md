@@ -142,7 +142,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-217 actions.
+216 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -327,7 +327,6 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`cluster_keyword_list`](#cluster_keyword_list) | `run` | POST | `/keyword-lists/{id}/clusters` |
 | [`add_keyword_list_volume`](#add_keyword_list_volume) | `run` | POST | `/keyword-lists/{id}/volume` |
 | [`get_present_link`](#get_present_link) | `read` | GET | `/present-link` |
-| [`deliver_review_reply`](#deliver_review_reply) | `write` | POST | `/reviews/deliver` |
 | [`mark_reviews_seen`](#mark_reviews_seen) | `write` | POST | `/reviews/seen` |
 | [`set_post_phone`](#set_post_phone) | `write` | POST | `/post-calendar/phone` |
 | [`upload_post_photo`](#upload_post_photo) | `write` | POST | `/google-posts/photos` |
@@ -3974,7 +3973,7 @@ Input:
 | `profile_id` | string | no | Only reviews of this profile, from list_profiles. Implies all_profiles. |
 | `stars` | integer | no | Only reviews with this rating. |
 | `min_stars` | integer | no | Only reviews with at least this rating. With all_profiles. |
-| `phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | no |  |
+| `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | no |  |
 | `unanswered` | boolean \| true \| false | no | true for reviews without a reply on Google. |
 | `replied` | boolean \| true \| false | no | true for reviews with a reply on Google, false for reviews without one. With all_profiles. |
 | `since` | string | no | Only reviews written on or after this day, YYYY-MM-DD. With all_profiles. |
@@ -3996,7 +3995,7 @@ Returns:
 | `reviews[].createdAt` | string |  |
 | `reviews[].replyOnGoogle` | string \| null | The reply that is live on Google, when there is one. |
 | `reviews[].signal` | new \| changed \| seen |  |
-| `reviews[].phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | Where the reply draft is. |
+| `reviews[].phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `reviews[].draft` | string \| null | The reply text. null in phase no_draft. |
 | `reviews[].publishedAt` | string \| null |  |
 | `reviews[].canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
@@ -4037,7 +4036,7 @@ Returns:
 | `createdAt` | string |  |
 | `replyOnGoogle` | string \| null | The reply that is live on Google, when there is one. |
 | `signal` | new \| changed \| seen |  |
-| `phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | Where the reply draft is. |
+| `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
 | `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
@@ -4184,7 +4183,7 @@ Returns:
 | `createdAt` | string |  |
 | `replyOnGoogle` | string \| null | The reply that is live on Google, when there is one. |
 | `signal` | new \| changed \| seen |  |
-| `phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | Where the reply draft is. |
+| `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
 | `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
@@ -4223,7 +4222,7 @@ Returns:
 | `createdAt` | string |  |
 | `replyOnGoogle` | string \| null | The reply that is live on Google, when there is one. |
 | `signal` | new \| changed \| seen |  |
-| `phase` | no_draft \| awaiting_approval \| approved \| delivered \| published \| publishing \| failed | Where the reply draft is. |
+| `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
 | `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
@@ -7458,31 +7457,6 @@ Returns:
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/present-link"
-```
-
-### `deliver_review_reply`
-
-Mark an approved reply as delivered: someone copies it and posts it on Google by hand. Returns a WhatsApp link with the reply text for that person. Free. Nothing is sent to Google. Delivering a delivered reply changes nothing.
-
-- Scope: `write`
-- REST: `POST /api/account/v1/reviews/deliver`
-
-Input:
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `id` | string | yes | Review id from list_reviews. |
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | string |  |
-| `phase` | "delivered" |  |
-| `link` | string | WhatsApp link that carries the reply text, to the phone of the person who created this key when it has one. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"id":"ID"}' "https://openmapseo.com/api/account/v1/reviews/deliver"
 ```
 
 ### `mark_reviews_seen`

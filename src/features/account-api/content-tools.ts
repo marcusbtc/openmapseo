@@ -3,13 +3,13 @@ import "server-only";
 import { z } from "zod";
 
 import { changeAccountSchedule } from "@/features/posts/schedule";
-import { deliverReply, markReviewsSeen } from "@/features/reviews/replies";
+import { markReviewsSeen } from "@/features/reviews/replies";
 import { PHOTO_INPUT_MAX } from "@/platform/google-business/post-photo";
 import { uploadPostPhoto } from "@/platform/google-business/post-photo-upload";
 
 import { defineAction, type AccountAction } from "./action";
 import { AccountApiError } from "./failures";
-import { keyOwner, requireKeyWriter } from "./owner";
+import { requireKeyWriter } from "./owner";
 import { fail, idempotencyKey } from "./shared";
 
 const reviewId = z.string().min(1).max(300).describe("Review id from list_reviews.");
@@ -27,23 +27,6 @@ export function decodeBase64(value: string, field: string): Buffer {
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(body)) throw new AccountApiError(400, "invalid_params", `${field}: not valid base64.`);
   return Buffer.from(body, "base64");
 }
-
-const deliverReviewReply = defineAction({
-  name: "deliver_review_reply",
-  description: "Mark an approved reply as delivered: someone copies it and posts it on Google by hand. Returns a WhatsApp link with the reply text for that person. Free. Nothing is sent to Google. Delivering a delivered reply changes nothing.",
-  scope: "write",
-  method: "POST",
-  path: "/reviews/deliver",
-  input: z.object({ id: reviewId }),
-  output: z.object({ id: z.string(), phase: z.literal("delivered"), link: z.string().describe("WhatsApp link that carries the reply text, to the phone of the person who created this key when it has one.") }),
-  async run(context, args) {
-    const owner = await requireKeyWriter(context);
-    const phone = owner?.phone ?? (await keyOwner(context))?.phone ?? null;
-    const done = await deliverReply(context.accountId, String(args.id), phone);
-    if (!done.ok) return fail(done.codigo);
-    return { id: String(args.id), phase: "delivered" as const, link: done.link };
-  },
-});
 
 const markReviewsSeenAction = defineAction({
   name: "mark_reviews_seen",
@@ -92,4 +75,4 @@ const uploadPostPhotoAction = defineAction({
   },
 });
 
-export const CONTENT_ACTIONS: AccountAction[] = [deliverReviewReply, markReviewsSeenAction, setPostPhone, uploadPostPhotoAction];
+export const CONTENT_ACTIONS: AccountAction[] = [markReviewsSeenAction, setPostPhone, uploadPostPhotoAction];

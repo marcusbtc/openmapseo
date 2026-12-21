@@ -111,7 +111,6 @@ const VALID: Record<string, { input: Json; required: string | null }> = {
   import_google_services: { input: {}, required: null },
   preview_google_services: { input: {}, required: null },
   send_google_services: { input: { services: [{ name: "Bread" }], signature: "sig", confirm: true }, required: "confirm" },
-  deliver_review_reply: { input: { id: "r1" }, required: "id" },
   mark_reviews_seen: { input: {}, required: null },
   set_post_phone: { input: { phone: "+1 512 555 0100" }, required: "phone" },
   upload_post_photo: { input: { photo_base64: "aGVsbG8=" }, required: "photo_base64" },
@@ -139,7 +138,7 @@ const NEW_ACTIONS = Object.keys(VALID);
 
 describe("the remaining actions: schemas", () => {
   it("each exists and accepts its valid input", () => {
-    assert.equal(NEW_ACTIONS.length, 34);
+    assert.equal(NEW_ACTIONS.length, 33);
     for (const name of NEW_ACTIONS) assert.doesNotThrow(() => parseInput(actionByName(name)!, VALID[name]!.input), name);
   });
 
@@ -242,24 +241,13 @@ describe("Google listing and services without a Google connection", () => {
 describe("reviews and the post calendar", () => {
   before(async () => {
     const { applyAccount } = await import("@/features/reviews/account");
-    const { ingest, requestDraft, approve, sampleWriter } = await import("@/features/reviews/machine");
-    await applyAccount(accountId, (state) => {
-      let next = ingest(state, [
+    const { ingest } = await import("@/features/reviews/machine");
+    await applyAccount(accountId, (state) =>
+      ingest(state, [
         { id: "review-a", autor: "Ann", estrelas: 5, texto: "Great bread", criadaEm: "2026-12-01T10:00:00Z", respostaGoogle: null },
         { id: "review-b", autor: "Bob", estrelas: 4, texto: "Good coffee", criadaEm: "2026-12-02T10:00:00Z", respostaGoogle: null },
-      ]).estado;
-      next = requestDraft(next, "review-a", "nossa", sampleWriter("en")).estado;
-      return approve(next, "review-a").estado;
-    });
-  });
-
-  it("deliver_review_reply marks an approved reply delivered and refuses one without a draft", async () => {
-    const done = await call("deliver_review_reply", { id: "review-a" });
-    assert.equal(done.phase, "delivered");
-    assert.match(String(done.link), /^https:\/\/(wa\.me|api\.whatsapp\.com)/);
-    assert.equal(((await call("get_review", { id: "review-a" })) as Json).phase, "delivered");
-    assert.deepEqual(await failure(call("deliver_review_reply", { id: "review-b" })), [409, "wrong_phase"]);
-    assert.deepEqual(await failure(call("deliver_review_reply", { id: "nope" })), [404, "not_found"]);
+      ]).estado,
+    );
   });
 
   it("mark_reviews_seen clears changed=true, for a list of ids or for all", async () => {

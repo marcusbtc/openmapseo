@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { translator } from "@/platform/i18n/translator";
 
-import { analyzeState, approve, deliver, EMPTY_STATE, ingest, requestDraft, publish, draftText, publishableText, type Writer, type State, type Result } from "./machine";
+import { analyzeState, approve, EMPTY_STATE, ingest, requestDraft, publish, draftText, publishableText, type Writer, type State, type Result } from "./machine";
 import { errorKey } from "./ui";
 
 const IA: Writer = { source: "real", escrever: draftText };
@@ -44,12 +44,13 @@ test("only publishes the approved text, and the reply on Google becomes that tex
   assert.equal(publishableText(a), null);
 });
 
-test("after WhatsApp it can still be published", () => {
-  let e = after(deliver(withApproved(), NAME, null));
-  assert.equal(e.avaliacoes[0]!.fase.tipo, "entregue");
-  const text = publishableText(e.avaliacoes[0]!)!;
-  e = after(publish(e, NAME, text, EM));
+test("a reply stored in the old WhatsApp stage loads as approved and can still be published", () => {
+  const stored = { creditos: 1, avaliacoes: [{ id: NAME, autor: "Bruno", estrelas: 2, texto: "Demorou.", criadaEm: EM, respostaGoogle: null, sinal: "visto", fase: { tipo: "entregue", texto: "Sorry, Bruno.", creditos: 1, origem: "nossa", link: "https://wa.me/5541999990000?text=Sorry" } }] };
+  let e = analyzeState(stored);
+  assert.deepEqual(e.avaliacoes[0]!.fase, { tipo: "aprovada", texto: "Sorry, Bruno.", creditos: 1, origem: "nossa" });
+  e = after(publish(e, NAME, publishableText(e.avaliacoes[0]!)!, EM));
   assert.equal(e.avaliacoes[0]!.fase.tipo, "publicada");
+  assert.equal(e.avaliacoes[0]!.respostaGoogle, "Sorry, Bruno.");
 });
 
 test("the next Google search with the same reply flags no change; a reply changed on Google resets the phase", () => {

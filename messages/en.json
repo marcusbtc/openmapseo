@@ -2430,7 +2430,7 @@
     },
     "reviews": {
       "title": "Reviews",
-      "lede": "Draft a reply, approve it, then publish it on Google or send it by WhatsApp",
+      "lede": "Draft a reply, approve it, then publish it on Google",
       "noAccount": "Create an account to store reviews",
       "fetchGoogle": "Fetch reviews",
       "fetching": "Fetching reviews…",
@@ -2460,27 +2460,21 @@
       "draftReply": "Draft reply",
       "approvedReply": "Approved reply",
       "publishedReply": "Reply published on Google",
-      "sentReply": "Text sent to WhatsApp",
       "googleReply": "Reply already on Google",
       "draftButton": "{credits, plural, one {Draft · # credit} other {Draft · # credits}}",
       "approve": "Approve",
       "decline": "Decline",
       "publishGoogle": "Publish on Google",
-      "openWhatsapp": "Open in WhatsApp",
-      "openWhatsappAgain": "Open in WhatsApp again",
-      "newTab": "Opens in a new tab",
       "stageShort": {
         "sem_rascunho": "No draft",
         "aguardando": "Waiting",
         "aprovada": "Approved",
-        "entregue": "On WhatsApp",
         "publicada": "On Google"
       },
       "stageLong": {
         "sem_rascunho": "No draft",
         "aguardando": "Waiting for approval",
         "aprovada": "Approved",
-        "entregue": "Text ready on WhatsApp",
         "publicada": "Published on Google"
       },
       "errors": {

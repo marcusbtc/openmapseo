@@ -13,7 +13,7 @@ import type { Translate } from "@/features/health/types";
 import { isGoogleReview } from "@/platform/google-business/replies-api";
 import { googleLink } from "@/platform/google-business/replies";
 
-import { approveAction, searchGoogleAction, deliverAction, markSeenAction, requestDraftAction, publishGoogleAction, rejectAction } from "@/features/reviews/actions";
+import { approveAction, searchGoogleAction, markSeenAction, requestDraftAction, publishGoogleAction, rejectAction } from "@/features/reviews/actions";
 import estilos from "@/features/reviews/reviews.module.css";
 import { reviewsContext, readAccount } from "@/features/reviews/account";
 import "@/ui/app/reviews-posts.css";
@@ -28,7 +28,7 @@ import "@/features/review-goal/review-goal.css";
 type Search = Record<string, string | string[] | undefined>;
 
 const RATINGS: Stars[] = [1, 2, 3, 4, 5];
-const STAGES: PhaseKind[] = ["sem_rascunho", "aguardando", "aprovada", "entregue", "publicada"];
+const STAGES: PhaseKind[] = ["sem_rascunho", "aguardando", "aprovada", "publicada"];
 const CONNECT = "/api/app/connect/google-empresa";
 
 function um(value: string | string[] | undefined): string | undefined {
@@ -42,7 +42,7 @@ function ratingOf(value: string | undefined): Stars | null {
 }
 
 function phaseOf(value: string | undefined): PhaseKind | null {
-  if (value === "sem_rascunho" || value === "aguardando" || value === "aprovada" || value === "entregue" || value === "publicada") return value;
+  if (value === "sem_rascunho" || value === "aguardando" || value === "aprovada" || value === "publicada") return value;
   return null;
 }
 
@@ -242,7 +242,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
             {a.fase.tipo !== "sem_rascunho" ? (
               <div className="oml-soft">
                 <span className="oml-s">
-                  {a.fase.tipo === "aguardando" ? t("draftReply") : a.fase.tipo === "aprovada" ? t("approvedReply") : a.fase.tipo === "publicada" ? t("publishedReply") : t("sentReply")}
+                  {a.fase.tipo === "aguardando" ? t("draftReply") : a.fase.tipo === "aprovada" ? t("approvedReply") : t("publishedReply")}
                 </span>
                 <p className={estilos.draft}>{a.fase.texto}</p>
               </div>
@@ -281,7 +281,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                   </form>
                 </>
               ) : null}
-              {canPublish(a) && (a.fase.tipo === "aprovada" || a.fase.tipo === "entregue") ? (
+              {canPublish(a) && a.fase.tipo === "aprovada" ? (
                 <form action={publishGoogleAction}>
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="texto" value={a.fase.texto} />
@@ -290,21 +290,6 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                     {t("publishGoogle")}
                   </button>
                 </form>
-              ) : null}
-              {a.fase.tipo === "aprovada" ? (
-                <form action={deliverAction}>
-                  <input type="hidden" name="id" value={a.id} />
-                  <input type="hidden" name="volta" value={back} />
-                  <button className={canPublish(a) ? "oml-btn3 oml-sm" : "oml-btn2 oml-sm"} type="submit">
-                    {t("openWhatsapp")}
-                  </button>
-                </form>
-              ) : null}
-              {a.fase.tipo === "entregue" ? (
-                <a className="oml-btn2 oml-sm" href={a.fase.link} target="_blank" rel="noopener noreferrer">
-                  {t("openWhatsappAgain")}
-                  <span className={estilos.sr}> {t("newTab")}</span>
-                </a>
               ) : null}
             </div>
           </li>

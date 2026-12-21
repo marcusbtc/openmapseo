@@ -13,7 +13,7 @@ import { applyAccount, readAccount, type ReviewsContext } from "./account";
 import { cleanDraft, draftPrompt, DRAFT_MAX_TOKENS } from "./ai-draft";
 import { chargeDraft, refundDraft } from "./draft-charge";
 import { mirrorAccountSync } from "./inbox-store";
-import { approve, deliver, ingest, markSeen, publish, publishableText, reject, requestDraft, type Result, type State } from "./machine";
+import { approve, ingest, markSeen, publish, publishableText, reject, requestDraft, type Result, type State } from "./machine";
 
 export type DraftResult = { ok: true; text: string; charged: number } | { ok: false; codigo: "fase" | "saldo" | "ia" };
 
@@ -80,20 +80,6 @@ export function approveReply(accountId: string, id: string): Promise<StepResult>
 
 export function rejectReply(accountId: string, id: string): Promise<StepResult> {
   return step(accountId, (state) => reject(state, id));
-}
-
-export type DeliverResult = { ok: true; link: string } | { ok: false; codigo: "nao_encontrada" | "fase_errada" };
-
-export async function deliverReply(accountId: string, id: string, phone: string | null): Promise<DeliverResult> {
-  let outcome: DeliverResult = { ok: false, codigo: "nao_encontrada" };
-  await applyAccount(accountId, (current) => {
-    const r = deliver(current, id, phone);
-    const phase = r.estado.avaliacoes.find((a) => a.id === id)?.fase;
-    if (r.ok && phase?.tipo === "entregue") outcome = { ok: true, link: phase.link };
-    else outcome = { ok: false, codigo: r.ok || r.erro === "nao_encontrada" ? "nao_encontrada" : "fase_errada" };
-    return r.estado;
-  });
-  return outcome;
 }
 
 export async function markReviewsSeen(accountId: string, ids?: readonly string[]): Promise<number> {

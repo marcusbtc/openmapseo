@@ -2430,7 +2430,7 @@
     },
     "reviews": {
       "title": "Avaliações",
-      "lede": "Faça o rascunho da resposta, aprove e publique no Google ou envie pelo WhatsApp",
+      "lede": "Faça o rascunho da resposta, aprove e publique no Google",
       "noAccount": "Crie uma conta para guardar avaliações",
       "fetchGoogle": "Buscar avaliações",
       "fetching": "Buscando avaliações…",
@@ -2460,27 +2460,21 @@
       "draftReply": "Rascunho da resposta",
       "approvedReply": "Resposta aprovada",
       "publishedReply": "Resposta publicada no Google",
-      "sentReply": "Texto enviado ao WhatsApp",
       "googleReply": "Resposta que já está no Google",
       "draftButton": "{credits, plural, one {Rascunho · # crédito} other {Rascunho · # créditos}}",
       "approve": "Aprovar",
       "decline": "Recusar",
       "publishGoogle": "Publicar no Google",
-      "openWhatsapp": "Abrir no WhatsApp",
-      "openWhatsappAgain": "Abrir no WhatsApp de novo",
-      "newTab": "Abre em uma nova aba",
       "stageShort": {
         "sem_rascunho": "Sem rascunho",
         "aguardando": "Aguardando",
         "aprovada": "Aprovada",
-        "entregue": "No WhatsApp",
         "publicada": "No Google"
       },
       "stageLong": {
         "sem_rascunho": "Sem rascunho",
         "aguardando": "Aguardando aprovação",
         "aprovada": "Aprovada",
-        "entregue": "Texto pronto no WhatsApp",
         "publicada": "Publicada no Google"
       },
       "errors": {
