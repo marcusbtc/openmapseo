@@ -52,6 +52,10 @@ async function account(balance: number) {
   return { accountId: created.id, profile: { id: profile.id, name: profile.name, city: profile.city, placeId: profile.placeId, cid: profile.cid } };
 }
 
+async function balanceOf(accountId: string) {
+  return (await db.creditBalance.findUniqueOrThrow({ where: { accountId } })).balance;
+}
+
 function deps(accountId: string) {
   const queued: number[] = [];
   return {
@@ -129,6 +133,51 @@ describe("a custom pin set through the real store and ledger", () => {
     const history = await gridHistory(accountId, profile.id, "padaria");
     assert.equal(history.length, 2);
     assert.equal(history[0]!.shape, history[1]!.shape);
+  });
+
+  it("leaves the key of a grid whose provider failed free, so the retry with the same key runs and is charged once", async () => {
+    const { accountId, profile } = await account(100);
+    const run = deps(accountId);
+    const input = { accountId, alvo: profile, palavra: "padaria", tamanho: 3, chave: "retry-key-0001", idioma: "pt" };
+    const providerDown = { ...run.deps, chamar: async () => ({ ok: false, corpo: null, costMicroUsd: 0, erro: "http 500" }) };
+
+    assert.deepEqual(await runGrid(input, providerDown), { ok: false, codigo: "api" });
+    assert.equal(await balanceOf(accountId), 100);
+
+    const retried = await runGrid(input, run.deps);
+    assert.ok(retried.ok, JSON.stringify(retried));
+    assert.equal(retried.repetida, false);
+    assert.equal(retried.charged, gridCost("standard", 9));
+    assert.equal(await balanceOf(accountId), 100 - retried.charged);
+
+    assert.deepEqual(await runGrid(input, run.deps), { ok: true, id: retried.id, charged: 0, repetida: true });
+    assert.equal(await balanceOf(accountId), 100 - retried.charged);
+  });
+
+  it("answers in progress, charging nothing, while a grid with the same key is still running", async () => {
+    const { accountId, profile } = await account(100);
+    const run = deps(accountId);
+    const input = { accountId, alvo: profile, palavra: "padaria", tamanho: 3, chave: "busy-key-0001", idioma: "pt" };
+    let enterQueue!: () => void;
+    let leaveQueue!: () => void;
+    const inQueue = new Promise<void>((resolve) => (enterQueue = resolve));
+    const released = new Promise<void>((resolve) => (leaveQueue = resolve));
+    const slow = {
+      ...run.deps,
+      queue: async (tasks: unknown[]) => {
+        enterQueue();
+        await released;
+        return run.deps.queue(tasks);
+      },
+    };
+
+    const first = runGrid(input, slow);
+    await inQueue;
+    assert.deepEqual(await runGrid(input, run.deps), { ok: false, codigo: "em_andamento" });
+    leaveQueue();
+    const done = await first;
+    assert.ok(done.ok);
+    assert.equal(await balanceOf(accountId), 100 - done.charged);
   });
 
   it("stores a moved centre apart from the business position and the next grid still starts from the business", async () => {

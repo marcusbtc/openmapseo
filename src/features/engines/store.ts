@@ -6,6 +6,7 @@ import type { Target } from "@/features/extension/target";
 import { microUsd } from "@/features/gbp/money";
 import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
 import { decideSpend, LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
+import { refundCharge } from "@/features/gbp/record";
 
 import type { CallFn, FlowDeps, LogEntry, Status } from "./flow";
 import { ehMotor, type Motor } from "./prices";
@@ -131,19 +132,7 @@ export function storeDeps(accountId: string): FlowDeps {
     async adjustCallCost(account, taskId, costMicroUsd) {
       await db.providerCall.updateMany({ where: { accountId: account, provider: "dataforseo", taskId }, data: { costMicroUsd } });
     },
-    async refund(account, credits, reference, engine) {
-      if (credits <= 0) return;
-      await db.$transaction(async (tx) => {
-        const existing = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
-        if (existing) return;
-        const balanceRow = await tx.creditBalance.upsert({ where: { accountId: account }, update: LOCK_BALANCE_ROW, create: { accountId: account, balance: 0 } });
-        const after = balanceRow.balance + credits;
-        await tx.creditBalance.update({ where: { accountId: account }, data: { balance: after } });
-        await tx.creditMovement.create({
-          data: { accountId: account, type: "reembolso", credits, item: `motor:${engine}`, reference, balanceAfter: after },
-        });
-      });
-    },
+    refund: (account, credits, reference, engine) => refundCharge(account, `motor:${engine}`, credits, reference),
   };
 }
 
