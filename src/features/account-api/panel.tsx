@@ -7,6 +7,7 @@ import { useId, useState, useTransition } from "react";
 
 import type { NewKeyResult, RevokeResult } from "@/features/account-api/actions";
 import { ACCOUNT_SCOPES, type AccountScope } from "@/features/account-api/scopes";
+import { connectionSnippets } from "@/features/account-api/snippets";
 import { formatDate } from "@/platform/i18n/dates";
 
 type AccountKeySummary = {
@@ -68,17 +69,6 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       {copied ? t("copied") : label}
     </button>
   );
-}
-
-function connectionSnippets(base: string, key: string) {
-  const mcpUrl = `${base}/api/account/mcp`;
-  const authorization = `Authorization: Bearer ${key}`;
-  return {
-    mcpUrl,
-    claudeCommand: `claude mcp add --transport http app ${mcpUrl} --header "${authorization}"`,
-    mcpJson: JSON.stringify({ mcpServers: { app: { type: "http", url: mcpUrl, headers: { Authorization: `Bearer ${key}` } } } }, null, 2),
-    curl: `curl ${base}/api/account/v1 \\\n  -H "${authorization}"`,
-  };
 }
 
 type KeyRowProps = {
