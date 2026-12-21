@@ -15,6 +15,11 @@ import { siteDomain } from "./format";
 const root = new URL("../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
+const SCREEN_SECTIONS: Record<string, string[]> = {
+  "ai-overview": ["src/features/ai-overview/check-results.tsx", "src/features/ai-overview/tips.tsx"],
+};
+const readScreen = (screen: string) => [`src/app/app/${screen}/page.tsx`, ...(SCREEN_SECTIONS[screen] ?? [])].map(read).join("\n");
+
 function form(fields: Record<string, string>): FormData {
   const f = new FormData();
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
@@ -94,7 +99,7 @@ describe("research and report screens", () => {
 
   it("the screens do not show numbers from the design sample as if they were the person's", () => {
     for (const screen of ["site-audit", "search-console", "ai-overview", "rankings", "reports", "report-bug"]) {
-      const source = read(`src/app/app/${screen}/page.tsx`);
+      const source = readScreen(screen);
       assert.doesNotMatch(source, /Pet Shop do Lago|petshopdolago|1,284|18,420|Pet Center|Café Bohemia|#142/, screen);
     }
   });
@@ -108,7 +113,7 @@ describe("research and report screens: Open Map SEO look", () => {
       const source = read(`src/app/app/${screen}/page.tsx`);
       assert.match(source, /return \(\s*<div className="oml-page">/, screen);
       assert.match(source, /<PageHeader /, screen);
-      assert.doesNotMatch(source, /CabecaPagina|cx-button|cx-notice|cx-input|className="cx-report"/, screen);
+      assert.doesNotMatch(readScreen(screen), /CabecaPagina|cx-button|cx-notice|cx-input|className="cx-report"/, screen);
     }
     const form = read("src/features/reports/bug-report.tsx");
     assert.doesNotMatch(form, /cx-button|cx-notice|cx-input/);
