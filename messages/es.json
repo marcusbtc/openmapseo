@@ -593,6 +593,25 @@
         "maps": "Google Maps",
         "search": "Búsqueda de Google"
       },
+      "results": {
+        "title": "Llamadas que llegaron desde el perfil de Google",
+        "lede": "Tres negocios locales atendidos de cerca por quien creó Open Map SEO. Los números son llamadas al mes, leídos en el informe de rendimiento del propio Google.",
+        "unit": "llamadas al mes",
+        "before": "Eran {count} al mes, {months} meses antes.",
+        "gynecology": {
+          "name": "Clínica de ginecología",
+          "work": "Perfil completo, publicaciones semanales y respuestas a reseñas escritas con asistentes de IA."
+        },
+        "sandwich": {
+          "name": "Sandwichería tradicional",
+          "work": "Menú en el perfil, fotos organizadas y publicaciones de ofertas con enlaces rastreados."
+        },
+        "clinic": {
+          "name": "Clínica médica",
+          "work": "Categorías corregidas, servicios descritos y página local en el sitio."
+        },
+        "note": "Estos resultados vienen del trabajo con clientes, no de cuentas de Open Map SEO. Los tuyos dependen de tu negocio, tu zona y lo que hagas con el perfil."
+      },
       "statement": "Una búsqueda en tu teléfono muestra un punto.",
       "statementQuiet": "La cuadrícula muestra toda la zona.",
       "featuresTitle": "Ranking, reseñas y publicaciones de todos los locales",
