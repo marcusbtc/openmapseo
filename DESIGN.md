@@ -50,6 +50,22 @@ Every neutral is navy or mist. Do not add a gray with another hue. Text and line
 | `--mist-400` | `#e6e9e2` |
 | `--mist-500` | `#dde2e0` |
 
+Status and surface variants:
+
+| Token | Value | Use |
+|---|---|---|
+| `--color-success-soft`, `--color-notice-soft`, `--color-error-soft` | `#e3f1e9`, `#fbf0d9`, `#fbe6e1` | Fill behind a status text on light |
+| `--color-success-on-navy`, `--color-notice-on-navy`, `--color-error-on-navy` | `#7fd8a6`, `#f2c46b`, `#f7a097` | Status text on navy |
+| `--color-error-dark` | `#861c15` | Hover of a destructive button |
+| `--color-star` | `#f2b84b` | A weak bar in the health card |
+| `--color-ghost` | `#fefffa` | Text on navy, and the card fill |
+| `--color-navy-side` | `#061d33` | The darker navy next to `--color-navy` |
+| `--color-line-on-navy`, `--color-line-on-navy-2`, `--color-line-on-navy-3` | Ghost white at 14%, 30% and 55% | Lines on navy |
+| `--color-wash-on-navy` | Ghost white at 8% | Fill on navy |
+| `--color-scrim` | Navy at 60% | Behind a dialog |
+
+The palette scales (`--paper-*`, `--stone-*`, `--slate-*`, `--graphite-*`, `--indigo-*`, `--sky-*`, `--coral-*`, `--amber-*`, `--sage-*` and `--crimson-*`, from 50 or 100 to 900) are the source of the tokens above. Use a token when one exists.
+
 The app has one theme, so these values are fixed.
 
 ## Type
@@ -162,15 +178,15 @@ Stylesheets read these tokens directly. The only aliases left are context colour
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
 
-## New screens (Open Map SEO, December 2026)
+## App screens
 
-The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
+The signed-in screens use the pieces in `src/ui/styles/oml.css`.
 
 - Wrap the screen in `<div className="oml-page">`. It sets the ink, line and status variables for the light page.
 - Cards: `oml-card`, `oml-tile`, `oml-soft`.
 - The menu lists every screen, with none folded: Home and Locations on top without a label, then the named groups Information, Analysis, Research, Reports, Content, AI visibility and Settings.
-- Buttons: `oml-btn` (lime, primary action), `oml-btn2` (light), `oml-btn3` (text). `oml-sm` makes them smaller.
+- Buttons: `oml-btn` (neon pear, the main action), `oml-btn2` (light), `oml-btn3` (text). `oml-sm` makes them smaller.
 - Fields: `oml-lb` (label), `oml-in` (input, select, textarea), `oml-hint`.
 - Text: `oml-k`, `oml-h1`, `oml-h2`, `oml-h3`, `oml-p`, `oml-s`, `oml-num`, `oml-mono`.
 - Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
-- New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.
+- The routes behind the menu are listed in [`docs/architecture.md`](docs/architecture.md#routes).

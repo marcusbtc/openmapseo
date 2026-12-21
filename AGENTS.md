@@ -13,7 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Every pull request in this repository finishes in the same cycle.
 
 1. Review the diff. A finding stays only if a command reproduces the error.
-2. Run the local CI in this order: `npm ci`, `tsc --noEmit`, `npm run lint`, `npm test`, `npx next build`. GitHub Actions is not the gate.
+2. Run the local CI in this order: `npm ci`, `npm ci --prefix extension`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run site:build`, `npx next build`. GitHub Actions is not the gate.
 3. Open the pull request ready for review, never as a draft.
 4. Merge with a GitHub merge commit once the local CI passes and the owner approves.
 
@@ -24,8 +24,10 @@ Stacked pull requests go in from the bottom up, one at a time. No force-push. No
 - `src/app/` holds Next.js routes only: `page`, `layout`, `route`, `template`, `not-found`, `opengraph-image`. Anything else a route needs lives in a feature.
 - `src/features/<feature>/` holds one product feature: its screens, server actions (`actions.ts`), logic, database access (`store.ts`), styles and tests. Add a new feature as a new folder.
 - `src/platform/` holds shared infrastructure (auth, db, i18n, secret encryption, Google Business client, DataForSEO client, email, uploads, config). `src/ui/` holds the app shell, shared UI states and global styles. `src/demo/` holds the public demo sample data.
+- `site/` holds the Astro public site that production serves. It may import from `src/`; nothing in `src/` imports from it, except tests. `prisma/models/` holds the database schema, one file per domain.
+- Keep files small. `npm run lint` fails on a source file over 400 lines, a function over 150 or a test file over 600. Split by screen section or by responsibility, and do not add an exception.
 - Import with the `@/` alias. A feature may import from `platform/`, `ui/` and other features. Only tests may read files under `src/app/`.
-- Put tests next to the code as `*.test.ts` or `*.test.tsx`. `npm test` runs every test under `src/` plus the extension tests, so there is no list to update.
+- Put tests next to the code as `*.test.ts` or `*.test.tsx`. `npm test` runs every test under `src/` plus the extension tests, so there is no list to update. `npm test -- <file>` runs only the files you name.
 
 ## English only
 

@@ -13,7 +13,7 @@ flowchart TB
   ext["Chrome extension"]
   traefik["Dokploy Traefik proxy (TLS)"]
   prepare["prepare: one-shot schema push"]
-  app["sistema: Next.js 16, next start (single replica)"]
+  app["sistema: Next.js 16 and the Astro public site, scripts/start.mjs (single replica)"]
   agenda["agenda: Alpine crond"]
   pg["Internal PostgreSQL (persistent volume)"]
   dados["dados volume at /srv/dados (fallback secret, outbox)"]
@@ -49,9 +49,9 @@ flowchart TB
 Build and boot details that matter on Dokploy:
 
 - [Dockerfile](../Dockerfile) sets `ARG DATABASE_URL=file:./dados/app.db`, and line 12 runs `node scripts/db.mjs --generate`, which bakes the Prisma provider into the image. Compose already passes `DATABASE_BUILD_URL` as that build arg ([docker-compose.yml](../docker-compose.yml)) and `.env.example` documents it. The risk is forgetting to set it: the image then ships a SQLite client. The `prepare` service and the image `CMD` pass `--check-build` to `node scripts/db.mjs`, which exits with a clear message and a deploy error report when the built client and `DATABASE_URL` disagree. Under compose `sistema` still starts (`required: false`), so the report is the signal, not a stopped deploy.
-- Under compose, the schema push runs once per deploy in the `prepare` service (`node scripts/db.mjs --no-generate`, [docker-compose.yml](../docker-compose.yml)), and `sistema` overrides the image `CMD` with a plain `next start`. The image `CMD` ([Dockerfile](../Dockerfile)) still runs `node scripts/db.mjs` at boot when the image runs without compose.
+- Under compose, the schema push runs once per deploy in the `prepare` service (`node scripts/db.mjs --no-generate`, [docker-compose.yml](../docker-compose.yml)), and `sistema` overrides the image `CMD` with `node scripts/start.mjs`, without the push. The image `CMD` ([Dockerfile](../Dockerfile)) still runs `node scripts/db.mjs` at boot when the image runs without compose.
 - Without `DATABASE_URL`, the image `CMD` keeps SQLite in `/srv/dados`, on the volume that compose mounts. Set `APP_SECRET` explicitly so the app never depends on `dados/.segredo`.
-- The app runs with `next start` (self-hosted). `export const maxDuration = 300` in the cron route files is read by deployment platforms such as Vercel from the build output; nothing enforces it under `next start`, so cron requests are not killed at 300 seconds on the VPS.
+- The app runs with `scripts/start.mjs`, which starts the Astro public site and `next start` (self-hosted). `export const maxDuration = 300` in the cron route files is read by deployment platforms such as Vercel from the build output; nothing enforces it under `next start`, so cron requests are not killed at 300 seconds on the VPS.
 
 ## Request, auth, and paywall flow
 

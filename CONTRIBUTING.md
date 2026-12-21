@@ -26,8 +26,11 @@ npm ci --prefix extension
 npm run typecheck
 npm run lint
 npm test
+npm run site:build
 npx next build
 ```
+
+`npm test -- src/features/grid/model.test.ts` runs one file. The folder rules and the size limits that lint enforces are in [`AGENTS.md`](AGENTS.md); the design of the system is in [`docs/architecture.md`](docs/architecture.md).
 
 Some tests need the `sqlite3` and `pdftotext` (poppler-utils) binaries. The extension tests run in Node with jsdom, which `npm ci --prefix extension` installs.
 

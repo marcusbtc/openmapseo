@@ -13,9 +13,10 @@ Related pages: [`decisions.md`](decisions.md) has the decision records, [`scale-
 | `src/platform/` | Shared infrastructure: `auth`, `db`, `i18n`, `crypto`, `dataforseo`, `google-business`, `ai`, `cron`, `observability`, email and uploads. | `platform`. The sign-in, Google and DataForSEO clients still import a few features, such as `connections` and `gbp`. New code should not add more. |
 | `src/ui/` | The app shell (`src/ui/app/`), shared states (`src/ui/state/`) and global styles (`src/ui/styles/`). | `platform`, `features` |
 | `src/demo/` | Sample data and components of the public demo. | `features`, `platform`, `ui` |
+| `site/` | The public site, an Astro app that renders the same text and data as the public pages in `src/app/(site)/`. It has its own layouts, styles and browser scripts. | `src/`, `messages/` |
 | `prisma/models/` | The database schema, one file per domain. | |
 | `messages/` | User-facing text in English, Portuguese and Spanish, with the same keys. | |
-| `scripts/` | Setup, database, backup, credit adjustment, tests and release notes. | `src/platform/db/` |
+| `scripts/` | Start, setup, database, backup, credit adjustment, tests, comment check and a capture of the public site for before and after comparisons. | `src/platform/db/`, `src/platform/observability/` |
 | `extension/` | The Chrome extension, with its own `package.json` and tests. | nothing in `src/` |
 
 A server action or a route handler is the boundary: it checks the session or the key, parses the input and hands typed values to the feature. Logic that needs no database sits in its own file next to `store.ts`, so its tests run without one.
@@ -30,7 +31,7 @@ flowchart LR
   agent["Agent or script, oms_ key"]
   extension[Chrome extension]
   next[Next.js]
-  site[Public pages]
+  site["Astro site, 127.0.0.1:SITE_PORT"]
   app["/app"]
   api["/api"]
   prisma[Prisma client]
@@ -46,7 +47,7 @@ flowchart LR
   agent --> api
   extension --> api
   cron --> api
-  next --> site
+  next -->|public pages| site
   next --> app
   next --> api
   app --> prisma
@@ -59,11 +60,15 @@ flowchart LR
   app --> mail
 ```
 
+`npm start` and the Docker image run `scripts/start.mjs`, which starts two processes: the Astro server in `site/dist/` on `127.0.0.1` at `SITE_PORT` (4321 by default, never published), then `next start`. When either process exits, the script stops the other and exits, so the container restarts both.
+
+Every request reaches Next.js first. For a public page, `src/middleware.ts` sets the `x-openmapseo-site` header, a rewrite in `next.config.ts` sends the request to `/site-page` (`src/app/site-page/route.ts`), and that route returns the page from the Astro server. The list of pages is `SITE_PAGES` in `src/features/site/site-server.ts`. A signed-in visitor gets `/pricing` from Next.js. When `SITE_PORT` is not set, as in `npm run dev` or a plain `next start`, the pages in `src/app/(site)/` answer instead.
+
 `/` shows the landing when a user exists and the visitor is logged out. It redirects to `/setup` when there is no user, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `/google-business-profile` permanently redirects to `/` in one hop, and `/pt/google-business-profile` and `/es/google-business-profile` to `/pt` and `/es`.
 
 `scripts/db.mjs` joins `prisma/schema.base.prisma` and every file in `prisma/models/` into `prisma/schema.prisma`, generates the Prisma client into `src/generated/prisma` and pushes the schema to the database. The provider is `sqlite` or `postgresql`, chosen from `DATABASE_URL`. The local default in `.env.example` is `file:./dados/app.db`. Money columns are integer cents, and provider costs are integer micro-dollars.
 
-With Docker Compose, the one-shot `prepare` service pushes the schema (`scripts/db.mjs --no-generate`) before the app starts. Compose stops and recreates the old `sistema` container before it starts `prepare`, so every deploy has a short window with no app, and the push cannot run while the old container still serves. Plain Compose has no start-first update, so this window stays until deploys move to a rolling update. The app depends on `prepare` with `required: false`. When the push fails, for example on a change that would lose data, `prepare` exits 1, `scripts/report-failure.mjs` sends one event tagged `job: prepare` to the error tracker, and Compose logs a warning and starts the new app anyway. The site stays up, but the database keeps the previous schema, so a screen that reads a new table or column fails, and those errors also reach the tracker, until the schema change is fixed and deployed again. `docker compose logs prepare` shows the cause.
+With Docker Compose, the one-shot `prepare` service pushes the schema (`scripts/db.mjs --no-generate`) before the app starts. Compose stops and recreates the old `sistema` container before it starts `prepare`, so a deploy with a new image has a short window with no app, and the push does not run while the old container serves. Plain Compose has no start-first update, so this window stays until deploys move to a rolling update. The app depends on `prepare` with `required: false`. When the push fails, for example on a change that would lose data, `prepare` exits 1, `scripts/report-failure.mjs` sends one event tagged `job: prepare` to the error tracker, and Compose logs a warning and starts the new app anyway. The site stays up, but the database keeps the previous schema, so a screen that reads a new table or column fails, and those errors also reach the tracker, until the schema change is fixed and deployed again. `docker compose logs prepare` shows the cause.
 
 Background jobs report failures through `reportJobError` in `src/platform/observability/jobs.ts`, which sends them to the same tracker as request errors (`SENTRY_DSN`) with the job name and the account id as tags. Each cron route also reports a run that throws and answers 500. Tokens, keys and email addresses are masked in the message and the stack before they leave the server.
 

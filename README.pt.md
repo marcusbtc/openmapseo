@@ -201,6 +201,7 @@ Depois rode as checagens.
 npm run typecheck
 npm run lint
 npm test          # alguns testes precisam dos binários sqlite3 e pdftotext
+npm run site:build
 npx next build
 ```
 
@@ -217,7 +218,8 @@ src/
   demo/         dados e componentes de exemplo das páginas de demonstração
   generated/    cliente do Prisma, gerado pelo scripts/db.mjs (não edite à mão)
 messages/       textos da interface em en, pt-BR e es
-prisma/         schema do banco
+prisma/         schema do banco, um arquivo por domínio em models/
+site/           o site público, feito com Astro
 scripts/        scripts de instalação, banco, backup e admin
 extension/      a extensão do Chrome
 ```
