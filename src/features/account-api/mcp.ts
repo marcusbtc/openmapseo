@@ -31,11 +31,26 @@ function initialize(message: McpMessage) {
   });
 }
 
+const LONG_TEXT_LENGTH = 500;
+
+const enforcedOnlyByServer = (keyword: string, value: unknown) =>
+  keyword === "minLength" || (keyword === "maxLength" && typeof value === "number" && value < LONG_TEXT_LENGTH) || (keyword === "additionalProperties" && value === false);
+
+function leanSchema(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(leanSchema);
+  if (!node || typeof node !== "object") return node;
+  return Object.fromEntries(
+    Object.entries(node)
+      .filter(([keyword, value]) => !enforcedOnlyByServer(keyword, value))
+      .map(([keyword, value]) => [keyword, keyword === "properties" ? Object.fromEntries(Object.entries(value as object).map(([field, schema]) => [field, leanSchema(schema)])) : leanSchema(value)]),
+  );
+}
+
 function listTools(context: AccountContext, message: McpMessage) {
   const tools = ACCOUNT_ACTIONS.filter((action) => canUse(context.key, action)).map((action) => ({
     name: action.name,
     description: action.description,
-    inputSchema: inputJsonSchema(action),
+    inputSchema: leanSchema(inputJsonSchema(action)),
     outputSchema: outputJsonSchema(action),
     annotations: { readOnlyHint: action.method === "GET", destructiveHint: action.destructive === true, idempotentHint: action.method === "GET" || action.idempotency !== undefined },
   }));
@@ -53,7 +68,7 @@ async function callTool(context: AccountContext, message: McpMessage) {
   if (!action) return mcpError(message.id, INVALID_PARAMS, `Unknown tool: ${name}`);
   try {
     const data = await runAccountAction(context, action, message.params?.arguments ?? {});
-    const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data, null, 2);
+    const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data);
     const image = imageBlock(action.image?.(data) ?? null);
     return mcpResult(message.id, { content: [{ type: "text", text }, ...image], structuredContent: data, isError: false });
   } catch (error) {

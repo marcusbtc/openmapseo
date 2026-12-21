@@ -1062,6 +1062,7 @@ describe("MCP answers", () => {
       const parsed = actionByName(name)!.output.safeParse(result.structuredContent);
       assert.ok(parsed.success, name);
       assert.deepEqual(parsed.data, result.structuredContent, name);
+      assert.equal((result.content as Array<{ text: string }>)[0]!.text, JSON.stringify(result.structuredContent), name);
       assert.deepEqual(result.structuredContent, await (await rest("GET", route)).json(), name);
     }
   });
