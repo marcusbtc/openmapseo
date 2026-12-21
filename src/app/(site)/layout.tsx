@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import Link from "@/features/site/local-link";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
@@ -15,13 +14,6 @@ import { ScrollMotion } from "@/features/site/scroll-motion";
 import { signedInUser } from "@/platform/auth/session";
 
 import "@/features/site/site.css";
-
-const rethink = localFont({
-  src: "../../../public/fonts/rethink-sans/variable.woff2",
-  weight: "300 800",
-  variable: "--font-rethink",
-  display: "swap",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("site.chrome");
@@ -42,7 +34,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const home = await getTranslations("site.home");
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-      <div className={`showcase ${rethink.variable}`}>
+      <div className="showcase">
         <JsonLd />
         <ScrollMotion />
         <a className="skip-link" href="#content">

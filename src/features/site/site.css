@@ -2438,7 +2438,6 @@ body:has(.showcase) {
 .rg-table td { font-variant-numeric: tabular-nums; }
 
 .showcase {
-  --font-text: var(--font-rethink), "Rethink Sans", system-ui, sans-serif;
   --site-morph: 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   --site-quick: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
