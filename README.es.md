@@ -97,7 +97,7 @@ Una instalación propia no necesita cuenta de Stripe ni cuenta con nosotros. Doc
 
 ### Sin Docker
 
-Necesitas [Node.js 22.22.2 o más nuevo](https://nodejs.org). Clona el repositorio como arriba y ejecuta estos pasos dentro de su carpeta.
+Necesitas [Node.js 22.24.0 o más nuevo](https://nodejs.org). Clona el repositorio como arriba y ejecuta estos pasos dentro de su carpeta.
 
 1. Instala las dependencias.
 

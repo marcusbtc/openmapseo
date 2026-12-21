@@ -4,7 +4,7 @@ Thanks for helping. This file covers how to run the project, what a good pull re
 
 ## Setup
 
-Requires Node.js 22.22.2 or newer.
+Requires Node.js 22.24.0 or newer.
 
 ```bash
 npm install

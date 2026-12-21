@@ -97,7 +97,7 @@ A self-hosted install needs no Stripe account and no account with us. Docker sta
 
 ### Without Docker
 
-Requires [Node.js 22.22.2 or newer](https://nodejs.org). Clone the repository as above and run these steps inside its folder.
+Requires [Node.js 22.24.0 or newer](https://nodejs.org). Clone the repository as above and run these steps inside its folder.
 
 1. Install the dependencies.
 
