@@ -1,0 +1,40 @@
+---
+import { isBillingOn } from "@/features/billing/mode";
+import { DotPair } from "@/features/site/dot-field";
+import { CLAIM_GRID_SIDE } from "@/features/site/price-claims";
+import { SLUGS } from "@/features/site/resources";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import "../styles/features.css";
+
+import { staticMarkup } from "../lib/react";
+import FeatureLink from "./FeatureLink.astro";
+import FinalCall from "./FinalCall.astro";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const hub = translator(locale, "site.hub");
+const home = translator(locale, "site.home");
+---
+
+<div class="feature-page">
+  <section class="page-hero band band-first" aria-labelledby="features-title">
+    <Fragment set:html={staticMarkup(DotPair, { seed: 17 })} />
+    <h1 id="features-title">{hub("title", { count: SLUGS.length })}</h1>
+    <p class="page-hero-lede">{hub("lede")}</p>
+  </section>
+
+  <section class="band" aria-labelledby="features-title">
+    <div class="feature-related feature-hub">
+      {SLUGS.map((slug) => <FeatureLink slug={slug} locale={locale} />)}
+    </div>
+  </section>
+
+  <FinalCall locale={locale} title={home("finalTitle")} note={isBillingOn() ? home("finalNote") : null} primary={home("cta")} secondary={home("seePricing")} secondaryHref="/pricing" stat={{ value: String(CLAIM_GRID_SIDE * CLAIM_GRID_SIDE), label: home("finalStat", { size: CLAIM_GRID_SIDE }) }} />
+</div>
+
+<script>
+  import "../scripts/feature.ts";
+</script>
