@@ -4,17 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { CopyButton } from "@/features/account-api/copy-button";
-
-function connectionSnippets(base: string, key: string) {
-  const mcpUrl = `${base}/api/account/mcp`;
-  const authorization = `Authorization: Bearer ${key}`;
-  return {
-    mcpUrl,
-    claudeCommand: `claude mcp add --transport http app ${mcpUrl} --header "${authorization}"`,
-    mcpJson: JSON.stringify({ mcpServers: { app: { type: "http", url: mcpUrl, headers: { Authorization: `Bearer ${key}` } } } }, null, 2),
-    curl: `curl ${base}/api/account/v1 \\\n  -H "${authorization}"`,
-  };
-}
+import { connectionSnippets } from "@/features/account-api/snippets";
 
 export function ConnectCard({ headingId, base, newKey }: { headingId: string; base: string; newKey: string | null }) {
   const t = useTranslations("app.telas.apiPanel");
