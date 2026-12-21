@@ -1,4 +1,5 @@
 import type { GridMetrics } from "@/features/grid/metrics";
+import { forEachLimited } from "@/platform/cron/pool";
 
 const KINDS = ["grade", "saude"] as const;
 export type TrackingKind = (typeof KINDS)[number];
@@ -74,13 +75,13 @@ export type DepsAgenda = {
 
 export type RunSummary = { overdue: number; ran: number; ok: number; failures: Array<{ id: string; codigo: string }> };
 
-export async function runDue(deps: DepsAgenda, limit = PER_RUN_LIMIT): Promise<RunSummary> {
+export async function runDue(deps: DepsAgenda, limit = PER_RUN_LIMIT, concurrency = 1): Promise<RunSummary> {
   const now = deps.agora();
   const list = await deps.overdue(now, limit);
   const summary: RunSummary = { overdue: list.length, ran: 0, ok: 0, failures: [] };
-  for (const item of list) {
+  await forEachLimited(list, concurrency, async (item) => {
     const proxima = nextAfter(item.proximaEm, item.frequencia, now);
-    if (!(await deps.reservar(item.id, item.proximaEm, proxima))) continue;
+    if (!(await deps.reservar(item.id, item.proximaEm, proxima))) return;
     summary.ran += 1;
     let result: RunResult;
     try {
@@ -91,13 +92,13 @@ export async function runDue(deps: DepsAgenda, limit = PER_RUN_LIMIT): Promise<R
     if (result.ok) {
       summary.ok += 1;
       await deps.registrar(item.id, { em: now, status: "ok" });
-      continue;
+      return;
     }
     summary.failures.push({ id: item.id, codigo: result.codigo });
     const attempt = new Date(now.getTime() + RETRY_WAIT_MS);
     const before = result.retry && attempt.getTime() < proxima.getTime();
     await deps.registrar(item.id, { em: now, status: result.codigo, ...(before ? { proximaEm: attempt } : {}) });
-  }
+  });
   return summary;
 }
 
