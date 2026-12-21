@@ -18,7 +18,7 @@ export const VIDEO_SECONDS: Record<VideoId, number> = {
 export const VIDEO_WIDTH = 1920;
 export const VIDEO_HEIGHT = 1080;
 export const VIDEO_UPLOAD_DATE = "2026-12-17";
-export const VIDEO_FINGERPRINT = "5bbe7ee76a47";
+export const VIDEO_FINGERPRINT = "97b1e7078f72";
 
 const FEATURE_VIDEOS: Partial<Record<FeatureSlug, VideoId>> = {
   grid: "grid",

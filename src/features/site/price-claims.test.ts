@@ -5,7 +5,7 @@ import { discounted } from "@/features/billing/discount";
 import { MONTHLY_PLANS } from "@/features/billing/offer";
 import { regularPrice } from "@/features/gbp/prices";
 
-import { CLAIM_GRID_SIDE, gridsPerMonth, healthPrice, sampleGridPrice } from "./price-claims";
+import { CLAIM_GRID_SIDE, gridsPerMonth, sampleGridPrice } from "./price-claims";
 
 const LAUNCH = { percent: 50, until: "2027-01-31" };
 
@@ -35,9 +35,7 @@ describe("price claims on the public site", () => {
     );
   });
 
-  it("states the health reading and the sample grid at the regular price, with the launch price beside it", () => {
-    assert.deepEqual(healthPrice(null), { regular: regularPrice("saude"), launch: null });
-    assert.deepEqual(healthPrice(LAUNCH), { regular: 3, launch: 2 });
+  it("states the sample grid at the regular price, with the launch price beside it", () => {
     assert.deepEqual(sampleGridPrice(null), { regular: 17, launch: null });
     assert.deepEqual(sampleGridPrice(LAUNCH), { regular: 17, launch: 9 });
   });

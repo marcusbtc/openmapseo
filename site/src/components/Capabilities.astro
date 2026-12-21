@@ -1,0 +1,129 @@
+---
+import { MousePointer2 } from "lucide-react";
+
+import { SAMPLE_GRID_DATA, sampleGridRanks } from "@/demo/grid";
+import { SAMPLE_PROFILES } from "@/features/site/home-content";
+import { Pins } from "@/features/site/pins";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import { staticMarkup } from "../lib/react";
+import Figure from "./Figure.astro";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.home");
+const cursor = staticMarkup(MousePointer2, { size: 20 });
+const figures = ["Grid", "Reviews", "Calendar", "Categories", "Pre", "Home"] as const;
+const label = (figure: (typeof figures)[number]) => ({ title: t(`fig${figure}Title`), caption: t(`fig${figure}Caption`) });
+---
+
+<div class="caps" data-tabs data-auto data-value="0">
+  <div class="caps-tabs" role="tablist" aria-labelledby="inicio-funcoes" aria-orientation="vertical">
+    {figures.map((figure, index) => (
+      <button type="button" role="tab" class="caps-tab" id={`caps-tab-${index}`} aria-controls={`caps-panel-${index}`} aria-selected={index === 0 ? "true" : "false"} tabindex={index === 0 ? 0 : -1} data-value={index}>
+        <span class="caps-tab-title">{label(figure).title}</span>
+        <span class="caps-tab-caption">{label(figure).caption}</span>
+        <i class="tab-timer caps-timer" aria-hidden="true"></i>
+      </button>
+    ))}
+  </div>
+  <div class="caps-panels">
+    <div class="caps-panel" role="tabpanel" id="caps-panel-0" aria-labelledby="caps-tab-0" data-value="0">
+      <Figure title={label("Grid").title} caption={label("Grid").caption} window={t("panel.menuGrid")} active={1}>
+        <span class="mini-tag">{t("figGridKeyword")}</span>
+        <Fragment set:html={staticMarkup(Pins, { voce: t("panel.you"), rotulo: t("figGridTitle"), grade: sampleGridRanks(SAMPLE_GRID_DATA) })} />
+        <Fragment slot="about">
+          <span class="mini-float mini-float-grid">
+            <span class="mini-float-gray">{t("figGridWhere")}</span>
+            <span class="mini-float-number">#1</span>
+            <span class="mini-float-up">{t("figGridUp")}</span>
+          </span>
+          <span class="mini-cursor mini-cursor-grid"><Fragment set:html={cursor} /></span>
+        </Fragment>
+      </Figure>
+    </div>
+    <div class="caps-panel" role="tabpanel" id="caps-panel-1" aria-labelledby="caps-tab-1" data-value="1">
+      <Figure title={label("Reviews").title} caption={label("Reviews").caption} window={t("panel.menuReviews")} active={2}>
+        {[0, 1, 2, 3].map(() => (
+          <span class="mini-line">
+            <i class="mini-ball"></i>
+            <span class="mini-stack">
+              <i class="mini-dash mini-dash-40" data-strong="true"></i>
+              <i class="mini-dash mini-dash-80"></i>
+            </span>
+          </span>
+        ))}
+        <Fragment slot="about">
+          <span class="mini-float mini-float-reviews">
+            <span class="mini-float-gray">★★☆☆☆ · {t("figReviewsWho")}</span>
+            <span class="hang-quote">{t("figReviewsQuote")}</span>
+            <span class="mini-float-draft">{t("figReviewsDraft")}</span>
+            <span class="mini-float-button">{t("figReviewsApprove")}</span>
+          </span>
+          <span class="mini-cursor mini-cursor-reviews"><Fragment set:html={cursor} /></span>
+        </Fragment>
+      </Figure>
+    </div>
+    <div class="caps-panel" role="tabpanel" id="caps-panel-2" aria-labelledby="caps-tab-2" data-value="2">
+      <Figure title={label("Calendar").title} caption={label("Calendar").caption} window={t("panel.menuPosts")} active={3}>
+        <i class="mini-dash mini-dash-36" data-strong="true"></i>
+        <span class="mini-calendar">
+          {Array.from({ length: 21 }, (_, day) => <span data-post={day === 1 || day === 5 || day === 15 ? "true" : "false"}>{day + 1}</span>)}
+        </span>
+        <Fragment slot="about">
+          <span class="mini-float mini-float-calendar">
+            <span>{t("figCalendarPost")}</span>
+            <span class="mini-float-gray">{t("figCalendarProfiles")}</span>
+          </span>
+          <span class="mini-cursor mini-cursor-calendar"><Fragment set:html={cursor} /></span>
+        </Fragment>
+      </Figure>
+    </div>
+    <div class="caps-panel" role="tabpanel" id="caps-panel-3" aria-labelledby="caps-tab-3" data-value="3">
+      <Figure title={label("Categories").title} caption={label("Categories").caption} window={t("panel.menuCategories")} active={4}>
+        {(["figCategoriesA", "figCategoriesB", "figCategoriesC"] as const).map((key, index) => (
+          <span class="mini-line">
+            <span class="mini-stack" data-line={index === 2 ? "true" : undefined}>
+              <span class="mini-name">{t(key)}</span>
+              {index === 2 ? <span class="mini-missing">{t("figCategoriesMissing")}</span> : null}
+            </span>
+            <span class="mini-meter"><i style={`width:${88 - index * 22}%`}></i></span>
+          </span>
+        ))}
+        <span class="mini-line"><i class="mini-dash mini-dash-50"></i></span>
+      </Figure>
+    </div>
+    <div class="caps-panel" role="tabpanel" id="caps-panel-4" aria-labelledby="caps-tab-4" data-value="4">
+      <Figure title={label("Pre").title} caption={label("Pre").caption} window={t("panel.menuDashboard")} active={0}>
+        <span class="mini-tag">{t("figPreReady")}</span>
+        {[0, 1, 2, 3, 4].map((row) => (
+          <span class="mini-line">
+            <i class={row < 3 ? "mini-ball mini-ball-ok" : "mini-ball"}></i>
+            <i class="mini-dash" style={`width:${70 - row * 6}%`}></i>
+          </span>
+        ))}
+        <Fragment slot="about">
+          <span class="mini-float mini-float-report">
+            <span class="mini-pdf">PDF</span>
+            <span>Padaria do Largo</span>
+          </span>
+        </Fragment>
+      </Figure>
+    </div>
+    <div class="caps-panel" role="tabpanel" id="caps-panel-5" aria-labelledby="caps-tab-5" data-value="5">
+      <Figure title={label("Home").title} caption={label("Home").caption} window={t("panel.menuDashboard")} active={0}>
+        <i class="mini-dash mini-dash-44" data-strong="true"></i>
+        <i class="mini-dash mini-dash-70"></i>
+        <Fragment slot="about">
+          <span class="mini-float mini-float-profiles">
+            <span class="mini-float-profile"><span>{t("figHomeAll")}</span><span>4</span></span>
+            {SAMPLE_PROFILES.map(([name, city, active]) => <span class="mini-float-profile" data-active={active ? "true" : "false"}><span>{name}</span><span>{city}</span></span>)}
+          </span>
+          <span class="mini-cursor mini-cursor-profiles"><Fragment set:html={cursor} /></span>
+        </Fragment>
+      </Figure>
+    </div>
+  </div>
+</div>

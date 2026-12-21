@@ -1,0 +1,4 @@
+html[data-session="in"] [data-session-when="out"],
+html:not([data-session="in"]) [data-session-when="in"] {
+  display: none !important;
+}

@@ -32,6 +32,12 @@ export function splitLanguage(path: string): { locale: Locale; rest: string } | 
   return null;
 }
 
+export function prefixLocale(prefix: string | undefined): Locale | null {
+  if (!prefix) return DEFAULT_LOCALE;
+  const separated = splitLanguage(`/${prefix}`);
+  return separated?.rest === "/" ? separated.locale : null;
+}
+
 export function localizedPath(path: string, locale: Locale): string {
   const cutoff = path.search(/[?#]/);
   const route = cutoff === -1 ? path : path.slice(0, cutoff);

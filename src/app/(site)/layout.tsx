@@ -8,7 +8,9 @@ import { JsonLd } from "@/demo/components/json-ld";
 import { PinBrand } from "@/demo/components/brand";
 import { SiteMenu } from "@/demo/components/site-menu";
 import { Rodape } from "@/demo/components/footer";
+import { publicRepoUrl } from "@/features/site/legal";
 import { publicOrigin } from "@/features/site/public";
+import { ScrollMotion } from "@/features/site/scroll-motion";
 import { signedInUser } from "@/platform/auth/session";
 
 import "@/features/site/site.css";
@@ -28,21 +30,30 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   const messages = await getMessages();
   const site = await getTranslations("site");
   const signedIn = Boolean(await signedInUser());
+  const announce = await getTranslations("site.announce");
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <div className="showcase">
         <JsonLd />
+        <ScrollMotion />
         <a className="skip-link" href="#content">
           {site("chrome.skipToContent")}
         </a>
         <div className="shell">
-          <header className="top">
-            <Link className="brand" href="/">
-              <PinBrand id="topo" />
-              Open Map SEO
-            </Link>
-            <SiteMenu signIn={site("links.signIn")} begin={site("chrome.getStarted")} signedIn={signedIn} />
-          </header>
+          <a className="announce" href={publicRepoUrl()}>
+            <span>
+              {announce("open")} · {announce("openLink")}
+            </span>
+          </a>
+          <div className="top-wrap">
+            <header className="top">
+              <Link className="brand" href="/">
+                <PinBrand id="topo" tamanho={26} />
+                Open Map SEO
+              </Link>
+              <SiteMenu signIn={site("links.signIn")} begin={site("chrome.getStarted")} signedIn={signedIn} />
+            </header>
+          </div>
           {children}
           <Rodape />
         </div>

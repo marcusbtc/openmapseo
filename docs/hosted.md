@@ -87,7 +87,7 @@ DATAFORSEO_KEYWORDS_DAILY_LIMIT=""
 
 ## Public repository
 
-`PUBLIC_REPO_URL` is the public repository of the project, as an `https://` address. It is listed in `.env.example`, because a self-hosted install can show it too. When it is set, the home page shows "View the code" and the `git clone` command, the open-source answer in the FAQ says the code is public, and `/docs/self-host` shows the Docker steps with that address. Empty or not `https://`: the open-source section and every link to the code are hidden, the FAQ says the code will be public soon, and `/docs/self-host` says the same instead of showing a clone command.
+`PUBLIC_REPO_URL` is the public repository of the project, as an `https://` address. It is listed in `.env.example`, because a self-hosted install can show it too. The header icon, the announcement, the "Star on GitHub" button and the `git clone` command on the home page, the footer and `/docs/self-host` link to it. Empty or not `https://`: they link to `https://github.com/marcusbtc/openmapseo` (`PROJECT_REPO_URL` in `src/features/site/legal.ts`). Set it when you run a fork. `SOURCE_CODE_URL` falls back to the same address.
 
 ## Sign-in and sign-up
 
