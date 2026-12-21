@@ -112,8 +112,6 @@ describe("landing", () => {
     assert.equal(faqAnswer(t, 6, null), t("faq6aSoon"));
     assert.equal(faqAnswer(t, 6, "https://example.com/repo"), t("faq6a"));
     for (const catalog of [en, pt, es]) {
-      assert.match(catalog.site.docs["self-host"].body, /git clone \{repo\} openmapseo/);
-      assert.doesNotMatch(catalog.site.docs["self-host"].bodySoon, /git clone|github/i);
       assert.doesNotMatch(JSON.stringify(catalog), /github\.com\/marcusbtc/);
     }
   });

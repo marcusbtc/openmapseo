@@ -14,15 +14,14 @@ export type ArticleText = { title: string; lede: string; body: string };
 
 function docValues(slug: SlugDoc, locale: Locale): Record<string, string | number> | undefined {
   if (slug === "automation") return automationDocValues(locale, publicOrigin());
-    if (slug === "looker-studio") return { origin: publicOrigin() };
+  if (slug === "self-host") return { repo: publicRepoUrl() ?? "" };
+  if (slug === "looker-studio") return { origin: publicOrigin() };
   if (slug === "getting-started") return { from: entryPriceText(translator(locale, "site.plans"), locale) };
   return undefined;
 }
 
 export function docText(slug: SlugDoc, locale: Locale): ArticleText {
   const t = translator(locale, `site.docs.${slug}`);
-  const repo = publicRepoUrl();
-  if (slug === "self-host") return { title: t("title"), lede: t("lede"), body: repo ? t("body", { repo }) : t("bodySoon") };
   return { title: t("title"), lede: t("lede"), body: t("body", docValues(slug, locale)) };
 }
 
