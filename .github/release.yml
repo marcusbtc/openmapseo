@@ -1,0 +1,27 @@
+changelog:
+  exclude:
+    labels:
+      - skip release notes
+  categories:
+    - title: Breaking changes
+      labels:
+        - breaking
+    - title: Features
+      labels:
+        - "type: feature"
+    - title: Fixes
+      labels:
+        - "type: fix"
+    - title: Performance
+      labels:
+        - "type: performance"
+    - title: Documentation
+      labels:
+        - "type: docs"
+    - title: Maintenance
+      labels:
+        - "type: refactor"
+        - "type: maintenance"
+    - title: Other changes
+      labels:
+        - "*"
