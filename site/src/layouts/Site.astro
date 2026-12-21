@@ -18,10 +18,10 @@ import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { staticMarkup } from "../lib/react";
 
-type Props = { locale: Locale; route: string; title: string; description: string };
+type Props = { locale: Locale; route: string; title: string; description: string; type?: "website" | "article" };
 
-const { locale, route, title, description } = Astro.props;
-const head = pageHead(route, locale, { title, description });
+const { locale, route, title, description, type } = Astro.props;
+const head = pageHead(route, locale, { title, description, type });
 const site = translator(locale, "site");
 const announce = translator(locale, "site.announce");
 const repo = publicRepoUrl();
