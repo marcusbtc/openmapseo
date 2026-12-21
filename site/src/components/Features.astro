@@ -26,11 +26,11 @@ const home = translator(locale, "site.home");
     <p class="page-hero-lede">{hub("lede")}</p>
   </section>
 
-  <section class="band" aria-labelledby="features-title">
+  <div class="band">
     <div class="feature-related feature-hub">
       {SLUGS.map((slug) => <FeatureLink slug={slug} locale={locale} />)}
     </div>
-  </section>
+  </div>
 
   <FinalCall locale={locale} title={home("finalTitle")} note={isBillingOn() ? home("finalNote") : null} primary={home("cta")} secondary={home("seePricing")} secondaryHref="/pricing" stat={{ value: String(CLAIM_GRID_SIDE * CLAIM_GRID_SIDE), label: home("finalStat", { size: CLAIM_GRID_SIDE }) }} />
 </div>

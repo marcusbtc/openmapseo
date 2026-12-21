@@ -204,6 +204,10 @@
   font-size: var(--text-lg);
 }
 
+.showcase .pricing-hero .plan[data-highlight="true"] .plans-kicker {
+  color: var(--s-t3);
+}
+
 .showcase .pricing-costs td.m {
   white-space: nowrap;
 }
