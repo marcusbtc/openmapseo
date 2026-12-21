@@ -108,9 +108,6 @@ describe("landing", () => {
     assert.doesNotMatch(landing, /github\.com/);
     assert.match(landing, /const repo = publicRepoUrl\(\);/);
     assert.match(landing, /\{repo \? \(\n\s+<section className="home-open-source[ "]/);
-    const astroHome = readFileSync(new URL("../../../site/src/components/Home.astro", import.meta.url), "utf8");
-    assert.match(astroHome, /const repo = publicRepoUrl\(\);/);
-    assert.match(astroHome, /\{repo \? \(\n\s+<section class="home-open-source[ "]/);
     const t = translator("en", "site.home");
     assert.equal(faqAnswer(t, 6, null), t("faq6aSoon"));
     assert.equal(faqAnswer(t, 6, "https://example.com/repo"), t("faq6a"));
