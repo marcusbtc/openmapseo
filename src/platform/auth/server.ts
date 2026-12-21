@@ -25,6 +25,7 @@ export function authSecret(): string {
 export function authServer(): Auth {
   if (instance) return instance;
   const base = configuredBaseUrl();
+  const provisioning = createProvisioning(db);
   instance = createAuth({
     prisma: db,
     secret: authSecret(),
@@ -32,8 +33,8 @@ export function authServer(): Auth {
     trustedOrigins: base ? [new URL(base).origin] : [],
     secureCookies: secureCookies(base),
     google: readGoogleSignInEnv() ?? { clientId: "", clientSecret: "" },
-    provisioning: createProvisioning(db),
-    emailLink: createEmailLink(db),
+    provisioning,
+    emailLink: createEmailLink(db, provisioning),
     agents: agentRules(base ?? LOCAL_BASE),
   });
   return instance;

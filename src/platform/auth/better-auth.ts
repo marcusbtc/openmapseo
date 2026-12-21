@@ -17,6 +17,7 @@ export const CONSENT_PAGE = "/oauth/consent";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const SESSION_REFRESH_SECONDS = 60 * 60 * 24;
 const PORTABLE_ADAPTER_PROVIDER = "sqlite";
+const EMAIL_LINK_METHOD = "magic-link";
 const EMAIL_LINK_SECONDS = 10 * 60;
 
 export type NewPerson = { email: string; name: string };
@@ -93,11 +94,12 @@ export function createAuth(setup: AuthSetup) {
         role: { type: "string", required: false, input: false },
       },
       validateUserInfo: async ({ user, source }, context) => {
-        if (source.oauth?.providerId !== GOOGLE_PROVIDER) return { error: SIGN_IN_ERRORS.notGoogle };
+        const byEmailLink = source.method === EMAIL_LINK_METHOD;
+        if (!byEmailLink && source.oauth?.providerId !== GOOGLE_PROVIDER) return { error: SIGN_IN_ERRORS.notGoogle };
         if (user.emailVerified !== true) return { error: SIGN_IN_ERRORS.unverified };
         if (source.action !== "create-user") return;
         const email = String(user.email ?? "").toLowerCase();
-        const refusal = await provisioning.refusal({ email, name: displayName(user.name, email) }, cookieHeaderOf(context));
+        const refusal = await provisioning.refusal({ email, name: displayName(user.name, email) }, byEmailLink ? null : cookieHeaderOf(context));
         return refusal ? { error: refusal } : undefined;
       },
     },
@@ -121,8 +123,9 @@ export function createAuth(setup: AuthSetup) {
         create: {
           before: async (user, context) => {
             const email = String(user.email).toLowerCase();
-            const placement = await provisioning.place({ email, name: displayName(user.name, email) }, cookieHeaderOf(context));
-            return { data: { ...user, ...placement } };
+            const name = displayName(user.name, email);
+            const placement = await provisioning.place({ email, name }, cookieHeaderOf(context));
+            return { data: { ...user, name, ...placement } };
           },
           after: async (user) => {
             const accountId = (user as { accountId?: unknown }).accountId;
@@ -133,7 +136,6 @@ export function createAuth(setup: AuthSetup) {
     },
     plugins: [
       magicLink({
-        disableSignUp: true,
         expiresIn: EMAIL_LINK_SECONDS,
         storeToken: "hashed",
         sendMagicLink: ({ email, token, metadata }, context) =>

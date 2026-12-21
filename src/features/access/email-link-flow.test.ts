@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { after, describe, it } from "node:test";
+import { after, beforeEach, describe, it } from "node:test";
 
 import { cookieHeader, prepareDatabase, sessionCookieOf, setTestEnvironment, stubNextRequest, TEST_BASE } from "@/platform/auth/test-support";
 
@@ -48,6 +48,12 @@ function tokenIn(text: string): string {
 
 const verify = (token: string) => authHandler(new Request(`${TEST_BASE}/api/auth/magic-link/verify?token=${token}&callbackURL=%2Fsigned-in&errorCallbackURL=%2Flogin%3Fvia%3Demail`));
 
+const errorOf = (response: Response) => new URL(response.headers.get("location") ?? "", TEST_BASE).searchParams.get("error");
+
+beforeEach(() => {
+  process.env.OPEN_SIGNUP = "1";
+});
+
 after(async () => {
   await db.$disconnect();
   process.chdir(root);
@@ -77,13 +83,58 @@ describe("Continue with email", () => {
     assert.equal(sessionCookieOf(cookieHeader(again)), "");
   });
 
-  it("answers the same for an unknown address but sends nothing and creates no user", async () => {
+  it("emails a new person a confirmation, and creates the account only when they confirm it", async () => {
     const email = address();
-    const before = mails().length;
     const asked = await askForLink(email, "10.0.0.2");
     assert.equal(asked.status, 200);
-    assert.equal(mails().length, before);
+    const mail = mails().find((m) => m.to === email);
+    assert.ok(mail);
+    assert.equal(mail.subject, "Confirm your email to create your Open Map SEO account");
     assert.equal(await db.user.count({ where: { email } }), 0);
+    assert.equal(await db.account.count({ where: { email } }), 0);
+    const token = tokenIn(mail.text);
+    const confirmed = await verify(token);
+    assert.equal(new URL(confirmed.headers.get("location") ?? "", TEST_BASE).pathname, "/signed-in");
+    assert.ok(sessionCookieOf(cookieHeader(confirmed)));
+    const created = await db.user.findUniqueOrThrow({ where: { email } });
+    assert.equal(created.name, email.split("@")[0]);
+    assert.equal(created.role, "dono");
+    assert.equal(created.emailConfirmed, true);
+    assert.equal(await db.account.count({ where: { email } }), 1);
+    assert.equal(errorOf(await verify(token)), "INVALID_TOKEN");
+    assert.equal(await db.account.count({ where: { email } }), 1);
+  });
+
+  it("with sign-up closed, answers the same for an unknown address but sends nothing", async () => {
+    process.env.OPEN_SIGNUP = "";
+    const email = address();
+    assert.equal((await askForLink(email, "10.0.0.4")).status, 200);
+    assert.equal(mails().some((m) => m.to === email), false);
+    assert.equal(await db.user.count({ where: { email } }), 0);
+  });
+
+  it("refuses the confirmation when sign-up closed after the link was sent", async () => {
+    const email = address();
+    await askForLink(email, "10.0.0.5");
+    process.env.OPEN_SIGNUP = "";
+    const refused = await verify(tokenIn(mails().find((m) => m.to === email)!.text));
+    assert.equal(errorOf(refused), "signup_closed");
+    assert.equal(sessionCookieOf(cookieHeader(refused)), "");
+    assert.equal(await db.user.count({ where: { email } }), 0);
+    assert.equal(await db.account.count({ where: { email } }), 0);
+  });
+
+  it("puts an invited person in the team that invited them, even with sign-up closed", async () => {
+    process.env.OPEN_SIGNUP = "";
+    const email = address();
+    const host = await member(address());
+    await db.teamInvite.create({ data: { accountId: host.accountId, email, role: "gerente", hash: `hash-${email}`, expiresAt: new Date(Date.now() + 60_000) } });
+    await askForLink(email, "10.0.0.6");
+    await verify(tokenIn(mails().find((m) => m.to === email)!.text));
+    const joined = await db.user.findUniqueOrThrow({ where: { email } });
+    assert.equal(joined.accountId, host.accountId);
+    assert.equal(joined.role, "gerente");
+    assert.equal(await db.account.count({ where: { email } }), 0);
   });
 
   it("stores only a hash of the token, so a database read cannot sign anyone in", async () => {
@@ -111,5 +162,41 @@ describe("Continue with email", () => {
     for (let i = 0; i < 11; i += 1) statuses.push((await askForLink(address(), "10.0.2.1")).status);
     assert.deepEqual(statuses.slice(0, 10), Array(10).fill(200));
     assert.equal(statuses[10], 429);
+  });
+
+  it("counts every alias of one mailbox together", async () => {
+    const name = `ada${Date.now()}`;
+    const aliases = [`${name}@gmail.com`, `${name}+1@gmail.com`, `a.${name.slice(1)}@gmail.com`, `${name}+2@googlemail.com`];
+    const statuses: number[] = [];
+    for (const [index, alias] of aliases.entries()) statuses.push((await askForLink(alias, `10.0.3.${index}`)).status);
+    assert.deepEqual(statuses, [200, 200, 200, 429]);
+  });
+
+  it("stops one network after forty links in a day and one mailbox after ten", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+    const quarters = async (times: number, ask: (index: number) => Promise<Response>) => {
+      const statuses: number[] = [];
+      for (let index = 0; index < times; index += 1) {
+        statuses.push((await ask(index)).status);
+        context.mock.timers.tick(6 * 60_000);
+      }
+      return statuses;
+    };
+    const network = await quarters(41, () => askForLink(address(), "10.0.4.1"));
+    assert.deepEqual([network.filter((status) => status === 200).length, network.at(-1)], [40, 429]);
+    const email = address();
+    const mailbox = await quarters(11, (index) => askForLink(email, `10.0.5.${index}`));
+    assert.deepEqual([mailbox.filter((status) => status === 200).length, mailbox.at(-1)], [10, 429]);
+  });
+
+  it("stops confirmations to new people after one hundred in an hour, while existing people still get their link", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: Date.now() + 2 * 24 * 60 * 60_000 });
+    const statuses: number[] = [];
+    for (let index = 0; index < 101; index += 1) statuses.push((await askForLink(address(), `10.1.0.${index}`)).status);
+    assert.deepEqual([statuses.filter((status) => status === 200).length, statuses.at(-1)], [100, 429]);
+    const email = address();
+    await member(email);
+    assert.equal((await askForLink(email, "10.1.1.1")).status, 200);
+    assert.ok(mails().some((m) => m.to === email));
   });
 });

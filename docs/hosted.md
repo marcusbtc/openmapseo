@@ -54,8 +54,8 @@ The rule is per account, so people invited into an open account are open too. Th
 ## Public service
 
 ```
-# Public signup at /signup, always with "Continue with Google". Empty: closed (only /setup creates the first
-# account; the team joins by invite). Any other value, such as 1: anyone with a verified Google email can create an account.
+# Public signup at /signup, with "Continue with Google" or a link sent by email. Empty: closed (only /setup creates the first
+# account; the team joins by invite). Any other value, such as 1: anyone who proves an email, through Google or the emailed link, can create an account.
 OPEN_SIGNUP=""
 
 # Email key and sender address. What is saved in Settings → Email wins over these two.
@@ -86,7 +86,7 @@ DATAFORSEO_KEYWORDS_DAILY_LIMIT=""
 
 ## Sign-in and sign-up
 
-Everyone signs up and signs in with "Continue with Google", through Better Auth. There is no email and password form, no confirmation email and no password reset. Sign-in asks Google only for `openid email profile`; connecting a Business Profile is a separate Google authorization in `/app/connections`.
+People sign up and sign in with "Continue with Google" or with a link sent to their email, through Better Auth. There is no password. Sign-in asks Google only for `openid email profile`; connecting a Business Profile is a separate Google authorization in `/app/connections`.
 
 Needed:
 
@@ -96,12 +96,22 @@ Needed:
 
 Google must say the email is verified; otherwise the sign-in stops with a message. A Google email that matches an existing user signs in as that user, so accounts created before Google sign-in keep their data, team and keys. A new email creates a user and a new account owned by that person, in the language of the page; the person lands on `/activate` when billing is on (or back on the MCP consent screen when they came from an agent).
 
+"Continue with email" appears on `/login` and `/signup` when email sending is set up (in development it is always there, and the messages go to the outbox folder). The person gets a link to `/login/link` and presses a button there. The link works once, within 10 minutes. A new email creates nothing until that button is pressed: only then do the user and the account exist, with the email confirmed.
+
+Limits on the emails, kept in memory and cleared on restart:
+
+| Counted by | Limit |
+|---|---|
+| network (IP) | 10 in 15 minutes, 40 in a day |
+| mailbox (`+` aliases and Gmail dots count as one) | 3 in 15 minutes, 10 in a day |
+| new people on the whole server | 100 in an hour; existing people and Google are not affected |
+
 `OPEN_SIGNUP` decides whether a new email may create an account:
 
 | Value | `/signup` | `/login` | New accounts |
 |---|---|---|---|
 | empty | goes to `/login` | "New accounts open soon" | none; the team joins by invite |
-| any other value (`1`, `google`) | "Continue with Google" and the terms line | "Create an account" links to `/signup` | created by Google sign-in |
+| any other value (`1`, `google`) | email, "Continue with Google" and the terms line | "Create an account" links to `/signup` | created by Google sign-in or by confirming the emailed link |
 
 An invite works even when sign-up is closed: the invited person opens the link and continues with the Google account of the invited email. A different Google email is refused. The first person on a new install (`/setup`) becomes the owner.
 

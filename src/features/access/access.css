@@ -189,9 +189,6 @@
 
 .ac-notice-text { margin: 0; }
 
-.ac-consent { display: flex; align-items: flex-start; justify-content: center; text-align: center; gap: var(--space-2-5); font-size: var(--text-sm); line-height: 1.45; color: var(--color-secondary); cursor: pointer; }
-.ac-consent input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--color-ink); cursor: pointer; }
-.ac-consent input:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
 
 .ac-google { display: flex; flex-direction: column; gap: var(--space-4); }
 .ac-google form { display: flex; flex-direction: column; }

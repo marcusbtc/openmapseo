@@ -2,12 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { EmailSignIn } from "@/features/access/email-form";
-import { emailSignInAvailable } from "@/features/access/email-link";
+import { EmailSection } from "@/features/access/email-section";
 import { EMAIL_ERROR_SOURCE, emailLinkError } from "@/features/access/email-sign-in";
 import { GoogleSignIn } from "@/features/access/google-button";
 import { AccessScreen } from "@/features/access/screen";
 import { signupOpen } from "@/features/access/signup";
+import { TermsLine } from "@/features/access/terms-line";
 import { localizedPath } from "@/features/site/locale-route";
 import { pageOpenGraph } from "@/features/site/public";
 import { isInstalled } from "@/platform/config";
@@ -33,7 +33,6 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const query = await searchParams;
   const fromEmail = query.via === EMAIL_ERROR_SOURCE;
   const linkProblem = fromEmail ? emailLinkError(query.error) : null;
-  const withEmail = await emailSignInAvailable();
   return (
     <AccessScreen
       titulo={t("loginTitle")}
@@ -54,42 +53,14 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           </p>
         )
       }
-      legal={
-        <p className="ac-legal">
-          {t.rich("loginTerms", {
-            terms: (text) => <Link href={localizedPath("/terms", locale)}>{text}</Link>,
-            privacy: (text) => <Link href={localizedPath("/privacy", locale)}>{text}</Link>,
-          })}
-        </p>
-      }
+      legal={<TermsLine locale={locale} />}
     >
       {linkProblem ? (
         <div role="alert" className="ac-notice ac-notice--error">
           <p className="ac-notice-text">{t(`emailLinkError.${linkProblem}`)}</p>
         </div>
       ) : null}
-      {withEmail ? (
-        <>
-          <EmailSignIn
-            locale={locale}
-            errorPage={`${localizedPath("/login", locale)}?via=${EMAIL_ERROR_SOURCE}`}
-            text={{
-              label: t("emailLabel"),
-              placeholder: t("emailPlaceholder"),
-              submit: t("emailContinue"),
-              sending: t("emailSending"),
-              sent: t.raw("emailSent") as string,
-              invalid: t("emailInvalid"),
-              busy: t("emailBusy"),
-              failed: t("emailFailed"),
-              again: t("emailAgain"),
-            }}
-          />
-          <p className="ac-or">
-            <span>{t("or")}</span>
-          </p>
-        </>
-      ) : null}
+      <EmailSection locale={locale} />
       <GoogleSignIn intent={{ kind: "login" }} error={fromEmail ? undefined : query.error} />
     </AccessScreen>
   );

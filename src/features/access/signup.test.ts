@@ -77,7 +77,7 @@ describe("Google sign-in screens", () => {
     for (const name of ["en", "pt-BR", "es"]) assert.deepEqual(Object.keys(catalog(name).acesso.googleError).sort(), [...codes].sort(), name);
   });
 
-  it("the login and sign-up pages offer only Continue with Google", () => {
+  it("the access pages offer Continue with Google and no password, and only login and sign-up offer email", () => {
     for (const page of ["app/login/page.tsx", "app/signup/page.tsx", "app/setup/page.tsx", "app/invite/[token]/page.tsx"]) {
       const source = read(page);
       assert.match(source, /<GoogleSignIn intent=/, page);
@@ -85,11 +85,16 @@ describe("Google sign-in screens", () => {
     }
     const signup = read("app/signup/page.tsx");
     assert.match(signup, /if \(!signupOpen\(\)\) redirect\(localizedPath\("\/login", locale\)\)/);
+    for (const page of ["app/login/page.tsx", "app/signup/page.tsx"]) {
+      assert.match(read(page), /<EmailSection locale=/, page);
+      assert.match(read(page), /legal=\{<TermsLine locale=/, page);
+    }
+    const terms = read("features/access/terms-line.tsx");
     for (const name of ["en", "pt-BR", "es"]) {
-      const sentence: string = catalog(name).acesso.signupGoogleTerms;
+      const sentence: string = catalog(name).acesso.loginTerms;
       const tags = [...sentence.matchAll(/<(\w+)>/g)].map((m) => m[1]);
       assert.deepEqual(tags, ["terms", "privacy"], name);
-      for (const tag of tags) assert.match(signup, new RegExp(`\\b${tag}: \\(text\\) =>`), name);
+      for (const tag of tags) assert.match(terms, new RegExp(`\\b${tag}: \\(text\\) =>`), name);
     }
   });
 

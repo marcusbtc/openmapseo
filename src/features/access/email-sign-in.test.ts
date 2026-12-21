@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { AUTH_BASE_PATH } from "@/platform/auth/better-auth";
 
-import { EMAIL_LINK_ENDPOINT, emailLinkError, readEmail, readLinkToken, signInLinkUrl } from "./email-sign-in";
+import { EMAIL_LINK_ENDPOINT, emailLinkError, mailboxOf, readEmail, readLinkToken, signInLinkUrl } from "./email-sign-in";
 
 describe("email sign-in rules", () => {
   it("reads an email address trimmed and in lower case, and refuses anything that is not one", () => {
@@ -14,6 +14,12 @@ describe("email sign-in rules", () => {
     assert.equal(readEmail(null), null);
   });
 
+  it("reads the mailbox behind an alias, and drops dots only where the provider ignores them", () => {
+    assert.equal(mailboxOf("A.da+news@Gmail.com"), "ada@gmail.com");
+    assert.equal(mailboxOf("ada@googlemail.com"), "ada@gmail.com");
+    assert.equal(mailboxOf("a.da+news@example.com"), "a.da@example.com");
+  });
+
   it("calls a spent or unknown token expired and any other link problem failed", () => {
     assert.equal(emailLinkError("INVALID_TOKEN"), "expired");
     assert.equal(emailLinkError(["INVALID_TOKEN", "x"]), "expired");
@@ -22,9 +28,10 @@ describe("email sign-in rules", () => {
   });
 
   it("sends the person to the confirm page, not straight to the token check, so a mail scanner cannot spend the link", () => {
-    const url = new URL(signInLinkUrl("https://oms.example/", "Abc123Abc123Abc123"));
+    const url = new URL(signInLinkUrl("https://oms.example/", "Abc123Abc123Abc123", "en"));
     assert.equal(url.origin + url.pathname, "https://oms.example/login/link");
     assert.equal(url.searchParams.get("token"), "Abc123Abc123Abc123");
+    assert.equal(new URL(signInLinkUrl("https://oms.example/", "Abc123Abc123Abc123", "pt-BR")).pathname, "/pt/login/link");
   });
 
   it("posts the form to the Better Auth magic link endpoint", () => {
