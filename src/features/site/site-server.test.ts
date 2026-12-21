@@ -63,8 +63,8 @@ describe("site server", () => {
   });
 
   it("serves the listed pages in every language and its own assets, and nothing else", () => {
-    for (const path of ["/", "/pt", "/es", "/_astro/site.css", "/features", "/pt/features", "/es/features/grid", "/pricing", "/pt/pricing"]) assert.equal(siteServes(path), true, path);
-    for (const path of ["/app", "/login", "/api/site", "/demo", "/pt/tools/review-goal", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
+    for (const path of ["/", "/pt", "/es", "/_astro/site.css", "/features", "/pt/features", "/es/features/grid", "/pricing", "/pt/pricing", "/tools/review-goal", "/pt/tools/review-goal"]) assert.equal(siteServes(path), true, path);
+    for (const path of ["/app", "/login", "/api/site", "/demo", "/tools", "/pt/tools/unknown", "/site-page", "/ptx"]) assert.equal(siteServes(path), false, path);
   });
 
   it("serves every feature page and leaves an unknown feature to the app's not-found page", () => {

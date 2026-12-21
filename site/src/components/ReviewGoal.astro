@@ -1,0 +1,82 @@
+---
+import { goalAnswer, goalTemplates } from "@/features/review-goal/goal-text";
+import { TARGET_DEFAULT, recoverFromOneStar } from "@/features/review-goal/goal";
+import { reviewCalculatorJsonLd } from "@/features/site/structured-data";
+import type { Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
+
+import "@/features/review-goal/review-goal.css";
+import "@/features/site/prose.css";
+import "../styles/article.css";
+import "../styles/tool.css";
+
+import ClosingCall from "./ClosingCall.astro";
+import ReadingLinks from "./ReadingLinks.astro";
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const t = translator(locale, "site.tools.reviewGoal");
+const goal = translator(locale, "reviewGoal");
+const templates = goalTemplates(goal);
+const oneDecimal = (value: number) => value.toLocaleString(locale, { minimumFractionDigits: 1 });
+const start = { rating: oneDecimal(4.3), count: "128", target: oneDecimal(TARGET_DEFAULT) };
+const answer = goalAnswer(start, templates, locale);
+const fields = [
+  { name: "rating", label: goal("rating"), mode: "decimal", value: start.rating },
+  { name: "count", label: goal("count"), mode: "numeric", value: start.count },
+  { name: "target", label: goal("target"), mode: "decimal", value: start.target },
+] as const;
+const averages = [4, 4.5, 4.8].map((rating) => ({
+  rating: oneDecimal(rating),
+  reviews: recoverFromOneStar(rating).toLocaleString(locale),
+}));
+---
+
+<header class="band band-first article-head">
+  <script type="application/ld+json" set:html={JSON.stringify(reviewCalculatorJsonLd(locale))} />
+  <p class="article-kicker">{t("kicker")}</p>
+  <h1>{t("title")}</h1>
+  <p class="article-lede">{t("lede")}</p>
+  <section class="tool-panel" aria-label={t("calculatorLabel")}>
+    <div class="rg" data-review-goal data-locale={locale} data-templates={JSON.stringify(templates)}>
+      <div class="rg-fields">
+        {fields.map((field) => (
+          <label class="rg-field">
+            <span class="rg-label">{field.label}</span>
+            <input class="rg-input" inputmode={field.mode} autocomplete="off" value={field.value} aria-describedby="review-goal-result" data-review-goal-field={field.name} />
+          </label>
+        ))}
+      </div>
+      <p class="rg-result" id="review-goal-result" role="status" aria-live="polite" data-review-goal-result={answer.ok ? "ok" : "error"}>
+        <strong class="rg-number" hidden={answer.number === null}>{answer.number}</strong>
+        <span data-review-goal-text>{answer.text}</span>
+      </p>
+      <p class="rg-note">{goal("note")}</p>
+    </div>
+  </section>
+</header>
+<div class="band article-text">
+  <div class="prose-body">
+    <h2 class="prose-heading">{t("howTitle")}</h2>
+    <p>{t("howBody")}</p>
+    <h2 class="prose-heading">{t("recoverTitle")}</h2>
+    <p>{t("recoverBody")}</p>
+    <div class="rg-scroll">
+      <table class="rg-table">
+        <thead><tr><th scope="col">{t("recoverRating")}</th><th scope="col">{t("recoverCount")}</th></tr></thead>
+        <tbody>{averages.map((row) => <tr><th scope="row">{row.rating}</th><td>{row.reviews}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <h2 class="prose-heading">{t("tipsTitle")}</h2>
+    <p>{t("tipsBody")}</p>
+    <h2 class="prose-heading">{t("googleTitle")}</h2>
+    <p>{t("googleBody")}</p>
+  </div>
+  <ReadingLinks routes={["/blog/approve-the-reply", "/features/reviews", "/features/review-inbox"]} locale={locale} heading="h2" />
+</div>
+<ClosingCall locale={locale} />
+
+<script>
+  import "../scripts/review-goal.ts";
+</script>

@@ -11,9 +11,14 @@ import { promisify } from "node:util";
 import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
+import { goalAnswer, goalTemplates } from "@/features/review-goal/goal-text";
+
 import { docText, legalText, postJsonLd, postText, postUpdated, type LegalPage } from "./articles";
 import { localizedPath } from "./locale-route";
-import { localizedCanonical } from "./public";
+import { localizedCanonical, publicRoutes } from "./public";
+import { postReading, readingLink } from "./reading";
+import { searchText } from "./search-text";
+import { breadcrumbJsonLd, reviewCalculatorJsonLd } from "./structured-data";
 import { DOCS, POSTS } from "./slugs";
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
@@ -87,6 +92,10 @@ function articleBody(html: string): string {
   return html.slice(start);
 }
 
+function jsonLd(html: string): { "@type": string }[] {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
+}
+
 function fences(markdown: string): number {
   return (markdown.match(/^```/gm) ?? []).length / 2;
 }
@@ -158,10 +167,48 @@ describe("the Astro docs, blog and legal pages as served", { timeout: 180_000 },
         assert.equal(heading(html), postText(slug, locale).title, `${locale} ${slug}`);
         assert.equal(canonical(html), localizedCanonical(`/blog/${slug}`, locale));
         assert.ok(html.includes('<meta property="og:type" content="article">'), `${locale} ${slug}`);
-        const data = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
-        assert.deepEqual(data.filter((item) => item["@type"] === "BlogPosting"), [postJsonLd(slug, locale)], `${locale} ${slug}`);
+        assert.deepEqual(jsonLd(html).filter((item) => item["@type"] === "BlogPosting"), [postJsonLd(slug, locale)], `${locale} ${slug}`);
         assert.ok(visibleText(html).includes(postUpdated(slug, locale)), `${locale} ${slug}`);
       }
+    }
+  });
+
+  it("ends each post with links to the feature and guides that continue it", async () => {
+    for (const { locale } of LOCALES) {
+      for (const slug of POSTS) {
+        const html = await page(`/blog/${slug}`, locale);
+        const nav = html.match(/<nav class="reading"[\s\S]*?<\/nav>/)?.[0] ?? "";
+        const expected = postReading(slug).map((route) => readingLink(route, locale)!);
+        assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), expected.map((link) => link.href), `${locale} ${slug}`);
+        for (const link of expected) assert.ok(visibleText(nav).includes(link.title), `${locale} ${slug} ${link.title}`);
+      }
+    }
+  });
+
+  it("gives every page its search title, its description and one breadcrumb trail", async () => {
+    for (const { locale } of LOCALES) {
+      for (const route of publicRoutes().filter((path) => searchText(path, locale))) {
+        const html = await page(route, locale);
+        const text = searchText(route, locale)!;
+        assert.equal(decoded(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? ""), `${text.title} · Open Map SEO`, `${locale} ${route}`);
+        assert.equal(decoded(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ""), text.description, `${locale} ${route}`);
+        assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${locale} ${route}`);
+        const expected = breadcrumbJsonLd(route, locale);
+        assert.deepEqual(jsonLd(html).filter((item) => item["@type"] === "BreadcrumbList"), expected ? [expected] : [], `${locale} ${route}`);
+      }
+    }
+  });
+
+  it("answers the review calculator in the page itself, before any script runs", async () => {
+    for (const { locale } of LOCALES) {
+      const html = await page("/tools/review-goal", locale);
+      const answer = goalAnswer({ rating: "4.3", count: "128", target: "4.8" }, goalTemplates(translator(locale, "reviewGoal")), locale);
+      assert.equal(heading(html), translator(locale, "site.tools.reviewGoal")("title"));
+      assert.equal(answer.number, "320");
+      assert.ok(visibleText(html).includes(`${answer.number} ${answer.text}`), locale);
+      assert.deepEqual(jsonLd(html).filter((item) => item["@type"] === "WebApplication"), [reviewCalculatorJsonLd(locale)]);
+      const rows = [...html.matchAll(/<tr[^>]*>\s*<th scope="row">([^<]+)<\/th>\s*<td>([^<]+)<\/td>/g)].map((match) => match[2]);
+      assert.deepEqual(rows, ["3", "7", "19"]);
     }
   });
 
@@ -178,6 +225,6 @@ describe("the Astro docs, blog and legal pages as served", { timeout: 180_000 },
   });
 
   it("answers not found for a doc or post that does not exist", async () => {
-    for (const path of ["/docs/unknown", "/pt/blog/unknown"]) assert.equal((await fetch(`${origin}${path}`)).status, 404, path);
+    for (const path of ["/docs/unknown", "/pt/blog/unknown", "/tools/unknown"]) assert.equal((await fetch(`${origin}${path}`)).status, 404, path);
   });
 });

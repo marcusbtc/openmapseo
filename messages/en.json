@@ -306,7 +306,7 @@
       "blog": "Blog",
       "pricing": "Pricing",
       "demo": "Demo",
-      "reviewGoal": "Review goal calculator",
+      "reviewGoal": "Google review calculator",
       "agents": "Set up your agent",
       "automation": "Zapier, Make and n8n",
       "github": "GitHub"
@@ -337,7 +337,7 @@
         "name": "Reviews"
       },
       "grid": {
-        "title": "Your rank at every pin on the map",
+        "title": "Check your Google Maps rank at every pin",
         "lede": "Pick a keyword and a grid from 3×3 to 15×15, with pins 0.5, 1, 2 or 5 km apart. The app searches Google Maps from every pin and shows your rank at each one.",
         "benefit": "Pins are colored by rank: 1 to 3, 4 to 10, 11 to 20 and outside the top 20. The summary gives ARP, ATRP and share of local voice. A list shows the businesses found at the pins, ranked by nearby average, so you see who ranks ahead of you.",
         "name": "Rank grid",
@@ -369,7 +369,7 @@
       },
       "health": {
         "name": "Profile health",
-        "title": "See what the profile is still missing",
+        "title": "Audit your Google Business Profile and see what is missing",
         "lede": "A reading checks the profile on Google and scores it from 0 to 100, across 11 items such as category, hours, photos and services",
         "benefit": "Each missing item shows the points it holds back, so you know what to fix first. A manual checklist covers what the app cannot read.",
         "note": "You can schedule a reading every week or every month. From the profile screen you can also change the name, phone, website, categories, description, address, service areas and attributes on Google, after you see each change. A new name or address can make Google ask you to verify the business again. The website audit screen also crawls up to 200 pages of the business site for local SEO issues."
@@ -556,7 +556,7 @@
     "home": {
       "titleLead": "Your Maps rank changes every few streets,",
       "titleAccent": "see all of it",
-      "lede": "See your Google Maps rank street by street, answer reviews and schedule posts for every profile you connect. Do it in the app or ask your AI agent. You decide what goes to Google.",
+      "lede": "Open source local SEO software: see your Google Maps rank street by street, answer reviews and schedule posts for every profile you connect. Do it in the app or ask your AI agent. You decide what goes to Google.",
       "cta": "Start with one profile",
       "seeDemo": "See the demo",
       "panel": {
@@ -964,40 +964,279 @@
     "tools": {
       "reviewGoal": {
         "kicker": "Free tool",
-        "title": "Review goal calculator",
+        "title": "Google review calculator",
         "lede": "Enter the Google rating, the number of reviews and the rating you want. The calculator shows how many five-star reviews it takes to get there.",
         "calculatorLabel": "Calculator",
         "howTitle": "How the math works",
         "howBody": "The average after n new five-star reviews is (rating × reviews + 5 × n) ÷ (reviews + n). The calculator finds the smallest n that reaches the target. The more reviews a profile has, the more new ones each tenth of a star takes.",
-        "tipsBody": "Ask every happy customer, reply to every review, and keep the request simple: a QR card at the counter or a link after the visit works better than a campaign once a year.",
+        "tipsBody": "Ask every customer, not only the ones you expect to be happy: Google does not allow businesses to choose who gets the request, or to offer anything in exchange. Use the link or the QR code from your profile, and reply to the reviews you receive.",
         "appNote": "Inside Open Map SEO the calculator also compares the profile with its top three competitors on Maps.",
-        "appLink": "See the review tools"
+        "appLink": "See the review tools",
+        "tipsTitle": "Ask for reviews the way Google allows",
+        "recoverTitle": "What one bad review costs",
+        "recoverBody": "The higher the average, the more five-star reviews it takes to cancel out a single one-star review and return to where you were.",
+        "recoverRating": "Average before",
+        "recoverCount": "Five-star reviews to cancel one one-star",
+        "googleTitle": "When Google shows the new rating",
+        "googleBody": "Google calculates the score as the average of the published ratings, and it can take up to two weeks to show the change after a new review."
       }
     },
     "announce": {
       "label": "Announcement",
       "open": "Open source under AGPL-3.0",
       "openLink": "See the code"
+    },
+    "search": {
+      "home": {
+        "title": "Local SEO software for Google Business Profile",
+        "description": "See your Google Maps rank street by street, answer reviews and schedule posts for every profile. Open source, in the app or through your AI agent."
+      },
+      "features": {
+        "title": "Local SEO tools for Google Business Profile",
+        "description": "Rank grid, profile audit, reviews, posts, citations, competitors and client reports for Google Business Profile, each with a page that shows how it works."
+      },
+      "pricing": {
+        "title": "Pricing: monthly plans or pay as you go",
+        "description": "Compare the monthly plans with pay as you go and see what each paid run costs before you start. Credits do not expire and you can cancel any time."
+      },
+      "docs": {
+        "title": "Documentation: app, API, MCP and self-hosting",
+        "description": "Set up the account, pair the Chrome extension, connect an AI agent over MCP, automate with webhooks or run Open Map SEO on your own server."
+      },
+      "blog": {
+        "title": "Google Business Profile guides",
+        "description": "Step-by-step guides to rank on Google Maps, audit a profile, pick a category, fill each field and respond to reviews, based on Google's own help pages."
+      },
+      "privacy": {
+        "title": "Privacy policy",
+        "description": "What Open Map SEO stores about your account and your Google Business Profile, why it stores it, who receives it and how to ask for it to be deleted."
+      },
+      "terms": {
+        "title": "Terms of service",
+        "description": "The rules for using Open Map SEO: your account, payments and refunds, what you may do with the data, and what each side is responsible for."
+      },
+      "featuresPage": {
+        "pre-analysis": {
+          "title": "Read any Google Business Profile as a PDF",
+          "description": "Enter a Place ID and get a quick or a full read of any Google profile as a PDF, ready to take to a sales meeting with a new client."
+        },
+        "leads": {
+          "title": "Find local business leads on Google Maps",
+          "description": "Search businesses on Google Maps by niche and city, up to 200 per search, see which ones need help and download the list as a CSV."
+        },
+        "categories": {
+          "title": "Google Business Profile category finder",
+          "description": "See which Google Business Profile category leads around your business for a keyword and which one is missing from your profile."
+        },
+        "reviews": {
+          "title": "Reply to Google reviews with AI drafts",
+          "description": "Fetch the Google reviews of a profile, filter the list and ask for an AI draft. You approve or decline each reply before it goes to Google."
+        },
+        "grid": {
+          "title": "Google Maps rank checker on a grid",
+          "description": "Check where your business ranks on Google Maps from every pin of a grid, from 3×3 to 15×15, and see which competitors show up ahead of you."
+        },
+        "keywords": {
+          "title": "Local keyword research by city",
+          "description": "Type a service and see the monthly search volume, the 12-month trend and the ad competition of each phrase in your city, not in the whole country."
+        },
+        "extension": {
+          "title": "Google Maps SEO Chrome extension",
+          "description": "Open a business on Google Maps and read its profile from the Chrome popup. Pair the extension with your account using a code from the app."
+        },
+        "credits": {
+          "title": "Credits: see the cost before each run",
+          "description": "How credits work in Open Map SEO: buy them with a monthly plan or pay as you go, and see the cost on the button before anything runs."
+        },
+        "mcp": {
+          "title": "Google Business Profile MCP server and API",
+          "description": "Connect Claude, ChatGPT, Cursor or another MCP client to your Google Business Profile account, or call the same actions through a REST API."
+        },
+        "health": {
+          "title": "Google Business Profile audit with a score",
+          "description": "Audit a Google Business Profile across 11 items, get a score from 0 to 100 and see which missing field to fix first."
+        },
+        "competitors": {
+          "title": "Google Maps competitor analysis",
+          "description": "See the first 10 places Google Maps shows for your main category in your city, where you show up, and how their profiles compare with yours."
+        },
+        "citations": {
+          "title": "Local citation checker for name and address",
+          "description": "Check your business name, address and phone in up to 22 directories and see which listings match your Google profile and which need a fix."
+        },
+        "reports": {
+          "title": "White-label local SEO report for clients",
+          "description": "Send each client a monthly local SEO report with your brand as a link and a PDF: Maps positions, reviews, profile health and Google metrics."
+        },
+        "alerts": {
+          "title": "Google Business Profile alerts",
+          "description": "Get an alert when a profile receives a bad review, its listing is edited, it drops on the map or Google suspends it. In the app, Slack or Discord."
+        },
+        "campaigns": {
+          "title": "Local rank tracker on a schedule",
+          "description": "Track your Google Maps rank for the keywords of one business every week, every two weeks or every month, with the same grid each time."
+        },
+        "profile-protection": {
+          "title": "Google Business Profile change monitoring",
+          "description": "Compare each profile with the version you approved every hour, and see whether Google suggested the change or someone edited the profile."
+        },
+        "review-inbox": {
+          "title": "Google review management in one inbox",
+          "description": "Read and answer the Google reviews of every profile you manage in one list. Ask for AI drafts, edit them and approve before anything is published."
+        },
+        "posts": {
+          "title": "Google Business Profile post scheduler",
+          "description": "Write Google Business Profile posts with AI from the business data, plan a month of drafts and publish each one on the day you pick."
+        },
+        "ai-visibility": {
+          "title": "AI visibility tracker for local businesses",
+          "description": "Check whether Google's AI answers, ChatGPT, Gemini, Claude and Perplexity name your business, in what position, and who they name instead."
+        }
+      },
+      "docsPage": {
+        "getting-started": {
+          "title": "Getting started with Open Map SEO",
+          "description": "Sign up with your Google account, choose a plan or pay as you go, connect a Google Business Profile and run the first reading."
+        },
+        "extension": {
+          "title": "Install and pair the Chrome extension",
+          "description": "How to load the Open Map SEO extension in Chrome by hand, pair it with a code from your account and check the balance in the popup."
+        },
+        "mcp": {
+          "title": "MCP server for Google Business Profile: setup",
+          "description": "Connect an MCP client to your Open Map SEO account with Google sign-in or a key, and see the actions each scope lets it call."
+        },
+        "agent-setup": {
+          "title": "Set up an AI agent for local SEO",
+          "description": "Copy the command or the JSON block from the Connections screen and point Claude Code, Cursor or another agent at your account."
+        },
+        "automation": {
+          "title": "Automate with Zapier, Make and n8n",
+          "description": "Send Open Map SEO events to Zapier, Make or n8n by webhook and call the API back with the HTTP step each tool already has."
+        },
+        "self-host": {
+          "title": "Self-host open source local SEO software",
+          "description": "Run Open Map SEO on your own server with Docker, your own database and your own keys. The steps, the variables and how to update."
+        },
+        "looker-studio": {
+          "title": "Local SEO data in Looker Studio and Sheets",
+          "description": "Pull rank grids, reviews, insights and profile health into Google Sheets or a Looker Studio dashboard with a read-only feed link."
+        }
+      },
+      "blogPage": {
+        "rank-higher-on-google-maps": {
+          "title": "How to rank higher on Google Maps",
+          "description": "What Google says decides local ranking, what you can change in your profile this week and how to measure your position across the city."
+        },
+        "check-google-maps-ranking": {
+          "title": "How to check your Google Maps ranking for free",
+          "description": "How to check where your business ranks on Google Maps by hand, why the position changes from place to place and how to read the numbers."
+        },
+        "profile-audit-checklist": {
+          "title": "Google Business Profile audit checklist",
+          "description": "18 checks to do by hand on a Google Business Profile: ownership, name, category, hours, photos and reviews, with what to fix in each one."
+        },
+        "complete-your-profile": {
+          "title": "Google Business Profile optimization guide",
+          "description": "What to write in the name, category, hours, description, services and photos of a Google Business Profile, and what Google does not allow."
+        },
+        "pick-a-category": {
+          "title": "Google Business Profile categories: how to pick",
+          "description": "How to choose the primary category, when to add more, how to compare it with the businesses nearby and how to change it without surprises."
+        },
+        "approve-the-reply": {
+          "title": "How to respond to Google reviews: examples",
+          "description": "Reply examples for positive, negative and unfair Google reviews, what never to write in public and how long a reply takes to show up."
+        }
+      },
+      "toolsPage": {
+        "review-goal": {
+          "title": "Google review calculator: stars you need",
+          "description": "Free calculator: enter your Google rating and number of reviews and see how many five-star reviews it takes to reach the rating you want."
+        }
+      }
+    },
+    "featureFaq": {
+      "grid": {
+        "q1": "How do I check my Google Maps rank?",
+        "q2": "Why does my rank change from one street to the next?",
+        "q3": "What do ARP, ATRP and share of local voice mean?",
+        "a1": "A search from your phone shows one position, from where you stand. The rank grid repeats the same keyword from every pin around the business and shows the position at each one.",
+        "a2": "Google says local results depend mainly on relevance, distance and popularity. Distance changes with the place of the search, so a business can lead near its door and fall behind across town.",
+        "a3": "ARP is the average rank at the pins where the business shows up. ATRP is the average over every pin, and a pin where it does not show counts as one past the last rank read. Share of local voice is the share of pins where the business is in the top 3."
+      },
+      "health": {
+        "q1": "What does a Google Business Profile audit check?",
+        "q2": "Can I audit a profile that is not mine?",
+        "q3": "Does a score of 100 put me first on Google?",
+        "a1": "The reading covers 11 items: whether the profile is claimed, primary category, description, phone, website, hours, address, cover photo, number of photos, services and attributes.",
+        "a2": "Yes, with the pre-analysis. You enter the Place ID of any Google profile and get a quick or a full read as a PDF.",
+        "a3": "No. The score says the profile is complete. Google also looks at how far the person is and how well known the business is, and says there is no way to request or pay for a better local ranking."
+      },
+      "citations": {
+        "q1": "What is a local citation?",
+        "q2": "What should I do when a listing shows an old phone?",
+        "q3": "Which countries have directories?",
+        "a1": "A mention of your business name, address and phone on another site, such as a directory or a map app.",
+        "a2": "Correct it on the directory's own site. The check marks the listing as a mismatch, and the tracker keeps the correct details and the link next to it.",
+        "a3": "Brazil, Mexico, Argentina, Chile, Colombia, Uruguay, Paraguay, Spain, Portugal and the United States. The list changes with the country of the business."
+      },
+      "review-inbox": {
+        "q1": "Can I answer Google reviews for many businesses at once?",
+        "q2": "Does the AI publish a reply on its own?",
+        "q3": "Can I delete a bad review?",
+        "a1": "Yes. Once you connect the Google account that manages the profiles, their reviews come into one list. You can ask for drafts for several reviews together and approve many at once.",
+        "a2": "No. The AI writes a draft. A person reads it, edits it if needed and approves it before it goes to Google.",
+        "a3": "No, and no tool can do it for you. You can report a review that breaks Google's rules, and Google decides. For the others, a calm and useful reply is what the next customer reads."
+      },
+      "reports": {
+        "q1": "What goes into a local SEO report?",
+        "q2": "Does my client need an account to open it?",
+        "q3": "Can I use the data in Looker Studio?",
+        "a1": "The Maps positions, reviews, profile health and Google numbers you already read in the app: views, calls, website clicks and direction requests. A part with no reading says so.",
+        "a2": "No. The client opens the link without signing in, or you send the PDF.",
+        "a3": "Yes. A read-only feed link sends grids, reviews, insights and health to Google Sheets, and Looker Studio reads the sheet."
+      }
+    },
+    "reading": {
+      "title": "Keep reading",
+      "guide": "Guide",
+      "tool": "Free tool"
     }
   },
   "blog": {
     "title": "{count} guides for the profile",
-    "lede": "Short guides on what you can fix in your Google profile yourself",
+    "lede": "Guides based on Google's own help pages and on what the app reads: how to rank, check your position, audit a profile, fill it in, pick a category and respond to reviews",
     "posts": {
+      "rank-higher-on-google-maps": {
+        "title": "How to rank higher on Google Maps",
+        "lede": "What Google says it looks at, how to measure where you stand, and what to change first",
+        "body": "To rank higher on Google Maps, keep your Business Profile complete and accurate, choose the category that matches what people search for, and keep earning real reviews. Nobody can sell you a better position, and nobody can move your shop closer to the person who is searching.\n\nThat is the short version of [Google's own page on local ranking](https://support.google.com/business/answer/7091). The rest of this guide turns it into steps, in the order that saves you the most work.\n\n## The three things Google looks at\n\n- **Relevance** is how well your profile matches the search. Google asks for complete and detailed information so it can make that match.\n- **Distance** is how far the business is from the person searching. When the person does not share a location, Google uses what it knows about it.\n- **Prominence** is how well known the business is. Google mentions the number of websites that link to you and the number of reviews you have, and says that more reviews and positive ratings can help.\n\nYou control the first one almost completely and the third one over time. You do not control distance, and that explains most of the surprises people have with their rank.\n\n## Measure before you change anything\n\nSearching your own keyword from the shop counter tells you one thing: how you rank at the counter. Distance is part of the ranking, so a customer two kilometers away can see a different list.\n\nCheck the same keyword from several points around the business. You can do it by hand, by searching from different places and writing down the position. A [rank grid](/features/grid) does it in one run: it searches Google Maps from every pin on a map and shows your rank at each one.\n\nWrite down three things before you touch the profile:\n\n1. The keyword you checked, with the exact words.\n2. The places where you are in the first three, and the places where you disappear.\n3. The businesses that rank ahead of you where you are weak.\n\nWithout this first reading, you cannot tell later whether a change worked.\n\n## Fix relevance first\n\nThis is the part you can finish this week.\n\n1. **Verify the profile.** Google says a verified business is more likely to show up in search results.\n2. **Check the primary category.** It should be the most specific one that describes your main business. If the businesses that rank ahead of you share a category that you do not use, ask yourself whether it describes you too. There is a full guide on [how to pick a category](/blog/pick-a-category).\n3. **Complete the basics.** Address or service area, phone, website, and hours, including special hours for holidays.\n4. **Describe what you offer.** Add services or products, attributes, and a plain description of the business.\n5. **Add current photos.** The storefront, the inside, the team, and the work you do.\n\nUse the real name of the business. Adding a city or a service to the name breaks [Google's guidelines](https://support.google.com/business/answer/3038177), and the profile can be suspended for it.\n\n## Then work on prominence\n\nReviews are the part of prominence that you can move with a habit instead of a campaign.\n\n- Ask every customer, not only the ones who look happy. Google does not allow asking selectively for positive reviews.\n- Make it easy. Google gives you a link and a QR code to request reviews.\n- Never offer a discount or a gift in exchange for one. Google prohibits it.\n- Reply. Google recommends it, and the next customer reads your answer. The guide on [how to respond to Google reviews](/blog/approve-the-reply) has examples.\n\nLinks count too. The ones worth having come from places that already know you: suppliers, associations, local newspapers, events you sponsor, and directories where your customers look for you.\n\n## Accept what distance does\n\nIf you rank well near the shop and badly across town, the profile may be fine. The searcher is simply closer to someone else. What you can do is become the better match and the better known business, and watch whether the area where you show up grows.\n\nOpening a fake address to be closer to more people is not a way around it. Google asks for a real location where you serve customers, or a service area if you go to them.\n\n## Change one thing at a time\n\nIf you change the category, the description and the photos on the same day, you will not know which one mattered. Change one, note the date, and measure the same keyword from the same points a few weeks later. Google does not publish how long a change takes to affect ranking, so treat any fixed deadline as a guess.\n\n## What nobody can sell you\n\nGoogle is direct about it: there is no way to request or pay for a better local ranking. Ads show up as ads. If someone guarantees first place on Google Maps, ask how they plan to change the distance between your shop and the customer.\n\n## A plan for the first month\n\n- **Week 1:** measure your main keyword from several points and save the result.\n- **Week 2:** verify the profile, check the category, and fill in what is empty. The [audit checklist](/blog/profile-audit-checklist) lists every item.\n- **Week 3:** start asking every customer for a review, and reply to the ones you already have.\n- **Week 4:** measure again from the same points and compare.\n\nThen repeat the last two weeks every month. Businesses that keep the habit have a record of what they changed and what happened next."
+      },
+      "check-google-maps-ranking": {
+        "title": "How to check your Google Maps ranking",
+        "lede": "Check it by hand for free, read the result the right way, and know when one search is not enough",
+        "body": "To check your Google Maps ranking, search your main keyword in Google Maps from a place where your customers are, skip the sponsored results, and count down to your business. Then repeat the same search from other places. Your position is different at each one, so a single number says very little.\n\n## Why your own search misleads you\n\nGoogle says local results depend mainly on relevance, distance and prominence, which is how well known a business is. [Distance is how far each business is from the person searching](https://support.google.com/business/answer/7091). When you search from the shop, that distance is close to zero, and you see the best version of your position.\n\nA customer on the other side of town searches from there. For that person, other businesses are closer, and the list can change completely.\n\n## Where Google does not show it\n\nThe performance report in your Business Profile shows [views, searches, calls, directions and website clicks](https://support.google.com/business/answer/9918094). The list of metrics has no position. You can see which words people used to find you, but not where you appeared when they used them.\n\nThose words are still useful: they are the best place to pick the keyword you will check.\n\n## Check it by hand, for free\n\n1. **Pick one keyword.** Use the words a customer would type, such as \"emergency plumber\", without your business name.\n2. **Choose the places.** The shop, plus four to eight points where your customers live or work. Write down the addresses so you can go back to them.\n3. **Search from each place.** Open Google Maps on a phone that is physically there. Someone from the team can do it on the way home.\n4. **Skip the ads.** Results marked as sponsored are paid and do not count.\n5. **Count down to your business.** Stop at 20. If you are not there, write \"outside the top 20\".\n6. **Write down who is ahead.** The first three names at each place are enough.\n\nKeep the date, the exact keyword and the places in the same sheet. Without them you cannot repeat the check.\n\n## How to read the result\n\nLook at the shape before the average. Three shapes to look for:\n\n- **Strong near the shop, weak far away.** This is what distance does. Work on being the better match and the better known business, and see whether the strong area grows.\n- **Weak even at the door.** Distance is not the reason here. Start with the category and the empty fields, using the [audit checklist](/blog/profile-audit-checklist).\n- **Weak on one side only.** Look at who leads there. A strong competitor nearby is the first thing to rule out.\n\n## Three numbers that sum it up\n\nSay you checked nine places and found positions 1, 2, 2, 3, 5, 7, 9 and 14, and at one place you were outside the top 20.\n\n- **Average rank where you appear (ARP):** the eight positions add up to 43, and 43 divided by 8 is 5.4. It ignores the place where you are missing.\n- **Average rank over every place (ATRP):** the missing place counts as 21, one past the last position you read. The total is 64, and 64 divided by 9 is 7.1.\n- **Places in the top 3:** 4 of 9. This is also called share of local voice.\n\nUse the second one to compare two dates. The first can look better just because you vanished from the hard places.\n\n## How often to check\n\nOur suggestion is once a month, always with the same keyword and the same places. Check again a few weeks after a real change, such as a new primary category. Positions move a little from one day to the next, so one lost place on one day is not a trend.\n\n## When the manual check stops working\n\nNine places and one keyword take an afternoon. Five keywords or ten businesses do not fit in anyone's week.\n\nA [rank grid](/features/grid) does the same check in one run. You choose a keyword and a grid from 3×3 to 15×15, and it searches Google Maps from every pin, colors each one by position and calculates the three numbers above. The [demo](/demo) shows a finished grid with sample data, and you can look at it for free.\n\n## What to do with the answer\n\nKnowing the position does not change it. Pick the weakest area that matters to your business, look at who leads there, and change one thing. The guide on [how to rank higher on Google Maps](/blog/rank-higher-on-google-maps) puts the changes in order."
+      },
+      "profile-audit-checklist": {
+        "title": "Google Business Profile audit checklist: 18 checks",
+        "lede": "Go through your profile in the order a customer reads it, and leave with a list of what to fix",
+        "body": "A Google Business Profile audit answers two questions: is everything on the profile true, and is anything missing? This checklist has 18 checks in six groups. Open your profile next to it, mark each line as right, wrong or empty, and fix the wrong ones before the empty ones. Wrong information sends customers to a closed door.\n\nGoogle's rules below come from its help pages and from its [guidelines for representing your business](https://support.google.com/business/answer/3038177). Who should own the account, how recent the reviews are and where you show up (checks 2, 15 and 18) are our own advice.\n\n## Ownership: 3 checks\n\n1. **The profile is claimed and verified.** You must be verified to reply to reviews, and Google says verified businesses are more likely to show up in search results.\n2. **The owner account belongs to the business.** Look at who has access. An agency or a former employee should not be the only owner.\n3. **There is one profile per location.** Search for your name and your phone on Google Maps. If a second profile appears for the same place, customers and reviews are being split between two pages.\n\n## Identity: 5 checks\n\n4. **The name is the real one.** It should match the sign on the door. Taglines, phone numbers, hours, services and city names do not belong there, and Google can suspend a profile for it.\n5. **The primary category is specific.** Google's example is \"Nail salon\" instead of \"Salon\". If you are unsure, read [how to pick a category](/blog/pick-a-category).\n6. **Additional categories are few.** Use them for real departments, not for every product or service.\n7. **The address is where you serve people.** P.O. boxes do not qualify. If you go to the customer and nobody comes to you, use a service area and hide the address.\n8. **The service area is realistic.** Google accepts up to 20 areas, and suggests that they stay within about two hours of driving from your base.\n\n## Contact and hours: 3 checks\n\n9. **The phone is answered by the business.** Call it. Use a local number when you have one.\n10. **The website link opens the right page.** For a business with several locations, link to the page of that location and test it on a phone.\n11. **The hours are true, including special hours.** Check the next holiday now, not on the day.\n\n## Content: 3 checks\n\n12. **The description says what you do and where.** Google gives you up to 750 characters. Leave out links, prices and promotions.\n13. **Services or products are listed.** Use the names your customers use when they ask for them. Fill in the attributes too, such as accessibility and payment options.\n14. **The photos are recent and yours.** Google recommends at least 720 by 720 pixels, in JPG or PNG. Start with the outside, so people recognize the place when they arrive.\n\n## Reviews: 3 checks\n\n15. **New reviews keep coming.** Look at the date of the last one, not only at the total. If months have passed, your request is not part of the routine.\n16. **Every review that needs an answer has one.** Start with the unhappy ones. Here is [how to respond to Google reviews](/blog/approve-the-reply).\n17. **No review was bought, traded or filtered.** Discounts for reviews and asking only satisfied customers are both against [Google's policy](https://support.google.com/business/answer/7400114).\n\n## Position: 1 check\n\n18. **You know where you show up.** Pick the keyword that brings the best customers and check it from several points around the business, because distance changes the list. A [rank grid](/features/grid) shows your position at each point.\n\n## What to fix first\n\nSort what you found into three piles:\n\n- **Wrong:** a phone that nobody answers, old hours, an address you left, a name with extra words. Fix these today.\n- **Empty:** description, services, attributes, photos, special hours. Give yourself a week.\n- **Slow:** reviews and position. They need a routine, so put a date on the calendar.\n\nAfter you edit the name, the address or the category, Google may ask you to verify the business again. That is normal. Avoid changing all of them on the same day if you can.\n\n## How often to repeat it\n\nGoogle can update a profile with information from users and from other sources, so a profile that was right in January can be wrong in March. Our suggestion is once a month. Do it again before a holiday, after a move, and whenever you change the phone or the hours.\n\n## Do it by hand or let a reading help\n\nThe list above works with nothing but your eyes, and it is worth doing by hand once. If you look after several profiles, a [profile health reading](/features/health) reads the public profile and looks for the fields behind 9 of these checks, gives a score from 0 to 100 and shows how many points each missing item holds back. It sees whether a field is filled in, not whether it is true: it cannot tell if the phone is answered or if the photo shows the current storefront. Those checks stay with you.\n\nWhen the checklist is clean, move on to [the profile, field by field](/blog/complete-your-profile), where each field gets its own explanation."
+      },
       "complete-your-profile": {
-        "title": "Fill the profile a customer already opened",
-        "lede": "Hours, phone, and category are fields you can check yourself",
-        "body": "A person on Google Maps checks a few fields before they visit. You can fill those fields today.\n\n## Start with what you can prove\n\nPut the real hours, the phone you answer, and the page for that shop. If a field is empty, the health read marks it open.\n\n## Then look at the category\n\nThe primary category is the label on the profile. A grid around the shop shows which categories already appear nearby. A keyword for that read costs {keyword, plural, one {# credit} other {# credits}}."
+        "title": "Google Business Profile optimization, field by field",
+        "lede": "What to write in each field of your profile, what Google does not allow, and where to start",
+        "body": "Google Business Profile optimization means filling each field with true, specific information, so Google can match your business to a search and the customer can decide without calling. Start with the category, the hours and the phone. Those are the fields that lose customers when they are wrong.\n\nYou edit all of it for free. Search for your business name on Google while signed in to the owner account, then choose **Edit profile**. If the business has no profile yet, [add or claim it here](https://support.google.com/business/answer/2911778).\n\n## Before you start: verify\n\nGoogle only gives you full control after it confirms that you represent the business. Depending on the business, the method can be a phone call or text, an email, a video or a postcard. Google picks which methods you can use. Your photos and your replies to reviews also depend on it.\n\n## Name\n\nUse the name on your sign, your receipts and your website, and nothing else. \"Miller Dental\" is a name. \"Miller Dental, Best Dentist Downtown, Open Saturday\" is an ad, and Google can suspend a profile for it. The words people search for go in other fields.\n\n## Category\n\nThe primary category tells Google what the business is. Choose the most specific one in Google's list that describes your main activity, then add a few more only if you have other departments. Google says that the categories you select affect your local ranking, so give this field ten minutes instead of ten seconds. The guide on [how to pick a category](/blog/pick-a-category) shows how to compare yours with the businesses that show up nearby.\n\nIn Open Map SEO, checking the categories around the business for one keyword costs {keyword, plural, one {# credit} other {# credits}}.\n\n## Address and service area\n\nIf customers come to you, use the exact address, with the suite or the floor. If you go to them, set a service area and leave the address hidden. If you do both, use both. Google accepts up to 20 areas, and asks that the whole territory stay within about two hours of driving from your base.\n\n## Phone and website\n\nUse a phone that the business answers, and a local number whenever possible. The website link should open the page about that location. If you have three shops, that means three pages, and not the same home page three times.\n\n## Hours\n\nFill in the regular hours first, then the special ones for holidays and events. A few types of business should leave the field empty, according to Google, such as those that work only by appointment.\n\nPut a reminder in your calendar for one week before each holiday. It is the field that changes most and the one that annoys people most when it is wrong.\n\n## Description\n\nYou have up to 750 characters. Use the first two sentences to say what you do, for whom and where. Then say what is different in how you work, with facts: years open, languages you speak, what you do on site.\n\nA simple shape that works:\n\n- **First sentence:** what the business is and the neighborhood or city.\n- **Second sentence:** the two or three things people come to you for most.\n- **Third sentence:** one fact that helps someone choose, such as parking, home visits or evening hours.\n\nLeave out links, prices and promotions. Google asks for that in its [guidelines](https://support.google.com/business/answer/3038177).\n\n## Services, products and attributes\n\nList what you sell with the words customers use. \"Tooth cleaning\" is easier to recognize than \"prophylaxis\". Add a short description when the name alone does not explain it.\n\nAttributes are the small facts under the name: wheelchair access, payment options, outdoor seating. The options change with your category, so look at them again after you change it.\n\n## Photos\n\nGoogle recommends images of at least 720 by 720 pixels, in JPG or PNG, between 10 KB and 5 MB. Videos can have up to 30 seconds. Upload in this order:\n\n1. The outside, taken from the direction people arrive.\n2. The logo and the cover photo.\n3. The inside, as it looks on a normal day.\n4. The team at work and the finished work.\n\nUse your own photos. A stock image shows a customer a place that does not exist.\n\n## Reviews\n\nYou do not write this part, but you can keep it moving. Ask every customer with the link or the QR code that Google gives you, and [reply to the reviews](/blog/approve-the-reply) you receive.\n\n## Where to start if you only have an hour\n\n1. Call your own number and check today's hours. (5 minutes)\n2. Check the name and the primary category. (10 minutes)\n3. Write the three-sentence description. (15 minutes)\n4. List your main services. (15 minutes)\n5. Upload five photos from your phone. (15 minutes)\n\nA [profile health reading](/features/health) checks 11 items on Google, scores the profile from 0 to 100 and shows which empty field holds back the most points. To review everything once by hand, use the [18-point audit checklist](/blog/profile-audit-checklist).\n\n## After you save\n\nGoogle reviews the edits before it shows them, and some, such as a new name, address or category, may bring another request for verification. Check the public profile again a few days later, on a phone, signed out, the way a customer sees it."
       },
       "pick-a-category": {
-        "title": "Choose the category people already find",
-        "lede": "The grid shows the label that wins nearby. You decide whether to change yours.",
-        "body": "The primary category is the label on the profile. Additional categories sit behind it.\n\n## Read the grid first\n\nRun a grid around the shop. Open Map SEO suggests a category when it leads on at least 40 percent of those points. A keyword costs {keyword, plural, one {# credit} other {# credits}}.\n\n## Change it yourself\n\nThe suggestion stays on the screen until you edit the profile in Google. The app does not change the category for you."
+        "title": "Google Business Profile categories: how to pick yours",
+        "lede": "Choose the primary category that matches what you do most, and check it against the businesses that show up nearby",
+        "body": "Pick the most specific category in Google's list that describes your main activity, and make it the primary one. Then add a few more only for other real departments. You cannot create your own category, and you do not need one for each product.\n\nThe choice matters because, in Google's words, the categories you select [affect your local ranking](https://support.google.com/business/answer/7249669).\n\n## What the primary category does\n\nIt tells Google what the business is. Google gives this example: a business with \"Pizza restaurant\" as its primary category may show up when someone searches for restaurants, for Italian restaurants or for pizza. One specific category already covers the wider searches around it.\n\nIt also changes what the profile can show. Restaurants can add a menu, hotels can list amenities, and health and beauty businesses can add a booking button. If a feature is missing from your profile, the category may be the reason.\n\n## How to choose the primary category\n\nAnswer these questions in order:\n\n1. **What do most customers come for?** Think about the work that fills your week, and not the one you would like to sell more of.\n2. **Is there a specific name for it in the list?** Type it in the category field and read the suggestions. Google's own advice is to choose \"Nail salon\" instead of \"Salon\".\n3. **If there is none, what is the closest general one?** Google asks you to use a general category when the specific one does not exist.\n4. **Would a customer agree?** If someone walked in expecting that category, would they be in the right place?\n\nIf two categories seem to fit equally well, do not flip a coin. Look at the map.\n\n## Look at who shows up nearby\n\nSearch for your main keyword on Google Maps and open the first five or ten businesses. The category appears under the name. Write it down, then repeat the search from another part of town, because distance changes the list.\n\nYou are looking for a pattern. If most of the businesses ahead of you use \"Dental clinic\" and you use \"Dentist\", that is a clue worth checking. It is not an order. A category that does not describe you will bring the wrong customers even if it ranks.\n\nDoing this by hand works for one keyword. The [categories feature](/features/categories) in Open Map SEO does it from every point of a grid: it reads which categories lead around the business and suggests one when it leads on at least 40 percent of the points. Each keyword costs {keyword, plural, one {# credit} other {# credits}}. The app does not change the category on its own. You see the change and approve it.\n\n## When to add more categories\n\nUse additional categories for departments or services that stand on their own. In Google's example, a grocery store with a bakery and a deli uses \"Grocery store\" as the primary category, with \"Bakery\" and \"Deli\" as additional ones.\n\nLeave them out in these cases:\n\n- **For every product you sell.** Google asks you not to do it. Products and services have their own fields.\n- **For a business that is not yours.** If an independent coffee shop works inside your gym, it needs its own profile. Do not add \"Cafe\" to yours.\n- **For something you plan to offer one day.** Add the category when customers can already buy it.\n\n## Mistakes that are easy to fix\n\n- **Too broad:** \"Store\" when the list has the exact type of store.\n- **Aspirational:** the service with the best margin instead of the one people come for.\n- **A long collection:** eight or nine categories that blur what the business is. Google asks for as few as possible.\n- **Old:** the business changed and the category did not.\n- **Different at each location without a reason:** two shops that do the same thing should have the same primary category.\n\n## How to change it\n\n1. Open your Business Profile and select **Edit profile**.\n2. Next to **Business category**, select the edit icon.\n3. Type the new primary category and choose it from the list.\n4. Select **Add another category** if you need one more, then save.\n\nGoogle may ask you to verify the business again after this change. Plan it for a week when you can answer that request, and not for the day before a holiday.\n\n## Measure before and after\n\nBefore you change the category, check your position for the keyword from several points and save the result. A [rank grid](/features/grid) saves it for you. Then change only the category, wait a few weeks, and check the same keyword from the same points.\n\nIf you went up, keep it. If nothing changed, the category was probably not what held you back, and the guide on [how to rank higher on Google Maps](/blog/rank-higher-on-google-maps) shows where to look next. If you went down, you have a record of the date and the previous category, so you can go back.\n\n## A quick review every few months\n\nGoogle adds and renames categories. Type your main activity in the field again two or three times a year and see whether a more specific option appeared. It takes a minute, and it is the kind of detail that a busy competitor forgets."
       },
       "approve-the-reply": {
-        "title": "Approve the reply before it leaves",
-        "lede": "A draft stays a draft until you approve it",
-        "body": "Filter the reviews by stars and by whether you already replied. The draft waits.\n\n## You publish it\n\nAfter you approve the words, you press publish and the reply goes to Google. Nothing goes out before that.\n\nAnalysing 100 reviews costs {batch, plural, one {# credit} other {# credits}}. The button shows that number before the run."
+        "title": "How to respond to Google reviews, with examples",
+        "lede": "Short replies you can adapt for happy, unhappy and unfair reviews, and what Google asks you to avoid",
+        "body": "To respond to a Google review, open your verified Business Profile, select **Read reviews**, choose the review and select **Reply**. Keep the answer short, use the person's name, and mention something specific from what they wrote. Everyone can read it, so write for the next customer as much as for this one.\n\nThe advice below follows [Google's tips for better replies](https://support.google.com/business/answer/3474122). The examples are ours and use made-up situations. Change the details to yours before you use them.\n\n## How to reply to a positive review\n\nGoogle suggests that you avoid sending the same \"thank you\" to everyone. One real detail is enough to show that a person wrote the reply.\n\n**Review:** \"Fixed my brakes the same day and explained everything.\"\n\n> Thank you, Laura. Showing people the worn part is something Daniel likes to do with every brake job. The new pads need a few days to settle, so call us if you hear anything odd. Ana, front desk\n\n**Review:** five stars, no text.\n\n> Thanks for stopping by, Marcos. See you at the next oil change. Ana\n\nWhat to leave out: discounts, offers and a list of your services. The person already is a customer, and Google asks for a conversation and not a promotion.\n\n## How to reply to a negative review\n\nRead it twice, wait until you are calm, and answer the same day if you can. Four moves cover most cases:\n\n1. **Name the problem.** Show that you read it.\n2. **Say what is true.** Admit the mistake if there was one. If something was out of your control, explain what you can and cannot do.\n3. **Apologize when it is fair.** One sentence is enough.\n4. **Take the details to a private channel.** Give a phone or an email with a person's name.\n\n**Review:** \"Waited 50 minutes with an appointment. Nobody said anything.\"\n\n> Hi Paulo. You are right, and I am sorry. Two urgent cases came in that morning and nobody told the people who were waiting. We now warn everyone when we are more than 15 minutes late. I would like to hear what happened: call me at the clinic and ask for Beatriz.\n\nOnly write that something changed if it did. A promise in public is easy to check at the next visit.\n\n## How to reply when the review is unfair\n\nStay polite and state the facts once. Do not argue line by line.\n\n> Hi Carla. We could not find a visit under your name, and we want to understand what happened. Could you call us and ask for Rafael? If this was meant for another shop, no problem.\n\nIf the review breaks Google's rules, for example spam or an insult, you can report it. A review that is negative but honest does not break the rules, and reporting it will not make it go away.\n\n## What never goes in a reply\n\n- **Private information.** No diagnosis, invoice, address or anything else that the person did not publish. This matters most in health, law and finance, where confirming that someone is a client can already be a problem.\n- **Attacks.** The next reader does not know who is right. They only see who stayed calm.\n- **An exchange.** Never offer a refund, a gift or a discount for changing or removing a review. Google prohibits it.\n\n## Can a reply change a review?\n\nIt can. Google notifies the person when you reply, and they can edit the review afterwards. Google says that a constructive reply and a real follow-up may lead a customer to update it. Do not ask for the change in the reply. Fix the problem, and let the person decide.\n\nIf you want to know what one bad review does to your average, the [review calculator](/tools/review-goal) shows how many five-star reviews it takes to reach the rating you want.\n\n## How long it takes to show up\n\nGoogle checks each reply before it goes public. That usually takes up to 10 minutes, and sometimes as long as 30 days. You can edit or delete your reply later.\n\n## A routine that lasts\n\n- Pick a fixed time, such as ten minutes every morning.\n- Start with one and two stars, then the reviews with a question, then the rest.\n- Keep three or four starting points for common situations, and rewrite each one before you send it.\n- Decide who signs. A name or initials at the end make it personal.\n\n## If you look after many profiles\n\nOpening each profile to look for new reviews is where the routine breaks. In Open Map SEO, [the reviews of all your profiles](/features/review-inbox) come into one list, and you can ask the AI for a draft. The draft stays a draft: you edit it, approve it, and only then does the reply go to Google.\n\nThe same screen can analyse the reviews to show what people repeat most. Analysing 100 reviews costs {batch, plural, one {# credit} other {# credits}}, and the button shows the number before the run.\n\nReviews are also part of how Google measures how well known a business is. The guide on [how to rank higher on Google Maps](/blog/rank-higher-on-google-maps) explains where they fit."
       }
     },
     "updated": "Updated {date}",

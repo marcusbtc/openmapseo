@@ -1,15 +1,14 @@
 import { MONTHLY_PLANS, PAY_AS_YOU_GO, paygCredits } from "@/features/billing/offer";
 
-import { publicOrigin } from "@/features/site/public";
+import { canonico } from "@/features/site/public";
 
 export function JsonLd() {
-  const origin = publicOrigin();
   const data = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "Open Map SEO",
     applicationCategory: "BusinessApplication",
-    url: `${origin}/demo`,
+    url: canonico("/"),
     offers: [
       ...MONTHLY_PLANS.map((plan) => ({
         "@type": "Offer",
