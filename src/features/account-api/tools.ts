@@ -23,6 +23,7 @@ import { CONNECTION_ACTIONS } from "./tools/connection-tools";
 import { CONTENT_ACTIONS } from "./tools/content-tools";
 import { CREDIT_ACTIONS } from "./tools/credit-tools";
 import { DATA_FEED_ACTIONS } from "./tools/data-feed-tools";
+import { GOOGLE_POST_ACTIONS } from "./tools/google-post-tools";
 import { GRID_ACTIONS } from "./tools/grid-tools";
 import { HEALTH_ACTIONS } from "./tools/health-tools";
 import { INSIGHTS_ACTIONS } from "./tools/insights-tools";
@@ -145,6 +146,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...REVIEW_ACTIONS,
   ...THEME_ACTIONS,
   ...POST_ACTIONS,
+  ...GOOGLE_POST_ACTIONS,
   ...REPORT_ACTIONS,
   ...CLIENT_ACTIONS,
   ...CATALOG_ACTIONS,
