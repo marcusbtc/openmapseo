@@ -17,7 +17,7 @@ import { searchConsoleState } from "@/platform/google-business/search-console";
 import type { ScData } from "@/platform/google-business/search-console-api";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
-import { healthData } from "./run-tools";
+import { healthData } from "./health-tools";
 import { history, historyView, searchTermTrends, trendsView } from "@/features/account-api/insights-views";
 import { accountProfile, checkGoogleProfile, CONNECTION_STATES, fail, googleConnection, googleProfileId, isoDate, language, profileId } from "@/features/account-api/shared";
 

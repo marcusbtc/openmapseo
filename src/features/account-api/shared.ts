@@ -16,6 +16,8 @@ export const idempotencyKey = z
   .optional()
   .describe("Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -.");
 
+export const charge = { creditsCharged: z.number().describe("Credits taken by this call. 0 when the idempotency_key was already used."), repeated: z.boolean().describe("true when this idempotency_key was used before and nothing was charged.") };
+
 export const profileId = z.string().min(1).max(64).optional().describe("Profile id from list_profiles. Omit for the account's main profile.");
 
 export const profileRef = z.object({ id: z.string(), name: z.string() }).nullable().describe("The profile the answer is about. null when the account has no profile.");

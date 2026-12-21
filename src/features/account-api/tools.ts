@@ -16,12 +16,18 @@ import { ASSIST_ACTIONS } from "./tools/assist-tools";
 import { CAMPAIGN_ACTIONS } from "./tools/campaign-tools";
 import { CATALOG_ACTIONS } from "./tools/catalog-tools";
 import { CITATION_TRACKER_ACTIONS } from "./tools/citation-tracker-tools";
+import { CITATION_ACTIONS } from "./tools/citation-tools";
 import { CLIENT_ACTIONS } from "./tools/client-tools";
+import { COMPETITOR_ACTIONS } from "./tools/competitor-tools";
 import { CONNECTION_ACTIONS } from "./tools/connection-tools";
 import { CONTENT_ACTIONS } from "./tools/content-tools";
+import { CREDIT_ACTIONS } from "./tools/credit-tools";
 import { DATA_FEED_ACTIONS } from "./tools/data-feed-tools";
+import { GRID_ACTIONS } from "./tools/grid-tools";
+import { HEALTH_ACTIONS } from "./tools/health-tools";
 import { INSIGHTS_ACTIONS } from "./tools/insights-tools";
 import { KEYWORD_ACTIONS } from "./tools/keyword-tools";
+import { LEAD_ACTIONS } from "./tools/lead-tools";
 import { LISTING_ACTIONS } from "./tools/listing-tools";
 import { POST_ACTIONS } from "./tools/post-tools";
 import { PROFILE_EDIT_ACTIONS } from "./tools/profile-edit-tools";
@@ -29,7 +35,6 @@ import { PROTECTION_ACTIONS } from "./tools/protection-tools";
 import { PROFILE_ACTIONS } from "./tools/profile-tools";
 import { REPORT_ACTIONS } from "./tools/report-tools";
 import { REVIEW_ACTIONS } from "./tools/review-tools";
-import { RUN_ACTIONS } from "./tools/run-tools";
 import { SCHEDULE_ACTIONS } from "./tools/schedule-tools";
 import { SEARCH_ACTIONS } from "./tools/search-tools";
 import { SETUP_ACTIONS } from "./tools/setup-tools";
@@ -122,7 +127,12 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...GOOGLE_CONNECT_ACTIONS,
   ...PROFILE_ACTIONS,
   ...INSIGHTS_ACTIONS,
-  ...RUN_ACTIONS,
+  ...CREDIT_ACTIONS,
+  ...GRID_ACTIONS,
+  ...HEALTH_ACTIONS,
+  ...COMPETITOR_ACTIONS,
+  ...CITATION_ACTIONS,
+  ...LEAD_ACTIONS,
   ...GRID_CENTER_ACTIONS,
   ...CAMPAIGN_ACTIONS,
   ...SEARCH_ACTIONS,
