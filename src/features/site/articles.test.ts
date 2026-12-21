@@ -6,8 +6,11 @@ import es from "../../../messages/es.json";
 import pt from "../../../messages/pt-BR.json";
 
 import { LOCALES, type Locale } from "@/platform/i18n/locale";
+import { translator } from "@/platform/i18n/translator";
 
 import { docText } from "./articles";
+import { ogTitleFor } from "./og-title";
+import { DOCS, POSTS } from "./slugs";
 
 const REPO = "https://example.com/owner/openmapseo";
 
@@ -49,4 +52,14 @@ describe("docs and blog text", () => {
     }
   });
 
+  it("counts the docs and the posts it lists in the titles", () => {
+    for (const locale of LOCALES) {
+      const docs = translator(locale, "site.docsHub")("title", { count: DOCS.length });
+      const posts = translator(locale, "blog")("title", { count: POSTS.length });
+      assert.match(docs, new RegExp(`^${DOCS.length}\\D`), locale);
+      assert.match(posts, new RegExp(`^${POSTS.length}\\D`), locale);
+      assert.equal(ogTitleFor("/docs", locale), docs);
+      assert.equal(ogTitleFor("/blog", locale), posts);
+    }
+  });
 });

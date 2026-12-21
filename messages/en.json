@@ -485,7 +485,7 @@
     },
     "docsHub": {
       "kicker": "Docs",
-      "title": "8 pages to start the account",
+      "title": "{count} pages to start the account",
       "lede": "How to set up the account and connect what you use with it"
     },
     "landing": {
@@ -904,7 +904,7 @@
     }
   },
   "blog": {
-    "title": "3 guides for the profile",
+    "title": "{count} guides for the profile",
     "lede": "Short guides on what you can fix in your Google profile yourself",
     "posts": {
       "complete-your-profile": {

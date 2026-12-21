@@ -1,7 +1,7 @@
 import { SCREENS } from "@/demo/components/screens";
 import { translator } from "@/platform/i18n/translator";
 import { eTool } from "@/features/site/public";
-import { eDoc, ePost } from "@/features/site/slugs";
+import { DOCS, POSTS, eDoc, ePost } from "@/features/site/slugs";
 import { eSlug, SLUGS } from "@/features/site/resources";
 
 export function ogTitleFor(route: string, locale: string): string | null {
@@ -20,12 +20,12 @@ export function ogTitleFor(route: string, locale: string): string | null {
     return eSlug(second) ? t(`site.items.${second}`, "title") : null;
   }
   if (first === "docs") {
-    if (!second) return t("site.docsHub", "title");
+    if (!second) return t("site.docsHub", "title", { count: DOCS.length });
     return eDoc(second) ? t(`site.docs.${second}`, "title") : null;
   }
   if (first === "tools") return second && eTool(second) ? t("site.tools.reviewGoal", "title") : null;
   if (first === "blog") {
-    if (!second) return t("blog", "title");
+    if (!second) return t("blog", "title", { count: POSTS.length });
     return ePost(second) ? t(`blog.posts.${second}`, "title") : null;
   }
   return null;

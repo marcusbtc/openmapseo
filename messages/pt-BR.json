@@ -485,7 +485,7 @@
     },
     "docsHub": {
       "kicker": "Docs",
-      "title": "8 páginas para abrir a conta",
+      "title": "{count} páginas para abrir a conta",
       "lede": "Como configurar a conta e conectar o que você usa com ela"
     },
     "landing": {
@@ -904,7 +904,7 @@
     }
   },
   "blog": {
-    "title": "3 guias para o perfil",
+    "title": "{count} guias para o perfil",
     "lede": "Guias curtos sobre o que você mesmo pode ajustar no seu perfil do Google",
     "posts": {
       "complete-your-profile": {

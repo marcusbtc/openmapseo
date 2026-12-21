@@ -8,7 +8,7 @@ import { POST_UPDATED_AT, POSTS } from "@/features/site/slugs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("blog");
-  const title = t("title");
+  const title = t("title", { count: POSTS.length });
   const url = localizedCanonical("/blog", await getLocale());
   return {
     title,
@@ -26,7 +26,7 @@ export default async function BlogPage() {
     <>
       <section className="page-hero band band-first">
         <DotPair seed={31} />
-        <h1>{t("title")}</h1>
+        <h1>{t("title", { count: POSTS.length })}</h1>
         <p className="page-hero-lede">{t("lede")}</p>
       </section>
       <section className="band">

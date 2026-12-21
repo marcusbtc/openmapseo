@@ -39,7 +39,7 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
     <article className="article">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(postJsonLd(slug, locale)) }} />
       <Link className="k" href="/blog">
-        {blog("title")}
+        {blog("title", { count: POSTS.length })}
       </Link>
       <h1 className="h1">{text.title}</h1>
       <p className="p">{text.lede}</p>

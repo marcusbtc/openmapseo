@@ -10,7 +10,7 @@ import { DOCS } from "@/features/site/slugs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("site.docsHub");
-  const title = t("title");
+  const title = t("title", { count: DOCS.length });
   const url = localizedCanonical("/docs", await getLocale());
   return {
     title,
@@ -27,7 +27,7 @@ export default async function DocsPage() {
   return (
     <div className="docs-page">
       <header className="docs-head">
-        <h1 className="h1">{t("docsHub.title")}</h1>
+        <h1 className="h1">{t("docsHub.title", { count: DOCS.length })}</h1>
         <p className="p">{t("docsHub.lede")}</p>
       </header>
       <div className="docs">
