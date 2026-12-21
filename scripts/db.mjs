@@ -3,7 +3,7 @@ import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { databaseUrl } from "../src/platform/db/database-url.mjs";
+import { databaseUrl, providerOf, schemaProvider } from "../src/platform/db/database-url.mjs";
 import { migrateStoredJson, STORED_JSON_SIGNATURE } from "./stored-json.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
@@ -13,7 +13,7 @@ try { process.loadEnvFile(); } catch {}
 const url = databaseUrl();
 process.env.DATABASE_URL = url;
 
-const provider = /^postgres(ql)?:\/\//i.test(url) ? "postgresql" : url.startsWith("file:") ? "sqlite" : null;
+const provider = providerOf(url);
 if (!provider) {
   console.error(`\nUnrecognized DATABASE_URL: use "file:./dados/app.db" or "postgresql://..." (Postgres/Supabase).\n`);
   process.exit(1);
@@ -29,6 +29,11 @@ const base = readFileSync("prisma/schema.base.prisma", "utf8");
 let schema = base.replace(`provider = "__PROVIDER__"`, `provider = "${provider}"`);
 if (provider === "sqlite") schema = schema.replace(/ @db\.\w+(\(\d+\))?/g, "");
 const previousSchema = existsSync("prisma/schema.prisma") ? readFileSync("prisma/schema.prisma", "utf8") : "";
+const builtProvider = schemaProvider(previousSchema);
+if (process.env.NODE_ENV === "production" && !hasFlag("--generate") && builtProvider && builtProvider !== provider) {
+  console.error(`\nThis build has a ${builtProvider} database client, but DATABASE_URL points to ${provider}. Rebuild the image with DATABASE_BUILD_URL set to a ${provider} URL.\n`);
+  process.exit(1);
+}
 const markerFile = "dados/.schema-signature";
 const lastSignature = existsSync(markerFile) ? readFileSync(markerFile, "utf8") : "";
 const signature = `${provider}|${url}|${schema.length}|${hash(schema)}|${hash(STORED_JSON_SIGNATURE)}`;

@@ -7,6 +7,16 @@ export function databaseUrl(options = {}) {
   return fileUrl(path.join(options.directory ?? "dados", "app.db"));
 }
 
+export function providerOf(url) {
+  if (/^postgres(ql)?:\/\//i.test(url)) return "postgresql";
+  if (url.startsWith("file:")) return "sqlite";
+  return null;
+}
+
+export function schemaProvider(schema) {
+  return schema.match(/provider\s*=\s*"(sqlite|postgresql)"/)?.[1] ?? null;
+}
+
 export function sqliteFileFromUrl(url) {
   if (!url.startsWith("file:")) return null;
   return url.slice("file:".length).split("?")[0];
