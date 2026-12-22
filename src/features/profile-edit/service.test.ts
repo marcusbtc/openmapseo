@@ -90,6 +90,7 @@ const { encryptSecret } = await import("@/platform/ai/vault");
 const { locationFieldsClient } = await import("@/platform/google-business/location-fields-api");
 const service = await import("./service");
 const protection = await import("@/features/profile-protection/service");
+const { checkProtection } = await import("@/features/profile-protection/checks");
 const { actionByName } = await import("@/features/account-api/tools");
 const { runAccountAction } = await import("@/features/account-api/run");
 const { AccountApiError } = await import("@/features/account-api/failures");
@@ -189,7 +190,7 @@ describe("profile edit: preview and write", () => {
     google.state.location.websiteUri = "https://someone-else.example";
     const row = await db.profileProtection.findFirstOrThrow({ where: { accountId, profileId } });
     const pDeps = { ...deps(), now: () => new Date(), notify: async () => {} };
-    await protection.checkProtection(row.id, { ...pDeps, google: async (a, l, run) => run(locationFieldsClient({ token: "ya29.test", location: l, fetch: (u, i) => google.handler(String(u), i), base: BASE })) });
+    await checkProtection(row.id, { ...pDeps, google: async (a, l, run) => run(locationFieldsClient({ token: "ya29.test", location: l, fetch: (u, i) => google.handler(String(u), i), base: BASE })) });
     const before = await db.profileChange.findMany({ where: { protectionId: row.id } });
     assert.deepEqual(
       before.map((c) => c.field),
@@ -205,7 +206,7 @@ describe("profile edit: preview and write", () => {
     assert.deepEqual(open, []);
     const patchesBefore = google.patches().length;
     await db.profileProtection.update({ where: { id: row.id }, data: { checkedAt: null, autoRestore: true } });
-    const check = await protection.checkProtection(row.id, { ...pDeps, google: async (a, l, run) => run(locationFieldsClient({ token: "ya29.test", location: l, fetch: (u, i) => google.handler(String(u), i), base: BASE })) });
+    const check = await checkProtection(row.id, { ...pDeps, google: async (a, l, run) => run(locationFieldsClient({ token: "ya29.test", location: l, fetch: (u, i) => google.handler(String(u), i), base: BASE })) });
     assert.equal(check.changes, 0);
     assert.equal(check.restored, 0);
     assert.equal(google.patches().length, patchesBefore);

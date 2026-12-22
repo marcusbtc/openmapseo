@@ -97,13 +97,16 @@ const { db } = await import("@/platform/db/db");
 const { encryptSecret } = await import("@/platform/ai/vault");
 const { locationFieldsClient } = await import("@/platform/google-business/location-fields-api");
 const service = await import("./service");
+const checks = await import("./checks");
+const { protectionOverview } = await import("./overview");
+const { liveDeps } = await import("./deps");
 const { AUTO_RESTORE_DAILY_CAP, PERIOD_MS, utcDay } = await import("./model");
 const { alertProtection } = await import("@/features/alerts/service");
 const { actionByName } = await import("@/features/account-api/tools");
 const { runAccountAction } = await import("@/features/account-api/run");
 const { AccountApiError } = await import("@/features/account-api/failures");
 
-type Deps = import("./service").ProtectionDeps;
+type Deps = import("./deps").ProtectionDeps;
 type Notice = Parameters<Deps["notify"]>[1];
 
 after(() => rmSync(directory, { recursive: true, force: true }));
@@ -198,7 +201,7 @@ describe("profile protection: turning it on and the monthly charge", () => {
     await service.enableProtection(accountId, profileId, { autoRestore: false }, deps());
     await db.connectedAccount.updateMany({ where: { accountId }, data: { validatedAt: null } });
     clock = new Date(clock.getTime() + PERIOD_MS + 60_000);
-    const run = await service.runProtectionChecks(deps());
+    const run = await checks.runProtectionChecks(deps());
     assert.equal(run.charged, 0);
     assert.equal(await balanceOf(accountId), 90);
     assert.equal((await protectionRow(accountId, profileId)).checkError, "no_google");
@@ -208,7 +211,7 @@ describe("profile protection: turning it on and the monthly charge", () => {
   it("only protects profiles the Google connection manages", async () => {
     const { accountId, otherProfileId } = await account(100);
     assert.deepEqual(await service.enableProtection(accountId, otherProfileId, { autoRestore: false }, deps()), { ok: false, code: "no_profile" });
-    const overview = await service.protectionOverview(accountId);
+    const overview = await protectionOverview(accountId);
     assert.deepEqual(overview.profiles.map((p) => p.name), ["Padaria Bella"]);
   });
 
@@ -219,19 +222,19 @@ describe("profile protection: turning it on and the monthly charge", () => {
     const paidThrough = (await protectionRow(accountId, profileId)).paidThrough!;
     clock = new Date(paidThrough.getTime() + 60_000);
     const notices: Notice[] = [];
-    const [r1, r2] = await Promise.all([service.runProtectionChecks(deps(notices)), service.runProtectionChecks(deps(notices))]);
+    const [r1, r2] = await Promise.all([checks.runProtectionChecks(deps(notices)), checks.runProtectionChecks(deps(notices))]);
     assert.equal(r1.charged + r2.charged, 10);
     const ledger = await movements(accountId);
     assert.deepEqual(ledger.map((m) => m.reference), [`protection:${profileId}:2026-12-16T12:00:00.000Z`, `protection:${profileId}:${paidThrough.toISOString()}`]);
     const renewed = await protectionRow(accountId, profileId);
     assert.equal(renewed.paidThrough?.getTime(), paidThrough.getTime() + PERIOD_MS);
     clock = new Date(renewed.paidThrough!.getTime() + 60_000);
-    const third = await service.runProtectionChecks(deps(notices));
+    const third = await checks.runProtectionChecks(deps(notices));
     assert.equal(third.paused, 1);
     assert.equal(await balanceOf(accountId), 5);
     assert.equal((await protectionRow(accountId, profileId)).status, "paused");
     assert.deepEqual(notices.filter((n) => n.kind === "paused").map((n) => n.values), [{ name: "Padaria Bella", needed: 10, balance: 5 }]);
-    assert.equal((await service.runProtectionChecks(deps(notices))).due, 0);
+    assert.equal((await checks.runProtectionChecks(deps(notices))).due, 0);
     clock = new Date("2026-12-16T12:00:00.000Z");
   });
 });
@@ -243,7 +246,7 @@ describe("profile protection: a renewal that meets another change of the same pr
     await service.enableProtection(accountId, profileId, { autoRestore: false }, deps());
     clock = new Date(clock.getTime() + PERIOD_MS + 60_000);
     const row = await protectionRow(accountId, profileId);
-    const summary = await meanwhile(() => change(accountId, profileId), () => service.checkProtection(row.id, deps()));
+    const summary = await meanwhile(() => change(accountId, profileId), () => checks.checkProtection(row.id, deps()));
     return { accountId, profileId, summary };
   }
 
@@ -307,7 +310,7 @@ describe("profile protection: watching", () => {
     google.state.googleUpdated = { patch: { title: "Padaria Bella Vista" }, diffMask: "title" };
     clock = new Date(clock.getTime() + 61 * 60_000);
     const notices: Notice[] = [];
-    const run = await service.runProtectionChecks(deps(notices, true));
+    const run = await checks.runProtectionChecks(deps(notices, true));
     assert.equal(run.changes, 3);
     const changes = await openChanges(profileId);
     assert.deepEqual(changes.map((c) => [c.field, c.source]), [["hours", "manager"], ["phone", "manager"], ["title", "google"]]);
@@ -316,7 +319,7 @@ describe("profile protection: watching", () => {
     assert.equal(alerts.length, 1);
     assert.match(alerts[0]!.title, /Padaria Bella: .*(Phone|Hours).* changed on Google/);
     clock = new Date(clock.getTime() + 61 * 60_000);
-    await service.runProtectionChecks(deps(notices, true));
+    await checks.runProtectionChecks(deps(notices, true));
     assert.equal(await db.profileAlert.count({ where: { accountId, type: "protection" } }), 1);
     assert.equal((await openChanges(profileId)).length, 3);
   });
@@ -326,11 +329,11 @@ describe("profile protection: watching", () => {
     await service.enableProtection(accountId, profileId, { autoRestore: false }, deps());
     google.state.location.websiteUri = "https://other.example";
     clock = new Date(clock.getTime() + 61 * 60_000);
-    await service.runProtectionChecks(deps());
+    await checks.runProtectionChecks(deps());
     assert.equal((await openChanges(profileId)).length, 1);
     google.state.location.websiteUri = "https://bella.example/";
     clock = new Date(clock.getTime() + 61 * 60_000);
-    await service.runProtectionChecks(deps());
+    await checks.runProtectionChecks(deps());
     assert.equal((await openChanges(profileId)).length, 0);
     assert.equal(await db.profileChange.count({ where: { profileId, status: "cleared" } }), 1);
   });
@@ -342,7 +345,7 @@ describe("profile protection: keep and restore", () => {
     await service.enableProtection(ids.accountId, ids.profileId, { autoRestore: false }, deps());
     editPhoneAndHours();
     clock = new Date(clock.getTime() + 61 * 60_000);
-    await service.runProtectionChecks(deps());
+    await checks.runProtectionChecks(deps());
     const changes = await openChanges(ids.profileId);
     return { ...ids, hours: changes.find((c) => c.field === "hours")!, phone: changes.find((c) => c.field === "phone")! };
   }
@@ -391,7 +394,7 @@ describe("profile protection: keep and restore", () => {
     const approved = JSON.parse((await protectionRow(accountId, profileId)).approvedJson) as Json;
     assert.deepEqual(approved.hours, google.state.location.regularHours);
     clock = new Date(clock.getTime() + 61 * 60_000);
-    const run = await service.runProtectionChecks(deps());
+    const run = await checks.runProtectionChecks(deps());
     assert.equal(run.changes, 0);
     assert.deepEqual((await openChanges(profileId)).map((c) => c.field), ["phone"]);
     assert.equal(google.patches().length, 0);
@@ -402,14 +405,14 @@ describe("profile protection: keep and restore", () => {
     await service.enableProtection(accountId, profileId, { autoRestore: false }, deps());
     google.state.googleUpdated = { patch: { websiteUri: "https://google-guess.example" }, diffMask: "websiteUri" };
     clock = new Date(clock.getTime() + 61 * 60_000);
-    await service.runProtectionChecks(deps());
+    await checks.runProtectionChecks(deps());
     const [suggestion] = await openChanges(profileId);
     assert.equal(suggestion?.source, "google");
     assert.deepEqual(await service.restoreChange(accountId, suggestion!.id, "owner", deps()), { ok: true, status: "restored", patched: true });
     assert.deepEqual(google.patches()[0]!.body, { websiteUri: "https://bella.example" });
     google.state.googleUpdated = { patch: { websiteUri: "https://google-guess.example" }, diffMask: "websiteUri" };
     clock = new Date(clock.getTime() + 61 * 60_000);
-    await service.runProtectionChecks(deps());
+    await checks.runProtectionChecks(deps());
     const [again] = await openChanges(profileId);
     assert.deepEqual(await service.keepChange(accountId, again!.id, "owner", deps()), { ok: true, status: "kept", patched: true });
     assert.deepEqual(google.patches()[1]!.body, { websiteUri: "https://google-guess.example" });
@@ -424,7 +427,7 @@ describe("profile protection: automatic restore", () => {
     editPhoneAndHours();
     const notices: Notice[] = [];
     clock = new Date(clock.getTime() + 61 * 60_000);
-    const run = await service.runProtectionChecks(deps(notices));
+    const run = await checks.runProtectionChecks(deps(notices));
     assert.equal(run.restored, 2);
     assert.equal(google.patches().length, 2);
     assert.equal((await openChanges(profileId)).length, 0);
@@ -432,13 +435,13 @@ describe("profile protection: automatic restore", () => {
     await db.profileProtection.update({ where: { accountId_profileId: { accountId, profileId } }, data: { autoDay: utcDay(clock), autoCount: AUTO_RESTORE_DAILY_CAP } });
     google.state.location.title = "Someone else's name";
     clock = new Date(clock.getTime() + 61 * 60_000);
-    const capped = await service.runProtectionChecks(deps(notices));
+    const capped = await checks.runProtectionChecks(deps(notices));
     assert.equal(capped.restored, 0);
     assert.equal(google.patches().length, 2);
     assert.deepEqual((await openChanges(profileId)).map((c) => c.field), ["title"]);
     assert.equal(notices.filter((n) => n.kind === "cap").length, 1);
     clock = new Date(clock.getTime() + 61 * 60_000);
-    await service.runProtectionChecks(deps(notices));
+    await checks.runProtectionChecks(deps(notices));
     assert.equal(notices.filter((n) => n.kind === "cap").length, 2);
     assert.equal(new Set(notices.filter((n) => n.kind === "cap").map((n) => n.key)).size, 1);
   });
@@ -451,7 +454,7 @@ describe("profile protection: automatic restore", () => {
     const notices: Notice[] = [];
     for (let i = 0; i < 5; i++) {
       clock = new Date(clock.getTime() + 61 * 60_000);
-      await service.runProtectionChecks(deps(notices));
+      await checks.runProtectionChecks(deps(notices));
     }
     google.state.fail = null;
     assert.equal(google.patches().length, 3);
@@ -501,7 +504,7 @@ describe("profile protection: account API and roles", () => {
     assert.equal(await balanceOf(accountId), 90);
     editPhoneAndHours();
     await db.profileProtection.updateMany({ where: { accountId }, data: { checkedAt: new Date(Date.now() - 2 * 3_600_000) } });
-    await service.runProtectionChecks({ ...service.liveDeps(), notify: async () => {} });
+    await checks.runProtectionChecks({ ...liveDeps(), notify: async () => {} });
     const changes = (await call(accountId, owner, "list_profile_changes", { profile_id: profileId })).changes as Json[];
     assert.deepEqual(changes.map((c) => c.field).sort(), ["hours", "phone"]);
     const phone = changes.find((c) => c.field === "phone")!;
@@ -531,7 +534,7 @@ describe("profile protection: account API and roles", () => {
     await call(accountId, manager, "enable_protection", { profile_id: profileId });
     google.state.location.title = "Changed";
     await db.profileProtection.updateMany({ where: { accountId }, data: { checkedAt: new Date(Date.now() - 2 * 3_600_000) } });
-    await service.runProtectionChecks({ ...service.liveDeps(), notify: async () => {} });
+    await checks.runProtectionChecks({ ...liveDeps(), notify: async () => {} });
     const [change] = (await call(accountId, reader, "list_profile_changes", {})).changes as Json[];
     assert.equal(await failure(call(accountId, reader, "restore_profile_change", { change_id: change!.id })), "403 forbidden");
     assert.equal(await failure(call(accountId, reader, "keep_profile_change", { change_id: change!.id })), "403 forbidden");

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { advanceEngine, startEngine } from "@/features/engines/actions";
 
 export type PanelTexts = {
@@ -117,7 +118,9 @@ export function EnginePanel({ motor, params, custo, saldo, rodando, texts }: { m
         >
           {swap(texts.run)}
         </button>
-        <p className="cx-engine-balance">{texts.balance}</p>
+        <WhenBilling>
+          <p className="cx-engine-balance">{texts.balance}</p>
+        </WhenBilling>
       </div>
     </>
   );

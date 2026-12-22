@@ -277,6 +277,19 @@ describe("rank run: billing", () => {
     assert.deepEqual(events, []);
   });
 
+  it("on a server that charges nothing, a first check still reads and stores the ranks", async () => {
+    const before = process.env.BILLING;
+    process.env.BILLING = "off";
+    try {
+      const { d, storedItems } = deps({ debitar: async () => ({ ok: true, charged: 0 }) });
+      assert.deepEqual(await track(input(["dentista", "clareamento"]), d), { ok: true, feitas: 2, falharam: 0, achadas: 2, charged: 0, repetida: false });
+      assert.deepEqual(storedItems.map((row) => [row.leitura?.rank, row.creditos]), [[4, 0], [4, 0]]);
+    } finally {
+      if (before === undefined) delete process.env.BILLING;
+      else process.env.BILLING = before;
+    }
+  });
+
   it("an already posted debit (another request with the same key) neither calls the API, stores nor refunds", async () => {
     let calls = 0;
     const { d, events, storedItems } = deps({

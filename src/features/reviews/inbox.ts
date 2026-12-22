@@ -4,7 +4,6 @@ export const INBOX_STATES = ["none", "drafting", "awaiting", "approved", "publis
 export type InboxState = (typeof INBOX_STATES)[number];
 
 export const INBOX_PAGE = 25;
-export const DRAFTABLE: readonly InboxState[] = ["none"];
 export const QUEUE_STATES: readonly InboxState[] = ["awaiting", "approved", "failed", "publishing"];
 
 export type InboxProfile = { id: string; name: string; location: string };

@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowUpRight, Check, LoaderCircle, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { Check, LoaderCircle, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { BrandLogo, NETWORK_BRANDS } from "@/features/connections/brands";
 import { networkCatalog, type CredentialField, type ConnectableNetwork } from "@/features/connections/catalog";
+import { GuideSteps } from "@/features/connections/guide-steps";
 import type { Translate } from "@/platform/i18n/translator";
 import type { ConnectionResult, ConnectionSummary, ConnectionTestResult } from "@/features/connections/accounts";
 import { dateFormatter } from "@/platform/i18n/dates";
@@ -31,22 +32,27 @@ export function tokenStatus(connection: ConnectionSummary | null, now: number, t
 
 export const HEALTH_STATE_ATTR: Record<TokenHealth, string> = { off: "off", ok: "ok", expiring: "expiring", broken: "broken" };
 
-function GuideMedia({ src, caption, stepNumber }: { src?: string; caption?: string; stepNumber: number }) {
+function GuideFeedback({ testResult, saveError }: { testResult: ConnectionTestResult | null; saveError: string | null }) {
   const t = useTranslations("app.guiaToken");
-  if (!src) return null;
-  const label = caption ?? t("step", { n: stepNumber });
+  const locale = useLocale();
   return (
-    <figure className="cx-guide-figure">
-      {/\.(mp4|webm)$/i.test(src) ? (
-        <video className="cx-guide-media" src={src} controls muted playsInline preload="metadata" aria-label={label} />
-      ) : (
-        <a href={src} target="_blank" rel="noopener noreferrer" className="cx-guide-media-link" aria-label={t("fullScreenshot", { text: label })}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="cx-guide-media" src={src} alt="" loading="lazy" decoding="async" width={1600} height={1067} />
-        </a>
-      )}
-      <figcaption className="cx-guide-caption">{label}</figcaption>
-    </figure>
+    <div aria-live="polite">
+      {testResult ? (
+        <p className="oml-notice" data-tone={testResult.ok ? "ok" : "bad"}>
+          {testResult.ok ? <Check size={17} strokeWidth={2.4} aria-hidden="true" /> : null}
+          <span>
+            {testResult.message}
+            {testResult.ok && testResult.expiresAt ? ` ${t("expiresOn", { date: formatDate(locale, testResult.expiresAt) })}` : ""}
+            {testResult.ok ? ` ${t("nowSave")}` : ""}
+          </span>
+        </p>
+      ) : null}
+      {saveError ? (
+        <p role="alert" className="oml-notice" data-tone="bad">
+          {saveError}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -140,30 +146,7 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
       </header>
 
       <div className="cx-guide-body">
-        <ol className="cx-guide-steps">
-          {info.guide.map((step, index) => (
-            <li key={step.title} className="cx-guide-step">
-              <span className="cx-guide-num" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div className="cx-guide-step-text">
-                <p className="cx-guide-step-title">
-                  <span className="cx-only-reader">{t("stepPrefix", { n: index + 1 })} </span>
-                  {step.title}
-                </p>
-                <p className="cx-guide-step-desc">{step.body}</p>
-                {step.link ? (
-                  <a href={step.link.url} target="_blank" rel="noopener noreferrer" className="oml-btn2 oml-sm cx-guide-link">
-                    {step.link.label}
-                    <ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true" />
-                    <span className="cx-only-reader"> {t("newTab")}</span>
-                  </a>
-                ) : null}
-              </div>
-              <GuideMedia src={step.media} caption={step.caption} stepNumber={index + 1} />
-            </li>
-          ))}
-        </ol>
+        <GuideSteps steps={info.guide} />
 
         <form ref={form} className="cx-guide-form" autoComplete="off" onSubmit={(event) => event.preventDefault()} aria-label={t("formLabel", { name: info.label })}>
           <p className="cx-guide-status" data-state={HEALTH_STATE_ATTR[status.health]}>
@@ -207,23 +190,7 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
             <p className="oml-hint">{t("ownerOnly")}</p>
           )}
 
-          <div aria-live="polite">
-            {testResult ? (
-              <p className="oml-notice" data-tone={testResult.ok ? "ok" : "bad"}>
-                {testResult.ok ? <Check size={17} strokeWidth={2.4} aria-hidden="true" /> : null}
-                <span>
-                  {testResult.message}
-                  {testResult.ok && testResult.expiresAt ? ` ${t("expiresOn", { date: formatDate(locale, testResult.expiresAt) })}` : ""}
-                  {testResult.ok ? ` ${t("nowSave")}` : ""}
-                </span>
-              </p>
-            ) : null}
-            {saveError ? (
-              <p role="alert" className="oml-notice" data-tone="bad">
-                {saveError}
-              </p>
-            ) : null}
-          </div>
+          <GuideFeedback testResult={testResult} saveError={saveError} />
 
           <div className="cx-guide-renew">
             <ShieldCheck size={18} strokeWidth={2} aria-hidden="true" />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
 
 import type { CampaignView } from "./store";
@@ -76,13 +77,15 @@ export function CampaignsScreen({ t, campaigns, locale, canEdit, balance }: { t:
               <p className="oml-num">{number.format(grids)}</p>
               <p className="oml-s">{t("kpiGridsNote")}</p>
             </div>
-            <div className="oml-tile">
-              <p className="oml-s">{t("kpiMonthly")}</p>
-              <p className="oml-num" data-campaigns="monthly">
-                {number.format(monthly)}
-              </p>
-              <p className="oml-s">{balance}</p>
-            </div>
+            <WhenBilling>
+              <div className="oml-tile">
+                <p className="oml-s">{t("kpiMonthly")}</p>
+                <p className="oml-num" data-campaigns="monthly">
+                  {number.format(monthly)}
+                </p>
+                <p className="oml-s">{balance}</p>
+              </div>
+            </WhenBilling>
           </section>
           <section className="oml-card cp-card" aria-labelledby="cp-table">
             <h2 id="cp-table" className="oml-h3">
@@ -99,7 +102,9 @@ export function CampaignsScreen({ t, campaigns, locale, canEdit, balance }: { t:
                     <th scope="col">{t("colFrequency")}</th>
                     <th scope="col">{t("colNext")}</th>
                     <th scope="col">{t("colLast")}</th>
-                    <th scope="col">{t("colCredits")}</th>
+                    <WhenBilling>
+                      <th scope="col">{t("colCredits")}</th>
+                    </WhenBilling>
                     <th scope="col">{t("colStatus")}</th>
                     {canEdit ? <th scope="col">{t("colActions")}</th> : null}
                   </tr>
@@ -120,9 +125,11 @@ export function CampaignsScreen({ t, campaigns, locale, canEdit, balance }: { t:
                       <td>{scheduleText(t, c, locale)}</td>
                       <td className="cp-nowrap">{c.active ? dateTime(c.nextAt, locale, c.schedule.timeZone) : t("nextPaused")}</td>
                       <td data-campaign="last">{lastResult(t, c, locale)}</td>
-                      <td className="cp-nowrap" data-campaign="credits">
-                        {t("creditsPerRun", { credits: number.format(c.cost.perRun) })}
-                      </td>
+                      <WhenBilling>
+                        <td className="cp-nowrap" data-campaign="credits">
+                          {t("creditsPerRun", { credits: number.format(c.cost.perRun) })}
+                        </td>
+                      </WhenBilling>
                       <td>
                         <span className="oml-tag" data-tone={c.active ? "ok" : undefined}>
                           {c.active ? t("statusActive") : t("statusPaused")}

@@ -2,7 +2,6 @@ import "server-only";
 
 import { createHash, randomBytes } from "crypto";
 
-import { TranslatableError } from "@/platform/i18n/error";
 import type { ConnectableNetwork } from "@/features/connections/catalog";
 import { nonEmptyString, pick, requestJson } from "@/features/connections/http";
 import { ConnectionError } from "@/features/connections/types";

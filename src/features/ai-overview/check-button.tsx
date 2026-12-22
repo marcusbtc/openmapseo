@@ -1,6 +1,7 @@
 "use client";
 
 import { Bot, Play, Search, Sparkles } from "lucide-react";
+import { WhenBilling } from "@/features/billing/when-billing";
 import type { Discount } from "@/features/billing/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import Link from "next/link";
@@ -20,6 +21,29 @@ function EngineIcon({ engine }: { engine: MotorIa }) {
   if (engine === "google") return <Search {...props} />;
   if (engine === "chatgpt") return <Bot {...props} />;
   return <Sparkles {...props} />;
+}
+
+function CountryPicker({ country, choose }: { country: AiCountry; choose: (country: AiCountry) => void }) {
+  const t = useTranslations("app.aiOverview");
+  return (
+    <details className="oml-fold oml-fold-line">
+      <summary>{t(`countries.${country}`)}</summary>
+      <label className="oml-lb">
+        {t("countryLabel")}
+        <select
+          className="oml-in"
+          value={country}
+          onChange={(e) => choose(e.target.value as AiCountry)}
+        >
+          {(Object.keys(AI_COUNTRIES) as AiCountry[]).map((p) => (
+            <option key={p} value={p}>
+              {t(`countries.${p}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </details>
+  );
 }
 
 type Notice = { tom: "ok" | "erro"; texto: string; saldo?: boolean };
@@ -140,34 +164,23 @@ export function VerifyAi({
             ))}
           </div>
         </fieldset>
-        <details className="oml-fold oml-fold-line">
-          <summary>{t(`countries.${country}`)}</summary>
-          <label className="oml-lb">
-            {t("countryLabel")}
-            <select
-              className="oml-in"
-              value={country}
-              onChange={(e) => {
-                key.current = null;
-                setCountry(e.target.value as AiCountry);
-              }}
-            >
-              {(Object.keys(AI_COUNTRIES) as AiCountry[]).map((p) => (
-                <option key={p} value={p}>
-                  {t(`countries.${p}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </details>
+        <CountryPicker
+          country={country}
+          choose={(next) => {
+            key.current = null;
+            setCountry(next);
+          }}
+        />
         <div className="cx-tool-run">
           <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
             {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
             <span>{pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}</span>
           </button>
-          <p className="oml-s">
-            {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}
-          </p>
+          <WhenBilling>
+            <p className="oml-s">
+              {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}
+            </p>
+          </WhenBilling>
         </div>
         {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
         {notice ? (

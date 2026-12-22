@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
-const SCREEN = ["./panel.tsx", "./token-guide.tsx"];
+const SCREEN = ["./panel.tsx", "./token-guide.tsx", "./guide-steps.tsx"];
 const LEGACY = /\bcx-(button|rack-button|input|notice|hint|guide-result|panel)\b/;
 
 function controlClasses(source: string): string[] {

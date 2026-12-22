@@ -9,7 +9,7 @@ import { context } from "@/platform/app-context";
 import { emailReady } from "@/platform/email";
 import { db } from "@/platform/db/db";
 import { screenTitle } from "@/demo/health";
-import { isLanguage, periodBounds, monthName, periodOf, type ReportLanguage } from "@/features/reports/monthly";
+import { isLanguage, periodBounds, monthName, periodOf, type ReportLanguage } from "@/features/reports/report-period";
 import { reportLinks } from "@/features/reports/monthly-store";
 import { accountProfiles } from "@/features/reports/profile";
 import { requireUser } from "@/platform/auth/session";

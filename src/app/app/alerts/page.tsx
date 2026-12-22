@@ -1,22 +1,20 @@
-import { SlidersHorizontal } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { DEFAULT_LOCALE, LOCALES, isLocale } from "@/platform/i18n/locale";
 import Link from "next/link";
 
-import { SettingsForm } from "@/features/settings/settings-form";
 import { routeGuard } from "@/features/team/guard";
 import { screenTitle } from "@/demo/health";
 import { listAlerts, readAccountPreferences, alertsSummary } from "@/features/alerts/service";
 import { db } from "@/platform/db/db";
 
 import { context } from "@/platform/app-context";
-import { checkNowAction, markReadAction, saveAlertsAction, testAlertsAction } from "@/features/alerts/actions";
+import { checkNowAction, markReadAction, testAlertsAction } from "@/features/alerts/actions";
 import { ActionButton } from "@/features/alerts/action-button";
-import { EmailChannel } from "@/features/alerts/email-channel";
+import { alertItems } from "@/features/alerts/alert-items";
+import { AlertsList } from "@/features/alerts/alerts-list";
+import { PreferencesForm } from "@/features/alerts/preferences-form";
 import { emailReady } from "@/platform/email";
-import { AlertsList, type AlertItemView } from "@/features/alerts/alerts-list";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/ui/styles/settings.css";
@@ -29,14 +27,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const dynamic = "force-dynamic";
-
-const SEVERITIES = ["critico", "alto", "info"] as const;
-const SEVERITY_ATTR: Record<(typeof SEVERITIES)[number], AlertItemView["severity"]> = { critico: "critical", alto: "high", info: "info" };
-const ALERT_KINDS = ["avaliacao_negativa", "avaliacao_nova", "ficha", "posicao", "suspensao", "recuperado", "campaign_balance", "post_failed", "protection"] as const;
-const KINDS = ["negativeReview", "newReview", "listing", "rank", "suspension"] as const;
-
-const severityOf = (g: string) => ((SEVERITIES as readonly string[]).includes(g) ? (g as (typeof SEVERITIES)[number]) : "info");
-const kindOf = (t: string) => ((ALERT_KINDS as readonly string[]).includes(t) ? (t as (typeof ALERT_KINDS)[number]) : null);
 
 export default async function AlertsPage() {
   const lockout = await routeGuard("/app/alerts");
@@ -66,25 +56,11 @@ export default async function AlertsPage() {
     emailReady().catch(() => false),
   ]);
   const when = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
-  const unread = alerts.filter((a) => !a.read).length;
   const defaultEmails = users.map((u) => u.email).join(", ");
   const notice = !google ? "noGoogle" : !google.validatedAt ? "googleExpired" : profiles === 0 ? "noProfiles" : null;
 
-  const items: AlertItemView[] = alerts.map((a) => {
-    const g = severityOf(a.severity);
-    const kind = kindOf(a.kind);
-    return {
-      id: a.id,
-      severity: SEVERITY_ATTR[g],
-      severityLabel: t(`severity.${g}`),
-      kindLabel: kind ? t(`kind.${kind}`) : null,
-      title: a.title,
-      quote: typeof a.detail.text === "string" && a.detail.text ? a.detail.text : null,
-      meta: `${when.format(new Date(a.createdAt))} · ${a.sentVia.length ? t("sentBy", { channels: a.sentVia.map((channel) => t(`channel.${channel}`)).join(", ") }) : t("onlyHere")}`,
-      sendError: a.sendError ?? null,
-      read: a.read,
-    };
-  });
+  const items = alertItems(alerts, t, when);
+  const unread = alerts.filter((a) => !a.read).length;
 
   return (
     <div className="oml-page oml-settings">
@@ -126,70 +102,7 @@ export default async function AlertsPage() {
           action={unread ? <ActionButton acao={markReadAction} rotulo={t("markRead")} busy={t("marking")} variant="text" /> : null}
         />
 
-        <section className="oml-card" aria-labelledby="al-prefs">
-          <h2 id="al-prefs" className="oml-h2 oml-section-title">
-            <span className="oml-section-icon" aria-hidden="true">
-              <SlidersHorizontal size={15} strokeWidth={1.8} />
-            </span>
-            <span>{t("prefsTitle")}</span>
-          </h2>
-          <SettingsForm action={saveAlertsAction} button={t("save")}>
-            <div className="al-prefs">
-              <fieldset className="al-group">
-                <legend className="oml-h3">{t("types")}</legend>
-                {KINDS.map((kind) => (
-                  <label key={kind} className="al-check">
-                    <input type="checkbox" name={kind} defaultChecked={p.kinds[kind]} />
-                    <span className="oml-col al-type">
-                      <span>{t(`type.${kind}`)}</span>
-                      <span className="oml-hint">{t(`typeHint.${kind}`)}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-              <fieldset className="al-group">
-                <legend className="oml-h3">{t("channels")}</legend>
-                <EmailChannel
-                  ready={emailOn}
-                  enabled={p.email.enabled}
-                  to={p.email.to.join(", ")}
-                  placeholder={defaultEmails}
-                  texts={{ channel: t("channel.email"), emailTo: t("emailTo"), emailToHint: t("emailToHint"), emailOff: t("emailOff") }}
-                />
-              </fieldset>
-            </div>
-            <details className="oml-fold oml-fold-line">
-              <summary>{t("limits")}</summary>
-              <div className="st-form-grid al-limits">
-                <label className="oml-lb">
-                  {t("badRating")}
-                  <select className="oml-in" name="negativeRating" defaultValue={String(p.negativeRating)}>
-                    {[1, 2, 3, 4].map((n) => (
-                      <option key={n} value={n}>
-                        {t("badRatingOption", { n })}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="oml-lb">
-                  {t("rankDrop")}
-                  <input className="oml-in" name="rankDrop" type="number" min={1} max={20} defaultValue={p.rankDrop} />
-                  <span className="oml-hint">{t("rankDropHint")}</span>
-                </label>
-                <label className="oml-lb">
-                  {t("language")}
-                  <select className="oml-in" name="language" defaultValue={p.language ?? (isLocale(locale) ? locale : DEFAULT_LOCALE)}>
-                    {LOCALES.map((option) => (
-                      <option key={option} value={option}>
-                        {t(`languageOption.${option}`)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            </details>
-          </SettingsForm>
-        </section>
+        <PreferencesForm preferences={p} emailOn={emailOn} defaultEmails={defaultEmails} t={t} locale={locale} />
       </div>
     </div>
   );
