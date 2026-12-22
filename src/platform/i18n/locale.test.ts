@@ -52,21 +52,4 @@ describe("language", () => {
     assert.deepEqual(paths(ptBR).sort(), base);
     assert.deepEqual(paths(es).sort(), base);
   });
-
-  it("translates the demo opening text", () => {
-    assert.notEqual(en.demo.lede, ptBR.demo.lede);
-    assert.notEqual(es.demo.lede, ptBR.demo.lede);
-    assert.notEqual(es.demo.lede, en.demo.lede);
-  });
-
-  it("translates the demo sample in each language", () => {
-    assert.equal(en.screens.grid.title, "french bread");
-    assert.equal(ptBR.screens.grid.title, "pão francês");
-    assert.equal(es.screens.grid.title, "pan francés");
-    assert.equal(en.screens.health.title, en.screens.health.section);
-    assert.equal(ptBR.screens.health.title, ptBR.screens.health.section);
-    assert.equal(es.screens.health.title, es.screens.health.section);
-    assert.notEqual(en.screens.keywords.rows.paoFrances.title, ptBR.screens.keywords.rows.paoFrances.title);
-    assert.equal(es.screens.keywords.rows.perto.title, "pan cerca de mí");
-  });
 });

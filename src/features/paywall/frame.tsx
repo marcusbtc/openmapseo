@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { signOut } from "@/features/access/actions";
+import { LegalLinks } from "@/ui/app/legal-links";
 import { Logo } from "@/ui/app/logo";
 
 import { LanguageSwitch } from "@/ui/app/language-switch";
@@ -23,10 +23,7 @@ export function PaywallFrame({ texts, children }: { texts: FrameTexts; children:
         </div>
       </header>
       <main className="ob-body pw-body">{children}</main>
-      <footer className="pw-legal oml-s">
-        <Link prefetch={false} href="/terms">{texts.terms}</Link>
-        <Link prefetch={false} href="/privacy">{texts.privacy}</Link>
-      </footer>
+      <LegalLinks texts={texts} />
     </div>
   );
 }

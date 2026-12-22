@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { docsHref } from "@/platform/public-site/links";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, useTransition } from "react";
@@ -265,7 +266,7 @@ export function WebhooksScreen({ rows, locale, canAdd }: { rows: Row[]; locale: 
           <p className="oml-s wh-signature">{texts.signatureBody}</p>
         </details>
         <p className="oml-s">
-          <Link prefetch={false} href="/docs/automation">{texts.automationLink}</Link>
+          <Link prefetch={false} href={docsHref("/docs/automation")}>{texts.automationLink}</Link>
         </p>
       </section>
       <section className="oml-col wh-list" aria-labelledby="wh-list">

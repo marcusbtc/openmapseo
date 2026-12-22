@@ -12,7 +12,7 @@ You will get an answer within 5 business days. We will tell you when a fix ships
 
 In scope: this repository's code, the Chrome extension in `extension/` and the default configuration in `.env.example`, `Dockerfile` and `docker-compose.yml`.
 
-Out of scope: third-party services (Monid, DataForSEO, Stripe, Google, social networks), self-hosted installs with changed configuration, and reports that need physical access or a compromised device.
+Out of scope: third-party services (DataForSEO, Stripe, Google, social networks), self-hosted installs with changed configuration, and reports that need physical access or a compromised device.
 
 ## Supported versions
 

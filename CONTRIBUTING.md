@@ -14,7 +14,7 @@ npm run dev
 
 `npm run dev` creates the SQLite database in `dados/` when it is missing. A `.env` file is optional: copy `.env.example` to change a default.
 
-You do not need a Monid key or Stripe to work on most screens: without them the app shows sample data and refuses paid calls.
+You do not need a DataForSEO account or Stripe to work on most screens: without them the app shows sample data and refuses paid calls.
 
 ## Before you open a pull request
 

@@ -9,7 +9,7 @@ import { chosenPackParam, signupHref } from "./chosen-pack";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-describe("offer chosen on the public site", () => {
+describe("offer chosen before sign-up", () => {
   it("links every plan and pay as you go to sign-up with its id", () => {
     for (const id of [...MONTHLY_PLANS.map((plan) => plan.id), PAY_AS_YOU_GO.id]) {
       assert.equal(signupHref(id), `/signup?pack=${id}`);
@@ -32,11 +32,5 @@ describe("offer chosen on the public site", () => {
     const activate = read("../../app/activate/page.tsx");
     assert.match(activate, /chosenOffer\(\(await cookies\(\)\)\.get\(CHOSEN_PACK_COOKIE\)\?\.value \?\? ""\)/);
     assert.match(read("./screen.tsx"), /chosen=\{chosen\}/);
-    const cards = read("../site/offer-cards.tsx");
-    assert.match(cards, /href=\{signupHref\(plan\.id\)\}/);
-    assert.match(cards, /href=\{signupHref\(PAY_AS_YOU_GO\.id\)\}/);
-    for (const file of ["../site/plans.tsx", "../../app/(site)/demo/page.tsx"]) {
-      assert.match(read(file), /<OfferCards/, file);
-    }
   });
 });

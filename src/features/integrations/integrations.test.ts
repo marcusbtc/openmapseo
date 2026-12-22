@@ -13,21 +13,13 @@ registerHooks({
 });
 
 const { ACCOUNT_ACTIONS, actionForRoute, inputJsonSchema } = await import("@/features/account-api/tools");
-const { WEBHOOK_EVENTS } = await import("@/features/webhooks/events");
 const { SIGNATURE_HEADER, signatureHeader, verifySignature } = await import("@/features/webhooks/signature");
-const { translator } = await import("@/platform/i18n/translator");
-const { LOCALES } = await import("@/platform/i18n/locale");
-const { SAMPLE_EVENTS, sampleBody, samplePayload, sampleWords } = await import("./samples");
-const { restExamples } = await import("./rest-examples");
 const { nodeVerifyCode, zapierVerifyCode } = await import("./snippets");
 const { N8N_TEMPLATES, SECRET_PLACEHOLDER, isN8nTemplate, n8nTemplate } = await import("./n8n-templates");
 const { SKILL_FOLDER, installText, skillText, skillZip, toolNamesIn } = await import("./agent-skill");
-const { automationDocValues } = await import("./doc-values");
 const n8nRoute = await import("../../app/integrations/n8n/[file]/route");
 const skillRoute = await import("../../app/integrations/agent-skill.zip/route");
 const installRoute = await import("../../app/openmapseo.md/route");
-const { agentSetup, installFileAddress, mcpAddress } = await import("@/features/site/agents");
-const { siteServes } = await import("@/features/site/site-server");
 const { regularPrice } = await import("@/features/gbp/prices");
 const { discounted } = await import("@/features/billing/discount");
 
@@ -41,67 +33,20 @@ const ERROR_CODES = (() => {
   return new Set([...section.matchAll(/`([a-z_]+)`/g)].map((match) => match[1]!));
 })();
 
-function snakeTokens(text: string): string[] {
-  return [...new Set([...text.matchAll(/(?<![\w.$/-])([a-z]+(?:_[a-z0-9]+)+)(?![\w/-])/g)].map((match) => match[1]!))];
-}
-
 function known(token: string): boolean {
   return TOOL_NAMES.has(token) || INPUT_FIELDS.has(token) || ERROR_CODES.has(token);
 }
 
-function automationBody(locale: string): string {
-  return translator(locale, "site.docs")("automation.body", automationDocValues(locale, ORIGIN));
+function deliveryBody(event: string): string {
+  return JSON.stringify({ id: "evt_1", event, createdAt: "2026-12-01T12:00:00.000Z", data: { title: "Café São João", lines: ["\"quoted\" 4.5"], link: null, profileId: "p1", data: {} } });
 }
 
 function sign(body: string, at = Math.floor(Date.now() / 1000)) {
   return signatureHeader(SECRET, at, body);
 }
 
-describe("webhook sample payloads", () => {
-  it("cover every event plus test, in every language, with the delivery body shape", () => {
-    assert.deepEqual([...SAMPLE_EVENTS], [...WEBHOOK_EVENTS, "test"]);
-    for (const locale of LOCALES) {
-      for (const event of SAMPLE_EVENTS) {
-        const body = JSON.parse(sampleBody(event, locale, ORIGIN)) as { id: string; event: string; createdAt: string; data: Record<string, unknown> };
-        assert.deepEqual(Object.keys(body), ["id", "event", "createdAt", "data"], event);
-        assert.deepEqual(Object.keys(body.data), ["title", "lines", "link", "profileId", "data"], event);
-        assert.equal(body.event, event);
-        assert.ok(typeof body.data.title === "string" && body.data.title.length > 5, event);
-        assert.ok(Array.isArray(body.data.lines), event);
-      }
-    }
-  });
-
-  it("write the titles in the page language", () => {
-    for (const event of SAMPLE_EVENTS) {
-      const titles = LOCALES.map((locale) => (JSON.parse(sampleBody(event, locale, ORIGIN)) as { data: { title: string } }).data.title);
-      assert.equal(new Set(titles).size, LOCALES.length, `${event}: ${titles.join(" | ")}`);
-    }
-  });
-
-  it("carry the machine fields each event really sends", () => {
-    const data = (event: (typeof SAMPLE_EVENTS)[number]) => (JSON.parse(sampleBody(event, "en", ORIGIN)) as { data: { data: Record<string, unknown>; link: string | null } }).data;
-    assert.deepEqual(Object.keys((data("review.new").data.detail as object) ?? {}), ["author", "rating", "text", "date", "answered"]);
-    assert.equal(data("review.new").data.kind, "avaliacao_nova");
-    assert.equal(data("rank.changed").data.kind, "posicao");
-    assert.equal(data("profile.changed").data.kind, "ficha");
-    assert.equal(data("balance.low").data.kind, "campaign_balance");
-    assert.equal(data("post.failed").data.kind, "post_failed");
-    assert.deepEqual(Object.keys(data("run.finished").data), ["campaignId", "slotAt", "summary"]);
-    assert.equal(data("run.finished").link, `${ORIGIN}/app/campaigns`);
-    assert.equal(data("review.new").link, `${ORIGIN}/app/alerts`);
-  });
-
-  it("re-serialize to the exact signed bytes, which the n8n template relies on", () => {
-    for (const event of SAMPLE_EVENTS) {
-      const body = sampleBody(event, "pt-BR", ORIGIN);
-      assert.equal(JSON.stringify(JSON.parse(body)), body, event);
-    }
-  });
-});
-
 describe("signature snippets", () => {
-  const body = sampleBody("review.new", "en", ORIGIN);
+  const body = deliveryBody("review.new");
 
   it("the Zapier code accepts a real signature and refuses a wrong or old one", () => {
     const run = (signature: string, secret = SECRET) => {
@@ -127,59 +72,6 @@ describe("signature snippets", () => {
     assert.equal(verifySignature(SECRET, header, body, now), true);
     assert.equal(verify(SECRET, header, `${body} `, now), false);
     assert.equal(verify(SECRET, header, body, now + 301), false);
-  });
-});
-
-describe("REST examples on the automation page", () => {
-  it("call real actions with accepted fields and show answers their output schema accepts", () => {
-    for (const locale of LOCALES) {
-      for (const example of restExamples(sampleWords(locale))) {
-        const route = actionForRoute(example.method, example.path.split("/").filter(Boolean));
-        assert.ok(route, example.action);
-        assert.equal(route.action.name, example.action);
-        const fields = Object.keys((inputJsonSchema(route.action) as { properties?: object }).properties ?? {});
-        for (const field of Object.keys({ ...example.query, ...example.body })) assert.ok(fields.includes(field), `${example.action}.${field}`);
-        const parsed = route.action.output.safeParse(example.response);
-        assert.ok(parsed.success, `${example.action}: ${parsed.success ? "" : JSON.stringify(parsed.error.issues[0])}`);
-        assert.deepEqual(Object.keys(parsed.data as object).sort(), Object.keys(example.response).sort(), example.action);
-      }
-    }
-  });
-});
-
-describe("automation docs page", () => {
-  it("fills every value in the three languages and shows every event", () => {
-    for (const locale of LOCALES) {
-      const body = automationBody(locale);
-      assert.doesNotMatch(body, /(?<!\$)\{[a-zA-Z]+\}/, locale);
-      for (const event of SAMPLE_EVENTS) {
-        assert.ok(body.includes(`### ${event}`), `${locale} ${event}`);
-        assert.ok(body.includes(samplePayload(event, locale, ORIGIN)), `${locale} ${event} payload`);
-      }
-      for (const file of N8N_TEMPLATES) assert.ok(body.includes(`${ORIGIN}/integrations/n8n/${file}`), `${locale} ${file}`);
-      assert.ok(body.includes(`${ORIGIN}/api/account/v1`), locale);
-      assert.ok(body.includes(SIGNATURE_HEADER), locale);
-      assert.ok(body.includes("HMAC-SHA256"), locale);
-    }
-  });
-
-  it("names only actions, fields and error codes that exist", () => {
-    for (const locale of LOCALES) {
-      const docs = translator(locale, "site.docs");
-      for (const text of [automationBody(locale), docs("mcp.body")]) {
-        const prose = text.replace(/```[\s\S]*?```/g, "");
-        const unknown = snakeTokens(prose).filter((token) => !known(token));
-        assert.deepEqual(unknown, [], locale);
-      }
-    }
-  });
-
-  it("links the agent skill from the MCP page in every language", () => {
-    for (const locale of LOCALES) {
-      const body = translator(locale, "site.docs")("mcp.body");
-      assert.ok(body.includes("](/integrations/agent-skill.zip)"), locale);
-      assert.ok(body.includes("](/docs/automation)"), locale);
-    }
   });
 });
 
@@ -250,7 +142,7 @@ describe("n8n templates", () => {
       assert.equal(crypto.parameters.encoding, "hex");
       assert.equal(crypto.parameters.secret, SECRET_PLACEHOLDER);
       assert.ok(String(crypto.parameters.value).includes(`$json.headers["${SIGNATURE_HEADER.toLowerCase()}"]`));
-      const raw = sampleBody("balance.low", "en", ORIGIN);
+      const raw = deliveryBody("balance.low");
       const header = sign(raw);
       const [timestamp, given] = header.split(",").map((part) => part.split("=")[1]!);
       const expected = createHmac("sha256", SECRET).update(`${timestamp}.${JSON.stringify(JSON.parse(raw))}`).digest("hex");
@@ -302,30 +194,18 @@ describe("agent skill", () => {
 describe("install file", () => {
   const text = installText(ORIGIN);
 
-  it("is served inline as plain Markdown at the address the site copies, and stays out of the public site", async () => {
+  it("is served inline as plain Markdown at /openmapseo.md", async () => {
     const answer = installRoute.GET();
     assert.equal(answer.status, 200);
     assert.equal(answer.headers.get("content-type"), "text/markdown; charset=utf-8");
     assert.equal(answer.headers.get("content-disposition"), null);
     assert.match(await answer.text(), /^# Open Map SEO\n/);
-    const { pathname } = new URL(installFileAddress(ORIGIN));
-    assert.equal(pathname, "/openmapseo.md");
-    assert.equal(siteServes(pathname), false);
   });
 
   it("holds the whole skill, so the rules have one source", () => {
     for (const line of skillText(ORIGIN).replace(/^---\n[\s\S]*?\n---\n/, "").split("\n")) assert.ok(text.includes(line), line);
     const headings = [...text.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
     assert.deepEqual(headings, ["Connect", "Connect each app", "After you connect", "Rules", "Recipes", "Webhooks"]);
-  });
-
-  it("gives each app the same server and the same command as the home page", () => {
-    const url = mcpAddress(ORIGIN);
-    const steps = (name: string) => text.split(`\n### ${name}`)[1]?.split(/\n##/)[0] ?? "";
-    for (const name of ["ChatGPT", "Claude (", "Claude Code", "Gemini app", "Gemini CLI", "Antigravity", "Cursor", "Codex", "Any other app"]) assert.ok(steps(name).includes(url), name);
-    for (const [id, name] of [["claude-code", "Claude Code"], ["gemini-cli", "Gemini CLI"], ["cursor", "Cursor"], ["codex", "Codex"]] as const) {
-      for (const line of agentSetup(id, url).code.split("\n")) assert.ok(steps(name).includes(line), `${name}: ${line}`);
-    }
   });
 
   it("quotes the example grid at the price that is charged", () => {

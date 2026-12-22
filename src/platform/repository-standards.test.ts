@@ -76,7 +76,7 @@ describe("labels", () => {
   it("leaves small side edits and the lockfile out of the areas", () => {
     const files = [
       { path: "package-lock.json", changes: 9000 },
-      { path: "site/src/home.astro", changes: 90 },
+      { path: "src/features/site/public.ts", changes: 90 },
       { path: "messages/en.json", changes: 10 },
     ];
     assert.deepEqual(areaLabels(files), ["area: site"]);

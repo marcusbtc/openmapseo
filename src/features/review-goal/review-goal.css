@@ -8,5 +8,3 @@
 .rg-rivals { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
 .rg-heading { margin: 0; font-size: var(--text-lg); color: var(--color-ink); }
 .rg-link { color: var(--color-ink); text-decoration: underline; }
-.tool-card { max-inline-size: 48rem; }
-.tool-text { gap: var(--space-3); max-inline-size: 48rem; }

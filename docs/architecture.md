@@ -10,12 +10,12 @@ flowchart LR
   agent["Agent or script, oms_ key"]
   extension[Chrome extension]
   next[Next.js]
-  site[Public pages]
+  site["Sign-in pages"]
   app["/app"]
   api["/api"]
   prisma[Prisma client]
   database["SQLite file dados/app.db or Postgres"]
-  dfs["DataForSEO, through Monid"]
+  dfs["DataForSEO"]
   google["Google OAuth, Business Profile, Search Console, PageSpeed"]
   stripe["Stripe, test or live mode"]
   mail["Resend or the outbox folder"]
@@ -39,7 +39,7 @@ flowchart LR
   app --> mail
 ```
 
-`/` shows the landing when a user exists and the visitor is logged out. It redirects to `/setup` when there is no user, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `/google-business-profile` permanently redirects to `/` in one hop, and `/pt/google-business-profile` and `/es/google-business-profile` to `/pt` and `/es`.
+This repository has no marketing pages. `/` redirects to `/setup` when there is no user, to `/login` when the visitor is logged out, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `src/platform/public-site/` is the one place that knows whether an install has public pages next to the app: here it says there are none, so links to pricing, terms and privacy are left out and links to the documentation go to `https://openmapseo.com`.
 
 `scripts/db.mjs` generates `prisma/schema.prisma` from `prisma/schema.base.prisma`, generates the Prisma client into `src/generated/prisma` and pushes the schema to the database. The provider is `sqlite` or `postgresql`, chosen from `DATABASE_URL`. The local default in `.env.example` is `file:./dados/app.db`. Money columns are integer cents, and provider costs are integer micro-dollars.
 
@@ -51,9 +51,9 @@ Secrets saved in the app (API keys, OAuth tokens) are encrypted with a key deriv
 
 ## Provider calls
 
-Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/client.ts`. With `MONID_API_KEY` set, `src/platform/dataforseo/monid.ts` sends each task as a Monid run (`POST https://api.monid.ai/v1/run`, provider `dataforseo`) and wraps the run's `output`, which is DataForSEO's `tasks[0].result`, back in a DataForSEO response, so the features read it unchanged. Monid serves Maps and organic results live only, so the task queue runs those live; reviews and posts come back as runs the app polls by run id. Without `MONID_API_KEY`, calls go to `https://api.dataforseo.com/v3/` with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the DataForSEO endpoint, the HTTP status, the run or task id and the cost the provider reported.
+Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/client.ts`. Calls go to `https://api.dataforseo.com/v3/` with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the DataForSEO endpoint, the HTTP status, the task id and the cost the provider reported.
 
-Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When DataForSEO access is set (`MONID_API_KEY`, or both DataForSEO variables) and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
+Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When DataForSEO access is set (`DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`) and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
 
 Review reply drafts use the Anthropic key in `ANTHROPIC_API_KEY`, or an AI key the account saved (`AiKey`).
 
@@ -151,7 +151,7 @@ Off by default and set per profile (`ReviewAutoReply`), on `/app/reviews/all` or
 
 ## Routes
 
-Public pages: `/`, `/features`, `/features/[slug]`, `/pricing`, `/demo`, `/demo/[screen]`, `/docs`, `/docs/[slug]`, `/blog`, `/blog/[slug]`, `/privacy`, `/terms`. Portuguese and Spanish use the same paths under `/pt` and `/es`. `src/app/robots.ts` points at `/sitemap.xml`.
+Entry: `/`, which only redirects. `/pt` and `/es` prefix `/`, `/login` and `/signup` for Portuguese and Spanish.
 
 Account pages: `/setup`, `/login`, `/signup`, `/invite/[token]`, all with "Continue with Google"; `/login` and `/signup` also take an email and then the six-digit code sent to it; and `/signed-in`, where every sign-in lands before it sends the person on.
 

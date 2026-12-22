@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { OfferChoice } from "@/features/billing/offer";
 import { OfferChoiceForms } from "@/features/billing/offer-choice";
 import { PurchaseRefresh } from "@/features/billing/purchase-refresh";
+import { sitePath } from "@/platform/public-site/links";
 
 import { PaywallFrame, type FrameTexts } from "./frame";
 import { PAYWALL_ACCOUNT_PATH } from "./rule";
@@ -43,6 +44,8 @@ export function PaywallScreen({
   payAction: (form: FormData) => Promise<void>;
   agent?: ReactNode;
 }) {
+  const demo = sitePath("/demo");
+  const pricing = sitePath("/pricing");
   return (
     <PaywallFrame texts={frame}>
       <div className="oml-col pw-head">
@@ -80,12 +83,16 @@ export function PaywallScreen({
         </section>
       ) : null}
       <nav className="pw-links" aria-label={t("linksLabel")}>
-        <Link className="oml-btn3 pw-link" href="/demo">
-          {t("demo")}
-        </Link>
-        <Link prefetch={false} className="oml-btn3 pw-link" href="/pricing">
-          {t("costs")}
-        </Link>
+        {demo ? (
+          <Link className="oml-btn3 pw-link" href={demo}>
+            {t("demo")}
+          </Link>
+        ) : null}
+        {pricing ? (
+          <Link prefetch={false} className="oml-btn3 pw-link" href={pricing}>
+            {t("costs")}
+          </Link>
+        ) : null}
         <Link className="oml-btn3 pw-link" href={PAYWALL_ACCOUNT_PATH}>
           {t("account")}
         </Link>

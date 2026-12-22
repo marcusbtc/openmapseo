@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/platform/i18n/locale";
+import { SITE_REDIRECTS, SITE_ROOTS } from "@/platform/public-site/pages";
 
 export const LANGUAGE_HEADER = "x-openmapseo-locale";
 
@@ -8,18 +9,12 @@ const PREFIXES: Record<Locale, string> = {
   es: "/es",
 };
 
-const HREFLANG: Record<Locale, string> = {
-  en: "en",
-  "pt-BR": "pt-BR",
-  es: "es",
-};
-
-const ROOTS = ["features", "pricing", "docs", "blog", "demo", "privacy", "terms", "signup", "login", "tools"] as const;
+const ROOTS: readonly string[] = ["login", "signup", ...SITE_ROOTS];
 
 export function localizedRoute(path: string): boolean {
   if (path === "/") return true;
   const first = path.split("/")[1] ?? "";
-  return (ROOTS as readonly string[]).includes(first);
+  return ROOTS.includes(first);
 }
 
 export function splitLanguage(path: string): { locale: Locale; rest: string } | null {
@@ -32,12 +27,6 @@ export function splitLanguage(path: string): { locale: Locale; rest: string } | 
   return null;
 }
 
-export function prefixLocale(prefix: string | undefined): Locale | null {
-  if (!prefix) return DEFAULT_LOCALE;
-  const separated = splitLanguage(`/${prefix}`);
-  return separated?.rest === "/" ? separated.locale : null;
-}
-
 export function localizedPath(path: string, locale: Locale): string {
   const cutoff = path.search(/[?#]/);
   const route = cutoff === -1 ? path : path.slice(0, cutoff);
@@ -47,27 +36,14 @@ export function localizedPath(path: string, locale: Locale): string {
   return `${base === "/" ? PREFIXES[locale] : `${PREFIXES[locale]}${base}`}${suffix}`;
 }
 
-const LEGACY: Record<string, string> = {
-  "/google-business-profile": "/",
-  "/features/whatsapp": "/features/reviews",
-  "/docs/whatsapp": "/docs/getting-started",
-};
-
 export function legacyRedirect(path: string, preferred: Locale = DEFAULT_LOCALE): string | null {
   const separated = splitLanguage(path);
   const route = (separated?.rest ?? path).replace(/(.)\/+$/, "$1");
-  const target = LEGACY[route];
+  const target = SITE_REDIRECTS[route];
   return target ? localizedPath(target, separated?.locale ?? preferred) : null;
 }
 
 export function switchedPath(path: string, locale: Locale): string | null {
   const base = splitLanguage(path)?.rest ?? path;
   return localizedRoute(base) ? localizedPath(base, locale) : null;
-}
-
-export function alternateLanguages(origin: string, route: string): Record<string, string> {
-  const output: Record<string, string> = {};
-  for (const locale of LOCALES) output[HREFLANG[locale]] = `${origin}${localizedPath(route, locale)}`;
-  output["x-default"] = `${origin}${route}`;
-  return output;
 }

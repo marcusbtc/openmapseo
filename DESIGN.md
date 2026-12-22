@@ -2,7 +2,7 @@
 
 One set of tokens. Public pages and the signed-in shell read them from `src/ui/styles/tokens.css`. The scales were read from the ten palette photos (Paper through Crimson). Do not add a second palette.
 
-The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a light work area. The page sits on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a soft navy shadow instead of a border, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the current menu item, the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links use navy, never the pear. Focus uses navy on light and the pear on navy. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist: body at 400, controls at 500, headings and numbers at 600. Only short labels over a value, a list or a column (menu group names, table heads, fact names) are 11px uppercase; everything else is in sentence case. Numbers (`oml-num`, `oml-pin`, `oml-mono`) stay in Geist Mono. The public site keeps its navy hero.
+The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a light work area. The page sits on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a soft navy shadow instead of a border, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the current menu item, the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links use navy, never the pear. Focus uses navy on light and the pear on navy. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist: body at 400, controls at 500, headings and numbers at 600. Only short labels over a value, a list or a column (menu group names, table heads, fact names) are 11px uppercase; everything else is in sentence case. Numbers (`oml-num`, `oml-pin`, `oml-mono`) stay in Geist Mono.
 
 A top bar (`cx-topbar`, `src/ui/app/topbar.tsx`) sits over every screen. It names the section and the screen, shows the business in use, opens the command palette (⌘K or Ctrl K) and shows the credit balance.
 
@@ -69,7 +69,7 @@ The app has one theme, so these values are fixed.
 | `--text-2xl` | `20px` |
 | `--text-title` | `32px` |
 | `--text-title-small` | `26px`: the `h1` of a signed-in screen |
-| `--text-display` | `clamp(40px, 3.9vw, 56px)`: the public site's `h1` and the sign-in title |
+| `--text-display` | `clamp(40px, 3.9vw, 56px)`: the sign-in title |
 
 Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, which has a slashed zero. A paragraph that opens with a quote mark takes `hang-quote`, so the mark hangs outside the text edge. Selected text is pear with navy ink. Buttons stay on one line.
 
@@ -101,7 +101,7 @@ Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, wh
 | `--radius-control` | `10px` | Buttons and fields |
 | `--radius-tile` | `12px` | Tiles and inset blocks |
 | `--radius-card` | `16px` | Cards and dialogs |
-| `--radius-pill` | `999px` | Tags and the public site's main buttons |
+| `--radius-pill` | `999px` | Tags |
 
 Signed-in cards, tiles and empty states use a 14px radius. Fields are `--control-height` (`44px`) tall. Buttons are 36px tall with 13px text, and grow to 44px on phones.
 
@@ -170,7 +170,7 @@ Gradients that fade use eased stops (`--fade-out`, or several stops), never two 
 
 Modals, the open phone menu and the account and business menus sit at `--z-modal`; the phone tab bar sits at `--z-nav`.
 
-Stylesheets read these tokens directly. The only aliases left are context colours that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`) and `--s-*` (declared on `.showcase` in `src/features/site/styles/base.css` and re-pinned on the navy sections). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer. The landing stage draws the sample profile with Stage, Window, and Phone around the Padaria do Largo fixture.
+Stylesheets read these tokens directly. The only aliases left are context colors that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer.
 
 ## Admin account
 

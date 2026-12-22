@@ -1,42 +1,6 @@
 import { LOCALES, parseLocale, type Locale } from "@/platform/i18n/locale";
-import { localizedPath, alternateLanguages } from "./locale-route";
-import { listPrice, type PriceItem } from "@/features/gbp/prices";
 
-import { SLUGS } from "./resources";
-import { DOCS, POSTS, POST_UPDATED_AT, TOOLS, ePost } from "./slugs";
-
-export const PUBLIC_COSTS = [
-  { id: "quick", item: "preAnaliseRapida" },
-  { id: "full", item: "preAnaliseCompleta" },
-  { id: "categories", item: "categoriasPalavra" },
-  { id: "reviews", item: "avaliacoesPor100" },
-  { id: "point", item: "gradePonto" },
-  { id: "pointPremium", item: "gradePontoPremium" },
-  { id: "pointUltra", item: "gradePontoUltra" },
-] as const satisfies ReadonlyArray<{ id: string; item: PriceItem }>;
-
-export function publicCredits(id: (typeof PUBLIC_COSTS)[number]["id"]): number {
-  const row = PUBLIC_COSTS.find((item) => item.id === id);
-  if (!row) throw new Error(id);
-  return listPrice(row.item);
-}
-
-export function publicRoutes(): string[] {
-  return [
-    "/demo",
-    "/features",
-    ...SLUGS.map((slug) => `/features/${slug}`),
-    "/pricing",
-    "/docs",
-    ...DOCS.map((slug) => `/docs/${slug}`),
-    "/blog",
-    ...POSTS.map((slug) => `/blog/${slug}`),
-    ...TOOLS.map((slug) => `/tools/${slug}`),
-    "/",
-    "/privacy",
-    "/terms",
-  ];
-}
+import { localizedPath } from "./locale-route";
 
 export function publicOrigin(): string {
   for (const raw of [process.env.NEXT_PUBLIC_SITE_URL, process.env.APP_URL]) {
@@ -46,27 +10,8 @@ export function publicOrigin(): string {
   return "http://localhost:3000";
 }
 
-export function updatedAt(route: string): string | undefined {
-  const slug = route.startsWith("/blog/") ? route.slice("/blog/".length) : "";
-  return ePost(slug) ? POST_UPDATED_AT[slug] : undefined;
-}
-
 export function canonico(route: string): string {
   return `${publicOrigin()}${route}`;
-}
-
-export function organization() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Open Map SEO",
-    url: canonico("/"),
-    logo: canonico("/icon.svg"),
-  };
-}
-
-export function languagesOf(route: string): Record<string, string> {
-  return alternateLanguages(publicOrigin(), route);
 }
 
 export function localizedCanonical(route: string, locale: string): string {

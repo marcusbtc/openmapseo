@@ -28,7 +28,7 @@ describe("extension profile", () => {
     assert.equal(JSON.stringify(call).includes("<"), false);
     let url = "";
     const listing = await queryProfile(read.request, {
-      access: { via: "dataforseo", login: "login", password: "password" },
+      access: { login: "login", password: "password" },
       fetch: async (input) => {
         url = String(input);
         return new Response(JSON.stringify(BODY), { status: 200 });

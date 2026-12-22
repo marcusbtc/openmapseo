@@ -5,15 +5,15 @@ export type PurchaseView =
   | { state: "done"; credits: number; balance: number };
 
 import { PAYWALL_PATH } from "@/features/paywall/rule";
+import { sitePath } from "@/platform/public-site/links";
 
 export const PURCHASE_PATH = "/app/purchase";
-const PUBLIC_PRICING_PATH = "/pricing";
 
 export type CheckoutOrigin = { locked: boolean; fromApp: boolean };
 
 export function purchaseBack({ locked, fromApp }: CheckoutOrigin): string {
   if (locked) return PAYWALL_PATH;
-  return fromApp ? PURCHASE_PATH : PUBLIC_PRICING_PATH;
+  return fromApp ? PURCHASE_PATH : (sitePath("/pricing") ?? PURCHASE_PATH);
 }
 
 export function checkoutReturnUrls(base: string, origin: CheckoutOrigin): { successUrl: string; cancelUrl: string } {

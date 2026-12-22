@@ -30,10 +30,10 @@ function render(canPay: boolean, notice: string | null = null): string {
 describe("buying credits inside the app", () => {
   it("sends an in-app buyer back to the app on an error or a cancelled checkout", () => {
     assert.equal(purchaseBack({ locked: false, fromApp: true }), "/app/purchase");
-    assert.equal(purchaseBack({ locked: false, fromApp: false }), "/pricing");
+    assert.equal(purchaseBack({ locked: false, fromApp: false }), "/app/purchase");
     assert.equal(purchaseBack({ locked: true, fromApp: true }), "/activate");
     assert.match(checkoutReturnUrls("https://x.test", { locked: false, fromApp: true }).cancelUrl, /^https:\/\/x\.test\/app\/purchase\?canceled=1$/);
-    assert.match(checkoutReturnUrls("https://x.test", { locked: false, fromApp: false }).cancelUrl, /^https:\/\/x\.test\/pricing\?canceled=1$/);
+    assert.match(checkoutReturnUrls("https://x.test", { locked: false, fromApp: false }).cancelUrl, /^https:\/\/x\.test\/app\/purchase\?canceled=1$/);
     assert.match(checkoutReturnUrls("https://x.test", { locked: false, fromApp: true }).successUrl, /^https:\/\/x\.test\/app\/purchase\?session=\{CHECKOUT_SESSION_ID\}&at=\d+$/);
   });
 
