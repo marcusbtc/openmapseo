@@ -5,6 +5,8 @@ Every action of the signed-in app that a key can reach, over two transports that
 - REST: `https://openmapseo.com/api/account/v1`. `GET` actions read their input from the query string, `POST` actions from a JSON body. Path fields such as `{id}` go in the address.
 - MCP: `https://openmapseo.com/api/account/mcp`, JSON-RPC over HTTP `POST` with `Accept: application/json, text/event-stream`. Each action is a tool with the same name, the same input and the same answer. `tools/list` carries an `inputSchema` and an `outputSchema` for each tool, and `tools/call` returns the answer in `structuredContent` and as compact JSON text. To keep `tools/list` short, its `inputSchema` leaves out `minLength`, any `maxLength` under 500 and `additionalProperties: false`; the server still enforces them and answers `400 invalid_params`. `tools/list` lists only the tools the key's scopes allow, so a key without `write` sees no `write` tool; calling a tool left out answers `403 missing_scope`.
 
+In a client that supports MCP Apps, a call to a grid, competitor, review or post tool also shows a card in the conversation. The tool names its card in `_meta.ui.resourceUri`, and `resources/list` and `resources/read` serve the cards as `text/html;profile=mcp-app`. A card shows only what the tool answered. Other clients ignore the field and get the same text and `structuredContent`.
+
 Every key and every listed value in an answer is in English. The fields of each answer are in the Returns table of its action.
 
 A field the action does not list is refused with `400 invalid_params` and the message names it, on REST and on MCP. A missing or invalid field answers `400 invalid_params` with one sentence that names the field and what it expects, the same on REST and on MCP, such as `keyword is required and must be a string.`, `size must be at most 15.` or `level must be one of "standard", "premium" or "ultra".` A `POST` action that needs no input accepts an empty body. A known route called with the wrong method answers `405 method_not_allowed` with an `Allow` header.
@@ -116,7 +118,7 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | 503 | `not_configured`, `google_not_connected`, `google_api_off`, `billing_off`, `email_off` | The server has no data provider for this read, Google Business Profile is not connected, the server does not sell credits, or it has no email provider. |
 | 504 | `provider_timeout` | The data provider took too long. No credit was spent. |
 
-Outside `tools/call`, MCP uses JSON-RPC errors: `-32602` for an unknown tool, `-32601` for a method other than `initialize`, `ping`, `tools/list` and `tools/call`, `-32700` with HTTP 400 for a body that is not JSON, and `-32001` with HTTP 401 for a missing or wrong key.
+Outside `tools/call`, MCP uses JSON-RPC errors: `-32602` for an unknown tool, `-32002` for an unknown resource, `-32601` for a method the server does not have, `-32700` with HTTP 400 for a body that is not JSON, and `-32001` with HTTP 401 for a missing or wrong key.
 
 ## App only
 
@@ -1309,8 +1311,10 @@ Returns:
 | --- | --- | --- |
 | `id` | string |  |
 | `profileId` | string |  |
+| `profileName` | string | Name of the business. |
 | `keyword` | string |  |
 | `size` | number |  |
+| `radiusKm` | number | Distance from the grid centre to the outermost row or column of pins, in km. A 15 x 15 grid with pins 1 km apart has a 7 km radius. |
 | `level` | standard \| premium \| ultra | Reading level: standard and premium read the top 20 per pin, ultra reads the top 100. |
 | `center` | object | Position of the business on the map. |
 | `center.latitude` | number |  |
@@ -1431,7 +1435,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_grid`
 
-Run a rank grid for a keyword. A grid has size x size pins, or only the pins you list in pins. The standard level costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 costs 17); premium costs 2 credits per pin and ultra 4. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Standard is queued and takes from 20 seconds to a few minutes; premium and ultra answer in seconds. Returns the grid id; read it with get_grid.
+Run a rank grid for a keyword. First tell the person the cost in credits and wait for a yes. A grid has size x size pins, or only the pins you list in pins. A 7 km radius is size 15 with spacing_km 1: 225 pins, 75 credits at the standard level. Standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 costs 17); premium costs 2 credits per pin and ultra 4. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Standard takes from 20 seconds to a few minutes; premium and ultra take seconds. Returns the grid id; read it with get_grid.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/grids`
@@ -1442,7 +1446,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `keyword` | string | yes |  |
-| `size` | integer | no | Pins per side, 3 to 15. Default 7. |
+| `size` | integer | no | Pins per side, 3 to 15. For a radius in km, size = 2 x radius / spacing_km + 1. Above a 7 km radius, use a wider spacing_km. Default 7. |
 | `language` | string | no | Two-letter search language. Default "en". |
 | `level` | standard \| premium \| ultra | no | Reading level: standard is queued and reads the top 20 per pin, premium reads the top 20 in seconds, ultra reads the top 100 in seconds. Default "standard". |
 | `pins` | any[][] | no | Pins to measure, as [row, col] offsets from the business, each from -7 to 7: row below 0 is north, col above 0 is east. Must include [0, 0], no repeats, 1 to 225 pins. When given, size is ignored and the cost follows the number of pins. Leave it out for the full size x size square. |

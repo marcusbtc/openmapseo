@@ -6574,6 +6574,54 @@
     "appTitle": "Review goal",
     "appLede": "How many five-star reviews this profile needs to reach a target rating. Free, no credits."
   },
+  "chatWidgets": {
+    "common": {
+      "loading": "Getting the data",
+      "failed": "The data did not come",
+      "cancelled": "The request was cancelled",
+      "empty": "There is nothing to show here. The answer is in the text of the conversation."
+    },
+    "rank-map": {
+      "averageNote": "Outside the top 20 counts as 21",
+      "notFound": "Not found",
+      "notFoundNote": "Not in the first {n} results at any pin",
+      "top3": "Pins in the top 3",
+      "radius": "Radius",
+      "kilometers": "{n} km",
+      "radiusNote": "{total} pins, {step} km apart",
+      "caption": "North is up. The circle is {km} km from the centre.",
+      "planned": "{total} pins to check",
+      "credits": "Credits spent",
+      "askForMap": "Ask for this grid to see the map",
+      "noPins": "This grid has no pins"
+    },
+    "competitors": {
+      "title": "{term} in {city}",
+      "found": "{n} results on Google Maps",
+      "you": "You",
+      "notListed": "Not in the {n} results",
+      "noSearch": "No competitor search yet for this business",
+      "noOthers": "Google Maps shows no other business for this search",
+      "noRating": "No rating",
+      "ratingOnly": "{rating} stars",
+      "ratingAndReviews": "{rating} stars, {n} reviews"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "shown": "{shown} of {total}",
+      "none": "No reviews match this request",
+      "neverFetched": "The reviews of this business were not fetched from Google yet",
+      "refused": "Google did not accept the reply. {reason}"
+    },
+    "post": {
+      "publishedOn": "Published {date}",
+      "goesOut": "Goes out {date} ({zone})",
+      "plannedFor": "Planned for {date}",
+      "photo": "Photo of the post",
+      "photoHidden": "This post has a photo that cannot open here",
+      "refused": "Google did not accept the post. {reason}"
+    }
+  },
   "proposal": {
     "kicker": "Proposal",
     "preparedBy": "Prepared by {brand} on {date}",

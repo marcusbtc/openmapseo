@@ -6574,6 +6574,54 @@
     "appTitle": "Meta de reseñas",
     "appLede": "Cuántas reseñas de cinco estrellas necesita este perfil para llegar a la calificación objetivo. Gratis, sin créditos."
   },
+  "chatWidgets": {
+    "common": {
+      "loading": "Buscando los datos",
+      "failed": "Los datos no llegaron",
+      "cancelled": "La solicitud fue cancelada",
+      "empty": "No hay nada que mostrar aquí. La respuesta está en el texto de la conversación."
+    },
+    "rank-map": {
+      "averageNote": "Fuera del top 20 cuenta como 21",
+      "notFound": "No encontrada",
+      "notFoundNote": "Fuera de los primeros {n} resultados en todos los puntos",
+      "top3": "Puntos en el top 3",
+      "radius": "Radio",
+      "kilometers": "{n} km",
+      "radiusNote": "{total} puntos, cada {step} km",
+      "caption": "El norte está arriba. El círculo está a {km} km del centro.",
+      "planned": "{total} puntos por revisar",
+      "credits": "Créditos gastados",
+      "askForMap": "Pide esta cuadrícula para ver el mapa",
+      "noPins": "Esta cuadrícula no tiene puntos"
+    },
+    "competitors": {
+      "title": "{term} en {city}",
+      "found": "{n} resultados en Google Maps",
+      "you": "Tú",
+      "notListed": "Fuera de los {n} resultados",
+      "noSearch": "Todavía no hay búsqueda de competidores para esta empresa",
+      "noOthers": "Google Maps no muestra otra empresa en esta búsqueda",
+      "noRating": "Sin calificación",
+      "ratingOnly": "{rating} estrellas",
+      "ratingAndReviews": "{rating} estrellas, {n} reseñas"
+    },
+    "reviews": {
+      "title": "Reseñas",
+      "shown": "{shown} de {total}",
+      "none": "Ninguna reseña coincide con esta solicitud",
+      "neverFetched": "Las reseñas de esta empresa todavía no se buscaron en Google",
+      "refused": "Google no aceptó la respuesta. {reason}"
+    },
+    "post": {
+      "publishedOn": "Publicado el {date}",
+      "goesOut": "Sale el {date} ({zone})",
+      "plannedFor": "Planificado para el {date}",
+      "photo": "Foto de la publicación",
+      "photoHidden": "Esta publicación tiene una foto que no se abre aquí",
+      "refused": "Google no aceptó la publicación. {reason}"
+    }
+  },
   "proposal": {
     "kicker": "Propuesta",
     "preparedBy": "Preparada por {brand} el {date}",
