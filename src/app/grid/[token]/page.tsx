@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
-import { readingView } from "@/features/grid/grid-screen";
+import { readingView } from "@/features/grid/grid-view";
 import { gridLinks } from "@/features/grid/share-links";
 import { fillText } from "@/features/grid/share-model";
 import { GridSharePage } from "@/features/grid/share-page";

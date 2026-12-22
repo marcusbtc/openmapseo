@@ -8,38 +8,46 @@ import { prisma } from "@/platform/db/prisma";
 import { defineAction, type AccountAction, type AccountContext } from "./action";
 import { AccountApiError } from "./failures";
 import { inputErrorMessage } from "./input-errors";
-import { ACCOUNT_SELF_ACTIONS } from "./account-tools";
-import { AI_SCHEDULE_ACTIONS } from "./ai-schedule-tools";
-import { AI_VISIBILITY_ACTIONS } from "./ai-visibility-tools";
-import { ANALYSIS_ACTIONS } from "./analysis-tools";
-import { ASSIST_ACTIONS } from "./assist-tools";
-import { CAMPAIGN_ACTIONS } from "./campaign-tools";
-import { CATALOG_ACTIONS } from "./catalog-tools";
-import { CITATION_TRACKER_ACTIONS } from "./citation-tracker-tools";
-import { CLIENT_ACTIONS } from "./client-tools";
-import { CONNECTION_ACTIONS } from "./connection-tools";
-import { CONTENT_ACTIONS } from "./content-tools";
-import { DATA_FEED_ACTIONS } from "./data-feed-tools";
-import { INSIGHTS_ACTIONS } from "./insights-tools";
-import { KEYWORD_ACTIONS } from "./keyword-tools";
-import { LISTING_ACTIONS } from "./listing-tools";
-import { POST_ACTIONS } from "./post-tools";
-import { PROFILE_EDIT_ACTIONS } from "./profile-edit-tools";
-import { PROTECTION_ACTIONS } from "./protection-tools";
-import { PROFILE_ACTIONS } from "./profile-tools";
-import { REPORT_ACTIONS } from "./report-tools";
-import { REVIEW_ACTIONS } from "./review-tools";
-import { RUN_ACTIONS } from "./run-tools";
-import { SCHEDULE_ACTIONS } from "./schedule-tools";
-import { SEARCH_ACTIONS } from "./search-tools";
-import { SETUP_ACTIONS } from "./setup-tools";
-import { SITE_CRAWL_ACTIONS } from "./site-crawl-tools";
-import { TEAM_ACTIONS } from "./team-tools";
+import { ACCOUNT_SELF_ACTIONS } from "./tools/account-tools";
+import { AI_SCHEDULE_ACTIONS } from "./tools/ai-schedule-tools";
+import { AI_VISIBILITY_ACTIONS } from "./tools/ai-visibility-tools";
+import { ANALYSIS_ACTIONS } from "./tools/analysis-tools";
+import { ASSIST_ACTIONS } from "./tools/assist-tools";
+import { CAMPAIGN_ACTIONS } from "./tools/campaign-tools";
+import { CATALOG_ACTIONS } from "./tools/catalog-tools";
+import { CITATION_TRACKER_ACTIONS } from "./tools/citation-tracker-tools";
+import { CITATION_ACTIONS } from "./tools/citation-tools";
+import { CLIENT_ACTIONS } from "./tools/client-tools";
+import { COMPETITOR_ACTIONS } from "./tools/competitor-tools";
+import { CONNECTION_ACTIONS } from "./tools/connection-tools";
+import { CONTENT_ACTIONS } from "./tools/content-tools";
+import { CREDIT_ACTIONS } from "./tools/credit-tools";
+import { DATA_FEED_ACTIONS } from "./tools/data-feed-tools";
+import { DOMAIN_ACTIONS } from "./tools/domain-tools";
+import { GOOGLE_POST_ACTIONS } from "./tools/google-post-tools";
+import { GRID_ACTIONS } from "./tools/grid-tools";
+import { HEALTH_ACTIONS } from "./tools/health-tools";
+import { INSIGHTS_ACTIONS } from "./tools/insights-tools";
+import { KEYWORD_ACTIONS } from "./tools/keyword-tools";
+import { LEAD_ACTIONS } from "./tools/lead-tools";
+import { LISTING_ACTIONS } from "./tools/listing-tools";
+import { POST_ACTIONS } from "./tools/post-tools";
+import { PROFILE_EDIT_ACTIONS } from "./tools/profile-edit-tools";
+import { PROTECTION_ACTIONS } from "./tools/protection-tools";
+import { PROFILE_ACTIONS } from "./tools/profile-tools";
+import { REPORT_ACTIONS } from "./tools/report-tools";
+import { REVIEW_AUTO_REPLY_ACTIONS } from "./tools/review-auto-reply-tools";
+import { REVIEW_ACTIONS } from "./tools/review-tools";
+import { SCHEDULE_ACTIONS } from "./tools/schedule-tools";
+import { SEARCH_ACTIONS } from "./tools/search-tools";
+import { SETUP_ACTIONS } from "./tools/setup-tools";
+import { SITE_CRAWL_ACTIONS } from "./tools/site-crawl-tools";
+import { TEAM_ACTIONS } from "./tools/team-tools";
 import { ACCOUNT_SCOPES, scopesOf } from "./scopes";
-import { GOOGLE_CONNECT_ACTIONS } from "./google-connect-tools";
-import { GRID_CENTER_ACTIONS } from "./grid-center-tools";
-import { THEME_ACTIONS } from "./theme-tools";
-import { WEBHOOK_ACTIONS } from "./webhook-tools";
+import { GOOGLE_CONNECT_ACTIONS } from "./tools/google-connect-tools";
+import { GRID_CENTER_ACTIONS } from "./tools/grid-center-tools";
+import { THEME_ACTIONS } from "./tools/theme-tools";
+import { WEBHOOK_ACTIONS } from "./tools/webhook-tools";
 
 export { AccountApiError };
 export type { AccountAction, AccountContext };
@@ -122,10 +130,16 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...GOOGLE_CONNECT_ACTIONS,
   ...PROFILE_ACTIONS,
   ...INSIGHTS_ACTIONS,
-  ...RUN_ACTIONS,
+  ...CREDIT_ACTIONS,
+  ...GRID_ACTIONS,
+  ...HEALTH_ACTIONS,
+  ...COMPETITOR_ACTIONS,
+  ...CITATION_ACTIONS,
+  ...LEAD_ACTIONS,
   ...GRID_CENTER_ACTIONS,
   ...CAMPAIGN_ACTIONS,
   ...SEARCH_ACTIONS,
+  ...DOMAIN_ACTIONS,
   ...AI_SCHEDULE_ACTIONS,
   ...AI_VISIBILITY_ACTIONS,
   ...ANALYSIS_ACTIONS,
@@ -133,8 +147,10 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...CITATION_TRACKER_ACTIONS,
   ...DATA_FEED_ACTIONS,
   ...REVIEW_ACTIONS,
+  ...REVIEW_AUTO_REPLY_ACTIONS,
   ...THEME_ACTIONS,
   ...POST_ACTIONS,
+  ...GOOGLE_POST_ACTIONS,
   ...REPORT_ACTIONS,
   ...CLIENT_ACTIONS,
   ...CATALOG_ACTIONS,

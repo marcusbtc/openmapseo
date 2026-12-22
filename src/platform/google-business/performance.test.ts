@@ -224,7 +224,7 @@ describe("profile insights (Performance API, phase 1)", () => {
     const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
     const open = admin.slice(admin.indexOf("PUBLIC_ROUTES"));
     assert.match(open, /"\/app\/insights"/);
-    const normal = menu.slice(menu.indexOf("const groups"), menu.indexOf("const visibleGroups"));
+    const normal = menu.slice(menu.indexOf("function navGroups"), menu.indexOf("export function Sidebar"));
     assert.match(normal, /href: "\/app\/insights"/);
   });
 });

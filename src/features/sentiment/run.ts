@@ -231,8 +231,3 @@ export async function latestSentiments(accountId: string, profileId: string): Pr
   });
   return { own: own ? viewOf(own) : null, competitors: competitors.map(viewOf) };
 }
-
-export async function sentimentById(accountId: string, id: string): Promise<SentimentView | null> {
-  const row = await db.reviewSentiment.findFirst({ where: { id, accountId } });
-  return row ? viewOf(row) : null;
-}

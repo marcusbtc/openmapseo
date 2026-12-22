@@ -12,6 +12,7 @@ import { QUEUE_STATES, type InboxRow, type InboxSearch } from "./inbox";
 import type { InboxAccess } from "./inbox-access";
 import { inboxProfiles, queueRows, recentlyPublished } from "./inbox-store";
 import { countParam, inboxErrorKey, reasonKey } from "./inbox-view";
+import { AutoReplyNote, AutoReplyTag } from "./auto-reply-note";
 import { ReviewTabs } from "./tabs";
 import { whenLabel } from "./ui";
 import styles from "./inbox.module.css";
@@ -56,6 +57,7 @@ function QueueItem({ row, t, now, locale, editable }: { row: InboxRow; t: Transl
           </span>
         </p>
       ) : null}
+      <AutoReplyNote auto={row.auto} shown={row.googleReply} t={t} />
       {editable && !busy ? (
         <label className="oml-lb">
           {t("editLabel", { author: row.author })}
@@ -136,9 +138,10 @@ export async function QueueScreen({ sp, access }: { sp: InboxSearch; access: Inb
             {recent.map((row) => (
               <li key={row.id} className={`oml-col ${styles.row}`} data-published-row="">
                 <span className="oml-s">
-                  {row.profileName} · {row.author} · {t("queue.publishedAt", { when: row.publishedAt ? whenLabel(row.publishedAt, now, locale) : "" })}
+                  {row.profileName} · {row.author} · {t("queue.publishedAt", { when: row.publishedAt ? whenLabel(row.publishedAt, now, locale) : "" })} <AutoReplyTag auto={row.auto} t={t} />
                 </span>
                 <p className={styles.reply}>{row.googleReply}</p>
+                <AutoReplyNote auto={row.auto} shown={row.googleReply} t={t} />
               </li>
             ))}
           </ul>

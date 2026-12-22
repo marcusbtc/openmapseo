@@ -22,7 +22,12 @@ function insert(dom, names) {
   }
 }
 
-const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function until(ready) {
+  const deadline = Date.now() + 10_000;
+  while (!ready() && Date.now() < deadline) await new Promise((ok) => setTimeout(ok, 5));
+}
+
+const badges = (doc) => [...doc.querySelectorAll(".og-rank")].map((n) => n.textContent);
 
 test("cards Maps adds after loading get a number, without a repeated badge", async () => {
   const dom = page("https://www.google.com/maps/search/pet+shop/@-25.5,-54.5,14z");
@@ -31,10 +36,10 @@ test("cards Maps adds after loading get a number, without a repeated badge", asy
   assert.equal(doc.querySelectorAll(".og-rank").length, 0);
   const stop = watch({ window: dom.window, doc, onChange: () => readAndStamp(doc), wait: 10, interval: 20 });
   insert(dom, ["Pet Shop do Lago", "Banho e Tosa Iguaçu", "Casa do Bicho"]);
-  await wait(80);
-  assert.deepEqual([...doc.querySelectorAll(".og-rank")].map((n) => n.textContent), ["1", "2", "3"]);
+  await until(() => badges(doc).length === 3);
+  assert.deepEqual(badges(doc), ["1", "2", "3"]);
   insert(dom, ["Mundo Pet", "Pet Center"]);
-  await wait(80);
+  await until(() => badges(doc).length === 5);
   stop();
   const cards = [...doc.querySelectorAll("[role='article']")];
   assert.equal(cards.length, 5);
@@ -48,7 +53,7 @@ test("navigating without reloading changes the URL and the CID is read again", a
   const readItems = [];
   const stop = watch({ window: dom.window, doc, onChange: () => readItems.push(readAndStamp(doc)), wait: 10, interval: 20 });
   dom.window.history.pushState({}, "", "/maps/place/Pet+Shop+do+Lago/@-25.51,-54.58,17z/data=!4m6!3m5!1s0x94f690a1:0x5f5e0ff!8m2!3d-25.5163!4d-54.5854");
-  await wait(80);
+  await until(() => readItems.at(-1)?.kind === "profile");
   stop();
   const last = readItems.at(-1);
   assert.equal(last?.kind, "profile");

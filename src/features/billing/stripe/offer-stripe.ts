@@ -76,5 +76,6 @@ export async function purchaseIdsOfPayment(stripe: Stripe, paymentIntentId: stri
     stripe.checkout.sessions.list({ payment_intent: paymentIntentId, limit: 10 }),
     stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: paymentIntentId }, limit: 10 }),
   ]);
-  return [...sessions.data.map((session) => session.id), ...payments.data.map((payment) => idOf(payment.invoice))].filter(Boolean);
+  const ours = sessions.data.filter((session) => metaOf(session.metadata).accountId || session.client_reference_id);
+  return [...ours.map((session) => session.id), ...payments.data.map((payment) => idOf(payment.invoice))].filter(Boolean);
 }

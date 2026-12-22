@@ -7,6 +7,8 @@ export function reviewLocation(name: string): string | null {
   return REVIEW_NAME.exec(name)?.[1] ?? null;
 }
 
+export const storedReviewText = (text: string) => text.slice(0, 4000);
+
 export type SeedRow = {
   reviewName: string;
   location: string;
@@ -44,6 +46,6 @@ export function seedRows(reviews: readonly Review[], locations: ReadonlySet<stri
     const location = reviewLocation(review.id);
     const reviewedAt = new Date(review.criadaEm);
     if (!location || !locations.has(location) || Number.isNaN(reviewedAt.getTime())) return [];
-    return [{ reviewName: review.id, location, author: review.autor.slice(0, 120), stars: review.estrelas, text: review.texto.slice(0, 4000), reviewedAt, ...stageFields(review) }];
+    return [{ reviewName: review.id, location, author: review.autor.slice(0, 120), stars: review.estrelas, text: storedReviewText(review.texto), reviewedAt, ...stageFields(review) }];
   });
 }

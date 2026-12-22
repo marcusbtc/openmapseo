@@ -698,7 +698,7 @@
       "agents": {
         "strip": "Works with your AI agent",
         "more": "{count} more agents: {names}",
-        "copyPrompt": "Copy setup prompt",
+        "copyPrompt": "Copy instructions",
         "kicker": "For AI agents",
         "title": "Skip the app,",
         "titleAccent": "ask your agent",
@@ -718,7 +718,7 @@
         "askReviews": "Draft a reply to every review we have not answered, and show me before you send any.",
         "askPosts": "Schedule a post about our holiday hours for Thursday, and wait for my OK.",
         "docs": "Read the agent guide",
-        "prompt": "Connect to Open Map SEO, a local SEO app for Google Business Profile.\n1. Add this remote MCP server, over Streamable HTTP: {url}\n2. Open the sign-in page. I will sign in and approve you there.\n3. Call get_account and list_profiles, then tell me which profiles are connected.\nAsk me before any step that spends credits or sends something to Google.",
+        "prompt": "Connect to Open Map SEO, a local SEO app for Google Business Profile.\n1. Open {file} and follow it. It has the steps for each AI app and the usage rules.\n2. If you cannot open it, use this remote MCP server, over Streamable HTTP with OAuth: {url}\n3. If you cannot add the server yourself, tell me what to click in this app. I will sign in and approve you in the browser.\n4. Call get_account and list_profiles, then tell me which profiles are connected.\nAsk me before any step that spends credits or sends something to Google.",
         "steps": {
           "runLine": "Run this line in your terminal.",
           "runLines": "Run these two lines in your terminal.",
@@ -1757,6 +1757,7 @@
       "errBalance": "Not enough credits: this grid costs {requested} and the balance is {balance}.",
       "errNoAccess": "The Maps lookup is not set up on this server yet",
       "errApi": "Google Maps did not answer at every pin. The credits were returned. Try again.",
+      "errDropped": "The connection dropped before the grid finished. If the grid does not show up here, the credits come back on their own within two hours.",
       "errNotFound": "Google did not find this profile. The credits were returned.",
       "errOtherProfile": "Google returned another business for this profile. The credits were returned.",
       "errNoLocation": "Google has no map location for this profile. The credits were returned.",
@@ -2062,7 +2063,7 @@
         "remove": "Remove",
         "removeName": "Remove {name}",
         "cancel": "Cancel",
-        "googleEmailHint": "You sign in with the Google account of this email"
+        "signInEmailHint": "You sign in with this email"
       },
       "integrations": {
         "saveTest": "Save and test",
@@ -2109,7 +2110,7 @@
           "tamanho": "The image must be 5 MB at most",
           "generico": "Couldn't update your photo. Try again."
         },
-        "emailGoogleHint": "You sign in with the Google account of this email"
+        "signInEmailHint": "You sign in with this email"
       },
       "connectionsPanel": {
         "networks": "Networks",
@@ -4823,6 +4824,51 @@
         },
         "save": "Save",
         "saved": "Saved"
+      },
+      "autoReply": {
+        "title": "Auto reply",
+        "lede": "AI writes a reply to each new review and publishes it on Google without your approval. Reviews written before you turn it on stay with you.",
+        "cost": "{credits, plural, =0 {Replies cost no credits here.} one {Each reply costs # credit. A reply that cannot be written is refunded.} other {Each reply costs # credits. A reply that cannot be written is refunded.}} At most {max} replies per profile every hour.",
+        "timing": "Replies follow the automatic fetch above, so each one goes out up to about {hours} hours after the review.",
+        "timingOff": "Automatic fetch is off. A reply goes out only after someone fetches reviews, within about an hour.",
+        "listLabel": "Profiles with auto reply on",
+        "on": "On",
+        "paused": "Paused",
+        "off": "Auto reply is off",
+        "since": "On since",
+        "waiting": "{n, plural, one {# review waiting for a reply} other {# reviews waiting for a reply}}",
+        "reasons": {
+          "price_changed": "The price is now {price, plural, one {# credit} other {# credits}} per reply. Nothing goes out until you accept it.",
+          "google_access": "Google does not give us access to this profile. Nothing goes out until it is connected again.",
+          "ai_unavailable": "The AI is not answering. Nothing goes out until it is back, and we try again every hour.",
+          "no_credits": "You are out of credits. Nothing goes out until you add more."
+        },
+        "fix": {
+          "google_access": "Open connections",
+          "no_credits": "Open credits"
+        },
+        "profile": "Profile",
+        "confirm": "{credits, plural, =0 {Publish AI replies on Google in the name of this profile without my approval.} one {Publish AI replies on Google in the name of this profile without my approval, for # credit each.} other {Publish AI replies on Google in the name of this profile without my approval, for # credits each.}}",
+        "turnOn": "{credits, plural, =0 {Turn on} one {Turn on · # credit per reply} other {Turn on · # credits per reply}}",
+        "turnOff": "Turn off",
+        "acceptPrice": "{credits, plural, one {Accept # credit per reply} other {Accept # credits per reply}}",
+        "savedOn": "Auto reply is on. It answers reviews written from now on.",
+        "savedOff": "Auto reply is off. Replies not sent yet will not go out.",
+        "noAi": "AI is not set up on this server, so auto reply cannot publish anything.",
+        "tag": "Automatic",
+        "sentAt": "Published by auto reply at",
+        "sentText": "Text that auto reply published",
+        "working": "Auto reply is working on this review",
+        "held": "Auto reply left this review to you: {reason}.",
+        "heldReasons": {
+          "text_refused": "the text it wrote did not pass our checks",
+          "turned_off": "it was turned off before the reply went out",
+          "answered": "the review already had a reply on Google",
+          "google_refused": "Google did not accept the reply",
+          "ai_unavailable": "the AI did not answer after several tries",
+          "review_changed": "the review changed after the reply was written",
+          "too_late": "the review was more than 7 days old"
+        }
       }
     },
     "protection": {
@@ -6010,27 +6056,28 @@
     "emailContinue": "Continue with email",
     "emailSending": "Sending…",
     "or": "or",
-    "emailSent": "Check your inbox. If {email} has an account, a sign-in link is on its way. It works once, within 10 minutes.",
-    "emailSentOpen": "Check your inbox. We sent a link to {email}. Open it to confirm your email and continue. It works once, within 10 minutes.",
+    "emailSent": "Check your inbox. If {email} has an account, a 6-digit code is on its way. It works once, within 10 minutes.",
+    "emailSentOpen": "Check your inbox. We sent a 6-digit code to {email}. It works once, within 10 minutes.",
+    "emailNewest": "Only the newest code works.",
     "emailInvalid": "Enter a valid email address.",
     "emailBusy": "Too many tries. Wait a while and try again, or continue with Google.",
-    "emailFailed": "We could not send the link. Try again in a moment or continue with Google.",
+    "emailFailed": "We could not send the code. Try again in a moment or continue with Google.",
     "emailAgain": "Use another email",
-    "emailLinkError": {
-      "expired": "This sign-in link has expired or was already used. Ask for a new one.",
-      "failed": "We could not sign you in with this link. Ask for a new one."
-    },
-    "emailMailSubject": "Your Open Map SEO sign-in link",
-    "emailMailBody": "Use this link to sign in to Open Map SEO. It works once and expires in 10 minutes.",
-    "emailMailFoot": "If you did not ask for this link, you can ignore this email.",
+    "codeLabel": "6-digit code",
+    "codeSubmit": "Continue",
+    "codeChecking": "Checking…",
+    "codeResend": "Send a new code",
+    "codeIncomplete": "Enter the 6 digits from the email.",
+    "codeWrong": "That code is not right. Check the newest email and try again.",
+    "codeExpired": "This code has expired. Send a new one.",
+    "codeExhausted": "Too many wrong tries. This code no longer works, so send a new one.",
+    "codeFailed": "We could not sign you in. Send a new code or continue with Google.",
+    "emailMailSubject": "Your Open Map SEO sign-in code",
+    "emailMailBody": "Enter this code to sign in to Open Map SEO. It works once and expires in 10 minutes.",
+    "emailMailFoot": "Do not share this code with anyone. If you did not ask for it, you can ignore this email.",
     "emailNewSubject": "Confirm your email to create your Open Map SEO account",
-    "emailNewBody": "Use this link to confirm your email and create your Open Map SEO account. It works once and expires in 10 minutes.",
-    "emailNewFoot": "If you did not ask for this, ignore this email. No account is created without your confirmation.",
-    "linkTitle": "Confirm your email",
-    "linkSub": "Press the button to confirm this email is yours and continue on this device.",
-    "linkSubmit": "Confirm and continue",
-    "linkMissingTitle": "This link does not work",
-    "linkBack": "Back to sign in",
+    "emailNewBody": "Enter this code to confirm your email and create your Open Map SEO account. It works once and expires in 10 minutes.",
+    "emailNewFoot": "Do not share this code with anyone. If you did not ask for it, ignore this email. No account is created without the code.",
     "googleMissing": "Google sign-in is not set up on this server yet. The person who runs it needs to set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET."
   },
   "mcpAuth": {
@@ -6051,7 +6098,7 @@
         "read": "See your business profiles and the data read from each one",
         "write": "Change what is stored in the account without spending credits, like drafts, products and reports",
         "run": "Start reads that spend credits, and publish replies and posts on Google",
-        "billing": "Create payment links to buy credits"
+        "billing": "Buy credits from the chat. Only you can pay, on the payment page; the agent cannot charge you. It can also cancel your monthly plan"
       },
       "revokeNote": "It acts with your access. You can disconnect it at any time in Connections, under API and MCP.",
       "approve": "Approve",
@@ -6573,6 +6620,54 @@
     "rivalsLink": "Read the competitors",
     "appTitle": "Review goal",
     "appLede": "How many five-star reviews this profile needs to reach a target rating. Free, no credits."
+  },
+  "chatWidgets": {
+    "common": {
+      "loading": "Getting the data",
+      "failed": "The data did not come",
+      "cancelled": "The request was cancelled",
+      "empty": "There is nothing to show here. The answer is in the text of the conversation."
+    },
+    "rank-map": {
+      "averageNote": "Outside the top 20 counts as 21",
+      "notFound": "Not found",
+      "notFoundNote": "Not in the first {n} results at any pin",
+      "top3": "Pins in the top 3",
+      "radius": "Radius",
+      "kilometers": "{n} km",
+      "radiusNote": "{total} pins, {step} km apart",
+      "caption": "North is up. The circle is {km} km from the centre.",
+      "planned": "{total} pins to check",
+      "credits": "Credits spent",
+      "askForMap": "Ask for this grid to see the map",
+      "noPins": "This grid has no pins"
+    },
+    "competitors": {
+      "title": "{term} in {city}",
+      "found": "{n} results on Google Maps",
+      "you": "You",
+      "notListed": "Not in the {n} results",
+      "noSearch": "No competitor search yet for this business",
+      "noOthers": "Google Maps shows no other business for this search",
+      "noRating": "No rating",
+      "ratingOnly": "{rating} stars",
+      "ratingAndReviews": "{rating} stars, {n} reviews"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "shown": "{shown} of {total}",
+      "none": "No reviews match this request",
+      "neverFetched": "The reviews of this business were not fetched from Google yet",
+      "refused": "Google did not accept the reply. {reason}"
+    },
+    "post": {
+      "publishedOn": "Published {date}",
+      "goesOut": "Goes out {date} ({zone})",
+      "plannedFor": "Planned for {date}",
+      "photo": "Photo of the post",
+      "photoHidden": "This post has a photo that cannot open here",
+      "refused": "Google did not accept the post. {reason}"
+    }
   },
   "proposal": {
     "kicker": "Proposal",

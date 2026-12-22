@@ -8,12 +8,20 @@ export const SKILL_ZIP_NAME = "openmapseo-agent-skill.zip";
 
 const ORIGIN_MARK = /\{\{ORIGIN\}\}/g;
 
-export function skillSourcePath(root: string = process.cwd()): string {
-  return path.join(root, "src", "features", "integrations", "agent-skill", "SKILL.md");
+const FRONTMATTER = /^---\n[\s\S]*?\n---\n+/;
+const RULES_HEADING = "## Rules\n";
+
+function sourceText(file: string, origin: string, root: string = process.cwd()): string {
+  return readFileSync(path.join(root, "src", "features", "integrations", "agent-skill", file), "utf8").replace(ORIGIN_MARK, origin);
 }
 
 export function skillText(origin: string, root?: string): string {
-  return readFileSync(skillSourcePath(root), "utf8").replace(ORIGIN_MARK, origin);
+  return sourceText("SKILL.md", origin, root);
+}
+
+export function installText(origin: string, root?: string): string {
+  const [connect, rules] = skillText(origin, root).replace(FRONTMATTER, "").split(RULES_HEADING);
+  return `${connect}${sourceText("connect-clients.md", origin, root)}\n${RULES_HEADING}${rules}`;
 }
 
 export function skillZip(origin: string, root?: string): Buffer {

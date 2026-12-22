@@ -42,7 +42,7 @@ class StopRun extends Error {
   }
 }
 
-function unexpected(error: unknown): boolean {
+export function unexpected(error: unknown): boolean {
   return !(error instanceof LocalPostsError) && !(error instanceof StopRun) && !(error instanceof ConnectionError) && !isTokenFailure(error);
 }
 

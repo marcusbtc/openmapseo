@@ -40,14 +40,13 @@ export function reviewsBase(override: string | undefined = process.env.GOOGLE_RE
   return loopbackBase(override, V4);
 }
 
-export function isGoogleLocation(value: unknown): value is string {
-  return typeof value === "string" && LOCAL.test(value);
-}
-
 export function reviewsClient({ token, local, fetch: f = fetch, base = reviewsBase() }: { token: string; local: string; fetch?: Fetch; base?: string }) {
   if (!LOCAL.test(local)) throw new LocalPostsError("nao_encontrado", "connection without the business");
 
   const ask = (metodo: "GET" | "PUT", url: string, body?: unknown) => requestGoogle(f, token, metodo, url, body);
+  const requireOwnReview = (name: string) => {
+    if (!isGoogleReview(name) || !name.startsWith(`${local}/reviews/`)) throw new LocalPostsError("nao_encontrado");
+  };
 
   return {
     async list(): Promise<ReviewInput[]> {
@@ -67,8 +66,15 @@ export function reviewsClient({ token, local, fetch: f = fetch, base = reviewsBa
       return all;
     },
 
+    async read(name: string): Promise<ReviewInput> {
+      requireOwnReview(name);
+      const review = readReviewItem(await ask("GET", `${base}/${name}`));
+      if (review?.id !== name) throw new LocalPostsError("indisponivel");
+      return review;
+    },
+
     async reply(name: string, text: string): Promise<string> {
-      if (!isGoogleReview(name) || !name.startsWith(`${local}/reviews/`)) throw new LocalPostsError("nao_encontrado");
+      requireOwnReview(name);
       const comment = text.trim();
       if (!comment) throw new LocalPostsError("recusado", "empty reply");
       if (Buffer.byteLength(comment, "utf8") > RESPONSE_MAX_BYTES) throw new LocalPostsError("recusado", "reply too long for Google");

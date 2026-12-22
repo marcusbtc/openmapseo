@@ -6,6 +6,8 @@ import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 import pt from "../../messages/pt-BR.json";
 
+import { readHomeSource } from "@/features/site/home-source";
+
 import { SAMPLE_CENTER_RANK, SAMPLE_GRID_BEFORE, SAMPLE_GRID_DATA, sampleGridRanks, sampleGridStats } from "./grid";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -32,7 +34,7 @@ describe("sample grid", () => {
   });
 
   it("the home page and the demo take the numbers from the sample modules", () => {
-    const landing = read("../features/site/landing.tsx");
+    const landing = readHomeSource();
     assert.match(landing, /sampleGridStats\(\)/);
     assert.match(landing, /SAMPLE_HEALTH_SCORE/);
     assert.doesNotMatch(landing, /number\(\d/);

@@ -83,6 +83,44 @@ function ShareTable({ themes, texts }: { themes: ThemeShare[]; texts: ThemesText
   );
 }
 
+function ComparisonTable({ own, analyses, texts }: { own: SentimentView | null; analyses: SentimentView[]; texts: ThemesTexts }) {
+  const ready = analyses.filter((analysis) => analysis.status === "ready" && analysis.placeId);
+  const comparison = own?.status === "ready" && ready.length ? compareThemes(own.themes, ready.map((analysis) => ({ id: analysis.id, name: analysis.name, themes: analysis.themes }))) : [];
+  if (!comparison.length) return null;
+  return (
+    <div className="oml-t-scroll" tabIndex={0}>
+      <table className="oml-t oml-t-min-s" aria-label={texts.tableLabel}>
+        <thead>
+          <tr>
+            <th scope="col">{texts.theme}</th>
+            <th scope="col" className="oml-t-num">
+              {texts.you}
+            </th>
+            {ready.map((analysis) => (
+              <th key={analysis.id} scope="col" className="oml-t-num">
+                {analysis.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {comparison.map((row) => (
+            <tr key={row.theme} data-theme={THEME_ATTR[row.theme]}>
+              <th scope="row">{texts.themeNames[row.theme]}</th>
+              <td className="oml-t-num">{row.own === null ? "–" : `${row.own}%`}</td>
+              {row.others.map((other) => (
+                <td key={other.id} className="oml-t-num">
+                  {other.share === null ? "–" : `${other.share}%`}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function useThemesTexts(name: string): ThemesTexts {
   const t = useTranslations("app.reviewThemes");
   return {
@@ -164,8 +202,6 @@ export function ThemesScreen({
       router.refresh();
     });
 
-  const ready = analyses.filter((analysis) => analysis.status === "ready" && analysis.placeId);
-  const comparison = own?.status === "ready" && ready.length ? compareThemes(own.themes, ready.map((analysis) => ({ id: analysis.id, name: analysis.name, themes: analysis.themes }))) : [];
   const total = competitorPrice * picked.length;
   const compareLabel = compareButton(picked.length, competitorPrice, texts);
 
@@ -249,38 +285,7 @@ export function ThemesScreen({
             ))}
           </ul>
         ) : null}
-        {comparison.length ? (
-          <div className="oml-t-scroll" tabIndex={0}>
-            <table className="oml-t oml-t-min-s" aria-label={texts.tableLabel}>
-              <thead>
-                <tr>
-                  <th scope="col">{texts.theme}</th>
-                  <th scope="col" className="oml-t-num">
-                    {texts.you}
-                  </th>
-                  {ready.map((analysis) => (
-                    <th key={analysis.id} scope="col" className="oml-t-num">
-                      {analysis.name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.map((row) => (
-                  <tr key={row.theme} data-theme={THEME_ATTR[row.theme]}>
-                    <th scope="row">{texts.themeNames[row.theme]}</th>
-                    <td className="oml-t-num">{row.own === null ? "–" : `${row.own}%`}</td>
-                    {row.others.map((other) => (
-                      <td key={other.id} className="oml-t-num">
-                        {other.share === null ? "–" : `${other.share}%`}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
+        <ComparisonTable own={own} analyses={analyses} texts={texts} />
       </section>
     </>
   );

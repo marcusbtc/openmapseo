@@ -3,7 +3,10 @@ import { describe, it } from "node:test";
 
 import { normalizeBrand } from "./brand-base";
 import { reportTranslator } from "./copy";
-import { buildData, buildEmail, rankTrackingOf, readData, sections, type CampaignRunInput, type ReportData, type ReportInput } from "./monthly";
+import { buildData, rankTrackingOf } from "./monthly";
+import { buildEmail } from "./report-email";
+import { readData, type CampaignRunInput, type ReportData, type ReportInput } from "./report-data";
+import { sections } from "./report-sections";
 import { reportPdf } from "./monthly-pdf";
 
 const DAY = 86_400_000;

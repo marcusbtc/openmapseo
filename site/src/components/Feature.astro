@@ -22,6 +22,7 @@ import "../styles/features.css";
 
 import en from "../../../messages/en.json";
 import { staticMarkup } from "../lib/react";
+import AgentCopy from "./AgentCopy.astro";
 import FeatureLink from "./FeatureLink.astro";
 import FeatureTabs from "./FeatureTabs.astro";
 import FinalCall from "./FinalCall.astro";
@@ -68,6 +69,7 @@ const pins = CLAIM_GRID_SIDE * CLAIM_GRID_SIDE;
     <p class="feature-lede">{t("lede", values)}</p>
     <div class="home-actions">
       <a class="btn-solid" href={local("/signup")}>{home("cta")}</a>
+      {slug === "mcp" ? <AgentCopy locale={locale} look="btn-line" /> : null}
       <a class="btn-line" href={local(video ? "/demo" : "/docs")}>{video ? home("seeDemo") : page("docs")}</a>
     </div>
     {grid || figure ? (

@@ -9,8 +9,6 @@ export const POST_KIND_ATTR: Record<PostKind, string> = { novidade: "update", of
 export const TITLE_LIMIT = 58;
 export const TEXT_LIMIT = 1500;
 
-export const SAMPLE_BUSINESS = "Pet do Iguaçu";
-
 type Cta =
   | { tipo: "nenhum" }
   | { tipo: "ligar" }

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { currentLanguage } from "@/platform/i18n/server";
 import { currentScope } from "@/features/team/scope";
 
+import { turnOffAutoReply, turnOnAutoReply } from "./auto-reply";
 import { saveAutoSync } from "./auto-sync";
 import { readFrequency } from "./auto-sync-model";
 import { approveMany } from "./bulk-publish";
@@ -28,7 +29,7 @@ function backTo(form: FormData, fallback: string): string {
 function withParams(path: string, params: Record<string, string | number>): string {
   const [base, query = ""] = path.split("?");
   const q = new URLSearchParams(query);
-  for (const key of ["sync", "synced", "waiting", "drafted", "failed", "skipped", "charged", "refunded", "published", "queued", "discarded", "erro", "auto"]) q.delete(key);
+  for (const key of ["sync", "synced", "waiting", "drafted", "failed", "skipped", "charged", "refunded", "published", "queued", "discarded", "erro", "auto", "reply"]) q.delete(key);
   for (const [key, value] of Object.entries(params)) q.set(key, String(value));
   const text = q.toString();
   return text ? `${base}?${text}` : base!;
@@ -113,4 +114,29 @@ export async function saveAutoSyncAction(form: FormData) {
   await saveAutoSync(access.accountId, frequency);
   revalidatePath(INBOX);
   redirect(withParams(back, { auto: "saved" }));
+}
+
+async function autoReplyRequest(form: FormData) {
+  const access = await replier();
+  const back = backTo(form, INBOX);
+  if (!access.canReply) redirect(withParams(back, { erro: "dono" }));
+  const profile = (await inboxProfiles(access.accountId, access.allowed)).find((item) => item.id === form.get("profile"));
+  if (!profile) redirect(withParams(back, { erro: "other" }));
+  return { accountId: access.accountId, profile, back };
+}
+
+export async function turnOnAutoReplyAction(form: FormData) {
+  const { accountId, profile, back } = await autoReplyRequest(form);
+  if (form.get("confirm") !== "yes") redirect(withParams(back, { erro: "other" }));
+  const done = await turnOnAutoReply(accountId, profile, { language: await currentLanguage(), expectedCredits: Number(form.get("expected") ?? Number.NaN) });
+  revalidatePath(INBOX);
+  redirect(withParams(back, done.ok ? { reply: "on" } : { erro: done.codigo }));
+}
+
+export async function turnOffAutoReplyAction(form: FormData) {
+  const { accountId, profile, back } = await autoReplyRequest(form);
+  await turnOffAutoReply(accountId, profile);
+  revalidatePath(INBOX);
+  revalidatePath(QUEUE);
+  redirect(withParams(back, { reply: "off" }));
 }

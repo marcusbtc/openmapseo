@@ -1,4 +1,4 @@
-import { runProtectionChecks } from "@/features/profile-protection/service";
+import { runProtectionChecks } from "@/features/profile-protection/checks";
 import { cronHandler } from "@/platform/cron/route-handler";
 
 export const dynamic = "force-dynamic";

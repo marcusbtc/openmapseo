@@ -17,12 +17,12 @@ import {
 export {
   DEFAULT_SPACING,
   LATTICE_REACH,
-  LATTICE_SIDE,
   PIN_LIMIT,
   SPACING_METERS,
   cellOffsets,
   mosaicSlot,
   osmMosaic,
+  radiusKm,
   readOffsets,
   shapeKey,
   spacingFromKm,
@@ -236,10 +236,6 @@ export function shapeCells(shape: Pick<GridShape, "size" | "pins">): LatticeCell
 
 export function shapePoints(center: Center, shape: GridShape): Array<Center & LatticeCell> {
   return latticePoints(center, shape.size, shape.spacing, shapeCells(shape));
-}
-
-export function isPlainShape(shape: Pick<GridShape, "pins" | "spacing">): boolean {
-  return shape.pins === null && shape.spacing === DEFAULT_SPACING;
 }
 
 export function searchMaps(search: { palavra: string; center: Center; tamanho: GridSize }): MapsResult {

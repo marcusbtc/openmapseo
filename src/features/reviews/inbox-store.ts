@@ -2,8 +2,9 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 
+import { correction, leaveToPerson } from "./auto-reply-rows";
 import { inboxRow, inboxWhere, locationsOf, visibleProfiles, type InboxFilter, type InboxProfile, type InboxRow, type InboxState } from "./inbox";
-import { reviewLocation, seedRows } from "./inbox-seed";
+import { reviewLocation, seedRows, storedReviewText } from "./inbox-seed";
 import type { ReviewInput } from "./machine";
 import { dropAccountDrafts, storedStages } from "./stage-sync";
 import { IN_FLIGHT, isInFlight, rowRank } from "./stages";
@@ -166,7 +167,7 @@ export async function markSyncFailed(accountId: string, location: string, errorC
 
 export async function storeReviews(accountId: string, location: string, inputs: readonly ReviewInput[], now: Date): Promise<ReviewInput[]> {
   const names = inputs.map((input) => input.id);
-  const existing = await db.profileReview.findMany({ where: { accountId, reviewName: { in: names } }, select: { reviewName: true, state: true, googleReply: true } });
+  const existing = await db.profileReview.findMany({ where: { accountId, reviewName: { in: names } }, select: { reviewName: true, state: true, googleReply: true, draft: true, stars: true, text: true } });
   const byName = new Map(existing.map((row) => [row.reviewName, row]));
   const created: ReviewInput[] = [];
   await db.$transaction(async (tx) => {
@@ -177,7 +178,7 @@ export async function storeReviews(accountId: string, location: string, inputs: 
         location,
         author: input.autor.slice(0, 120),
         stars: input.estrelas,
-        text: input.texto.slice(0, 4000),
+        text: storedReviewText(input.texto),
         reviewedAt,
         syncedAt: now,
       };
@@ -189,6 +190,8 @@ export async function storeReviews(accountId: string, location: string, inputs: 
       }
       const googleReply = input.respostaGoogle ?? (current.state === "published" ? current.googleReply : null);
       await tx.profileReview.update({ where: { accountId_reviewName: { accountId, reviewName: input.id } }, data: { ...fields, googleReply } });
+      const corrected = correction(current.draft, current, { ...fields, reply: input.respostaGoogle }, now);
+      if (corrected) await tx.profileReview.updateMany({ where: { accountId, reviewName: input.id, state: { in: ["awaiting", "approved", "failed"] }, autoState: { in: [...corrected.from] } }, data: corrected.data });
     }
   });
   return created;
@@ -198,6 +201,7 @@ export async function discardDrafts(accountId: string, names: readonly string[],
   const where = { accountId, reviewName: { in: [...names] }, location: { in: [...locations] }, state: { in: ["awaiting", "approved", "failed"] } };
   const chosen = await db.profileReview.findMany({ where, select: { reviewName: true } });
   if (!chosen.length) return 0;
+  await leaveToPerson(accountId, where, new Date());
   const done = await db.profileReview.updateMany({ where: { ...where, reviewName: { in: chosen.map((row) => row.reviewName) } }, data: { state: "none", draft: null, errorCode: null, errorText: null } });
   await dropAccountDrafts(accountId, chosen.map((row) => row.reviewName));
   return done.count;

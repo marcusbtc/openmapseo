@@ -1,10 +1,11 @@
 import { can, type TeamRole } from "@/features/team/roles";
 
+import { autoProgress, type AutoProgress, type AutoRecord } from "./auto-reply-model";
+
 export const INBOX_STATES = ["none", "drafting", "awaiting", "approved", "publishing", "published", "failed"] as const;
 export type InboxState = (typeof INBOX_STATES)[number];
 
 export const INBOX_PAGE = 25;
-export const DRAFTABLE: readonly InboxState[] = ["none"];
 export const QUEUE_STATES: readonly InboxState[] = ["awaiting", "approved", "failed", "publishing"];
 
 export type InboxProfile = { id: string; name: string; location: string };
@@ -20,7 +21,7 @@ export type InboxFilter = {
 
 export const EMPTY_FILTER: InboxFilter = { profileId: null, stars: null, replied: null, states: null, since: null, until: null };
 
-export type InboxRecord = {
+export type InboxRecord = AutoRecord & {
   reviewName: string;
   location: string;
   author: string;
@@ -51,6 +52,7 @@ export type InboxRow = {
   draftCredits: number;
   error: { code: string; text: string | null } | null;
   publishedAt: string | null;
+  auto: AutoProgress;
 };
 
 export function isInboxState(value: unknown): value is InboxState {
@@ -142,6 +144,7 @@ export function inboxRow(record: InboxRecord, profiles: readonly InboxProfile[])
     draftCredits: record.draftCredits,
     error: record.errorCode ? { code: record.errorCode, text: record.errorText } : null,
     publishedAt: record.publishedAt?.toISOString() ?? null,
+    auto: autoProgress(record),
   };
 }
 

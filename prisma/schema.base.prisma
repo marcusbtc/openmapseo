@@ -57,6 +57,7 @@ model Account {
   profileProtections ProfileProtection[]
   profileChanges     ProfileChange[]
   reviewAutoSync     ReviewAutoSync?
+  reviewAutoReplies  ReviewAutoReply[]
   webhookEndpoints   WebhookEndpoint[]
   webhookDeliveries  WebhookDelivery[]
   reviewSentiments   ReviewSentiment[]
@@ -536,6 +537,11 @@ model ProfileReview {
   errorCode    String?   @map("error_code")
   errorText    String?   @map("error_text")
   publishedAt  DateTime? @map("published_at")
+  autoState    String?   @map("auto_state")
+  autoReason   String?   @map("auto_reason")
+  autoText     String?   @map("auto_text") @db.Text
+  autoAt       DateTime? @map("auto_at")
+  autoFailures Int       @default(0) @map("auto_failures")
   syncedAt     DateTime  @map("synced_at")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
@@ -544,6 +550,7 @@ model ProfileReview {
   @@index([accountId, location])
   @@index([accountId, state])
   @@index([accountId, reviewedAt])
+  @@index([autoState, accountId])
   @@map("profile_reviews")
 }
 
@@ -574,6 +581,26 @@ model ReviewAutoSync {
 
   @@index([lastRunAt])
   @@map("review_auto_syncs")
+}
+
+model ReviewAutoReply {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String    @map("profile_id")
+  status       String    @default("off")
+  credits      Int       @default(0)
+  language     String    @default("en")
+  problem      String?
+  enabledAt    DateTime  @map("enabled_at")
+  lastRunAt    DateTime? @map("last_run_at")
+  claimedUntil DateTime? @map("claimed_until")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId])
+  @@index([status])
+  @@map("review_auto_replies")
 }
 
 model HealthReading {
@@ -837,16 +864,18 @@ model StripeEvent {
 }
 
 model PaymentReversal {
-  eventId    String   @id @map("event_id")
-  accountId  String   @map("account_id")
-  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  purchaseId String   @map("purchase_id")
-  chargeId   String   @map("charge_id")
-  disputeId  String?  @map("dispute_id")
-  kind       String
-  claimed    Int
-  credits    Int
-  createdAt  DateTime @default(now()) @map("created_at")
+  eventId       String   @id @map("event_id")
+  accountId     String   @map("account_id")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  purchaseId    String   @map("purchase_id")
+  chargeId      String   @map("charge_id")
+  disputeId     String?  @map("dispute_id")
+  kind          String
+  claimed       Int
+  credits       Int
+  reversedCents Int      @default(0) @map("reversed_cents")
+  chargeCents   Int      @default(0) @map("charge_cents")
+  createdAt     DateTime @default(now()) @map("created_at")
 
   @@index([purchaseId])
   @@index([disputeId])

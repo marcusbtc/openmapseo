@@ -18,26 +18,34 @@ async function balanceOf(db: Reader, accountId: string): Promise<number> {
   return (await db.creditBalance.findUnique({ where: { accountId } }))?.balance ?? 0;
 }
 
-async function disputeTaken(tx: Prisma.TransactionClient, disputeId: string | null) {
-  if (!disputeId) return null;
-  const opened = await tx.paymentReversal.findFirst({ where: { disputeId, kind: "dispute" }, select: { claimed: true, credits: true } });
-  return opened ?? null;
+async function alreadyWon(tx: Prisma.TransactionClient, disputeId: string | null): Promise<boolean> {
+  if (!disputeId) return false;
+  return (await tx.paymentDispute.findUnique({ where: { id: disputeId }, select: { status: true } }))?.status === "won";
 }
 
 async function reverseIn(tx: Prisma.TransactionClient, input: ReversalInput): Promise<ReversalOutcome> {
   const accountId = input.purchase.accountId;
   if (await tx.paymentReversal.findUnique({ where: { eventId: input.eventId } })) return { applied: false, balance: await balanceOf(tx, accountId), credits: 0 };
   const balanceRow = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
-  const claims = await tx.paymentReversal.aggregate({ where: { purchaseId: input.purchase.purchaseId }, _sum: { claimed: true } });
-  const plan = planReversal({
-    kind: input.kind,
-    share: input.share,
-    claimedBefore: claims._sum.claimed ?? 0,
-    balance: balanceRow.balance,
-    disputeTaken: input.kind === "dispute_won" ? await disputeTaken(tx, input.disputeId) : null,
+  if (input.kind === "dispute" && (await alreadyWon(tx, input.disputeId))) return { applied: false, balance: balanceRow.balance, credits: 0 };
+  const before = await tx.paymentReversal.findMany({
+    where: { purchaseId: input.purchase.purchaseId },
+    select: { kind: true, disputeId: true, reversedCents: true, chargeCents: true, claimed: true, credits: true },
   });
+  const plan = planReversal({ event: input, purchaseCredits: input.purchase.credits, before, balance: balanceRow.balance });
   await tx.paymentReversal.create({
-    data: { eventId: input.eventId, accountId, purchaseId: input.purchase.purchaseId, chargeId: input.chargeId, disputeId: input.disputeId, kind: input.kind, claimed: plan.claimed, credits: plan.credits },
+    data: {
+      eventId: input.eventId,
+      accountId,
+      purchaseId: input.purchase.purchaseId,
+      chargeId: input.chargeId,
+      disputeId: input.disputeId,
+      kind: input.kind,
+      claimed: plan.claimed,
+      credits: plan.credits,
+      reversedCents: input.reversedCents,
+      chargeCents: input.chargeCents,
+    },
   });
   if (input.disputeId && input.disputeStatus) {
     await tx.paymentDispute.upsert({

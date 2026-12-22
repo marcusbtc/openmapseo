@@ -163,6 +163,29 @@
   overflow-wrap: anywhere;
 }
 
+.replyPanel {
+  gap: var(--space-4);
+}
+
+.replyIntro {
+  gap: var(--space-1);
+}
+
+.replyProfile {
+  flex: 1 1 280px;
+  gap: var(--space-1);
+}
+
+.replyForm {
+  gap: var(--space-3) var(--space-4);
+  align-items: flex-end;
+}
+
+.replyConfirm {
+  flex: 1 1 280px;
+  min-height: 44px;
+}
+
 .targets {
   display: flex;
   flex-direction: column;

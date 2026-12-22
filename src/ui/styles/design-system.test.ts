@@ -19,7 +19,7 @@ function walk(dir: string, keep: (name: string) => boolean): string[] {
 
 const read = (file: string) => readFileSync(join(root, file), "utf8");
 const cssFiles = walk(join(root, "src"), (name) => name.endsWith(".css")).sort();
-const codeFiles = walk(join(root, "src"), (name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)).sort();
+const codeFiles = walk(join(root, "src"), (name) => /\.(tsx?|js)$/.test(name) && !/\.test\.tsx?$/.test(name)).sort();
 const code = codeFiles.map((file) => ({ file, text: read(file) }));
 const allCode = code.map((entry) => entry.text).join("\n");
 
@@ -84,18 +84,18 @@ const classNames = (selector: string) => [...selector.replace(/\[[^\]]*\]/g, "")
 const wholeWord = (name: string) => new RegExp(`(?<![\\w-])${name.replace(/[-]/g, "\\-")}(?![\\w-])`);
 
 const templateFamilies: Record<string, { prefix: string; file: string }> = {
-  "ins-stage--0": { prefix: "ins-stage--${", file: "src/features/insights/profile-insights.tsx" },
-  "ins-stage--1": { prefix: "ins-stage--${", file: "src/features/insights/profile-insights.tsx" },
-  "ins-stage--2": { prefix: "ins-stage--${", file: "src/features/insights/profile-insights.tsx" },
-  "ins-stage--meta": { prefix: "ins-stage--${", file: "src/features/insights/profile-insights.tsx" },
-  "oml-r1": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
-  "oml-r2": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
-  "oml-r3": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
-  "oml-r4": { prefix: "oml-${", file: "src/app/app/rankings/page.tsx" },
-  "rp-r1": { prefix: "rp-${", file: "src/app/report/[token]/page.tsx" },
-  "rp-r2": { prefix: "rp-${", file: "src/app/report/[token]/page.tsx" },
-  "rp-r3": { prefix: "rp-${", file: "src/app/report/[token]/page.tsx" },
-  "rp-r4": { prefix: "rp-${", file: "src/app/report/[token]/page.tsx" },
+  "ins-stage--0": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
+  "ins-stage--1": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
+  "ins-stage--2": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
+  "ins-stage--meta": { prefix: "ins-stage--${", file: "src/features/insights/goal-funnel.tsx" },
+  "oml-r1": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
+  "oml-r2": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
+  "oml-r3": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
+  "oml-r4": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
+  "rp-r1": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
+  "rp-r2": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
+  "rp-r3": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
+  "rp-r4": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
 };
 
 const hooksWithoutRule = ["cx-pre-analysis-receipt", "payg", "primary"];
@@ -146,13 +146,13 @@ describe("design system: shared pieces stay shared", () => {
     const pear = /background(-color)?:\s*var\(--(color-accent|oml-accent)\)/;
     const height = /min-height:\s*var\(--control-height\)/;
     const problems = cssFiles
-      .filter((file) => file !== owner && file !== "src/features/site/site.css")
+      .filter((file) => file !== owner && !file.startsWith("src/features/site/"))
       .flatMap((file) => rules(read(file)).filter((rule) => pear.test(rule.body) && height.test(rule.body)).map((rule) => `${file}:${rule.line} ${rule.selector}`));
     assert.deepEqual(problems, []);
   });
 
   it("no app stylesheet builds a look-alike of a shared piece; use the oml-* piece or add a modifier to oml.css", () => {
-    const outsideApp = new Set([owner, "src/features/site/site.css", "src/features/access/access.css", "src/features/reports/shared-report.css", "src/features/grid/share.css"]);
+    const outsideApp = new Set([owner, ...cssFiles.filter((file) => file.startsWith("src/features/site/")), "src/features/access/access.css", "src/features/reports/shared-report.css", "src/features/grid/share.css"]);
     const own = new Map<string, { where: string; body: string }[]>();
     for (const file of cssFiles.filter((f) => !outsideApp.has(f))) {
       for (const rule of rules(read(file))) {
@@ -219,7 +219,7 @@ describe("design system: shared pieces stay shared", () => {
   it("the site and the sign-in pages share one display title size", () => {
     assert.match(read("src/ui/styles/tokens.css"), /--text-display:\s*clamp\(40px, 3\.9vw, 56px\);/);
     assert.match(read("src/features/access/access.css"), /\.ac-title \{[^}]*font-size: var\(--text-display\)/);
-    assert.match(read("src/features/site/site.css"), /\.showcase :is\(h1, \.h1\) \{[^}]*font-size: var\(--text-display\)/);
+    assert.match(read("src/features/site/styles/base.css"), /\.showcase :is\(h1, \.h1\) \{[^}]*font-size: var\(--text-display\)/);
     assert.deepEqual(cssFiles.filter((file) => file !== "src/ui/styles/tokens.css" && /clamp\(40px, 3\.9vw, 56px\)/.test(read(file))), []);
   });
 });

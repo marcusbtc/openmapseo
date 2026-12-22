@@ -1,10 +1,13 @@
 import "server-only";
 
 import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/platform/db/db";
 import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-business/local-posts-api";
+import type { LocationsGoogle } from "@/platform/google-business/replies";
 import { RESPONSE_MAX_BYTES } from "@/platform/google-business/replies-api";
 
+import { takeOver } from "./auto-reply-rows";
 import { locationsOf, type InboxProfile } from "./inbox";
 import { CLAIM_MS, releaseStale } from "./inbox-store";
 import { realSyncDeps, type OpenGoogle } from "./inbox-sync";
@@ -26,6 +29,16 @@ export type ApproveResult =
 
 export type PublishDeps = { open: OpenGoogle; pace: Pacer; now: () => Date; perRun: number };
 
+export type ClaimedReply = { id: string; reviewName: string; location: string; draft: string; stars: number; text: string };
+
+export type SendCheck = { kind: "send" } | { kind: "stop"; code: string } | { kind: "sent"; text: string };
+
+export type PublishGuard = {
+  owns: Prisma.ProfileReviewWhereInput;
+  check: (google: LocationsGoogle, claimed: ClaimedReply) => Promise<SendCheck>;
+  published: (text: string, at: Date) => Prisma.ProfileReviewUpdateManyMutationInput;
+};
+
 export const realPublishDeps = (): PublishDeps => ({ open: realSyncDeps().open, pace: sharedPacer(), now: () => new Date(), perRun: PUBLISH_PER_RUN });
 
 export type TextProblem = "vazio" | "longo";
@@ -37,7 +50,7 @@ export function cleanReply(text: string): { ok: true; text: string } | { ok: fal
   return { ok: true, text: clean };
 }
 
-function googleFailure(error: unknown): { code: GoogleErrorCode; message: string | null } {
+export function googleFailure(error: unknown): { code: GoogleErrorCode; message: string | null } {
   if (error instanceof LocalPostsError) return { code: error.codigo, message: error.detalhe };
   if (isTokenFailure(error) || error instanceof ConnectionError) return { code: "token", message: null };
   return { code: "indisponivel", message: null };
@@ -45,8 +58,8 @@ function googleFailure(error: unknown): { code: GoogleErrorCode; message: string
 
 const result = (id: string, status: PublishStatus, extra: Partial<PublishItemResult> = {}): PublishItemResult => ({ id, status, text: null, code: null, message: null, ...extra });
 
-async function approveOne(accountId: string, locations: readonly string[], item: ApproveItem): Promise<PublishItemResult | null> {
-  const row = await db.profileReview.findFirst({ where: { accountId, reviewName: item.id, location: { in: [...locations] } }, select: { id: true, state: true, draft: true, googleReply: true } });
+async function approveOne(accountId: string, locations: readonly string[], item: ApproveItem, owns: PublishGuard["owns"]): Promise<PublishItemResult | null> {
+  const row = await db.profileReview.findFirst({ where: { accountId, reviewName: item.id, location: { in: [...locations] }, ...owns }, select: { id: true, state: true, draft: true, googleReply: true } });
   if (!row) return result(item.id, "skipped", { code: "nao_encontrada" });
   if (row.state === "published" || row.state === "publishing") return result(item.id, "skipped", { code: "ja_publicada" });
   if (row.googleReply !== null) return result(item.id, "skipped", { code: "respondida" });
@@ -55,29 +68,31 @@ async function approveOne(accountId: string, locations: readonly string[], item:
   const text = cleanReply(source);
   if (!text.ok) return result(item.id, "skipped", { code: `texto_${text.codigo}` });
   const done = await db.profileReview.updateMany({
-    where: { id: row.id, state: { in: ["awaiting", "approved", "failed"] }, googleReply: null },
+    where: { id: row.id, state: { in: ["awaiting", "approved", "failed"] }, googleReply: null, ...owns },
     data: { state: "approved", draft: text.text },
   });
   return done.count === 1 ? null : result(item.id, "skipped", { code: "ja_publicada" });
 }
 
-async function claim(id: string, now: Date): Promise<{ reviewName: string; location: string; draft: string } | null> {
-  const done = await db.profileReview.updateMany({ where: { id, state: "approved", googleReply: null }, data: { state: "publishing", claimedUntil: new Date(now.getTime() + CLAIM_MS) } });
+async function claim(id: string, now: Date, owns: PublishGuard["owns"]): Promise<ClaimedReply | null> {
+  const done = await db.profileReview.updateMany({ where: { id, state: "approved", googleReply: null, ...owns }, data: { state: "publishing", claimedUntil: new Date(now.getTime() + CLAIM_MS) } });
   if (done.count !== 1) return null;
-  const row = await db.profileReview.findUnique({ where: { id }, select: { reviewName: true, location: true, draft: true } });
-  return row?.draft ? { reviewName: row.reviewName, location: row.location, draft: row.draft } : null;
+  const row = await db.profileReview.findUnique({ where: { id }, select: { id: true, reviewName: true, location: true, draft: true, stars: true, text: true } });
+  return row?.draft ? { ...row, draft: row.draft } : null;
 }
 
-export async function approveMany(accountId: string, profiles: readonly InboxProfile[], items: readonly ApproveItem[], deps: PublishDeps = realPublishDeps()): Promise<ApproveResult> {
+export async function approveMany(accountId: string, profiles: readonly InboxProfile[], items: readonly ApproveItem[], deps: PublishDeps = realPublishDeps(), guard?: PublishGuard): Promise<ApproveResult> {
   const unique = [...new Map(items.filter((item) => typeof item.id === "string" && item.id.length > 0 && item.id.length <= 300).map((item) => [item.id, item])).values()];
   if (!unique.length) return { ok: false, codigo: "vazio" };
   if (unique.length > APPROVE_MAX) return { ok: false, codigo: "muitos" };
   await releaseStale(accountId, deps.now());
+  const owns = guard?.owns ?? {};
   const locations = locationsOf(profiles, { profileId: null });
+  if (!guard) await takeOver(accountId, { reviewName: { in: unique.map((item) => item.id) }, location: { in: locations } }, deps.now());
   const results = new Map<string, PublishItemResult>();
   const ready: string[] = [];
   for (const item of unique) {
-    const refused = await approveOne(accountId, locations, item);
+    const refused = await approveOne(accountId, locations, item, owns);
     if (refused) results.set(item.id, refused);
     else ready.push(item.id);
   }
@@ -96,17 +111,23 @@ export async function approveMany(accountId: string, profiles: readonly InboxPro
             continue;
           }
           const id = idOf.get(name);
-          const claimed = id ? await claim(id, now) : null;
+          const claimed = id ? await claim(id, now, owns) : null;
           if (!id || !claimed) {
             results.set(name, result(name, "skipped", { code: "ja_publicada" }));
             continue;
           }
           await deps.pace.wait(claimed.location);
           try {
-            const sent = await google.reply(claimed.location, claimed.reviewName, claimed.draft);
+            const checked = guard ? await guard.check(google, claimed) : { kind: "send" as const };
+            if (checked.kind === "stop") {
+              results.set(name, result(name, "skipped", { code: checked.code }));
+              continue;
+            }
+            const sent = checked.kind === "sent" ? checked.text : await google.reply(claimed.location, claimed.reviewName, claimed.draft);
+            const at = deps.now();
             await db.profileReview.updateMany({
               where: { id, state: "publishing" },
-              data: { state: "published", googleReply: sent, publishedAt: deps.now(), claimedUntil: null, errorCode: null, errorText: null },
+              data: { state: "published", googleReply: sent, publishedAt: at, claimedUntil: null, errorCode: null, errorText: null, ...guard?.published(sent, at) },
             });
             results.set(name, result(name, "published", { text: sent }));
           } catch (error) {

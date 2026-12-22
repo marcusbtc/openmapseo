@@ -248,6 +248,22 @@ export async function refundCharge(accountId: string, item: string, credits: num
   });
 }
 
+export async function refundUndeliveredCharge(accountId: string, reference: string, chargedBefore: Date): Promise<number> {
+  return db.$transaction(async (tx) => {
+    const balanceRow = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
+    const entries = await chargeEntries(tx, accountId, reference);
+    const { open, latest } = chargeState(reference, entries);
+    if (!open || entries.some((entry) => REFUND_REASONS.some((reason) => entry.reference === `${reason}:${latest}`))) return 0;
+    const charge = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference: latest } } });
+    if (!charge || charge.credits >= 0 || charge.createdAt >= chargedBefore) return 0;
+    const credits = -charge.credits;
+    const after = balanceRow.balance + credits;
+    await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
+    await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item: charge.item, reference: `${REFUND_REASONS[0]}:${latest}`, balanceAfter: after } });
+    return credits;
+  });
+}
+
 export async function confirmTopUp(topUpId: string): Promise<{ ok: true; balance: number; alreadyConfirmed: boolean } | { ok: false; mensagem: string }> {
   try {
     return await db.$transaction(async (tx) => {

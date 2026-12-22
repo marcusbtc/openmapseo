@@ -153,7 +153,7 @@ The signed-in pieces use four levels, declared at the top of `oml.css`. Each one
 
 Signed-in screens fade up 8px when they open (`oml-fade-up`), bars grow from the left (`oml-bar-grow`) and dialogs and menus pop in (`oml-pop-in`). Each runs once, and `prefers-reduced-motion: reduce` turns them off.
 
-The sign-in screens add one decorative effect: a scan runs once from the logo pin across the dot field and lights the two diamonds, and runs again when a sign-in link is sent. On devices with a mouse, dots near the pointer light up. Nothing loops, and `prefers-reduced-motion: reduce` turns all of it off.
+The sign-in screens add one decorative effect: a scan runs once from the logo pin across the dot field and lights the two diamonds, and runs again when a sign-in code is sent. On devices with a mouse, dots near the pointer light up. Nothing loops, and `prefers-reduced-motion: reduce` turns all of it off.
 
 Gradients that fade use eased stops (`--fade-out`, or several stops), never two linear stops. Full screens use `svh`. Shadows are tinted with navy, never black.
 
@@ -170,7 +170,7 @@ Gradients that fade use eased stops (`--fade-out`, or several stops), never two 
 
 Modals, the open phone menu and the account and business menus sit at `--z-modal`; the phone tab bar sits at `--z-nav`.
 
-Stylesheets read these tokens directly. The only aliases left are context colours that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`) and `--s-*` (declared on `.showcase` in `src/features/site/site.css` and re-pinned on the navy sections). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer. The landing stage draws the sample profile with Stage, Window, and Phone around the Padaria do Largo fixture.
+Stylesheets read these tokens directly. The only aliases left are context colours that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`) and `--s-*` (declared on `.showcase` in `src/features/site/styles/base.css` and re-pinned on the navy sections). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer. The landing stage draws the sample profile with Stage, Window, and Phone around the Padaria do Largo fixture.
 
 ## Admin account
 

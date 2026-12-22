@@ -350,6 +350,10 @@
   }
 }
 
+.showcase button.btn-line {
+  cursor: pointer;
+}
+
 .showcase .btn-line:hover {
   background: var(--color-accent-soft);
 }

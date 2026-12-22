@@ -5,6 +5,8 @@ Every action of the signed-in app that a key can reach, over two transports that
 - REST: `https://openmapseo.com/api/account/v1`. `GET` actions read their input from the query string, `POST` actions from a JSON body. Path fields such as `{id}` go in the address.
 - MCP: `https://openmapseo.com/api/account/mcp`, JSON-RPC over HTTP `POST` with `Accept: application/json, text/event-stream`. Each action is a tool with the same name, the same input and the same answer. `tools/list` carries an `inputSchema` and an `outputSchema` for each tool, and `tools/call` returns the answer in `structuredContent` and as compact JSON text. To keep `tools/list` short, its `inputSchema` leaves out `minLength`, any `maxLength` under 500 and `additionalProperties: false`; the server still enforces them and answers `400 invalid_params`. `tools/list` lists only the tools the key's scopes allow, so a key without `write` sees no `write` tool; calling a tool left out answers `403 missing_scope`.
 
+In a client that supports MCP Apps, a call to a grid, competitor, review or post tool also shows a card in the conversation. The tool names its card in `_meta.ui.resourceUri`, and `resources/list` and `resources/read` serve the cards as `text/html;profile=mcp-app`. A card shows only what the tool answered. Other clients ignore the field and get the same text and `structuredContent`.
+
 Every key and every listed value in an answer is in English. The fields of each answer are in the Returns table of its action.
 
 A field the action does not list is refused with `400 invalid_params` and the message names it, on REST and on MCP. A missing or invalid field answers `400 invalid_params` with one sentence that names the field and what it expects, the same on REST and on MCP, such as `keyword is required and must be a string.`, `size must be at most 15.` or `level must be one of "standard", "premium" or "ultra".` A `POST` action that needs no input accepts an empty body. A known route called with the wrong method answers `405 method_not_allowed` with an `Allow` header.
@@ -116,7 +118,7 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | 503 | `not_configured`, `google_not_connected`, `google_api_off`, `billing_off`, `email_off` | The server has no data provider for this read, Google Business Profile is not connected, the server does not sell credits, or it has no email provider. |
 | 504 | `provider_timeout` | The data provider took too long. No credit was spent. |
 
-Outside `tools/call`, MCP uses JSON-RPC errors: `-32602` for an unknown tool, `-32601` for a method other than `initialize`, `ping`, `tools/list` and `tools/call`, `-32700` with HTTP 400 for a body that is not JSON, and `-32001` with HTTP 401 for a missing or wrong key.
+Outside `tools/call`, MCP uses JSON-RPC errors: `-32602` for an unknown tool, `-32002` for an unknown resource, `-32601` for a method the server does not have, `-32700` with HTTP 400 for a body that is not JSON, and `-32001` with HTTP 401 for a missing or wrong key.
 
 ## App only
 
@@ -142,7 +144,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-215 actions.
+217 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -242,6 +244,8 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`draft_review_replies_bulk`](#draft_review_replies_bulk) | `run` | POST | `/reviews/draft-bulk` |
 | [`approve_review_replies_bulk`](#approve_review_replies_bulk) | `run` | POST | `/reviews/approve-bulk` |
 | [`discard_review_replies_bulk`](#discard_review_replies_bulk) | `write` | POST | `/reviews/discard-bulk` |
+| [`get_review_auto_reply`](#get_review_auto_reply) | `read` | GET | `/reviews/auto-reply` |
+| [`set_review_auto_reply`](#set_review_auto_reply) | `run` | POST | `/reviews/auto-reply` |
 | [`get_review_themes`](#get_review_themes) | `read` | GET | `/review-themes` |
 | [`run_review_themes`](#run_review_themes) | `run` | POST | `/review-themes` |
 | [`run_competitor_review_themes`](#run_competitor_review_themes) | `run` | POST | `/review-themes/competitors` |
@@ -1309,8 +1313,10 @@ Returns:
 | --- | --- | --- |
 | `id` | string |  |
 | `profileId` | string |  |
+| `profileName` | string | Name of the business. |
 | `keyword` | string |  |
 | `size` | number |  |
+| `radiusKm` | number | Distance from the grid centre to the outermost row or column of pins, in km. A 15 x 15 grid with pins 1 km apart has a 7 km radius. |
 | `level` | standard \| premium \| ultra | Reading level: standard and premium read the top 20 per pin, ultra reads the top 100. |
 | `center` | object | Position of the business on the map. |
 | `center.latitude` | number |  |
@@ -1431,7 +1437,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_grid`
 
-Run a rank grid for a keyword. A grid has size x size pins, or only the pins you list in pins. The standard level costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 costs 17); premium costs 2 credits per pin and ultra 4. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Standard is queued and takes from 20 seconds to a few minutes; premium and ultra answer in seconds. Returns the grid id; read it with get_grid.
+Run a rank grid for a keyword. First tell the person the cost in credits and wait for a yes. A grid has size x size pins, or only the pins you list in pins. A 7 km radius is size 15 with spacing_km 1: 225 pins, 75 credits at the standard level. Standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 costs 17); premium costs 2 credits per pin and ultra 4. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Standard takes from 20 seconds to a few minutes; premium and ultra take seconds. Returns the grid id; read it with get_grid.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/grids`
@@ -1442,7 +1448,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `keyword` | string | yes |  |
-| `size` | integer | no | Pins per side, 3 to 15. Default 7. |
+| `size` | integer | no | Pins per side, 3 to 15. For a radius in km, size = 2 x radius / spacing_km + 1. Above a 7 km radius, use a wider spacing_km. Default 7. |
 | `language` | string | no | Two-letter search language. Default "en". |
 | `level` | standard \| premium \| ultra | no | Reading level: standard is queued and reads the top 20 per pin, premium reads the top 20 in seconds, ultra reads the top 100 in seconds. Default "standard". |
 | `pins` | any[][] | no | Pins to measure, as [row, col] offsets from the business, each from -7 to 7: row below 0 is north, col above 0 is east. Must include [0, 0], no repeats, 1 to 225 pins. When given, size is ignored and the cost follows the number of pins. Leave it out for the full size x size square. |
@@ -4004,6 +4010,11 @@ Returns:
 | `reviews[].error` | object \| null | Why the last publish failed, in phase failed. |
 | `reviews[].error.code` | string |  |
 | `reviews[].error.text` | string \| null | Google's own message, when Google sent one. |
+| `reviews[].automaticReply` | object \| null | What automatic replies did with this review, if anything. |
+| `reviews[].automaticReply.state` | working \| published \| held | held: left for a person. |
+| `reviews[].automaticReply.text` | string \| null | The reply as it went to Google. |
+| `reviews[].automaticReply.at` | string \| null | When it was published or held. |
+| `reviews[].automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| null | Why it was held. text_refused: the AI text failed the checks. |
 | `needsSync` | boolean | Optional. With all_profiles or profile_id. true when no review of these profiles was ever fetched from Google, so the empty list means not fetched yet, not no reviews: call sync_reviews with all_profiles=true (write scope), then list again. |
 | `hint` | string | Optional. What to do next, when needsSync is true. |
 
@@ -4045,6 +4056,11 @@ Returns:
 | `error` | object \| null | Why the last publish failed, in phase failed. |
 | `error.code` | string |  |
 | `error.text` | string \| null | Google's own message, when Google sent one. |
+| `automaticReply` | object \| null | What automatic replies did with this review, if anything. |
+| `automaticReply.state` | working \| published \| held | held: left for a person. |
+| `automaticReply.text` | string \| null | The reply as it went to Google. |
+| `automaticReply.at` | string \| null | When it was published or held. |
+| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| null | Why it was held. text_refused: the AI text failed the checks. |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/reviews/detail?id=ID"
@@ -4192,6 +4208,11 @@ Returns:
 | `error` | object \| null | Why the last publish failed, in phase failed. |
 | `error.code` | string |  |
 | `error.text` | string \| null | Google's own message, when Google sent one. |
+| `automaticReply` | object \| null | What automatic replies did with this review, if anything. |
+| `automaticReply.state` | working \| published \| held | held: left for a person. |
+| `automaticReply.text` | string \| null | The reply as it went to Google. |
+| `automaticReply.at` | string \| null | When it was published or held. |
+| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| null | Why it was held. text_refused: the AI text failed the checks. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"id":"ID"}' "https://openmapseo.com/api/account/v1/reviews/approve"
@@ -4231,6 +4252,11 @@ Returns:
 | `error` | object \| null | Why the last publish failed, in phase failed. |
 | `error.code` | string |  |
 | `error.text` | string \| null | Google's own message, when Google sent one. |
+| `automaticReply` | object \| null | What automatic replies did with this review, if anything. |
+| `automaticReply.state` | working \| published \| held | held: left for a person. |
+| `automaticReply.text` | string \| null | The reply as it went to Google. |
+| `automaticReply.at` | string \| null | When it was published or held. |
+| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| null | Why it was held. text_refused: the AI text failed the checks. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"id":"ID"}' "https://openmapseo.com/api/account/v1/reviews/reject"
@@ -4358,6 +4384,78 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"ids":["example"]}' "https://openmapseo.com/api/account/v1/reviews/discard-bulk"
+```
+
+### `get_review_auto_reply`
+
+Whether new Google reviews of each profile get an automatic reply, why it is paused when it is, the price in force per reply and how soon a reply goes out. Free. The replies themselves are in list_reviews, in automaticReply.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/reviews/auto-reply`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Only this profile, from list_profiles. Omit for every connected profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `creditsPerReply` | number | The price in force. |
+| `maxRepliesPerRun` | number | Most replies per profile in one hourly run. |
+| `fetchFrequency` | off \| every_6_hours \| daily | From set_review_auto_sync. off: a review is answered only after sync_reviews with all_profiles fetches it. |
+| `repliesWithinHours` | number \| null | About the longest wait for a reply. null when fetchFrequency is off. |
+| `profiles` | object[] |  |
+| `profiles[].profileId` | string |  |
+| `profiles[].name` | string |  |
+| `profiles[].status` | off \| on \| paused | paused: on, but nothing is sent until the reason is fixed. |
+| `profiles[].reason` | price_changed \| google_access \| ai_unavailable \| no_credits \| null | Why it is paused. price_changed: turn it on again to accept the new price. google_access: connect Google Business again. ai_unavailable: retried every hour. |
+| `profiles[].since` | string \| null | Reviews written from this moment on are answered. null when off. |
+| `profiles[].acceptedCredits` | number \| null | Price per reply accepted at turn-on. A higher one pauses it. null when off. |
+| `profiles[].waiting` | number | New reviews that wait for their reply. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/reviews/auto-reply"
+```
+
+### `set_review_auto_reply`
+
+Turn automatic review replies on or off for one profile. When on, AI answers each new Google review of the profile, good or bad, and publishes with no approval. Price: 1 credit per reply (reviewDraft in get_credits), at most 10 replies per hour. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Tell the person this before you send confirm true. Reviews from before turn-on or over 7 days old, or with a reply or draft, are left alone. off stops every reply not sent yet. Changes what the public sees on Google.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/reviews/auto-reply`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | yes | Profile id from list_profiles. |
+| `status` | on \| off | yes |  |
+| `confirm` | boolean \| true \| false | no | Must be true to turn it on. Without it the call answers confirm_required with the price in force. |
+| `max_credits` | integer | no | Refuse with confirmation_failed when one reply is more than this. |
+| `language` | en \| pt-BR \| es | no | Fallback language when a review has no text. Default "en". |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `creditsPerReply` | number | The price in force. |
+| `maxRepliesPerRun` | number | Most replies per profile in one hourly run. |
+| `fetchFrequency` | off \| every_6_hours \| daily | From set_review_auto_sync. off: a review is answered only after sync_reviews with all_profiles fetches it. |
+| `repliesWithinHours` | number \| null | About the longest wait for a reply. null when fetchFrequency is off. |
+| `profiles` | object[] |  |
+| `profiles[].profileId` | string |  |
+| `profiles[].name` | string |  |
+| `profiles[].status` | off \| on \| paused | paused: on, but nothing is sent until the reason is fixed. |
+| `profiles[].reason` | price_changed \| google_access \| ai_unavailable \| no_credits \| null | Why it is paused. price_changed: turn it on again to accept the new price. google_access: connect Google Business again. ai_unavailable: retried every hour. |
+| `profiles[].since` | string \| null | Reviews written from this moment on are answered. null when off. |
+| `profiles[].acceptedCredits` | number \| null | Price per reply accepted at turn-on. A higher one pauses it. null when off. |
+| `profiles[].waiting` | number | New reviews that wait for their reply. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"profile_id":"example","status":"on"}' "https://openmapseo.com/api/account/v1/reviews/auto-reply"
 ```
 
 ### `get_review_themes`

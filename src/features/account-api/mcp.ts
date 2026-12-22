@@ -4,16 +4,19 @@ import { errorBody, INTERNAL_ERROR } from "./failures";
 import { ACCOUNT_ACTIONS, AccountApiError, actionByName, canUse, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
 import { runAccountAction } from "./run";
 import { NEW_PERSON_STEPS } from "@/features/mcp-auth/instructions";
+import { listWidgetResources, readWidgetResource } from "@/features/mcp-widgets/resources";
+import { toolUi } from "@/features/mcp-widgets/widgets";
 
-const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const SUPPORTED_PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const SERVER_INFO = { name: "openmapseo", title: "Open Map SEO", version: "1.1.0" };
 const INSTRUCTIONS =
-  "Open Map SEO tools for Google Business Profile and local SEO. Start with get_account: it lists what this key can do now. tools/list has only the tools this key's scopes allow. If it says locked, the account has not bought credits yet: call list_credit_packs, then create_checkout, show the person the link or the QR code to pay, then call get_checkout with wait_seconds until it is paid; every tool opens then with the same key. Tools that need the run scope spend credits or change what the public sees on Google; get_credits has the balance and the price in force of each one; the costs in tool descriptions are regular prices that a launch discount may lower. Send idempotency_key on those to retry without paying twice. Tools work on the main profile unless profile_id is sent; list_profiles has the ids and set_main_profile changes the main one. A failed call returns isError with the text code: message and _meta.error { code, status, message }: branch on code. publish_review_reply, approve_review_replies_bulk and publish_google_post change what the public sees on Google. create_checkout returns a payment link for a person to open.";
+  "Open Map SEO tools for Google Business Profile and local SEO. Start with get_account: it lists what this key can do now. tools/list has only the tools this key's scopes allow. If it says locked, the account has not bought credits yet: call list_credit_packs, then create_checkout, show the person the link or the QR code to pay, then call get_checkout with wait_seconds until it is paid; every tool opens then with the same key. Tools that need the run scope spend credits or change what the public sees on Google; get_credits has the balance and the price in force of each one; the costs in tool descriptions are regular prices that a launch discount may lower. Before a call that spends credits, tell the person what it costs and wait for a yes. Send idempotency_key on those to retry without paying twice. Tools work on the main profile unless profile_id is sent; list_profiles has the ids and set_main_profile changes the main one. A failed call returns isError with the text code: message and _meta.error { code, status, message }: branch on code. publish_review_reply, approve_review_replies_bulk and publish_google_post change what the public sees on Google. create_checkout returns a payment link for a person to open.";
 
 export const MCP_PARSE_ERROR = -32700;
 export const MCP_AUTH_ERROR = -32001;
 const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
+const RESOURCE_NOT_FOUND = -32002;
 
 type McpId = string | number | null | undefined;
 type McpMessage = { jsonrpc?: string; id?: McpId; method?: string; params?: Record<string, unknown> };
@@ -25,7 +28,7 @@ function initialize(message: McpMessage) {
   const requested = String(message.params?.protocolVersion ?? "");
   return mcpResult(message.id, {
     protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
-    capabilities: { tools: { listChanged: false } },
+    capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
     serverInfo: SERVER_INFO,
     instructions: `${NEW_PERSON_STEPS} ${INSTRUCTIONS}`,
   });
@@ -53,6 +56,7 @@ function listTools(context: AccountContext, message: McpMessage) {
     inputSchema: leanSchema(inputJsonSchema(action)),
     outputSchema: outputJsonSchema(action),
     annotations: { readOnlyHint: action.method === "GET", destructiveHint: action.destructive === true, idempotentHint: action.method === "GET" || action.idempotency !== undefined },
+    ...toolUi(action.name),
   }));
   return mcpResult(message.id, { tools });
 }
@@ -78,6 +82,12 @@ async function callTool(context: AccountContext, message: McpMessage) {
   }
 }
 
+async function readResource(message: McpMessage) {
+  const uri = String(message.params?.uri ?? "");
+  const resource = await readWidgetResource(uri);
+  return resource ? mcpResult(message.id, resource) : mcpError(message.id, RESOURCE_NOT_FOUND, `Resource not found: ${uri}`);
+}
+
 async function handleMessage(context: AccountContext, message: McpMessage): Promise<unknown | null> {
   const isNotification = message.id === undefined;
   switch (message.method) {
@@ -89,6 +99,12 @@ async function handleMessage(context: AccountContext, message: McpMessage): Prom
       return listTools(context, message);
     case "tools/call":
       return callTool(context, message);
+    case "resources/list":
+      return mcpResult(message.id, { resources: listWidgetResources() });
+    case "resources/templates/list":
+      return mcpResult(message.id, { resourceTemplates: [] });
+    case "resources/read":
+      return readResource(message);
     default:
       return isNotification ? null : mcpError(message.id, METHOD_NOT_FOUND, `Method not supported: ${message.method ?? "(empty)"}`);
   }

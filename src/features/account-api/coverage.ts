@@ -120,6 +120,8 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/reviews/inbox-actions#approveSelectedAction": ["approve_review_replies_bulk"],
   "features/reviews/inbox-actions#discardSelectedAction": ["discard_review_replies_bulk"],
   "features/reviews/inbox-actions#saveAutoSyncAction": ["get_review_auto_sync", "set_review_auto_sync"],
+  "features/reviews/inbox-actions#turnOnAutoReplyAction": ["get_review_auto_reply", "set_review_auto_reply"],
+  "features/reviews/inbox-actions#turnOffAutoReplyAction": ["set_review_auto_reply"],
   "features/sentiment/actions#runOwnThemesAction": ["run_review_themes"],
   "features/sentiment/actions#runCompetitorThemesAction": ["run_competitor_review_themes"],
   "features/sentiment/actions#advanceThemesAction": ["get_review_themes"],
