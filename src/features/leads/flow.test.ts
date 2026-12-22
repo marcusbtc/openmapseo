@@ -156,6 +156,15 @@ describe("leads search billing", () => {
     assert.equal(b.saldo(), 325);
   });
 
+  it("on a server that charges nothing, a first search is not reported as repeated", async () => {
+    const b = fakeDeps(0);
+    const free: SearchDeps = { ...b.deps, custo: 0, debitar: async () => ({ ok: true, saldo: 0, charged: 0 }) };
+    const first = await replySearch("conta-1", REQUEST, free);
+    const second = await replySearch("conta-1", REQUEST, free);
+    assert.deepEqual([first.ok && first.repetido, second.ok && second.repetido], [false, true]);
+    assert.equal(b.calls.length, 1);
+  });
+
   it("without balance does not call the API", async () => {
     const b = fakeDeps(24);
     const r = await replySearch("conta-1", REQUEST, b.deps);

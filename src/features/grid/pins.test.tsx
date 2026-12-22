@@ -11,7 +11,9 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
-import { GRID_TEXTS_EN, GridScreen, readingView } from "./grid-screen";
+import { GridScreen } from "./grid-screen";
+import { GRID_TEXTS_EN } from "./grid-texts";
+import { readingView } from "./grid-view";
 import { latticePoints, readOffsets, shapeKey, spacingFromKm, squareOffsets, type PinOffset } from "./lattice";
 import { gridCost, listLevelRate, gridPoints, gridShape, gridSize, gridSizes, gridSummary, shapeCells, shapePoints, type GridLevel, type GridPoint } from "./model";
 import { activeOffsets, addRing, canAddRing, fullPlan, isFullSquare, planFrom, planRequest, planSpanKm, resetPlan, togglePin } from "./plan";

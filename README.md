@@ -26,7 +26,7 @@
 
 # Open Map SEO
 
-Open Map SEO is an open source alternative to GBP Check, BrightLocal and Local Falcon. It reads public Google Maps data, scores a business profile against its nearby competitors, tracks rankings on a map grid and drafts the work: review replies, posts and monthly client reports. Nothing is published without your approval.
+Open Map SEO is an open source alternative to GBP Check, BrightLocal and Local Falcon. It reads public Google Maps data, scores a business profile against its nearby competitors, tracks rankings on a map grid and drafts the work: review replies, posts and monthly client reports. Nothing is published without your approval, except review replies if you turn on auto reply.
 
 **Open Map SEO Cloud** at [openmapseo.com](https://openmapseo.com) is the hosted version: no server, no data provider account, and every read paid with prepaid credits. The same code is open source under the AGPL-3.0, so you can also [run it on your own server](#self-hosting) with your own keys.
 
@@ -36,7 +36,7 @@ Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Ch
 
 - **Pay for data, not seats.** No monthly seat whether you run one read or a thousand. In the cloud you buy credits; self-hosted you pay for each data call from your own Monid wallet.
 - **Every cost up front.** Each paid read shows its price before it runs and lands in a ledger you can audit.
-- **Nothing goes out without you.** Review replies, posts and profile edits stay drafts until you approve them.
+- **Nothing goes out without you.** Review replies, posts and profile edits stay drafts until you approve them. Auto reply is the one exception, and you turn it on.
 - **Built for agencies.** Team roles, a white-label brand and client reports with a private link and PDF.
 - **Agent ready.** The account's tools are available over MCP and a REST API.
 - **Your data stays yours.** Delete the whole account any time, or keep everything on your own server.
@@ -97,7 +97,7 @@ A self-hosted install needs no Stripe account and no account with us. Docker sta
 
 ### Without Docker
 
-Requires [Node.js 22.22.2 or newer](https://nodejs.org). Clone the repository as above and run these steps inside its folder.
+Requires [Node.js 22.23.4 or newer](https://nodejs.org). Clone the repository as above and run these steps inside its folder.
 
 1. Install the dependencies.
 

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 
-import { shortDate, shortDay } from "@/features/reports/monthly";
+import { shortDate, shortDay } from "@/features/reports/report-period";
 
 import { APP_TIME_ZONE, capitalizeFirst, dateFormatter, formatDate, isoInZone } from "./dates";
 

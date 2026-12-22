@@ -5,7 +5,8 @@ import { it } from "node:test";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 const SITE_LINK = /<Link[^>]*href=(?:"(?:\/|\/(?:features|pricing|docs|blog|tools|privacy|terms)(?:\/[^"]*)?)"|\{localizedPath\("\/(?:pricing|privacy|terms)", locale\)\})[^>]*>/g;
-const servedByTheSite = (file: string) => (file.startsWith("src/app/(site)/") && !file.startsWith("src/app/(site)/demo/")) || file === "src/features/site/landing.tsx";
+const LANDING = ["src/features/site/landing.tsx", "src/features/site/home-open-source.tsx"];
+const servedByTheSite = (file: string) => (file.startsWith("src/app/(site)/") && !file.startsWith("src/app/(site)/demo/")) || LANDING.includes(file);
 
 it("an app screen never prefetches a page that the public site process serves", () => {
   const links = globSync("src/**/*.tsx", { cwd: root })

@@ -8,11 +8,9 @@ import { SAMPLE_GRID_DATA, sampleGridStats } from "@/demo/grid";
 import { HEALTH_ITEMS, SAMPLE_HEALTH_SCORE, healthCount, screenTitle } from "@/demo/health";
 import { entryPrice } from "@/features/billing/fee-text";
 import { Pins } from "@/features/site/pins";
-import { DiscountNote, GridDiscountNote } from "@/features/billing/discount-note";
-import { withRegular } from "@/features/billing/discount-texts";
-import { listPrice, regularPrice, type PriceItem } from "@/features/gbp/prices";
+import { listPrice } from "@/features/gbp/prices";
+import { DemoCosts } from "@/features/site/demo-costs";
 import { OfferCards } from "@/features/site/offer-cards";
-import { gridListCost, levelRate } from "@/features/grid/model";
 import { localizedCanonical, languagesOf, pageOpenGraph } from "@/features/site/public";
 
 const REVIEWS_PER_MONTH = [
@@ -47,25 +45,11 @@ export default async function DemoPage() {
   const stats = sampleGridStats();
   const from = await entryPrice();
   const peakMonth = Math.max(...REVIEWS_PER_MONTH.map((item) => item.valor));
-  const fullGrid = gridListCost("standard", 7 * 7);
-  const discountText = (await getTranslations("discount")) as unknown as (key: string, values?: Record<string, string | number>) => string;
-  const costCell = (item: PriceItem) => withRegular(discountText, String(listPrice(item)), listPrice(item), regularPrice(item));
   const readings = [
     { id: "read", creditos: listPrice("conectar") },
     { id: "quick", creditos: listPrice("preAnaliseRapida") },
     { id: "full", creditos: listPrice("preAnaliseCompleta") },
   ] as const;
-  const costs = [
-    { id: "read", creditos: costCell("conectar") },
-    { id: "quick", creditos: costCell("preAnaliseRapida") },
-    { id: "full", creditos: costCell("preAnaliseCompleta") },
-    { id: "categories", creditos: costCell("categoriasPalavra") },
-    { id: "grid", creditos: p("costs.gridCredits", levelRate("standard")) },
-    { id: "reviews", creditos: costCell("avaliacoesPor100") },
-    { id: "draft", creditos: costCell("rascunhoIaNossa") },
-    { id: "health", creditos: costCell("saude") },
-    { id: "posts", creditos: costCell("posts") },
-  ];
   return (
     <>
       <section className="hero">
@@ -186,31 +170,7 @@ export default async function DemoPage() {
         <OfferCards highlight="" />
       </section>
 
-      <section className="card">
-        <h3 className="h3">{p("costsTitle")}</h3>
-        <DiscountNote className="p" />
-        <GridDiscountNote className="s" />
-        <div className="table-scroll">
-          <table className="t">
-            <thead>
-              <tr>
-                <th scope="col">{p("costs.function")}</th>
-                <th scope="col">{p("costs.credits")}</th>
-                <th scope="col">{p("costs.get")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {costs.map((row) => (
-                <tr key={row.id}>
-                  <td>{p(`costs.${row.id}`)}</td>
-                  <td className="m">{row.creditos}</td>
-                  <td className="s">{p(`costs.${row.id}Get`, { grid: fullGrid })}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <DemoCosts />
     </>
   );
 }

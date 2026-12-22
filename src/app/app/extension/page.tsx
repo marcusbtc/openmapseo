@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { userIsAdmin } from "@/features/admin/admin-access";
 import { extensionOpen } from "@/features/extension/access";
+import { PURCHASE_PATH } from "@/features/billing/purchase";
 import { accountHasPaid } from "@/features/paywall/store";
 import { issueForAccount } from "@/features/extension/connect";
 import { requireUser } from "@/platform/auth/session";
@@ -37,7 +38,7 @@ export default async function ExtensionPage() {
             {t("lockedTitle")}
           </h2>
           <p className="oml-p">{t("lockedLede")}</p>
-          <Link className="oml-btn" href="/pricing#pacotes">
+          <Link className="oml-btn" href={PURCHASE_PATH}>
             {t("lockedButton")}
           </Link>
         </section>
