@@ -22,7 +22,7 @@ const directory = mkdtempSync(path.join(tmpdir(), "auto-reply-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "reviews.db")}`;
 process.env.ANTHROPIC_API_KEY = "test-key";
 delete process.env.BILLING;
-execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
+execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, stdio: "ignore" });
 process.chdir(directory);
 
 export const { db } = await import("@/platform/db/db");
