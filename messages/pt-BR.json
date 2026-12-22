@@ -2408,7 +2408,7 @@
       "below": "menos de {n}",
       "noTerms": "O Google ainda não tem termos de busca para estes meses",
       "termsHint": "O Google soma os termos por mês e mostra só um teto quando poucas pessoas buscaram",
-      "source": "Fonte: Business Profile Performance API. O Google fecha cada dia com alguns dias de atraso, por isso o período termina ontem.",
+      "source": "Fonte: Business Profile Performance API. O Google informa cada dia com alguns dias de atraso, por isso o período termina no último dia informado.",
       "emptyTitle": "Ainda sem números",
       "empty": "O Google não tem visualizações nem ações para este perfil neste período. Perfis novos ou recém-verificados levam alguns dias.",
       "same": "sem variação",

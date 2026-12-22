@@ -2408,7 +2408,7 @@
       "below": "fewer than {n}",
       "noTerms": "Google has no search terms for these months yet",
       "termsHint": "Google adds up terms by month and only shows a ceiling when few people searched",
-      "source": "Source: Business Profile Performance API. Google closes each day a few days late, so the period ends yesterday.",
+      "source": "Source: Business Profile Performance API. Google reports each day a few days late, so the period ends on the last day it reported.",
       "emptyTitle": "No numbers yet",
       "empty": "Google has no views or actions for this profile in this period. New or just-verified profiles take a few days.",
       "same": "no change",
