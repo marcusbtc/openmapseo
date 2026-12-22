@@ -1,6 +1,7 @@
 import {
   resultReviews,
   resultCompetitors,
+  resultSegment,
   ENDPOINTS_PRE,
   listingFromBody,
   QUEUED,
@@ -112,29 +113,31 @@ export async function readLivePreAnalysis(
     if (!read) return { ok: false, codigo: "nao_achou" };
 
     const faq = faqDoSite(deps, read.ficha.site);
-    let rest: Pick<Readings, "posts" | "avaliacoes" | "concorrentes"> = { posts: null, avaliacoes: null, concorrentes: null };
+    let rest: Pick<Readings, "posts" | "avaliacoes" | "concorrentes" | "segment"> = { posts: null, avaliacoes: null, concorrentes: null };
 
     if (pedido.profundidade === "completa") {
       const limit = deps.agora() + TASKS_TIMEOUT_MS;
       const id = read.placeId ?? pedido.placeId;
-      const pa = reviewsRequest(id, read.coordinate, language);
+      const pa = reviewsRequest(id, read.coordinate, language, read.ficha.totalAvaliacoes);
       const pp = postsRequest(id, read.coordinate, language);
       const category = read.ficha.categoria;
       const map = async () => {
-        if (!read.coordinate || !category) return [];
+        const nobody = { competitors: [], segment: null };
+        if (!read.coordinate || !category) return nobody;
         const pm = competitorsRequest(category, read.coordinate, language);
         const rm = await deps.chamar(pm.endpoint, pm.corpo);
         const sm = taskStatus(rm.corpo);
-        if (rm.ok && sm === NO_RESULTS) return [];
+        if (rm.ok && sm === NO_RESULTS) return nobody;
         if (!rm.ok || sm !== 20000) throw new Failure("api");
-        return resultCompetitors(resultado0(rm.corpo), read);
+        const found = resultado0(rm.corpo);
+        return { competitors: resultCompetitors(found, read), segment: resultSegment(found, read) };
       };
       const signal = { parado: false };
       const stop = (e: unknown): never => {
         signal.parado = true;
         throw e;
       };
-      const [reviews, posts, competitors] = await Promise.all([
+      const [reviews, posts, around] = await Promise.all([
         postTask(deps, pa.endpoint, pa.corpo)
           .then((id) => awaitTask(deps, ENDPOINTS_PRE.reviewsGet, id, limit, signal))
           .then(resultReviews)
@@ -145,10 +148,10 @@ export async function readLivePreAnalysis(
           .catch(stop),
         map().catch(stop),
       ]);
-      rest = { posts, avaliacoes: reviews, concorrentes: competitors };
+      rest = { posts, avaliacoes: reviews, concorrentes: around.competitors, segment: around.segment };
     }
 
-    const readings: Readings = { ficha: { ...read.ficha, faqNoSite: await faq }, ...rest };
+    const readings: Readings = { ficha: { ...read.ficha, faqNoSite: await faq }, ...rest, readAt: new Date(deps.agora()).toISOString() };
     const spend = await deps.debitar(accountId, pedido, reference);
     if (!spend.ok) return { ok: false, codigo: "saldo", saldo: spend.saldo, preco: price };
     if (spend.charged === 0 && price > 0) return { ok: false, codigo: "repetida" };

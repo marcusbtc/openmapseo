@@ -157,8 +157,50 @@
 
 .cx-pre-analysis-list { margin: 0; padding: 0; list-style: none; }
 .cx-pre-analysis-item { display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 200px; min-width: 0; }
-.cx-pre-analysis-item strong { font-weight: 400; }
-.cx-pre-analysis-state { font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
+.cx-pre-analysis-item strong { font-weight: 500; }
+.cx-pre-analysis-list .cx-pre-analysis-row { align-items: flex-start; }
+
+.cx-pre-analysis [data-level] { --level: var(--color-success); }
+.cx-pre-analysis [data-level="fair"] { --level: var(--color-notice); }
+.cx-pre-analysis [data-level="weak"] { --level: var(--color-error); }
+
+.cx-pre-scale { display: flex; flex-direction: column; gap: var(--space-1-5); width: 108px; flex: none; }
+.cx-pre-scale-text { font-size: var(--text-sm); font-weight: 500; color: var(--level); }
+.cx-pre-scale-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.cx-pre-scale-bar i { height: 6px; border-radius: var(--radius-pill); background: var(--oml-line); }
+.cx-pre-scale-bar i[data-on="true"] { background: var(--level); }
+
+.cx-pre-score { display: flex; align-items: center; gap: var(--space-4); }
+.cx-pre-score-ring { position: relative; flex: none; width: 104px; height: 104px; }
+.cx-pre-score-ring svg { display: block; width: 100%; height: 100%; }
+.cx-pre-score-rail { fill: none; stroke: var(--oml-line); stroke-width: 9; }
+.cx-pre-score-fill { fill: none; stroke: var(--level); stroke-width: 9; stroke-linecap: round; }
+.cx-pre-score-number { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--oml-ink); }
+.cx-pre-score-words { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cx-pre-score-text { font-size: var(--text-lg); font-weight: 500; color: var(--oml-ink); }
+
+.cx-pre-segment { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.cx-pre-segment-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.cx-pre-segment .gr-map-frame { flex: none; }
+.cx-pre-heat { position: absolute; z-index: 1; width: 84px; height: 84px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--color-error) 34%, transparent), transparent 70%); }
+.cx-pre-place { position: absolute; z-index: 1; width: 11px; height: 11px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--color-ghost); background: var(--color-error); }
+.cx-pre-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.cx-pre-legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.cx-pre-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--color-error); }
+.cx-pre-legend i[data-own="true"] { background: var(--color-navy); }
+
+.cx-pre-top { display: flex; flex-direction: column; gap: var(--space-2-5); margin: 0; padding: 0; list-style: none; }
+.cx-pre-top li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: var(--space-1) var(--space-2); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
+.cx-pre-top-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-pre-top li[data-own="true"] .cx-pre-top-name { font-weight: 500; }
+.cx-pre-top-rail { grid-column: 2 / -1; height: 6px; border-radius: var(--radius-pill); background: var(--oml-washed); overflow: hidden; }
+.cx-pre-top-rail i { display: block; height: 100%; min-width: 3px; border-radius: var(--radius-pill); background: var(--color-chart); }
+.cx-pre-top li[data-own="true"] .cx-pre-top-rail i { background: var(--color-success); }
+
+.cx-pre-bars { position: relative; display: flex; align-items: flex-end; gap: 1px; height: 160px; border-bottom: 1px solid var(--oml-line-3); }
+.cx-pre-bars i { flex: 1 1 0; min-width: 1px; max-width: 28px; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--color-chart); }
+.cx-pre-bars i[data-own="true"] { background: var(--color-success); }
+.cx-pre-bars-average { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--color-navy); }
 
 @media (max-width: 900px) {
   .cx-pre-analysis, .cx-pre-analysis[data-result] { grid-template-columns: minmax(0, 1fr); }

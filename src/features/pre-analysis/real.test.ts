@@ -9,6 +9,8 @@ import {
   hoursOf,
   listingRequest,
   resultPosts,
+  resultSegment,
+  reviewsDepth,
   hasFaq,
   searchLanguageOf,
 } from "./dataforseo";
@@ -364,4 +366,46 @@ test("a CID reads the listing by cid and the full reading follows the place id i
   assert.equal((bodies.find((b) => b.endpoint === ENDPOINTS_PRE.reviewsPost)?.body as { place_id: string }).place_id, PLACE);
   assert.equal((bodies.find((b) => b.endpoint === ENDPOINTS_PRE.updatesPost)?.body as { keyword: string }).keyword, `place_id:${PLACE}`);
   assert.equal(listingFromBody(INFO, byCid.pedido.placeId), null);
+});
+
+test("the full one keeps every other business on the map with its votes and position", async () => {
+  const m = build();
+  const r = await readLivePreAnalysis({ accountId: "c1", pedido: request("completa"), chave: KEY, language: "en" }, m.deps);
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.readings.readAt, new Date(m.deps.agora()).toISOString());
+  assert.deepEqual(r.readings.segment, {
+    own: { latitude: -25.4284, longitude: -49.2733 },
+    places: [
+      { name: "Pão Quente", rating: 4.8, reviewCount: 0, coordinate: null },
+      { name: "Café Central", rating: null, reviewCount: 0, coordinate: null },
+    ],
+  });
+});
+
+test("the segment reads up to 100 businesses, beyond the 5 competitors shown", () => {
+  const items = Array.from({ length: 120 }, (_, index) => ({
+    type: "maps_search",
+    title: `Loja ${index + 1}`,
+    place_id: `loja-${index + 1}`,
+    rating: { value: 4.5, votes_count: index },
+    latitude: -25.4,
+    longitude: -49.2,
+  }));
+  const own = { placeId: "loja-1", cid: null, coordinate: null };
+  const segment = resultSegment({ items }, own);
+  assert.equal(segment.places.length, 100);
+  assert.deepEqual(segment.places[0], { name: "Loja 2", rating: 4.5, reviewCount: 1, coordinate: { latitude: -25.4, longitude: -49.2 } });
+  assert.equal(resultCompetitors({ items }, own).length, 5);
+});
+
+test("the reviews read follow the size of the profile, from 10 to 50", () => {
+  assert.deepEqual([0, 8, 11, 41, 50, 900].map(reviewsDepth), [10, 10, 20, 50, 50, 50]);
+});
+
+test("cover and logo are only judged when the source sends the field", () => {
+  const listing = (extra: object) => listingFromBody(envelope(20000, [{ items: [{ ...ITEM_INFO, ...extra }] }]), PLACE as never)?.ficha;
+  assert.equal(listing({})?.hasCover, undefined);
+  assert.equal(listing({ main_image: null })?.hasCover, false);
+  assert.equal(listing({ main_image: "https://example.com/a.jpg", logo: "https://example.com/b.jpg" })?.hasLogo, true);
 });

@@ -97,7 +97,7 @@ const PLACE_ERRORS = {
 
 const runPreAnalysis = defineAction({
   name: "run_pre_analysis",
-  description: `Read any business and return a pre-sale checklist of what its profile is missing. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs ${priceOf("preAnaliseRapida")} and reads the listing; full costs ${priceOf("preAnaliseCompleta")} and adds posts, reviews and competitors. ${PRICE_NOTE} Set include_pdf to get the PDF as base64.`,
+  description: `Read any business and return a pre-sale score with each profile item rated weak, fair or good. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs ${priceOf("preAnaliseRapida")} and reads the listing; full costs ${priceOf("preAnaliseCompleta")} and adds posts, reviews and a comparison with the businesses around it. ${PRICE_NOTE} Set include_pdf to get the PDF as base64.`,
   scope: "run",
   method: "POST",
   path: "/pre-analyses",
@@ -118,7 +118,8 @@ const runPreAnalysis = defineAction({
     address: z.string(),
     rating: z.string().describe("Rating and review count as text."),
     claimed: z.string().describe("Whether the profile is claimed, as text."),
-    checklist: z.array(z.object({ label: z.string(), ready: z.boolean(), detail: z.string() })),
+    score: z.number().describe("0 to 100: the average of every item, weak 0, fair 50, good 100."),
+    checklist: z.array(z.object({ label: z.string(), ready: z.boolean().describe("true when level is good."), level: z.enum(["weak", "fair", "good"]), detail: z.string() })),
     posts: z.string().nullable().describe("One-line summary. null for depth quick."),
     reviews: z.string().nullable().describe("One-line summary. null for depth quick."),
     competitors: z.string().nullable().describe("One-line summary. null for depth quick."),
@@ -143,7 +144,8 @@ const runPreAnalysis = defineAction({
       address: view.endereco,
       rating: view.nota,
       claimed: view.reivindicado,
-      checklist: view.checklist.map((item) => ({ label: item.rotulo, ready: item.estado === "pronto", detail: item.detalhe })),
+      score: view.score.value,
+      checklist: view.checklist.map((item) => ({ label: item.rotulo, ready: item.estado === "pronto", level: item.level, detail: item.detalhe })),
       posts: view.postsSummary,
       reviews: view.reviewsSummary,
       competitors: view.competitorsSummary,

@@ -11,6 +11,7 @@ import { businessSearchPrice } from "@/features/pre-analysis/business-search";
 import { PreAnalysisPanel } from "@/features/pre-analysis/panel";
 import { depthPrices } from "@/features/pre-analysis/price";
 import { primaryPlaceId } from "@/features/pre-analysis/store";
+import "@/features/grid/grid.css";
 import "@/features/pre-analysis/pre-analysis.css";
 import { clientGuard } from "@/features/team/guard";
 import { context } from "@/platform/app-context";

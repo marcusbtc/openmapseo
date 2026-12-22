@@ -1,0 +1,82 @@
+import { BusinessPin } from "@/features/grid/business-pin";
+import type { SegmentVista } from "@/features/pre-analysis/segment-view";
+
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+
+function SegmentMap({ map, t }: { map: NonNullable<SegmentVista["map"]>; t: Translate }) {
+  const { mosaic, places } = map;
+  return (
+    <div className="gr-map-frame">
+      <div className="gr-map" role="group" aria-label={t("report.segment.mapLabel")} style={{ aspectRatio: `${mosaic.width} / ${mosaic.height}` }}>
+        <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.linhas}, 1fr)` }}>
+          {mosaic.tiles.map((tile) => (
+            <img key={`${tile.x}-${tile.y}`} alt="" src={tile.url} width={256} height={256} />
+          ))}
+        </div>
+        {places.map((place, index) => {
+          const at = { left: `${place.left}%`, top: `${place.topo}%` };
+          return place.own ? (
+            <span key={index} className="gr-plan-pin" role="img" aria-label={`${t("report.segment.own")}: ${place.name}`} title={place.name} style={at}>
+              <BusinessPin />
+            </span>
+          ) : (
+            <span key={index}>
+              <span className="cx-pre-heat" aria-hidden="true" style={at} />
+              <span className="cx-pre-place" role="img" aria-label={place.name} title={place.name} style={at} />
+            </span>
+          );
+        })}
+      </div>
+      <ul className="cx-pre-legend oml-s">
+        <li>
+          <i data-own="true" aria-hidden="true" />
+          {t("report.segment.own")}
+        </li>
+        <li>
+          <i aria-hidden="true" />
+          {t("report.segment.others")}
+        </li>
+        <li>
+          {t("report.segment.mapCredit")} <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+export function SegmentBlock({ segment, t }: { segment: SegmentVista; t: Translate }) {
+  return (
+    <div className="cx-pre-segment">
+      <div className="cx-pre-segment-head">
+        <h3 className="oml-h3">{t("report.segment.title")}</h3>
+        <p className="oml-s">{segment.summary}</p>
+      </div>
+      {segment.map ? <SegmentMap map={segment.map} t={t} /> : null}
+      <h4 className="oml-h3">{t("report.segment.topTitle")}</h4>
+      <ol className="cx-pre-top">
+        {segment.top.map((place) => (
+          <li key={place.position} data-own={place.own ? "true" : undefined}>
+            <span className="oml-s">{place.position}</span>
+            <span className="cx-pre-top-name" title={place.name}>{place.name}</span>
+            <span className="oml-s">{place.reviews}</span>
+            <span className="cx-pre-top-rail" aria-hidden="true">
+              <i style={{ width: `${place.share}%` }} />
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="cx-pre-segment-head">
+        <h4 className="oml-h3">{t("report.segment.barsTitle")}</h4>
+        <p className="oml-s">
+          {segment.barsLabel}. {segment.average}.
+        </p>
+      </div>
+      <div className="cx-pre-bars" role="img" aria-label={`${segment.barsLabel}. ${segment.average}.`}>
+        {segment.bars.map((place) => (
+          <i key={place.position} data-own={place.own ? "true" : undefined} style={{ height: `${place.share}%` }} title={`${place.name}: ${place.reviews}`} />
+        ))}
+        <span className="cx-pre-bars-average" style={{ bottom: `${segment.averageShare}%` }} />
+      </div>
+    </div>
+  );
+}
