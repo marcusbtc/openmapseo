@@ -10,8 +10,8 @@ export type ScheduleTexts = {
   desligado: string;
   semanal: string;
   mensal: string;
-  weeklyCost: string;
-  monthlyCost: string;
+  weeklyCost: string | null;
+  monthlyCost: string | null;
   situacao: string;
   saving: string;
   salvo: string;

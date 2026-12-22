@@ -51,12 +51,12 @@ export function ReadNow({ t, destaque }: { t: ReadTexts; destaque: boolean }) {
       }
       key.current = null;
       if (r.ok) {
-        setNotice({ tom: "ok", texto: fill(r.repetida ? t.repetido : t.feito, { nota: r.nota }) });
+        setNotice({ tom: "ok", texto: fill(r.repetida ? t.repetido : t.feito, { rating: r.nota }) });
         return;
       }
       switch (r.codigo) {
         case "saldo":
-          setNotice({ tom: "erro", texto: fill(t.erroSaldo, { saldo: r.saldo }), saldo: true });
+          setNotice({ tom: "erro", texto: fill(t.erroSaldo, { balance: r.saldo }), saldo: true });
           break;
         case "sem_acesso":
           setNotice({ tom: "erro", texto: t.erroSemAcesso });

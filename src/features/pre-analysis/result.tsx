@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import type { Vista } from "@/features/pre-analysis/view";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -54,10 +55,12 @@ export function PreAnalysisResult({
       {vista.sampleNotice ? (
         <p className="oml-s">{vista.sampleNotice}</p>
       ) : (
-        <p className="oml-s cx-pre-analysis-receipt">
-          {t("charged", { n: vista.cobranca })}
-          {vista.priceNotice ? <span className="oml-warn cx-pre-analysis-notice">{vista.priceNotice}</span> : null}
-        </p>
+        <WhenBilling>
+          <p className="oml-s cx-pre-analysis-receipt">
+            {t("charged", { n: vista.cobranca })}
+            {vista.priceNotice ? <span className="oml-warn cx-pre-analysis-notice">{vista.priceNotice}</span> : null}
+          </p>
+        </WhenBilling>
       )}
 
       {summaries.length ? (

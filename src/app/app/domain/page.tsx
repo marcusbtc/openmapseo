@@ -42,7 +42,7 @@ function analyzeTexts(t: T, balance: number, alreadyAnalyzed: boolean): AnalyzeT
     feito: t("done"),
     doneWithoutBacklinks: t("doneNoBacklinks"),
     repetido: t("repeated"),
-    erroSaldo: t("errorBalance", { balance: "{saldo}", cost: "{custo}" }),
+    erroSaldo: t("errorBalance", { balance: "{balance}", cost: "{cost}" }),
     erroSemAcesso: t("errorNoAccess"),
     noSubscriptionError: t("errorNoSubscription"),
     domainError: t("errorDomain"),
