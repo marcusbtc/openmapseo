@@ -8,7 +8,7 @@ import { connectionSnippets } from "@/features/account-api/snippets";
 import { LOCALES } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
-import { AGENT_ASKS, AGENTS, AGENTS_IN_HERO, agentSetup, cursorInstallLink, mcpAddress } from "./agents";
+import { AGENT_ASKS, AGENTS, AGENTS_IN_HERO, agentSetup, cursorInstallLink, installFileAddress, mcpAddress } from "./agents";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -57,7 +57,10 @@ describe("the agents the site names", () => {
         assert.ok(steps.length >= 2, agent.id);
         for (const step of steps) assert.doesNotMatch(t(`steps.${step}`), /^site\./, `${locale} ${step}`);
       }
-      assert.ok(t("prompt", { url: ADDRESS }).includes(ADDRESS), locale);
+      const file = installFileAddress(URL_BASE);
+      const prompt = t("prompt", { file, url: ADDRESS });
+      assert.equal(file, `${URL_BASE}/openmapseo.md`);
+      assert.ok(prompt.includes(file) && prompt.includes(ADDRESS), locale);
     }
   });
 
