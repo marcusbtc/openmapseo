@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 
 import { BusinessPin } from "@/features/grid/business-pin";
-import { densePlan, dragMeters, inView, isCenterPin, pinKey, type PlanPreview, type PlanTexts } from "@/features/grid/plan";
+import { densePlan, inView, isCenterPin, pinKey, type PlanPreview, type PlanTexts } from "@/features/grid/plan";
+import { useCenterDrag, usePinFocus, type CenterDrag } from "@/features/grid/plan-map-gestures";
 
 export type { PlanTexts } from "@/features/grid/plan";
 
@@ -20,8 +21,6 @@ export type PlanTools = {
 
 const TAP = 44;
 
-const MOVES: Record<string, readonly [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
-
 function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 }
@@ -36,9 +35,27 @@ export function pinLabel(texts: PlanTexts, row: number, column: number, on: bool
   return fill(texts.pinLabel, { where: parts.join(", "), state: on ? texts.pinOn : texts.pinOff });
 }
 
-const DRAG_MIN_PX = 4;
-
-type Drag = { pointer: number; startX: number; startY: number; x: number; y: number };
+function CenterPin({ center, place, label, disabled }: { center: CenterDrag; place: { left: string; top: string }; label: string; disabled: boolean }) {
+  const { drag } = center;
+  return (
+    <button
+      type="button"
+      className="gr-plan-center"
+      data-grid="center-pin"
+      data-dragging={drag ? "true" : undefined}
+      aria-label={label}
+      disabled={disabled}
+      style={{ ...place, ...(drag ? { transform: `translate(calc(-50% + ${drag.x}px), calc(-50% + ${drag.y}px))` } : {}) }}
+      onPointerDown={center.start}
+      onPointerMove={center.move}
+      onPointerUp={center.end}
+      onPointerCancel={center.cancel}
+      onKeyDown={center.nudge}
+    >
+      <span className="gr-plan-dot" data-on="true" data-center="true" aria-hidden="true" />
+    </button>
+  );
+}
 
 export function PlanMap({
   plan,
@@ -74,61 +91,12 @@ export function PlanMap({
   const hint = useId();
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const map = useRef<HTMLDivElement>(null);
-  const [focused, setFocused] = useState<string | null>(null);
-  const [drag, setDrag] = useState<Drag | null>(null);
+  const pins = usePinFocus(plan, buttons);
+  const center = useCenterDrag(plan, map, disabled, onCenterMove);
   const approximate = source === "address" ? texts.planFromAddress : source === "city" ? fill(texts.planFromCity, { city: city ?? "" }) : null;
   const where = address?.trim() || city?.trim() || null;
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
-  const reach = (plan.size - 1) / 2;
-  const editable = plan.pins.filter((pin) => !isCenterPin(pin.row, pin.column));
-  const roving = focused && editable.some((pin) => pinKey(pin.row, pin.column) === focused) ? focused : pinKey(editable[0]!.row, editable[0]!.column);
   const on = plan.pins.filter((pin) => active.has(pinKey(pin.row, pin.column))).length;
-
-  function move(event: KeyboardEvent<HTMLButtonElement>, row: number, column: number) {
-    const step = MOVES[event.key];
-    if (!step) return;
-    event.preventDefault();
-    let nextRow = row + step[0];
-    let nextColumn = column + step[1];
-    if (isCenterPin(nextRow, nextColumn)) {
-      nextRow += step[0];
-      nextColumn += step[1];
-    }
-    if (Math.abs(nextRow) > reach || Math.abs(nextColumn) > reach) return;
-    const key = pinKey(nextRow, nextColumn);
-    setFocused(key);
-    buttons.current.get(key)?.focus();
-  }
-
-  function startDrag(event: PointerEvent<HTMLButtonElement>) {
-    if (disabled || !onCenterMove) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setDrag({ pointer: event.pointerId, startX: event.clientX, startY: event.clientY, x: 0, y: 0 });
-  }
-
-  function moveDrag(event: PointerEvent<HTMLButtonElement>) {
-    if (!drag || drag.pointer !== event.pointerId) return;
-    setDrag({ ...drag, x: event.clientX - drag.startX, y: event.clientY - drag.startY });
-  }
-
-  function endDrag(event: PointerEvent<HTMLButtonElement>) {
-    if (!drag || drag.pointer !== event.pointerId) return;
-    const x = event.clientX - drag.startX;
-    const y = event.clientY - drag.startY;
-    setDrag(null);
-    const box = map.current?.getBoundingClientRect();
-    if (!box || !onCenterMove || Math.hypot(x, y) < DRAG_MIN_PX) return;
-    const { north, east } = dragMeters(plan, x, y, box.width, box.height);
-    onCenterMove(north, east);
-  }
-
-  function nudgeCenter(event: KeyboardEvent<HTMLButtonElement>) {
-    const step = MOVES[event.key];
-    if (!step || !onCenterMove) return;
-    event.preventDefault();
-    const half = plan.spacing / 2;
-    onCenterMove(-step[0] * half, step[1] * half);
-  }
 
   const showBusiness = inView(plan.business);
 
@@ -164,25 +132,7 @@ export function PlanMap({
             const place = { left: `${pin.left}%`, top: `${pin.topo}%` };
             if (isCenterPin(pin.row, pin.column)) {
               if (!onCenterMove) return <span key={key} className="gr-plan-dot" data-on="true" data-center="true" aria-hidden="true" style={place} />;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className="gr-plan-center"
-                  data-grid="center-pin"
-                  data-dragging={drag ? "true" : undefined}
-                  aria-label={texts.centerPinLabel}
-                  disabled={disabled}
-                  style={{ ...place, ...(drag ? { transform: `translate(calc(-50% + ${drag.x}px), calc(-50% + ${drag.y}px))` } : {}) }}
-                  onPointerDown={startDrag}
-                  onPointerMove={moveDrag}
-                  onPointerUp={endDrag}
-                  onPointerCancel={() => setDrag(null)}
-                  onKeyDown={nudgeCenter}
-                >
-                  <span className="gr-plan-dot" data-on="true" data-center="true" aria-hidden="true" />
-                </button>
-              );
+              return <CenterPin key={key} center={center} place={place} label={texts.centerPinLabel} disabled={disabled} />;
             }
             return (
               <button
@@ -197,11 +147,11 @@ export function PlanMap({
                 data-on={isOn ? "true" : "false"}
                 aria-pressed={isOn}
                 aria-label={pinLabel(texts, pin.row, pin.column, isOn)}
-                tabIndex={key === roving ? 0 : -1}
+                tabIndex={key === pins.roving ? 0 : -1}
                 disabled={disabled || !tools}
                 style={place}
-                onFocus={() => setFocused(key)}
-                onKeyDown={(event) => move(event, pin.row, pin.column)}
+                onFocus={() => pins.setFocused(key)}
+                onKeyDown={(event) => pins.move(event, pin.row, pin.column)}
                 onClick={() => tools?.onToggle(pin.row, pin.column)}
               >
                 <span className="gr-plan-dot" data-on={isOn ? "true" : "false"} aria-hidden="true" />

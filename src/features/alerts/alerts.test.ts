@@ -8,18 +8,20 @@ import {
   emailSubject,
   compareSnapshots as compareSnapshotsIn,
   htmlEmail,
-  readEmails,
-  readPreferences,
   listingChanges,
-  DEFAULT_PREFERENCES,
-  formPreferences,
   nextSnapshot,
   rankDropAlerts as quedasDePosicaoEm,
-  enabledKind,
   type Listing,
   type Snapshot,
   type StoredSnapshot,
 } from "./rules";
+import {
+  readEmails,
+  readPreferences,
+  DEFAULT_PREFERENCES,
+  formPreferences,
+  enabledKind,
+} from "./preferences";
 
 const pt = translator("pt-BR", "alertas");
 const compareSnapshots = (...a: Parameters<typeof compareSnapshotsIn>) => compareSnapshotsIn(a[0], a[1], a[2], a[3], a[4], a[5], pt);

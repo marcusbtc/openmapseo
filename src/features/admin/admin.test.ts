@@ -68,7 +68,9 @@ describe("admin gate", () => {
   });
 
   it("home does not show the old team and the normal menu stays short", () => {
-    const home = readFileSync(new URL("../../app/app/page.tsx", import.meta.url), "utf8");
+    const home = ["app/app/page.tsx", "features/home/get-started.tsx", "features/home/health-card.tsx", "features/home/profile-card.tsx", "features/home/waits.tsx"]
+      .map((path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"))
+      .join("\n");
     const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
     assert.doesNotMatch(home, /Mascote|equipe está chegando|GBP Audit|GBP Calendar|OpenRouter|Buffer|Departments|Agency/);
     assert.match(home, /app\.home/);

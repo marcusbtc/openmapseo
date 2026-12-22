@@ -2,7 +2,7 @@ import { ACCOUNT_SCOPES } from "@/features/account-api/scopes";
 import { AUTH_BASE_PATH } from "@/platform/auth/better-auth";
 
 import { OFFLINE_SCOPE } from "./oauth-scopes";
-import { AUTHORIZATION_SERVER_PATH, AUTHORIZE_PATH, MCP_PATH, PROTECTED_RESOURCE_PATH, REGISTER_PATH, REVOKE_PATH, TOKEN_PATH } from "./paths";
+import { AUTHORIZE_PATH, MCP_PATH, PROTECTED_RESOURCE_PATH, REGISTER_PATH, REVOKE_PATH, TOKEN_PATH } from "./paths";
 
 const ADVERTISED_SCOPES = [...ACCOUNT_SCOPES, OFFLINE_SCOPE];
 
@@ -20,10 +20,6 @@ export function agentIssuer(base: string): string {
 
 export function resourceMetadataUrl(base: string): string {
   return `${trimBase(base)}${PROTECTED_RESOURCE_PATH}${MCP_PATH}`;
-}
-
-export function authorizationServerMetadataUrl(base: string): string {
-  return `${trimBase(base)}${AUTHORIZATION_SERVER_PATH}${AUTH_BASE_PATH}`;
 }
 
 export function protectedResourceMetadata(base: string, resource: string) {

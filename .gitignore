@@ -8,9 +8,6 @@ src/generated/
 prisma/schema.prisma
 *.tsbuildinfo
 next-env.d.ts
-servicos/*/node_modules
-servicos/*/.local
-servicos/*/.env
 .DS_Store
 public/uploads/
 .next-*

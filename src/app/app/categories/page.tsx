@@ -24,7 +24,7 @@ function modeLink(sp: Record<string, string | string[] | undefined>, mode: "keyw
 export default async function Categories({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const lockout = await clientGuard();
   if (lockout) return lockout;
-  const [sp, t, tc] = await Promise.all([searchParams, getTranslations("app.alvo"), getTranslations("app.categoriasTela")]);
+  const [sp, tc] = await Promise.all([searchParams, getTranslations("app.categoriasTela")]);
   const target = readTarget(sp);
   const profile = target ? target.mode === "profile" || (target.mode !== "keyword" && Boolean(target.cid || target.placeId)) : sp.mode === "profile";
   return (

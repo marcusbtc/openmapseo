@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { checkCitation, htmlText, type Citation, type NapBase } from "@/features/citations/check";
 import { allDirectories } from "@/features/citations/directories";
 import { businessCountry } from "@/features/citations/nap";
-import { liveDeps as protectionDeps } from "@/features/profile-protection/service";
+import { liveDeps as protectionDeps } from "@/features/profile-protection/deps";
 import { guardedFetcher } from "@/features/site-crawl/fetcher";
 import type { Fetcher } from "@/features/site-crawl/crawl";
 import { db } from "@/platform/db/db";

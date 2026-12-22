@@ -3,8 +3,6 @@ import type { CSSProperties } from "react";
 import type { RankBand } from "@/features/grid/model";
 import type { GridCell } from "@/features/home/model";
 
-export type LineSeries = { nome: string; cor: string; pontos: number[] };
-
 export function Ring({ valor }: { valor: number | null }) {
   const r = 60;
   const c = 2 * Math.PI * r;
