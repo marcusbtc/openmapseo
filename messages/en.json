@@ -2714,6 +2714,7 @@
       "errPickClients": "Pick at least one client for this role",
       "mailSubject": "Invitation to join {agency}",
       "mailBody": "{inviter} invited you to join {agency} on Open Map SEO as {role}. Open the link and continue with the Google account of this email (valid for 7 days):",
+      "mailButton": "Accept the invitation",
       "mailFoot": "If you weren't expecting this invitation, ignore this email",
       "role": {
         "dono": "Owner",
@@ -5285,7 +5286,7 @@
       "balance": "Balance now: {balance} credits",
       "date": "Date: {date}",
       "reference": "Reference: {reference}",
-      "link": "Open the app:"
+      "link": "Open the app"
     }
   },
   "paywall": {

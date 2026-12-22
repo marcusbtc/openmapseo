@@ -137,9 +137,13 @@ export async function saveGeneralConfig(changes: Partial<GeneralConfig>) {
   await writeRaw(GENERAL_KEY, JSON.stringify({ ...(await generalConfig()), ...changes }));
 }
 
+export async function configuredUrl(): Promise<string> {
+  return ((await generalConfig()).appUrl || process.env.APP_URL || "").replace(/\/+$/, "");
+}
+
 export async function publicUrl(request?: Request): Promise<string> {
-  const configured = (await generalConfig()).appUrl || process.env.APP_URL || "";
-  if (configured) return configured.replace(/\/+$/, "");
+  const configured = await configuredUrl();
+  if (configured) return configured;
   const headers = request?.headers ?? (await import("next/headers").then((m) => m.headers()).catch(() => null));
   const host = headers?.get("x-forwarded-host") ?? headers?.get("host");
   if (!headers || !host) return "http://localhost:3000";

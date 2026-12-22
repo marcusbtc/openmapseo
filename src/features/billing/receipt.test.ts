@@ -24,12 +24,11 @@ describe("purchase receipt", () => {
         "Hi Ana.",
         "Your payment went through and the credits are in your account.",
         "Credits added: 1,250\nAmount paid: $21.60\nBalance now: 1,600 credits\nDate: December 16, 2026 at 3:04 PM UTC\nReference: cs_test_123",
-        "Open the app:",
-        "https://app.example.com/app",
+        "Open the app: https://app.example.com/app",
       ].join("\n\n"),
     );
-    assert.match(mail.html, /<p>Credits added: 1,250<br>Amount paid: \$21\.60<br>/);
-    assert.match(mail.html, /<a href="https:\/\/app\.example\.com\/app">/);
+    assert.match(mail.html, /<p[^>]*>Credits added: 1,250<br>Amount paid: \$21\.60<br>/);
+    assert.match(mail.html, /<a href="https:\/\/app\.example\.com\/app"[^>]*>Open the app<\/a>/);
   });
 
   it("follows the language of the purchase", () => {
