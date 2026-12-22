@@ -8,6 +8,7 @@ import { uploadGooglePostPhoto, prepareGooglePost, publishGooglePost } from "@/f
 import type { PostView } from "@/features/engines/analyses";
 import { TEXT_MAX, CTA_KINDS, type GooglePost, type Draft, type CtaKind } from "@/platform/google-business/local-posts";
 
+import { EMPTY, fieldsOf, withFields, type Fields, type Phase } from "./google-post-fields";
 import { PostCard, type CardTexts } from "./post-card";
 import { PHOTO_ORIGINAL_MAX, PHOTO_TYPES, shrinkPhoto } from "./photo-shrink";
 import { PostImage } from "./post-image";
@@ -18,13 +19,6 @@ export type EditorTexts = Record<string, string> & {
   errors: Record<string, string>;
 };
 
-type Fields = { texto: string; cta: CtaKind | "none"; ctaUrl: string; imagem: string };
-type Phase =
-  | { tipo: "lista"; aviso?: { ok: boolean; texto: string } }
-  | { tipo: "editando"; alvo: string; campos: Fields; erro?: string }
-  | { tipo: "previa"; alvo: string; campos: Fields; rascunho: Draft; assinatura: string; erro?: string };
-
-const EMPTY: Fields = { texto: "", cta: "none", ctaUrl: "", imagem: "" };
 const hostDe = (u: string) => {
   try {
     return new URL(u).host;
@@ -32,7 +26,6 @@ const hostDe = (u: string) => {
     return u;
   }
 };
-const fieldsOf = (p: GooglePost): Fields => ({ texto: p.texto, cta: p.cta ?? "none", ctaUrl: p.ctaUrl ?? "", imagem: p.imagem ?? "" });
 
 export function EditorGoogle({ local, postagens, texts, cartao, idioma }: { local: string; postagens: GooglePost[]; texts: EditorTexts; cartao: CardTexts; idioma: string }) {
   const router = useRouter();
@@ -73,7 +66,7 @@ export function EditorGoogle({ local, postagens, texts, cartao, idioma }: { loca
 
   if (phase.tipo === "editando") {
     const c = phase.campos;
-    const changes = (p: Partial<Fields>) => setPhase({ ...phase, campos: { ...c, ...p }, erro: undefined });
+    const changes = (p: Partial<Fields>) => setPhase((current) => withFields(current, p));
     windowTitle = "postagem-editar-titulo";
     window = (
       <form
@@ -264,6 +257,14 @@ function ImageField({ valor, changes, texts, busy }: { valor: string; changes: (
   const [state, setState] = useState<{ tipo: "parado" } | { tipo: "enviando" } | { tipo: "erro"; codigo: string }>({ tipo: "parado" });
   const [about, setAbout] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+      busy(false);
+    };
+  }, [busy]);
   useEffect(() => {
     const t = setTimeout(() => setVista(valor.trim()), 400);
     return () => clearTimeout(t);
@@ -298,12 +299,13 @@ function ImageField({ valor, changes, texts, busy }: { valor: string; changes: (
       const form = new FormData();
       form.set("foto", new File([await shrinkPhoto(f)], "foto.jpg", { type: "image/jpeg" }));
       const r = await uploadGooglePostPhoto(form);
+      if (!open.current) return;
       if (!r.ok) return error(r.erro);
       changes(r.url);
       setState({ tipo: "parado" });
       busy(false);
     } catch (e) {
-      error(e instanceof Error && e.message.startsWith("foto_") ? e.message : "foto_falhou");
+      if (open.current) error(e instanceof Error && e.message.startsWith("foto_") ? e.message : "foto_falhou");
     }
   };
 
