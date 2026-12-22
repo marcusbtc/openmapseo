@@ -26,7 +26,7 @@ export function receiptEmail(input: ReceiptInput): EmailContent {
   return composeEmail(t("subject", { credits }), [
     ...(input.name ? [t("hello", { name: input.name })] : []),
     t("body"),
-    [t("credits", { credits }), t("paid", { amount }), t("balance", { balance: count.format(input.balance) }), t("date", { date }), t("reference", { reference: input.reference })].join("\n"),
-    ...(input.link ? [t("link"), { link: input.link }] : []),
+    { lines: [t("credits", { credits }), t("paid", { amount }), t("balance", { balance: count.format(input.balance) }), t("date", { date }), t("reference", { reference: input.reference })] },
+    ...(input.link ? [{ link: input.link, label: t("link") }] : []),
   ]);
 }

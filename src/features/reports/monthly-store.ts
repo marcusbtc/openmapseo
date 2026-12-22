@@ -233,7 +233,7 @@ export async function sendReport(rel: SavedReport, emails: string[]): Promise<Se
   const links = reportLinks(await publicUrl(), rel.token);
   const { subject, html } = buildEmail(data, brand, links, reportTranslator(language), language);
 
-  const deliveries = await Promise.allSettled(emails.map((para) => sendEmail(para, subject, html, { requireProvider: true, signature: emailSignature(brand) })));
+  const deliveries = await Promise.allSettled(emails.map((para) => sendEmail(para, subject, html, { requireProvider: true, signature: emailSignature(brand), layout: "client" })));
   const sent = emails.filter((_, i) => deliveries[i].status === "fulfilled");
   if (sent.length > 0) {
     await db.clientReport.update({ where: { id: rel.id }, data: { sentAt: new Date(), sentTo: sent.join(", "), sendError: null } });

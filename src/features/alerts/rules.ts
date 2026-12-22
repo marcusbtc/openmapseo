@@ -1,3 +1,4 @@
+import { emailButton } from "@/platform/email-content";
 import { englishTranslator, type Translate } from "@/platform/i18n/translator";
 
 import type { Preferences } from "./preferences";
@@ -294,9 +295,9 @@ export function htmlEmail(alerts: Alert[], link: string | null, t: Translate = i
     .slice(0, 30)
     .map((a) => {
       const extra = extraRow(a, t);
-      return `<li style="margin:0 0 14px"><strong>${SYMBOL[a.severity]} ${esc(a.title)}</strong>${extra ? `<br><span style="color:#555;white-space:pre-line">${esc(extra)}</span>` : ""}</li>`;
+      return `<li style="margin:0 0 14px"><strong>${SYMBOL[a.severity]} ${esc(a.title)}</strong>${extra ? `<br><span style="color:#33495E;white-space:pre-line">${esc(extra)}</span>` : ""}</li>`;
     })
     .join("");
-  const button = link ? `<p><a href="${esc(link)}" style="color:#1a56db">${esc(t("openApp"))}</a></p>` : "";
+  const button = link ? emailButton(link, t("openApp")) : "";
   return `<p>${esc(t("emailIntro"))}</p><ul style="padding-left:18px">${items}</ul>${button}`;
 }
