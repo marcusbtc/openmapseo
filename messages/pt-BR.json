@@ -1625,8 +1625,8 @@
       "addCredits": "Adicionar créditos",
       "previewTitle": "O que a pré-análise entrega",
       "previewBody": "Gere um diagnóstico claro e compartilhável antes da reunião ou de iniciar a otimização.",
-      "previewItem1": "Scorecard completo do perfil lado a lado",
-      "previewItem2": "Correções priorizadas por impacto local",
+      "previewItem1": "Cada campo do perfil marcado como pronto ou ainda aberto",
+      "previewItem2": "Na completa, também o post mais recente, as avaliações e as lojas próximas",
       "previewItem3": "PDF white-label pronto para baixar ou enviar"
     },
     "leads": {
@@ -3690,8 +3690,8 @@
       "remove": "Remover",
       "removeConfirm": "Remover de vez",
       "removing": "Removendo…",
-      "sampleNote": "Lista de exemplo. Entre com a conta do seu negócio para guardar a sua.",
-      "sampleSave": "No exemplo nada é salvo",
+      "sampleNote": "Este usuário não tem conta de negócio, então o que você adicionar aqui não é salvo.",
+      "sampleSave": "Não foi salvo: este usuário não tem conta de negócio",
       "unreadable": "Não deu para ler a lista salva. Nada será sobrescrito até isso ser resolvido.",
       "erros": {
         "nome_vazio": "Dê um nome",
@@ -3732,7 +3732,7 @@
         "sendHint": "Adiciona os serviços que ainda não estão no perfil",
         "noResults": "Nenhum serviço com essa busca"
       },
-      "googleSample": "No exemplo, ler e enviar para o Google ficam desligados",
+      "googleSample": "Ler e enviar para o Google exige uma conta de negócio",
       "googleConnected": "Ler do Google traz os serviços do perfil para esta lista. Enviar acrescenta no Google os que só estão aqui, com prévia e confirmação.",
       "googleConnect": "Para ler e enviar os serviços, conecte o perfil do Google em",
       "googleDropped": "A conexão com o Google parou de funcionar. Conecte de novo em",
@@ -3761,7 +3761,8 @@
         "confirmar": "Algo mudou depois da prévia. Tente de novo.",
         "dono": "Só o dono da conta muda o Google",
         "sessao": "Entre de novo"
-      }
+      },
+      "yourBusiness": "o seu negócio"
     },
     "categoriasTela": {
       "title": "Categorias",
@@ -3932,7 +3933,8 @@
       "limits": "Limites e idioma",
       "webhooksLink": "Webhooks e chat",
       "filterAll": "Todos",
-      "filterUnread": "Não lidos"
+      "filterUnread": "Não lidos",
+      "alwaysOn": "Sempre ligados: campanha pulada, post não publicado e proteção do perfil."
     },
     "equipe": {
       "title": "Equipe",
@@ -4007,7 +4009,8 @@
       "expired": "Vencido",
       "expires": "Vale até {when}",
       "revoke": "Cancelar",
-      "errEmailInUse": "Esse e-mail não pode ser convidado. Use outro endereço."
+      "errEmailInUse": "Esse e-mail não pode ser convidado. Use outro endereço.",
+      "outReadOnly": "O app trabalha um cliente por vez, e o seu papel pode ver, mas não trocar. Peça a alguém da equipe para abrir um dos seus."
     },
     "marca": {
       "title": "Marca da agência",
@@ -4147,7 +4150,7 @@
       "previewTitle": "Título do post",
       "previewText": "O texto do post aparece aqui",
       "yourBusiness": "Seu negócio",
-      "unreadable": "Não deu para ler os posts salvos. O calendário mostra posts de exemplo e não vai sobrescrever os seus.",
+      "unreadable": "Não deu para ler os posts salvos. O calendário fica vazio até dar para ler, e nada aqui vai sobrescrever os seus.",
       "type": {
         "novidade": "Novidade",
         "oferta": "Oferta",

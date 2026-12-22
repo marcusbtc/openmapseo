@@ -1625,8 +1625,8 @@
       "addCredits": "Add credits",
       "previewTitle": "What your pre-analysis includes",
       "previewBody": "Generate a clean, shareable diagnostic before you pitch or start an optimization sprint.",
-      "previewItem1": "Side-by-side profile completeness scorecard",
-      "previewItem2": "Priority fixes ordered by local ranking impact",
+      "previewItem1": "Every profile field marked ready or still open",
+      "previewItem2": "In the full one, the latest post, reviews and nearby shops too",
       "previewItem3": "White-label PDF ready to download or send"
     },
     "leads": {
@@ -3690,8 +3690,8 @@
       "remove": "Remove",
       "removeConfirm": "Remove for good",
       "removing": "Removing…",
-      "sampleNote": "Sample list. Sign in with your business account to keep your own.",
-      "sampleSave": "In the sample nothing is saved",
+      "sampleNote": "This user has no business account, so what you add here is not saved.",
+      "sampleSave": "Not saved: this user has no business account",
       "unreadable": "Could not read the saved list. Nothing will be overwritten until it is fixed.",
       "erros": {
         "nome_vazio": "Give it a name",
@@ -3732,7 +3732,7 @@
         "sendHint": "Adds the services that are not on the profile yet",
         "noResults": "No service matches this search"
       },
-      "googleSample": "In the sample, reading from and sending to Google are off",
+      "googleSample": "Reading from and sending to Google need a business account",
       "googleConnected": "Read from Google brings the profile's services into this list. Send adds the ones that are only here to Google, with a preview and your confirmation.",
       "googleConnect": "To read and send services, connect your Google profile in",
       "googleDropped": "The Google connection stopped working. Connect again in",
@@ -3761,7 +3761,8 @@
         "confirmar": "Something changed after the preview. Try again.",
         "dono": "Only the account owner changes Google",
         "sessao": "Sign in again"
-      }
+      },
+      "yourBusiness": "your business"
     },
     "categoriasTela": {
       "title": "Categories",
@@ -3932,7 +3933,8 @@
       "limits": "Thresholds and language",
       "webhooksLink": "Webhooks and chat",
       "filterAll": "All",
-      "filterUnread": "Unread"
+      "filterUnread": "Unread",
+      "alwaysOn": "Always on: a skipped campaign, a post that was not published and profile protection."
     },
     "equipe": {
       "title": "Team",
@@ -4007,7 +4009,8 @@
       "expired": "Expired",
       "expires": "Valid until {when}",
       "revoke": "Cancel",
-      "errEmailInUse": "That email can't be invited. Use another address."
+      "errEmailInUse": "That email can't be invited. Use another address.",
+      "outReadOnly": "The app works on one client at a time, and your role can view but not switch it. Ask someone on the team to open one of yours."
     },
     "marca": {
       "title": "Agency brand",
@@ -4147,7 +4150,7 @@
       "previewTitle": "Post title",
       "previewText": "The text of the post shows here",
       "yourBusiness": "Your business",
-      "unreadable": "Could not read the saved posts. The calendar shows sample posts and will not overwrite yours.",
+      "unreadable": "Could not read the saved posts. The calendar is empty until they can be read, and nothing here will overwrite them.",
       "type": {
         "novidade": "Update",
         "oferta": "Offer",
