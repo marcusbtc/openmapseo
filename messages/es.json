@@ -1757,6 +1757,7 @@
       "errBalance": "Créditos insuficientes: esta cuadrícula cuesta {requested} y el saldo es {balance}.",
       "errNoAccess": "La consulta de Maps todavía no está configurada en este servidor",
       "errApi": "Google Maps no respondió en todos los puntos. Los créditos volvieron; intenta de nuevo.",
+      "errDropped": "La conexión se cortó antes de que terminara la cuadrícula. Si la cuadrícula no aparece aquí, los créditos vuelven solos en un máximo de dos horas.",
       "errNotFound": "Google no encontró este perfil. Los créditos volvieron.",
       "errOtherProfile": "Google devolvió otro negocio para este perfil. Los créditos volvieron.",
       "errNoLocation": "Google no tiene la ubicación de este perfil en el mapa. Los créditos volvieron.",
