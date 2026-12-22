@@ -6051,7 +6051,7 @@
         "read": "Ver seus perfis de empresa e os dados lidos de cada um",
         "write": "Mudar o que fica guardado na conta sem gastar créditos, como rascunhos, produtos e relatórios",
         "run": "Iniciar leituras que gastam créditos e publicar respostas e posts no Google",
-        "billing": "Criar links de pagamento para comprar créditos"
+        "billing": "Comprar créditos pelo chat. Só você pode pagar, na página de pagamento; o agente não consegue cobrar você. Ele também pode cancelar seu plano mensal"
       },
       "revokeNote": "Ele age com o seu acesso. Você pode desconectá-lo a qualquer momento em Conexões, na aba API e MCP.",
       "approve": "Aprovar",
