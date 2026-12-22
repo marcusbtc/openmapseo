@@ -837,16 +837,18 @@ model StripeEvent {
 }
 
 model PaymentReversal {
-  eventId    String   @id @map("event_id")
-  accountId  String   @map("account_id")
-  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  purchaseId String   @map("purchase_id")
-  chargeId   String   @map("charge_id")
-  disputeId  String?  @map("dispute_id")
-  kind       String
-  claimed    Int
-  credits    Int
-  createdAt  DateTime @default(now()) @map("created_at")
+  eventId       String   @id @map("event_id")
+  accountId     String   @map("account_id")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  purchaseId    String   @map("purchase_id")
+  chargeId      String   @map("charge_id")
+  disputeId     String?  @map("dispute_id")
+  kind          String
+  claimed       Int
+  credits       Int
+  reversedCents Int      @default(0) @map("reversed_cents")
+  chargeCents   Int      @default(0) @map("charge_cents")
+  createdAt     DateTime @default(now()) @map("created_at")
 
   @@index([purchaseId])
   @@index([disputeId])

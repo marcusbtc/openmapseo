@@ -25,8 +25,11 @@ export type ReversalInput = {
   chargeId: string;
   disputeId: string | null;
   disputeStatus: string | null;
-  share: number;
+  reversedCents: number;
+  chargeCents: number;
 };
+
+export type ReversalRow = { kind: string; disputeId: string | null; reversedCents: number; chargeCents: number; claimed: number; credits: number };
 
 export type ReversalOutcome = { applied: boolean; balance: number; credits: number };
 
@@ -56,19 +59,43 @@ export function reversalShare(purchaseCredits: number, reversedCents: number, ch
   return Math.floor((purchaseCredits * reversedCents) / chargeCents);
 }
 
+function largest(values: number[]): number {
+  return Math.max(0, ...values);
+}
+
+function total(rows: ReversalRow[], field: "claimed" | "credits"): number {
+  return rows.reduce((sum, row) => sum + row[field], 0);
+}
+
+export function reversalTarget(purchaseCredits: number, rows: ReversalRow[]): number {
+  const wonDisputes = new Set(rows.filter((row) => row.kind === "dispute_won").map((row) => row.disputeId));
+  const standing = rows.filter((row) => row.disputeId === null || !wonDisputes.has(row.disputeId));
+  const refundedCents = largest(standing.filter((row) => row.kind === "refund").map((row) => row.reversedCents));
+  const disputes = new Map<string | null, number>();
+  for (const row of standing.filter((entry) => entry.kind === "dispute")) disputes.set(row.disputeId, largest([disputes.get(row.disputeId) ?? 0, row.reversedCents]));
+  const disputedCents = [...disputes.values()].reduce((sum, amount) => sum + amount, 0);
+  const claimedWithoutCents = total(standing.filter((row) => row.chargeCents === 0), "claimed");
+  return Math.min(purchaseCredits, claimedWithoutCents + reversalShare(purchaseCredits, refundedCents + disputedCents, largest(rows.map((row) => row.chargeCents))));
+}
+
 export function planReversal(input: {
-  kind: ReversalKind;
-  share: number;
-  claimedBefore: number;
+  event: Pick<ReversalInput, "kind" | "disputeId" | "reversedCents" | "chargeCents">;
+  purchaseCredits: number;
+  before: ReversalRow[];
   balance: number;
-  disputeTaken: ReversalPlan | null;
 }): ReversalPlan {
-  if (input.kind === "dispute_lost") return { claimed: 0, credits: 0 };
-  if (input.kind === "dispute_won") {
-    if (!input.disputeTaken) return { claimed: 0, credits: 0 };
-    return { claimed: -input.disputeTaken.claimed, credits: -input.disputeTaken.credits };
+  const { event, before } = input;
+  if (event.kind === "dispute_lost") return { claimed: 0, credits: 0 };
+  const target = reversalTarget(input.purchaseCredits, [...before, { ...event, claimed: 0, credits: 0 }]);
+  const claimedBefore = total(before, "claimed");
+  if (event.kind === "dispute_won") {
+    const taken = before.filter((row) => row.disputeId !== null && row.disputeId === event.disputeId);
+    const released = Math.max(0, claimedBefore - target);
+    const kept = total(taken, "claimed") - released;
+    const returned = Math.min(total(before, "credits"), Math.max(0, total(taken, "credits") - kept));
+    return { claimed: 0 - released, credits: 0 - returned };
   }
-  const claimed = Math.max(0, input.share - input.claimedBefore);
+  const claimed = Math.max(0, target - claimedBefore);
   return { claimed, credits: Math.min(claimed, Math.max(0, input.balance)) };
 }
 
@@ -129,8 +156,7 @@ async function refund(deps: ReversalDeps, eventId: string, target: Record<string
   if (lookup.found === "none") return unknownPurchase("charge.refunded", charge.id);
   if (lookup.found === "pending") return waitForPurchase("charge.refunded", charge.id);
   const { purchase } = lookup;
-  const share = reversalShare(purchase.credits, charge.amountRefunded, charge.amount);
-  return apply(deps, { eventId, kind: "refund", purchase, chargeId: charge.id, disputeId: null, disputeStatus: null, share });
+  return apply(deps, { eventId, kind: "refund", purchase, chargeId: charge.id, disputeId: null, disputeStatus: null, reversedCents: charge.amountRefunded, chargeCents: charge.amount });
 }
 
 async function openDispute(deps: ReversalDeps, eventId: string, name: string, dispute: Record<string, unknown>, status: string): Promise<ReversalResult> {
@@ -142,8 +168,7 @@ async function openDispute(deps: ReversalDeps, eventId: string, name: string, di
   if (lookup.found === "none") return unknownPurchase(name, chargeId);
   if (lookup.found === "pending") return waitForPurchase(name, chargeId);
   const { purchase } = lookup;
-  const share = reversalShare(purchase.credits, Math.min(charge.amount, charge.amountRefunded + cents(dispute.amount)), charge.amount);
-  return apply(deps, { eventId, kind: "dispute", purchase, chargeId, disputeId: text(dispute.id), disputeStatus: status, share });
+  return apply(deps, { eventId, kind: "dispute", purchase, chargeId, disputeId: text(dispute.id), disputeStatus: status, reversedCents: cents(dispute.amount), chargeCents: charge.amount });
 }
 
 async function releaseBeforeOpening(deps: ReversalDeps, dispute: Record<string, unknown>): Promise<ReversalResult> {
@@ -162,7 +187,7 @@ async function closeDispute(deps: ReversalDeps, eventId: string, dispute: Record
   if (!opened) return released ? releaseBeforeOpening(deps, dispute) : openDispute(deps, eventId, "charge.dispute.closed", dispute, status);
   const purchase = await deps.store.findPurchase([opened.purchaseId]);
   if (!purchase) return unknownPurchase("charge.dispute.closed", opened.chargeId);
-  return apply(deps, { eventId, kind: released ? "dispute_won" : "dispute_lost", purchase, chargeId: opened.chargeId, disputeId, disputeStatus: status, share: 0 });
+  return apply(deps, { eventId, kind: released ? "dispute_won" : "dispute_lost", purchase, chargeId: opened.chargeId, disputeId, disputeStatus: status, reversedCents: 0, chargeCents: 0 });
 }
 
 export async function handleReversal(deps: ReversalDeps, name: string, eventId: string, target: Record<string, unknown>): Promise<ReversalResult> {

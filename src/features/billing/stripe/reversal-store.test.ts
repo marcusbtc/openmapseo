@@ -252,4 +252,41 @@ describe("Stripe events that arrive out of order or more than once", () => {
     assert.equal(await balance(purchase.accountId), 625);
     assert.equal(await paymentsHeld(db, purchase.accountId), false);
   });
+
+  function halfDispute(purchase: Purchase, eventId: string, type: string, status: string) {
+    return stripeEvent(eventId, type, disputeObject({ id: `dp_${purchase.chargeId}`, charge: purchase.chargeId, paymentIntent: purchase.paymentIntent, amount: 540, status }));
+  }
+
+  async function halfRefunded(name: string): Promise<Purchase> {
+    const purchase = await buy(name);
+    charges.set(purchase.chargeId, { amount: CHARGE_CENTS, amountRefunded: 540, paymentIntentId: purchase.paymentIntent });
+    return purchase;
+  }
+
+  it("a won dispute keeps the refunded half taken in every order of the refund, the opening and the win", async () => {
+    const deliverRefund = (p: Purchase, n: string) => deliver(refunded(p, `evt_${n}_refund`, 540));
+    const deliverOpen = (p: Purchase, n: string) => deliver(halfDispute(p, `evt_${n}_open`, "charge.dispute.created", "needs_response"));
+    const deliverWon = (p: Purchase, n: string) => deliver(halfDispute(p, `evt_${n}_won`, "charge.dispute.closed", "won"));
+    const orders = {
+      refund_open_won: [deliverRefund, deliverOpen, deliverWon],
+      open_refund_won: [deliverOpen, deliverRefund, deliverWon],
+      open_won_refund: [deliverOpen, deliverWon, deliverRefund],
+    };
+    const ends: Record<string, number> = {};
+    for (const [name, steps] of Object.entries(orders)) {
+      const purchase = await halfRefunded(name);
+      for (const step of steps) await step(purchase, name);
+      ends[name] = await balance(purchase.accountId);
+    }
+    assert.deepEqual(ends, { refund_open_won: 313, open_refund_won: 313, open_won_refund: 313 });
+  });
+
+  it("a refund of the other half after a lost half dispute takes the rest of the purchase", async () => {
+    const purchase = await buy("lost_then_refund");
+    await deliver(halfDispute(purchase, "evt_ltr_open", "charge.dispute.created", "needs_response"));
+    await deliver(halfDispute(purchase, "evt_ltr_lost", "charge.dispute.closed", "lost"));
+    assert.equal(await balance(purchase.accountId), 313);
+    await deliver(refunded(purchase, "evt_ltr_refund", 540));
+    assert.equal(await balance(purchase.accountId), 0);
+  });
 });

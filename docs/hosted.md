@@ -33,11 +33,11 @@ In the Stripe Dashboard, under Developers → Webhooks, the endpoint `APP_URL` +
 | `customer.subscription.deleted` | Marks the plan as ended, so the app stops showing it as active. |
 | `charge.refunded` | Takes back the refunded share of the purchase's credits (all of them on a full refund), only from what is still unused: the balance never goes below 0. Writes a `stripe_refund` row in the credit history. |
 | `charge.dispute.created` | Takes back the unused credits of the disputed purchase (a `stripe_dispute` row) and holds the account: every paid run is refused until the dispute closes in the account's favour. |
-| `charge.dispute.closed` | A dispute closed as `won` (or an inquiry closed as `warning_closed`) gives back what the dispute took (a `stripe_dispute_won` row) and lifts the hold. A `lost` dispute keeps both. |
+| `charge.dispute.closed` | A dispute closed as `won` (or an inquiry closed as `warning_closed`) gives back what the dispute took, except the share that was refunded in the meantime (a `stripe_dispute_won` row), and lifts the hold. A `lost` dispute keeps both. |
 
 Each event is applied once: a repeated delivery of the same event changes nothing. Refunds and disputes find the purchase through the charge's payment, so they only apply to purchases this app credited.
 
-Stripe does not deliver events in order. When a refund or a dispute arrives before the purchase it belongs to is credited, or a won dispute arrives before its opening, the endpoint answers `503` with `purchase_pending` and Stripe delivers the event again later. A few `503` answers of this kind in the Stripe Dashboard are expected; one that keeps failing for days means the purchase itself was never credited. Payments that did not start in this app's checkout still get `200` and are ignored.
+Stripe does not deliver events in order. Every refund and dispute event is stored with its amount, and the credits to take are worked out from all the stored amounts of that purchase, so the share taken back is the same in any order. When a refund or a dispute arrives before the purchase it belongs to is credited, or a won dispute arrives before its opening, the endpoint answers `503` with `purchase_pending` and Stripe delivers the event again later. A few `503` answers of this kind in the Stripe Dashboard are expected; one that keeps failing for days means the purchase itself was never credited. Payments that did not start in this app's checkout still get `200` and are ignored.
 
 After a lost dispute the account stays held. To lift the hold on purpose, set that dispute's `status` to `released` in the `payment_disputes` table.
 
