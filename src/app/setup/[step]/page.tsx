@@ -44,7 +44,7 @@ export default async function Step({ params }: { params: Promise<{ step: string 
   return (
     <div className="oml-page oml-settings ob-screen">
       <header className="ob-top">
-        <Logo size={28} color="var(--color-ghost)" />
+        <Logo size={28} color="var(--color-navy)" />
         <Link href="/app" className="oml-btn3">
           {t("finishLater")}
         </Link>

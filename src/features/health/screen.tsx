@@ -1,5 +1,6 @@
+import { Activity, ListChecks, TrendingUp } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { StateIcon, More, Summary } from "@/ui/state/state-view";
 import { count, STATE_ATTR, type VisualState } from "@/ui/state/state";
@@ -37,6 +38,7 @@ function Chart({ pontos, locale, t, width, className }: { pontos: readonly Progr
   const x = (p: ProgressPoint) => (t1 === t0 ? (width + mx) / 2 : mx + ((tempo(p) - t0) / (t1 - t0)) * (width - mx - 14));
   const y = (rating: number) => base - (rating / 100) * (base - top);
   const row = crop.map((p) => `${x(p).toFixed(1)},${y(p.nota).toFixed(1)}`).join(" ");
+  const area = `${x(crop[0]).toFixed(1)},${base.toFixed(1)} ${row} ${x(crop[crop.length - 1]).toFixed(1)},${base.toFixed(1)}`;
   const fit = crop.length <= (width < 400 ? 4 : 6);
   const dates = fit ? crop.map((_, i) => i) : crop.length > 1 ? [0, crop.length - 1] : [0];
   const ancora = (i: number) => (crop.length === 1 ? "middle" : i === 0 ? "start" : i === crop.length - 1 ? "end" : "middle");
@@ -50,9 +52,14 @@ function Chart({ pontos, locale, t, width, className }: { pontos: readonly Progr
           </text>
         </g>
       ))}
-      {crop.length > 1 ? <polyline points={row} className="health-line" fill="none" /> : null}
+      {crop.length > 1 ? (
+        <>
+          <polygon points={area} className="health-area" fill="color-mix(in srgb, var(--color-success) 8%, transparent)" />
+          <polyline points={row} className="health-line" fill="none" />
+        </>
+      ) : null}
       {crop.map((p, i) => (
-        <circle key={p.em} cx={x(p)} cy={y(p.nota)} r={i === crop.length - 1 ? 5 : 4} className={i === crop.length - 1 ? "health-dot health-dot--current" : "health-dot"} />
+        <circle key={p.em} cx={x(p)} cy={y(p.nota)} r={i === crop.length - 1 ? 5.5 : 4} className={i === crop.length - 1 ? "health-dot health-dot--current" : "health-dot"} />
       ))}
       {dates.map((i) => (
         <text key={crop[i].em} x={x(crop[i])} y={height - 4} textAnchor={ancora(i)} className="health-axis">
@@ -68,9 +75,12 @@ function Progress({ pontos, origem, locale, t }: { pontos: readonly ProgressPoin
   const last = pontos[pontos.length - 1];
   const delta = last.nota - first.nota;
   return (
-    <section className="oml-card" aria-labelledby="saude-evolucao-titulo" data-health="history">
+    <section className="health-panel" aria-labelledby="saude-evolucao-titulo" data-health="history">
       <div className="oml-sp health-head">
-        <h2 className="health-section" id="saude-evolucao-titulo">
+        <h2 className="oml-section-title health-section" id="saude-evolucao-titulo">
+          <span className="oml-section-icon" aria-hidden="true">
+            <TrendingUp size={15} strokeWidth={1.8} />
+          </span>
           {t("historyTitle")}
         </h2>
         {origem !== "exemplo" ? (
@@ -136,6 +146,16 @@ export function HealthScreenContent({
   const act = tela.items.filter((i) => i.estado === "falta" || i.estado === "parcial").sort((a, b) => (a.estado === b.estado ? 0 : a.estado === "falta" ? -1 : 1));
   const upToDate = tela.items.filter((i) => i.estado === "ok");
   const closedItems = upToDate.length + tela.unknown.length;
+  const ringRadius = 45;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const clampedScore = Math.max(0, Math.min(100, tela.nota));
+  const ringOffset = ringCircumference * (1 - clampedScore / 100);
+  const scoreTone = tela.nota >= 80 ? "ok" : tela.nota >= 50 ? "warn" : "bad";
+  const ringStroke = scoreTone === "ok" ? "var(--color-success)" : scoreTone === "warn" ? "var(--color-notice)" : "var(--color-error)";
+  const ringStyle = {
+    "--ring-circ": ringCircumference.toFixed(1),
+    "--ring-offset": ringOffset.toFixed(1),
+  } as CSSProperties;
   return (
     <div className="health" data-health="screen" data-origin={ORIGIN_ATTR[tela.origem]}>
       {!real ? (
@@ -145,18 +165,39 @@ export function HealthScreenContent({
         </p>
       ) : null}
 
-      <div className="health-top" data-columns={tela.evolucao.length > 1 ? 2 : 1}>
-        <section className="oml-card health-score-panel" aria-labelledby="saude-nota-titulo">
-          <h2 className="health-section" id="saude-nota-titulo">
+      <div className="oml-card health-top" data-columns={tela.evolucao.length > 1 ? 2 : 1}>
+        <section className="health-panel health-score-panel" aria-labelledby="saude-nota-titulo">
+          <h2 className="oml-section-title health-section" id="saude-nota-titulo">
+            <span className="oml-section-icon" aria-hidden="true">
+              <Activity size={15} strokeWidth={1.8} />
+            </span>
             {t("scoreLabel")}
           </h2>
-          <p className="health-score">
-            <strong>{tela.nota}</strong>
-            <span>{t("outOf")}</span>
-          </p>
-          <span className="oml-bar health-meter" aria-hidden="true">
-            <i style={{ width: `${tela.nota}%` }} />
-          </span>
+          <div className="health-ring-wrap">
+            <svg width={108} height={108} viewBox="0 0 108 108" className="health-ring-svg" aria-hidden="true">
+              <circle cx="54" cy="54" r={ringRadius} fill="none" stroke="var(--oml-line)" strokeWidth="8" />
+              {clampedScore > 0 ? (
+                <circle
+                  className="health-ring-progress"
+                  cx="54"
+                  cy="54"
+                  r={ringRadius}
+                  fill="none"
+                  stroke={ringStroke}
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference.toFixed(1)}
+                  strokeDashoffset={ringOffset.toFixed(1)}
+                  style={ringStyle}
+                  transform="rotate(-90 54 54)"
+                />
+              ) : null}
+            </svg>
+            <p className="health-score">
+              <strong>{tela.nota}</strong>
+              <span>{t("outOf")}</span>
+            </p>
+          </div>
           <p className="oml-s health-support">
             {tela.notaGoogle === null ? t("noGoogleRating") : t("googleRating", { value: googleValue, total: tela.totalAvaliacoes })}
             {lidaEm ? <span className="health-read-at"> · {t("readAt", { date: dateTime(lidaEm, locale) })}</span> : null}
@@ -168,7 +209,10 @@ export function HealthScreenContent({
 
       <section className="oml-card oml-compact health-items" aria-labelledby="saude-itens-titulo" data-health="summary">
         <div className="oml-sp health-head">
-          <h2 className="oml-h2" id="saude-itens-titulo">
+          <h2 className="oml-h2 oml-section-title" id="saude-itens-titulo">
+            <span className="oml-section-icon" aria-hidden="true">
+              <ListChecks size={15} strokeWidth={1.8} />
+            </span>
             {t("itemsTitle")}
           </h2>
           <Summary count={tally} ts={ts} />

@@ -1,21 +1,33 @@
+import type { CSSProperties } from "react";
+
+import type { RankBand } from "@/features/grid/model";
+import type { GridCell } from "@/features/home/model";
+
 export function Ring({ valor }: { valor: number | null }) {
   const r = 60;
   const c = 2 * Math.PI * r;
   const v = valor === null ? 0 : Math.max(0, Math.min(100, valor));
+  const offset = c * (1 - v / 100);
+  const progressStyle = {
+    "--ring-circ": c.toFixed(1),
+    "--ring-offset": offset.toFixed(1),
+  } as CSSProperties;
   return (
     <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
       <circle cx="66" cy="66" r={r} fill="none" stroke="var(--mist-400)" strokeWidth="12" />
       {valor !== null ? (
         <circle
+          className="in-ring-progress"
           cx="66"
           cy="66"
           r={r}
           fill="none"
-          stroke="#D1E231"
+          stroke="var(--color-accent)"
           strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={c.toFixed(1)}
-          strokeDashoffset={(c * (1 - v / 100)).toFixed(1)}
+          strokeDashoffset={offset.toFixed(1)}
+          style={progressStyle}
           transform="rotate(-90 66 66)"
         />
       ) : null}
@@ -23,12 +35,19 @@ export function Ring({ valor }: { valor: number | null }) {
   );
 }
 
-export function MiniGrade() {
-  const points = Array.from({ length: 49 }, (_, i) => i);
+const BAND_COLOR: Record<RankBand, string> = {
+  topo: "var(--color-success)",
+  meio: "var(--color-notice)",
+  fundo: "var(--color-rank-low)",
+  fora: "var(--color-error)",
+};
+
+export function MiniGrade({ size, cells }: { size: number; cells: readonly GridCell[] }) {
+  const side = size * 12 - 3;
   return (
-    <svg width="81" height="81" viewBox="0 0 81 81" aria-hidden="true">
-      {points.map((i) => (
-        <rect key={i} x={(i % 7) * 12} y={Math.floor(i / 7) * 12} width="9" height="9" rx="4.5" className="in-dot" />
+    <svg width="48" height="48" viewBox={`0 0 ${side} ${side}`} aria-hidden="true">
+      {cells.map(({ row, column, band }) => (
+        <rect key={`${row}-${column}`} x={column * 12} y={row * 12} width="9" height="9" rx="4.5" fill={BAND_COLOR[band]} />
       ))}
     </svg>
   );
@@ -41,7 +60,7 @@ export function Stars({ nota, aria }: { nota: number; aria: string }) {
   return (
     <svg width="68" height="12" viewBox="0 0 68 12" role="img" aria-label={aria}>
       {[0, 1, 2, 3, 4].map((i) => (
-        <path key={i} transform={`translate(${i * 14} 0)`} d={STAR} fill={i < fullOnes ? "#F2B84B" : "#DDE2E0"} />
+        <path key={i} transform={`translate(${i * 14} 0)`} d={STAR} fill={i < fullOnes ? "var(--color-star)" : "var(--mist-500)"} />
       ))}
     </svg>
   );

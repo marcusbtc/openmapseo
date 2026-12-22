@@ -1,7 +1,12 @@
 "use client";
 
+import { Search } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 
+import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { WhenBilling } from "@/features/billing/when-billing";
 import { COUNTRIES } from "@/features/leads/maps";
 import { LIMIT_MAX } from "@/features/leads/types";
 
@@ -9,6 +14,7 @@ import type { LeadsSearch, LeadsSetup } from "./use-leads-search";
 
 export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; leads: LeadsSearch; errorId: string }) {
   const t = useTranslations("app.leads");
+  const limitErrorId = useId();
   const { custo, enabled, defaults } = setup;
   const { term, setTerm, city, setCity, country, setCountry, limitText, setLimitText, limitOk, balance, error, pending, search } = leads;
   const withoutBalance = balance < custo;
@@ -77,19 +83,29 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
             inputMode="numeric"
             min={1}
             max={LIMIT_MAX}
+            step={1}
             value={limitText}
             onChange={(e) => setLimitText(e.target.value)}
             aria-invalid={limitOk ? undefined : true}
+            aria-describedby={limitOk ? undefined : limitErrorId}
           />
+          {!limitOk ? (
+            <p id={limitErrorId} className="oml-bad cx-leads-inline-error" role="alert">
+              {t("limitInvalid", { max: LIMIT_MAX })}
+            </p>
+          ) : null}
         </div>
       </div>
       <div className="oml-row cx-leads-actions">
         <button type="submit" className="oml-btn" disabled={!canSearch} aria-busy={pending} aria-describedby={error ? errorId : undefined}>
-          {pending ? t("searching") : t("search")}
+          {pending ? null : <Search size={14} strokeWidth={2} aria-hidden="true" />}
+          <span>{pending ? t("searching") : t("search")}</span>
         </button>
-        <p className="oml-s cx-leads-cost" aria-live="polite">
-          {t("cost", { n: custo })} · {t("balance", { n: balance })}
-        </p>
+        <WhenBilling>
+          <p className="oml-s cx-leads-cost" aria-live="polite">
+            {t("cost", { n: custo })} · {t("balance", { n: balance })}
+          </p>
+        </WhenBilling>
       </div>
       {!enabled ? (
         <p className="oml-notice" data-tone="warn" role="note">
@@ -97,7 +113,10 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
         </p>
       ) : withoutBalance ? (
         <p className="oml-notice" data-tone="warn" role="status">
-          {t("lowBalance", { n: custo, balance: balance })}
+          {t("lowBalance", { n: custo, balance: balance })}{" "}
+          <Link className="cx-leads-low-link" href={PURCHASE_PATH}>
+            {t("addCredits")}
+          </Link>
         </p>
       ) : null}
       {error ? (

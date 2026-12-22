@@ -85,10 +85,10 @@ export function levelRate(level: GridLevel = DEFAULT_LEVEL): LevelRate {
   return { credits: CURRENT_PRICE[item], points: unitsPerPrice(item) };
 }
 
-export function listLevelRate(level: GridLevel = DEFAULT_LEVEL, now: Date = new Date()): LevelRate {
+export function listLevelRate(level: GridLevel = DEFAULT_LEVEL): LevelRate {
   const item = LEVEL_PRICE_ITEM[level];
   const points = unitsPerPrice(item);
-  return { credits: listPrice(item, points, now), points };
+  return { credits: quote(item, points), points };
 }
 
 export function gridListCost(level: GridLevel, points: number): number {

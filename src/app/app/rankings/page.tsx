@@ -7,7 +7,7 @@ import { EmptyCard, MapTile } from "@/features/reports/parts";
 import { TrackRank } from "@/features/organic-rank/track-button";
 import { clientGuard } from "@/features/team/guard";
 import { screenTitle } from "@/demo/health";
-import { CURRENT_PRICE } from "@/features/gbp/prices";
+import { rateFor } from "@/features/gbp/prices";
 import { readRankState } from "@/features/organic-rank/store";
 import { ehPais, DEPTH, summarize, suggestKeywords, type Pais } from "@/features/organic-rank/read";
 import { RankTable } from "@/features/organic-rank/rank-table";
@@ -77,7 +77,7 @@ export default async function RankPage() {
             initialKeywords={initialKeywords}
             initialCountry={initialCountry}
             initialDevice={state.ultimas.dispositivo ?? "mobile"}
-            unitPrice={CURRENT_PRICE.posicaoOrganica}
+            unitPrice={rateFor("posicaoOrganica")}
             discount={activeDiscount(new Date())}
             saldo={state.saldo}
             configured={state.configured}

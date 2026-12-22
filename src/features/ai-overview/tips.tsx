@@ -1,3 +1,4 @@
+import { Lightbulb } from "lucide-react";
 import Link from "next/link";
 import type { getTranslations } from "next-intl/server";
 
@@ -13,8 +14,11 @@ const TIPS = [
 export function Tips({ t }: { t: T }) {
   return (
     <section className="oml-card" aria-labelledby="ia-dicas">
-      <h2 id="ia-dicas" className="oml-h3">
-        {t("tipsTitle")}
+      <h2 id="ia-dicas" className="oml-h3 oml-section-title">
+        <span className="oml-section-icon" aria-hidden="true">
+          <Lightbulb size={15} strokeWidth={1.85} />
+        </span>
+        <span>{t("tipsTitle")}</span>
       </h2>
       <ul className="cx-report-list">
         {TIPS.map((d) => (

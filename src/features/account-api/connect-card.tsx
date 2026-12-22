@@ -42,6 +42,7 @@ export function ConnectCard({ headingId, base, newKey }: { headingId: string; ba
       <div className="cx-api-block">
         <p className="oml-lb">{t("restApi")}</p>
         <pre className="oml-in oml-code cx-api-pre">{snippets.curl}</pre>
+        <CopyButton text={snippets.curl} label={t("copyCommand")} />
       </div>
 
       <div className="cx-api-block">

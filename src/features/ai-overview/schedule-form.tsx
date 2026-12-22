@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 
 import { discounted, type Discount } from "@/features/billing/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
+import { WhenBilling } from "@/features/billing/when-billing";
 
 import { AI_COUNTRIES, AI_ENGINES, MAX_SEARCHES, clearSearches, type AiCountry, type MotorIa } from "./read";
 import { saveAiScheduleAction } from "./schedule-actions";
@@ -115,7 +116,7 @@ export function ScheduleForm({ schedule, setup, actions }: { schedule: ScheduleD
         </div>
         <p className="oml-s" data-ai="schedule-price">
           {t("estimate", { searches: searches.length, engines: engines.length, perRun, perMonth })}
-          {schedule?.grid ? ` ${t("estimateGrid")}` : null}
+          <WhenBilling>{schedule?.grid ? ` ${t("estimateGrid")}` : null}</WhenBilling>
         </p>
         <p className="oml-hint">{t("timeZoneHint", { zone: timeZone })}</p>
         <div className="oml-row">

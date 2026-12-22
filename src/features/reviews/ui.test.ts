@@ -22,7 +22,7 @@ test("the review screen copy exists in the three languages, and the English has 
   assert.equal(/[áàâãéêíóôõúç]/i.test(JSON.stringify(read("en").app.reviews)), false);
   const en = translator("en", "app.reviews");
   assert.match(en("title"), /Reviews/);
-  assert.match(en("draftButton", { credits: 0 }), /0 credits/);
+  assert.equal(en("draftButton", { credits: 0 }), "Draft");
   assert.match(en("draftButton", { credits: 1 }), /1 credit$/);
   assert.equal(changeNotice(en, 1, 1), "1 new and 1 changed");
   assert.equal(changeNotice(en, 2, 0), "2 new");

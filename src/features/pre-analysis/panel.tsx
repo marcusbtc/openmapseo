@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
@@ -8,9 +9,12 @@ import { useTranslations } from "next-intl";
 import type { Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
 import type { Vista } from "@/features/pre-analysis/view";
+import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { WhenBilling } from "@/features/billing/when-billing";
 
 import { generatePreAnalysis } from "./actions";
 import { BusinessLookupFields, useBusinessLookup, type SearchDefaults } from "./business-lookup";
+import { PreAnalysisPreview } from "./preview";
 import { PreAnalysisResult } from "./result";
 
 const OPTIONS: { id: Depth; titulo: "quick" | "full"; texto: "quickText" | "fullText" }[] = [
@@ -45,8 +49,17 @@ function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (dep
             <input type="radio" name="profundidade" value={option.id} checked={depth === option.id} onChange={() => setDepth(option.id)} />
             <span className="oml-tile oml-choice">
               <span className="cx-pre-analysis-option-top">
-                <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
-                <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
+                <span className="cx-pre-analysis-option-title">
+                  {option.id === "completa" ? (
+                    <Sparkles size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
+                  ) : (
+                    <FileText size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
+                  )}
+                  <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
+                </span>
+                <WhenBilling>
+                  <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
+                </WhenBilling>
               </span>
               <span className="cx-pre-analysis-option-text">{t(option.texto)}</span>
             </span>
@@ -57,18 +70,75 @@ function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (dep
   );
 }
 
+function PlaceField({
+  place,
+  setPlace,
+  error,
+  tipId,
+  errorId,
+}: {
+  place: string;
+  setPlace: (place: string) => void;
+  error: string | null;
+  tipId: string;
+  errorId: string;
+}) {
+  const t = useTranslations("app.pre");
+  return (
+    <div className="cx-pre-analysis-field">
+      <label className="oml-lb" htmlFor="pre-analise-place">
+        {t("place")}
+      </label>
+      <input
+        id="pre-analise-place"
+        className="oml-in"
+        name="place"
+        value={place}
+        onChange={(event) => setPlace(event.target.value)}
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${tipId} ${errorId}` : tipId}
+        aria-errormessage={error ? errorId : undefined}
+        required
+      />
+      <p id={tipId} className="oml-hint">
+        {t("placeHint")}
+      </p>
+    </div>
+  );
+}
+
+function HidePendingOption({ hidden, setHidden }: { hidden: boolean; setHidden: (hidden: boolean) => void }) {
+  const t = useTranslations("app.pre");
+  return (
+    <details className="oml-fold">
+      <summary>{t("options")}</summary>
+      <label className="cx-pre-analysis-check">
+        <input type="checkbox" checked={hidden} onChange={(event) => setHidden(event.target.checked)} />
+        <span>
+          <span className="cx-pre-analysis-check-name">{t("hide")}</span>
+          <span className="oml-hint cx-pre-analysis-check-hint">{t("hideHint")}</span>
+        </span>
+      </label>
+    </details>
+  );
+}
+
 export function PreAnalysisPanel({
   canPair = false,
   prices,
   searchPrice,
   searchDefaults,
   defaultPlaceId = null,
+  balance,
 }: {
   canPair?: boolean;
   prices: Record<Depth, number>;
   searchPrice: number;
   searchDefaults: SearchDefaults;
   defaultPlaceId?: string | null;
+  balance?: number;
 }) {
   const t = useTranslations("app.pre");
   const tipId = useId();
@@ -114,12 +184,13 @@ export function PreAnalysisPanel({
   }
 
   const hasResult = Boolean(vista && pdfBase64);
+  const insufficient = typeof balance === "number" && balance < prices[depth];
 
   return (
     <div className="cx-pre-analysis" data-result={hasResult ? "" : undefined}>
       <div className="cx-pre-analysis-column">
         <form
-          className="oml-card"
+          className="oml-card cx-pre-analysis-form"
           aria-label={t("generate")}
           onSubmit={(event) => {
             event.preventDefault();
@@ -136,48 +207,37 @@ export function PreAnalysisPanel({
           </div>
 
           {mode === "link" ? (
-            <div className="cx-pre-analysis-field">
-              <label className="oml-lb" htmlFor="pre-analise-place">
-                {t("place")}
-              </label>
-              <input
-                id="pre-analise-place"
-                className="oml-in"
-                name="place"
-                value={place}
-                onChange={(event) => setPlace(event.target.value)}
-                autoComplete="off"
-                spellCheck={false}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? `${tipId} ${errorId}` : tipId}
-                aria-errormessage={error ? errorId : undefined}
-                required
-              />
-              <p id={tipId} className="oml-hint">
-                {t("placeHint")}
-              </p>
-            </div>
+            <PlaceField place={place} setPlace={setPlace} error={error} tipId={tipId} errorId={errorId} />
           ) : (
             <BusinessLookupFields lookup={lookup} countries={searchDefaults.countries} searchPrice={searchPrice} searchTipId={searchTipId} />
           )}
 
           <DepthChoice depth={depth} setDepth={setDepth} prices={prices} />
 
-          <details className="oml-fold">
-            <summary>{t("options")}</summary>
-            <label className="cx-pre-analysis-check">
-              <input type="checkbox" checked={hidden} onChange={(event) => setHidden(event.target.checked)} />
-              <span>
-                <span className="cx-pre-analysis-check-name">{t("hide")}</span>
-                <span className="oml-hint cx-pre-analysis-check-hint">{t("hideHint")}</span>
-              </span>
-            </label>
-          </details>
+          <HidePendingOption hidden={hidden} setHidden={setHidden} />
 
-          <div className="oml-row">
-            <button type="submit" className={hasResult ? "oml-btn2" : "oml-btn"} disabled={pending || target === ""} aria-busy={pending}>
-              {pending ? t("generating") : t("generate")}
+          <div className="oml-row cx-pre-analysis-actions">
+            <button
+              type="submit"
+              className={hasResult ? "oml-btn2" : "oml-btn"}
+              disabled={pending || target === ""}
+              aria-busy={pending}
+            >
+              {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+              <span>{pending ? t("generating") : t("generate")}</span>
             </button>
+            {typeof balance === "number" ? (
+              <WhenBilling>
+                <p className="oml-s cx-pre-analysis-balance" data-low={insufficient ? "true" : undefined}>
+                  <span>{t("balanceLabel", { n: balance })}</span>
+                  {insufficient ? (
+                    <Link className="cx-pre-analysis-add-credits" href={PURCHASE_PATH}>
+                      {t("addCredits")}
+                    </Link>
+                  ) : null}
+                </p>
+              </WhenBilling>
+            ) : null}
             {error ? (
               <p id={errorId} className="oml-bad cx-pre-analysis-error" role="alert">
                 {error}
@@ -193,7 +253,19 @@ export function PreAnalysisPanel({
         ) : null}
       </div>
 
-      {vista && pdfBase64 ? <PreAnalysisResult ref={resultRef} vista={vista} t={t} titleIdValue={titleIdValue} download={() => downloadPdf(pdfBase64, vista.fileName)} proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null} presentHref={snapshotId ? presentHref({ kind: "pre", id: snapshotId }) : null} /> : null}
+      {vista && pdfBase64 ? (
+        <PreAnalysisResult
+          ref={resultRef}
+          vista={vista}
+          t={t}
+          titleIdValue={titleIdValue}
+          download={() => downloadPdf(pdfBase64, vista.fileName)}
+          proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null}
+          presentHref={snapshotId ? presentHref({ kind: "pre", id: snapshotId }) : null}
+        />
+      ) : (
+        <PreAnalysisPreview />
+      )}
     </div>
   );
 }

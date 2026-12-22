@@ -47,6 +47,7 @@ function ShareMap({ mosaic, view, texts }: { mosaic: VistaGrade["mosaic"]; view:
           data-center={point.center ? "true" : undefined}
           style={{ left: `${point.left}%`, top: `${point.topo}%` }}
           aria-label={pinLabel(point, texts, view.depth)}
+          title={pinLabel(point, texts, view.depth)}
         >
           {point.rank ?? fillText(texts.outPin, { n: view.depth })}
         </span>

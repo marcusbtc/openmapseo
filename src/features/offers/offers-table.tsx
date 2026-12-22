@@ -37,14 +37,12 @@ export function OffersTable({ tipo, offers, services, idGoogle, googleRating }: 
         />
       </div>
       {visible.length ? (
-        <div className="oml-t-scroll">
+        <div className="oml-t-scroll" role="region" tabIndex={0} aria-label={tt("title")}>
           <table className="oml-t">
             <thead>
               <tr>
                 <th scope="col">{t("colName")}</th>
-                <th scope="col" className="cx-offers-th-light">
-                  {t("colPrice")}
-                </th>
+                <th scope="col">{t("colPrice")}</th>
                 {showGoogle ? <th scope="col">{t("colGoogle")}</th> : null}
                 <th scope="col">
                   <span className="cx-only-reader">{t("edit")}</span>
@@ -117,8 +115,8 @@ function DeliveryConfirm({ delivery, services }: { delivery: Delivery; services:
     <div className="oml-col cx-offers-send" data-offers-confirm-google="">
       <h2 className="oml-h3">{t("sendConfirmTitle", { n: delivery.novos.length })}</h2>
       <ul className="cx-offers-send-list">
-        {delivery.novos.map((s) => (
-          <li key={s.nome}>
+        {delivery.novos.map((s, idx) => (
+          <li key={`${s.nome}-${idx}`}>
             <strong>{s.nome}</strong>
             {s.descricao ? <span className="oml-s"> · {s.descricao}</span> : null}
           </li>

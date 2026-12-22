@@ -26,7 +26,7 @@
 
 # Open Map SEO
 
-O Open Map SEO é uma alternativa de código aberto ao GBP Check, à BrightLocal e ao Local Falcon. Ele lê dados públicos do Google Maps, avalia um perfil de empresa contra os concorrentes por perto, acompanha posições numa grade no mapa e rascunha o trabalho: respostas a avaliações, posts e relatórios mensais para o cliente. Nada é publicado sem a sua aprovação.
+O Open Map SEO é uma alternativa de código aberto ao GBP Check, à BrightLocal e ao Local Falcon. Ele lê dados públicos do Google Maps, avalia um perfil de empresa contra os concorrentes por perto, acompanha posições numa grade no mapa e rascunha o trabalho: respostas a avaliações, posts e relatórios mensais para o cliente. Nada é publicado sem a sua aprovação, exceto respostas a avaliações se você ligar a resposta automática.
 
 O **Open Map SEO Cloud**, em [openmapseo.com](https://openmapseo.com/pt), é a versão hospedada: sem servidor, sem conta em fornecedor de dados, e cada leitura paga com créditos pré-pagos. O mesmo código é aberto sob a AGPL-3.0, então você também pode [rodar no seu próprio servidor](#hospede-você-mesmo) com as suas chaves.
 
@@ -36,7 +36,7 @@ O Open Map SEO não tem ligação, endosso ou afiliação com o Google, o GBP Ch
 
 - **Pague pelos dados, não por usuário.** Sem mensalidade por usuário, rode você uma leitura ou mil. Na nuvem você compra créditos; hospedando você mesmo, paga cada chamada de dados da sua própria carteira na Monid.
 - **Todo custo aparece antes.** Cada leitura paga mostra o preço antes de rodar e entra num extrato que você pode conferir.
-- **Nada sai sem você.** Respostas a avaliações, posts e mudanças no perfil ficam como rascunho até você aprovar.
+- **Nada sai sem você.** Respostas a avaliações, posts e mudanças no perfil ficam como rascunho até você aprovar. A única exceção é a resposta automática, e é você quem liga.
 - **Feito para agências.** Papéis na equipe, marca própria e relatórios de cliente com link privado e PDF.
 - **Pronto para agentes.** As ferramentas da conta estão disponíveis por MCP e por uma API REST.
 - **Os dados continuam seus.** Apague a conta inteira quando quiser, ou guarde tudo no seu próprio servidor.

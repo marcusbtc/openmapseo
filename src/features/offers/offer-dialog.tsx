@@ -10,6 +10,7 @@ import type { OffersState } from "./use-offers";
 
 export function OfferDialog({ tipo, offers, showGoogle, titleId }: { tipo: OfferKind; offers: OffersState; showGoogle: boolean; titleId: string }) {
   const t = useTranslations("app.ofertas");
+  const tOffers = useTranslations("app.offers");
   const tt = useTranslations(`app.ofertas.${tipo}`);
   const { editing, setEditing, confirmRemoval, error, busy, close, save, remove } = offers;
   const panel = useRef<HTMLDialogElement>(null);
@@ -50,7 +51,7 @@ export function OfferDialog({ tipo, offers, showGoogle, titleId }: { tipo: Offer
             <label className="oml-lb cx-offers-price">
               {t("price")}
               <span className="oml-hint">{tt("priceHint")}</span>
-              <input className="oml-in" value={editing.price} onChange={(e) => setEditing({ ...editing, price: e.target.value })} placeholder="₲ 0" />
+              <input className="oml-in" value={editing.price} onChange={(e) => setEditing({ ...editing, price: e.target.value })} placeholder={tOffers("pricePlaceholder")} />
             </label>
           </details>
           {error ? (

@@ -32,7 +32,7 @@ body:has(.showcase) {
   color: var(--color-navy-light);
 }
 
-.showcase :is(a, button, summary, input):focus-visible {
+.showcase :is(a, button, summary, input, select, textarea):focus-visible {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: var(--radius-xs);

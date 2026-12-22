@@ -25,7 +25,23 @@ function curve(pts: Array<[number, number]>) {
   return d;
 }
 
-function Chart({ serie, rotulo, fmtData, compact }: { serie: Insights["serie"]; rotulo: string; fmtData: (iso: string) => string; compact: (n: number) => string }) {
+function Chart({
+  serie,
+  rotulo,
+  mapsLabel,
+  searchLabel,
+  fmtData,
+  fmtNum,
+  compact,
+}: {
+  serie: Insights["serie"];
+  rotulo: string;
+  mapsLabel: string;
+  searchLabel: string;
+  fmtData: (iso: string) => string;
+  fmtNum: (v: number) => string;
+  compact: (n: number) => string;
+}) {
   if (!serie.length) return null;
   const L = 1000;
   const A = 200;
@@ -58,6 +74,16 @@ function Chart({ serie, rotulo, fmtData, compact }: { serie: Insights["serie"]; 
           <path d={area(search)} className="ins-area--search" />
           <path d={row(maps)} className="ins-line ins-line--maps" vectorEffect="non-scaling-stroke" />
           <path d={row(search)} className="ins-line ins-line--search" vectorEffect="non-scaling-stroke" />
+          {maps.map((v, ix) => (
+            <circle key={`maps-${serie[ix].inicio}`} cx={x(ix)} cy={y(v)} r="3.5" className="ins-dot ins-dot--maps" vectorEffect="non-scaling-stroke">
+              <title>{`${fmtData(serie[ix].inicio)} · ${mapsLabel}: ${fmtNum(v)}`}</title>
+            </circle>
+          ))}
+          {search.map((v, ix) => (
+            <circle key={`search-${serie[ix].inicio}`} cx={x(ix)} cy={y(v)} r="3.5" className="ins-dot ins-dot--search" vectorEffect="non-scaling-stroke">
+              <title>{`${fmtData(serie[ix].inicio)} · ${searchLabel}: ${fmtNum(v)}`}</title>
+            </circle>
+          ))}
         </svg>
       </div>
       <figcaption className="ins-chart-x" aria-hidden="true">
@@ -91,7 +117,10 @@ export function ViewsSection({ view, meta }: { view: InsightsView; meta: Meta })
       <Chart
         serie={i.serie}
         rotulo={t(i.dias === 30 ? "chartSplitDay" : i.dias <= 180 ? "chartSplitWeek" : "chartSplitTwoWeeks", { maps: n(i.atual.maps), search: n(i.atual.busca) })}
+        mapsLabel={t("mapsTotal")}
+        searchLabel={t("searchTotal")}
         fmtData={fmtData}
+        fmtNum={n}
         compact={(v) => cf.format(v)}
       />
       <div className="ins-legend">

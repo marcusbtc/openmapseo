@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from "lucide-react";
 import type { getTranslations } from "next-intl/server";
 
 import { saveAlertsAction } from "@/features/alerts/actions";
@@ -15,9 +16,14 @@ type PreferencesFormProps = { preferences: Preferences; emailOn: boolean; defaul
 export function PreferencesForm({ preferences: p, emailOn, defaultEmails, t, locale }: PreferencesFormProps) {
   return (
     <section className="oml-card" aria-labelledby="al-prefs">
-      <h2 id="al-prefs" className="oml-h2">{t("prefsTitle")}</h2>
+      <h2 id="al-prefs" className="oml-h2 oml-section-title">
+        <span className="oml-section-icon" aria-hidden="true">
+          <SlidersHorizontal size={15} strokeWidth={1.8} />
+        </span>
+        <span>{t("prefsTitle")}</span>
+      </h2>
       <SettingsForm action={saveAlertsAction} button={t("save")}>
-        <div className="oml-g2 al-prefs">
+        <div className="al-prefs">
           <fieldset className="al-group">
             <legend className="oml-h3">{t("types")}</legend>
             {KINDS.map((kind) => (
@@ -29,6 +35,7 @@ export function PreferencesForm({ preferences: p, emailOn, defaultEmails, t, loc
                 </span>
               </label>
             ))}
+            <p className="oml-hint">{t("alwaysOn")}</p>
           </fieldset>
           <fieldset className="al-group">
             <legend className="oml-h3">{t("channels")}</legend>

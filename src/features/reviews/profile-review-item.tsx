@@ -1,3 +1,5 @@
+import { Star } from "lucide-react";
+
 import type { Translate } from "@/features/health/types";
 import type { ReviewsContext } from "@/features/reviews/account";
 import { approveAction, publishGoogleAction, rejectAction, requestDraftAction } from "@/features/reviews/actions";
@@ -31,7 +33,7 @@ export function ProfileReviewItem({
 }) {
   return (
     <li className={`oml-card ${estilos.card}`}>
-      <div className="oml-row">
+      <div className={`oml-row ${estilos.cardHead}`}>
         <span className="oml-av" aria-hidden="true">
           {initial(a.autor)}
         </span>
@@ -42,25 +44,26 @@ export function ProfileReviewItem({
         <div className={`oml-row ${estilos.brands}`}>
           {a.sinal === "nova" ? <span className="oml-chip">{t("signalNew")}</span> : null}
           {a.sinal === "mudou" ? <span className="oml-chip">{t("signalChanged")}</span> : null}
-          <span className={`oml-mono ${estilos.note} ${a.estrelas <= 2 ? "oml-bad" : a.estrelas === 3 ? "oml-warn" : ""}`}>
+          <span className={`oml-mono ${estilos.note}`} data-tone={a.estrelas <= 2 ? "bad" : a.estrelas === 3 ? "warn" : undefined}>
+            <Star className={estilos.star} size={14} strokeWidth={1.5} fill="var(--color-star)" color="var(--color-star)" aria-hidden="true" />
             <span className={estilos.sr}>{starLabel(a.estrelas)}</span>
             <span aria-hidden="true">{t("outOfFive", { n: a.estrelas })}</span>
           </span>
-          <span className="oml-tag">{t(`stageLong.${a.fase.tipo}`)}</span>
+          <span className={`oml-tag ${estilos.stagePill}`}>{t(`stageLong.${a.fase.tipo}`)}</span>
         </div>
       </div>
       {originalReviewText(a.texto) ? <p className={`${estilos.text} hang-quote`}>“{originalReviewText(a.texto)}”</p> : <p className={`oml-s ${estilos.text}`}>{t("noText")}</p>}
       {a.fase.tipo !== "sem_rascunho" ? (
-        <div className="oml-soft">
-          <span className="oml-s">
+        <div className={`oml-soft ${estilos.reply}`}>
+          <span className={estilos.replyLabel}>
             {a.fase.tipo === "aguardando" ? t("draftReply") : a.fase.tipo === "aprovada" ? t("approvedReply") : t("publishedReply")}
           </span>
           <p className={estilos.draft}>{a.fase.texto}</p>
         </div>
       ) : null}
       {a.respostaGoogle && a.fase.tipo !== "publicada" ? (
-        <div className="oml-soft">
-          <span className="oml-s">{t("googleReply")}</span>
+        <div className={`oml-soft ${estilos.reply}`}>
+          <span className={estilos.replyLabel}>{t("googleReply")}</span>
           <p className={estilos.draft}>{a.respostaGoogle}</p>
         </div>
       ) : null}

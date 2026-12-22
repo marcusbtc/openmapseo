@@ -8,7 +8,7 @@
 .tracking-delta { margin: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--oml-t3); }
 .tracking-delta[data-tone="up"] { color: var(--oml-ok); }
 .tracking-delta[data-tone="down"] { color: var(--oml-bad); }
-.tracking-chart { width: 100%; height: auto; display: block; max-height: 200px; }
+.tracking-chart { width: 100%; height: auto; display: block; max-height: 220px; }
 .tracking-chart--narrow { display: none; }
 @media (max-width: 640px) {
   .tracking-chart--wide { display: none; }
@@ -17,7 +17,8 @@
 .tracking-chart .tracking-line-grid { stroke: var(--oml-line); stroke-width: 1; stroke-dasharray: 2 4; }
 .tracking-chart .tracking-axis { font-size: 11px; font-weight: 500; fill: var(--oml-t3); font-family: var(--font-number); font-variant-numeric: tabular-nums; }
 .tracking-chart .tracking-line { stroke: var(--oml-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.tracking-chart .tracking-dot { fill: var(--oml-accent); stroke: var(--oml-ink); stroke-width: 1.5; }
+.tracking-chart .tracking-dot { fill: var(--oml-accent); stroke: var(--oml-ink); stroke-width: 1.5; cursor: pointer; }
+.tracking-chart .tracking-dot:hover { stroke-width: 2.5; }
 .tracking-chart .tracking-dot--current { stroke-width: 2; }
 .tracking-table td, .tracking-table th { white-space: nowrap; }
 .tracking-keywords { display: flex; flex-wrap: wrap; gap: var(--space-2); }

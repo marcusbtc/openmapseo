@@ -62,7 +62,7 @@
         "cardQ": "A demo é grátis?",
         "cardA": "Sim. A demo é grátis para olhar, não pede conta e não gasta nada. O app em si abre depois do seu primeiro pagamento, a partir de {from}.",
         "whoQ": "Uma resposta sai sozinha?",
-        "whoA": "Não. Você aprova cada rascunho antes de ele sair."
+        "whoA": "Não, a menos que você ligue a resposta automática. Com ela desligada, você aprova cada rascunho antes de ele sair."
       },
       "allPrices": "Todos os preços →",
       "costsTitle": "Quanto custa cada função",
@@ -162,7 +162,7 @@
     "reviews": {
       "section": "Avaliações",
       "title": "Duas esperando",
-      "body": "O rascunho não sai sem aprovação",
+      "body": "O rascunho espera a sua aprovação",
       "metric": "Na fila",
       "rows": {
         "ana": {
@@ -333,7 +333,7 @@
       "reviews": {
         "title": "Responda depois de aprovar o rascunho",
         "lede": "As avaliações chegam do Google a cada 6 horas, ou quando você busca. Você filtra a lista e pede um rascunho. Depois aprova ou recusa.",
-        "benefit": "A resposta aprovada vai para o Google quando você clica em publicar. Nada sai sozinho. Os temas das avaliações separam as avaliações por assunto, como atendimento, preço e espera, e comparam com até 3 concorrentes.",
+        "benefit": "A resposta aprovada vai para o Google quando você clica em publicar. Nenhuma resposta sai sozinha, a menos que você ligue a resposta automática. Os temas das avaliações separam as avaliações por assunto, como atendimento, preço e espera, e comparam com até 3 concorrentes.",
         "name": "Avaliações"
       },
       "grid": {
@@ -421,7 +421,7 @@
         "title": "Responda as avaliações de todos os perfis em uma lista",
         "lede": "As avaliações de todos os perfis que a sua conta Google administra chegam em uma lista só. Você filtra por perfil, nota, resposta e etapa, seleciona avaliações e pede rascunhos com IA, até {drafts} de uma vez.",
         "benefit": "Os rascunhos esperam na fila de aprovação. Você edita, aprova vários de uma vez e publica, e cada resposta vai para o Google no próprio perfil, até {publish} de cada vez.",
-        "note": "O app busca avaliações novas a cada 6 horas por padrão. Dá para mudar para uma vez por dia ou desligar, e o botão Buscar avaliações continua funcionando a qualquer hora. Nada é publicado antes de alguém aprovar."
+        "note": "O app busca avaliações novas a cada 6 horas por padrão. Dá para mudar para uma vez por dia ou desligar, e o botão Buscar avaliações continua funcionando a qualquer hora. Nenhuma resposta é publicada antes de alguém aprovar, a menos que você ligue a resposta automática."
       },
       "posts": {
         "name": "Posts",
@@ -497,7 +497,7 @@
     },
     "landing": {
       "title": "Gerencie o seu Perfil da Empresa no Google",
-      "lede": "O Open Map SEO mostra a posição do seu perfil em cada ponto de uma grade no mapa. A resposta da avaliação fica na tela até você aprovar."
+      "lede": "O Open Map SEO mostra a posição do seu perfil em cada ponto de uma grade no mapa. A resposta da avaliação fica na tela até você aprovar, a menos que você ligue a resposta automática."
     },
     "docs": {
       "getting-started": {
@@ -651,7 +651,7 @@
       "step2Title": "Varra o mapa em volta de cada loja",
       "step2": "Escolha uma palavra-chave e o tamanho da grade. O mapa mostra a sua posição em cada ponto.",
       "step3Title": "Responda avaliações e planeje posts",
-      "step3": "Conecte o Google para trazer as suas avaliações. Os rascunhos esperam na tela até você aprovar.",
+      "step3": "Conecte o Google para trazer as suas avaliações. Os rascunhos esperam na tela até você aprovar, a menos que você ligue a resposta automática.",
       "openBadge": "AGPL-3.0 · Código aberto",
       "openTitle": "Rode no seu servidor ou use o app hospedado",
       "openLede": "O app inteiro é código público sob a GNU AGPL-3.0. Hospede você mesmo com Docker, ou use o app hospedado e pague pelas leituras que iniciar.",
@@ -668,7 +668,7 @@
       "faq2q": "Posso gerenciar mais de um local?",
       "faq2a": "Sim. Locais lista todos os perfis que você acompanha, e você troca entre eles pela barra lateral. Grade, saúde e concorrentes funcionam em qualquer um deles. As avaliações de todos os perfis que você conectar chegam em uma lista só, onde você gera rascunhos com IA para várias de uma vez e aprova numa fila. Um post pode ir para até {profiles} perfis.",
       "faq3q": "Alguma coisa é publicada sem mim?",
-      "faq3a": "Não. Respostas de avaliação e posts esperam na tela até você aprovar. Uma resposta vai para o Google quando alguém clica em publicar, e um post sai quando alguém clica em publicar ou no horário que alguém agendou depois de aprovar. Uma chave de API com os escopos write e run pode aprovar, agendar e publicar por você, então dê esses escopos só a um agente em que você confia.",
+      "faq3a": "Por padrão, não. Se você ligar a resposta automática, as respostas de avaliação saem sozinhas. Com ela desligada, a resposta espera na tela até você aprovar e vai para o Google quando alguém clica em publicar. Posts sempre esperam a aprovação, e um post sai quando alguém clica em publicar ou no horário que alguém agendou depois de aprovar. Uma chave de API com os escopos write e run pode aprovar, agendar e publicar por você, então dê esses escopos só a um agente em que você confia.",
       "faq4q": "Por que a grade mostra uma posição diferente da do meu celular?",
       "faq4a": "O Google Maps ordena os negócios pelo lugar de onde cada busca sai. O seu celular busca de onde você está, que é um ponto. A grade faz a mesma busca de cada ponto em volta do negócio, então você vê a posição na área inteira.",
       "faq5q": "Quanto custa uma leitura?",
@@ -803,7 +803,7 @@
         "title": "Termos de uso",
         "lede": "As regras para usar o Open Map SEO",
         "updated": "Atualizados em {date}",
-        "body": "## O serviço\n\nO Open Map SEO lê dados públicos do Google Maps e do Perfil da Empresa no Google e sugere ações. Nada é publicado sem a sua aprovação. O Open Map SEO não tem ligação com o Google.\n\n## Sua conta\n\nVocê responde pelo que acontece na sua conta e pela equipe que convidar. Você entra com a sua conta Google: mantenha-a segura e não a compartilhe. Só conecte perfis e redes que você administra ou tem autorização para administrar.\n\n## Créditos\n\nAlgumas leituras gastam créditos, e o custo aparece antes de você confirmar. Créditos comprados não expiram enquanto a conta existir e não são reembolsáveis depois de usados. Se uma leitura falhar por erro nosso, o crédito volta.\n\n## Pagamentos\n\nOs planos mensais e as compras de créditos em openmapseo.com são vendidos pela Meridian AI Labs, LLC, sociedade de responsabilidade limitada de Delaware, com endereço em 2810 North Church Street STE 91728, Wilmington, DE 19802, Estados Unidos. Os preços são em dólares americanos, e o pagamento passa pelo Stripe.{fee}\n\nO pague pelo uso é um pagamento único, sem assinatura, e os créditos entram na conta assim que o Stripe confirma o pagamento.\n\nO plano mensal renova todo mês e é cobrado no mesmo cartão até você cancelar. Cada mês pago soma os créditos do plano assim que o Stripe confirma o pagamento. Você pode cancelar a qualquer momento em **Gerenciar assinatura**, no app: o plano fica até o fim do mês já pago e não é cobrado de novo. Os créditos já adicionados ficam na conta e seguem as regras de Créditos.\n\n## Reembolso e cancelamento\n\nVocê pode pedir reembolso em até {days} dias depois de um pagamento escrevendo para {email}. Os créditos desse pagamento que ainda não foram usados são reembolsados. Créditos já usados não são reembolsados.{feeRefund}\n\nVocê pode cancelar um plano mensal a qualquer momento em **Gerenciar assinatura** no app. O plano continua até o fim do mês já pago.\n\nSe você abrir uma contestação da cobrança (chargeback) no banco ou na operadora do cartão, a conta fica congelada até a contestação ser resolvida.\n\n## Uso permitido\n\nNão use o serviço para enviar spam, publicar avaliações falsas, coletar dados de terceiros para revenda ou burlar os limites das APIs. Podemos suspender contas que fizerem isso.\n\n## Disponibilidade e resultados\n\nNão garantimos que o serviço esteja sempre disponível. Os dados vêm de terceiros e podem atrasar ou mudar. Sugestões não garantem posição no Google.\n\n## Servidor próprio\n\nQuem roda o Open Map SEO no próprio servidor segue a licença do repositório. Estes termos valem para o serviço hospedado.\n\n## Responsabilidade\n\nNa medida que a lei permite, nossa responsabilidade se limita ao valor pago nos últimos 12 meses.\n\n## Encerramento\n\nVocê pode excluir a conta quando quiser em **Minha conta**. Podemos encerrar contas que violem estes termos, com aviso quando possível.\n\n## Contato e foro\n\nDúvidas: {email}. Vale a lei brasileira.",
+        "body": "## O serviço\n\nO Open Map SEO lê dados públicos do Google Maps e do Perfil da Empresa no Google e sugere ações. Nada é publicado sem a sua aprovação, exceto respostas de avaliação se você ligar a resposta automática. Você pode desligar quando quiser. O Open Map SEO não tem ligação com o Google.\n\n## Sua conta\n\nVocê responde pelo que acontece na sua conta e pela equipe que convidar. Você entra com a sua conta Google: mantenha-a segura e não a compartilhe. Só conecte perfis e redes que você administra ou tem autorização para administrar.\n\n## Créditos\n\nAlgumas leituras gastam créditos, e o custo aparece antes de você confirmar. Créditos comprados não expiram enquanto a conta existir e não são reembolsáveis depois de usados. Se uma leitura falhar por erro nosso, o crédito volta.\n\n## Pagamentos\n\nOs planos mensais e as compras de créditos em openmapseo.com são vendidos pela Meridian AI Labs, LLC, sociedade de responsabilidade limitada de Delaware, com endereço em 2810 North Church Street STE 91728, Wilmington, DE 19802, Estados Unidos. Os preços são em dólares americanos, e o pagamento passa pelo Stripe.{fee}\n\nO pague pelo uso é um pagamento único, sem assinatura, e os créditos entram na conta assim que o Stripe confirma o pagamento.\n\nO plano mensal renova todo mês e é cobrado no mesmo cartão até você cancelar. Cada mês pago soma os créditos do plano assim que o Stripe confirma o pagamento. Você pode cancelar a qualquer momento em **Gerenciar assinatura**, no app: o plano fica até o fim do mês já pago e não é cobrado de novo. Os créditos já adicionados ficam na conta e seguem as regras de Créditos.\n\n## Reembolso e cancelamento\n\nVocê pode pedir reembolso em até {days} dias depois de um pagamento escrevendo para {email}. Os créditos desse pagamento que ainda não foram usados são reembolsados. Créditos já usados não são reembolsados.{feeRefund}\n\nVocê pode cancelar um plano mensal a qualquer momento em **Gerenciar assinatura** no app. O plano continua até o fim do mês já pago.\n\nSe você abrir uma contestação da cobrança (chargeback) no banco ou na operadora do cartão, a conta fica congelada até a contestação ser resolvida.\n\n## Uso permitido\n\nNão use o serviço para enviar spam, publicar avaliações falsas, coletar dados de terceiros para revenda ou burlar os limites das APIs. Podemos suspender contas que fizerem isso.\n\n## Disponibilidade e resultados\n\nNão garantimos que o serviço esteja sempre disponível. Os dados vêm de terceiros e podem atrasar ou mudar. Sugestões não garantem posição no Google.\n\n## Servidor próprio\n\nQuem roda o Open Map SEO no próprio servidor segue a licença do repositório. Estes termos valem para o serviço hospedado.\n\n## Responsabilidade\n\nNa medida que a lei permite, nossa responsabilidade se limita ao valor pago nos últimos 12 meses.\n\n## Encerramento\n\nVocê pode excluir a conta quando quiser em **Minha conta**. Podemos encerrar contas que violem estes termos, com aviso quando possível.\n\n## Contato e foro\n\nDúvidas: {email}. Vale a lei brasileira.",
         "fee": " O pagamento soma uma taxa de processamento de {percent}% ao preço do plano ou do pagamento, então {price} custa {total} no pagamento.",
         "feeRefund": " A taxa de processamento de {percent}% é reembolsada junto com esses créditos."
       },
@@ -1049,7 +1049,7 @@
         },
         "reviews": {
           "title": "Rascunhos com IA para responder avaliações",
-          "description": "Busque as avaliações de um perfil do Google, filtre a lista e peça um rascunho com IA. Você aprova ou recusa cada resposta antes de ir ao Google."
+          "description": "Busque as avaliações de um perfil do Google, filtre a lista e peça um rascunho com IA. Aprove cada resposta ou ligue a resposta automática."
         },
         "grid": {
           "title": "Ver posição no Google Maps em cada ponto",
@@ -1101,7 +1101,7 @@
         },
         "review-inbox": {
           "title": "Gestão de avaliações do Google em uma lista",
-          "description": "Leia e responda as avaliações do Google de todos os perfis que você administra em uma lista. Peça rascunhos com IA, edite e aprove antes de publicar."
+          "description": "Leia e responda as avaliações do Google de todos os perfis que você administra em uma lista. Aprove rascunhos com IA ou ligue a resposta automática."
         },
         "posts": {
           "title": "Agendar posts no Google Meu Negócio",
@@ -1205,7 +1205,7 @@
         "q2": "A IA publica uma resposta sozinha?",
         "q3": "Dá para apagar uma avaliação ruim?",
         "a1": "Dá. Depois que você conecta a conta Google que administra os perfis, as avaliações chegam em uma lista só. Você pode pedir rascunhos para várias juntas e aprovar muitas de uma vez.",
-        "a2": "Não. A IA escreve um rascunho. Uma pessoa lê, edita se precisar e aprova antes de ir para o Google.",
+        "a2": "Só se você ligar a resposta automática. Com ela desligada, a IA escreve um rascunho, e uma pessoa lê, edita se precisar e aprova antes de ir para o Google.",
         "a3": "Não, e nenhuma ferramenta faz isso por você. Você pode denunciar uma avaliação que quebra as regras do Google, e o Google decide. Nas outras, uma resposta calma e útil é o que o próximo cliente lê."
       },
       "reports": {
@@ -1255,7 +1255,7 @@
       "approve-the-reply": {
         "title": "Como responder avaliações no Google, com exemplos",
         "lede": "Respostas curtas para adaptar a avaliações boas, ruins e injustas, e o que o Google pede para evitar",
-        "body": "Para responder uma avaliação no Google, abra o seu Perfil da Empresa verificado, selecione **Ler avaliações**, escolha a avaliação e selecione **Responder**. Escreva pouco, use o nome da pessoa e cite algo específico do que ela contou. Todo mundo pode ler, então escreva para o próximo cliente tanto quanto para este.\n\nOs conselhos abaixo seguem as [dicas do Google para respostas melhores](https://support.google.com/business/answer/3474122?hl=pt-BR). Os exemplos são nossos e usam situações inventadas. Troque os detalhes pelos seus antes de usar.\n\n## Como responder uma avaliação positiva\n\nO Google sugere evitar o mesmo \"obrigado\" para todos. Um detalhe real basta para mostrar que uma pessoa escreveu a resposta.\n\n**Avaliação:** \"Arrumaram o freio no mesmo dia e explicaram tudo.\"\n\n> Obrigada, Laura. Mostrar a peça gasta é algo que o Daniel gosta de fazer em todo serviço de freio. As pastilhas novas levam alguns dias para assentar, então ligue se ouvir algum barulho estranho. Ana, recepção\n\n**Avaliação:** cinco estrelas, sem texto.\n\n> Obrigada pela visita, Marcos. Até a próxima troca de óleo. Ana\n\nO que deixar de fora: descontos, ofertas e a lista dos seus serviços. A pessoa já é cliente, e o Google pede uma conversa, e não uma promoção.\n\n## Como responder uma avaliação negativa\n\nLeia duas vezes, espere ficar calmo e responda no mesmo dia se conseguir. Quatro movimentos resolvem a maioria dos casos:\n\n1. **Diga qual foi o problema.** Mostre que você leu.\n2. **Conte o que é verdade.** Admita o erro se houve um. Se algo estava fora do seu controle, explique o que você pode e o que não pode fazer.\n3. **Peça desculpas quando for justo.** Uma frase basta.\n4. **Leve os detalhes para um canal privado.** Dê um telefone ou e-mail com o nome de uma pessoa.\n\n**Avaliação:** \"Esperei 50 minutos com hora marcada. Ninguém falou nada.\"\n\n> Oi, Paulo. Você tem razão, e peço desculpas. Chegaram duas urgências naquela manhã e ninguém avisou quem estava esperando. Agora avisamos todos quando o atraso passa de 15 minutos. Quero ouvir o que aconteceu: ligue para a clínica e peça para falar com a Beatriz.\n\nSó escreva que algo mudou se mudou mesmo. Uma promessa em público é fácil de conferir na próxima visita.\n\n## Como responder quando a avaliação é injusta\n\nSeja educado e conte os fatos uma vez. Não discuta linha por linha.\n\n> Oi, Carla. Não encontramos um atendimento no seu nome e queremos entender o que aconteceu. Você pode ligar e pedir para falar com o Rafael? Se a avaliação era para outra loja, sem problema.\n\nSe a avaliação quebra as regras do Google, como spam ou ofensa, você pode denunciar. Uma avaliação negativa e honesta não quebra as regras, e denunciar não vai fazer com que ela suma.\n\n## O que nunca entra em uma resposta\n\n- **Informação privada.** Nada de diagnóstico, nota fiscal, endereço ou qualquer coisa que a pessoa não publicou. Isso pesa mais em saúde, direito e finanças, onde confirmar que alguém é cliente já pode ser um problema.\n- **Ataques.** Quem lê depois não sabe quem tem razão. Só vê quem ficou calmo.\n- **Troca.** Nunca ofereça reembolso, brinde ou desconto para mudar ou apagar uma avaliação. O Google proíbe.\n\n## Uma resposta pode mudar a avaliação?\n\nPode. O Google avisa a pessoa quando você responde, e ela pode editar a avaliação depois. O Google diz que uma resposta construtiva e um cuidado real depois dela podem levar o cliente a atualizar o que escreveu. Não peça a mudança na resposta. Resolva o problema e deixe a pessoa decidir.\n\nSe você quer saber o que uma avaliação ruim faz com a sua média, a [calculadora de avaliações](/tools/review-goal) mostra quantas avaliações de cinco estrelas faltam para chegar à nota que você quer.\n\n## Quanto tempo leva para aparecer\n\nO Google confere cada resposta antes de publicar. Isso costuma levar até 10 minutos e às vezes chega a 30 dias. Você pode editar ou apagar a sua resposta depois.\n\n## Uma rotina que dura\n\n- Escolha um horário fixo, como dez minutos toda manhã.\n- Comece por uma e duas estrelas, depois as avaliações com pergunta, depois o resto.\n- Tenha três ou quatro pontos de partida para situações comuns e reescreva cada um antes de enviar.\n- Decida quem assina. Um nome ou iniciais no fim deixam a resposta pessoal.\n\n## Se você cuida de muitos perfis\n\nAbrir cada perfil para procurar avaliações novas é onde a rotina quebra. No Open Map SEO, [as avaliações de todos os seus perfis](/features/review-inbox) chegam em uma lista só, e você pode pedir um rascunho à IA. O rascunho continua rascunho: você edita, aprova, e só então a resposta vai para o Google.\n\nA mesma tela pode analisar as avaliações para mostrar o que as pessoas mais repetem. Analisar 100 avaliações custa {batch, plural, one {# crédito} other {# créditos}}, e o botão mostra o número antes da rodada.\n\nAs avaliações também fazem parte de como o Google mede o quanto uma empresa é conhecida. O guia sobre [como subir sua empresa no Google Maps](/blog/rank-higher-on-google-maps) explica onde elas entram."
+        "body": "Para responder uma avaliação no Google, abra o seu Perfil da Empresa verificado, selecione **Ler avaliações**, escolha a avaliação e selecione **Responder**. Escreva pouco, use o nome da pessoa e cite algo específico do que ela contou. Todo mundo pode ler, então escreva para o próximo cliente tanto quanto para este.\n\nOs conselhos abaixo seguem as [dicas do Google para respostas melhores](https://support.google.com/business/answer/3474122?hl=pt-BR). Os exemplos são nossos e usam situações inventadas. Troque os detalhes pelos seus antes de usar.\n\n## Como responder uma avaliação positiva\n\nO Google sugere evitar o mesmo \"obrigado\" para todos. Um detalhe real basta para mostrar que uma pessoa escreveu a resposta.\n\n**Avaliação:** \"Arrumaram o freio no mesmo dia e explicaram tudo.\"\n\n> Obrigada, Laura. Mostrar a peça gasta é algo que o Daniel gosta de fazer em todo serviço de freio. As pastilhas novas levam alguns dias para assentar, então ligue se ouvir algum barulho estranho. Ana, recepção\n\n**Avaliação:** cinco estrelas, sem texto.\n\n> Obrigada pela visita, Marcos. Até a próxima troca de óleo. Ana\n\nO que deixar de fora: descontos, ofertas e a lista dos seus serviços. A pessoa já é cliente, e o Google pede uma conversa, e não uma promoção.\n\n## Como responder uma avaliação negativa\n\nLeia duas vezes, espere ficar calmo e responda no mesmo dia se conseguir. Quatro movimentos resolvem a maioria dos casos:\n\n1. **Diga qual foi o problema.** Mostre que você leu.\n2. **Conte o que é verdade.** Admita o erro se houve um. Se algo estava fora do seu controle, explique o que você pode e o que não pode fazer.\n3. **Peça desculpas quando for justo.** Uma frase basta.\n4. **Leve os detalhes para um canal privado.** Dê um telefone ou e-mail com o nome de uma pessoa.\n\n**Avaliação:** \"Esperei 50 minutos com hora marcada. Ninguém falou nada.\"\n\n> Oi, Paulo. Você tem razão, e peço desculpas. Chegaram duas urgências naquela manhã e ninguém avisou quem estava esperando. Agora avisamos todos quando o atraso passa de 15 minutos. Quero ouvir o que aconteceu: ligue para a clínica e peça para falar com a Beatriz.\n\nSó escreva que algo mudou se mudou mesmo. Uma promessa em público é fácil de conferir na próxima visita.\n\n## Como responder quando a avaliação é injusta\n\nSeja educado e conte os fatos uma vez. Não discuta linha por linha.\n\n> Oi, Carla. Não encontramos um atendimento no seu nome e queremos entender o que aconteceu. Você pode ligar e pedir para falar com o Rafael? Se a avaliação era para outra loja, sem problema.\n\nSe a avaliação quebra as regras do Google, como spam ou ofensa, você pode denunciar. Uma avaliação negativa e honesta não quebra as regras, e denunciar não vai fazer com que ela suma.\n\n## O que nunca entra em uma resposta\n\n- **Informação privada.** Nada de diagnóstico, nota fiscal, endereço ou qualquer coisa que a pessoa não publicou. Isso pesa mais em saúde, direito e finanças, onde confirmar que alguém é cliente já pode ser um problema.\n- **Ataques.** Quem lê depois não sabe quem tem razão. Só vê quem ficou calmo.\n- **Troca.** Nunca ofereça reembolso, brinde ou desconto para mudar ou apagar uma avaliação. O Google proíbe.\n\n## Uma resposta pode mudar a avaliação?\n\nPode. O Google avisa a pessoa quando você responde, e ela pode editar a avaliação depois. O Google diz que uma resposta construtiva e um cuidado real depois dela podem levar o cliente a atualizar o que escreveu. Não peça a mudança na resposta. Resolva o problema e deixe a pessoa decidir.\n\nSe você quer saber o que uma avaliação ruim faz com a sua média, a [calculadora de avaliações](/tools/review-goal) mostra quantas avaliações de cinco estrelas faltam para chegar à nota que você quer.\n\n## Quanto tempo leva para aparecer\n\nO Google confere cada resposta antes de publicar. Isso costuma levar até 10 minutos e às vezes chega a 30 dias. Você pode editar ou apagar a sua resposta depois.\n\n## Uma rotina que dura\n\n- Escolha um horário fixo, como dez minutos toda manhã.\n- Comece por uma e duas estrelas, depois as avaliações com pergunta, depois o resto.\n- Tenha três ou quatro pontos de partida para situações comuns e reescreva cada um antes de enviar.\n- Decida quem assina. Um nome ou iniciais no fim deixam a resposta pessoal.\n\n## Se você cuida de muitos perfis\n\nAbrir cada perfil para procurar avaliações novas é onde a rotina quebra. No Open Map SEO, [as avaliações de todos os seus perfis](/features/review-inbox) chegam em uma lista só, e você pode pedir um rascunho à IA. O rascunho continua rascunho: você edita, aprova, e só então a resposta vai para o Google. Se preferir, ligue a resposta automática e as respostas saem sem essa etapa.\n\nA mesma tela pode analisar as avaliações para mostrar o que as pessoas mais repetem. Analisar 100 avaliações custa {batch, plural, one {# crédito} other {# créditos}}, e o botão mostra o número antes da rodada.\n\nAs avaliações também fazem parte de como o Google mede o quanto uma empresa é conhecida. O guia sobre [como subir sua empresa no Google Maps](/blog/rank-higher-on-google-maps) explica onde elas entram."
       }
     },
     "updated": "Atualizado em {date}",
@@ -1330,7 +1330,16 @@
       "protection": "Proteção do perfil",
       "clients": "Painéis de clientes",
       "proposals": "Propostas",
-      "keywordLists": "Listas de palavras"
+      "keywordLists": "Listas de palavras",
+      "commandOpen": "Busca rápida",
+      "commandPlaceholder": "Buscar telas, negócios ou ações…",
+      "commandEmpty": "Nenhuma tela ou negócio encontrado",
+      "commandGroupPages": "Telas",
+      "commandGroupBusinesses": "Negócios",
+      "commandGroupActions": "Ações rápidas",
+      "commandClose": "Fechar",
+      "commandHint": "Navegue com as setas e pressione Enter",
+      "betaBadge": "Beta"
     },
     "home": {
       "you": "Você",
@@ -1374,7 +1383,11 @@
         "servicos": "Serviços e atributos"
       },
       "profilesTitle": "Seus perfis",
-      "profilesSub": "Os mais fracos primeiro. Abra um para ver só aquele negócio",
+      "profilesSub": {
+        "precisa": "Os mais fracos primeiro. Abra um para ver só aquele negócio",
+        "saude": "Melhor saúde primeiro. Abra um para ver só aquele negócio",
+        "nome": "Em ordem de nome. Abra um para ver só aquele negócio"
+      },
       "sortLabel": "Ordenar",
       "sort": {
         "precisa": "Precisa de você",
@@ -1383,11 +1396,11 @@
       },
       "status": {
         "ruim": "Precisa de você",
-        "atencao": "Precisa de você",
+        "atencao": "Pode melhorar",
         "ok": "Tudo certo",
         "sem_leitura": "Sem leitura"
       },
-      "avgRank": "Posição média",
+      "avgRank": "Posição média por perto",
       "noScan": "Sem varredura ainda",
       "openGrid": "Abrir a grade de posição de {name}",
       "stars": "{rating} de 5 estrelas",
@@ -1422,7 +1435,7 @@
       "step1": "Criar a sua conta",
       "step1Body": "Seus perfis e créditos ficam na sua conta",
       "step2": "Conectar o Perfil da Empresa no Google",
-      "step2Body": "O Open Map SEO só lê. Nada muda no Google.",
+      "step2Body": "Nada muda no Google sem você publicar.",
       "step3": "Escolher os perfis para acompanhar",
       "step3Body": "Um negócio ou vários, dá para mudar depois",
       "step4": "Fazer a primeira grade de posição",
@@ -1434,7 +1447,25 @@
       "nextTitle": "O que aparece aqui depois",
       "nextReviews": "Nota",
       "nextBody": "Com um perfil conectado, esta página mostra a posição, as avaliações e o que precisa de você",
-      "creditsUnlimited": "leituras ilimitadas"
+      "creditsUnlimited": "leituras ilimitadas",
+      "quickToolsTitle": "Atalhos rápidos",
+      "quickToolsSub": "Abra direto os fluxos que você mais usa.",
+      "quickGrid": "Grade de posições",
+      "quickGridBody": "Mapeie as posições ao redor do endereço.",
+      "quickLeads": "Buscar leads",
+      "quickLeadsBody": "Encontre perfis não reivindicados ou fracos por perto.",
+      "quickCompetitors": "Concorrentes",
+      "quickCompetitorsBody": "Compare categorias, avaliações e lacunas de palavras.",
+      "quickReports": "Relatórios",
+      "quickReportsBody": "Envie um resumo mensal white-label ou PDF.",
+      "quickReviews": "Avaliações",
+      "quickReviewsBody": "Rascunhe e aprove respostas no tom da marca.",
+      "quickKeywords": "Palavras-chave",
+      "quickKeywordsBody": "Veja volume local e tendência de busca.",
+      "statHealthRead": "Com saúde lida",
+      "statGrids": "Com grade",
+      "ledeWaitingAccount": "{n, plural, one {# coisa espera por você} other {# coisas esperam por você}}. A mais urgente está em Foco de hoje.",
+      "waitingShown": "{shown} mais urgentes de {n}"
     },
     "pre": {
       "title": "Pré-análise",
@@ -1576,10 +1607,10 @@
         "name": "Nome do negócio",
         "city": "Cidade",
         "country": "País",
-        "button": "Buscar por {n, plural, one {# crédito} other {# créditos}}",
+        "button": "Buscar{n, plural, =0 {} one { por # crédito} other { por # créditos}}",
         "searching": "Buscando no Google Maps…",
-        "hint": "Mostra até 5 resultados para você escolher. Custa {n, plural, one {# crédito} other {# créditos}} só quando encontra algum; a pré-análise é cobrada depois da escolha.",
-        "found": "{n, plural, one {# resultado} other {# resultados}}. Cobrado: {charged, plural, one {# crédito} other {# créditos}}.",
+        "hint": "Mostra até 5 resultados para você escolher.{n, plural, =0 {} one { Custa # crédito só quando encontra algum; a pré-análise é cobrada depois da escolha.} other { Custa # créditos só quando encontra algum; a pré-análise é cobrada depois da escolha.}}",
+        "found": "{n, plural, one {# resultado} other {# resultados}}.{charged, plural, =0 {} one { Cobrado: # crédito.} other { Cobrado: # créditos.}}",
         "none": "Nenhum negócio com esse nome nesta cidade. Nada foi cobrado.",
         "pick": "Escolha o negócio",
         "rating": "Nota {rating} ({n, plural, one {# avaliação} other {# avaliações}})",
@@ -1589,7 +1620,14 @@
         }
       },
       "makeProposal": "Montar proposta",
-      "present": "Apresentar"
+      "present": "Apresentar",
+      "balanceLabel": "Saldo disponível: {n, number} créditos",
+      "addCredits": "Adicionar créditos",
+      "previewTitle": "O que a pré-análise entrega",
+      "previewBody": "Gere um diagnóstico claro e compartilhável antes da reunião ou de iniciar a otimização.",
+      "previewItem1": "Cada campo do perfil marcado como pronto ou ainda aberto",
+      "previewItem2": "Na completa, também o post mais recente, as avaliações e as lojas próximas",
+      "previewItem3": "PDF white-label pronto para baixar ou enviar"
     },
     "leads": {
       "title": "Busca de leads",
@@ -1619,7 +1657,7 @@
       },
       "historyTitle": "Buscas anteriores",
       "historyItem": "{term} em {city}",
-      "historyMeta": "{n} negócios · {credits} créditos",
+      "historyMeta": "{n} negócios{credits, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "sourceExtension": "Lista do Maps (extensão)",
       "extensionMeta": "{n} negócios · grátis",
       "resultTitle": "{term} em {city}",
@@ -1649,7 +1687,15 @@
         "ES": "Espanha",
         "US": "Estados Unidos"
       },
-      "cost": "{n} créditos, só se o Maps devolver negócios"
+      "cost": "{n} créditos, só se o Maps devolver negócios",
+      "limitInvalid": "Digite um número inteiro entre 1 e {max}.",
+      "filterAll": "Todos",
+      "filterUnclaimed": "Não reivindicados",
+      "filterNoSite": "Sem site",
+      "filterTopRated": "Nota 4,5+",
+      "addCredits": "Adicionar créditos",
+      "emptyTitle": "Encontre empresas por perto em segundos",
+      "emptyBody": "Escolha um termo de busca e cidade para descobrir perfis não reivindicados, sem site e oportunidades comerciais."
     },
     "extension": {
       "title": "Parear este navegador",
@@ -1734,9 +1780,9 @@
       "levelUltra": "Ultra, top 100",
       "levelTitle": "Nível de leitura",
       "levelOption": {
-        "standard": "Padrão · em fila, top 20 · {credits, plural, one {# crédito} other {# créditos}} a cada {points} pontos",
-        "premium": "Premium · resposta em segundos, top 20 · {credits, plural, one {# crédito} other {# créditos}} por ponto",
-        "ultra": "Ultra · resposta em segundos, top 100 · {credits, plural, one {# crédito} other {# créditos}} por ponto"
+        "standard": "Padrão · em fila, top 20{credits, plural, =0 {} one { · # crédito a cada {points} pontos} other { · # créditos a cada {points} pontos}}",
+        "premium": "Premium · resposta em segundos, top 20{credits, plural, =0 {} one { · # crédito por ponto} other { · # créditos por ponto}}",
+        "ultra": "Ultra · resposta em segundos, top 100{credits, plural, =0 {} one { · # crédito por ponto} other { · # créditos por ponto}}"
       },
       "top3Share": "Presença no top 3",
       "top3Count": "{top3} de {total} pontos",
@@ -1794,7 +1840,8 @@
       "centerPinLabel": "Centro da grade: arraste ou use as setas para mover a grade",
       "planCoverageCenter": "{total} pontos, a {step} km um do outro, num quadrado de {span} km × {span} km em volta do centro da grade.",
       "errCenterFar": "O centro da grade está a mais de {km} km do negócio. Aproxime-o. Os créditos foram devolvidos.",
-      "metricNone": "–"
+      "metricNone": "–",
+      "addCredits": "Adicionar créditos"
     },
     "competitors": {
       "title": "Concorrentes",
@@ -1909,7 +1956,8 @@
       "gapPosAfter": "Depois do 20º",
       "gapTableTitle": "Todas as palavras",
       "gapShowMore": "Ver as outras {n} palavras",
-      "gapTableRest": "Outras palavras"
+      "gapTableRest": "Outras palavras",
+      "addCredits": "Adicionar créditos"
     },
     "titles": {
       "home": "Início",
@@ -1963,7 +2011,7 @@
     "telas": {
       "connections": {
         "title": "Conexões",
-        "lede": "Seu Perfil da Empresa no Google. O Open Map SEO lê os dados e não publica nada sem sua aprovação.",
+        "lede": "Seu Perfil da Empresa no Google. O Open Map SEO lê os dados e não publica nada sem sua aprovação, exceto respostas de avaliação se você ligar a resposta automática.",
         "ledeApi": "Ligue o seu agente ao Open Map SEO: uma chave por ferramenta, só com o que ela precisa",
         "tabApi": "API e MCP",
         "aria": "Conexões",
@@ -2189,13 +2237,15 @@
       "print": "Imprimir"
     },
     "motores": {
-      "run": "Rodar análise · {n, plural, one {# crédito} other {# créditos}}",
-      "confirmTitle": "Rodar esta análise por {n, plural, one {# crédito} other {# créditos}}?",
+      "run": "Rodar análise{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "confirmTitle": "Rodar esta análise{n, plural, =0 {} one { por # crédito} other { por # créditos}}?",
       "confirmText": "Seu saldo é {balance} créditos. Cobramos uma vez. Se a fonte de dados falhar, os créditos voltam. O resultado fica salvo por 7 dias, então abrir de novo é grátis.",
-      "confirm": "Confirmar e gastar {n, plural, one {# crédito} other {# créditos}}",
+      "confirmTextFree": "O resultado fica salvo por 7 dias.",
+      "confirm": "Confirmar{n, plural, =0 {} one { e gastar # crédito} other { e gastar # créditos}}",
       "cancel": "Cancelar",
       "running": "Coletando dados. Avaliações e posts podem levar alguns minutos. Pode sair desta página e voltar depois.",
       "failed": "A fonte de dados falhou. Seus {n} créditos foram devolvidos.",
+      "failedFree": "A fonte de dados falhou. Tente de novo em alguns minutos.",
       "noCredits": "Créditos insuficientes: você tem {balance}, isto precisa de {n}",
       "notConfigured": "A fonte de dados não está configurada neste servidor",
       "badTarget": "Falta algo neste lugar. Cole o link do Maps de novo.",
@@ -2368,7 +2418,7 @@
       "below": "menos de {n}",
       "noTerms": "O Google ainda não tem termos de busca para estes meses",
       "termsHint": "O Google soma os termos por mês e mostra só um teto quando poucas pessoas buscaram",
-      "source": "Fonte: Business Profile Performance API. O Google fecha cada dia com alguns dias de atraso, por isso o período termina ontem.",
+      "source": "Fonte: Business Profile Performance API. O Google informa cada dia com alguns dias de atraso, por isso o período termina no último dia informado.",
       "emptyTitle": "Ainda sem números",
       "empty": "O Google não tem visualizações nem ações para este perfil neste período. Perfis novos ou recém-verificados levam alguns dias.",
       "same": "sem variação",
@@ -2790,7 +2840,7 @@
       "approvedReply": "Resposta aprovada",
       "publishedReply": "Resposta publicada no Google",
       "googleReply": "Resposta que já está no Google",
-      "draftButton": "{credits, plural, one {Rascunho · # crédito} other {Rascunho · # créditos}}",
+      "draftButton": "{credits, plural, =0 {Rascunho} one {Rascunho · # crédito} other {Rascunho · # créditos}}",
       "approve": "Aprovar",
       "decline": "Recusar",
       "publishGoogle": "Publicar no Google",
@@ -2834,7 +2884,7 @@
     "empresas": {
       "title": "Empresas do Google",
       "lede": "Marque as empresas que o Open Map SEO usa. As outras ficam na lista, sem uso.",
-      "readOnly": "O Open Map SEO só lê. Nada muda no Google.",
+      "readOnly": "Nada muda no Google sem você publicar.",
       "searchLabel": "Buscar empresa",
       "searchPlaceholder": "Nome, cidade ou categoria",
       "summary": "{used} de {total} em uso",
@@ -3292,7 +3342,7 @@
       "running": "Verificando…",
       "runningNote": "Cada resposta leva até um minuto. Pode deixar a tela aberta.",
       "topUp": "Ver planos e preços",
-      "done": "Pronto: {done, plural, one {# resposta lida} other {# respostas lidas}}, você foi citado em {cited}. {credits, plural, one {# crédito} other {# créditos}} usados.",
+      "done": "Pronto: {done, plural, one {# resposta lida} other {# respostas lidas}}, você foi citado em {cited}.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}",
       "donePartial": "{failed, plural, one {# consulta falhou e os créditos dela voltaram.} other {# consultas falharam e os créditos delas voltaram.}}",
       "doneRepeated": "Essa verificação já foi feita. Nada foi cobrado de novo.",
       "errorBalance": "Saldo insuficiente: a verificação custa {cost, plural, one {# crédito} other {# créditos}} e você tem {balance}",
@@ -3311,8 +3361,8 @@
         "next": "próxima rodada {when}",
         "price": "{perRun, plural, one {# crédito} other {# créditos}} por rodada, cerca de {perMonth, plural, one {# crédito} other {# créditos}} por mês",
         "last": "última rodada {when}: {status, select, ok {todas as respostas lidas} partial {algumas buscas falharam e os créditos voltaram} balance {pulada, créditos insuficientes} no_profile {pulada, sem perfil} other {falhou, nada cobrado}}",
-        "runNow": "Rodar agora ({credits, plural, one {# crédito} other {# créditos}})",
-        "runConfirm": "Confirmar: usar {credits, plural, one {# crédito} other {# créditos}}",
+        "runNow": "Rodar agora{credits, plural, =0 {} one { (# crédito)} other { (# créditos)}}",
+        "runConfirm": "Confirmar{credits, plural, =0 {} one {: usar # crédito} other {: usar # créditos}}",
         "cancel": "Cancelar",
         "pause": "Pausar",
         "resume": "Retomar",
@@ -3331,7 +3381,7 @@
         },
         "weekday": "Dia",
         "hour": "Horário",
-        "estimate": "Cada rodada: {searches, plural, one {# busca} other {# buscas}} × {engines, plural, one {# lugar} other {# lugares}} = {perRun, plural, one {# crédito} other {# créditos}}. Cerca de {perMonth, plural, one {# crédito} other {# créditos}} por mês.",
+        "estimate": "Cada rodada: {searches, plural, one {# busca} other {# buscas}} × {engines, plural, one {# lugar} other {# lugares}}{perRun, plural, =0 {.} one { = # crédito. Cerca de {perMonth, plural, one {# crédito} other {# créditos}} por mês.} other { = # créditos. Cerca de {perMonth, plural, one {# crédito} other {# créditos}} por mês.}}",
         "timeZoneHint": "Horários em {zone}. Uma agenda mensal roda no primeiro dia escolhido de cada mês. Uma rodada que o saldo não cobre é pulada.",
         "save": "Salvar agenda",
         "saveChanges": "Salvar alterações",
@@ -3361,7 +3411,7 @@
         "grid": "Grade de IA",
         "prompts": "Perguntas"
       },
-      "engineLine": "{engine} · {credits, plural, one {# crédito} other {# créditos}}",
+      "engineLine": "{engine}{credits, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "positionShort": "posição {n}",
       "sentiment": {
         "positive": "positivo",
@@ -3372,7 +3422,7 @@
       "voiceLede": "Parte das respostas lidas que cita cada empresa, incluindo a sua.",
       "voiceYou": "{name} (você)",
       "voiceShare": "{percent}% · {n, plural, one {# resposta} other {# respostas}}",
-      "runPriced": "Verificar agora ({credits, plural, one {# crédito} other {# créditos}})"
+      "runPriced": "Verificar agora{credits, plural, =0 {} one { (# crédito)} other { (# créditos)}}"
     },
     "rankings": {
       "title": "Posição no Google",
@@ -3446,7 +3496,7 @@
       "running": "Lendo…",
       "runningNote": "Cada palavra leva alguns segundos. Pode deixar a tela aberta.",
       "topUp": "Ver planos e preços",
-      "done": "Pronto: {done, plural, one {# palavra lida} other {# palavras lidas}}, {found} nas {max} primeiras. {credits} créditos usados.",
+      "done": "Pronto: {done, plural, one {# palavra lida} other {# palavras lidas}}, {found} nas {max} primeiras.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}",
       "donePartial": "{failed, plural, one {# consulta falhou e o crédito dela voltou.} other {# consultas falharam e os créditos delas voltaram.}}",
       "doneRepeated": "Essa leitura já foi feita. Nada foi cobrado de novo.",
       "errorBalance": "Saldo insuficiente: a leitura custa {cost} créditos e você tem {balance}",
@@ -3640,8 +3690,8 @@
       "remove": "Remover",
       "removeConfirm": "Remover de vez",
       "removing": "Removendo…",
-      "sampleNote": "Lista de exemplo. Entre com a conta do seu negócio para guardar a sua.",
-      "sampleSave": "No exemplo nada é salvo",
+      "sampleNote": "Este usuário não tem conta de negócio, então o que você adicionar aqui não é salvo.",
+      "sampleSave": "Não foi salvo: este usuário não tem conta de negócio",
       "unreadable": "Não deu para ler a lista salva. Nada será sobrescrito até isso ser resolvido.",
       "erros": {
         "nome_vazio": "Dê um nome",
@@ -3682,7 +3732,7 @@
         "sendHint": "Adiciona os serviços que ainda não estão no perfil",
         "noResults": "Nenhum serviço com essa busca"
       },
-      "googleSample": "No exemplo, ler e enviar para o Google ficam desligados",
+      "googleSample": "Ler e enviar para o Google exige uma conta de negócio",
       "googleConnected": "Ler do Google traz os serviços do perfil para esta lista. Enviar acrescenta no Google os que só estão aqui, com prévia e confirmação.",
       "googleConnect": "Para ler e enviar os serviços, conecte o perfil do Google em",
       "googleDropped": "A conexão com o Google parou de funcionar. Conecte de novo em",
@@ -3711,7 +3761,8 @@
         "confirmar": "Algo mudou depois da prévia. Tente de novo.",
         "dono": "Só o dono da conta muda o Google",
         "sessao": "Entre de novo"
-      }
+      },
+      "yourBusiness": "o seu negócio"
     },
     "categoriasTela": {
       "title": "Categorias",
@@ -3880,7 +3931,10 @@
       "recent": "{count, plural, one {# alerta} other {# alertas}} nos últimos 30 dias",
       "lastCheck": "última conferência {when}",
       "limits": "Limites e idioma",
-      "webhooksLink": "Webhooks e chat"
+      "webhooksLink": "Webhooks e chat",
+      "filterAll": "Todos",
+      "filterUnread": "Não lidos",
+      "alwaysOn": "Sempre ligados: campanha pulada, post não publicado e proteção do perfil."
     },
     "equipe": {
       "title": "Equipe",
@@ -3955,7 +4009,8 @@
       "expired": "Vencido",
       "expires": "Vale até {when}",
       "revoke": "Cancelar",
-      "errEmailInUse": "Esse e-mail não pode ser convidado. Use outro endereço."
+      "errEmailInUse": "Esse e-mail não pode ser convidado. Use outro endereço.",
+      "outReadOnly": "O app trabalha um cliente por vez, e o seu papel pode ver, mas não trocar. Peça a alguém da equipe para abrir um dos seus."
     },
     "marca": {
       "title": "Marca da agência",
@@ -4095,7 +4150,7 @@
       "previewTitle": "Título do post",
       "previewText": "O texto do post aparece aqui",
       "yourBusiness": "Seu negócio",
-      "unreadable": "Não deu para ler os posts salvos. O calendário mostra posts de exemplo e não vai sobrescrever os seus.",
+      "unreadable": "Não deu para ler os posts salvos. O calendário fica vazio até dar para ler, e nada aqui vai sobrescrever os seus.",
       "type": {
         "novidade": "Novidade",
         "oferta": "Oferta",
@@ -4598,6 +4653,7 @@
       "timeZoneHint": "Horários em {zone}. Uma campanha mensal roda no primeiro dia escolhido de cada mês.",
       "runNow": "Rodar a primeira vez agora",
       "runNowHint": "A primeira execução começa dentro de uma hora e cobra os créditos por execução.",
+      "runNowHintFree": "A primeira execução começa dentro de uma hora.",
       "costPerRun": "Créditos por execução: {credits} ({grids} × {each}, {pins} pontos cada)",
       "costPerMonth": "Cerca de {credits} créditos por mês",
       "costRegular": "{n} sem o desconto",
@@ -4679,9 +4735,9 @@
       "noText": "Só a nota, sem texto",
       "listLabel": "Avaliações de todos os perfis",
       "selectHint": "Selecione avaliações sem resposta para gerar rascunhos com IA",
-      "selectedCost": "{count, plural, one {# avaliação selecionada} other {# avaliações selecionadas}} · {credits, plural, one {# crédito} other {# créditos}}",
+      "selectedCost": "{count, plural, one {# avaliação selecionada} other {# avaliações selecionadas}}{credits, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "draftSelected": "{credits, plural, =0 {Gerar rascunhos} one {Gerar rascunhos · # crédito} other {Gerar rascunhos · # créditos}}",
-      "draftGood": "{count, plural, one {Rascunho para # avaliação de 4 ou 5 estrelas sem resposta} other {Rascunhos para # avaliações de 4 e 5 estrelas sem resposta}} · {credits, plural, one {# crédito} other {# créditos}}",
+      "draftGood": "{count, plural, one {Rascunho para # avaliação de 4 ou 5 estrelas sem resposta} other {Rascunhos para # avaliações de 4 e 5 estrelas sem resposta}}{credits, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "costNote": "Cada rascunho com IA custa {price, plural, one {# crédito} other {# créditos}}. Rascunho que falha é devolvido.",
       "selectReview": "Selecionar a avaliação de {author}",
       "total": "{n, plural, one {# avaliação} other {# avaliações}}",
@@ -4701,7 +4757,7 @@
       },
       "done": {
         "sync": "{synced, plural, one {# perfil buscado} other {# perfis buscados}}. Aguardando a vez: {waiting}.",
-        "drafts": "Rascunhos gerados: {drafted}. Falharam e foram devolvidos: {failed}. Ignorados: {skipped}. Créditos cobrados: {charged}.",
+        "drafts": "Rascunhos gerados: {drafted}. Falharam: {failed}. Ignorados: {skipped}.{charged, plural, =0 {} other { Créditos cobrados: #.}}",
         "publish": "Publicadas no Google: {published}. Falharam: {failed}. Ignoradas: {skipped}. Ficaram para a próxima vez: {queued}.",
         "discarded": "{n, plural, one {# rascunho descartado} other {# rascunhos descartados}}"
       },
@@ -4806,7 +4862,7 @@
       "pausedLede": "A proteção está pausada porque o saldo não cobriu este mês. Ligue de novo para salvar uma nova versão aprovada e voltar às verificações de hora em hora.",
       "onLede": "Protegido desde {date}. De hora em hora comparamos o perfil no Google com a versão aprovada.",
       "autoRestore": "Restaurar automaticamente",
-      "autoRestoreHint": "Cada diferença volta ao aprovado na verificação seguinte, até {cap} por dia, com um alerta a cada vez. {credits, plural, one {# crédito} other {# créditos}} por mês em vez de {base}.",
+      "autoRestoreHint": "Cada diferença volta ao aprovado na verificação seguinte, até {cap} por dia, com um alerta a cada vez.{credits, plural, =0 {} one { # crédito por mês em vez de {base}.} other { # créditos por mês em vez de {base}.}}",
       "turnOn": "Ligar por {credits, plural, one {# crédito} other {# créditos}}",
       "turnOnFree": "Ligar a proteção",
       "chargeNote": "Cobrança agora: {credits, plural, one {# crédito} other {# créditos}}. Depois a cada 30 dias enquanto estiver ligada.",
@@ -5193,7 +5249,7 @@
       "noProfile": "Conecte um Perfil da Empresa no Google para ver os temas das avaliações.",
       "ownTitle": "Temas nas avaliações de {name}",
       "ownLede": "O modelo de IA lê até 150 das suas avaliações mais recentes com texto e marca cada tema como positivo ou negativo.",
-      "run": "Analisar {n, plural, one {# avaliação} other {# avaliações}} por {credits, plural, one {# crédito} other {# créditos}}",
+      "run": "Analisar {n, plural, one {# avaliação} other {# avaliações}}{credits, plural, =0 {} one { por # crédito} other { por # créditos}}",
       "running": "Analisando",
       "priceHint": "1 crédito de rascunho com IA a cada 15 avaliações. Uma análise que falha é reembolsada.",
       "aiOff": "Esta instalação não tem modelo de IA configurado, então os temas das avaliações estão desligados.",
@@ -5221,14 +5277,14 @@
       "noCompetitors": "Busque seus concorrentes antes para escolher com quem comparar.",
       "openCompetitors": "Abrir concorrentes",
       "pickLabel": "Escolha até {max} concorrentes",
-      "compare": "Comparar {n, plural, one {# concorrente} other {# concorrentes}} por {credits, plural, one {# crédito} other {# créditos}}",
-      "comparePick": "Escolha um concorrente acima · {credits, plural, one {# crédito} other {# créditos}} cada",
+      "compare": "Comparar {n, plural, one {# concorrente} other {# concorrentes}}{credits, plural, =0 {} one { por # crédito} other { por # créditos}}",
+      "comparePick": "Escolha um concorrente acima{credits, plural, =0 {} one { · # crédito cada} other { · # créditos cada}}",
       "readerOff": "Esta instalação precisa do modelo de IA e do leitor de avaliações para comparar com concorrentes.",
       "reading": "Lendo avaliações",
       "readFailed": "A leitura falhou, reembolsada",
       "you": "Você",
       "tableLabel": "Parte positiva por tema",
-      "doneOwn": "Análise pronta. {credits, plural, one {# crédito usado} other {# créditos usados}}.",
+      "doneOwn": "Análise pronta.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}",
       "startedCompetitors": "Lendo as avaliações de {count, plural, one {# concorrente} other {# concorrentes}}. A tabela se completa em alguns minutos.",
       "err": {
         "noAccess": "Sem acesso a esta conta",
@@ -5246,6 +5302,7 @@
       "lede": "Cada crédito que entrou ou saiu da conta, com o saldo depois de cada um",
       "balance": "Saldo",
       "balanceValue": "{n, plural, one {# crédito} other {# créditos}}",
+      "free": "Este servidor não cobra pelas leituras, então não há créditos para comprar.",
       "buy": "Comprar créditos",
       "csv": "Baixar CSV",
       "filtersLabel": "Filtrar o histórico de créditos",
@@ -5342,7 +5399,7 @@
         "pt-BR": "Português",
         "es": "Espanhol"
       },
-      "write": "Escrever 3 opções · {n, plural, one {# crédito} other {# créditos}}",
+      "write": "Escrever 3 opções{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "writeFree": "Escrever 3 opções",
       "writing": "Escrevendo…",
       "pick": "Escolha uma descrição",
@@ -5359,7 +5416,7 @@
         "caps": "Escreva as palavras em letra normal, não em maiúsculas."
       },
       "errors": {
-        "balance": "Créditos insuficientes. Compre créditos em Conta.",
+        "balance": "Créditos insuficientes. Compre mais em Planos e créditos.",
         "off": "A escrita com IA não está configurada neste servidor.",
         "ai": "A IA não conseguiu escrever as opções. O crédito foi devolvido. Tente de novo.",
         "refused": "A IA recusou essas observações. Descreva o negócio nas observações e tente de novo. O crédito foi devolvido.",
@@ -5373,9 +5430,9 @@
     "recommendations": {
       "title": "O que fazer agora",
       "lede": "A IA lê as últimas leituras salvas deste perfil (saúde, grades, avaliações, posts, visualizações e concorrentes) e lista as ações que mais importam. Não faz nenhuma leitura paga nova.",
-      "build": "Montar a lista · {n, plural, one {# crédito} other {# créditos}}",
+      "build": "Montar a lista{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "buildFree": "Montar a lista",
-      "update": "Atualizar a lista · {n, plural, one {# crédito} other {# créditos}}",
+      "update": "Atualizar a lista{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "updateFree": "Atualizar a lista",
       "running": "Lendo os dados…",
       "upToDate": "A lista está em dia com as últimas leituras.",
@@ -5388,7 +5445,7 @@
         "no_profile": "Escolha um perfil primeiro.",
         "no_readings": "Ainda não há leituras salvas.",
         "off": "A escrita com IA não está configurada neste servidor.",
-        "balance": "Créditos insuficientes. Compre créditos em Conta.",
+        "balance": "Créditos insuficientes. Compre mais em Planos e créditos.",
         "repeat": "Este pedido já foi cobrado. Tente de novo.",
         "ai": "A IA não conseguiu montar a lista. O crédito foi devolvido. Tente de novo.",
         "role": "Só quem pode editar a conta pode montar a lista.",
@@ -5498,12 +5555,12 @@
         "list": "da lista",
         "ai": "ideia da IA"
       },
-      "more": "Mais ideias com IA · {n, plural, one {# crédito} other {# créditos}}",
+      "more": "Mais ideias com IA{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "moreBusy": "Pedindo à IA…",
-      "addVolume": "Ver volume de busca · {n, plural, one {# crédito} other {# créditos}}",
+      "addVolume": "Ver volume de busca{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "addVolumeBusy": "Lendo o volume…",
-      "volumeDone": "Buscas por mês do Google Ads adicionadas. Créditos cobrados: {credits}.",
-      "ideasDone": "Ideias novas: {n}. Créditos cobrados: {credits}.",
+      "volumeDone": "Buscas por mês do Google Ads adicionadas.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
+      "ideasDone": "Ideias novas: {n}.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
       "errors": {
         "role": "Seu papel nesta conta não pode gastar créditos.",
         "no_profile": "Escolha um negócio primeiro.",
@@ -5554,10 +5611,10 @@
       "clustersEmpty": "Adicione pelo menos uma palavra para ver os grupos.",
       "clusterOther": "Outras",
       "groupSize": "Palavras: {n} · buscas por mês: {volume}",
-      "groupAi": "Agrupar com IA · {n, plural, one {# crédito} other {# créditos}}",
-      "groupedAi": "Grupos prontos. Créditos cobrados: {credits}.",
-      "addVolume": "Ver volume de busca · {n, plural, one {# crédito} other {# créditos}}",
-      "volumeAdded": "Buscas por mês e CPC do Google Ads adicionados. Créditos cobrados: {credits}.",
+      "groupAi": "Agrupar com IA{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "groupedAi": "Grupos prontos.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
+      "addVolume": "Ver volume de busca{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "volumeAdded": "Buscas por mês e CPC do Google Ads adicionados.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
       "volumeSource": "Buscas por mês e CPC vêm do Google Ads, na cidade do negócio da lista quando o Google Ads tem a cidade, senão no país. Números colados ficam como você mandou.",
       "wordsTitle": "Palavras ({n})",
       "wordsEmpty": "A lista está vazia. Cole palavras acima ou clique numa sugestão.",
@@ -5612,19 +5669,19 @@
       "promptHint": "Escolha uma das suas {n} perguntas salvas ou escreva outra.",
       "promptHintEmpty": "Escreva a pergunta do jeito que um cliente faria.",
       "promptLink": "Encontrar perguntas",
-      "engineLine": "{engine} · {credits, plural, one {# crédito} other {# créditos}} por ponto",
+      "engineLine": "{engine}{credits, plural, =0 {} one { · # crédito por ponto} other { · # créditos por ponto}}",
       "enginesHint": "Só a resposta de IA do Google e o Modo IA aceitam um ponto do mapa. ChatGPT, Gemini, Claude e Perplexity respondem por país, por isso ficam em Verificações.",
       "sizeLabel": "Tamanho da grade",
       "sizeOption": "{n}×{n} ({points} pontos)",
       "spacingLabel": "Distância entre pontos",
       "spacingOption": "{km} km",
-      "run": "Ler a grade ({credits, plural, one {# crédito} other {# créditos}})",
+      "run": "Ler a grade{credits, plural, =0 {} one { (# crédito)} other { (# créditos)}}",
       "cost": "{points} pontos × {engines, plural, one {# motor} other {# motores}} = {cost, plural, one {# crédito} other {# créditos}}",
       "runningNote": "Cada ponto leva até um minuto e eles rodam alguns por vez. Você pode deixar esta página aberta.",
-      "done": "Pronto: {answers, plural, one {# resposta lida} other {# respostas lidas}}, participação nas respostas de IA {saiv}%. {credits, plural, one {# crédito} other {# créditos}} usados.{failed, plural, =0 {} one { # ponto falhou e os créditos voltaram.} other { # pontos falharam e os créditos voltaram.}}",
+      "done": "Pronto: {answers, plural, one {# resposta lida} other {# respostas lidas}}, participação nas respostas de IA {saiv}%.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}{failed, plural, =0 {} one { # ponto falhou e os créditos voltaram.} other { # pontos falharam e os créditos voltaram.}}",
       "scheduleOn": "Salvo. Cada rodada agendada também vai ler esta grade.",
       "scheduleOff": "Removida da agenda. As grades já lidas ficam.",
-      "scheduleAdd": "Repetir com as verificações agendadas (+{credits, plural, one {# crédito} other {# créditos}} por rodada)",
+      "scheduleAdd": "Repetir com as verificações agendadas{credits, plural, =0 {} one { (+# crédito por rodada)} other { (+# créditos por rodada)}}",
       "scheduleRemove": "Parar de repetir",
       "scheduleNone": "Para repetir esta grade toda semana ou todo mês, crie primeiro as verificações agendadas.",
       "scheduleLink": "Abrir Verificações",
@@ -5676,7 +5733,7 @@
       "lede": "Uma lista salva de perguntas para suas verificações, agenda e grade de IA",
       "profileLine": "Perfil: {name}",
       "listTitle": "Suas perguntas",
-      "research": "Sugerir 20 perguntas ({credits, plural, one {# crédito} other {# créditos}})",
+      "research": "Sugerir 20 perguntas{credits, plural, =0 {} one { (# crédito)} other { (# créditos)}}",
       "researching": "Escrevendo…",
       "researchNote": "Um modelo de IA escreve a partir das suas categorias, serviços, cidade e palavras acompanhadas. Elas substituem a lista abaixo.",
       "researchOff": "As sugestões de IA não estão configuradas neste servidor. Você ainda pode escrever e salvar sua lista.",
@@ -5685,7 +5742,7 @@
       "listHint": "{n} de {max}",
       "save": "Salvar lista",
       "saved": "{n, plural, one {# pergunta salva.} other {# perguntas salvas.}}",
-      "researched": "{n} perguntas escritas e salvas. {credits, plural, one {# crédito} other {# créditos}} usados.",
+      "researched": "{n} perguntas escritas e salvas.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}",
       "useInGrid": "Usar na grade de IA",
       "errors": {
         "off": "As sugestões de IA não estão configuradas neste servidor. Nada foi cobrado.",
@@ -5897,6 +5954,13 @@
         "health": "Notas de saúde",
         "credits": "Créditos"
       }
+    },
+    "posts": {
+      "viewCalendar": "Calendário",
+      "viewAgenda": "Agenda"
+    },
+    "offers": {
+      "pricePlaceholder": "0,00"
     }
   },
   "acesso": {

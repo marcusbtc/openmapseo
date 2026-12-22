@@ -1,3 +1,5 @@
+import { Users } from "lucide-react";
+
 import { fill, pointLabel, type GridTexts } from "@/features/grid/grid-texts";
 import type { VistaGrade, WhoRow } from "@/features/grid/grid-view";
 import { LEVEL_DEPTH, RANK_BAND_ATTR } from "@/features/grid/model";
@@ -111,8 +113,11 @@ export function WhoSection({ vista, texts, lang }: { vista: VistaGrade; texts: G
   return (
     <section className="oml-card" aria-labelledby="gr-quem-titulo">
       <div className="gr-who-head">
-        <h2 id="gr-quem-titulo" className="oml-h2">
-          {texts.whoTitle}
+        <h2 id="gr-quem-titulo" className="oml-h2 oml-section-title">
+          <span className="oml-section-icon" aria-hidden="true">
+            <Users size={15} strokeWidth={1.85} />
+          </span>
+          <span>{texts.whoTitle}</span>
         </h2>
         <p className="oml-s">{fill(texts.whoLede, { n: total })}</p>
       </div>

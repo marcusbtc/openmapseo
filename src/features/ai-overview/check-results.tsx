@@ -1,3 +1,4 @@
+import { Award, Globe, MessageSquareQuote, Sparkles, TrendingUp } from "lucide-react";
 import type { getTranslations } from "next-intl/server";
 
 import type { VoiceShare } from "@/features/ai-overview/mentions";
@@ -13,9 +14,9 @@ export function CheckTiles({ t, summary }: { t: T; summary: AiSummary }) {
   const pct = (n: number) => (summary.verificadas ? Math.round((n / summary.verificadas) * 100) : 0);
   return (
     <div className="oml-g3 cx-tool-stats">
-      <MapTile rotulo={t("checkedLabel")} valor={summary.verificadas} nota={t("checkedWithAnswer", { n: summary.comResposta })} />
-      <MapTile rotulo={t("namedLabel")} valor={`${pct(summary.citado)}%`} nota={t("ofChecks", { n: summary.citado, total: summary.verificadas })} />
-      <MapTile rotulo={t("sourceLabel")} valor={`${pct(summary.siteFonte)}%`} nota={t("ofChecks", { n: summary.siteFonte, total: summary.verificadas })} />
+      <MapTile rotulo={t("checkedLabel")} valor={summary.verificadas} nota={t("checkedWithAnswer", { n: summary.comResposta })} icon={<Sparkles size={15} strokeWidth={1.85} />} accent />
+      <MapTile rotulo={t("namedLabel")} valor={`${pct(summary.citado)}%`} nota={t("ofChecks", { n: summary.citado, total: summary.verificadas })} icon={<Award size={15} strokeWidth={1.85} />} />
+      <MapTile rotulo={t("sourceLabel")} valor={`${pct(summary.siteFonte)}%`} nota={t("ofChecks", { n: summary.siteFonte, total: summary.verificadas })} icon={<Globe size={15} strokeWidth={1.85} />} />
     </div>
   );
 }
@@ -85,8 +86,11 @@ export function ChecksTable({ t, rows }: { t: T; rows: VerifiedRow[] }) {
 export function AnswerList({ t, rows }: { t: T; rows: VerifiedRow[] }) {
   return (
     <section className="oml-card" aria-labelledby="ia-disse">
-      <h2 id="ia-disse" className="oml-h3">
-        {t("saidTitle")}
+      <h2 id="ia-disse" className="oml-h3 oml-section-title">
+        <span className="oml-section-icon" aria-hidden="true">
+          <MessageSquareQuote size={15} strokeWidth={1.85} />
+        </span>
+        <span>{t("saidTitle")}</span>
       </h2>
         <ul className="cx-report-list">
           {rows
@@ -96,8 +100,8 @@ export function AnswerList({ t, rows }: { t: T; rows: VerifiedRow[] }) {
               const snippet = reading.text.length > MAX_SNIPPET ? `${reading.text.slice(0, MAX_SNIPPET).trimEnd()}…` : reading.text;
               return (
                 <li key={`${l.motor}|${l.busca}`} className="oml-li">
-                  <details className="oml-col cx-report-text">
-                    <summary className="oml-h3">
+                  <details className="oml-fold cx-report-text">
+                    <summary>
                       {l.busca} · {t(`engines.${l.motor}`)}
                     </summary>
                     <p className="oml-s cx-report-reply">
@@ -132,8 +136,11 @@ export function AnswerList({ t, rows }: { t: T; rows: VerifiedRow[] }) {
 export function CheckTrend({ t, runs, day }: { t: T; runs: Run[]; day: Intl.DateTimeFormat }) {
   return (
     <section className="oml-card" aria-labelledby="ia-tendencia">
-      <h2 id="ia-tendencia" className="oml-h3">
-        {t("trendTitle")}
+      <h2 id="ia-tendencia" className="oml-h3 oml-section-title">
+        <span className="oml-section-icon" aria-hidden="true">
+          <TrendingUp size={15} strokeWidth={1.85} />
+        </span>
+        <span>{t("trendTitle")}</span>
       </h2>
         <ul className="cx-report-list">
           {runs.map((r) => (

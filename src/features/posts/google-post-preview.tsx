@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import type { PostView } from "@/features/engines/analyses";
 import type { GooglePost, Draft } from "@/platform/google-business/local-posts";
 
@@ -38,7 +39,12 @@ export function GooglePostPreview({ phase, editor, postagens, data, texts, carta
         <PostCard p={vista(r, original?.criadaEm ?? null, original?.link ?? null)} data={data(original?.criadaEm ?? null)} texts={cartao} />
       </div>
       <div className="cx-post-preview-side">
-        <h3 id="postagem-confirmar-titulo" className="oml-h2">{texts.confirmTitle}</h3>
+        <div className="cx-post-dialog-head">
+          <h3 id="postagem-confirmar-titulo" className="oml-h2">{texts.confirmTitle}</h3>
+          <button type="button" className="oml-btn3 cx-post-close" aria-label={texts.cancel} disabled={pending} onClick={close}>
+            <X size={18} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        </div>
         <p id="postagem-confirmar-texto" className="cx-post-hint">
           {texts.confirmText}
         </p>

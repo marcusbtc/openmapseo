@@ -33,6 +33,7 @@ export function GridMap({ vista, texts, lang }: { vista: VistaGrade; texts: Grid
             data-center={point.center ? "true" : undefined}
             style={{ left: `${point.left}%`, top: `${point.topo}%` }}
             aria-label={pointLabel(point, texts, depth, moved)}
+            title={pointLabel(point, texts, depth, moved)}
           >
             {point.rank ?? fill(texts.outPin, { n: depth })}
           </span>

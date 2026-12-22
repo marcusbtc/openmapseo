@@ -1,3 +1,4 @@
+import { Activity, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -116,12 +117,14 @@ export default async function IdentityPage() {
       >
         {selector}
         {card.linkMaps ? (
-          <a className="oml-btn2" href={card.linkMaps} rel="noopener noreferrer" aria-label={t("openMaps", { name: card.nome })}>
+          <a className="oml-btn2" href={card.linkMaps} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.nome })}>
+            <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
             {t("openMapsShort")}
           </a>
         ) : null}
         {reading ? (
           <Link className="oml-btn" href="/app/health">
+            <Activity size={14} strokeWidth={1.8} aria-hidden="true" />
             {t("seeHealth")}
           </Link>
         ) : null}

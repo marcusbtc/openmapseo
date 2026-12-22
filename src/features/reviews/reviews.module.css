@@ -1,6 +1,7 @@
 .band {
   flex-direction: row;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  padding: var(--space-2-5) var(--space-2-5) var(--space-2-5) var(--space-4);
+  border-left: 3px solid var(--color-navy);
 }
 
 .bandText {
@@ -37,8 +38,8 @@
   min-width: 200px;
   padding: var(--space-1);
   gap: var(--space-0-5);
+  border: 1px solid var(--oml-line-2);
   border-radius: var(--radius-tile);
-  box-shadow: 0 8px 24px rgba(9, 39, 66, 0.08);
 }
 
 .option {
@@ -88,39 +89,97 @@
 }
 
 .card {
-  gap: var(--space-4);
+  gap: var(--space-3-5);
+  padding: var(--space-4-5);
+  background: var(--oml-card);
+}
+
+.cardHead {
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
 .who {
   flex: 1 1 160px;
-  gap: 0;
+  gap: var(--space-0-5);
 }
 
 .brands {
   gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 .note {
-  font-size: var(--text-sm);
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2-5);
+  border: 1px solid color-mix(in srgb, var(--color-star) 45%, var(--oml-line));
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--color-star) 12%, var(--oml-card));
+  color: var(--oml-ink);
+  font-size: 12.5px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.note[data-tone="bad"] {
+  border-color: color-mix(in srgb, var(--oml-bad) 28%, transparent);
+  background: var(--oml-bad-soft);
+  color: var(--oml-bad);
+}
+
+.note[data-tone="warn"] {
+  border-color: color-mix(in srgb, var(--oml-notice) 28%, transparent);
+  background: var(--oml-notice-soft);
+  color: var(--oml-notice);
+}
+
+.star {
+  flex: none;
+}
+
+.stagePill {
+  white-space: nowrap;
 }
 
 .text {
   margin: 0;
   font-size: var(--text-md);
-  line-height: 1.5;
+  line-height: 1.55;
+  color: var(--oml-ink);
+}
+
+.reply {
+  gap: var(--space-1-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--oml-floor);
+  border: 1px solid color-mix(in srgb, var(--oml-line) 75%, transparent);
+  border-left: 3px solid var(--color-navy);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.replyLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-navy);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .draft {
   margin: 0;
   font-size: var(--text-base);
-  line-height: 1.5;
+  line-height: 1.55;
+  color: var(--oml-t2);
   white-space: pre-wrap;
 }
 
 .actions {
   gap: var(--space-2);
+  padding-top: var(--space-1);
 }
 
 .actions:empty {
@@ -150,8 +209,18 @@
     justify-content: space-between;
   }
 
+  .card {
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+
   .brands {
     width: 100%;
+    justify-content: flex-start;
+  }
+
+  .actions :is(button, a) {
+    min-height: 44px;
   }
 
   .options {

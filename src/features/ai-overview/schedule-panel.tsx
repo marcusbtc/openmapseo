@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { WhenBilling } from "@/features/billing/when-billing";
 
 import type { AiCountry, MotorIa } from "./read";
 import { deleteAiScheduleAction, runAiScheduleNowAction, setAiScheduleActiveAction } from "./schedule-actions";
@@ -40,8 +41,11 @@ function ScheduleStatus({ schedule, actions }: { schedule: ScheduleData; actions
         {schedule.active ? ` · ${t("next", { when: schedule.next })}` : null}
       </p>
       <p className="oml-s">
-        {t("price", { perRun: schedule.perRun, perMonth: schedule.perMonth })}
-        {schedule.last ? ` · ${t("last", { when: schedule.last, status: schedule.lastStatus ?? "none" })}` : null}
+        <WhenBilling>
+          {t("price", { perRun: schedule.perRun, perMonth: schedule.perMonth })}
+          {schedule.last ? " · " : null}
+        </WhenBilling>
+        {schedule.last ? t("last", { when: schedule.last, status: schedule.lastStatus ?? "none" }) : null}
       </p>
       {schedule.grid ? (
         <p className="oml-s" data-ai="schedule-grid">

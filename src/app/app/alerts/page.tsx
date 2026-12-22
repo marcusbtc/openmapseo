@@ -9,9 +9,10 @@ import { listAlerts, readAccountPreferences, alertsSummary } from "@/features/al
 import { db } from "@/platform/db/db";
 
 import { context } from "@/platform/app-context";
-import { checkNowAction, testAlertsAction } from "@/features/alerts/actions";
+import { checkNowAction, markReadAction, testAlertsAction } from "@/features/alerts/actions";
 import { ActionButton } from "@/features/alerts/action-button";
-import { AlertList } from "@/features/alerts/alert-list";
+import { alertItems } from "@/features/alerts/alert-items";
+import { AlertsList } from "@/features/alerts/alerts-list";
 import { PreferencesForm } from "@/features/alerts/preferences-form";
 import { emailReady } from "@/platform/email";
 import { PageHeader } from "@/ui/app/page-header";
@@ -58,6 +59,9 @@ export default async function AlertsPage() {
   const defaultEmails = users.map((u) => u.email).join(", ");
   const notice = !google ? "noGoogle" : !google.validatedAt ? "googleExpired" : profiles === 0 ? "noProfiles" : null;
 
+  const items = alertItems(alerts, t, when);
+  const unread = alerts.filter((a) => !a.read).length;
+
   return (
     <div className="oml-page oml-settings">
       <Header titulo={t("title")} lede={emailOn ? t("lede") : t("ledeNoEmail")}>
@@ -86,16 +90,27 @@ export default async function AlertsPage() {
       ) : null}
       {withError?.error ? <p className="oml-s al-error">{t("partialError", { error: withError.error })}</p> : null}
 
-      <AlertList alerts={alerts} t={t} when={when} />
+      <div className="al-layout">
+        <AlertsList
+          items={items}
+          unreadCount={unread}
+          listTitle={t("listTitle")}
+          unreadBadge={unread ? t("unread", { count: unread }) : null}
+          filterAll={t("filterAll")}
+          filterUnread={t("filterUnread")}
+          emptyLabel={t("empty")}
+          action={unread ? <ActionButton acao={markReadAction} rotulo={t("markRead")} busy={t("marking")} variant="text" /> : null}
+        />
 
-      <PreferencesForm preferences={p} emailOn={emailOn} defaultEmails={defaultEmails} t={t} locale={locale} />
+        <PreferencesForm preferences={p} emailOn={emailOn} defaultEmails={defaultEmails} t={t} locale={locale} />
+      </div>
     </div>
   );
 }
 
 function Header({ titulo, lede, children }: { titulo: string; lede: string; children?: React.ReactNode }) {
   return (
-    <PageHeader title={titulo} lede={lede}>
+    <PageHeader title={titulo} lede={lede} className="oml-head-top">
       {children}
     </PageHeader>
   );

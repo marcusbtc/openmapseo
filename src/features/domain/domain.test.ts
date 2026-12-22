@@ -263,6 +263,19 @@ describe("domain: ledger races and failures", () => {
     assert.equal(log.storedItems.length, 0);
   });
 
+  it("on a server that charges nothing, a first analysis still reads and stores the domain", async () => {
+    const before = process.env.BILLING;
+    process.env.BILLING = "off";
+    try {
+      const { d, log } = deps({}, { debitar: async () => ({ ok: true, charged: 0 }) });
+      assert.deepEqual(await analyzeDomain(INPUT, d), { ok: true, dominio: "exemplo.com.br", visao: true, backlinks: true, withoutSignature: false, charged: 0, repetida: false });
+      assert.equal(log.storedItems.length, 1);
+    } finally {
+      if (before === undefined) delete process.env.BILLING;
+      else process.env.BILLING = before;
+    }
+  });
+
   it("the second debit throws: refunds the first", async () => {
     const { d, log } = deps(
       {},

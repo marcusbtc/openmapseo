@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import type { Discount } from "@/features/billing/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
@@ -187,9 +188,11 @@ export function AiGridForm(props: GridFormProps) {
           <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending} data-ai="grid-run">
             {pending ? ta("running") : t("run", { credits: cost })}
           </button>
-          <p className="oml-s">
-            {t("cost", { points, engines: engines.length, cost })} · {ta("balance", { balance: props.balance })}
-          </p>
+          <WhenBilling>
+            <p className="oml-s">
+              {t("cost", { points, engines: engines.length, cost })} · {ta("balance", { balance: props.balance })}
+            </p>
+          </WhenBilling>
         </div>
         {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
         <GridSchedule schedule={props.schedule} cost={cost} pending={pending} ready={clean.length >= 3 && engines.length > 0} onRepeat={repeat} />

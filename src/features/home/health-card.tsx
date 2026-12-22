@@ -1,14 +1,26 @@
-import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 
 import type { Translate } from "@/features/health/types";
 import { Ring } from "@/features/home/charts";
 import type { AggregatedHealth } from "@/features/home/model";
+import { OpenProfile, type ProfileOpener } from "@/features/home/open-profile";
 
-export function HealthCard({ t, health, itemName }: { t: Translate; health: AggregatedHealth | null; itemName: (id: string) => string }) {
+type HealthCardProps = {
+  t: Translate;
+  health: AggregatedHealth | null;
+  viewedId: string | null;
+  opener: ProfileOpener;
+  itemName: (id: string) => string;
+};
+
+export function HealthCard({ t, health, viewedId, opener, itemName }: HealthCardProps) {
   return (
     <section className="oml-card in-health" aria-labelledby="in-saude-h">
       <div className="oml-row oml-sp">
-        <h2 id="in-saude-h" className="in-health-title">
+        <h2 id="in-saude-h" className="oml-section-title in-health-title">
+          <span className="oml-section-icon" aria-hidden="true">
+            <ShieldCheck size={15} strokeWidth={1.8} />
+          </span>
           {t("healthTitle")}
         </h2>
         <span className="in-health-of">{health && health.lidos > 1 ? t("healthAvg", { n: health.lidos }) : t("healthOutOf")}</span>
@@ -46,9 +58,9 @@ export function HealthCard({ t, health, itemName }: { t: Translate; health: Aggr
           ))}
         </div>
       ) : (
-        <Link className="oml-btn2 oml-sm in-health-action" href="/app/health">
+        <OpenProfile opener={opener} profileId={viewedId} className="oml-btn2 oml-sm in-health-action" href="/app/health">
           {t("actRead")}
-        </Link>
+        </OpenProfile>
       )}
     </section>
   );

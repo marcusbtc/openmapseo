@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import Link from "next/link";
 import type { getTranslations } from "next-intl/server";
 
@@ -55,7 +56,8 @@ export function LocationsTable({
               <td data-label={t("colLocation")}>
                 <span className="oml-col lc-local">
                   <span className="lc-strong">
-                    {l.nome} {l.principal ? <span className="oml-tag">{t("current")}</span> : null}
+                    {l.nome}
+                    {l.principal ? <span className="oml-tag lc-current">{t("current")}</span> : null}
                   </span>
                   {l.categoria ? <span className="oml-s">{l.categoria}</span> : null}
                 </span>
@@ -75,7 +77,7 @@ export function LocationsTable({
                   <span className="oml-col lc-health">
                     <span className="lc-strong">{l.saude}</span>
                     <span className="oml-bar lc-health-bar" aria-hidden="true">
-                      <i style={{ width: `${l.saude}%` }} />
+                      <i style={{ width: `${l.saude}%` }} data-tone={COLOR[l.estado]} />
                     </span>
                   </span>
                 )}
@@ -85,7 +87,10 @@ export function LocationsTable({
                   <span className="oml-s">–</span>
                 ) : (
                   <span className="oml-col">
-                    <span className="lc-strong">★ {num.format(l.nota)}</span>
+                    <span className="lc-strong lc-rating">
+                      <Star size={13} fill="var(--color-star)" stroke="var(--color-star)" aria-hidden="true" />
+                      {num.format(l.nota)}
+                    </span>
                     <span className="oml-s">{t("reviews", { n: (l.avaliacoes ?? 0).toLocaleString(locale) })}</span>
                   </span>
                 )}
@@ -99,7 +104,9 @@ export function LocationsTable({
                       {t("open")}
                     </Link>
                   ) : canSwitch ? (
-                    <SwitchClient perfilId={l.id} rotulo={t("open")} destination="/app/profile" />
+                    <SwitchClient perfilId={l.id} destination="/app/profile">
+                      {t("open")}
+                    </SwitchClient>
                   ) : null}
                   <Link className="oml-btn3 oml-sm" href={`/app?perfil=${encodeURIComponent(l.id)}`}>
                     {t("overview")}

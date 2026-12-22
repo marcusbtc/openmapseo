@@ -10,6 +10,11 @@ import { setPrimaryAction } from "@/features/businesses/actions";
 
 export type MenuBusiness = { id: string; name: string; city: string | null; primary: boolean };
 
+function businessInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts[1]?.[0] ?? "") : "")).toUpperCase() || "?";
+}
+
 export function BusinessSwitcher({
   businesses,
   total,
@@ -83,12 +88,15 @@ export function BusinessSwitcher({
         aria-busy={pending}
         title={current?.name ?? (total ? t("pickBusiness") : t("noBusiness"))}
         onClick={() => {
-          if (expand) expand();
+          if (expand) {
+            expand();
+            return;
+          }
           setOpen((v) => !v);
         }}
       >
         <span className="cx-business-badge" aria-hidden="true">
-          {total > 0 ? total : <MapPin size={14} />}
+          {current ? businessInitials(current.name) : total > 0 ? total : <MapPin size={14} />}
         </span>
         <span className="cx-business-text">
           <span className="cx-business-name">{current?.name ?? (total ? t("pickBusiness") : t("noBusiness"))}</span>

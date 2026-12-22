@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { activeOffsets } from "@/features/grid/plan";
 import { KeywordSuggestions } from "@/features/keyword-suggestions/chips";
+import { WhenBilling } from "@/features/billing/when-billing";
 
 import { fill, type CampaignSetup } from "./campaign-form-setup";
 import { CampaignSchedule } from "./campaign-schedule";
@@ -50,13 +51,17 @@ export function CampaignForm(setup: CampaignSetup) {
       <CampaignSchedule setup={setup} form={form} />
 
       <div className="oml-card cp-section cp-save">
-        <p className="oml-p cp-cost" data-campaign="cost" data-per-run={perRun} data-per-month={perMonth}>
-          {fill(t.costPerRun, { credits: perRun, grids: keywords.length, each: perGrid, pins: count })}
-          {perGrid < regularGrid ? ` (${fill(t.costRegular, { n: regularGrid * keywords.length })})` : ""}
-        </p>
-        <p className="oml-s">
-          {fill(t.costPerMonth, { credits: perMonth })} · {balance}
-        </p>
+        <WhenBilling>
+          <p className="oml-p cp-cost" data-campaign="cost" data-per-run={perRun} data-per-month={perMonth}>
+            {fill(t.costPerRun, { credits: perRun, grids: keywords.length, each: perGrid, pins: count })}
+            {perGrid < regularGrid ? ` (${fill(t.costRegular, { n: regularGrid * keywords.length })})` : ""}
+          </p>
+        </WhenBilling>
+        <WhenBilling>
+          <p className="oml-s">
+            {fill(t.costPerMonth, { credits: perMonth })} · {balance}
+          </p>
+        </WhenBilling>
         {error ? (
           <p className="oml-notice oml-inline" data-tone="bad" role="status">
             {error}

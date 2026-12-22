@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { TEXT_MAX, CTA_KINDS } from "@/platform/google-business/local-posts";
 
 import { ImageField } from "./google-post-image-field";
@@ -18,7 +19,12 @@ export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase,
         viewPreview(phase.alvo, c);
       }}
     >
-      <h3 id="postagem-editar-titulo" className="oml-h2">{phase.alvo === "novo" ? texts.new : texts.editTitle}</h3>
+      <div className="cx-post-dialog-head">
+        <h3 id="postagem-editar-titulo" className="oml-h2">{phase.alvo === "novo" ? texts.new : texts.editTitle}</h3>
+        <button type="button" className="oml-btn3 cx-post-close" aria-label={texts.cancel} disabled={pending} onClick={close}>
+          <X size={18} strokeWidth={1.5} aria-hidden="true" />
+        </button>
+      </div>
       <label className="oml-lb">
         <span>{texts.text}</span>
         <textarea className="oml-in" required rows={5} maxLength={TEXT_MAX} value={c.texto} onChange={(e) => changes({ texto: e.target.value })} />

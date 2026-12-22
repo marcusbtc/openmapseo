@@ -26,8 +26,8 @@ export function RankTable({ rows, t, day }: { rows: RankRow[]; t: RankTexts; day
   const rankText = (p: number | null) => (p === null ? outside : `${p}`);
 
   return (
-    <section className="oml-card" aria-label={t("tableLabel")}>
-      <div className="oml-t-scroll">
+    <section className="oml-card cx-report-card-table">
+      <div className="oml-t-scroll" role="region" aria-label={t("tableLabel")} tabIndex={0}>
         <table className="oml-t oml-t-min-xl">
           <thead>
             <tr>

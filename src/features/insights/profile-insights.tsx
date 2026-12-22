@@ -42,8 +42,8 @@ function ActionsSection({ view }: { view: InsightsView }) {
         {perHundred !== null ? <p className="oml-s">{t("perHundred", { n: perHundred.toLocaleString(idioma, { maximumFractionDigits: 1 }) })}</p> : null}
       </div>
       <dl className="ins-actions">
-        {ACTIONS.map(({ k, r }) => (
-          <div key={k} className="oml-tile">
+        {ACTIONS.map(({ k, r }, ix) => (
+          <div key={k} className={ix === 0 ? "oml-tile ins-action-lead" : "oml-tile"}>
             <dt className="oml-s">{t(r)}</dt>
             <dd className="oml-num">{n(i.atual[k])}</dd>
             {compare ? (

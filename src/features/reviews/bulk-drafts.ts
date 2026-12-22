@@ -1,6 +1,6 @@
 import "server-only";
 
-import { quote, listPrice } from "@/features/gbp/prices";
+import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { anthropicFromEnv, askAnthropic, type AnthropicAnswer, type AnthropicConfig } from "@/platform/ai/anthropic";
 import { db } from "@/platform/db/db";
@@ -27,7 +27,7 @@ export type DraftDeps = {
 export const realDraftDeps = (): DraftDeps => ({ config: anthropicFromEnv(), ask: (config, request) => askAnthropic(config, request), now: () => new Date() });
 
 export function bulkDraftPrice(): number {
-  return listPrice(BULK_DRAFT_ITEM);
+  return quote(BULK_DRAFT_ITEM);
 }
 
 export function bulkDraftCost(count: number, aiOn: boolean): number {

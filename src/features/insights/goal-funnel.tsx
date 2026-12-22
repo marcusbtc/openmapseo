@@ -16,7 +16,7 @@ function Funnel({ etapas, aria, idioma }: { etapas: Array<{ chave: string; rotul
   const n = etapas.length;
   const larg = (L - span * (n - 1)) / n;
   const top = etapas[0].valor;
-  const alt = etapas.map((e) => A * Math.max(0.14, Math.sqrt(Math.min(1, e.valor / top))));
+  const alt = etapas.map((e) => A * Math.max(0.24, Math.sqrt(Math.min(1, e.valor / top))));
   const middle = A / 2;
   const shapes = etapas.map((_, ix) => {
     const x0 = ix * (larg + span);

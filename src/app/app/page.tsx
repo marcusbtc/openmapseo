@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { Grid3X3 } from "lucide-react";
+
 import type { Translate } from "@/features/health/types";
 import { screenTitle } from "@/demo/health";
 
@@ -10,9 +12,13 @@ import { context } from "@/platform/app-context";
 import { readHome } from "@/features/home/data";
 import { GetStarted } from "@/features/home/get-started";
 import { HealthCard } from "@/features/home/health-card";
-import { aggregateHealth, readOrder, buildWaits, sortProfiles, type Order } from "@/features/home/model";
-import { ProfileCard } from "@/features/home/profile-card";
-import { Focus, Phone, WaitRow } from "@/features/home/waits";
+import { aggregateHealth, readOrder, buildWaits, profilesWaiting, sortProfiles } from "@/features/home/model";
+import { OpenProfile, type ProfileOpener } from "@/features/home/open-profile";
+import { ProfilesSection } from "@/features/home/profiles-section";
+import { QuickTools } from "@/features/home/quick-tools";
+import { Focus, Phone, WaitingCard } from "@/features/home/waits";
+import { isBillingOn } from "@/features/billing/mode";
+import { hasPermission } from "@/features/team/scope";
 import { PageHeader } from "@/ui/app/page-header";
 import "@/features/home/home.css";
 import { capitalizeFirst, dateFormatter } from "@/platform/i18n/dates";
@@ -29,7 +35,16 @@ type Search = { perfil?: string | string[]; ordem?: string | string[] };
 export default async function HomePage({ searchParams }: { searchParams: Promise<Search> }) {
   const c = await context();
   if (!c) return null;
-  const [sp, s, tt, th, locale] = await Promise.all([searchParams, getAppSession(), getTranslations("app.home"), getTranslations("app.health"), getLocale()]);
+  const [sp, s, tt, th, tl, tg, tp, locale] = await Promise.all([
+    searchParams,
+    getAppSession(),
+    getTranslations("app.home"),
+    getTranslations("app.health"),
+    getTranslations("app.locais"),
+    getTranslations("app.grid"),
+    getTranslations("app.purchase"),
+    getLocale(),
+  ]);
   const t = tt as unknown as Translate;
   const itemName = (id: string) => (th as unknown as Translate)(`item.${id}`);
   const data = await readHome(c.accountId);
@@ -40,9 +55,28 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const um = data.perfis.find((p) => p.id === id) ?? null;
   const scope = um ? [um] : data.perfis;
   const order = readOrder(sp.ordem);
-  const waits = buildWaits({ perfis: scope, comGoogle: data.comGoogle, saldo: data.saldo });
+  const billing = isBillingOn();
+  const waits = buildWaits({ perfis: scope, comGoogle: data.comGoogle, saldo: data.saldo, billing });
   const health = aggregateHealth(scope);
-  const favorite = data.perfis.find((p) => p.favorite) ?? data.perfis[0];
+  const opener: ProfileOpener = { activeId: data.activeId, canSwitch: await hasPermission("escrever") };
+  const active = data.perfis.find((p) => p.id === data.activeId) ?? data.perfis[0];
+  const graded = scope.flatMap((p) => (p.grade ? [p.grade] : []));
+  const avgRank = graded.length ? graded.reduce((sum, g) => sum + g.avgRank, 0) / graded.length : null;
+  const telemetry = {
+    profiles: scope.length,
+    read: scope.filter((p) => p.saude !== null).length,
+    grids: graded.length,
+    waiting: waits.length,
+    credits: billing ? data.saldo : null,
+  };
+  const telemetryLabels = {
+    profiles: tl("kpiLocations"),
+    read: t("statHealthRead"),
+    grids: t("statGrids"),
+    waiting: t("waitingTitle"),
+    credits: tp("section"),
+  };
+  const top3Label = tg("top3Share");
 
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const howLongAgo = (d: Date) => {
@@ -53,14 +87,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   };
   const today = capitalizeFirst(dateFormatter(locale, { weekday: "long", day: "numeric", month: "long" }).format(data.agora), locale);
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const profilesWithWait = new Set(waits.flatMap((e) => ("perfil" in e ? [e.perfil] : []))).size;
-  const orderLink = (o: Order) => {
-    const q = new URLSearchParams();
-    if (um) q.set("perfil", um.id);
-    if (o !== "precisa") q.set("ordem", o);
-    const qs = q.toString();
-    return qs ? `/app?${qs}` : "/app";
-  };
+  const intNum = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const profilesWithWait = profilesWaiting(waits);
+  const lede = !waits.length
+    ? t("ledeClear")
+    : profilesWithWait
+      ? t("ledeWaiting", { n: waits.length, p: profilesWithWait })
+      : t("ledeWaitingAccount", { n: waits.length });
 
   return (
     <div className="oml-page in-home">
@@ -68,83 +101,62 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         className="in-top"
         actionsClassName="in-top-actions"
         title={today}
-        lede={waits.length ? t("ledeWaiting", { n: waits.length, p: Math.max(1, profilesWithWait) }) : t("ledeClear")}
+        lede={lede}
       >
         {data.perfis.length > 1 ? (
           <nav className="oml-seg" aria-label={t("viewLabel")}>
             <Link href="/app" aria-current={um ? undefined : "page"}>
               {t("viewAll", { n: data.perfis.length })}
             </Link>
-            <Link href={`/app?perfil=${encodeURIComponent((um ?? favorite).id)}`} aria-current={um ? "page" : undefined}>
+            <Link href={`/app?perfil=${encodeURIComponent((um ?? active).id)}`} aria-current={um ? "page" : undefined}>
               {um ? um.nome : t("viewOne")}
             </Link>
           </nav>
         ) : null}
-        <Link className="oml-btn2" href="/app/grid">
+        <OpenProfile opener={opener} profileId={um?.id ?? null} className="oml-btn2" href="/app/grid">
+          <Grid3X3 size={15} strokeWidth={1.75} aria-hidden="true" />
           {t("scan")}
-        </Link>
+        </OpenProfile>
       </PageHeader>
-      <Phone t={t} itemName={itemName} waits={waits} prontos={health ? health.prontos : null} total={health ? health.total : null} />
+      <Phone
+        t={t}
+        itemName={itemName}
+        waits={waits}
+        opener={opener}
+        avgRank={avgRank}
+        num={num}
+        prontos={health ? health.prontos : null}
+        total={health ? health.total : null}
+      />
 
       <div className="in-pair">
-        <Focus t={t} espera={waits[0] ?? null} itemName={itemName} />
-        <HealthCard t={t} health={health} itemName={itemName} />
+        <Focus
+          t={t}
+          espera={waits[0] ?? null}
+          viewedId={um?.id ?? null}
+          opener={opener}
+          itemName={itemName}
+          telemetry={telemetry}
+          telemetryLabels={telemetryLabels}
+          intNum={intNum}
+        />
+        <HealthCard t={t} health={health} viewedId={um?.id ?? null} opener={opener} itemName={itemName} />
       </div>
 
-      <section aria-labelledby="in-perfis" className="oml-col in-profiles">
-        <div className="oml-row oml-sp in-bottom">
-          <div className="oml-col in-tight">
-            <h2 id="in-perfis" className="oml-h2 in-h2-large">
-              {t("profilesTitle")}
-            </h2>
-            <p className="oml-s">{t("profilesSub")}</p>
-          </div>
-          <div className="oml-row">
-            {data.perfis.length > 1 ? (
-              <nav className="oml-seg" aria-label={t("sortLabel")}>
-                {(["precisa", "saude", "nome"] as const).map((o) => (
-                  <Link key={o} href={orderLink(o)} aria-current={order === o ? "page" : undefined}>
-                    {t(`sort.${o}`)}
-                  </Link>
-                ))}
-              </nav>
-            ) : null}
-            <Link className="oml-btn2 oml-sm" href="/app/profile">
-              {t("connect")}
-            </Link>
-          </div>
-        </div>
-        <div className="in-cards">
-          {sortProfiles(data.perfis, order, locale).map((p) => (
-            <ProfileCard key={p.id} p={p} t={t} num={num} howLongAgo={howLongAgo} atual={um?.id === p.id} />
-          ))}
-        </div>
-      </section>
+      <ProfilesSection
+        t={t}
+        profiles={sortProfiles(data.perfis, order, locale)}
+        viewedId={um?.id ?? null}
+        order={order}
+        top3Label={top3Label}
+        num={num}
+        howLongAgo={howLongAgo}
+        opener={opener}
+      />
 
       <div className="in-pair in-pair-top">
-        <section aria-labelledby="in-espera" className="oml-card in-waiting">
-          <div className="oml-row oml-sp">
-            <h2 id="in-espera" className="oml-h2">
-              {t("waitingTitle")}
-            </h2>
-            {waits.length ? <span className="oml-s oml-mono">{t("waitingCount", { n: waits.length })}</span> : null}
-          </div>
-          {waits.length ? (
-            <ul className="in-list">
-              {waits.slice(0, 6).map((e, i) => (
-                <WaitRow key={i} e={e} t={t} itemName={itemName} />
-              ))}
-            </ul>
-          ) : (
-            <p className="oml-p">{t("waitingEmpty")}</p>
-          )}
-          <div className="oml-row in-extras">
-            <Link className="oml-btn3 oml-sm" href="/app/pre-analysis">
-              {t("read")}
-            </Link>
-          </div>
-        </section>
-
+        <WaitingCard t={t} waits={waits} itemName={itemName} opener={opener} />
+        <QuickTools t={t} />
       </div>
     </div>
   );

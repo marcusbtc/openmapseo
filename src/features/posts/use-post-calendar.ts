@@ -53,6 +53,9 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
   const [agenda, setAgenda] = useState(initialSchedule);
   const [base, setBase] = useState(initialSchedule);
   const [vista, setVista] = useState<Vista>(initialView);
+  const [layoutMode, setLayoutMode] = useState<"auto" | "calendar" | "agenda">("auto");
+  const [isNarrow, setIsNarrow] = useState(false);
+  const [dropDay, setDropDay] = useState<string | null>(null);
   const [chosen, setPreferred] = useState<string | null>(initialPost?.id ?? null);
   const [fields, setFields] = useState<Fields>(() => fieldsOf(initialPost, defaultDay));
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +66,14 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     setBase(initialSchedule);
     setAgenda(initialSchedule);
   }
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const sync = () => setIsNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const currentPosts = useRef(agenda.posts);
   useEffect(() => {
@@ -166,5 +177,5 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     window.history.replaceState(null, "", hrefVista("escrever", mes, null));
   }
 
-  return { texts, defaultDay, agenda, vista, post, locked, empty, savedZone, fields, setFields, error, setError, notice, setNotice, aiOpen, pending, start, messageOf, statusFor, statusLabel, pieceName, irPara, applyCommand, keep, remove };
+  return { texts, defaultDay, agenda, vista, layoutMode, setLayoutMode, isNarrow, dropDay, setDropDay, post, locked, empty, savedZone, fields, setFields, error, setError, notice, setNotice, aiOpen, pending, start, messageOf, statusFor, statusLabel, pieceName, irPara, applyCommand, keep, remove };
 }

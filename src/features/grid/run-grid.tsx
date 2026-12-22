@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { runGridAction } from "@/features/grid/actions";
 import type { SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
@@ -39,6 +40,7 @@ export type RunTexts = {
   errBusy: string;
   errCenterFar: string;
   topUp: string;
+  addCredits?: string;
   levelTitle: string;
 };
 
@@ -91,6 +93,7 @@ export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spac
   const chosen = levels.find((option) => option.id === level) ?? levels[0];
   const cost = chosen.costByCount[count] ?? 0;
   const regularCost = chosen.regularByCount?.[count] ?? cost;
+  const lowBalance = saldo < cost;
   const sizeText = fill(t.sizeValue, { n: size, step: chosenSpacing.km });
 
   function pickSize(n: number) {
@@ -161,11 +164,21 @@ export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spac
         <button className="oml-btn" type="submit" disabled={pending} data-grid="run" data-pins={count}>
           {pending ? t.running : count === 1 ? t.runPin : fill(t.runPins, { n: count })}
         </button>
-        <p className="oml-s gr-cost" data-grid="cost" data-cost={cost}>
-          <span className="gr-sr">{t.cost}: </span>
-          {fill(t.credits, { n: cost })}
-          {cost < regularCost && regularText ? ` (${fill(regularText, { n: regularCost })})` : ""} · {fill(t.balance, { balance: saldo })}
-        </p>
+        <WhenBilling>
+          <p className="oml-s gr-cost" data-grid="cost" data-cost={cost}>
+            <span className="gr-sr">{t.cost}: </span>
+            <span className="gr-cost-pill">{fill(t.credits, { n: cost })}</span>
+            {cost < regularCost && regularText ? <span className="gr-regular-pill">{fill(regularText, { n: regularCost })}</span> : null}
+            <span className="gr-balance" data-low={lowBalance ? "true" : undefined}>
+              {fill(t.balance, { balance: saldo })}
+            </span>
+            {lowBalance ? (
+              <Link className="gr-add-credits" href={PURCHASE_PATH}>
+                {t.addCredits ?? t.topUp}
+              </Link>
+            ) : null}
+          </p>
+        </WhenBilling>
       </div>
       <LevelChoice title={t.levelTitle} levels={levels} level={level} disabled={pending} onPick={setLevel} />
       {notice ? (

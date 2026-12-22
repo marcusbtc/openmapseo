@@ -2,7 +2,9 @@
 
 One set of tokens. Public pages and the signed-in shell read them from `src/ui/styles/tokens.css`. The scales were read from the ten palette photos (Paper through Crimson). Do not add a second palette.
 
-The signed-in app is light and quiet. The page and the menu sit on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a hairline, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links and focus use navy, never the pear. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist at weights 400 and 500, in sentence case, with no uppercase tracked labels; numbers (`oml-num`, `oml-pin`, `oml-mono`) stay in Geist Mono. The public site keeps its navy hero.
+The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a light work area. The page sits on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a soft navy shadow instead of a border, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the current menu item, the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links use navy, never the pear. Focus uses navy on light and the pear on navy. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist: body at 400, controls at 500, headings and numbers at 600. Only short labels over a value, a list or a column (menu group names, table heads, fact names) are 11px uppercase; everything else is in sentence case. Numbers (`oml-num`, `oml-pin`, `oml-mono`) stay in Geist Mono. The public site keeps its navy hero.
+
+A top bar (`cx-topbar`, `src/ui/app/topbar.tsx`) sits over every screen. It names the section and the screen, shows the business in use, opens the command palette (⌘K or Ctrl K) and shows the credit balance.
 
 ## Color
 
@@ -65,7 +67,8 @@ The app has one theme, so these values are fixed.
 | `--text-lg` | `16px` |
 | `--text-xl` | `18px` |
 | `--text-2xl` | `20px` |
-| `--text-title` | `32px` (`--text-title-small`, `26px`, on phones) |
+| `--text-title` | `32px` |
+| `--text-title-small` | `26px`: the `h1` of a signed-in screen |
 | `--text-display` | `clamp(40px, 3.9vw, 56px)`: the public site's `h1` and the sign-in title |
 
 Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, which has a slashed zero. A paragraph that opens with a quote mark takes `hang-quote`, so the mark hangs outside the text edge. Selected text is pear with navy ink. Buttons stay on one line.
@@ -100,7 +103,7 @@ Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, wh
 | `--radius-card` | `16px` | Cards and dialogs |
 | `--radius-pill` | `999px` | Tags and the public site's main buttons |
 
-Controls are `--control-height` (`44px`) tall. The small size is `--control-height-small` (`36px`) and grows to 44px on phones.
+Signed-in cards, tiles and empty states use a 14px radius. Fields are `--control-height` (`44px`) tall. Buttons are 36px tall with 13px text, and grow to 44px on phones.
 
 ## Shared pieces
 
@@ -129,6 +132,15 @@ Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. D
 |---|---|
 | `--shadow` | `none` |
 
+The signed-in pieces use four levels, declared at the top of `oml.css`. Each one starts with a 1px navy ring that takes the place of a border.
+
+| Variable | Use |
+|---|---|
+| `--oml-shadow-sm` | Tiles and empty states |
+| `--oml-shadow-card` | Cards |
+| `--oml-shadow-hover` | A card or tile that is a link, under the pointer |
+| `--oml-shadow-pop` | Dialogs |
+
 ## Motion
 
 | Token | Value |
@@ -138,6 +150,8 @@ Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. D
 | `--duration-long` | `200ms` |
 | `--curve` | `cubic-bezier(0.22, 1, 0.36, 1)` |
 | `--fade-out` | Eased stops for a mask or scrim that fades to nothing |
+
+Signed-in screens fade up 8px when they open (`oml-fade-up`), bars grow from the left (`oml-bar-grow`) and dialogs and menus pop in (`oml-pop-in`). Each runs once, and `prefers-reduced-motion: reduce` turns them off.
 
 The sign-in screens add one decorative effect: a scan runs once from the logo pin across the dot field and lights the two diamonds, and runs again when a sign-in link is sent. On devices with a mouse, dots near the pointer light up. Nothing loops, and `prefers-reduced-motion: reduce` turns all of it off.
 
@@ -173,4 +187,5 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
 - Fields: `oml-lb` (label), `oml-in` (input, select, textarea), `oml-hint`.
 - Text: `oml-k`, `oml-h1`, `oml-h2`, `oml-h3`, `oml-p`, `oml-s`, `oml-num`, `oml-mono`.
 - Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
+- Add the screen to `APP_ROUTES` in `src/ui/app/routes.ts`, so the top bar can name it. `src/ui/app/routes.test.ts` fails on a screen without a name.
 - New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.

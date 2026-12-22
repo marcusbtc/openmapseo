@@ -31,7 +31,6 @@ import { dateFormatter } from "@/platform/i18n/dates";
 export const dynamic = "force-dynamic";
 
 const LANGUAGE_COUNTRY: Record<string, AiCountry> = { "pt-BR": "BR", es: "MX", en: "US" };
-const ENGINE_PRICE = enginePrices();
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -44,6 +43,7 @@ export default async function AiOverviewPage() {
   const [user, t, locale] = await Promise.all([requireUser(), getTranslations("app.aiOverview"), getLocale()]);
   const real = await readAiOverviewState(user.accountId);
   const [saved, promptSet] = real.profile ? await Promise.all([readAiSchedule(user.accountId, real.profile.id), readPromptSet(user.accountId, real.profile.id)]) : [null, null];
+  const enginePrice = enginePrices();
   const state = real;
   const profile = real.profile;
   const shown = profile;
@@ -96,7 +96,7 @@ export default async function AiOverviewPage() {
               initialSearches={initialSearches}
               initialEngines={initialEngines}
               initialCountry={initialCountry}
-              enginePrice={ENGINE_PRICE}
+              enginePrice={enginePrice}
               discount={activeDiscount(new Date())}
               saldo={state.balance}
               configured={state.configured}
@@ -110,8 +110,8 @@ export default async function AiOverviewPage() {
               initialSearches={initialSearches}
               initialEngines={initialEngines}
               initialCountry={initialCountry}
-              enginePrice={ENGINE_PRICE}
-              gridCost={saved?.grid ? saved.grid.size * saved.grid.size * saved.grid.engines.reduce((sum, engine) => sum + ENGINE_PRICE[engine], 0) : 0}
+              enginePrice={enginePrice}
+              gridCost={saved?.grid ? saved.grid.size * saved.grid.size * saved.grid.engines.reduce((sum, engine) => sum + enginePrice[engine], 0) : 0}
               discount={activeDiscount(new Date())}
               weekdays={weekdayNames(locale)}
               hours={Array.from({ length: 24 }, (_, h) => hourLabel(h, locale))}

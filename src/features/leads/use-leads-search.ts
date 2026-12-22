@@ -9,9 +9,9 @@ import type { LeadDefaults } from "@/features/leads/defaults";
 import { LIMIT_MAX, type LeadBusiness } from "@/features/leads/types";
 
 import { openSearchAction, searchLeadsAction } from "./actions";
+import type { LeadFilter } from "./lead-filters";
 
 type AppError = Extract<SearchResponse, { ok: false }>["erro"] | "nao_achou";
-
 type ListLabel = { term: string; city: string; source: LeadSource };
 
 export type LeadsSetup = {
@@ -32,10 +32,11 @@ export function useLeadsSearch({ initialBalance, defaults, initialList }: LeadsS
   const [city, setCity] = useState(defaults.city);
   const [country, setCountry] = useState(defaults.country);
   const [limitText, setLimitText] = useState("100");
-  const limit = Math.trunc(Number(limitText));
-  const limitOk = Number.isInteger(limit) && limit >= 1 && limit <= LIMIT_MAX;
+  const limit = Number(limitText);
+  const limitOk = limitText.trim() !== "" && Number.isInteger(limit) && limit >= 1 && limit <= LIMIT_MAX;
   const [balance, setBalance] = useState(initialBalance);
   const [items, setItems] = useState<LeadBusiness[] | null>(initialList?.items ?? null);
+  const [activeFilter, setActiveFilter] = useState<LeadFilter>("all");
   const [label, setLabel] = useState<ListLabel>(initialList ? { term: initialList.term, city: initialList.city, source: initialList.source } : { term: "", city: "", source: "search" });
   const [charged, setCharged] = useState<number | null>(null);
   const [error, setError] = useState<AppError | null>(null);
@@ -43,6 +44,7 @@ export function useLeadsSearch({ initialBalance, defaults, initialList }: LeadsS
 
   function show(list: LeadBusiness[], de: ListLabel) {
     setItems(list);
+    setActiveFilter("all");
     setLabel(de);
     requestAnimationFrame(() => resultRef.current?.focus());
   }
@@ -91,6 +93,8 @@ export function useLeadsSearch({ initialBalance, defaults, initialList }: LeadsS
     limitOk,
     balance,
     items,
+    activeFilter,
+    setActiveFilter,
     label,
     charged,
     error,

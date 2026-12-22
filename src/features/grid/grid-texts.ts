@@ -121,6 +121,7 @@ export const GRID_TEXTS_EN = {
   planCoverageCenter: "{total} pins, {step} km apart, across a {span} km × {span} km square around the grid centre.",
   metricNone: "–",
   errCenterFar: "The grid centre is more than {km} km from the business. Move it closer. The credits were returned.",
+  addCredits: "Add credits",
 };
 
 export type GridTexts = typeof GRID_TEXTS_EN;

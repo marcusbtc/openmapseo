@@ -249,7 +249,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
               <input type="hidden" name="key" value={randomUUID()} />
               <input type="hidden" name="expected" value={bulkDraftCost(goodBatch, aiOn)} />
               <PendingButton className="oml-btn2 oml-sm">{t("draftGood", { count: goodBatch, credits: bulkDraftCost(goodBatch, aiOn) })}</PendingButton>
-              <span className="oml-hint">{t("costNote", { price: aiOn ? price : 0 })}</span>
+              {aiOn && price > 0 ? <span className="oml-hint">{t("costNote", { price })}</span> : null}
             </form>
           ) : null}
           {inbox.total === 0 ? (

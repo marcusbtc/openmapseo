@@ -15,15 +15,13 @@ import { ReportLock } from "@/features/reports/report-lock";
 import { BrandMark } from "@/features/reports/brand-mark";
 import { SharedKpis } from "@/features/reports/shared-kpis";
 import { SharedSections } from "@/features/reports/shared-sections";
+import { LOGO_COLOR, LOGO_DOT_COLOR } from "@/ui/app/logo";
 
 import "@/features/reports/shared-report.css";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ v?: string | string[] }> };
-
-const NAVY = "#092742";
-const LIME = "#D1E231";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const finding = await reportByToken((await params).token);
@@ -53,7 +51,7 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
   const t = reportTranslator(idioma);
   if (!(await reportUnlocked(rel))) {
     const accent = marca.color;
-    const lockStyle = { "--rp-accent": accent, "--rp-about-accent": textColor(accent), "--rp-accent-navy": contrast(accent, NAVY) >= 3 ? accent : LIME } as CSSProperties;
+    const lockStyle = { "--rp-accent": accent, "--rp-about-accent": textColor(accent), "--rp-accent-navy": contrast(accent, LOGO_COLOR) >= 3 ? accent : LOGO_DOT_COLOR } as CSSProperties;
     return (
       <main className="rp rp-locked" style={lockStyle} lang={idioma as ReportLanguage}>
         <header className="rp-top">
@@ -76,7 +74,7 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
   const month = monthName(d.period, idioma);
   const num = (n: number, houses = 0) => n.toLocaleString(idioma, { minimumFractionDigits: houses, maximumFractionDigits: houses });
   const accent = marca.color;
-  const accentOnNavy = contrast(accent, NAVY) >= 3 ? accent : LIME;
+  const accentOnNavy = contrast(accent, LOGO_COLOR) >= 3 ? accent : LOGO_DOT_COLOR;
   const style = { "--rp-accent": accent, "--rp-about-accent": textColor(accent), "--rp-accent-navy": accentOnNavy } as CSSProperties;
   const sub = [d.client.category, d.client.city].filter(Boolean).join(" · ");
 
