@@ -4653,6 +4653,7 @@
       "timeZoneHint": "Horarios en {zone}. Una campaña mensual se ejecuta el primer día elegido de cada mes.",
       "runNow": "Ejecutar la primera vez ahora",
       "runNowHint": "La primera ejecución empieza dentro de una hora y cobra los créditos por ejecución.",
+      "runNowHintFree": "La primera ejecución empieza dentro de una hora.",
       "costPerRun": "Créditos por ejecución: {credits} ({grids} × {each}, {pins} puntos cada una)",
       "costPerMonth": "Unos {credits} créditos al mes",
       "costRegular": "{n} sin el descuento",

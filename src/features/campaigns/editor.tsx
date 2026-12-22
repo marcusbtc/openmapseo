@@ -3,6 +3,7 @@ import "server-only";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { isBillingOn } from "@/features/billing/mode";
 import { DEFAULT_LEVEL, DEFAULT_SIZE, DEFAULT_SPACING, GRID_LEVELS, gridCost, gridRegularCost, listLevelRate, oddSizes, PIN_LIMIT, SPACING_METERS } from "@/features/grid/model";
 import { PLAN_TEXT_KEYS, type PlanTexts } from "@/features/grid/plan";
 import type { LevelOption, SpacingOption } from "@/features/grid/shape-controls";
@@ -133,7 +134,7 @@ export async function CampaignEditor({ id, keyword, size, keywords: listKeywords
     hour: t("hour"),
     timeZoneHint: t("timeZoneHint", { zone: initial.timeZone }),
     runNow: t("runNow"),
-    runNowHint: t("runNowHint"),
+    runNowHint: t(isBillingOn() ? "runNowHint" : "runNowHintFree"),
     costPerRun: String(t.raw("costPerRun")),
     costPerMonth: String(t.raw("costPerMonth")),
     costRegular: String(t.raw("costRegular")),

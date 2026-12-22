@@ -48,6 +48,7 @@ const FREE_TEXTS: [string, Record<string, string | number>][] = [
   ["aiGrid.done", { answers: 25, saiv: 40, credits: 0, failed: 0 }],
   ["aiGrid.scheduleAdd", { credits: 0 }],
   ["aiPrompts.research", { credits: 0 }],
+  ["campaigns.runNowHintFree", {}],
   ["aiPrompts.researched", { n: 20, credits: 0 }],
 ];
 

@@ -98,7 +98,7 @@ export async function analyzeDomain(
     await giveBack("dominioVisao", overviewDelta.charged, `reembolso:${overviewRef}`);
     return { ok: false, codigo: "saldo", saldo: dBack.saldo + overviewDelta.charged, custo: cost };
   }
-  if (overviewDelta.charged === 0 && dBack.charged === 0) return { ok: true, dominio: domain, visao: true, backlinks: true, withoutSignature: false, charged: 0, repetida: true };
+  if (overviewDelta.charged === 0 && dBack.charged === 0 && cost > 0) return { ok: true, dominio: domain, visao: true, backlinks: true, withoutSignature: false, charged: 0, repetida: true };
 
   const requests = [...overviewRequests(domain, pais), ...backlinksRequests(domain)];
   const responses = await Promise.all(requests.map((p) => safeCall(deps, p)));
