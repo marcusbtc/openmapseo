@@ -50,6 +50,10 @@ export function mcpAddress(base: string): string {
   return `${base}/api/account/mcp`;
 }
 
+export function installFileAddress(base: string): string {
+  return `${base}/openmapseo.md`;
+}
+
 export function agentSetup(id: AgentId, url: string): AgentSetup {
   return SETUPS[id](url);
 }
