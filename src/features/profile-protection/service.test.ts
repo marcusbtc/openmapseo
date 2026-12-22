@@ -236,6 +236,69 @@ describe("profile protection: turning it on and the monthly charge", () => {
   });
 });
 
+describe("profile protection: a renewal that meets another change of the same protection", () => {
+  async function duringRenewal(change: (accountId: string, profileId: string) => Promise<unknown>, balance = 100) {
+    clock = new Date("2026-12-16T12:00:00.000Z");
+    const { accountId, profileId } = await account(balance);
+    await service.enableProtection(accountId, profileId, { autoRestore: false }, deps());
+    clock = new Date(clock.getTime() + PERIOD_MS + 60_000);
+    const row = await protectionRow(accountId, profileId);
+    const summary = await meanwhile(() => change(accountId, profileId), () => service.checkProtection(row.id, deps()));
+    return { accountId, profileId, summary };
+  }
+
+  async function meanwhile<T>(change: () => Promise<unknown>, run: () => Promise<T>): Promise<T> {
+    const accounts = db.connectedAccount;
+    const read = accounts.findUnique;
+    let pending = true;
+    Object.defineProperty(accounts, "findUnique", {
+      configurable: true,
+      value: async (...args: Parameters<typeof read>) => {
+        const found = await read.apply(accounts, args);
+        if (pending) {
+          pending = false;
+          await change();
+        }
+        return found;
+      },
+    });
+    try {
+      return await run();
+    } finally {
+      Object.defineProperty(accounts, "findUnique", { configurable: true, value: read });
+      assert.equal(pending, false);
+    }
+  }
+
+  it("charges nothing when the owner turns it off first", async () => {
+    const { accountId, profileId, summary } = await duringRenewal((a, p) => service.disableProtection(a, p));
+    assert.equal(summary.charged, 0);
+    assert.equal(await balanceOf(accountId), 90);
+    assert.equal((await protectionRow(accountId, profileId)).status, "off");
+  });
+
+  it("charges one month when the owner turns it off and on again first", async () => {
+    const { accountId } = await duringRenewal(async (a, p) => {
+      await service.disableProtection(a, p);
+      await service.enableProtection(a, p, { autoRestore: false }, deps());
+    });
+    assert.deepEqual((await movements(accountId)).map((m) => m.credits), [-10, -10]);
+    assert.equal(await balanceOf(accountId), 80);
+  });
+
+  it("charges the automatic restore price when the owner turns it on first", async () => {
+    const { accountId, profileId } = await duringRenewal((a, p) => service.setAutoRestore(a, p, true, deps()));
+    assert.deepEqual((await movements(accountId)).map((m) => [m.item, m.credits]), [["monitorMes", -10], ["protecaoMes", -12]]);
+    assert.equal((await protectionRow(accountId, profileId)).periodItem, "protecaoMes");
+  });
+
+  it("leaves it off, not paused, when the owner turns it off and the balance is short", async () => {
+    const { accountId, profileId } = await duringRenewal((a, p) => service.disableProtection(a, p), 15);
+    assert.equal((await protectionRow(accountId, profileId)).status, "off");
+    assert.equal(await balanceOf(accountId), 5);
+  });
+});
+
 describe("profile protection: watching", () => {
   it("records each changed field with its source and raises one alert in the alerts system", async () => {
     const { accountId, profileId } = await account(100);
