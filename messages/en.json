@@ -4827,7 +4827,7 @@
       "autoReply": {
         "title": "Auto reply",
         "lede": "AI writes a reply to each new review and publishes it on Google without your approval. Reviews written before you turn it on stay with you.",
-        "cost": "{credits, plural, =0 {Replies cost no credits here.} one {Each reply costs # credit. A reply that cannot be written is refunded.} other {Each reply costs # credits. A reply that cannot be written is refunded.}} At most {max} replies per profile every hour.",
+        "cost": "{credits, plural, =0 {Replies cost no credits here.} one {Each reply costs # credit. You get it back when the AI cannot write a reply. A written reply is charged even if it is not sent: when Google refuses it, the review changes or is removed, or you turn this off, it stays as a draft.} other {Each reply costs # credits. You get them back when the AI cannot write a reply. A written reply is charged even if it is not sent: when Google refuses it, the review changes or is removed, or you turn this off, it stays as a draft.}} At most {max} replies per profile every hour.",
         "timing": "Replies follow the automatic fetch above, so each one goes out up to about {hours} hours after the review.",
         "timingOff": "Automatic fetch is off. A reply goes out only after someone fetches reviews, within about an hour.",
         "listLabel": "Profiles with auto reply on",
