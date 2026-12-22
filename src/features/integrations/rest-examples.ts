@@ -47,6 +47,7 @@ export function restExamples(words: SampleWords): RestExample[] {
             canPublish: false,
             profile: { id: "cmprofile0sample0000000001", name: words.business },
             error: null,
+            automaticReply: null,
           },
         ],
       },

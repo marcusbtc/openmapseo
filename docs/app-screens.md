@@ -51,7 +51,7 @@ Coverage:
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
 | `/app/reviews` | Which reviews of this business still need a reply? | Saved reviews | Open business |
-| `/app/reviews/all` | Which reviews of all my businesses still need a reply? | Saved reviews | All businesses |
+| `/app/reviews/all` | Which reviews of all my businesses still need a reply, and which profiles answer on their own? | Saved reviews and the auto reply setting | All businesses |
 | `/app/reviews/queue` | Which reply drafts can I approve? | Saved drafts | All businesses |
 | `/app/reviews/themes` | What do customers praise and complain about? | AI reading of the saved reviews | Open business |
 | `/app/reviews/analyze` | How is this business doing on reviews over time? | Saved DataForSEO analysis | Any business |

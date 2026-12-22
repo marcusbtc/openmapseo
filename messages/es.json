@@ -4823,6 +4823,51 @@
         },
         "save": "Guardar",
         "saved": "Guardado"
+      },
+      "autoReply": {
+        "title": "Respuesta automática",
+        "lede": "La IA escribe una respuesta para cada reseña nueva y la publica en Google sin tu aprobación. Las reseñas de antes de activarla siguen contigo.",
+        "cost": "{credits, plural, =0 {Aquí las respuestas no gastan créditos.} one {Cada respuesta cuesta # crédito. Una respuesta que no se pudo escribir se devuelve.} other {Cada respuesta cuesta # créditos. Una respuesta que no se pudo escribir se devuelve.}} Como máximo {max} respuestas por perfil cada hora.",
+        "timing": "Las respuestas siguen la búsqueda automática de arriba, así que cada una sale hasta unas {hours} horas después de la reseña.",
+        "timingOff": "La búsqueda automática está apagada. La respuesta sale solo después de que alguien busque reseñas, en alrededor de una hora.",
+        "listLabel": "Perfiles con respuesta automática activada",
+        "on": "Activada",
+        "paused": "En pausa",
+        "off": "La respuesta automática está apagada",
+        "since": "Activada desde",
+        "waiting": "{n, plural, one {# reseña esperando respuesta} other {# reseñas esperando respuesta}}",
+        "reasons": {
+          "price_changed": "El precio ahora es de {price, plural, one {# crédito} other {# créditos}} por respuesta. Nada sale hasta que lo aceptes.",
+          "google_access": "Google no nos da acceso a este perfil. Nada sale hasta que se conecte de nuevo.",
+          "ai_unavailable": "La IA no responde. Nada sale hasta que vuelva, y lo intentamos de nuevo cada hora.",
+          "no_credits": "Te quedaste sin créditos. Nada sale hasta que agregues más."
+        },
+        "fix": {
+          "google_access": "Abrir conexiones",
+          "no_credits": "Abrir créditos"
+        },
+        "profile": "Perfil",
+        "confirm": "{credits, plural, =0 {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación.} one {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación, por # crédito cada una.} other {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación, por # créditos cada una.}}",
+        "turnOn": "{credits, plural, =0 {Activar} one {Activar · # crédito por respuesta} other {Activar · # créditos por respuesta}}",
+        "turnOff": "Apagar",
+        "acceptPrice": "{credits, plural, one {Aceptar # crédito por respuesta} other {Aceptar # créditos por respuesta}}",
+        "savedOn": "Respuesta automática activada. Responde las reseñas escritas a partir de ahora.",
+        "savedOff": "Respuesta automática apagada. Las respuestas que aún no salieron no se enviarán.",
+        "noAi": "La IA no está configurada en este servidor, así que la respuesta automática no publica nada.",
+        "tag": "Automática",
+        "sentAt": "Publicada por la respuesta automática el",
+        "sentText": "Texto que publicó la respuesta automática",
+        "working": "La respuesta automática se ocupa de esta reseña",
+        "held": "La respuesta automática te dejó esta reseña: {reason}.",
+        "heldReasons": {
+          "text_refused": "el texto que escribió no pasó nuestras comprobaciones",
+          "turned_off": "se apagó antes de que saliera la respuesta",
+          "answered": "la reseña ya tenía respuesta en Google",
+          "google_refused": "Google no aceptó la respuesta",
+          "ai_unavailable": "la IA no respondió después de varios intentos",
+          "review_changed": "la reseña cambió después de escribir la respuesta",
+          "too_late": "la reseña tenía más de 7 días"
+        }
       }
     },
     "protection": {

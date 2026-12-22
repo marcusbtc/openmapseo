@@ -17,6 +17,9 @@ import { countParam, inboxErrorKey, inboxHref, reasonKey } from "./inbox-view";
 import { ReviewTabs } from "./tabs";
 import { readAutoSync } from "./auto-sync";
 import { AutoSyncPanel } from "./auto-sync-panel";
+import { readAutoReplies } from "./auto-reply";
+import { AutoReplyNote, AutoReplyTag } from "./auto-reply-note";
+import { AutoReplyPanel } from "./auto-reply-panel";
 import { QUEUE_STATES } from "./inbox";
 import { whenLabel } from "./ui";
 import { SYNC_FRESH_MS, SYNC_LOCATIONS_PER_RUN, waitUntil } from "./throttle";
@@ -55,6 +58,7 @@ function Row({ row, t, now, locale, selectable }: { row: InboxRow; t: Translate;
             <span className={styles.sr}>{t("stars", { n: row.stars })}</span>
             <span aria-hidden="true">{t("outOfFive", { n: row.stars })}</span>
           </span>
+          <AutoReplyTag auto={row.auto} t={t} />
           <span className="oml-tag">{t(`state.${row.state}`)}</span>
         </div>
       </div>
@@ -70,6 +74,7 @@ function Row({ row, t, now, locale, selectable }: { row: InboxRow; t: Translate;
           <p className={styles.reply}>{row.draft}</p>
         </div>
       ) : null}
+      <AutoReplyNote auto={row.auto} shown={row.googleReply} t={t} />
     </li>
   );
 }
@@ -176,12 +181,13 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
   const filter = filterFromSearch(sp);
   if (filter.profileId && !profiles.some((profile) => profile.id === filter.profileId)) filter.profileId = null;
   const page = pageOf(sp);
-  const [inbox, queued, marks, goodCount, autoSync] = await Promise.all([
+  const [inbox, queued, marks, goodCount, autoSync, autoReplies] = await Promise.all([
     listInbox(access.accountId, profiles, filter, { offset: (page - 1) * INBOX_PAGE, limit: INBOX_PAGE }),
     queueRows(access.accountId, profiles, QUEUE_STATES, 500).then((rows) => rows.length),
     syncMarks(access.accountId),
     countDraftable(access.accountId, profiles, { profileId: filter.profileId, minStars: 4 }),
     readAutoSync(access.accountId, { allowed: access.allowed }),
+    readAutoReplies(access.accountId, profiles),
   ]);
   const price = bulkDraftPrice();
   const aiOn = anthropicFromEnv() !== null;
@@ -190,6 +196,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
   const back = inboxHref(sp, {});
   const now = new Date();
   const errorKey = inboxErrorKey(one(sp.erro));
+  const savedReply = one(sp.reply);
   const drafted = countParam(sp, "drafted");
   const synced = countParam(sp, "synced");
   const anyFilter = Boolean(filter.profileId || filter.stars || filter.replied !== null || filter.states || filter.since || filter.until);
@@ -239,6 +246,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
       ) : (
         <>
           <AutoSyncPanel setting={autoSync} canEdit={access.canReply} back={back} saved={one(sp.auto) === "saved"} />
+          <AutoReplyPanel overview={autoReplies} canEdit={access.canReply} aiOn={aiOn} back={back} selected={filter.profileId} saved={savedReply === "on" || savedReply === "off" ? savedReply : null} />
           <InboxFilters sp={sp} filter={filter} anyFilter={anyFilter} profiles={profiles} t={t} />
           <SyncStatus profiles={profiles} marks={marks} t={t} now={now} locale={locale} />
           {access.canReply && goodBatch > 0 ? (

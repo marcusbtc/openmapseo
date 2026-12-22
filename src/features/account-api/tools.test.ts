@@ -192,7 +192,7 @@ describe("account action input rules", () => {
       "list_grids", "run_grid", "get_health", "run_health", "get_competitors", "run_competitors", "get_keyword_gap", "run_keyword_gap", "get_citations", "run_citations",
       "list_keywords", "research_keywords", "get_rankings", "run_rankings", "get_ai_overview", "run_ai_overview", "get_domain", "run_domain_analysis", "get_site_audit", "run_site_audit",
       "list_tracking_schedules", "set_tracking_schedule", "get_search_console", "get_review_card", "list_reports", "build_report",
-      "get_google_listing", "get_profile_insights", "list_google_posts", "publish_google_post", "sync_reviews", "publish_review_reply",
+      "get_google_listing", "get_profile_insights", "list_google_posts", "publish_google_post", "sync_reviews", "publish_review_reply", "get_review_auto_reply", "set_review_auto_reply",
       "save_google_listing", "import_google_services", "preview_google_services", "send_google_services", "get_report_schedule", "save_report_schedule",
       "list_campaigns", "create_campaign", "update_campaign", "list_reviews", "draft_review_replies_bulk", "enable_protection", "disable_protection", "list_profile_changes",
       "list_profile_photos", "get_review_themes", "run_review_themes", "run_competitor_review_themes",

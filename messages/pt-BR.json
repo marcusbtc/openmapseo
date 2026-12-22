@@ -4823,6 +4823,51 @@
         },
         "save": "Salvar",
         "saved": "Salvo"
+      },
+      "autoReply": {
+        "title": "Resposta automática",
+        "lede": "A IA escreve uma resposta para cada avaliação nova e publica no Google sem a sua aprovação. As avaliações de antes de você ligar continuam com você.",
+        "cost": "{credits, plural, =0 {Aqui as respostas não gastam créditos.} one {Cada resposta custa # crédito. Resposta que não pôde ser escrita é devolvida.} other {Cada resposta custa # créditos. Resposta que não pôde ser escrita é devolvida.}} No máximo {max} respostas por perfil a cada hora.",
+        "timing": "As respostas seguem a busca automática acima, então cada uma sai até cerca de {hours} horas depois da avaliação.",
+        "timingOff": "A busca automática está desligada. A resposta só sai depois que alguém buscar avaliações, em cerca de uma hora.",
+        "listLabel": "Perfis com resposta automática ligada",
+        "on": "Ligada",
+        "paused": "Pausada",
+        "off": "A resposta automática está desligada",
+        "since": "Ligada desde",
+        "waiting": "{n, plural, one {# avaliação esperando resposta} other {# avaliações esperando resposta}}",
+        "reasons": {
+          "price_changed": "O preço agora é {price, plural, one {# crédito} other {# créditos}} por resposta. Nada sai até você aceitar.",
+          "google_access": "O Google não nos dá acesso a este perfil. Nada sai até ele ser conectado de novo.",
+          "ai_unavailable": "A IA não está respondendo. Nada sai até ela voltar, e tentamos de novo a cada hora.",
+          "no_credits": "Seus créditos acabaram. Nada sai até você adicionar mais."
+        },
+        "fix": {
+          "google_access": "Abrir conexões",
+          "no_credits": "Abrir créditos"
+        },
+        "profile": "Perfil",
+        "confirm": "{credits, plural, =0 {Publicar respostas da IA no Google em nome deste perfil sem a minha aprovação.} one {Publicar respostas da IA no Google em nome deste perfil sem a minha aprovação, por # crédito cada.} other {Publicar respostas da IA no Google em nome deste perfil sem a minha aprovação, por # créditos cada.}}",
+        "turnOn": "{credits, plural, =0 {Ligar} one {Ligar · # crédito por resposta} other {Ligar · # créditos por resposta}}",
+        "turnOff": "Desligar",
+        "acceptPrice": "{credits, plural, one {Aceitar # crédito por resposta} other {Aceitar # créditos por resposta}}",
+        "savedOn": "Resposta automática ligada. Ela responde às avaliações escritas a partir de agora.",
+        "savedOff": "Resposta automática desligada. As respostas ainda não enviadas não vão sair.",
+        "noAi": "A IA não está configurada neste servidor, então a resposta automática não publica nada.",
+        "tag": "Automática",
+        "sentAt": "Publicada pela resposta automática em",
+        "sentText": "Texto que a resposta automática publicou",
+        "working": "A resposta automática está cuidando desta avaliação",
+        "held": "A resposta automática deixou esta avaliação com você: {reason}.",
+        "heldReasons": {
+          "text_refused": "o texto que ela escreveu não passou nas nossas verificações",
+          "turned_off": "ela foi desligada antes de a resposta sair",
+          "answered": "a avaliação já tinha resposta no Google",
+          "google_refused": "o Google não aceitou a resposta",
+          "ai_unavailable": "a IA não respondeu depois de várias tentativas",
+          "review_changed": "a avaliação mudou depois que a resposta foi escrita",
+          "too_late": "a avaliação tinha mais de 7 dias"
+        }
       }
     },
     "protection": {

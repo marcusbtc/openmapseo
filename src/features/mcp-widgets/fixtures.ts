@@ -74,6 +74,7 @@ export const reviewAnswer = {
   draft: "Thank you, Dana. We added a second oven." as string | null,
   publishedAt: null as string | null,
   canPublish: false,
+  automaticReply: null,
   profile: null as { id: string; name: string } | null,
   error: null as { code: string; text: string | null } | null,
 };

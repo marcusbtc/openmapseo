@@ -6,6 +6,8 @@ import { approveAction, publishGoogleAction, rejectAction, requestDraftAction } 
 import type { Review } from "@/features/reviews/machine";
 import estilos from "@/features/reviews/reviews.module.css";
 import { whenLabel } from "@/features/reviews/ui";
+import { AutoReplyNote, AutoReplyTag } from "@/features/reviews/auto-reply-note";
+import type { AutoProgress } from "@/features/reviews/auto-reply-model";
 import { originalReviewText } from "@/platform/google-business/review-text";
 
 function initial(name: string): string {
@@ -14,7 +16,9 @@ function initial(name: string): string {
 
 export function ProfileReviewItem({
   a,
+  auto,
   t,
+  inboxT,
   starLabel,
   locale,
   now,
@@ -23,7 +27,9 @@ export function ProfileReviewItem({
   canPublish,
 }: {
   a: Review;
+  auto: AutoProgress | undefined;
   t: Translate;
+  inboxT: Translate;
   starLabel: (n: number) => string;
   locale: string;
   now: Date;
@@ -49,6 +55,7 @@ export function ProfileReviewItem({
             <span className={estilos.sr}>{starLabel(a.estrelas)}</span>
             <span aria-hidden="true">{t("outOfFive", { n: a.estrelas })}</span>
           </span>
+          {auto ? <AutoReplyTag auto={auto} t={inboxT} /> : null}
           <span className={`oml-tag ${estilos.stagePill}`}>{t(`stageLong.${a.fase.tipo}`)}</span>
         </div>
       </div>
@@ -67,6 +74,7 @@ export function ProfileReviewItem({
           <p className={estilos.draft}>{a.respostaGoogle}</p>
         </div>
       ) : null}
+      {auto ? <AutoReplyNote auto={auto} shown={a.respostaGoogle ?? (a.fase.tipo === "publicada" ? a.fase.texto : null)} t={inboxT} /> : null}
       <div className={`oml-row ${estilos.actions}`}>
         {a.fase.tipo === "sem_rascunho" ? (
           <form action={requestDraftAction}>
