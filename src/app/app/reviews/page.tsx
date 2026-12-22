@@ -21,6 +21,7 @@ import "@/ui/app/reviews-posts.css";
 import { clientGuard } from "@/features/team/guard";
 import { ReviewTabs } from "@/features/reviews/tabs";
 import { queuedCount } from "@/features/reviews/inbox-store";
+import { autoProgressOf } from "@/features/reviews/auto-reply";
 import { PendingButton } from "@/features/reviews/pending-button";
 import { fetchedCount } from "@/features/reviews/fetch-result";
 import { ReviewGoalSection } from "@/features/review-goal/section";
@@ -36,8 +37,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ReviewsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const lockout = await clientGuard();
   if (lockout) return lockout;
-  const [sp, tt, locale] = await Promise.all([searchParams, getTranslations("app.reviews"), getLocale()]);
+  const [sp, tt, ti, locale] = await Promise.all([searchParams, getTranslations("app.reviews"), getTranslations("app.reviewsInbox"), getLocale()]);
   const t = tt as unknown as Translate;
+  const inboxT = ti as unknown as Translate;
   const ctx = await reviewsContext();
   if (!ctx) {
     return (
@@ -46,7 +48,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       </div>
     );
   }
-  const [state, google, queued] = await Promise.all([readAccount(ctx.accountId), googleLink(ctx.accountId), queuedCount(ctx.accountId)]);
+  const [state, google, queued, autoReplies] = await Promise.all([readAccount(ctx.accountId), googleLink(ctx.accountId), queuedCount(ctx.accountId), autoProgressOf(ctx.accountId)]);
   const errorCode = errorKey(um(sp.erro));
   const fetched = fetchedCount(sp);
   const error = errorCode ? t(errorCode) : null;
@@ -120,7 +122,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       ) : null}
       <ul className={estilos.list} aria-label={t("listLabel")}>
         {list.map((a) => (
-          <ProfileReviewItem key={a.id} a={a} t={t} starLabel={starLabel} locale={locale} now={now} ctx={ctx} back={back} canPublish={canPublish(a)} />
+          <ProfileReviewItem key={a.id} a={a} auto={autoReplies.get(a.id)} t={t} inboxT={inboxT} starLabel={starLabel} locale={locale} now={now} ctx={ctx} back={back} canPublish={canPublish(a)} />
         ))}
       </ul>
     </div>

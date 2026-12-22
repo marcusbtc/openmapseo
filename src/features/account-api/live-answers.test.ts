@@ -160,6 +160,7 @@ describe("profile_id", () => {
     set_tracking_schedule: { kind: "health", frequency: "weekly" },
     publish_google_post: { text: "Hello", confirm: true },
     publish_review_reply: { id: "review-1", text: "Thanks" },
+    set_review_auto_reply: { status: "on", confirm: true },
     save_google_listing: { description: "Fresh bread", signature: "x", confirm: true },
     send_google_services: { services: [{ name: "Bread" }], signature: "x", confirm: true },
     save_report_schedule: { active: false },

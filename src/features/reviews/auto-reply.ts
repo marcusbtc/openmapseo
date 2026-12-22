@@ -5,7 +5,7 @@ import { anthropicFromEnv } from "@/platform/ai/anthropic";
 import { db } from "@/platform/db/db";
 
 import type { OwnContacts } from "./auto-reply-check";
-import { AUTO_REPLY_PER_RUN, autoReplyStatus, oldestAnswered, replyWithinHours, type AutoReplyConditions, type AutoReplyStatus } from "./auto-reply-model";
+import { AUTO_REPLY_PER_RUN, autoProgress, autoReplyStatus, oldestAnswered, replyWithinHours, type AutoProgress, type AutoReplyConditions, type AutoReplyStatus } from "./auto-reply-model";
 import { standDown, WORKING } from "./auto-reply-rows";
 import { storedFrequency, type AutoSyncFrequency } from "./auto-sync-model";
 import { bulkDraftPrice } from "./bulk-drafts";
@@ -142,4 +142,9 @@ export async function stillOn(target: AutoReplyTarget, reviewedAt: Date): Promis
     db.googleProfile.count({ where: { id: target.profile.id, accountId: target.accountId, active: true, googleLocation: target.profile.location } }),
   ]);
   return settings === 1 && profiles === 1;
+}
+
+export async function autoProgressOf(accountId: string): Promise<Map<string, AutoProgress>> {
+  const rows = await db.profileReview.findMany({ where: { accountId, autoState: { not: null } }, select: { reviewName: true, autoState: true, autoReason: true, autoText: true, autoAt: true } });
+  return new Map(rows.map((row) => [row.reviewName, autoProgress(row)]));
 }

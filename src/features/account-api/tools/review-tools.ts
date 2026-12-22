@@ -5,93 +5,32 @@ import { z } from "zod";
 import { accountReviewsContext, readAccount } from "@/features/reviews/account";
 import { approveMany, APPROVE_MAX, PUBLISH_PER_RUN } from "@/features/reviews/bulk-publish";
 import { BULK_DRAFT_ITEM, BULK_DRAFT_MAX, bulkDraftCost, draftMany } from "@/features/reviews/bulk-drafts";
-import { dayAfter, dayStart, EMPTY_FILTER, locationsOf, type InboxRow, type InboxState } from "@/features/reviews/inbox";
+import { autoProgressOf } from "@/features/reviews/auto-reply";
+import { dayAfter, dayStart, EMPTY_FILTER, locationsOf } from "@/features/reviews/inbox";
 import { discardDrafts, draftableNames, inboxProfiles, listInbox, neverFetched } from "@/features/reviews/inbox-store";
 import { syncInbox } from "@/features/reviews/inbox-sync";
 import { readAutoSync, saveAutoSync } from "@/features/reviews/auto-sync";
 import { AUTO_SYNC_FREQUENCIES } from "@/features/reviews/auto-sync-model";
 import { anthropicFromEnv } from "@/platform/ai/anthropic";
-import { filter, publishableText, type PhaseKind, type Review, type Stars } from "@/features/reviews/machine";
+import { filter, type Review, type Stars } from "@/features/reviews/machine";
 import { approveReply, draftReply, publishReply, rejectReply, syncGoogleReviews } from "@/features/reviews/replies";
-import { isGoogleReview } from "@/platform/google-business/replies-api";
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
 import { AccountApiError } from "@/features/account-api/failures";
 import { requireKeyWriter, keyOwner } from "@/features/account-api/owner";
+import { inboxView, PHASE_NAMES, PHASE_STATES, PHASES, review, view, type PhaseName } from "@/features/account-api/tools/review-view";
 import { checkGoogleProfile, fail, flag, googleProfileId, idempotencyKey, isOn, isoDate, keyOf, language, pageLimit, pageOffset, unwrap } from "@/features/account-api/shared";
-
-const PHASES = { no_draft: "sem_rascunho", awaiting_approval: "aguardando", approved: "aprovada", published: "publicada" } as const satisfies Record<string, PhaseKind>;
-type PhaseName = keyof typeof PHASES;
-type AnyPhase = PhaseName | "publishing" | "failed";
-const PHASE_NAMES: [AnyPhase, ...AnyPhase[]] = ["no_draft", "awaiting_approval", "approved", "published", "publishing", "failed"];
-const INBOX_PHASE: Record<InboxState, AnyPhase> = { none: "no_draft", drafting: "no_draft", awaiting: "awaiting_approval", approved: "approved", publishing: "publishing", published: "published", failed: "failed" };
-const PHASE_STATES: Record<string, InboxState[]> = { no_draft: ["none", "drafting"], awaiting_approval: ["awaiting"], approved: ["approved"], published: ["published"], publishing: ["publishing"], failed: ["failed"] };
-const PHASE_NAME = Object.fromEntries(Object.entries(PHASES).map(([name, kind]) => [kind, name])) as Record<PhaseKind, PhaseName>;
-const SIGNAL = { nova: "new", mudou: "changed", visto: "seen" } as const;
 
 const NEEDS_SYNC_HINT = "No review of these profiles has been fetched from Google yet. Call sync_reviews with all_profiles=true (needs the write scope), then call list_reviews again.";
 
 const reviewId = z.string().min(1).max(300).describe("Review id from list_reviews.");
 
-const review = z.object({
-  id: z.string(),
-  author: z.string(),
-  stars: z.number().describe("1 to 5."),
-  text: z.string(),
-  createdAt: z.string(),
-  replyOnGoogle: z.string().nullable().describe("The reply that is live on Google, when there is one."),
-  signal: z.enum(["new", "changed", "seen"]),
-  phase: z.enum(PHASE_NAMES).describe("Where the reply draft is."),
-  draft: z.string().nullable().describe("The reply text. null in phase no_draft."),
-  publishedAt: z.string().nullable(),
-  canPublish: z.boolean().describe("true when publish_review_reply can send the approved reply to Google."),
-  profile: z.object({ id: z.string().nullable(), name: z.string() }).nullable().describe("The profile the review belongs to. Set with all_profiles; null otherwise."),
-  error: z.object({ code: z.string(), text: z.string().nullable().describe("Google's own message, when Google sent one.") }).nullable().describe("Why the last publish failed, in phase failed."),
-});
-
-function view(item: Review) {
-  const phase = item.fase;
-  return {
-    id: item.id,
-    author: item.autor,
-    stars: item.estrelas,
-    text: item.texto,
-    createdAt: item.criadaEm,
-    replyOnGoogle: item.respostaGoogle,
-    signal: SIGNAL[item.sinal],
-    phase: PHASE_NAME[phase.tipo],
-    draft: phase.tipo === "sem_rascunho" ? null : phase.texto,
-    publishedAt: phase.tipo === "publicada" ? phase.em : null,
-    canPublish: isGoogleReview(item.id) && publishableText(item) !== null,
-    profile: null,
-    error: null,
-  };
-}
-
-function inboxView(row: InboxRow) {
-  return {
-    id: row.id,
-    author: row.author,
-    stars: row.stars,
-    text: row.text,
-    createdAt: row.reviewedAt,
-    replyOnGoogle: row.googleReply,
-    signal: "seen" as const,
-    phase: INBOX_PHASE[row.state],
-    draft: row.draft,
-    publishedAt: row.publishedAt,
-    canPublish: row.state === "approved" || row.state === "awaiting" || row.state === "failed",
-    profile: { id: row.profileId, name: row.profileName },
-    error: row.error,
-  };
-}
-
-async function visibleTo(context: AccountContext): Promise<string[] | null> {
+export async function visibleTo(context: AccountContext): Promise<string[] | null> {
   return (await keyOwner(context))?.profiles ?? null;
 }
 
-async function keyProfiles(context: AccountContext, profileId: unknown) {
+export async function keyProfiles(context: AccountContext, profileId: unknown) {
   const profiles = await inboxProfiles(context.accountId, await visibleTo(context));
   if (typeof profileId === "string" && !profiles.some((profile) => profile.id === profileId)) fail("sem_perfil");
   return profiles;
@@ -100,6 +39,11 @@ async function keyProfiles(context: AccountContext, profileId: unknown) {
 async function findReview(accountId: string, id: unknown): Promise<Review> {
   const found = (await readAccount(accountId)).avaliacoes.find((a) => a.id === id);
   return found ?? fail("nao_encontrada");
+}
+
+async function reviewById(accountId: string, id: unknown) {
+  const found = await findReview(accountId, id);
+  return view(found, (await autoProgressOf(accountId)).get(found.id));
 }
 
 const dateArg = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -155,7 +99,8 @@ const listReviews = defineAction({
       onlyUnansweredGoogle: isOn(args.unanswered),
     });
     const kept = typeof args.phase === "string" && !(args.phase in PHASES) ? [] : found;
-    return { total: kept.length, reviews: kept.slice(offset, offset + Number(args.limit)).map(view) };
+    const automatic = await autoProgressOf(context.accountId);
+    return { total: kept.length, reviews: kept.slice(offset, offset + Number(args.limit)).map((item) => view(item, automatic.get(item.id))) };
   },
 });
 
@@ -168,7 +113,7 @@ const getReview = defineAction({
   input: z.object({ id: reviewId }),
   output: review,
   async run({ accountId }, args) {
-    return view(await findReview(accountId, args.id));
+    return reviewById(accountId, args.id);
   },
 });
 
@@ -268,7 +213,7 @@ const approveReviewReply = defineAction({
   output: review,
   async run({ accountId }, args) {
     unwrap(await approveReply(accountId, String(args.id)));
-    return view(await findReview(accountId, args.id));
+    return reviewById(accountId, args.id);
   },
 });
 
@@ -282,7 +227,7 @@ const rejectReviewReply = defineAction({
   output: review,
   async run({ accountId }, args) {
     unwrap(await rejectReply(accountId, String(args.id)));
-    return view(await findReview(accountId, args.id));
+    return reviewById(accountId, args.id);
   },
 });
 

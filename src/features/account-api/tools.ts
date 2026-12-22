@@ -36,6 +36,7 @@ import { PROFILE_EDIT_ACTIONS } from "./tools/profile-edit-tools";
 import { PROTECTION_ACTIONS } from "./tools/protection-tools";
 import { PROFILE_ACTIONS } from "./tools/profile-tools";
 import { REPORT_ACTIONS } from "./tools/report-tools";
+import { REVIEW_AUTO_REPLY_ACTIONS } from "./tools/review-auto-reply-tools";
 import { REVIEW_ACTIONS } from "./tools/review-tools";
 import { SCHEDULE_ACTIONS } from "./tools/schedule-tools";
 import { SEARCH_ACTIONS } from "./tools/search-tools";
@@ -146,6 +147,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...CITATION_TRACKER_ACTIONS,
   ...DATA_FEED_ACTIONS,
   ...REVIEW_ACTIONS,
+  ...REVIEW_AUTO_REPLY_ACTIONS,
   ...THEME_ACTIONS,
   ...POST_ACTIONS,
   ...GOOGLE_POST_ACTIONS,
