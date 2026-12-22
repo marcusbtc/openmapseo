@@ -146,6 +146,36 @@ describe("site server", () => {
     );
   });
 
+  it("waits for the site to come back instead of failing the page", async () => {
+    let origin = "";
+    await withServer((_request, response) => response.end("before"), async (first) => {
+      origin = first;
+    });
+    const page = sitePage(origin, { path: "/pt", search: "" }, 5_000);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const server = createServer((_request, response) => response.end("back"));
+    await new Promise<void>((resolve) => server.listen(Number(new URL(origin).port), "127.0.0.1", resolve));
+    try {
+      const answer = await page;
+      assert.equal(answer.status, 200);
+      assert.equal(await answer.text(), "back");
+    } finally {
+      server.close();
+    }
+  });
+
+  it("answers 503 and asks for a retry when the site stays down", async (t) => {
+    t.mock.method(console, "error", () => {});
+    let origin = "";
+    await withServer((_request, response) => response.end(), async (first) => {
+      origin = first;
+    });
+    const page = await sitePage(origin, { path: "/", search: "" }, 0);
+    assert.equal(page.status, 503);
+    assert.equal(page.headers.get("retry-after"), "5");
+    assert.match(page.headers.get("cache-control") ?? "", /no-store/);
+  });
+
   it("keeps the long cache the site gives its hashed assets", async () => {
     await withServer(
       (_request, response) => {
