@@ -186,6 +186,7 @@ flowchart LR
   health["tracking/store.ts: HEALTH_READS_PER_CALL = 3"]
   aisched["ai-overview schedules: 20 per call, 50s budget"]
   reviews["reviews/auto-sync.ts: 100 accounts, 200s budget"]
+  replies["reviews/auto-reply-run.ts: 10 replies per profile, after the fetch"]
   aservice["alerts/service.ts: watchAll serial loop"]
   rstore["reports/monthly-store.ts: limit = 50 serial loop"]
   dfs["DataForSEO queue/live"]
@@ -201,7 +202,7 @@ flowchart LR
   sched --> campaigns
   sched --> health
   sched --> aisched
-  sched --> reviews
+  sched --> reviews --> replies
   campaigns --> dfs
   health -->|"CAS updateMany on nextAt"| pg
   health --> dfs

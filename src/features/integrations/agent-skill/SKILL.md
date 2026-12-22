@@ -20,7 +20,7 @@ Start every session with `get_account`. It names the key's scopes, says whether 
 
 1. Show the price before you spend. Tools that need the `run` scope spend credits or change what the public sees on Google. Call `get_credits` for the balance and the price in force (`prices`, with `discount` when one runs), tell the person what the call will cost, and wait for a yes. Costs written in tool descriptions are regular prices.
 2. Cap bulk spending. `draft_review_replies_bulk` and `run_review_themes` take `max_credits`; set it to the amount the person agreed to.
-3. Preview, then confirm. `update_profile_fields` and `write_business_description` take `dry_run: true` to compare with Google first. Tools that publish on Google require `confirm: true`: `publish_google_post`, `approve_review_replies_bulk`, `save_google_listing`, `send_google_services`. Send `confirm: true` only after the person has seen the exact text.
+3. Preview, then confirm. `update_profile_fields` and `write_business_description` take `dry_run: true` to compare with Google first. Tools that publish on Google require `confirm: true`: `publish_google_post`, `approve_review_replies_bulk`, `save_google_listing`, `send_google_services`. Send `confirm: true` only after the person has seen the exact text. `set_review_auto_reply` publishes later replies with no approval, so tell the person that and the price before you turn it on.
 4. Retry without paying twice. Send `idempotency_key` (8 to 64 letters, digits, `_` or `-`) on every paid or creating call, and reuse the same value when you retry. A repeated key answers `repeated: true` and charges nothing. `409 in_progress` means the first call is still running.
 5. Branch on error codes. A failed call returns `isError` with `code: message`; `_meta.error` has `code`, `status` and `message`. On `402 insufficient_credits` stop and tell the person. On `429` wait `retryAfterSeconds`. On `409 other_business` call `set_main_profile` first.
 6. Pick the profile. Tools use the main profile unless you send `profile_id`. `list_profiles` has the ids.
@@ -40,6 +40,13 @@ Start every session with `get_account`. It names the key's scopes, says whether 
 3. Quote the price (`reviewDraft` in `get_credits`), then `draft_review_replies_bulk` with `ids` or `unreplied_min_stars`, plus `max_credits` and `idempotency_key`.
 4. Show each draft to the person. Change the text they ask for.
 5. `approve_review_replies_bulk` with `items` and `confirm: true` publishes on Google. A reply goes out once; already replied reviews are skipped.
+
+### Automatic review replies
+
+1. `get_review_auto_reply` shows each profile as `off`, `on` or `paused` with the reason, `creditsPerReply` and `repliesWithinHours`.
+2. Tell the person the price per reply, that every new review gets an answer, good or bad, and that nobody approves it first. Wait for a yes.
+3. `set_review_auto_reply` with `profile_id`, `status: "on"` and `confirm: true`. `status: "off"` stops every reply not sent yet.
+4. `list_reviews` with `all_profiles: true` has `automaticReply` on each review: the text and time sent, or the reason it was left for a person.
 
 ### Rank grid campaign
 

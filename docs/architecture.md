@@ -130,6 +130,24 @@ These carry an account id without a relation on `Account`: `OfferList`, `SiteAud
 
 `ProfileAccess` ties a user to a profile. `AuthSession`, `AuthAccount` and `AuthVerification` are the Better Auth tables for sign-in; the `AuthOAuth*` tables hold the MCP agents (clients, consents, hashed tokens). `PasswordToken`, `AccessAttempt` and the `OAuth*` tables of the old sign-in are no longer read and stay only so an older release can still start. These are not tied to an account: `Config`, `StoredFile`.
 
+## Automatic review replies
+
+Off by default and set per profile (`ReviewAutoReply`), on `/app/reviews/all` or with `set_review_auto_reply`. A profile that is on answers each review written from turn-on, with the same draft, charge and publish code as the approval queue.
+
+| `ProfileReview.autoState` | Meaning | Leaves it when |
+| --- | --- | --- |
+| null | Automatic replies did not touch the review. | An hourly run picks up a new review with no reply and no draft. |
+| `working` | The run owns the review: it reads it again on Google, drafts, checks the text and publishes. | The reply is on Google, or a reason stops it. |
+| `published` | `autoText` and `autoAt` hold what went out and when. | Never. |
+| `held` | `autoReason` says why it is left for a person. | Never. |
+
+- **One reply, one charge.** The charge reference is `review-auto:<row id>`, so a run that starts again after a crash uses the same charge. A row left in `publishing` is compared with the live reply on Google before anything is sent.
+- **Turn-off.** The setting is read again right before the send. Reviews that wait go to `held` with `turned_off`, and an open charge with no draft is refunded.
+- **Output check.** A draft that is empty, over 1,200 characters, has an email address, or has a link or phone number that is not the profile's own is refunded and held.
+- **Bounds.** Up to 10 replies per profile per hourly run, no review older than 7 days, and 6 attempts per review with a growing wait.
+- **Paused.** A higher price than the accepted one, a broken Google connection, no AI or no credits stop the profile and show the reason. Nothing goes out from the free template.
+- **Speed.** A reply goes out in the first hourly run after the review is fetched: within about 7 hours with the default fetch, 25 with the daily one. With the fetch off, only reviews that someone fetches by hand are answered.
+
 ## Routes
 
 Public pages: `/`, `/features`, `/features/[slug]`, `/pricing`, `/demo`, `/demo/[screen]`, `/docs`, `/docs/[slug]`, `/blog`, `/blog/[slug]`, `/privacy`, `/terms`. Portuguese and Spanish use the same paths under `/pt` and `/es`. `src/app/robots.ts` points at `/sitemap.xml`.
@@ -146,7 +164,7 @@ API routes:
 - `/api/account/mcp` and `/api/account/v1`: the account API, described in [`account-api.md`](account-api.md).
 - `/api/auth/[...all]`: Better Auth, with Google sign-in (`/api/auth/sign-in/social`, `/api/auth/callback/google`), sign-out and the OAuth server for MCP agents (`/api/auth/oauth2/*`). The public `/oauth/authorize`, `/oauth/token`, `/oauth/register` and `/oauth/revoke` forward to it.
 - `/api/app/connect/[target]` and `/api/app/connect/[target]/callback`: OAuth connections.
-- `/api/cron/scheduled-runs` (hourly: grid campaigns, the profile-health schedules and the scheduled AI visibility checks, each due check run once per slot; each call opens the campaign runs that are due, then runs their grids round robin across accounts, up to 20 grids, 4 at a time, and starts no new grid after 50 seconds; a grid that is not done stays queued for the next call; the same call also fetches the Google reviews of every connected account whose automatic fetch is due, every 6 hours by default or daily, up to 100 accounts per call with a per-account lock and a time budget, adding new reviews to the all-profiles list and sending the new-review alert), `/api/cron/profile-alerts` (every 2 hours), `/api/cron/client-reports` (daily: monthly client reports, and the insights history backfill that stores each connected business's daily performance and one month of search terms per call) `/api/cron/scheduled-posts` (every 5 minutes: publishes approved posts whose scheduled time has come, once each, retrying Google outages up to 3 times, and retries webhook, Slack and Discord deliveries that are due) and `/api/cron/profile-protection` (hourly: renews the monthly charge of each protected profile, compares it with its approved version, records each difference and alerts, and restores differences on profiles with automatic restore, up to 5 a day per profile). Each needs `Authorization: Bearer <CRON_SECRET>` and answers 401 without it.
+- `/api/cron/scheduled-runs` (hourly: grid campaigns, the profile-health schedules and the scheduled AI visibility checks, each due check run once per slot; each call opens the campaign runs that are due, then runs their grids round robin across accounts, up to 20 grids, 4 at a time, and starts no new grid after 50 seconds; a grid that is not done stays queued for the next call; the same call also fetches the Google reviews of every connected account whose automatic fetch is due, every 6 hours by default or daily, up to 100 accounts per call with a per-account lock and a time budget, adding new reviews to the all-profiles list and sending the new-review alert; then it answers the new reviews of every profile with auto reply on, see [Automatic review replies](#automatic-review-replies)), `/api/cron/profile-alerts` (every 2 hours), `/api/cron/client-reports` (daily: monthly client reports, and the insights history backfill that stores each connected business's daily performance and one month of search terms per call) `/api/cron/scheduled-posts` (every 5 minutes: publishes approved posts whose scheduled time has come, once each, retrying Google outages up to 3 times, and retries webhook, Slack and Discord deliveries that are due) and `/api/cron/profile-protection` (hourly: renews the monthly charge of each protected profile, compares it with its approved version, records each difference and alerts, and restores differences on profiles with automatic restore, up to 5 a day per profile). Each needs `Authorization: Bearer <CRON_SECRET>` and answers 401 without it.
 - `/api/stripe/webhook`: Stripe events.
 - `/api/extension/[action]` and `/api/extension-download`: the Chrome extension. `POST /api/extension/leads` stores a Google Maps result list that the extension read in the browser (at most 120 businesses, deduplicated by CID, Place ID or name and address) as a free lead list with source `extension`; it shows in `/app/leads` and in `list_lead_searches`.
 - `/api/app/image`, `/api/profile/photo`, `/api/uploads/[...path]`: images and uploaded files.
