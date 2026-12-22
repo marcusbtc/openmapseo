@@ -1,11 +1,9 @@
 import { getTranslations } from "next-intl/server";
 
-import { localizedPath } from "@/features/site/locale-route";
 import type { Locale } from "@/platform/i18n/locale";
 
+import { emailSignInAvailable } from "./email-code";
 import { EmailSignIn } from "./email-form";
-import { emailSignInAvailable } from "./email-link";
-import { EMAIL_ERROR_SOURCE } from "./email-sign-in";
 import { signupOpen } from "./signup";
 
 export async function EmailSection({ locale }: { locale: Locale }) {
@@ -15,17 +13,33 @@ export async function EmailSection({ locale }: { locale: Locale }) {
     <>
       <EmailSignIn
         locale={locale}
-        errorPage={`${localizedPath("/login", locale)}?via=${EMAIL_ERROR_SOURCE}`}
         text={{
-          label: t("emailLabel"),
-          placeholder: t("emailPlaceholder"),
-          submit: t("emailContinue"),
-          sending: t("emailSending"),
+          address: {
+            label: t("emailLabel"),
+            placeholder: t("emailPlaceholder"),
+            submit: t("emailContinue"),
+            sending: t("emailSending"),
+            problems: { invalid: t("emailInvalid"), busy: t("emailBusy"), failed: t("emailFailed") },
+          },
+          code: {
+            label: t("codeLabel"),
+            submit: t("codeSubmit"),
+            checking: t("codeChecking"),
+            resend: t("codeResend"),
+            sending: t("emailSending"),
+            again: t("emailAgain"),
+            problems: {
+              incomplete: t("codeIncomplete"),
+              wrong: t("codeWrong"),
+              expired: t("codeExpired"),
+              exhausted: t("codeExhausted"),
+              busy: t("emailBusy"),
+              failed: t("codeFailed"),
+              notSent: t("emailFailed"),
+            },
+          },
           sent: t.raw(signupOpen() ? "emailSentOpen" : "emailSent") as string,
-          invalid: t("emailInvalid"),
-          busy: t("emailBusy"),
-          failed: t("emailFailed"),
-          again: t("emailAgain"),
+          newest: t("emailNewest"),
         }}
       />
       <p className="ac-or">

@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { EmailSection } from "@/features/access/email-section";
-import { EMAIL_ERROR_SOURCE, emailLinkError } from "@/features/access/email-sign-in";
 import { GoogleSignIn } from "@/features/access/google-button";
 import { AccessScreen } from "@/features/access/screen";
 import { signupOpen } from "@/features/access/signup";
@@ -25,14 +24,12 @@ export async function generateMetadata() {
   return { ...page, openGraph: pageOpenGraph("/login", await getLocale(), page) };
 }
 
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string | string[]; via?: string | string[] }> }) {
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
   const t = await getTranslations("acesso");
   if (!(await isInstalled())) redirect("/setup");
   if (await sessionUser()) redirect("/app");
   const locale = parseLocale(await getLocale());
-  const query = await searchParams;
-  const fromEmail = query.via === EMAIL_ERROR_SOURCE;
-  const linkProblem = fromEmail ? emailLinkError(query.error) : null;
+  const { error } = await searchParams;
   return (
     <AccessScreen
       titulo={t("loginTitle")}
@@ -55,13 +52,8 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
       }
       legal={<TermsLine locale={locale} />}
     >
-      {linkProblem ? (
-        <div role="alert" className="ac-notice ac-notice--error">
-          <p className="ac-notice-text">{t(`emailLinkError.${linkProblem}`)}</p>
-        </div>
-      ) : null}
       <EmailSection locale={locale} />
-      <GoogleSignIn intent={{ kind: "login" }} error={fromEmail ? undefined : query.error} />
+      <GoogleSignIn intent={{ kind: "login" }} error={error} />
     </AccessScreen>
   );
 }

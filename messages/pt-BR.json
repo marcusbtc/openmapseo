@@ -2062,7 +2062,7 @@
         "remove": "Remover",
         "removeName": "Remover {name}",
         "cancel": "Cancelar",
-        "googleEmailHint": "Você entra com a conta Google deste e-mail"
+        "signInEmailHint": "Você entra com este e-mail"
       },
       "integrations": {
         "saveTest": "Salvar e testar",
@@ -2109,7 +2109,7 @@
           "tamanho": "A imagem deve ter no máximo 5 MB",
           "generico": "Não foi possível atualizar sua foto. Tente novamente."
         },
-        "emailGoogleHint": "Você entra com a conta Google deste e-mail"
+        "signInEmailHint": "Você entra com este e-mail"
       },
       "connectionsPanel": {
         "networks": "Redes",
@@ -6010,27 +6010,28 @@
     "emailContinue": "Continuar com e-mail",
     "emailSending": "Enviando…",
     "or": "ou",
-    "emailSent": "Confira a sua caixa de entrada. Se {email} tiver uma conta, um link de acesso está a caminho. Ele funciona uma vez, em até 10 minutos.",
-    "emailSentOpen": "Confira a sua caixa de entrada. Enviamos um link para {email}. Abra o link para confirmar o e-mail e continuar. Ele funciona uma vez, em até 10 minutos.",
+    "emailSent": "Confira a sua caixa de entrada. Se {email} tiver uma conta, um código de 6 dígitos está a caminho. Ele funciona uma vez, em até 10 minutos.",
+    "emailSentOpen": "Confira a sua caixa de entrada. Enviamos um código de 6 dígitos para {email}. Ele funciona uma vez, em até 10 minutos.",
+    "emailNewest": "Só o código mais novo funciona.",
     "emailInvalid": "Digite um e-mail válido.",
     "emailBusy": "Muitas tentativas. Espere um pouco e tente de novo, ou continue com o Google.",
-    "emailFailed": "Não conseguimos enviar o link. Tente de novo em instantes ou continue com o Google.",
+    "emailFailed": "Não conseguimos enviar o código. Tente de novo em instantes ou continue com o Google.",
     "emailAgain": "Usar outro e-mail",
-    "emailLinkError": {
-      "expired": "Este link de acesso expirou ou já foi usado. Peça um novo.",
-      "failed": "Não conseguimos entrar com este link. Peça um novo."
-    },
-    "emailMailSubject": "Seu link de acesso ao Open Map SEO",
-    "emailMailBody": "Use este link para entrar no Open Map SEO. Ele funciona uma vez e expira em 10 minutos.",
-    "emailMailFoot": "Se você não pediu este link, pode ignorar este e-mail.",
+    "codeLabel": "Código de 6 dígitos",
+    "codeSubmit": "Continuar",
+    "codeChecking": "Conferindo…",
+    "codeResend": "Enviar um novo código",
+    "codeIncomplete": "Digite os 6 dígitos que estão no e-mail.",
+    "codeWrong": "Este código não está certo. Confira o e-mail mais novo e tente de novo.",
+    "codeExpired": "Este código expirou. Envie um novo.",
+    "codeExhausted": "Muitas tentativas erradas. Este código não funciona mais, então envie um novo.",
+    "codeFailed": "Não conseguimos entrar na sua conta. Envie um novo código ou continue com o Google.",
+    "emailMailSubject": "Seu código de acesso ao Open Map SEO",
+    "emailMailBody": "Digite este código para entrar no Open Map SEO. Ele funciona uma vez e expira em 10 minutos.",
+    "emailMailFoot": "Não passe este código para ninguém. Se você não pediu este código, pode ignorar este e-mail.",
     "emailNewSubject": "Confirme seu e-mail para criar a conta no Open Map SEO",
-    "emailNewBody": "Use este link para confirmar seu e-mail e criar a sua conta no Open Map SEO. Ele funciona uma vez e expira em 10 minutos.",
-    "emailNewFoot": "Se você não pediu isto, ignore este e-mail. Nenhuma conta é criada sem a sua confirmação.",
-    "linkTitle": "Confirme seu e-mail",
-    "linkSub": "Toque no botão para confirmar que este e-mail é seu e continuar neste dispositivo.",
-    "linkSubmit": "Confirmar e continuar",
-    "linkMissingTitle": "Este link não funciona",
-    "linkBack": "Voltar para o login",
+    "emailNewBody": "Digite este código para confirmar seu e-mail e criar a sua conta no Open Map SEO. Ele funciona uma vez e expira em 10 minutos.",
+    "emailNewFoot": "Não passe este código para ninguém. Se você não pediu este código, ignore este e-mail. Nenhuma conta é criada sem o código.",
     "googleMissing": "O login com Google ainda não está configurado neste servidor. Quem cuida dele precisa definir GOOGLE_OAUTH_CLIENT_ID e GOOGLE_OAUTH_CLIENT_SECRET."
   },
   "mcpAuth": {

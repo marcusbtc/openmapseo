@@ -2,12 +2,12 @@ import { oauthProvider } from "@better-auth/oauth-provider";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
-import { magicLink } from "better-auth/plugins/magic-link";
 
 import type { PrismaClient } from "@/generated/prisma/client";
 
 import { AGENT_SCOPES, AGENT_TOKEN_PREFIXES, AGENT_TOKEN_SECONDS, type AgentRules } from "@/features/mcp-auth/agent-rules";
 
+import { EMAIL_CODE_METHOD, emailCodePlugin, type EmailCode } from "./email-code-plugin";
 import { AUTH_COOKIE_PREFIX } from "./session-cookie";
 
 export const AUTH_BASE_PATH = "/api/auth";
@@ -18,8 +18,6 @@ export const CONSENT_PAGE = "/oauth/consent";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const SESSION_REFRESH_SECONDS = 60 * 60 * 24;
 const PORTABLE_ADAPTER_PROVIDER = "sqlite";
-const EMAIL_LINK_METHOD = "magic-link";
-const EMAIL_LINK_SECONDS = 10 * 60;
 
 export type NewPerson = { email: string; name: string };
 export type Placement = { accountId: string; role: string };
@@ -30,10 +28,6 @@ export type Provisioning = {
   welcome(user: { id: string; email: string; accountId: string }): Promise<void>;
 };
 
-export type EmailLink = {
-  send(request: { email: string; token: string; locale: string | null; headers: Headers | null }): Promise<void>;
-};
-
 export type AuthSetup = {
   prisma: PrismaClient;
   secret: string;
@@ -42,7 +36,7 @@ export type AuthSetup = {
   secureCookies: boolean;
   google: { clientId: string; clientSecret: string };
   provisioning: Provisioning;
-  emailLink: EmailLink;
+  emailCode: EmailCode;
   agents: AgentRules;
 };
 
@@ -55,13 +49,9 @@ export const SIGN_IN_ERRORS = {
 
 type HookContext = { request?: Request; headers?: Headers } | null | undefined;
 
-function headersOf(context: unknown): Headers | null {
-  const ctx = context as HookContext;
-  return ctx?.request?.headers ?? ctx?.headers ?? null;
-}
-
 function cookieHeaderOf(context: unknown): string | null {
-  return headersOf(context)?.get("cookie") ?? null;
+  const ctx = context as HookContext;
+  return (ctx?.request?.headers ?? ctx?.headers)?.get("cookie") ?? null;
 }
 
 export function displayName(name: unknown, email: string): string {
@@ -70,7 +60,7 @@ export function displayName(name: unknown, email: string): string {
 }
 
 export function createAuth(setup: AuthSetup) {
-  const { provisioning, emailLink, agents } = setup;
+  const { provisioning, emailCode, agents } = setup;
   return betterAuth({
     appName: "Open Map SEO",
     baseURL: setup.baseURL,
@@ -95,12 +85,12 @@ export function createAuth(setup: AuthSetup) {
         role: { type: "string", required: false, input: false },
       },
       validateUserInfo: async ({ user, source }, context) => {
-        const byEmailLink = source.method === EMAIL_LINK_METHOD;
-        if (!byEmailLink && source.oauth?.providerId !== GOOGLE_PROVIDER) return { error: SIGN_IN_ERRORS.notGoogle };
+        const byEmailCode = source.method === EMAIL_CODE_METHOD;
+        if (!byEmailCode && source.oauth?.providerId !== GOOGLE_PROVIDER) return { error: SIGN_IN_ERRORS.notGoogle };
         if (user.emailVerified !== true) return { error: SIGN_IN_ERRORS.unverified };
         if (source.action !== "create-user") return;
         const email = String(user.email ?? "").toLowerCase();
-        const refusal = await provisioning.refusal({ email, name: displayName(user.name, email) }, byEmailLink ? null : cookieHeaderOf(context));
+        const refusal = await provisioning.refusal({ email, name: displayName(user.name, email) }, byEmailCode ? null : cookieHeaderOf(context));
         return refusal ? { error: refusal } : undefined;
       },
     },
@@ -136,12 +126,7 @@ export function createAuth(setup: AuthSetup) {
       },
     },
     plugins: [
-      magicLink({
-        expiresIn: EMAIL_LINK_SECONDS,
-        storeToken: "hashed",
-        sendMagicLink: ({ email, token, metadata }, context) =>
-          emailLink.send({ email: email.toLowerCase(), token, locale: typeof metadata?.locale === "string" ? metadata.locale : null, headers: headersOf(context) }),
-      }),
+      emailCodePlugin(emailCode, setup.secret),
       oauthProvider({
         loginPage: SIGN_IN_PAGE,
         consentPage: CONSENT_PAGE,

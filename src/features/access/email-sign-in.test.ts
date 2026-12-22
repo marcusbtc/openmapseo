@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it, type TestContext } from "node:test";
 
 import { AUTH_BASE_PATH } from "@/platform/auth/better-auth";
+import { EMAIL_CODE_CHECK_PATH, EMAIL_CODE_SEND_PATH } from "@/platform/auth/email-code-plugin";
 
-import { EMAIL_LINK_ENDPOINT, emailLinkError, mailboxOf, readEmail, readLinkToken, signInLinkUrl } from "./email-sign-in";
+import { checkCode, explainWrongCode, requestCode } from "./email-code-client";
+import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SEND_ENDPOINT, mailboxOf, readCode, readEmail } from "./email-sign-in";
+
+function serverAnswers(context: TestContext, status: number, body: unknown = {}) {
+  return context.mock.method(globalThis, "fetch", async () => Response.json(body, { status }));
+}
 
 describe("email sign-in rules", () => {
   it("reads an email address trimmed and in lower case, and refuses anything that is not one", () => {
@@ -20,28 +26,59 @@ describe("email sign-in rules", () => {
     assert.equal(mailboxOf("a.da+news@example.com"), "a.da@example.com");
   });
 
-  it("calls a spent or unknown token expired and any other link problem failed", () => {
-    assert.equal(emailLinkError("INVALID_TOKEN"), "expired");
-    assert.equal(emailLinkError(["INVALID_TOKEN", "x"]), "expired");
-    assert.equal(emailLinkError("failed_to_create_session"), "failed");
-    assert.equal(emailLinkError(undefined), null);
+  it("reads a code typed, spaced or pasted with the text around it", () => {
+    assert.equal(readCode("123"), "123");
+    assert.equal(readCode("012345"), "012345");
+    assert.equal(readCode(" 123 456 "), "123456");
+    assert.equal(readCode("123-456"), "123456");
+    assert.equal(readCode("It expires in 10 minutes.\n\n481516\n\nOpen Map SEO"), "481516");
+    assert.equal(readCode("1234567"), "123456");
+    assert.equal(readCode("no code"), "");
   });
 
-  it("sends the person to the confirm page, not straight to the token check, so a mail scanner cannot spend the link", () => {
-    const url = new URL(signInLinkUrl("https://oms.example/", "Abc123Abc123Abc123", "en"));
-    assert.equal(url.origin + url.pathname, "https://oms.example/login/link");
-    assert.equal(url.searchParams.get("token"), "Abc123Abc123Abc123");
-    assert.equal(new URL(signInLinkUrl("https://oms.example/", "Abc123Abc123Abc123", "pt-BR")).pathname, "/pt/login/link");
+  it("posts the form to the endpoints the server registers", () => {
+    assert.equal(EMAIL_CODE_SEND_ENDPOINT, `${AUTH_BASE_PATH}${EMAIL_CODE_SEND_PATH}`);
+    assert.equal(EMAIL_CODE_CHECK_ENDPOINT, `${AUTH_BASE_PATH}${EMAIL_CODE_CHECK_PATH}`);
+  });
+});
+
+describe("what the form says after each answer", () => {
+  it("asking for a code", async (context) => {
+    for (const [status, outcome] of [[200, "sent"], [400, "invalid"], [429, "busy"], [500, "failed"]] as const) {
+      const request = serverAnswers(context, status);
+      assert.equal(await requestCode("ada@example.com", "es"), outcome);
+      assert.deepEqual(request.mock.calls[0]?.arguments.slice(0, 1), [EMAIL_CODE_SEND_ENDPOINT]);
+      request.mock.restore();
+    }
   });
 
-  it("posts the form to the Better Auth magic link endpoint", () => {
-    assert.equal(EMAIL_LINK_ENDPOINT, `${AUTH_BASE_PATH}/sign-in/magic-link`);
+  it("checking a code", async (context) => {
+    const cases = [
+      [200, {}, "signedIn"],
+      [400, { code: "INVALID_OTP" }, "wrong"],
+      [400, { code: "OTP_EXPIRED" }, "expired"],
+      [403, { code: "TOO_MANY_ATTEMPTS" }, "exhausted"],
+      [429, { message: "Too many requests. Please try again later." }, "busy"],
+      [403, { code: "signup_closed" }, "failed"],
+      [500, null, "failed"],
+    ] as const;
+    for (const [status, body, outcome] of cases) {
+      const request = serverAnswers(context, status, body);
+      assert.equal(await checkCode("ada@example.com", "123456"), outcome);
+      request.mock.restore();
+    }
   });
 
-  it("accepts only a plain token on the confirm page", () => {
-    assert.equal(readLinkToken("Abc123Abc123Abc123"), "Abc123Abc123Abc123");
-    assert.equal(readLinkToken("short"), null);
-    assert.equal(readLinkToken("abc123abc123abc123&callbackURL=https://evil.example"), null);
-    assert.equal(readLinkToken(undefined), null);
+  it("with the network down", async (context) => {
+    context.mock.method(globalThis, "fetch", async () => {
+      throw new TypeError("fetch failed");
+    });
+    assert.deepEqual([await requestCode("ada@example.com", "en"), await checkCode("ada@example.com", "123456")], ["failed", "failed"]);
+  });
+
+  it("asks for a new code on the third wrong try or after ten minutes, instead of another try that cannot work", () => {
+    assert.equal(explainWrongCode({ wrongTries: 2, ageMs: 1000 }), "wrong");
+    assert.equal(explainWrongCode({ wrongTries: 3, ageMs: 1000 }), "exhausted");
+    assert.equal(explainWrongCode({ wrongTries: 1, ageMs: 601_000 }), "expired");
   });
 });

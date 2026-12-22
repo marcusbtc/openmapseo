@@ -72,7 +72,7 @@ export default async function Settings() {
             <SettingsForm action={saveProfileAction} button={t("save")} secondary>
               <div className="st-form-grid">
                 <SettingsField label={t("name")} name="name" defaultValue={me.nome} autoComplete="name" />
-                <SettingsField label={t("accessEmail")} type="email" value={me.email} readOnly hint={t("googleEmailHint")} />
+                <SettingsField label={t("accessEmail")} type="email" value={me.email} readOnly hint={t("signInEmailHint")} />
               </div>
             </SettingsForm>
           </Expandable>

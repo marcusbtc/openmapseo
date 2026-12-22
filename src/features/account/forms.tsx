@@ -141,7 +141,7 @@ export function ProfileForm({ nome, email }: { nome: string; email: string }) {
         {t("emailLabel")}
         <input id="conta-email" type="email" className="oml-in" value={email} readOnly aria-describedby="conta-email-hint" />
         <span id="conta-email-hint" className="oml-hint">
-          {t("emailGoogleHint")}
+          {t("signInEmailHint")}
         </span>
       </label>
       <div className="st-form-actions">
