@@ -1,7 +1,10 @@
 import { quote } from "@/features/gbp/prices";
-import { businessesFromBody, checkQuery, mapsRequest } from "@/features/leads/maps";
+import { businessesFromBody, mapsBody, MAPS_LEADS } from "@/features/leads/maps";
+
+import { countryLanguage, countryLocation, isSearchCountry } from "./countries";
 
 export const BUSINESS_SEARCH_LIMIT = 5;
+const RESULTS_READ = 20;
 
 export type BusinessQuery = { name: string; city: string; country: string };
 
@@ -33,17 +36,18 @@ export function businessSearchPrice(): number {
 export async function searchBusinesses(accountId: string, query: BusinessQuery, key: string, deps: BusinessSearchDeps): Promise<BusinessSearchResult> {
   const name = query.name.replace(/\s+/g, " ").trim();
   const city = query.city.replace(/\s+/g, " ").trim();
-  const request = { term: name, city, country: query.country, limite: BUSINESS_SEARCH_LIMIT };
-  if (name.length < 2 || name.length > 120 || city.length > 80 || checkQuery(request) || !KEY.test(key)) return { ok: false, code: "invalid" };
+  if (name.length < 2 || name.length > 120 || !city || city.length > 80 || !isSearchCountry(query.country) || !KEY.test(key)) return { ok: false, code: "invalid" };
   if (!deps.credentials()) return { ok: false, code: "no_access" };
   const price = businessSearchPrice();
   const balance = await deps.balance(accountId);
   if (balance < price) return { ok: false, code: "balance", balance, price };
   const center = await deps.cityCenter(query.country, city).catch(() => null);
-  const { endpoint, corpo } = mapsRequest(request, null, center);
-  const answer = await deps.call(endpoint, corpo).catch(() => ({ ok: false, body: null }));
+  const location = countryLocation(query.country);
+  if (!center && location === null) return { ok: true, matches: [], charged: 0 };
+  const body = mapsBody({ term: name, city, language: countryLanguage(query.country), depth: RESULTS_READ, where: center ?? { location: location! } });
+  const answer = await deps.call(MAPS_LEADS, body).catch(() => ({ ok: false, body: null }));
   if (!answer.ok) return { ok: false, code: "api" };
-  const matches = businessesFromBody(answer.body, BUSINESS_SEARCH_LIMIT).items.map((b) => ({
+  const matches = businessesFromBody(answer.body, BUSINESS_SEARCH_LIMIT, query.country).items.map((b) => ({
     id: b.placeId ?? b.id.replace(/^cid:/, ""),
     name: b.name,
     address: b.address,

@@ -1,6 +1,6 @@
 import { LIMIT_MAX, type LeadsQuery, type QueryError, type LeadBusiness } from "./types";
 
-const MAPS_LEADS = "serp/google/maps/live/advanced";
+export const MAPS_LEADS = "serp/google/maps/live/advanced";
 
 export const COUNTRIES = [
   { id: "BR", local: 2076, idioma: "pt" },
@@ -34,15 +34,23 @@ const CITY_ZOOM = 12;
 
 export type CityCenter = { latitude: number; longitude: number };
 
+export type MapsSearch = { term: string; city: string; language: string; depth: number; where: CityCenter | { location: number } };
+
+export function mapsBody(search: MapsSearch): unknown[] {
+  const term = search.term.trim();
+  const place =
+    "location" in search.where
+      ? { keyword: `${term} ${search.city.trim()}`, location_code: search.where.location }
+      : { keyword: term, location_coordinate: `${search.where.latitude.toFixed(7)},${search.where.longitude.toFixed(7)},${CITY_ZOOM}z` };
+  return [{ ...place, language_code: search.language, depth: search.depth }];
+}
+
 export function mapsRequest(c: LeadsQuery, cityCode: number | null = null, center: CityCenter | null = null): { endpoint: string; corpo: unknown[] } {
   const country = countryById(c.country);
   if (!country) throw new RangeError("pais");
-  const where = center
-    ? { keyword: c.term.trim(), location_coordinate: `${center.latitude.toFixed(7)},${center.longitude.toFixed(7)},${CITY_ZOOM}z` }
-    : { keyword: `${c.term.trim()} ${c.city.trim()}`, location_code: cityCode ?? country.local };
   return {
     endpoint: MAPS_LEADS,
-    corpo: [{ ...where, language_code: country.idioma, depth: c.limite }],
+    corpo: mapsBody({ term: c.term, city: c.city, language: country.idioma, depth: c.limite, where: center ?? { location: cityCode ?? country.local } }),
   };
 }
 
@@ -57,7 +65,12 @@ function mapsLinkOf(placeId: string | null, cid: string | null, name: string): s
   return `https://www.google.com/maps?cid=${encodeURIComponent(cid ?? "")}`;
 }
 
-export function businessesFromBody(body: unknown, limit: number): { items: LeadBusiness[]; found: number; truncated: boolean } {
+function outsideCountry(item: Obj, country: string | null): boolean {
+  const found = str(obj(item.address_info).country_code);
+  return country !== null && found !== null && found.toUpperCase() !== country;
+}
+
+export function businessesFromBody(body: unknown, limit: number, country: string | null = null): { items: LeadBusiness[]; found: number; truncated: boolean } {
   const task = obj(list(obj(body).tasks)[0]);
   const result = obj(list(task.result)[0]);
   const seenItems = new Set<string>();
@@ -65,6 +78,7 @@ export function businessesFromBody(body: unknown, limit: number): { items: LeadB
   for (const cru of list(result.items)) {
     const item = obj(cru);
     if (item.type !== undefined && item.type !== "maps_search") continue;
+    if (outsideCountry(item, country)) continue;
     const name = str(item.title);
     const placeId = str(item.place_id);
     const cid = str(item.cid);

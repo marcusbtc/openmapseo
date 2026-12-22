@@ -7,8 +7,10 @@ import { useTranslations } from "next-intl";
 import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 
 import { searchPreAnalysisBusinesses } from "./actions";
+import type { CountryOption } from "./countries";
+import { CountryField } from "./country-field";
 
-export type SearchDefaults = { country: string; city: string; countries: readonly string[] };
+export type SearchDefaults = { country: string; city: string; countries: readonly CountryOption[] };
 
 export function useBusinessLookup(searchDefaults: SearchDefaults, setError: (message: string | null) => void) {
   const t = useTranslations("app.pre");
@@ -20,6 +22,14 @@ export function useBusinessLookup(searchDefaults: SearchDefaults, setError: (mes
   const [picked, setPicked] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [searching, startSearch] = useTransition();
+
+  function changeCountry(next: string) {
+    if (next === country) return;
+    setCountry(next);
+    setMatches(null);
+    setPicked(null);
+    setNotice(null);
+  }
 
   function search() {
     setError(null);
@@ -37,13 +47,12 @@ export function useBusinessLookup(searchDefaults: SearchDefaults, setError: (mes
     });
   }
 
-  return { name, setName, city, setCity, country, setCountry, matches, picked, setPicked, notice, searching, search };
+  return { name, setName, city, setCity, country, changeCountry, matches, picked, setPicked, notice, searching, search };
 }
 
-export function BusinessLookupFields({ lookup, countries, searchPrice, searchTipId }: { lookup: ReturnType<typeof useBusinessLookup>; countries: readonly string[]; searchPrice: number; searchTipId: string }) {
+export function BusinessLookupFields({ lookup, countries, searchPrice, searchTipId }: { lookup: ReturnType<typeof useBusinessLookup>; countries: readonly CountryOption[]; searchPrice: number; searchTipId: string }) {
   const t = useTranslations("app.pre");
-  const tc = useTranslations("app.leads");
-  const { name, setName, city, setCity, country, setCountry, matches, picked, setPicked, notice, searching, search } = lookup;
+  const { name, setName, city, setCity, country, changeCountry, matches, picked, setPicked, notice, searching, search } = lookup;
   return (
     <div className="cx-pre-analysis-column" data-pre-analysis-search="">
       <div className="cx-pre-analysis-field">
@@ -63,13 +72,7 @@ export function BusinessLookupFields({ lookup, countries, searchPrice, searchTip
           <label className="oml-lb" htmlFor="pre-analise-country">
             {t("search.country")}
           </label>
-          <select id="pre-analise-country" className="oml-in" value={country} onChange={(event) => setCountry(event.target.value)}>
-            {countries.map((id) => (
-              <option key={id} value={id}>
-                {tc(`countries.${id}`)}
-              </option>
-            ))}
-          </select>
+          <CountryField id="pre-analise-country" countries={countries} value={country} onChange={changeCountry} />
         </div>
       </div>
       <div className="oml-row">

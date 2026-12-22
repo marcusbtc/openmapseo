@@ -3442,7 +3442,7 @@ Input:
 | --- | --- | --- | --- |
 | `name` | string | yes | Business name, or part of it. |
 | `city` | string | yes |  |
-| `country` | BR \| PY \| AR \| MX \| PT \| ES \| US | yes | Country code of the city. |
+| `country` | string | yes | Two-letter ISO code of the country, such as BR, US or DE. Matches come only from this country. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
