@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { writerAccount } from "@/platform/auth/app-session";
-import { formPreferences } from "@/features/alerts/rules";
+import { formPreferences } from "@/features/alerts/preferences";
 import { checkAlertsNow, testAlertsNow } from "@/features/alerts/run-now";
 import { saveAccountPreferences, markRead, ALERTS_ROUTE } from "@/features/alerts/service";
 import { requirePermission } from "@/features/team/scope";

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
 import { researchPromptsAction, savePromptsAction } from "./actions";
@@ -65,7 +66,8 @@ export function PromptsPanel({ initial, researchOn, price, balance, language }: 
               {pending ? t("researching") : t("research", { credits: price })}
             </button>
             <p className="oml-s">
-              {t("researchNote")} · {ta("balance", { balance })}
+              {t("researchNote")}
+              <WhenBilling> · {ta("balance", { balance })}</WhenBilling>
             </p>
           </div>
         ) : (

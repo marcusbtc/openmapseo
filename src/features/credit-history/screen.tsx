@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { isBillingOn } from "@/features/billing/mode";
 import type { Translate } from "@/features/health/types";
 import { LocalTime } from "@/ui/app/local-time";
 import { PageHeader } from "@/ui/app/page-header";
@@ -35,6 +36,7 @@ export async function CreditHistoryScreen({ accountId, filter }: { accountId: st
   const data = await listCreditMovements(accountId, { type: filter.type, month: filter.month, timeZone: filter.timeZone, offset: (filter.page - 1) * CREDIT_PAGE_SIZE, limit: CREDIT_PAGE_SIZE });
   const pages = Math.max(1, Math.ceil(data.total / CREDIT_PAGE_SIZE));
   const page = Math.min(filter.page, pages);
+  const billing = isBillingOn();
   const anyFilter = Boolean(filter.type || filter.month);
   const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString(locale)}`;
   const csvHref = creditsHref({ type: filter.type, month: filter.month, timeZone: "" }, 1, `${CREDITS_PATH}/csv`);
@@ -42,16 +44,22 @@ export async function CreditHistoryScreen({ accountId, filter }: { accountId: st
   return (
     <>
       <PageHeader title={t("title")} lede={t("lede")}>
-        <Link className="oml-btn" href="/app/purchase">
-          {t("buy")}
-        </Link>
+        {billing ? (
+          <Link className="oml-btn" href="/app/purchase">
+            {t("buy")}
+          </Link>
+        ) : null}
       </PageHeader>
-      <section className="oml-tile ch-balance" aria-label={t("balance")}>
-        <p className="oml-s">{t("balance")}</p>
-        <p className="oml-num" data-credit-balance="">
-          {t("balanceValue", { n: data.balance })}
-        </p>
-      </section>
+      {billing ? (
+        <section className="oml-tile ch-balance" aria-label={t("balance")}>
+          <p className="oml-s">{t("balance")}</p>
+          <p className="oml-num" data-credit-balance="">
+            {t("balanceValue", { n: data.balance })}
+          </p>
+        </section>
+      ) : (
+        <p className="oml-notice">{t("free")}</p>
+      )}
       <form className="oml-card ch-filters" method="get" action={CREDITS_PATH} aria-label={t("filtersLabel")}>
         <ZoneInput />
         <label className="oml-lb">

@@ -10,7 +10,8 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
-import { GridScreen, readingView, vistaGrade } from "./grid-screen";
+import { GridScreen } from "./grid-screen";
+import { readingView, vistaGrade } from "./grid-view";
 import { gridPoints, gridSize, gridSummary, top3Percent, type GridLevel, type GridPoint } from "./model";
 import { createShare, gridLinks, ownerPdfPath, resolveShare, revokeShare, type ShareRepo } from "./share-links";
 import { SHARE_TEXT_KEYS, shareView, type ShareTexts } from "./share-model";

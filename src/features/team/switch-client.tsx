@@ -2,13 +2,25 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 
 import { setPrimaryAction } from "@/features/businesses/actions";
 
 import "./team.css";
 
-export function SwitchClient({ perfilId, rotulo, destination }: { perfilId: string; rotulo: string; destination?: string }) {
+export function SwitchClient({
+  perfilId,
+  destination,
+  className = "oml-btn2 oml-sm",
+  label,
+  children,
+}: {
+  perfilId: string;
+  destination?: string;
+  className?: string;
+  label?: string;
+  children: ReactNode;
+}) {
   const t = useTranslations("app.equipe");
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -17,7 +29,9 @@ export function SwitchClient({ perfilId, rotulo, destination }: { perfilId: stri
     <span className="oml-row eq-swap">
       <button
         type="button"
-        className="oml-btn2 oml-sm"
+        className={className}
+        aria-label={label}
+        aria-busy={pending}
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -32,7 +46,7 @@ export function SwitchClient({ perfilId, rotulo, destination }: { perfilId: stri
           })
         }
       >
-        {pending ? t("switching") : rotulo}
+        {pending && !label ? t("switching") : children}
       </button>
       {error ? (
         <span role="alert" className="oml-s oml-bad">

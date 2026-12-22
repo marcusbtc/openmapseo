@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { AutoRestoreToggle, ChangeActions, CheckNowButton, EnableForm, TurnOffButton, type EnablePrices } from "./controls";
-import type { ChangeView, ProtectionDetail } from "./service";
+import type { ChangeView, ProtectionDetail } from "./overview";
 import { dateText, reasonText, valueLines, type Translate } from "./values";
 
 function Value({ lines, t }: { lines: string[]; t: Translate }) {
@@ -65,7 +66,7 @@ export type DetailProps = {
 export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, prices, upgrade, now, edits = null }: DetailProps) {
   const { summary, profile } = detail;
   const on = summary.status === "on";
-  const paidUntil = summary.paidThrough && summary.paidThrough.getTime() > now.getTime() ? summary.paidThrough : null;
+  const paidUntil = prices.base > 0 && summary.paidThrough && summary.paidThrough.getTime() > now.getTime() ? summary.paidThrough : null;
   const paidDate = dateText(paidUntil, locale, false);
   const enablePrices = paidUntil ? { ...prices, chargeBase: 0, chargeAuto: upgrade } : prices;
   const lede = on ? t("onLede", { date: dateText(summary.approvedAt, locale, false) ?? "" }) : summary.status === "paused" ? t("pausedLede") : t("offLede");
@@ -86,9 +87,11 @@ export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, p
               {t("pausedBalance")}
             </p>
           ) : null}
-          <p className="oml-p">{t("priceNote", { credits: prices.base, autoCredits: prices.auto })}</p>
-          {paidDate ? <p className="oml-s">{t("alreadyPaid", { date: paidDate })}</p> : null}
-          <p className="oml-s">{t("balance", { balance: detail.balance })}</p>
+          <WhenBilling>
+            <p className="oml-p">{t("priceNote", { credits: prices.base, autoCredits: prices.auto })}</p>
+            {paidDate ? <p className="oml-s">{t("alreadyPaid", { date: paidDate })}</p> : null}
+            <p className="oml-s">{t("balance", { balance: detail.balance })}</p>
+          </WhenBilling>
           {canManage ? <EnableForm profileId={profile.id} prices={enablePrices} canEdit={canManage} startAuto={summary.autoRestore} /> : <p className="oml-s">{t("ownerOnly")}</p>}
         </section>
       ) : (
@@ -105,15 +108,17 @@ export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, p
               </p>
               {summary.checkError ? <p className="oml-s oml-bad">{t("checkError", { reason: reasonText(t, summary.checkError, null) })}</p> : null}
             </div>
-            <div className="oml-tile">
-              <p className="oml-s">{t("kpiPaidThrough")}</p>
-              <p className="pp-kpi">{dateText(summary.paidThrough, locale, false)}</p>
-            </div>
-            <div className="oml-tile">
-              <p className="oml-s">{t("kpiMonthly")}</p>
-              <p className="oml-num">{summary.monthlyCredits}</p>
-              <p className="oml-s">{t("balance", { balance: detail.balance })}</p>
-            </div>
+            <WhenBilling>
+              <div className="oml-tile">
+                <p className="oml-s">{t("kpiPaidThrough")}</p>
+                <p className="pp-kpi">{dateText(summary.paidThrough, locale, false)}</p>
+              </div>
+              <div className="oml-tile">
+                <p className="oml-s">{t("kpiMonthly")}</p>
+                <p className="oml-num">{summary.monthlyCredits}</p>
+                <p className="oml-s">{t("balance", { balance: detail.balance })}</p>
+              </div>
+            </WhenBilling>
           </section>
 
           <section className="oml-card pp-card" aria-labelledby="pp-auto">

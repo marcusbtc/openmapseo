@@ -1,0 +1,129 @@
+@media (max-width: 1100px) {
+  .showcase .dot-field {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 900px) {
+  .showcase .top-wrap {
+    padding: var(--space-2) var(--space-2) 0;
+  }
+
+  .showcase .top {
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-radius: 20px;
+  }
+
+  .showcase .top-actions[data-open="true"] {
+    border-radius: var(--radius-control);
+    box-shadow: 0 0 0 5px rgb(9 39 66 / 0.06), 0 12px 24px -12px rgb(9 39 66 / 0.18);
+  }
+
+  .showcase .home-steps-section.band .home-steps,
+  .showcase .feature-cards,
+  .showcase .feature-cards[data-count="2"],
+  .showcase .feature-related {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-open-source.band,
+  .home-faq.band,
+  .showcase .feature-demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .showcase .feature-demo {
+    gap: 0;
+  }
+
+  .showcase .feature-demo-pane:first-child {
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+  }
+
+  .showcase .feature-demo-side {
+    border-top: 1px solid var(--color-line);
+    border-left: 0;
+    border-radius: 0 0 var(--radius-control) var(--radius-control);
+  }
+
+  .showcase .home-hero-demo .home-panel {
+    height: auto;
+  }
+
+  .showcase .docs {
+    border-top: 0;
+  }
+
+  .showcase .docs-list {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .showcase .article.docs-card {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .showcase .band {
+    padding-block: var(--space-8);
+  }
+
+  .home-hero.band,
+  .feature-hero.band,
+  .page-hero.band {
+    padding-top: 72px;
+  }
+
+  .showcase .dot-field {
+    opacity: 0.3;
+  }
+
+  .home-with.band ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-with.band li {
+    min-height: 64px;
+    border-top: 1px solid var(--color-line);
+    border-left: 0;
+  }
+
+  .home-hero-lede,
+  .showcase .feature-lede,
+  .showcase .page-hero-lede {
+    font-size: var(--text-xl);
+  }
+}
+
+.home-panel-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.home-panel-run {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  overflow: visible;
+  border-radius: var(--radius-pill);
+  background: var(--color-navy);
+  color: var(--color-ghost);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.home-panel-cursor {
+  position: absolute;
+  top: 60%;
+  left: 70%;
+  color: var(--color-navy);
+  fill: var(--color-ghost);
+  opacity: 0;
+  pointer-events: none;
+}

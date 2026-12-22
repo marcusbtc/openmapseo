@@ -26,6 +26,15 @@ const dv = (iso: string, v?: number) => {
 };
 const serie = (dailyMetric: string, points: unknown[]) => ({ dailyMetric, timeSeries: { datedValues: points } });
 
+function steadyDays(from: string, lastReported: string, to: string) {
+  const points: unknown[] = [];
+  for (let d = new Date(`${from}T00:00:00Z`); d.toISOString().slice(0, 10) <= to; d = new Date(d.getTime() + 86_400_000)) {
+    const day = d.toISOString().slice(0, 10);
+    points.push(day <= lastReported ? dv(day, 10) : dv(day));
+  }
+  return { multiDailyMetricTimeSeries: [{ dailyMetricTimeSeries: [serie("BUSINESS_IMPRESSIONS_MOBILE_MAPS", points)] }] };
+}
+
 const DAILY = {
   multiDailyMetricTimeSeries: [
     {
@@ -79,8 +88,8 @@ describe("profile insights (Performance API, phase 1)", () => {
     assert.ok(d);
     assert.deepEqual(d.url.searchParams.getAll("dailyMetrics"), [...METRICAS]);
     assert.equal(d.url.searchParams.get("dailyRange.start_date.year"), "2026");
-    assert.equal(d.url.searchParams.get("dailyRange.start_date.month"), "10");
-    assert.equal(d.url.searchParams.get("dailyRange.start_date.day"), "2");
+    assert.equal(d.url.searchParams.get("dailyRange.start_date.month"), "9");
+    assert.equal(d.url.searchParams.get("dailyRange.start_date.day"), "25");
     assert.equal(d.url.searchParams.get("dailyRange.end_date.day"), "30");
     const k = g.requests.find((p) => p.url.pathname === "/v1/locations/222/searchkeywords/impressions/monthly");
     assert.ok(k);
@@ -149,11 +158,36 @@ describe("profile insights (Performance API, phase 1)", () => {
     assert.deepEqual(partes100([0, 0]), [0, 0]);
   });
 
-  it("90 days become weekly bars; no data at all marks empty", () => {
+  it("ends on the last day Google reported and moves the comparison with it", async () => {
+    const g = fakeGoogleClient((u) => (u.pathname.endsWith(":fetchMultiDailyMetricsTimeSeries") ? { corpo: steadyDays("2026-09-01", "2026-11-26", "2026-11-30") } : { corpo: TERMS }));
+    const i = await readInsights(performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }), 30, TODAY);
+    assert.deepEqual([i.inicio, i.fim], ["2026-10-28", "2026-11-26"]);
+    assert.equal(i.atual.vistas, 300);
+    assert.equal(i.anterior.vistas, 300);
+    assert.equal(variation(i.atual.vistas, i.anterior.vistas), 0);
+    assert.equal(i.serie.at(-1)?.vistas, 10);
+  });
+
+  it("moves the end back 7 days at most, so a real drop to zero still shows", async () => {
+    const g = fakeGoogleClient((u) => (u.pathname.endsWith(":fetchMultiDailyMetricsTimeSeries") ? { corpo: steadyDays("2026-09-01", "2026-11-10", "2026-11-30") } : { corpo: TERMS }));
+    const i = await readInsights(performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }), 30, TODAY);
+    assert.equal(i.fim, "2026-11-30");
+    assert.equal(i.atual.vistas, 100);
+  });
+
+  it("gives every bar of the chart the same number of days", async () => {
+    for (const [days, bars, views] of [[90, 12, 70], [180, 25, 70], [365, 26, 140], [545, 38, 140]] as const) {
+      const g = fakeGoogleClient((u) => (u.pathname.endsWith(":fetchMultiDailyMetricsTimeSeries") ? { corpo: steadyDays("2023-01-01", "2026-11-30", "2026-11-30") } : { corpo: TERMS }));
+      const i = await readInsights(performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }), days, TODAY);
+      assert.equal(i.serie.length, bars);
+      assert.deepEqual([...new Set(i.serie.map((p) => p.vistas))], [views]);
+      assert.ok(i.serie[0].inicio >= i.inicio);
+    }
+  });
+
+  it("no data at all marks empty", () => {
     const empty = Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Parameters<typeof buildInsights>[0];
     const i = buildInsights(empty, [], 90, TODAY);
-    assert.equal(i.serie.length, 13);
-    assert.equal((i.serie.at(-1)?.inicio ?? "") <= "2026-11-30", true);
     assert.equal(i.vazio, true);
   });
 
@@ -190,7 +224,7 @@ describe("profile insights (Performance API, phase 1)", () => {
     const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
     const open = admin.slice(admin.indexOf("PUBLIC_ROUTES"));
     assert.match(open, /"\/app\/insights"/);
-    const normal = menu.slice(menu.indexOf("const groups"), menu.indexOf("const visibleGroups"));
+    const normal = menu.slice(menu.indexOf("function navGroups"), menu.indexOf("export function Sidebar"));
     assert.match(normal, /href: "\/app\/insights"/);
   });
 });

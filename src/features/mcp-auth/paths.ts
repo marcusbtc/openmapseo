@@ -13,12 +13,6 @@ export const AUTHORIZATION_SERVER_PATH = "/.well-known/oauth-authorization-serve
 export const GOOGLE_BUSINESSES_PATH = "/app/connections/businesses";
 export const CONNECTED_AGENTS_PATH = "/app/connections";
 
-export const ACCESS_TOKEN_SECONDS = 60 * 60;
-export const REFRESH_TOKEN_SECONDS = 30 * 24 * 60 * 60;
-export const CODE_SECONDS = 5 * 60;
 
-export const ACCESS_TOKEN_PREFIX = "omsat_";
-export const REFRESH_TOKEN_PREFIX = "omsrt_";
-export const CLIENT_ID_PREFIX = "omsc_";
 
 export const GOOGLE_TARGET: OAuthTarget = "google-empresa";

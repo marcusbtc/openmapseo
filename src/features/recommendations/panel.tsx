@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { quote } from "@/features/gbp/prices";
 import { AI_DRAFT_ITEM, aiWritingOn } from "@/features/posts/ai-drafts";
 import { writingLanguageOf } from "@/features/posts/ai-writer";
+import { formatDate } from "@/platform/i18n/dates";
 
 import { screenHref } from "./model";
 import { RunRecommendations } from "./run-button";
@@ -51,7 +52,7 @@ export async function RecommendationsPanel({ accountId, profileId, canRun }: { a
       ) : null}
       <p className="oml-s" data-recommendations-status="">
         {status}
-        {view.builtAt && view.sameLanguage ? ` ${t("builtAt", { date: view.builtAt.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) })}` : ""}
+        {view.builtAt && view.sameLanguage ? ` ${t("builtAt", { date: formatDate(view.builtAt, locale, { day: "numeric", month: "short", year: "numeric" }) })}` : ""}
       </p>
       {showRun ? <RunRecommendations profileId={profileId} texts={{ label, running: t("running"), errors }} /> : null}
     </section>

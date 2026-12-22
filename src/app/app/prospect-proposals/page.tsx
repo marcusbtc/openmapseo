@@ -12,6 +12,7 @@ import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { PageHeader } from "@/ui/app/page-header";
+import { formatDate } from "@/platform/i18n/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
     listPreAnalysisSnapshots(scope.accountId),
     db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, name: true, city: true } }),
   ]);
-  const date = (d: Date) => d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const date = (d: Date) => formatDate(d, locale, { day: "numeric", month: "short", year: "numeric" });
   const from = typeof sp.from === "string" ? sp.from : null;
   const sources = {
     profiles: profiles.filter((p) => sees(scope.perfis, p.id)).map((p) => ({ value: `profile:${p.id}`, label: [p.name, p.city].filter(Boolean).join(" · ") })),
