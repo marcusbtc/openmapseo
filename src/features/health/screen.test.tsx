@@ -216,10 +216,10 @@ describe("health screen", () => {
       const texts = readTexts(translator(loc), 11, true);
       for (const [key, value] of Object.entries(texts)) assert.equal(typeof value, "string", `${loc} ${key}`);
       assert.deepEqual(JSON.parse(JSON.stringify(texts)), texts);
-      assert.match(texts.feito, /\{nota\}/);
-      assert.match(texts.repetido, /\{nota\}/);
+      assert.match(texts.feito, /\{rating\}/);
+      assert.match(texts.repetido, /\{rating\}/);
       assert.match(texts.repetido, /10/);
-      assert.match(texts.erroSaldo, /\{saldo\}/);
+      assert.match(texts.erroSaldo, /\{balance\}/);
       assert.match(texts.saldo, /11/);
       assert.match(texts.custo, /3/);
     }

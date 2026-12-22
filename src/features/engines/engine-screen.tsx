@@ -58,9 +58,10 @@ export async function EngineScreen({ motor, alvo, doLink = false, withoutResult:
   const [t, ta, locale] = await Promise.all([getTranslations("app.motores"), getTranslations("app.alvo"), getLocale()]);
   if (!targetMatches(motor, alvo)) {
     const withoutResult = withoutResultData ?? null;
+    const otherCost = alvo ? engineCost(motor, alvo) : 0;
     return (
       <>
-        {alvo ? <ExtensionTarget alvo={alvo} doLink={doLink} custo={ta("cost", { n: engineCost(motor, alvo) })} /> : null}
+        {alvo ? <ExtensionTarget alvo={alvo} doLink={doLink} custo={otherCost > 0 ? ta("cost", { n: otherCost }) : undefined} /> : null}
         <TargetForm motor={motor} alvo={alvo} />
         {withoutResult}
       </>

@@ -8,7 +8,7 @@ import { aggregateHealth, buildWaits, profilesWaiting, ratingsByGroup, type Home
 const item = (id: HealthItem["id"], pointsLost: number): HealthItem => ({ id, weight: 20, estado: pointsLost ? "falta" : "ok", pointsLost }) as HealthItem;
 
 function profile(id: string, nome: string, items: HealthItem[] | null): HomeProfile {
-  const nota = items ? 100 - items.reduce((sum, i) => sum + i.pointsLost, 0) : 0;
+  const rating = items ? 100 - items.reduce((sum, i) => sum + i.pointsLost, 0) : 0;
   return {
     id,
     nome,
@@ -20,7 +20,7 @@ function profile(id: string, nome: string, items: HealthItem[] | null): HomeProf
     grade: null,
     estado: "atencao",
     saude: items && {
-      nota,
+      nota: rating,
       prontos: items.filter((i) => i.pointsLost === 0).length,
       total: items.length,
       lidaEm: new Date("2026-12-20T12:00:00Z"),
@@ -38,7 +38,7 @@ describe("what waits on the home page", () => {
       saldo: 10,
       billing: true,
     });
-    assert.deepEqual(waits.map((w) => [w.tipo, "perfilId" in w ? w.perfilId : null]), [["item", "a"], ["ler", "b"]]);
+    assert.deepEqual(waits.map((w) => [w.tipo, "profileId" in w ? w.profileId : null]), [["item", "a"], ["ler", "b"]]);
     assert.equal(profilesWaiting(waits), 2);
   });
 

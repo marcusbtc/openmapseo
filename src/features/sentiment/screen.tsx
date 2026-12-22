@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -225,7 +226,9 @@ export function ThemesScreen({
             <button type="button" className="oml-btn" disabled={pending} aria-busy={pending} onClick={() => act(() => runOwnThemesAction(profileId, ownQuote.credits))}>
               {pending ? texts.running : texts.run(ownQuote.reviews, ownQuote.credits)}
             </button>
-            <span className="oml-hint">{texts.priceHint}</span>
+            <WhenBilling>
+              <span className="oml-hint">{texts.priceHint}</span>
+            </WhenBilling>
           </div>
         )}
         {own ? (

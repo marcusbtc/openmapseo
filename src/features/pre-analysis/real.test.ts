@@ -12,6 +12,7 @@ import {
   hasFaq,
   searchLanguageOf,
 } from "./dataforseo";
+import { charge } from "./price";
 import { requestOf } from "./request";
 import { readLivePreAnalysis, TASKS_TIMEOUT_MS, preAnalysisReference, type DepsPreReal } from "./real";
 import type { Request } from "./types";
@@ -303,6 +304,22 @@ test("a debit that comes back without charging (another tab took the same key) d
   const m = build();
   m.deps.debitar = async () => ({ ok: true, charged: 0 });
   assert.deepEqual(await readLivePreAnalysis({ accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" }, m.deps), { ok: false, codigo: "repetida" });
+});
+
+test("a server that charges nothing reads with an empty balance and shows no price", async (t) => {
+  const before = process.env.BILLING;
+  t.after(() => {
+    if (before === undefined) delete process.env.BILLING;
+    else process.env.BILLING = before;
+  });
+  process.env.BILLING = "off";
+  const m = build();
+  m.deps.saldo = async () => 0;
+  m.deps.debitar = async () => ({ ok: true, charged: 0 });
+  const r = await readLivePreAnalysis({ accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" }, m.deps);
+  assert.equal(r.ok && r.charged, 0);
+  assert.equal(charge("rapida").creditos, 0);
+  assert.equal(charge("completa").creditos, 0);
 });
 
 test("a database error before the query becomes a handled failure", async () => {
