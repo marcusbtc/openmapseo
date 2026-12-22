@@ -54,8 +54,8 @@ The rule is per account, so people invited into an open account are open too. Th
 ## Public service
 
 ```
-# Public signup at /signup, with "Continue with Google" or a link sent by email. Empty: closed (only /setup creates the first
-# account; the team joins by invite). Any other value, such as 1: anyone who proves an email, through Google or the emailed link, can create an account.
+# Public signup at /signup, with "Continue with Google" or a code sent by email. Empty: closed (only /setup creates the first
+# account; the team joins by invite). Any other value, such as 1: anyone who proves an email, through Google or the emailed code, can create an account.
 OPEN_SIGNUP=""
 
 # Email key and sender address. What is saved in Settings → Email wins over these two.
@@ -91,7 +91,7 @@ DATAFORSEO_KEYWORDS_DAILY_LIMIT=""
 
 ## Sign-in and sign-up
 
-People sign up and sign in with "Continue with Google" or with a link sent to their email, through Better Auth. There is no password. Sign-in asks Google only for `openid email profile`; connecting a Business Profile is a separate Google authorization in `/app/connections`.
+People sign up and sign in with "Continue with Google" or with a six-digit code sent to their email, through Better Auth. There is no password. Sign-in asks Google only for `openid email profile`; connecting a Business Profile is a separate Google authorization in `/app/connections`.
 
 Needed:
 
@@ -101,22 +101,24 @@ Needed:
 
 Google must say the email is verified; otherwise the sign-in stops with a message. A Google email that matches an existing user signs in as that user, so accounts created before Google sign-in keep their data, team and keys. A new email creates a user and a new account owned by that person, in the language of the page; the person lands on `/activate` when billing is on (or back on the MCP consent screen when they came from an agent).
 
-"Continue with email" appears on `/login` and `/signup` when email sending is set up (in development it is always there, and the messages go to the outbox folder). The person gets a link to `/login/link` and presses a button there. The link works once, within 10 minutes. A new email creates nothing until that button is pressed: only then do the user and the account exist, with the email confirmed.
+"Continue with email" appears on `/login` and `/signup` when email sending is set up (in development it is always there, and the messages go to the outbox folder). The person gets a six-digit code and types it on the same page. The code works once, within 10 minutes, and stops working after three wrong tries, also when the tries arrive at the same moment. Asking again replaces it: only the newest code works. The database keeps the code hashed with the sign-in secret. A new email creates nothing until the code is entered: only then do the user and the account exist, with the email confirmed. While sign-up is closed, an address with no account gets the same answers as one with an account and no email.
 
-Limits on the emails, kept in memory and cleared on restart:
+Limits, kept in memory and cleared on restart:
 
-| Counted by | Limit |
-|---|---|
-| network (IP) | 10 in 15 minutes, 40 in a day |
-| mailbox (`+` aliases and Gmail dots count as one) | 3 in 15 minutes, 10 in a day |
-| new people on the whole server | 100 in an hour; existing people and Google are not affected |
+| Counted by | Asking for a code | Trying a code |
+|---|---|---|
+| network (an IPv4 address or an IPv6 /64) | 10 in 15 minutes, 40 in a day | 20 in 15 minutes, 60 in a day |
+| mailbox (`+` aliases and Gmail dots count as one) | 3 in 15 minutes, 10 in a day | 10 in 15 minutes |
+| new people on the whole server | 100 in an hour; existing people and Google are not affected | no limit of its own |
+
+Together they allow at most 30 guesses a day against one mailbox (10 codes, three tries each), out of a million possible codes.
 
 `OPEN_SIGNUP` decides whether a new email may create an account:
 
 | Value | `/signup` | `/login` | New accounts |
 |---|---|---|---|
 | empty | goes to `/login` | "New accounts open soon" | none; the team joins by invite |
-| any other value (`1`, `google`) | email, "Continue with Google" and the terms line | "Create an account" links to `/signup` | created by Google sign-in or by confirming the emailed link |
+| any other value (`1`, `google`) | email, "Continue with Google" and the terms line | "Create an account" links to `/signup` | created by Google sign-in or by entering the emailed code |
 
 An invite works even when sign-up is closed: the invited person opens the link and continues with the Google account of the invited email. A different Google email is refused. The first person on a new install (`/setup`) becomes the owner.
 
@@ -124,16 +126,22 @@ An invite works even when sign-up is closed: the invited person opens the link a
 
 Each pack on the public site links to `/signup?pack=<id>`. The pack id is kept in a cookie for a day, and `/activate` shows that pack as the main button.
 
-The MCP sign-in (`/oauth/sign-in`) sends a signed-out person to `/signup` while sign-up is open and to `/login` when it is closed. After Google, the person goes back to `/oauth/authorize` and on to the consent screen (`/oauth/consent`).
+The MCP sign-in (`/oauth/sign-in`) sends a signed-out person to `/signup` while sign-up is open and to `/login` when it is closed. After Google or the emailed code, the person goes back to `/oauth/authorize` and on to the consent screen (`/oauth/consent`).
 
 ## Email
 
 1. Set `APP_URL` to the public address. The links in the emails start with it, and in production no link is written without it.
-2. Set `RESEND_API_KEY` and `EMAIL_FROM`, for example `EMAIL_FROM="Open Map SEO <hello@your-domain.com>"`. The sender domain must be verified in the email service. Restart the app.
+2. In [Resend](https://resend.com/domains), add the sender domain. A subdomain such as `mail.your-domain.com` keeps the reputation of the main domain apart.
+3. In the DNS of the domain, add the records Resend lists on its **Records** tab, exactly as shown and with any proxy off: the DKIM record (`TXT`) and the SPF records (`TXT` and `MX`, or `CNAME`). A DMARC record (`TXT` at `_dmarc`, for example `v=DMARC1; p=none;`) is optional for Resend and helps codes reach the inbox. Wait until Resend shows the domain as verified: often 15 minutes, at most 72 hours.
+4. In Resend, create an API key with the **Sending access** permission, limited to that domain.
+5. As an install admin (`OPENMAPSEO_ADMINS`), open **Settings** (`/app/settings`), and under **System connections** open **Email**. Paste the key in **API key**, write the sender in **From**, for example `Open Map SEO <hello@mail.your-domain.com>`, and save. It works at once, with no restart. Or set `RESEND_API_KEY` and `EMAIL_FROM` on the server and restart the app; what is saved in Settings wins.
+6. Open `/login` in a private window. The email field is there as soon as a key is set. Ask for a code with an address of your own and sign in with it.
 
-The app sends team invites, profile alerts, client reports and the purchase receipt, in the language the person is using (English, Portuguese or Spanish), each with plain text and HTML. The receipt goes to the account owner once per purchase when the payment webhook adds a credit pack: a repeated webhook event adds nothing and sends nothing, and a receipt that fails never fails the webhook.
+Set the sender together with the key. With a key and no sender, the emails leave from `onboarding@resend.dev`, which Resend only delivers to the owner of the Resend account, so everyone else would see the email field and get an error.
 
-Without `RESEND_API_KEY` (and with no key saved in Settings → Email) nothing leaves the server. Every message is written as one JSON file to `dados/outbox/`, or to the folder in `EMAIL_OUTBOX_DIR`, with the recipient, subject, text and HTML. The files can hold invite links, so keep the folder private and empty it after testing.
+The app sends sign-in codes, team invites, profile alerts, client reports and the purchase receipt, in the language the person is using (English, Portuguese or Spanish), each with plain text and HTML. The receipt goes to the account owner once per purchase when the payment webhook adds a credit pack: a repeated webhook event adds nothing and sends nothing, and a receipt that fails never fails the webhook.
+
+Without `RESEND_API_KEY` (and with no key saved in Settings → Email) nothing leaves the server. Every message is written as one JSON file to `dados/outbox/`, or to the folder in `EMAIL_OUTBOX_DIR`, with the recipient, subject, text and HTML. The files can hold invite links and sign-in codes, so keep the folder private and empty it after testing.
 
 ## Development
 
