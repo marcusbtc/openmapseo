@@ -1383,7 +1383,11 @@
         "servicos": "Services and attributes"
       },
       "profilesTitle": "Your profiles",
-      "profilesSub": "Weakest first. Open one to see only that business",
+      "profilesSub": {
+        "precisa": "Weakest first. Open one to see only that business",
+        "saude": "Best health first. Open one to see only that business",
+        "nome": "In name order. Open one to see only that business"
+      },
       "sortLabel": "Sort",
       "sort": {
         "precisa": "Needs you first",
@@ -1392,11 +1396,11 @@
       },
       "status": {
         "ruim": "Needs you",
-        "atencao": "Needs you",
+        "atencao": "Can improve",
         "ok": "All set",
         "sem_leitura": "Not read yet"
       },
-      "avgRank": "Average rank",
+      "avgRank": "Average rank nearby",
       "noScan": "No scan yet",
       "openGrid": "Open the rank grid for {name}",
       "stars": "{rating} out of 5 stars",
@@ -1431,7 +1435,7 @@
       "step1": "Create your account",
       "step1Body": "Your profiles and credits live in your account",
       "step2": "Connect Google Business Profile",
-      "step2Body": "Open Map SEO only reads. Nothing changes on Google.",
+      "step2Body": "Nothing changes on Google unless you publish it.",
       "step3": "Pick the profiles to follow",
       "step3Body": "One business or many, you can change it later",
       "step4": "Run your first rank grid",
@@ -1457,7 +1461,11 @@
       "quickReviews": "Reviews",
       "quickReviewsBody": "Draft and approve replies in your brand voice.",
       "quickKeywords": "Keywords",
-      "quickKeywordsBody": "Check local search volume and trends."
+      "quickKeywordsBody": "Check local search volume and trends.",
+      "statHealthRead": "Health read",
+      "statGrids": "Grid scanned",
+      "ledeWaitingAccount": "{n, plural, one {# thing waits for you} other {# things wait for you}}. The most urgent is in Focus for today.",
+      "waitingShown": "{shown} most urgent of {n}"
     },
     "pre": {
       "title": "Pre-analysis",
@@ -2874,7 +2882,7 @@
     "empresas": {
       "title": "Google businesses",
       "lede": "Pick the businesses Open Map SEO uses. The others stay on the list, unused.",
-      "readOnly": "Open Map SEO only reads. Nothing changes on Google.",
+      "readOnly": "Nothing changes on Google unless you publish it.",
       "searchLabel": "Search businesses",
       "searchPlaceholder": "Name, city or category",
       "summary": "{used} of {total} in use",

@@ -33,12 +33,16 @@ import {
   initials,
   readOrder,
   buildWaits,
+  profilesWaiting,
   sortProfiles,
   type Wait,
   type Order,
   type HomeProfile,
   PRIORITY_ATTR,
 } from "@/features/home/model";
+import { OpenProfile, type ProfileOpener } from "@/features/home/open-profile";
+import { isBillingOn } from "@/features/billing/mode";
+import { hasPermission } from "@/features/team/scope";
 import { PageHeader } from "@/ui/app/page-header";
 import "@/features/home/home.css";
 import { capitalizeFirst, dateFormatter } from "@/platform/i18n/dates";
@@ -49,6 +53,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const dynamic = "force-dynamic";
+
+const WAITS_SHOWN = 6;
 
 type Search = { perfil?: string | string[]; ordem?: string | string[] };
 
@@ -75,9 +81,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const um = data.perfis.find((p) => p.id === id) ?? null;
   const scope = um ? [um] : data.perfis;
   const order = readOrder(sp.ordem);
-  const waits = buildWaits({ perfis: scope, comGoogle: data.comGoogle, saldo: data.saldo });
+  const billing = isBillingOn();
+  const waits = buildWaits({ perfis: scope, comGoogle: data.comGoogle, saldo: data.saldo, billing });
   const health = aggregateHealth(scope);
-  const favorite = data.perfis.find((p) => p.favorite) ?? data.perfis[0];
+  const opener: ProfileOpener = { activeId: data.activeId, canSwitch: await hasPermission("escrever") };
+  const active = data.perfis.find((p) => p.id === data.activeId) ?? data.perfis[0];
   const graded = scope.flatMap((p) => (p.grade ? [p.grade] : []));
   const avgRank = graded.length ? graded.reduce((sum, g) => sum + g.avgRank, 0) / graded.length : null;
   const telemetry = {
@@ -85,12 +93,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     read: scope.filter((p) => p.saude !== null).length,
     grids: graded.length,
     waiting: waits.length,
-    credits: data.saldo,
+    credits: billing ? data.saldo : null,
   };
   const telemetryLabels = {
     profiles: tl("kpiLocations"),
-    read: t("healthTitle"),
-    grids: t("quickGrid"),
+    read: t("statHealthRead"),
+    grids: t("statGrids"),
     waiting: t("waitingTitle"),
     credits: tp("section"),
   };
@@ -106,7 +114,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const today = capitalizeFirst(dateFormatter(locale, { weekday: "long", day: "numeric", month: "long" }).format(data.agora), locale);
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const intNum = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const profilesWithWait = new Set(waits.flatMap((e) => ("perfil" in e ? [e.perfil] : []))).size;
+  const profilesWithWait = profilesWaiting(waits);
+  const lede = !waits.length
+    ? t("ledeClear")
+    : profilesWithWait
+      ? t("ledeWaiting", { n: waits.length, p: profilesWithWait })
+      : t("ledeWaitingAccount", { n: waits.length });
   const orderLink = (o: Order) => {
     const q = new URLSearchParams();
     if (um) q.set("perfil", um.id);
@@ -121,27 +134,28 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         className="in-top"
         actionsClassName="in-top-actions"
         title={today}
-        lede={waits.length ? t("ledeWaiting", { n: waits.length, p: Math.max(1, profilesWithWait) }) : t("ledeClear")}
+        lede={lede}
       >
         {data.perfis.length > 1 ? (
           <nav className="oml-seg" aria-label={t("viewLabel")}>
             <Link href="/app" aria-current={um ? undefined : "page"}>
               {t("viewAll", { n: data.perfis.length })}
             </Link>
-            <Link href={`/app?perfil=${encodeURIComponent((um ?? favorite).id)}`} aria-current={um ? "page" : undefined}>
+            <Link href={`/app?perfil=${encodeURIComponent((um ?? active).id)}`} aria-current={um ? "page" : undefined}>
               {um ? um.nome : t("viewOne")}
             </Link>
           </nav>
         ) : null}
-        <Link className="oml-btn2" href="/app/grid">
+        <OpenProfile opener={opener} profileId={um?.id ?? null} className="oml-btn2" href="/app/grid">
           <Grid3X3 size={15} strokeWidth={1.75} aria-hidden="true" />
           {t("scan")}
-        </Link>
+        </OpenProfile>
       </PageHeader>
       <Phone
         t={t}
         itemName={itemName}
         waits={waits}
+        opener={opener}
         avgRank={avgRank}
         num={num}
         prontos={health ? health.prontos : null}
@@ -149,7 +163,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       />
 
       <div className="in-pair">
-        <Focus t={t} espera={waits[0] ?? null} itemName={itemName} telemetry={telemetry} telemetryLabels={telemetryLabels} intNum={intNum} />
+        <Focus
+          t={t}
+          espera={waits[0] ?? null}
+          viewedId={um?.id ?? null}
+          opener={opener}
+          itemName={itemName}
+          telemetry={telemetry}
+          telemetryLabels={telemetryLabels}
+          intNum={intNum}
+        />
           <section className="oml-card in-health" aria-labelledby="in-saude-h">
             <div className="oml-row oml-sp">
               <h2 id="in-saude-h" className="oml-section-title in-health-title">
@@ -193,9 +216,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 ))}
               </div>
             ) : (
-              <Link className="oml-btn2 oml-sm in-health-action" href="/app/health">
+              <OpenProfile opener={opener} profileId={um?.id ?? null} className="oml-btn2 oml-sm in-health-action" href="/app/health">
                 {t("actRead")}
-              </Link>
+              </OpenProfile>
             )}
           </section>
       </div>
@@ -206,7 +229,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <h2 id="in-perfis" className="oml-h2 in-h2-large">
               {t("profilesTitle")}
             </h2>
-            <p className="oml-s">{t("profilesSub")}</p>
+            <p className="oml-s">{t(`profilesSub.${order}`)}</p>
           </div>
           <div className="oml-row">
             {data.perfis.length > 1 ? (
@@ -225,7 +248,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
         <div className="in-cards">
           {sortProfiles(data.perfis, order, locale).map((p) => (
-            <ProfileCard key={p.id} p={p} t={t} top3Label={top3Label} num={num} howLongAgo={howLongAgo} atual={um?.id === p.id} />
+            <ProfileCard key={p.id} p={p} t={t} top3Label={top3Label} num={num} howLongAgo={howLongAgo} atual={um?.id === p.id} opener={opener} />
           ))}
         </div>
       </section>
@@ -239,12 +262,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </span>
               {t("waitingTitle")}
             </h2>
-            {waits.length ? <span className="oml-s oml-mono">{t("waitingCount", { n: waits.length })}</span> : null}
+            {waits.length ? <span className="oml-s oml-mono">{waits.length > WAITS_SHOWN ? t("waitingShown", { shown: WAITS_SHOWN, n: waits.length }) : t("waitingCount", { n: waits.length })}</span> : null}
           </div>
           {waits.length ? (
             <ul className="in-list">
-              {waits.slice(0, 6).map((e, i) => (
-                <WaitRow key={i} e={e} t={t} itemName={itemName} />
+              {waits.slice(0, WAITS_SHOWN).map((e, i) => (
+                <WaitRow key={i} e={e} t={t} itemName={itemName} opener={opener} />
               ))}
             </ul>
           ) : (
@@ -266,6 +289,7 @@ function Phone({
   t,
   itemName,
   waits,
+  opener,
   avgRank,
   num,
   prontos,
@@ -274,6 +298,7 @@ function Phone({
   t: Translate;
   itemName: (id: string) => string;
   waits: Wait[];
+  opener: ProfileOpener;
   avgRank: number | null;
   num: Intl.NumberFormat;
   prontos: number | null;
@@ -307,9 +332,9 @@ function Phone({
                   {x.titulo}
                   {x.perfil ? <span className="in-mob-profile">{x.perfil}</span> : null}
                 </span>
-                <Link href={e.href} className="in-mob-action">
+                <OpenProfile opener={opener} profileId={waitProfile(e)} href={e.href} className="in-mob-action">
                   {x.acao}
-                </Link>
+                </OpenProfile>
               </li>
             );
           })}
@@ -322,6 +347,8 @@ function Phone({
 function Focus({
   t,
   espera,
+  viewedId,
+  opener,
   itemName,
   telemetry,
   telemetryLabels,
@@ -329,11 +356,14 @@ function Focus({
 }: {
   t: Translate;
   espera: Wait | null;
+  viewedId: string | null;
+  opener: ProfileOpener;
   itemName: (id: string) => string;
-  telemetry: { profiles: number; read: number; grids: number; waiting: number; credits: number };
+  telemetry: { profiles: number; read: number; grids: number; waiting: number; credits: number | null };
   telemetryLabels: { profiles: string; read: string; grids: string; waiting: string; credits: string };
   intNum: Intl.NumberFormat;
 }) {
+  const profileId = (espera && waitProfile(espera)) ?? viewedId;
   let title = t("focusClear");
   let body = t("focusClearBody");
   let action = { href: "/app/grid", rotulo: t("scan") };
@@ -363,7 +393,7 @@ function Focus({
     { label: telemetryLabels.read, value: `${intNum.format(telemetry.read)}/${intNum.format(telemetry.profiles)}`, StatIcon: Activity },
     { label: telemetryLabels.grids, value: `${intNum.format(telemetry.grids)}/${intNum.format(telemetry.profiles)}`, StatIcon: Grid3X3 },
     { label: telemetryLabels.waiting, value: intNum.format(telemetry.waiting), StatIcon: AlertCircle },
-    { label: telemetryLabels.credits, value: intNum.format(telemetry.credits), StatIcon: Coins, accent: true },
+    ...(telemetry.credits === null ? [] : [{ label: telemetryLabels.credits, value: intNum.format(telemetry.credits), StatIcon: Coins, accent: true }]),
   ];
   return (
     <section className="oml-card in-focus" aria-labelledby="in-foco-h">
@@ -379,13 +409,13 @@ function Focus({
         <p className="in-focus-title">{title}</p>
         <p className="in-focus-body">{body}</p>
         <div className="oml-row in-focus-actions">
-          <Link className="oml-btn" href={action.href}>
+          <OpenProfile opener={opener} profileId={profileId} className="oml-btn" href={action.href}>
             <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             {action.rotulo}
-          </Link>
-          <Link className="oml-btn3" href={secondary.href}>
+          </OpenProfile>
+          <OpenProfile opener={opener} profileId={profileId} className="oml-btn3" href={secondary.href}>
             {secondary.rotulo}
-          </Link>
+          </OpenProfile>
         </div>
       </div>
       <dl className="in-focus-telemetry">
@@ -412,6 +442,7 @@ function ProfileCard({
   num,
   howLongAgo,
   atual,
+  opener,
 }: {
   p: HomeProfile;
   t: Translate;
@@ -419,6 +450,7 @@ function ProfileCard({
   num: Intl.NumberFormat;
   howLongAgo: (d: Date) => string;
   atual: boolean;
+  opener: ProfileOpener;
 }) {
   const openItems = p.saude ? p.saude.items.filter((i) => i.pointsLost > 0).length : 0;
   return (
@@ -452,9 +484,16 @@ function ProfileCard({
               {p.grade.keyword}
             </span>
           </div>
-          <Link href="/app/grid" aria-label={t("openGrid", { name: p.nome })} className="in-mini">
+          <OpenProfile
+            opener={opener}
+            profileId={p.id}
+            href="/app/grid"
+            label={t("openGrid", { name: p.nome })}
+            className="in-mini"
+            fallback={<MiniGrade size={p.grade.size} cells={p.grade.cells} />}
+          >
             <MiniGrade size={p.grade.size} cells={p.grade.cells} />
-          </Link>
+          </OpenProfile>
         </div>
       ) : (
         <div className="in-profile-noscan">
@@ -462,10 +501,10 @@ function ProfileCard({
             <Grid3X3 size={14} strokeWidth={1.75} aria-hidden="true" />
             <span>{t("noScan")}</span>
           </span>
-          <Link href="/app/grid" aria-label={`${t("seeGrid")}: ${p.nome}`} className="in-profile-noscan-link">
+          <OpenProfile opener={opener} profileId={p.id} href="/app/grid" label={`${t("seeGrid")}: ${p.nome}`} className="in-profile-noscan-link">
             {t("seeGrid")}
             <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
-          </Link>
+          </OpenProfile>
         </div>
       )}
       <hr className="in-line" />
@@ -491,23 +530,15 @@ function ProfileCard({
       </div>
       <div className="oml-row oml-sp in-profile-foot">
         <span className="oml-s">{p.saude ? t("readAgo", { when: howLongAgo(p.saude.lidaEm) }) : t("notRead")}</span>
-        {!p.saude ? (
-          <Link className="oml-btn2 oml-sm" href="/app/health">
-            {t("readNow")}
-          </Link>
-        ) : openItems ? (
-          <Link className="oml-btn2 oml-sm" href="/app/health">
-            {t("toReview", { n: openItems })}
-          </Link>
-        ) : (
-          <Link className="oml-btn2 oml-sm" href="/app/health">
-            {t("nothingWaiting")}
-          </Link>
-        )}
+        <OpenProfile opener={opener} profileId={p.id} className="oml-btn2 oml-sm" href="/app/health">
+          {!p.saude ? t("readNow") : openItems ? t("toReview", { n: openItems }) : t("nothingWaiting")}
+        </OpenProfile>
       </div>
     </article>
   );
 }
+
+const waitProfile = (e: Wait) => ("perfilId" in e ? e.perfilId : null);
 
 type WaitText = { titulo: string; corpo: string; perfil: string | null; acao: string; icon: "pino" | "estrela" | "lista" | "relogio" };
 
@@ -547,7 +578,7 @@ function waitText(e: Wait, t: Translate, itemName: (id: string) => string): Wait
   return { titulo: title, corpo: body, perfil: profile, acao: action, icon };
 }
 
-function WaitRow({ e, t, itemName }: { e: Wait; t: Translate; itemName: (id: string) => string }) {
+function WaitRow({ e, t, itemName, opener }: { e: Wait; t: Translate; itemName: (id: string) => string; opener: ProfileOpener }) {
   const { titulo, corpo, perfil, acao, icon } = waitText(e, t, itemName);
   return (
     <li className="in-item">
@@ -567,9 +598,9 @@ function WaitRow({ e, t, itemName }: { e: Wait; t: Translate; itemName: (id: str
           {corpo}
         </span>
       </div>
-      <Link className="oml-btn2 oml-sm in-item-action" href={e.href}>
+      <OpenProfile opener={opener} profileId={waitProfile(e)} className="oml-btn2 oml-sm in-item-action" href={e.href}>
         {acao}
-      </Link>
+      </OpenProfile>
     </li>
   );
 }

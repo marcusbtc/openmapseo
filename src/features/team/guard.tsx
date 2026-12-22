@@ -45,7 +45,7 @@ export async function clientGuard(): Promise<ReactNode | null> {
                   <span className="eq-strong">{p.name}</span>
                   {p.city ? <span className="oml-s">{p.city}</span> : null}
                 </span>
-                <SwitchClient perfilId={p.id} rotulo={t("workOn")} />
+                <SwitchClient perfilId={p.id}>{t("workOn")}</SwitchClient>
               </li>
             ))}
           </ul>

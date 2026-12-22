@@ -1383,7 +1383,11 @@
         "servicos": "Serviços e atributos"
       },
       "profilesTitle": "Seus perfis",
-      "profilesSub": "Os mais fracos primeiro. Abra um para ver só aquele negócio",
+      "profilesSub": {
+        "precisa": "Os mais fracos primeiro. Abra um para ver só aquele negócio",
+        "saude": "Melhor saúde primeiro. Abra um para ver só aquele negócio",
+        "nome": "Em ordem de nome. Abra um para ver só aquele negócio"
+      },
       "sortLabel": "Ordenar",
       "sort": {
         "precisa": "Precisa de você",
@@ -1392,11 +1396,11 @@
       },
       "status": {
         "ruim": "Precisa de você",
-        "atencao": "Precisa de você",
+        "atencao": "Pode melhorar",
         "ok": "Tudo certo",
         "sem_leitura": "Sem leitura"
       },
-      "avgRank": "Posição média",
+      "avgRank": "Posição média por perto",
       "noScan": "Sem varredura ainda",
       "openGrid": "Abrir a grade de posição de {name}",
       "stars": "{rating} de 5 estrelas",
@@ -1431,7 +1435,7 @@
       "step1": "Criar a sua conta",
       "step1Body": "Seus perfis e créditos ficam na sua conta",
       "step2": "Conectar o Perfil da Empresa no Google",
-      "step2Body": "O Open Map SEO só lê. Nada muda no Google.",
+      "step2Body": "Nada muda no Google sem você publicar.",
       "step3": "Escolher os perfis para acompanhar",
       "step3Body": "Um negócio ou vários, dá para mudar depois",
       "step4": "Fazer a primeira grade de posição",
@@ -1457,7 +1461,11 @@
       "quickReviews": "Avaliações",
       "quickReviewsBody": "Rascunhe e aprove respostas no tom da marca.",
       "quickKeywords": "Palavras-chave",
-      "quickKeywordsBody": "Veja volume local e tendência de busca."
+      "quickKeywordsBody": "Veja volume local e tendência de busca.",
+      "statHealthRead": "Com saúde lida",
+      "statGrids": "Com grade",
+      "ledeWaitingAccount": "{n, plural, one {# coisa espera por você} other {# coisas esperam por você}}. A mais urgente está em Foco de hoje.",
+      "waitingShown": "{shown} mais urgentes de {n}"
     },
     "pre": {
       "title": "Pré-análise",
@@ -2874,7 +2882,7 @@
     "empresas": {
       "title": "Empresas do Google",
       "lede": "Marque as empresas que o Open Map SEO usa. As outras ficam na lista, sem uso.",
-      "readOnly": "O Open Map SEO só lê. Nada muda no Google.",
+      "readOnly": "Nada muda no Google sem você publicar.",
       "searchLabel": "Buscar empresa",
       "searchPlaceholder": "Nome, cidade ou categoria",
       "summary": "{used} de {total} em uso",

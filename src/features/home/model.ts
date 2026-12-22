@@ -104,13 +104,14 @@ export function aggregateHealth(profiles: readonly HomeProfile[]): AggregatedHea
     const ratings = readItems.flatMap((s) => s.groups.filter((g) => g.grupo === group).map((g) => g.nota));
     return ratings.length ? [{ grupo: group, nota: media(ratings) }] : [];
   });
-  const weak = [...readItems].sort((a, b) => a.nota - b.nota)[0];
+  const lostPoints = new Map<IdItem, number>();
+  for (const i of readItems.flatMap((s) => s.items)) if (i.pointsLost > 0) lostPoints.set(i.id, (lostPoints.get(i.id) ?? 0) + i.pointsLost);
   return {
     nota: media(readItems.map((s) => s.nota)),
     prontos: readItems.reduce((s, l) => s + l.prontos, 0),
     total: readItems.reduce((s, l) => s + l.total, 0),
     groups,
-    worstItems: weak.items.filter((i) => i.pointsLost > 0).sort((a, b) => b.pointsLost - a.pointsLost).slice(0, 2).map((i) => i.id),
+    worstItems: [...lostPoints].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => id),
     lidos: readItems.length,
     latestReading: readItems.reduce<Date | null>((m, s) => (!m || s.lidaEm > m ? s.lidaEm : m), null),
   };
@@ -122,8 +123,8 @@ export const PRIORITY_ATTR: Record<Priority, string> = { alta: "high", hoje: "to
 
 export type Wait =
   | { tipo: "conectar"; priority: Priority; href: string }
-  | { tipo: "ler"; priority: Priority; href: string; perfil: string }
-  | { tipo: "item"; priority: Priority; href: string; perfil: string; item: IdItem; pontos: number; falta: boolean }
+  | { tipo: "ler"; priority: Priority; href: string; perfilId: string; perfil: string }
+  | { tipo: "item"; priority: Priority; href: string; perfilId: string; perfil: string; item: IdItem; pontos: number; falta: boolean }
   | { tipo: "creditos"; priority: Priority; href: string };
 
 const PRIORITY_WEIGHT: Record<Priority, number> = { alta: 0, hoje: 1, semana: 2 };
@@ -132,11 +133,12 @@ export function buildWaits(input: {
   perfis: readonly HomeProfile[];
   comGoogle: boolean;
   saldo: number;
+  billing: boolean;
 }): Wait[] {
   const list: Wait[] = [];
   for (const p of input.perfis) {
     if (!p.saude) {
-      list.push({ tipo: "ler", priority: "hoje", href: "/app/health", perfil: p.nome });
+      list.push({ tipo: "ler", priority: "hoje", href: "/app/health", perfilId: p.id, perfil: p.nome });
       continue;
     }
     const openItems = p.saude.items
@@ -148,18 +150,23 @@ export function buildWaits(input: {
         tipo: "item",
         priority: i.pointsLost >= 10 ? "alta" : "semana",
         href: "/app/health",
+        perfilId: p.id,
         perfil: p.nome,
         item: i.id,
         pontos: i.pointsLost,
         falta: i.estado === "falta",
       });
   }
-  if (input.saldo <= 0) list.push({ tipo: "creditos", priority: "hoje", href: "/app/profile" });
+  if (input.billing && input.saldo <= 0) list.push({ tipo: "creditos", priority: "hoje", href: "/app/purchase" });
   if (!input.comGoogle) list.push({ tipo: "conectar", priority: "semana", href: "/app/connections" });
   return list
     .map((e, i) => ({ e, i }))
     .sort((a, b) => PRIORITY_WEIGHT[a.e.priority] - PRIORITY_WEIGHT[b.e.priority] || a.i - b.i)
     .map(({ e }) => e);
+}
+
+export function profilesWaiting(waits: readonly Wait[]): number {
+  return new Set(waits.flatMap((w) => ("perfilId" in w ? [w.perfilId] : []))).size;
 }
 
 export function initials(name: string): string {

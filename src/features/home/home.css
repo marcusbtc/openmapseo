@@ -263,6 +263,11 @@
   color: var(--color-navy);
   text-decoration: none;
   white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 .oml-page .in-profile-noscan-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 .oml-page .in-profile-noscan-link:focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; border-radius: 4px; }
@@ -273,6 +278,7 @@
   border: 1px solid transparent;
   background: var(--oml-washed);
   line-height: 0;
+  cursor: pointer;
   transition: border-color var(--duration-short) var(--curve);
 }
 .in-mini:hover { border-color: var(--oml-line-2); }
@@ -395,7 +401,7 @@
   .in-ring-line { flex-direction: column; align-items: flex-start; }
   .in-item { flex-wrap: wrap; }
   .in-item-text { flex: 1 1 calc(100% - 54px); }
-  .in-item > .in-item-action { margin-left: 54px; }
+  .in-item .in-item-action { margin-left: 54px; }
   .oml-page .in-profile-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
 

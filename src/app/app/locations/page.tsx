@@ -270,7 +270,9 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                                 {t("open")}
                               </Link>
                             ) : canSwitch ? (
-                              <SwitchClient perfilId={l.id} rotulo={t("open")} destination="/app/profile" />
+                              <SwitchClient perfilId={l.id} destination="/app/profile">
+                                {t("open")}
+                              </SwitchClient>
                             ) : null}
                             <Link className="oml-btn3 oml-sm" href={`/app?perfil=${encodeURIComponent(l.id)}`}>
                               {t("overview")}
