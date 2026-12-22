@@ -34,6 +34,15 @@ The release notes and the next version number come from the labels, so a pull re
 
 Read `.agents/skills/repository-standards/SKILL.md` before you choose between two types, mark something as breaking, or prepare a release.
 
+## What belongs in this repository
+
+This repository is the complete app that a person installs on their own server: every screen under `/app`, the API, the MCP server and the extension. The owner of the install brings their own keys: Google sign-in and Google Business Profile, the AI provider and DataForSEO.
+
+- Everything in the app works here without paying the project. A screen or a tool that works only on openmapseo.com does not belong here.
+- Selling belongs to the hosted service: payments, credit packs, plans, trials and locked screens. `src/features/billing/`, `src/features/paywall/` and `/app/purchase` are on their way out of this repository, so change them only to fix a bug and put nothing new there.
+- A new outside service comes with a place for the owner's own key: a field in Settings or Connections, or a variable listed in `.env.example`.
+- The public website of openmapseo.com is not here either.
+
 ## Where code goes
 
 - `src/app/` holds Next.js routes only: `page`, `layout`, `route`, `template`, `not-found`, `opengraph-image`. Anything else a route needs lives in a feature.
