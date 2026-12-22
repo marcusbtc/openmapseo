@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { readAutoReplies, turnOffAutoReply, turnOnAutoReply, type AutoReplyOverview } from "@/features/reviews/auto-reply";
-import { AUTO_REPLY_MAX_AGE_DAYS, AUTO_REPLY_PER_RUN, AUTO_REPLY_REASONS } from "@/features/reviews/auto-reply-model";
+import { AUTO_REPLY_MAX_AGE_DAYS, AUTO_REPLY_MIN_STARS, AUTO_REPLY_PER_RUN, AUTO_REPLY_REASONS } from "@/features/reviews/auto-reply-model";
 import { AUTO_SYNC_FREQUENCIES } from "@/features/reviews/auto-sync-model";
 import { BULK_DRAFT_ITEM } from "@/features/reviews/bulk-drafts";
 
@@ -66,7 +66,7 @@ const getReviewAutoReply = defineAction({
 
 const setReviewAutoReply = defineAction({
   name: "set_review_auto_reply",
-  description: `Turn automatic review replies on or off for one profile. When on, AI answers each new Google review of the profile, good or bad, and publishes with no approval. Price: ${priceOf(BULK_DRAFT_ITEM)} per reply (reviewDraft in get_credits), at most ${AUTO_REPLY_PER_RUN} replies per hour. ${PRICE_NOTE} Tell the person this before you send confirm true. Reviews from before turn-on or over ${AUTO_REPLY_MAX_AGE_DAYS} days old, or with a reply or draft, are left alone. off stops every reply not sent yet. Changes what the public sees on Google.`,
+  description: `Turn automatic review replies on or off for one profile. When on, AI answers each new Google review of ${AUTO_REPLY_MIN_STARS} stars or more and publishes with no approval. Price: ${priceOf(BULK_DRAFT_ITEM)} per reply (reviewDraft in get_credits), at most ${AUTO_REPLY_PER_RUN} replies per hour. ${PRICE_NOTE} Tell the person this before you send confirm true. Reviews from before turn-on or over ${AUTO_REPLY_MAX_AGE_DAYS} days old, with fewer stars, or with a reply or draft, are left alone. off stops every reply not sent yet. Changes what the public sees on Google.`,
   scope: "run",
   method: "POST",
   path: "/reviews/auto-reply",

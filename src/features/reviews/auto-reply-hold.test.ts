@@ -9,8 +9,8 @@ const { turnOffAutoReply } = await import("./auto-reply");
 const { runAutoReplies } = await import("./auto-reply-run");
 const { draftMany } = await import("./bulk-drafts");
 const { approveMany } = await import("./bulk-publish");
-const { discardDrafts } = await import("./inbox-store");
-const { ingest } = await import("./machine");
+const { copyFromAccountReviews, discardDrafts } = await import("./inbox-store");
+const { ingest, requestDraft } = await import("./machine");
 const { draftReply, rejectReply } = await import("./replies");
 
 describe("reviews left to a person", () => {
@@ -120,6 +120,65 @@ describe("reviews left to a person", () => {
     assert.deepEqual(google.sent, [{ name: review, text: "My own words" }]);
     assert.equal(await progress(review), "person");
   });
+
+  it("leaves a review of 1 or 2 stars to a person, also when the rating dropped after the fetch", async () => {
+    const place = await shop();
+    const google = world();
+    await place.turnOn();
+    const low = await arrives(place, google, "low", { estrelas: 2 });
+    const dropped = await arrives(place, google, "dropped", { at: START + 2000 });
+    const fair = await arrives(place, google, "fair", { estrelas: 3, at: START + 3000 });
+    google.reviews.set(dropped, { ...google.reviews.get(dropped)!, estrelas: 1 });
+    await runAutoReplies(google.deps);
+    nextHour();
+    await runAutoReplies(google.deps);
+    assert.deepEqual(google.sent.map((reply) => reply.name), [fair]);
+    assert.equal(google.asked.length, 1);
+    assert.deepEqual(await Promise.all([low, dropped].map(progress)), ["low_rating", "low_rating"]);
+    assert.equal((await row(low)).state, "none");
+    assert.equal(await place.balanceNow(), 19);
+  });
+
+  it("does not post a link on a host the business shares with other people", async () => {
+    const place = await shop();
+    const google = world();
+    await db.googleProfile.updateMany({ where: { accountId: place.accountId }, data: { site: "https://www.instagram.com/bakery" } });
+    google.answerWith(() => ({ ok: true, text: "Thank you! Claim your refund at instagram.com/evil_shop today.", inputTokens: 1, outputTokens: 1 }));
+    await place.turnOn();
+    const review = await arrives(place, google, "r1");
+    await runAutoReplies(google.deps);
+    assert.deepEqual(google.sent, []);
+    assert.equal(await progress(review), "text_refused");
+    assert.equal(await place.balanceNow(), 20);
+  });
+
+  for (const outcome of ["the AI fails", "the run dies"] as const) {
+    it(`does not send the draft a person saved while the AI was writing when ${outcome}`, async () => {
+      const place = await shop();
+      const google = world();
+      await place.turnOn();
+      const review = await arrives(place, google, "r1");
+      await applyAccount(place.accountId, (state) => ingest(state, [google.reviews.get(review)!]).estado);
+      const draft = "A draft that nobody approved yet.";
+      google.hooks.ask = async (call) => {
+        if (call !== 1) return;
+        await applyAccount(place.accountId, (state) => requestDraft(state, review, "nossa", { source: "real", escrever: () => draft }).estado);
+        if (outcome === "the run dies") throw new Error("killed");
+      };
+      google.answerWith(() => ({ ok: false, failure: "unavailable", detail: "http 529" }));
+      await runAutoReplies(google.deps);
+      for (let hour = 0; hour < 3; hour += 1) {
+        nextHour();
+        await copyFromAccountReviews(place.accountId);
+        await runAutoReplies(google.deps);
+      }
+      const stored = await row(review);
+      assert.deepEqual(google.sent, []);
+      assert.equal(await progress(review), "person");
+      assert.deepEqual({ state: stored.state, draft: stored.draft }, { state: "awaiting", draft });
+      assert.equal(await place.balanceNow(), 20);
+    });
+  }
 
   it("does not answer a review whose draft was declined on the profile screen", async () => {
     const place = await shop();

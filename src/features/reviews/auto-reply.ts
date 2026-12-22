@@ -110,7 +110,7 @@ export async function autoReplyTargets(accountId: string): Promise<AutoReplyTarg
   if (!settings.length) return [];
   const profiles = await db.googleProfile.findMany({
     where: { accountId, active: true, id: { in: settings.map((setting) => setting.profileId) }, googleLocation: { not: null } },
-    select: { id: true, name: true, googleLocation: true, site: true, phone: true },
+    select: { id: true, name: true, googleLocation: true, phone: true },
   });
   const byId = new Map(profiles.map((profile) => [profile.id, profile]));
   return settings.flatMap((setting) => {
@@ -125,7 +125,7 @@ export async function autoReplyTargets(accountId: string): Promise<AutoReplyTarg
         credits: setting.credits,
         language: setting.language,
         problem: setting.problem,
-        contacts: { site: profile.site, phone: profile.phone },
+        contacts: { phone: profile.phone },
       },
     ];
   });

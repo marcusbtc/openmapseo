@@ -8,6 +8,7 @@ const CRON_SLACK_MS = 10 * 60_000;
 export const AUTO_REPLY_PER_RUN = 10;
 export const AUTO_REPLY_MAX_AGE_DAYS = 7;
 export const AUTO_REPLY_ATTEMPTS = 6;
+export const AUTO_REPLY_MIN_STARS = 3;
 
 export const AUTO_REPLY_REASONS = ["price_changed", "google_access", "ai_unavailable", "no_credits"] as const;
 export type AutoReplyReason = (typeof AUTO_REPLY_REASONS)[number];
@@ -44,7 +45,7 @@ export function autoReplyStatus(setting: StoredAutoReply | null, conditions: Aut
   return reason ? { status: "blocked", reason, ...base } : { status: "on", ...base };
 }
 
-export const HELD_REASONS = ["text_refused", "turned_off", "answered", "google_refused", "ai_unavailable", "person", "review_changed", "too_late"] as const;
+export const HELD_REASONS = ["text_refused", "turned_off", "answered", "google_refused", "ai_unavailable", "person", "review_changed", "too_late", "low_rating"] as const;
 export type HeldReason = (typeof HELD_REASONS)[number];
 
 export type AutoProgress =

@@ -143,7 +143,8 @@ Off by default and set per profile (`ReviewAutoReply`), on `/app/reviews/all` or
 
 - **One reply, one charge.** The charge reference is `review-auto:<row id>`, so a run that starts again after a crash uses the same charge. A row left in `publishing` is compared with the live reply on Google before anything is sent.
 - **Turn-off.** The setting is read again right before the send. Reviews that wait go to `held` with `turned_off`, and an open charge with no draft is refunded.
-- **Output check.** A draft that is empty, over 1,200 characters, has an email address, or has a link or phone number that is not the profile's own is refunded and held.
+- **Output check.** A draft that is empty, over 1,200 characters, has an email address or a link, or has a phone number that is not the profile's own is refunded and held. Links to the profile's own site are refused too, because many sites share a host such as instagram.com.
+- **Low ratings.** A review of 1 or 2 stars is held with `low_rating` before any draft or charge, and a person answers it.
 - **Bounds.** Up to 10 replies per profile per hourly run, no review older than 7 days, and 6 attempts per review with a growing wait.
 - **Paused.** A higher price than the accepted one, a broken Google connection, no AI or no credits stop the profile and show the reason. Nothing goes out from the free template.
 - **Speed.** A reply goes out in the first hourly run after the review is fetched: within about 7 hours with the default fetch, 25 with the daily one. With the fetch off, only reviews that someone fetches by hand are answered.

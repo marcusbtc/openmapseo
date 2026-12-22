@@ -4014,7 +4014,7 @@ Returns:
 | `reviews[].automaticReply.state` | working \| published \| held | held: left for a person. |
 | `reviews[].automaticReply.text` | string \| null | The reply as it went to Google. |
 | `reviews[].automaticReply.at` | string \| null | When it was published or held. |
-| `reviews[].automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| null | Why it was held. text_refused: the AI text failed the checks. |
+| `reviews[].automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| low_rating \| null | Why it was held. text_refused: the AI text failed the checks. |
 | `needsSync` | boolean | Optional. With all_profiles or profile_id. true when no review of these profiles was ever fetched from Google, so the empty list means not fetched yet, not no reviews: call sync_reviews with all_profiles=true (write scope), then list again. |
 | `hint` | string | Optional. What to do next, when needsSync is true. |
 
@@ -4060,7 +4060,7 @@ Returns:
 | `automaticReply.state` | working \| published \| held | held: left for a person. |
 | `automaticReply.text` | string \| null | The reply as it went to Google. |
 | `automaticReply.at` | string \| null | When it was published or held. |
-| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| null | Why it was held. text_refused: the AI text failed the checks. |
+| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| low_rating \| null | Why it was held. text_refused: the AI text failed the checks. |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/reviews/detail?id=ID"
@@ -4212,7 +4212,7 @@ Returns:
 | `automaticReply.state` | working \| published \| held | held: left for a person. |
 | `automaticReply.text` | string \| null | The reply as it went to Google. |
 | `automaticReply.at` | string \| null | When it was published or held. |
-| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| null | Why it was held. text_refused: the AI text failed the checks. |
+| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| low_rating \| null | Why it was held. text_refused: the AI text failed the checks. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"id":"ID"}' "https://openmapseo.com/api/account/v1/reviews/approve"
@@ -4256,7 +4256,7 @@ Returns:
 | `automaticReply.state` | working \| published \| held | held: left for a person. |
 | `automaticReply.text` | string \| null | The reply as it went to Google. |
 | `automaticReply.at` | string \| null | When it was published or held. |
-| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| null | Why it was held. text_refused: the AI text failed the checks. |
+| `automaticReply.reason` | text_refused \| turned_off \| answered \| google_refused \| ai_unavailable \| person \| review_changed \| too_late \| low_rating \| null | Why it was held. text_refused: the AI text failed the checks. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"id":"ID"}' "https://openmapseo.com/api/account/v1/reviews/reject"
@@ -4422,7 +4422,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `set_review_auto_reply`
 
-Turn automatic review replies on or off for one profile. When on, AI answers each new Google review of the profile, good or bad, and publishes with no approval. Price: 1 credit per reply (reviewDraft in get_credits), at most 10 replies per hour. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Tell the person this before you send confirm true. Reviews from before turn-on or over 7 days old, or with a reply or draft, are left alone. off stops every reply not sent yet. Changes what the public sees on Google.
+Turn automatic review replies on or off for one profile. When on, AI answers each new Google review of 3 stars or more and publishes with no approval. Price: 1 credit per reply (reviewDraft in get_credits), at most 10 replies per hour. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Tell the person this before you send confirm true. Reviews from before turn-on or over 7 days old, with fewer stars, or with a reply or draft, are left alone. off stops every reply not sent yet. Changes what the public sees on Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/reviews/auto-reply`

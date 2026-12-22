@@ -2,7 +2,7 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 
-import { correction, leaveToPerson } from "./auto-reply-rows";
+import { correction, leaveToPerson, takeOver, WORKING } from "./auto-reply-rows";
 import { inboxRow, inboxWhere, locationsOf, visibleProfiles, type InboxFilter, type InboxProfile, type InboxRow, type InboxState } from "./inbox";
 import { reviewLocation, seedRows, storedReviewText } from "./inbox-seed";
 import type { ReviewInput } from "./machine";
@@ -43,13 +43,14 @@ async function copyAccountReviews(accountId: string): Promise<number> {
   });
   if (!missing.length && !behind.length) return 0;
   const now = new Date();
+  await takeOver(accountId, { reviewName: { in: behind.map((row) => row.reviewName) } }, now);
   await db.$transaction(async (tx) => {
     for (const row of missing) {
       await tx.profileReview.upsert({ where: { accountId_reviewName: { accountId, reviewName: row.reviewName } }, create: { accountId, ...row, syncedAt: now }, update: {} });
     }
     for (const row of behind) {
       await tx.profileReview.updateMany({
-        where: { accountId, reviewName: row.reviewName, state: { notIn: [...IN_FLIGHT] } },
+        where: { accountId, reviewName: row.reviewName, state: { notIn: [...IN_FLIGHT] }, OR: [{ autoState: null }, { autoState: { not: WORKING.autoState } }] },
         data: { state: row.state, draft: row.draft, draftCredits: row.draftCredits, publishedAt: row.publishedAt, googleReply: row.googleReply, errorCode: null, errorText: null },
       });
     }

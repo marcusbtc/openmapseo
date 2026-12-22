@@ -185,6 +185,18 @@ describe("signing in with an emailed code", () => {
     assert.equal((await askForCode(email)).status, 500);
     assert.deepEqual(asked, [email]);
   });
+
+  it("creates no code on a production server that has no email provider", async (context) => {
+    const mode = process.env.NODE_ENV;
+    context.after(() => Object.assign(process.env, { NODE_ENV: mode }));
+    const { email } = await member();
+    const before = await db.authVerification.count();
+    Object.assign(process.env, { NODE_ENV: "production" });
+    const answer = await askForCode(email);
+    assert.deepEqual({ status: answer.status, code: answer.code }, { status: 503, code: "email_unavailable" });
+    assert.equal(await db.authVerification.count(), before);
+    assert.deepEqual(mailsTo(email), []);
+  });
 });
 
 describe("guessing a code", () => {

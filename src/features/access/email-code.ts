@@ -50,6 +50,7 @@ async function deliver(mail: { email: string; code: string; known: boolean; loca
 
 export function createEmailCode(db: PrismaClient, provisioning: Pick<Provisioning, "refusal">): EmailCode {
   async function send({ email, locale, headers }: Parameters<EmailCode["send"]>[0], issue: () => Promise<string>): Promise<void> {
+    if (!(await emailSignInAvailable())) throw new APIError("SERVICE_UNAVAILABLE", { code: "email_unavailable", message: "This server cannot send sign-in codes by email." });
     const network = networkOfRequest(headers);
     const mailbox = mailboxOf(email);
     spend(EMAIL_CODE_LIMITS.ip, network);
