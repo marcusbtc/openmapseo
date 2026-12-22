@@ -2062,7 +2062,7 @@
         "remove": "Remover",
         "removeName": "Remover {name}",
         "cancel": "Cancelar",
-        "googleEmailHint": "Você entra com a conta Google deste e-mail"
+        "signInEmailHint": "Você entra com este e-mail"
       },
       "integrations": {
         "saveTest": "Salvar e testar",
@@ -2109,7 +2109,7 @@
           "tamanho": "A imagem deve ter no máximo 5 MB",
           "generico": "Não foi possível atualizar sua foto. Tente novamente."
         },
-        "emailGoogleHint": "Você entra com a conta Google deste e-mail"
+        "signInEmailHint": "Você entra com este e-mail"
       },
       "connectionsPanel": {
         "networks": "Redes",
