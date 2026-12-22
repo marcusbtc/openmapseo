@@ -12,6 +12,7 @@ ENV DATABASE_URL=$DATABASE_URL
 RUN node scripts/db.mjs --generate && npx next build && npx astro build --root site
 
 FROM node:22.24-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
 ENV NODE_ENV=production
 COPY --from=build --chmod=755 /src /srv
