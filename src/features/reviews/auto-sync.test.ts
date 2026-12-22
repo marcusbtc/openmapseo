@@ -52,6 +52,7 @@ function fakeGoogle(data: Record<string, ReviewInput[]>, failure: Error | null =
           calls.push({ accountId, location });
           return data[location] ?? [];
         },
+        read: async (location: string, name: string) => data[location]!.find((item) => item.id === name)!,
         reply: async () => "",
       });
     },

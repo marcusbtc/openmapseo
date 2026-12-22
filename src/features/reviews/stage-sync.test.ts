@@ -48,6 +48,7 @@ function mockGoogle(list: ReviewInput[]) {
   const replies: string[] = [];
   const google: LocationsGoogle = {
     list: async () => list,
+    read: async (_location, reviewName) => list.find((item) => item.id === reviewName)!,
     reply: async (_location, reviewName, text) => {
       replies.push(reviewName);
       return text;

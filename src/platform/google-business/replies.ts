@@ -49,6 +49,7 @@ export function replyOnGoogle(accountId: string, name: string, text: string): Pr
 
 export type LocationsGoogle = {
   list: (location: string) => Promise<ReviewInput[]>;
+  read: (location: string, name: string) => Promise<ReviewInput>;
   reply: (location: string, name: string, text: string) => Promise<string>;
 };
 
@@ -59,6 +60,7 @@ export function withLocationsGoogle<T>(accountId: string, run: (google: Location
     (con) =>
       run({
         list: (location) => reviewsClient({ token: con.token, local: location }).list(),
+        read: (location, name) => reviewsClient({ token: con.token, local: location }).read(name),
         reply: (location, name, text) => reviewsClient({ token: con.token, local: location }).reply(name, text),
       }),
     droppedOnGoogle,
