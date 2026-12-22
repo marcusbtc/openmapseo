@@ -28,7 +28,6 @@ function pushSchema() {
 }
 
 process.env.DATABASE_URL = `file:${database}`;
-delete process.env.MONID_API_KEY;
 delete process.env.DATAFORSEO_LOGIN;
 delete process.env.DATAFORSEO_PASSWORD;
 delete process.env.ANTHROPIC_API_KEY;

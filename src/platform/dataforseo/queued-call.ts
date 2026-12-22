@@ -1,7 +1,6 @@
 import "server-only";
 
 import { callDataForSeo } from "@/platform/dataforseo/client";
-import { runLiveDataForSeo } from "@/platform/dataforseo/live-call";
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { runQueuedTasks, type QueueEndpoints, type QueuedTask } from "@/platform/dataforseo/queue";
 import { microUsd } from "@/features/gbp/money";
@@ -18,7 +17,6 @@ export async function runQueuedDataForSeo(
 ): Promise<QueuedTask[]> {
   const cred = dataForSeoCredentials();
   if (!cred) return bodies.map(() => ({ ok: false, corpo: null, costMicroUsd: 0, erro: "DataForSEO not configured" }));
-  if (cred.via === "monid") return runLiveDataForSeo(accountId, endpoints.post, bodies, quotedMicroUsdPerTask);
   return runQueuedTasks(
     endpoints,
     bodies,

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { businessInfoRequest, businessKeyword, callDataForSeo } from "./client";
+import { businessInfoRequest, businessKeyword, callDataForSeo, dataForSeoCredentials } from "./client";
 
 const PASSWORD = "segredo-que-nao-pode-vazar";
-const DIRECT = { via: "dataforseo", login: "login", password: PASSWORD } as const;
+const DIRECT = { login: "login", password: PASSWORD } as const;
 
 function fakeFetch(body: unknown, status = 200): typeof fetch {
   return (async (_url, init) => {
@@ -16,6 +16,23 @@ function fakeFetch(body: unknown, status = 200): typeof fetch {
 }
 
 describe("DataForSEO client", () => {
+  it("needs both the login and the password", () => {
+    const names = ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD"] as const;
+    const saved = names.map((name) => process.env[name]);
+    const read = (login: string, password: string) => {
+      process.env.DATAFORSEO_LOGIN = login;
+      process.env.DATAFORSEO_PASSWORD = password;
+      return dataForSeoCredentials();
+    };
+    try {
+      assert.deepEqual(read(" login ", ` ${PASSWORD} `), { login: "login", password: PASSWORD });
+      assert.equal(read("login", " "), null);
+      assert.equal(read("", PASSWORD), null);
+    } finally {
+      names.forEach((name, i) => (saved[i] === undefined ? delete process.env[name] : (process.env[name] = saved[i])));
+    }
+  });
+
   it("stores the cost the API returned, in micro-dollars", async () => {
     const request = businessInfoRequest("Pet Shop Exemplo", "Foz do Iguaçu");
     assert.equal(request.quotedCostMicroUsd, 5400);

@@ -34,7 +34,7 @@ O Open Map SEO não tem ligação, endosso ou afiliação com o Google, o GBP Ch
 
 ## Por que o Open Map SEO?
 
-- **Pague pelos dados, não por usuário.** Sem mensalidade por usuário, rode você uma leitura ou mil. Na nuvem você compra créditos; hospedando você mesmo, paga cada chamada de dados da sua própria carteira na Monid.
+- **Pague pelos dados, não por usuário.** Sem mensalidade por usuário, rode você uma leitura ou mil. Na nuvem você compra créditos; hospedando você mesmo, paga cada chamada de dados do seu próprio saldo na DataForSEO.
 - **Todo custo aparece antes.** Cada leitura paga mostra o preço antes de rodar e entra num extrato que você pode conferir.
 - **Nada sai sem você.** Respostas a avaliações, posts e mudanças no perfil ficam como rascunho até você aprovar. A única exceção é a resposta automática, e é você quem liga.
 - **Feito para agências.** Papéis na equipe, marca própria e relatórios de cliente com link privado e PDF.
@@ -89,11 +89,11 @@ git clone https://github.com/marcusbtc/openmapseo openmapseo && cd openmapseo
 docker compose up -d
 ```
 
-Abra http://localhost:3000 e crie a conta do dono. É só isso: o banco, o segredo de criptografia e as tarefas agendadas (rodadas da grade, alertas do perfil, relatórios de cliente) já ficam prontos dentro dos contêineres. Coloque a chave de API da Monid e as outras chaves num arquivo `.env` ao lado do `docker-compose.yml` (copie o [`.env.example`](.env.example)) e rode `docker compose up -d` de novo.
+Abra http://localhost:3000 e crie a conta do dono. É só isso: o banco, o segredo de criptografia e as tarefas agendadas (rodadas da grade, alertas do perfil, relatórios de cliente) já ficam prontos dentro dos contêineres. Coloque o login e a senha da DataForSEO e as outras chaves num arquivo `.env` ao lado do `docker-compose.yml` (copie o [`.env.example`](.env.example)) e rode `docker compose up -d` de novo.
 
-Os dados de mapa, posição e palavras vêm da DataForSEO pela [Monid](https://monid.ai), que cobra cada chamada de uma carteira pré-paga: crie uma conta na Monid, coloque saldo e ponha a chave de API dela em `MONID_API_KEY`. Não há assinatura.
+Os dados de mapa, posição e palavras vêm da [DataForSEO](https://dataforseo.com), que cobra cada chamada de um saldo pré-pago: crie uma conta, coloque saldo e ponha o login e a senha de API do painel dela em `DATAFORSEO_LOGIN` e `DATAFORSEO_PASSWORD`. Não há assinatura.
 
-Uma instalação própria não precisa de conta no Stripe nem de conta com a gente. O Docker sobe com `BILLING=off`: toda leitura custa 0 créditos, nada é cobrado, e você paga a Monid e o Google direto, com as suas chaves.
+Uma instalação própria não precisa de conta no Stripe nem de conta com a gente. O Docker sobe com `BILLING=off`: toda leitura custa 0 créditos, nada é cobrado, e você paga a DataForSEO e o Google direto, com as suas chaves.
 
 ### Sem Docker
 
@@ -138,8 +138,7 @@ Todas as variáveis estão explicadas no [`.env.example`](.env.example). As que 
 | `DATABASE_URL` | `file:./dados/app.db` (SQLite, padrão) ou `postgresql://…` |
 | `APP_SECRET` | Criptografa as chaves e os tokens salvos. 32 ou mais caracteres aleatórios. Vazio: o app grava um aleatório em `dados/.segredo`. |
 | `APP_URL` | Endereço público, usado nos retornos de OAuth, no sitemap e nos links canônicos |
-| `MONID_API_KEY` | Dados reais, cobrados por chamada da sua carteira na Monid. Cada chamada registra o custo. |
-| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Só para uma instalação que já tem conta na DataForSEO. Com as duas configuradas, vale a `MONID_API_KEY`. |
+| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Dados reais, cobrados por chamada do seu saldo na DataForSEO. Cada chamada registra o custo. |
 | `BILLING` | `off` deixa toda leitura de graça; o app mostra "leituras ilimitadas" em vez do saldo. O Docker usa `off` se você não definir. |
 | `CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL` | Desconto por tempo limitado nos créditos de toda leitura paga: um percentual inteiro de 1 a 90 e o último dia como `YYYY-MM-DD`. Sem os dois não há desconto. |
 | `OPENMAPSEO_ADMINS` | E-mails dos admins, separados por vírgula. Eles veem as telas de admin e recebem os relatos de bug. |
@@ -180,7 +179,7 @@ O Open Map SEO é aberto sob a [AGPL-3.0](LICENSE). As duas versões rodam o mes
 | | Nuvem | Instalação própria |
 | --- | --- | --- |
 | Instalação | Crie a conta e use | Docker ou Node.js no seu servidor |
-| Dados de mapa, posição e palavras | Incluídos, pagos por leitura com créditos pré-pagos | A sua chave da Monid, cobrada por chamada da sua carteira na Monid |
+| Dados de mapa, posição e palavras | Incluídos, pagos por leitura com créditos pré-pagos | A sua conta na DataForSEO, cobrada por chamada |
 | Créditos e cobrança | Pacotes de créditos pré-pagos | Desligados com `BILLING=off` (o padrão do Docker): toda leitura é grátis no app |
 | Cadastro, e-mail e login com Google | Prontos | Você configura o e-mail e o app OAuth do Google |
 | Rodadas agendadas, alertas e relatórios | Prontos | Incluídos no Docker, ou pelo seu cron |

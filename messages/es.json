@@ -537,7 +537,7 @@
       "self-host": {
         "title": "Instálalo en tu servidor",
         "lede": "Corre Open Map SEO en tu propio servidor, con Docker y tus propias claves",
-        "body": "Necesitas un servidor con Docker. La app, la base de datos y las tareas programadas corren en contenedores.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbre http://localhost:3000 y crea la cuenta de dueño en la primera pantalla.\n\nPara leer datos reales, crea una cuenta en Monid (monid.ai), carga saldo en la billetera y copia la clave de API. Después copia `.env.example` a `.env`, pon la clave en `MONID_API_KEY` y corre `docker compose up -d` otra vez. Monid cobra cada llamada de datos desde esa billetera prepaga. Cada variable está explicada en `.env.example`.\n\nUna instalación en tu servidor empieza con `BILLING=off`. Cada lectura cuesta 0 créditos en la app, no se cobra nada y le pagas directo a Monid por las llamadas de datos.\n\nPara abrirla a internet, ponla detrás de un dominio con HTTPS y define `APP_URL` con esa dirección. El README del [repositorio]({repo}) explica Postgres, copias de seguridad, Cloudflare Tunnel y actualizaciones."
+        "body": "Necesitas un servidor con Docker. La app, la base de datos y las tareas programadas corren en contenedores.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nAbre http://localhost:3000 y crea la cuenta de dueño en la primera pantalla.\n\nPara leer datos reales, crea una cuenta en DataForSEO (dataforseo.com), carga saldo y copia el usuario y la contraseña de API de su panel. Después copia `.env.example` a `.env`, pon los dos en `DATAFORSEO_LOGIN` y `DATAFORSEO_PASSWORD` y corre `docker compose up -d` otra vez. DataForSEO cobra cada llamada de datos desde ese saldo prepago. Cada variable está explicada en `.env.example`.\n\nUna instalación en tu servidor empieza con `BILLING=off`. Cada lectura cuesta 0 créditos en la app, no se cobra nada y le pagas directo a DataForSEO por las llamadas de datos.\n\nPara abrirla a internet, ponla detrás de un dominio con HTTPS y define `APP_URL` con esa dirección. El README del [repositorio]({repo}) explica Postgres, copias de seguridad, Cloudflare Tunnel y actualizaciones."
       },
       "looker-studio": {
         "title": "Google Sheets y Looker Studio",
@@ -655,7 +655,7 @@
       "openBadge": "AGPL-3.0 · Código abierto",
       "openTitle": "Córrelo en tu servidor o usa la app alojada",
       "openLede": "Toda la app es código público bajo la GNU AGPL-3.0. Alójala tú mismo con Docker, o usa la app alojada y paga por las lecturas que inicies.",
-      "openPoint1": "En tu servidor, usas tu propia clave de Monid y pagas cada llamada de datos desde tu billetera.",
+      "openPoint1": "En tu servidor, usas tu propia cuenta de DataForSEO y le pagas a ella cada llamada de datos.",
       "openPoint2": "Una instalación con Docker empieza con el cobro apagado. No necesita cuenta con nosotros y no cobra nada.",
       "openPoint3": "Tus datos quedan en SQLite o Postgres en tu propio servidor.",
       "openCode": "Ver el código",

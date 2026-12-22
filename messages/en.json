@@ -537,7 +537,7 @@
       "self-host": {
         "title": "Host it yourself",
         "lede": "Run Open Map SEO on your own server with Docker and your own keys",
-        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, create a Monid account at monid.ai, add funds to its wallet and copy its API key. Then copy `.env.example` to `.env`, put the key in `MONID_API_KEY`, and run `docker compose up -d` again. Monid bills each data call from that prepaid wallet. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits in the app, nothing is charged, and you pay Monid directly for the data calls.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in [the repository]({repo}) covers Postgres, backups, Cloudflare Tunnel and upgrades."
+        "body": "You need a server with Docker. The app, the database and the scheduled jobs all run in containers.\n\n```bash\ngit clone {repo} openmapseo\ncd openmapseo\ndocker compose up -d\n```\n\nOpen http://localhost:3000 and create the owner account on the first screen.\n\nTo read real data, create a DataForSEO account at dataforseo.com, add funds and copy the API login and password from its dashboard. Then copy `.env.example` to `.env`, put them in `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`, and run `docker compose up -d` again. DataForSEO bills each data call from that prepaid balance. Every variable is explained in `.env.example`.\n\nA self-hosted install starts with `BILLING=off`. Every read costs 0 credits in the app, nothing is charged, and you pay DataForSEO directly for the data calls.\n\nTo reach it from the internet, put it behind a domain with HTTPS and set `APP_URL` to that address. The README in [the repository]({repo}) covers Postgres, backups, Cloudflare Tunnel and upgrades."
       },
       "looker-studio": {
         "title": "Google Sheets and Looker Studio",
@@ -655,7 +655,7 @@
       "openBadge": "AGPL-3.0 · Open source",
       "openTitle": "Run it on your own server, or use the hosted app",
       "openLede": "The whole app is public code under the GNU AGPL-3.0. Host it yourself with Docker, or use the hosted app and pay for the runs you start.",
-      "openPoint1": "Self-hosted, you bring your own Monid key and pay for each data call from your Monid wallet.",
+      "openPoint1": "Self-hosted, you bring your own DataForSEO account and pay it for each data call.",
       "openPoint2": "A Docker install starts with billing off. It needs no account with us and charges nothing.",
       "openPoint3": "Your data stays in SQLite or Postgres on your own server.",
       "openCode": "View the code",

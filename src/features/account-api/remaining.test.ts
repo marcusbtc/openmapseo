@@ -19,7 +19,7 @@ registerHooks({
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "account-api-remaining-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "app.db")}`;
-for (const name of ["MONID_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "STRIPE_SECRET_KEY", "OPENMAPSEO_ADMINS", "OPENMAPSEO_EXTENSION_PRIVATE_KEY"]) delete process.env[name];
+for (const name of ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "STRIPE_SECRET_KEY", "OPENMAPSEO_ADMINS", "OPENMAPSEO_EXTENSION_PRIVATE_KEY"]) delete process.env[name];
 process.env.OAUTH_BASE_URL = "https://app.example.com";
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
