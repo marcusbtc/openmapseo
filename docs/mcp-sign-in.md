@@ -2,6 +2,8 @@
 
 An MCP client that follows the MCP authorization spec can connect to `https://openmapseo.com/api/account/mcp` with no key. The client opens the Open Map SEO sign-in in the browser, the person signs up or signs in with Google, approves the agent, and the client receives a token. An account key from **Connections → API and MCP** keeps working as before.
 
+`https://openmapseo.com/openmapseo.md` has the setup steps for each AI app and the usage rules. The home page and the MCP feature page copy a prompt that points to it. The text comes from `SKILL.md` and `connect-clients.md` in `src/features/integrations/agent-skill/`. `node scripts/check-agent-install.mjs <address of openmapseo.md>` reads that file and walks the steps below as a new client, up to the sign-in page.
+
 ## What the client does
 
 1. It calls the MCP endpoint without a token and gets `401` with `WWW-Authenticate: Bearer resource_metadata="…/.well-known/oauth-protected-resource/api/account/mcp", scope="read write run billing offline_access"`.

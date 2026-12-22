@@ -698,7 +698,7 @@
       "agents": {
         "strip": "Funciona com o seu agente de IA",
         "more": "Mais {count} agentes: {names}",
-        "copyPrompt": "Copiar prompt de conexão",
+        "copyPrompt": "Copiar instruções",
         "kicker": "Para agentes de IA",
         "title": "Pule o app,",
         "titleAccent": "peça ao seu agente",
@@ -718,7 +718,7 @@
         "askReviews": "Escreva um rascunho para cada avaliação sem resposta e me mostre antes de enviar.",
         "askPosts": "Agende para quinta um post com o nosso horário de feriado e espere o meu OK.",
         "docs": "Ler o guia para agentes",
-        "prompt": "Conecte-se ao Open Map SEO, um app de SEO local para o Perfil da Empresa no Google.\n1. Adicione este servidor MCP remoto, por Streamable HTTP: {url}\n2. Abra a página de entrada. Eu entro e aprovo você ali.\n3. Chame get_account e list_profiles e me diga quais perfis estão conectados.\nPergunte antes de qualquer passo que gaste créditos ou envie algo para o Google.",
+        "prompt": "Conecte-se ao Open Map SEO, um app de SEO local para o Perfil da Empresa no Google.\n1. Abra {file} e siga o que está lá. O arquivo tem os passos para cada app de IA e as regras de uso.\n2. Se não conseguir abrir, use este servidor MCP remoto, por Streamable HTTP com OAuth: {url}\n3. Se você não consegue adicionar o servidor, me diga onde clicar neste app. Eu entro e aprovo o acesso no navegador.\n4. Chame get_account e list_profiles e me diga quais perfis estão conectados.\nPergunte antes de qualquer passo que gaste créditos ou envie algo para o Google.",
         "steps": {
           "runLine": "Rode esta linha no terminal.",
           "runLines": "Rode estas duas linhas no terminal.",

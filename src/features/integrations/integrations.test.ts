@@ -21,10 +21,13 @@ const { SAMPLE_EVENTS, sampleBody, samplePayload, sampleWords } = await import("
 const { restExamples } = await import("./rest-examples");
 const { nodeVerifyCode, zapierVerifyCode } = await import("./snippets");
 const { N8N_TEMPLATES, SECRET_PLACEHOLDER, isN8nTemplate, n8nTemplate } = await import("./n8n-templates");
-const { SKILL_FOLDER, skillText, skillZip, toolNamesIn } = await import("./agent-skill");
+const { SKILL_FOLDER, installText, skillText, skillZip, toolNamesIn } = await import("./agent-skill");
 const { automationDocValues } = await import("./doc-values");
 const n8nRoute = await import("../../app/integrations/n8n/[file]/route");
 const skillRoute = await import("../../app/integrations/agent-skill.zip/route");
+const installRoute = await import("../../app/openmapseo.md/route");
+const { agentSetup, installFileAddress, mcpAddress } = await import("@/features/site/agents");
+const { siteServes } = await import("@/features/site/site-server");
 
 const ORIGIN = "https://openmapseo.example";
 const SECRET = "whsec_test_secret_value";
@@ -291,5 +294,40 @@ describe("agent skill", () => {
     const answer = skillRoute.GET();
     assert.equal(answer.headers.get("content-type"), "application/zip");
     assert.match(answer.headers.get("content-disposition") ?? "", /attachment; filename="openmapseo-agent-skill\.zip"/);
+  });
+});
+
+describe("install file", () => {
+  const text = installText(ORIGIN);
+
+  it("is served inline as plain Markdown at the address the site copies, and stays out of the public site", async () => {
+    const answer = installRoute.GET();
+    assert.equal(answer.status, 200);
+    assert.equal(answer.headers.get("content-type"), "text/markdown; charset=utf-8");
+    assert.equal(answer.headers.get("content-disposition"), null);
+    assert.match(await answer.text(), /^# Open Map SEO\n/);
+    const { pathname } = new URL(installFileAddress(ORIGIN));
+    assert.equal(pathname, "/openmapseo.md");
+    assert.equal(siteServes(pathname), false);
+  });
+
+  it("holds the whole skill, so the rules have one source", () => {
+    for (const line of skillText(ORIGIN).replace(/^---\n[\s\S]*?\n---\n/, "").split("\n")) assert.ok(text.includes(line), line);
+    const headings = [...text.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+    assert.deepEqual(headings, ["Connect", "Connect each app", "After you connect", "Rules", "Recipes", "Webhooks"]);
+  });
+
+  it("gives each app the same server and the same command as the home page", () => {
+    const url = mcpAddress(ORIGIN);
+    const steps = (name: string) => text.split(`\n### ${name}`)[1]?.split(/\n##/)[0] ?? "";
+    for (const name of ["ChatGPT", "Claude (", "Claude Code", "Gemini app", "Gemini CLI", "Antigravity", "Cursor", "Codex", "Any other app"]) assert.ok(steps(name).includes(url), name);
+    for (const [id, name] of [["claude-code", "Claude Code"], ["gemini-cli", "Gemini CLI"], ["cursor", "Cursor"], ["codex", "Codex"]] as const) {
+      for (const line of agentSetup(id, url).code.split("\n")) assert.ok(steps(name).includes(line), `${name}: ${line}`);
+    }
+  });
+
+  it("names only tools, fields and error codes that exist, and holds no key", () => {
+    assert.deepEqual(toolNamesIn(text).filter((token) => !known(token)), []);
+    assert.doesNotMatch(text, /\{\{|oms_[A-Za-z0-9]|whsec_|sk_live|client_secret/);
   });
 });

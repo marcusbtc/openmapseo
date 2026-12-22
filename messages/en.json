@@ -698,7 +698,7 @@
       "agents": {
         "strip": "Works with your AI agent",
         "more": "{count} more agents: {names}",
-        "copyPrompt": "Copy setup prompt",
+        "copyPrompt": "Copy instructions",
         "kicker": "For AI agents",
         "title": "Skip the app,",
         "titleAccent": "ask your agent",
@@ -718,7 +718,7 @@
         "askReviews": "Draft a reply to every review we have not answered, and show me before you send any.",
         "askPosts": "Schedule a post about our holiday hours for Thursday, and wait for my OK.",
         "docs": "Read the agent guide",
-        "prompt": "Connect to Open Map SEO, a local SEO app for Google Business Profile.\n1. Add this remote MCP server, over Streamable HTTP: {url}\n2. Open the sign-in page. I will sign in and approve you there.\n3. Call get_account and list_profiles, then tell me which profiles are connected.\nAsk me before any step that spends credits or sends something to Google.",
+        "prompt": "Connect to Open Map SEO, a local SEO app for Google Business Profile.\n1. Open {file} and follow it. It has the steps for each AI app and the usage rules.\n2. If you cannot open it, use this remote MCP server, over Streamable HTTP with OAuth: {url}\n3. If you cannot add the server yourself, tell me what to click in this app. I will sign in and approve you in the browser.\n4. Call get_account and list_profiles, then tell me which profiles are connected.\nAsk me before any step that spends credits or sends something to Google.",
         "steps": {
           "runLine": "Run this line in your terminal.",
           "runLines": "Run these two lines in your terminal.",
