@@ -1,6 +1,8 @@
 import { dollarsToMicroUsd, microUsd, type MicroUsd } from "@/features/gbp/money";
 import { callMonid } from "@/platform/dataforseo/monid";
 
+const DIRECT_TIMEOUT_MS = 120_000;
+
 export const BUSINESS_INFO_LIVE = "business_data/google/my_business_info/live";
 export const BUSINESS_INFO_LIVE_COST = microUsd(5_400);
 
@@ -91,6 +93,7 @@ async function callDirect(call: DataForSeoCall, fetcher: typeof fetch, login: st
       "Content-Type": "application/json",
     },
     ...(get ? {} : { body: JSON.stringify(call.body) }),
+    signal: AbortSignal.timeout(DIRECT_TIMEOUT_MS),
   });
   const text = await response.text();
   let body: unknown = null;

@@ -1,5 +1,5 @@
 import { itemFromBody, sameProfile, readingRequest, type ReadingTarget } from "@/features/health/reading";
-import { firstTaskStatus, NO_RESULTS, QUEUE_TIMEOUT, TASK_READY, type QueuedTask } from "@/platform/dataforseo/queue";
+import { firstTaskStatus, NO_RESULTS, PROVIDER_DOWN, QUEUE_TIMEOUT, TASK_READY, type QueuedTask } from "@/platform/dataforseo/queue";
 
 import {
   gridCost,
@@ -316,9 +316,10 @@ async function fetchAndStore(
     }
   };
   const first = await runQueue(tasks);
-  if (first.some((r) => r.erro === QUEUE_TIMEOUT)) return fail("api");
+  if (first.some((r) => r.erro === QUEUE_TIMEOUT || r.erro === PROVIDER_DOWN)) return fail("api");
   const readItems = first.map((result) => pointItems(result, depth));
   const missing = readItems.flatMap((items, i) => (items === null ? [i] : []));
+  if (missing.length === tasks.length) return fail("api");
   if (missing.length) {
     const retried = await runQueue(missing.map((i) => tasks[i]));
     missing.forEach((pointIndex, i) => {

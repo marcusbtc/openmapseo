@@ -5,6 +5,8 @@ const MONID_API = "https://api.monid.ai";
 const RUNS_IN_PARALLEL = 10;
 const POLL_MS = 3_000;
 const POLLS = 60;
+const START_TIMEOUT_MS = 55_000;
+const READ_TIMEOUT_MS = 20_000;
 const STILL_RUNNING = 40602;
 const GAVE_UP = 40800;
 
@@ -93,6 +95,7 @@ async function send(deps: MonidDeps, path: string, body?: unknown): Promise<Answ
     method: body === undefined ? "GET" : "POST",
     headers: { Authorization: `Bearer ${deps.apiKey}`, "Content-Type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(body === undefined ? READ_TIMEOUT_MS : START_TIMEOUT_MS),
   });
   const text = await response.text();
   let run: Run = {};
@@ -142,7 +145,7 @@ function fileLink(output: unknown): string | null {
 
 async function resultOf(deps: MonidDeps, output: unknown): Promise<unknown[] | null> {
   const link = fileLink(output);
-  const data = link ? await (await deps.fetch(link)).json() : output;
+  const data = link ? await (await deps.fetch(link, { signal: AbortSignal.timeout(READ_TIMEOUT_MS) })).json() : output;
   if (data === null || data === undefined) return null;
   if (Array.isArray(data)) return data.length ? data : null;
   return [data];

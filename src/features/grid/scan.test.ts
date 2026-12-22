@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { PROVIDER_DOWN } from "@/platform/dataforseo/queue";
 import { shiftCenter } from "./grid-center";
 import { gridCost, gridSize, GRID_LEVELS, type GridLevel } from "./model";
 import {
@@ -237,6 +238,22 @@ test("a failing point is retried; if it fails twice, the grid does not close and
   assert.equal(always.daily.storedItems.length, 0);
 });
 
+test("a provider that is down is asked once: no second round, and the credit comes back", async () => {
+  const allFailed = deps({ center: true, map: () => "falha" });
+  assert.deepEqual(await runGrid(INPUT, allFailed.d), { ok: false, codigo: "api" });
+  assert.equal(allFailed.daily.queued.length, 1);
+  assert.deepEqual(allFailed.daily.refunds, [[3, "reembolso:grade:perfil1:chave-12345"]]);
+
+  const wentDown = deps({ center: true });
+  wentDown.d.queue = async (tasks, level) => {
+    wentDown.daily.queued.push({ level, tasks });
+    return tasks.map((_, i) => (i === 0 ? { ok: true, corpo: mapBody([]), costMicroUsd: 0, erro: null } : { ok: false, corpo: null, costMicroUsd: 0, erro: PROVIDER_DOWN }));
+  };
+  assert.deepEqual(await runGrid(INPUT, wentDown.d), { ok: false, codigo: "api" });
+  assert.equal(wentDown.daily.queued.length, 1);
+  assert.equal(wentDown.daily.refunds.length, 1);
+});
+
 test("a point without results (40102) counts as outside, not as a failure", async () => {
   const { d, daily } = deps({ center: true, map: () => ({ status_code: 20000, tasks: [{ status_code: 40102, result: null }] }) });
   const r = await runGrid(INPUT, d);
@@ -369,7 +386,7 @@ test("a grid that fails refunds what its level charged, under the price item of 
     ["premium", 18],
     ["ultra", 36],
   ] as const) {
-    const { d, daily } = deps({ center: true, map: () => "falha" });
+    const { d, daily } = deps({ center: true, map: (i, attempt) => (i === 5 || attempt > 0 ? "falha" : mapBody([])) });
     assert.deepEqual(await runGrid({ ...INPUT, level }, d), { ok: false, codigo: "api" }, level);
     assert.deepEqual(daily.refunds, [[charged, "reembolso:grade:perfil1:chave-12345"]], level);
     assert.deepEqual(daily.refundLevels, [level]);
