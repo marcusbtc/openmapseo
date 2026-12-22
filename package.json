@@ -22,11 +22,7 @@
     "backup:restore": "node scripts/backup.mjs restore",
     "typecheck": "tsc --noEmit && tsc --noEmit -p extension/tsconfig.json && astro check --root site",
     "lint": "eslint . && node scripts/check-comments.mjs",
-    "test": "tsx --test \"src/**/*.test.ts\" \"src/**/*.test.tsx\" && npm test --prefix extension",
-    "test:categories": "tsx --test src/features/categories/*.test.ts",
-    "test:posts": "tsx --test src/features/posts/*.test.ts",
-    "test:reviews": "tsx --test src/features/reviews/*.test.ts",
-    "test:pre-analysis": "tsx --test src/features/pre-analysis/*.test.ts",
+    "test": "node scripts/test.mjs",
     "postinstall": "node scripts/db.mjs --generate || true"
   },
   "dependencies": {
@@ -69,6 +65,7 @@
   "overrides": {
     "effect": "^3.22.6",
     "cross-spawn": "^7.1.2",
-    "minimatch@11": "^11.0.13"
+    "minimatch@11": "^11.0.13",
+    "mysql2": "^3.24.7"
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { discounted, type Discount } from "@/features/billing/discount";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -13,7 +14,36 @@ function newKey(): string {
   return `p${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
+type T = ReturnType<typeof useTranslations<"app.rankings">>;
 type Notice = { tom: "ok" | "erro"; texto: string; saldo?: boolean };
+
+function trackNotice(r: TrackActionResult, t: T): Notice {
+  if (r.ok) {
+    if (r.repetida) return { tom: "ok", texto: t("doneRepeated") };
+    const base = t("done", { done: r.feitas, found: r.achadas, credits: r.charged, max: DEPTH });
+    return { tom: "ok", texto: r.falharam > 0 ? `${base} ${t("donePartial", { failed: r.falharam })}` : base };
+  }
+  switch (r.codigo) {
+    case "saldo":
+      return { tom: "erro", texto: t("errorBalance", { balance: r.saldo, cost: r.custo }), saldo: true };
+    case "confirmar":
+      return { tom: "erro", texto: t("errorPrice", { cost: r.custo }) };
+    case "sem_acesso":
+      return { tom: "erro", texto: t("errorNoAccess") };
+    case "sem_palavras":
+      return { tom: "erro", texto: t("errorNoKeywords") };
+    case "sem_perfil":
+      return { tom: "erro", texto: t("errorNoProfile") };
+    case "sem_site":
+      return { tom: "erro", texto: t("errorNoSite") };
+    case "perfil_mudou":
+      return { tom: "erro", texto: t("errorProfileChanged") };
+    case "invalido":
+      return { tom: "erro", texto: t("errorInvalid") };
+    default:
+      return { tom: "erro", texto: t("errorApi") };
+  }
+}
 
 export function TrackRank({
   perfilId,
@@ -50,34 +80,6 @@ export function TrackRank({
   const cost = discounted(keywords.length * unitPrice, discount);
   const can = configured && keywords.length > 0 && !pending;
 
-  function message(r: TrackActionResult): Notice {
-    if (r.ok) {
-      if (r.repetida) return { tom: "ok", texto: t("doneRepeated") };
-      const base = t("done", { done: r.feitas, found: r.achadas, credits: r.charged, max: DEPTH });
-      return { tom: "ok", texto: r.falharam > 0 ? `${base} ${t("donePartial", { failed: r.falharam })}` : base };
-    }
-    switch (r.codigo) {
-      case "saldo":
-        return { tom: "erro", texto: t("errorBalance", { balance: r.saldo, cost: r.custo }), saldo: true };
-      case "confirmar":
-        return { tom: "erro", texto: t("errorPrice", { cost: r.custo }) };
-      case "sem_acesso":
-        return { tom: "erro", texto: t("errorNoAccess") };
-      case "sem_palavras":
-        return { tom: "erro", texto: t("errorNoKeywords") };
-      case "sem_perfil":
-        return { tom: "erro", texto: t("errorNoProfile") };
-      case "sem_site":
-        return { tom: "erro", texto: t("errorNoSite") };
-      case "perfil_mudou":
-        return { tom: "erro", texto: t("errorProfileChanged") };
-      case "invalido":
-        return { tom: "erro", texto: t("errorInvalid") };
-      default:
-        return { tom: "erro", texto: t("errorApi") };
-    }
-  }
-
   function run() {
     if (!can) return;
     key.current ??= newKey();
@@ -92,7 +94,7 @@ export function TrackRank({
         return;
       }
       key.current = null;
-      setNotice(message(r));
+      setNotice(trackNotice(r, t));
     });
   }
 
@@ -158,9 +160,11 @@ export function TrackRank({
           <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
             {pending ? t("running") : t("run")}
           </button>
-          <p className="oml-s">
-            {t("cost", { keywords: keywords.length, cost: cost })} · {t("balance", { balance })}
-          </p>
+          <WhenBilling>
+            <p className="oml-s">
+              {t("cost", { keywords: keywords.length, cost: cost })} · {t("balance", { balance })}
+            </p>
+          </WhenBilling>
         </div>
         {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
         {notice ? (

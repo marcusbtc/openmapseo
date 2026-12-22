@@ -6,7 +6,8 @@ import { can, sees, type Permission } from "@/features/team/roles";
 import { currentScope, type Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 
-import { checkProtectionNow, disableProtection, enableProtection, keepChange, restoreChange, setAutoRestore } from "./service";
+import { disableProtection, enableProtection, keepChange, restoreChange, setAutoRestore } from "./service";
+import { checkProtectionNow } from "./checks";
 
 export type ProtectionActionResult =
   | { ok: true; charged?: number; status?: string; patched?: boolean; changes?: number }

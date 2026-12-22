@@ -39,7 +39,6 @@ test("the old OpenGBP name only survives where old data still needs it", () => {
   const allowed = [
     /^src\/features\/gbp\/prices(\.test)?\.ts$/,
     /^src\/features\/billing\/stripe\/(catalog|checkout|credit)(\.test)?\.ts$/,
-    /^scripts\/prove-(stripe|week-1)\.mts$/,
     /^\.claude\/skills\/verify-credit-ledger\//,
     /^src\/platform\/db\/database-url\.test\.ts$/,
     /^src\/features\/extension\/label(\.test)?\.ts$/,

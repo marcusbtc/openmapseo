@@ -1,0 +1,71 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+
+import { AiPanel } from "./ai-panel";
+import { shortDay } from "./calendar-views";
+import { fieldsFromAi } from "./post-fields";
+import { PostForm } from "./post-form";
+import { SchedulePanel } from "./schedule-panel";
+import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
+import type { PostScheduling } from "./use-post-scheduling";
+
+export function PostWriter({ setup, calendar, scheduling }: { setup: CalendarSetup; calendar: PostCalendarState; scheduling: PostScheduling }) {
+  const { canStore, schedules, connected, canSchedule, aiOn, aiPrice, defaultLanguage, profiles } = setup;
+  const { post, locked, empty, savedZone, fields, setFields, aiOpen, pending, statusFor } = calendar;
+  const { scheduleNow, cancelNow } = scheduling;
+  return (
+    <div className="ap-write">
+      <div className="oml-col ap-write-main">
+        <AiPanel
+          kind={fields.tipo}
+          defaultLanguage={defaultLanguage}
+          aiOn={aiOn}
+          price={aiPrice}
+          open={aiOpen || (!post && empty)}
+          disabled={locked || pending || !canStore}
+          onDraft={(draft) => setFields((current) => fieldsFromAi(current, draft))}
+        />
+        <PostForm setup={setup} calendar={calendar} />
+        {post ? (
+          <SchedulePanel
+            key={`${post.id}-${schedules[post.id]?.state ?? "none"}`}
+            status={statusFor(post)}
+            schedule={schedules[post.id] ?? null}
+            connected={connected}
+            canSchedule={canSchedule && canStore}
+            savedZone={savedZone}
+            pending={pending}
+            isDraft={post.fase === "rascunho"}
+            profiles={profiles}
+            ownProfile={post.profileId ?? profiles[0]?.id ?? null}
+            onSchedule={scheduleNow}
+            onCancel={cancelNow}
+          />
+        ) : null}
+      </div>
+      <PostPreview business={setup.business} calendar={calendar} />
+    </div>
+  );
+}
+
+function PostPreview({ business, calendar }: { business: string; calendar: PostCalendarState }) {
+  const { texts, fields } = calendar;
+  const t = useTranslations("app.calendario");
+  const locale = useLocale();
+  return (
+    <aside className="oml-col ap-preview" aria-label={t("preview")}>
+      <p className="oml-k">{t("preview")}</p>
+      <article className="oml-card ap-preview-card">
+        <span className="oml-s">{[business, texts.tipo[fields.tipo], fields.dia ? shortDay(fields.dia, locale) : null].filter(Boolean).join(" · ")}</span>
+        {fields.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="ap-preview-img" src={fields.imageUrl} alt="" referrerPolicy="no-referrer" />
+        ) : null}
+        <span className="oml-h3">{fields.titulo || t("previewTitle")}</span>
+        <p className="oml-p ap-preview-text">{fields.texto || t("previewText")}</p>
+        {fields.ctaType !== "nenhum" ? <span className="ap-preview-cta">{texts.cta[fields.ctaType]}</span> : null}
+      </article>
+    </aside>
+  );
+}

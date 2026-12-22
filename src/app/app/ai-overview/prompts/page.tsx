@@ -5,7 +5,7 @@ import { AiTabs } from "@/features/ai-overview/tabs";
 import { PromptsPanel } from "@/features/ai-prompts/prompts-panel";
 import { PROMPT_ITEM } from "@/features/ai-prompts/model";
 import { promptResearchOn, readPromptSet } from "@/features/ai-prompts/store";
-import { listPrice } from "@/features/gbp/prices";
+import { quote } from "@/features/gbp/prices";
 import { EmptyCard } from "@/features/reports/parts";
 import { screenTitle } from "@/demo/health";
 import { clientGuard } from "@/features/team/guard";
@@ -42,7 +42,7 @@ export default async function AiPromptsPage() {
       ) : (
         <>
           <p className="oml-s">{t("profileLine", { name: profile.name })}</p>
-          <PromptsPanel initial={saved?.prompts ?? []} researchOn={promptResearchOn()} price={listPrice(PROMPT_ITEM)} balance={balance?.balance ?? 0} language={locale} />
+          <PromptsPanel initial={saved?.prompts ?? []} researchOn={promptResearchOn()} price={quote(PROMPT_ITEM)} balance={balance?.balance ?? 0} language={locale} />
           <details className="oml-fold oml-fold-box">
             <summary>{ta("readTitle")}</summary>
             <p className="oml-s">{t("readText")}</p>

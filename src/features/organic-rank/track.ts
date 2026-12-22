@@ -60,7 +60,7 @@ export async function track(
   if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", custo: cost };
   const debit = await deps.debitar(accountId, keywords.length, reference);
   if (!debit.ok) return { ok: false, codigo: "saldo", saldo: debit.saldo, custo: cost };
-  if (debit.charged === 0) return { ok: true, feitas: 0, falharam: 0, achadas: 0, charged: 0, repetida: true };
+  if (debit.charged === 0 && cost > 0) return { ok: true, feitas: 0, falharam: 0, achadas: 0, charged: 0, repetida: true };
 
   const shares = shareCredits(cost, keywords.length);
   const now = deps.agora();

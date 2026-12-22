@@ -2,8 +2,6 @@ import { SIGNATURE_HEADER } from "@/features/webhooks/signature";
 
 export const SIGNATURE_TOLERANCE_SECONDS = 300;
 
-export const DELIVERY_HEADER = "X-OpenMapSEO-Delivery";
-export const EVENT_HEADER = "X-OpenMapSEO-Event";
 
 export function zapierVerifyCode(): string {
   return [
@@ -40,9 +38,4 @@ export function makeFormulas(): string {
     `given      replace(last(split(<signature>; ,)); v1=; emptystring)`,
     `expected   sha256(<timestamp>.<value>; hex; <signing secret>)`,
   ].join("\n");
-}
-
-export function n8nSignatureExpression(): string {
-  const header = SIGNATURE_HEADER.toLowerCase();
-  return `{{ $json.headers["${header}"].split(",")[0].split("=")[1] + "." + JSON.stringify($json.body) }}`;
 }
