@@ -698,7 +698,7 @@
       "agents": {
         "strip": "Funciona con tu agente de IA",
         "more": "{count} agentes más: {names}",
-        "copyPrompt": "Copiar prompt de conexión",
+        "copyPrompt": "Copiar instrucciones",
         "kicker": "Para agentes de IA",
         "title": "Sáltate la app,",
         "titleAccent": "pídeselo a tu agente",
@@ -718,7 +718,7 @@
         "askReviews": "Escribe un borrador para cada reseña sin respuesta y enséñamelo antes de enviar nada.",
         "askPosts": "Programa para el jueves una publicación con nuestro horario festivo y espera mi OK.",
         "docs": "Leer la guía para agentes",
-        "prompt": "Conéctate a Open Map SEO, una app de SEO local para el Perfil de Empresa de Google.\n1. Añade este servidor MCP remoto, por Streamable HTTP: {url}\n2. Abre la página de acceso. Yo entro y te apruebo ahí.\n3. Llama a get_account y list_profiles y dime qué perfiles están conectados.\nPregúntame antes de cualquier paso que gaste créditos o envíe algo a Google.",
+        "prompt": "Conéctate a Open Map SEO, una app de SEO local para el Perfil de Empresa de Google.\n1. Abre {file} y sigue lo que dice. El archivo tiene los pasos para cada app de IA y las reglas de uso.\n2. Si no puedes abrirlo, usa este servidor MCP remoto, por Streamable HTTP con OAuth: {url}\n3. Si no puedes añadir el servidor, dime dónde hacer clic en esta app. Yo entro y apruebo el acceso en el navegador.\n4. Llama a get_account y list_profiles y dime qué perfiles están conectados.\nPregúntame antes de cualquier paso que gaste créditos o envíe algo a Google.",
         "steps": {
           "runLine": "Ejecuta esta línea en tu terminal.",
           "runLines": "Ejecuta estas dos líneas en tu terminal.",
@@ -2063,7 +2063,7 @@
         "remove": "Quitar",
         "removeName": "Quitar a {name}",
         "cancel": "Cancelar",
-        "googleEmailHint": "Entras con la cuenta de Google de este correo"
+        "signInEmailHint": "Entras con este correo"
       },
       "integrations": {
         "saveTest": "Guardar y probar",
@@ -2110,7 +2110,7 @@
           "tamanho": "La imagen debe tener como máximo 5 MB",
           "generico": "No se pudo actualizar tu foto. Inténtalo de nuevo."
         },
-        "emailGoogleHint": "Entras con la cuenta de Google de este correo"
+        "signInEmailHint": "Entras con este correo"
       },
       "connectionsPanel": {
         "networks": "Redes",
@@ -4824,6 +4824,51 @@
         },
         "save": "Guardar",
         "saved": "Guardado"
+      },
+      "autoReply": {
+        "title": "Respuesta automática",
+        "lede": "La IA escribe una respuesta para cada reseña nueva y la publica en Google sin tu aprobación. Las reseñas de antes de activarla siguen contigo.",
+        "cost": "{credits, plural, =0 {Aquí las respuestas no gastan créditos.} one {Cada respuesta cuesta # crédito. Una respuesta que no se pudo escribir se devuelve.} other {Cada respuesta cuesta # créditos. Una respuesta que no se pudo escribir se devuelve.}} Como máximo {max} respuestas por perfil cada hora.",
+        "timing": "Las respuestas siguen la búsqueda automática de arriba, así que cada una sale hasta unas {hours} horas después de la reseña.",
+        "timingOff": "La búsqueda automática está apagada. La respuesta sale solo después de que alguien busque reseñas, en alrededor de una hora.",
+        "listLabel": "Perfiles con respuesta automática activada",
+        "on": "Activada",
+        "paused": "En pausa",
+        "off": "La respuesta automática está apagada",
+        "since": "Activada desde",
+        "waiting": "{n, plural, one {# reseña esperando respuesta} other {# reseñas esperando respuesta}}",
+        "reasons": {
+          "price_changed": "El precio ahora es de {price, plural, one {# crédito} other {# créditos}} por respuesta. Nada sale hasta que lo aceptes.",
+          "google_access": "Google no nos da acceso a este perfil. Nada sale hasta que se conecte de nuevo.",
+          "ai_unavailable": "La IA no responde. Nada sale hasta que vuelva, y lo intentamos de nuevo cada hora.",
+          "no_credits": "Te quedaste sin créditos. Nada sale hasta que agregues más."
+        },
+        "fix": {
+          "google_access": "Abrir conexiones",
+          "no_credits": "Abrir créditos"
+        },
+        "profile": "Perfil",
+        "confirm": "{credits, plural, =0 {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación.} one {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación, por # crédito cada una.} other {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación, por # créditos cada una.}}",
+        "turnOn": "{credits, plural, =0 {Activar} one {Activar · # crédito por respuesta} other {Activar · # créditos por respuesta}}",
+        "turnOff": "Apagar",
+        "acceptPrice": "{credits, plural, one {Aceptar # crédito por respuesta} other {Aceptar # créditos por respuesta}}",
+        "savedOn": "Respuesta automática activada. Responde las reseñas escritas a partir de ahora.",
+        "savedOff": "Respuesta automática apagada. Las respuestas que aún no salieron no se enviarán.",
+        "noAi": "La IA no está configurada en este servidor, así que la respuesta automática no publica nada.",
+        "tag": "Automática",
+        "sentAt": "Publicada por la respuesta automática el",
+        "sentText": "Texto que publicó la respuesta automática",
+        "working": "La respuesta automática se ocupa de esta reseña",
+        "held": "La respuesta automática te dejó esta reseña: {reason}.",
+        "heldReasons": {
+          "text_refused": "el texto que escribió no pasó nuestras comprobaciones",
+          "turned_off": "se apagó antes de que saliera la respuesta",
+          "answered": "la reseña ya tenía respuesta en Google",
+          "google_refused": "Google no aceptó la respuesta",
+          "ai_unavailable": "la IA no respondió después de varios intentos",
+          "review_changed": "la reseña cambió después de escribir la respuesta",
+          "too_late": "la reseña tenía más de 7 días"
+        }
       }
     },
     "protection": {
@@ -6011,27 +6056,28 @@
     "emailContinue": "Continuar con correo",
     "emailSending": "Enviando…",
     "or": "o",
-    "emailSent": "Revisa tu bandeja de entrada. Si {email} tiene una cuenta, te enviamos un enlace de acceso. Funciona una vez, durante 10 minutos.",
-    "emailSentOpen": "Revisa tu bandeja de entrada. Enviamos un enlace a {email}. Ábrelo para confirmar tu correo y continuar. Funciona una vez, durante 10 minutos.",
+    "emailSent": "Revisa tu bandeja de entrada. Si {email} tiene una cuenta, te enviamos un código de 6 dígitos. Funciona una vez, durante 10 minutos.",
+    "emailSentOpen": "Revisa tu bandeja de entrada. Enviamos un código de 6 dígitos a {email}. Funciona una vez, durante 10 minutos.",
+    "emailNewest": "Solo funciona el código más nuevo.",
     "emailInvalid": "Escribe un correo válido.",
     "emailBusy": "Demasiados intentos. Espera un rato y vuelve a intentarlo, o continúa con Google.",
-    "emailFailed": "No pudimos enviar el enlace. Inténtalo de nuevo en un momento o continúa con Google.",
+    "emailFailed": "No pudimos enviar el código. Inténtalo de nuevo en un momento o continúa con Google.",
     "emailAgain": "Usar otro correo",
-    "emailLinkError": {
-      "expired": "Este enlace de acceso venció o ya se usó. Pide uno nuevo.",
-      "failed": "No pudimos iniciar sesión con este enlace. Pide uno nuevo."
-    },
-    "emailMailSubject": "Tu enlace de acceso a Open Map SEO",
-    "emailMailBody": "Usa este enlace para entrar a Open Map SEO. Funciona una vez y vence en 10 minutos.",
-    "emailMailFoot": "Si no pediste este enlace, puedes ignorar este correo.",
+    "codeLabel": "Código de 6 dígitos",
+    "codeSubmit": "Continuar",
+    "codeChecking": "Comprobando…",
+    "codeResend": "Enviar un código nuevo",
+    "codeIncomplete": "Escribe los 6 dígitos que están en el correo.",
+    "codeWrong": "Este código no es correcto. Revisa el correo más nuevo y vuelve a intentarlo.",
+    "codeExpired": "Este código venció. Envía uno nuevo.",
+    "codeExhausted": "Demasiados intentos fallidos. Este código ya no funciona, así que envía uno nuevo.",
+    "codeFailed": "No pudimos iniciar tu sesión. Envía un código nuevo o continúa con Google.",
+    "emailMailSubject": "Tu código de acceso a Open Map SEO",
+    "emailMailBody": "Escribe este código para entrar a Open Map SEO. Funciona una vez y vence en 10 minutos.",
+    "emailMailFoot": "No compartas este código con nadie. Si no lo pediste, puedes ignorar este correo.",
     "emailNewSubject": "Confirma tu correo para crear tu cuenta de Open Map SEO",
-    "emailNewBody": "Usa este enlace para confirmar tu correo y crear tu cuenta de Open Map SEO. Funciona una vez y vence en 10 minutos.",
-    "emailNewFoot": "Si no pediste esto, ignora este correo. No se crea ninguna cuenta sin tu confirmación.",
-    "linkTitle": "Confirma tu correo",
-    "linkSub": "Pulsa el botón para confirmar que este correo es tuyo y continuar en este dispositivo.",
-    "linkSubmit": "Confirmar y continuar",
-    "linkMissingTitle": "Este enlace no funciona",
-    "linkBack": "Volver a iniciar sesión",
+    "emailNewBody": "Escribe este código para confirmar tu correo y crear tu cuenta de Open Map SEO. Funciona una vez y vence en 10 minutos.",
+    "emailNewFoot": "No compartas este código con nadie. Si no lo pediste, ignora este correo. No se crea ninguna cuenta sin el código.",
     "googleMissing": "El inicio de sesión con Google todavía no está configurado en este servidor. Quien lo administra debe definir GOOGLE_OAUTH_CLIENT_ID y GOOGLE_OAUTH_CLIENT_SECRET."
   },
   "mcpAuth": {
@@ -6052,7 +6098,7 @@
         "read": "Ver tus perfiles de empresa y los datos leídos de cada uno",
         "write": "Cambiar lo que se guarda en la cuenta sin gastar créditos, como borradores, productos e informes",
         "run": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
-        "billing": "Crear enlaces de pago para comprar créditos"
+        "billing": "Comprar créditos desde el chat. Solo tú puedes pagar, en la página de pago; el agente no puede cobrarte. También puede cancelar tu plan mensual"
       },
       "revokeNote": "Actúa con tu acceso. Puedes desconectarlo cuando quieras en Conexiones, en la pestaña API y MCP.",
       "approve": "Aprobar",
@@ -6574,6 +6620,54 @@
     "rivalsLink": "Leer los competidores",
     "appTitle": "Meta de reseñas",
     "appLede": "Cuántas reseñas de cinco estrellas necesita este perfil para llegar a la calificación objetivo. Gratis, sin créditos."
+  },
+  "chatWidgets": {
+    "common": {
+      "loading": "Buscando los datos",
+      "failed": "Los datos no llegaron",
+      "cancelled": "La solicitud fue cancelada",
+      "empty": "No hay nada que mostrar aquí. La respuesta está en el texto de la conversación."
+    },
+    "rank-map": {
+      "averageNote": "Fuera del top 20 cuenta como 21",
+      "notFound": "No encontrada",
+      "notFoundNote": "Fuera de los primeros {n} resultados en todos los puntos",
+      "top3": "Puntos en el top 3",
+      "radius": "Radio",
+      "kilometers": "{n} km",
+      "radiusNote": "{total} puntos, cada {step} km",
+      "caption": "El norte está arriba. El círculo está a {km} km del centro.",
+      "planned": "{total} puntos por revisar",
+      "credits": "Créditos gastados",
+      "askForMap": "Pide esta cuadrícula para ver el mapa",
+      "noPins": "Esta cuadrícula no tiene puntos"
+    },
+    "competitors": {
+      "title": "{term} en {city}",
+      "found": "{n} resultados en Google Maps",
+      "you": "Tú",
+      "notListed": "Fuera de los {n} resultados",
+      "noSearch": "Todavía no hay búsqueda de competidores para esta empresa",
+      "noOthers": "Google Maps no muestra otra empresa en esta búsqueda",
+      "noRating": "Sin calificación",
+      "ratingOnly": "{rating} estrellas",
+      "ratingAndReviews": "{rating} estrellas, {n} reseñas"
+    },
+    "reviews": {
+      "title": "Reseñas",
+      "shown": "{shown} de {total}",
+      "none": "Ninguna reseña coincide con esta solicitud",
+      "neverFetched": "Las reseñas de esta empresa todavía no se buscaron en Google",
+      "refused": "Google no aceptó la respuesta. {reason}"
+    },
+    "post": {
+      "publishedOn": "Publicado el {date}",
+      "goesOut": "Sale el {date} ({zone})",
+      "plannedFor": "Planificado para el {date}",
+      "photo": "Foto de la publicación",
+      "photoHidden": "Esta publicación tiene una foto que no se abre aquí",
+      "refused": "Google no aceptó la publicación. {reason}"
+    }
   },
   "proposal": {
     "kicker": "Propuesta",

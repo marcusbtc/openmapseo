@@ -11,7 +11,7 @@ import { promisify } from "node:util";
 import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
-import { AGENTS, AGENTS_BEHIND_MORE, AGENTS_IN_HERO, agentSetup, mcpAddress } from "./agents";
+import { AGENTS, AGENTS_BEHIND_MORE, AGENTS_IN_HERO, agentSetup, installFileAddress, mcpAddress } from "./agents";
 import { HOME_FAQ } from "./home-content";
 import { PROJECT_REPO_URL } from "./legal";
 import { localizedPath } from "./locale-route";
@@ -149,6 +149,17 @@ describe("the Astro home page as served", { timeout: 120_000 }, () => {
       for (const agent of AGENTS) {
         assert.ok(agents.includes(`data-copy="${agentSetup(agent.id, url).code}"`), `${home.path} ${agent.id}`);
       }
+    }
+  });
+
+  it("copies a prompt that points to the install file from every agent button", async () => {
+    const base = publicOrigin();
+    for (const home of HOMES) {
+      const t = translator(home.locale, "site.home.agents");
+      const prompt = t("prompt", { file: installFileAddress(base), url: mcpAddress(base) });
+      const buttons = [...decoded(await page(home.path, null)).matchAll(/<button[^>]*class="agent-strip-copy"[^>]*data-copy="([^"]*)"[^>]*>([\s\S]*?)<\/button>/g)];
+      assert.equal(buttons.length, 3, home.path);
+      for (const [, copied, label] of buttons) assert.deepEqual([copied, visibleText(label)], [prompt, t("copyPrompt")], home.path);
     }
   });
 

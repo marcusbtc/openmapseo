@@ -16,9 +16,11 @@ import { signupHref } from "@/features/paywall/chosen-pack";
 import type { Locale } from "@/platform/i18n/locale";
 import { translator } from "@/platform/i18n/translator";
 
+import { installFileAddress, mcpAddress } from "./agents";
 import { featureQuestions } from "./feature-questions";
 import { pageHead } from "./head";
 import { localizedPath } from "./locale-route";
+import { publicOrigin } from "./public";
 import { featureReading, readingLink } from "./reading";
 import { SLUGS, featureFacts, related } from "./resources";
 import { searchText } from "./search-text";
@@ -157,6 +159,19 @@ describe("the Astro feature pages and pricing as served", { timeout: 120_000 }, 
         const text = visibleText(await page(path));
         assert.doesNotMatch(text, /(US\$|R\$|\$|€|£)\s?\d/, path);
         assert.doesNotMatch(text, /\d[\d.,]*\s*(credits?|créditos?)\b/i, path);
+      }
+    }
+  });
+
+  it("copies the agent instructions from the MCP page only", async () => {
+    const base = publicOrigin();
+    for (const locale of LOCALES) {
+      const t = translator(locale, "site.home.agents");
+      const prompt = t("prompt", { file: installFileAddress(base), url: mcpAddress(base) });
+      for (const slug of SLUGS) {
+        const html = decoded(await page(localizedPath(`/features/${slug}`, locale)));
+        const buttons = [...html.matchAll(/<button[^>]*data-copy="([^"]*)"[^>]*>([\s\S]*?)<\/button>/g)].map((match) => [match[1], visibleText(match[2])]);
+        assert.deepEqual(buttons, slug === "mcp" ? [[prompt, t("copyPrompt")]] : [], `${locale} ${slug}`);
       }
     }
   });

@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 
+import { leaveToPerson, takeOver } from "./auto-reply-rows";
 import { stageFields } from "./inbox-seed";
 import type { State } from "./machine";
 import { changedPhases, IN_FLIGHT, mergeStages, withoutDrafts, type StoredStage } from "./stages";
@@ -37,6 +38,8 @@ export async function writeStages(accountId: string, before: State, after: State
   let written = 0;
   for (const review of changedPhases(before, after)) {
     const fields = stageFields(review);
+    const handOver = fields.state === "none" ? leaveToPerson : takeOver;
+    await handOver(accountId, { reviewName: review.id }, new Date());
     const done = await db.profileReview.updateMany({
       where: { accountId, reviewName: review.id, state: { notIn: [...IN_FLIGHT] } },
       data: { ...fields, claimedUntil: null, errorCode: null, errorText: null },

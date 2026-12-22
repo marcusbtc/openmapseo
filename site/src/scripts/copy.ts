@@ -19,3 +19,7 @@ export function copyOnClick(button: HTMLButtonElement, text: () => string) {
     }, COPIED_MS);
   });
 }
+
+export function copyButtons() {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) copyOnClick(button, () => button.dataset.copy ?? "");
+}

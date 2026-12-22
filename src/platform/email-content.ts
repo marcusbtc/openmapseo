@@ -1,6 +1,6 @@
 export type EmailContent = { subject: string; html: string; text: string };
 
-export type EmailBlock = string | { link: string };
+export type EmailBlock = string | { link: string } | { code: string };
 
 const escapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const entities: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " " };
@@ -9,12 +9,19 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (character) => escapes[character]);
 }
 
+function blockHtml(block: EmailBlock): string {
+  if (typeof block === "string") return `<p>${escapeHtml(block).replace(/\n/g, "<br>")}</p>`;
+  if ("code" in block) return `<p style="font:600 30px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:6px;margin:24px 0">${escapeHtml(block.code)}</p>`;
+  return `<p><a href="${escapeHtml(block.link)}">${escapeHtml(block.link)}</a></p>`;
+}
+
+function blockText(block: EmailBlock): string {
+  if (typeof block === "string") return block;
+  return "code" in block ? block.code : block.link;
+}
+
 export function composeEmail(subject: string, blocks: EmailBlock[]): EmailContent {
-  const html = blocks
-    .map((block) => (typeof block === "string" ? `<p>${escapeHtml(block).replace(/\n/g, "<br>")}</p>` : `<p><a href="${escapeHtml(block.link)}">${escapeHtml(block.link)}</a></p>`))
-    .join("");
-  const text = blocks.map((block) => (typeof block === "string" ? block : block.link)).join("\n\n");
-  return { subject, html, text };
+  return { subject, html: blocks.map(blockHtml).join(""), text: blocks.map(blockText).join("\n\n") };
 }
 
 export function htmlToText(html: string): string {

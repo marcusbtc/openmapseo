@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { rmSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
+import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { fakeGoogle, googleSignIn, prepareDatabase, stubNextRequest, TEST_BASE, setTestEnvironment, type GoogleProfile } from "@/platform/auth/test-support";
+import { NextRequest } from "next/server";
+
+import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SEND_ENDPOINT } from "@/features/access/email-sign-in";
+import { cookieHeader, fakeGoogle, googleSignIn, prepareDatabase, sessionCookieOf, stubNextRequest, TEST_BASE, setTestEnvironment, type GoogleProfile } from "@/platform/auth/test-support";
 
 stubNextRequest();
 setTestEnvironment();
@@ -33,6 +37,8 @@ const registerRoute = await import("@/app/oauth/register/route");
 const tokenRoute = await import("@/app/oauth/token/route");
 const revokeRoute = await import("@/app/oauth/revoke/route");
 const authorizeRoute = await import("@/app/oauth/authorize/route");
+const handoffRoute = await import("@/app/oauth/sign-in/route");
+const signedInRoute = await import("@/app/signed-in/route");
 
 type Json = Record<string, unknown>;
 type Person = { userId: string; accountId: string; session: string };
@@ -126,6 +132,18 @@ async function callTool(bearer: string, name: string): Promise<{ isError: boolea
   const { body } = await mcp(bearer, "tools/call", { name, arguments: {} });
   const result = body.result as { isError: boolean; structuredContent?: Json; _meta?: { error: Json } };
   return { isError: result.isError, content: (result.isError ? result._meta?.error : result.structuredContent) ?? {} };
+}
+
+async function signInByCode(email: string): Promise<string> {
+  const ask = (endpoint: string, body: Json) => authHandler(post(`${base}${endpoint}`, JSON.stringify(body), { "content-type": "application/json", origin: base }));
+  assert.equal((await ask(EMAIL_CODE_SEND_ENDPOINT, { email, locale: "en" })).status, 200);
+  const outbox = path.join(directory, "dados", "outbox");
+  const mails = readdirSync(outbox).map((file) => JSON.parse(readFileSync(path.join(outbox, file), "utf8")) as { to: string; text: string });
+  const code = /^\d{6}$/m.exec(mails.find((mail) => mail.to === email)?.text ?? "")?.[0];
+  assert.ok(code);
+  const signedIn = await ask(EMAIL_CODE_CHECK_ENDPOINT, { email, otp: code });
+  assert.equal(signedIn.status, 200, await signedIn.clone().text());
+  return sessionCookieOf(cookieHeader(signedIn));
 }
 
 async function connectedAgent(role = "dono"): Promise<{ person: Person; clientId: string; tokens: Json }> {
@@ -222,6 +240,25 @@ describe("sign-in and consent", () => {
     assert.equal(again.searchParams.get("exp"), null);
     assert.equal(handoffReturn(new URLSearchParams({ next: "https://evil.example/x" })), null);
     assert.equal(handoffReturn(new URLSearchParams({ next: "/oauth/authorize?client_id=x" })), "/oauth/authorize?client_id=x");
+  });
+
+  it("brings a person who signs in with an emailed code back to the consent screen, and the agent connects", async () => {
+    const clientId = String((await register([REDIRECT])).body.client_id);
+    const handoff = await handoffRoute.GET(new NextRequest(await authorize(clientId, "")));
+    assert.equal(new URL(handoff.headers.get("location") ?? "").pathname, "/signup");
+    const session = await signInByCode(`mcp-code-${Date.now()}@example.com`);
+    setRequestCookie(`${session}; ${decodeURIComponent(cookieHeader(handoff))}`);
+    const landing = await signedInRoute.GET(new Request(`${base}/signed-in`));
+    setRequestCookie("");
+    const back = new URL(landing.headers.get("location") ?? "");
+    assert.equal(back.origin + back.pathname, `${base}/oauth/authorize`);
+    const consentPage = new URL((await authorizeRoute.GET(new Request(back, { headers: { cookie: session, "x-forwarded-for": nextIp() } }))).headers.get("location") ?? "", base);
+    assert.equal(consentPage.pathname, "/oauth/consent");
+    const answer = await consent(session, consentPage);
+    assert.equal(answer.origin + answer.pathname, REDIRECT);
+    const tokens = await exchange(clientId, String(answer.searchParams.get("code")));
+    assert.equal(tokens.status, 200, JSON.stringify(tokens.body));
+    assert.equal((await mcp(String(tokens.body.access_token), "tools/list")).status, 200);
   });
 
   it("shows the consent screen the first time, and the approve action sends the code back with state and iss", async () => {

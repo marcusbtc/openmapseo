@@ -52,6 +52,7 @@ function fakeGoogle(data: Record<string, ReviewInput[]>, failure: Error | null =
           calls.push({ accountId, location });
           return data[location] ?? [];
         },
+        read: async (location: string, name: string) => data[location]!.find((item) => item.id === name)!,
         reply: async () => "",
       });
     },
@@ -89,6 +90,18 @@ after(async () => {
 });
 
 describe("review auto-sync", () => {
+  it("keeps going when another run creates the row of the account first", async () => {
+    const shop = await account();
+    await db.$executeRawUnsafe("CREATE TRIGGER rival BEFORE INSERT ON review_auto_syncs BEGIN INSERT INTO review_auto_syncs (account_id, updated_at) VALUES (NEW.account_id, NEW.updated_at); END");
+    try {
+      const summary = await runReviewAutoSync(fakeGoogle({}).deps);
+      assert.equal(summary.accounts, 1);
+    } finally {
+      await db.$executeRawUnsafe("DROP TRIGGER rival");
+    }
+    assert.equal(await db.reviewAutoSync.count({ where: { accountId: shop.accountId } }), 1);
+  });
+
   it("syncs every connected account on the default every 6 hours, and skips accounts set to off or without a working Google connection", async () => {
     const standard = await account();
     const off = await account({ frequency: "off" });

@@ -59,7 +59,7 @@ async function dueAccounts(now: Date, limit: number): Promise<DueAccount[]> {
 }
 
 async function claim(accountId: string, now: Date): Promise<boolean> {
-  await db.reviewAutoSync.upsert({ where: { accountId }, create: { accountId }, update: {} });
+  await db.reviewAutoSync.upsert({ where: { accountId }, create: { accountId }, update: { accountId } });
   const claimed = await db.reviewAutoSync.updateMany({
     where: { accountId, OR: [{ claimedUntil: null }, { claimedUntil: { lt: now } }] },
     data: { claimedUntil: new Date(now.getTime() + CLAIM_MS) },

@@ -50,6 +50,7 @@ function mockGoogle(data: Record<string, ReviewInput[]>, options: { failList?: R
       if (failure) throw failure;
       return data[location] ?? [];
     },
+    read: async (location, name) => data[location]!.find((item) => item.id === name)!,
     reply: async (location, name, text) => {
       if (options.delayMs) await new Promise((resolve) => setTimeout(resolve, options.delayMs));
       const failure = options.failReply?.[name];

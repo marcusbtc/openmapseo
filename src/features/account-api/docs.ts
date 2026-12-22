@@ -190,6 +190,8 @@ Every action of the signed-in app that a key can reach, over two transports that
 - REST: \`https://openmapseo.com/api/account/v1\`. \`GET\` actions read their input from the query string, \`POST\` actions from a JSON body. Path fields such as \`{id}\` go in the address.
 - MCP: \`https://openmapseo.com/api/account/mcp\`, JSON-RPC over HTTP \`POST\` with \`Accept: application/json, text/event-stream\`. Each action is a tool with the same name, the same input and the same answer. \`tools/list\` carries an \`inputSchema\` and an \`outputSchema\` for each tool, and \`tools/call\` returns the answer in \`structuredContent\` and as compact JSON text. To keep \`tools/list\` short, its \`inputSchema\` leaves out \`minLength\`, any \`maxLength\` under 500 and \`additionalProperties: false\`; the server still enforces them and answers \`400 invalid_params\`. \`tools/list\` lists only the tools the key's scopes allow, so a key without \`write\` sees no \`write\` tool; calling a tool left out answers \`403 missing_scope\`.
 
+In a client that supports MCP Apps, a call to a grid, competitor, review or post tool also shows a card in the conversation. The tool names its card in \`_meta.ui.resourceUri\`, and \`resources/list\` and \`resources/read\` serve the cards as \`text/html;profile=mcp-app\`. A card shows only what the tool answered. Other clients ignore the field and get the same text and \`structuredContent\`.
+
 Every key and every listed value in an answer is in English. The fields of each answer are in the Returns table of its action.
 
 A field the action does not list is refused with \`400 invalid_params\` and the message names it, on REST and on MCP. A missing or invalid field answers \`400 invalid_params\` with one sentence that names the field and what it expects, the same on REST and on MCP, such as \`keyword is required and must be a string.\`, \`size must be at most 15.\` or \`level must be one of \"standard\", \"premium\" or \"ultra\".\` A \`POST\` action that needs no input accepts an empty body. A known route called with the wrong method answers \`405 method_not_allowed\` with an \`Allow\` header.
@@ -297,7 +299,7 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | 503 | \`not_configured\`, \`google_not_connected\`, \`google_api_off\`, \`billing_off\`, \`email_off\` | The server has no data provider for this read, Google Business Profile is not connected, the server does not sell credits, or it has no email provider. |
 | 504 | \`provider_timeout\` | The data provider took too long. No credit was spent. |
 
-Outside \`tools/call\`, MCP uses JSON-RPC errors: \`-32602\` for an unknown tool, \`-32601\` for a method other than \`initialize\`, \`ping\`, \`tools/list\` and \`tools/call\`, \`-32700\` with HTTP 400 for a body that is not JSON, and \`-32001\` with HTTP 401 for a missing or wrong key.
+Outside \`tools/call\`, MCP uses JSON-RPC errors: \`-32602\` for an unknown tool, \`-32002\` for an unknown resource, \`-32601\` for a method the server does not have, \`-32700\` with HTTP 400 for a body that is not JSON, and \`-32001\` with HTTP 401 for a missing or wrong key.
 
 ## App only
 
