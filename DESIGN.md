@@ -153,7 +153,7 @@ The signed-in pieces use four levels, declared at the top of `oml.css`. Each one
 
 Signed-in screens fade up 8px when they open (`oml-fade-up`), bars grow from the left (`oml-bar-grow`) and dialogs and menus pop in (`oml-pop-in`). Each runs once, and `prefers-reduced-motion: reduce` turns them off.
 
-The sign-in screens add one decorative effect: a scan runs once from the logo pin across the dot field and lights the two diamonds, and runs again when a sign-in link is sent. On devices with a mouse, dots near the pointer light up. Nothing loops, and `prefers-reduced-motion: reduce` turns all of it off.
+The sign-in screens add one decorative effect: a scan runs once from the logo pin across the dot field and lights the two diamonds, and runs again when a sign-in code is sent. On devices with a mouse, dots near the pointer light up. Nothing loops, and `prefers-reduced-motion: reduce` turns all of it off.
 
 Gradients that fade use eased stops (`--fade-out`, or several stops), never two linear stops. Full screens use `svh`. Shadows are tinted with navy, never black.
 
