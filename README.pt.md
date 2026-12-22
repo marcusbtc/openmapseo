@@ -97,7 +97,7 @@ Uma instalação própria não precisa de conta no Stripe nem de conta com a gen
 
 ### Sem Docker
 
-Precisa do [Node.js 22.22.2 ou mais novo](https://nodejs.org). Clone o repositório como acima e rode estes passos dentro da pasta dele.
+Precisa do [Node.js 22.23.4 ou mais novo](https://nodejs.org). Clone o repositório como acima e rode estes passos dentro da pasta dele.
 
 1. Instale as dependências.
 

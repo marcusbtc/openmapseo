@@ -1,7 +1,7 @@
 import { firstSteps, type Gap, type PlanLine, type ProposalFindings, type ProposalOffer } from "@/features/proposals/model";
 import { compareWithCompetitors, reviewGoal, TARGET_DEFAULT, RATING_MAX, type RivalGap } from "@/features/review-goal/goal";
 
-export { PRESENT_KINDS, presentHref, readPresentSource, type PresentKind, type PresentSource } from "./link";
+export { presentHref, readPresentSource, type PresentSource } from "./link";
 
 const ISSUES_MAX = 5;
 const ACTIONS_MAX = 5;
@@ -29,8 +29,6 @@ export type Slide =
   | { kind: "reviews"; rating: number | null; count: number | null; answeredPct: number | null; target: number | null; needed: number | null; rivals: RivalGap[] }
   | { kind: "actions"; actions: Array<{ title: string; detail: string }>; steps: PlanLine[] }
   | { kind: "offer"; offer: ProposalOffer };
-
-export type SlideKind = Slide["kind"];
 
 function hasOffer(offer: ProposalOffer | null): offer is ProposalOffer {
   return Boolean(offer && (offer.planName || offer.price || offer.includes.length || offer.notes));

@@ -45,16 +45,3 @@ export function parseRegistration(body: unknown): Registration | RegistrationFai
   if (metadata.response_types !== undefined && !onlyFrom(metadata.response_types, ["code"])) return metadataFailure("response_types may only be code.");
   return { name: cleanName(metadata.client_name), uri: cleanUri(metadata.client_uri), redirectUris: [...new Set(uris as string[])] };
 }
-
-export function registrationAnswer(client: { clientId: string; name: string; uri: string | null; redirectUris: string[] }, issuedAt: Date) {
-  return {
-    client_id: client.clientId,
-    client_id_issued_at: Math.floor(issuedAt.getTime() / 1000),
-    client_name: client.name,
-    ...(client.uri ? { client_uri: client.uri } : {}),
-    redirect_uris: client.redirectUris,
-    grant_types: GRANT_TYPES,
-    response_types: ["code"],
-    token_endpoint_auth_method: "none",
-  };
-}
