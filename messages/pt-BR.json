@@ -1749,6 +1749,7 @@
       "errBalance": "Créditos insuficientes: esta grade custa {requested} e o saldo é {balance}.",
       "errNoAccess": "A consulta do Maps ainda não está configurada neste servidor",
       "errApi": "O Google Maps não respondeu em todos os pontos. Os créditos voltaram; tente de novo.",
+      "errDropped": "A conexão caiu antes de a grade terminar. Se a grade não aparecer aqui, os créditos voltam sozinhos em até duas horas.",
       "errNotFound": "O Google não encontrou este perfil. Os créditos voltaram.",
       "errOtherProfile": "O Google devolveu outro negócio para este perfil. Os créditos voltaram.",
       "errNoLocation": "O Google não tem a localização deste perfil no mapa. Os créditos voltaram.",

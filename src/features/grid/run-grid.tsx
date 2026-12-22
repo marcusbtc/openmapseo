@@ -31,6 +31,7 @@ export type RunTexts = {
   errBalance: string;
   errNoAccess: string;
   errApi: string;
+  errDropped: string;
   errNotFound: string;
   errOtherProfile: string;
   errNoLocation: string;
@@ -120,7 +121,7 @@ export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spac
       try {
         r = await runGridAction({ palavra: keyword, chave: used, level, ...request });
       } catch {
-        setNotice({ tom: "erro", texto: t.errApi });
+        setNotice({ tom: "erro", texto: t.errDropped });
         plan?.onPending?.(false);
         return;
       }

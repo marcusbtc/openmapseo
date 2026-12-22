@@ -77,7 +77,7 @@ export default async function GridPage({
 
   const { profile, leitura, previous, balance } = state;
   const runTexts = Object.fromEntries(
-    (["keyword", "size", "sizeValue", "spacing", "credits", "cost", "balance", "run", "runPins", "runPin", "running", "done", "repeated", "errBalance", "errNoAccess", "errApi", "errNotFound", "errOtherProfile", "errNoLocation", "errInvalid", "errNoProfile", "errBusy", "errCenterFar", "topUp", "addCredits", "levelTitle"] as const).map((k) => [k, k === "balance" ? t("balance", { balance }) : k === "errCenterFar" ? fill(texts.errCenterFar, { km: CENTER_REACH_KM }) : texts[k]]),
+    (["keyword", "size", "sizeValue", "spacing", "credits", "cost", "balance", "run", "runPins", "runPin", "running", "done", "repeated", "errBalance", "errNoAccess", "errApi", "errDropped", "errNotFound", "errOtherProfile", "errNoLocation", "errInvalid", "errNoProfile", "errBusy", "errCenterFar", "topUp", "addCredits", "levelTitle"] as const).map((k) => [k, k === "balance" ? t("balance", { balance }) : k === "errCenterFar" ? fill(texts.errCenterFar, { km: CENTER_REACH_KM }) : texts[k]]),
   ) as RunTexts;
   const sizes = oddSizes();
   const counts = Array.from({ length: PIN_LIMIT + 1 }, (_, n) => n);

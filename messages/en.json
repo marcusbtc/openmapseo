@@ -1749,6 +1749,7 @@
       "errBalance": "Not enough credits: this grid costs {requested} and the balance is {balance}.",
       "errNoAccess": "The Maps lookup is not set up on this server yet",
       "errApi": "Google Maps did not answer at every pin. The credits were returned. Try again.",
+      "errDropped": "The connection dropped before the grid finished. If the grid does not show up here, the credits come back on their own within two hours.",
       "errNotFound": "Google did not find this profile. The credits were returned.",
       "errOtherProfile": "Google returned another business for this profile. The credits were returned.",
       "errNoLocation": "Google has no map location for this profile. The credits were returned.",
