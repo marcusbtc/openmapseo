@@ -56,17 +56,18 @@ function Result({ motor, result }: { motor: Motor; result: unknown }) {
 export async function EngineScreen({ motor, alvo, doLink = false, withoutResult: withoutResultData }: { motor: Motor; alvo: Target | null; doLink?: boolean; withoutResult?: ReactNode }) {
   const user = await requireUser();
   const [t, ta, locale] = await Promise.all([getTranslations("app.motores"), getTranslations("app.alvo"), getLocale()]);
-  const cost = engineCost(motor, alvo);
   if (!targetMatches(motor, alvo)) {
     const withoutResult = withoutResultData ?? null;
+    const otherCost = alvo ? engineCost(motor, alvo) : 0;
     return (
       <>
-        {alvo ? <ExtensionTarget alvo={alvo} doLink={doLink} custo={cost > 0 ? ta("cost", { n: cost }) : undefined} /> : null}
+        {alvo ? <ExtensionTarget alvo={alvo} doLink={doLink} custo={otherCost > 0 ? ta("cost", { n: otherCost }) : undefined} /> : null}
         <TargetForm motor={motor} alvo={alvo} />
         {withoutResult}
       </>
     );
   }
+  const cost = engineCost(motor, alvo);
   const now = new Date();
   const [entry, balance] = await Promise.all([
     latestForTarget(user.accountId, motor, targetKey(motor, alvo), new Date(now.getTime() - CACHE_TTL_DAYS * DAY)),
