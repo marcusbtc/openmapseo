@@ -25,9 +25,10 @@ describe("pack price text", () => {
   });
 
   it("the checkout charges the same total with the same fee setting", () => {
-    const checkout = read("./stripe/pack-checkout.ts");
+    const checkout = read("./stripe/offer-checkout.ts");
     assert.match(checkout, /const percent = feePercent\(\);/);
-    assert.match(checkout, /totalCents: checkoutTotalCents\(input\.pack\.usdCents, percent\)/);
+    assert.match(checkout, /const fee = feeCents\(priceCents, percent\);/);
+    assert.match(checkout, /totalCents: checkoutTotalCents\(priceCents, percent\)/);
     assert.match(read("./fee-text.ts"), /percent: number = feePercent\(\)/);
   });
 

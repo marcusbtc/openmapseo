@@ -20,7 +20,7 @@
 .cx-reviews-number--large { font-size: 64px; letter-spacing: -0.03em; line-height: 1; }
 .cx-reviews-focus-row .cx-reviews-tiles { align-content: stretch; }
 
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   .cx-reviews-grid { grid-template-columns: minmax(0, 1fr); }
   .cx-reviews-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cx-reviews-focus-row { grid-template-columns: 1fr; }

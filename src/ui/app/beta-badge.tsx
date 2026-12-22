@@ -1,9 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 export function BetaBadge() {
-  return (
-    <span className="cx-beta-badge">
-      Beta
-    </span>
-  );
+  const t = useTranslations("app.nav");
+  return <span className="cx-beta-badge">{t("betaBadge")}</span>;
 }

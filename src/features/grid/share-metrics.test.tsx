@@ -9,7 +9,7 @@ import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
 import { shiftCenter } from "./grid-center";
-import { readingView } from "./grid-screen";
+import { readingView } from "./grid-view";
 import { gridPoints, gridSize, type GridLevel } from "./model";
 import { SHARE_TEXT_KEYS, shareView, type ShareTexts } from "./share-model";
 import { GridSharePage } from "./share-page";

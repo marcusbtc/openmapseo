@@ -47,7 +47,7 @@ function withoutPlaceholders(value: string): string {
 type Screen = { h1: string; sources: string[]; mustContain: string[] };
 
 const SCREENS: Record<string, Screen> = {
-  "/app": { h1: "app.home.newTitle", sources: ["src/app/app/page.tsx"], mustContain: ['t("newTitle")'] },
+  "/app": { h1: "app.home.newTitle", sources: ["src/app/app/page.tsx", "src/features/home/get-started.tsx"], mustContain: ['t("newTitle")'] },
   "/app/locations": { h1: "app.locais.title", sources: ["src/app/app/locations/page.tsx"], mustContain: ['"app.locais"', 't("title")'] },
   "/app/profile": { h1: "app.profile.title", sources: ["src/app/app/profile/page.tsx"], mustContain: ['"app.profile"', 't("title")'] },
   "/app/profile-protection": { h1: "app.protection.title", sources: ["src/app/app/profile-protection/page.tsx", "src/features/profile-protection/screen.tsx"], mustContain: ['"app.protection"', 't("title")'] },
@@ -280,7 +280,7 @@ describe("copy: one name per tool", () => {
     const wrong = LOCALES.flatMap((locale) => {
       const cell = text(locale, "app.grid.runPin").split(" ").at(-1) ?? "";
       return GRID_PRICE_TEXTS.filter((key) => {
-        const words = withoutPlaceholders(text(locale, key)).match(GRID_CELL_WORDS) ?? [];
+        const words = text(locale, key).replace(/\{\w+[,}]/g, "").match(GRID_CELL_WORDS) ?? [];
         return words.length === 0 || words.some((word) => !word.startsWith(cell));
       }).map((key) => `${locale} ${key} is "${text(locale, key)}" but the grid screen calls a cell "${cell}"`);
     });
@@ -337,7 +337,7 @@ describe("copy: rules from the unslop pass", () => {
 });
 
 const SAME_IN_EVERY_LANGUAGE = new Set([
-  "Ana R.", "Apontador", "Argentina", "Backlinks", "Blog", "CID", "Café Central", "Café do Largo", "Caio M.", "ChIJ-example-largo", "ChatGPT", "Chile",
+  "Agenda", "Ana R.", "Apontador", "Argentina", "Backlinks", "Beta", "Blog", "CID", "Café Central", "Café do Largo", "Caio M.", "ChIJ-example-largo", "ChatGPT", "Chile",
   "Chrome Web Store", "Claude", "Claude Code", "Client secret", "Colombia", "Demo", "Discord", "Docs", "English", "Español", "Facebook", "Feature ID",
   "Forno da Vila", "Foursquare", "Gemini", "GitHub", "Google", "Google Maps", "Info", "Júlia P.", "Legal", "Logo", "Maps", "No", "Ok", "Open Map SEO",
   "PDF", "Padaria do Largo", "Paraguay", "Perplexity", "Pin", "Place ID", "Popup", "Portugal", "Português", "Postgres.", "Posts", "Premium, top 20",

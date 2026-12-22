@@ -1,11 +1,16 @@
-.oml-page .dom-card-form { gap: var(--space-4); }
+.oml-page .dom-card-form { gap: var(--space-4); padding: var(--space-4-5); }
 .oml-page .dom-form { display: flex; flex-direction: column; gap: var(--space-4); }
 .oml-page .dom-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 220px); gap: var(--space-3) var(--space-4); align-items: start; }
 .oml-page .dom-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.oml-page .dom-notice { margin: 0; font-size: var(--text-base); }
+.oml-page .dom-facts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 
 .oml-page .dom-table th[scope="row"] { max-width: 46ch; }
 .oml-page .dom-num { text-align: right; white-space: nowrap; }
+.oml-page .dom-traffic-cell { min-width: 132px; }
+.oml-page .dom-traffic-bar-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-2-5); width: 100%; }
+.oml-page .dom-traffic-track { flex: 1 1 64px; max-width: 96px; height: 6px; border-radius: var(--radius-pill); background: var(--oml-washed); overflow: hidden; }
+.oml-page .dom-traffic-fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--color-navy); transform-origin: left center; animation: oml-bar-grow 420ms var(--oml-ease-out) both; }
+.oml-page .dom-traffic-val { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
 .oml-page .dom-link { color: var(--oml-link); overflow-wrap: anywhere; }
 .oml-page .dom-link:hover { color: var(--oml-link-h); }
 .oml-page .dom-target { display: block; margin-top: var(--space-0-5); font-weight: 400; }
@@ -14,6 +19,10 @@
 
 .oml-page .dom-recent { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
 .oml-page .dom-recent .dom-link[aria-current="page"] { font-weight: 500; text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .oml-page .dom-traffic-fill { animation: none; }
+}
 
 @media (max-width: 640px) {
   .oml-page .dom-link { display: inline-flex; align-items: center; min-height: 44px; }

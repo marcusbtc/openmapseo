@@ -141,7 +141,7 @@ export default async function Settings() {
           <span className="oml-h3">{t("addPerson")}</span>
           <span className="oml-s">{t("addHint")}</span>
           <SettingsForm action={addPersonAction} button={t("add")} resetOnSuccess>
-            <div className="oml-g2 st-form-grid">
+            <div className="st-form-grid">
               <SettingsField label={t("name")} name="name" />
               <SettingsField label={t("accessEmail")} name="email" type="email" />
             </div>

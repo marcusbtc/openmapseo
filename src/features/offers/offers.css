@@ -1,7 +1,6 @@
 .cx-offers-n { font-variant-numeric: tabular-nums; }
 .cx-offers-search { max-width: 260px; min-height: 40px; }
 
-.cx-offers-th-light { font-weight: 400 !important; }
 .cx-offers-name { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 240px; }
 .cx-offers-name-title { font-weight: 500; }
 .cx-offers-desc { font-size: var(--text-xs); max-width: 360px; }
@@ -19,3 +18,7 @@
 .cx-offers-more > summary { cursor: pointer; font-size: var(--text-base); color: var(--oml-t2); }
 .cx-offers-more > .cx-offers-price { margin-top: var(--space-3); }
 .cx-offers-form-footer { border-top: 1px solid var(--oml-line); padding-top: var(--space-4); }
+
+@media (max-width: 640px) {
+  .cx-offers-search { max-width: none; width: 100%; }
+}

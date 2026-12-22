@@ -28,7 +28,7 @@ type Serie = Awaited<ReturnType<Client["daily"]>>;
 const LOCATION = "accounts/1/locations/2";
 const TODAY = new Date("2026-12-18T12:00:00Z");
 
-function fakeClient(options: { firstDay?: string; terms?: (month: string) => Array<{ termo: string; valor: number | null; below: number | null }> } = {}) {
+function fakeClient(options: { firstDay?: string; lastDay?: string; terms?: (month: string) => Array<{ termo: string; valor: number | null; below: number | null }> } = {}) {
   const calls: Array<{ kind: "daily" | "terms"; from: string; to: string }> = [];
   const client: Client = {
     async daily(from, to) {
@@ -37,8 +37,9 @@ function fakeClient(options: { firstDay?: string; terms?: (month: string) => Arr
       const first = options.firstDay && options.firstDay > from ? options.firstDay : from;
       for (let d = new Date(`${first}T00:00:00Z`); d.toISOString().slice(0, 10) <= to; d = new Date(d.getTime() + 86_400_000)) {
         const day = d.toISOString().slice(0, 10);
-        s.BUSINESS_IMPRESSIONS_MOBILE_MAPS.set(day, 10);
-        s.CALL_CLICKS.set(day, 1);
+        const reported = !options.lastDay || day <= options.lastDay;
+        s.BUSINESS_IMPRESSIONS_MOBILE_MAPS.set(day, reported ? 10 : 0);
+        s.CALL_CLICKS.set(day, reported ? 1 : 0);
       }
       return s;
     },
@@ -84,6 +85,18 @@ describe("insights history sync", () => {
     assert.deepEqual(second.calls.filter((c) => c.kind === "terms").map((c) => c.from), ["2026-08-01", "2026-07-01"]);
   });
 
+  it("waits a week after a month ends, and reads again a month that was read too early", async () => {
+    const accountId = await account();
+    await db.insightsMonth.create({ data: { accountId, location: LOCATION, month: "2026-11", terms: 0, fetchedAt: new Date("2026-12-01T06:00:00Z") } });
+    const early = fakeClient();
+    await syncLocation(accountId, LOCATION, early.client, new Date("2026-12-04T12:00:00Z"), { maxMonths: 1 });
+    assert.deepEqual(early.calls.filter((c) => c.kind === "terms").map((c) => c.from), ["2026-10-01"]);
+    const settled = fakeClient();
+    await syncLocation(accountId, LOCATION, settled.client, new Date("2026-12-08T12:00:00Z"), { maxMonths: 1 });
+    assert.deepEqual(settled.calls.filter((c) => c.kind === "terms").map((c) => c.from), ["2026-11-01"]);
+    assert.equal(await db.searchTermMonth.count({ where: { accountId, month: "2026-11" } }), 1);
+  });
+
   it("keeps each account's history apart", async () => {
     const one = await account();
     const two = await account();
@@ -109,6 +122,15 @@ describe("insights with stored history", () => {
     assert.equal(result.trends.ready, true);
     assert.deepEqual(result.trends.rising.map((r) => [r.term, r.change]), [["croissant", 150]]);
     assert.deepEqual(result.trends.falling.map((r) => [r.term, r.change]), [["bread", -105]]);
+  });
+
+  it("compares two full periods when Google has not reported the last days yet", async () => {
+    const accountId = await account();
+    const { client } = fakeClient({ lastDay: "2026-12-14" });
+    const result = await readInsightsWithHistory(accountId, LOCATION, client, 30, TODAY);
+    assert.deepEqual([result.inicio, result.fim], ["2026-11-15", "2026-12-14"]);
+    assert.equal(result.atual.mapsCelular, 300);
+    assert.equal(result.anterior.mapsCelular, 300);
   });
 
   it("still answers from what it has when the search term months cannot be read", async () => {

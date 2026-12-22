@@ -206,9 +206,9 @@
   font-size: var(--text-base);
   font-weight: 500;
   text-decoration: none;
-  transition: border-color var(--duration-short) var(--curve), transform var(--duration-short) var(--curve);
+  transition: border-color var(--duration-short) var(--curve), background-color var(--duration-short) var(--curve), transform var(--duration-short) var(--curve);
 }
-.ac-page .ac-google-button:hover { border-color: var(--navy-500); color: var(--color-ink); }
+.ac-page .ac-google-button:hover { border-color: var(--navy-500); background: var(--color-surface); color: var(--color-ink); }
 .ac-google-button:active { transform: scale(0.98); }
 .ac-google-button:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
 .ac-google-mark { width: 18px; height: 18px; flex: none; }

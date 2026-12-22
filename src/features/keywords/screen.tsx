@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import type { SearchTerm } from "@/features/keywords/types";
 
 import { KeywordList } from "./list";
-import { SearchButton } from "./submit";
 import { type KeywordTexts } from "./copy";
+import { SearchButton } from "./submit";
 
 const ORIGIN_ATTR: Record<"cidade" | "pais", string> = { cidade: "city", pais: "country" };
 const PROFILE = "/app/profile";

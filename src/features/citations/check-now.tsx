@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { verifyCitationsAction } from "@/features/citations/actions";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
@@ -78,11 +79,15 @@ export function VerifyNow({ t }: { t: VerifyTexts }) {
           {pending ? t.checking : t.botao}
         </button>
         <p className="oml-s">
-          {[t.custo, t.saldo, t.ultima].filter(Boolean).join(" · ")}
+          <WhenBilling>
+            {t.custo} · {t.saldo}
+            {t.ultima ? " · " : null}
+          </WhenBilling>
+          {t.ultima}
         </p>
       </div>
       {notice ? (
-        <p className={notice.tom === "ok" ? "cit-notice oml-ok" : "cit-notice oml-bad"} role="status">
+        <p className="oml-notice" data-tone={notice.tom === "ok" ? "ok" : "bad"} role="status">
           {notice.texto}{" "}
           {notice.saldo ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
         </p>

@@ -109,11 +109,11 @@ export async function EngineScreen({ motor, alvo, doLink = false, withoutResult:
                 texts={{
                   run: t("run", { n: cost }),
                   confirmTitle: t("confirmTitle", { n: cost }),
-                  confirmText: t.raw("confirmText") as string,
+                  confirmText: t.raw(cost > 0 ? "confirmText" : "confirmTextFree") as string,
                   confirm: t("confirm", { n: cost }),
                   cancel: t("cancel"),
                   running: t("running"),
-                  failed: t.raw("failed") as string,
+                  failed: t.raw(cost > 0 ? "failed" : "failedFree") as string,
                   noCredits: t.raw("noCredits") as string,
                   notConfigured: t("notConfigured"),
                   badTarget: t("badTarget"),

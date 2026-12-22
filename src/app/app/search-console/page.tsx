@@ -78,7 +78,11 @@ function Weeks({ dados, t, idioma }: { dados: ScData; t: T; idioma: string }) {
   const max = Math.max(1, ...dados.weeks.map((s) => s.cliques));
   const day = new Intl.DateTimeFormat(idioma, { day: "numeric", month: "short", timeZone: "UTC" });
   return (
-    <ol className="cx-console-bars" aria-label={t("chartLabel")}>
+    <ol
+      className="cx-console-bars"
+      aria-label={t("chartLabel")}
+      style={{ gridTemplateColumns: `repeat(${Math.max(1, dados.weeks.length)}, minmax(0, 1fr))` }}
+    >
       {dados.weeks.map((s) => {
         const date = day.format(new Date(`${s.inicio}T00:00:00Z`));
         return (
@@ -116,19 +120,19 @@ function Connected({ dados, t, idioma, exemplo = false }: { dados: ScData; t: T;
       </div>
 
       <section className="oml-card" aria-labelledby="sc-semanas">
-        <CardTop id="sc-semanas" titulo={t("chartTitle")}>
+        <CardTop id="sc-semanas" titulo={t("chartTitle")} nivel={2}>
           <span className="oml-s">{t("chartRange")}</span>
         </CardTop>
         <Weeks dados={dados} t={t} idioma={idioma} />
       </section>
 
       <div className="oml-g2">
-        <section className="oml-card" aria-labelledby="sc-buscas">
-          <CardTop id="sc-buscas" titulo={t("queriesTitle")}>
+        <section className="oml-card cx-report-card-table" aria-labelledby="sc-buscas">
+          <CardTop id="sc-buscas" titulo={t("queriesTitle")} nivel={2}>
             <ButtonLink href="/app/keywords">{t("queriesLink")}</ButtonLink>
           </CardTop>
           {dados.buscas.length ? (
-            <div className="oml-t-scroll">
+            <div className="oml-t-scroll" role="region" aria-label={t("queriesTitle")} tabIndex={0}>
               <table className="oml-t">
                 <thead>
                   <tr>
@@ -161,12 +165,12 @@ function Connected({ dados, t, idioma, exemplo = false }: { dados: ScData; t: T;
             <p className="oml-empty oml-inline">{t("queriesEmpty")}</p>
           )}
         </section>
-        <section className="oml-card" aria-labelledby="sc-paginas">
-          <CardTop id="sc-paginas" titulo={t("pagesTitle")}>
+        <section className="oml-card cx-report-card-table" aria-labelledby="sc-paginas">
+          <CardTop id="sc-paginas" titulo={t("pagesTitle")} nivel={2}>
             <ButtonLink href="/app/site-audit">{t("pagesLink")}</ButtonLink>
           </CardTop>
           {dados.paginas.length ? (
-            <div className="oml-t-scroll">
+            <div className="oml-t-scroll" role="region" aria-label={t("pagesTitle")} tabIndex={0}>
               <table className="oml-t">
                 <thead>
                   <tr>

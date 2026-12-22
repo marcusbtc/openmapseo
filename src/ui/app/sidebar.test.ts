@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { createTranslator, NextIntlClientProvider, type Messages } from "next-intl";
-import { createElement, type ComponentProps } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator, type Messages } from "next-intl";
 
 
 const root = new URL("../../../", import.meta.url);

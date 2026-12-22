@@ -1,6 +1,6 @@
 import { LEVEL_DEPTH, top3Percent, type GridLevel, type RankBand } from "./model";
 import type { Place } from "./lattice";
-import type { PointView, VistaGrade } from "./grid-screen";
+import type { PointView, VistaGrade } from "./grid-view";
 
 export type AheadRow = { key: string; name: string; category: string | null; nearbyAverage: number; inTop3: number; top3Percent: number };
 
