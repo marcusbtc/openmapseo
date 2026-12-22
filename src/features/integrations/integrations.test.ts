@@ -28,6 +28,8 @@ const skillRoute = await import("../../app/integrations/agent-skill.zip/route");
 const installRoute = await import("../../app/openmapseo.md/route");
 const { agentSetup, installFileAddress, mcpAddress } = await import("@/features/site/agents");
 const { siteServes } = await import("@/features/site/site-server");
+const { regularPrice } = await import("@/features/gbp/prices");
+const { discounted } = await import("@/features/billing/discount");
 
 const ORIGIN = "https://openmapseo.example";
 const SECRET = "whsec_test_secret_value";
@@ -324,6 +326,13 @@ describe("install file", () => {
     for (const [id, name] of [["claude-code", "Claude Code"], ["gemini-cli", "Gemini CLI"], ["cursor", "Cursor"], ["codex", "Codex"]] as const) {
       for (const line of agentSetup(id, url).code.split("\n")) assert.ok(steps(name).includes(line), `${name}: ${line}`);
     }
+  });
+
+  it("quotes the example grid at the price that is charged", () => {
+    const [, pins, full, reduced, percent] = text.match(/(\d+) pins are (\d+) credits, or (\d+) with (\d+)% off/)!.map(Number);
+    const regular = regularPrice("gradePonto", pins);
+    assert.equal(full, regular);
+    assert.equal(reduced, discounted(regular, { percent: percent!, until: "2027-01-01" }));
   });
 
   it("names only tools, fields and error codes that exist, and holds no key", () => {
