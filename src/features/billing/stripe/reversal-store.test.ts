@@ -72,13 +72,21 @@ async function balance(accountId: string): Promise<number> {
   return (await db.creditBalance.findUnique({ where: { accountId } }))?.balance ?? 0;
 }
 
-async function buy(name: string): Promise<Purchase> {
+async function openCheckout(name: string): Promise<Purchase> {
   const account = await db.account.create({ data: { name } });
   const purchase = { accountId: account.id, sessionId: `cs_test_${name}`, paymentIntent: `pi_${name}`, chargeId: `ch_${name}` };
   sessionsByPayment.set(purchase.paymentIntent, purchase.sessionId);
   charges.set(purchase.chargeId, { amount: CHARGE_CENTS, amountRefunded: 0, paymentIntentId: purchase.paymentIntent });
-  const paid = await deliver(stripeEvent(`evt_paid_${name}`, "checkout.session.completed", paygSessionObject({ id: purchase.sessionId, accountId: account.id, paymentIntent: purchase.paymentIntent })));
-  assert.deepEqual(paid.corpo, { creditado: true, saldo: 625 });
+  return purchase;
+}
+
+async function pay(name: string, purchase: Purchase) {
+  return deliver(stripeEvent(`evt_paid_${name}`, "checkout.session.completed", paygSessionObject({ id: purchase.sessionId, accountId: purchase.accountId, paymentIntent: purchase.paymentIntent })));
+}
+
+async function buy(name: string): Promise<Purchase> {
+  const purchase = await openCheckout(name);
+  assert.deepEqual((await pay(name, purchase)).corpo, { creditado: true, saldo: 625 });
   return purchase;
 }
 
@@ -191,5 +199,57 @@ describe("Stripe disputes take back the credits and hold paid runs", () => {
     await deliver(stripeEvent("evt_both_dispute", "charge.dispute.created", disputeObject({ id: "dp_both", charge: purchase.chargeId, paymentIntent: purchase.paymentIntent, amount: 540, status: "needs_response" })));
     assert.deepEqual((await reversals(purchase.accountId)).map((row) => row.credits), [-312, -313]);
     assert.equal(await balance(purchase.accountId), 0);
+  });
+});
+
+describe("Stripe events that arrive out of order or more than once", () => {
+  const PENDING = { status: 503, corpo: { creditado: false, motivo: "purchase_pending" } };
+
+  it("a refund before the purchase asks Stripe to retry, and the retry takes the credits back", async () => {
+    const purchase = await openCheckout("early_refund");
+    const early = refunded(purchase, "evt_early_refund", CHARGE_CENTS);
+    assert.deepEqual(await deliver(early), PENDING);
+    assert.equal(await db.paymentReversal.count({ where: { chargeId: purchase.chargeId } }), 0);
+    await pay("early_refund", purchase);
+    assert.deepEqual(await deliver(early), { status: 200, corpo: { creditado: false, saldo: 0, motivo: "reversed" } });
+    assert.equal(await balance(purchase.accountId), 0);
+  });
+
+  it("a dispute before the purchase asks Stripe to retry, and the retry holds the account", async () => {
+    const purchase = await openCheckout("early_dispute");
+    const early = dispute(purchase, "evt_early_dispute", "charge.dispute.created", "needs_response");
+    assert.deepEqual(await deliver(early), PENDING);
+    await pay("early_dispute", purchase);
+    assert.equal((await deliver(early)).status, 200);
+    assert.equal(await balance(purchase.accountId), 0);
+    assert.equal(await paymentsHeld(db, purchase.accountId), true);
+  });
+
+  it("a won dispute before its opening waits for it, so the credits end where they started", async () => {
+    const purchase = await buy("early_won");
+    const won = dispute(purchase, "evt_early_won", "charge.dispute.closed", "won");
+    assert.deepEqual(await deliver(won), PENDING);
+    await deliver(dispute(purchase, "evt_late_open", "charge.dispute.created", "needs_response"));
+    assert.equal(await balance(purchase.accountId), 0);
+    assert.equal((await deliver(won)).status, 200);
+    assert.equal(await balance(purchase.accountId), 625);
+    assert.equal(await paymentsHeld(db, purchase.accountId), false);
+  });
+
+  it("a won dispute told by two events gives the credits back once", async () => {
+    const purchase = await buy("won_twice");
+    await deliver(dispute(purchase, "evt_wt_open", "charge.dispute.created", "needs_response"));
+    await deliver(dispute(purchase, "evt_wt_won_1", "charge.dispute.closed", "won"));
+    await deliver(dispute(purchase, "evt_wt_won_2", "charge.dispute.closed", "won"));
+    assert.equal(await balance(purchase.accountId), 625);
+  });
+
+  it("a repeated opening after the dispute was won takes nothing and does not bring the hold back", async () => {
+    const purchase = await buy("reopened");
+    await deliver(dispute(purchase, "evt_ro_open_1", "charge.dispute.created", "needs_response"));
+    await deliver(dispute(purchase, "evt_ro_won", "charge.dispute.closed", "won"));
+    await deliver(dispute(purchase, "evt_ro_open_2", "charge.dispute.created", "needs_response"));
+    assert.equal(await balance(purchase.accountId), 625);
+    assert.equal(await paymentsHeld(db, purchase.accountId), false);
   });
 });

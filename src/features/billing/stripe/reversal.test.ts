@@ -65,6 +65,20 @@ describe("reading refund and dispute events", () => {
     assert.equal(run.calls.length, 0);
   });
 
+  it("waits when the payment has a checkout that is not credited yet", async () => {
+    const run = stubDeps();
+    run.deps.store.findPurchase = async () => null;
+    const quiet = console.warn;
+    console.warn = () => {};
+    try {
+      assert.deepEqual(await handleReversal(run.deps, "charge.refunded", "evt_p", chargeObject({ id: "ch_1", paymentIntent: "pi_1", amount: 1080, refunded: 1080 })), { tipo: "pending" });
+      assert.deepEqual(await handleReversal(run.deps, "charge.dispute.created", "evt_q", disputeObject({ id: "dp_9", charge: "ch_1", paymentIntent: "pi_1", amount: 1080, status: "needs_response" })), { tipo: "pending" });
+    } finally {
+      console.warn = quiet;
+    }
+    assert.equal(run.calls.length, 0);
+  });
+
   it("reads the disputed charge to size the share and records the dispute status", async () => {
     const run = stubDeps({ charge: async (id) => ({ id, amount: 1080, amountRefunded: 540, paymentIntentId: "pi_1" }) });
     await handleReversal(run.deps, "charge.dispute.created", "evt_d", disputeObject({ id: "dp_1", charge: "ch_1", paymentIntent: "pi_1", amount: 540, status: "needs_response" }));
@@ -81,7 +95,7 @@ describe("reading refund and dispute events", () => {
     await handleReversal(known.deps, "charge.dispute.closed", "evt_l", disputeObject({ id: "dp_1", charge: "ch_1", paymentIntent: "pi_1", amount: 1080, status: "lost" }));
     assert.deepEqual(known.calls.map((call) => [call.kind, call.disputeStatus]), [["dispute_won", "won"], ["dispute_lost", "lost"]]);
     const unseen = stubDeps();
-    assert.deepEqual(await handleReversal(unseen.deps, "charge.dispute.closed", "evt_u", disputeObject({ id: "dp_2", charge: "ch_1", paymentIntent: "pi_1", amount: 1080, status: "won" })), { tipo: "ignorado" });
+    assert.deepEqual(await handleReversal(unseen.deps, "charge.dispute.closed", "evt_u", disputeObject({ id: "dp_2", charge: "ch_1", paymentIntent: "pi_1", amount: 1080, status: "won" })), { tipo: "pending" });
     await handleReversal(unseen.deps, "charge.dispute.closed", "evt_v", disputeObject({ id: "dp_3", charge: "ch_1", paymentIntent: "pi_1", amount: 1080, status: "lost" }));
     assert.deepEqual(unseen.calls.map((call) => [call.kind, call.disputeStatus, call.share]), [["dispute", "lost", 625]]);
   });

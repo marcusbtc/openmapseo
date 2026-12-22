@@ -139,6 +139,12 @@ describe("webhook credit", () => {
     assert.deepEqual(result, { tipo: "creditado", saldo: 350, creditos: 350 });
   });
 
+  it("fails when Stripe cannot give the price, so the purchase is delivered again", async () => {
+    const store = memoryStore();
+    await assert.rejects(creditCheckout(store, event({ withoutItems: true }), async () => Promise.reject(new Error("Stripe is down"))), /Stripe is down/);
+    assert.equal(store.saldo("conta-1"), 0);
+  });
+
   it("checks the secret and rejects a wrong signature without crediting", async () => {
     const stripe = new Stripe("sk_test_local");
     const raw = event({});

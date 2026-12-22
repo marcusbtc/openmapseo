@@ -42,7 +42,7 @@ export type ReversalDeps = {
   purchaseIds: (paymentIntentId: string) => Promise<string[]>;
 };
 
-export type ReversalResult = { tipo: "ignorado" } | { tipo: "reversed"; saldo: number; creditos: number; repeated: boolean };
+export type ReversalResult = { tipo: "ignorado" } | { tipo: "pending" } | { tipo: "reversed"; saldo: number; creditos: number; repeated: boolean };
 
 export type ReversalPlan = { claimed: number; credits: number };
 
@@ -93,15 +93,28 @@ function chargeFromEvent(charge: Record<string, unknown>): ChargeFacts {
   return { id: text(charge.id), amount: cents(charge.amount), amountRefunded: cents(charge.amount_refunded), paymentIntentId: idOf(charge.payment_intent) || null };
 }
 
-async function purchaseOf(deps: ReversalDeps, charge: ChargeFacts): Promise<Purchase | null> {
-  if (!charge.paymentIntentId) return null;
+type PurchaseLookup = { found: "credited"; purchase: Purchase } | { found: "pending" } | { found: "none" };
+
+async function purchaseOf(deps: ReversalDeps, charge: ChargeFacts): Promise<PurchaseLookup> {
+  if (!charge.paymentIntentId) return { found: "none" };
   const ids = await deps.purchaseIds(charge.paymentIntentId);
-  return ids.length === 0 ? null : deps.store.findPurchase(ids);
+  if (ids.length === 0) return { found: "none" };
+  const purchase = await deps.store.findPurchase(ids);
+  return purchase ? { found: "credited", purchase } : { found: "pending" };
+}
+
+async function purchaseOfDispute(deps: ReversalDeps, dispute: Record<string, unknown>, charge: ChargeFacts): Promise<PurchaseLookup> {
+  return purchaseOf(deps, { ...charge, paymentIntentId: charge.paymentIntentId ?? (idOf(dispute.payment_intent) || null) });
 }
 
 function unknownPurchase(name: string, chargeId: string): ReversalResult {
   console.warn(`[billing] ${name} for a charge with no credited purchase`, chargeId);
   return { tipo: "ignorado" };
+}
+
+function waitForPurchase(name: string, chargeId: string): ReversalResult {
+  console.warn(`[billing] ${name} arrived before the event it depends on, Stripe will retry`, chargeId);
+  return { tipo: "pending" };
 }
 
 async function apply(deps: ReversalDeps, input: ReversalInput): Promise<ReversalResult> {
@@ -112,8 +125,10 @@ async function apply(deps: ReversalDeps, input: ReversalInput): Promise<Reversal
 async function refund(deps: ReversalDeps, eventId: string, target: Record<string, unknown>): Promise<ReversalResult> {
   const charge = chargeFromEvent(target);
   if (!charge.id) return { tipo: "ignorado" };
-  const purchase = await purchaseOf(deps, charge);
-  if (!purchase) return unknownPurchase("charge.refunded", charge.id);
+  const lookup = await purchaseOf(deps, charge);
+  if (lookup.found === "none") return unknownPurchase("charge.refunded", charge.id);
+  if (lookup.found === "pending") return waitForPurchase("charge.refunded", charge.id);
+  const { purchase } = lookup;
   const share = reversalShare(purchase.credits, charge.amountRefunded, charge.amount);
   return apply(deps, { eventId, kind: "refund", purchase, chargeId: charge.id, disputeId: null, disputeStatus: null, share });
 }
@@ -123,10 +138,20 @@ async function openDispute(deps: ReversalDeps, eventId: string, name: string, di
   if (!chargeId) return { tipo: "ignorado" };
   const charge = await deps.charge(chargeId);
   if (!charge) return unknownPurchase(name, chargeId);
-  const purchase = await purchaseOf(deps, { ...charge, paymentIntentId: charge.paymentIntentId ?? (idOf(dispute.payment_intent) || null) });
-  if (!purchase) return unknownPurchase(name, chargeId);
+  const lookup = await purchaseOfDispute(deps, dispute, charge);
+  if (lookup.found === "none") return unknownPurchase(name, chargeId);
+  if (lookup.found === "pending") return waitForPurchase(name, chargeId);
+  const { purchase } = lookup;
   const share = reversalShare(purchase.credits, Math.min(charge.amount, charge.amountRefunded + cents(dispute.amount)), charge.amount);
   return apply(deps, { eventId, kind: "dispute", purchase, chargeId, disputeId: text(dispute.id), disputeStatus: status, share });
+}
+
+async function releaseBeforeOpening(deps: ReversalDeps, dispute: Record<string, unknown>): Promise<ReversalResult> {
+  const chargeId = idOf(dispute.charge);
+  const charge = chargeId ? await deps.charge(chargeId) : null;
+  if (!charge) return { tipo: "ignorado" };
+  const lookup = await purchaseOfDispute(deps, dispute, charge);
+  return lookup.found === "none" ? { tipo: "ignorado" } : waitForPurchase("charge.dispute.closed", chargeId);
 }
 
 async function closeDispute(deps: ReversalDeps, eventId: string, dispute: Record<string, unknown>): Promise<ReversalResult> {
@@ -134,7 +159,7 @@ async function closeDispute(deps: ReversalDeps, eventId: string, dispute: Record
   const status = text(dispute.status);
   const released = disputeReleased(status);
   const opened = await deps.store.findDispute(disputeId);
-  if (!opened) return released ? { tipo: "ignorado" } : openDispute(deps, eventId, "charge.dispute.closed", dispute, status);
+  if (!opened) return released ? releaseBeforeOpening(deps, dispute) : openDispute(deps, eventId, "charge.dispute.closed", dispute, status);
   const purchase = await deps.store.findPurchase([opened.purchaseId]);
   if (!purchase) return unknownPurchase("charge.dispute.closed", opened.chargeId);
   return apply(deps, { eventId, kind: released ? "dispute_won" : "dispute_lost", purchase, chargeId: opened.chargeId, disputeId, disputeStatus: status, share: 0 });

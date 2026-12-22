@@ -20,14 +20,20 @@ async function balanceOf(db: Reader, accountId: string): Promise<number> {
 
 async function disputeTaken(tx: Prisma.TransactionClient, disputeId: string | null) {
   if (!disputeId) return null;
-  const opened = await tx.paymentReversal.findFirst({ where: { disputeId, kind: "dispute" }, select: { claimed: true, credits: true } });
-  return opened ?? null;
+  const taken = await tx.paymentReversal.aggregate({ where: { disputeId }, _sum: { claimed: true, credits: true } });
+  return { claimed: taken._sum.claimed ?? 0, credits: taken._sum.credits ?? 0 };
+}
+
+async function alreadyWon(tx: Prisma.TransactionClient, disputeId: string | null): Promise<boolean> {
+  if (!disputeId) return false;
+  return (await tx.paymentDispute.findUnique({ where: { id: disputeId }, select: { status: true } }))?.status === "won";
 }
 
 async function reverseIn(tx: Prisma.TransactionClient, input: ReversalInput): Promise<ReversalOutcome> {
   const accountId = input.purchase.accountId;
   if (await tx.paymentReversal.findUnique({ where: { eventId: input.eventId } })) return { applied: false, balance: await balanceOf(tx, accountId), credits: 0 };
   const balanceRow = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
+  if (input.kind === "dispute" && (await alreadyWon(tx, input.disputeId))) return { applied: false, balance: balanceRow.balance, credits: 0 };
   const claims = await tx.paymentReversal.aggregate({ where: { purchaseId: input.purchase.purchaseId }, _sum: { claimed: true } });
   const plan = planReversal({
     kind: input.kind,
