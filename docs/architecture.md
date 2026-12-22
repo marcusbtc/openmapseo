@@ -88,7 +88,7 @@ AI post images call Google's Gemini image model through `generateImage` in `src/
 
 ## Payments
 
-Stripe is used only when billing is on. `STRIPE_MODE` picks the mode in `src/features/billing/stripe/key.ts`: empty or anything other than `live` accepts only `sk_test_` and `rk_test_` keys, and `live` accepts only `sk_live_` and `rk_live_` keys. A key from the other mode is refused. The settings are in [`hosted.md`](hosted.md).
+Stripe is used only when billing is on. `STRIPE_MODE` picks the mode in `src/features/billing/stripe/key.ts`: empty or anything other than `live` accepts only `sk_test_` and `rk_test_` keys, and `live` accepts only `sk_live_` and `rk_live_` keys. A key from the other mode is refused.
 
 The four packs in `APPROVED_PACKS` are US$ 7 for 350 credits, US$ 20 for 1,250, US$ 50 for 4,000 and US$ 100 for 10,000. Checkout refuses any other pack. The webhook is `POST /api/stripe/webhook`; it credits only events from the configured mode, and a repeated event adds nothing.
 
