@@ -8,6 +8,8 @@ import { SCREENS } from "@/demo/components/screens";
 
 import { SETUP_STEPS } from "@/features/onboarding/steps";
 
+import { siteServes } from "./site-server";
+
 function repoRoot(): string {
   let dir = dirname(fileURLToPath(import.meta.url));
   while (!existsSync(join(dir, "package.json"))) {
@@ -83,6 +85,7 @@ function house(route: Route, chunks: string[]): boolean {
 }
 
 function exists(path: string): boolean {
+  if (siteServes(path)) return true;
   const chunks = path.split("/").filter(Boolean);
   const findings = ROUTES.filter((route) => house(route, chunks));
   if (findings.length === 0) return false;

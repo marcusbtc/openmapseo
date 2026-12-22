@@ -7,13 +7,12 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import pt from "../../../messages/pt-BR.json";
 
-import { Prose } from "@/demo/components/prose";
-
 import { createTranslator, type Messages } from "next-intl";
 
 import { CHOSEN_PACK_COOKIE, CHOSEN_PACK_SECONDS } from "@/features/paywall/chosen-pack";
 
 import { emailLink, privacyContact, PROJECT_REPO_URL, publicRepoUrl, REFUND_DAYS, sourceCodeUrl } from "./legal";
+import { renderProse } from "./prose";
 import { ProtectedEmail } from "./protected-email";
 
 function com(name: string, value: string | undefined, body: () => void) {
@@ -53,7 +52,7 @@ describe("legal pages", () => {
   it("writes the contact address inside email_off so the CDN leaves the server HTML alone", () => {
     const html = renderToStaticMarkup(<ProtectedEmail address="contact@example.com" />);
     assert.equal(html, '<span data-email=""><!--email_off--><a href="mailto:contact@example.com">contact@example.com</a><!--/email_off--></span>');
-    const prose = renderToStaticMarkup(<Prose texto={`Write to ${emailLink("contact@example.com")}. Or read [the terms](/terms).`} />);
+    const prose = renderProse(`Write to ${emailLink("contact@example.com")}. Or read [the terms](/terms).`, { copy: "Copy", copied: "Copied" }).html;
     assert.equal(prose.split("contact@example.com").length - 1, 2);
     assert.match(prose, /<!--email_off--><a href="mailto:contact@example.com">contact@example.com<\/a><!--\/email_off-->/);
     assert.match(prose, /<a href="\/terms">the terms<\/a>/);

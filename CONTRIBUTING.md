@@ -14,6 +14,8 @@ npm run dev
 
 `npm run dev` creates the SQLite database in `dados/` when it is missing. A `.env` file is optional: copy `.env.example` to change a default.
 
+The home, feature, docs, blog, tools and legal pages are Astro pages in `site/`. `npm run dev` builds them once and serves them behind the app. To edit them with live reload, run `npm run site:dev` in a second terminal and open the address it prints.
+
 You do not need a Monid key or Stripe to work on most screens: without them the app shows sample data and refuses paid calls.
 
 ## Before you open a pull request

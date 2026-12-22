@@ -21,7 +21,8 @@ const read = (file: string) => readFileSync(join(root, file), "utf8");
 const cssFiles = walk(join(root, "src"), (name) => name.endsWith(".css")).sort();
 const codeFiles = walk(join(root, "src"), (name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)).sort();
 const code = codeFiles.map((file) => ({ file, text: read(file) }));
-const allCode = code.map((entry) => entry.text).join("\n");
+const siteFiles = walk(join(root, "site/src"), (name) => /\.(astro|ts)$/.test(name));
+const allCode = [...code.map((entry) => entry.text), ...siteFiles.map(read)].join("\n");
 
 type Rule = { selector: string; body: string; line: number };
 

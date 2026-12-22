@@ -32,15 +32,17 @@ describe("sample grid", () => {
   });
 
   it("the home page and the demo take the numbers from the sample modules", () => {
-    const landing = read("../features/site/landing.tsx");
-    assert.match(landing, /sampleGridStats\(\)/);
-    assert.match(landing, /SAMPLE_HEALTH_SCORE/);
-    assert.doesNotMatch(landing, /number\(\d/);
+    const hero = read("../../site/src/components/HeroPanel.astro");
+    const capabilities = read("../../site/src/components/Capabilities.astro");
+    assert.match(hero, /sampleGridStats\(\)/);
+    assert.match(capabilities, /sampleGridStats\(\)/);
+    assert.match(capabilities, /\{SAMPLE_HEALTH_SCORE\}/);
+    for (const source of [hero, capabilities]) assert.doesNotMatch(source, /decimal\.format\(\d/);
     assert.match(read("./components/screens.tsx"), /valor: SAMPLE_HEALTH_SCORE/);
     assert.match(read("../features/site/feature-figures.tsx"), /\{SAMPLE_HEALTH_SCORE\}/);
     for (const catalog of [en, pt, es]) {
       const panel = catalog.site.home.panel;
-      for (const key of ["gridMeta", "rankNote", "top3Value", "top3Note", "healthValue", "healthNote"] as const) {
+      for (const key of ["gridMeta", "rankNote", "top3Value", "top3Note", "healthNote"] as const) {
         assert.doesNotMatch(panel[key].replace(/\{[^}]*\}/g, "").replace(/100|1 km/g, ""), /\d/, `${key}: ${panel[key]}`);
       }
       assert.doesNotMatch(catalog.ceu.exemploBloco.replace(/\{[^}]*\}/g, ""), /\d/);

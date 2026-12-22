@@ -14,6 +14,7 @@ import { translator } from "@/platform/i18n/translator";
 import { goalAnswer, goalTemplates } from "@/features/review-goal/goal-text";
 
 import { docText, legalText, postJsonLd, postText, postUpdated, type LegalPage } from "./articles";
+import { pageHead } from "./head";
 import { localizedPath } from "./locale-route";
 import { localizedCanonical, publicRoutes } from "./public";
 import { postReading, readingLink } from "./reading";
@@ -30,6 +31,7 @@ const LOCALES: { locale: Locale; lang: string }[] = [
   { locale: "pt-BR", lang: "pt" },
   { locale: "es", lang: "es" },
 ];
+const ADDRESS_TAGS = new Set(["canonical", "alternate", "og:url", "og:image", "og:locale"]);
 const LEGAL: LegalPage[] = ["privacy", "terms"];
 
 const run = promisify(execFile);
@@ -185,7 +187,7 @@ describe("the Astro docs, blog and legal pages as served", { timeout: 180_000 },
     }
   });
 
-  it("gives every page its search title, its description and one breadcrumb trail", async () => {
+  it("gives every page its search title, description, canonical, languages, social image and one breadcrumb trail", async () => {
     for (const { locale } of LOCALES) {
       for (const route of publicRoutes().filter((path) => searchText(path, locale))) {
         const html = await page(route, locale);
@@ -193,6 +195,11 @@ describe("the Astro docs, blog and legal pages as served", { timeout: 180_000 },
         assert.equal(decoded(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? ""), `${text.title} · Open Map SEO`, `${locale} ${route}`);
         assert.equal(decoded(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ""), text.description, `${locale} ${route}`);
         assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, `${locale} ${route}`);
+        const served = decoded(html);
+        for (const { attributes } of pageHead(route, locale, text).tags.filter((tag) => ADDRESS_TAGS.has(tag.attributes.rel ?? tag.attributes.property))) {
+          const written = Object.entries(attributes).map(([name, value]) => `${name}="${value}"`).join(" ");
+          assert.ok(served.includes(written), `${locale} ${route} ${written}`);
+        }
         const expected = breadcrumbJsonLd(route, locale);
         assert.deepEqual(jsonLd(html).filter((item) => item["@type"] === "BreadcrumbList"), expected ? [expected] : [], `${locale} ${route}`);
       }

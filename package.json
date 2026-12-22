@@ -11,7 +11,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "db": "node scripts/db.mjs",
-    "dev": "node scripts/db.mjs --if-needed && next dev",
+    "dev": "node scripts/db.mjs --if-needed && astro build --root site && node scripts/start.mjs --dev",
     "build": "node scripts/db.mjs && next build && astro build --root site",
     "start": "node scripts/start.mjs",
     "site:dev": "astro dev --root site",

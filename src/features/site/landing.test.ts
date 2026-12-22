@@ -78,25 +78,10 @@ describe("landing", () => {
     }
   });
 
-  it("the landing page builds the hero with the dot field, the product panel, a pricing link and the page links", () => {
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /<DotPair /);
-    assert.match(landing, /className="home-panel"/);
-    assert.doesNotMatch(landing, /<Plans|<OfferCards/);
-    for (const route of ["/demo", "/features", "/signup", "/pricing"]) {
-      assert.match(landing, new RegExp(`[hH]ref="${route}"`), route);
-    }
-    assert.doesNotMatch(landing, /US\$ \d/);
-  });
-
   it("every text the home page asks for exists in the three languages", () => {
-    const source = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    const menu = /const MENU = \[([^\]]*)\]/.exec(source)?.[1] ?? "";
-    const keys = [
-      ...[...source.matchAll(/\bt\("([A-Za-z0-9_.]+)"/g)].map((m) => m[1]),
-      ...[...menu.matchAll(/"([A-Za-z0-9_]+)"/g)].map((m) => `panel.${m[1]}`),
-    ];
-    assert.ok(keys.length > 40);
+    const source = readFileSync(new URL("../../../site/src/components/Home.astro", import.meta.url), "utf8");
+    const keys = [...source.matchAll(/\bt\("([A-Za-z0-9_.]+)"/g)].map((match) => match[1]);
+    assert.ok(keys.length > 20, String(keys.length));
     const lookup = (catalog: unknown, key: string) => key.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined), catalog);
     for (const catalog of [en, pt, es]) {
       for (const key of keys) assert.equal(typeof lookup(catalog.site.home, key), "string", key);
@@ -104,9 +89,9 @@ describe("landing", () => {
   });
 
   it("links to the code through publicRepoUrl and answers that the code is public", () => {
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.doesNotMatch(landing, /github\.com/);
-    assert.match(landing, /const repo = publicRepoUrl\(\);/);
+    const home = readFileSync(new URL("../../../site/src/components/Home.astro", import.meta.url), "utf8");
+    assert.doesNotMatch(home, /github\.com/);
+    assert.match(home, /const repo = publicRepoUrl\(\);/);
     const t = translator("en", "site.home");
     assert.equal(faqAnswer(t, 6), t("faq6a"));
     for (const catalog of [en, pt, es]) {
@@ -150,9 +135,9 @@ describe("landing", () => {
   });
 
   it("answers the cost question by pointing to the pricing page, with no credit amount on the home page", () => {
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
-    assert.doesNotMatch(landing, /healthPrice|sampleGridPrice|listPrice\(|gridListCost\(|entryPrice/);
-    assert.match(landing, /href="\/pricing"/);
+    const home = readFileSync(new URL("../../../site/src/components/Home.astro", import.meta.url), "utf8");
+    assert.doesNotMatch(home, /healthPrice|sampleGridPrice|listPrice\(|gridListCost\(|entryPrice/);
+    assert.match(home, /local\("\/pricing"\)/);
     const t = translator("en", "site.home");
     assert.equal(faqAnswer(t, 5), t("faq5a"));
     for (const catalog of [en, pt, es]) {

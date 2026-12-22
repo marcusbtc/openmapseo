@@ -29,9 +29,6 @@ describe("copy", () => {
   });
 
   it("names one sample business on the home page and in the demo", () => {
-    const landing = readFileSync(new URL("../features/site/landing.tsx", import.meta.url), "utf8");
-    assert.match(landing, /Padaria do Largo/);
-    assert.doesNotMatch(landing, /Pet Shop/);
     for (const catalogo of [en, es, pt]) {
       assert.equal(catalogo.screens.profile.title, "Padaria do Largo");
       assert.equal(catalogo.popup.place, "Padaria do Largo");

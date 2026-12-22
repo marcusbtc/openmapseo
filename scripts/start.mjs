@@ -5,10 +5,10 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import nextEnv from "@next/env";
 
-const USAGE = `Usage: node scripts/start.mjs [next start options]
+const USAGE = `Usage: node scripts/start.mjs [--dev] [next options]
 
 Starts the public site (Astro, site/dist/server/entry.mjs) on 127.0.0.1:$SITE_PORT, waits until it
-listens, then runs "next start" with the options given. Next forwards the public pages to the site.
+listens, then runs "next start", or "next dev" with --dev, with the options given. Next forwards the public pages to the site.
 When the site exits, only the site is started again and the app keeps running. When Next exits, or
 the site never listens on the first start, everything is stopped and this script exits with that
 code, so the container restarts both.
@@ -28,7 +28,11 @@ if (process.argv.includes("--help")) {
   process.exit(0);
 }
 
-nextEnv.loadEnvConfig(process.cwd());
+const DEV_FLAG = "--dev";
+const dev = process.argv.includes(DEV_FLAG);
+const nextArgs = [dev ? "dev" : "start", ...process.argv.slice(2).filter((option) => option !== DEV_FLAG)];
+
+nextEnv.loadEnvConfig(process.cwd(), dev);
 const env = { ...process.env, SITE_PORT: process.env.SITE_PORT?.trim() || DEFAULT_SITE_PORT };
 const children = new Set();
 let outcome = null;
@@ -71,7 +75,7 @@ function runSite() {
 
 function runNext() {
   nextStarted = true;
-  run("next", [NEXT_BIN, "start", ...process.argv.slice(2)], env, stopEverything);
+  run("next", [NEXT_BIN, ...nextArgs], env, stopEverything);
 }
 
 async function listening(port) {

@@ -72,8 +72,8 @@ describe("public features", () => {
       const { items, hub, featurePage, home, announce } = catalog.site;
       for (const text of leaves({ items, hub, featurePage, home, announce })) assert.doesNotMatch(text, CREDIT_AMOUNT, text);
     }
-    for (const file of ["../../app/(site)/features/page.tsx", "../../app/(site)/features/[slug]/page.tsx", "./landing.tsx"]) {
-      const source = readFileSync(new URL(file, import.meta.url), "utf8");
+    for (const file of ["Features", "Feature", "Home"]) {
+      const source = readFileSync(new URL(`../../../site/src/components/${file}.astro`, import.meta.url), "utf8");
       assert.doesNotMatch(source, /listPrice|regularPrice|entryPrice|OfferCards|<Plans|DiscountNote|Price\(/, file);
     }
   });
@@ -128,8 +128,8 @@ describe("public features", () => {
   });
 
   it("counts the tools in the index from the list of pages", () => {
-    const page = readFileSync(new URL("../../app/(site)/features/page.tsx", import.meta.url), "utf8");
-    assert.match(page, /t\("hub\.title", \{ count: SLUGS\.length \}\)/);
+    const page = readFileSync(new URL("../../../site/src/components/Features.astro", import.meta.url), "utf8");
+    assert.match(page, /hub\("title", \{ count: SLUGS\.length \}\)/);
     assert.equal(SLUGS.length, 19);
     for (const catalog of [en, pt, es]) assert.doesNotMatch(catalog.site.hub.title, /\d/);
   });

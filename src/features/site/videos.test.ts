@@ -37,8 +37,8 @@ function source(file: string): string {
 
 describe("site videos", () => {
   it("places the demo on the home page and one video on four feature pages", () => {
-    assert.match(source("./landing.tsx"), /<SiteVideo id="demo" \/>/);
-    assert.match(source("../../app/(site)/features/[slug]/page.tsx"), /<SiteVideo id=\{video\} \/>/);
+    assert.match(source("../../../site/src/components/Home.astro"), /<SiteVideo id="demo" locale=\{locale\} \/>/);
+    assert.match(source("../../../site/src/components/Feature.astro"), /<SiteVideo id=\{video\} /);
     const placed = SLUGS.filter((slug) => featureVideo(slug));
     assert.deepEqual([...placed].sort(), ["grid", "health", "leads", "reviews"]);
     assert.deepEqual(["demo", ...placed.map((slug) => featureVideo(slug))].sort(), [...VIDEO_IDS].sort());
@@ -87,11 +87,11 @@ describe("site videos", () => {
   });
 
   it("is a native player that does not download or play before the visitor asks", () => {
-    const player = source("./site-video.tsx");
-    for (const attribute of ["controls", "muted", "playsInline", 'preload="none"', "poster=", "width=", "height=", "aria-label="]) {
+    const player = source("../../../site/src/components/SiteVideo.astro");
+    for (const attribute of ["controls", "muted", "playsinline", 'preload="none"', "poster=", "width=", "height=", "aria-label="]) {
       assert.ok(player.includes(attribute), attribute);
     }
-    assert.doesNotMatch(player, /autoPlay|iframe|"use client"/);
+    assert.doesNotMatch(player, /autoplay|iframe/i);
     assert.match(player, /<figcaption>/);
   });
 
