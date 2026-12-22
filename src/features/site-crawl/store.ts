@@ -1,7 +1,7 @@
 import "server-only";
 
 import { readOffers } from "@/features/offers/store";
-import { liveDeps as protectionDeps } from "@/features/profile-protection/service";
+import { liveDeps as protectionDeps } from "@/features/profile-protection/deps";
 import { measureSpeed } from "@/features/site-audit/speed";
 import type { Lookup } from "@/features/webhooks/address";
 import { systemLookup } from "@/features/webhooks/transport";

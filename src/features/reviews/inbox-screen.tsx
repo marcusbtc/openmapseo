@@ -10,7 +10,7 @@ import type { Translate } from "@/features/health/types";
 import { bulkDraftAction, syncAllAction } from "./inbox-actions";
 import { bulkDraftCost, bulkDraftPrice, BULK_DRAFT_MAX } from "./bulk-drafts";
 import { BulkDraftForm, PendingButton } from "./inbox-client";
-import { canDraft, filterFromSearch, INBOX_PAGE, INBOX_STATES, pageOf, type InboxRow, type InboxSearch } from "./inbox";
+import { canDraft, filterFromSearch, INBOX_PAGE, INBOX_STATES, pageOf, type InboxFilter, type InboxProfile, type InboxRow, type InboxSearch } from "./inbox";
 import type { InboxAccess } from "./inbox-access";
 import { countDraftable, inboxProfiles, listInbox, queueRows, syncMarks } from "./inbox-store";
 import { countParam, inboxErrorKey, inboxHref, reasonKey } from "./inbox-view";
@@ -74,6 +74,101 @@ function Row({ row, t, now, locale, selectable }: { row: InboxRow; t: Translate;
   );
 }
 
+function InboxFilters({ sp, filter, anyFilter, profiles, t }: { sp: InboxSearch; filter: InboxFilter; anyFilter: boolean; profiles: InboxProfile[]; t: Translate }) {
+  return (
+    <form className={`oml-card ${styles.filters}`} method="get" action="/app/reviews/all" aria-label={t("filters.label")}>
+      <label className="oml-lb">
+        {t("filters.profile")}
+        <select className="oml-in" name="p" defaultValue={filter.profileId ?? ""}>
+          <option value="">{t("filters.allProfiles")}</option>
+          {profiles.map((profile) => (
+            <option key={profile.id} value={profile.id}>
+              {profile.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="oml-lb">
+        {t("filters.rating")}
+        <select className="oml-in" name="e" defaultValue={one(sp.e) ?? ""}>
+          <option value="">{t("filters.allRatings")}</option>
+          <option value="45">{t("filters.goodRatings")}</option>
+          {[5, 4, 3, 2, 1].map((n) => (
+            <option key={n} value={String(n)}>
+              {t("stars", { n })}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="oml-lb">
+        {t("filters.replied")}
+        <select className="oml-in" name="r" defaultValue={filter.replied === true ? "yes" : filter.replied === false ? "no" : ""}>
+          <option value="">{t("filters.any")}</option>
+          <option value="no">{t("filters.unreplied")}</option>
+          <option value="yes">{t("filters.repliedYes")}</option>
+        </select>
+      </label>
+      <label className="oml-lb">
+        {t("filters.stage")}
+        <select className="oml-in" name="s" defaultValue={filter.states?.[0] ?? ""}>
+          <option value="">{t("filters.allStages")}</option>
+          {INBOX_STATES.map((state) => (
+            <option key={state} value={state}>
+              {t(`state.${state}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="oml-lb">
+        {t("filters.from")}
+        <input className="oml-in" type="date" name="from" defaultValue={one(sp.from) ?? ""} />
+      </label>
+      <label className="oml-lb">
+        {t("filters.to")}
+        <input className="oml-in" type="date" name="to" defaultValue={one(sp.to) ?? ""} />
+      </label>
+      <div className={`oml-row ${styles.filterActions}`}>
+        <button className="oml-btn2" type="submit">
+          {t("filters.apply")}
+        </button>
+        {anyFilter ? (
+          <Link className="oml-btn3" href="/app/reviews/all">
+            {t("filters.clear")}
+          </Link>
+        ) : null}
+      </div>
+    </form>
+  );
+}
+
+function SyncStatus({ profiles, marks, t, now, locale }: { profiles: InboxProfile[]; marks: Awaited<ReturnType<typeof syncMarks>>; t: Translate; now: Date; locale: string }) {
+  const formatTime = (date: Date) => dateFormatter(locale, { hour: "2-digit", minute: "2-digit" }).format(date);
+  return (
+    <details className="oml-fold oml-fold-box">
+      <summary>{t("sync.title")}</summary>
+      <ul className={styles.syncList}>
+        {profiles.map((profile) => {
+          const mark = marks.get(profile.location);
+          const until = waitUntil(mark, false);
+          return (
+            <li key={profile.id} className={`oml-row ${styles.syncItem}`}>
+              <span>{profile.name}</span>
+              <span className="oml-s">
+                {mark?.errorCode
+                  ? t("sync.failed", { reason: t(`reasons.${reasonKey(mark.errorCode)}`) })
+                  : mark?.lastSyncAt
+                    ? `${t("sync.synced", { when: whenLabel(mark.lastSyncAt.toISOString(), now, locale), reviews: mark.reviewCount })}${until && until > now ? ` · ${t("sync.waiting", { time: formatTime(until) })}` : ""}`
+                    : t("sync.never")}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="oml-hint">{t("sync.note", { minutes: SYNC_FRESH_MS / 60_000, n: SYNC_LOCATIONS_PER_RUN })}</p>
+    </details>
+  );
+}
+
 export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: InboxAccess }) {
   const [tt, locale] = await Promise.all([getTranslations("app.reviewsInbox"), getLocale()]);
   const t = tt as unknown as Translate;
@@ -99,7 +194,6 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
   const synced = countParam(sp, "synced");
   const anyFilter = Boolean(filter.profileId || filter.stars || filter.replied !== null || filter.states || filter.since || filter.until);
   const neverFetched = inbox.total === 0 && !anyFilter && profiles.every((profile) => !marks.get(profile.location)?.lastSyncAt);
-  const formatTime = (date: Date) => dateFormatter(locale, { hour: "2-digit", minute: "2-digit" }).format(date);
 
   const fetchButton = access.canReply && profiles.length ? (
     <form action={syncAllAction}>
@@ -145,90 +239,8 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
       ) : (
         <>
           <AutoSyncPanel setting={autoSync} canEdit={access.canReply} back={back} saved={one(sp.auto) === "saved"} />
-          <form className={`oml-card ${styles.filters}`} method="get" action="/app/reviews/all" aria-label={t("filters.label")}>
-            <label className="oml-lb">
-              {t("filters.profile")}
-              <select className="oml-in" name="p" defaultValue={filter.profileId ?? ""}>
-                <option value="">{t("filters.allProfiles")}</option>
-                {profiles.map((profile) => (
-                  <option key={profile.id} value={profile.id}>
-                    {profile.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="oml-lb">
-              {t("filters.rating")}
-              <select className="oml-in" name="e" defaultValue={one(sp.e) ?? ""}>
-                <option value="">{t("filters.allRatings")}</option>
-                <option value="45">{t("filters.goodRatings")}</option>
-                {[5, 4, 3, 2, 1].map((n) => (
-                  <option key={n} value={String(n)}>
-                    {t("stars", { n })}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="oml-lb">
-              {t("filters.replied")}
-              <select className="oml-in" name="r" defaultValue={filter.replied === true ? "yes" : filter.replied === false ? "no" : ""}>
-                <option value="">{t("filters.any")}</option>
-                <option value="no">{t("filters.unreplied")}</option>
-                <option value="yes">{t("filters.repliedYes")}</option>
-              </select>
-            </label>
-            <label className="oml-lb">
-              {t("filters.stage")}
-              <select className="oml-in" name="s" defaultValue={filter.states?.[0] ?? ""}>
-                <option value="">{t("filters.allStages")}</option>
-                {INBOX_STATES.map((state) => (
-                  <option key={state} value={state}>
-                    {t(`state.${state}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="oml-lb">
-              {t("filters.from")}
-              <input className="oml-in" type="date" name="from" defaultValue={one(sp.from) ?? ""} />
-            </label>
-            <label className="oml-lb">
-              {t("filters.to")}
-              <input className="oml-in" type="date" name="to" defaultValue={one(sp.to) ?? ""} />
-            </label>
-            <div className={`oml-row ${styles.filterActions}`}>
-              <button className="oml-btn2" type="submit">
-                {t("filters.apply")}
-              </button>
-              {anyFilter ? (
-                <Link className="oml-btn3" href="/app/reviews/all">
-                  {t("filters.clear")}
-                </Link>
-              ) : null}
-            </div>
-          </form>
-          <details className="oml-fold oml-fold-box">
-            <summary>{t("sync.title")}</summary>
-            <ul className={styles.syncList}>
-              {profiles.map((profile) => {
-                const mark = marks.get(profile.location);
-                const until = waitUntil(mark, false);
-                return (
-                  <li key={profile.id} className={`oml-row ${styles.syncItem}`}>
-                    <span>{profile.name}</span>
-                    <span className="oml-s">
-                      {mark?.errorCode
-                        ? t("sync.failed", { reason: t(`reasons.${reasonKey(mark.errorCode)}`) })
-                        : mark?.lastSyncAt
-                          ? `${t("sync.synced", { when: whenLabel(mark.lastSyncAt.toISOString(), now, locale), reviews: mark.reviewCount })}${until && until > now ? ` · ${t("sync.waiting", { time: formatTime(until) })}` : ""}`
-                          : t("sync.never")}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="oml-hint">{t("sync.note", { minutes: SYNC_FRESH_MS / 60_000, n: SYNC_LOCATIONS_PER_RUN })}</p>
-          </details>
+          <InboxFilters sp={sp} filter={filter} anyFilter={anyFilter} profiles={profiles} t={t} />
+          <SyncStatus profiles={profiles} marks={marks} t={t} now={now} locale={locale} />
           {access.canReply && goodBatch > 0 ? (
             <form action={bulkDraftAction} className={`oml-row ${styles.bar}`}>
               <input type="hidden" name="back" value={back} />

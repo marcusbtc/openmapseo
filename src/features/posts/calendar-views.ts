@@ -4,6 +4,8 @@ import type { ScheduleView } from "./schedule-rules";
 export const CALENDAR_VIEWS = ["month", "week", "day"] as const;
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 
+export type Vista = "calendario" | "escrever";
+
 export const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
 export type DropTarget = { day: string; hour: number | null };
@@ -37,6 +39,12 @@ export function shiftDay(day: string, days: number): Day {
   return dayText(date);
 }
 
+export function addMes(mes: string, n: number): string {
+  const [year, monthNumber] = mes.split("-").map(Number);
+  const data = new Date(Date.UTC(year, monthNumber - 1 + n, 1));
+  return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 export function weekOf(day: string): Day[] {
   const start = shiftDay(day, -utc(day).getUTCDay());
   return Array.from({ length: 7 }, (_, index) => shiftDay(start, index));
@@ -50,6 +58,16 @@ export function calendarHref(view: CalendarView, day: string): string {
     query.set("day", day);
   }
   return `/app/posts?${query}`;
+}
+
+export function hrefVista(vista: Vista, mes: string, id: string | null): string {
+  const q = new URLSearchParams();
+  q.set("mes", mes);
+  if (vista === "escrever") {
+    q.set("ver", "escrever");
+    if (id) q.set("id", id);
+  }
+  return `/app/posts?${q}`;
 }
 
 export function hourOf(time: string): number | null {
@@ -83,4 +101,15 @@ export function nudgeTarget(post: Post, schedule: ScheduleView | null, key: stri
   if (hour === null) return null;
   const next = hour + (key === "ArrowUp" ? -1 : 1);
   return next < 0 || next > 23 ? null : { day: post.dia, hour: next };
+}
+
+export function shortDay(day: string, locale: string): string {
+  const [year, mes, d] = day.split("-").map(Number);
+  if (!year || !mes || !d) return day;
+  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(Date.UTC(year, mes - 1, d)));
+}
+
+export function weekdays(locale: string): string[] {
+  const format = new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short" });
+  return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(2023, 0, 1 + index))));
 }
