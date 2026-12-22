@@ -251,8 +251,6 @@
       "ready": "Pronto",
       "open": "Aberto",
       "outPdf": "Fora do PDF",
-      "pairText": "A pré-análise também começa pela extensão do Chrome, com uma empresa aberta no Google Maps.",
-      "pairOpen": "Ver o código de pareamento",
       "options": "Opções do PDF",
       "report": {
         "noCategory": "Sem categoria",
@@ -456,23 +454,22 @@
       "emptyBody": "Escolha um termo de busca e cidade para descobrir perfis não reivindicados, sem site e oportunidades comerciais."
     },
     "extension": {
-      "title": "Parear este navegador",
-      "lede": "Cole este código na extensão. Ele vale sete dias e não inclui a conta do Google.",
-      "missing": "O código de pareamento não está disponível: a extensão ainda não foi configurada neste servidor. Fale com quem administra.",
-      "copyButton": "Copiar código",
-      "copied": "Copiado",
-      "codeTitle": "Código de pareamento",
-      "copyFailed": "Não deu para copiar. Selecione o código e copie à mão.",
+      "title": "Extensão do Chrome",
+      "lede": "Dois botões na Pesquisa Google e no Google Maps: análise rápida e análise completa da empresa que você está vendo.",
       "installTitle": "Instalar a extensão",
       "installLede": "Ela não está na Chrome Web Store, então carregue à mão uma vez por navegador",
       "download": "Baixar a extensão (.zip)",
       "step1": "Descompacte o arquivo numa pasta que você vai manter",
       "step2": "Abra chrome://extensions e ligue o Modo do desenvolvedor",
       "step3": "Clique em Carregar sem compactação e escolha essa pasta",
-      "step4": "Abra a extensão e cole o código de pareamento abaixo",
+      "step4": "Recarregue as páginas do Google que já estavam abertas",
       "lockedTitle": "A extensão abre com a sua primeira compra",
-      "lockedLede": "Escolha um plano mensal ou pague pelo uso, e esta página mostra o download e o código de pareamento",
-      "lockedButton": "Ver planos e preços"
+      "lockedLede": "Escolha um plano mensal ou pague pelo uso, e esta página mostra o download",
+      "lockedButton": "Ver planos e preços",
+      "useTitle": "Como usar",
+      "use1": "Pesquise uma empresa no Google ou abra o perfil dela no Google Maps",
+      "use2": "Clique em Análise rápida ou Análise completa, e o resultado abre aqui",
+      "useNote": "Fique conectado ao Open Map SEO no mesmo navegador. Não há código para colar."
     },
     "grid": {
       "title": "Grade de posição",

@@ -7,13 +7,11 @@ import { userIsAdmin } from "@/features/admin/admin-access";
 import { extensionOpen } from "@/features/extension/access";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 import { accountHasPaid } from "@/features/paywall/store";
-import { issueForAccount } from "@/features/extension/connect";
 import { requireUser } from "@/platform/auth/session";
 import { screenTitle } from "@/demo/health";
 
 import { AccountTabs } from "@/features/account/tabs";
 
-import { CopyCode } from "@/features/extension/copy-code";
 import { PageHeader } from "@/ui/app/page-header";
 import "@/features/extension/extension.css";
 
@@ -46,8 +44,6 @@ export default async function ExtensionPage() {
     );
   }
 
-  const code = await issueForAccount(user.accountId);
-
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
@@ -65,25 +61,20 @@ export default async function ExtensionPage() {
           <li>{t("step3")}</li>
           <li>{t("step4")}</li>
         </ol>
-        <a className={code.ok ? "oml-btn2" : "oml-btn"} href="/api/extension-download" download>
+        <a className="oml-btn" href="/api/extension-download" download>
           {t("download")}
         </a>
       </section>
 
-      <section className="oml-card" aria-labelledby="extension-code-title">
-        <h2 className="oml-h2" id="extension-code-title">
-          {t("codeTitle")}
+      <section className="oml-card cx-extension-install" aria-labelledby="extension-use-title">
+        <h2 className="oml-h2" id="extension-use-title">
+          {t("useTitle")}
         </h2>
-        {code.ok ? (
-          <>
-            <textarea id="extension-code" className="oml-in oml-mono cx-extension-token" readOnly rows={5} value={code.token} aria-labelledby="extension-code-title" />
-            <CopyCode target="extension-code" label={t("copyButton")} copied={t("copied")} failed={t("copyFailed")} />
-          </>
-        ) : (
-          <p className="oml-notice" data-tone="warn" role="note">
-            {t("missing")}
-          </p>
-        )}
+        <ol className="cx-extension-steps">
+          <li>{t("use1")}</li>
+          <li>{t("use2")}</li>
+        </ol>
+        <p className="oml-p">{t("useNote")}</p>
       </section>
     </div>
   );

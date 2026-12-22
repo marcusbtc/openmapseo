@@ -19,6 +19,12 @@ export function isCid(value: string): boolean {
   return /^\d{8,20}$/.test(value);
 }
 
+export function placeOfAddress(value: string | null | undefined): string | null {
+  if (!value) return null;
+  if (value.startsWith("cid:")) return isCid(value.slice(4)) ? `https://www.google.com/maps?cid=${value.slice(4)}` : null;
+  return isPlaceId(value) ? value : null;
+}
+
 type ItemState = "pronto" | "pendente";
 
 export type ItemAskId = "descricao" | "servicos" | "atributos" | "horario" | "faq-no-site";

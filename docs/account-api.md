@@ -6173,7 +6173,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `get_extension_code`
 
-A new pairing code for the Chrome extension, valid for 7 days, and the download address of the extension. Free. Only for accounts that may use the extension, as in the app.
+The download address of the Chrome extension, and a pairing code valid for 7 days. Only extension 0.3.0 and older ask for the code: newer ones use the session of the app in the same browser. Free. Only for accounts that may use the extension, as in the app.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/extension/code`
@@ -6186,7 +6186,7 @@ Returns:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `code` | string | Paste it in the extension. |
+| `code` | string | For extension 0.3.0 and older. |
 | `expiresAt` | string | ISO 8601 date and time, UTC. |
 | `downloadUrl` | string |  |
 
