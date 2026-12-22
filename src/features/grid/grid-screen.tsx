@@ -27,6 +27,7 @@ import {
   type GridPoint,
   type GridSize,
 } from "@/features/grid/model";
+import { WhenBilling } from "@/features/billing/when-billing";
 import type { Competitor } from "@/features/grid/scan";
 import { BusinessPin } from "@/features/grid/business-pin";
 import { centerDistanceKm, movedCenter } from "@/features/grid/grid-center";
@@ -529,10 +530,12 @@ export function GridScreen({
               <button className="oml-btn" type="submit">
                 {texts.show}
               </button>
-              <p className="oml-s gr-cost">
-                <span className="gr-sr">{texts.cost}: </span>
-                {fill(texts.credits, { n: vista.creditos })}
-              </p>
+              <WhenBilling>
+                <p className="oml-s gr-cost">
+                  <span className="gr-sr">{texts.cost}: </span>
+                  {fill(texts.credits, { n: vista.creditos })}
+                </p>
+              </WhenBilling>
             </div>
           </form>
         )}

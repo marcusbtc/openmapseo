@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
 import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { WhenBilling } from "@/features/billing/when-billing";
 import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 import type { Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
@@ -248,7 +249,9 @@ export function PreAnalysisPanel({
                         )}
                         <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
                       </span>
-                      <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
+                      <WhenBilling>
+                        <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
+                      </WhenBilling>
                     </span>
                     <span className="cx-pre-analysis-option-text">{t(option.texto)}</span>
                   </span>
@@ -279,14 +282,16 @@ export function PreAnalysisPanel({
               <span>{pending ? t("generating") : t("generate")}</span>
             </button>
             {typeof balance === "number" ? (
-              <p className="oml-s cx-pre-analysis-balance" data-low={insufficient ? "true" : undefined}>
-                <span>{t("balanceLabel", { n: balance })}</span>
-                {insufficient ? (
-                  <Link className="cx-pre-analysis-add-credits" href={PURCHASE_PATH}>
-                    {t("addCredits")}
-                  </Link>
-                ) : null}
-              </p>
+              <WhenBilling>
+                <p className="oml-s cx-pre-analysis-balance" data-low={insufficient ? "true" : undefined}>
+                  <span>{t("balanceLabel", { n: balance })}</span>
+                  {insufficient ? (
+                    <Link className="cx-pre-analysis-add-credits" href={PURCHASE_PATH}>
+                      {t("addCredits")}
+                    </Link>
+                  ) : null}
+                </p>
+              </WhenBilling>
             ) : null}
             {error ? (
               <p id={errorId} className="oml-bad cx-pre-analysis-error" role="alert">

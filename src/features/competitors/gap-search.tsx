@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { searchGapAction } from "@/features/competitors/actions";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
@@ -98,17 +99,19 @@ export function SearchGap({ t, options, initial, lowBalance = false }: { t: GapS
           {pending ? t.searching : t.botao}
         </button>
       </div>
-      <p className="cc-search-cost">
-        {t.custo} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.saldo}</span>
-        {lowBalance && !notice?.saldo ? (
-          <>
-            {" "}
-            <Link className="cc-add-credits" href={PURCHASE_PATH}>
-              {t.addCredits ?? t.topUp}
-            </Link>
-          </>
-        ) : null}
-      </p>
+      <WhenBilling>
+        <p className="cc-search-cost">
+          {t.custo} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.saldo}</span>
+          {lowBalance && !notice?.saldo ? (
+            <>
+              {" "}
+              <Link className="cc-add-credits" href={PURCHASE_PATH}>
+                {t.addCredits ?? t.topUp}
+              </Link>
+            </>
+          ) : null}
+        </p>
+      </WhenBilling>
       {notice ? (
         <p className={notice.tom === "ok" ? "cc-search-notice oml-ok" : "cc-search-notice oml-bad"} role="status" aria-live="polite">
           {notice.texto} {notice.saldo ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}

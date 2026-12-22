@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import type { SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel, PinOffset } from "@/features/grid/model";
 import { activeOffsets, addRing, canAddRing, fullPlan, isFullSquare, planFrom, planPreview, planRequest, planSpanKm, resetPlan, togglePin, type PlanState } from "@/features/grid/plan";
@@ -306,13 +307,17 @@ export function CampaignForm({
       </section>
 
       <div className="oml-card cp-section cp-save">
-        <p className="oml-p cp-cost" data-campaign="cost" data-per-run={perRun} data-per-month={perMonth}>
-          {fill(t.costPerRun, { credits: perRun, grids: keywords.length, each: perGrid, pins: count })}
-          {perGrid < regularGrid ? ` (${fill(t.costRegular, { n: regularGrid * keywords.length })})` : ""}
-        </p>
-        <p className="oml-s">
-          {fill(t.costPerMonth, { credits: perMonth })} · {balance}
-        </p>
+        <WhenBilling>
+          <p className="oml-p cp-cost" data-campaign="cost" data-per-run={perRun} data-per-month={perMonth}>
+            {fill(t.costPerRun, { credits: perRun, grids: keywords.length, each: perGrid, pins: count })}
+            {perGrid < regularGrid ? ` (${fill(t.costRegular, { n: regularGrid * keywords.length })})` : ""}
+          </p>
+        </WhenBilling>
+        <WhenBilling>
+          <p className="oml-s">
+            {fill(t.costPerMonth, { credits: perMonth })} · {balance}
+          </p>
+        </WhenBilling>
         {error ? (
           <p className="oml-notice oml-inline" data-tone="bad" role="status">
             {error}

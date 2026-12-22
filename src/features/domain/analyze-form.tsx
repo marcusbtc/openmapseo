@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { analyzeDomainAction } from "@/features/domain/actions";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
@@ -123,9 +124,11 @@ export function AnalyzeDomain({ t, configured, dominioInicial, paisInicial }: { 
         <button type="submit" className="oml-btn" disabled={pending || !configured} aria-busy={pending}>
           {pending ? t.analyzing : t.botao}
         </button>
-        <p className="oml-s">
-          {t.custo} · {t.saldo}
-        </p>
+        <WhenBilling>
+          <p className="oml-s">
+            {t.custo} · {t.saldo}
+          </p>
+        </WhenBilling>
       </div>
       {notice ? (
         <p className="oml-notice" data-tone={notice.tom === "ok" ? "ok" : "bad"} role="status">
