@@ -121,6 +121,24 @@ describe("reviews left to a person", () => {
     assert.equal(await progress(review), "person");
   });
 
+  it("leaves a review of 1 or 2 stars to a person, also when the rating dropped after the fetch", async () => {
+    const place = await shop();
+    const google = world();
+    await place.turnOn();
+    const low = await arrives(place, google, "low", { estrelas: 2 });
+    const dropped = await arrives(place, google, "dropped", { at: START + 2000 });
+    const fair = await arrives(place, google, "fair", { estrelas: 3, at: START + 3000 });
+    google.reviews.set(dropped, { ...google.reviews.get(dropped)!, estrelas: 1 });
+    await runAutoReplies(google.deps);
+    nextHour();
+    await runAutoReplies(google.deps);
+    assert.deepEqual(google.sent.map((reply) => reply.name), [fair]);
+    assert.equal(google.asked.length, 1);
+    assert.deepEqual(await Promise.all([low, dropped].map(progress)), ["low_rating", "low_rating"]);
+    assert.equal((await row(low)).state, "none");
+    assert.equal(await place.balanceNow(), 19);
+  });
+
   it("does not post a link on a host the business shares with other people", async () => {
     const place = await shop();
     const google = world();

@@ -44,7 +44,7 @@ Start every session with `get_account`. It names the key's scopes, says whether 
 ### Automatic review replies
 
 1. `get_review_auto_reply` shows each profile as `off`, `on` or `paused` with the reason, `creditsPerReply` and `repliesWithinHours`.
-2. Tell the person the price per reply, that every new review gets an answer, good or bad, and that nobody approves it first. Wait for a yes.
+2. Tell the person the price per reply, that every new review of 3 stars or more gets an answer, that reviews of 1 or 2 stars wait for a person, and that nobody approves a reply first. Wait for a yes.
 3. `set_review_auto_reply` with `profile_id`, `status: "on"` and `confirm: true`. `status: "off"` stops every reply not sent yet.
 4. `list_reviews` with `all_profiles: true` has `automaticReply` on each review: the text and time sent, or the reason it was left for a person.
 

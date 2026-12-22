@@ -4826,7 +4826,7 @@
       },
       "autoReply": {
         "title": "Respuesta automática",
-        "lede": "La IA escribe una respuesta para cada reseña nueva y la publica en Google sin tu aprobación. Las reseñas de antes de activarla siguen contigo.",
+        "lede": "La IA escribe una respuesta para cada reseña nueva de 3 estrellas o más y la publica en Google sin tu aprobación. Las de 1 o 2 estrellas y las de antes de activarla siguen contigo.",
         "cost": "{credits, plural, =0 {Aquí las respuestas no gastan créditos.} one {Cada respuesta cuesta # crédito. Si la IA no puede escribirla, recuperas el crédito. Una respuesta escrita se cobra aunque no se envíe: si Google la rechaza, si la reseña cambia o se elimina, o si desactivas esta opción, queda como borrador.} other {Cada respuesta cuesta # créditos. Si la IA no puede escribirla, recuperas los créditos. Una respuesta escrita se cobra aunque no se envíe: si Google la rechaza, si la reseña cambia o se elimina, o si desactivas esta opción, queda como borrador.}} Como máximo {max} respuestas por perfil cada hora.",
         "timing": "Las respuestas siguen la búsqueda automática de arriba, así que cada una sale hasta unas {hours} horas después de la reseña.",
         "timingOff": "La búsqueda automática está apagada. La respuesta sale solo después de que alguien busque reseñas, en alrededor de una hora.",
@@ -4866,7 +4866,8 @@
           "google_refused": "Google no aceptó la respuesta",
           "ai_unavailable": "la IA no respondió después de varios intentos",
           "review_changed": "la reseña cambió después de escribir la respuesta",
-          "too_late": "la reseña tenía más de 7 días"
+          "too_late": "la reseña tenía más de 7 días",
+          "low_rating": "tiene 1 o 2 estrellas"
         }
       }
     },
