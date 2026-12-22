@@ -62,7 +62,7 @@ export function OffersScreen({
         )}
         {pricing ? (
           <p className="oml-s">
-            <Link href={pricing}>{t("priceList")}</Link>
+            <Link prefetch={false} href={pricing}>{t("priceList")}</Link>
           </p>
         ) : null}
       </div>

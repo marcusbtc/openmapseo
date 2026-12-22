@@ -20,6 +20,8 @@ const { SKILL_FOLDER, installText, skillText, skillZip, toolNamesIn } = await im
 const n8nRoute = await import("../../app/integrations/n8n/[file]/route");
 const skillRoute = await import("../../app/integrations/agent-skill.zip/route");
 const installRoute = await import("../../app/openmapseo.md/route");
+const { regularPrice } = await import("@/features/gbp/prices");
+const { discounted } = await import("@/features/billing/discount");
 
 const ORIGIN = "https://openmapseo.example";
 const SECRET = "whsec_test_secret_value";
@@ -204,6 +206,13 @@ describe("install file", () => {
     for (const line of skillText(ORIGIN).replace(/^---\n[\s\S]*?\n---\n/, "").split("\n")) assert.ok(text.includes(line), line);
     const headings = [...text.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
     assert.deepEqual(headings, ["Connect", "Connect each app", "After you connect", "Rules", "Recipes", "Webhooks"]);
+  });
+
+  it("quotes the example grid at the price that is charged", () => {
+    const [, pins, full, reduced, percent] = text.match(/(\d+) pins are (\d+) credits, or (\d+) with (\d+)% off/)!.map(Number);
+    const regular = regularPrice("gradePonto", pins);
+    assert.equal(full, regular);
+    assert.equal(reduced, discounted(regular, { percent: percent!, until: "2027-01-01" }));
   });
 
   it("names only tools, fields and error codes that exist, and holds no key", () => {

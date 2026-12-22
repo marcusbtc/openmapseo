@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { draftPrompt } from "./ai-draft";
 import { replyProblem } from "./auto-reply-check";
 
-const OWN = { site: "https://www.padariacentro.com.br/contato", phone: "+55 11 98765-4321" };
+const OWN = { phone: "+55 11 98765-4321" };
 
 describe("automatic reply text", () => {
   it("accepts a plain reply in each language the app ships", () => {
@@ -23,20 +23,19 @@ describe("automatic reply text", () => {
     assert.equal(replyProblem("a ".repeat(700), OWN), "long");
   });
 
-  it("refuses links the business did not supply, also when they are disguised", () => {
-    for (const link of ["https://evil.example/pay", "www.evil.com", "evil.com", "loja-evil.com.br/promo", "evil dot com", "evil (.) com", "evil ponto com", "ｅｖｉｌ．ｃｏｍ", "padariacentro.com.br.evil.com"]) {
+  it("refuses every link, also the site of the business and links in disguise", () => {
+    for (const link of ["https://evil.example/pay", "www.evil.com", "evil.com", "loja-evil.com.br/promo", "evil dot com", "evil (.) com", "evil ponto com", "ｅｖｉｌ．ｃｏｍ", "padariacentro.com.br", "instagram.com/evil_shop", "https://wa.me/15550109999"]) {
       assert.equal(replyProblem(`Thank you for the visit, see ${link} today`, OWN), "link", link);
     }
   });
 
-  it("accepts the site and the phone of the business", () => {
-    assert.equal(replyProblem("Thank you! Book at padariacentro.com.br or www.padariacentro.com.br/menu today", OWN), null);
+  it("accepts the phone of the business", () => {
     assert.equal(replyProblem("Obrigado! Fale com a gente no (11) 98765-4321 quando quiser", OWN), null);
-    assert.equal(replyProblem("Thank you! Book at padariacentro.com.br today", { site: null, phone: null }), "link");
+    assert.equal(replyProblem("Obrigado! Fale com a gente no (11) 98765-4321 quando quiser", { phone: null }), "contact");
   });
 
   it("refuses phones, emails, handles and markup", () => {
-    for (const contact of ["+1 (555) 010-9999", "11 3333.4444", "555 0109", "５５５０１０９９９", "me@evil.example", "@evil_shop"]) {
+    for (const contact of ["+1 (555) 010-9999", "11 3333.4444", "555 0109", "555,010,9999", "555:010:9999", "555_010_9999", "555·010·9999", "５５５０１０９９９", "me@evil.example", "@evil_shop"]) {
       assert.equal(replyProblem(`Thank you, please reach ${contact} for a gift`, OWN), "contact", contact);
     }
     assert.equal(replyProblem("Thank you <b>very</b> much for the visit", OWN), "markup");

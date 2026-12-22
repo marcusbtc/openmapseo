@@ -3585,8 +3585,8 @@
       },
       "autoReply": {
         "title": "Resposta automática",
-        "lede": "A IA escreve uma resposta para cada avaliação nova e publica no Google sem a sua aprovação. As avaliações de antes de você ligar continuam com você.",
-        "cost": "{credits, plural, =0 {Aqui as respostas não gastam créditos.} one {Cada resposta custa # crédito. Resposta que não pôde ser escrita é devolvida.} other {Cada resposta custa # créditos. Resposta que não pôde ser escrita é devolvida.}} No máximo {max} respostas por perfil a cada hora.",
+        "lede": "A IA escreve uma resposta para cada avaliação nova de 3 estrelas ou mais e publica no Google sem a sua aprovação. As de 1 ou 2 estrelas e as de antes de você ligar continuam com você.",
+        "cost": "{credits, plural, =0 {Aqui as respostas não gastam créditos.} one {Cada resposta custa # crédito. Se a IA não conseguir escrever, o crédito volta. Resposta escrita é cobrada mesmo sem ser enviada: se o Google recusar, se a avaliação mudar ou for removida, ou se você desligar esta opção, ela fica como rascunho.} other {Cada resposta custa # créditos. Se a IA não conseguir escrever, os créditos voltam. Resposta escrita é cobrada mesmo sem ser enviada: se o Google recusar, se a avaliação mudar ou for removida, ou se você desligar esta opção, ela fica como rascunho.}} No máximo {max} respostas por perfil a cada hora.",
         "timing": "As respostas seguem a busca automática acima, então cada uma sai até cerca de {hours} horas depois da avaliação.",
         "timingOff": "A busca automática está desligada. A resposta só sai depois que alguém buscar avaliações, em cerca de uma hora.",
         "listLabel": "Perfis com resposta automática ligada",
@@ -3625,7 +3625,8 @@
           "google_refused": "o Google não aceitou a resposta",
           "ai_unavailable": "a IA não respondeu depois de várias tentativas",
           "review_changed": "a avaliação mudou depois que a resposta foi escrita",
-          "too_late": "a avaliação tinha mais de 7 dias"
+          "too_late": "a avaliação tinha mais de 7 dias",
+          "low_rating": "ela tem 1 ou 2 estrelas"
         }
       }
     },

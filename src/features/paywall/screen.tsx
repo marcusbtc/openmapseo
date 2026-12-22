@@ -89,7 +89,7 @@ export function PaywallScreen({
           </Link>
         ) : null}
         {pricing ? (
-          <Link className="oml-btn3 pw-link" href={pricing}>
+          <Link prefetch={false} className="oml-btn3 pw-link" href={pricing}>
             {t("costs")}
           </Link>
         ) : null}

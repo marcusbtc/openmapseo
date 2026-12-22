@@ -29,7 +29,7 @@ export async function AccessScreen({
       <div className="ac-side" data-side="start" aria-hidden="true" />
       <div className="ac-side" data-side="end" aria-hidden="true" />
       <header className="ac-top">
-        <Link href="/" className="ac-brand">
+        <Link prefetch={false} href="/" className="ac-brand">
           <Logo size={40} color="var(--color-navy)" />
         </Link>
       </header>

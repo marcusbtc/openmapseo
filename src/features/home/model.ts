@@ -114,8 +114,8 @@ export const PRIORITY_ATTR: Record<Priority, string> = { alta: "high", hoje: "to
 
 export type Wait =
   | { tipo: "conectar"; priority: Priority; href: string }
-  | { tipo: "ler"; priority: Priority; href: string; perfilId: string; perfil: string }
-  | { tipo: "item"; priority: Priority; href: string; perfilId: string; perfil: string; item: IdItem; pontos: number; falta: boolean }
+  | { tipo: "ler"; priority: Priority; href: string; profileId: string; perfil: string }
+  | { tipo: "item"; priority: Priority; href: string; profileId: string; perfil: string; item: IdItem; pontos: number; falta: boolean }
   | { tipo: "creditos"; priority: Priority; href: string };
 
 const PRIORITY_WEIGHT: Record<Priority, number> = { alta: 0, hoje: 1, semana: 2 };
@@ -129,7 +129,7 @@ export function buildWaits(input: {
   const list: Wait[] = [];
   for (const p of input.perfis) {
     if (!p.saude) {
-      list.push({ tipo: "ler", priority: "hoje", href: "/app/health", perfilId: p.id, perfil: p.nome });
+      list.push({ tipo: "ler", priority: "hoje", href: "/app/health", profileId: p.id, perfil: p.nome });
       continue;
     }
     const openItems = p.saude.items
@@ -141,7 +141,7 @@ export function buildWaits(input: {
         tipo: "item",
         priority: i.pointsLost >= 10 ? "alta" : "semana",
         href: "/app/health",
-        perfilId: p.id,
+        profileId: p.id,
         perfil: p.nome,
         item: i.id,
         pontos: i.pointsLost,
@@ -157,7 +157,7 @@ export function buildWaits(input: {
 }
 
 export function profilesWaiting(waits: readonly Wait[]): number {
-  return new Set(waits.flatMap((w) => ("perfilId" in w ? [w.perfilId] : []))).size;
+  return new Set(waits.flatMap((w) => ("profileId" in w ? [w.profileId] : []))).size;
 }
 
 export function initials(name: string): string {

@@ -4,6 +4,7 @@ export const TASK_READY = 20000;
 export const TASK_CREATED = 20100;
 export const NO_RESULTS = 40102;
 export const QUEUE_TIMEOUT = "timeout";
+export const PROVIDER_DOWN = "provider down";
 const STILL_QUEUED = new Set([40601, 40602]);
 const TASKS_PER_POST = 100;
 const GETS_IN_PARALLEL = 10;
@@ -110,15 +111,24 @@ export async function runQueuedTasks(endpoints: QueueEndpoints, bodies: readonly
 export type LiveCall = (endpoint: string, tasks: unknown[]) => Promise<QueuedTask>;
 
 export async function runLiveTasks(endpoint: string, bodies: readonly unknown[], call: LiveCall): Promise<QueuedTask[]> {
-  return inBatches(bodies, LIVE_IN_PARALLEL, async (body): Promise<QueuedTask> => {
-    let response: QueuedTask;
-    try {
-      response = await call(endpoint, [body]);
-    } catch {
-      return { ok: false, corpo: null, costMicroUsd: 0, erro: "live failed" };
-    }
-    const status = firstTaskStatus(response.corpo);
-    const done = response.ok && (status === TASK_READY || status === NO_RESULTS);
-    return { ok: done, corpo: response.corpo, costMicroUsd: response.costMicroUsd, erro: done ? null : (response.erro ?? `task ${status ?? "unknown"}`) };
-  });
+  let failuresInARow = 0;
+  const attempt = async (body: unknown): Promise<QueuedTask> => {
+    if (failuresInARow >= LIVE_IN_PARALLEL) return { ok: false, corpo: null, costMicroUsd: 0, erro: PROVIDER_DOWN };
+    const answer = await liveTask(endpoint, body, call);
+    failuresInARow = answer.ok ? 0 : failuresInARow + 1;
+    return answer;
+  };
+  return inBatches(bodies, LIVE_IN_PARALLEL, attempt);
+}
+
+async function liveTask(endpoint: string, body: unknown, call: LiveCall): Promise<QueuedTask> {
+  let response: QueuedTask;
+  try {
+    response = await call(endpoint, [body]);
+  } catch {
+    return { ok: false, corpo: null, costMicroUsd: 0, erro: "live failed" };
+  }
+  const status = firstTaskStatus(response.corpo);
+  const done = response.ok && (status === TASK_READY || status === NO_RESULTS);
+  return { ok: done, corpo: response.corpo, costMicroUsd: response.costMicroUsd, erro: done ? null : (response.erro ?? `task ${status ?? "unknown"}`) };
 }

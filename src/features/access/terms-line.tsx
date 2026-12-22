@@ -20,8 +20,8 @@ export async function TermsLine({ locale }: { locale: Locale }) {
   return (
     <p className="ac-legal">
       {t.rich("loginTerms", {
-        terms: (text) => <Link href={localizedPath(terms, locale)}>{text}</Link>,
-        privacy: (text) => <Link href={localizedPath(privacy, locale)}>{text}</Link>,
+        terms: (text) => <Link prefetch={false} href={localizedPath(terms, locale)}>{text}</Link>,
+        privacy: (text) => <Link prefetch={false} href={localizedPath(privacy, locale)}>{text}</Link>,
       })}
     </p>
   );

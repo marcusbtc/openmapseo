@@ -125,7 +125,7 @@ function rowsOf(report: Report, copy: PreAnalysisCopy, brand?: PdfBrand): Row[] 
   add(rows, ficha.reivindicado ? t("report.pdfClaimed") : t("report.pdfNotClaimed"), 11, 20);
   if (report.origem === "exemplo") {
     add(rows, t("report.sampleNotice"), 11, 24);
-  } else {
+  } else if (report.cobranca.creditos > 0) {
     add(rows, t("report.pdfCharged", { n: report.cobranca.creditos }), 12, 24);
   }
   add(rows, t("ask"), 13, 18);

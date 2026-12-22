@@ -10,7 +10,24 @@ const OUTSIDE = ["src/generated"];
 const SOURCE = /\.(ts|tsx|mjs|cjs|js)$/;
 const TEST = /\.test\.[a-z]+$/;
 
-const HOSTED_ONLY_DOC = "docs/hosted.md";
+const HOSTED_ONLY = [
+  "STRIPE_MODE",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
+  "STRIPE_FEE_PERCENT",
+  "OPEN_SIGNUP",
+  "RESEND_API_KEY",
+  "EMAIL_FROM",
+  "NEXT_PUBLIC_SITE_URL",
+  "SENTRY_DSN",
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_SALES_CHAT_ID",
+  "PRIVACY_EMAIL",
+  "DATAFORSEO_KEYWORDS_DAILY_LIMIT",
+  "OAUTH_BASE_URL",
+  "GOOGLE_SEARCH_CONSOLE",
+  "APP_DIST",
+];
 
 const FROM_PLATFORM = new Set(["NODE_ENV", "NEXT_RUNTIME", "VERCEL", "pm_id"]);
 
@@ -50,8 +67,8 @@ function readItems(): { names: Map<string, string>; undeclared: string[] } {
   return { names, undeclared };
 }
 
-function sample(file = ".env.example"): Map<string, string> {
-  const rows = readFileSync(path.join(ROOT, file), "utf8").split(/\r?\n/);
+function sample(): Map<string, string> {
+  const rows = readFileSync(path.join(ROOT, ".env.example"), "utf8").split(/\r?\n/);
   return new Map(
     rows.flatMap((row) => {
       const m = row.match(/^([A-Za-z_]\w*)=(.*)$/);
@@ -64,7 +81,7 @@ describe(".env.example", () => {
   it("lists every variable that src and scripts read", () => {
     const { names, undeclared } = readItems();
     assert.deepEqual(undeclared, [], "process.env sem nome ao lado: ponha o arquivo em INDIRETAS");
-    const declared = new Map([...sample(), ...sample(HOSTED_ONLY_DOC)]);
+    const declared = new Set([...sample().keys(), ...HOSTED_ONLY]);
     const missingItems = [...names]
       .filter(([name]) => !FROM_PLATFORM.has(name) && !declared.has(name))
       .map(([name, file]) => `${name} (${file})`);
@@ -79,11 +96,9 @@ describe(".env.example", () => {
   });
 
   it("keeps the hosted-only variables out of the self-host setup", () => {
-    const hosted = [...sample(HOSTED_ONLY_DOC).keys()];
-    assert.ok(hosted.includes("STRIPE_MODE"));
     for (const file of [".env.example", "README.md", "README.pt.md", "README.es.md"]) {
       const text = readFileSync(path.join(ROOT, file), "utf8");
-      for (const name of hosted) assert.doesNotMatch(text, new RegExp(`\\b${name}\\b`), `${name} in ${file}`);
+      for (const name of HOSTED_ONLY) assert.doesNotMatch(text, new RegExp(`\\b${name}\\b`), `${name} in ${file}`);
     }
   });
 

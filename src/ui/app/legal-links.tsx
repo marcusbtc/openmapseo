@@ -8,8 +8,8 @@ export function LegalLinks({ texts }: { texts: { terms: string; privacy: string 
   if (!terms || !privacy) return null;
   return (
     <footer className="pw-legal oml-s">
-      <Link href={terms}>{texts.terms}</Link>
-      <Link href={privacy}>{texts.privacy}</Link>
+      <Link prefetch={false} href={terms}>{texts.terms}</Link>
+      <Link prefetch={false} href={privacy}>{texts.privacy}</Link>
     </footer>
   );
 }

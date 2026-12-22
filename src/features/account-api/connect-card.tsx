@@ -50,7 +50,7 @@ export function ConnectCard({ headingId, base, newKey }: { headingId: string; ba
         <p className="oml-lb">{t("automationTitle")}</p>
         <p className="oml-s">{t("automationLede")}</p>
         <div className="cx-api-new-actions">
-          <Link className="oml-btn2 oml-sm" href={docsHref("/docs/automation")}>
+          <Link prefetch={false} className="oml-btn2 oml-sm" href={docsHref("/docs/automation")}>
             {t("automationLink")}
           </Link>
           <a className="oml-btn2 oml-sm" href="/integrations/agent-skill.zip" download>

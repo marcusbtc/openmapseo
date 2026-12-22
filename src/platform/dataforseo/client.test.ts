@@ -84,4 +84,16 @@ describe("DataForSEO client", () => {
     assert.equal(r.registro.statusHttp, 0);
     assert.equal(JSON.stringify(r).includes(PASSWORD), false);
   });
+
+  it("gives every request a deadline and reports a silent provider as a failed call", async () => {
+    const signals: Array<AbortSignal | null | undefined> = [];
+    const silent = (async (_url, init) => {
+      signals.push(init?.signal);
+      throw new DOMException("The operation timed out", "TimeoutError");
+    }) as typeof fetch;
+    const request = businessInfoRequest("Pet Shop Exemplo", null);
+    const direct = await callDataForSeo(request, { fetch: silent, access: DIRECT });
+    assert.deepEqual([direct.registro.ok, direct.registro.costMicroUsd], [false, 0]);
+    assert.ok(signals.length === 1 && signals[0] instanceof AbortSignal);
+  });
 });

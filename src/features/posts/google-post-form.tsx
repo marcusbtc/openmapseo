@@ -3,13 +3,14 @@
 import { X } from "lucide-react";
 import { TEXT_MAX, CTA_KINDS } from "@/platform/google-business/local-posts";
 
+import { withFields, type Fields, type Phase } from "./google-post-fields";
 import { ImageField } from "./google-post-image-field";
-import type { EditorTexts, Fields, GooglePostEditor, Phase } from "./use-google-post-editor";
+import type { EditorTexts, GooglePostEditor } from "./use-google-post-editor";
 
 export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase, { tipo: "editando" }>; editor: GooglePostEditor; texts: EditorTexts }) {
   const { setPhase, pending, uploadingPhoto, setUploadingPhoto, viewPreview, close } = editor;
   const c = phase.campos;
-  const changes = (p: Partial<Fields>) => setPhase({ ...phase, campos: { ...c, ...p }, erro: undefined });
+  const changes = (p: Partial<Fields>) => setPhase((current) => withFields(current, p));
   return (
     <form
       className="cx-post-board cx-post-editor"

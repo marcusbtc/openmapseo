@@ -7,7 +7,7 @@ import { forEachLimited } from "@/platform/cron/pool";
 
 import { autoReplyTargets, freshReview, googleConnected, standDownUnowned, stillOn, type AutoReplyTarget } from "./auto-reply";
 import { writeAutoDraft } from "./auto-reply-draft";
-import { AUTO_REPLY_ATTEMPTS, AUTO_REPLY_PER_RUN, oldestAnswered, retryDelayMs, sameReply, type AutoReplyProblem, type HeldReason } from "./auto-reply-model";
+import { AUTO_REPLY_ATTEMPTS, AUTO_REPLY_MIN_STARS, AUTO_REPLY_PER_RUN, oldestAnswered, retryDelayMs, sameReply, type AutoReplyProblem, type HeldReason } from "./auto-reply-model";
 import { dropAnswered, publishAutoReply } from "./auto-reply-publish";
 import { AT_REST, heldData, leaveDraft, leaveFailed, recordSent, standDown, WORKING } from "./auto-reply-rows";
 import { runReviewAutoSync } from "./auto-sync";
@@ -117,6 +117,7 @@ class ProfileRun {
     if (!live.ok) return this.googleFailed(row, live.code);
     await storeReviews(row.accountId, row.location, [live.review], this.now());
     if (live.review.respostaGoogle !== null) return this.alreadyAnswered(row, live.review.respostaGoogle);
+    if (live.review.estrelas < AUTO_REPLY_MIN_STARS) return this.giveUp(row, "low_rating");
     const current = { ...row, stars: live.review.estrelas, text: storedReviewText(live.review.texto) };
     const result = await writeAutoDraft(this.target, current, this.deps.draft);
     switch (result) {

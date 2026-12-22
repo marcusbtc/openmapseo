@@ -22,6 +22,14 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
   const [state, setState] = useState<{ tipo: "parado" } | { tipo: "enviando" } | { tipo: "erro"; codigo: string }>({ tipo: "parado" });
   const [about, setAbout] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+      busy(false);
+    };
+  }, [busy]);
   useEffect(() => {
     const t = setTimeout(() => setVista(valor.trim()), 400);
     return () => clearTimeout(t);
@@ -56,12 +64,13 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
       const form = new FormData();
       form.set("foto", new File([await shrinkPhoto(f)], "foto.jpg", { type: "image/jpeg" }));
       const r = await uploadGooglePostPhoto(form);
+      if (!open.current) return;
       if (!r.ok) return error(r.erro);
       changes(r.url);
       setState({ tipo: "parado" });
       busy(false);
     } catch (e) {
-      error(e instanceof Error && e.message.startsWith("foto_") ? e.message : "foto_falhou");
+      if (open.current) error(e instanceof Error && e.message.startsWith("foto_") ? e.message : "foto_falhou");
     }
   };
 

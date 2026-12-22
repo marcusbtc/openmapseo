@@ -53,7 +53,7 @@ export function DataFeedPanel({ canEdit, base, tables, active, dates }: FeedPane
         <h2 className="oml-h2" id="data-feed-title">
           {t("title")}
         </h2>
-        <Link className="oml-btn3 oml-sm" href={docsHref("/docs/looker-studio")}>
+        <Link prefetch={false} className="oml-btn3 oml-sm" href={docsHref("/docs/looker-studio")}>
           {t("docs")}
         </Link>
       </div>

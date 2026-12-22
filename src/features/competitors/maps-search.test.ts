@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { MAPS_SEARCH_ENDPOINT, mapsSearchRequest, placesFromMapsSearch } from "./maps-search";
+import { MAPS_SEARCH_ENDPOINT, mapsSearchRequest, placesFromMapsSearch, placesOfFinishedSearch } from "./maps-search";
 
 describe("competitors Maps search on DataForSEO", () => {
   it("searches around the profile when its Maps link has coordinates", () => {
@@ -61,5 +61,11 @@ describe("competitors Maps search on DataForSEO", () => {
   it("returns nothing for an empty or broken body", () => {
     assert.deepEqual(placesFromMapsSearch(null), []);
     assert.deepEqual(placesFromMapsSearch({ tasks: [{ result: null }] }), []);
+  });
+
+  it("tells a failed search from a search without places", () => {
+    const body = (status: number) => ({ status_code: 20000, tasks: [{ status_code: status, result: null }] });
+    assert.throws(() => placesOfFinishedSearch(body(50000)), /task 50000/);
+    assert.deepEqual(placesOfFinishedSearch(body(40102)), []);
   });
 });

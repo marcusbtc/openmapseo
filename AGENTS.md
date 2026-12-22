@@ -12,14 +12,27 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Every pull request in this repository finishes in the same cycle.
 
-1. Review the diff. A finding stays only if a command reproduces the error.
-2. Run the local CI in this order: `npm ci`, `tsc --noEmit`, `npm run lint`, `npm test`, `npx next build`. GitHub Actions is not the gate.
-3. Open the pull request ready for review, never as a draft.
-4. Merge with a GitHub merge commit once the local CI passes and the owner approves.
+1. Start from `origin/main` on a branch named `type/kebab-case-name`, such as `fix/cron-throughput`.
+2. Review the diff. A finding stays only if a command reproduces the error.
+3. Run the local CI in this order: `npm ci`, `tsc --noEmit`, `npm run lint`, `npm test`, `npx next build`. GitHub Actions is not the gate.
+4. Open the pull request ready for review, never as a draft. The title is `type(scope): summary`, at most 80 characters. The body uses the headings of `.github/pull_request_template.md`, even when a tool or a skill suggests another format.
+5. Run `node scripts/repository-standards.mjs label <n>`, then `node scripts/repository-standards.mjs check <n>`. Fix what it reports until it prints `ok`. Run both again after a push or a new title, because the labels come from the title and the changed files.
+6. Merge with a GitHub merge commit once the local CI passes, `check` prints `ok` and the owner approves.
 
-Stacked pull requests go in from the bottom up, one at a time. No force-push. No direct push to `main`.
+One pull request does one thing. When a pull request needs another one first, use that branch as its base and say so under `## Scope`. Stacked pull requests go in from the bottom up, one at a time. No force-push. No direct push to `main`.
 
-Before you name a branch, open or label a pull request, or cut a release, read `.agents/skills/repository-standards/SKILL.md`.
+### Labels and tags
+
+The release notes and the next version number come from the labels, so a pull request without them is missing from its section.
+
+- `type:` comes from the title, exactly one. Pick the title type by what a user sees: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci` or `chore`.
+- `area:` comes from the changed files, one or more.
+- `breaking` comes from `!` before the colon in the title. Use it when a self-hoster or an API client has to act on upgrade.
+- `skip release notes` is the only one you add by hand, for a release pull request.
+- To add or rename a label or an area, edit `scripts/repository-standards.mjs` and run its `labels` command.
+- A `vX.Y.Z` tag is created only by publishing a release, and the owner approves that first.
+
+Read `.agents/skills/repository-standards/SKILL.md` before you choose between two types, mark something as breaking, or prepare a release.
 
 ## Where code goes
 

@@ -13,7 +13,7 @@ import { callDataForSeo } from "@/platform/dataforseo/client";
 import { searchCompetitors, type CompetitorsTarget, type CompetitorsDeps, type CompetitorsSearchResult } from "./flow";
 import { cityLocationCode } from "@/features/keywords/city-location";
 import { cityCenter } from "@/platform/geocode/city";
-import { mapsSearchRequest, MAPS_SEARCH_COST_MICRO_USD, placesFromMapsSearch } from "./maps-search";
+import { mapsSearchRequest, MAPS_SEARCH_COST_MICRO_USD, placesOfFinishedSearch } from "./maps-search";
 import { addressCity, PLACES_IN_SEARCH, readReadingJson, type CompetitorsReading, type MapsPlace } from "./model";
 
 export type CompetitorsState = {
@@ -94,7 +94,7 @@ async function searchMaps(search: { accountId: string; term: string; city: strin
     },
   });
   if (!response.registro.ok) throw new Error(`DataForSEO Maps search failed: ${response.registro.error ?? "unknown error"}`);
-  return placesFromMapsSearch(response.body);
+  return placesOfFinishedSearch(response.body);
 }
 
 const deps: CompetitorsDeps = {

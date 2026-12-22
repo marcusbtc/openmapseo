@@ -4,8 +4,9 @@ import { X } from "lucide-react";
 import type { PostView } from "@/features/engines/analyses";
 import type { GooglePost, Draft } from "@/platform/google-business/local-posts";
 
+import type { Phase } from "./google-post-fields";
 import { PostCard, type CardTexts } from "./post-card";
-import type { EditorTexts, GooglePostEditor, Phase } from "./use-google-post-editor";
+import type { EditorTexts, GooglePostEditor } from "./use-google-post-editor";
 
 const hostDe = (u: string) => {
   try {

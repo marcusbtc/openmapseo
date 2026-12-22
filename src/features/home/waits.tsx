@@ -154,7 +154,7 @@ export function Focus({
   );
 }
 
-const waitProfile = (e: Wait) => ("perfilId" in e ? e.perfilId : null);
+const waitProfile = (e: Wait) => ("profileId" in e ? e.profileId : null);
 
 type WaitText = { titulo: string; corpo: string; perfil: string | null; acao: string; icon: "pino" | "estrela" | "lista" | "relogio" };
 
