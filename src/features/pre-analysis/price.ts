@@ -1,4 +1,4 @@
-import { listPrice, type PriceItem } from "@/features/gbp/prices";
+import { listPrice, quote, type PriceItem } from "@/features/gbp/prices";
 
 import type { Charge, Depth } from "./types";
 
@@ -11,7 +11,7 @@ export function charge(depth: Depth): Charge {
 }
 
 export function depthPrices(): Record<Depth, number> {
-  return { rapida: charge("rapida").creditos, completa: charge("completa").creditos };
+  return { rapida: quote(DEPTH_PRICE_ITEM.rapida), completa: quote(DEPTH_PRICE_ITEM.completa) };
 }
 
 export function buttonLabel(depth: Depth): string {

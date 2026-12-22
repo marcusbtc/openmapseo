@@ -30,7 +30,7 @@ export function ActionButton({
     <form action={send} className="al-button">
       <Button rotulo={rotulo} busy={busy} variant={variant} />
       {r ? (
-        <p role={r.ok ? "status" : "alert"} className={`oml-s ${r.ok ? "oml-ok" : "oml-bad"}`}>
+        <p role={r.ok ? "status" : "alert"} className={`oml-s al-result ${r.ok ? "oml-ok" : "oml-bad"}`} data-tone={r.ok ? "ok" : "bad"}>
           {r.message}
         </p>
       ) : null}

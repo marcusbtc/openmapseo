@@ -1,11 +1,36 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function MapTile({ rotulo, valor, nota, vazio, texto = false }: { rotulo: string; valor?: ReactNode; nota: ReactNode; vazio?: string; texto?: boolean }) {
+export function MapTile({
+  rotulo,
+  valor,
+  nota,
+  vazio,
+  texto = false,
+  icon,
+  accent = false,
+}: {
+  rotulo: string;
+  valor?: ReactNode;
+  nota: ReactNode;
+  vazio?: string;
+  texto?: boolean;
+  icon?: ReactNode;
+  accent?: boolean;
+}) {
   const withoutValue = valor === undefined || valor === null;
   return (
-    <div className="oml-tile oml-phone-compact">
-      <p className="oml-s">{rotulo}</p>
+    <div className="oml-tile oml-phone-compact" data-accent={accent ? "true" : undefined}>
+      {icon ? (
+        <div className="oml-tile-head">
+          <p className="oml-s">{rotulo}</p>
+          <span className="oml-tile-icon" aria-hidden="true">
+            {icon}
+          </span>
+        </div>
+      ) : (
+        <p className="oml-s">{rotulo}</p>
+      )}
       {withoutValue ? (
         <p className="oml-num cx-report-value" data-empty="">
           <span aria-hidden="true">—</span>
@@ -58,12 +83,22 @@ export function ButtonLink({ href, children }: { href: string; children: ReactNo
   );
 }
 
-export function CardTop({ id, titulo, nivel = 3, children }: { id?: string; titulo: string; nivel?: 2 | 3; children?: ReactNode }) {
+export function CardTop({ id, titulo, nivel = 3, icon, children }: { id?: string; titulo: string; nivel?: 2 | 3; icon?: ReactNode; children?: ReactNode }) {
+  const Heading = nivel === 2 ? "h2" : "h3";
   return (
     <div className="oml-row oml-sp">
-      <h2 id={id} className={nivel === 2 ? "oml-h2" : "oml-h3"}>
-        {titulo}
-      </h2>
+      <Heading id={id} className={nivel === 2 ? "oml-h2" : "oml-h3"}>
+        {icon ? (
+          <span className="oml-section-title">
+            <span className="oml-section-icon" aria-hidden="true">
+              {icon}
+            </span>
+            <span>{titulo}</span>
+          </span>
+        ) : (
+          titulo
+        )}
+      </Heading>
       {children}
     </div>
   );

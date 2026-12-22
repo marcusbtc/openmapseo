@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { Check, Copy, KeyRound, TriangleAlert } from "lucide-react";
+import { KeyRound, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
 import type { NewKeyResult, RevokeResult } from "@/features/account-api/actions";
+import { ConnectCard } from "@/features/account-api/connect-card";
+import { CopyButton } from "@/features/account-api/copy-button";
 import { ACCOUNT_SCOPES, type AccountScope } from "@/features/account-api/scopes";
-import { connectionSnippets } from "@/features/account-api/snippets";
 import { formatDate } from "@/platform/i18n/dates";
 
 type AccountKeySummary = {
@@ -33,7 +33,6 @@ const SCOPE_LABEL_KEYS: Record<AccountScope, { label: string; hint: string }> = 
   run: { label: "scopeRun", hint: "scopeRunHint" },
   billing: { label: "scopeBilling", hint: "scopeBillingHint" },
 };
-const COPIED_FEEDBACK_MS = 1800;
 
 function keyDate(locale: string, iso: string): string {
   return formatDate(iso, locale, { day: "2-digit", month: "short", year: "numeric" });
@@ -47,28 +46,6 @@ function lastUsedText(iso: string | null, now: number, t: PanelT, locale: string
   const hours = Math.round(minutes / 60);
   if (hours < 24) return t("usedHoursAgo", { h: hours });
   return t("usedOn", { date: keyDate(locale, iso) });
-}
-
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const t = useTranslations("app.telas.apiPanel");
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <button type="button" className="oml-btn2 oml-sm cx-api-copy" aria-live="polite" onClick={copy}>
-      {copied ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : <Copy size={16} strokeWidth={1.8} aria-hidden="true" />}
-      {copied ? t("copied") : label}
-    </button>
-  );
 }
 
 type KeyRowProps = {
@@ -140,7 +117,6 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
   const [error, setError] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const snippets = connectionSnippets(base, newKey ?? t("exampleKey"));
 
   function revoke(keyId: string) {
     startTransition(async () => {
@@ -242,7 +218,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
 
         <details className="oml-card oml-fold">
           <summary>
-            <h2 className="oml-h2">{t("tools")}</h2>
+            <span className="cx-connections-section-title">{t("tools")}</span>
             <span className="oml-s">{tools.length}</span>
           </summary>
           <p className="cx-connections-section-support">{t("toolsLede")}</p>
@@ -261,52 +237,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
         </details>
       </div>
 
-      <section className="oml-card" aria-labelledby={`${id}-mcp`}>
-        <div className="cx-connections-section-header">
-          <h2 id={`${id}-mcp`} className="cx-connections-section-title">
-            {t("connectMcp")}
-          </h2>
-          <p className="cx-connections-section-support">{newKey ? t("mcpLedeNew") : t("mcpLedeReplace")}</p>
-        </div>
-
-        <div className="cx-api-block">
-          <p className="oml-lb">{t("serverUrl")}</p>
-          <div className="cx-api-code-row">
-            <code className="oml-in oml-code cx-api-code">{snippets.mcpUrl}</code>
-            <CopyButton text={snippets.mcpUrl} label={t("copy")} />
-          </div>
-        </div>
-
-        <div className="cx-api-block">
-          <p className="oml-lb">{t("claudeCode")}</p>
-          <pre className="oml-in oml-code cx-api-pre">{snippets.claudeCommand}</pre>
-          <CopyButton text={snippets.claudeCommand} label={t("copyCommand")} />
-        </div>
-
-        <div className="cx-api-block">
-          <p className="oml-lb">{t("cursorJson")}</p>
-          <pre className="oml-in oml-code cx-api-pre">{snippets.mcpJson}</pre>
-          <CopyButton text={snippets.mcpJson} label={t("copyJson")} />
-        </div>
-
-        <div className="cx-api-block">
-          <p className="oml-lb">{t("restApi")}</p>
-          <pre className="oml-in oml-code cx-api-pre">{snippets.curl}</pre>
-        </div>
-
-        <div className="cx-api-block">
-          <p className="oml-lb">{t("automationTitle")}</p>
-          <p className="oml-s">{t("automationLede")}</p>
-          <div className="cx-api-new-actions">
-            <Link className="oml-btn2 oml-sm" href="/docs/automation">
-              {t("automationLink")}
-            </Link>
-            <a className="oml-btn2 oml-sm" href="/integrations/agent-skill.zip" download>
-              {t("agentSkill")}
-            </a>
-          </div>
-        </div>
-      </section>
+      <ConnectCard headingId={`${id}-mcp`} base={base} newKey={newKey} />
     </div>
   );
 }

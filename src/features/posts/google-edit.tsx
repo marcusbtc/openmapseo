@@ -4,7 +4,8 @@ import { editState } from "@/platform/google-business/posts";
 import { requireUser } from "@/platform/auth/session";
 
 import type { CardTexts } from "./post-card";
-import { EditorGoogle, type EditorTexts } from "./google-editor";
+import { EditorGoogle } from "./google-editor";
+import type { EditorTexts } from "./use-google-post-editor";
 
 import "./posts.css";
 

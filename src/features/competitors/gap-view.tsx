@@ -16,9 +16,10 @@ function texts(t: Translate, price: number, balance: number): GapSearchTexts {
     custo: t("cost", { n: price }),
     saldo: t("balance", { balance }),
     topUp: t("topUp"),
+    addCredits: t("addCredits"),
     feito: t("gapDone", { total: "{total}" }),
     repetido: t("repeated"),
-    erroSaldo: t("gapErrBalance", { price: "{preco}", balance: "{saldo}" }),
+    erroSaldo: t("gapErrBalance", { price: "{price}", balance: "{balance}" }),
     searchError: t("gapErrSearch"),
     erroVazio: t("gapErrEmpty"),
     unavailableError: t("gapErrUnavailable"),
@@ -172,6 +173,7 @@ export function KeywordGap({
       <SearchGap
         t={texts(t, preco, saldo)}
         initial={initial}
+        lowBalance={saldo < preco}
         options={options.map((o) => ({ placeId: o.placeId, rotulo: t("gapOption", { n: o.posicao, name: o.nome, domain: o.dominio }) }))}
       />
     );

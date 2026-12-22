@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
@@ -33,9 +34,7 @@ export function MenuInsights({ rotulo, valor, aria, small, items }: { rotulo?: s
           {rotulo ? <span className="ins-menu-label">{rotulo}</span> : null}
           <span className="ins-menu-value">{valor}</span>
         </span>
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
+        <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
       </summary>
       <ul className="ins-menu-list">
         {items.map((it) => (

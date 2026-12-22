@@ -3,7 +3,8 @@ import "server-only";
 import { db } from "@/platform/db/db";
 import { limitExceeded } from "@/platform/rate-limit";
 
-import { isLanguage, nextSend, readDay, readEmails, type ReportLanguage } from "./monthly";
+import { isLanguage, type ReportLanguage } from "./report-period";
+import { nextSend, readDay, readEmails } from "./schedule-inputs";
 import { buildRequestedReport, sendReport } from "./monthly-store";
 import { accountProfiles } from "./profile";
 

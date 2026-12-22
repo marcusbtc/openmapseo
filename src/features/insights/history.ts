@@ -1,4 +1,4 @@
-import { METRICAS, isoDay, type Metrica, type Serie } from "@/platform/google-business/performance-api";
+import { METRICAS, REPORT_DELAY_DAYS, isoDay, type Metrica, type Serie } from "@/platform/google-business/performance-api";
 
 export const GOOGLE_DAYS = 540;
 export const TREND_MONTHS = 3;
@@ -74,6 +74,15 @@ export function completeMonths(today: Date, count: number): string[] {
   return months;
 }
 
+export function settledMonths(today: Date, count: number): string[] {
+  return completeMonths(new Date(today.getTime() - REPORT_DELAY_DAYS * DAY), count);
+}
+
+export function termsSettledOn(month: string): string {
+  const [year, m] = month.split("-").map(Number);
+  return isoDay(new Date(Date.UTC(year, m, 1 + REPORT_DELAY_DAYS)));
+}
+
 export function monthsBetween(from: string, to: string): string[] {
   const [fy, fm] = from.split("-").map(Number);
   const [ty, tm] = to.split("-").map(Number);
@@ -87,7 +96,7 @@ export type TermTrend = { term: string; recent: number; before: number; change: 
 export type Trends = { recent: { from: string; to: string }; before: { from: string; to: string }; ready: boolean; missing: number; rising: TermTrend[]; falling: TermTrend[] };
 
 export function trendingTerms(rows: readonly TermMonthRow[], fetched: readonly string[], today: Date, shown = TRENDS_SHOWN): Trends {
-  const months = completeMonths(today, TREND_MONTHS * 2);
+  const months = settledMonths(today, TREND_MONTHS * 2);
   const beforeMonths = months.slice(0, TREND_MONTHS);
   const recentMonths = months.slice(TREND_MONTHS);
   const have = new Set(fetched);

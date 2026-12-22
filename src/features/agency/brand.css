@@ -3,16 +3,16 @@
 .ma-form { gap: var(--space-4); }
 .ma-logo { gap: var(--space-2); }
 .ma-check { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-base); color: var(--oml-ink); cursor: pointer; }
+.ma-check input { width: 18px; height: 18px; flex: none; accent-color: var(--oml-ink); }
 .ma-color { gap: var(--space-2); flex-wrap: nowrap; }
 .ma-color input[type="color"] { width: 44px; padding: var(--space-0-5); cursor: pointer; flex: none; }
 @media (max-width: 640px) {
   .ma-check { min-height: 44px; }
-  .ma-check input { width: 18px; height: 18px; flex: none; }
 }
-.ma-color .ma-color-input { max-width: 140px; font-family: var(--font-geist-mono, ui-monospace), monospace; }
+.ma-color .ma-color-input { max-width: 140px; font-family: var(--font-number); }
 .ma-contact { gap: var(--space-3); }
 .ma-preview { margin: 0; position: sticky; top: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
-.ma-sheet { border-radius: var(--radius-tile); overflow: hidden; background: var(--color-ghost); color: var(--color-navy); border: 1px solid var(--oml-line); box-shadow: 0 8px 24px rgba(9, 39, 66, 0.12); }
+.ma-sheet { border-radius: var(--radius-tile); overflow: hidden; background: var(--color-ghost); color: var(--color-navy); border: 1px solid var(--oml-line-2); box-shadow: none; }
 .ma-band { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4-5); min-height: 72px; }
 .ma-logo-img { max-height: 40px; max-width: 60%; object-fit: contain; }
 .ma-name { font-weight: 500; font-size: var(--text-xl); line-height: 1.2; overflow-wrap: anywhere; }

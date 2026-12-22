@@ -24,7 +24,7 @@ const { db } = await import("@/platform/db/db");
 const { readCompetitorsState } = await import("@/features/competitors/store");
 const { buildReading } = await import("@/features/competitors/model");
 const { buildReport } = await import("@/features/reports/monthly-store");
-const { readData } = await import("@/features/reports/monthly");
+const { readData } = await import("@/features/reports/report-data");
 
 after(async () => {
   await db.$disconnect();

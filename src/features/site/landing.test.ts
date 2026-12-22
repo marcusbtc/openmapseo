@@ -10,6 +10,7 @@ import { PROFILES_PER_POST } from "@/features/posts/limits";
 import { translator } from "@/platform/i18n/translator";
 
 import { faqAnswer } from "./home-content";
+import { readHomeSource } from "./home-source";
 
 const HERO = ["title", "lede"] as const;
 
@@ -79,7 +80,7 @@ describe("landing", () => {
   });
 
   it("the landing page builds the hero with the dot field, the product panel, a pricing link and the page links", () => {
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
+    const landing = readHomeSource();
     assert.match(landing, /<DotPair /);
     assert.match(landing, /className="home-panel"/);
     assert.doesNotMatch(landing, /<Plans|<OfferCards/);
@@ -90,7 +91,7 @@ describe("landing", () => {
   });
 
   it("every text the home page asks for exists in the three languages", () => {
-    const source = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
+    const source = readHomeSource();
     const menu = /const MENU = \[([^\]]*)\]/.exec(source)?.[1] ?? "";
     const keys = [
       ...[...source.matchAll(/\bt\("([A-Za-z0-9_.]+)"/g)].map((m) => m[1]),
@@ -104,7 +105,7 @@ describe("landing", () => {
   });
 
   it("links to the code through publicRepoUrl and answers that the code is public", () => {
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
+    const landing = readHomeSource();
     assert.doesNotMatch(landing, /github\.com/);
     assert.match(landing, /const repo = publicRepoUrl\(\);/);
     const t = translator("en", "site.home");
@@ -150,7 +151,7 @@ describe("landing", () => {
   });
 
   it("answers the cost question by pointing to the pricing page, with no credit amount on the home page", () => {
-    const landing = readFileSync(new URL("./landing.tsx", import.meta.url), "utf8");
+    const landing = readHomeSource();
     assert.doesNotMatch(landing, /healthPrice|sampleGridPrice|listPrice\(|gridListCost\(|entryPrice/);
     assert.match(landing, /href="\/pricing"/);
     const t = translator("en", "site.home");

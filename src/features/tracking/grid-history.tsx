@@ -15,6 +15,7 @@ function Chart({ pontos, locale, aria, width, className }: { pontos: readonly Gr
   const top = 14;
   const base = height - 22;
   const crop = pontos.slice(-26);
+  const format = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const t0 = crop[0].readAt.getTime();
   const t1 = crop[crop.length - 1].readAt.getTime();
   const x = (p: GridHistoryPoint) => (t1 === t0 ? (width + mx) / 2 : mx + ((p.readAt.getTime() - t0) / (t1 - t0)) * (width - mx - 14));
@@ -22,7 +23,7 @@ function Chart({ pontos, locale, aria, width, className }: { pontos: readonly Gr
   const row = crop.map((p) => `${x(p).toFixed(1)},${y(p.nearAverage).toFixed(1)}`).join(" ");
   const fit = crop.length <= (width < 400 ? 4 : 6);
   const dates = fit ? crop.map((_, i) => i) : crop.length > 1 ? [0, crop.length - 1] : [0];
-  const ancora = (i: number) => (crop.length === 1 ? "middle" : i === 0 ? "start" : i === crop.length - 1 ? "end" : "middle");
+  const anchor = (i: number) => (crop.length === 1 ? "middle" : i === 0 ? "start" : i === crop.length - 1 ? "end" : "middle");
   return (
     <svg className={`tracking-chart ${className}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={aria}>
       {[1, 10, 20].map((v) => (
@@ -35,10 +36,12 @@ function Chart({ pontos, locale, aria, width, className }: { pontos: readonly Gr
       ))}
       {crop.length > 1 ? <polyline points={row} className="tracking-line" fill="none" /> : null}
       {crop.map((p, i) => (
-        <circle key={p.readAt.getTime()} cx={x(p)} cy={y(p.nearAverage)} r={i === crop.length - 1 ? 5 : 4} className={i === crop.length - 1 ? "tracking-dot tracking-dot--current" : "tracking-dot"} />
+        <circle key={p.readAt.getTime()} cx={x(p)} cy={y(p.nearAverage)} r={i === crop.length - 1 ? 5 : 4} className={i === crop.length - 1 ? "tracking-dot tracking-dot--current" : "tracking-dot"}>
+          <title>{`${shortDay(p.readAt, locale)}: ${format.format(p.nearAverage)}`}</title>
+        </circle>
       ))}
       {dates.map((i) => (
-        <text key={crop[i].readAt.getTime()} x={x(crop[i])} y={height - 4} textAnchor={ancora(i)} className="tracking-axis">
+        <text key={crop[i].readAt.getTime()} x={x(crop[i])} y={height - 4} textAnchor={anchor(i)} className="tracking-axis">
           {shortDay(crop[i].readAt, locale)}
         </text>
       ))}
@@ -79,7 +82,7 @@ export function GridHistory({
         <>
           <Chart pontos={pontos} locale={locale} aria={t("historyAria", { keyword })} width={560} className="tracking-chart--wide" />
           <Chart pontos={pontos} locale={locale} aria={t("historyAria", { keyword })} width={330} className="tracking-chart--narrow" />
-          <div className="oml-t-scroll">
+          <div className="oml-t-scroll" role="region" aria-label={t("historyTitle")} tabIndex={0}>
             <table className="oml-t tracking-table">
               <thead>
                 <tr>

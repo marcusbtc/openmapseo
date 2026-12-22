@@ -1,3 +1,4 @@
+import { CalendarClock, Eye, FileBarChart2, Send } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -8,7 +9,7 @@ import { context } from "@/platform/app-context";
 import { emailReady } from "@/platform/email";
 import { db } from "@/platform/db/db";
 import { screenTitle } from "@/demo/health";
-import { isLanguage, periodBounds, monthName, periodOf, type ReportLanguage } from "@/features/reports/monthly";
+import { isLanguage, periodBounds, monthName, periodOf, type ReportLanguage } from "@/features/reports/report-period";
 import { reportLinks } from "@/features/reports/monthly-store";
 import { accountProfiles } from "@/features/reports/profile";
 import { requireUser } from "@/platform/auth/session";
@@ -116,26 +117,44 @@ export default async function ReportsPage() {
       {clients.length > 0 ? (
         <>
           <dl className="oml-card cx-report-stats">
-            <div>
-              <dt className="oml-s">{t("sentLabel")}</dt>
+            <div data-accent="true">
+              <dt className="oml-s oml-tile-head">
+                <span>{t("sentLabel")}</span>
+                <span className="oml-tile-icon cx-report-stat-icon" aria-hidden="true">
+                  <Send size={15} strokeWidth={1.85} />
+                </span>
+              </dt>
               <dd className="oml-num oml-num-phone-m cx-report-stat">{n(sentThisMonth.length)}</dd>
               <dd className="oml-s">{t("sentNote", { n: clients.length })}</dd>
             </div>
             <div>
-              <dt className="oml-s">{t("openedLabel")}</dt>
+              <dt className="oml-s oml-tile-head">
+                <span>{t("openedLabel")}</span>
+                <span className="oml-tile-icon cx-report-stat-icon" aria-hidden="true">
+                  <Eye size={15} strokeWidth={1.85} />
+                </span>
+              </dt>
               <dd className="oml-num oml-num-phone-m cx-report-stat">{n(openedThisMonth.length)}</dd>
               <dd className="oml-s">{t("openedNoteOf", { n: sentThisMonth.length })}</dd>
             </div>
             <div>
-              <dt className="oml-s">{t("scheduledLabel")}</dt>
+              <dt className="oml-s oml-tile-head">
+                <span>{t("scheduledLabel")}</span>
+                <span className="oml-tile-icon cx-report-stat-icon" aria-hidden="true">
+                  <CalendarClock size={15} strokeWidth={1.85} />
+                </span>
+              </dt>
               <dd className="oml-num oml-num-phone-m cx-report-stat">{n(activeOnes.length)}</dd>
               <dd className="oml-s">{t("scheduledNote", { n: clients.length })}</dd>
             </div>
           </dl>
 
           <section className="cx-report-clients" aria-labelledby="rel-clientes">
-            <h2 id="rel-clientes" className="oml-h2">
-              {t("listTitle")}
+            <h2 id="rel-clientes" className="oml-h2 oml-section-title">
+              <span className="oml-section-icon" aria-hidden="true">
+                <FileBarChart2 size={15} strokeWidth={1.85} />
+              </span>
+              <span>{t("listTitle")}</span>
             </h2>
             <div className="oml-g2">
               {views.map((c) => (

@@ -1,3 +1,4 @@
+import { AlertTriangle, BookOpen, Building2, CheckCircle2, MapPin, Phone, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -10,6 +11,7 @@ import { CitationTabs } from "@/features/citation-tracker/tabs";
 import { auth } from "@/platform/auth/auth";
 import { currentScope } from "@/features/team/scope";
 import { sees } from "@/features/team/roles";
+import { CheckHistory, MissingDirectories } from "@/features/citations/sections";
 import { readCitationsState } from "@/features/citations/store";
 import { CHECK_TTL_MIN, CITATION_STATE_ATTR, type Citation, type NapBase } from "@/features/citations/check";
 import { screenTitle } from "@/demo/health";
@@ -149,20 +151,29 @@ export default async function CitationsPage() {
       </Header>
 
       <section className="oml-card cit-nap" aria-labelledby="cit-nap">
-        <CardTop id="cit-nap" titulo={t("napTitle")} nivel={2}>
+        <CardTop id="cit-nap" titulo={t("napTitle")} nivel={2} icon={<Building2 size={15} strokeWidth={1.85} />}>
           <CopyButton text={napToCopy(nap)} label={t("copyNap")} />
         </CardTop>
         <dl className="cit-nap-list">
           <div>
-            <dt className="oml-s">{t("name")}</dt>
+            <dt className="oml-s">
+              <Building2 size={13} strokeWidth={1.85} aria-hidden="true" />
+              <span>{t("name")}</span>
+            </dt>
             <dd>{nap.name}</dd>
           </div>
           <div>
-            <dt className="oml-s">{t("address")}</dt>
+            <dt className="oml-s">
+              <MapPin size={13} strokeWidth={1.85} aria-hidden="true" />
+              <span>{t("address")}</span>
+            </dt>
             <dd>{nap.address ?? <span className="oml-bad">{t("missingAddress")}</span>}</dd>
           </div>
           <div>
-            <dt className="oml-s">{t("phone")}</dt>
+            <dt className="oml-s">
+              <Phone size={13} strokeWidth={1.85} aria-hidden="true" />
+              <span>{t("phone")}</span>
+            </dt>
             <dd className="oml-mono">{nap.phone ?? <span className="oml-bad">{t("missingPhone")}</span>}</dd>
           </div>
         </dl>
@@ -176,18 +187,18 @@ export default async function CitationsPage() {
         </section>
       ) : (
         <>
-          <div className="oml-g3 cx-tool-stats">
-            <MapTile rotulo={t("foundLabel")} valor={r.citations.length} nota={t("foundNote", { total: r.totalDirectories })} />
-            {r.consistency === null ? null : <MapTile rotulo={t("consistencyLabel")} valor={`${r.consistency}%`} nota={t("consistencyNote")} />}
-            <MapTile rotulo={t("divergentLabel")} valor={divergent} nota={t("divergentNote")} />
+          <div className="oml-g3">
+            <MapTile rotulo={t("foundLabel")} valor={r.citations.length} nota={t("foundNote", { total: r.totalDirectories })} icon={<CheckCircle2 size={15} strokeWidth={1.85} />} accent />
+            {r.consistency === null ? null : <MapTile rotulo={t("consistencyLabel")} valor={`${r.consistency}%`} nota={t("consistencyNote")} icon={<ShieldCheck size={15} strokeWidth={1.85} />} />}
+            <MapTile rotulo={t("divergentLabel")} valor={divergent} nota={t("divergentNote")} icon={<AlertTriangle size={15} strokeWidth={1.85} />} />
           </div>
 
-          <section className="oml-card" aria-labelledby="cit-fichas">
-            <CardTop id="cit-fichas" titulo={t("listingsTitle")} nivel={2} />
+          <section className="oml-card cx-report-card-table" aria-labelledby="cit-fichas">
+            <CardTop id="cit-fichas" titulo={t("listingsTitle")} nivel={2} icon={<BookOpen size={15} strokeWidth={1.85} />} />
             {r.citations.length === 0 ? (
               <p className="oml-s">{t("listingsEmpty")}</p>
             ) : (
-              <div className="oml-t-scroll">
+              <div className="oml-t-scroll" role="region" aria-label={t("listingsTitle")} tabIndex={0}>
                 <table className="oml-t oml-t-min-m oml-t-rowhead oml-t-open">
                   <thead>
                     <tr>
@@ -208,43 +219,9 @@ export default async function CitationsPage() {
             )}
           </section>
 
-          {r.missing.length > 0 ? (
-            <section className="oml-card" aria-labelledby="cit-faltando">
-              <CardTop id="cit-faltando" titulo={t("missingTitle")} nivel={2}>
-                <span className="oml-s">{t("missingCount", { n: r.missing.length })}</span>
-              </CardTop>
-              <p className="oml-s">{t("missingText")}</p>
-              <ul className="cit-missing">
-                {r.missing.map((f) => (
-                  <li key={f.directory}>
-                    <a href={f.signupUrl} target="_blank" rel="noopener noreferrer nofollow" aria-label={t("openSignup", { name: f.name })}>
-                      {f.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <MissingDirectories missing={r.missing} t={t} />
 
-          {checks.length > 1 ? (
-            <details className="oml-fold oml-fold-box">
-              <summary>{t("historyTitle")}</summary>
-              <ul className="cit-history">
-                {checks.map((v) => (
-                  <li key={v.feitaEm.toISOString()} className="oml-li oml-sp">
-                    <span>{data(v.feitaEm)}</span>
-                    <span className="oml-s">
-                      {t("historyLine", {
-                        found: v.result.citations.length,
-                        total: v.result.totalDirectories,
-                        consistency: v.result.consistency ?? 0,
-                      })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
+          <CheckHistory checks={checks} t={t} format={data} />
         </>
       )}
 

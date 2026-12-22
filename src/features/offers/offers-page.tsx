@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import { context } from "@/platform/app-context";
 import { readOffers } from "@/features/offers/store";
 import type { OfferKind } from "@/features/offers/model";
@@ -15,9 +17,10 @@ function print(text: string): string {
 export async function OffersPage({ tipo }: { tipo: OfferKind }) {
   const c = await context();
   if (!c) return null;
-  if (!c.accountId) return <OffersScreen tipo={tipo} items={[]} businessName={c.businessName} exemplo />;
+  const businessName = c.businessName || (await getTranslations("app.ofertas"))("yourBusiness");
+  if (!c.accountId) return <OffersScreen tipo={tipo} items={[]} businessName={businessName} exemplo />;
   const [reading, connection] = await Promise.all([readOffers(c.accountId), tipo === "services" ? listingConnection(c.accountId) : null]);
   const items = reading.ok ? reading.offers[tipo] : [];
   const key = print(JSON.stringify(items));
-  return <OffersScreen key={key} tipo={tipo} items={items} businessName={c.businessName} exemplo={false} ilegivel={!reading.ok} google={connection ? { tipo: connection.tipo } : null} />;
+  return <OffersScreen key={key} tipo={tipo} items={items} businessName={businessName} exemplo={false} ilegivel={!reading.ok} google={connection ? { tipo: connection.tipo } : null} />;
 }

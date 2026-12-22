@@ -9,10 +9,10 @@ import { dirPosts } from "./archive";
 import { googleInputOf } from "./google-input";
 import { apply, dayOf, type Agenda, type Post, type PostErrorCode } from "./model";
 import { readPublications, recordPublication } from "./published";
-import { changeAccountScheduleWith, readAccountSchedule, serialized, storeAccountSchedule } from "./schedule";
+import { readAccountSchedule, serialized, storeAccountSchedule } from "./schedule";
 import { afterFailure, checkWhen, CLAIM_MS, type WhenProblem } from "./schedule-rules";
 import { readSchedules, scheduleView } from "./schedule-store";
-import { isClockTime, isTimeZone, localParts, zonedInstant } from "./time-zone";
+import { isClockTime, isTimeZone, zonedInstant } from "./time-zone";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 const BATCH = 50;
@@ -223,13 +223,3 @@ export async function scheduleOf(accountId: string, postId: string) {
 }
 
 export { readSchedules };
-
-export function defaultScheduleTime(now: Date, timeZone: string): { day: string; time: string } {
-  return localParts(new Date(now.getTime() + 60 * 60 * 1000), timeZone);
-}
-
-export async function saveTimeZone(accountId: string, timeZone: string): Promise<boolean> {
-  if (!isTimeZone(timeZone)) return false;
-  const changed = await changeAccountScheduleWith(accountId, (agenda) => (agenda.timeZone === timeZone ? null : { ...agenda, timeZone }));
-  return changed !== null;
-}

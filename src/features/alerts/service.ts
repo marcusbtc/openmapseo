@@ -13,13 +13,11 @@ import {
   emailSubject,
   compareSnapshots,
   htmlEmail,
-  readPreferences,
   nextSnapshot,
   rankDropAlerts,
   newReviewAlerts,
   reviewIdOf,
   STATUSES,
-  enabledKind,
   campaignBalanceAlert,
   postFailedAlert,
   type Alert,
@@ -27,9 +25,9 @@ import {
   type Listing,
   type StoredSnapshot,
   type RankReading,
-  type Preferences,
   type Status,
 } from "./rules";
+import { readPreferences, enabledKind, type Preferences } from "./preferences";
 import { publishErrorKey } from "@/features/posts/publish-errors";
 import type { ReviewInput } from "@/features/reviews/machine";
 import { originalReviewText } from "@/platform/google-business/review-text";

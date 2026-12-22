@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Trash2, X } from "lucide-react";
+import { Building2, Check, KeyRound, RefreshCw, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -72,6 +72,7 @@ const NETWORK_BADGE_ATTR: Record<ReturnType<typeof tokenStatus>["health"], strin
 
 function NetworkCards({ connections, canEdit, now, actions, oauth }: Props) {
   const t = useTranslations("app.telas.connectionsPanel");
+  const settingsT = useTranslations("app.telas.settings");
   const networksT = useTranslations("app.redes");
   const guideT = useTranslations("app.guiaToken");
   const catalog = networkCatalog(networksT as unknown as Translate);
@@ -137,7 +138,8 @@ function NetworkCards({ connections, canEdit, now, actions, oauth }: Props) {
               <div className="cx-network-actions">
                 {network === "GOOGLE_BUSINESS" && connection && status.health !== "broken" ? (
                   <Link className={status.health === "ok" ? "oml-btn oml-sm" : "oml-btn2 oml-sm"} href="/app/connections/businesses">
-                    {t("manageBusinesses")}
+                    <Building2 size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{t("manageBusinesses")}</span>
                   </Link>
                 ) : null}
                 {canEdit && usesOAuth ? (
@@ -145,12 +147,13 @@ function NetworkCards({ connections, canEdit, now, actions, oauth }: Props) {
                     <a
                       className={(connection && status.health === "ok") || guideFor === network ? "oml-btn2 oml-sm" : "oml-btn oml-sm"}
                       href={connectUrl(TARGET_FOR_NETWORK[network])}
-                      aria-label={t("connectWith", { name: info.label })}
                     >
-                      {!connection ? t("connectWith", { name: info.label }) : needsRenewal ? t("reconnect") : t("switchAccount")}
+                      <RefreshCw size={14} strokeWidth={1.8} aria-hidden="true" />
+                      <span>{!connection ? t("connectWith", { name: info.label }) : needsRenewal ? t("reconnect") : t("switchAccount")}</span>
                     </a>
                     <button type="button" className="oml-btn3 oml-sm" aria-expanded={guideFor === network} onClick={() => toggleGuide(network)}>
-                      {t("pasteToken")}
+                      <KeyRound size={14} strokeWidth={1.8} aria-hidden="true" />
+                      <span>{t("pasteToken")}</span>
                     </button>
                   </>
                 ) : canEdit ? (
@@ -160,14 +163,20 @@ function NetworkCards({ connections, canEdit, now, actions, oauth }: Props) {
                     aria-expanded={guideFor === network}
                     onClick={() => toggleGuide(network)}
                   >
-                    {!connection ? t("connect") : needsRenewal ? t("renew") : t("switchToken")}
+                    <KeyRound size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{!connection ? t("connect") : needsRenewal ? t("renew") : t("switchToken")}</span>
                   </button>
                 ) : null}
                 {connection && canEdit ? (
                   confirmDisconnect === network ? (
-                    <button type="button" className="oml-btn oml-danger oml-sm" disabled={pending} onClick={() => disconnect(network)}>
-                      {t("confirm")}
-                    </button>
+                    <>
+                      <button type="button" className="oml-btn oml-danger oml-sm" disabled={pending} onClick={() => disconnect(network)}>
+                        {t("confirm")}
+                      </button>
+                      <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={() => setConfirmDisconnect(null)}>
+                        {settingsT("cancel")}
+                      </button>
+                    </>
                   ) : (
                     <button type="button" className="oml-btn3 oml-sm" aria-label={t("disconnectAria", { name: info.label })} onClick={() => setConfirmDisconnect(network)}>
                       <Trash2 size={15} strokeWidth={2} aria-hidden="true" />

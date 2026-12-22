@@ -1,3 +1,4 @@
+import { AlertCircle, AlertTriangle, CheckCircle2, ClipboardCheck, FileSearch, FileWarning, Gauge, Globe, MinusCircle, Wrench, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -28,6 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const TOM: Record<CheckState, string> = { ok: "oml-ok", parcial: "oml-warn", falta: "oml-bad", sem_dados: "" };
 const CHECK_STATE_ATTR: Record<CheckState, string> = { ok: "ok", parcial: "partial", falta: "missing", sem_dados: "no-data" };
+
+function StateIcon({ state }: { state: CheckState | null }) {
+  const props = { size: 18, strokeWidth: 1.85, "aria-hidden": true as const };
+  if (state === "ok") return <CheckCircle2 {...props} className="cx-audit-state-icon oml-ok" />;
+  if (state === "parcial") return <AlertTriangle {...props} className="cx-audit-state-icon oml-warn" />;
+  if (state === "falta") return <AlertCircle {...props} className="cx-audit-state-icon oml-bad" />;
+  return <MinusCircle {...props} className="cx-audit-state-icon cx-audit-state-none" />;
+}
 
 function path(url: string): string {
   try {
@@ -83,9 +92,12 @@ export default async function SiteAuditPage() {
       ) : !site ? (
         <EmptyCard titulo={t("noSiteTitle")} texto={t("noSiteText")} acao={{ href: "/app/profile", rotulo: t("openProfile"), principal: true }} />
       ) : (
-        <section className="oml-card" aria-labelledby="auditoria-rodada">
-          <p className="oml-p cx-report-font" id="auditoria-rodada">
-            <span className="oml-mono">{site}</span> · {dateTime ? t("lastRun", { date: dateTime }) : t("neverRun")}
+        <section className="oml-card cx-audit-run" aria-labelledby="auditoria-rodada">
+          <p className="oml-p cx-report-font cx-audit-site" id="auditoria-rodada">
+            <Globe size={15} strokeWidth={1.85} aria-hidden="true" />
+            <span>
+              <span className="oml-mono">{site}</span> · {dateTime ? t("lastRun", { date: dateTime }) : t("neverRun")}
+            </span>
           </p>
           <RunAuditButton
             rotulo={r ? t("rerun") : t("run")}
@@ -98,32 +110,34 @@ export default async function SiteAuditPage() {
       {r ? (
         <>
           <div className="oml-g4 cx-tool-stats">
-            <MapTile rotulo={t("scoreLabel")} valor={String(r.score)} nota={variation ? t("scoreChange", { v: `${variation > 0 ? "+" : "−"}${Math.abs(variation)}` }) : t("scoreNote")} />
-            {r.indexed === null || r.indexed === undefined ? null : <MapTile rotulo={t("indexedLabel")} valor={r.indexed.toLocaleString(language)} nota={t("indexedNote")} />}
+            <MapTile rotulo={t("scoreLabel")} valor={String(r.score)} nota={variation ? t("scoreChange", { v: `${variation > 0 ? "+" : "−"}${Math.abs(variation)}` }) : t("scoreNote")} icon={<Gauge size={15} strokeWidth={1.85} />} accent />
+            {r.indexed === null || r.indexed === undefined ? null : <MapTile rotulo={t("indexedLabel")} valor={r.indexed.toLocaleString(language)} nota={t("indexedNote")} icon={<FileSearch size={15} strokeWidth={1.85} />} />}
             {vel ? (
               <MapTile
                 rotulo={t("speedLabel")}
                 valor={vel.source === "psi" ? String(vel.score) : (vel.ms / 1000).toLocaleString(language, { maximumFractionDigits: 1 })}
                 nota={vel.source === "tempo" ? t("speedNoteTime") : t("speedNotePsi")}
+                icon={<Zap size={15} strokeWidth={1.85} />}
               />
             ) : null}
-            <MapTile rotulo={t("fixLabel")} valor={String(r.toFix)} nota={t("fixNote")} />
+            <MapTile rotulo={t("fixLabel")} valor={String(r.toFix)} nota={t("fixNote")} icon={<Wrench size={15} strokeWidth={1.85} />} />
           </div>
 
           <section className="oml-card" aria-labelledby="auditoria-checagens">
-            <CardTop id="auditoria-checagens" titulo={t("checksTitle")} nivel={2}>
+            <CardTop id="auditoria-checagens" titulo={t("checksTitle")} nivel={2} icon={<ClipboardCheck size={15} strokeWidth={1.85} />}>
               <span className="oml-s">{t("checksCount", { n: CHECKS.length })}</span>
             </CardTop>
             <ul className="cx-report-list">
               {CHECKS.map((id) => {
                 const c = r.checks.find((x) => x.id === id);
                 return (
-                  <li key={id} className="oml-li" data-state={c ? CHECK_STATE_ATTR[c.state] : "not-run"}>
+                    <li key={id} className="oml-li" data-state={c ? CHECK_STATE_ATTR[c.state] : "not-run"}>
+                      <StateIcon state={c?.state ?? null} />
                     <div className="oml-col cx-report-text">
                       <span className="oml-h3">{t(`checks.${id}.title`)}</span>
                       <span className="oml-s">{c ? detail(c) : t(`checks.${id}.text`)}</span>
                     </div>
-                    {c ? <span className={`oml-s cx-report-state cx-report-strong ${TOM[c.state]}`}>{t(`state.${c.state}`)}</span> : null}
+                    {c ? <span className={`oml-chip cx-report-state ${TOM[c.state]}`}>{t(`state.${c.state}`)}</span> : null}
                   </li>
                 );
               })}
@@ -131,9 +145,9 @@ export default async function SiteAuditPage() {
           </section>
 
           {r.pages.length ? (
-            <section className="oml-card" aria-labelledby="auditoria-paginas">
-              <CardTop id="auditoria-paginas" titulo={t("pagesTitle")} />
-              <div className="oml-t-scroll">
+            <section className="oml-card cx-report-card-table" aria-labelledby="auditoria-paginas">
+              <CardTop id="auditoria-paginas" titulo={t("pagesTitle")} nivel={2} icon={<FileWarning size={15} strokeWidth={1.85} />} />
+              <div className="oml-t-scroll" role="region" aria-label={t("pagesTitle")} tabIndex={0}>
                 <table className="oml-t">
                   <thead>
                     <tr>

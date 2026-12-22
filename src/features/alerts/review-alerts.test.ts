@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 
 import { translator } from "@/platform/i18n/translator";
 
-import { compareSnapshots, DEFAULT_PREFERENCES, newReviewAlerts, reviewIdOf, type ParsedReview } from "./rules";
+import { compareSnapshots, newReviewAlerts, reviewIdOf, type ParsedReview } from "./rules";
+import { DEFAULT_PREFERENCES } from "./preferences";
 
 const t = translator("en", "alertas");
 

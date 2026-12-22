@@ -7,7 +7,7 @@
   transition: background-color 0.15s ease;
 }
 @media (hover: hover) and (pointer: fine) { .cx-account-button:hover { background: color-mix(in srgb, var(--color-navy) 5%, transparent); } }
-.cx-account-button[aria-expanded="true"] { background: var(--cx-card); box-shadow: none; }
+.cx-account-button[aria-expanded="true"] { background: var(--color-wash-on-navy); box-shadow: none; }
 .cx-account-who, .cx-account-menu-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .cx-account-name { font-weight: 500; font-size: var(--text-md); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cx-account-email { color: var(--cx-ink-3); font-size: var(--text-sm); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -17,16 +17,24 @@
 .cx-avatar--initials { background: var(--cx-blue-soft); color: var(--cx-blue-dark); font-weight: 500; letter-spacing: 0.02em; }
 
 .cx-account-menu {
+  --cx-ink-2: var(--navy-800);
+  --cx-ink-3: var(--navy-600);
+  --cx-soft: var(--mist-200);
+  --cx-blue-soft: var(--mist-300);
+  --cx-blue-dark: var(--color-navy);
+  --cx-red: var(--color-error);
   position: absolute; left: 0; right: 0; bottom: calc(100% + var(--space-1-5)); z-index: 30;
   display: flex; flex-direction: column; gap: var(--space-0-5);
   padding: var(--space-1-5);
   background: var(--color-ghost);
+  color: var(--color-navy);
   border-radius: 14px;
-  box-shadow: none;
+  box-shadow: 0px 0px 0px 1px rgba(9, 39, 66, 0.08), 0px 8px 24px -4px rgba(9, 39, 66, 0.14), 0px 20px 40px -12px rgba(9, 39, 66, 0.16);
   transform-origin: bottom center;
+  color-scheme: light;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cx-account-menu { animation: cx-menu-up 160ms var(--curve) both; }
+  .cx-account-menu { animation: cx-menu-up 160ms var(--oml-ease-out, var(--curve)) both; }
 }
 @keyframes cx-menu-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 .cx-account-menu-top { display: flex; align-items: center; gap: var(--space-2-5); padding: var(--space-2) var(--space-2-5) var(--space-2-5); margin-bottom: var(--space-0-5); border-bottom: 1px solid var(--color-line); }
