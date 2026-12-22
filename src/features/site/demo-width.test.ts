@@ -49,6 +49,7 @@ function page(): string {
     `<!doctype html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${href("src/ui/styles/tokens.css")}">
 <link rel="stylesheet" href="${href("src/ui/styles/globals.css")}">
 <link rel="stylesheet" href="${href("src/features/site/site.css")}">
@@ -85,6 +86,7 @@ lectura rápida  2 créditos</code></pre>
 }
 
 const CHROME_TIMEOUT_MS = 60_000;
+const LAYOUT_TIMEOUT_MS = 10_000;
 
 function launchChrome(): Promise<{ port: number; close: () => void }> {
   const chromeProc = spawn(chrome.bin!, [
@@ -116,10 +118,32 @@ function launchChrome(): Promise<{ port: number; close: () => void }> {
   });
 }
 
+type Cdp = { id?: number; result?: { result?: { value?: string }; exceptionDetails?: { text?: string } } };
+
+type Measure = {
+  ready: boolean;
+  limite: number;
+  largos: { cls: string; direita: number }[];
+  cortados: { cls: string; scroll: number; caixa: number }[];
+  quebradas: string[];
+};
+
+function readFindings(output: Cdp, width: number): string[] {
+  const value = output.result?.result?.value;
+  if (!value) return [output.result?.exceptionDetails?.text ?? "the page returned no measure"];
+  const read = JSON.parse(value) as Measure;
+  if (!read.ready) return ["the page did not finish loading"];
+  if (read.limite !== width) return [`the viewport is ${read.limite}px, not ${width}px`];
+  return [
+    ...read.largos.map((item) => `${item.cls || "sem classe"} termina em ${item.direita}px num viewport de ${read.limite}px`),
+    ...read.cortados.map((item) => `exemplo corta o texto: ${item.scroll}px em ${item.caixa}px`),
+    ...read.quebradas.map((keyword) => `o título quebra "${keyword}" no meio`),
+  ];
+}
+
 async function check(port: number, file: string, width: number): Promise<string[]> {
   const aba = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json() as { webSocketDebuggerUrl: string };
   const ws = new WebSocket(aba.webSocketDebuggerUrl);
-  type Cdp = { id?: number; result?: { result?: { value?: string }; exceptionDetails?: { text?: string } } };
   let id = 0;
   const pending = new Map<number, (value: Cdp) => void>();
   ws.addEventListener("message", (ev) => {
@@ -129,8 +153,13 @@ async function check(port: number, file: string, width: number): Promise<string[
       pending.delete(msg.id);
     }
   });
-  await new Promise((resolve) => ws.addEventListener("open", resolve));
+  ws.addEventListener("close", () => pending.forEach((answer) => answer({})));
+  await new Promise((resolve, reject) => {
+    ws.addEventListener("open", resolve);
+    ws.addEventListener("error", () => reject(new Error("could not connect to the Chrome tab")));
+  });
   const send = (method: string, params: object = {}) => new Promise<Cdp>((resolve) => {
+    if (ws.readyState !== WebSocket.OPEN) return resolve({});
     const msgId = ++id;
     pending.set(msgId, resolve);
     ws.send(JSON.stringify({ id: msgId, method, params }));
@@ -139,8 +168,7 @@ async function check(port: number, file: string, width: number): Promise<string[
   await send("Runtime.enable");
   await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: true });
   await send("Page.navigate", { url: pathToFileURL(file).href });
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  const output = await send("Runtime.evaluate", {
+  const measure = () => send("Runtime.evaluate", {
     expression: `(() => {
       const limite = document.documentElement.clientWidth;
       const largos = [...document.querySelectorAll(".showcase, .showcase *")]
@@ -164,23 +192,19 @@ async function check(port: number, file: string, width: number): Promise<string[
           if (faixa.getClientRects().length > 1) quebradas.push(achado[0]);
         }
       }
-      return JSON.stringify({ limite, largos, cortados, quebradas });
+      const ready = document.readyState === "complete" && document.querySelector(".showcase") !== null;
+      return JSON.stringify({ ready, limite, largos, cortados, quebradas });
     })()`,
     returnByValue: true,
   });
+  const deadline = Date.now() + LAYOUT_TIMEOUT_MS;
+  let findings = ["the page was never measured"];
+  while (findings.length > 0 && Date.now() < deadline) {
+    findings = readFindings(await measure(), width);
+    if (findings.length > 0) await new Promise((resolve) => setTimeout(resolve, 50));
+  }
   ws.close();
-  if (output.result?.exceptionDetails) throw new Error(output.result.exceptionDetails.text ?? "a página não mediu");
-  const read = JSON.parse(output.result?.result?.value ?? "{\"limite\":0,\"largos\":[{\"cls\":\"sem medida\",\"direita\":9999}],\"cortados\":[],\"quebradas\":[]}") as {
-    limite: number;
-    largos: { cls: string; direita: number }[];
-    cortados: { cls: string; scroll: number; caixa: number }[];
-    quebradas: string[];
-  };
-  return [
-    ...read.largos.map((item) => `${item.cls || "sem classe"} termina em ${item.direita}px num viewport de ${read.limite}px`),
-    ...read.cortados.map((item) => `exemplo corta o texto: ${item.scroll}px em ${item.caixa}px`),
-    ...read.quebradas.map((keyword) => `o título quebra "${keyword}" no meio`),
-  ];
+  return findings;
 }
 
 describe("the demo fits a narrow screen", () => {
