@@ -9,6 +9,18 @@ const { autoProgress } = await import("./auto-reply-model");
 const { runAutoReplies } = await import("./auto-reply-run");
 
 describe("automatic replies", () => {
+  it("turns on when another request creates the setting first", async () => {
+    const place = await shop();
+    await db.$executeRawUnsafe("CREATE TRIGGER rival BEFORE INSERT ON review_auto_replies BEGIN INSERT INTO review_auto_replies (id, account_id, profile_id, enabled_at, updated_at) VALUES ('rival', NEW.account_id, NEW.profile_id, NEW.enabled_at, NEW.updated_at); END");
+    try {
+      await place.turnOn();
+    } finally {
+      await db.$executeRawUnsafe("DROP TRIGGER rival");
+    }
+    assert.equal(await db.reviewAutoReply.count({ where: { accountId: place.accountId } }), 1);
+    assert.equal((await place.state()).state.status, "on");
+  });
+
   it("answers a new review once and charges once", async () => {
     const place = await shop();
     const google = world();

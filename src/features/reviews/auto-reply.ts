@@ -93,7 +93,7 @@ export async function turnOnAutoReply(accountId: string, profile: InboxProfile, 
   const credits = bulkDraftPrice();
   if (request.expectedCredits !== credits) return { ok: false, codigo: "confirmar" };
   const agreed = { credits, language: request.language, problem: null };
-  await db.reviewAutoReply.upsert({ where: { accountId_profileId: { accountId, profileId: profile.id } }, create: { accountId, profileId: profile.id, enabledAt: now }, update: {} });
+  await db.reviewAutoReply.upsert({ where: { accountId_profileId: { accountId, profileId: profile.id } }, create: { accountId, profileId: profile.id, enabledAt: now }, update: { profileId: profile.id } });
   await db.reviewAutoReply.updateMany({ where: { accountId, profileId: profile.id, status: "off" }, data: { status: "on", enabledAt: now, ...agreed } });
   await db.reviewAutoReply.updateMany({ where: { accountId, profileId: profile.id, status: "on" }, data: agreed });
   return { ok: true };
