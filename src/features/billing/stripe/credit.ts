@@ -6,6 +6,7 @@ const PAID_KINDS = new Set(["checkout.session.completed", "checkout.session.asyn
 
 export type CreditResult =
   | { tipo: "ignorado" }
+  | { tipo: "pending" }
   | { tipo: "recusado"; motivo: "pacote" | "valor" | "conta" | "metadata" }
   | { tipo: "ja_creditado"; saldo: number }
   | { tipo: "creditado"; saldo: number; creditos: number }
@@ -210,13 +211,7 @@ export async function creditCheckout(
   if (reading.tipo === "ignorar") return { tipo: "ignorado" };
   if (reading.tipo === "pronto") return apply(store, reading.eventId, reading.sessao, reading.nome, percent, onCredited);
   if (!complete) return { tipo: "recusado", motivo: "metadata" };
-  let rawSession: unknown;
-  try {
-    rawSession = await complete(reading.sessionId);
-  } catch {
-    return { tipo: "recusado", motivo: "metadata" };
-  }
-  const box = object(rawSession);
+  const box = object(await complete(reading.sessionId));
   if (!box) return { tipo: "recusado", motivo: "metadata" };
   const read = sessionOf(box);
   if (!read || read.incompleta) return { tipo: "recusado", motivo: "metadata" };
@@ -249,6 +244,7 @@ export async function receiveWebhook(input: {
   const result = await input.creditar(stripeEvent);
   if (result.tipo === "creditado") return { status: 200, corpo: { creditado: true, saldo: result.saldo } };
   if (result.tipo === "ja_creditado") return { status: 200, corpo: { creditado: false, saldo: result.saldo, motivo: "ja_creditado" } };
+  if (result.tipo === "pending") return { status: 503, corpo: { creditado: false, motivo: "purchase_pending" } };
   if (result.tipo === "recusado") return { status: 200, corpo: { creditado: false, motivo: result.motivo } };
   if (result.tipo === "reversed") return { status: 200, corpo: { creditado: false, saldo: result.saldo, motivo: result.repeated ? "already_reversed" : "reversed" } };
   return { status: 200, corpo: { creditado: false } };
