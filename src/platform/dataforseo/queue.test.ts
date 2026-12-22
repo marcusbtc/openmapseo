@@ -167,4 +167,23 @@ describe("DataForSEO live tasks", () => {
     );
     assert.deepEqual(await runLiveTasks(LIVE, [], () => Promise.reject(new Error("never"))), []);
   });
+
+  it("stops asking a provider that failed a whole batch and never answered in between", async () => {
+    let calls = 0;
+    const down = await runLiveTasks(LIVE, Array.from({ length: 49 }, (_, i) => i), async () => {
+      calls += 1;
+      throw new DOMException("The operation timed out", "TimeoutError");
+    });
+    assert.equal(calls, 10);
+    assert.equal(down.length, 49);
+    assert.ok(down.every((result) => !result.ok && result.costMicroUsd === 0));
+
+    calls = 0;
+    await runLiveTasks(LIVE, Array.from({ length: 49 }, (_, i) => i), async (_, tasks): Promise<QueuedTask> => {
+      calls += 1;
+      const answered = (tasks[0] as number) % 5 === 0;
+      return { ok: answered, corpo: answered ? taskBody(20000, []) : null, costMicroUsd: 0, erro: answered ? null : "HTTP 500" };
+    });
+    assert.equal(calls, 49);
+  });
 });
