@@ -105,7 +105,7 @@ export default async function TeamPage() {
           <h2 id="eq-convites" className="oml-h2">
             {t("pendingTitle")}
           </h2>
-          <div className="oml-t-scroll">
+          <div className="oml-t-scroll" role="region" tabIndex={0} aria-labelledby="eq-convites">
             <table className="oml-t" data-team="invites">
               <thead>
                 <tr>

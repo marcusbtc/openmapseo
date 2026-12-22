@@ -1,25 +1,12 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-const bricolage = localFont({
-  src: "../../../public/fonts/bricolage-grotesque/800-normal.woff2",
-  weight: "800",
-  variable: "--font-bricolage",
-  display: "swap",
-});
-const sourceSans = localFont({
-  src: "../../../public/fonts/source-sans-3/400-normal.woff2",
-  weight: "400",
-  variable: "--font-source-sans",
-  display: "swap",
-});
-
 import { MobileTabs } from "@/ui/app/mobile-tabs";
 import { AccessNotice } from "@/ui/app/access-notice";
 import { Sidebar } from "@/ui/app/sidebar";
+import { Topbar } from "@/ui/app/topbar";
 import { auth } from "@/platform/auth/auth";
 import { isBillingOn } from "@/features/billing/mode";
 import { currentScope, profilesFilter } from "@/features/team/scope";
@@ -33,6 +20,8 @@ import "@/ui/styles/panels.css";
 import "@/features/account/account.css";
 import "@/ui/styles/guides.css";
 import "@/ui/styles/oml.css";
+import "@/ui/app/command-palette.css";
+import "@/ui/app/topbar.css";
 
 export const dynamic = "force-dynamic";
 
@@ -52,10 +41,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
     getTranslations("app.home"),
     getTranslations("app.titles"),
   ]);
-  const sources = `app ${bricolage.variable} ${sourceSans.variable}`;
   if (!c) {
     return (
-      <div className={sources}>
+      <div className="app">
         <AccessNotice />
       </div>
     );
@@ -100,14 +88,16 @@ export default async function Layout({ children }: { children: ReactNode }) {
     email: eu?.email ?? session?.user?.email ?? "",
     photo: eu?.profilePhoto ?? null,
   };
-  const planRow = `${tTitles("planOpen")} · ${isBillingOn() ? tAccount("credits", { n: balance?.balance ?? 0 }) : tAccount("creditsUnlimited")}`;
+  const creditsLabel = isBillingOn() ? tAccount("credits", { n: balance?.balance ?? 0 }) : tAccount("creditsUnlimited");
+  const planRow = `${tTitles("planOpen")} · ${creditsLabel}`;
+  const activeBusiness = businesses.list.find((b) => b.primary)?.name ?? businesses.list[0]?.name ?? null;
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-    <div className={`${sources} cx`}>
+    <div className="app cx">
       <Sidebar plan={planRow} user={user} admin={session?.user.role === "SUPER_ADMIN"} role={role} businesses={businesses} />
       <main className="cx-main">
-        <div className="cx-background" aria-hidden="true" />
+        <Topbar creditsLabel={creditsLabel} activeBusiness={activeBusiness} canPurchase={isBillingOn() && can(role, "gerirConta")} />
         <div className="cx-content">
           {children}
         </div>

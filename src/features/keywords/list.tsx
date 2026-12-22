@@ -16,21 +16,27 @@ const KEY_FILTER: Record<Filter, string> = { todas: "filterAll", grade: "filterG
 const KEY_LENGTH: Record<AdCompetition, string> = { baixa: "compLow", media: "compMedium", alta: "compHigh", sem_dado: "compNone" };
 const TREND_KEY: Record<TrendDirection, string> = { sobe: "trendUp", cai: "trendDown", estavel: "trendFlat" };
 
-function linePoints(months: readonly number[]): string {
+function lineCoords(months: readonly number[]): Array<[number, number]> {
   const maximo = Math.max(...months, 1);
-  return months.map((m, i) => `${i * 8},${Math.round(25 - (m / maximo) * 22)}`).join(" ");
+  return months.map((m, i) => [i * 8, Math.round(25 - (m / maximo) * 22)]);
 }
 
-function Trend({ tendencia, t, locale }: { tendencia: YearTrend; t: KeywordTexts; locale: string }) {
+function Trend({ tendencia, t, locale, nf }: { tendencia: YearTrend; t: KeywordTexts; locale: string; nf: Intl.NumberFormat }) {
   if (tendencia.tipo === "sem_tendencia" || tendencia.meses.every((m) => m === 0)) return <span className="keywords-muted">{t.trendNone}</span>;
   const label = t[TREND_KEY[tendencia.heading]];
   const pct = tendencia.variationPct;
   const mes = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2025, tendencia.peakMonth - 1, 1)));
   const change = pct === null || tendencia.heading === "estavel" ? "" : ` ${fill(t.trendChange, { pct: `${pct > 0 ? "+" : ""}${pct.toLocaleString(locale)}` })}`;
+  const coords = lineCoords(tendencia.meses);
   return (
     <span className="keywords-trend" data-heading={tendencia.heading}>
-      <svg viewBox="0 0 88 28" width="90" height="28" role="img" aria-label={`${label}. ${tendencia.meses.join(", ")}`}>
-        <polyline points={linePoints(tendencia.meses)} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+      <svg viewBox="-2 0 92 28" width="90" height="28" role="img" aria-label={`${label}. ${tendencia.meses.join(", ")}`}>
+        <polyline points={coords.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+        {coords.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="2" className="keywords-trend-dot">
+            <title>{nf.format(tendencia.meses[i])}</title>
+          </circle>
+        ))}
       </svg>
       <span className="keywords-trend-text">
         <span>
@@ -88,7 +94,7 @@ export function KeywordList({
         {sampleText}
       </div>
 
-      <div className="keywords-controls" role="search" aria-label={t.filterLabel}>
+      <div className="oml-card keywords-controls" role="search" aria-label={t.filterLabel}>
         <label className="oml-lb keywords-search">
           {t.filterPlaceholder}
           <input className="oml-in" type="search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" data-keywords-search="" />
@@ -153,7 +159,7 @@ export function KeywordList({
                         {value === null ? <span className="keywords-muted">{t.volumeLow}</span> : <span className="oml-mono">{nf.format(value)}</span>}
                       </td>
                       <td data-label={t.colTrend}>
-                        <Trend tendencia={x.tendencia} t={t} locale={locale} />
+                        <Trend tendencia={x.tendencia} t={t} locale={locale} nf={nf} />
                       </td>
                       <td data-label={t.colCompetition}>{t[KEY_LENGTH[x.concorrencia]]}</td>
                       <td className="keywords-c-action">

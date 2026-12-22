@@ -1,4 +1,4 @@
 .cx-category { gap: var(--space-5); }
 .cx-category-body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .cx-category-body > .cx-result { gap: var(--space-5); }
-.cx-category-body > p { margin: 0; font-size: var(--text-sm); color: var(--navy-600); }
+.cx-category-body > p { margin: 0; font-size: var(--text-sm); color: var(--oml-t3); }

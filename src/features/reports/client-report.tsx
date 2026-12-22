@@ -190,12 +190,14 @@ export function ReportClient({ c, main = false, emailOn = true }: { c: ClientVie
             <input type="checkbox" name="ativo" disabled={!emailOn} defaultChecked={c.agenda?.active ?? true} />
             <span>{t("activeLabel")}</span>
           </label>
-          <button type="submit" className="oml-btn2 oml-sm cx-report-loose" disabled={saving || !emailOn}>
-            {t("save")}
-          </button>
+          <div className="oml-row">
+            <button type="submit" className="oml-btn2 oml-sm cx-report-loose" disabled={saving || !emailOn}>
+              {t("save")}
+            </button>
+            <Callback r={rAgenda} />
+          </div>
         </form>
       </details>
-      <Callback r={rAgenda} />
     </section>
   );
 }

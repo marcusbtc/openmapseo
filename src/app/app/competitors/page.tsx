@@ -31,9 +31,10 @@ function searchTexts(t: Translate, price: number, balance: number, alreadySearch
     custo: t("cost", { n: price }),
     saldo: t("balance", { balance }),
     topUp: t("topUp"),
+    addCredits: t("addCredits"),
     feito: t("done", { total: "{total}" }),
     repetido: t("repeated"),
-    erroSaldo: t("errBalance", { price: "{preco}", balance: "{saldo}" }),
+    erroSaldo: t("errBalance", { price: "{price}", balance: "{balance}" }),
     searchError: t("errSearch"),
     erroVazio: t("errEmpty"),
     missingError: t("errMissing"),
@@ -81,7 +82,7 @@ export default async function CompetitorsPage() {
   }
 
   const gap = c.accountId && ultima ? await readGapState(c.accountId, alvo.id, alvo.site, ultima.leitura) : null;
-  const button = <SearchCompetitors t={searchTexts(t, preco, saldo, ultima !== null)} desligado={missing} />;
+  const button = <SearchCompetitors t={searchTexts(t, preco, saldo, ultima !== null)} desligado={missing} lowBalance={saldo < preco} />;
 
   if (!ultima) {
     return (

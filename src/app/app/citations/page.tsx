@@ -1,3 +1,4 @@
+import { AlertTriangle, BookOpen, Building2, CheckCircle2, ExternalLink, MapPin, Phone, PlusCircle, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -149,20 +150,29 @@ export default async function CitationsPage() {
       </Header>
 
       <section className="oml-card cit-nap" aria-labelledby="cit-nap">
-        <CardTop id="cit-nap" titulo={t("napTitle")} nivel={2}>
+        <CardTop id="cit-nap" titulo={t("napTitle")} nivel={2} icon={<Building2 size={15} strokeWidth={1.85} />}>
           <CopyButton text={napToCopy(nap)} label={t("copyNap")} />
         </CardTop>
         <dl className="cit-nap-list">
           <div>
-            <dt className="oml-s">{t("name")}</dt>
+            <dt className="oml-s">
+              <Building2 size={13} strokeWidth={1.85} aria-hidden="true" />
+              <span>{t("name")}</span>
+            </dt>
             <dd>{nap.name}</dd>
           </div>
           <div>
-            <dt className="oml-s">{t("address")}</dt>
+            <dt className="oml-s">
+              <MapPin size={13} strokeWidth={1.85} aria-hidden="true" />
+              <span>{t("address")}</span>
+            </dt>
             <dd>{nap.address ?? <span className="oml-bad">{t("missingAddress")}</span>}</dd>
           </div>
           <div>
-            <dt className="oml-s">{t("phone")}</dt>
+            <dt className="oml-s">
+              <Phone size={13} strokeWidth={1.85} aria-hidden="true" />
+              <span>{t("phone")}</span>
+            </dt>
             <dd className="oml-mono">{nap.phone ?? <span className="oml-bad">{t("missingPhone")}</span>}</dd>
           </div>
         </dl>
@@ -176,18 +186,18 @@ export default async function CitationsPage() {
         </section>
       ) : (
         <>
-          <div className="oml-g3 cx-tool-stats">
-            <MapTile rotulo={t("foundLabel")} valor={r.citations.length} nota={t("foundNote", { total: r.totalDirectories })} />
-            {r.consistency === null ? null : <MapTile rotulo={t("consistencyLabel")} valor={`${r.consistency}%`} nota={t("consistencyNote")} />}
-            <MapTile rotulo={t("divergentLabel")} valor={divergent} nota={t("divergentNote")} />
+          <div className="oml-g3">
+            <MapTile rotulo={t("foundLabel")} valor={r.citations.length} nota={t("foundNote", { total: r.totalDirectories })} icon={<CheckCircle2 size={15} strokeWidth={1.85} />} accent />
+            {r.consistency === null ? null : <MapTile rotulo={t("consistencyLabel")} valor={`${r.consistency}%`} nota={t("consistencyNote")} icon={<ShieldCheck size={15} strokeWidth={1.85} />} />}
+            <MapTile rotulo={t("divergentLabel")} valor={divergent} nota={t("divergentNote")} icon={<AlertTriangle size={15} strokeWidth={1.85} />} />
           </div>
 
-          <section className="oml-card" aria-labelledby="cit-fichas">
-            <CardTop id="cit-fichas" titulo={t("listingsTitle")} nivel={2} />
+          <section className="oml-card cx-report-card-table" aria-labelledby="cit-fichas">
+            <CardTop id="cit-fichas" titulo={t("listingsTitle")} nivel={2} icon={<BookOpen size={15} strokeWidth={1.85} />} />
             {r.citations.length === 0 ? (
               <p className="oml-s">{t("listingsEmpty")}</p>
             ) : (
-              <div className="oml-t-scroll">
+              <div className="oml-t-scroll" role="region" aria-label={t("listingsTitle")} tabIndex={0}>
                 <table className="oml-t oml-t-min-m oml-t-rowhead oml-t-open">
                   <thead>
                     <tr>
@@ -210,7 +220,7 @@ export default async function CitationsPage() {
 
           {r.missing.length > 0 ? (
             <section className="oml-card" aria-labelledby="cit-faltando">
-              <CardTop id="cit-faltando" titulo={t("missingTitle")} nivel={2}>
+              <CardTop id="cit-faltando" titulo={t("missingTitle")} nivel={2} icon={<PlusCircle size={15} strokeWidth={1.85} />}>
                 <span className="oml-s">{t("missingCount", { n: r.missing.length })}</span>
               </CardTop>
               <p className="oml-s">{t("missingText")}</p>
@@ -218,7 +228,8 @@ export default async function CitationsPage() {
                 {r.missing.map((f) => (
                   <li key={f.directory}>
                     <a href={f.signupUrl} target="_blank" rel="noopener noreferrer nofollow" aria-label={t("openSignup", { name: f.name })}>
-                      {f.name}
+                      <span>{f.name}</span>
+                      <ExternalLink size={14} strokeWidth={1.75} className="cit-ext-icon" aria-hidden="true" />
                     </a>
                   </li>
                 ))}

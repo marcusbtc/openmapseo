@@ -1,3 +1,4 @@
+import type { RankBand } from "@/features/grid/model";
 import type { IdItem, HealthItem } from "@/features/health/health";
 
 export type HealthGroup = "info" | "fotos" | "horario" | "servicos";
@@ -20,6 +21,16 @@ export type ProfileHealth = {
 
 export type ProfileState = "sem_leitura" | "ruim" | "atencao" | "ok";
 
+export type GridCell = { row: number; column: number; band: RankBand };
+
+export type ProfileGrid = {
+  avgRank: number;
+  top3Percent: number;
+  size: number;
+  keyword: string;
+  cells: GridCell[];
+};
+
 export type HomeProfile = {
   id: string;
   nome: string;
@@ -29,6 +40,7 @@ export type HomeProfile = {
   nota: number | null;
   avaliacoes: number | null;
   saude: ProfileHealth | null;
+  grade: ProfileGrid | null;
   estado: ProfileState;
 };
 

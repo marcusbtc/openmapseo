@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import type { TeamResult } from "@/features/team/actions";
@@ -23,7 +23,21 @@ function Send({ rotulo, secondary = false }: { rotulo: string; secondary?: boole
 function Notice({ r }: { r: TeamResult }) {
   const t = useTranslations("app.equipe");
   const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
   if (!r) return null;
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(r?.link ?? "");
+      setCopied(true);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
   return (
     <div className="oml-col eq-notice">
       <p role={r.ok ? "status" : "alert"} className={`oml-s ${r.ok ? "oml-ok" : "oml-bad"}`}>
@@ -36,7 +50,7 @@ function Notice({ r }: { r: TeamResult }) {
             type="button"
             className="oml-btn2 oml-sm"
             onClick={() => {
-              void navigator.clipboard?.writeText(r.link ?? "").then(() => setCopied(true));
+              void copyLink();
             }}
           >
             {copied ? t("copied") : t("copy")}

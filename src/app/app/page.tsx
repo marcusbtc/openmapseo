@@ -2,6 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import {
+  Activity,
+  AlertCircle,
+  ArrowRight,
+  Bell,
+  ChevronRight,
+  Coins,
+  Compass,
+  Crosshair,
+  FileBarChart2,
+  Grid3X3,
+  MapPin,
+  MessageSquare,
+  Search,
+  ShieldCheck,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+
 import type { Translate } from "@/features/health/types";
 import { screenTitle } from "@/demo/health";
 
@@ -36,7 +55,16 @@ type Search = { perfil?: string | string[]; ordem?: string | string[] };
 export default async function HomePage({ searchParams }: { searchParams: Promise<Search> }) {
   const c = await context();
   if (!c) return null;
-  const [sp, s, tt, th, locale] = await Promise.all([searchParams, getAppSession(), getTranslations("app.home"), getTranslations("app.health"), getLocale()]);
+  const [sp, s, tt, th, tl, tg, tp, locale] = await Promise.all([
+    searchParams,
+    getAppSession(),
+    getTranslations("app.home"),
+    getTranslations("app.health"),
+    getTranslations("app.locais"),
+    getTranslations("app.grid"),
+    getTranslations("app.purchase"),
+    getLocale(),
+  ]);
   const t = tt as unknown as Translate;
   const itemName = (id: string) => (th as unknown as Translate)(`item.${id}`);
   const data = await readHome(c.accountId);
@@ -50,6 +78,23 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const waits = buildWaits({ perfis: scope, comGoogle: data.comGoogle, saldo: data.saldo });
   const health = aggregateHealth(scope);
   const favorite = data.perfis.find((p) => p.favorite) ?? data.perfis[0];
+  const graded = scope.flatMap((p) => (p.grade ? [p.grade] : []));
+  const avgRank = graded.length ? graded.reduce((sum, g) => sum + g.avgRank, 0) / graded.length : null;
+  const telemetry = {
+    profiles: scope.length,
+    read: scope.filter((p) => p.saude !== null).length,
+    grids: graded.length,
+    waiting: waits.length,
+    credits: data.saldo,
+  };
+  const telemetryLabels = {
+    profiles: tl("kpiLocations"),
+    read: t("healthTitle"),
+    grids: t("quickGrid"),
+    waiting: t("waitingTitle"),
+    credits: tp("section"),
+  };
+  const top3Label = tg("top3Share");
 
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const howLongAgo = (d: Date) => {
@@ -60,6 +105,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   };
   const today = capitalizeFirst(dateFormatter(locale, { weekday: "long", day: "numeric", month: "long" }).format(data.agora), locale);
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const intNum = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const profilesWithWait = new Set(waits.flatMap((e) => ("perfil" in e ? [e.perfil] : []))).size;
   const orderLink = (o: Order) => {
     const q = new URLSearchParams();
@@ -88,16 +134,28 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </nav>
         ) : null}
         <Link className="oml-btn2" href="/app/grid">
+          <Grid3X3 size={15} strokeWidth={1.75} aria-hidden="true" />
           {t("scan")}
         </Link>
       </PageHeader>
-      <Phone t={t} itemName={itemName} waits={waits} prontos={health ? health.prontos : null} total={health ? health.total : null} />
+      <Phone
+        t={t}
+        itemName={itemName}
+        waits={waits}
+        avgRank={avgRank}
+        num={num}
+        prontos={health ? health.prontos : null}
+        total={health ? health.total : null}
+      />
 
       <div className="in-pair">
-        <Focus t={t} espera={waits[0] ?? null} itemName={itemName} />
+        <Focus t={t} espera={waits[0] ?? null} itemName={itemName} telemetry={telemetry} telemetryLabels={telemetryLabels} intNum={intNum} />
           <section className="oml-card in-health" aria-labelledby="in-saude-h">
             <div className="oml-row oml-sp">
-              <h2 id="in-saude-h" className="in-health-title">
+              <h2 id="in-saude-h" className="oml-section-title in-health-title">
+                <span className="oml-section-icon" aria-hidden="true">
+                  <ShieldCheck size={15} strokeWidth={1.8} />
+                </span>
                 {t("healthTitle")}
               </h2>
               <span className="in-health-of">{health && health.lidos > 1 ? t("healthAvg", { n: health.lidos }) : t("healthOutOf")}</span>
@@ -167,7 +225,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
         <div className="in-cards">
           {sortProfiles(data.perfis, order, locale).map((p) => (
-            <ProfileCard key={p.id} p={p} t={t} num={num} howLongAgo={howLongAgo} atual={um?.id === p.id} />
+            <ProfileCard key={p.id} p={p} t={t} top3Label={top3Label} num={num} howLongAgo={howLongAgo} atual={um?.id === p.id} />
           ))}
         </div>
       </section>
@@ -175,7 +233,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <div className="in-pair in-pair-top">
         <section aria-labelledby="in-espera" className="oml-card in-waiting">
           <div className="oml-row oml-sp">
-            <h2 id="in-espera" className="oml-h2">
+            <h2 id="in-espera" className="oml-h2 oml-section-title">
+              <span className="oml-section-icon" aria-hidden="true">
+                <Bell size={15} strokeWidth={1.8} />
+              </span>
               {t("waitingTitle")}
             </h2>
             {waits.length ? <span className="oml-s oml-mono">{t("waitingCount", { n: waits.length })}</span> : null}
@@ -195,7 +256,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </Link>
           </div>
         </section>
-
+        <QuickTools t={t} />
       </div>
     </div>
   );
@@ -205,12 +266,16 @@ function Phone({
   t,
   itemName,
   waits,
+  avgRank,
+  num,
   prontos,
   total,
 }: {
   t: Translate;
   itemName: (id: string) => string;
   waits: Wait[];
+  avgRank: number | null;
+  num: Intl.NumberFormat;
   prontos: number | null;
   total: number | null;
 }) {
@@ -219,8 +284,8 @@ function Phone({
       <div className="in-mob-kpis">
         <div className="oml-tile in-mob-kpi">
           <span className="in-mob-label">{t("avgRank")}</span>
-          <span className="in-mob-num" data-empty="">
-            –
+          <span className="in-mob-num" data-empty={avgRank === null ? "" : undefined}>
+            {avgRank === null ? "–" : num.format(avgRank)}
           </span>
         </div>
         <div className="oml-tile in-mob-kpi">
@@ -254,7 +319,21 @@ function Phone({
   );
 }
 
-function Focus({ t, espera, itemName }: { t: Translate; espera: Wait | null; itemName: (id: string) => string }) {
+function Focus({
+  t,
+  espera,
+  itemName,
+  telemetry,
+  telemetryLabels,
+  intNum,
+}: {
+  t: Translate;
+  espera: Wait | null;
+  itemName: (id: string) => string;
+  telemetry: { profiles: number; read: number; grids: number; waiting: number; credits: number };
+  telemetryLabels: { profiles: string; read: string; grids: string; waiting: string; credits: string };
+  intNum: Intl.NumberFormat;
+}) {
   let title = t("focusClear");
   let body = t("focusClearBody");
   let action = { href: "/app/grid", rotulo: t("scan") };
@@ -275,21 +354,51 @@ function Focus({ t, espera, itemName }: { t: Translate; espera: Wait | null; ite
     body = t("focusConnectBody");
     action = { href: espera.href, rotulo: t("actConnect") };
   }
+  const secondary =
+    action.href === "/app/grid"
+      ? { href: "/app/health", rotulo: t("actOpenHealth") }
+      : { href: "/app/grid", rotulo: t("seeGrid") };
+  const stats = [
+    { label: telemetryLabels.profiles, value: intNum.format(telemetry.profiles), StatIcon: MapPin },
+    { label: telemetryLabels.read, value: `${intNum.format(telemetry.read)}/${intNum.format(telemetry.profiles)}`, StatIcon: Activity },
+    { label: telemetryLabels.grids, value: `${intNum.format(telemetry.grids)}/${intNum.format(telemetry.profiles)}`, StatIcon: Grid3X3 },
+    { label: telemetryLabels.waiting, value: intNum.format(telemetry.waiting), StatIcon: AlertCircle },
+    { label: telemetryLabels.credits, value: intNum.format(telemetry.credits), StatIcon: Coins, accent: true },
+  ];
   return (
     <section className="oml-card in-focus" aria-labelledby="in-foco-h">
-      <h2 id="in-foco-h" className="in-focus-k">
-        {t("focusTitle")}
-      </h2>
-      <p className="in-focus-title">{title}</p>
-      <p className="in-focus-body">{body}</p>
-      <div className="oml-row in-focus-actions">
-        <Link className="oml-btn" href={action.href}>
-          {action.rotulo}
-        </Link>
-        <Link className="oml-btn3" href="/app/grid">
-          {t("seeGrid")}
-        </Link>
+      <div className="in-focus-main">
+        <div className="in-focus-head">
+          <span className="in-focus-icon" aria-hidden="true">
+            <Crosshair size={14} strokeWidth={2} />
+          </span>
+          <h2 id="in-foco-h" className="in-focus-k">
+            {t("focusTitle")}
+          </h2>
+        </div>
+        <p className="in-focus-title">{title}</p>
+        <p className="in-focus-body">{body}</p>
+        <div className="oml-row in-focus-actions">
+          <Link className="oml-btn" href={action.href}>
+            <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+            {action.rotulo}
+          </Link>
+          <Link className="oml-btn3" href={secondary.href}>
+            {secondary.rotulo}
+          </Link>
+        </div>
       </div>
+      <dl className="in-focus-telemetry">
+        {stats.map(({ label, value, StatIcon, accent }) => (
+          <div key={label} className="in-focus-stat">
+            <dt>
+              <StatIcon size={13} strokeWidth={1.75} aria-hidden="true" />
+              <span>{label}</span>
+            </dt>
+            <dd data-accent={accent ? "" : undefined}>{value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -299,12 +408,14 @@ const STATE_COLOR = { ruim: "bad", atencao: "warn", ok: "ok", sem_leitura: "neut
 function ProfileCard({
   p,
   t,
+  top3Label,
   num,
   howLongAgo,
   atual,
 }: {
   p: HomeProfile;
   t: Translate;
+  top3Label: string;
   num: Intl.NumberFormat;
   howLongAgo: (d: Date) => string;
   atual: boolean;
@@ -327,18 +438,36 @@ function ProfileCard({
           {t(`status.${p.estado}`)}
         </span>
       </div>
-      <div className="oml-row oml-sp in-profile-rank">
-        <div className="oml-col in-tight">
-          <span className="oml-s">{t("avgRank")}</span>
-          <span className="in-profile-num" data-empty="">
-            –
-          </span>
-          <span className="oml-s">{t("noScan")}</span>
+      {p.grade ? (
+        <div className="oml-row oml-sp in-profile-rank">
+          <div className="oml-col in-tight in-profile-rank-text">
+            <span className="oml-s">{t("avgRank")}</span>
+            <span className="oml-row in-profile-rank-line">
+              <span className="in-profile-num">{num.format(p.grade.avgRank)}</span>
+              <span className="in-top3-pill" title={top3Label} aria-label={`${top3Label}: ${p.grade.top3Percent}%`}>
+                {p.grade.top3Percent}%
+              </span>
+            </span>
+            <span className="oml-s in-profile-keyword" title={p.grade.keyword}>
+              {p.grade.keyword}
+            </span>
+          </div>
+          <Link href="/app/grid" aria-label={t("openGrid", { name: p.nome })} className="in-mini">
+            <MiniGrade size={p.grade.size} cells={p.grade.cells} />
+          </Link>
         </div>
-        <Link href="/app/grid" aria-label={t("openGrid", { name: p.nome })} className="in-mini">
-          <MiniGrade />
-        </Link>
-      </div>
+      ) : (
+        <div className="in-profile-noscan">
+          <span className="oml-s in-profile-noscan-text">
+            <Grid3X3 size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span>{t("noScan")}</span>
+          </span>
+          <Link href="/app/grid" aria-label={`${t("seeGrid")}: ${p.nome}`} className="in-profile-noscan-link">
+            {t("seeGrid")}
+            <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
       <hr className="in-line" />
       <div className="oml-col in-profile-data">
         {p.nota !== null ? (
@@ -442,6 +571,47 @@ function WaitRow({ e, t, itemName }: { e: Wait; t: Translate; itemName: (id: str
         {acao}
       </Link>
     </li>
+  );
+}
+
+const QUICK_TOOLS = [
+  { href: "/app/grid", titleKey: "quickGrid", bodyKey: "quickGridBody", Icon: Grid3X3 },
+  { href: "/app/leads", titleKey: "quickLeads", bodyKey: "quickLeadsBody", Icon: Search },
+  { href: "/app/competitors", titleKey: "quickCompetitors", bodyKey: "quickCompetitorsBody", Icon: Users },
+  { href: "/app/reports", titleKey: "quickReports", bodyKey: "quickReportsBody", Icon: FileBarChart2 },
+  { href: "/app/reviews", titleKey: "quickReviews", bodyKey: "quickReviewsBody", Icon: MessageSquare },
+  { href: "/app/keywords", titleKey: "quickKeywords", bodyKey: "quickKeywordsBody", Icon: TrendingUp },
+] as const;
+
+function QuickTools({ t }: { t: Translate }) {
+  return (
+    <section className="oml-card in-quick" aria-labelledby="in-quick-h">
+      <div className="oml-col in-tight">
+        <h2 id="in-quick-h" className="oml-h2 oml-section-title">
+          <span className="oml-section-icon" aria-hidden="true">
+            <Compass size={15} strokeWidth={1.8} />
+          </span>
+          {t("quickToolsTitle")}
+        </h2>
+        <p className="oml-s">{t("quickToolsSub")}</p>
+      </div>
+      <ul className="in-quick-list">
+        {QUICK_TOOLS.map(({ href, titleKey, bodyKey, Icon: ToolIcon }) => (
+          <li key={href}>
+            <Link className="in-quick-link" href={href}>
+              <span className="in-quick-icon" aria-hidden="true">
+                <ToolIcon size={16} strokeWidth={1.75} />
+              </span>
+              <span className="in-quick-text">
+                <span className="in-quick-title">{t(titleKey)}</span>
+                <span className="in-quick-body">{t(bodyKey)}</span>
+              </span>
+              <ChevronRight className="in-quick-chevron" size={16} strokeWidth={1.75} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

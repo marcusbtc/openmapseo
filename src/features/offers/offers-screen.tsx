@@ -35,6 +35,7 @@ export function OffersScreen({
   google?: GoogleOffers;
 }) {
   const t = useTranslations("app.ofertas");
+  const tOffers = useTranslations("app.offers");
   const tt = useTranslations(`app.ofertas.${tipo}`);
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
@@ -249,14 +250,12 @@ export function OffersScreen({
               />
             </div>
             {visible.length ? (
-              <div className="oml-t-scroll">
+              <div className="oml-t-scroll" role="region" tabIndex={0} aria-label={tt("title")}>
                 <table className="oml-t">
                   <thead>
                     <tr>
                       <th scope="col">{t("colName")}</th>
-                      <th scope="col" className="cx-offers-th-light">
-                        {t("colPrice")}
-                      </th>
+                      <th scope="col">{t("colPrice")}</th>
                       {showGoogle ? <th scope="col">{t("colGoogle")}</th> : null}
                       <th scope="col">
                         <span className="cx-only-reader">{t("edit")}</span>
@@ -318,8 +317,8 @@ export function OffersScreen({
               <div className="oml-col cx-offers-send" data-offers-confirm-google="">
                 <h2 className="oml-h3">{t("sendConfirmTitle", { n: delivery.novos.length })}</h2>
                 <ul className="cx-offers-send-list">
-                  {delivery.novos.map((s) => (
-                    <li key={s.nome}>
+                  {delivery.novos.map((s, idx) => (
+                    <li key={`${s.nome}-${idx}`}>
                       <strong>{s.nome}</strong>
                       {s.descricao ? <span className="oml-s"> · {s.descricao}</span> : null}
                     </li>
@@ -371,7 +370,7 @@ export function OffersScreen({
               <label className="oml-lb cx-offers-price">
                 {t("price")}
                 <span className="oml-hint">{tt("priceHint")}</span>
-                <input className="oml-in" value={editing.price} onChange={(e) => setEditing({ ...editing, price: e.target.value })} placeholder="₲ 0" />
+                <input className="oml-in" value={editing.price} onChange={(e) => setEditing({ ...editing, price: e.target.value })} placeholder={tOffers("pricePlaceholder")} />
               </label>
             </details>
             {error ? (

@@ -151,6 +151,7 @@ export function PostCalendar({
   const router = useRouter();
   const t = useTranslations("app.calendario");
   const tg = useTranslations("app.postagensGoogle");
+  const tp = useTranslations("app.posts");
   const locale = useLocale();
   const texts: PostTexts = {
     locale,
@@ -165,6 +166,9 @@ export function PostCalendar({
   const [agenda, setAgenda] = useState(initialSchedule);
   const [base, setBase] = useState(initialSchedule);
   const [vista, setVista] = useState<Vista>(initialView);
+  const [layoutMode, setLayoutMode] = useState<"auto" | "calendar" | "agenda">("auto");
+  const [isNarrow, setIsNarrow] = useState(false);
+  const [dropDay, setDropDay] = useState<string | null>(null);
   const [chosen, setPreferred] = useState<string | null>(initialPost?.id ?? null);
   const [fields, setFields] = useState<Fields>(() => fieldsOf(initialPost, defaultDay));
   const [error, setError] = useState<string | null>(null);
@@ -175,6 +179,14 @@ export function PostCalendar({
     setBase(initialSchedule);
     setAgenda(initialSchedule);
   }
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const sync = () => setIsNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const currentPosts = useRef(agenda.posts);
   useEffect(() => {
@@ -244,9 +256,16 @@ export function PostCalendar({
     return {
       onDragOver: (event: DragEvent) => {
         event.preventDefault();
+        if (dropDay !== day) setDropDay(day);
+      },
+      onDragLeave: (event: DragEvent) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setDropDay((current) => (current === day ? null : current));
+        }
       },
       onDrop: (event: DragEvent) => {
         event.preventDefault();
+        setDropDay(null);
         const id = event.dataTransfer.getData("text/plain");
         if (id) applyCommand({ tipo: "mover", id, dia: day });
       },
@@ -425,7 +444,7 @@ export function PostCalendar({
       {!writing && canStore ? <FillMonth aiOn={aiOn} price={aiPrice} imagePrice={imageAi?.price ?? null} defaultLanguage={defaultLanguage} timeZone={savedZone ?? "UTC"} /> : null}
 
       {!writing ? (
-        <section className="oml-card ap-cal" aria-label={t("titleCalendar")}>
+        <section className="oml-card ap-cal" data-view-mode={layoutMode} aria-label={t("titleCalendar")}>
           <nav className="oml-seg ap-views" aria-label={t("views.label")}>
             {CALENDAR_VIEWS.map((view) => (
               <Link key={view} href={calendarHref(view, view === "month" ? `${mes}-01` : focus)} scroll={false} aria-current={calendarView === view ? "page" : undefined}>
@@ -433,12 +452,12 @@ export function PostCalendar({
               </Link>
             ))}
           </nav>
-          <div className="oml-row oml-sp">
+          <div className="oml-row oml-sp ap-cal-toolbar">
             <div className="oml-row ap-cal-month">
               <Link href={calendarView === "month" ? hrefVista("calendario", addMes(mes, -1), null) : calendarHref(calendarView, shiftDay(focus, calendarView === "week" ? -7 : -1))} className="oml-btn3 ap-arrow" aria-label={t(calendarView === "month" ? "prevMonth" : calendarView === "week" ? "views.prevWeek" : "views.prevDay")} scroll={false}>
                 <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
               </Link>
-              <h2 className="oml-h2">{periodTitle}</h2>
+              <h2 className="oml-h2 ap-cal-title">{periodTitle}</h2>
               <Link href={calendarView === "month" ? hrefVista("calendario", addMes(mes, 1), null) : calendarHref(calendarView, shiftDay(focus, calendarView === "week" ? 7 : 1))} className="oml-btn3 ap-arrow" aria-label={t(calendarView === "month" ? "nextMonth" : calendarView === "week" ? "views.nextWeek" : "views.nextDay")} scroll={false}>
                 <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
               </Link>
@@ -448,76 +467,109 @@ export function PostCalendar({
                 </Link>
               ) : null}
             </div>
-            <div className="oml-row ap-cal-legend">
-              {calendarView === "month" ? <span>{t("postsThisMonth", { count: doMes.length })}</span> : null}
-              <ul className="oml-row" aria-label={t("legend")}>
-                {KINDS.map((kind) => (
-                  <li key={kind} className="ap-type" data-type={POST_KIND_ATTR[kind]}>
-                    {texts.tipo[kind]}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          {calendarView !== "month" ? (
-            <div className="ap-board-scroll">
-              <CalendarBoard
-                view={calendarView}
-                focusDay={focus}
-                today={hoje}
-                locale={locale}
-                posts={agenda.posts}
-                schedules={schedules}
-                statusFor={statusFor}
-                pieceName={pieceName}
-                texts={{ allDay: t("views.allDay"), dayLink: (label) => t("views.openDay", { day: label }), slot: (label) => t("views.slot", { slot: label }), empty: t("views.emptyDay") }}
-                onOpen={(id) => irPara("escrever", id)}
-                onPlan={planMove}
-              />
-            </div>
-          ) : null}
-          {calendarView === "month" ? (
-          <div className="ap-cal-grid">
-            {weekdays(locale).map((day) => (
-              <span key={day} className="oml-s ap-cal-week">
-                {day}
-              </span>
-            ))}
-            {grade ? Array.from({ length: grade.empty }, (_, index) => <div key={`vazio-${index}`} className="ap-cal-blank" />) : null}
-            {grade?.dias.map((day) => {
-              const posts = doMes.filter((item) => item.dia === day);
-              return (
-                <div key={day} className="ap-cal-day" data-today={day === hoje ? "true" : undefined} data-past={day < hoje ? "true" : undefined} {...release(day)}>
-                  <span className="oml-mono ap-cal-num">{Number(day.slice(8))}</span>
-                  {posts.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="ap-piece"
-                      data-type={POST_KIND_ATTR[item.tipo]}
-                      data-phase={item.fase}
-                      data-status={statusFor(item)}
-                      draggable={item.fase === "rascunho"}
-                      aria-label={pieceName(item)}
-                      onDragStart={(event) => {
-                        event.dataTransfer.setData("text/plain", item.id);
-                        event.dataTransfer.effectAllowed = "move";
-                      }}
-                      onClick={() => irPara("escrever", item.id)}
-                    >
-                      <StatusIcon status={statusFor(item)} />
-                      <span className="ap-piece-title">{item.titulo}</span>
-                    </button>
-                  ))}
+            <div className="oml-row ap-cal-controls">
+              {calendarView === "month" ? (
+                <div className="oml-seg" role="group" aria-label={t("titleCalendar")}>
+                  <button
+                    type="button"
+                    aria-pressed={layoutMode === "calendar" || (layoutMode === "auto" && !isNarrow)}
+                    onClick={() => setLayoutMode("calendar")}
+                  >
+                    {tp("viewCalendar")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={layoutMode === "agenda" || (layoutMode === "auto" && isNarrow)}
+                    onClick={() => setLayoutMode("agenda")}
+                  >
+                    {tp("viewAgenda")}
+                  </button>
                 </div>
-              );
-            })}
-            {Array.from({ length: trailing }, (_, index) => (
-              <div key={`fim-${index}`} className="ap-cal-blank" />
-            ))}
+              ) : null}
+              <div className="oml-row ap-cal-legend">
+                {calendarView === "month" ? <span>{t("postsThisMonth", { count: doMes.length })}</span> : null}
+                <ul className="oml-row" aria-label={t("legend")}>
+                  {KINDS.map((kind) => (
+                    <li key={kind} className="ap-type" data-type={POST_KIND_ATTR[kind]}>
+                      {texts.tipo[kind]}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
-          ) : null}
-          <p className="oml-s">{calendarView === "month" ? t("dragHint") : t("views.dragHint")}</p>
+          {calendarView === "month" ? (
+            <div className="ap-cal-view-grid">
+              <div className="ap-cal-grid">
+                {weekdays(locale).map((day) => (
+                  <span key={day} className="oml-s ap-cal-week">
+                    {day}
+                  </span>
+                ))}
+                {grade ? Array.from({ length: grade.empty }, (_, index) => <div key={`vazio-${index}`} className="ap-cal-blank" />) : null}
+                {grade?.dias.map((day) => {
+                  const posts = doMes.filter((item) => item.dia === day);
+                  return (
+                    <div
+                      key={day}
+                      className="ap-cal-day"
+                      data-today={day === hoje ? "true" : undefined}
+                      data-past={day < hoje ? "true" : undefined}
+                      data-drop-target={dropDay === day ? "true" : undefined}
+                      {...release(day)}
+                    >
+                      <span className="oml-mono ap-cal-num">{Number(day.slice(8))}</span>
+                      {posts.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="ap-piece"
+                          data-type={POST_KIND_ATTR[item.tipo]}
+                          data-phase={item.fase}
+                          data-status={statusFor(item)}
+                          draggable={item.fase === "rascunho"}
+                          aria-label={pieceName(item)}
+                          onDragStart={(event) => {
+                            event.dataTransfer.setData("text/plain", item.id);
+                            event.dataTransfer.effectAllowed = "move";
+                          }}
+                          onDragEnd={() => setDropDay(null)}
+                          onClick={() => irPara("escrever", item.id)}
+                        >
+                          <span className="ap-piece-dot" data-status={statusFor(item)} aria-hidden="true" />
+                          <StatusIcon status={statusFor(item)} />
+                          <span className="ap-piece-title">{item.titulo}</span>
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })}
+                {Array.from({ length: trailing }, (_, index) => (
+                  <div key={`fim-${index}`} className="ap-cal-blank" />
+                ))}
+              </div>
+              <p className="oml-s">{t("dragHint")}</p>
+            </div>
+          ) : (
+            <>
+              <div className="ap-board-scroll">
+                <CalendarBoard
+                  view={calendarView}
+                  focusDay={focus}
+                  today={hoje}
+                  locale={locale}
+                  posts={agenda.posts}
+                  schedules={schedules}
+                  statusFor={statusFor}
+                  pieceName={pieceName}
+                  texts={{ allDay: t("views.allDay"), dayLink: (label) => t("views.openDay", { day: label }), slot: (label) => t("views.slot", { slot: label }), empty: t("views.emptyDay") }}
+                  onOpen={(id) => irPara("escrever", id)}
+                  onPlan={planMove}
+                />
+              </div>
+              <p className="oml-s">{t("views.dragHint")}</p>
+            </>
+          )}
           <div className="oml-col ap-month-list">
             <h3 className="oml-h3">{t("monthList")}</h3>
             {doMes.length ? (
@@ -527,9 +579,16 @@ export function PostCalendar({
                   return (
                     <li key={item.id}>
                       <button type="button" className="ap-month-item" data-type={POST_KIND_ATTR[item.tipo]} onClick={() => irPara("escrever", item.id)}>
-                        <span className="oml-mono oml-s ap-month-day">{shortDay(item.dia, locale)}</span>
-                        <span className="ap-month-title">{item.titulo}</span>
-                        {item.profileId && profiles.length > 1 ? <span className="oml-s ap-month-profile">{t("schedule.profileTag", { name: profiles.find((profile) => profile.id === item.profileId)?.name ?? "" })}</span> : null}
+                        <span className="oml-mono ap-month-day" data-today={item.dia === hoje ? "true" : undefined}>
+                          {shortDay(item.dia, locale)}
+                        </span>
+                        <span className="ap-month-main">
+                          <span className="ap-month-title">{item.titulo}</span>
+                          <span className="ap-month-meta">
+                            <span className="ap-type">{texts.tipo[item.tipo]}</span>
+                            {item.profileId && profiles.length > 1 ? <span className="ap-month-profile">{t("schedule.profileTag", { name: profiles.find((profile) => profile.id === item.profileId)?.name ?? "" })}</span> : null}
+                          </span>
+                        </span>
                         <StatusChip status={status} label={statusLabel(status)} />
                       </button>
                     </li>

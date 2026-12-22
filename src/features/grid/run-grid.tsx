@@ -39,6 +39,7 @@ export type RunTexts = {
   errBusy: string;
   errCenterFar: string;
   topUp: string;
+  addCredits?: string;
   levelTitle: string;
 };
 
@@ -91,6 +92,7 @@ export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spac
   const chosen = levels.find((option) => option.id === level) ?? levels[0];
   const cost = chosen.costByCount[count] ?? 0;
   const regularCost = chosen.regularByCount?.[count] ?? cost;
+  const lowBalance = saldo < cost;
   const sizeText = fill(t.sizeValue, { n: size, step: chosenSpacing.km });
 
   function pickSize(n: number) {
@@ -163,8 +165,16 @@ export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spac
         </button>
         <p className="oml-s gr-cost" data-grid="cost" data-cost={cost}>
           <span className="gr-sr">{t.cost}: </span>
-          {fill(t.credits, { n: cost })}
-          {cost < regularCost && regularText ? ` (${fill(regularText, { n: regularCost })})` : ""} · {fill(t.balance, { balance: saldo })}
+          <span className="gr-cost-pill">{fill(t.credits, { n: cost })}</span>
+          {cost < regularCost && regularText ? <span className="gr-regular-pill">{fill(regularText, { n: regularCost })}</span> : null}
+          <span className="gr-balance" data-low={lowBalance ? "true" : undefined}>
+            {fill(t.balance, { balance: saldo })}
+          </span>
+          {lowBalance ? (
+            <Link className="gr-add-credits" href={PURCHASE_PATH}>
+              {t.addCredits ?? t.topUp}
+            </Link>
+          ) : null}
         </p>
       </div>
       <LevelChoice title={t.levelTitle} levels={levels} level={level} disabled={pending} onPick={setLevel} />

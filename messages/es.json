@@ -1330,7 +1330,16 @@
       "protection": "Protección del perfil",
       "clients": "Paneles de clientes",
       "proposals": "Propuestas",
-      "keywordLists": "Listas de palabras"
+      "keywordLists": "Listas de palabras",
+      "commandOpen": "Búsqueda rápida",
+      "commandPlaceholder": "Buscar páginas, negocios o acciones…",
+      "commandEmpty": "No se encontró ninguna página o negocio",
+      "commandGroupPages": "Páginas",
+      "commandGroupBusinesses": "Negocios",
+      "commandGroupActions": "Acciones rápidas",
+      "commandClose": "Cerrar",
+      "commandHint": "Navega con las flechas y pulsa Enter",
+      "betaBadge": "Beta"
     },
     "home": {
       "you": "Tú",
@@ -1434,7 +1443,21 @@
       "nextTitle": "Lo que aparece aquí después",
       "nextReviews": "Calificación",
       "nextBody": "Con un perfil conectado, esta página muestra la posición, las reseñas y lo que necesita tu atención",
-      "creditsUnlimited": "lecturas ilimitadas"
+      "creditsUnlimited": "lecturas ilimitadas",
+      "quickToolsTitle": "Accesos rápidos",
+      "quickToolsSub": "Abre directo los flujos que más usas.",
+      "quickGrid": "Cuadrícula de posiciones",
+      "quickGridBody": "Mapea posiciones locales alrededor de la dirección.",
+      "quickLeads": "Buscar leads",
+      "quickLeadsBody": "Encuentra perfiles sin reclamar o débiles cerca.",
+      "quickCompetitors": "Competidores",
+      "quickCompetitorsBody": "Compara categorías, reseñas y brechas de palabras.",
+      "quickReports": "Informes",
+      "quickReportsBody": "Comparte un resumen mensual de marca blanca o PDF.",
+      "quickReviews": "Reseñas",
+      "quickReviewsBody": "Redacta y aprueba respuestas con tu tono de marca.",
+      "quickKeywords": "Palabras clave",
+      "quickKeywordsBody": "Consulta volumen local y tendencias de búsqueda."
     },
     "pre": {
       "title": "Preanálisis",
@@ -1589,7 +1612,14 @@
         }
       },
       "makeProposal": "Armar propuesta",
-      "present": "Presentar"
+      "present": "Presentar",
+      "balanceLabel": "Saldo disponible: {n} créditos",
+      "addCredits": "Añadir créditos",
+      "previewTitle": "Qué incluye tu preanálisis",
+      "previewBody": "Genera un diagnóstico claro y compartible antes de una reunión o de iniciar la optimización.",
+      "previewItem1": "Resumen completo del perfil lado a lado",
+      "previewItem2": "Correcciones priorizadas por impacto local",
+      "previewItem3": "PDF de marca blanca listo para descargar o enviar"
     },
     "leads": {
       "title": "Búsqueda de leads",
@@ -1649,7 +1679,15 @@
         "ES": "España",
         "US": "Estados Unidos"
       },
-      "cost": "{n} créditos, solo si Maps devuelve negocios"
+      "cost": "{n} créditos, solo si Maps devuelve negocios",
+      "limitInvalid": "Introduce un número entero entre 1 y {max}.",
+      "filterAll": "Todos",
+      "filterUnclaimed": "Sin reclamar",
+      "filterNoSite": "Sin sitio web",
+      "filterTopRated": "4,5+ estrellas",
+      "addCredits": "Añadir créditos",
+      "emptyTitle": "Encuentra negocios cercanos en segundos",
+      "emptyBody": "Elige un término de búsqueda y ciudad para descubrir perfiles sin reclamar, sin sitio web y oportunidades comerciales."
     },
     "extension": {
       "title": "Vincular este navegador",
@@ -1794,7 +1832,8 @@
       "centerPinLabel": "Centro de la cuadrícula: arrástralo o usa las flechas para mover la cuadrícula",
       "planCoverageCenter": "{total} puntos, a {step} km uno del otro, en un cuadrado de {span} km × {span} km alrededor del centro de la cuadrícula.",
       "errCenterFar": "El centro de la cuadrícula está a más de {km} km del negocio. Acércalo. Los créditos se devolvieron.",
-      "metricNone": "–"
+      "metricNone": "–",
+      "addCredits": "Añadir créditos"
     },
     "competitors": {
       "title": "Competidores",
@@ -1909,7 +1948,8 @@
       "gapPosAfter": "Después del 20º",
       "gapTableTitle": "Todas las palabras",
       "gapShowMore": "Ver las otras {n} palabras",
-      "gapTableRest": "Otras palabras"
+      "gapTableRest": "Otras palabras",
+      "addCredits": "Añadir créditos"
     },
     "titles": {
       "home": "Inicio",
@@ -3880,7 +3920,9 @@
       "recent": "{count, plural, one {# alerta} other {# alertas}} en los últimos 30 días",
       "lastCheck": "última revisión {when}",
       "limits": "Límites e idioma",
-      "webhooksLink": "Webhooks y chat"
+      "webhooksLink": "Webhooks y chat",
+      "filterAll": "Todos",
+      "filterUnread": "No leídos"
     },
     "equipe": {
       "title": "Equipo",
@@ -5897,6 +5939,13 @@
         "health": "Notas de salud",
         "credits": "Créditos"
       }
+    },
+    "posts": {
+      "viewCalendar": "Calendario",
+      "viewAgenda": "Agenda"
+    },
+    "offers": {
+      "pricePlaceholder": "0,00"
     }
   },
   "acesso": {

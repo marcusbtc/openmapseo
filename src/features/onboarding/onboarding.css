@@ -4,11 +4,11 @@
 
 .ob-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .ob-steps li { display: flex; }
-.ob-step-done { align-items: center; gap: var(--space-1-5); font-size: var(--text-base); font-weight: 500; color: var(--oml-ok); padding: var(--space-1-5) 0; }
+.ob-step-done { align-items: center; gap: var(--space-1-5); font-size: var(--text-base); font-weight: 500; color: var(--oml-ok); padding: var(--space-1-5) var(--space-2-5) var(--space-1-5) 0; }
 .ob-steps a {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1-5);
+  gap: var(--space-2);
   min-height: 36px;
   padding: var(--space-1-5) var(--space-3);
   border: 1px solid transparent;
@@ -16,13 +16,14 @@
   font-size: var(--text-base);
   color: var(--oml-t2);
   text-decoration: none;
+  transition: background-color var(--duration-short) var(--curve), border-color var(--duration-short) var(--curve), color var(--duration-short) var(--curve);
 }
 .ob-steps a:hover { background: var(--oml-washed); color: var(--oml-ink); }
-.ob-steps a[data-done] { color: var(--oml-ok); }
+.ob-steps a[data-done] { color: var(--oml-ok); font-weight: 500; }
 .ob-steps a[aria-current="step"] { background: var(--color-ghost); border-color: var(--color-accent); color: var(--color-navy); font-weight: 500; }
 .ob-steps a:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
-.ob-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 11px; border: 1px solid var(--oml-line-2); font-size: var(--text-xs); }
-.ob-steps a[aria-current="step"] .ob-num { border-color: var(--color-accent); }
+.ob-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 11px; border: 1px solid var(--oml-line-2); font-size: var(--text-xs); line-height: 1; }
+.ob-steps a[aria-current="step"] .ob-num { background: var(--color-accent-soft); border-color: var(--color-accent-dark); color: var(--color-navy); }
 
 .ob-head { display: flex; align-items: center; gap: var(--space-4-5); }
 .ob-head-text { gap: var(--space-1-5); }
@@ -35,6 +36,7 @@
 
 .ob-footer { display: flex; justify-content: flex-end; padding-top: var(--space-4-5); border-top: 1px solid var(--oml-line); }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .ob-head { align-items: flex-start; }
+  .ob-steps a { min-height: 44px; padding: var(--space-2) var(--space-3-5); }
 }
