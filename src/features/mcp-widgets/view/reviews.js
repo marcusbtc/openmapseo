@@ -27,7 +27,7 @@
       el("div", { class: "line" }, el("p", { class: "name" }, review.author), stars(review.stars)),
       el("p", { class: "quiet" }, [review.profile?.name, date(review.createdAt)].filter(Boolean).join(" · ")),
       el("p", { class: review.text ? "words" : "words quiet" }, review.text || say("noText")),
-      repliesOf(review).map(({ label, text }) => el("div", { class: "reply" }, el("p", { class: "label" }, label), el("p", { class: "words" }, text))),
+      repliesOf(review).map(({ label, text }) => el("div", { class: "answer" }, el("p", { class: "label" }, label), el("p", { class: "words" }, text))),
       el("div", { class: "line" }, statusOf(review), review.publishedAt ? el("span", { class: "quiet" }, date(review.publishedAt)) : null),
       review.error ? el("p", { class: "quiet" }, say("refused", { reason: review.error.text ?? review.error.code })) : null,
     );

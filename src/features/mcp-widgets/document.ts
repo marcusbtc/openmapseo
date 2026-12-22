@@ -11,6 +11,14 @@ export function viewSource(file: string): string {
   return readFileSync(path.join(process.cwd(), "src", "features", "mcp-widgets", "view", file), "utf8");
 }
 
+const SCALE_TOKEN = /--(?:space|text|radius)-[\w-]+:[^;]+;/g;
+
+function scaleTokens(): string {
+  const tokens = readFileSync(path.join(process.cwd(), "src", "ui", "styles", "tokens.css"), "utf8").match(SCALE_TOKEN);
+  if (!tokens) throw new Error("tokens.css has no size tokens");
+  return `:root { ${tokens.join(" ")} }`;
+}
+
 const inlineJson = (value: unknown): string => JSON.stringify(value).replace(/</g, "\\u003c");
 
 export function widgetHtml(widget: Widget): string {
@@ -22,6 +30,7 @@ export function widgetHtml(widget: Widget): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${widget.title}</title>
 <style>
+${scaleTokens()}
 ${viewSource("card.css")}
 </style>
 </head>
