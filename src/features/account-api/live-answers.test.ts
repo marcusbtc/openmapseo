@@ -12,7 +12,8 @@ type Action = (typeof ACCOUNT_ACTIONS)[number];
 
 const FREE_TEXT = /(name|title|text|keyword|keywords|term|search|searches|city|category|categories|address|site|domain|url|link|anchor|author|draft|label|detail|footer|description|price|owners|attributes|services|others|email|phone|account|group|location|page|property|button|target|csv|filename|message|nextSteps|errors|sentTo|emails)(\[\])?$/i;
 const GENERATED_ID = /(\.id|[a-z]Id)(\[\])?$/;
-const isFreeText = (where: string) => FREE_TEXT.test(where) || GENERATED_ID.test(where);
+const RANDOM_KEY_PREFIX = /\.keys\[\]\.prefix$/;
+const isFreeText = (where: string) => FREE_TEXT.test(where) || GENERATED_ID.test(where) || RANDOM_KEY_PREFIX.test(where);
 
 function rest(method: string, route: string, body?: string, key = bearer.main): Promise<Response> {
   const [pathname, query = ""] = route.split("?");
