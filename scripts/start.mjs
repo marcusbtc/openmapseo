@@ -9,8 +9,9 @@ const USAGE = `Usage: node scripts/start.mjs [next start options]
 
 Starts the public site (Astro, site/dist/server/entry.mjs) on 127.0.0.1:$SITE_PORT, waits until it
 listens, then runs "next start" with the options given. Next forwards the public pages to the site.
-When either process exits, the other is stopped and this script exits with the first exit code, so
-the container restarts both.
+When the site exits, only the site is started again and the app keeps running. When Next exits, or
+the site never listens on the first start, everything is stopped and this script exits with that
+code, so the container restarts both.
 
   SITE_PORT   internal port of the site (default 4321), never published`;
 
@@ -18,6 +19,9 @@ const SITE_ENTRY = "site/dist/server/entry.mjs";
 const NEXT_BIN = "node_modules/next/dist/bin/next";
 const DEFAULT_SITE_PORT = "4321";
 const LISTEN_TIMEOUT_MS = 30_000;
+const FIRST_RESTART_MS = 100;
+const LAST_RESTART_MS = 10_000;
+const STABLE_AFTER_MS = 30_000;
 
 if (process.argv.includes("--help")) {
   console.log(USAGE);
@@ -28,6 +32,8 @@ nextEnv.loadEnvConfig(process.cwd());
 const env = { ...process.env, SITE_PORT: process.env.SITE_PORT?.trim() || DEFAULT_SITE_PORT };
 const children = new Set();
 let outcome = null;
+let restartDelay = FIRST_RESTART_MS;
+let nextStarted = false;
 
 function stop(code, signal = "SIGTERM") {
   outcome ??= code;
@@ -35,14 +41,37 @@ function stop(code, signal = "SIGTERM") {
   if (children.size === 0) process.exit(outcome);
 }
 
-function run(name, args, childEnv) {
+function run(name, args, childEnv, onExit) {
   const child = spawn(process.execPath, args, { env: childEnv, stdio: "inherit" });
   children.add(child);
   child.on("exit", (code, signal) => {
     children.delete(child);
-    if (outcome === null) console.error(`[start] ${name} exited (${signal ?? code}), stopping`);
-    stop(code ?? 1);
+    if (outcome !== null) return stop(code ?? 1);
+    onExit(code, `[start] ${name} exited (${signal ?? code})`);
   });
+}
+
+function stopEverything(code, reason) {
+  console.error(`${reason}, stopping`);
+  stop(code ?? 1);
+}
+
+function runSite() {
+  const startedAt = Date.now();
+  run("site", [SITE_ENTRY], { ...env, HOST: "127.0.0.1", PORT: env.SITE_PORT }, (code, reason) => {
+    if (!nextStarted) return stopEverything(code, reason);
+    if (Date.now() - startedAt >= STABLE_AFTER_MS) restartDelay = FIRST_RESTART_MS;
+    console.error(`${reason}, starting it again in ${restartDelay} ms`);
+    setTimeout(() => {
+      if (outcome === null) runSite();
+    }, restartDelay);
+    restartDelay = Math.min(restartDelay * 2, LAST_RESTART_MS);
+  });
+}
+
+function runNext() {
+  nextStarted = true;
+  run("next", [NEXT_BIN, "start", ...process.argv.slice(2)], env, stopEverything);
 }
 
 async function listening(port) {
@@ -64,8 +93,8 @@ async function listening(port) {
 
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => stop(0, signal));
 
-run("site", [SITE_ENTRY], { ...env, HOST: "127.0.0.1", PORT: env.SITE_PORT });
-if (await listening(env.SITE_PORT)) run("next", [NEXT_BIN, "start", ...process.argv.slice(2)], env);
+runSite();
+if (await listening(env.SITE_PORT)) runNext();
 else if (outcome === null) {
   console.error(`[start] the site did not listen on 127.0.0.1:${env.SITE_PORT} within ${LISTEN_TIMEOUT_MS / 1000}s`);
   stop(1);

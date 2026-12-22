@@ -27,6 +27,9 @@ const ROUTER_HEADERS = ["rsc", "next-router-state-tree", "next-router-prefetch",
 
 const NO_STORE = "private, no-cache, no-store, max-age=0, must-revalidate";
 
+const SITE_RESTART_WAIT_MS = 5_000;
+const RETRY_EVERY_MS = 100;
+
 export function siteOrigin(port: string | undefined = process.env.SITE_PORT): string | null {
   const value = port?.trim() ?? "";
   if (!/^[0-9]{1,5}$/.test(value)) return null;
@@ -74,8 +77,24 @@ export function siteTarget(marker: string | null): SiteTarget | null {
   return siteServes(pathname) ? { path: pathname, search } : null;
 }
 
-export async function sitePage(origin: string, target: SiteTarget): Promise<Response> {
-  const upstream = await fetch(new URL(`${target.path}${target.search}`, origin), { cache: "no-store", redirect: "manual" });
+async function fromSite(url: URL, waitMs: number): Promise<Response | null> {
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    try {
+      return await fetch(url, { cache: "no-store", redirect: "manual" });
+    } catch (error) {
+      if (Date.now() >= deadline) {
+        console.error("[site] the public site did not answer", error);
+        return null;
+      }
+      await new Promise((resolve) => setTimeout(resolve, RETRY_EVERY_MS));
+    }
+  }
+}
+
+export async function sitePage(origin: string, target: SiteTarget, waitMs = SITE_RESTART_WAIT_MS): Promise<Response> {
+  const upstream = await fromSite(new URL(`${target.path}${target.search}`, origin), waitMs);
+  if (!upstream) return new Response(null, { status: 503, headers: { "cache-control": NO_STORE, "retry-after": "5" } });
   return new Response(upstream.body, {
     status: upstream.status,
     headers: {
