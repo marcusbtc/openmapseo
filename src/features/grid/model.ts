@@ -22,6 +22,7 @@ export {
   cellOffsets,
   mosaicSlot,
   osmMosaic,
+  radiusKm,
   readOffsets,
   shapeKey,
   spacingFromKm,

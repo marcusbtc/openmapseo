@@ -1309,8 +1309,10 @@ Returns:
 | --- | --- | --- |
 | `id` | string |  |
 | `profileId` | string |  |
+| `profileName` | string | Name of the business. |
 | `keyword` | string |  |
 | `size` | number |  |
+| `radiusKm` | number | Distance from the grid centre to the outermost row or column of pins, in km. A 15 x 15 grid with pins 1 km apart has a 7 km radius. |
 | `level` | standard \| premium \| ultra | Reading level: standard and premium read the top 20 per pin, ultra reads the top 100. |
 | `center` | object | Position of the business on the map. |
 | `center.latitude` | number |  |
@@ -1431,7 +1433,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_grid`
 
-Run a rank grid for a keyword. A grid has size x size pins, or only the pins you list in pins. The standard level costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 costs 17); premium costs 2 credits per pin and ultra 4. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Standard is queued and takes from 20 seconds to a few minutes; premium and ultra answer in seconds. Returns the grid id; read it with get_grid.
+Run a rank grid for a keyword. First tell the person the cost in credits and wait for a yes. A grid has size x size pins, or only the pins you list in pins. A 7 km radius is size 15 with spacing_km 1: 225 pins, 75 credits at the standard level. Standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 costs 17); premium costs 2 credits per pin and ultra 4. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Standard takes from 20 seconds to a few minutes; premium and ultra take seconds. Returns the grid id; read it with get_grid.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/grids`
@@ -1442,7 +1444,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `keyword` | string | yes |  |
-| `size` | integer | no | Pins per side, 3 to 15. Default 7. |
+| `size` | integer | no | Pins per side, 3 to 15. For a radius in km, size = 2 x radius / spacing_km + 1. Above a 7 km radius, use a wider spacing_km. Default 7. |
 | `language` | string | no | Two-letter search language. Default "en". |
 | `level` | standard \| premium \| ultra | no | Reading level: standard is queued and reads the top 20 per pin, premium reads the top 20 in seconds, ultra reads the top 100 in seconds. Default "standard". |
 | `pins` | any[][] | no | Pins to measure, as [row, col] offsets from the business, each from -7 to 7: row below 0 is north, col above 0 is east. Must include [0, 0], no repeats, 1 to 225 pins. When given, size is ignored and the cost follows the number of pins. Leave it out for the full size x size square. |
