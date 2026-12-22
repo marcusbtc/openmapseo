@@ -14,7 +14,7 @@ import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
 import { isTone, isWritingLanguage, TOPIC_MAX, FILL_MONTH_MAX, type AiPost } from "@/features/posts/ai-writer";
 import { googleOwner } from "@/features/posts/owner";
 import { storeAccountSchedule } from "@/features/posts/schedule";
-import { cancelSchedule, schedulePost, type ScheduleProblem } from "@/features/posts/scheduler";
+import { cancelSchedule, schedulePost } from "@/features/posts/scheduler";
 import { scheduleForProfiles, type MultiProblem } from "@/features/posts/multi-profile";
 import { currentScope } from "@/features/team/scope";
 import { isTimeZone } from "@/features/posts/time-zone";

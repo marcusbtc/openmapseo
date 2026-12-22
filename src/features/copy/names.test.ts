@@ -47,7 +47,7 @@ function withoutPlaceholders(value: string): string {
 type Screen = { h1: string; sources: string[]; mustContain: string[] };
 
 const SCREENS: Record<string, Screen> = {
-  "/app": { h1: "app.home.newTitle", sources: ["src/app/app/page.tsx"], mustContain: ['t("newTitle")'] },
+  "/app": { h1: "app.home.newTitle", sources: ["src/app/app/page.tsx", "src/features/home/get-started.tsx"], mustContain: ['t("newTitle")'] },
   "/app/locations": { h1: "app.locais.title", sources: ["src/app/app/locations/page.tsx"], mustContain: ['"app.locais"', 't("title")'] },
   "/app/profile": { h1: "app.profile.title", sources: ["src/app/app/profile/page.tsx"], mustContain: ['"app.profile"', 't("title")'] },
   "/app/profile-protection": { h1: "app.protection.title", sources: ["src/app/app/profile-protection/page.tsx", "src/features/profile-protection/screen.tsx"], mustContain: ['"app.protection"', 't("title")'] },

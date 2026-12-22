@@ -13,7 +13,9 @@ import ptBR from "../../../messages/pt-BR.json";
 
 import { clientBrandOf, emailSignature, normalizeBrand, type ReportBrand } from "./brand-base";
 import { reportTranslator } from "./copy";
-import { buildData, buildEmail, type ReportInput } from "./monthly";
+import { buildData } from "./monthly";
+import { buildEmail } from "./report-email";
+import type { ReportInput } from "./report-data";
 import { reportPdf } from "./monthly-pdf";
 
 const PRODUCT = /Open ?Map/i;

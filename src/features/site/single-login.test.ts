@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-const css = readFileSync(new URL("./site.css", import.meta.url), "utf8");
+import { readStylesheet } from "@/ui/styles/read-stylesheet";
+
+const css = readStylesheet(new URL("./site.css", import.meta.url));
 
 function withoutAverage(source: string): string {
   return source.replace(/@media[^{]*\{(?:[^{}]|\{[^}]*\})*\}/g, "");

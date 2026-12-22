@@ -54,7 +54,7 @@ test("with a sample writer the draft is free, and the price shows once, on the b
   assert.equal(draftCost("chave_cliente", real), 0);
   assert.equal(draftCost("nossa", real), 1);
 
-  const page = readFileSync(new URL("../../app/app/reviews/page.tsx", import.meta.url), "utf8");
+  const page = ["../../app/app/reviews/page.tsx", "./profile-filters.tsx", "./profile-review-item.tsx"].map((path) => readFileSync(new URL(path, import.meta.url), "utf8")).join("\n");
   assert.equal(page.split('t("draftButton", { credits: ctx.preco })').length, 2);
   assert.doesNotMatch(page, /priceWith|priceNotice/);
 });

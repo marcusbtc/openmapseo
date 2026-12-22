@@ -6,10 +6,12 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
+import { readStylesheet } from "./read-stylesheet";
+
 const tokens = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 const app = readFileSync(new URL("./app.css", import.meta.url), "utf8");
 const popup = readFileSync(new URL("../../../extension/popup.css", import.meta.url), "utf8");
-const siteCss = readFileSync(new URL("../../features/site/site.css", import.meta.url), "utf8");
+const siteCss = readStylesheet(new URL("../../features/site/site.css", import.meta.url));
 const prices = readFileSync(new URL("../../features/gbp/prices.ts", import.meta.url), "utf8");
 const demo = readFileSync(new URL("../../app/(site)/demo/page.tsx", import.meta.url), "utf8");
 

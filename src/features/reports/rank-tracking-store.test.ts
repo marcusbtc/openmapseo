@@ -21,7 +21,7 @@ process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
 const { buildReport } = await import("./monthly-store");
-const { readData } = await import("./monthly");
+const { readData } = await import("./report-data");
 const { reportByToken } = await import("./load-shared");
 
 after(async () => {

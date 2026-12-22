@@ -23,6 +23,29 @@ function EngineIcon({ engine }: { engine: MotorIa }) {
   return <Sparkles {...props} />;
 }
 
+function CountryPicker({ country, choose }: { country: AiCountry; choose: (country: AiCountry) => void }) {
+  const t = useTranslations("app.aiOverview");
+  return (
+    <details className="oml-fold oml-fold-line">
+      <summary>{t(`countries.${country}`)}</summary>
+      <label className="oml-lb">
+        {t("countryLabel")}
+        <select
+          className="oml-in"
+          value={country}
+          onChange={(e) => choose(e.target.value as AiCountry)}
+        >
+          {(Object.keys(AI_COUNTRIES) as AiCountry[]).map((p) => (
+            <option key={p} value={p}>
+              {t(`countries.${p}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </details>
+  );
+}
+
 type Notice = { tom: "ok" | "erro"; texto: string; saldo?: boolean };
 
 export function VerifyAi({
@@ -141,26 +164,13 @@ export function VerifyAi({
             ))}
           </div>
         </fieldset>
-        <details className="oml-fold oml-fold-line">
-          <summary>{t(`countries.${country}`)}</summary>
-          <label className="oml-lb">
-            {t("countryLabel")}
-            <select
-              className="oml-in"
-              value={country}
-              onChange={(e) => {
-                key.current = null;
-                setCountry(e.target.value as AiCountry);
-              }}
-            >
-              {(Object.keys(AI_COUNTRIES) as AiCountry[]).map((p) => (
-                <option key={p} value={p}>
-                  {t(`countries.${p}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </details>
+        <CountryPicker
+          country={country}
+          choose={(next) => {
+            key.current = null;
+            setCountry(next);
+          }}
+        />
         <div className="cx-tool-run">
           <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
             {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}

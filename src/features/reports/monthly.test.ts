@@ -10,24 +10,17 @@ import { textColor, readBrand, normalizeBrand } from "./brand-base";
 import {
   gradeDoMes,
   monthWindows,
-  readData,
-  readDay,
-  readEmails,
-  periodBounds,
   buildData,
-  buildEmail,
   buildPlan,
-  monthName,
-  previousPeriod,
-  periodOf,
-  nextSend,
   summarizeMonthInsights,
-  sections,
   monthAiOverview,
   aiVisibilityOf,
-  type ReportData,
-  type ReportInput,
 } from "./monthly";
+import { readData, type ReportData, type ReportInput } from "./report-data";
+import { readDay, readEmails, nextSend } from "./schedule-inputs";
+import { periodBounds, monthName, previousPeriod, periodOf } from "./report-period";
+import { buildEmail } from "./report-email";
+import { sections } from "./report-sections";
 import { reportPdf } from "./monthly-pdf";
 import { reportTranslator } from "./copy";
 
