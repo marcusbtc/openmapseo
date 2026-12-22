@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-import { SECURITY_HEADERS, VIDEO_CACHE_HEADERS } from "./src/features/site/headers";
-import { siteRewrite } from "./src/features/site/site-rewrite";
+import { SECURITY_HEADERS } from "./src/features/site/headers";
+import { SITE_HEADER_RULES, SITE_REWRITES } from "./src/platform/public-site/config";
 
 const withNextIntl = createNextIntlPlugin("./src/platform/i18n/request.ts");
 
@@ -14,13 +14,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   distDir: process.env.APP_DIST || ".next",
   async rewrites() {
-    return { beforeFiles: [siteRewrite()], afterFiles: [], fallback: [] };
+    return { beforeFiles: SITE_REWRITES, afterFiles: [], fallback: [] };
   },
   async headers() {
-    return [
-      { source: "/:path*", headers: [...SECURITY_HEADERS] },
-      { source: "/videos/:path*", headers: [...VIDEO_CACHE_HEADERS] },
-    ];
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }, ...SITE_HEADER_RULES];
   },
 };
 

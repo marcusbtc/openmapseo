@@ -10,7 +10,7 @@ flowchart LR
   agent["Agent or script, oms_ key"]
   extension[Chrome extension]
   next[Next.js]
-  site[Public pages]
+  site["Sign-in pages"]
   app["/app"]
   api["/api"]
   prisma[Prisma client]
@@ -39,7 +39,7 @@ flowchart LR
   app --> mail
 ```
 
-`/` shows the landing when a user exists and the visitor is logged out. It redirects to `/setup` when there is no user, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `/google-business-profile` permanently redirects to `/` in one hop, and `/pt/google-business-profile` and `/es/google-business-profile` to `/pt` and `/es`.
+This repository has no marketing pages. `/` redirects to `/setup` when there is no user, to `/login` when the visitor is logged out, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `src/platform/public-site/` is the one place that knows whether an install has public pages next to the app: here it says there are none, so links to pricing, terms and privacy are left out and links to the documentation go to `https://openmapseo.com`.
 
 `scripts/db.mjs` generates `prisma/schema.prisma` from `prisma/schema.base.prisma`, generates the Prisma client into `src/generated/prisma` and pushes the schema to the database. The provider is `sqlite` or `postgresql`, chosen from `DATABASE_URL`. The local default in `.env.example` is `file:./dados/app.db`. Money columns are integer cents, and provider costs are integer micro-dollars.
 
@@ -150,7 +150,7 @@ Off by default and set per profile (`ReviewAutoReply`), on `/app/reviews/all` or
 
 ## Routes
 
-Public pages: `/`, `/features`, `/features/[slug]`, `/pricing`, `/demo`, `/demo/[screen]`, `/docs`, `/docs/[slug]`, `/blog`, `/blog/[slug]`, `/privacy`, `/terms`. Portuguese and Spanish use the same paths under `/pt` and `/es`. `src/app/robots.ts` points at `/sitemap.xml`.
+Entry: `/`, which only redirects. `/pt` and `/es` prefix `/`, `/login` and `/signup` for Portuguese and Spanish.
 
 Account pages: `/setup`, `/login`, `/signup`, `/invite/[token]`, all with "Continue with Google"; `/login` and `/signup` also take an email and then the six-digit code sent to it; and `/signed-in`, where every sign-in lands before it sends the person on.
 

@@ -2,18 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import en from "../../../messages/en.json";
-import es from "../../../messages/es.json";
-import ptBR from "../../../messages/pt-BR.json";
-
-import { readStylesheet } from "./read-stylesheet";
-
 const tokens = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 const app = readFileSync(new URL("./app.css", import.meta.url), "utf8");
 const popup = readFileSync(new URL("../../../extension/popup.css", import.meta.url), "utf8");
-const siteCss = readStylesheet(new URL("../../features/site/site.css", import.meta.url));
 const prices = readFileSync(new URL("../../features/gbp/prices.ts", import.meta.url), "utf8");
-const demo = readFileSync(new URL("../../app/(site)/demo/page.tsx", import.meta.url), "utf8");
 
 function hex(name: string, css: string): string {
   const finding = css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
@@ -71,26 +63,6 @@ describe("tokens ceu", () => {
     assert.match(app, /var\(--color-mist\)/);
     assert.equal(hex("--action", popup), hex("--color-accent", tokens));
     assert.equal(hex("--mist", popup), hex("--color-mist", tokens));
-  });
-
-  it("the public site stays light, with focus and reduced motion", () => {
-    assert.doesNotMatch(siteCss, /#0c0e11/);
-    assert.match(siteCss, /var\(--color-page\)/);
-    assert.match(siteCss, /prefers-reduced-motion:\s*reduce/);
-    assert.match(siteCss, /:focus-visible/);
-    assert.match(demo, /className="hero"/);
-    assert.match(demo, /<Eyebrow>/);
-    assert.doesNotMatch(demo, /\/ceu\//);
-    assert.doesNotMatch(demo, /floresta/);
-  });
-
-  it("describes the grid by a color a visitor can name, not by a palette name", () => {
-    assert.match(en.screens.grid.label, /green/i);
-    assert.match(ptBR.screens.grid.label, /verde/i);
-    assert.match(es.screens.grid.label, /verde/i);
-    for (const catalogo of [en, ptBR, es]) {
-      assert.doesNotMatch(`${catalogo.screens.grid.label} ${catalogo.site.items.grid.benefit}`, /sage|sálvia|salvia/i);
-    }
   });
 
   it("keeps the four approved packs", () => {

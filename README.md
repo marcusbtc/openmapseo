@@ -137,7 +137,7 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 | --- | --- |
 | `DATABASE_URL` | `file:./dados/app.db` (SQLite, default) or `postgresql://…` |
 | `APP_SECRET` | Encrypts saved keys and tokens. 32+ random characters. Empty: the app writes a random one to `dados/.segredo`. |
-| `APP_URL` | Public address, used for OAuth callbacks, sitemap and canonical links |
+| `APP_URL` | Public address, used for OAuth callbacks and canonical links |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Real data, billed per call from your DataForSEO balance. Each call writes its cost. |
 | `BILLING` | `off` makes every read free; the app shows "unlimited reads" instead of a balance. Docker uses `off` unless you set it. |
 | `CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL` | Time-limited discount on the credits of every paid read: a whole percent from 1 to 90 and its last day as `YYYY-MM-DD`. Without both there is no discount. |

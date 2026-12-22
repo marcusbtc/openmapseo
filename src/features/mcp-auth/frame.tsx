@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LanguageSwitch } from "@/ui/app/language-switch";
+import { LegalLinks } from "@/ui/app/legal-links";
 import { Logo } from "@/ui/app/logo";
 
 export type OAuthFrameTexts = { language: string; terms: string; privacy: string };
@@ -14,10 +14,7 @@ export function OAuthFrame({ texts, children }: { texts: OAuthFrameTexts; childr
         <LanguageSwitch label={texts.language} />
       </header>
       <main className="ob-body ma-body">{children}</main>
-      <footer className="pw-legal oml-s">
-        <Link href="/terms">{texts.terms}</Link>
-        <Link href="/privacy">{texts.privacy}</Link>
-      </footer>
+      <LegalLinks texts={texts} />
     </div>
   );
 }

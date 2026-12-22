@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { docsHref } from "@/platform/public-site/links";
 import { CopyButton } from "@/ui/app/copy-button";
 
 import { createFeedTokenAction, revokeFeedTokenAction } from "./actions";
@@ -52,7 +53,7 @@ export function DataFeedPanel({ canEdit, base, tables, active, dates }: FeedPane
         <h2 className="oml-h2" id="data-feed-title">
           {t("title")}
         </h2>
-        <Link className="oml-btn3 oml-sm" href="/docs/looker-studio">
+        <Link className="oml-btn3 oml-sm" href={docsHref("/docs/looker-studio")}>
           {t("docs")}
         </Link>
       </div>

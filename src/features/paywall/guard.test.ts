@@ -38,8 +38,6 @@ const OPEN_WHILE_LOCKED = [
 ];
 
 const MAY_READ_ANY_ACCOUNT = [
-  "app/(site)/layout.tsx",
-  "app/(site)/pricing/page.tsx",
   "app/activate/account/page.tsx",
   "app/activate/page.tsx",
   "features/access/landing.ts",

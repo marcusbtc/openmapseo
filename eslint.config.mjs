@@ -31,11 +31,7 @@ const eslintConfig = defineConfig([
     rules: { "local/no-comments": "error" },
   },
   {
-    files: ["site/**"],
-    rules: { "@next/next/no-location-assign-relative-destination": "off" },
-  },
-  {
-    files: ["src/**/*.{ts,tsx}", "site/src/**/*.ts", "scripts/**/*.{mjs,mts}", "extension/**/*.js"],
+    files: ["src/**/*.{ts,tsx}", "scripts/**/*.{mjs,mts}", "extension/**/*.js"],
     ignores: ["**/*.test.{ts,tsx,js}"],
     rules: {
       "max-lines": ["error", { max: 400 }],
@@ -46,7 +42,7 @@ const eslintConfig = defineConfig([
     files: ["**/*.test.{ts,tsx,js}"],
     rules: { "max-lines": ["error", { max: 600 }] },
   },
-  globalIgnores(["src/generated/**", ".next/**", "site/dist/**", "site/.astro/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts", ".agents/plugins/**"]),
+  globalIgnores(["src/generated/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "scripts/**/*.d.mts", ".agents/plugins/**"]),
 ]);
 
 export default eslintConfig;

@@ -14,7 +14,7 @@ export const TYPES = {
 };
 
 export const AREAS = [
-  { label: "area: site", paths: ["site/", "src/app/(site)/", "src/features/site/"] },
+  { label: "area: site", paths: ["src/app/page.tsx", "src/features/site/", "src/platform/public-site/"] },
   { label: "area: api", paths: ["src/features/account-api/", "src/features/mcp-auth/", "docs/account-api.md"] },
   { label: "area: billing", paths: ["src/features/billing/", "src/features/gbp/ledger", "src/features/gbp/record", "src/features/gbp/prices"] },
   { label: "area: extension", paths: ["extension/"] },
@@ -34,7 +34,7 @@ export const LABELS = [
   { name: "type: refactor", color: "6e7781", description: "Changes structure, not behavior" },
   { name: "type: docs", color: "0075ca", description: "Changes documentation only" },
   { name: "type: maintenance", color: "bfc5cc", description: "Tests, build, CI, dependencies and tooling" },
-  { name: "area: site", color: "c2e0c6", description: "Public website" },
+  { name: "area: site", color: "c2e0c6", description: "Sign-in entry, link previews and public addresses" },
   { name: "area: api", color: "c2e0c6", description: "Account API and MCP" },
   { name: "area: billing", color: "c2e0c6", description: "Credits, ledger and payments" },
   { name: "area: extension", color: "c2e0c6", description: "Chrome extension" },

@@ -19,5 +19,3 @@ extension/dist/*
 *.key
 
 cloudflared.token
-site/dist/
-site/.astro/

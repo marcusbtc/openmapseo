@@ -12,6 +12,7 @@ import { pageOpenGraph } from "@/features/site/public";
 import { isInstalled } from "@/platform/config";
 import { parseLocale } from "@/platform/i18n/locale";
 import { sessionUser } from "@/platform/auth/session";
+import { sitePath } from "@/platform/public-site/links";
 
 import "@/ui/styles/oml.css";
 import "@/features/access/access.css";
@@ -30,6 +31,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   if (await sessionUser()) redirect("/app");
   const locale = parseLocale(await getLocale());
   const { error } = await searchParams;
+  const demo = sitePath("/demo");
   return (
     <AccessScreen
       titulo={t("loginTitle")}
@@ -44,9 +46,11 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         ) : (
           <p className="ac-footer">
             {t("loginSoon")}{" "}
-            <Link href={localizedPath("/demo", locale)} className="ac-back">
-              {t("loginDemo")}
-            </Link>
+            {demo ? (
+              <Link href={localizedPath(demo, locale)} className="ac-back">
+                {t("loginDemo")}
+              </Link>
+            ) : null}
           </p>
         )
       }

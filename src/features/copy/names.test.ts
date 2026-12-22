@@ -166,20 +166,17 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
     "app.clientReports.noClientsAction",
     "app.empresas.seeProfile",
   ],
-  "app.nav.protection": ["app.credits.item.monitoringMonth", "app.credits.item.protectionMonth", "site.costs.protection", "site.costs.protectionAuto", "app.recommendations.screens.protection", "app.protection.back"],
+  "app.nav.protection": ["app.credits.item.monitoringMonth", "app.credits.item.protectionMonth", "app.recommendations.screens.protection", "app.protection.back"],
   "app.nav.products": ["app.recommendations.screens.products"],
   "app.nav.services": ["app.recommendations.screens.services"],
-  "app.nav.categories": ["app.credits.item.categoriesAnalysis", "app.credits.item.categoriesGridFallback", "site.costs.categories", "app.recommendations.screens.categories"],
+  "app.nav.categories": ["app.credits.item.categoriesAnalysis", "app.credits.item.categoriesGridFallback", "app.recommendations.screens.categories"],
   "app.nav.profileInsights": ["app.recommendations.screens.insights"],
-  "app.nav.pre": ["app.credits.item.preAnalysisQuick", "app.credits.item.preAnalysisFull", "site.costs.quick", "site.costs.full", "app.home.read"],
-  "app.nav.leads": ["app.credits.item.leadSearch", "site.costs.leads"],
+  "app.nav.pre": ["app.credits.item.preAnalysisQuick", "app.credits.item.preAnalysisFull", "app.home.read"],
+  "app.nav.leads": ["app.credits.item.leadSearch"],
   "app.nav.grid": [
     "app.credits.item.gridPoint",
     "app.credits.item.gridPointPremium",
     "app.credits.item.gridPointUltra",
-    "site.costs.point",
-    "site.costs.pointPremium",
-    "site.costs.pointUltra",
     "app.recommendations.screens.grid",
     "app.home.seeGrid",
     "app.home.openGrid",
@@ -188,26 +185,25 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
     "app.rankings.gridLink",
   ],
   "app.nav.campaigns": ["app.recommendations.screens.campaigns", "app.campaigns.back"],
-  "app.nav.competitors": ["app.credits.item.competitors", "site.costs.competitors", "app.recommendations.screens.competitors", "app.reviewThemes.openCompetitors"],
-  "app.competitors.gapTitle": ["app.credits.item.keywordGap", "site.costs.gap"],
+  "app.nav.competitors": ["app.credits.item.competitors", "app.recommendations.screens.competitors", "app.reviewThemes.openCompetitors"],
+  "app.competitors.gapTitle": ["app.credits.item.keywordGap"],
   "app.nav.reviews": ["app.recommendations.screens.reviews", "app.aiOverview.tips.reviews.action"],
-  "app.alvo.reviewsTitle": ["app.credits.item.reviewsAnalysis", "app.credits.item.reviewsAnalysisPer100", "site.costs.reviews"],
-  "app.alvo.hotelTitle": ["app.credits.item.hotelReviewsAnalysis", "site.costs.hotel"],
-  "app.alvo.cardTitle": ["app.credits.item.reviewCard", "app.credits.item.reviewCardOtherBusiness", "site.costs.card", "app.recommendations.screens.reviewCard"],
-  "app.reviewThemes.title": ["app.credits.item.competitorReviewThemes", "site.costs.reviewThemes", "site.costs.competitorThemes"],
-  "app.nav.health": ["app.credits.item.health", "site.costs.health", "app.recommendations.screens.health", "app.home.actOpenHealth", "app.profile.seeHealth"],
+  "app.alvo.reviewsTitle": ["app.credits.item.reviewsAnalysis", "app.credits.item.reviewsAnalysisPer100"],
+  "app.alvo.hotelTitle": ["app.credits.item.hotelReviewsAnalysis"],
+  "app.alvo.cardTitle": ["app.credits.item.reviewCard", "app.credits.item.reviewCardOtherBusiness", "app.recommendations.screens.reviewCard"],
+  "app.reviewThemes.title": ["app.credits.item.competitorReviewThemes"],
+  "app.nav.health": ["app.credits.item.health", "app.recommendations.screens.health", "app.home.actOpenHealth", "app.profile.seeHealth"],
   "app.nav.alerts": ["app.webhooks.back"],
-  "app.nav.keywords": ["app.credits.item.localKeywords", "app.credits.item.localKeywordsLive", "site.costs.keywords", "app.recommendations.screens.keywords", "app.aiOverview.tips.words.action"],
-  "app.nav.rankings": ["app.credits.item.rankingKeyword", "site.costs.organic"],
+  "app.nav.keywords": ["app.credits.item.localKeywords", "app.credits.item.localKeywordsLive", "app.recommendations.screens.keywords", "app.aiOverview.tips.words.action"],
+  "app.nav.rankings": ["app.credits.item.rankingKeyword"],
   "app.nav.siteAudit": ["app.recommendations.screens.siteAudit", "app.searchConsole.pagesLink"],
   "app.nav.citations": ["app.recommendations.screens.citations"],
-  "app.citationTracker.tabCheck": ["app.credits.item.citations", "site.costs.citations", "app.citationTracker.napLink"],
-  "app.nav.domain": ["app.credits.item.domainOverview", "app.credits.item.domainBacklinks", "site.costs.domain"],
+  "app.citationTracker.tabCheck": ["app.credits.item.citations", "app.citationTracker.napLink"],
+  "app.nav.domain": ["app.credits.item.domainOverview", "app.credits.item.domainBacklinks"],
   "app.nav.calendar": ["app.recommendations.screens.posts", "app.aiOverview.tips.posts.action"],
-  "app.nav.posts": ["app.credits.item.postsAnalysis", "site.costs.posts"],
-  "app.nav.aiOverview": ["app.credits.item.aiOverviewCheck", "app.credits.item.aiAnswerClaude", "app.credits.item.aiAnswerPerplexity", "site.costs.aiOverview", "site.costs.aiClaude", "site.costs.aiPerplexity"],
+  "app.nav.posts": ["app.credits.item.postsAnalysis"],
+  "app.nav.aiOverview": ["app.credits.item.aiOverviewCheck", "app.credits.item.aiAnswerClaude", "app.credits.item.aiAnswerPerplexity"],
   "app.aiGrid.title": ["app.aiOverview.schedule.gridLink"],
-  "app.aiPrompts.title": ["site.costs.aiPrompts"],
   "app.nav.connections": ["app.alerts.goConnections", "app.calendario.schedule.connectLink", "app.empresas.backToConnections", "app.empresas.openConnections", "app.searchConsole.openConnections"],
 };
 
@@ -229,16 +225,9 @@ const NOT_NAMED_AFTER_A_TOOL = new Set([
   "app.credits.item.stripe_dispute",
   "app.credits.item.stripe_dispute_won",
   "app.credits.item.other",
-  "site.costs.connect",
-  "site.costs.businessSearch",
-  "site.costs.draftOurs",
-  "site.costs.postDraft",
-  "site.costs.postImage",
-  "site.costs.keywordVolume",
-  "site.costs.keywordIdeas",
 ]);
 
-const TOOL_NAMING_FAMILIES = ["app.credits.item.", "site.costs.", "app.recommendations.screens."];
+const TOOL_NAMING_FAMILIES = ["app.credits.item.", "app.recommendations.screens."];
 
 function namesTool(value: string, name: string): boolean {
   const spellings = [name, name[0].toLowerCase() + name.slice(1)].map((spelling) => spelling.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -249,12 +238,6 @@ const GRID_PRICE_TEXTS = [
   "app.grid.levelOption.standard",
   "app.grid.levelOption.premium",
   "app.grid.levelOption.ultra",
-  "site.costs.point",
-  "site.costs.pointPremium",
-  "site.costs.pointUltra",
-  "demo.page.costs.gridCredits",
-  "ceu.rankLede",
-  "screens.grid.body",
 ];
 
 const GRID_CELL_WORDS = /\b(points?|pins?|pontos?|puntos?)\b/g;
@@ -422,13 +405,11 @@ const CANONICAL: Record<Locale, { plan: string; payg: string }> = {
 };
 
 describe("copy: what the account pays for", () => {
-  it("the activation screen, the pricing cards and the Terms use the glossary names", () => {
+  it("the activation screen uses the glossary names", () => {
     for (const locale of LOCALES) {
       const { plan, payg } = CANONICAL[locale];
       assert.equal(text(locale, "offer.monthlyTitle"), plan, `${locale} offer.monthlyTitle: the glossary name is "${plan}", see ${GLOSSARY}`);
-      assert.equal(text(locale, "site.plans.kickerPlan"), plan, `${locale} site.plans.kickerPlan: the glossary name is "${plan}", see ${GLOSSARY}`);
       assert.equal(text(locale, "offer.paygTitle"), payg, `${locale} offer.paygTitle: the glossary name is "${payg}", see ${GLOSSARY}`);
-      assert.equal(text(locale, "site.plans.kickerPayg"), payg, `${locale} site.plans.kickerPayg: the glossary name is "${payg}", see ${GLOSSARY}`);
     }
   });
 });

@@ -65,7 +65,7 @@ OPEN_SIGNUP=""
 RESEND_API_KEY=""
 EMAIL_FROM=""
 
-# Public site domain (sitemap, robots, canonical link). Empty: uses APP_URL.
+# Public address (canonical links and link previews). Empty: uses APP_URL.
 # Next writes NEXT_PUBLIC_* at build time. To change it only in the container, use APP_URL.
 NEXT_PUBLIC_SITE_URL=""
 
@@ -79,17 +79,13 @@ SENTRY_DSN=""
 TELEGRAM_BOT_TOKEN=""
 TELEGRAM_SALES_CHAT_ID=""
 
-# Contact email shown on /privacy and /terms (the channel for data subjects under privacy laws).
-# Empty: the pages say "whoever runs this install".
-PRIVACY_EMAIL=""
-
 # Paid searches per account every 24 hours (empty: 30). The same search on the same day is not charged again.
 DATAFORSEO_KEYWORDS_DAILY_LIMIT=""
 ```
 
 ## Public repository
 
-`PUBLIC_REPO_URL` is the public repository of the project, as an `https://` address. It is listed in `.env.example`, because a self-hosted install can show it too. The header icon, the announcement, the "Star on GitHub" button and the `git clone` command on the home page, the footer and `/docs/self-host` link to it. Empty or not `https://`: they link to `https://github.com/marcusbtc/openmapseo` (`PROJECT_REPO_URL` in `src/features/site/legal.ts`). Set it when you run a fork. `SOURCE_CODE_URL` falls back to the same address.
+`PUBLIC_REPO_URL` is the public repository of the project, as an `https://` address. It is listed in `.env.example`, because a self-hosted install can show it too. Empty or not `https://`: links go to `https://github.com/marcusbtc/openmapseo` (`PROJECT_REPO_URL` in `src/features/site/legal.ts`). Set it when you run a fork. `SOURCE_CODE_URL` falls back to the same address.
 
 ## Sign-in and sign-up
 
@@ -126,7 +122,7 @@ An invite works even when sign-up is closed: the invited person opens the link a
 
 `/signup` and `/login` keep the language prefix (`/pt/signup`, `/es/login`), so the "Get started" buttons open them in the visitor's language.
 
-Each pack on the public site links to `/signup?pack=<id>`. The pack id is kept in a cookie for a day, and `/activate` shows that pack as the main button.
+A link to `/signup?pack=<id>` chooses a pack before sign-up. The pack id is kept in a cookie for a day, and `/activate` shows that pack as the main button.
 
 The MCP sign-in (`/oauth/sign-in`) sends a signed-out person to `/signup` while sign-up is open and to `/login` when it is closed. After Google or the emailed code, the person goes back to `/oauth/authorize` and on to the consent screen (`/oauth/consent`).
 

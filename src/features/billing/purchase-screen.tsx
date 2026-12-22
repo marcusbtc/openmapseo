@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { OfferChoiceForms } from "./offer-choice";
 import { PurchaseRefresh } from "./purchase-refresh";
 import { PURCHASE_PATH, type PurchaseView } from "./purchase";
+import { sitePath } from "@/platform/public-site/links";
 import { PageHeader } from "@/ui/app/page-header";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -35,6 +36,7 @@ export function OffersScreen({
   payAction: (form: FormData) => Promise<void>;
   history?: boolean;
 }) {
+  const pricing = sitePath("/pricing");
   return (
     <div className="oml-page">
       <div className="purchase-column purchase-offers" data-purchase="offers">
@@ -58,9 +60,11 @@ export function OffersScreen({
             {t("unavailable")}
           </p>
         )}
-        <p className="oml-s">
-          <Link href="/pricing">{t("priceList")}</Link>
-        </p>
+        {pricing ? (
+          <p className="oml-s">
+            <Link href={pricing}>{t("priceList")}</Link>
+          </p>
+        ) : null}
       </div>
     </div>
   );

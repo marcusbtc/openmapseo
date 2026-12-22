@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { CopyButton } from "@/features/account-api/copy-button";
 import { connectionSnippets } from "@/features/account-api/snippets";
+import { docsHref } from "@/platform/public-site/links";
 
 export function ConnectCard({ headingId, base, newKey }: { headingId: string; base: string; newKey: string | null }) {
   const t = useTranslations("app.telas.apiPanel");
@@ -49,7 +50,7 @@ export function ConnectCard({ headingId, base, newKey }: { headingId: string; ba
         <p className="oml-lb">{t("automationTitle")}</p>
         <p className="oml-s">{t("automationLede")}</p>
         <div className="cx-api-new-actions">
-          <Link className="oml-btn2 oml-sm" href="/docs/automation">
+          <Link className="oml-btn2 oml-sm" href={docsHref("/docs/automation")}>
             {t("automationLink")}
           </Link>
           <a className="oml-btn2 oml-sm" href="/integrations/agent-skill.zip" download>

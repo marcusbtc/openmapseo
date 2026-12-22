@@ -137,7 +137,7 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 | --- | --- |
 | `DATABASE_URL` | `file:./dados/app.db` (SQLite, por defecto) o `postgresql://…` |
 | `APP_SECRET` | Cifra las claves y los tokens guardados. 32 o más caracteres aleatorios. Vacío: la app escribe uno aleatorio en `dados/.segredo`. |
-| `APP_URL` | Dirección pública, usada en los retornos de OAuth, el sitemap y los enlaces canónicos |
+| `APP_URL` | Dirección pública, usada en los retornos de OAuth y los enlaces canónicos |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Datos reales, cobrados por llamada desde tu saldo en DataForSEO. Cada llamada registra su costo. |
 | `BILLING` | `off` hace gratis toda lectura; la app muestra "lecturas ilimitadas" en vez del saldo. Docker usa `off` si no lo defines. |
 | `CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL` | Descuento por tiempo limitado en los créditos de toda lectura de pago: un porcentaje entero de 1 a 90 y su último día como `YYYY-MM-DD`. Sin los dos no hay descuento. |

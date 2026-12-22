@@ -48,7 +48,7 @@ describe("offer config", () => {
   });
 
   it("is the one place the screens read prices from", () => {
-    for (const file of ["./offer-choice.tsx", "./payg-field.tsx", "../site/offer-cards.tsx"]) {
+    for (const file of ["./offer-choice.tsx", "./payg-field.tsx"]) {
       const source = read(file);
       assert.doesNotMatch(source, /US\$ ?\d|\b(2000|5000|10000|1250|4000|625)\b/, file);
     }

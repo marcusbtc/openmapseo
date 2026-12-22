@@ -72,15 +72,4 @@ describe("alert email channel", () => {
       assert.match(catalog.app.alerts.lede, /e-?mail|correo/i);
     }
   });
-
-  it("the public alert and report pages no longer promise email without a condition", () => {
-    for (const catalog of [en, pt, es]) {
-      const { alerts, reports } = catalog.site.items;
-      assert.match(alerts.lede, /set up|configurad/i);
-      assert.match(reports.lede, /set up|configurad/i);
-      assert.match(reports.note, /set up|configurad/i);
-      assert.match(catalog.site.figures.reports.caption, /set up|configurad/i);
-      assert.doesNotMatch(catalog.site.figures.alerts.sent, /e-?mail|correo/i);
-    }
-  });
 });
