@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { regularPrice, unitsPerPrice } from "@/features/gbp/prices";
 import { gridMetrics, roundMetric, type GridMetrics } from "@/features/grid/metrics";
-import { cellOffsets, DEFAULT_LEVEL, GRID_LEVELS, gridSummary as summarizeGrid, LATTICE_REACH, LEVEL_DEPTH, PIN_LIMIT, spacingKm, SPACING_METERS, top3Percent } from "@/features/grid/model";
+import { cellOffsets, DEFAULT_LEVEL, GRID_LEVELS, gridSummary as summarizeGrid, LATTICE_REACH, LEVEL_DEPTH, PIN_LIMIT, radiusKm, spacingKm, SPACING_METERS, top3Percent } from "@/features/grid/model";
 import { gridLinks } from "@/features/grid/share-links";
 import { createGridShare, gridAccess, revokeGridShare } from "@/features/grid/share-store";
 import { readGridState, runAccountGrid, runProfileGrid } from "@/features/grid/store";
@@ -86,8 +86,10 @@ const getGrid = defineAction({
   output: z.object({
     id: z.string(),
     profileId: z.string(),
+    profileName: z.string().describe("Name of the business."),
     keyword: z.string(),
     size: z.number(),
+    radiusKm: z.number().describe("Distance from the grid centre to the outermost row or column of pins, in km. A 15 x 15 grid with pins 1 km apart has a 7 km radius."),
     level: gridLevelOutput,
     center: coordinate.describe("Position of the business on the map."),
     gridCenter: gridCenterOutput,
@@ -109,14 +111,16 @@ const getGrid = defineAction({
   async run({ accountId }, args) {
     const owner = await db.gridReading.findFirst({ where: { id: String(args.id), accountId }, select: { profileId: true } });
     if (!owner) throw failure({ ok: false, codigo: "nao_achou" });
-    const grid = (await readGridState(accountId, String(args.id), owner.profileId)).leitura;
-    if (!grid || grid.id !== args.id) throw failure({ ok: false, codigo: "nao_achou" });
+    const { leitura: grid, profile } = await readGridState(accountId, String(args.id), owner.profileId);
+    if (!profile || !grid || grid.id !== args.id) throw failure({ ok: false, codigo: "nao_achou" });
     const summary = summarizeGrid(grid.pontos, grid.tamanho);
     return {
       id: grid.id,
       profileId: owner.profileId,
+      profileName: profile.name,
       keyword: grid.palavra,
       size: grid.tamanho,
+      radiusKm: radiusKm(grid.pontos, grid.tamanho, grid.spacing),
       level: grid.level,
       center: grid.center,
       gridCenter: grid.gridCenter,
@@ -207,14 +211,14 @@ const gridPins = z
 
 const runGridAction = defineAction({
   name: "run_grid",
-  description: `Run a rank grid for a keyword. A grid has size x size pins, or only the pins you list in pins. The standard level costs ${priceOf("gradePonto", unitsPerPrice("gradePonto"))} for every ${unitsPerPrice("gradePonto")} pins, rounded up once per grid (7 x 7 costs ${regularPrice("gradePonto", 49)}); premium costs ${priceOf("gradePontoPremium")} per pin and ultra ${regularPrice("gradePontoUltra")}. ${PRICE_NOTE} Standard is queued and takes from 20 seconds to a few minutes; premium and ultra answer in seconds. Returns the grid id; read it with get_grid.`,
+  description: `Run a rank grid for a keyword. First tell the person the cost in credits and wait for a yes. A grid has size x size pins, or only the pins you list in pins. A 7 km radius is size 15 with spacing_km 1: ${PIN_LIMIT} pins, ${priceOf("gradePonto", PIN_LIMIT)} at the standard level. Standard costs ${priceOf("gradePonto", unitsPerPrice("gradePonto"))} for every ${unitsPerPrice("gradePonto")} pins, rounded up once per grid (7 x 7 costs ${regularPrice("gradePonto", 49)}); premium costs ${priceOf("gradePontoPremium")} per pin and ultra ${regularPrice("gradePontoUltra")}. ${PRICE_NOTE} Standard takes from 20 seconds to a few minutes; premium and ultra take seconds. Returns the grid id; read it with get_grid.`,
   scope: "run",
   method: "POST",
   path: "/grids",
   idempotency: "native",
   input: z.object({
     keyword: z.string().min(1).max(80),
-    size: z.coerce.number().int().min(3).max(15).default(7).describe("Pins per side, 3 to 15."),
+    size: z.coerce.number().int().min(3).max(15).default(7).describe("Pins per side, 3 to 15. For a radius in km, size = 2 x radius / spacing_km + 1. Above a 7 km radius, use a wider spacing_km."),
     language: z.string().regex(/^[a-z]{2}$/).default("en").describe("Two-letter search language."),
     level: z.enum(GRID_LEVELS).default(DEFAULT_LEVEL).describe("Reading level: standard is queued and reads the top 20 per pin, premium reads the top 20 in seconds, ultra reads the top 100 in seconds."),
     pins: gridPins.optional().describe(`Pins to measure, as [row, col] offsets from the business, each from -${LATTICE_REACH} to ${LATTICE_REACH}: row below 0 is north, col above 0 is east. Must include [0, 0], no repeats, 1 to ${PIN_LIMIT} pins. When given, size is ignored and the cost follows the number of pins. Leave it out for the full size x size square.`),

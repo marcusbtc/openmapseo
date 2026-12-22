@@ -123,6 +123,12 @@ export function cellOffsets(cells: readonly LatticeCell[], side: number): PinOff
   return cells.map((cell) => [cell.row - middle, cell.column - middle] as const);
 }
 
+export function radiusKm(cells: readonly LatticeCell[], side: number, spacing: SpacingMeters): number {
+  const middle = (side - 1) / 2;
+  const reach = cells.reduce((most, { row, column }) => Math.max(most, Math.abs(row - middle), Math.abs(column - middle)), 0);
+  return reach * spacingKm(spacing);
+}
+
 export function shapeKey(side: number, offsets: readonly PinOffset[] | null, spacing: SpacingMeters): string {
   const pins = offsets ? [...offsets].sort(byRowThenColumn).map(([row, column]) => offsetKey(row, column)).join(";") : "square";
   return `${side}|${spacing}|${pins}`;

@@ -6619,6 +6619,54 @@
     "appTitle": "Meta de avaliações",
     "appLede": "Quantas avaliações de cinco estrelas este perfil precisa para chegar à nota desejada. Grátis, sem créditos."
   },
+  "chatWidgets": {
+    "common": {
+      "loading": "Buscando os dados",
+      "failed": "Os dados não vieram",
+      "cancelled": "O pedido foi cancelado",
+      "empty": "Não há nada para mostrar aqui. A resposta está no texto da conversa."
+    },
+    "rank-map": {
+      "averageNote": "Fora do top 20 conta como 21",
+      "notFound": "Não encontrada",
+      "notFoundNote": "Fora dos {n} primeiros resultados em todos os pontos",
+      "top3": "Pontos no top 3",
+      "radius": "Raio",
+      "kilometers": "{n} km",
+      "radiusNote": "{total} pontos, a cada {step} km",
+      "caption": "O norte fica em cima. O círculo está a {km} km do centro.",
+      "planned": "{total} pontos para verificar",
+      "credits": "Créditos gastos",
+      "askForMap": "Peça esta grade para ver o mapa",
+      "noPins": "Esta grade não tem pontos"
+    },
+    "competitors": {
+      "title": "{term} em {city}",
+      "found": "{n} resultados no Google Maps",
+      "you": "Você",
+      "notListed": "Fora dos {n} resultados",
+      "noSearch": "Ainda não há busca de concorrentes para esta empresa",
+      "noOthers": "O Google Maps não mostra outra empresa nesta busca",
+      "noRating": "Sem nota",
+      "ratingOnly": "{rating} estrelas",
+      "ratingAndReviews": "{rating} estrelas, {n} avaliações"
+    },
+    "reviews": {
+      "title": "Avaliações",
+      "shown": "{shown} de {total}",
+      "none": "Nenhuma avaliação corresponde a este pedido",
+      "neverFetched": "As avaliações desta empresa ainda não foram buscadas no Google",
+      "refused": "O Google não aceitou a resposta. {reason}"
+    },
+    "post": {
+      "publishedOn": "Publicado em {date}",
+      "goesOut": "Sai em {date} ({zone})",
+      "plannedFor": "Planejado para {date}",
+      "photo": "Foto do post",
+      "photoHidden": "Este post tem uma foto que não abre aqui",
+      "refused": "O Google não aceitou o post. {reason}"
+    }
+  },
   "proposal": {
     "kicker": "Proposta",
     "preparedBy": "Preparada por {brand} em {date}",

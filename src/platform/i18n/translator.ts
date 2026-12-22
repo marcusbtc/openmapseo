@@ -15,6 +15,8 @@ const CATALOGS: Record<Locale, AbstractIntlMessages> = {
   es: mergeMessages(en, es),
 };
 
+export const messagesOf = (locale: Locale): AbstractIntlMessages => CATALOGS[locale];
+
 export function translator(language: string | null | undefined, namespace: string): Translate {
   const locale = parseLocale(language ?? undefined);
   const t = createTranslator({ locale, messages: CATALOGS[locale] as Messages, namespace: namespace as never });
