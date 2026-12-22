@@ -26,7 +26,7 @@
 
 # Open Map SEO
 
-Open Map SEO es una alternativa de código abierto a GBP Check, BrightLocal y Local Falcon. Lee datos públicos de Google Maps, evalúa un perfil de empresa frente a los competidores cercanos, sigue las posiciones en una cuadrícula sobre el mapa y redacta el trabajo: respuestas a reseñas, publicaciones e informes mensuales para el cliente. Nada se publica sin tu aprobación.
+Open Map SEO es una alternativa de código abierto a GBP Check, BrightLocal y Local Falcon. Lee datos públicos de Google Maps, evalúa un perfil de empresa frente a los competidores cercanos, sigue las posiciones en una cuadrícula sobre el mapa y redacta el trabajo: respuestas a reseñas, publicaciones e informes mensuales para el cliente. Nada se publica sin tu aprobación, salvo respuestas a reseñas si activas la respuesta automática.
 
 **Open Map SEO Cloud**, en [openmapseo.com](https://openmapseo.com/es), es la versión alojada: sin servidor, sin cuenta en un proveedor de datos, y cada lectura se paga con créditos prepagos. El mismo código es abierto bajo la AGPL-3.0, así que también puedes [ejecutarlo en tu propio servidor](#alójalo-tú-mismo) con tus claves.
 
@@ -36,7 +36,7 @@ Open Map SEO no tiene relación, respaldo ni afiliación con Google, GBP Check, 
 
 - **Paga por los datos, no por usuario.** Sin cuota mensual por usuario, hagas una lectura o mil. En la nube compras créditos; si lo alojas tú, pagas cada llamada de datos desde tu propia billetera de Monid.
 - **Todo costo se ve antes.** Cada lectura paga muestra su precio antes de ejecutarse y queda en un registro que puedes revisar.
-- **Nada sale sin ti.** Las respuestas a reseñas, las publicaciones y los cambios en el perfil quedan como borrador hasta que los apruebes.
+- **Nada sale sin ti.** Las respuestas a reseñas, las publicaciones y los cambios en el perfil quedan como borrador hasta que los apruebes. La única excepción es la respuesta automática, y la activas tú.
 - **Hecho para agencias.** Roles en el equipo, marca propia e informes de cliente con enlace privado y PDF.
 - **Listo para agentes.** Las herramientas de la cuenta están disponibles por MCP y por una API REST.
 - **Tus datos siguen siendo tuyos.** Borra la cuenta entera cuando quieras, o guarda todo en tu propio servidor.
