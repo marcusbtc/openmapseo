@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { screenTitle } from "@/demo/health";
 import { ProtectionDetailScreen } from "@/features/profile-protection/detail";
 import { AUTO_RESTORE_DAILY_CAP, monthlyCredits, upgradeCost } from "@/features/profile-protection/model";
-import { protectionDetail } from "@/features/profile-protection/service";
+import { protectionDetail } from "@/features/profile-protection/overview";
 import type { Translate } from "@/features/profile-protection/values";
 import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";

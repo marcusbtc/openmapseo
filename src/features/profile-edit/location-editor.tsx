@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 
-import { Window } from "@/features/profile/google-listing-editor";
+import { Window } from "@/features/profile/google-listing-window";
 import { refusalKind } from "@/platform/google-business/location-fields";
 
 import { loadProfileAddressAction, loadProfileAttributesAction, previewProfileFieldsAction, saveProfileFieldsAction, type DiffLine, type LoadedAddress, type LoadedAttribute } from "./actions";

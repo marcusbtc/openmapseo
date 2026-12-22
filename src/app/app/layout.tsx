@@ -9,6 +9,7 @@ import { Sidebar } from "@/ui/app/sidebar";
 import { Topbar } from "@/ui/app/topbar";
 import { auth } from "@/platform/auth/auth";
 import { isBillingOn } from "@/features/billing/mode";
+import { BillingProvider } from "@/features/billing/when-billing";
 import { currentScope, profilesFilter } from "@/features/team/scope";
 import { can } from "@/features/team/roles";
 import { prisma } from "@/platform/db/prisma";
@@ -88,22 +89,25 @@ export default async function Layout({ children }: { children: ReactNode }) {
     email: eu?.email ?? session?.user?.email ?? "",
     photo: eu?.profilePhoto ?? null,
   };
-  const creditsLabel = isBillingOn() ? tAccount("credits", { n: balance?.balance ?? 0 }) : tAccount("creditsUnlimited");
+  const billing = isBillingOn();
+  const creditsLabel = billing ? tAccount("credits", { n: balance?.balance ?? 0 }) : tAccount("creditsUnlimited");
   const planRow = `${tTitles("planOpen")} · ${creditsLabel}`;
   const activeBusiness = businesses.list.find((b) => b.primary)?.name ?? businesses.list[0]?.name ?? null;
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
+    <BillingProvider on={billing}>
     <div className="app cx">
       <Sidebar plan={planRow} user={user} admin={session?.user.role === "SUPER_ADMIN"} role={role} businesses={businesses} />
       <main className="cx-main">
-        <Topbar creditsLabel={creditsLabel} activeBusiness={activeBusiness} canPurchase={isBillingOn() && can(role, "gerirConta")} />
+        <Topbar creditsLabel={creditsLabel} activeBusiness={activeBusiness} canPurchase={billing && can(role, "gerirConta")} />
         <div className="cx-content">
           {children}
         </div>
       </main>
       <MobileTabs />
     </div>
+    </BillingProvider>
     </NextIntlClientProvider>
   );
 }

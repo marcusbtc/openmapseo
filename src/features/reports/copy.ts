@@ -4,7 +4,8 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
-import type { ReportLanguage, Translate } from "./monthly";
+import type { ReportLanguage } from "./report-period";
+import type { Translate } from "./report-sections";
 
 const MESSAGES: Record<ReportLanguage, unknown> = { "pt-BR": ptBR, en, es };
 

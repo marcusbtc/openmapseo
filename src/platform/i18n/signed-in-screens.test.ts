@@ -11,6 +11,8 @@ const FILES = [
   "src/features/connections/content.tsx",
   "src/features/connections/panel.tsx",
   "src/features/account-api/panel.tsx",
+  "src/features/account-api/connect-card.tsx",
+  "src/features/account-api/copy-button.tsx",
   "src/app/app/account/page.tsx",
   "src/features/account/tabs.tsx",
   "src/features/account/forms.tsx",

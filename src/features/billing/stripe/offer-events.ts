@@ -12,7 +12,6 @@ export const PAYG_KIND = "payg";
 const SESSION_PAID = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
 const SUBSCRIPTION_CHANGED = new Set(["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"]);
 const CREDITED_REASONS = new Set(["subscription_create", "subscription_cycle"]);
-const OPEN_STATUSES = new Set(["active", "trialing"]);
 
 export type InvoiceLine = { metadata: Meta; lookupKey: string | null; quantity: number; amount: number };
 
@@ -55,10 +54,6 @@ export type OfferDeps = {
   onCredited?: CreditedHook;
   reversals: ReversalDeps;
 };
-
-export function subscriptionOpens(status: string): boolean {
-  return OPEN_STATUSES.has(status);
-}
 
 function object(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;

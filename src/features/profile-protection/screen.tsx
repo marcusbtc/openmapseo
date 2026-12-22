@@ -1,9 +1,10 @@
 import Link from "next/link";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { CheckNowButton } from "./controls";
-import type { ProtectionOverview, ProtectionSummary } from "./service";
+import type { ProtectionOverview, ProtectionSummary } from "./overview";
 import { dateText, reasonText, type Translate } from "./values";
 
 function statusTag(t: Translate, p: ProtectionSummary) {
@@ -54,17 +55,21 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
             {number.format(open)}
           </p>
         </div>
-        <div className="oml-tile">
-          <p className="oml-s">{t("kpiTotal")}</p>
-          <p className="oml-num">{number.format(monthly)}</p>
-          <p className="oml-s">{t("balance", { balance })}</p>
-        </div>
+        <WhenBilling>
+          <div className="oml-tile">
+            <p className="oml-s">{t("kpiTotal")}</p>
+            <p className="oml-num">{number.format(monthly)}</p>
+            <p className="oml-s">{t("balance", { balance })}</p>
+          </div>
+        </WhenBilling>
       </section>
       <section className="oml-card pp-card" aria-labelledby="pp-table">
         <h2 id="pp-table" className="oml-h3">
           {t("tableTitle")}
         </h2>
-        <p className="oml-s">{t("priceNote", { credits: prices.base, autoCredits: prices.auto })}</p>
+        <WhenBilling>
+          <p className="oml-s">{t("priceNote", { credits: prices.base, autoCredits: prices.auto })}</p>
+        </WhenBilling>
         <div className="oml-t-scroll" tabIndex={0} role="region" aria-labelledby="pp-table">
           <table className="oml-t pp-table">
             <thead>
@@ -73,7 +78,9 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
                 <th scope="col">{t("colStatus")}</th>
                 <th scope="col">{t("colLastCheck")}</th>
                 <th scope="col">{t("colOpen")}</th>
-                <th scope="col">{t("colCredits")}</th>
+                <WhenBilling>
+                  <th scope="col">{t("colCredits")}</th>
+                </WhenBilling>
                 <th scope="col">{t("colActions")}</th>
               </tr>
             </thead>
@@ -98,7 +105,9 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
                       {active && p.checkError ? <span className="oml-s oml-bad pp-block">{t("checkError", { reason: reasonText(t, p.checkError, null) })}</span> : null}
                     </td>
                     <td data-protection="open">{active ? <span className={p.openChanges ? "oml-warn" : undefined}>{t("openCount", { n: p.openChanges })}</span> : "–"}</td>
-                    <td className="pp-nowrap">{t("creditsMonth", { credits: active ? p.monthlyCredits : prices.base })}</td>
+                    <WhenBilling>
+                      <td className="pp-nowrap">{t("creditsMonth", { credits: active ? p.monthlyCredits : prices.base })}</td>
+                    </WhenBilling>
                     <td>
                       <Link className={main ? "oml-btn oml-sm" : "oml-btn2 oml-sm"} href={`/app/profile-protection/${encodeURIComponent(p.profileId)}`} data-protection="open-profile">
                         {active || p.status === "paused" ? t("openProfile") : t("setUp")}
