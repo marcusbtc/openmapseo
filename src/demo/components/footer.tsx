@@ -10,7 +10,7 @@ export async function Rodape() {
   return (
     <footer className="footer-site">
       <div className="footer-brand">
-        <Link className="brand" href="/">
+        <Link prefetch={false} className="brand" href="/">
           <PinBrand id="rodape" tamanho={24} />
           Open Map SEO
         </Link>
@@ -20,17 +20,17 @@ export async function Rodape() {
       <div className="links-footer">
         <nav aria-label={t("columns.product")}>
           <p className="footer-label">{t("columns.product")}</p>
-          <Link href="/">{t("links.home")}</Link>
-          <Link href="/features">{t("links.features")}</Link>
-          <Link href="/pricing">{t("links.pricing")}</Link>
+          <Link prefetch={false} href="/">{t("links.home")}</Link>
+          <Link prefetch={false} href="/features">{t("links.features")}</Link>
+          <Link prefetch={false} href="/pricing">{t("links.pricing")}</Link>
         </nav>
         <nav aria-label={t("columns.learn")}>
           <p className="footer-label">{t("columns.learn")}</p>
-          <Link href="/docs">{t("links.docs")}</Link>
-          <Link href="/docs/automation">{t("links.automation")}</Link>
-          <Link href="/blog">{t("links.blog")}</Link>
+          <Link prefetch={false} href="/docs">{t("links.docs")}</Link>
+          <Link prefetch={false} href="/docs/automation">{t("links.automation")}</Link>
+          <Link prefetch={false} href="/blog">{t("links.blog")}</Link>
           <Link href="/demo">{t("links.demo")}</Link>
-          <Link href="/tools/review-goal">{t("links.reviewGoal")}</Link>
+          <Link prefetch={false} href="/tools/review-goal">{t("links.reviewGoal")}</Link>
         </nav>
         <nav aria-label={t("columns.account")}>
           <p className="footer-label">{t("columns.account")}</p>
@@ -39,8 +39,8 @@ export async function Rodape() {
         </nav>
         <nav aria-label={t("legal.links.legal")}>
           <p className="footer-label">{t("legal.links.legal")}</p>
-          <Link href="/privacy">{t("legal.links.privacy")}</Link>
-          <Link href="/terms">{t("legal.links.terms")}</Link>
+          <Link prefetch={false} href="/privacy">{t("legal.links.privacy")}</Link>
+          <Link prefetch={false} href="/terms">{t("legal.links.terms")}</Link>
           {source ? <a href={source}>{t("legal.links.source")}</a> : null}
         </nav>
       </div>

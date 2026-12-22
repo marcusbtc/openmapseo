@@ -24,8 +24,8 @@ export function PaywallFrame({ texts, children }: { texts: FrameTexts; children:
       </header>
       <main className="ob-body pw-body">{children}</main>
       <footer className="pw-legal oml-s">
-        <Link href="/terms">{texts.terms}</Link>
-        <Link href="/privacy">{texts.privacy}</Link>
+        <Link prefetch={false} href="/terms">{texts.terms}</Link>
+        <Link prefetch={false} href="/privacy">{texts.privacy}</Link>
       </footer>
     </div>
   );

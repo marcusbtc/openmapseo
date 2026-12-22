@@ -83,7 +83,7 @@ export function PaywallScreen({
         <Link className="oml-btn3 pw-link" href="/demo">
           {t("demo")}
         </Link>
-        <Link className="oml-btn3 pw-link" href="/pricing">
+        <Link prefetch={false} className="oml-btn3 pw-link" href="/pricing">
           {t("costs")}
         </Link>
         <Link className="oml-btn3 pw-link" href={PAYWALL_ACCOUNT_PATH}>

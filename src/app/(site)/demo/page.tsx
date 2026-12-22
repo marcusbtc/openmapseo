@@ -181,7 +181,7 @@ export default async function DemoPage() {
       <section className="col">
         <div className="row sp">
           <h2 className="h2">{t("site.pricing.packsTitle")}</h2>
-          <Link href="/pricing">{p("allPrices")}</Link>
+          <Link prefetch={false} href="/pricing">{p("allPrices")}</Link>
         </div>
         <OfferCards highlight="" />
       </section>

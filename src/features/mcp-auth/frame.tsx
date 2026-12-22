@@ -15,8 +15,8 @@ export function OAuthFrame({ texts, children }: { texts: OAuthFrameTexts; childr
       </header>
       <main className="ob-body ma-body">{children}</main>
       <footer className="pw-legal oml-s">
-        <Link href="/terms">{texts.terms}</Link>
-        <Link href="/privacy">{texts.privacy}</Link>
+        <Link prefetch={false} href="/terms">{texts.terms}</Link>
+        <Link prefetch={false} href="/privacy">{texts.privacy}</Link>
       </footer>
     </div>
   );
