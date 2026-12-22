@@ -146,6 +146,7 @@ export default async function AlertsPage() {
                     </span>
                   </label>
                 ))}
+                <p className="oml-hint">{t("alwaysOn")}</p>
               </fieldset>
               <fieldset className="al-group">
                 <legend className="oml-h3">{t("channels")}</legend>

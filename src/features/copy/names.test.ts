@@ -280,7 +280,7 @@ describe("copy: one name per tool", () => {
     const wrong = LOCALES.flatMap((locale) => {
       const cell = text(locale, "app.grid.runPin").split(" ").at(-1) ?? "";
       return GRID_PRICE_TEXTS.filter((key) => {
-        const words = withoutPlaceholders(text(locale, key)).match(GRID_CELL_WORDS) ?? [];
+        const words = text(locale, key).replace(/\{\w+[,}]/g, "").match(GRID_CELL_WORDS) ?? [];
         return words.length === 0 || words.some((word) => !word.startsWith(cell));
       }).map((key) => `${locale} ${key} is "${text(locale, key)}" but the grid screen calls a cell "${cell}"`);
     });

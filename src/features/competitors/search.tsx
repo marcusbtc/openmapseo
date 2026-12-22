@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { searchCompetitorsAction } from "@/features/competitors/actions";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
@@ -81,17 +82,19 @@ export function SearchCompetitors({ t, desligado = false, lowBalance = false }: 
         <button type="button" className="oml-btn" onClick={search} disabled={pending || desligado} aria-busy={pending}>
           {pending ? t.searching : t.botao}
         </button>
-        <p className="cc-search-cost">
-          {t.custo} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.saldo}</span>
-          {lowBalance && !notice?.saldo ? (
-            <>
-              {" "}
-              <Link className="cc-add-credits" href={PURCHASE_PATH}>
-                {t.addCredits ?? t.topUp}
-              </Link>
-            </>
-          ) : null}
-        </p>
+        <WhenBilling>
+          <p className="cc-search-cost">
+            {t.custo} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.saldo}</span>
+            {lowBalance && !notice?.saldo ? (
+              <>
+                {" "}
+                <Link className="cc-add-credits" href={PURCHASE_PATH}>
+                  {t.addCredits ?? t.topUp}
+                </Link>
+              </>
+            ) : null}
+          </p>
+        </WhenBilling>
       </div>
       {notice ? (
         <p className={notice.tom === "ok" ? "cc-search-notice oml-ok" : "cc-search-notice oml-bad"} role="status">

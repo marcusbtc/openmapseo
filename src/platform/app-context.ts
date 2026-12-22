@@ -2,11 +2,8 @@ import "server-only";
 
 import { cache } from "react";
 
-import { getAppSession } from "@/platform/auth/app-session";
+import { getAppSession, type AppSession } from "@/platform/auth/app-session";
 import { prisma } from "@/platform/db/prisma";
-
-const SAMPLE_BUSINESS = { name: "Studio Aurora Estética", city: "Muriaé, MG" } as const;
-const SAMPLE_FIRST_NAME = "Ana";
 
 export function nowMs(): number {
   return Date.now();
@@ -14,7 +11,6 @@ export function nowMs(): number {
 
 export type Context = {
   accountId: string | null;
-  firstName: string;
   businessName: string;
   city: string;
   admin: boolean;
@@ -28,15 +24,16 @@ async function primaryProfile(accountId: string) {
   });
 }
 
-export const context = cache(async (): Promise<Context> => {
-  const session = await getAppSession();
-  const accountId = session.accountId;
-  const profile = accountId ? await primaryProfile(accountId) : null;
+export function contextOf(session: AppSession, profile: { name: string; city: string | null } | null): Context {
   return {
-    accountId,
-    firstName: session.firstName || SAMPLE_FIRST_NAME,
-    businessName: profile?.name || session.accountName || SAMPLE_BUSINESS.name,
-    city: profile?.city || (accountId ? "" : SAMPLE_BUSINESS.city),
+    accountId: session.accountId,
+    businessName: profile?.name || session.accountName || "",
+    city: profile?.city || "",
     admin: session.admin,
   };
+}
+
+export const context = cache(async (): Promise<Context> => {
+  const session = await getAppSession();
+  return contextOf(session, session.accountId ? await primaryProfile(session.accountId) : null);
 });

@@ -122,6 +122,10 @@ export function listPrice(item: PriceItem, quantity = 1, now: Date = new Date())
   return credits(discounted(regularPrice(item, quantity), activeDiscount(now)));
 }
 
+export function rateFor(item: PriceItem): number {
+  return isBillingOn() ? CURRENT_PRICE[item] : 0;
+}
+
 export function quote(item: PriceItem, quantity = 1): Credits {
   const price = listPrice(item, quantity);
   return isBillingOn() ? price : credits(0);

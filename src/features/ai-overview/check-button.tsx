@@ -1,6 +1,7 @@
 "use client";
 
 import { Bot, Play, Search, Sparkles } from "lucide-react";
+import { WhenBilling } from "@/features/billing/when-billing";
 import type { Discount } from "@/features/billing/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import Link from "next/link";
@@ -165,9 +166,11 @@ export function VerifyAi({
             {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
             <span>{pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}</span>
           </button>
-          <p className="oml-s">
-            {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}
-          </p>
+          <WhenBilling>
+            <p className="oml-s">
+              {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}
+            </p>
+          </WhenBilling>
         </div>
         {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
         {notice ? (

@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
 import { discountNoteText } from "@/features/billing/discount-note";
+import { isBillingOn } from "@/features/billing/mode";
 import { PAY_AS_YOU_GO } from "@/features/billing/offer";
 import { payAction } from "@/features/billing/pricing-actions";
 import { purchaseReturnQuery, purchaseView, readSessionId, readStartedAt } from "@/features/billing/purchase";
@@ -15,6 +16,7 @@ import { SubscriptionStatus } from "@/features/billing/subscription-status";
 import { userHasPermission } from "@/features/team/scope";
 import { requireUser } from "@/platform/auth/session";
 import { db } from "@/platform/db/db";
+import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/billing/purchase.css";
 
@@ -40,8 +42,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("purchase")) }, robots: { index: false, follow: false } };
 }
 
+async function FreeServer() {
+  const [t, credits] = await Promise.all([getTranslations("app.titles"), getTranslations("app.credits")]);
+  return (
+    <div className="oml-page">
+      <PageHeader title={t("purchase")} lede={credits("free")} />
+    </div>
+  );
+}
+
 export default async function PurchasePage({ searchParams }: { searchParams: Promise<Search> }) {
   const user = await requireUser();
+  if (!isBillingOn()) return <FreeServer />;
   const [query, t, offerT, locale, discountNote] = await Promise.all([searchParams, getTranslations("app.purchase"), getTranslations("offer"), getLocale(), discountNoteText()]);
   const sessionId = readSessionId(query.session);
   const startedAt = readStartedAt(query.at);

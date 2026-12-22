@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { currentScope } from "@/features/team/scope";
 import { can } from "@/features/team/roles";
+import { formatDate } from "@/platform/i18n/dates";
 
 import { revokeAgentAction } from "./agents-actions";
 import { storedScopes } from "./oauth-scopes";
@@ -11,8 +12,8 @@ import { activeAgents } from "./store";
 
 import "./agents.css";
 
-function formatDate(locale: string, date: Date): string {
-  return date.toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+function shortDate(date: Date, locale: string): string {
+  return formatDate(date, locale, { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export async function ConnectedAgents({ accountId }: { accountId: string | null }) {
@@ -44,8 +45,8 @@ export async function ConnectedAgents({ accountId }: { accountId: string | null 
                   <p className="cx-api-meta">
                     {t("meta", {
                       person: agent.user.name || agent.user.email,
-                      created: formatDate(locale, agent.createdAt),
-                      used: agent.lastUsedAt ? formatDate(locale, agent.lastUsedAt) : t("never"),
+                      created: shortDate(agent.createdAt, locale),
+                      used: agent.lastUsedAt ? shortDate(agent.lastUsedAt, locale) : t("never"),
                     })}
                   </p>
                   {hosts.length > 0 ? <p className="cx-api-meta oml-mono">{hosts.join(", ")}</p> : null}

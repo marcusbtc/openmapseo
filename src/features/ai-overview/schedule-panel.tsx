@@ -7,6 +7,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import { discounted, type Discount } from "@/features/billing/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { WhenBilling } from "@/features/billing/when-billing";
 
 import { AI_COUNTRIES, AI_ENGINES, MAX_SEARCHES, clearSearches, type AiCountry, type MotorIa } from "./read";
 import { deleteAiScheduleAction, runAiScheduleNowAction, saveAiScheduleAction, setAiScheduleActiveAction, type ScheduleActionResult } from "./schedule-actions";
@@ -113,8 +114,11 @@ export function AiSchedulePanel({
             {schedule.active ? ` · ${t("next", { when: schedule.next })}` : null}
           </p>
           <p className="oml-s">
-            {t("price", { perRun: schedule.perRun, perMonth: schedule.perMonth })}
-            {schedule.last ? ` · ${t("last", { when: schedule.last, status: schedule.lastStatus ?? "none" })}` : null}
+            <WhenBilling>
+              {t("price", { perRun: schedule.perRun, perMonth: schedule.perMonth })}
+              {schedule.last ? " · " : null}
+            </WhenBilling>
+            {schedule.last ? t("last", { when: schedule.last, status: schedule.lastStatus ?? "none" }) : null}
           </p>
           {schedule.grid ? (
             <p className="oml-s" data-ai="schedule-grid">
@@ -226,7 +230,7 @@ export function AiSchedulePanel({
           </div>
           <p className="oml-s" data-ai="schedule-price">
             {t("estimate", { searches: searches.length, engines: engines.length, perRun, perMonth })}
-            {schedule?.grid ? ` ${t("estimateGrid")}` : null}
+            <WhenBilling>{schedule?.grid ? ` ${t("estimateGrid")}` : null}</WhenBilling>
           </p>
           <p className="oml-hint">{t("timeZoneHint", { zone: timeZone })}</p>
           <div className="oml-row">

@@ -33,6 +33,7 @@ import { setPrimaryAction } from "@/features/businesses/actions";
 import { clientGuard } from "@/features/team/guard";
 import { PageHeader } from "@/ui/app/page-header";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { WhenBilling } from "@/features/billing/when-billing";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -85,17 +86,19 @@ export default async function IdentityPage() {
     </Suspense>
   );
   const credits = (
-    <details className="profile-fold">
-      <summary>{t("creditsTitle")}</summary>
-      <div className="profile-fold-body profile-credits" id="credits" data-profile="credits">
-        <p className="oml-s">
-          {t("balance", { n: panel.balance })} · {t("creditsNote")}
-        </p>
-        <Link className="oml-btn2 oml-sm" href={PURCHASE_PATH}>
-          {t("creditsBuy")}
-        </Link>
-      </div>
-    </details>
+    <WhenBilling>
+      <details className="profile-fold">
+        <summary>{t("creditsTitle")}</summary>
+        <div className="profile-fold-body profile-credits" id="credits" data-profile="credits">
+          <p className="oml-s">
+            {t("balance", { n: panel.balance })} · {t("creditsNote")}
+          </p>
+          <Link className="oml-btn2 oml-sm" href={PURCHASE_PATH}>
+            {t("creditsBuy")}
+          </Link>
+        </div>
+      </details>
+    </WhenBilling>
   );
 
   if (!profile || !card) {

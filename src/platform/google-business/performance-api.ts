@@ -41,9 +41,28 @@ const DAY = 86_400_000;
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const sumDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
 
+export const REPORT_DELAY_DAYS = 7;
+
+export const dayPlus = (day: string, n: number) => isoDay(sumDays(new Date(`${day}T00:00:00Z`), n));
+
+export function lastReportedDay(s: Serie, yesterday: string): string {
+  for (let back = 0; back <= REPORT_DELAY_DAYS; back++) {
+    const day = dayPlus(yesterday, -back);
+    if (METRICAS.some((m) => (s[m].get(day) ?? 0) > 0)) return day;
+  }
+  return yesterday;
+}
+
 export function windows(today: Date, days: InsightsPeriod) {
-  const base = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-  const end = sumDays(base, -1);
+  return windowsEnding(dayPlus(isoDay(today), -1), days);
+}
+
+export function reportedWindows(s: Serie, today: Date, days: InsightsPeriod) {
+  return windowsEnding(lastReportedDay(s, dayPlus(isoDay(today), -1)), days);
+}
+
+function windowsEnding(lastDay: string, days: InsightsPeriod) {
+  const end = new Date(`${lastDay}T00:00:00Z`);
   const start = sumDays(end, -(days - 1));
   const previousEnd = sumDays(start, -1);
   const previousStart = sumDays(previousEnd, -(days - 1));
@@ -200,14 +219,15 @@ export function totals(s: Serie, de: string, ate: string): Totals {
 const ACTIONS: Metrica[] = ["CALL_CLICKS", "BUSINESS_DIRECTION_REQUESTS", "WEBSITE_CLICKS", "MESSAGING_CLICKS", "BUSINESS_BOOKINGS"];
 
 export function buildInsights(s: Serie, terms: Term[], days: InsightsPeriod, today: Date): Insights {
-  const j = windows(today, days);
+  const j = reportedWindows(s, today, days);
+  const asked = windows(today, days);
   const current = totals(s, j.inicio, j.fim);
   const previous = totals(s, j.previousStart, j.previousEnd);
   const step = days === 30 ? 1 : days <= 180 ? 7 : 14;
   const serie: Insights["serie"] = [];
-  for (let d = new Date(`${j.inicio}T00:00:00Z`); isoDay(d) <= j.fim; d = sumDays(d, step)) {
-    const de = isoDay(d);
-    const ate = isoDay(sumDays(d, step - 1)) > j.fim ? j.fim : isoDay(sumDays(d, step - 1));
+  for (let bar = Math.floor(days / step); bar >= 1; bar--) {
+    const de = dayPlus(j.fim, 1 - bar * step);
+    const ate = dayPlus(de, step - 1);
     let actions = 0;
     const origins = Object.fromEntries(ORIGINS.map((o) => [o, 0])) as Record<Origin, number>;
     for (const o of ORIGINS) for (const [k, v] of s[SOURCE_METRIC[o]]) if (k >= de && k <= ate) origins[o] += v;
@@ -223,7 +243,7 @@ export function buildInsights(s: Serie, terms: Term[], days: InsightsPeriod, tod
     anterior: previous,
     serie,
     termos: terms,
-    termMonths: { de: j.inicio.slice(0, 7), ate: j.fim.slice(0, 7) },
+    termMonths: { de: asked.inicio.slice(0, 7), ate: asked.fim.slice(0, 7) },
     vazio: current.vistas === 0 && current.acoes === 0 && previous.vistas === 0 && previous.acoes === 0 && terms.length === 0,
   };
 }
@@ -250,6 +270,6 @@ export function variation(current: number, previous: number): number | null {
 
 export async function readInsights(c: PerformanceClient, days: InsightsPeriod, today = new Date()): Promise<Insights> {
   const j = windows(today, days);
-  const [s, terms] = await Promise.all([c.daily(j.previousStart, j.fim), c.termos(j.inicio, j.fim)]);
+  const [s, terms] = await Promise.all([c.daily(dayPlus(j.previousStart, -REPORT_DELAY_DAYS), j.fim), c.termos(j.inicio, j.fim)]);
   return buildInsights(s, terms, days, today);
 }

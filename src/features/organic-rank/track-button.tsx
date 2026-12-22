@@ -1,5 +1,6 @@
 "use client";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { discounted, type Discount } from "@/features/billing/discount";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -158,9 +159,11 @@ export function TrackRank({
           <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
             {pending ? t("running") : t("run")}
           </button>
-          <p className="oml-s">
-            {t("cost", { keywords: keywords.length, cost: cost })} · {t("balance", { balance })}
-          </p>
+          <WhenBilling>
+            <p className="oml-s">
+              {t("cost", { keywords: keywords.length, cost: cost })} · {t("balance", { balance })}
+            </p>
+          </WhenBilling>
         </div>
         {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
         {notice ? (

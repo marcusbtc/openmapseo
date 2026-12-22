@@ -78,7 +78,7 @@ export async function replySearch(accountId: string, request: SearchRequest, dep
   }
   return {
     ok: true,
-    repetido: spend.charged === 0,
+    repetido: spend.charged === 0 && deps.custo > 0,
     custo: spend.charged,
     saldo: spend.saldo,
     found: finding.found,

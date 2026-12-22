@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 import { paraCsv } from "@/features/leads/csv";
 import type { LeadSource, OpenedList, SearchSummary } from "@/features/leads/run";
@@ -219,9 +220,11 @@ export function LeadsPanel({
               {pending ? null : <Search size={14} strokeWidth={2} aria-hidden="true" />}
               <span>{pending ? t("searching") : t("search")}</span>
             </button>
-            <p className="oml-s cx-leads-cost" aria-live="polite">
-              {t("cost", { n: custo })} · {t("balance", { n: balance })}
-            </p>
+            <WhenBilling>
+              <p className="oml-s cx-leads-cost" aria-live="polite">
+                {t("cost", { n: custo })} · {t("balance", { n: balance })}
+              </p>
+            </WhenBilling>
           </div>
           {!enabled ? (
             <p className="oml-notice" data-tone="warn" role="note">
