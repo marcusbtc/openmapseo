@@ -1330,7 +1330,16 @@
       "protection": "Profile protection",
       "clients": "Client panels",
       "proposals": "Proposals",
-      "keywordLists": "Keyword lists"
+      "keywordLists": "Keyword lists",
+      "commandOpen": "Quick jump",
+      "commandPlaceholder": "Search pages, businesses, or actions…",
+      "commandEmpty": "No matching page or business",
+      "commandGroupPages": "Pages",
+      "commandGroupBusinesses": "Businesses",
+      "commandGroupActions": "Quick actions",
+      "commandClose": "Close",
+      "commandHint": "Navigate with arrows, press Enter to open",
+      "betaBadge": "Beta"
     },
     "home": {
       "you": "You",
@@ -1434,7 +1443,21 @@
       "nextTitle": "What shows up here next",
       "nextReviews": "Rating",
       "nextBody": "Once a profile is connected, this page shows its rank, reviews and what needs you",
-      "creditsUnlimited": "unlimited reads"
+      "creditsUnlimited": "unlimited reads",
+      "quickToolsTitle": "Quick tools",
+      "quickToolsSub": "Jump directly into the workflows you run most.",
+      "quickGrid": "Rank grid",
+      "quickGridBody": "Map local positions around your address.",
+      "quickLeads": "Lead finder",
+      "quickLeadsBody": "Spot unclaimed or low-rated profiles nearby.",
+      "quickCompetitors": "Competitors",
+      "quickCompetitorsBody": "Compare categories, reviews, and keyword gaps.",
+      "quickReports": "Client reports",
+      "quickReportsBody": "Share a white-label monthly summary or PDF.",
+      "quickReviews": "Reviews",
+      "quickReviewsBody": "Draft and approve replies in your brand voice.",
+      "quickKeywords": "Keywords",
+      "quickKeywordsBody": "Check local search volume and trends."
     },
     "pre": {
       "title": "Pre-analysis",
@@ -1589,7 +1612,14 @@
         }
       },
       "makeProposal": "Make a proposal",
-      "present": "Present"
+      "present": "Present",
+      "balanceLabel": "Available balance: {n} credits",
+      "addCredits": "Add credits",
+      "previewTitle": "What your pre-analysis includes",
+      "previewBody": "Generate a clean, shareable diagnostic before you pitch or start an optimization sprint.",
+      "previewItem1": "Side-by-side profile completeness scorecard",
+      "previewItem2": "Priority fixes ordered by local ranking impact",
+      "previewItem3": "White-label PDF ready to download or send"
     },
     "leads": {
       "title": "Lead search",
@@ -1649,7 +1679,15 @@
         "ES": "Spain",
         "US": "United States"
       },
-      "cost": "{n} credits if Maps returns businesses"
+      "cost": "{n} credits if Maps returns businesses",
+      "limitInvalid": "Enter a whole number between 1 and {max}.",
+      "filterAll": "All",
+      "filterUnclaimed": "Unclaimed",
+      "filterNoSite": "No website",
+      "filterTopRated": "4.5+ rating",
+      "addCredits": "Add credits",
+      "emptyTitle": "Find nearby businesses in seconds",
+      "emptyBody": "Choose a search term and city to discover unclaimed listings, profiles without websites, and high-value prospects."
     },
     "extension": {
       "title": "Pair this browser",
@@ -1794,7 +1832,8 @@
       "centerPinLabel": "Grid centre: drag it or use the arrow keys to move the grid",
       "planCoverageCenter": "{total} pins, {step} km apart, across a {span} km × {span} km square around the grid centre.",
       "errCenterFar": "The grid centre is more than {km} km from the business. Move it closer. The credits were returned.",
-      "metricNone": "–"
+      "metricNone": "–",
+      "addCredits": "Add credits"
     },
     "competitors": {
       "title": "Competitors",
@@ -1909,7 +1948,8 @@
       "gapPosAfter": "After #20",
       "gapTableTitle": "All keywords",
       "gapShowMore": "Show the other {n} keywords",
-      "gapTableRest": "Other keywords"
+      "gapTableRest": "Other keywords",
+      "addCredits": "Add credits"
     },
     "titles": {
       "home": "Home",
@@ -3880,7 +3920,9 @@
       "recent": "{count, plural, one {# alert} other {# alerts}} in the last 30 days",
       "lastCheck": "last check {when}",
       "limits": "Thresholds and language",
-      "webhooksLink": "Webhooks and chat"
+      "webhooksLink": "Webhooks and chat",
+      "filterAll": "All",
+      "filterUnread": "Unread"
     },
     "equipe": {
       "title": "Team",
@@ -5897,6 +5939,13 @@
         "health": "Health scores",
         "credits": "Credits"
       }
+    },
+    "posts": {
+      "viewCalendar": "Calendar",
+      "viewAgenda": "Agenda"
+    },
+    "offers": {
+      "pricePlaceholder": "0.00"
     }
   },
   "acesso": {

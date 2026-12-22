@@ -1,3 +1,4 @@
+import { FileText, Link2, Search, Shield, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -79,7 +80,9 @@ function Tables({ a, t, locale }: { a: AnalysisView; t: T; locale: string }) {
         </th>
         <td className="dom-anchor">{b.anchor || <span className="oml-s">{t("noAnchor")}</span>}</td>
         <td className="oml-mono dom-num">{b.strength ?? "—"}</td>
-        <td className="oml-s">{b.dofollow ? "dofollow" : "nofollow"}</td>
+        <td>
+          <span className={b.dofollow ? "oml-chip oml-ok" : "oml-chip"}>{b.dofollow ? "dofollow" : "nofollow"}</span>
+        </td>
         <td className="oml-s">{when(b.firstSeen)}</td>
       </tr>
     ));
@@ -96,14 +99,14 @@ function Tables({ a, t, locale }: { a: AnalysisView; t: T; locale: string }) {
   );
   return (
     <>
-      <section className="oml-card" aria-labelledby="dom-paginas">
-        <CardTop id="dom-paginas" titulo={t("pagesTitle")} nivel={2} />
+      <section className="oml-card cx-report-card-table" aria-labelledby="dom-paginas">
+        <CardTop id="dom-paginas" titulo={t("pagesTitle")} nivel={2} icon={<FileText size={15} strokeWidth={1.85} />} />
         {!a.visao ? (
           <p className="oml-s">{t("partFailed")}</p>
         ) : a.visao.pages.length === 0 ? (
           <p className="oml-s">{t("pagesEmpty")}</p>
         ) : (
-          <div className="oml-t-scroll">
+          <div className="oml-t-scroll" role="region" aria-label={t("pagesTitle")} tabIndex={0}>
             <table className="oml-t oml-t-min-s oml-t-rowhead oml-t-open dom-table">
               <thead>
                 <tr>
@@ -114,26 +117,37 @@ function Tables({ a, t, locale }: { a: AnalysisView; t: T; locale: string }) {
                 </tr>
               </thead>
               <tbody>
-                {a.visao.pages.slice(0, TOP_ROWS).map((p) => (
-                  <tr key={p.url}>
-                    <th scope="row">
-                      <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" className="dom-link">
-                        {path(p.url, a.dominio)}
-                      </a>
-                    </th>
-                    <td className="oml-mono dom-num">{n.format(p.traffic)}</td>
-                    <td className="oml-mono dom-num">{n.format(p.keywords)}</td>
-                    <td className="oml-mono dom-num">{n.format(p.top3)}</td>
-                  </tr>
-                ))}
+                {(() => {
+                  const topPages = a.visao.pages.slice(0, TOP_ROWS);
+                  const maxTraffic = Math.max(1, ...topPages.map((p) => p.traffic));
+                  return topPages.map((p) => (
+                    <tr key={p.url}>
+                      <th scope="row">
+                        <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" className="dom-link">
+                          {path(p.url, a.dominio)}
+                        </a>
+                      </th>
+                      <td className="oml-mono dom-num dom-traffic-cell">
+                        <span className="dom-traffic-bar-wrap">
+                          <span className="dom-traffic-track" aria-hidden="true">
+                            <span className="dom-traffic-fill" style={{ width: `${Math.min(100, Math.round((p.traffic / maxTraffic) * 100))}%` }} />
+                          </span>
+                          <span className="dom-traffic-val">{n.format(p.traffic)}</span>
+                        </span>
+                      </td>
+                      <td className="oml-mono dom-num">{n.format(p.keywords)}</td>
+                      <td className="oml-mono dom-num">{n.format(p.top3)}</td>
+                    </tr>
+                  ));
+                })()}
               </tbody>
             </table>
           </div>
         )}
       </section>
 
-      <section className="oml-card" aria-labelledby="dom-backlinks">
-        <CardTop id="dom-backlinks" titulo={t("backlinksTitle")} nivel={2}>
+      <section className="oml-card cx-report-card-table" aria-labelledby="dom-backlinks">
+        <CardTop id="dom-backlinks" titulo={t("backlinksTitle")} nivel={2} icon={<Link2 size={15} strokeWidth={1.85} />}>
           {a.backlinks?.items.length ? <span className="oml-s">{t("backlinksCount", { n: a.backlinks.items.length })}</span> : null}
         </CardTop>
         {!a.backlinks ? (
@@ -142,7 +156,7 @@ function Tables({ a, t, locale }: { a: AnalysisView; t: T; locale: string }) {
           <p className="oml-s">{t("backlinksEmpty")}</p>
         ) : (
           <>
-            <div className="oml-t-scroll">
+            <div className="oml-t-scroll" role="region" aria-label={t("backlinksTitle")} tabIndex={0}>
               <table className="oml-t oml-t-min-s oml-t-rowhead oml-t-open dom-table">
                 {backlinkHead}
                 <tbody>{backlinkRows(a.backlinks.items.slice(0, TOP_ROWS))}</tbody>
@@ -151,7 +165,7 @@ function Tables({ a, t, locale }: { a: AnalysisView; t: T; locale: string }) {
             {a.backlinks.items.length > TOP_ROWS ? (
               <details className="oml-fold oml-fold-line dom-more">
                 <summary>{t("showMore", { n: a.backlinks.items.length - TOP_ROWS })}</summary>
-                <div className="oml-t-scroll">
+                <div className="oml-t-scroll" role="region" aria-label={t("backlinksTitle")} tabIndex={0}>
                   <table className="oml-t oml-t-min-s oml-t-rowhead oml-t-open dom-table">
                     {backlinkHead}
                     <tbody>{backlinkRows(a.backlinks.items.slice(TOP_ROWS))}</tbody>
@@ -211,26 +225,30 @@ export default async function DomainPage({ searchParams }: { searchParams: Promi
 
           {o || b ? (
             <div className="oml-g4 cx-tool-stats">
-              {b ? <MapTile rotulo={t("authorityLabel")} valor={`${b.authority}/100`} nota={t("authorityNote")} /> : null}
-              {o ? <MapTile rotulo={t("trafficLabel")} valor={n.format(o.traffic)} nota={t("trafficNote", { value: usd.format(o.usdValue) })} /> : null}
-              {o ? <MapTile rotulo={t("keywordsLabel")} valor={n.format(o.keywords)} nota={t("keywordsNote", { top3: n.format(o.top3), top10: n.format(o.top10) })} /> : null}
-              {b ? <MapTile rotulo={t("refDomainsLabel")} valor={n.format(b.domains)} nota={t("refDomainsNote", { backlinks: n.format(b.backlinks) })} /> : null}
+              {b ? <MapTile rotulo={t("authorityLabel")} valor={`${b.authority}/100`} nota={t("authorityNote")} icon={<Shield size={15} strokeWidth={1.85} />} accent /> : null}
+              {o ? <MapTile rotulo={t("trafficLabel")} valor={n.format(o.traffic)} nota={t("trafficNote", { value: usd.format(o.usdValue) })} icon={<TrendingUp size={15} strokeWidth={1.85} />} /> : null}
+              {o ? <MapTile rotulo={t("keywordsLabel")} valor={n.format(o.keywords)} nota={t("keywordsNote", { top3: n.format(o.top3), top10: n.format(o.top10) })} icon={<Search size={15} strokeWidth={1.85} />} /> : null}
+              {b ? <MapTile rotulo={t("refDomainsLabel")} valor={n.format(b.domains)} nota={t("refDomainsNote", { backlinks: n.format(b.backlinks) })} icon={<Link2 size={15} strokeWidth={1.85} />} /> : null}
             </div>
           ) : null}
 
           {o || b ? (
-            <p className="oml-s cx-tool-meta" aria-label={t("factsLabel")}>
+            <ul className="dom-facts" aria-label={t("factsLabel")}>
               {[
-                o ? t("factMovement", { gained: n.format(o.newKeywords), lost: n.format(o.lostKeywords) }) : null,
-                o && o.paidKeywords > 0 ? t("factPaid", { n: n.format(o.paidKeywords) }) : null,
-                b ? t("factNofollow", { n: n.format(b.nofollowDomains) }) : null,
-                b && b.broken > 0 ? t("factBroken", { n: n.format(b.broken) }) : null,
-                b && b.spam !== null ? t("factSpam", { n: b.spam }) : null,
-                since ? t("factSince", { when: day.format(since) }) : null,
+                o ? { text: t("factMovement", { gained: n.format(o.newKeywords), lost: n.format(o.lostKeywords) }) } : null,
+                o && o.paidKeywords > 0 ? { text: t("factPaid", { n: n.format(o.paidKeywords) }) } : null,
+                b ? { text: t("factNofollow", { n: n.format(b.nofollowDomains) }) } : null,
+                b && b.broken > 0 ? { text: t("factBroken", { n: n.format(b.broken) }) } : null,
+                b && b.spam !== null ? { text: t("factSpam", { n: b.spam }), tone: b.spam >= 60 ? "bad" : b.spam >= 30 ? "warn" : undefined } : null,
+                since ? { text: t("factSince", { when: day.format(since) }) } : null,
               ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+                .filter((item): item is { text: string; tone?: "warn" | "bad" } => Boolean(item))
+                .map((fact) => (
+                  <li key={fact.text} className={fact.tone ? `oml-chip oml-${fact.tone}` : "oml-chip"}>
+                    {fact.text}
+                  </li>
+                ))}
+            </ul>
           ) : null}
 
           <Tables a={a} t={t} locale={locale} />
@@ -238,7 +256,7 @@ export default async function DomainPage({ searchParams }: { searchParams: Promi
           {state.history.length > 1 ? (
             <details className="oml-fold oml-fold-box">
               <summary>{t("historyTitle")}</summary>
-              <div className="oml-t-scroll">
+              <div className="oml-t-scroll" role="region" aria-label={t("historyTitle")} tabIndex={0}>
                 <table className="oml-t oml-t-min-s oml-t-rowhead oml-t-open dom-table">
                   <thead>
                     <tr>

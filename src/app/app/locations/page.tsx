@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Activity, AlertTriangle, Download, MapPin, Plus, Star } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { SwitchClient } from "@/features/team/switch-client";
@@ -46,6 +47,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
       <PageHeader title={t("title")} lede={t("lede")}>
         {all.length > 0 && can(e.papel, "gerirConta") ? (
           <Link className="oml-btn oml-sm" href="/app/connections/businesses">
+            <Plus size={15} strokeWidth={2} aria-hidden="true" />
             {t("addMore")}
           </Link>
         ) : null}
@@ -56,34 +58,55 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
           <p className="oml-p">{e.perfis ? t("emptyMember") : t("emptyText")}</p>
           {e.perfis ? null : (
             <Link className="oml-btn" href="/app/connections/businesses">
+              <Plus size={15} strokeWidth={2} aria-hidden="true" />
               {t("addMore")}
             </Link>
           )}
         </section>
       ) : (
         <>
-          <section className="lc-stats" aria-label={t("summaryLabel")}>
-            <div className="oml-tile">
-              <p className="oml-s">{t("kpiLocations")}</p>
+          <section className="oml-g4 lc-stats" aria-label={t("summaryLabel")}>
+            <div className="oml-tile" data-accent="true">
+              <div className="oml-tile-head">
+                <p className="oml-s">{t("kpiLocations")}</p>
+                <span className="oml-tile-icon" aria-hidden="true">
+                  <MapPin size={15} strokeWidth={1.8} />
+                </span>
+              </div>
               <p className="oml-num">{r.total.toLocaleString(locale)}</p>
               <p className="oml-s">{t("kpiRead", { n: r.lidos })}</p>
             </div>
             {r.averageHealth === null ? null : (
               <div className="oml-tile">
-                <p className="oml-s">{t("kpiHealth")}</p>
+                <div className="oml-tile-head">
+                  <p className="oml-s">{t("kpiHealth")}</p>
+                  <span className="oml-tile-icon" aria-hidden="true">
+                    <Activity size={15} strokeWidth={1.8} />
+                  </span>
+                </div>
                 <p className="oml-num">{r.averageHealth}</p>
                 <p className="oml-s">{t("kpiHealthNote")}</p>
               </div>
             )}
             {r.averageRating === null ? null : (
               <div className="oml-tile">
-                <p className="oml-s">{t("kpiRating")}</p>
+                <div className="oml-tile-head">
+                  <p className="oml-s">{t("kpiRating")}</p>
+                  <span className="oml-tile-icon" aria-hidden="true">
+                    <Star size={15} strokeWidth={1.8} />
+                  </span>
+                </div>
                 <p className="oml-num">{num.format(r.averageRating)}</p>
                 <p className="oml-s">{t("kpiRatingNote", { n: r.avaliacoes.toLocaleString(locale) })}</p>
               </div>
             )}
             <Link className="oml-tile lc-tile-link" href={locationsLink(f, { q: "", estado: null, cidade: null, grupo: null, ordem: "precisa" })}>
-              <p className="oml-s">{t("kpiAttention")}</p>
+              <div className="oml-tile-head">
+                <p className="oml-s">{t("kpiAttention")}</p>
+                <span className="oml-tile-icon" aria-hidden="true">
+                  <AlertTriangle size={15} strokeWidth={1.8} />
+                </span>
+              </div>
               <p className="oml-num">{attention.toLocaleString(locale)}</p>
               <p className="oml-s">{t("kpiAttentionNote", { poor: r.byState.ruim, unread: r.byState.sem_leitura })}</p>
             </Link>
@@ -163,6 +186,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
               <span className="oml-row lc-count-end">
                 {filtering && rf.averageHealth !== null ? <span className="oml-s">{t("filteredHealth", { n: rf.averageHealth })}</span> : null}
                 <a className="oml-btn3 oml-sm" href={csvHref(f)} download>
+                  <Download size={14} strokeWidth={1.8} aria-hidden="true" />
                   {t("export")}
                 </a>
               </span>
@@ -198,7 +222,8 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                         <td data-label={t("colLocation")}>
                           <span className="oml-col lc-local">
                             <span className="lc-strong">
-                              {l.nome} {l.principal ? <span className="oml-tag">{t("current")}</span> : null}
+                              {l.nome}
+                              {l.principal ? <span className="oml-tag lc-current">{t("current")}</span> : null}
                             </span>
                             {l.categoria ? <span className="oml-s">{l.categoria}</span> : null}
                           </span>
@@ -218,7 +243,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                             <span className="oml-col lc-health">
                               <span className="lc-strong">{l.saude}</span>
                               <span className="oml-bar lc-health-bar" aria-hidden="true">
-                                <i style={{ width: `${l.saude}%` }} />
+                                <i style={{ width: `${l.saude}%` }} data-tone={COLOR[l.estado]} />
                               </span>
                             </span>
                           )}
@@ -228,7 +253,10 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                             <span className="oml-s">–</span>
                           ) : (
                             <span className="oml-col">
-                              <span className="lc-strong">★ {num.format(l.nota)}</span>
+                              <span className="lc-strong lc-rating">
+                                <Star size={13} fill="var(--color-star)" stroke="var(--color-star)" aria-hidden="true" />
+                                {num.format(l.nota)}
+                              </span>
                               <span className="oml-s">{t("reviews", { n: (l.avaliacoes ?? 0).toLocaleString(locale) })}</span>
                             </span>
                           )}

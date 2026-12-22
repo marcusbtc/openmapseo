@@ -1,3 +1,4 @@
+import { Activity, CheckCircle2, ExternalLink, Star } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -129,23 +130,30 @@ export default async function IdentityPage() {
       >
         {selector}
         {card.linkMaps ? (
-          <a className="oml-btn2" href={card.linkMaps} rel="noopener noreferrer" aria-label={t("openMaps", { name: card.nome })}>
+          <a className="oml-btn2" href={card.linkMaps} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.nome })}>
+            <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
             {t("openMapsShort")}
           </a>
         ) : null}
         {reading ? (
           <Link className="oml-btn" href="/app/health">
+            <Activity size={14} strokeWidth={1.8} aria-hidden="true" />
             {t("seeHealth")}
           </Link>
         ) : null}
       </PageHeader>
 
-      <div className="oml-g4 profile-numbers">
+      <div className="oml-g4">
         {card.nota ? (
           <section className="oml-tile" aria-labelledby="perfil-nota-titulo" data-profile="rating">
-            <h2 className="oml-s profile-tile-title" id="perfil-nota-titulo">
-              {t("rowRating")}
-            </h2>
+            <div className="oml-tile-head">
+              <h2 className="oml-s profile-tile-title" id="perfil-nota-titulo">
+                {t("rowRating")}
+              </h2>
+              <span className="oml-tile-icon" aria-hidden="true">
+                <Star size={15} strokeWidth={1.8} />
+              </span>
+            </div>
             <p className="oml-num profile-num">
               <strong>{card.nota.valor.valor.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
             </p>
@@ -154,9 +162,14 @@ export default async function IdentityPage() {
         ) : null}
         <LatestReading cartao={card} t={t} locale={locale} />
         <section className="oml-tile" aria-labelledby="perfil-preenchido-titulo" data-profile="filled">
-          <h2 className="oml-s profile-tile-title" id="perfil-preenchido-titulo">
-            {t("tileFilled")}
-          </h2>
+          <div className="oml-tile-head">
+            <h2 className="oml-s profile-tile-title" id="perfil-preenchido-titulo">
+              {t("tileFilled")}
+            </h2>
+            <span className="oml-tile-icon" aria-hidden="true">
+              <CheckCircle2 size={15} strokeWidth={1.8} />
+            </span>
+          </div>
           <p className="oml-num profile-num">
             <strong>{t("filledValue", { ok: filled.ok, total: filledTotal })}</strong>
           </p>

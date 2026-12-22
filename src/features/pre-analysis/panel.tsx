@@ -1,10 +1,12 @@
 "use client";
 
+import { CheckCircle2, FileText, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
+import { PURCHASE_PATH } from "@/features/billing/purchase";
 import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 import type { Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
@@ -42,12 +44,14 @@ export function PreAnalysisPanel({
   searchPrice,
   searchDefaults,
   defaultPlaceId = null,
+  balance,
 }: {
   canPair?: boolean;
   prices: Record<Depth, number>;
   searchPrice: number;
   searchDefaults: SearchDefaults;
   defaultPlaceId?: string | null;
+  balance?: number;
 }) {
   const t = useTranslations("app.pre");
   const tc = useTranslations("app.leads");
@@ -116,12 +120,13 @@ export function PreAnalysisPanel({
   }
 
   const hasResult = Boolean(vista && pdfBase64);
+  const insufficient = typeof balance === "number" && balance < prices[depth];
 
   return (
     <div className="cx-pre-analysis" data-result={hasResult ? "" : undefined}>
       <div className="cx-pre-analysis-column">
         <form
-          className="oml-card"
+          className="oml-card cx-pre-analysis-form"
           aria-label={t("generate")}
           onSubmit={(event) => {
             event.preventDefault();
@@ -235,7 +240,14 @@ export function PreAnalysisPanel({
                   <input type="radio" name="profundidade" value={option.id} checked={depth === option.id} onChange={() => setDepth(option.id)} />
                   <span className="oml-tile oml-choice">
                     <span className="cx-pre-analysis-option-top">
-                      <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
+                      <span className="cx-pre-analysis-option-title">
+                        {option.id === "completa" ? (
+                          <Sparkles size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
+                        ) : (
+                          <FileText size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
+                        )}
+                        <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
+                      </span>
                       <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
                     </span>
                     <span className="cx-pre-analysis-option-text">{t(option.texto)}</span>
@@ -256,10 +268,26 @@ export function PreAnalysisPanel({
             </label>
           </details>
 
-          <div className="oml-row">
-            <button type="submit" className={hasResult ? "oml-btn2" : "oml-btn"} disabled={pending || target === ""} aria-busy={pending}>
-              {pending ? t("generating") : t("generate")}
+          <div className="oml-row cx-pre-analysis-actions">
+            <button
+              type="submit"
+              className={hasResult ? "oml-btn2" : "oml-btn"}
+              disabled={pending || target === ""}
+              aria-busy={pending}
+            >
+              {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+              <span>{pending ? t("generating") : t("generate")}</span>
             </button>
+            {typeof balance === "number" ? (
+              <p className="oml-s cx-pre-analysis-balance" data-low={insufficient ? "true" : undefined}>
+                <span>{t("balanceLabel", { n: balance })}</span>
+                {insufficient ? (
+                  <Link className="cx-pre-analysis-add-credits" href={PURCHASE_PATH}>
+                    {t("addCredits")}
+                  </Link>
+                ) : null}
+              </p>
+            ) : null}
             {error ? (
               <p id={errorId} className="oml-bad cx-pre-analysis-error" role="alert">
                 {error}
@@ -275,7 +303,84 @@ export function PreAnalysisPanel({
         ) : null}
       </div>
 
-      {vista && pdfBase64 ? <PreAnalysisResult ref={resultRef} vista={vista} t={t} titleIdValue={titleIdValue} download={() => downloadPdf(pdfBase64, vista.fileName)} proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null} presentHref={snapshotId ? presentHref({ kind: "pre", id: snapshotId }) : null} /> : null}
+      {vista && pdfBase64 ? (
+        <PreAnalysisResult
+          ref={resultRef}
+          vista={vista}
+          t={t}
+          titleIdValue={titleIdValue}
+          download={() => downloadPdf(pdfBase64, vista.fileName)}
+          proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null}
+          presentHref={snapshotId ? presentHref({ kind: "pre", id: snapshotId }) : null}
+        />
+      ) : (
+        <aside className="oml-card cx-pre-analysis-preview" aria-label={t("previewTitle")}>
+          <div className="cx-pre-analysis-preview-head">
+            <span className="cx-pre-analysis-preview-icon" aria-hidden="true">
+              <FileText size={20} strokeWidth={1.75} />
+            </span>
+            <h2 className="oml-h2">{t("previewTitle")}</h2>
+            <p className="oml-s">{t("previewBody")}</p>
+          </div>
+          <div className="cx-pdf-specimen" aria-hidden="true">
+            <div className="cx-pdf-specimen-head">
+              <span className="cx-pdf-specimen-brand">
+                <span className="cx-pdf-specimen-dot" />
+                <span className="cx-pdf-specimen-bar--brand" />
+              </span>
+              <span className="cx-pdf-specimen-pill" />
+            </div>
+            <div className="cx-pdf-specimen-body">
+              <div className="cx-pdf-specimen-hero">
+                <svg className="cx-pdf-specimen-ring" viewBox="0 0 44 44" width="44" height="44">
+                  <circle className="cx-pdf-specimen-ring-track" cx="22" cy="22" r="18" />
+                  <circle className="cx-pdf-specimen-ring-fill" cx="22" cy="22" r="18" strokeDasharray="84 114" transform="rotate(-90 22 22)" />
+                </svg>
+                <div className="cx-pdf-specimen-title-stack">
+                  <span className="cx-pdf-specimen-line cx-pdf-specimen-line--title" />
+                  <span className="cx-pdf-specimen-line cx-pdf-specimen-line--sub" />
+                </div>
+              </div>
+              <div className="cx-pdf-specimen-metrics">
+                <span className="cx-pdf-specimen-metric">
+                  <span className="cx-pdf-specimen-metric-bar" style={{ width: "82%" }} />
+                </span>
+                <span className="cx-pdf-specimen-metric">
+                  <span className="cx-pdf-specimen-metric-bar" style={{ width: "64%" }} />
+                </span>
+                <span className="cx-pdf-specimen-metric">
+                  <span className="cx-pdf-specimen-metric-bar" style={{ width: "90%" }} />
+                </span>
+              </div>
+              <div className="cx-pdf-specimen-rows">
+                <span className="cx-pdf-specimen-row">
+                  <span className="cx-pdf-specimen-check cx-pdf-specimen-check--ok" />
+                  <span className="cx-pdf-specimen-line cx-pdf-specimen-line--row-lg" />
+                  <span className="cx-pdf-specimen-tag" />
+                </span>
+                <span className="cx-pdf-specimen-row">
+                  <span className="cx-pdf-specimen-check cx-pdf-specimen-check--ok" />
+                  <span className="cx-pdf-specimen-line cx-pdf-specimen-line--row-md" />
+                  <span className="cx-pdf-specimen-tag" />
+                </span>
+                <span className="cx-pdf-specimen-row">
+                  <span className="cx-pdf-specimen-check cx-pdf-specimen-check--warn" />
+                  <span className="cx-pdf-specimen-line cx-pdf-specimen-line--row-sm" />
+                  <span className="cx-pdf-specimen-tag cx-pdf-specimen-tag--warn" />
+                </span>
+              </div>
+            </div>
+          </div>
+          <ul className="cx-pre-analysis-preview-list">
+            {(["previewItem1", "previewItem2", "previewItem3"] as const).map((key) => (
+              <li key={key}>
+                <CheckCircle2 size={18} strokeWidth={1.8} aria-hidden="true" />
+                <span>{t(key)}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </div>
   );
 }

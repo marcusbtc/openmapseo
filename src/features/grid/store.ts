@@ -111,8 +111,12 @@ function readCompetitors(raw: unknown, total: number): Competitor[] {
   });
 }
 
-export function storedRanks(pointsJson: string): Array<{ rank: number | null }> {
+export function storedPoints(pointsJson: string): GridPoint[] {
   return readPoints(json(pointsJson)) ?? [];
+}
+
+export function storedRanks(pointsJson: string): Array<{ rank: number | null }> {
+  return storedPoints(pointsJson);
 }
 
 export type GridRow = NonNullable<Awaited<ReturnType<typeof db.gridReading.findFirst>>>;

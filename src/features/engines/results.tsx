@@ -30,43 +30,12 @@ function Bars({ linhas, ruim }: { linhas: Array<{ rotulo: string; valor: number;
   );
 }
 
-function Block({ titulo, children, wide }: { titulo: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <section className={`cx-result-block${wide ? " cx-result-block--wide" : ""}`}>
-      <h3>{titulo}</h3>
-      {children}
-    </section>
-  );
-}
-
 function Header({ titulo, resumo }: { titulo: string | null; resumo: string }) {
   return (
     <header className="cx-result-header">
       {titulo ? <h2>{titulo}</h2> : null}
       <p className="cx-result-meta">{resumo}</p>
     </header>
-  );
-}
-
-function Summary({ numero, rotulo, detalhe, facts }: { numero: string; rotulo: string; detalhe?: string | null; facts: Array<[string, string]> }) {
-  return (
-    <section className="cx-result-summary" data-summary="">
-      <div className="cx-result-focus">
-        <p className="cx-result-focus-number">{numero}</p>
-        <p className="cx-result-focus-label">{rotulo}</p>
-        {detalhe ? <p className="cx-result-meta">{detalhe}</p> : null}
-      </div>
-      {facts.length ? (
-        <dl className="cx-result-facts">
-          {facts.map(([dt, dd]) => (
-            <div key={dt}>
-              <dt>{dt}</dt>
-              <dd>{dd}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-    </section>
   );
 }
 
@@ -287,22 +256,28 @@ export async function CategoriesResultView({ r }: { r: CategoriesResult }) {
   const t = await getTranslations("app.motores");
   const title = r.perfil ? t("cProfile", { total: r.total, keyword: r.palavra ?? "" }) : t("cWord", { total: r.total, keyword: r.palavra ?? "" });
   return (
-    <div className="oml-card cx-result" data-result-kind="categories">
-      <Header titulo={r.perfil?.nome ?? null} resumo={title} />
+    <div className="cx-result cx-reviews" data-result-kind="categories">
       {r.perfil ? (
-        <Summary
+        <NumberHeader
+          titulo={r.perfil.nome}
+          resumo={title}
           numero={String(r.faltam.length)}
-          rotulo={t("cFocus")}
-          detalhe={r.faltam.length ? null : t("cNoneMissing")}
+          rotulo={r.faltam.length ? t("cFocus") : t("cNoneMissing")}
+        />
+      ) : (
+        <Header titulo={null} resumo={title} />
+      )}
+      {r.perfil ? (
+        <MapTiles
           facts={[
-            [t("cMainLabel"), r.perfil.principal ?? t("none")],
-            [t("cExtraLabel"), String(r.perfil.extras.length)],
+            { label: t("cMainLabel"), value: r.perfil.principal ?? t("none") },
+            { label: t("cExtraLabel"), value: String(r.perfil.extras.length) },
           ]}
         />
       ) : null}
       {r.perfil ? (
-        <div className="cx-result-blocks">
-          <Block titulo={t("cYours")}>
+        <div className="oml-g2 cx-reviews-grid">
+          <Card titulo={t("cYours")}>
             <ul className="cx-result-chips">
               {r.perfil.principal ? (
                 <li>
@@ -314,8 +289,8 @@ export async function CategoriesResultView({ r }: { r: CategoriesResult }) {
                 <li key={c}>{c}</li>
               ))}
             </ul>
-          </Block>
-          <Block titulo={t("cMissing")}>
+          </Card>
+          <Card titulo={t("cMissing")}>
             {r.faltam.length ? (
               <ul className="cx-result-chips cx-result-chips--missing">
                 {r.faltam.map((c) => (
@@ -323,29 +298,27 @@ export async function CategoriesResultView({ r }: { r: CategoriesResult }) {
                 ))}
               </ul>
             ) : (
-              <p className="cx-result-meta">{t("cNoneMissing")}</p>
+              <p className="oml-s">{t("cNoneMissing")}</p>
             )}
-          </Block>
+          </Card>
         </div>
       ) : null}
-      <div className="cx-result-blocks">
-        <Block titulo={t("cCount")} wide>
-          <Bars linhas={r.counts.map((c) => ({ rotulo: c.categoria, valor: c.total, texto: `${c.total} (${c.principal} ${t("cMain")})` }))} />
-        </Block>
-        <Block titulo={t("cCompetitors")} wide>
-          <ol className="cx-result-list cx-result-list--two">
-            {r.concorrentes.map((c) => (
-              <li key={`${c.posicao}-${c.nome}`}>
-                <span className="oml-pin">{c.posicao}</span>
-                <span>
-                  {c.nome}
-                  <span className="cx-result-meta">{[c.categoria, c.nota !== null ? `${c.nota}★` : null].filter(Boolean).join(" · ")}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Block>
-      </div>
+      <Card titulo={t("cCount")} wide>
+        <Bars linhas={r.counts.map((c) => ({ rotulo: c.categoria, valor: c.total, texto: `${c.total} (${c.principal} ${t("cMain")})` }))} />
+      </Card>
+      <Card titulo={t("cCompetitors")} wide>
+        <ol className="cx-result-list cx-result-list--two">
+          {r.concorrentes.map((c) => (
+            <li key={`${c.posicao}-${c.nome}`}>
+              <span className="oml-pin">{c.posicao}</span>
+              <span>
+                {c.nome}
+                <span className="oml-s">{[c.categoria, c.nota !== null ? `${c.nota}★` : null].filter(Boolean).join(" · ")}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </Card>
     </div>
   );
 }

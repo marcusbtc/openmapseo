@@ -27,7 +27,7 @@
 }
 .ins-menu > summary::-webkit-details-marker { display: none; }
 .ins-menu > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.ins-menu > summary svg { margin-left: auto; flex: none; }
+.ins-menu > summary svg { margin-left: auto; flex: none; transition: transform 0.15s ease; }
 .ins-menu[open] > summary svg { transform: rotate(180deg); }
 .ins-menu-text { display: flex; flex-direction: column; min-width: 0; text-align: left; }
 .ins-menu-label { font-size: var(--text-xs); color: var(--oml-t3); }
@@ -43,11 +43,10 @@
   margin: 0;
   padding: var(--space-1);
   list-style: none;
-  border: 1px solid color-mix(in srgb, var(--color-navy) 14%, var(--color-ghost));
+  border: 1px solid var(--oml-line-2);
   border-radius: var(--radius-control);
   background: var(--color-ghost);
   color: var(--color-navy);
-  box-shadow: 0 6px 24px rgba(6, 29, 51, 0.35);
 }
 .ins-menu-item {
   display: flex;
@@ -65,9 +64,9 @@
 .ins-menu-item:focus-visible { outline: 2px solid var(--color-navy); outline-offset: -2px; }
 
 .ins-chart { display: flex; flex-direction: column; gap: var(--space-2); }
-.ins-chart-area { position: relative; padding-left: 44px; }
+.ins-chart-area { position: relative; padding-left: var(--space-7); }
 .ins-chart-area svg { display: block; width: 100%; height: 200px; overflow: visible; }
-.ins-chart-y { position: absolute; inset: 0 auto 0 0; width: 40px; }
+.ins-chart-y { position: absolute; inset: 0 auto 0 0; width: 44px; }
 .ins-chart-y span { position: absolute; left: 0; transform: translateY(-50%); font-family: var(--font-number); font-size: var(--text-xs); color: var(--oml-t3); }
 .ins-grid { stroke: var(--oml-line); stroke-width: 1; stroke-dasharray: 2 4; }
 .ins-area--maps { fill: color-mix(in srgb, var(--ins-maps) 22%, transparent); }
@@ -75,7 +74,11 @@
 .ins-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .ins-line--maps { stroke: var(--ins-maps); }
 .ins-line--search { stroke: var(--ins-search-line); }
-.ins-chart-x { container: ins-axis / inline-size; position: relative; height: 18px; margin-left: 44px; }
+.ins-dot { fill: var(--oml-card); stroke-width: 2; opacity: 0.7; transition: opacity 0.15s ease, stroke-width 0.15s ease; }
+.ins-dot--maps { stroke: var(--ins-maps); }
+.ins-dot--search { stroke: var(--ins-search-line); }
+.ins-dot:hover { opacity: 1; stroke-width: 3; }
+.ins-chart-x { container: ins-axis / inline-size; position: relative; height: 18px; margin-left: var(--space-7); }
 .ins-chart-x span { display: none; position: absolute; top: 0; transform: translateX(-50%); font-family: var(--font-number); font-size: var(--text-xs); color: var(--oml-t3); white-space: nowrap; }
 .ins-chart-x span[data-edge="start"] { transform: none; }
 .ins-chart-x span[data-edge="end"] { transform: translateX(-100%); }
@@ -130,22 +133,35 @@ i.ins-stage--meta { box-shadow: inset 0 0 0 1px rgba(9, 39, 66, 0.15); }
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  padding: var(--space-1) var(--space-3);
+  padding: 3px var(--space-2-5);
+  border: 1px solid var(--oml-line-2);
   border-radius: var(--radius-pill);
   background: var(--color-ghost);
   color: var(--color-navy);
   font-family: var(--font-number);
   font-size: var(--text-sm);
+  line-height: 1.25;
   font-weight: 500;
-  box-shadow: 0 1px 3px rgba(9, 39, 66, 0.25);
   white-space: nowrap;
 }
 .ins-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2-5); }
-.ins-stage-card { display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; padding: var(--space-3) var(--space-3-5); border: 1px solid var(--oml-line); border-radius: var(--radius-tile); }
+.ins-stage-card { display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; padding: var(--space-3) var(--space-3-5); border: 1px solid color-mix(in srgb, var(--color-navy) 10%, transparent); border-radius: var(--radius-tile); }
+.ins-stage-card:last-child { border-color: var(--color-navy); }
 .ins-stage-card dt { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--oml-t2); }
 
 .ins-section { display: flex; flex-direction: column; gap: var(--space-3); }
-.ins-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-3); }
+.ins-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-3); margin: 0; }
+.ins-actions > .oml-tile > dt { font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.ins-actions > .oml-tile > dd { margin: 0; }
+.ins-actions > .ins-action-lead {
+  --oml-ink: var(--color-ghost);
+  --oml-t2: var(--navy-100);
+  --oml-t3: var(--navy-300);
+  --oml-ok: var(--color-accent);
+  --oml-bad: var(--color-error-on-navy);
+  background: var(--color-navy);
+  color: var(--color-ghost);
+}
 .ins-two { align-items: start; }
 
 table.oml-t.ins-table :is(th, td):first-child { padding-left: 0; }
@@ -156,11 +172,14 @@ table.oml-t.ins-table tbody th { padding: var(--space-3) var(--space-3) var(--sp
 .ins-term { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ins-term-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .ins-menu-item, .ins-menu--small > summary { min-height: 44px; }
+  .ins-chart-area { padding-left: 52px; }
+  .ins-chart-y { width: 48px; }
+  .ins-chart-x { margin-left: 52px; }
   .ins-chart-area svg { height: 160px; }
-  .ins-funnel { height: 160px; }
-  .ins-funnel-pct { padding: 3px var(--space-2); font-size: var(--text-xs); }
+  .ins-funnel { height: 180px; }
+  .ins-funnel-pct { padding: var(--space-0-5) 7px; font-size: 11px; line-height: 1.25; }
   table.oml-t.ins-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table.oml-t.ins-table tr { display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: var(--space-3); row-gap: var(--space-1); padding: var(--space-2-5) 0; border-bottom: 1px solid var(--oml-line); }
   table.oml-t.ins-table tbody th { grid-column: 1 / -1; }

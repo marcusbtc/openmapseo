@@ -66,6 +66,8 @@ export function AccountPhoto({ user, desde }: { user: MenuUser; desde?: string }
       setPhoto(null);
       setR({ ok: true, mensagem: t("photoRemoved") });
       router.refresh();
+    } catch {
+      setR({ ok: false, mensagem: t("photoErr.generico") });
     } finally {
       setBusy(null);
     }
@@ -85,6 +87,7 @@ export function AccountPhoto({ user, desde }: { user: MenuUser; desde?: string }
           ) : null}
           {desde}
         </span>
+        <span className="oml-hint">{t("photoHint")}</span>
       </div>
       <input
         ref={input}
@@ -98,7 +101,7 @@ export function AccountPhoto({ user, desde }: { user: MenuUser; desde?: string }
         }}
       />
       <div className="oml-row st-profile-actions">
-        <button type="button" className="oml-btn2 oml-sm" onClick={() => input.current?.click()} disabled={!!busy} title={t("photoHint")}>
+        <button type="button" className="oml-btn2 oml-sm" onClick={() => input.current?.click()} disabled={!!busy}>
           {busy === "enviando" ? t("sending") : photo ? t("changePhoto") : t("uploadPhoto")}
         </button>
         {photo ? (

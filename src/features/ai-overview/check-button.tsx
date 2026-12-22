@@ -1,5 +1,6 @@
 "use client";
 
+import { Bot, Play, Search, Sparkles } from "lucide-react";
 import type { Discount } from "@/features/billing/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import Link from "next/link";
@@ -12,6 +13,13 @@ import { PURCHASE_PATH } from "@/features/billing/purchase";
 
 function newKey(): string {
   return `v${crypto.randomUUID().replace(/-/g, "")}`;
+}
+
+function EngineIcon({ engine }: { engine: MotorIa }) {
+  const props = { size: 15, strokeWidth: 1.85, "aria-hidden": true as const };
+  if (engine === "google") return <Search {...props} />;
+  if (engine === "chatgpt") return <Bot {...props} />;
+  return <Sparkles {...props} />;
 }
 
 type Notice = { tom: "ok" | "erro"; texto: string; saldo?: boolean };
@@ -48,6 +56,7 @@ export function VerifyAi({
   const can = configured && searches.length > 0 && engines.length > 0 && !pending;
 
   function toggle(m: MotorIa) {
+    key.current = null;
     setEngines((current) => (current.includes(m) ? current.filter((x) => x !== m) : AI_ENGINES.filter((x) => x === m || current.includes(x))));
   }
 
@@ -112,7 +121,10 @@ export function VerifyAi({
             maxLength={(MAX_SEARCH_LENGTH + 1) * MAX_SEARCHES * 2}
             placeholder={t("searchesPlaceholder")}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              key.current = null;
+              setText(e.target.value);
+            }}
           />
           <span className="oml-hint">{t("formLede", { max: MAX_SEARCHES })}</span>
         </label>
@@ -120,8 +132,9 @@ export function VerifyAi({
           <legend>{t("enginesLabel")}</legend>
           <div className="cx-tool-marks">
             {AI_ENGINES.map((m) => (
-              <label key={m} className="cx-report-mark">
+              <label key={m} className="cx-engine-pill" data-checked={engines.includes(m) ? "true" : undefined}>
                 <input type="checkbox" checked={engines.includes(m)} onChange={() => toggle(m)} />
+                <EngineIcon engine={m} />
                 <span>{t("engineLine", { engine: t(`engines.${m}`), credits: enginePrice[m] })}</span>
               </label>
             ))}
@@ -131,7 +144,14 @@ export function VerifyAi({
           <summary>{t(`countries.${country}`)}</summary>
           <label className="oml-lb">
             {t("countryLabel")}
-            <select className="oml-in" value={country} onChange={(e) => setCountry(e.target.value as AiCountry)}>
+            <select
+              className="oml-in"
+              value={country}
+              onChange={(e) => {
+                key.current = null;
+                setCountry(e.target.value as AiCountry);
+              }}
+            >
               {(Object.keys(AI_COUNTRIES) as AiCountry[]).map((p) => (
                 <option key={p} value={p}>
                   {t(`countries.${p}`)}
@@ -142,7 +162,8 @@ export function VerifyAi({
         </details>
         <div className="cx-tool-run">
           <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
-            {pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}
+            {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+            <span>{pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}</span>
           </button>
           <p className="oml-s">
             {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}

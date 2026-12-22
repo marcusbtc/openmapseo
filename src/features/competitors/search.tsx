@@ -13,6 +13,7 @@ export type SearchTexts = {
   custo: string;
   saldo: string;
   topUp: string;
+  addCredits?: string;
   feito: string;
   repetido: string;
   erroSaldo: string;
@@ -30,7 +31,7 @@ function newKey(): string {
   return `c${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-export function SearchCompetitors({ t, desligado = false }: { t: SearchTexts; desligado?: boolean }) {
+export function SearchCompetitors({ t, desligado = false, lowBalance = false }: { t: SearchTexts; desligado?: boolean; lowBalance?: boolean }) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
@@ -81,7 +82,15 @@ export function SearchCompetitors({ t, desligado = false }: { t: SearchTexts; de
           {pending ? t.searching : t.botao}
         </button>
         <p className="cc-search-cost">
-          {t.custo} · {t.saldo}
+          {t.custo} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.saldo}</span>
+          {lowBalance && !notice?.saldo ? (
+            <>
+              {" "}
+              <Link className="cc-add-credits" href={PURCHASE_PATH}>
+                {t.addCredits ?? t.topUp}
+              </Link>
+            </>
+          ) : null}
         </p>
       </div>
       {notice ? (

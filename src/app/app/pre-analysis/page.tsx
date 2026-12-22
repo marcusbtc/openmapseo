@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { userIsAdmin } from "@/features/admin/admin-access";
-
 import { activeBusinessPlace } from "@/features/businesses/region-store";
 import { leadDefaults } from "@/features/leads/defaults";
 import { COUNTRIES } from "@/features/leads/maps";
+import { readBalance } from "@/features/leads/run";
 import { businessSearchPrice } from "@/features/pre-analysis/business-search";
 import { PreAnalysisPanel } from "@/features/pre-analysis/panel";
 import { depthPrices } from "@/features/pre-analysis/price";
@@ -27,7 +27,7 @@ export default async function PreAnalysisPage() {
   const lockout = await clientGuard();
   if (lockout) return lockout;
   const [t, admin, c, locale] = await Promise.all([getTranslations("app.pre"), userIsAdmin(), context(), getLocale()]);
-  const [placeId, business] = c.accountId ? await Promise.all([primaryPlaceId(c.accountId), activeBusinessPlace(c.accountId)]) : [null, null];
+  const [placeId, business, balance] = c.accountId ? await Promise.all([primaryPlaceId(c.accountId), activeBusinessPlace(c.accountId), readBalance(c.accountId)]) : [null, null, undefined];
   const defaults = leadDefaults(business, locale);
   return (
     <div className="oml-page">
@@ -38,6 +38,7 @@ export default async function PreAnalysisPage() {
         searchPrice={businessSearchPrice()}
         searchDefaults={{ ...defaults, countries: COUNTRIES.map((country) => country.id) }}
         defaultPlaceId={placeId}
+        balance={balance}
       />
     </div>
   );

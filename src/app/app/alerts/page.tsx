@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -15,6 +16,7 @@ import { checkNowAction, markReadAction, saveAlertsAction, testAlertsAction } fr
 import { ActionButton } from "@/features/alerts/action-button";
 import { EmailChannel } from "@/features/alerts/email-channel";
 import { emailReady } from "@/platform/email";
+import { AlertsList, type AlertItemView } from "@/features/alerts/alerts-list";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/ui/styles/settings.css";
@@ -29,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const SEVERITIES = ["critico", "alto", "info"] as const;
-const SEVERITY_ATTR: Record<(typeof SEVERITIES)[number], string> = { critico: "critical", alto: "high", info: "info" };
+const SEVERITY_ATTR: Record<(typeof SEVERITIES)[number], AlertItemView["severity"]> = { critico: "critical", alto: "high", info: "info" };
 const ALERT_KINDS = ["avaliacao_negativa", "avaliacao_nova", "ficha", "posicao", "suspensao", "recuperado", "campaign_balance", "post_failed", "protection"] as const;
 const KINDS = ["negativeReview", "newReview", "listing", "rank", "suspension"] as const;
 
@@ -68,6 +70,22 @@ export default async function AlertsPage() {
   const defaultEmails = users.map((u) => u.email).join(", ");
   const notice = !google ? "noGoogle" : !google.validatedAt ? "googleExpired" : profiles === 0 ? "noProfiles" : null;
 
+  const items: AlertItemView[] = alerts.map((a) => {
+    const g = severityOf(a.severity);
+    const kind = kindOf(a.kind);
+    return {
+      id: a.id,
+      severity: SEVERITY_ATTR[g],
+      severityLabel: t(`severity.${g}`),
+      kindLabel: kind ? t(`kind.${kind}`) : null,
+      title: a.title,
+      quote: typeof a.detail.text === "string" && a.detail.text ? a.detail.text : null,
+      meta: `${when.format(new Date(a.createdAt))} · ${a.sentVia.length ? t("sentBy", { channels: a.sentVia.map((channel) => t(`channel.${channel}`)).join(", ") }) : t("onlyHere")}`,
+      sendError: a.sendError ?? null,
+      read: a.read,
+    };
+  });
+
   return (
     <div className="oml-page oml-settings">
       <Header titulo={t("title")} lede={emailOn ? t("lede") : t("ledeNoEmail")}>
@@ -96,107 +114,90 @@ export default async function AlertsPage() {
       ) : null}
       {withError?.error ? <p className="oml-s al-error">{t("partialError", { error: withError.error })}</p> : null}
 
-      <section className="oml-card" aria-labelledby="al-lista">
-        <div className="oml-row oml-sp">
-          <h2 id="al-lista" className="oml-h2">
-            {t("listTitle")} {unread ? <span className="oml-tag">{t("unread", { count: unread })}</span> : null}
-          </h2>
-          {unread ? <ActionButton acao={markReadAction} rotulo={t("markRead")} busy={t("marking")} variant="text" /> : null}
-        </div>
-        {alerts.length === 0 ? (
-          <p className="oml-s">{t("empty")}</p>
-        ) : (
-          <ul className="st-list">
-            {alerts.map((a) => {
-              const g = severityOf(a.severity);
-              const kind = kindOf(a.kind);
-              return (
-                <li key={a.id} className="oml-li al-item" data-severity={SEVERITY_ATTR[g]} data-read={a.read ? "yes" : "no"}>
-                  <span className="oml-col al-text">
-                    <span className="oml-row al-badges">
-                      <span className="oml-tag al-severity">{t(`severity.${g}`)}</span>
-                      {kind ? <span className="oml-s">{t(`kind.${kind}`)}</span> : null}
-                    </span>
-                    <span className="al-title">{a.title}</span>
-                    {typeof a.detail.text === "string" && a.detail.text ? <span className="oml-s al-quote hang-quote">“{a.detail.text}”</span> : null}
-                    <span className="oml-hint">
-                      {when.format(new Date(a.createdAt))} · {a.sentVia.length ? t("sentBy", { channels: a.sentVia.map((channel) => t(`channel.${channel}`)).join(", ") }) : t("onlyHere")}
-                      {a.sendError ? <span className="oml-bad"> · {a.sendError}</span> : null}
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+      <div className="al-layout">
+        <AlertsList
+          items={items}
+          unreadCount={unread}
+          listTitle={t("listTitle")}
+          unreadBadge={unread ? t("unread", { count: unread }) : null}
+          filterAll={t("filterAll")}
+          filterUnread={t("filterUnread")}
+          emptyLabel={t("empty")}
+          action={unread ? <ActionButton acao={markReadAction} rotulo={t("markRead")} busy={t("marking")} variant="text" /> : null}
+        />
 
-      <section className="oml-card" aria-labelledby="al-prefs">
-        <h2 id="al-prefs" className="oml-h2">{t("prefsTitle")}</h2>
-        <SettingsForm action={saveAlertsAction} button={t("save")}>
-          <div className="oml-g2 al-prefs">
-            <fieldset className="al-group">
-              <legend className="oml-h3">{t("types")}</legend>
-              {KINDS.map((kind) => (
-                <label key={kind} className="al-check">
-                  <input type="checkbox" name={kind} defaultChecked={p.kinds[kind]} />
-                  <span className="oml-col al-type">
-                    <span>{t(`type.${kind}`)}</span>
-                    <span className="oml-hint">{t(`typeHint.${kind}`)}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="al-group">
-              <legend className="oml-h3">{t("channels")}</legend>
-              <EmailChannel
-                ready={emailOn}
-                enabled={p.email.enabled}
-                to={p.email.to.join(", ")}
-                placeholder={defaultEmails}
-                texts={{ channel: t("channel.email"), emailTo: t("emailTo"), emailToHint: t("emailToHint"), emailOff: t("emailOff") }}
-              />
-            </fieldset>
-          </div>
-          <details className="oml-fold oml-fold-line">
-            <summary>{t("limits")}</summary>
-            <div className="st-form-grid al-limits">
-              <label className="oml-lb">
-                {t("badRating")}
-                <select className="oml-in" name="negativeRating" defaultValue={String(p.negativeRating)}>
-                  {[1, 2, 3, 4].map((n) => (
-                    <option key={n} value={n}>
-                      {t("badRatingOption", { n })}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="oml-lb">
-                {t("rankDrop")}
-                <input className="oml-in" name="rankDrop" type="number" min={1} max={20} defaultValue={p.rankDrop} />
-                <span className="oml-hint">{t("rankDropHint")}</span>
-              </label>
-              <label className="oml-lb">
-                {t("language")}
-                <select className="oml-in" name="language" defaultValue={p.language ?? (isLocale(locale) ? locale : DEFAULT_LOCALE)}>
-                  {LOCALES.map((option) => (
-                    <option key={option} value={option}>
-                      {t(`languageOption.${option}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+        <section className="oml-card" aria-labelledby="al-prefs">
+          <h2 id="al-prefs" className="oml-h2 oml-section-title">
+            <span className="oml-section-icon" aria-hidden="true">
+              <SlidersHorizontal size={15} strokeWidth={1.8} />
+            </span>
+            <span>{t("prefsTitle")}</span>
+          </h2>
+          <SettingsForm action={saveAlertsAction} button={t("save")}>
+            <div className="al-prefs">
+              <fieldset className="al-group">
+                <legend className="oml-h3">{t("types")}</legend>
+                {KINDS.map((kind) => (
+                  <label key={kind} className="al-check">
+                    <input type="checkbox" name={kind} defaultChecked={p.kinds[kind]} />
+                    <span className="oml-col al-type">
+                      <span>{t(`type.${kind}`)}</span>
+                      <span className="oml-hint">{t(`typeHint.${kind}`)}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset className="al-group">
+                <legend className="oml-h3">{t("channels")}</legend>
+                <EmailChannel
+                  ready={emailOn}
+                  enabled={p.email.enabled}
+                  to={p.email.to.join(", ")}
+                  placeholder={defaultEmails}
+                  texts={{ channel: t("channel.email"), emailTo: t("emailTo"), emailToHint: t("emailToHint"), emailOff: t("emailOff") }}
+                />
+              </fieldset>
             </div>
-          </details>
-        </SettingsForm>
-      </section>
+            <details className="oml-fold oml-fold-line">
+              <summary>{t("limits")}</summary>
+              <div className="st-form-grid al-limits">
+                <label className="oml-lb">
+                  {t("badRating")}
+                  <select className="oml-in" name="negativeRating" defaultValue={String(p.negativeRating)}>
+                    {[1, 2, 3, 4].map((n) => (
+                      <option key={n} value={n}>
+                        {t("badRatingOption", { n })}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="oml-lb">
+                  {t("rankDrop")}
+                  <input className="oml-in" name="rankDrop" type="number" min={1} max={20} defaultValue={p.rankDrop} />
+                  <span className="oml-hint">{t("rankDropHint")}</span>
+                </label>
+                <label className="oml-lb">
+                  {t("language")}
+                  <select className="oml-in" name="language" defaultValue={p.language ?? (isLocale(locale) ? locale : DEFAULT_LOCALE)}>
+                    {LOCALES.map((option) => (
+                      <option key={option} value={option}>
+                        {t(`languageOption.${option}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </details>
+          </SettingsForm>
+        </section>
+      </div>
     </div>
   );
 }
 
 function Header({ titulo, lede, children }: { titulo: string; lede: string; children?: React.ReactNode }) {
   return (
-    <PageHeader title={titulo} lede={lede}>
+    <PageHeader title={titulo} lede={lede} className="oml-head-top">
       {children}
     </PageHeader>
   );

@@ -1,3 +1,4 @@
+import { Target, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -300,6 +301,7 @@ export const GRID_TEXTS_EN = {
   planCoverageCenter: "{total} pins, {step} km apart, across a {span} km × {span} km square around the grid centre.",
   metricNone: "–",
   errCenterFar: "The grid centre is more than {km} km from the business. Move it closer. The credits were returned.",
+  addCredits: "Add credits",
 };
 
 export type GridTexts = typeof GRID_TEXTS_EN;
@@ -563,6 +565,7 @@ export function GridScreen({
                 data-center={point.center ? "true" : undefined}
                 style={{ left: `${point.left}%`, top: `${point.topo}%` }}
                 aria-label={pointLabel(point, texts, depth, moved)}
+                title={pointLabel(point, texts, depth, moved)}
               >
                 {point.rank ?? fill(texts.outPin, { n: depth })}
               </span>
@@ -584,35 +587,51 @@ export function GridScreen({
         </section>
 
         <aside className="gr-side">
-          <section className="oml-card gr-numbers" aria-label={texts.summary}>
-            <div className="gr-number">
-              <span className="oml-s">{texts.colNearby}</span>
-              <span className="oml-num">{um.format(resumo.nearbyAverage)}</span>
-            </div>
-            <div className="gr-number" data-grid="metric-arp">
-              <span className="oml-s">{texts.metricArp}</span>
-              <span className="oml-num">{metrics.arp === null ? texts.metricNone : um.format(metrics.arp)}</span>
-              <span className="oml-hint">{fill(metrics.arp === null ? texts.metricArpNone : texts.metricArpHint, { depth })}</span>
-            </div>
-            <div className="gr-number" data-grid="metric-atrp">
-              <span className="oml-s">{texts.metricAtrp}</span>
-              <span className="oml-num">{um.format(metrics.atrp)}</span>
-              <span className="oml-hint">{fill(texts.metricAtrpHint, { depth, miss: metrics.missRank })}</span>
-            </div>
-            <div className="gr-number" data-grid="top3-share">
-              <span className="oml-s">{texts.metricSolv}</span>
-              <span className="oml-num">{metrics.solv}%</span>
-              <span className="oml-s">{fill(texts.top3Count, { top3: resumo.noTopo3, total })}</span>
+          <section className="oml-card oml-flush gr-summary" aria-label={texts.summary}>
+            <div className="gr-number gr-number-hero" data-grid="top3-share">
+              <div className="oml-tile-head">
+                <span className="oml-s gr-hero-label">{texts.metricSolv}</span>
+                <span className="oml-tile-icon gr-hero-icon" aria-hidden="true">
+                  <Target size={15} strokeWidth={1.85} />
+                </span>
+              </div>
+              <span className="oml-num gr-hero-value">{metrics.solv}%</span>
+              <span className="oml-s gr-hero-count">{fill(texts.top3Count, { top3: resumo.noTopo3, total })}</span>
               <span className="oml-hint">{texts.metricSolvHint}</span>
             </div>
-            <ul className="gr-bands" aria-label={texts.bands}>
-              {BANDS.map((f) => (
-                <li key={f} data-band={RANK_BAND_ATTR[f]}>
-                  <span>{bandLabel[f]}</span>
-                  <span className="oml-mono gr-band-count">{resumo.bands[f]}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="gr-number-line">
+              <span className="oml-s gr-number-label">{texts.colNearby}</span>
+              <span className="oml-num gr-number-value">{um.format(resumo.nearbyAverage)}</span>
+            </div>
+            <div className="gr-number-pair">
+              <div className="gr-number" data-grid="metric-arp">
+                <span className="oml-s gr-number-label">{texts.metricArp}</span>
+                <span className="oml-num gr-number-value">{metrics.arp === null ? texts.metricNone : um.format(metrics.arp)}</span>
+                <span className="oml-hint">{fill(metrics.arp === null ? texts.metricArpNone : texts.metricArpHint, { depth })}</span>
+              </div>
+              <div className="gr-number" data-grid="metric-atrp">
+                <span className="oml-s gr-number-label">{texts.metricAtrp}</span>
+                <span className="oml-num gr-number-value">{um.format(metrics.atrp)}</span>
+                <span className="oml-hint">{fill(texts.metricAtrpHint, { depth, miss: metrics.missRank })}</span>
+              </div>
+            </div>
+            <div className="gr-band-block">
+              <div className="gr-band-bar" aria-hidden="true">
+                {total > 0
+                  ? BANDS.filter((f) => resumo.bands[f] > 0).map((f) => (
+                      <span key={f} className="gr-band-seg" data-band={RANK_BAND_ATTR[f]} style={{ flexGrow: resumo.bands[f] }} />
+                    ))
+                  : null}
+              </div>
+              <ul className="gr-bands" aria-label={texts.bands}>
+                {BANDS.map((f) => (
+                  <li key={f} data-band={RANK_BAND_ATTR[f]}>
+                    <span>{bandLabel[f]}</span>
+                    <span className="oml-mono gr-band-count">{resumo.bands[f]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </section>
           {share}
           {previous}
@@ -621,8 +640,11 @@ export function GridScreen({
 
       <section className="oml-card" aria-labelledby="gr-quem-titulo">
         <div className="gr-who-head">
-          <h2 id="gr-quem-titulo" className="oml-h2">
-            {texts.whoTitle}
+          <h2 id="gr-quem-titulo" className="oml-h2 oml-section-title">
+            <span className="oml-section-icon" aria-hidden="true">
+              <Users size={15} strokeWidth={1.85} />
+            </span>
+            <span>{texts.whoTitle}</span>
           </h2>
           <p className="oml-s">{fill(texts.whoLede, { n: total })}</p>
         </div>

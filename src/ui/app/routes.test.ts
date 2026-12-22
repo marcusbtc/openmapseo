@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+
+import { APP_ROUTES, routeFor } from "@/ui/app/routes";
+
+const root = new URL("../../../", import.meta.url);
+const screens = readdirSync(new URL("src/app/app/", root), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && !entry.name.startsWith("[") && existsSync(new URL(`src/app/app/${entry.name}/page.tsx`, root)))
+  .map((entry) => `/app/${entry.name}`);
+
+function textAt(messages: unknown, key: string): unknown {
+  return key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages);
+}
+
+describe("top bar routes", () => {
+  it("names every screen of the app instead of calling it Home", () => {
+    assert.ok(screens.length > 30);
+    for (const screen of screens) assert.equal(routeFor(screen).prefix, screen);
+  });
+
+  it("keeps the name of the section on inner screens", () => {
+    assert.equal(routeFor("/app/profile-protection/history").labelKey, "nav.protection");
+    assert.equal(routeFor("/app/posts/analyze").labelKey, "nav.posts");
+    assert.equal(routeFor("/app").labelKey, "nav.home");
+  });
+
+  it("has a text for every name and group in the three languages", () => {
+    for (const locale of ["en", "pt-BR", "es"]) {
+      const { app } = JSON.parse(readFileSync(new URL(`messages/${locale}.json`, root), "utf8")) as { app: unknown };
+      for (const route of [...APP_ROUTES, routeFor("/app")]) {
+        for (const key of [route.labelKey, route.groupKey]) if (key) assert.equal(typeof textAt(app, key), "string", `${locale} ${key}`);
+      }
+    }
+  });
+});

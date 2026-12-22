@@ -1,3 +1,4 @@
+import { Building2, Globe, MessageSquare, Star, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -6,12 +7,17 @@ import { compare, distanceKm, readingMap, segmentAverage, type Comparison, type 
 
 const TONE_CLASS: Record<Tom, string> = { ok: "oml-ok", aviso: "oml-warn", ruim: "oml-bad" };
 
-function NumberValue({ rotulo, valor, nota, tom }: { rotulo: string; valor: ReactNode; nota: ReactNode; tom: Tom }) {
+function NumberValue({ rotulo, valor, nota, tom, icon, accent = false }: { rotulo: string; valor: ReactNode; nota: ReactNode; tom: Tom; icon: ReactNode; accent?: boolean }) {
   return (
-    <div className="cc-measure" data-tone={tom}>
-      <dt className="oml-s">{rotulo}</dt>
-      <dd className="oml-num">{valor}</dd>
-      <dd className={`oml-s ${TONE_CLASS[tom]}`}>{nota}</dd>
+    <div className="cc-measure" data-tone={tom} data-accent={accent ? "true" : undefined}>
+      <dt className="oml-s oml-tile-head">
+        <span>{rotulo}</span>
+        <span className="oml-tile-icon cc-measure-icon" aria-hidden="true">
+          {icon}
+        </span>
+      </dt>
+      <dd className="oml-num cc-measure-value">{valor}</dd>
+      <dd className={`oml-s cc-measure-note ${TONE_CLASS[tom]}`}>{nota}</dd>
     </div>
   );
 }
@@ -20,7 +26,7 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
   const um = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const integer = new Intl.NumberFormat(locale);
   return (
-    <dl className="oml-card cc-measures">
+    <dl className="oml-card oml-flush cc-measures">
       {items.map((c) => {
         switch (c.chave) {
           case "posicao":
@@ -29,6 +35,8 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
                 key={c.chave}
                 rotulo={t("posLabel")}
                 tom={c.tom}
+                icon={<Trophy size={15} strokeWidth={1.85} />}
+                accent
                 valor={c.posicao === null ? "—" : t("posValue", { n: c.posicao })}
                 nota={c.posicao === null ? t("posOutNote", { total: c.buscados }) : t("posNote", { total: c.buscados })}
               />
@@ -43,7 +51,7 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
                   : c.difference < 0
                     ? t("rateBelow", { n: um.format(-c.difference), average })
                     : t("rateSame", { average });
-            return <NumberValue key={c.chave} rotulo={t("rateLabel")} tom={c.tom} valor={c.voce === null ? "—" : um.format(c.voce)} nota={rating} />;
+            return <NumberValue key={c.chave} rotulo={t("rateLabel")} tom={c.tom} icon={<Star size={15} strokeWidth={1.85} />} valor={c.voce === null ? "—" : um.format(c.voce)} nota={rating} />;
           }
           case "avaliacoes": {
             const average = c.media === null ? null : integer.format(c.media);
@@ -55,7 +63,7 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
                   : c.difference < 0
                     ? t("reviewsBelow", { n: integer.format(-c.difference), average })
                     : t("reviewsSame", { average });
-            return <NumberValue key={c.chave} rotulo={t("reviewsLabel")} tom={c.tom} valor={c.voce === null ? "—" : integer.format(c.voce)} nota={rating} />;
+            return <NumberValue key={c.chave} rotulo={t("reviewsLabel")} tom={c.tom} icon={<MessageSquare size={15} strokeWidth={1.85} />} valor={c.voce === null ? "—" : integer.format(c.voce)} nota={rating} />;
           }
           case "site":
             return (
@@ -63,6 +71,7 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
                 key={c.chave}
                 rotulo={t("siteLabel")}
                 tom={c.tom}
+                icon={<Globe size={15} strokeWidth={1.85} />}
                 valor={c.temSite ? t("yes") : t("no")}
                 nota={t("siteNote", { withSite: c.comSite, total: c.total })}
               />
@@ -104,11 +113,42 @@ function MapView({ leitura, t }: { leitura: CompetitorsReading; t: Translate }) 
           );
         })}
       </div>
-      <p className="oml-s">
-        {noPlace > 0 ? `${t("mapMissing", { n: noPlace })} ` : null}
-        {t("mapCredit")} <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
-      </p>
+      <div className="cc-map-footer">
+        <ul className="cc-map-legend" aria-label={t("mapAria")}>
+          <li>
+            <span className="cc-legend-pin" data-you="true" aria-hidden="true" />
+            <span>{t("mapYou")}</span>
+          </li>
+          <li>
+            <span className="cc-legend-pin" aria-hidden="true" />
+            <span>{t("title")}</span>
+          </li>
+        </ul>
+        <p className="oml-s cc-map-note">
+          {noPlace > 0 ? `${t("mapMissing", { n: noPlace })} ` : null}
+          {t("mapCredit")} <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+        </p>
+      </div>
     </section>
+  );
+}
+
+function PresencePill({ present, yes, no }: { present: boolean; yes: string; no: string }) {
+  return <span className={present ? "oml-chip oml-ok" : "oml-chip"}>{present ? yes : no}</span>;
+}
+
+function ReviewCell({ count, max, formatted }: { count: number | null; max: number; formatted: string }) {
+  if (count === null) return "—";
+  const width = max > 0 && count > 0 ? Math.max(4, Math.min(100, Math.round((count / max) * 100))) : 0;
+  return (
+    <span className="cc-reviews-cell">
+      <span>{formatted}</span>
+      {max > 0 ? (
+        <span className="cc-reviews-rail" aria-hidden="true">
+          <i style={{ width: `${width}%` }} />
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -123,13 +163,18 @@ function Table({ leitura, t, locale }: { leitura: CompetitorsReading; t: Transla
     origin && typeof c.latitude === "number" && typeof c.longitude === "number" ? t("km", { n: km.format(distanceKm(origin, { latitude: c.latitude, longitude: c.longitude })) }) : "—";
   const sim = t("yes");
   const no = t("no");
+  const competitorMax = Math.max(0, ...leitura.competitors.map((c) => c.reviewCount ?? 0));
+  const maxReviews = Math.max(competitorMax, voce.reviewCount ?? 0);
   return (
     <section className="oml-card" aria-labelledby="cc-tabela-titulo">
-      <h2 id="cc-tabela-titulo" className="oml-h2">
-        {t("tableTitle")}
+      <h2 id="cc-tabela-titulo" className="oml-h2 oml-section-title">
+        <span className="oml-section-icon" aria-hidden="true">
+          <Building2 size={15} strokeWidth={1.85} />
+        </span>
+        <span>{t("tableTitle")}</span>
       </h2>
       <div className="oml-t-scroll">
-        <table className="oml-t cc-table">
+        <table className="oml-t oml-t-tabular cc-table">
           <thead>
             <tr>
               <th scope="col" className="cc-c-pos">
@@ -160,9 +205,15 @@ function Table({ leitura, t, locale }: { leitura: CompetitorsReading; t: Transla
                   {c.category ? <span className="oml-s cc-category">{c.category}</span> : null}
                 </th>
                 <td className="oml-mono">{c.rating === null ? "—" : um.format(c.rating)}</td>
-                <td className="oml-mono">{c.reviewCount === null ? "—" : integer.format(c.reviewCount)}</td>
-                <td>{c.site ? sim : no}</td>
-                <td>{c.phone ? sim : no}</td>
+                <td className="oml-mono">
+                  <ReviewCell count={c.reviewCount} max={maxReviews} formatted={c.reviewCount === null ? "—" : integer.format(c.reviewCount)} />
+                </td>
+                <td>
+                  <PresencePill present={Boolean(c.site)} yes={sim} no={no} />
+                </td>
+                <td>
+                  <PresencePill present={Boolean(c.phone)} yes={sim} no={no} />
+                </td>
                 <td className="oml-mono cc-c-short">{distance(c)}</td>
               </tr>
             ))}
@@ -174,8 +225,12 @@ function Table({ leitura, t, locale }: { leitura: CompetitorsReading; t: Transla
                 {voce.name} <span className="oml-tag cc-you">{t("you")}</span>
               </th>
               <td className="oml-mono">{voce.rating === null ? "—" : um.format(voce.rating)}</td>
-              <td className="oml-mono">{voce.reviewCount === null ? "—" : integer.format(voce.reviewCount)}</td>
-              <td>{voce.hasSite ? sim : no}</td>
+              <td className="oml-mono">
+                <ReviewCell count={voce.reviewCount} max={maxReviews} formatted={voce.reviewCount === null ? "—" : integer.format(voce.reviewCount)} />
+              </td>
+              <td>
+                <PresencePill present={voce.hasSite} yes={sim} no={no} />
+              </td>
               <td aria-hidden="true" />
               <td aria-hidden="true" />
             </tr>
@@ -185,7 +240,9 @@ function Table({ leitura, t, locale }: { leitura: CompetitorsReading; t: Transla
                 {t("avgRow")}
               </th>
               <td className="oml-mono">{media.nota === null ? "—" : um.format(media.nota)}</td>
-              <td className="oml-mono">{media.avaliacoes === null ? "—" : integer.format(media.avaliacoes)}</td>
+              <td className="oml-mono">
+                <ReviewCell count={media.avaliacoes} max={maxReviews} formatted={media.avaliacoes === null ? "—" : integer.format(media.avaliacoes)} />
+              </td>
               <td className="oml-mono cc-c-short">{t("ofTotal", { n: media.comSite, total: media.total })}</td>
               <td className="oml-mono cc-c-short">{t("ofTotal", { n: media.withPhone, total: media.total })}</td>
               <td aria-hidden="true" />

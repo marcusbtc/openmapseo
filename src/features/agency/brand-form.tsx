@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import type { BrandResult } from "@/features/agency/brand-actions";
@@ -19,6 +19,9 @@ function Send() {
 
 export function BrandForm({ acao, initial, accountName }: { acao: (p: BrandResult, f: FormData) => Promise<BrandResult>; initial: SavedBrand | null; accountName: string | null }) {
   const t = useTranslations("app.marca");
+  const colorLabelId = useId();
+  const hexInputId = useId();
+  const colorHintId = useId();
   const [r, send] = useActionState(acao, null);
   const [m, setM] = useState<SavedBrand>(
     initial ?? { nome: accountName ?? "", logoUrl: null, cor: "#1F6FEB", site: null, email: null, telefone: null, rodape: null, ocultarOpenMap: false },
@@ -66,20 +69,22 @@ export function BrandForm({ acao, initial, accountName }: { acao: (p: BrandResul
             </label>
           ) : null}
         </div>
-        <label className="oml-lb">
-          {t("color")}
+        <div className="oml-lb" role="group" aria-labelledby={colorLabelId}>
+          <label id={colorLabelId} htmlFor={hexInputId}>
+            {t("color")}
+          </label>
           <span className="oml-row ma-color">
             <input type="color" className="oml-in ma-color-input" aria-label={t("color")} value={/^#[0-9a-f]{6}$/i.test(m.cor) ? m.cor : "#1F6FEB"} onChange={(e) => {
                 const color = e.currentTarget.value.toUpperCase();
                 setM((a) => ({ ...a, cor: color }));
               }} />
-            <input className="oml-in ma-color-input" name="cor" value={m.cor} pattern="#[0-9A-Fa-f]{6}" maxLength={7} onChange={(e) => {
+            <input id={hexInputId} className="oml-in ma-color-input" name="cor" aria-label={`${t("color")} (#RRGGBB)`} aria-describedby={preview.colorOnWhite.toUpperCase() !== preview.cor.toUpperCase() ? colorHintId : undefined} value={m.cor} pattern="#[0-9A-Fa-f]{6}" maxLength={7} onChange={(e) => {
                 const color = e.currentTarget.value;
                 setM((a) => ({ ...a, cor: color }));
               }} />
           </span>
-          {preview.colorOnWhite.toUpperCase() !== preview.cor.toUpperCase() ? <span className="oml-hint">{t("colorAdjusted", { color: preview.colorOnWhite })}</span> : null}
-        </label>
+          {preview.colorOnWhite.toUpperCase() !== preview.cor.toUpperCase() ? <span id={colorHintId} className="oml-hint">{t("colorAdjusted", { color: preview.colorOnWhite })}</span> : null}
+        </div>
         <details className="oml-fold oml-fold-line" open={Boolean(initial?.site || initial?.email || initial?.telefone || initial?.rodape) || undefined}>
           <summary>{t("more")}</summary>
           <div className="oml-g2 ma-contact">

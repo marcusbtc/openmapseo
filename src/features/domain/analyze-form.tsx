@@ -128,7 +128,7 @@ export function AnalyzeDomain({ t, configured, dominioInicial, paisInicial }: { 
         </p>
       </div>
       {notice ? (
-        <p className={notice.tom === "ok" ? "dom-notice oml-ok" : "dom-notice oml-bad"} role="status">
+        <p className="oml-notice" data-tone={notice.tom === "ok" ? "ok" : "bad"} role="status">
           {notice.texto}{" "}
           {notice.saldo ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
         </p>

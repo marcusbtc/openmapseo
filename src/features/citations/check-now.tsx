@@ -82,7 +82,7 @@ export function VerifyNow({ t }: { t: VerifyTexts }) {
         </p>
       </div>
       {notice ? (
-        <p className={notice.tom === "ok" ? "cit-notice oml-ok" : "cit-notice oml-bad"} role="status">
+        <p className="oml-notice" data-tone={notice.tom === "ok" ? "ok" : "bad"} role="status">
           {notice.texto}{" "}
           {notice.saldo ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
         </p>

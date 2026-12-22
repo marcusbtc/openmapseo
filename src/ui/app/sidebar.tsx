@@ -13,6 +13,7 @@ import { AppIcon, type IconName } from "@/ui/app/icons";
 import { Logo } from "@/ui/app/logo";
 import { AccountMenu, type MenuUser } from "@/ui/app/account-menu";
 import { BusinessSwitcher, type MenuBusiness } from "@/ui/app/business-switcher";
+import { CommandPalette } from "@/ui/app/command-palette";
 
 type Item = { href: string; label: string; icon: IconName };
 type NavGroup = { label: string | null; items: Item[] };
@@ -99,7 +100,7 @@ export function Sidebar({
       items: [
         { href: "/app/profile", label: t("profile"), icon: "pin" },
         { href: "/app/profile-protection", label: t("protection"), icon: "shield" },
-        { href: "/app/products", label: t("products"), icon: "file" },
+        { href: "/app/products", label: t("products"), icon: "package" },
         { href: "/app/services", label: t("services"), icon: "briefcase" },
         { href: "/app/categories", label: t("categories"), icon: "tags" },
       ],
@@ -114,7 +115,7 @@ export function Sidebar({
         { href: "/app/campaigns", label: t("campaigns"), icon: "repeat" },
         { href: "/app/competitors", label: t("competitors"), icon: "store" },
         { href: "/app/reviews", label: t("reviews"), icon: "star" },
-        { href: "/app/health", label: t("health"), icon: "check" },
+        { href: "/app/health", label: t("health"), icon: "activity" },
         { href: "/app/alerts", label: t("alerts"), icon: "alert" },
       ],
     },
@@ -122,26 +123,26 @@ export function Sidebar({
       label: t("groupResearch"),
       items: [
         { href: "/app/keywords", label: t("keywords"), icon: "search" },
-        { href: "/app/keyword-lists", label: t("keywordLists"), icon: "tags" },
+        { href: "/app/keyword-lists", label: t("keywordLists"), icon: "list" },
         { href: "/app/rankings", label: t("rankings"), icon: "trend" },
-        { href: "/app/site-audit", label: t("siteAudit"), icon: "check" },
-        { href: "/app/citations", label: t("citations"), icon: "file" },
-        { href: "/app/domain", label: t("domain"), icon: "link" },
-        { href: "/app/search-console", label: t("searchConsole"), icon: "insights" },
+        { href: "/app/site-audit", label: t("siteAudit"), icon: "gauge" },
+        { href: "/app/citations", label: t("citations"), icon: "quote" },
+        { href: "/app/domain", label: t("domain"), icon: "globe" },
+        { href: "/app/search-console", label: t("searchConsole"), icon: "compass" },
       ],
     },
     {
       label: t("groupReports"),
       items: [
-        { href: "/app/reports", label: t("clientReports"), icon: "package" },
+        { href: "/app/reports", label: t("clientReports"), icon: "file" },
         { href: "/app/clients", label: t("clients"), icon: "users" },
-        { href: "/app/prospect-proposals", label: t("proposals"), icon: "file" },
+        { href: "/app/prospect-proposals", label: t("proposals"), icon: "proposal" },
       ],
     },
     {
       label: t("groupContent"),
       items: [
-        { href: "/app/posts", label: t("calendar"), icon: "calendar" },
+        { href: "/app/posts", label: t("calendar"), icon: "calendarGrid" },
         { href: "/app/posts/analyze", label: t("posts"), icon: "calendar" },
       ],
     },
@@ -156,13 +157,14 @@ export function Sidebar({
         { href: "/app/team", label: t("team"), icon: "users" },
         { href: "/app/brand", label: t("agencyBrand"), icon: "palette" },
         { href: "/app/account", label: t("account"), icon: "settings" },
-        { href: "/app/report-bug", label: t("reportBug"), icon: "menu" },
+        { href: "/app/report-bug", label: t("reportBug"), icon: "bug" },
       ],
     },
   ];
   const visibleGroups = groups
     .map((g) => ({ ...g, items: g.items.filter((it) => (admin || !adminRoute(it.href)) && allowedRoute(role, it.href)) }))
     .filter((g) => g.items.length > 0);
+  const commandItems = visibleGroups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.label ?? "" })));
   const matches = (href: string) => (href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`));
   const mostSpecific = visibleGroups
     .flatMap((g) => g.items.map((it) => it.href))
@@ -176,6 +178,7 @@ export function Sidebar({
   );
 
   return (
+    <>
     <aside className="cx-side" data-open={open ? "true" : "false"} data-collapsed={collapsed ? "true" : undefined}>
       <button
         type="button"
@@ -244,5 +247,7 @@ export function Sidebar({
         <AccountMenu user={user} admin={admin} />
       </div>
     </aside>
+    <CommandPalette items={commandItems} businesses={businesses.list} canSwitch={businesses.canSwitch} />
+    </>
   );
 }

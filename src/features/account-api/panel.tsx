@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check, Copy, KeyRound, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import type { NewKeyResult, RevokeResult } from "@/features/account-api/actions";
 import { ACCOUNT_SCOPES, type AccountScope } from "@/features/account-api/scopes";
@@ -52,12 +52,18 @@ function lastUsedText(iso: string | null, now: number, t: PanelT, locale: string
 function CopyButton({ text, label }: { text: string; label: string }) {
   const t = useTranslations("app.telas.apiPanel");
   const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
     } catch {
       setCopied(false);
     }
@@ -242,7 +248,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
 
         <details className="oml-card oml-fold">
           <summary>
-            <h2 className="oml-h2">{t("tools")}</h2>
+            <span className="cx-connections-section-title">{t("tools")}</span>
             <span className="oml-s">{tools.length}</span>
           </summary>
           <p className="cx-connections-section-support">{t("toolsLede")}</p>
@@ -292,6 +298,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
         <div className="cx-api-block">
           <p className="oml-lb">{t("restApi")}</p>
           <pre className="oml-in oml-code cx-api-pre">{snippets.curl}</pre>
+          <CopyButton text={snippets.curl} label={t("copyCommand")} />
         </div>
 
         <div className="cx-api-block">
