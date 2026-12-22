@@ -4,11 +4,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 import type { GooglePost } from "@/platform/google-business/local-posts";
 
+import { EMPTY, fieldsOf } from "./google-post-fields";
 import { GooglePostForm } from "./google-post-form";
 import { GooglePostPreview } from "./google-post-preview";
 import type { CardTexts } from "./post-card";
 import { PostImage } from "./post-image";
-import { EMPTY, fieldsOf, useGooglePostEditor, type EditorTexts } from "./use-google-post-editor";
+import { useGooglePostEditor, type EditorTexts } from "./use-google-post-editor";
 
 export function EditorGoogle({ local, postagens, texts, cartao, idioma }: { local: string; postagens: GooglePost[]; texts: EditorTexts; cartao: CardTexts; idioma: string }) {
   const editor = useGooglePostEditor(texts);
