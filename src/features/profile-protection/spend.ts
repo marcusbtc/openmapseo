@@ -5,9 +5,9 @@ import { decideSpend, LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 import type { PriceItem } from "@/features/gbp/prices";
 import type { db } from "@/platform/db/db";
 
-type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
+export type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 
-type Spent = { ok: true; charged: number } | { ok: false; balance: number; needed: number };
+export type Spent = { ok: true; charged: number } | { ok: false; balance: number; needed: number };
 
 export async function spendIn(tx: Tx, accountId: string, item: PriceItem, credits: number, reference: string): Promise<Spent> {
   const balanceRow = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });

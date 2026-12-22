@@ -1,5 +1,6 @@
 import "server-only";
 
+import { LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 import { quote } from "@/features/gbp/prices";
 import { db } from "@/platform/db/db";
 import { fieldKey, type ProtectedField } from "@/platform/google-business/location-fields";
@@ -10,7 +11,7 @@ import { liveDeps, problemOf, type ProtectionDeps } from "./deps";
 import { googleReady, managedProfile } from "./managed-profiles";
 import { CHECK_EVERY_MS, CLAIM_MS, differences, nextPeriod, OPEN_CHANGE, priceItemFor, readApproved, readJson, restoresLeft, utcDay } from "./model";
 import { restoreChange } from "./service";
-import { spendIn } from "./spend";
+import { spendIn, type Spent, type Tx } from "./spend";
 
 const MAX_AUTO_ATTEMPTS = 3;
 const CHECK_NOW_WAIT_MS = 60_000;
@@ -28,26 +29,31 @@ export type CheckSummary = { checked: boolean; changes: number; restored: number
 
 type ProtectionRow = NonNullable<Awaited<ReturnType<typeof db.profileProtection.findUnique>>>;
 
-async function renew(row: ProtectionRow, profileName: string, deps: ProtectionDeps): Promise<{ ok: true; charged: number } | { ok: false }> {
-  const now = deps.now();
-  const period = nextPeriod(row.profileId, row.paidThrough, now, true);
-  if (!period) return { ok: true, charged: 0 };
+type Renewal = Spent & { reference: string };
+
+async function renewIn(tx: Tx, stale: ProtectionRow, now: Date): Promise<Renewal | null> {
+  await tx.creditBalance.upsert({ where: { accountId: stale.accountId }, update: LOCK_BALANCE_ROW, create: { accountId: stale.accountId, balance: 0 } });
+  const row = await tx.profileProtection.findUnique({ where: { id: stale.id } });
+  const period = row?.status === "on" ? nextPeriod(row.profileId, row.paidThrough, now, true) : null;
+  if (!row || !period) return null;
   const item = priceItemFor(row.autoRestore);
   const credits = quote(item);
-  const outcome = await db.$transaction(async (tx) => {
-    const spent = await spendIn(tx, row.accountId, item, credits, period.reference);
-    if (!spent.ok) {
-      await tx.profileProtection.update({ where: { id: row.id }, data: { status: "paused", pauseReason: "balance", claimedUntil: null } });
-      return spent;
-    }
-    await tx.profileProtection.update({ where: { id: row.id }, data: { periodStart: period.start, paidThrough: period.end, periodItem: item, periodCredits: credits } });
-    return spent;
-  });
+  const spent = await spendIn(tx, row.accountId, item, credits, period.reference);
+  if (spent.ok) await tx.profileProtection.update({ where: { id: row.id }, data: { periodStart: period.start, paidThrough: period.end, periodItem: item, periodCredits: credits } });
+  else await tx.profileProtection.updateMany({ where: { id: row.id, status: "on" }, data: { status: "paused", pauseReason: "balance", claimedUntil: null } });
+  return { ...spent, reference: period.reference };
+}
+
+async function renew(row: ProtectionRow, profileName: string, deps: ProtectionDeps): Promise<{ ok: true; charged: number } | { ok: false }> {
+  const now = deps.now();
+  if (!nextPeriod(row.profileId, row.paidThrough, now, true)) return { ok: true, charged: 0 };
+  const outcome = await db.$transaction((tx) => renewIn(tx, row, now));
+  if (!outcome) return { ok: true, charged: 0 };
   if (outcome.ok) return { ok: true, charged: outcome.charged };
   await deps.notify(row.accountId, {
     kind: "paused",
     profileId: row.profileId,
-    key: `protection-paused:${row.id}:${period.reference}`,
+    key: `protection-paused:${row.id}:${outcome.reference}`,
     values: { name: profileName, needed: outcome.needed, balance: outcome.balance },
     detail: { protectionId: row.id, needed: outcome.needed, balance: outcome.balance },
   });
@@ -141,7 +147,8 @@ export async function checkProtection(protectionId: string, deps: ProtectionDeps
   const renewal = await renew(row, name, deps);
   if (!renewal.ok) return { ...summary, paused: true };
   summary.charged = renewal.charged;
-  row = (await db.profileProtection.findUnique({ where: { id: protectionId } })) ?? row;
+  row = await db.profileProtection.findUnique({ where: { id: protectionId } });
+  if (row?.status !== "on") return summary;
   let live: LiveProfile;
   try {
     live = await deps.google(row.accountId, profile.googleLocation, (c) => c.read());
