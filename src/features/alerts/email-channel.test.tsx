@@ -7,7 +7,7 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import pt from "../../../messages/pt-BR.json";
 
-import { formPreferences } from "./rules";
+import { formPreferences } from "./preferences";
 import { EmailChannel, type EmailChannelTexts } from "./email-channel";
 
 function texts(catalog: typeof en): EmailChannelTexts {
@@ -64,7 +64,9 @@ describe("alert email channel", () => {
     const page = readFileSync(new URL("../../app/app/alerts/page.tsx", import.meta.url), "utf8");
     assert.match(page, /emailReady\(\)/);
     assert.match(page, /emailOn \? t\("lede"\) : t\("ledeNoEmail"\)/);
-    assert.match(page, /<EmailChannel\s+ready=\{emailOn\}/);
+    assert.match(page, /<PreferencesForm [^>]*emailOn=\{emailOn\}/);
+    const preferencesForm = readFileSync(new URL("./preferences-form.tsx", import.meta.url), "utf8");
+    assert.match(preferencesForm, /<EmailChannel\s+ready=\{emailOn\}/);
     for (const catalog of [en, pt, es]) {
       assert.doesNotMatch(catalog.app.alerts.ledeNoEmail, /e-?mail|correo/i);
       assert.match(catalog.app.alerts.lede, /e-?mail|correo/i);

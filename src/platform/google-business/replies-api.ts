@@ -40,10 +40,6 @@ export function reviewsBase(override: string | undefined = process.env.GOOGLE_RE
   return loopbackBase(override, V4);
 }
 
-export function isGoogleLocation(value: unknown): value is string {
-  return typeof value === "string" && LOCAL.test(value);
-}
-
 export function reviewsClient({ token, local, fetch: f = fetch, base = reviewsBase() }: { token: string; local: string; fetch?: Fetch; base?: string }) {
   if (!LOCAL.test(local)) throw new LocalPostsError("nao_encontrado", "connection without the business");
 

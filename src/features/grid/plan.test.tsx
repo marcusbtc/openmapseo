@@ -10,7 +10,9 @@ import { NextIntlClientProvider, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { GridBusiness } from "./business";
-import { GRID_TEXTS_EN, GridEmpty, GridScreen, vistaGrade } from "./grid-screen";
+import { GridEmpty, GridScreen } from "./grid-screen";
+import { GRID_TEXTS_EN } from "./grid-texts";
+import { vistaGrade } from "./grid-view";
 import { oddSizes, SPACING_METERS, STEP_METERS } from "./model";
 import { fullPlan, PLAN_TEXT_KEYS, planPreview, planSpanKm, type PlanTexts } from "./plan";
 import { PlanMap } from "./plan-map";

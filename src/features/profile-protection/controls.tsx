@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import {
   checkAllNowAction,
   checkProtectionNowAction,
@@ -92,9 +93,11 @@ export function EnableForm({ profileId, prices, canEdit, startAuto = false }: { 
           <span className="oml-hint">{t("autoRestoreHint", { cap: prices.cap, credits: prices.auto, base: prices.base })}</span>
         </span>
       </label>
-      <p className="oml-s" data-protection="charge-note">
-        {t("chargeNote", { credits: charge })}
-      </p>
+      <WhenBilling>
+        <p className="oml-s" data-protection="charge-note">
+          {t("chargeNote", { credits: charge })}
+        </p>
+      </WhenBilling>
       <div className="oml-row pp-buttons">
         <button
           type="button"

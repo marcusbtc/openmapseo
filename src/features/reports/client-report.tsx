@@ -5,7 +5,8 @@ import { useActionState, useState } from "react";
 
 import { sendNow, buildAllNow, buildNow, saveSchedule, saveReportPassword, clearReportPassword, type ReportResult } from "@/features/reports/actions";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/features/reports/lock";
-import { DAY_MAX, DAY_MIN, REPORT_LANGUAGES, type ReportLanguage } from "@/features/reports/monthly";
+import { DAY_MAX, DAY_MIN } from "@/features/reports/schedule-inputs";
+import { REPORT_LANGUAGES, type ReportLanguage } from "@/features/reports/report-period";
 
 export type ClientView = {
   perfilId: string;

@@ -1,11 +1,13 @@
-import { Activity, CheckCircle2, ExternalLink, Star } from "lucide-react";
+import { Activity, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { PrimaryPicker } from "@/features/businesses/main-business";
-import { ProfileCard, Identifiers, NoProfile, LatestReading } from "@/features/profile/card";
+import { ProfileCard, Identifiers, NoProfile } from "@/features/profile/card";
+import { CreditsFold } from "@/features/profile/credits-fold";
+import { NumberTiles } from "@/features/profile/number-tiles";
 import { GoogleListing } from "@/features/profile/google-listing";
 import { ProfileFormFields } from "@/features/profile/form";
 import { profileFormTexts } from "@/features/profile/form-copy";
@@ -32,7 +34,6 @@ import { requireUser } from "@/platform/auth/session";
 import { setPrimaryAction } from "@/features/businesses/actions";
 import { clientGuard } from "@/features/team/guard";
 import { PageHeader } from "@/ui/app/page-header";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -84,19 +85,7 @@ export default async function IdentityPage() {
       <GoogleListing accountId={user.accountId} podeEditar={canEdit} />
     </Suspense>
   );
-  const credits = (
-    <details className="profile-fold">
-      <summary>{t("creditsTitle")}</summary>
-      <div className="profile-fold-body profile-credits" id="credits" data-profile="credits">
-        <p className="oml-s">
-          {t("balance", { n: panel.balance })} · {t("creditsNote")}
-        </p>
-        <Link className="oml-btn2 oml-sm" href={PURCHASE_PATH}>
-          {t("creditsBuy")}
-        </Link>
-      </div>
-    </details>
-  );
+  const credits = <CreditsFold t={t} balance={panel.balance} />;
 
   if (!profile || !card) {
     return (
@@ -112,8 +101,6 @@ export default async function IdentityPage() {
   }
 
   const reading = card.leitura;
-  const filled = reading?.count ?? card.count;
-  const filledTotal = filled.ok + filled.parcial + filled.falta;
   const sub = [card.cidade, card.categoria?.valor.principal].filter(Boolean).join(" · ");
   const claimed = card.reivindicado ? (card.reivindicado.valor ? t("rowClaimed") : null) : null;
 
@@ -143,39 +130,7 @@ export default async function IdentityPage() {
         ) : null}
       </PageHeader>
 
-      <div className="oml-g4">
-        {card.nota ? (
-          <section className="oml-tile" aria-labelledby="perfil-nota-titulo" data-profile="rating">
-            <div className="oml-tile-head">
-              <h2 className="oml-s profile-tile-title" id="perfil-nota-titulo">
-                {t("rowRating")}
-              </h2>
-              <span className="oml-tile-icon" aria-hidden="true">
-                <Star size={15} strokeWidth={1.8} />
-              </span>
-            </div>
-            <p className="oml-num profile-num">
-              <strong>{card.nota.valor.valor.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
-            </p>
-            <p className="oml-s">{t("reviewsCount", { n: card.nota.valor.total })}</p>
-          </section>
-        ) : null}
-        <LatestReading cartao={card} t={t} locale={locale} />
-        <section className="oml-tile" aria-labelledby="perfil-preenchido-titulo" data-profile="filled">
-          <div className="oml-tile-head">
-            <h2 className="oml-s profile-tile-title" id="perfil-preenchido-titulo">
-              {t("tileFilled")}
-            </h2>
-            <span className="oml-tile-icon" aria-hidden="true">
-              <CheckCircle2 size={15} strokeWidth={1.8} />
-            </span>
-          </div>
-          <p className="oml-num profile-num">
-            <strong>{t("filledValue", { ok: filled.ok, total: filledTotal })}</strong>
-          </p>
-          <p className="oml-s">{t("filledOpen", { n: filled.parcial + filled.falta })}</p>
-        </section>
-      </div>
+      <NumberTiles card={card} t={t} locale={locale} />
 
       {details ? null : <NoDetails t={t} />}
 

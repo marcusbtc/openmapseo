@@ -3,7 +3,8 @@ import "server-only";
 import { db } from "@/platform/db/db";
 import { readBrand } from "@/features/reports/brand-base";
 import { clientBrand } from "@/features/reports/brand";
-import { isLanguage, readData, type ReportLanguage } from "@/features/reports/monthly";
+import { isLanguage, type ReportLanguage } from "@/features/reports/report-period";
+import { readData } from "@/features/reports/report-data";
 import { isShareToken } from "@/features/reports/share-token";
 
 export async function reportByToken(token: string) {

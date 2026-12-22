@@ -1,6 +1,8 @@
 import { contrast } from "@/ui/accessible-color";
 
-import { shortDate, monthName, sections, type ReportData, type ReportLanguage, type Translate } from "./monthly";
+import { shortDate, monthName, type ReportLanguage } from "./report-period";
+import { sections, type Translate } from "./report-sections";
+import type { ReportData } from "./report-data";
 import type { ReportBrand } from "./brand-base";
 import { BASE, HEIGHT, MARGIN, NAVY, UTIL, WIDTH, color, literal, serialize, wrap } from "./pdf-kit";
 

@@ -4,7 +4,6 @@ import {
   gridRegularCost,
   gridShape,
   shapeCells,
-  shapeKey,
   spacingKm,
   storedLevel,
   storedSpacing,
@@ -29,7 +28,7 @@ export const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday",
 
 export type WeekdayName = (typeof WEEKDAYS)[number];
 
-export { cleanKeyword, KEYWORD_LENGTH_MAX, KEYWORDS_MAX, KEYWORDS_MIN, readKeywords } from "./keywords";
+export { KEYWORDS_MAX, readKeywords } from "./keywords";
 
 export const DEFAULT_TIME_ZONE = "America/Sao_Paulo";
 
@@ -160,10 +159,6 @@ export function campaignCost(shape: Pick<CampaignShape, "size" | "pins" | "level
     pins,
     grids: keywordCount,
   };
-}
-
-export function campaignShapeKey(shape: Pick<CampaignShape, "size" | "pins" | "spacing">): string {
-  return shapeKey(shape.size, shape.pins, shape.spacing);
 }
 
 export function shapeFromRow(row: { size: number; spacingMeters: number; pinsJson: string | null; level: string }): CampaignShape {

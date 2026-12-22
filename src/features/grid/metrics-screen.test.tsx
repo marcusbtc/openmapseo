@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { shiftCenter } from "./grid-center";
-import { GridScreen, readingView } from "./grid-screen";
+import { GridScreen } from "./grid-screen";
+import { readingView } from "./grid-view";
 import { gridPoints, gridSize, type GridLevel } from "./model";
 
 const BUSINESS = { latitude: -25.5, longitude: -54.6 };

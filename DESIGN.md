@@ -170,7 +170,7 @@ Gradients that fade use eased stops (`--fade-out`, or several stops), never two 
 
 Modals, the open phone menu and the account and business menus sit at `--z-modal`; the phone tab bar sits at `--z-nav`.
 
-Stylesheets read these tokens directly. The only aliases left are context colours that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`) and `--s-*` (declared on `.showcase` in `src/features/site/site.css` and re-pinned on the navy sections). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer. The landing stage draws the sample profile with Stage, Window, and Phone around the Padaria do Largo fixture.
+Stylesheets read these tokens directly. The only aliases left are context colours that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`) and `--s-*` (declared on `.showcase` in `src/features/site/styles/base.css` and re-pinned on the navy sections). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer. The landing stage draws the sample profile with Stage, Window, and Phone around the Padaria do Largo fixture.
 
 ## Admin account
 

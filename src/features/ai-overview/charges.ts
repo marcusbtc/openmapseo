@@ -1,11 +1,11 @@
 import { shareCredits, sharesOf } from "@/features/billing/credits/share";
-import { CURRENT_PRICE, quote, type PriceItem } from "@/features/gbp/prices";
+import { quote, rateFor, type PriceItem } from "@/features/gbp/prices";
 
 import { AI_ENGINES, ENGINE_PRICE_ITEM, type MotorIa } from "./read";
 
 export function enginePrices(): Record<MotorIa, number> {
   const prices = {} as Record<MotorIa, number>;
-  for (const engine of AI_ENGINES) prices[engine] = CURRENT_PRICE[ENGINE_PRICE_ITEM[engine]];
+  for (const engine of AI_ENGINES) prices[engine] = rateFor(ENGINE_PRICE_ITEM[engine]);
   return prices;
 }
 

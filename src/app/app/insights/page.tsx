@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { ProfileInsights, readMeta, InsightsPeriods, periodLabel } from "@/features/insights/profile-insights";
+import { ProfileInsights } from "@/features/insights/profile-insights";
+import { readMeta, InsightsPeriods, periodLabel } from "@/features/insights/insights-filters";
 import { screenTitle } from "@/demo/health";
 import { readInsightsPeriod } from "@/platform/google-business/performance-api";
 import { insightsState } from "@/platform/google-business/performance";

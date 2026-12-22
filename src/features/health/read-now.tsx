@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 
+import { WhenBilling } from "@/features/billing/when-billing";
 import { readHealthAction } from "@/features/health/actions";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
@@ -84,9 +85,11 @@ export function ReadNow({ t, destaque }: { t: ReadTexts; destaque: boolean }) {
         <button type="button" className={destaque ? "oml-btn" : "oml-btn2"} onClick={read} disabled={pending} aria-busy={pending}>
           {pending ? t.lendo : t.botao}
         </button>
-        <p className="health-read-cost">
-          {t.custo} · {t.saldo}
-        </p>
+        <WhenBilling>
+          <p className="health-read-cost">
+            {t.custo} · {t.saldo}
+          </p>
+        </WhenBilling>
       </div>
       {notice ? (
         <p className={notice.tom === "ok" ? "health-read-notice oml-ok" : "health-read-notice oml-bad"} role="status">

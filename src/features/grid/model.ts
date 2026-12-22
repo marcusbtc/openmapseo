@@ -17,7 +17,6 @@ import {
 export {
   DEFAULT_SPACING,
   LATTICE_REACH,
-  LATTICE_SIDE,
   PIN_LIMIT,
   SPACING_METERS,
   cellOffsets,
@@ -86,10 +85,10 @@ export function levelRate(level: GridLevel = DEFAULT_LEVEL): LevelRate {
   return { credits: CURRENT_PRICE[item], points: unitsPerPrice(item) };
 }
 
-export function listLevelRate(level: GridLevel = DEFAULT_LEVEL, now: Date = new Date()): LevelRate {
+export function listLevelRate(level: GridLevel = DEFAULT_LEVEL): LevelRate {
   const item = LEVEL_PRICE_ITEM[level];
   const points = unitsPerPrice(item);
-  return { credits: listPrice(item, points, now), points };
+  return { credits: quote(item, points), points };
 }
 
 export function gridListCost(level: GridLevel, points: number): number {
@@ -236,10 +235,6 @@ export function shapeCells(shape: Pick<GridShape, "size" | "pins">): LatticeCell
 
 export function shapePoints(center: Center, shape: GridShape): Array<Center & LatticeCell> {
   return latticePoints(center, shape.size, shape.spacing, shapeCells(shape));
-}
-
-export function isPlainShape(shape: Pick<GridShape, "pins" | "spacing">): boolean {
-  return shape.pins === null && shape.spacing === DEFAULT_SPACING;
 }
 
 export function searchMaps(search: { palavra: string; center: Center; tamanho: GridSize }): MapsResult {
