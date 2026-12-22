@@ -16,7 +16,7 @@ export function NotFoundLinks({ home, app }: { home: string; app: string }) {
           {app}
         </Link>
       ) : null}
-      <Link href="/" className="ac-back">
+      <Link prefetch={false} href="/" className="ac-back">
         {home}
       </Link>
     </nav>

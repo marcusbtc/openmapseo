@@ -265,7 +265,7 @@ export function WebhooksScreen({ rows, locale, canAdd }: { rows: Row[]; locale: 
           <p className="oml-s wh-signature">{texts.signatureBody}</p>
         </details>
         <p className="oml-s">
-          <Link href="/docs/automation">{texts.automationLink}</Link>
+          <Link prefetch={false} href="/docs/automation">{texts.automationLink}</Link>
         </p>
       </section>
       <section className="oml-col wh-list" aria-labelledby="wh-list">
