@@ -1,20 +1,21 @@
 import "server-only";
 
 import { dataForSeoCredentials, storeDeps } from "@/features/engines/store";
-import { anthropicFromEnv, askAnthropic } from "@/platform/ai/anthropic";
+import { textAi } from "@/platform/ai/saved";
+import { askAi } from "@/platform/ai/text";
 
 import type { SentimentDeps } from "./run";
 
-export function liveSentimentDeps(accountId: string): SentimentDeps {
-  const config = anthropicFromEnv();
+export async function liveSentimentDeps(accountId: string): Promise<SentimentDeps> {
+  const config = await textAi();
   return {
     now: () => new Date(),
-    ask: (request) => (config ? askAnthropic(config, request) : Promise.resolve({ ok: false, failure: "unavailable", detail: "off" })),
+    ask: (request) => (config ? askAi(config, request) : Promise.resolve({ ok: false, failure: "unavailable", detail: "off" })),
     call: storeDeps(accountId).call,
     aiOn: config !== null,
     readerOn: dataForSeoCredentials() !== null,
   };
 }
 
-export const sentimentAiOn = () => anthropicFromEnv() !== null;
+export const sentimentAiOn = async () => (await textAi()) !== null;
 export const competitorReaderOn = () => dataForSeoCredentials() !== null;

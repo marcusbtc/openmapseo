@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
-import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import type { AiAnswer } from "@/platform/ai/text";
 import { hangUntilAborted } from "@/platform/test-support";
 
 registerHooks({
@@ -78,11 +78,11 @@ after(async () => {
 const PROMPT = "Warm sourdough loaves on a wooden counter in morning light";
 
 describe("generate a post image with AI", () => {
-  it("is off without GEMINI_API_KEY and on with it", () => {
+  it("is off without GEMINI_API_KEY and on with it", async () => {
     delete process.env.GEMINI_API_KEY;
-    assert.equal(aiImagesOn(), false);
+    assert.equal(await aiImagesOn(), false);
     process.env.GEMINI_API_KEY = "k";
-    assert.equal(aiImagesOn(), true);
+    assert.equal(await aiImagesOn(), true);
     delete process.env.GEMINI_API_KEY;
   });
 
@@ -152,10 +152,10 @@ describe("generate a post image with AI", () => {
   });
 });
 
-const draftText = (title: string): AnthropicAnswer => ({ ok: true, text: JSON.stringify({ refused: false, title, text: `${title}. Our bakery bakes it fresh every morning in São Paulo, and the first batch is out at seven.`, button: "none" }), inputTokens: 1, outputTokens: 1 });
+const draftText = (title: string): AiAnswer => ({ ok: true, text: JSON.stringify({ refused: false, title, text: `${title}. Our bakery bakes it fresh every morning in São Paulo, and the first batch is out at seven.`, button: "none" }), inputTokens: 1, outputTokens: 1 });
 
 describe("fill the month with images", () => {
-  const writer = { config: { apiKey: "test", model: "test-model" }, ask: async () => draftText("Fresh bread") };
+  const writer = { config: { provider: "anthropic" as const, apiKey: "test", model: "test-model" }, ask: async () => draftText("Fresh bread") };
   const month = { count: 3, weekdays: [1, 3, 5], topic: "", language: "en" as const, tone: "friendly" as const, start: "2027-03-01", timeZone: "UTC", withImage: true };
   const draftPrice = quote("rascunhoIaNossa");
 

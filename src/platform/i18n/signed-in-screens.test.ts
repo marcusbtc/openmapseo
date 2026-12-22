@@ -19,6 +19,7 @@ const FILES = [
   "src/app/app/settings/page.tsx",
   "src/features/settings/settings-form.tsx",
   "src/features/settings/integration-form.tsx",
+  "src/features/settings/ai-connection.tsx",
   "src/features/settings/integration-catalog.ts",
 ];
 

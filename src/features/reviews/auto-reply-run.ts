@@ -29,7 +29,7 @@ const REPLIES_FLOOR_MS = 60_000;
 
 export type AutoReplyDeps = { draft: DraftDeps; publish: Omit<PublishDeps, "perRun"> };
 
-export const realAutoReplyDeps = (): AutoReplyDeps => ({ draft: realDraftDeps(), publish: realPublishDeps() });
+export const realAutoReplyDeps = async (): Promise<AutoReplyDeps> => ({ draft: await realDraftDeps(), publish: realPublishDeps() });
 
 export type AutoReplyRun = { profiles: number; published: number; held: number; retried: number; errors: number };
 
@@ -243,8 +243,9 @@ async function accountsToRun(): Promise<string[]> {
   return [...new Set([...settings, ...rows].map((row) => row.accountId))];
 }
 
-export async function runAutoReplies(deps: AutoReplyDeps = realAutoReplyDeps(), options: { budgetMs?: number } = {}): Promise<AutoReplyRun> {
+export async function runAutoReplies(given?: AutoReplyDeps, options: { budgetMs?: number } = {}): Promise<AutoReplyRun> {
   const started = Date.now();
+  const deps = given ?? (await realAutoReplyDeps());
   const expired = () => Date.now() - started >= (options.budgetMs ?? DEFAULT_BUDGET_MS);
   const out: AutoReplyRun = { profiles: 0, published: 0, held: 0, retried: 0, errors: 0 };
   await forEachLimited(await accountsToRun(), ACCOUNTS_AT_ONCE, async (accountId) => {
@@ -262,6 +263,6 @@ export async function runAutoReplies(deps: AutoReplyDeps = realAutoReplyDeps(), 
 export async function fetchAndAnswerReviews() {
   const started = Date.now();
   const reviews = await runReviewAutoSync();
-  const autoReplies = await runAutoReplies(realAutoReplyDeps(), { budgetMs: Math.max(REPLIES_FLOOR_MS, REVIEWS_BUDGET_MS - (Date.now() - started)) });
+  const autoReplies = await runAutoReplies(undefined, { budgetMs: Math.max(REPLIES_FLOOR_MS, REVIEWS_BUDGET_MS - (Date.now() - started)) });
   return { reviews, autoReplies };
 }

@@ -33,7 +33,7 @@ const UNREADABLE: Known = { status: 409, code: "unreadable", message: "The store
 
 const EMAIL_OFF: Known = { status: 503, code: "email_off", message: "This server has no email provider configured." };
 
-const IMAGES_OFF: Known = { status: 503, code: "not_configured", message: "AI images are not configured on this server. GEMINI_API_KEY turns them on." };
+const IMAGES_OFF: Known = { status: 503, code: "not_configured", message: "AI images are not configured on this server. A Gemini key in Settings, or GEMINI_API_KEY, turns them on." };
 
 const IMAGE_KNOWN: Record<string, Known> = {
   image_short: invalid("prompt needs a few more words."),

@@ -79,6 +79,16 @@ export async function saveIntegration(groupId: GroupId, providerId: string, inpu
     output[field.id] = secret ? await encrypt(secret) : "";
   }
   await writeRaw(integrationKey(groupId, providerId), JSON.stringify(output));
+  if (group(groupId).multiple) await writeRaw(activeKey(groupId), providerId);
+}
+
+export async function removeIntegration(groupId: GroupId, providerId: string) {
+  await db.config.deleteMany({ where: { key: integrationKey(groupId, providerId) } });
+  if ((await readRaw(activeKey(groupId))) !== providerId) return;
+  const others = group(groupId).providers.map((other) => integrationKey(groupId, other.id));
+  const next = await db.config.findFirst({ where: { key: { in: others } }, orderBy: { key: "asc" }, select: { key: true } });
+  if (next) await writeRaw(activeKey(groupId), next.key.split(".")[2]);
+  else await db.config.deleteMany({ where: { key: activeKey(groupId) } });
 }
 
 export type FieldSummary = { id: string; filled: boolean; display: string };

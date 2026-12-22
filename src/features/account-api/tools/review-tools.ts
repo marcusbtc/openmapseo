@@ -11,7 +11,7 @@ import { discardDrafts, draftableNames, inboxProfiles, listInbox, neverFetched }
 import { syncInbox } from "@/features/reviews/inbox-sync";
 import { readAutoSync, saveAutoSync } from "@/features/reviews/auto-sync";
 import { AUTO_SYNC_FREQUENCIES } from "@/features/reviews/auto-sync-model";
-import { anthropicFromEnv } from "@/platform/ai/anthropic";
+import { textAi } from "@/platform/ai/saved";
 import { filter, type Review, type Stars } from "@/features/reviews/machine";
 import { approveReply, draftReply, publishReply, rejectReply, syncGoogleReviews } from "@/features/reviews/replies";
 
@@ -197,7 +197,7 @@ const draftReviewReply = defineAction({
   async run({ accountId }, args) {
     const found = await findReview(accountId, args.id);
     if (found.fase.tipo === "aguardando") return { id: found.id, draft: found.fase.texto, creditsCharged: 0, repeated: true };
-    const context = accountReviewsContext(accountId, String(args.language));
+    const context = await accountReviewsContext(accountId, String(args.language));
     const done = unwrap(await draftReply(context, found.id, keyOf(args)));
     return { id: found.id, draft: done.text, creditsCharged: done.charged, repeated: false };
   },
@@ -278,7 +278,7 @@ const draftReviewRepliesBulk = defineAction({
             throw new AccountApiError(400, "invalid_params", "Send ids or unreplied_min_stars.");
           })();
     if (!names.length) return { requested: 0, drafted: 0, failed: 0, skipped: 0, creditsCharged: 0, creditsRefunded: 0, results: [] };
-    if (typeof args.max_credits === "number" && bulkDraftCost(names.length, anthropicFromEnv() !== null) > args.max_credits) fail("confirmar");
+    if (typeof args.max_credits === "number" && bulkDraftCost(names.length, (await textAi()) !== null) > args.max_credits) fail("confirmar");
     const done = unwrap(await draftMany(context.accountId, profiles, { names, language: String(args.language) }, keyOf(args)));
     return {
       requested: names.length,

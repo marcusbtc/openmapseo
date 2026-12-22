@@ -187,7 +187,7 @@ describe("reviews left to a person", () => {
     const review = await arrives(place, google, "r1");
     await applyAccount(place.accountId, (state) => ingest(state, [google.reviews.get(review)!]).estado);
     delete process.env.ANTHROPIC_API_KEY;
-    assert.equal((await draftReply(accountReviewsContext(place.accountId, "en"), review, "screen")).ok, true);
+    assert.equal((await draftReply(await accountReviewsContext(place.accountId, "en"), review, "screen")).ok, true);
     await rejectReply(place.accountId, review);
     process.env.ANTHROPIC_API_KEY = "test-key";
     assert.equal((await row(review)).state, "none");

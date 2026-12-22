@@ -840,6 +840,26 @@
               "hint": "Un dominio verificado en Resend. Para probar: <address>onboarding@resend.dev</address>"
             }
           }
+        },
+        "ai": {
+          "name": "IA",
+          "summary": "Escribe borradores de publicaciones, respuestas a reseñas, descripciones e ideas con tu propia clave.",
+          "hint": "Usa tu propia clave de Claude, OpenAI o Gemini. El proveedor te cobra el uso directamente. La clave se guarda cifrada en este servidor.",
+          "which": "Proveedor de IA",
+          "inUse": "{name} escribe los textos ahora.",
+          "inUseServer": "{name} escribe los textos ahora, con la clave definida en la instalación del servidor. Una clave guardada aquí ocupa su lugar.",
+          "kept": "La clave de {name} está guardada, pero no está en uso. Haz clic en Guardar y probar para escribir con {name}.",
+          "images": "Una clave de Gemini también genera las imágenes de las publicaciones, aunque otra IA escriba los textos.",
+          "removeKey": "Quitar la clave de {name}",
+          "fields": {
+            "apiKey": {
+              "label": "Clave de API"
+            },
+            "model": {
+              "label": "Modelo",
+              "hint": "Déjalo vacío para usar el modelo que aparece en el campo"
+            }
+          }
         }
       },
       "accountForms": {
@@ -5274,7 +5294,11 @@
     "integracoes": {
       "salvo": "Guardado.",
       "desconhecida": "Conexión desconocida.",
-      "preencha": "Completa: {field}."
+      "preencha": "Completa: {field}.",
+      "testado": "Guardado. {name} respondió a la prueba y escribe los textos desde ahora.",
+      "chaveRecusada": "{name} rechazó esta clave. Cópiala de nuevo y revisa que no falte nada. No se guardó nada.",
+      "modeloDesconhecido": "{name} no encontró el modelo {model} para esta clave. No se guardó nada.",
+      "testeFalhou": "{name} no pasó la prueba ({detail}). Revisa el saldo y los límites de tu cuenta allí e inténtalo de nuevo. No se guardó nada."
     },
     "receipt": {
       "subject": "Recibo: {credits} créditos agregados",

@@ -19,7 +19,7 @@ flowchart LR
   google["Google OAuth, Business Profile, Search Console, PageSpeed"]
   stripe["Stripe, test or live mode"]
   mail["Resend or the outbox folder"]
-  ai[Anthropic]
+  ai["Anthropic, OpenAI or Gemini"]
   cron["Cron: docker agenda service or your crontab"]
 
   browser --> next
@@ -55,9 +55,9 @@ Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/
 
 Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When DataForSEO access is set (`DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`) and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
 
-Review reply drafts use the Anthropic key in `ANTHROPIC_API_KEY`, or an AI key the account saved (`AiKey`).
+AI texts (post drafts, review replies, descriptions, recommendations, keyword ideas and groups, review themes, AI prompts) go through `askAi` in `src/platform/ai/text.ts`, which speaks to Anthropic, OpenAI and Gemini. `textAi` in `src/platform/ai/saved.ts` picks the key: the one an admin saved in Settings, System connections, AI, or `ANTHROPIC_API_KEY` with `ANTHROPIC_MODEL` when none is saved. A key is tested with one short request before it is saved, and it is stored encrypted in the `Config` table under `integration.ai.<provider>`; `active.ai` names the provider in use. The keys belong to the whole install, not to one account.
 
-AI post images call Google's Gemini image model through `generateImage` in `src/platform/ai/image.ts` (`POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`, 4:3 frame, 60-second timeout) with `GEMINI_API_KEY` and `GEMINI_IMAGE_MODEL` (default `gemini-2.5-flash-image`). Without the key the action is hidden. `generatePostImage` in `src/features/posts/ai-image.ts` checks the prompt, charges `postImage`, stores the image like an uploaded post photo and refunds a blocked, failed or timed-out image.
+AI post images call Google's Gemini image model through `generateImage` in `src/platform/ai/image.ts` (`POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`, 4:3 frame, 60-second timeout) with the Gemini key saved in Settings, or `GEMINI_API_KEY`, and `GEMINI_IMAGE_MODEL` (default `gemini-2.5-flash-image`). Without a key the action is hidden. `generatePostImage` in `src/features/posts/ai-image.ts` checks the prompt, charges `postImage`, stores the image like an uploaded post photo and refunds a blocked, failed or timed-out image.
 
 ## Credits
 

@@ -4780,7 +4780,7 @@ Input:
 | `language` | en \| pt-BR \| es | no | Language the AI writes in. Default "en". |
 | `tone` | plain \| friendly \| professional | no | Tone of the text. Default "friendly". |
 | `day` | string | no | Calendar day for the draft, YYYY-MM-DD. Omit for tomorrow. |
-| `with_image` | boolean \| true \| false | no | true to also generate an AI image for the draft, in the draft's language. Needs GEMINI_API_KEY on the server. |
+| `with_image` | boolean \| true \| false | no | true to also generate an AI image for the draft, in the draft's language. Needs a Gemini key on the server. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -4839,7 +4839,7 @@ Input:
 | `language` | en \| pt-BR \| es | no | Language the AI writes in. Default "en". |
 | `tone` | plain \| friendly \| professional | no | Tone of the text. Default "friendly". |
 | `start_day` | string | no | First day that can get a draft, YYYY-MM-DD. Omit for tomorrow. |
-| `with_image` | boolean \| true \| false | no | true to also generate an AI image for each draft. Needs GEMINI_API_KEY on the server; the whole price of drafts and images must be in the balance. |
+| `with_image` | boolean \| true \| false | no | true to also generate an AI image for each draft. Needs a Gemini key on the server; the whole price of drafts and images must be in the balance. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -4882,7 +4882,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `generate_post_image`
 
-Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 11 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Needs GEMINI_API_KEY.
+Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 11 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Needs a Gemini key on the server.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/images`

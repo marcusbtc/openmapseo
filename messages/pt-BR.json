@@ -840,6 +840,26 @@
               "hint": "Domínio verificado no Resend. Para testar: <address>onboarding@resend.dev</address>"
             }
           }
+        },
+        "ai": {
+          "name": "IA",
+          "summary": "Escreve rascunhos de posts, respostas a avaliações, descrições e ideias com a sua própria chave.",
+          "hint": "Use a sua própria chave do Claude, da OpenAI ou do Gemini. O provedor cobra o uso direto de você. A chave fica criptografada neste servidor.",
+          "which": "Provedor de IA",
+          "inUse": "{name} escreve os textos agora.",
+          "inUseServer": "{name} escreve os textos agora, com a chave definida na instalação do servidor. Uma chave salva aqui entra no lugar dela.",
+          "kept": "A chave de {name} está salva, mas não está em uso. Clique em Salvar e testar para escrever com {name}.",
+          "images": "Uma chave do Gemini também gera as imagens dos posts, mesmo quando outra IA escreve os textos.",
+          "removeKey": "Remover a chave de {name}",
+          "fields": {
+            "apiKey": {
+              "label": "Chave de API"
+            },
+            "model": {
+              "label": "Modelo",
+              "hint": "Deixe vazio para usar o modelo que aparece no campo"
+            }
+          }
         }
       },
       "accountForms": {
@@ -5274,7 +5294,11 @@
     "integracoes": {
       "salvo": "Salvo.",
       "desconhecida": "Conexão desconhecida.",
-      "preencha": "Preencha: {field}."
+      "preencha": "Preencha: {field}.",
+      "testado": "Salvo. {name} respondeu ao teste e escreve os textos a partir de agora.",
+      "chaveRecusada": "{name} recusou esta chave. Copie de novo e confira se não falta nada. Nada foi salvo.",
+      "modeloDesconhecido": "{name} não encontrou o modelo {model} para esta chave. Nada foi salvo.",
+      "testeFalhou": "{name} não passou no teste ({detail}). Confira o saldo e os limites da sua conta lá e tente de novo. Nada foi salvo."
     },
     "receipt": {
       "subject": "Recibo: {credits} créditos adicionados",

@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, afterEach } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import type { AiAnswer, AiConfig } from "@/platform/ai/text";
 import type { LocationsGoogle } from "@/platform/google-business/replies";
 
 import type { ReviewInput } from "./machine";
@@ -55,7 +55,7 @@ export function world(hooks: Hooks = {}) {
   const sent: Array<{ name: string; text: string }> = [];
   const asked: string[] = [];
   let reads = 0;
-  let answer = (): AnthropicAnswer => ({ ok: true, text: "Thank you for the visit, we hope to see you again soon.", inputTokens: 1, outputTokens: 1 });
+  let answer = (): AiAnswer => ({ ok: true, text: "Thank you for the visit, we hope to see you again soon.", inputTokens: 1, outputTokens: 1 });
   const google: LocationsGoogle = {
     list: async () => [...reviews.values()],
     read: async (_location, name) => {
@@ -75,7 +75,7 @@ export function world(hooks: Hooks = {}) {
   const clockPace = pacer({ now: () => 0, sleep: async () => undefined }, 0, 0);
   const deps = {
     draft: {
-      config: { apiKey: "test-key", model: "test" } as { apiKey: string; model: string } | null,
+      config: { provider: "anthropic", apiKey: "test-key", model: "test" } as AiConfig | null,
       ask: async (_config: unknown, request: { user: string }) => {
         asked.push(request.user);
         await hooks.ask?.(asked.length);
@@ -85,7 +85,7 @@ export function world(hooks: Hooks = {}) {
     },
     publish: { open: async <T,>(_accountId: string, run: (g: LocationsGoogle) => Promise<T>) => run(google), pace: clockPace, now },
   };
-  return { reviews, sent, asked, deps, hooks, answerWith: (next: () => AnthropicAnswer) => (answer = next) };
+  return { reviews, sent, asked, deps, hooks, answerWith: (next: () => AiAnswer) => (answer = next) };
 }
 
 type World = ReturnType<typeof world>;

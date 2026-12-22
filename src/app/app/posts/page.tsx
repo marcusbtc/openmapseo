@@ -62,7 +62,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const id = typeof sp.id === "string" && sp.id ? sp.id : null;
   const business = c.businessName || t("yourBusiness");
   const defaultLanguage = businessLanguage(place, locale);
-  const imageAi = accountId && aiImagesOn() ? { price: quote(POST_IMAGE_ITEM), parts: promptPartsFor(defaultLanguage, await imageFacts(accountId)) } : null;
+  const imageAi = accountId && (await aiImagesOn()) ? { price: quote(POST_IMAGE_ITEM), parts: promptPartsFor(defaultLanguage, await imageFacts(accountId)) } : null;
 
   return (
     <div className="oml-page ap">
@@ -79,7 +79,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
         publications={publications}
         connected={connected}
         canSchedule={!("erro" in owner)}
-        aiOn={aiWritingOn()}
+        aiOn={await aiWritingOn()}
         aiPrice={quote(AI_DRAFT_ITEM)}
         imageAi={imageAi}
         defaultLanguage={defaultLanguage}

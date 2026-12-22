@@ -6,7 +6,7 @@ import path from "node:path";
 import type { CallFn } from "@/features/engines/flow";
 import { quote, type PriceItem } from "@/features/gbp/prices";
 import { refundCharge, spendCredits } from "@/features/gbp/record";
-import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import type { AiAnswer, AiRequest } from "@/platform/ai/text";
 import { db } from "@/platform/db/db";
 
 import {
@@ -28,7 +28,7 @@ import {
 
 export type SentimentDeps = {
   now: () => Date;
-  ask: (request: { system: string; user: string; maxTokens: number }) => Promise<AnthropicAnswer>;
+  ask: (request: AiRequest) => Promise<AiAnswer>;
   call: CallFn;
   aiOn: boolean;
   readerOn: boolean;

@@ -34,7 +34,7 @@ const writePostDraftAction = defineAction({
     language: writingLanguage,
     tone,
     day: day.optional().describe("Calendar day for the draft, YYYY-MM-DD. Omit for tomorrow."),
-    with_image: flag.describe("true to also generate an AI image for the draft, in the draft's language. Needs GEMINI_API_KEY on the server."),
+    with_image: flag.describe("true to also generate an AI image for the draft, in the draft's language. Needs a Gemini key on the server."),
     idempotency_key: idempotencyKey,
   }),
   output: z.object({
@@ -45,7 +45,7 @@ const writePostDraftAction = defineAction({
   async run({ accountId }, args) {
     const kind = KINDS[args.kind as KindName];
     const withImage = args.with_image === true || args.with_image === "true";
-    if (withImage && !aiImagesOn()) return fail("image_off");
+    if (withImage && !(await aiImagesOn())) return fail("image_off");
     const agenda = agendaOf(await readAccountSchedule(accountId));
     const target = typeof args.day === "string" ? args.day : addDays(todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE), 1);
     const key = keyOf(args);
@@ -77,7 +77,7 @@ const fillPostMonth = defineAction({
     language: writingLanguage,
     tone,
     start_day: day.optional().describe("First day that can get a draft, YYYY-MM-DD. Omit for tomorrow."),
-    with_image: flag.describe("true to also generate an AI image for each draft. Needs GEMINI_API_KEY on the server; the whole price of drafts and images must be in the balance."),
+    with_image: flag.describe("true to also generate an AI image for each draft. Needs a Gemini key on the server; the whole price of drafts and images must be in the balance."),
     idempotency_key: idempotencyKey,
   }),
   output: z.object({
@@ -112,7 +112,7 @@ const fillPostMonth = defineAction({
 
 const generatePostImageTool = defineAction({
   name: "generate_post_image",
-  description: `Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs ${priceOf(POST_IMAGE_ITEM)} per image (postImage in get_credits); a blocked or failed image is not charged. ${PRICE_NOTE} Needs GEMINI_API_KEY.`,
+  description: `Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs ${priceOf(POST_IMAGE_ITEM)} per image (postImage in get_credits); a blocked or failed image is not charged. ${PRICE_NOTE} Needs a Gemini key on the server.`,
   scope: "run",
   method: "POST",
   path: "/posts/images",

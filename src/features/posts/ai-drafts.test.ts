@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import type { AiAnswer } from "@/platform/ai/text";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -27,9 +27,9 @@ const { fillMonth, writePostDraft } = await import("./ai-drafts");
 const { readAccountSchedule } = await import("./schedule");
 const { TEXT_LIMIT, TITLE_LIMIT } = await import("./model");
 
-type Ask = (request: { system: string; user: string; maxTokens: number }) => AnthropicAnswer;
+type Ask = (request: { system: string; user: string; maxTokens: number }) => AiAnswer;
 
-const text = (value: unknown): AnthropicAnswer => ({ ok: true, text: JSON.stringify(value), inputTokens: 10, outputTokens: 10 });
+const text = (value: unknown): AiAnswer => ({ ok: true, text: JSON.stringify(value), inputTokens: 10, outputTokens: 10 });
 const draftAnswer = (title: string) => text({ refused: false, title, text: `${title}. Our bakery bakes it fresh every morning in São Paulo, and the first batch is out at seven.`, button: "learn_more" });
 
 function deps(ask: Ask) {
@@ -37,7 +37,7 @@ function deps(ask: Ask) {
   return {
     calls,
     deps: {
-      config: { apiKey: "test", model: "test-model" },
+      config: { provider: "anthropic" as const, apiKey: "test", model: "test-model" },
       ask: async (_config: unknown, request: { system: string; user: string; maxTokens: number }) => {
         calls.push(request);
         return ask(request);

@@ -4,7 +4,8 @@ import { refundAiCredits } from "@/features/ai-overview/credit-store";
 import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { readOffers } from "@/features/offers/store";
-import { anthropicFromEnv, askAnthropic } from "@/platform/ai/anthropic";
+import { textAi } from "@/platform/ai/saved";
+import { askAi } from "@/platform/ai/text";
 import { db } from "@/platform/db/db";
 
 import { cleanPrompts, PROMPT_ITEM, type PromptLanguage } from "./model";
@@ -23,8 +24,8 @@ function strings(json: string): string[] {
   }
 }
 
-export function promptResearchOn(): boolean {
-  return anthropicFromEnv() !== null;
+export async function promptResearchOn(): Promise<boolean> {
+  return (await textAi()) !== null;
 }
 
 export async function readPromptSet(accountId: string, profileId: string): Promise<PromptSet> {
@@ -57,10 +58,10 @@ async function facts(accountId: string, profileId: string) {
   return { name: profile?.name ?? "", categories, services: [...new Set(services)].slice(0, 12), city: profile?.city ?? null, keywords };
 }
 
-function liveDeps(): ResearchDeps {
+async function liveDeps(): Promise<ResearchDeps> {
   return {
-    config: anthropicFromEnv(),
-    ask: (config, request) => askAnthropic(config, request),
+    config: await textAi(),
+    ask: (config, request) => askAi(config, request),
     facts,
     async charge(accountId, reference) {
       const spent = await spendCredits(accountId, PROMPT_ITEM, 1, reference, { source: "real" });
@@ -77,12 +78,12 @@ function liveDeps(): ResearchDeps {
 
 export type AccountResearchResult = ResearchResult | { ok: false; code: "no_profile" };
 
-export async function researchAccountPrompts(accountId: string, key: string, language: PromptLanguage, profileId?: string, deps: ResearchDeps = liveDeps()): Promise<AccountResearchResult> {
+export async function researchAccountPrompts(accountId: string, key: string, language: PromptLanguage, profileId?: string, deps?: ResearchDeps): Promise<AccountResearchResult> {
   const profile = await db.googleProfile.findFirst({
     where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
     orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
     select: { id: true },
   });
   if (!profile) return { ok: false, code: "no_profile" };
-  return researchPrompts(accountId, profile.id, key, language, deps);
+  return researchPrompts(accountId, profile.id, key, language, deps ?? (await liveDeps()));
 }

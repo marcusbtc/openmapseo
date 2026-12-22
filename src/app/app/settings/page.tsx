@@ -4,10 +4,12 @@ import type { Metadata } from "next";
 
 import { PageHeader } from "@/ui/app/page-header";
 import { Expandable, RemoveButton, SettingsField, SettingsForm } from "@/features/settings/settings-form";
+import { AiConnection } from "@/features/settings/ai-connection";
 import { IntegrationForm } from "@/features/settings/integration-form";
 import { Avatar } from "@/ui/app/account-menu";
 import { blockUnlessAdmin } from "@/features/admin/admin-access";
-import { group, type GroupId } from "@/features/settings/integration-catalog";
+import { group, provider } from "@/features/settings/integration-catalog";
+import { textAi } from "@/platform/ai/saved";
 import { generalConfig, publicUrl, integrationSummary } from "@/platform/config";
 import { db, isSqlite } from "@/platform/db/db";
 import { requireUser } from "@/platform/auth/session";
@@ -28,19 +30,22 @@ export const dynamic = "force-dynamic";
 export default async function Settings() {
   const me = await requireUser();
   await blockUnlessAdmin();
-  const [account, general, base, summary, people, photo] = await Promise.all([
+  const [account, general, base, summary, ai, people, photo] = await Promise.all([
     db.account.findUnique({ where: { id: me.accountId }, select: { name: true } }),
     generalConfig(),
     publicUrl(),
     integrationSummary(),
+    textAi(),
     db.user.findMany({ where: { accountId: me.accountId }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, profilePhoto: true } }),
     db.user.findUnique({ where: { id: me.id }, select: { profilePhoto: true } }),
   ]);
-  const groups: GroupId[] = ["email"];
   const t = await getTranslations("app.telas.settings");
   const ti = await getTranslations("app.telas.integrations");
   const ta = await getTranslations("app.telas.account");
   const address = general.appUrl || base + " (" + t("discovered") + ")";
+  const email = group("email").providers[0];
+  const emailOn = Boolean(summary.email?.active);
+  const aiName = ai ? (provider("ai", ai.provider)?.name ?? ai.provider) : "";
   const businessSummary = (account?.name ?? t("noName")) + " · " + address;
 
   return (
@@ -105,19 +110,12 @@ export default async function Settings() {
           <p className="oml-s">{t("systemHint")}</p>
         </div>
         <div>
-          {groups.map((g) => {
-            const def = group(g);
-            const p = def.providers[0];
-            const enabled = !!summary[g]?.active;
-            const groupName = ti(g + ".name");
-            const groupSummary = ti(g + ".summary");
-            const row = enabled ? t("on") + " · " + groupSummary : groupSummary;
-            return (
-              <Expandable key={g} title={groupName} summary={row} action={enabled ? t("edit") : t("connect")}>
-                <IntegrationForm group={g} provider={p} summary={summary[g]?.providers[p.id]} />
-              </Expandable>
-            );
-          })}
+          <Expandable title={ti("ai.name")} summary={ai ? `${t("on")} · ${aiName}` : ti("ai.summary")} action={ai ? t("edit") : t("connect")}>
+            <AiConnection providers={group("ai").providers} saved={summary.ai} inUse={ai?.provider ?? null} />
+          </Expandable>
+          <Expandable title={ti("email.name")} summary={emailOn ? `${t("on")} · ${ti("email.summary")}` : ti("email.summary")} action={emailOn ? t("edit") : t("connect")}>
+            <IntegrationForm group="email" provider={email} summary={summary.email?.providers[email.id]} />
+          </Expandable>
         </div>
       </section>
 

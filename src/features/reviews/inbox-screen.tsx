@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { randomUUID } from "node:crypto";
 
 import { PageHeader } from "@/ui/app/page-header";
-import { anthropicFromEnv } from "@/platform/ai/anthropic";
+import { textAi } from "@/platform/ai/saved";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import type { Translate } from "@/features/health/types";
 
@@ -190,7 +190,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
     readAutoReplies(access.accountId, profiles),
   ]);
   const price = bulkDraftPrice();
-  const aiOn = anthropicFromEnv() !== null;
+  const aiOn = (await textAi()) !== null;
   const goodBatch = Math.min(goodCount, BULK_DRAFT_MAX);
   const pages = Math.max(1, Math.ceil(inbox.total / INBOX_PAGE));
   const back = inboxHref(sp, {});
