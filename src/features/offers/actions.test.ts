@@ -10,7 +10,10 @@ const { connectProfile } = await import("@/features/gbp/record");
 const { setPrimary } = await import("@/platform/google-business/locations-store");
 const { db } = await import("@/platform/db/db");
 const { removeOffer, saveOffer } = await import("./actions");
-const { readOffers } = await import("./store");
+const { giveAccountList, keepOffers, readOffers } = await import("./store");
+const { PrismaBetterSqlite3 } = await import("@prisma/adapter-better-sqlite3");
+const { PrismaClient } = await import("@/generated/prisma/client");
+const { databaseUrl } = await import("@/platform/db/database-url.mjs");
 
 const bread = { name: "Bread", description: "Baked at seven", price: "3" };
 const old = { id: "old", name: "Old cake", description: "", price: "", photos: 0, onGoogle: false };
@@ -88,5 +91,36 @@ describe("the list the account kept before", () => {
     assert.deepEqual(await saveOffer(second, "products", null, bread), { ok: true });
     assert.deepEqual(await names(accountId, main), ["Old cake"]);
     assert.deepEqual(await names(accountId, second), ["Bread"]);
+  });
+
+  it("is kept when another request hands it over while a product is being saved", async () => {
+    const { accountId, main } = await twoBusinesses();
+    await db.offerList.create({ data: { accountId, products: [old], services: [] } });
+    const count = db.businessOffers.count;
+    const handedOverFirst = async (query: Parameters<typeof count>[0]) => {
+      Object.assign(db.businessOffers, { count });
+      await keepOffers(db, accountId, main, { products: [old], services: [] });
+      return count(query);
+    };
+    Object.assign(db.businessOffers, { count: handedOverFirst });
+    assert.deepEqual(await saveOffer(main, "products", null, bread), { ok: true });
+    assert.deepEqual(await names(accountId, main), ["Old cake", "Bread"]);
+  });
+
+  it("is handed over and copied in one statement each, so two requests cannot collide", async () => {
+    const { accountId, main, second } = await twoBusinesses();
+    await db.offerList.create({ data: { accountId, products: [old], services: [] } });
+    const sql: string[] = [];
+    const watched = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: databaseUrl() }), log: [{ emit: "event", level: "query" }] });
+    watched.$on("query", (event) => sql.push(event.query));
+    const afterReading = () => sql.slice(sql.findLastIndex((text) => text.startsWith("SELECT") && text.includes("listas_ofertas")) + 1).filter((text) => text.includes("ofertas_da_empresa"));
+    await giveAccountList(watched, accountId, async () => main);
+    assert.equal(afterReading().length, 1);
+    assert.match(afterReading()[0] ?? "", /^INSERT .* ON CONFLICT /s);
+    sql.length = 0;
+    await keepOffers(watched, accountId, second, { products: [old], services: [] });
+    assert.equal(sql.length, 1);
+    assert.match(sql[0] ?? "", /^INSERT .* ON CONFLICT /s);
+    await watched.$disconnect();
   });
 });

@@ -13,30 +13,34 @@ async function savedOffers(accountId: string, profileId: string) {
   return prisma.businessOffers.findFirst({ where: { profileId, accountId }, select: { products: true, services: true } });
 }
 
-export async function giveAccountList(tx: Tx, accountId: string, owner: () => Promise<string | null>): Promise<boolean> {
-  if (await tx.businessOffers.count({ where: { accountId } })) return false;
-  const list = await tx.offerList.findUnique({ where: { accountId }, select: { products: true, services: true } });
-  const profileId = list ? await owner() : null;
-  if (!list || !profileId) return false;
-  const { products, services } = JSON.parse(JSON.stringify(list));
-  await tx.businessOffers.upsert({ where: { profileId }, create: { accountId, profileId, products, services }, update: {} });
-  return true;
+export async function keepOffers(tx: Tx, accountId: string, profileId: string, lists: { products: unknown; services: unknown }): Promise<void> {
+  const { products, services } = JSON.parse(JSON.stringify(lists));
+  await tx.businessOffers.upsert({ where: { profileId }, create: { accountId, profileId, products, services }, update: { accountId } });
 }
 
-export async function giveAccountListToMain(accountId: string): Promise<boolean> {
-  return giveAccountList(prisma, accountId, () => mainBusinessId(accountId));
+export async function giveAccountList(tx: Tx, accountId: string, owner: () => Promise<string | null>): Promise<void> {
+  if (await tx.businessOffers.count({ where: { accountId } })) return;
+  const list = await tx.offerList.findUnique({ where: { accountId }, select: { products: true, services: true } });
+  const profileId = list ? await owner() : null;
+  if (list && profileId) await keepOffers(tx, accountId, profileId, list);
+}
+
+export async function giveAccountListToMain(accountId: string): Promise<void> {
+  await giveAccountList(prisma, accountId, () => mainBusinessId(accountId));
 }
 
 export async function copyOffers(accountId: string, from: string, to: string): Promise<void> {
   const reading = await readOffers(accountId, from);
   if (!reading.ok || !reading.existe) return;
-  const { products, services } = JSON.parse(JSON.stringify(reading.offers));
-  await prisma.businessOffers.upsert({ where: { profileId: to }, create: { accountId, profileId: to, products, services }, update: {} });
+  await keepOffers(prisma, accountId, to, reading.offers);
 }
 
 export async function readOffers(accountId: string, profileId: string | null): Promise<OffersReading> {
   let row = profileId ? await savedOffers(accountId, profileId) : null;
-  if (!row && profileId && (await giveAccountListToMain(accountId))) row = await savedOffers(accountId, profileId);
+  if (!row && profileId) {
+    await giveAccountListToMain(accountId);
+    row = await savedOffers(accountId, profileId);
+  }
   if (!row) return { ok: true, offers: { products: [], services: [] }, existe: false };
   const offers = offersOf({ products: row.products, services: row.services });
   return offers ? { ok: true, offers, existe: true } : { ok: false, erro: "ilegivel" };
