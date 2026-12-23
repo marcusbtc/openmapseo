@@ -1640,6 +1640,7 @@
         "compareLimit": "Aqui dá para escolher só as últimas {n} leituras.",
         "option": "{date}, nota {score}",
         "pastNotice": "Esta é a leitura de {date}. Ela não é a mais recente.",
+        "latestNotice": "Esta é a leitura de {date}, a mais recente.",
         "openLatest": "Abrir a leitura mais recente",
         "olderShape": "Esta leitura foi guardada em um formato antigo. Estes itens não foram guardados: {checks}.",
         "unreadable": "Não foi possível ler os detalhes desta leitura. Só a nota aparece.",

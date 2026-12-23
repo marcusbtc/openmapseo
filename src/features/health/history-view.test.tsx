@@ -122,6 +122,15 @@ describe("a past reading and a comparison", () => {
     assert.doesNotMatch(html, /Services<\/span>/);
   });
 
+  it("says an older reading is the latest when it is the newest one, without a link to itself", () => {
+    const { services: _services, ...older } = rawSampleProfile;
+    const html = renderToStaticMarkup(<OlderReading reading={row("o", 1, older, 61)} t={t} ts={ts} locale="en" latestHref={null} />);
+    assert.match(html, /This is the reading of Dec 1, 12:30 PM, the latest one\./);
+    assert.doesNotMatch(html, /It is not the latest/);
+    assert.doesNotMatch(html, /Open the latest reading/);
+    assert.match(html, /These checks were not saved: Services\./);
+  });
+
   it("shows the score, points gained and lost, and each check that changed", () => {
     const before = row("a", 1, { ...rawSampleProfile, phone: null });
     const after = row("b", 9, { ...rawSampleProfile, services: ["Bath", "Grooming", "Hotel"] });

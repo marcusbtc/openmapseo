@@ -7,6 +7,8 @@ import { CHART_LIMIT, COMPARE_LIMIT, HISTORY_PAGE_SIZE, compareReadings, history
 export { HISTORY_PAGE_SIZE };
 
 const ROW = { id: true, readAt: true, score: true, profileJson: true } as const;
+const NEWEST_FIRST = [{ readAt: "desc" as const }, { id: "desc" as const }];
+const SCAN = 50;
 
 export async function readingHistory(accountId: string, profileId: string, requestedPage: number): Promise<HistoryPage> {
   const where = { accountId, profileId };
@@ -25,6 +27,14 @@ export async function readingHistory(accountId: string, profileId: string, reque
 export async function storedReadingById(accountId: string, profileId: string, readingId: string): Promise<StoredReading | null> {
   const row = await db.healthReading.findFirst({ where: { id: readingId, accountId, profileId }, select: ROW });
   return row ? storedReading(row) : null;
+}
+
+export async function shownReading(accountId: string, profileId: string): Promise<StoredReading | null> {
+  for (let skip = 0; ; skip += SCAN) {
+    const rows = await db.healthReading.findMany({ where: { accountId, profileId }, orderBy: NEWEST_FIRST, skip, take: SCAN, select: ROW });
+    const found = rows.map(storedReading).find((reading) => reading.profile !== null);
+    if (found || rows.length < SCAN) return found ?? null;
+  }
 }
 
 export async function chartReadings(accountId: string, profileId: string): Promise<ReadingPoint[]> {
@@ -48,13 +58,13 @@ async function comparison(accountId: string, profileId: string, from: string, to
   return { kind: "compare", comparison: a.readAt <= b.readAt ? compareReadings(a, b) : compareReadings(b, a) };
 }
 
-export async function openView(accountId: string, profileId: string, query: HealthQuery, latestId: string | null): Promise<OpenView> {
+export async function openView(accountId: string, profileId: string, query: HealthQuery, shownId: string | null): Promise<OpenView> {
   const reading = readingParam(query.reading);
   const from = readingParam(query.from);
   const to = readingParam(query.to);
   if (reading === null || from === null || to === null) return { kind: "refused" };
   if (from !== undefined || to !== undefined) return from && to ? comparison(accountId, profileId, from, to) : { kind: "refused" };
-  if (reading === undefined || reading === latestId) return { kind: "latest" };
+  if (reading === undefined || reading === shownId) return { kind: "latest" };
   const found = await storedReadingById(accountId, profileId, reading);
   return found ? { kind: "reading", reading: found } : { kind: "refused" };
 }

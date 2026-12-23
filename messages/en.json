@@ -1640,6 +1640,7 @@
         "compareLimit": "Only the last {n} readings can be picked here.",
         "option": "{date}, score {score}",
         "pastNotice": "This is the reading of {date}. It is not the latest.",
+        "latestNotice": "This is the reading of {date}, the latest one.",
         "openLatest": "Open the latest reading",
         "olderShape": "This reading was saved in an older format. These checks were not saved: {checks}.",
         "unreadable": "The details of this reading could not be read. Only the score is shown.",

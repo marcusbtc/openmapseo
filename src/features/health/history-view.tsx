@@ -23,11 +23,12 @@ export function CheckWord({ state, ts }: { state: CheckState; ts: Translate }) {
   );
 }
 
-export function PastReadingNotice({ readAt, latestHref, locale, t }: { readAt: Date; latestHref: string; locale: string; t: Translate }) {
+export function PastReadingNotice({ readAt, latestHref, locale, t }: { readAt: Date; latestHref: string | null; locale: string; t: Translate }) {
+  const date = dateTime(readAt, locale);
   return (
     <p className="oml-notice health-past" data-health="past-reading" role="status">
-      <span>{t("history.pastNotice", { date: dateTime(readAt, locale) })}</span>
-      <Link href={latestHref}>{t("history.openLatest")}</Link>
+      <span>{latestHref === null ? t("history.latestNotice", { date }) : t("history.pastNotice", { date })}</span>
+      {latestHref === null ? null : <Link href={latestHref}>{t("history.openLatest")}</Link>}
     </p>
   );
 }
@@ -42,7 +43,7 @@ export function StoredShapeNotice({ reading, t }: { reading: StoredReading; t: T
   );
 }
 
-export function OlderReading({ reading, t, ts, locale, latestHref }: { reading: StoredReading; t: Translate; ts: Translate; locale: string; latestHref: string }) {
+export function OlderReading({ reading, t, ts, locale, latestHref }: { reading: StoredReading; t: Translate; ts: Translate; locale: string; latestHref: string | null }) {
   const known = (Object.keys(reading.checks) as IdItem[]).filter((id) => reading.checks[id] !== undefined);
   return (
     <div className="health" data-health="older-reading">
@@ -139,6 +140,7 @@ export function ReadingHistory({
   address,
   openId,
   latestId,
+  shownId = latestId,
   compare,
   t,
   locale,
@@ -148,12 +150,13 @@ export function ReadingHistory({
   address: Address;
   openId: string | null;
   latestId: string;
+  shownId?: string | null;
   compare?: { from?: string; to?: string };
   t: Translate;
   locale: string;
 }) {
-  const here: HealthAddress = { ...address, reading: openId && openId !== latestId ? openId : undefined, from: compare?.from, to: compare?.to };
-  const rowHref = (id: string) => healthHref({ ...address, reading: id === latestId ? undefined : id, page: history.page });
+  const here: HealthAddress = { ...address, reading: openId && openId !== shownId ? openId : undefined, from: compare?.from, to: compare?.to };
+  const rowHref = (id: string) => healthHref({ ...address, reading: id === shownId ? undefined : id, page: history.page });
   return (
     <section className="oml-card health-history" aria-labelledby="saude-historico-titulo" data-health="past-readings">
       <div className="oml-sp health-head">

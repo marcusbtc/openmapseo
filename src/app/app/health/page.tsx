@@ -7,12 +7,12 @@ import { HealthTracking } from "@/features/tracking/blocks";
 import { PrimaryPicker } from "@/features/businesses/main-business";
 import { businessForPage } from "@/features/businesses/scoped-business";
 import { ReadNow } from "@/features/health/read-now";
-import { NoReading, NoProfile, HealthScreenContent, readingDay } from "@/features/health/screen";
+import { NoReading, NoProfile, HealthScreenContent } from "@/features/health/screen";
 import { readTexts } from "@/features/health/read-copy";
 import type { Translate } from "@/features/health/types";
 import { screenTitle } from "@/demo/health";
 import { readHealthState } from "@/features/health/store";
-import { auditProfile, dailyProgress, buildScreen } from "@/features/health/health";
+import { buildScreen } from "@/features/health/health";
 import { pastReadings } from "@/features/health/history-section";
 import { OlderReading, PastReadingNotice, RefusedNotice } from "@/features/health/history-view";
 import { ComparisonCard } from "@/features/health/history-compare";
@@ -93,10 +93,9 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   const selector = (
     <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={profile.id} swap={setPrimaryAction} podeEditar={role === "CLIENT_ADMIN" || role === "SUPER_ADMIN"} comGoogle={comGoogle > 0} />
   );
-  const readItems = state.readings.flatMap((l) => (l.profile ? [{ ...l, perfil: l.profile, em: readingDay(l.readAt), nota: auditProfile(l.profile).nota }] : []));
-  const latest = readItems[readItems.length - 1] ?? null;
-  const reading = <ReadNow t={readTexts(t, balance, latest !== null)} destaque />;
   const past = await pastReadings({ accountId, profileId: profile.id, address: query.business === undefined ? {} : { business: profile.id }, query, t, locale });
+  const latest = past.shown?.profile ? { profile: past.shown.profile, readAt: past.shown.readAt, id: past.shown.id } : null;
+  const reading = <ReadNow t={readTexts(t, balance, latest !== null)} destaque />;
 
   const automatic = <HealthTracking accountId={accountId} perfilId={profile.id} />;
   const nextSteps = <RecommendationsPanel accountId={accountId} profileId={profile.id} canRun={scope ? can(scope.papel, "escrever") : false} />;
@@ -127,7 +126,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
             historico={past.history}
           />
         ) : null}
-        {view.kind === "reading" && !view.reading.profile ? <OlderReading reading={view.reading} t={t} ts={ts} locale={locale} latestHref={past.latestHref} /> : null}
+        {view.kind === "reading" && !view.reading.profile ? <OlderReading reading={view.reading} t={t} ts={ts} locale={locale} latestHref={view.reading.id === past.latestId ? null : past.latestHref} /> : null}
         {view.kind === "reading" && view.reading.profile ? null : past.history}
       </div>
     );
@@ -147,13 +146,14 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const screenData = buildScreen(latest.perfil, dailyProgress(readItems), "leitura");
+  const screenData = buildScreen(latest.profile, [], "leitura");
+  const notLatest = latest.id === past.latestId ? undefined : <PastReadingNotice readAt={latest.readAt} latestHref={past.latestHref} locale={locale} t={t} />;
   return (
     <div className="oml-page">
       <Header titulo={t("title")} lede={t("ledeReal", { name: screenData.nome })}>
         {selector}
       </Header>
-      <HealthScreenContent tela={screenData} t={t} ts={ts} locale={locale} lidaEm={latest.readAt} leitura={reading} storage={storage} pontos={past.points} historico={past.history} rodape={
+      <HealthScreenContent tela={screenData} t={t} ts={ts} locale={locale} lidaEm={latest.readAt} leitura={reading} storage={storage} pontos={past.points} aviso={notLatest} historico={past.history} rodape={
           <>
             {nextSteps}
             {automatic}
