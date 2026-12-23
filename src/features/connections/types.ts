@@ -14,12 +14,18 @@ export type ConnectionFailure =
 export class ConnectionError extends TranslatableError {
   readonly network: ConnectableNetwork;
   readonly failure: ConnectionFailure;
+  status: number | null = null;
   constructor(network: ConnectableNetwork, failure: ConnectionFailure, messageKey: string, values: Values = {}) {
     super("servidor.redes", messageKey, values, `${NETWORK_LABELS[network]}: `);
     this.name = "ConnectionError";
     this.network = network;
     this.failure = failure;
   }
+}
+
+export function withStatus(error: ConnectionError, status: number): ConnectionError {
+  error.status = status;
+  return error;
 }
 
 export function isTokenFailure(error: unknown): boolean {
@@ -33,7 +39,7 @@ type ExternalAccount = {
 };
 
 export type ConnectionCheck =
-  | { ok: true; account: ExternalAccount; reason: null; businesses?: BusinessList }
+  | { ok: true; account: ExternalAccount; reason: null; businesses?: BusinessList; email?: string | null }
   | { ok: false; account: null; reason: string };
 
 export type Connection = {

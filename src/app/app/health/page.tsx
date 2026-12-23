@@ -68,11 +68,11 @@ export default async function HealthPage() {
   const [session, comGoogle, scope] = await Promise.all([auth(), prisma.connectedAccount.count({ where: { accountId: c.accountId!, network: "GOOGLE_BUSINESS" } }), currentScope()]);
   const role = session?.user?.role;
   const selector = (
-    <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={profile.id} swap={setPrimaryAction} podeEditar={role === "CLIENT_ADMIN" || role === "SUPER_ADMIN"} comGoogle={comGoogle > 0} />
+    <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={profile.id} swap={setPrimaryAction} podeEditar={(role === "CLIENT_ADMIN" || role === "SUPER_ADMIN") && !!scope && can(scope.papel, "escrever")} comGoogle={comGoogle > 0} />
   );
   const readItems = state.readings.flatMap((l) => (l.profile ? [{ ...l, perfil: l.profile, em: readingDay(l.readAt), nota: auditProfile(l.profile).nota }] : []));
   const latest = readItems[readItems.length - 1] ?? null;
-  const reading = <ReadNow t={readTexts(t, balance, latest !== null)} destaque />;
+  const reading = <ReadNow profileId={profile.id} t={readTexts(t, balance, latest !== null)} destaque />;
 
   const automatic = <HealthTracking accountId={c.accountId!} perfilId={profile.id} />;
   const nextSteps = <RecommendationsPanel accountId={c.accountId!} profileId={profile.id} canRun={scope ? can(scope.papel, "escrever") : false} />;

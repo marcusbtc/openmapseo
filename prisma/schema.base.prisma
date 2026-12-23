@@ -25,6 +25,8 @@ model Account {
   apiIdempotencies   ApiIdempotency[]
   googleProfiles     GoogleProfile[]
   googleLocations    GoogleLocation[]
+  googleBusinessAccounts GoogleBusinessAccount[]
+  googleInvitations  GoogleInvitation[]
   healthReadings     HealthReading[]
   citationChecks     CitationCheck[]
   domainAnalyses     DomainAnalysis[]
@@ -367,6 +369,10 @@ model ConnectedAccount {
   expiresAt             DateTime?     @map("expira_em")
   validatedAt           DateTime?     @map("valida_em")
   locationsListedAt     DateTime?     @map("locais_listados_em")
+  googleEmail           String?       @map("google_email")
+  listTriedAt           DateTime?     @map("list_tried_at")
+  listErrorCode         String?       @map("list_error_code")
+  listErrorStatus       Int?          @map("list_error_status")
   createdAt             DateTime      @default(now()) @map("criado_em")
 
   @@unique([accountId, network])
@@ -518,6 +524,40 @@ model GoogleLocation {
   @@unique([accountId, googleAccount, location])
   @@index([accountId, selected])
   @@map("locais_google")
+}
+
+model GoogleBusinessAccount {
+  id            String    @id @default(cuid())
+  accountId     String    @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  googleAccount String    @map("google_account")
+  name          String
+  type          String
+  businessCount Int       @default(0) @map("business_count")
+  sharedCount   Int       @default(0) @map("shared_count")
+  readAt        DateTime? @map("read_at")
+  errorCode     String?   @map("error_code")
+  errorStatus   Int?      @map("error_status")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, googleAccount])
+  @@map("google_business_accounts")
+}
+
+model GoogleInvitation {
+  id            String   @id @default(cuid())
+  accountId     String   @map("account_id")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name          String
+  googleAccount String   @map("google_account")
+  targetType    String   @map("target_type")
+  targetName    String   @map("target_name")
+  address       String?
+  role          String?
+  readAt        DateTime @map("read_at")
+
+  @@unique([accountId, name])
+  @@map("google_invitations")
 }
 
 model ProfileReview {
@@ -1272,6 +1312,7 @@ model ScheduledPost {
   accountId     String    @map("account_id")
   account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
   postId        String    @map("post_id")
+  profileId     String?   @map("profile_id")
   publishAt     DateTime  @map("publish_at")
   localDay      String    @map("local_day")
   localTime     String    @map("local_time")

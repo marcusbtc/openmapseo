@@ -76,6 +76,7 @@ export const WIDGETS: readonly Widget[] = [
       "status.scheduled": "app.calendario.status.scheduled",
       "status.published": "app.calendario.status.published",
       "status.failed": "app.calendario.status.failed",
+      "status.paused": "app.calendario.status.paused",
     },
   },
 ];

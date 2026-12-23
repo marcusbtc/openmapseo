@@ -72,12 +72,13 @@ export default async function IdentityPage() {
     latest && audit ? { perfil: latest.profile, states: Object.fromEntries(audit.items.map((i) => [i.id, i.estado])) } : null;
   const canEdit = role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
   const canWrite = canEdit && (scope ? can(scope.papel, "escrever") : false);
+  const canAdd = scope ? can(scope.papel, "gerirConta") : false;
   const selector = (
     <PrimaryPicker
       options={panel.perfis.filter((p) => sees(scope?.perfis ?? null, p.id)).map((p) => ({ id: p.id, nome: p.nome, cidade: p.cidade }))}
       atual={real?.id ?? ""}
       swap={setPrimaryAction}
-      podeEditar={canEdit}
+      podeEditar={canWrite}
       comGoogle={comGoogle > 0}
     />
   );
@@ -94,8 +95,8 @@ export default async function IdentityPage() {
         <PageHeader title={t("title")} lede={t("lede")}>
           {selector}
         </PageHeader>
-        <NoProfile t={t} manage={comGoogle > 0} />
-        <ProfileFormFields initialName={account?.name ?? ""} t={form} />
+        <NoProfile t={t} manage={comGoogle > 0 && canAdd} />
+        {canAdd ? <ProfileFormFields initialName={account?.name ?? ""} t={form} /> : null}
         {credits}
       </div>
     );
@@ -162,12 +163,14 @@ export default async function IdentityPage() {
 
       <div className="oml-col profile-folds">
         <ProfileEditHistory accountId={user.accountId} profileId={profile.id} />
-        <details className="profile-fold">
-          <summary>{form.titulo}</summary>
-          <div className="profile-fold-body">
-            <ProfileFormFields initialName={account?.name ?? ""} t={form} embedded />
-          </div>
-        </details>
+        {canAdd ? (
+          <details className="profile-fold">
+            <summary>{form.titulo}</summary>
+            <div className="profile-fold-body">
+              <ProfileFormFields initialName={account?.name ?? ""} t={form} embedded />
+            </div>
+          </details>
+        ) : null}
         {credits}
         <Identifiers cartao={card} t={t} locale={locale} />
       </div>

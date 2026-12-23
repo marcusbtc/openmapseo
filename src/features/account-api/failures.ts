@@ -188,6 +188,7 @@ const KNOWN: Record<string, Known> = {
   post_ocupado: { status: 409, code: "in_progress", message: "The post is being published right now. Read it again in a minute." },
   post_publicado: { status: 409, code: "wrong_phase", message: "The post is already on Google. Call reopen_post before scheduling it again." },
   post_sem_agendamento: { status: 409, code: "wrong_phase", message: "The post has no schedule to cancel." },
+  post_otherBusiness: { status: 409, code: "other_business", message: "The calendar post belongs to another business. Send its own profile_id, or leave profile_id out." },
   fase: WRONG_PHASE,
   fase_errada: WRONG_PHASE,
   confirmar: { status: 409, code: "confirmation_failed", message: "The request was not confirmed or its price changed. Read the action again and retry." },

@@ -333,7 +333,7 @@ describe("screen and links", () => {
 
   it("the server takes the site from the database, never from the browser request", () => {
     const action = read("src/features/organic-rank/actions.ts");
-    assert.match(action, /requirePermission\("escrever"\);\s*await requirePrimaryClient\(\);/);
+    assert.match(action, /businessForAction\(request\?\.perfilId\)/);
     assert.doesNotMatch(action, /request\??\.(site|dominio)/);
     const store = read("src/features/organic-rank/store.ts");
     assert.match(store, /spendCredits\(account, "posicaoOrganica", quantity, reference, \{ source: "real" \}\)/);

@@ -208,6 +208,6 @@ export async function discardDrafts(accountId: string, names: readonly string[],
   return done.count;
 }
 
-export async function queuedCount(accountId: string): Promise<number> {
-  return db.profileReview.count({ where: { accountId, state: { in: ["awaiting", "approved", "failed", "publishing"] } } });
+export async function queuedCount(accountId: string, locations: readonly string[] | null = null): Promise<number> {
+  return db.profileReview.count({ where: { accountId, state: { in: ["awaiting", "approved", "failed", "publishing"] }, ...(locations ? { location: { in: [...locations] } } : {}) } });
 }

@@ -94,6 +94,7 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
 
           {profile ? (
             <VerifyAi
+              profileId={profile.id}
               initialSearches={initialSearches}
               initialEngines={initialEngines}
               initialCountry={initialCountry}
@@ -107,6 +108,7 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
 
           {profile ? (
             <AiSchedulePanel
+              profileId={profile.id}
               schedule={schedule}
               initialSearches={initialSearches}
               initialEngines={initialEngines}
