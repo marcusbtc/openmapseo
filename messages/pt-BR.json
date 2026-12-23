@@ -639,6 +639,8 @@
       "earlier": "Grades anteriores",
       "earlierItem": "{keyword} · {n}×{n} · média perto {average}",
       "errBusy": "Esta grade já está rodando. Espere terminar.",
+      "errNoPermission": "Você não pode rodar uma grade para esta empresa. Fale com o dono da conta.",
+      "readOnly": "Seu papel pode ver as grades, mas não rodar.",
       "reading": "“{keyword}” numa grade {n}×{n}, buscada em {date}",
       "mapCredit": "Mapa ©",
       "bands": "Pontos por posição",

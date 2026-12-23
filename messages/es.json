@@ -639,6 +639,8 @@
       "earlier": "Cuadrículas anteriores",
       "earlierItem": "{keyword} · {n}×{n} · promedio cerca {average}",
       "errBusy": "Esta cuadrícula ya está corriendo. Espera a que termine.",
+      "errNoPermission": "No puedes correr una cuadrícula para esta empresa. Habla con el dueño de la cuenta.",
+      "readOnly": "Tu rol puede ver las cuadrículas, pero no correrlas.",
       "reading": "“{keyword}” en una cuadrícula {n}×{n}, buscada el {date}",
       "mapCredit": "Mapa ©",
       "bands": "Puntos por posición",

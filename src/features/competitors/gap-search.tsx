@@ -36,7 +36,7 @@ function newKey(): string {
   return `l${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-export function SearchGap({ t, options, initial, lowBalance = false }: { t: GapSearchTexts; options: GapOption[]; initial: string | null; lowBalance?: boolean }) {
+export function SearchGap({ profileId, t, options, initial, lowBalance = false }: { profileId: string; t: GapSearchTexts; options: GapOption[]; initial: string | null; lowBalance?: boolean }) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [preferred, setPreferred] = useState(initial);
@@ -52,7 +52,7 @@ export function SearchGap({ t, options, initial, lowBalance = false }: { t: GapS
     begin(async () => {
       let r: Awaited<ReturnType<typeof searchGapAction>>;
       try {
-        r = await searchGapAction(used.placeId, used.chave);
+        r = await searchGapAction(profileId, used.placeId, used.chave);
       } catch {
         setNotice({ tom: "erro", texto: t.connectionError });
         return;

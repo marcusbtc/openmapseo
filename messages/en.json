@@ -639,6 +639,8 @@
       "earlier": "Earlier grids",
       "earlierItem": "{keyword} · {n}×{n} · nearby average {average}",
       "errBusy": "This grid is already running. Wait for it to finish.",
+      "errNoPermission": "You can't run a grid for this business. Ask the account owner.",
+      "readOnly": "Your role can see grids but not run them.",
       "reading": "“{keyword}” on a {n}×{n} grid, searched {date}",
       "mapCredit": "Map ©",
       "bands": "Pins by rank",
