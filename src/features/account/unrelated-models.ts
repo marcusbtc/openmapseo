@@ -1,5 +1,6 @@
 export const MODELS_WITHOUT_RELATION = [
   "offerList",
+  "businessOffers",
   "siteAudit",
   "clientReport",
   "reportSchedule",

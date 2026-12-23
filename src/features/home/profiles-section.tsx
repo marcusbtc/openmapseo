@@ -1,9 +1,7 @@
-import Link from "next/link";
-
 import type { Translate } from "@/features/health/types";
 import type { HomeProfile, Order } from "@/features/home/model";
-import type { ProfileOpener } from "@/features/home/open-profile";
 import { ProfileCard } from "@/features/home/profile-card";
+import Link from "@/ui/app/link";
 
 export function ProfilesSection({
   t,
@@ -13,7 +11,6 @@ export function ProfilesSection({
   top3Label,
   num,
   howLongAgo,
-  opener,
 }: {
   t: Translate;
   profiles: HomeProfile[];
@@ -22,7 +19,6 @@ export function ProfilesSection({
   top3Label: string;
   num: Intl.NumberFormat;
   howLongAgo: (d: Date) => string;
-  opener: ProfileOpener;
 }) {
   const orderLink = (o: Order) => {
     const q = new URLSearchParams();
@@ -58,7 +54,7 @@ export function ProfilesSection({
       </div>
       <div className="in-cards">
         {profiles.map((p) => (
-          <ProfileCard key={p.id} p={p} t={t} top3Label={top3Label} num={num} howLongAgo={howLongAgo} atual={viewedId === p.id} opener={opener} />
+          <ProfileCard key={p.id} p={p} t={t} top3Label={top3Label} num={num} howLongAgo={howLongAgo} atual={viewedId === p.id} />
         ))}
       </div>
     </section>

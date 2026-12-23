@@ -13,14 +13,16 @@ export type Scope = {
   accountId: string;
   papel: TeamRole;
   perfis: string[] | null;
+  chosen: string | null;
 };
 
 export const currentScope = cache(async (): Promise<Scope | null> => {
   const u = await sessionUser();
   if (!u) return null;
-  const row = await db.user.findUnique({ where: { id: u.id }, select: { role: true } });
+  const row = await db.user.findUnique({ where: { id: u.id }, select: { role: true, chosenProfileId: true } });
   const role = readRole(row?.role);
-  if (!restricted(role)) return { userId: u.id, accountId: u.accountId, papel: role, perfis: null };
+  const chosen = row?.chosenProfileId ?? null;
+  if (!restricted(role)) return { userId: u.id, accountId: u.accountId, papel: role, perfis: null, chosen };
   const [released, activeItems] = await Promise.all([
     db.profileAccess.findMany({ where: { userId: u.id }, select: { profileId: true } }),
     db.googleProfile.findMany({ where: { accountId: u.accountId, active: true }, select: { id: true } }),
@@ -34,6 +36,7 @@ export const currentScope = cache(async (): Promise<Scope | null> => {
       released.map((l) => l.profileId),
       activeItems.map((a) => a.id),
     ),
+    chosen,
   };
 });
 

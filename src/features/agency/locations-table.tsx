@@ -1,10 +1,11 @@
 import { Star } from "lucide-react";
-import Link from "next/link";
 import type { getTranslations } from "next-intl/server";
 
 import type { LocationRow, LocationState } from "@/features/agency/locations";
-import { SwitchClient } from "@/features/team/switch-client";
+import { withBusiness } from "@/features/businesses/address";
+import { MakeMain } from "@/features/businesses/make-main";
 import { dateFormatter } from "@/platform/i18n/dates";
+import Link from "@/ui/app/link";
 
 type T = Awaited<ReturnType<typeof getTranslations<"app.locais">>>;
 
@@ -17,7 +18,8 @@ export function LocationsTable({
   items,
   showGroup,
   showTeam,
-  canSwitch,
+  mainLabel,
+  canMakeMain,
 }: {
   t: T;
   locale: string;
@@ -25,7 +27,8 @@ export function LocationsTable({
   items: LocationRow[];
   showGroup: boolean;
   showTeam: boolean;
-  canSwitch: boolean;
+  mainLabel: string;
+  canMakeMain: boolean;
 }) {
   const data = dateFormatter(locale, { day: "2-digit", month: "short" });
   return (
@@ -57,7 +60,7 @@ export function LocationsTable({
                 <span className="oml-col lc-local">
                   <span className="lc-strong">
                     {l.nome}
-                    {l.principal ? <span className="oml-tag lc-current">{t("current")}</span> : null}
+                    {l.principal ? <span className="oml-tag lc-current">{mainLabel}</span> : null}
                   </span>
                   {l.categoria ? <span className="oml-s">{l.categoria}</span> : null}
                 </span>
@@ -99,18 +102,13 @@ export function LocationsTable({
               {showTeam ? <td data-label={t("colTeam")} className="oml-s">{l.owners.length ? l.owners.join(", ") : "—"}</td> : null}
               <td data-label={t("colActions")}>
                 <span className="oml-row lc-actions">
-                  {l.principal ? (
-                    <Link className="oml-btn2 oml-sm" href="/app/profile">
-                      {t("open")}
-                    </Link>
-                  ) : canSwitch ? (
-                    <SwitchClient perfilId={l.id} destination="/app/profile">
-                      {t("open")}
-                    </SwitchClient>
-                  ) : null}
+                  <Link className="oml-btn2 oml-sm" href={withBusiness("/app/profile", l.id)}>
+                    {t("open")}
+                  </Link>
                   <Link className="oml-btn3 oml-sm" href={`/app?perfil=${encodeURIComponent(l.id)}`}>
                     {t("overview")}
                   </Link>
+                  {canMakeMain && !l.principal ? <MakeMain businessId={l.id} name={l.nome} /> : null}
                 </span>
               </td>
             </tr>

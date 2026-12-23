@@ -103,8 +103,9 @@ describe("team guards on the pages", () => {
     assert.equal(read("src/features/alerts/actions.ts").match(/await requirePermission\("gerirConta"\);\s*const \{ accountId \} = await writerAccount\(\);/g)?.length, 4);
     assert.match(read("src/platform/auth/app-session.ts"), /requirePermission\("escrever"\);\s*await requirePrimaryClient\(\);/);
     assert.match(read("src/features/connections/connect-route.ts"), /hasPermission\("gerirConta"\)/);
-    assert.match(read("src/features/businesses/actions.ts"), /hasPermission\("escrever"\)\) \|\| !\(await canViewProfile/);
+    assert.match(read("src/features/businesses/actions.ts"), /hasPermission\("gerirConta"\)\) \|\| !\(await canViewProfile/);
     assert.match(read("src/features/businesses/actions.ts"), /canViewProfile\(profileId\)/);
+    assert.match(read("src/features/businesses/actions.ts"), /scopedBusiness\(scope, profileId\)/);
     for (const f of ["src/features/connections/owner-guard.ts", "src/features/account-api/actions.ts"]) assert.match(read(f), /hasPermission\("gerirConta"\)/, f);
     assert.match(read("src/features/billing/pricing-actions.ts"), /userHasPermission\(user\.id, "gerirConta"\)/);
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);

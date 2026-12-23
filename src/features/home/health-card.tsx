@@ -3,17 +3,16 @@ import { ShieldCheck } from "lucide-react";
 import type { Translate } from "@/features/health/types";
 import { Ring } from "@/features/home/charts";
 import type { AggregatedHealth } from "@/features/home/model";
-import { OpenProfile, type ProfileOpener } from "@/features/home/open-profile";
+import { OpenProfile } from "@/features/home/open-profile";
 
 type HealthCardProps = {
   t: Translate;
   health: AggregatedHealth | null;
   viewedId: string | null;
-  opener: ProfileOpener;
   itemName: (id: string) => string;
 };
 
-export function HealthCard({ t, health, viewedId, opener, itemName }: HealthCardProps) {
+export function HealthCard({ t, health, viewedId, itemName }: HealthCardProps) {
   return (
     <section className="oml-card in-health" aria-labelledby="in-saude-h">
       <div className="oml-row oml-sp">
@@ -58,7 +57,7 @@ export function HealthCard({ t, health, viewedId, opener, itemName }: HealthCard
           ))}
         </div>
       ) : (
-        <OpenProfile opener={opener} profileId={viewedId} className="oml-btn2 oml-sm in-health-action" href="/app/health">
+        <OpenProfile profileId={viewedId} className="oml-btn2 oml-sm in-health-action" href="/app/health">
           {t("actRead")}
         </OpenProfile>
       )}

@@ -3103,7 +3103,6 @@
       "csvRead": "Última leitura (ISO 8601, horário de {zone})",
       "colTeam": "Equipe",
       "colActions": "Ações",
-      "current": "aberto",
       "reviews": "{n} avaliações",
       "never": "Nunca",
       "open": "Abrir",
@@ -3112,7 +3111,7 @@
       "prev": "Anterior",
       "next": "Próxima",
       "pageOf": "Página {n} de {total}",
-      "openNote": "Abrir troca o cliente em que o app trabalha (Perfil, Avaliações, Posts) para toda a equipe"
+      "openNote": "Abrir mostra a empresa só para você. A principal é a que as tarefas automáticas e a API usam quando ninguém informa outra."
     },
     "calendario": {
       "title": "Posts",
@@ -5014,6 +5013,19 @@
     },
     "offers": {
       "pricePlaceholder": "0,00"
+    },
+    "business": {
+      "picker": "Empresa desta tela",
+      "pick": "Escolha uma empresa",
+      "pickFailed": "Não deu para trocar. Tente de novo.",
+      "main": "Principal",
+      "refusedTitle": "Você não tem acesso a esta empresa",
+      "refusedText": "Este link abre uma empresa que você não pode ver nesta conta. Peça acesso ao dono da conta ou continue com uma das suas.",
+      "openMine": "Continuar com a minha empresa",
+      "noneTitle": "Nenhuma empresa liberada para você ainda",
+      "makeMain": "Tornar principal",
+      "makeMainOf": "Tornar {name} a empresa principal",
+      "makeMainFailed": "Não deu para mudar a empresa principal. Tente de novo."
     }
   },
   "acesso": {

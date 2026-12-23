@@ -3103,7 +3103,6 @@
       "csvRead": "Last reading (ISO 8601, {zone} time)",
       "colTeam": "Team",
       "colActions": "Actions",
-      "current": "open",
       "reviews": "{n} reviews",
       "never": "Never",
       "open": "Open",
@@ -3112,7 +3111,7 @@
       "prev": "Previous",
       "next": "Next",
       "pageOf": "Page {n} of {total}",
-      "openNote": "Open switches the client the app works on (Profile, Reviews, Posts) for the whole team"
+      "openNote": "Open shows that business only to you. The main business is the one automatic tasks and the API use when no other is named."
     },
     "calendario": {
       "title": "Posts",
@@ -5014,6 +5013,19 @@
     },
     "offers": {
       "pricePlaceholder": "0.00"
+    },
+    "business": {
+      "picker": "Business on this screen",
+      "pick": "Pick a business",
+      "pickFailed": "Couldn't switch. Try again.",
+      "main": "Main",
+      "refusedTitle": "This business is not available to you",
+      "refusedText": "This link opens a business you can't see in this account. Ask the account owner for access, or continue with one of yours.",
+      "openMine": "Continue with my business",
+      "noneTitle": "No business is open to you yet",
+      "makeMain": "Make main",
+      "makeMainOf": "Make {name} the main business",
+      "makeMainFailed": "Couldn't change the main business. Try again."
     }
   },
   "acesso": {

@@ -1,16 +1,15 @@
 import { Activity, AlertCircle, ArrowRight, Bell, Coins, Crosshair, Grid3X3, MapPin } from "lucide-react";
-import Link from "next/link";
 
 import type { Translate } from "@/features/health/types";
 import { Icon } from "@/features/home/charts";
 import { PRIORITY_ATTR, type Wait } from "@/features/home/model";
-import { OpenProfile, type ProfileOpener } from "@/features/home/open-profile";
+import { OpenProfile } from "@/features/home/open-profile";
+import Link from "@/ui/app/link";
 
 export function Phone({
   t,
   itemName,
   waits,
-  opener,
   avgRank,
   num,
   prontos,
@@ -19,7 +18,6 @@ export function Phone({
   t: Translate;
   itemName: (id: string) => string;
   waits: Wait[];
-  opener: ProfileOpener;
   avgRank: number | null;
   num: Intl.NumberFormat;
   prontos: number | null;
@@ -53,7 +51,7 @@ export function Phone({
                   {x.titulo}
                   {x.perfil ? <span className="in-mob-profile">{x.perfil}</span> : null}
                 </span>
-                <OpenProfile opener={opener} profileId={waitProfile(e)} href={e.href} className="in-mob-action">
+                <OpenProfile profileId={waitProfile(e)} href={e.href} className="in-mob-action">
                   {x.acao}
                 </OpenProfile>
               </li>
@@ -69,7 +67,6 @@ export function Focus({
   t,
   espera,
   viewedId,
-  opener,
   itemName,
   telemetry,
   telemetryLabels,
@@ -78,7 +75,6 @@ export function Focus({
   t: Translate;
   espera: Wait | null;
   viewedId: string | null;
-  opener: ProfileOpener;
   itemName: (id: string) => string;
   telemetry: { profiles: number; read: number; grids: number; waiting: number; credits: number | null };
   telemetryLabels: { profiles: string; read: string; grids: string; waiting: string; credits: string };
@@ -130,11 +126,11 @@ export function Focus({
         <p className="in-focus-title">{title}</p>
         <p className="in-focus-body">{body}</p>
         <div className="oml-row in-focus-actions">
-          <OpenProfile opener={opener} profileId={profileId} className="oml-btn" href={action.href}>
+          <OpenProfile profileId={profileId} className="oml-btn" href={action.href}>
             <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             {action.rotulo}
           </OpenProfile>
-          <OpenProfile opener={opener} profileId={profileId} className="oml-btn3" href={secondary.href}>
+          <OpenProfile profileId={profileId} className="oml-btn3" href={secondary.href}>
             {secondary.rotulo}
           </OpenProfile>
         </div>
@@ -194,7 +190,7 @@ function waitText(e: Wait, t: Translate, itemName: (id: string) => string): Wait
   return { titulo: title, corpo: body, perfil: profile, acao: action, icon };
 }
 
-function WaitRow({ e, t, itemName, opener }: { e: Wait; t: Translate; itemName: (id: string) => string; opener: ProfileOpener }) {
+function WaitRow({ e, t, itemName }: { e: Wait; t: Translate; itemName: (id: string) => string }) {
   const { titulo, corpo, perfil, acao, icon } = waitText(e, t, itemName);
   return (
     <li className="in-item">
@@ -214,7 +210,7 @@ function WaitRow({ e, t, itemName, opener }: { e: Wait; t: Translate; itemName: 
           {corpo}
         </span>
       </div>
-      <OpenProfile opener={opener} profileId={waitProfile(e)} className="oml-btn2 oml-sm in-item-action" href={e.href}>
+      <OpenProfile profileId={waitProfile(e)} className="oml-btn2 oml-sm in-item-action" href={e.href}>
         {acao}
       </OpenProfile>
     </li>
@@ -223,7 +219,7 @@ function WaitRow({ e, t, itemName, opener }: { e: Wait; t: Translate; itemName: 
 
 const WAITS_SHOWN = 6;
 
-export function WaitingCard({ t, waits, itemName, opener }: { t: Translate; waits: Wait[]; itemName: (id: string) => string; opener: ProfileOpener }) {
+export function WaitingCard({ t, waits, itemName }: { t: Translate; waits: Wait[]; itemName: (id: string) => string }) {
   return (
     <section aria-labelledby="in-espera" className="oml-card in-waiting">
       <div className="oml-row oml-sp">
@@ -238,7 +234,7 @@ export function WaitingCard({ t, waits, itemName, opener }: { t: Translate; wait
       {waits.length ? (
         <ul className="in-list">
           {waits.slice(0, WAITS_SHOWN).map((e, i) => (
-            <WaitRow key={i} e={e} t={t} itemName={itemName} opener={opener} />
+            <WaitRow key={i} e={e} t={t} itemName={itemName} />
           ))}
         </ul>
       ) : (

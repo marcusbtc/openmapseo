@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronRight, Coins, Search } from "lucide-react";
 
+import { useCurrentBusiness } from "@/features/businesses/current-business";
 import { AppIcon } from "@/ui/app/icons";
+import Link from "@/ui/app/link";
 import { openCommandPalette } from "@/ui/app/command-palette";
 import { routeFor } from "@/ui/app/routes";
 
@@ -17,17 +18,16 @@ function businessInitial(name: string): string {
 
 export function Topbar({
   creditsLabel,
-  activeBusiness,
   canPurchase = true,
   creditsHref = "/app/purchase",
 }: {
   creditsLabel: string;
-  activeBusiness: string | null;
   canPurchase?: boolean;
   creditsHref?: string;
 }) {
   const pathname = usePathname() ?? "/app";
   const t = useTranslations("app");
+  const { current } = useCurrentBusiness();
   const route = routeFor(pathname);
   const rootLabel = route.groupKey ? t(route.groupKey) : "Open Map SEO";
 
@@ -43,12 +43,12 @@ export function Topbar({
       </div>
 
       <div className="cx-topbar-right">
-        {activeBusiness ? (
-          <Link href="/app/profile" className="cx-topbar-biz" title={activeBusiness}>
+        {current ? (
+          <Link href="/app/profile" className="cx-topbar-biz" title={current.name}>
             <span className="cx-topbar-biz-dot" aria-hidden="true">
-              {businessInitial(activeBusiness)}
+              {businessInitial(current.name)}
             </span>
-            <span className="cx-topbar-biz-name">{activeBusiness}</span>
+            <span className="cx-topbar-biz-name">{current.name}</span>
           </Link>
         ) : null}
 

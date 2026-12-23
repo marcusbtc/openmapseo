@@ -1,4 +1,4 @@
-import type { MenuBusiness } from "@/ui/app/business-switcher";
+import type { MenuBusiness } from "@/features/businesses/current-business";
 import type { IconName } from "@/ui/app/icons";
 
 export type CommandNavItem = {
@@ -16,7 +16,6 @@ export type CommandEntry = {
   icon: IconName;
   href?: string;
   businessId?: string;
-  primary?: boolean;
 };
 
 export function findEntries({
@@ -50,7 +49,6 @@ export function findEntries({
       subtitle: b.city ?? businessFallback,
       icon: "mapPins",
       businessId: b.id,
-      primary: b.primary,
     }));
   return [...pages, ...matches];
 }

@@ -1,18 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronLeft } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { BetaBadge } from "@/ui/app/beta-badge";
+import Link from "@/ui/app/link";
 import { adminRoute } from "@/features/admin/admin";
-import { allowedRoute, type TeamRole } from "@/features/team/roles";
+import { allowedRoute, can, type TeamRole } from "@/features/team/roles";
 import { AppIcon, type IconName } from "@/ui/app/icons";
 import { Logo } from "@/ui/app/logo";
 import { AccountMenu, type MenuUser } from "@/ui/app/account-menu";
-import { BusinessSwitcher, type MenuBusiness } from "@/ui/app/business-switcher";
+import { BusinessSwitcher } from "@/ui/app/business-switcher";
 import { CommandPalette } from "@/ui/app/command-palette";
 
 type Item = { href: string; label: string; icon: IconName };
@@ -125,13 +125,11 @@ export function Sidebar({
   user,
   admin = false,
   role = "dono",
-  businesses = { list: [], total: 0, canSwitch: false, canAdd: false },
 }: {
   plan: string;
   user: MenuUser;
   admin?: boolean;
   role?: TeamRole;
-  businesses?: { list: MenuBusiness[]; total: number; canSwitch: boolean; canAdd: boolean };
 }) {
   const t = useTranslations("app.nav");
   const pathname = usePathname();
@@ -220,11 +218,8 @@ export function Sidebar({
         }}
       >
         <BusinessSwitcher
-          businesses={businesses.list}
-          total={businesses.total}
           plan={plan}
-          canSwitch={businesses.canSwitch}
-          canAdd={businesses.canAdd}
+          canAdd={can(role, "gerirConta")}
           planHref={allowedRoute(role, "/app/credits") ? "/app/credits" : "/app/account"}
           expand={collapsed ? toggle : undefined}
         />
@@ -251,7 +246,7 @@ export function Sidebar({
         <AccountMenu user={user} admin={admin} />
       </div>
     </aside>
-    <CommandPalette items={commandItems} businesses={businesses.list} canSwitch={businesses.canSwitch} />
+    <CommandPalette items={commandItems} />
     </>
   );
 }

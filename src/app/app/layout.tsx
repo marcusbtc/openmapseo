@@ -11,8 +11,9 @@ import { auth } from "@/platform/auth/auth";
 import { isBillingOn } from "@/features/billing/mode";
 import { BillingProvider } from "@/features/billing/when-billing";
 import { currentScope, profilesFilter } from "@/features/team/scope";
+import { BusinessProvider } from "@/features/businesses/current-business";
 import { can } from "@/features/team/roles";
-import { mainBusinessFor } from "@/features/businesses/scoped-business";
+import { mainBusinessFor, requestedBusiness } from "@/features/businesses/scoped-business";
 import { prisma } from "@/platform/db/prisma";
 
 import { context } from "@/platform/app-context";
@@ -22,6 +23,7 @@ import "@/ui/styles/panels.css";
 import "@/features/account/account.css";
 import "@/ui/styles/guides.css";
 import "@/ui/styles/oml.css";
+import "@/features/businesses/business-select.css";
 import "@/ui/app/command-palette.css";
 import "@/ui/app/topbar.css";
 
@@ -52,8 +54,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   }
   const session = await auth();
   const [filter, scope] = await Promise.all([profilesFilter(), currentScope()]);
-  const profilesWhere = { accountId: c.accountId ?? "", active: true, ...filter };
-  const [eu, balance, profiles, totalProfiles, principal] = await Promise.all([
+  const [eu, balance, profiles, main, chosen] = await Promise.all([
     session?.user?.id
       ? prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, lastName: true, email: true, profilePhoto: true } })
       : Promise.resolve(null),
@@ -62,22 +63,16 @@ export default async function Layout({ children }: { children: ReactNode }) {
       : Promise.resolve(null),
     c.accountId
       ? prisma.googleProfile.findMany({
-          where: profilesWhere,
-          orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-          take: 12,
-          select: { id: true, name: true, city: true, favorite: true },
+          where: { accountId: c.accountId, active: true, ...filter },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+          select: { id: true, name: true, city: true },
         })
       : Promise.resolve([]),
-    c.accountId ? prisma.googleProfile.count({ where: profilesWhere }) : Promise.resolve(0),
-    c.accountId && scope ? mainBusinessFor(scope) : Promise.resolve(null),
+    scope ? mainBusinessFor(scope) : Promise.resolve(null),
+    scope ? requestedBusiness(scope, undefined) : Promise.resolve(null),
   ]);
   const role = scope?.papel ?? "dono";
-  const businesses = {
-    list: profiles.map((p) => ({ id: p.id, name: p.name, city: p.city, primary: p.id === principal?.id })),
-    total: totalProfiles,
-    canSwitch: can(role, "escrever"),
-    canAdd: can(role, "gerirConta"),
-  };
+  const businesses = profiles.map((p) => ({ ...p, primary: p.id === main?.id }));
   const user = {
     name: [eu?.name, eu?.lastName].filter(Boolean).join(" ") || session?.user?.name || tAccount("you"),
     email: eu?.email ?? session?.user?.email ?? "",
@@ -86,21 +81,22 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const billing = isBillingOn();
   const creditsLabel = billing ? tAccount("credits", { n: balance?.balance ?? 0 }) : tAccount("creditsUnlimited");
   const planRow = `${tTitles("planOpen")} · ${creditsLabel}`;
-  const activeBusiness = principal?.name ?? null;
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
     <BillingProvider on={billing}>
+    <BusinessProvider businesses={businesses} saved={chosen?.state === "found" ? chosen.business.id : null}>
     <div className="app cx">
-      <Sidebar plan={planRow} user={user} admin={session?.user.role === "SUPER_ADMIN"} role={role} businesses={businesses} />
+      <Sidebar plan={planRow} user={user} admin={session?.user.role === "SUPER_ADMIN"} role={role} />
       <main className="cx-main">
-        <Topbar creditsLabel={creditsLabel} activeBusiness={activeBusiness} canPurchase={billing && can(role, "gerirConta")} />
+        <Topbar creditsLabel={creditsLabel} canPurchase={billing && can(role, "gerirConta")} />
         <div className="cx-content">
           {children}
         </div>
       </main>
       <MobileTabs />
     </div>
+    </BusinessProvider>
     </BillingProvider>
     </NextIntlClientProvider>
   );

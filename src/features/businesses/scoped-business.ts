@@ -9,7 +9,7 @@ export type ScopedBusiness = { id: string; name: string; city: string | null; go
 
 export type RequestedBusiness = { state: "found"; business: ScopedBusiness } | { state: "none" } | { state: "refused" };
 
-type BusinessScope = Pick<Scope, "accountId" | "papel" | "perfis">;
+type BusinessScope = Pick<Scope, "accountId" | "papel" | "perfis"> & Partial<Pick<Scope, "chosen">>;
 
 const FIELDS = { id: true, name: true, city: true, googleLocation: true } as const;
 const MAIN_FIRST = [{ favorite: "desc" as const }, { updatedAt: "desc" as const }, { id: "asc" as const }];
@@ -24,6 +24,8 @@ export async function requestedBusiness(scope: BusinessScope, requested: string 
     const business = await scopedBusiness(scope, requested);
     return business ? { state: "found", business } : { state: "refused" };
   }
+  const chosen = await scopedBusiness(scope, scope.chosen);
+  if (chosen) return { state: "found", business: chosen };
   const main = await db.googleProfile.findFirst({
     where: { accountId: scope.accountId, active: true, ...(scope.perfis ? { id: { in: scope.perfis } } : {}) },
     orderBy: MAIN_FIRST,
@@ -33,8 +35,17 @@ export async function requestedBusiness(scope: BusinessScope, requested: string 
 }
 
 export async function mainBusinessFor(scope: BusinessScope): Promise<ScopedBusiness | null> {
-  const main = await requestedBusiness({ ...scope, perfis: null }, undefined);
+  const main = await requestedBusiness({ ...scope, perfis: null, chosen: null }, undefined);
   return main.state === "found" && sees(scope.perfis, main.business.id) ? main.business : null;
+}
+
+export async function mainBusinessId(accountId: string): Promise<string | null> {
+  const main = await db.googleProfile.findFirst({ where: { accountId, active: true }, orderBy: MAIN_FIRST, select: { id: true } });
+  return main?.id ?? null;
+}
+
+export async function saveChoice(userId: string, profileId: string): Promise<void> {
+  await db.user.update({ where: { id: userId }, data: { chosenProfileId: profileId } });
 }
 
 export async function actionBusiness(scope: BusinessScope, profileId: unknown, permission: Permission): Promise<ScopedBusiness> {
