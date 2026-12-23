@@ -20,7 +20,7 @@
   <a href="#hospede-você-mesmo">Hospedar você mesmo</a>
 </p>
 
-<p align="center"><img src="docs/demo.gif" alt="Demonstração do Open Map SEO: saúde do perfil, grade de posições e respostas a avaliações" width="820"></p>
+<p align="center"><img src="docs/screenshots/rank-grid.webp" alt="Grade de posições de um dentista de exemplo em Austin: 49 pontos no mapa, verdes onde a empresa está no top 3" width="900"></p>
 
 <p align="center"><a href="README.md">English</a> · <b>Português</b> · <a href="README.es.md">Español</a></p>
 
@@ -56,6 +56,25 @@ O Open Map SEO não tem ligação, endosso ou afiliação com o Google, o GBP Ch
 | **Agências** | Locais, papéis na equipe, marca própria e relatórios mensais para o cliente. |
 | **Extensão do Chrome** | Análise rápida ou completa de uma empresa, com um clique na Pesquisa Google ou no Google Maps. |
 | **MCP e API** | Chame as mesmas ferramentas pelo Claude, por outro agente ou pelo seu código. |
+
+### Telas
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/home.webp" alt="Início"><br><b>Início</b><br>Todas as empresas em um só lugar, com o que precisa de você primeiro.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/profile-health.webp" alt="Saúde do perfil"><br><b>Saúde do perfil</b><br>Uma nota de 0 a 100, o que falta e como ela mudou.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/reviews.webp" alt="Avaliações"><br><b>Avaliações</b><br>Rascunhe a resposta, aprove e publique no Google.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/competitors.webp" alt="Concorrentes"><br><b>Concorrentes</b><br>Quem aparece ao seu redor, com notas e número de avaliações.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/profile-insights.webp" alt="Desempenho do perfil"><br><b>Desempenho do perfil</b><br>Visualizações, ligações, rotas e cliques, lidos do Google.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/ai-overview.webp" alt="Visão geral de IA"><br><b>Visão geral de IA</b><br>Se as respostas de IA citam a empresa e quem mais elas citam.</td>
+  </tr>
+</table>
+
+<p align="center"><sub>O app em inglês, com dados de exemplo. Mapas © colaboradores do OpenStreetMap.</sub></p>
 
 Um tour com dados de exemplo roda em [openmapseo.com/pt/demo](https://openmapseo.com/pt/demo). A lista completa está em [openmapseo.com/pt/features](https://openmapseo.com/pt/features).
 

@@ -20,7 +20,7 @@
   <a href="#self-hosting">Self-host</a>
 </p>
 
-<p align="center"><img src="docs/demo.gif" alt="Open Map SEO demo: profile health, ranking grid and review replies" width="820"></p>
+<p align="center"><img src="docs/screenshots/rank-grid.webp" alt="Rank grid of a sample dentist in Austin: 49 points on the map, green where the business is in the top 3" width="900"></p>
 
 <p align="center"><b>English</b> · <a href="README.pt.md">Português</a> · <a href="README.es.md">Español</a></p>
 
@@ -56,6 +56,25 @@ Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Ch
 | **Agencies** | Locations, team roles, white-label brand and monthly client reports. |
 | **Chrome extension** | Quick or full analysis of a business, in one click from Google Search or Google Maps. |
 | **MCP and API** | Call the same tools from Claude, another agent or your own code. |
+
+### Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/home.webp" alt="Home"><br><b>Home</b><br>Every business in one place, with what needs you first.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/profile-health.webp" alt="Profile health"><br><b>Profile health</b><br>A score out of 100, what is missing and how it changed.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/reviews.webp" alt="Reviews"><br><b>Reviews</b><br>Draft a reply, approve it, then publish it on Google.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/competitors.webp" alt="Competitors"><br><b>Competitors</b><br>Who ranks around you, with ratings and review counts.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/profile-insights.webp" alt="Profile insights"><br><b>Profile insights</b><br>Views, calls, directions and clicks, read from Google.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/ai-overview.webp" alt="AI overview"><br><b>AI overview</b><br>Whether AI answers name the business, and who else they name.</td>
+  </tr>
+</table>
+
+<p align="center"><sub>The app with sample data. Maps © OpenStreetMap contributors.</sub></p>
 
 A tour with sample data runs at [openmapseo.com/demo](https://openmapseo.com/demo). The full list is at [openmapseo.com/features](https://openmapseo.com/features).
 
