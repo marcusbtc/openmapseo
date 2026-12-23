@@ -4,6 +4,7 @@ import { mainBusinessId } from "@/features/businesses/main-id";
 import { connectProfile } from "@/features/gbp/record";
 import { saveTypedProfile } from "@/features/gbp/typed-profile";
 import { createKeywordList, updateKeywordList } from "@/features/keyword-lists/store";
+import { copyOffers } from "@/features/offers/store";
 import { db } from "@/platform/db/db";
 
 import { PLAN_TOOLS, type PlanTool } from "./plan";
@@ -93,7 +94,9 @@ function sameBusiness(before: Answers, after: Answers): boolean {
   return typedOnly(before) === typedOnly(after) && (["businessName", "city", "site", "mapsLink"] as const).every((field) => before[field] === after[field]);
 }
 
-async function retireBusiness(accountId: string, profileId: string): Promise<void> {
+async function replaceBusiness(accountId: string, profileId: string, by: string): Promise<void> {
+  if (profileId === by) return;
+  await copyOffers(accountId, profileId, by);
   const where = { accountId, profileId };
   const reads = await Promise.all([
     db.gridReading.count({ where }),
@@ -117,14 +120,14 @@ async function saveBusiness(accountId: string, before: Onboarding, answers: Answ
   const options = { makeMain: main === null || main === current?.id };
   if (typedOnly(answers)) {
     const profileId = await saveTypedProfile(accountId, { name: answers.businessName, city: answers.city, site: answers.site || null }, current?.id ?? null, options);
-    if (current && current.id !== profileId) await retireBusiness(accountId, current.id);
+    if (current) await replaceBusiness(accountId, current.id, profileId);
     return { ok: true, profileId, answers };
   }
   const connected = await connectProfile(accountId, { nome: answers.businessName, cidade: answers.city, link: answers.mapsLink }, options);
   if (!connected.ok) return { ok: false, error: connected.codigo === "saldo" ? "balance" : connected.codigo === "link" ? "link" : "name" };
   const { profile } = connected;
   if (answers.site && !profile.site) await db.googleProfile.updateMany({ where: { id: profile.id, accountId }, data: { site: answers.site } });
-  if (current) await retireBusiness(accountId, current.id);
+  if (current) await replaceBusiness(accountId, current.id, profile.id);
   return { ok: true, profileId: profile.id, answers: { ...answers, businessName: answers.businessName || profile.nome, city: answers.city || (profile.cidade ?? "") } };
 }
 

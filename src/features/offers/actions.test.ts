@@ -6,6 +6,7 @@ import { after, describe, it } from "node:test";
 import { removeTestDatabase } from "@/features/businesses/action-test/setup";
 
 const { twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
+const { connectProfile } = await import("@/features/gbp/record");
 const { setPrimary } = await import("@/platform/google-business/locations-store");
 const { db } = await import("@/platform/db/db");
 const { removeOffer, saveOffer } = await import("./actions");
@@ -69,6 +70,15 @@ describe("the list the account kept before", () => {
     assert.deepEqual(await names(accountId, main), ["Old cake"]);
     await setPrimary(accountId, second);
     assert.deepEqual(await names(accountId, second), []);
+    assert.deepEqual(await names(accountId, main), ["Old cake"]);
+  });
+
+  it("stays with that business when the API connects another one before anyone opens the list", async () => {
+    const { accountId, main } = await twoBusinesses();
+    await db.offerList.create({ data: { accountId, products: [old], services: [] } });
+    const added = await connectProfile(accountId, { nome: "Third shop", cidade: "Austin", link: "" }, { makeMain: true });
+    assert.ok(added.ok);
+    assert.deepEqual(await names(accountId, added.profile.id), []);
     assert.deepEqual(await names(accountId, main), ["Old cake"]);
   });
 

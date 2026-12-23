@@ -104,7 +104,7 @@ export async function writePostDraft(accountId: string, profileId: string | null
   return { ok: true, draft: written.post, charged: paid.charged };
 }
 
-export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string; withImage?: boolean };
+export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string; withImage?: boolean; unassigned?: boolean };
 
 export type MonthOutcome = { ok: true; created: Post[]; charged: number; failed: number; imagesFailed: number } | { ok: false; erro: AiFailure };
 
@@ -175,7 +175,8 @@ export async function fillMonth(accountId: string, profileId: string | null, req
   const reading = await readAccountSchedule(accountId);
   if (!reading.ok) return { ok: false, erro: "calendar" };
   const start = request.start ?? addDays(todayIn(request.timeZone), 1);
-  const taken = new Set(agendaOfBusiness(reading.agenda, profileId, await postHomes(accountId)).posts.map((post) => post.dia));
+  const planned = request.unassigned ? reading.agenda : agendaOfBusiness(reading.agenda, profileId, await postHomes(accountId));
+  const taken = new Set(planned.posts.map((post) => post.dia));
   const days = fillDays(start, request.weekdays, count, taken);
   if (!days.length) return { ok: false, erro: "days" };
   const facts = await businessFacts(accountId, profileId);
@@ -202,7 +203,7 @@ export async function fillMonth(accountId: string, profileId: string | null, req
   let stored: Agenda | null = null;
   if (drafts.length) {
     const changed = await changeAccountScheduleWith(accountId, (current: Agenda) => {
-      const next = addDrafts(current, drafts, profileId);
+      const next = addDrafts(current, drafts, request.unassigned ? null : profileId);
       if (!next) return null;
       createdIds = next.created;
       return next.agenda;

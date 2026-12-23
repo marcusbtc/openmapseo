@@ -55,7 +55,7 @@ const writePostDraftAction = defineAction({
     const written = await writePostDraft(accountId, business, { topic: String(args.topic), kind, language: writing, tone: args.tone as Tone }, key);
     if (!written.ok) return fail(written.erro === "saldo" ? "saldo" : `post_${written.erro}`);
     const id = `ai-${randomBytes(6).toString("hex")}`;
-    const created = await change(accountId, { tipo: "criar", id, postType: kind, titulo: written.draft.titulo, texto: written.draft.texto, dia: target, cta: written.draft.cta, ...(business ? { profileId: business } : {}) }, id);
+    const created = await change(accountId, { tipo: "criar", id, postType: kind, titulo: written.draft.titulo, texto: written.draft.texto, dia: target, cta: written.draft.cta }, id);
     if (!withImage) return { post: created, creditsCharged: written.charged, imageError: null };
     const image = await generatePostImage(accountId, business, await defaultImagePrompt(accountId, business, writing, written.draft), `${key}:image`);
     if (!image.ok) return { post: created, creditsCharged: written.charged, imageError: `image_${image.erro}` };
@@ -104,6 +104,7 @@ const fillPostMonth = defineAction({
         start: typeof args.start_day === "string" ? args.start_day : undefined,
         timeZone: agenda.timeZone ?? FALLBACK_TIME_ZONE,
         withImage: args.with_image === true || args.with_image === "true",
+        unassigned: true,
       },
       keyOf(args),
     );

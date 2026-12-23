@@ -5,20 +5,33 @@ import { prisma } from "@/platform/db/prisma";
 
 import { offersOf, removeItem, saveItem, type Input, type OfferItem, type Offers, type OfferKind } from "./model";
 
+type Tx = Pick<typeof prisma, "businessOffers" | "offerList">;
+
 export type OffersReading = { ok: true; offers: Offers; existe: boolean } | { ok: false; erro: "ilegivel" };
 
 async function savedOffers(accountId: string, profileId: string) {
   return prisma.businessOffers.findFirst({ where: { profileId, accountId }, select: { products: true, services: true } });
 }
 
-export async function giveAccountListToMain(accountId: string): Promise<boolean> {
-  if (await prisma.businessOffers.count({ where: { accountId } })) return false;
-  const list = await prisma.offerList.findUnique({ where: { accountId }, select: { products: true, services: true } });
-  const profileId = list ? await mainBusinessId(accountId) : null;
+export async function giveAccountList(tx: Tx, accountId: string, owner: () => Promise<string | null>): Promise<boolean> {
+  if (await tx.businessOffers.count({ where: { accountId } })) return false;
+  const list = await tx.offerList.findUnique({ where: { accountId }, select: { products: true, services: true } });
+  const profileId = list ? await owner() : null;
   if (!list || !profileId) return false;
   const { products, services } = JSON.parse(JSON.stringify(list));
-  await prisma.businessOffers.upsert({ where: { profileId }, create: { accountId, profileId, products, services }, update: {} });
+  await tx.businessOffers.upsert({ where: { profileId }, create: { accountId, profileId, products, services }, update: {} });
   return true;
+}
+
+export async function giveAccountListToMain(accountId: string): Promise<boolean> {
+  return giveAccountList(prisma, accountId, () => mainBusinessId(accountId));
+}
+
+export async function copyOffers(accountId: string, from: string, to: string): Promise<void> {
+  const reading = await readOffers(accountId, from);
+  if (!reading.ok || !reading.existe) return;
+  const { products, services } = JSON.parse(JSON.stringify(reading.offers));
+  await prisma.businessOffers.upsert({ where: { profileId: to }, create: { accountId, profileId: to, products, services }, update: {} });
 }
 
 export async function readOffers(accountId: string, profileId: string | null): Promise<OffersReading> {
