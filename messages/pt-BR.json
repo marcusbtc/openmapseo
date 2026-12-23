@@ -987,7 +987,7 @@
         "emailNotices": "Avisos por e-mail",
         "emailNoticesBody": "Receber os alertas do perfil quando os alertas não tiverem outro endereço",
         "deleteBody": "Apaga a conta, a equipe, os perfis, as leituras, o saldo e a conexão com o Google. Não tem volta. Os pagamentos continuam no Stripe pelo prazo que a lei pede.",
-        "deletePlanEnds": "Seu plano mensal termina agora e não é cobrado de novo.",
+        "deletePlanEnds": "Também encerra seu plano mensal agora. O plano não é cobrado de novo.",
         "deleteOwnerOnly": "Só o dono da conta pode excluí-la",
         "deleteConfirm": "Digite {keyword} para confirmar",
         "deleteButton": "Excluir conta e dados",
