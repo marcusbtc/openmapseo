@@ -7,8 +7,10 @@ import { z } from "zod";
 import { CENTER_REACH_KM } from "@/features/grid/grid-center";
 import { prisma } from "@/platform/db/prisma";
 
+import type { AccountContext } from "./action";
 import { failure, type Failed } from "./failures";
 import { uuidFromKey } from "./idempotency";
+import { requireKeyViewer } from "./owner";
 
 export const idempotencyKey = z
   .string()
@@ -104,9 +106,10 @@ export const listingProfileId = z
 
 export type LinkedBusiness = { id: string; name: string; googleLocation: string | null };
 
-export async function linkedBusiness(accountId: string, args: Record<string, unknown>): Promise<LinkedBusiness> {
-  const profile = await accountProfile(accountId, args.profile_id);
-  const row = await prisma.googleProfile.findFirst({ where: { id: profile.id, accountId }, select: { googleLocation: true } });
+export async function linkedBusiness(context: AccountContext, args: Record<string, unknown>): Promise<LinkedBusiness> {
+  const profile = await accountProfile(context.accountId, args.profile_id);
+  await requireKeyViewer(context, profile.id);
+  const row = await prisma.googleProfile.findFirst({ where: { id: profile.id, accountId: context.accountId }, select: { googleLocation: true } });
   return { id: profile.id, name: profile.name, googleLocation: row?.googleLocation ?? null };
 }
 

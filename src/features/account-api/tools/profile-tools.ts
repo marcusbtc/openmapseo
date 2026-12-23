@@ -197,8 +197,9 @@ const getGoogleListing = defineAction({
       .nullable()
       .describe("null unless connection is connected."),
   }),
-  async run({ accountId }, args) {
-    const business = await linkedBusiness(accountId, args);
+  async run(context, args) {
+    const { accountId } = context;
+    const business = await linkedBusiness(context, args);
     const state = await listingState(accountId, business, String(args.language));
     requireLink(state);
     const connected = googleConnection(state);
@@ -257,8 +258,9 @@ const getProfileInsights = defineAction({
       .nullable()
       .describe("null unless connection is connected."),
   }),
-  async run({ accountId }, args) {
-    const business = await linkedBusiness(accountId, args);
+  async run(context, args) {
+    const { accountId } = context;
+    const business = await linkedBusiness(context, args);
     const state = await insightsState(accountId, business, readInsightsPeriod(args.days));
     requireLink(state);
     const connected = googleConnection(state);

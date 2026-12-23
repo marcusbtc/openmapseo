@@ -82,7 +82,7 @@ function listingFailure(code: string): never {
 }
 
 async function writerOn(context: AccountContext, args: Record<string, unknown>): Promise<LinkedBusiness> {
-  const business = await linkedBusiness(context.accountId, args);
+  const business = await linkedBusiness(context, args);
   await requireKeyWriter(context, business.id);
   return business;
 }
