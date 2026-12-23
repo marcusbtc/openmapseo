@@ -13,6 +13,8 @@ import { generatePostImage, type ImageFailure } from "@/features/posts/ai-image"
 import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
 import { isTone, isWritingLanguage, TOPIC_MAX, FILL_MONTH_MAX, type AiPost } from "@/features/posts/ai-writer";
 import { googleOwner } from "@/features/posts/owner";
+import { readAccountSchedule } from "@/features/posts/schedule";
+import { postVisible } from "@/features/posts/post-scope";
 import { changeCalendar } from "@/features/posts/calendar-change";
 import { businessForAction } from "@/features/businesses/scoped-business";
 import { cancelSchedule, schedulePost } from "@/features/posts/scheduler";
@@ -30,13 +32,18 @@ function actionError(error: unknown): "noAccess" | "plan" | "save" {
   return "save";
 }
 
+async function allowedProfiles(): Promise<string[] | null> {
+  const scope = await currentScope();
+  return scope ? scope.perfis : [];
+}
+
 export async function changePostAction(change: unknown): Promise<{ erro: string | null }> {
   const t = await getTranslations("app.calendario.err");
   try {
     const { accountId } = await writerAccount();
     const business = change && typeof change === "object" && "profileId" in change ? (change as { profileId?: unknown }).profileId : undefined;
     if (business !== undefined) await businessForAction(business);
-    const result = await changeCalendar(accountId, change);
+    const result = await changeCalendar(accountId, change, { allowed: await allowedProfiles() });
     if (!result.ok) return { erro: result.erro === "ilegivel" || result.erro === "conta" ? t("save") : t(result.erro, { max: result.erro === "titulo" ? TITLE_LIMIT : TEXT_LIMIT }) };
     revalidatePath(ROUTE);
     return { erro: null };
@@ -113,6 +120,14 @@ export async function generatePostImageAction(input: { prompt?: unknown }): Prom
   return { ok: true, url: result.url, charged: result.charged };
 }
 
+async function postInScope(accountId: string, id: string): Promise<boolean> {
+  const allowed = await allowedProfiles();
+  if (allowed === null) return true;
+  const reading = await readAccountSchedule(accountId);
+  const post = reading.ok ? reading.agenda.posts.find((item) => item.id === id) : undefined;
+  return !post || postVisible(post, allowed);
+}
+
 async function scheduleError(code: MultiProblem | "noAccess" | "save"): Promise<string> {
   const t = await getTranslations("app.calendario");
   const known = ["google", "passado", "longe", "ocupado", "publicado", "hora", "fuso", "fora", "noAccess", "perfil", "muitos"];
@@ -134,6 +149,7 @@ export async function schedulePostAction(input: { id?: unknown; time?: unknown; 
   const owner = await googleOwner();
   if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
   if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, erro: await scheduleError("save") };
+  if (!(await postInScope(owner.accountId, input.id))) return { ok: false, erro: await scheduleError("fora") };
   const profileId = await chosenBusiness(input.profileId);
   if (profileId === null) return { ok: false, erro: await scheduleError("perfil") };
   try {
@@ -158,7 +174,7 @@ export async function schedulePostAction(input: { id?: unknown; time?: unknown; 
 export async function cancelScheduleAction(id: unknown): Promise<{ ok: true } | { ok: false; erro: string }> {
   const owner = await googleOwner();
   if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
-  if (typeof id !== "string") return { ok: false, erro: await scheduleError("fora") };
+  if (typeof id !== "string" || !(await postInScope(owner.accountId, id))) return { ok: false, erro: await scheduleError("fora") };
   const result = await cancelSchedule(owner.accountId, id);
   if (!result.ok) return { ok: false, erro: await scheduleError(result.erro) };
   revalidatePath(ROUTE);
@@ -178,6 +194,7 @@ export async function scheduleProfilesAction(input: { id?: unknown; time?: unkno
   const owner = await googleOwner();
   if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
   if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, erro: await scheduleError("save") };
+  if (!(await postInScope(owner.accountId, input.id))) return { ok: false, erro: await scheduleError("fora") };
   try {
     const scope = await currentScope();
     const result = await scheduleForProfiles(owner.accountId, {

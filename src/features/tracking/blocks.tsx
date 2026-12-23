@@ -7,6 +7,7 @@ import Link from "next/link";
 import { keywordSchedules } from "@/features/campaigns/store";
 import { gridHistory, listTrackings, primaryProfile } from "@/features/tracking/store";
 import { auth } from "@/platform/auth/auth";
+import { hasPermission } from "@/features/team/scope";
 import { gridSize, DEFAULT_SIZE } from "@/features/grid/model";
 import { healthCredits } from "@/features/health/health";
 
@@ -20,7 +21,7 @@ import { dateFormatter } from "@/platform/i18n/dates";
 async function canEdit(): Promise<boolean> {
   const session = await auth();
   const role = session?.user?.role;
-  return role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
+  return (role === "CLIENT_ADMIN" || role === "SUPER_ADMIN") && (await hasPermission("gerirConta"));
 }
 
 export async function GridTracking({ accountId, palavra: keyword, tamanho }: { accountId: string; palavra: string; tamanho: number }) {

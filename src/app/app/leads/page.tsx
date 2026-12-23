@@ -2,7 +2,6 @@ import { screenTitle } from "@/demo/health";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { clientGuard } from "@/features/team/guard";
 import { leadsSearchCost } from "@/features/billing/credits/debit";
 import { searchEnabled, readBalance, listSearches, openList } from "@/features/leads/run";
 import { requireUser } from "@/platform/auth/session";
@@ -23,8 +22,6 @@ type Search = { list?: string | string[]; term?: string | string[]; city?: strin
 const readField = (value: string | string[] | undefined) => (typeof value === "string" ? value.trim().slice(0, 80) : "");
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
   const user = await requireUser();
   const { list, term, city } = await searchParams;
   const listId = typeof list === "string" && list.length <= 40 ? list : null;

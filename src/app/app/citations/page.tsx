@@ -10,7 +10,7 @@ import { PrimaryPicker } from "@/features/businesses/main-business";
 import { CitationTabs } from "@/features/citation-tracker/tabs";
 import { auth } from "@/platform/auth/auth";
 import { currentScope } from "@/features/team/scope";
-import { sees } from "@/features/team/roles";
+import { can, sees } from "@/features/team/roles";
 import { CheckHistory, MissingDirectories } from "@/features/citations/sections";
 import { readCitationsState } from "@/features/citations/store";
 import { CHECK_TTL_MIN, CITATION_STATE_ATTR, type Citation, type NapBase } from "@/features/citations/check";
@@ -147,7 +147,7 @@ export default async function CitationsPage() {
   return (
     <div className="oml-page">
       <Header t={t}>
-        <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={perfil.id} swap={setPrimaryAction} podeEditar={role === "CLIENT_ADMIN" || role === "SUPER_ADMIN"} comGoogle={comGoogle > 0} />
+        <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={perfil.id} swap={setPrimaryAction} podeEditar={(role === "CLIENT_ADMIN" || role === "SUPER_ADMIN") && !!scope && can(scope.papel, "escrever")} comGoogle={comGoogle > 0} />
       </Header>
 
       <section className="oml-card cit-nap" aria-labelledby="cit-nap">

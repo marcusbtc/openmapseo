@@ -24,6 +24,7 @@ const { changeAccountSchedule, readAccountSchedule } = await import("./schedule"
 const { schedulePost, scheduleOf } = await import("./scheduler");
 
 const NOW = new Date("2027-03-01T12:00:00Z");
+const EVERYONE = { now: NOW, allowed: null };
 const connected = async () => true;
 let serial = 0;
 
@@ -51,33 +52,47 @@ after(async () => {
 describe("the calendar sends one change at a time", () => {
   it("an old tab edits and deletes its own post without erasing a post and a schedule made after it opened", async () => {
     const { accountId, profileId } = await account();
-    assert.ok((await changeCalendar(accountId, create("tab-post"), NOW)).ok);
+    assert.ok((await changeCalendar(accountId, create("tab-post"), EVERYONE)).ok);
     assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "api-post", postType: "oferta", titulo: "From the API", texto: "Made by a tool after the tab opened.", dia: "2027-03-11", cta: { tipo: "nenhum" } })).ok);
     assert.ok((await schedulePost(accountId, { id: "api-post", time: "09:00", timeZone: "UTC", language: "en", profileId }, NOW, connected)).ok);
-    assert.ok((await changeCalendar(accountId, { tipo: "editar", id: "tab-post", titulo: "Edited in the old tab" }, NOW)).ok);
-    assert.ok((await changeCalendar(accountId, { tipo: "mover", id: "tab-post", dia: "2027-03-12" }, NOW)).ok);
+    assert.ok((await changeCalendar(accountId, { tipo: "editar", id: "tab-post", titulo: "Edited in the old tab" }, EVERYONE)).ok);
+    assert.ok((await changeCalendar(accountId, { tipo: "mover", id: "tab-post", dia: "2027-03-12" }, EVERYONE)).ok);
     assert.deepEqual(await ids(accountId), ["tab-post", "api-post"]);
-    assert.ok((await changeCalendar(accountId, { tipo: "apagar", id: "tab-post" }, NOW)).ok);
+    assert.ok((await changeCalendar(accountId, { tipo: "apagar", id: "tab-post" }, EVERYONE)).ok);
     assert.deepEqual(await ids(accountId), ["api-post"]);
     assert.equal((await scheduleOf(accountId, "api-post"))?.state, "scheduled");
   });
 
   it("two tabs adding posts at the same time keep both", async () => {
     const { accountId } = await account();
-    const results = await Promise.all([changeCalendar(accountId, create("left-tab"), NOW), changeCalendar(accountId, create("right-tab"), NOW)]);
+    const results = await Promise.all([changeCalendar(accountId, create("left-tab"), EVERYONE), changeCalendar(accountId, create("right-tab"), EVERYONE)]);
     assert.ok(results.every((result) => result.ok));
     assert.deepEqual((await ids(accountId)).sort(), ["left-tab", "right-tab"]);
   });
 
   it("refuses a whole calendar, an unknown change and a change to a post another writer approved", async () => {
     const { accountId } = await account();
-    assert.ok((await changeCalendar(accountId, create("kept"), NOW)).ok);
-    assert.deepEqual(await changeCalendar(accountId, { posts: [] }, NOW), { ok: false, erro: "shape" });
-    assert.deepEqual(await changeCalendar(accountId, { tipo: "replace", posts: [] }, NOW), { ok: false, erro: "shape" });
+    assert.ok((await changeCalendar(accountId, create("kept"), EVERYONE)).ok);
+    assert.deepEqual(await changeCalendar(accountId, { posts: [] }, EVERYONE), { ok: false, erro: "shape" });
+    assert.deepEqual(await changeCalendar(accountId, { tipo: "replace", posts: [] }, EVERYONE), { ok: false, erro: "shape" });
     assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "kept", agora: NOW.toISOString() })).ok);
-    assert.deepEqual(await changeCalendar(accountId, { tipo: "editar", id: "kept", titulo: "Stale edit" }, NOW), { ok: false, erro: "reabrirAntes" });
-    assert.deepEqual(await changeCalendar(accountId, { tipo: "editar", id: "missing", titulo: "Ghost" }, NOW), { ok: false, erro: "fora" });
+    assert.deepEqual(await changeCalendar(accountId, { tipo: "editar", id: "kept", titulo: "Stale edit" }, EVERYONE), { ok: false, erro: "reabrirAntes" });
+    assert.deepEqual(await changeCalendar(accountId, { tipo: "editar", id: "missing", titulo: "Ghost" }, EVERYONE), { ok: false, erro: "fora" });
     assert.deepEqual(await ids(accountId), ["kept"]);
+  });
+
+  it("refuses a limited member's change to a post of another business and keeps that post", async () => {
+    const { accountId, profileId } = await account();
+    const member = { now: NOW, allowed: ["south"] };
+    assert.ok((await changeCalendar(accountId, { ...create("north-post"), profileId }, EVERYONE)).ok);
+    for (const change of [{ tipo: "editar", id: "north-post", titulo: "Taken" }, { tipo: "mover", id: "north-post", dia: "2027-03-15" }, { tipo: "aprovar", id: "north-post" }, { tipo: "apagar", id: "north-post" }, { ...create("new-north"), profileId }]) {
+      assert.deepEqual(await changeCalendar(accountId, change, member), { ok: false, erro: "fora" });
+    }
+    assert.ok((await changeCalendar(accountId, { ...create("south-post"), profileId: "south" }, member)).ok);
+    assert.ok((await changeCalendar(accountId, { tipo: "editar", id: "south-post", titulo: "Own post" }, member)).ok);
+    const reading = await readAccountSchedule(accountId);
+    assert.ok(reading.ok);
+    assert.deepEqual(reading.agenda.posts.map((post) => [post.id, post.titulo, post.dia]), [["north-post", "Post north-post", "2027-03-10"], ["south-post", "Own post", "2027-03-10"]]);
   });
 
   it("approves with the server clock and reads only the fields of each change", () => {

@@ -62,8 +62,8 @@ export function calendarChangeOf(value: unknown, now: Date): Command | null {
   return null;
 }
 
-export async function changeCalendar(accountId: string, value: unknown, now: Date = new Date()): Promise<CalendarChangeResult> {
-  const command = calendarChangeOf(value, now);
+export async function changeCalendar(accountId: string, value: unknown, by: { allowed: readonly string[] | null; now?: Date }): Promise<CalendarChangeResult> {
+  const command = calendarChangeOf(value, by.now ?? new Date());
   if (!command) return { ok: false, erro: "shape" };
-  return changeAccountSchedule(accountId, command);
+  return changeAccountSchedule(accountId, command, by.allowed);
 }

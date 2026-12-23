@@ -7,7 +7,6 @@ import { ProposalForm } from "@/features/proposals/create-form";
 import { RevokeProposalLink } from "@/features/proposals/revoke-button";
 import { listPreAnalysisSnapshots, listProposals } from "@/features/proposals/store";
 import "@/features/proposals/proposals.css";
-import { clientGuard } from "@/features/team/guard";
 import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
@@ -22,13 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProposalsPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
   const scope = await currentScope();
   if (!scope) return null;
   const [t, locale, sp] = await Promise.all([getTranslations("app.proposals"), getLocale(), searchParams]);
   const [proposals, snapshots, profiles] = await Promise.all([
-    listProposals(scope.accountId),
+    listProposals(scope.accountId, 100, scope.perfis),
     listPreAnalysisSnapshots(scope.accountId),
     db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, name: true, city: true } }),
   ]);

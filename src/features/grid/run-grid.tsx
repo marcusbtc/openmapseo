@@ -39,6 +39,7 @@ export type RunTexts = {
   errInvalid: string;
   errNoProfile: string;
   errBusy: string;
+  errNoPermission: string;
   errCenterFar: string;
   topUp: string;
   addCredits?: string;
@@ -64,6 +65,7 @@ export type RunPlan = {
 };
 
 export type RunGridProps = {
+  profileId: string;
   t: RunTexts;
   palavra: string;
   tamanho: number;
@@ -77,7 +79,7 @@ export type RunGridProps = {
   suggest?: SuggestConfig;
 };
 
-export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", saldo, plan, suggest }: RunGridProps) {
+export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", saldo, plan, suggest }: RunGridProps) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [keyword, setKeyword] = useState(initialKeyword);
@@ -120,7 +122,7 @@ export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spac
     begin(async () => {
       let r: Awaited<ReturnType<typeof runGridAction>>;
       try {
-        r = await runGridAction({ palavra: keyword, chave: used, level, ...request });
+        r = await runGridAction({ profileId, palavra: keyword, chave: used, level, ...request });
       } catch {
         setNotice({ tom: "erro", texto: t.errDropped });
         plan?.onPending?.(false);
@@ -142,6 +144,7 @@ export function RunGrid({ t, palavra: initialKeyword, tamanho: initialSize, spac
         invalido: t.errInvalid,
         sem_perfil: t.errNoProfile,
         em_andamento: t.errBusy,
+        sem_permissao: t.errNoPermission,
         center_too_far: t.errCenterFar,
       };
       if (r.codigo === "saldo") setNotice({ tom: "erro", texto: fill(t.errBalance, { balance: r.saldo, requested: r.pedido }), saldo: true });
