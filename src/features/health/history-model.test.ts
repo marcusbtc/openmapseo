@@ -60,6 +60,14 @@ describe("comparing two readings", () => {
     assert.deepEqual(result.notCompared, []);
   });
 
+  it("keeps the points gained and lost equal to the score change when rounding drops a point", () => {
+    const unclaimed = { ...rawSampleProfile, claimed: null };
+    const result = compareReadings(storedReading(row("old", { ...unclaimed, attributes: ["Wi-Fi"] })), storedReading(row("new", unclaimed)));
+    assert.deepEqual(result.changed.map((c) => c.id), ["atributos"]);
+    assert.equal(result.gained! - result.lost!, result.delta);
+    assert.ok(result.gained! >= 0 && result.lost! >= 0);
+  });
+
   it("does not count points or changes for checks that one reading did not store", () => {
     const { services: _services, ...older } = rawSampleProfile;
     const old = storedReading(row("old", older, 70));

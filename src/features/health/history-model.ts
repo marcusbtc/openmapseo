@@ -132,7 +132,7 @@ export function compareReadings(from: StoredReading, to: StoredReading): Compari
   const gained = withPoints ? CHECKS.reduce((sum, id) => sum + Math.max(0, shift(id)), 0) : null;
   const lost = withPoints ? CHECKS.reduce((sum, id) => sum + Math.max(0, -shift(id)), 0) : null;
   const delta = to.score - from.score;
-  const balanced = gained !== null && lost !== null && gained - lost !== delta ? { gained: Math.max(0, delta + lost), lost } : { gained, lost };
+  const balanced = gained !== null && lost !== null && gained - lost !== delta ? { gained: Math.max(0, delta + lost), lost: Math.max(lost, -delta) } : { gained, lost };
   return { from, to, delta, ...balanced, changed, unchanged, notCompared };
 }
 
