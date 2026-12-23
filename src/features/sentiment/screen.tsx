@@ -2,7 +2,7 @@
 
 import { WhenBilling } from "@/features/billing/when-billing";
 import { dateFormatter } from "@/platform/i18n/dates";
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";

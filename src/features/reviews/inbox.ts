@@ -65,6 +65,10 @@ export function visibleProfiles(profiles: readonly InboxProfile[], allowed: read
   return profiles.filter((profile) => set.has(profile.id));
 }
 
+export function profileInInbox(business: { id: string; name: string; googleLocation: string | null }): InboxProfile[] {
+  return business.googleLocation ? [{ id: business.id, name: business.name, location: business.googleLocation }] : [];
+}
+
 export function locationsOf(profiles: readonly InboxProfile[], filter: Pick<InboxFilter, "profileId">): string[] {
   const chosen = filter.profileId ? profiles.filter((profile) => profile.id === filter.profileId) : profiles;
   return [...new Set(chosen.map((profile) => profile.location))];

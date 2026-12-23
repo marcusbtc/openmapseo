@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/ui/app/link";
 
 import type { Translate } from "@/features/health/types";
 import type { Filter, PhaseKind, Stars } from "@/features/reviews/machine";

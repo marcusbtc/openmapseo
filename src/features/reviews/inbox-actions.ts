@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { currentLanguage } from "@/platform/i18n/server";
+import { businessForAction } from "@/features/businesses/scoped-business";
 import { currentScope } from "@/features/team/scope";
 
 import { turnOffAutoReply, turnOnAutoReply } from "./auto-reply";
@@ -13,7 +14,7 @@ import { approveMany } from "./bulk-publish";
 import { BULK_DRAFT_MAX, draftMany } from "./bulk-drafts";
 import { inboxAccess } from "./inbox-access";
 import { discardDrafts, draftableNames, inboxProfiles } from "./inbox-store";
-import { locationsOf } from "./inbox";
+import { locationsOf, profileInInbox } from "./inbox";
 import { syncInbox } from "./inbox-sync";
 
 const INBOX = "/app/reviews/all";
@@ -40,6 +41,10 @@ async function replier() {
   const access = await inboxAccess();
   if (!access) redirect("/app");
   return access;
+}
+
+async function queueProfiles(form: FormData) {
+  return profileInInbox((await businessForAction(form.get("business"))).business);
 }
 
 function names(form: FormData): string[] {
@@ -81,7 +86,7 @@ export async function approveSelectedAction(form: FormData) {
   const access = await replier();
   const back = backTo(form, QUEUE);
   if (!access.canReply) redirect(withParams(back, { erro: "dono" }));
-  const profiles = await inboxProfiles(access.accountId, access.allowed);
+  const profiles = await queueProfiles(form);
   const items = names(form).map((id) => {
     const text = form.get(`text:${id}`);
     return { id, text: typeof text === "string" ? text : null };
@@ -98,7 +103,7 @@ export async function discardSelectedAction(form: FormData) {
   const access = await replier();
   const back = backTo(form, QUEUE);
   if (!access.canReply) redirect(withParams(back, { erro: "dono" }));
-  const profiles = await inboxProfiles(access.accountId, access.allowed);
+  const profiles = await queueProfiles(form);
   const count = await discardDrafts(access.accountId, names(form), locationsOf(profiles, { profileId: null }));
   revalidatePath(QUEUE);
   revalidatePath(MAIN);

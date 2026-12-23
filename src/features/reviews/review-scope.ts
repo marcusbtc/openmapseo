@@ -1,26 +1,32 @@
 import "server-only";
 
+import { MAIN_FIRST, mainBusinessId } from "@/features/businesses/main-id";
+import { db } from "@/platform/db/db";
+
 import { reviewLocation } from "./inbox-seed";
-import { inboxProfiles, queuedCount } from "./inbox-store";
+import { linkedLocations } from "./inbox-store";
 import type { State } from "./machine";
 
-export type ReviewScope = { accountId: string; perfis: readonly string[] | null };
+export type ReviewBusiness = { id: string; googleLocation: string | null };
+export type OwnsReview = (id: string) => boolean;
 
-export async function reviewLocations(scope: ReviewScope): Promise<string[] | null> {
-  if (!scope.perfis) return null;
-  return [...new Set((await inboxProfiles(scope.accountId, scope.perfis)).map((profile) => profile.location))];
+export async function reviewsOf(accountId: string, business: ReviewBusiness, limited: boolean): Promise<OwnsReview> {
+  const linked = limited || business.id !== (await mainBusinessId(accountId)) ? null : await linkedLocations(accountId);
+  return (id) => {
+    const location = reviewLocation(id);
+    if (location !== null && location === business.googleLocation) return true;
+    return linked !== null && (location === null || !linked.has(location));
+  };
 }
 
-export function reviewVisible(id: string, locations: readonly string[] | null): boolean {
-  if (!locations) return true;
+export function stateOf(state: State, owns: OwnsReview): State {
+  const avaliacoes = state.avaliacoes.filter((review) => owns(review.id));
+  if (avaliacoes.length === state.avaliacoes.length) return state;
+  return { avaliacoes, creditos: avaliacoes.reduce((sum, { fase }) => sum + (fase.tipo === "sem_rascunho" ? 0 : fase.creditos), 0) };
+}
+
+export async function reviewOwner(accountId: string, id: string): Promise<{ name: string } | null> {
   const location = reviewLocation(id);
-  return location !== null && locations.includes(location);
-}
-
-export function visibleState(state: State, locations: readonly string[] | null): State {
-  return locations ? { ...state, avaliacoes: state.avaliacoes.filter((review) => reviewVisible(review.id, locations)) } : state;
-}
-
-export async function scopedQueuedCount(scope: ReviewScope): Promise<number> {
-  return queuedCount(scope.accountId, await reviewLocations(scope));
+  const find = (where: { googleLocation?: string }) => db.googleProfile.findFirst({ where: { accountId, active: true, ...where }, orderBy: MAIN_FIRST, select: { name: true } });
+  return (location ? await find({ googleLocation: location }) : null) ?? find({});
 }

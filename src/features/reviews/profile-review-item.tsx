@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 
+import { BUSINESS_PARAM } from "@/features/businesses/address";
 import type { Translate } from "@/features/health/types";
 import type { ReviewsContext } from "@/features/reviews/account";
 import { approveAction, publishGoogleAction, rejectAction, requestDraftAction } from "@/features/reviews/actions";
@@ -23,6 +24,7 @@ export function ProfileReviewItem({
   locale,
   now,
   ctx,
+  businessId,
   back,
   canPublish,
 }: {
@@ -34,6 +36,7 @@ export function ProfileReviewItem({
   locale: string;
   now: Date;
   ctx: Pick<ReviewsContext, "preco">;
+  businessId: string;
   back: string;
   canPublish: boolean;
 }) {
@@ -80,6 +83,7 @@ export function ProfileReviewItem({
           <form action={requestDraftAction}>
             <input type="hidden" name="id" value={a.id} />
             <input type="hidden" name="volta" value={back} />
+            <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
             <button className="oml-btn2 oml-sm" type="submit">
               {t("draftButton", { credits: ctx.preco })}
             </button>
@@ -90,6 +94,7 @@ export function ProfileReviewItem({
             <form action={approveAction}>
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="volta" value={back} />
+              <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
               <button className="oml-btn2 oml-sm" type="submit">
                 {t("approve")}
               </button>
@@ -97,6 +102,7 @@ export function ProfileReviewItem({
             <form action={rejectAction}>
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="volta" value={back} />
+              <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
               <button className="oml-btn3 oml-sm" type="submit">
                 {t("decline")}
               </button>
@@ -108,6 +114,7 @@ export function ProfileReviewItem({
             <input type="hidden" name="id" value={a.id} />
             <input type="hidden" name="texto" value={a.fase.texto} />
             <input type="hidden" name="volta" value={back} />
+            <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
             <button className="oml-btn2 oml-sm" type="submit">
               {t("publishGoogle")}
             </button>

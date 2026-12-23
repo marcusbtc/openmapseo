@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import Link from "@/ui/app/link";
 
 import { PageHeader } from "@/ui/app/page-header";
 import { PrintButton } from "@/ui/app/print-button";
 import { LOGO_DOT_COLOR, LOGO_PIN } from "@/ui/app/logo";
 import { screenTitle } from "@/demo/health";
-import { COST, reviewCard, readTarget, cameFromLink } from "@/features/extension/target";
+import { screenTarget } from "@/features/extension/business-target";
+import { COST, reviewCard, cameFromLink } from "@/features/extension/target";
 
 import "@/ui/app/reviews-posts.css";
 import "@/features/reviews/review-card.css";
-import { clientGuard } from "@/features/team/guard";
-
-type Search = Record<string, string | string[] | undefined>;
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -35,16 +36,18 @@ function Pino() {
   );
 }
 
-export default async function ReviewCard({ searchParams }: { searchParams: Promise<Search> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const [sp, t] = await Promise.all([searchParams, getTranslations("app.alvo")]);
-  const target = readTarget(sp);
+export default async function ReviewCard({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const sp = await searchParams;
+  const screen = await businessScreen("/app/review-card", sp);
+  if (screen.notice) return screen.notice;
+  const [t, { target, own }] = await Promise.all([getTranslations("app.alvo"), screenTarget(sp, screen.business?.id ?? null)]);
   const card = await reviewCard(target);
-  const origin = cameFromLink(sp) ? t("sectionLink") : t("section");
+  const origin = own ? t("sectionBusiness") : cameFromLink(sp) ? t("sectionLink") : t("section");
   return (
     <div className="oml-page ap">
-      <PageHeader title={t("cardTitle")} lede={t("cardLede")} />
+      <PageHeader title={t("cardTitle")} lede={t("cardLede")}>
+        <BusinessSelect />
+      </PageHeader>
       {target ? (
         <p className="oml-s cx-card-qr-target" data-target="">
           <span>{origin}</span>

@@ -144,7 +144,7 @@ export async function stillOn(target: AutoReplyTarget, reviewedAt: Date): Promis
   return settings === 1 && profiles === 1;
 }
 
-export async function autoProgressOf(accountId: string): Promise<Map<string, AutoProgress>> {
-  const rows = await db.profileReview.findMany({ where: { accountId, autoState: { not: null } }, select: { reviewName: true, autoState: true, autoReason: true, autoText: true, autoAt: true } });
+export async function autoProgressOf(accountId: string, location: string | null): Promise<Map<string, AutoProgress>> {
+  const rows = await db.profileReview.findMany({ where: { accountId, autoState: { not: null }, ...(location ? { location } : {}) }, select: { reviewName: true, autoState: true, autoReason: true, autoText: true, autoAt: true } });
   return new Map(rows.map((row) => [row.reviewName, autoProgress(row)]));
 }
