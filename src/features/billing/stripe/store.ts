@@ -13,6 +13,9 @@ function isUniqueViolation(error: unknown): boolean {
 
 export function prismaCreditStore(db: PrismaClient): CreditStore {
   return {
+    async accountExists(accountId) {
+      return Boolean(await db.account.findUnique({ where: { id: accountId }, select: { id: true } }));
+    },
     async credit(input) {
       try {
         return await db.$transaction(async (tx) => {

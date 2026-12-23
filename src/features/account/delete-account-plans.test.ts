@@ -1,0 +1,200 @@
+import assert from "node:assert/strict";
+import { rmSync } from "node:fs";
+import { after, describe, it } from "node:test";
+
+import Stripe from "stripe";
+
+import { prepareDatabase, setTestEnvironment, stubNextRequest } from "@/platform/auth/test-support";
+
+stubNextRequest();
+setTestEnvironment();
+const { directory, root } = prepareDatabase("delete-plans-");
+process.chdir(directory);
+
+const { db } = await import("@/platform/db/db");
+const { deleteAccountAfterPlans } = await import("./delete-account");
+const { hasCancellablePlan } = await import("@/features/billing/stripe/cancel-plans");
+const { receiveWebhook } = await import("@/features/billing/stripe/credit");
+const { handleStripeEvent } = await import("@/features/billing/stripe/offer-events");
+const { prismaCreditStore } = await import("@/features/billing/stripe/store");
+const { prismaSubscriptionStore } = await import("@/features/billing/stripe/subscription-store");
+
+after(async () => {
+  await db.$disconnect();
+  process.chdir(root);
+  rmSync(directory, { recursive: true, force: true });
+});
+
+let serial = 0;
+
+async function accountWith(subscriptions: Array<{ id: string; status: string }>) {
+  serial += 1;
+  const account = await db.account.create({ data: { name: `Shop ${serial}` } });
+  const customerId = `cus_${serial}`;
+  await db.stripeCustomer.create({ data: { accountId: account.id, customerId } });
+  for (const row of subscriptions) await db.billingSubscription.create({ data: { id: `${row.id}_${serial}`, accountId: account.id, customerId, status: row.status } });
+  return { accountId: account.id, customerId, id: (name: string) => `${name}_${serial}` };
+}
+
+const exists = async (accountId: string) => Boolean(await db.account.findUnique({ where: { id: accountId } }));
+
+function missing(): Error {
+  return Object.assign(new Error("No such subscription"), { code: "resource_missing", statusCode: 404 });
+}
+
+function fakeStripe(remote: Map<string, { customerId: string; status: string }>, accountId: string, failOn: Set<string> = new Set()) {
+  const calls: string[] = [];
+  return {
+    calls,
+    stripe: {
+      async list(customerId: string) {
+        calls.push(`list:${customerId}`);
+        return [...remote].filter(([, row]) => row.customerId === customerId).map(([id, row]) => ({ id, status: row.status }));
+      },
+      async cancel(subscriptionId: string) {
+        calls.push(`cancel:${subscriptionId}`);
+        assert.equal(await exists(accountId), true, "the account must still exist while a plan is canceled");
+        if (failOn.has(subscriptionId)) throw Object.assign(new Error("Stripe is down"), { statusCode: 500 });
+        const row = remote.get(subscriptionId);
+        if (!row || row.status === "canceled") throw missing();
+        row.status = "canceled";
+      },
+    },
+  };
+}
+
+describe("deleting an account cancels its plans first", () => {
+  it("cancels every live plan stored or known to Stripe, then deletes the account", async () => {
+    const account = await accountWith([{ id: "sub_a", status: "active" }, { id: "sub_old", status: "canceled" }]);
+    const remote = new Map([
+      [account.id("sub_a"), { customerId: account.customerId, status: "active" }],
+      [account.id("sub_b"), { customerId: account.customerId, status: "past_due" }],
+      [account.id("sub_c"), { customerId: account.customerId, status: "paused" }],
+      [account.id("sub_old"), { customerId: account.customerId, status: "canceled" }],
+    ]);
+    const fake = fakeStripe(remote, account.accountId);
+    const order: string[] = [];
+    const outcome = await deleteAccountAfterPlans(account.accountId, fake.stripe, async () => {
+      order.push("sign-out");
+    });
+    assert.equal(outcome, "deleted");
+    assert.equal(await exists(account.accountId), false);
+    assert.deepEqual(fake.calls.filter((call) => call.startsWith("cancel:")).sort(), [`cancel:${account.id("sub_a")}`, `cancel:${account.id("sub_b")}`, `cancel:${account.id("sub_c")}`].sort());
+    assert.deepEqual([...remote.values()].map((row) => row.status), ["canceled", "canceled", "canceled", "canceled"]);
+    assert.deepEqual(order, ["sign-out"]);
+  });
+
+  it("keeps the account and signs nobody out when Stripe refuses", async () => {
+    const account = await accountWith([{ id: "sub_a", status: "active" }]);
+    const remote = new Map([[account.id("sub_a"), { customerId: account.customerId, status: "active" }]]);
+    let signedOut = false;
+    const outcome = await deleteAccountAfterPlans(account.accountId, fakeStripe(remote, account.accountId, new Set([account.id("sub_a")])).stripe, async () => {
+      signedOut = true;
+    });
+    assert.equal(outcome, "plan_not_canceled");
+    assert.equal(await exists(account.accountId), true);
+    assert.equal(signedOut, false);
+    assert.equal(await db.billingSubscription.count({ where: { accountId: account.accountId } }), 1);
+  });
+
+  it("keeps the account when Stripe does not answer the list", async () => {
+    const account = await accountWith([{ id: "sub_a", status: "active" }]);
+    const stripe = {
+      list: async () => {
+        throw Object.assign(new Error("timeout"), { type: "StripeConnectionError" });
+      },
+      cancel: async () => undefined,
+    };
+    assert.equal(await deleteAccountAfterPlans(account.accountId, stripe), "plan_not_canceled");
+    assert.equal(await exists(account.accountId), true);
+  });
+
+  it("finishes on a retry after a plan was canceled the first time", async () => {
+    const account = await accountWith([{ id: "sub_a", status: "active" }, { id: "sub_b", status: "active" }, { id: "sub_gone", status: "active" }]);
+    const remote = new Map([
+      [account.id("sub_a"), { customerId: account.customerId, status: "active" }],
+      [account.id("sub_b"), { customerId: account.customerId, status: "active" }],
+    ]);
+    const first = await deleteAccountAfterPlans(account.accountId, fakeStripe(remote, account.accountId, new Set([account.id("sub_b")])).stripe);
+    assert.equal(first, "plan_not_canceled");
+    assert.equal(await exists(account.accountId), true);
+    const retry = fakeStripe(remote, account.accountId);
+    assert.equal(await deleteAccountAfterPlans(account.accountId, retry.stripe), "deleted");
+    assert.equal(await exists(account.accountId), false);
+    assert.equal(remote.get(account.id("sub_a"))?.status, "canceled");
+    assert.deepEqual(retry.calls.filter((call) => call.startsWith("cancel:")).sort(), [`cancel:${account.id("sub_b")}`, `cancel:${account.id("sub_gone")}`].sort());
+  });
+
+  it("deletes an account without billing and calls nothing", async () => {
+    serial += 1;
+    const account = await db.account.create({ data: { name: `Plain ${serial}` } });
+    assert.equal(await hasCancellablePlan(db, account.id), false);
+    assert.equal(await deleteAccountAfterPlans(account.id, null), "deleted");
+    assert.equal(await exists(account.id), false);
+  });
+
+  it("refuses to delete a live plan when Stripe is not set up", async () => {
+    const account = await accountWith([{ id: "sub_a", status: "trialing" }]);
+    assert.equal(await hasCancellablePlan(db, account.accountId), true);
+    assert.equal(await deleteAccountAfterPlans(account.accountId, null), "plan_not_canceled");
+    assert.equal(await exists(account.accountId), true);
+  });
+});
+
+describe("Stripe events that arrive after the account is gone", () => {
+  const SECRET = "whsec_test_deleted";
+
+  async function deliver(event: object, subscription: { id: string; accountId: string; customerId: string }) {
+    const payload = JSON.stringify(event);
+    return receiveWebhook({
+      live: false,
+      corpo: payload,
+      assinatura: Stripe.webhooks.generateTestHeaderString({ payload, secret: SECRET }),
+      segredo: SECRET,
+      verificar: (body, header, secret) => Stripe.webhooks.constructEvent(body, header, secret),
+      creditar: (parsed) =>
+        handleStripeEvent(
+          {
+            store: prismaCreditStore(db),
+            subscriptions: prismaSubscriptionStore(db),
+            session: async () => ({}),
+            invoice: async (id) => ({
+              id,
+              status: "paid",
+              amountPaid: 2000,
+              billingReason: "subscription_cycle",
+              subscriptionId: subscription.id,
+              customerId: subscription.customerId,
+              accountId: subscription.accountId,
+              locale: "en",
+              customerEmail: "",
+              lines: [{ metadata: { kind: "subscription", plan: "omseo_sub_1250_monthly", credits: "1250" }, lookupKey: null, quantity: 1, amount: 2000 }],
+            }),
+            subscription: async () => ({ ...subscription, status: "canceled", cancelAtPeriodEnd: false, currentPeriodEnd: null, planId: null, credits: null }),
+            percent: 0,
+            reversals: {
+              store: { findPurchase: async () => null, findDispute: async () => null, reverse: async () => ({ applied: false, balance: 0, credits: 0 }) },
+              charge: async () => null,
+              purchaseIds: async () => [],
+            },
+          },
+          parsed,
+        ),
+    });
+  }
+
+  it("accepts a late subscription or invoice event and recreates nothing", async () => {
+    const account = await accountWith([{ id: "sub_a", status: "active" }]);
+    const subscription = { id: account.id("sub_a"), accountId: account.accountId, customerId: account.customerId };
+    assert.equal(await deleteAccountAfterPlans(account.accountId, fakeStripe(new Map(), account.accountId).stripe), "deleted");
+    const deleted = await deliver({ id: `evt_del_${serial}`, type: "customer.subscription.deleted", livemode: false, data: { object: { id: subscription.id } } }, subscription);
+    const paid = await deliver({ id: `evt_paid_${serial}`, type: "invoice.paid", livemode: false, data: { object: { id: `in_${serial}`, subscription: subscription.id } } }, subscription);
+    assert.equal(deleted.status, 200);
+    assert.equal(paid.status, 200);
+    assert.equal(await exists(account.accountId), false);
+    assert.equal(await db.billingSubscription.count({ where: { accountId: account.accountId } }), 0);
+    assert.equal(await db.stripeCustomer.count({ where: { accountId: account.accountId } }), 0);
+    assert.equal(await db.creditBalance.count({ where: { accountId: account.accountId } }), 0);
+    assert.equal(await db.stripeEvent.count({ where: { accountId: account.accountId } }), 0);
+  });
+});
