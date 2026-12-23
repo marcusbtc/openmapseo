@@ -126,7 +126,7 @@ function CompareForm({ options, address, from, to, t, locale }: { options: reado
           {choices}
         </select>
       </label>
-      <button className="oml-btn" type="submit">
+      <button className="oml-btn2" type="submit">
         {t("history.compareButton")}
       </button>
       {options.length >= COMPARE_LIMIT ? <p className="oml-s health-support">{t("history.compareLimit", { n: COMPARE_LIMIT })}</p> : null}

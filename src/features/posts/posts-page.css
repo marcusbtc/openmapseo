@@ -92,7 +92,7 @@
 .ap .ap-month-items > li:last-child { border-bottom: 0; }
 .ap .ap-month-item {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto;
+  grid-template-columns: 136px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
