@@ -16,6 +16,7 @@ import { buildScreen } from "@/features/health/health";
 import { pastReadings } from "@/features/health/history-section";
 import { OlderReading, PastReadingNotice, RefusedNotice } from "@/features/health/history-view";
 import { ComparisonCard } from "@/features/health/history-compare";
+import { switchHealthBusiness } from "@/features/health/switch-business";
 
 import "@/features/businesses/businesses.css";
 import "@/ui/state/state.css";
@@ -29,7 +30,6 @@ import { RecommendationsPanel } from "@/features/recommendations/panel";
 import "@/features/recommendations/recommendations.css";
 import { prisma } from "@/platform/db/prisma";
 
-import { setPrimaryAction } from "@/features/businesses/actions";
 import { context } from "@/platform/app-context";
 import { clientGuard } from "@/features/team/guard";
 import { PageHeader } from "@/ui/app/page-header";
@@ -91,7 +91,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   const [session, comGoogle, scope] = await Promise.all([auth(), prisma.connectedAccount.count({ where: { accountId, network: "GOOGLE_BUSINESS" } }), currentScope()]);
   const role = session?.user?.role;
   const selector = (
-    <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={profile.id} swap={setPrimaryAction} podeEditar={role === "CLIENT_ADMIN" || role === "SUPER_ADMIN"} comGoogle={comGoogle > 0} />
+    <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={profile.id} swap={switchHealthBusiness} podeEditar={role === "CLIENT_ADMIN" || role === "SUPER_ADMIN"} comGoogle={comGoogle > 0} />
   );
   const past = await pastReadings({ accountId, profileId: profile.id, address: query.business === undefined ? {} : { business: profile.id }, query, t, locale });
   const latest = past.shown?.profile ? { profile: past.shown.profile, readAt: past.shown.readAt, id: past.shown.id } : null;
