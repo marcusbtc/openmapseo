@@ -15,9 +15,12 @@ export type CancelOutcome = { ok: true; canceled: string[] } | { ok: false };
 
 const cancellable = (status: string) => (CANCELLABLE_STATUSES as readonly string[]).includes(status);
 
+const LIVE_OBJECT_WITH_TEST_KEY = "similar object exists in live mode";
+
 export function isMissing(error: unknown): boolean {
-  const box = error && typeof error === "object" ? (error as { code?: string; statusCode?: number }) : null;
-  return Boolean(box && (box.code === "resource_missing" || box.statusCode === 404));
+  const box = error && typeof error === "object" ? (error as { code?: string; statusCode?: number; message?: string }) : null;
+  if (!box || String(box.message ?? "").includes(LIVE_OBJECT_WITH_TEST_KEY)) return false;
+  return box.code === "resource_missing" || box.statusCode === 404;
 }
 
 export async function storedPlans(db: PrismaClient, accountId: string): Promise<StoredPlans> {

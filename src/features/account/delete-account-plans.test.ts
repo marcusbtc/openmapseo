@@ -141,6 +141,18 @@ describe("deleting an account cancels its plans first", () => {
     assert.equal(await deleteAccountAfterPlans(account.accountId, null), "plan_not_canceled");
     assert.equal(await exists(account.accountId), true);
   });
+
+  it("keeps the account when its plan lives in live mode and the key is a test key", async () => {
+    const otherMode = (mode: string, key: string) => async (id: string) => {
+      throw new Stripe.errors.StripeInvalidRequestError({ type: "invalid_request_error", code: "resource_missing", statusCode: 404, message: `No such object: '${id}'; a similar object exists in ${mode} mode, but a ${key} mode key was used to make this request.` });
+    };
+    const live = await accountWith([{ id: "sub_a", status: "active" }]);
+    assert.equal(await deleteAccountAfterPlans(live.accountId, { list: otherMode("live", "test"), cancel: otherMode("live", "test") }), "plan_not_canceled");
+    assert.equal(await exists(live.accountId), true);
+    const test = await accountWith([{ id: "sub_a", status: "active" }]);
+    assert.equal(await deleteAccountAfterPlans(test.accountId, { list: otherMode("test", "live"), cancel: otherMode("test", "live") }), "deleted");
+    assert.equal(await exists(test.accountId), false);
+  });
 });
 
 describe("Stripe events that arrive after the account is gone", () => {
