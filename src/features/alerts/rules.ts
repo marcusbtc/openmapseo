@@ -23,7 +23,7 @@ export type Listing = {
   googleEdited: boolean;
 };
 
-type ListingField = Exclude<keyof Listing, "googleEdited">;
+export type ListingField = Exclude<keyof Listing, "googleEdited">;
 
 const LISTING_FIELDS: readonly ListingField[] = ["title", "address", "phone", "site", "category", "categories", "description", "hours", "openStatus"];
 

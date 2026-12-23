@@ -9,7 +9,7 @@ import { DAYS, type Edit, type GoogleListing, type GoogleService } from "@/platf
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
 import { requireKeyWriter } from "@/features/account-api/owner";
-import { accountProfile, checkGoogleProfile, fail, googleProfileId, idempotencyKey, language } from "@/features/account-api/shared";
+import { fail, idempotencyKey, language, linkedBusiness, listingProfileId, type LinkedBusiness } from "@/features/account-api/shared";
 
 const EDIT_ERRORS = ["descricao_longa", "horario_invalido", "horario_sobreposto", "intervalos_demais", "servico_vazio", "servico_longo", "servico_descricao_longa", "servico_repetido", "servicos_demais"];
 
@@ -76,24 +76,25 @@ function listingView(listing: GoogleListing) {
 
 function listingFailure(code: string): never {
   if (code === "nada") return fail("listing_nada");
-  if (code === "confirmar" || EDIT_ERRORS.includes(code)) return fail(code);
+  if (code === "sem_vinculo" || code === "confirmar" || EDIT_ERRORS.includes(code)) return fail(code);
+  if (code === "outro_vinculo") return fail("confirmar");
   return fail(`g_${code}`);
 }
 
-async function writerOnMain(context: AccountContext): Promise<void> {
-  const main = await accountProfile(context.accountId).catch(() => null);
-  await requireKeyWriter(context, main?.id);
+async function writerOn(context: AccountContext, args: Record<string, unknown>): Promise<LinkedBusiness> {
+  const business = await linkedBusiness(context.accountId, args);
+  await requireKeyWriter(context, business.id);
+  return business;
 }
 
-async function requireConnection(accountId: string, args: Record<string, unknown>): Promise<void> {
-  await checkGoogleProfile(accountId, args);
+async function requireConnection(accountId: string, business: LinkedBusiness): Promise<void> {
   if ((await listingConnection(accountId)).tipo !== "conectado") fail("g_token");
+  if (!business.googleLocation) fail("sem_vinculo");
 }
 
 async function saveEdit(context: AccountContext, args: Record<string, unknown>, edit: Edit) {
-  await writerOnMain(context);
-  await checkGoogleProfile(context.accountId, args);
-  const saved = await saveListing(context.accountId, String(args.language), { input: edit, assinatura: args.signature, confirmed: args.confirm });
+  const business = await writerOn(context, args);
+  const saved = await saveListing(context.accountId, business, String(args.language), { input: edit, assinatura: args.signature, confirmed: args.confirm, local: business.googleLocation });
   if (!saved.ok && saved.erro === "indisponivel" && (await listingConnection(context.accountId)).tipo !== "conectado") return fail("g_token");
   if (!saved.ok) return listingFailure(saved.erro);
   return { listing: listingView(saved.ficha) };
@@ -105,11 +106,11 @@ const previewGoogleListing = defineAction({
   scope: "run",
   method: "POST",
   path: "/google-listing/preview",
-  input: z.object(editFields),
-  output: z.object({ edit: editOutput.describe("The edit as it will be sent, after clean-up."), signature: z.string().describe("Pass it to save_google_listing with the same edit.") }),
+  input: z.object({ ...editFields, profile_id: listingProfileId }),
+  output: z.object({ edit: editOutput.describe("The edit as it will be sent, after clean-up."), signature: z.string().describe("Pass it to save_google_listing with the same edit and the same profile_id.") }),
   async run(context, args) {
-    await writerOnMain(context);
-    const preview = prepareListing(context.accountId, editInput(args));
+    const business = await writerOn(context, args);
+    const preview = prepareListing(context.accountId, business, editInput(args));
     if (!preview.ok) return listingFailure(preview.erro);
     return { edit: editView(preview.edit), signature: preview.assinatura };
   },
@@ -128,7 +129,7 @@ const saveGoogleListing = defineAction({
     signature: z.string().min(1).max(200).describe("signature from preview_google_listing for this same edit."),
     confirm: z.literal(true).describe("Must be true. The change goes public on Google."),
     language,
-    profile_id: googleProfileId,
+    profile_id: listingProfileId,
     idempotency_key: idempotencyKey,
   }),
   output: z.object({ listing: listingOutput.describe("The listing as Google has it after the change.") }),
@@ -143,12 +144,12 @@ const importGoogleServices = defineAction({
   scope: "write",
   method: "POST",
   path: "/services/import",
-  input: z.object({ language, profile_id: googleProfileId }),
+  input: z.object({ language, profile_id: listingProfileId }),
   output: z.object({ added: z.number().describe("Services added to the app list."), onGoogle: z.number().describe("Free-form services on the Google listing.") }),
   async run(context, args) {
-    await writerOnMain(context);
-    await requireConnection(context.accountId, args);
-    const done = await readServicesFromGoogle(context.accountId, String(args.language), () => randomBytes(8).toString("hex"));
+    const business = await writerOn(context, args);
+    await requireConnection(context.accountId, business);
+    const done = await readServicesFromGoogle(context.accountId, business, String(args.language), () => randomBytes(8).toString("hex"));
     if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "cheio" ? done.erro : `g_${done.erro}`);
     return { added: done.added, onGoogle: done.onGoogle };
   },
@@ -160,7 +161,7 @@ const previewGoogleServices = defineAction({
   scope: "run",
   method: "POST",
   path: "/services/google/preview",
-  input: z.object({ language, profile_id: googleProfileId }),
+  input: z.object({ language, profile_id: listingProfileId }),
   output: z.object({
     newServices: z.array(z.object({ name: z.string(), description: z.string() })).describe("Services of the app list that Google does not have yet."),
     onGoogle: z.number(),
@@ -169,9 +170,9 @@ const previewGoogleServices = defineAction({
     signature: z.string(),
   }),
   async run(context, args) {
-    await writerOnMain(context);
-    await requireConnection(context.accountId, args);
-    const preview = await prepareServicesSubmit(context.accountId, String(args.language));
+    const business = await writerOn(context, args);
+    await requireConnection(context.accountId, business);
+    const preview = await prepareServicesSubmit(context.accountId, business, String(args.language));
     if (!preview.ok) return preview.erro === "nada" ? fail("servicos_nada") : listingFailure(preview.erro);
     return { newServices: servicesView(preview.novos), onGoogle: preview.onGoogle, structuredServices: preview.estruturados, services: servicesView(preview.servicos), signature: preview.assinatura };
   },
@@ -190,7 +191,7 @@ const sendGoogleServices = defineAction({
     signature: z.string().min(1).max(200),
     confirm: z.literal(true).describe("Must be true. The services go public on Google."),
     language,
-    profile_id: googleProfileId,
+    profile_id: listingProfileId,
     idempotency_key: idempotencyKey,
   }),
   output: z.object({ listing: listingOutput }),

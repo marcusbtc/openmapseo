@@ -7,6 +7,7 @@ import { screenTitle } from "@/demo/health";
 import { readInsightsPeriod } from "@/platform/google-business/performance-api";
 import { insightsState } from "@/platform/google-business/performance";
 import { requireUser } from "@/platform/auth/session";
+import { businessForPage } from "@/features/businesses/scoped-business";
 
 import "@/features/insights/insights.css";
 import { clientGuard } from "@/features/team/guard";
@@ -25,7 +26,8 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   const [{ p, meta: rawMeta }, user, t] = await Promise.all([searchParams, requireUser(), getTranslations("app.insightsPerfil")]);
   const days = readInsightsPeriod(p);
   const meta = readMeta(rawMeta);
-  const state = await insightsState(user.accountId, days);
+  const onScreen = await businessForPage(undefined);
+  const state = await insightsState(user.accountId, onScreen.state === "found" ? onScreen.business : null, days);
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>

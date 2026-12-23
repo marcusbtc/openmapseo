@@ -4,13 +4,13 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { readGoogleServices, prepareGoogleServicesSubmit, saveGoogleListing } from "@/features/profile/google-listing-actions";
+import { readGoogleServices, prepareGoogleServicesSubmit, saveGoogleListing, type PreviewBusiness } from "@/features/profile/google-listing-actions";
 import type { OfferKind } from "@/features/offers/model";
 import type { GoogleService } from "@/platform/google-business/listing";
 
-export type GoogleOffers = { tipo: "desconectado" | "caiu" | "conectado" } | null;
+export type GoogleOffers = { tipo: "desconectado" | "caiu" | "conectado" | "sem_vinculo"; negocio: { id: string; nome: string } | null } | null;
 
-export type Delivery = { novos: GoogleService[]; servicos: GoogleService[]; assinatura: string; estruturados: number };
+export type Delivery = { novos: GoogleService[]; servicos: GoogleService[]; assinatura: string; estruturados: number; negocio: PreviewBusiness };
 
 export type GoogleServices = ReturnType<typeof useGoogleServices>;
 
@@ -20,7 +20,8 @@ export function useGoogleServices({ tipo, exemplo, google, canStore }: { tipo: O
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [googleNotice, setGoogleNotice] = useState<{ ok: boolean; texto: string } | null>(null);
   const [googleBusy, startGoogle] = useTransition();
-  const comGoogle = tipo === "services" && !exemplo && google?.tipo === "conectado" && canStore;
+  const business = google?.negocio ?? null;
+  const comGoogle = tipo === "services" && !exemplo && google?.tipo === "conectado" && business !== null && canStore;
   const showGoogle = tipo === "services" || exemplo;
   const googleError = (code: string) => (t.has(`erroGoogle.${code}`) ? t(`erroGoogle.${code}`) : t("erroGoogle.indisponivel"));
 
@@ -28,7 +29,8 @@ export function useGoogleServices({ tipo, exemplo, google, canStore }: { tipo: O
     setGoogleNotice(null);
     setDelivery(null);
     startGoogle(async () => {
-      const r = await readGoogleServices().catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      if (!business) return;
+      const r = await readGoogleServices(business.id).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
       if (!r.ok) return setGoogleNotice({ ok: false, texto: googleError(r.erro) });
       setGoogleNotice({ ok: true, texto: t("readDone", { added: r.added, total: r.onGoogle }) });
       router.refresh();
@@ -38,19 +40,20 @@ export function useGoogleServices({ tipo, exemplo, google, canStore }: { tipo: O
   function prepareSubmit() {
     setGoogleNotice(null);
     startGoogle(async () => {
-      const r = await prepareGoogleServicesSubmit().catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      if (!business) return;
+      const r = await prepareGoogleServicesSubmit(business.id).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
       if (!r.ok) {
         setDelivery(null);
         if (r.erro === "nada") router.refresh();
         return setGoogleNotice({ ok: r.erro === "nada", texto: googleError(r.erro) });
       }
-      setDelivery({ novos: r.novos, servicos: r.servicos, assinatura: r.assinatura, estruturados: r.estruturados });
+      setDelivery({ novos: r.novos, servicos: r.servicos, assinatura: r.assinatura, estruturados: r.estruturados, negocio: r.negocio });
     });
   }
 
   function confirmSend(e: Delivery) {
     startGoogle(async () => {
-      const r = await saveGoogleListing({ servicos: e.servicos }, e.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      const r = await saveGoogleListing(e.negocio.id, e.negocio.local, { servicos: e.servicos }, e.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
       if (!r.ok) return setGoogleNotice({ ok: false, texto: googleError(r.erro) });
       setDelivery(null);
       setGoogleNotice({ ok: true, texto: t("sendDone", { n: e.novos.length }) });

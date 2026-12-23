@@ -54,6 +54,10 @@ export function OffersScreen({
       t("googleSample")
     ) : google?.tipo === "conectado" ? (
       t("googleConnected")
+    ) : google?.tipo === "sem_vinculo" ? (
+      <>
+        {t("googleNotLinked", { name: google.negocio?.nome ?? businessName })} <Link href="/app/connections">{t("googleConnectLink")}</Link>
+      </>
     ) : (
       <>
         {google?.tipo === "caiu" ? t("googleDropped") : t("googleConnect")} <Link href="/app/connections">{t("googleConnectLink")}</Link>

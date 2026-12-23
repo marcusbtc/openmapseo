@@ -64,50 +64,56 @@ export function listingClient({ token, local, idioma = "pt-BR", fetch: f = fetch
     async ler(): Promise<GoogleListing> {
       return readListing(await readRaw());
     },
-    async save(edit: Edit): Promise<GoogleListing> {
-      const raw = await readRaw();
-      const c = listingBody(raw, edit, idioma);
+    async save(edit: Edit): Promise<SavedListing> {
+      const before = await readRaw();
+      const c = listingBody(before, edit, idioma);
       if (!c.ok) throw new GoogleListingError(c.erro);
       if (!c.mascara.length) throw new GoogleListingError("nada_mudou");
       await ask("PATCH", `${url}?updateMask=${c.mascara.join(",")}`, c.corpo);
-      return readListing(await readRaw());
+      const raw = await readRaw();
+      return { ficha: readListing(raw), raw, mascara: c.mascara };
     },
   };
 }
 
 export type ListingClient = ReturnType<typeof listingClient>;
 
-function signEdit(secret: Buffer | string, accountId: string, e: Edit): string {
-  const data = JSON.stringify([accountId, "ficha", e.descricao ?? null, e.horario ?? null, e.servicos ?? null]);
+export type SavedListing = { ficha: GoogleListing; raw: unknown; mascara: string[] };
+
+export type ListingTarget = { profileId: string; location: string };
+
+function signEdit(secret: Buffer | string, accountId: string, target: ListingTarget, e: Edit): string {
+  const data = JSON.stringify([accountId, "ficha", target.profileId, target.location, e.descricao ?? null, e.horario ?? null, e.servicos ?? null]);
   return createHmac("sha256", secret).update(data).digest("base64url");
 }
 
 export type ListingPreview = { ok: true; edit: Edit; assinatura: string } | { ok: false; erro: EditError };
 
-export function prepareEdit(secret: Buffer | string, accountId: string, input: unknown): ListingPreview {
+export function prepareEdit(secret: Buffer | string, accountId: string, target: ListingTarget, input: unknown): ListingPreview {
   const r = readEdit(input);
   if (!r.ok) return r;
-  return { ok: true, edit: r.edit, assinatura: signEdit(secret, accountId, r.edit) };
+  return { ok: true, edit: r.edit, assinatura: signEdit(secret, accountId, target, r.edit) };
 }
 
-export type ListingResult = { ok: true; ficha: GoogleListing } | { ok: false; erro: EditError | ListingErrorCode | "confirmar"; detalhe?: string | null };
+export type ConfirmedSave = { ok: true; saved: SavedListing } | { ok: false; erro: EditError | ListingErrorCode | "confirmar"; detalhe?: string | null };
 
 export async function saveConfirmed(p: {
   segredo: Buffer | string;
   accountId: string;
+  target: ListingTarget;
   input: unknown;
   assinatura: unknown;
   confirmed: unknown;
-  use: (fn: (c: ListingClient) => Promise<GoogleListing>) => Promise<GoogleListing>;
-}): Promise<ListingResult> {
+  use: (fn: (c: ListingClient) => Promise<SavedListing>) => Promise<SavedListing>;
+}): Promise<ConfirmedSave> {
   if (p.confirmed !== true) return { ok: false, erro: "confirmar" };
-  const preview = prepareEdit(p.segredo, p.accountId, p.input);
+  const preview = prepareEdit(p.segredo, p.accountId, p.target, p.input);
   if (!preview.ok) return preview;
   const received = Buffer.from(typeof p.assinatura === "string" ? p.assinatura : "");
   const expected = Buffer.from(preview.assinatura);
   if (received.length !== expected.length || !timingSafeEqual(received, expected)) return { ok: false, erro: "confirmar" };
   try {
-    return { ok: true, ficha: await p.use((c) => c.save(preview.edit)) };
+    return { ok: true, saved: await p.use((c) => c.save(preview.edit)) };
   } catch (e) {
     if (e instanceof GoogleListingError) return { ok: false, erro: e.codigo, detalhe: e.detalhe };
     throw e;

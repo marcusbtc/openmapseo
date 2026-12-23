@@ -183,9 +183,21 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: InsightsWi
   );
 }
 
+function NotLinked({ name, t }: { name: string; t: InsightsT }) {
+  return (
+    <section className="oml-empty" data-insights="sem_vinculo">
+      <p className="oml-p">{name ? t("notLinked", { name }) : t("noBusiness")}</p>
+      <Link prefetch={false} className="oml-btn2" href="/app/connections" data-connect-google="">
+        {t("linkInConnections")}
+      </Link>
+    </section>
+  );
+}
+
 export async function ProfileInsights({ estado, meta = "calls" }: { estado: InsightsState; meta?: Meta }) {
   const [t, language] = await Promise.all([getTranslations("app.insightsPerfil"), getLocale()]);
   if (estado.tipo === "conectado") return <Connected local={estado.local} i={estado.insights} meta={meta} t={t} idioma={language} />;
+  if (estado.tipo === "sem_vinculo") return <NotLinked name={estado.local} t={t} />;
   const retry = estado.tipo === "erro" && ["api_desligada", "limite", "indisponivel", "recusado"].includes(estado.codigo);
   const title = estado.tipo === "desconectado" ? null : estado.tipo === "caiu" ? t("droppedTitle") : t(["api_desligada", "permissao", "recusado"].includes(estado.codigo) ? "refusedTitle" : "failedTitle");
   const lede = estado.tipo === "desconectado" ? t("connectLede") : estado.tipo === "caiu" ? t("dropped") : t(`errors.${estado.codigo}` as "errors.indisponivel");

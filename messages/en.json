@@ -1377,7 +1377,10 @@
       "trendChange": "{change} ({before} to {recent})",
       "trendNone": "No term moved this way.",
       "trendsWaiting": "{n, plural, one {One more month of search terms is} other {# more months of search terms are}} needed: this shows once the last 6 full months are stored.",
-      "trendsHint": "Impressions over the last 3 full months against the 3 before. Terms Google only reports as few searches count as zero."
+      "trendsHint": "Impressions over the last 3 full months against the 3 before. Terms Google only reports as few searches count as zero.",
+      "notLinked": "{name} is not linked to a Google profile yet, so Google has no numbers to show for it.",
+      "noBusiness": "Add a business and link it to Google to see its numbers.",
+      "linkInConnections": "Link it in Connections"
     },
     "keywords": {
       "title": "Keywords",
@@ -2629,7 +2632,7 @@
       "googleConnectLink": "Connections",
       "readDone": "Read from Google: {added, plural, =0 {no new services} one {# new service} other {# new services}} out of {total} on the profile",
       "sendDone": "{n, plural, one {# service sent} other {# services sent}} to Google. It can take a few minutes to show.",
-      "sendConfirmTitle": "Send {n, plural, one {# service} other {# services}} to Google?",
+      "sendConfirmTitle": "Send {n, plural, one {# service} other {# services}} to Google for {name}?",
       "sendConfirmText": "They go to your public profile. The {n} already on Google stay as they are, and so do the {structured} suggested by Google.",
       "sendConfirm": "Send to Google",
       "sending": "Sending to Google…",
@@ -2650,9 +2653,13 @@
         "nada_mudou": "Nothing changed on Google",
         "confirmar": "Something changed after the preview. Try again.",
         "dono": "Only the account owner changes Google",
-        "sessao": "Sign in again"
+        "sessao": "Sign in again",
+        "sem_vinculo": "This business is not linked to a Google profile. Link it in Connections.",
+        "outro_vinculo": "The Google profile of this business changed after the preview. Try again.",
+        "fora": "You cannot change this business. Ask the account owner."
       },
-      "yourBusiness": "your business"
+      "yourBusiness": "your business",
+      "googleNotLinked": "{name} is not linked to a Google profile yet. Link it in"
     },
     "categoriasTela": {
       "title": "Categories",
@@ -2700,7 +2707,7 @@
       "removeService": "Remove",
       "preview": "See preview",
       "cancel": "Cancel",
-      "confirmTitle": "Send to Google?",
+      "confirmTitle": "Send to Google for {name}?",
       "confirmText": "This changes your public profile. Google can take a few minutes to show it, and sometimes reviews the change first.",
       "before": "On Google now",
       "after": "After sending",
@@ -2741,8 +2748,22 @@
         "nada_mudou": "That is already how it is on Google",
         "confirmar": "Something changed after the preview. See the preview again.",
         "dono": "Only the account owner changes Google",
-        "sessao": "Sign in again"
-      }
+        "sessao": "Sign in again",
+        "sem_vinculo": "This business is not linked to a Google profile. Link it in Connections.",
+        "outro_vinculo": "The Google profile of this business changed after the preview. See the preview again.",
+        "fora": "You cannot change this business. Ask the account owner."
+      },
+      "notLinked": "{name} is not linked to a Google profile yet, so there is nothing to show or edit here.",
+      "linkInConnections": "Link it in Connections",
+      "servicePrice": "Price on Google",
+      "serviceNotOnGoogle": "Not on Google yet",
+      "serviceLeavesGoogle": "Removed from Google",
+      "serviceChange": {
+        "novo": "New service: {name}",
+        "alterado": "Changed: {name}",
+        "removido": "Removed: {name}"
+      },
+      "servicesUnchanged": "{n, plural, one {# other service stays the same.} other {# other services stay the same.}}"
     },
     "alerts": {
       "title": "Profile alerts",
@@ -3926,7 +3947,7 @@
       "review": "Review changes",
       "checking": "Comparing with Google…",
       "cancel": "Cancel",
-      "confirmTitle": "Send these changes to Google?",
+      "confirmTitle": "Send these changes to Google for {name}?",
       "confirmText": "Only the fields below change. Google can take a few minutes to show them.",
       "reverify": "The name or the address changes. Google may ask you to verify the business again, and the profile can stay hidden until you do.",
       "before": "On Google now",

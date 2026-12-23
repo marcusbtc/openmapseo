@@ -6,9 +6,11 @@ import type { ReactNode } from "react";
 import type { Edit, GoogleListing } from "@/platform/google-business/listing";
 
 import { HoursTable } from "./google-listing-hours";
-import { ServiceNames } from "./google-listing-services";
+import { ServiceChanges } from "./google-listing-service-changes";
 
-export function GoogleListingPreview({ ficha, edit: e, erro, pending, send, back }: { ficha: GoogleListing; edit: Edit; erro?: string; pending: boolean; send: () => void; back: () => void }) {
+type PreviewProps = { ficha: GoogleListing; edit: Edit; businessName: string; erro?: string; pending: boolean; send: () => void; back: () => void };
+
+export function GoogleListingPreview({ ficha, edit: e, businessName, erro, pending, send, back }: PreviewProps) {
   const t = useTranslations("app.fichaGoogle");
   let before: ReactNode = null;
   let after: ReactNode = null;
@@ -18,27 +20,28 @@ export function GoogleListingPreview({ ficha, edit: e, erro, pending, send, back
   } else if (e.horario) {
     before = <HoursTable hours={ficha.horario} />;
     after = <HoursTable hours={e.horario} />;
-  } else if (e.servicos) {
-    before = <ServiceNames services={ficha.servicos} />;
-    after = <ServiceNames services={e.servicos} />;
   }
 
   return (
     <section className="oml-col fg-board" data-listing-preview="">
       <h3 className="oml-h2" id="ficha-google-janela">
-        {t("confirmTitle")}
+        {t("confirmTitle", { name: businessName })}
       </h3>
       <p className="oml-s">{t("confirmText")}</p>
-      <div className="oml-g2 fg-compare">
-        <div className="oml-col fg-side">
-          <p className="oml-k">{t("before")}</p>
-          {before}
+      {e.servicos ? (
+        <ServiceChanges before={ficha.servicos} after={e.servicos} />
+      ) : (
+        <div className="oml-g2 fg-compare">
+          <div className="oml-col fg-side">
+            <p className="oml-k">{t("before")}</p>
+            {before}
+          </div>
+          <div className="oml-col fg-side fg-side--new">
+            <p className="oml-k">{t("after")}</p>
+            {after}
+          </div>
         </div>
-        <div className="oml-col fg-side fg-side--new">
-          <p className="oml-k">{t("after")}</p>
-          {after}
-        </div>
-      </div>
+      )}
       {e.servicos && ficha.estruturados ? <p className="oml-s">{t("structuredKept", { n: ficha.estruturados })}</p> : null}
       {erro ? (
         <p className="oml-p oml-bad" role="alert">

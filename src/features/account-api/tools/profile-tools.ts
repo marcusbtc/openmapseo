@@ -17,7 +17,7 @@ import { defineAction, type AccountAction } from "@/features/account-api/action"
 import { healthData } from "./health-tools";
 import { getSearchConsole } from "./search-console-tools";
 import { history, insightsTotals, insightsView, searchTermTrends } from "@/features/account-api/insights-views";
-import { accountProfile, checkGoogleProfile, CONNECTION_STATES, fail, googleConnection, googleProfileId, isoDate, language, profileId } from "@/features/account-api/shared";
+import { accountProfile, CONNECTION_STATES, fail, googleConnection, isoDate, language, linkedBusiness, listingProfileId, profileId, requireLink } from "@/features/account-api/shared";
 
 const rating = (hundredths: number | null) => (hundredths === null ? null : hundredths / 100);
 
@@ -175,11 +175,11 @@ const getOverview = defineAction({
 
 const getGoogleListing = defineAction({
   name: "get_google_listing",
-  description: "The connected Google Business listing read live from Google: title, description, opening hours, services and category. Needs Google Business connected. Works on the business connected to the account.",
+  description: "The connected Google Business listing read live from Google: title, description, opening hours, services and category. Needs Google Business connected. Works on the Google profile linked to the chosen profile.",
   scope: "read",
   method: "GET",
   path: "/google-listing",
-  input: z.object({ language, profile_id: googleProfileId }),
+  input: z.object({ language, profile_id: listingProfileId }),
   output: z.object({
     connection,
     location,
@@ -198,8 +198,9 @@ const getGoogleListing = defineAction({
       .describe("null unless connection is connected."),
   }),
   async run({ accountId }, args) {
-    await checkGoogleProfile(accountId, args);
-    const state = await listingState(accountId, String(args.language));
+    const business = await linkedBusiness(accountId, args);
+    const state = await listingState(accountId, business, String(args.language));
+    requireLink(state);
     const connected = googleConnection(state);
     if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, listing: null };
     const listing = state.ficha;
@@ -222,7 +223,7 @@ const getGoogleListing = defineAction({
 
 const getProfileInsights = defineAction({
   name: "get_profile_insights",
-  description: "Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the business connected to the account. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.",
+  description: "Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the Google profile linked to the chosen profile. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.",
   scope: "read",
   method: "GET",
   path: "/insights",
@@ -234,7 +235,7 @@ const getProfileInsights = defineAction({
       .default(30)
       .meta({ enum: [...PERIODS] })
       .describe(`Period in days: 30 days, or 3, 6, 12 and 18 months. Only ${PERIODS.slice(0, -1).join(", ")} or ${PERIODS.at(-1)} is accepted.`),
-    profile_id: googleProfileId,
+    profile_id: listingProfileId,
   }),
   output: z.object({
     connection,
@@ -257,8 +258,9 @@ const getProfileInsights = defineAction({
       .describe("null unless connection is connected."),
   }),
   async run({ accountId }, args) {
-    await checkGoogleProfile(accountId, args);
-    const state = await insightsState(accountId, readInsightsPeriod(args.days));
+    const business = await linkedBusiness(accountId, args);
+    const state = await insightsState(accountId, business, readInsightsPeriod(args.days));
+    requireLink(state);
     const connected = googleConnection(state);
     if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, insights: null };
     return { connection: connected, location: state.local, insights: insightsView(state.insights) };

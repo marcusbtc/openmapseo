@@ -95,9 +95,28 @@ export async function checkGoogleProfile(accountId: string, args: Record<string,
   if (connection && profile.googleLocation !== connection.externalAccountId) throw failure({ ok: false, codigo: "outro_negocio" });
 }
 
+export const listingProfileId = z
+  .string()
+  .min(1)
+  .max(64)
+  .optional()
+  .describe("Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link.");
+
+export type LinkedBusiness = { id: string; name: string; googleLocation: string | null };
+
+export async function linkedBusiness(accountId: string, args: Record<string, unknown>): Promise<LinkedBusiness> {
+  const profile = await accountProfile(accountId, args.profile_id);
+  const row = await prisma.googleProfile.findFirst({ where: { id: profile.id, accountId }, select: { googleLocation: true } });
+  return { id: profile.id, name: profile.name, googleLocation: row?.googleLocation ?? null };
+}
+
 type GoogleState = { tipo: "desconectado" } | { tipo: "caiu" } | { tipo: "conectado" } | { tipo: "erro"; codigo: string } | { tipo: string };
 
 const CONNECTION: Record<string, ConnectionState> = { desconectado: "not_connected", caiu: "dropped", conectado: "connected" };
+
+export function requireLink(state: GoogleState): void {
+  if (state.tipo === "sem_vinculo") fail("sem_vinculo");
+}
 
 export const CONNECTION_STATES = ["not_connected", "dropped", "connected"] as const;
 type ConnectionState = (typeof CONNECTION_STATES)[number];

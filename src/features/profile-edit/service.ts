@@ -1,5 +1,6 @@
 import "server-only";
 
+import { editedLocation, rememberAppEdit } from "@/features/alerts/app-changes";
 import { liveDeps as protectionDeps, problemOf, type GoogleProblemCode, type GoogleRunner } from "@/features/profile-protection/deps";
 import { OPEN_CHANGE, readApproved, readJson } from "@/features/profile-protection/model";
 import { db } from "@/platform/db/db";
@@ -259,6 +260,8 @@ export async function applyProfileEdit(accountId: string, profileId: string, raw
       });
       await tx.googleProfile.update({ where: { id: profileId }, data: localUpdate(written) });
     });
+    const edited = editedLocation(written);
+    await rememberAppEdit(accountId, profileId, edited.location, edited.fields).catch((e) => console.error("[profile-edit] app edit", e));
   }
   const fields = written.map((d) => d.field);
   if (failure) return { ok: false, ...failure, written: fields };
