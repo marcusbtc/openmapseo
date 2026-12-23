@@ -7,6 +7,8 @@ import { routePermission } from "./roles";
 const root = new URL("../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
+const FROM_MEMBER = ["reviews/all", "reviews/queue", "keyword-lists", "leads", "pre-analysis", "prospect-proposals"];
+
 const FROM_CLIENT = [
   "profile",
   "insights",
@@ -25,8 +27,6 @@ const FROM_CLIENT = [
   "search-console",
   "ai-overview",
   "rankings",
-  "pre-analysis",
-  "leads",
   "competitors",
   "citations",
   "domain",
@@ -36,6 +36,11 @@ describe("team guards on the pages", () => {
   it("each primary client screen calls clientGuard at the top", () => {
     const without = FROM_CLIENT.filter((p) => !/const lockout = await clientGuard\(\);\s*if \(lockout\) return lockout;/.test(read(`src/app/app/${p}/page.tsx`)));
     assert.deepEqual(without, []);
+  });
+
+  it("screens that filter by the member's businesses open even when the main business is not theirs", () => {
+    const locked = FROM_MEMBER.filter((p) => /clientGuard/.test(read(`src/app/app/${p}/page.tsx`)));
+    assert.deepEqual(locked, []);
   });
 
   it("team, brand and connections check the role on their own page", () => {
@@ -66,7 +71,9 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
     assert.match(read("src/features/reviews/actions.ts"), /requirePrimaryClient\(\)/);
     assert.match(read("src/features/posts/google-actions.ts"), /primaryInScope\(\)/);
-    for (const f of ["src/features/health/actions.ts", "src/features/citations/actions.ts", "src/features/ai-overview/actions.ts", "src/features/competitors/actions.ts", "src/features/domain/actions.ts"]) assert.match(read(f), /requirePrimaryClient\(\)/, f);
+    for (const f of ["src/features/health/actions.ts", "src/features/citations/actions.ts", "src/features/ai-overview/actions.ts", "src/features/domain/actions.ts"]) assert.match(read(f), /requirePrimaryClient\(\)/, f);
+    for (const f of ["src/features/grid/actions.ts", "src/features/competitors/actions.ts"]) assert.match(read(f), /businessForAction\([^)]*, "escrever"\)/, f);
+    assert.match(read("src/features/gbp/identity-actions.ts"), /requirePermission\("gerirConta"\)/);
     assert.match(read("src/features/profile/google-listing-actions.ts"), /primaryInScope\(\)/);
     assert.match(read("src/features/tracking/actions.ts"), /hasPermission\("gerirConta"\)/);
     assert.match(read("src/features/reports/actions.ts"), /canViewProfile\(profile\.id\)/);
