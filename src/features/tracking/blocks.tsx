@@ -80,7 +80,7 @@ export async function HealthTracking({ accountId, perfilId }: { accountId: strin
   return (
     <details className="oml-fold oml-fold-box">
       <summary>{texts.titulo}</summary>
-      <TrackingSchedule t={texts} tipo="saude" atual={currentChoice(current)} podeEditar={edit} />
+      <TrackingSchedule profileId={perfilId} t={texts} tipo="saude" atual={currentChoice(current)} podeEditar={edit} />
     </details>
   );
 }

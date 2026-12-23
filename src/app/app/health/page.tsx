@@ -72,7 +72,7 @@ export default async function HealthPage() {
   );
   const readItems = state.readings.flatMap((l) => (l.profile ? [{ ...l, perfil: l.profile, em: readingDay(l.readAt), nota: auditProfile(l.profile).nota }] : []));
   const latest = readItems[readItems.length - 1] ?? null;
-  const reading = <ReadNow t={readTexts(t, balance, latest !== null)} destaque />;
+  const reading = <ReadNow profileId={profile.id} t={readTexts(t, balance, latest !== null)} destaque />;
 
   const automatic = <HealthTracking accountId={c.accountId!} perfilId={profile.id} />;
   const nextSteps = <RecommendationsPanel accountId={c.accountId!} profileId={profile.id} canRun={scope ? can(scope.papel, "escrever") : false} />;

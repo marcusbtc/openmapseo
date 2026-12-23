@@ -32,7 +32,7 @@ function newKey(): string {
   return `l${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-export function ReadNow({ t, destaque }: { t: ReadTexts; destaque: boolean }) {
+export function ReadNow({ profileId, t, destaque }: { profileId: string; t: ReadTexts; destaque: boolean }) {
   const [pending, begin] = useTransition();
   const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
   const key = useRef<string | null>(null);
@@ -44,7 +44,7 @@ export function ReadNow({ t, destaque }: { t: ReadTexts; destaque: boolean }) {
     begin(async () => {
       let r: Awaited<ReturnType<typeof readHealthAction>>;
       try {
-        r = await readHealthAction(used);
+        r = await readHealthAction(profileId, used);
       } catch {
         setNotice({ tom: "erro", texto: t.erroApi });
         return;
