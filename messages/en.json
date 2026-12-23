@@ -1807,7 +1807,6 @@
       "refreshed": "{total, plural, one {List refreshed: # business.} other {List refreshed: # businesses.}}",
       "refreshWait": "Google limits this read to one per minute. Try again shortly.",
       "refreshFailed": "Could not read the list right now. Try again shortly.",
-      "partialError": "{n, plural, one {# Google account did not answer and was left as it was.} other {# Google accounts did not answer and were left as they were.}}",
       "firstTime": "Google Business Profile connected. Pick the businesses you want to use.",
       "noneTitle": "No businesses found",
       "noneBody": "This Google login has no businesses on Business Profile. Switch accounts in Connections.",

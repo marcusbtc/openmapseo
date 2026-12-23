@@ -4,7 +4,9 @@ import { describe, it } from "node:test";
 import { NextIntlClientProvider, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { GOOGLE_INVITATIONS_URL, GoogleAccountsCard, type AccountsCardData } from "./google-accounts";
+import { translator } from "@/platform/i18n/translator";
+
+import { GOOGLE_INVITATIONS_URL, GoogleAccountsCard, refreshNotice, type AccountsCardData } from "./google-accounts";
 
 const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Messages;
 const MSG = { "pt-BR": read("pt-BR"), en: read("en"), es: read("es") };
@@ -99,6 +101,12 @@ describe("Google accounts on the businesses page", () => {
   it("hides Refresh list from people who cannot change the connection and when access expired", () => {
     assert.doesNotMatch(html(FULL, { canEdit: false }), />Refresh list</);
     assert.doesNotMatch(html(FULL, { expired: true }), />Refresh list</);
+  });
+
+  it("after Refresh list, expired access says so and offers to reconnect instead of trying again", () => {
+    const t = translator("en", "app.empresas");
+    assert.deepEqual(refreshNotice({ ok: false, codigo: "expirado" }, t), { tone: "bad", text: "Access to Google expired. Reconnect Google to read the list.", reconnect: true });
+    assert.deepEqual(refreshNotice({ ok: false, codigo: "espere" }, t).reconnect, undefined);
   });
 
   it("speaks Portuguese and Spanish", () => {

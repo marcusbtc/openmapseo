@@ -1807,7 +1807,6 @@
       "refreshed": "{total, plural, one {Lista atualizada: # empresa.} other {Lista atualizada: # empresas.}}",
       "refreshWait": "O Google limita essa leitura a uma por minuto. Tente de novo em instantes.",
       "refreshFailed": "Não deu para ler a lista agora. Tente de novo em instantes.",
-      "partialError": "{n, plural, one {# conta do Google não respondeu e ficou como estava.} other {# contas do Google não responderam e ficaram como estavam.}}",
       "firstTime": "Perfil da Empresa no Google conectado. Marque as empresas que você quer usar.",
       "noneTitle": "Nenhuma empresa encontrada",
       "noneBody": "Esse login do Google não tem empresas no Perfil da Empresa. Troque de conta em Conexões.",

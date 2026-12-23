@@ -21,7 +21,7 @@ export type AccountsCardData = {
   invitations: Array<{ name: string; targetName: string; address: string | null }>;
 };
 
-type Notice = { tone: "ok" | "bad"; text: string; reconnect?: boolean };
+export type Notice = { tone: "ok" | "bad"; text: string; reconnect?: boolean };
 
 type Props = {
   data: AccountsCardData;
@@ -35,7 +35,7 @@ type Props = {
   refreshStale: () => Promise<BusinessesResult>;
 };
 
-function refreshNotice(r: BusinessesResult, t: Translate): Notice {
+export function refreshNotice(r: BusinessesResult, t: Translate): Notice {
   if (r.ok) return { tone: "ok", text: t("refreshed", { total: r.total ?? 0 }) };
   if (r.codigo === "espere") return { tone: "bad", text: t("refreshWait") };
   if (r.codigo === "expirado") return { tone: "bad", text: t("refreshExpired"), reconnect: true };
