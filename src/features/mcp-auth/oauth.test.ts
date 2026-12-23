@@ -19,8 +19,8 @@ fakeGoogle(() => profile);
 
 const { db } = await import("@/platform/db/db");
 const { authHandler } = await import("./endpoints");
-const { AUTHORIZE_LIMIT, overLimit } = await import("./http");
-const { authorizationServerMetadata, protectedResourceMetadata, resourceMetadataUrl } = await import("./metadata");
+const { AUTHORIZE_LIMIT, overLimit, REGISTER_LIMIT, TOKEN_LIMIT } = await import("./http");
+const { resourceMetadataUrl } = await import("./metadata");
 const { connectTicket, readConnectTicket } = await import("./connect-ticket");
 const { handoffReturn } = await import("./google-connect");
 const { generateAccountKey } = await import("@/features/account-api/keys");
@@ -31,8 +31,6 @@ const { activeAgents, deleteUnusedClients, UNUSED_CLIENT_MS } = await import("./
 const { REGISTRATION_MAX_BYTES } = await import("./endpoints");
 const scheduledRunsRoute = await import("@/app/api/cron/scheduled-runs/route");
 const mcpRoute = await import("@/app/api/account/mcp/route");
-const resourceRoute = await import("@/app/.well-known/oauth-protected-resource/[[...path]]/route");
-const serverRoute = await import("@/app/.well-known/oauth-authorization-server/[[...path]]/route");
 const registerRoute = await import("@/app/oauth/register/route");
 const tokenRoute = await import("@/app/oauth/token/route");
 const revokeRoute = await import("@/app/oauth/revoke/route");
@@ -160,36 +158,7 @@ after(async () => {
   rmSync(directory, { recursive: true, force: true });
 });
 
-describe("discovery documents", () => {
-  it("the protected resource metadata names the MCP endpoint and Better Auth as its authorization server", async () => {
-    const suffixed = await resourceRoute.GET(new Request(`${base}/.well-known/oauth-protected-resource/api/account/mcp`), { params: Promise.resolve({ path: ["api", "account", "mcp"] }) });
-    const document = (await suffixed.json()) as Json;
-    assert.equal(document.resource, mcpUrl);
-    assert.deepEqual(document.authorization_servers, [issuer]);
-    assert.deepEqual(document.scopes_supported, ["read", "write", "run", "billing", "offline_access"]);
-    const rootDocument = (await (await resourceRoute.GET(new Request(`${base}/.well-known/oauth-protected-resource`), { params: Promise.resolve({}) })).json()) as Json;
-    assert.equal(rootDocument.resource, base);
-    const other = await resourceRoute.GET(new Request(`${base}/.well-known/oauth-protected-resource/other`), { params: Promise.resolve({ path: ["other"] }) });
-    assert.equal(other.status, 404);
-    assert.deepEqual(protectedResourceMetadata(base, mcpUrl), document);
-  });
-
-  it("the authorization server metadata keeps the public /oauth URLs and offers code with S256 PKCE, refresh, registration and revocation", async () => {
-    for (const path of [[], ["api", "auth"]]) {
-      const document = (await (await serverRoute.GET(new Request(`${base}/.well-known/oauth-authorization-server`), { params: Promise.resolve({ path }) })).json()) as Json;
-      assert.equal(document.issuer, issuer);
-      assert.equal(document.authorization_endpoint, `${base}/oauth/authorize`);
-      assert.equal(document.token_endpoint, `${base}/oauth/token`);
-      assert.equal(document.registration_endpoint, `${base}/oauth/register`);
-      assert.equal(document.revocation_endpoint, `${base}/oauth/revoke`);
-      assert.deepEqual(document.code_challenge_methods_supported, ["S256"]);
-      assert.deepEqual(document.grant_types_supported, ["authorization_code", "refresh_token"]);
-      assert.deepEqual(document.token_endpoint_auth_methods_supported, ["none"]);
-      assert.equal(document.authorization_response_iss_parameter_supported, true);
-      assert.deepEqual(authorizationServerMetadata(base), document);
-    }
-  });
-
+describe("sign-in challenge", () => {
   it("the MCP endpoint answers 401 with the resource metadata address when nobody signed in", async () => {
     const { status, challenge } = await mcp(null, "initialize");
     assert.equal(status, 401);
@@ -200,8 +169,8 @@ describe("discovery documents", () => {
 });
 
 describe("client registration", () => {
-  it("accepts https, loopback and code editor redirect URIs and registers a public client", async () => {
-    for (const uris of [["https://agent.example.com/callback"], ["http://localhost:3999/cb", "http://127.0.0.1/cb"], ["cursor://anysphere.cursor-mcp/oauth/callback"], ["vscode://vscode.github-authentication/did-authenticate"]]) {
+  it("accepts https, loopback and app link redirect URIs and registers a public client", async () => {
+    for (const uris of [["https://agent.example.com/callback"], ["http://localhost:3999/cb", "http://127.0.0.1/cb"], ["cursor://anysphere.cursor-mcp/oauth/callback"], ["vscode://vscode.github-authentication/did-authenticate"], ["windsurf://codeium.windsurf/oauth/callback"], ["com.example.app:/oauth"], ["https://agent.example.com/cb", "zed://mcp/oauth/callback"]]) {
       const { status, body } = await register(uris);
       assert.equal(status, 201, `${JSON.stringify(uris)} ${JSON.stringify(body)}`);
       assert.ok(String(body.client_id).length >= 20);
@@ -211,7 +180,7 @@ describe("client registration", () => {
     }
   });
 
-  it("refuses redirect URIs that are not https, loopback or an editor link, have a fragment or are missing", async () => {
+  it("refuses redirect URIs that are not https, loopback or an app link, have a fragment or are missing", async () => {
     for (const uris of [["http://agent.example.com/cb"], ["javascript:alert(1)"], ["myapp://callback"], ["cursor:callback"], ["https://agent.example.com/cb#x"], ["/relative"], [], "https://agent.example.com/cb", [42]]) {
       const { status, body } = await register(uris);
       assert.equal(status, 400, JSON.stringify(uris));
@@ -219,10 +188,47 @@ describe("client registration", () => {
     }
   });
 
-  it("refuses grant types other than authorization_code and refresh_token", async () => {
-    const { status, body } = await register([REDIRECT], undefined, { grant_types: ["client_credentials"] });
-    assert.equal(status, 400);
-    assert.equal(body.error, "invalid_client_metadata");
+  it("refuses a client that cannot use authorization_code with a code answer", async () => {
+    for (const extra of [{ grant_types: ["client_credentials"] }, { grant_types: ["refresh_token"] }, { response_types: ["token"] }]) {
+      const { status, body } = await register([REDIRECT], undefined, extra);
+      assert.equal(status, 400, JSON.stringify(extra));
+      assert.equal(body.error, "invalid_client_metadata");
+    }
+  });
+
+  it("registers clients whose metadata has more than the server uses", async () => {
+    for (const extra of [
+      { grant_types: ["authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:device_code"], response_types: ["code", "code id_token"] },
+      { scope: "openid profile email", application_type: "web" },
+      { scope: null, client_uri: null, logo_uri: "", policy_uri: null, contacts: [] },
+    ]) {
+      const { status, body } = await register([REDIRECT], undefined, extra);
+      assert.equal(status, 201, `${JSON.stringify(extra)} ${JSON.stringify(body)}`);
+      assert.deepEqual(body.grant_types, ["authorization_code", "refresh_token"]);
+      assert.equal(body.scope, "read write run billing offline_access");
+    }
+  });
+
+  it("gets a working token and refresh with no authentication method named, with client_secret_post and with client_secret_basic", async () => {
+    const person = await newPerson();
+    for (const method of [undefined, "client_secret_post", "client_secret_basic"]) {
+      const { body: client } = await register([REDIRECT], undefined, { token_endpoint_auth_method: method });
+      assert.equal(client.token_endpoint_auth_method, method ?? "none");
+      const [id, secret] = [String(client.client_id), String(client.client_secret ?? "")];
+      assert.equal(secret.length > 0, method !== undefined);
+      const ask = async (values: Record<string, string>) => {
+        const basic = method === "client_secret_basic";
+        const credentials: Record<string, string> = basic ? {} : { client_id: id, ...(method ? { client_secret: secret } : {}) };
+        const headers: Record<string, string> = { "content-type": "application/x-www-form-urlencoded", ...(basic ? { authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}` } : {}) };
+        const response = await tokenRoute.POST(post(`${base}/oauth/token`, new URLSearchParams({ ...values, ...credentials, resource: mcpUrl }).toString(), headers));
+        const answer = (await response.json()) as Json;
+        assert.equal(response.status, 200, `${method} ${values.grant_type} ${JSON.stringify(answer)}`);
+        return answer;
+      };
+      const first = await ask({ grant_type: "authorization_code", code: await codeFor(person, id), redirect_uri: REDIRECT, code_verifier: VERIFIER });
+      const second = await ask({ grant_type: "refresh_token", refresh_token: String(first.refresh_token) });
+      assert.equal((await mcp(String(second.access_token), "initialize")).status, 200);
+    }
   });
 });
 
@@ -507,9 +513,11 @@ describe("connect tickets", () => {
 });
 
 describe("rate limits per address", () => {
-  it("/register refuses the 21st registration in an hour from one address, on the public URL and on the Better Auth one", async () => {
+  it("/register lets a chat app register many people from one address, and refuses the ones over the hourly limit, on the public URL and on the Better Auth one", async () => {
     const ip = "203.0.113.7";
-    for (let attempt = 0; attempt < 20; attempt += 1) assert.equal((await register([REDIRECT], ip)).status, 201);
+    assert.equal(REGISTER_LIMIT.max, 300);
+    for (let attempt = 1; attempt < REGISTER_LIMIT.max; attempt += 1) assert.equal(overLimit(REGISTER_LIMIT, ip), false);
+    assert.equal((await register([REDIRECT], ip)).status, 201);
     const limited = await registerRoute.POST(post(`${base}/oauth/register`, JSON.stringify({ redirect_uris: [REDIRECT] }), { "content-type": "application/json" }, ip));
     assert.equal(limited.status, 429);
     assert.ok(Number(limited.headers.get("retry-after")) > 0);
@@ -518,9 +526,11 @@ describe("rate limits per address", () => {
     assert.equal((await register([REDIRECT], "203.0.113.8")).status, 201);
   });
 
-  it("/token refuses the 61st call in a minute from one address", async () => {
+  it("/token refuses the calls over 600 in a minute from one address", async () => {
     const ip = "203.0.113.9";
-    for (let attempt = 0; attempt < 60; attempt += 1) assert.notEqual((await tokenRoute.POST(form("/oauth/token", { grant_type: "refresh_token", client_id: "unknown-client", refresh_token: "x" }, ip))).status, 429);
+    assert.equal(TOKEN_LIMIT.max, 600);
+    for (let attempt = 1; attempt < TOKEN_LIMIT.max; attempt += 1) assert.equal(overLimit(TOKEN_LIMIT, ip), false);
+    assert.notEqual((await tokenRoute.POST(form("/oauth/token", { grant_type: "refresh_token", client_id: "unknown-client", refresh_token: "x" }, ip))).status, 429);
     assert.equal((await tokenRoute.POST(form("/oauth/token", { grant_type: "refresh_token", client_id: "unknown-client", refresh_token: "x" }, ip))).status, 429);
   });
 

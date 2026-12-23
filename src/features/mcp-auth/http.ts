@@ -5,8 +5,8 @@ import { limitExceeded, secondsUntilReset } from "@/platform/rate-limit";
 
 export type Limit = { bucket: string; max: number; windowMs: number };
 
-export const REGISTER_LIMIT: Limit = { bucket: "oauth-register", max: 20, windowMs: 60 * 60_000 };
-export const TOKEN_LIMIT: Limit = { bucket: "oauth-token", max: 60, windowMs: 60_000 };
+export const REGISTER_LIMIT: Limit = { bucket: "oauth-register", max: 300, windowMs: 60 * 60_000 };
+export const TOKEN_LIMIT: Limit = { bucket: "oauth-token", max: 600, windowMs: 60_000 };
 export const AUTHORIZE_LIMIT: Limit = { bucket: "oauth-authorize", max: 30, windowMs: 60_000 };
 
 export const CORS = {

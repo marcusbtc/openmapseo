@@ -79,7 +79,9 @@ async function checkedRegistration(request: Request): Promise<Request | Response
   if (!body) return tooLarge();
   const parsed = parseRegistration(parsedJson(body));
   if ("error" in parsed) return oauthError(parsed.error, parsed.description);
-  return new Request(request.url, { method: request.method, headers: request.headers, body });
+  const headers = new Headers(request.headers);
+  headers.delete("content-length");
+  return new Request(request.url, { method: request.method, headers, body: JSON.stringify(parsed.metadata) });
 }
 
 async function limited(request: Request, path: string): Promise<Response | null> {

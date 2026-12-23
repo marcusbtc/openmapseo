@@ -6,7 +6,7 @@ import { OAuthFrame, OAuthMessage } from "./frame";
 import { storedScopes } from "./oauth-scopes";
 import { SIGN_IN_HANDOFF_PATH } from "./paths";
 import { signedInPerson, type Person } from "./person";
-import { isLoopbackRedirect, redirectHost } from "./redirect-uri";
+import { isLocalRedirect, redirectHost } from "./redirect-uri";
 import { agentClient } from "./store";
 import { oauthTexts, type Translate } from "./texts";
 
@@ -29,7 +29,7 @@ function Decision({ signed, t, approve }: { signed: string; t: Translate; approv
 }
 
 function Consent({ t, request, person }: { t: Translate; request: ConsentRequest; person: Person }) {
-  const local = isLoopbackRedirect(request.redirectUri);
+  const local = isLocalRedirect(request.redirectUri);
   const host = redirectHost(request.redirectUri);
   return (
     <section className="oml-card ma-card" aria-labelledby="ma-title">
