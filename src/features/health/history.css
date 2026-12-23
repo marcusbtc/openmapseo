@@ -1,0 +1,64 @@
+.health-dot-link { cursor: pointer; }
+.health-dot-hit { fill: transparent; stroke: none; }
+.health-dot-link:focus-visible { outline: none; }
+.health-dot-link:focus-visible .health-dot { stroke: var(--focus-ring); stroke-width: 3; }
+.health-dot-link:hover .health-dot { fill: var(--oml-ink); }
+
+.health-table-fold { margin-top: calc(-1 * var(--space-1)); }
+.health-table { margin-top: var(--space-2); font-variant-numeric: tabular-nums; }
+.health-table tr[aria-current] th { font-weight: 600; }
+
+.health-past { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.health-past a { font-weight: 500; text-decoration: underline; }
+
+.health-history, .health-compare { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.health-history-list { list-style: none; margin: 0; padding: 0; }
+.health-history-list li {
+  display: grid;
+  grid-template-columns: minmax(9rem, auto) 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: 44px;
+  padding: var(--space-1-5) 0;
+  border-top: 1px solid var(--oml-line);
+  font-size: var(--text-sm);
+}
+.health-history-list li:first-child { border-top: 0; }
+.health-history-list li[aria-current] { background: var(--mist-100); }
+.health-history-date { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: var(--oml-ink); text-decoration: underline; }
+.health-history-score { font-family: var(--font-number); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-navy); }
+.health-history-change { color: var(--oml-t3); }
+.health-history-change[data-tone="up"] { color: var(--oml-ok); }
+.health-history-change[data-tone="down"] { color: var(--oml-bad); }
+
+.health-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.health-pager a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; }
+
+.health-compare-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.health-compare-form label { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1 1 14rem; font-size: var(--text-sm); color: var(--oml-t2); }
+.health-compare-form select { min-height: 44px; width: 100%; }
+.health-compare-form .health-support { flex-basis: 100%; }
+
+.health-compare-score { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: 0; }
+.health-compare-score strong { font-size: var(--text-lg); color: var(--color-navy); font-variant-numeric: tabular-nums; }
+.health-compare > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; }
+
+.health-check-state { font-weight: 500; white-space: nowrap; }
+.health-check-state[data-state="ok"] { color: var(--oml-ok); }
+.health-check-state[data-state="partial"] { color: var(--oml-notice); }
+.health-check-state[data-state="missing"] { color: var(--oml-bad); }
+.health-check-state[data-state="unknown"] { color: var(--oml-t3); }
+.health-check-list { list-style: none; margin: 0; padding: 0; }
+.health-check-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--oml-line); font-size: var(--text-sm); }
+.health-check-list li:first-child { border-top: 0; }
+.health-score-line { margin: 0; color: var(--oml-t3); }
+.health-score-line strong { font-size: var(--text-title); font-weight: 600; color: var(--color-navy); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 520px) {
+  .health-history-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .health-history-date { grid-column: 1; }
+  .health-history-score { grid-column: 2; grid-row: 1; text-align: right; }
+  .health-history-change { grid-column: 1 / -1; }
+  .health-history-list .oml-chip { grid-column: 1 / -1; justify-self: start; }
+  .health-compare-form button { width: 100%; }
+}

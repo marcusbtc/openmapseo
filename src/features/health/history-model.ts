@@ -1,5 +1,15 @@
 import { auditProfile, parseProfile, profileShape, type IdItem, type ItemState, type PublicProfile } from "./health";
 
+export const HISTORY_PAGE_SIZE = 20;
+export const CHART_LIMIT = 24;
+export const COMPARE_LIMIT = 60;
+
+export type HistoryRow = { id: string; readAt: Date; score: number; delta: number | null; changed: number | null; older: boolean };
+
+export type HistoryPage = { total: number; page: number; pages: number; rows: HistoryRow[] };
+
+export type ReadingPoint = { id: string; readAt: Date; score: number };
+
 export type CheckState = ItemState | "unknown";
 
 type ProfileField = keyof typeof profileShape;

@@ -2,17 +2,11 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 
-import { historyChange, storedReading, type StoredReading } from "./history-model";
+import { CHART_LIMIT, COMPARE_LIMIT, HISTORY_PAGE_SIZE, compareReadings, historyChange, readingParam, storedReading, type Comparison, type HistoryPage, type HistoryRow, type ReadingPoint, type StoredReading } from "./history-model";
 
-export const HISTORY_PAGE_SIZE = 20;
-export const CHART_LIMIT = 24;
-export const COMPARE_LIMIT = 60;
+export { HISTORY_PAGE_SIZE };
 
 const ROW = { id: true, readAt: true, score: true, profileJson: true } as const;
-
-export type HistoryRow = { id: string; readAt: Date; score: number; delta: number | null; changed: number | null; older: boolean };
-
-export type HistoryPage = { total: number; page: number; pages: number; rows: HistoryRow[] };
 
 export async function readingHistory(accountId: string, profileId: string, requestedPage: number): Promise<HistoryPage> {
   const where = { accountId, profileId };
@@ -33,8 +27,6 @@ export async function storedReadingById(accountId: string, profileId: string, re
   return row ? storedReading(row) : null;
 }
 
-export type ReadingPoint = { id: string; readAt: Date; score: number };
-
 export async function chartReadings(accountId: string, profileId: string): Promise<ReadingPoint[]> {
   const rows = await db.healthReading.findMany({ where: { accountId, profileId }, orderBy: [{ readAt: "desc" }, { id: "desc" }], take: CHART_LIMIT, select: ROW });
   return rows.map(storedReading).reverse().map(({ id, readAt, score }) => ({ id, readAt, score }));
@@ -43,4 +35,26 @@ export async function chartReadings(accountId: string, profileId: string): Promi
 export async function compareOptions(accountId: string, profileId: string): Promise<ReadingPoint[]> {
   const rows = await db.healthReading.findMany({ where: { accountId, profileId }, orderBy: [{ readAt: "desc" }, { id: "desc" }], take: COMPARE_LIMIT, select: ROW });
   return rows.map(storedReading).map(({ id, readAt, score }) => ({ id, readAt, score }));
+}
+
+export type HealthQuery = { reading?: string | string[]; from?: string | string[]; to?: string | string[] };
+
+export type OpenView = { kind: "latest" } | { kind: "reading"; reading: StoredReading } | { kind: "compare"; comparison: Comparison } | { kind: "same" } | { kind: "refused" };
+
+async function comparison(accountId: string, profileId: string, from: string, to: string): Promise<OpenView> {
+  if (from === to) return { kind: "same" };
+  const [a, b] = await Promise.all([storedReadingById(accountId, profileId, from), storedReadingById(accountId, profileId, to)]);
+  if (!a || !b) return { kind: "refused" };
+  return { kind: "compare", comparison: a.readAt <= b.readAt ? compareReadings(a, b) : compareReadings(b, a) };
+}
+
+export async function openView(accountId: string, profileId: string, query: HealthQuery, latestId: string | null): Promise<OpenView> {
+  const reading = readingParam(query.reading);
+  const from = readingParam(query.from);
+  const to = readingParam(query.to);
+  if (reading === null || from === null || to === null) return { kind: "refused" };
+  if (from !== undefined || to !== undefined) return from && to ? comparison(accountId, profileId, from, to) : { kind: "refused" };
+  if (reading === undefined || reading === latestId) return { kind: "latest" };
+  const found = await storedReadingById(accountId, profileId, reading);
+  return found ? { kind: "reading", reading: found } : { kind: "refused" };
 }

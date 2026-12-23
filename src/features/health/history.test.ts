@@ -19,7 +19,7 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 
 const { db } = await import("@/platform/db/db");
 const { rawSampleProfile } = await import("./health");
-const { HISTORY_PAGE_SIZE, chartReadings, compareOptions, readingHistory, storedReadingById } = await import("./history");
+const { HISTORY_PAGE_SIZE, chartReadings, compareOptions, openView, readingHistory, storedReadingById } = await import("./history");
 
 describe("history of the health readings", () => {
   const ids = { account: "", other: "", business: "", second: "", foreign: "", first: "", latest: "", older: "", secondReading: "", foreignReading: "" };
@@ -102,10 +102,33 @@ describe("history of the health readings", () => {
     assert.equal(options[0].id, ids.latest);
   });
 
+  it("opens the reading or the comparison named in the address", async () => {
+    assert.deepEqual(await openView(ids.account, ids.business, {}, ids.latest), { kind: "latest" });
+    assert.deepEqual(await openView(ids.account, ids.business, { reading: ids.latest }, ids.latest), { kind: "latest" });
+    const opened = await openView(ids.account, ids.business, { reading: ids.first }, ids.latest);
+    assert.equal(opened.kind === "reading" && opened.reading.id, ids.first);
+    const compared = await openView(ids.account, ids.business, { from: ids.latest, to: ids.first }, ids.latest);
+    assert.ok(compared.kind === "compare");
+    assert.equal(compared.comparison.from.id, ids.first);
+    assert.equal(compared.comparison.to.id, ids.latest);
+    assert.deepEqual(await openView(ids.account, ids.business, { from: ids.first, to: ids.first }, ids.latest), { kind: "same" });
+  });
+
+  it("refuses an address with a reading of another business, another account or a malformed id", async () => {
+    const refused = { kind: "refused" };
+    assert.deepEqual(await openView(ids.account, ids.business, { reading: ids.secondReading }, ids.latest), refused);
+    assert.deepEqual(await openView(ids.account, ids.business, { reading: ids.foreignReading }, ids.latest), refused);
+    assert.deepEqual(await openView(ids.account, ids.business, { from: ids.first, to: ids.foreignReading }, ids.latest), refused);
+    assert.deepEqual(await openView(ids.account, ids.business, { from: ids.first }, ids.latest), refused);
+    assert.deepEqual(await openView(ids.account, ids.business, { reading: [ids.first, ids.latest] }, ids.latest), refused);
+    assert.deepEqual(await openView(ids.account, ids.business, { reading: "" }, ids.latest), refused);
+  });
+
   it("opens and compares without spending credits", async () => {
     await readingHistory(ids.account, ids.business, 1);
     await storedReadingById(ids.account, ids.business, ids.first);
     await chartReadings(ids.account, ids.business);
+    await openView(ids.account, ids.business, { from: ids.first, to: ids.latest }, ids.latest);
     assert.equal((await db.creditBalance.findUnique({ where: { accountId: ids.account } }))?.balance, 30);
     assert.equal(await db.creditMovement.count({ where: { accountId: ids.account } }), 0);
     assert.equal(await db.healthReading.count({ where: { accountId: ids.account } }), total + 1);
