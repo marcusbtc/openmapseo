@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 
+import { addReview, STORED_REVIEW } from "./add-review";
 import { correction, leaveToPerson, takeOver, WORKING } from "./auto-reply-rows";
 import { inboxRow, inboxWhere, locationsOf, visibleProfiles, type InboxFilter, type InboxProfile, type InboxRow, type InboxState } from "./inbox";
 import { reviewLocation, seedRows, storedReviewText } from "./inbox-seed";
@@ -13,6 +14,8 @@ import type { SyncMark } from "./throttle";
 
 export const CLAIM_MS = 2 * 60_000;
 export const STOPPED = "interrompido";
+
+const inNameOrder = <T,>(items: readonly T[], nameOf: (item: T) => string): T[] => [...items].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 
 export async function inboxProfiles(accountId: string, allowed: readonly string[] | null = null): Promise<InboxProfile[]> {
   const rows = await db.googleProfile.findMany({
@@ -44,17 +47,20 @@ async function copyAccountReviews(accountId: string): Promise<number> {
   if (!missing.length && !behind.length) return 0;
   const now = new Date();
   await takeOver(accountId, { reviewName: { in: behind.map((row) => row.reviewName) } }, now);
+  let addedElsewhere = false;
   await db.$transaction(async (tx) => {
-    for (const row of missing) {
-      await tx.profileReview.upsert({ where: { accountId_reviewName: { accountId, reviewName: row.reviewName } }, create: { accountId, ...row, syncedAt: now }, update: {} });
-    }
-    for (const row of behind) {
+    for (const row of inNameOrder([...missing, ...behind], (item) => item.reviewName)) {
+      if (!stateOf.has(row.reviewName)) {
+        if (await addReview(tx, { accountId, ...row, syncedAt: now })) addedElsewhere = true;
+        continue;
+      }
       await tx.profileReview.updateMany({
         where: { accountId, reviewName: row.reviewName, state: { notIn: [...IN_FLIGHT] }, OR: [{ autoState: null }, { autoState: { not: WORKING.autoState } }] },
         data: { state: row.state, draft: row.draft, draftCredits: row.draftCredits, publishedAt: row.publishedAt, googleReply: row.googleReply, errorCode: null, errorText: null },
       });
     }
   });
+  if (addedElsewhere) await copyAccountReviews(accountId);
   return missing.length + behind.length;
 }
 
@@ -168,11 +174,11 @@ export async function markSyncFailed(accountId: string, location: string, errorC
 
 export async function storeReviews(accountId: string, location: string, inputs: readonly ReviewInput[], now: Date): Promise<ReviewInput[]> {
   const names = inputs.map((input) => input.id);
-  const existing = await db.profileReview.findMany({ where: { accountId, reviewName: { in: names } }, select: { reviewName: true, state: true, googleReply: true, draft: true, stars: true, text: true } });
+  const existing = await db.profileReview.findMany({ where: { accountId, reviewName: { in: names } }, select: { reviewName: true, ...STORED_REVIEW } });
   const byName = new Map(existing.map((row) => [row.reviewName, row]));
-  const created: ReviewInput[] = [];
+  const created = new Set<ReviewInput>();
   await db.$transaction(async (tx) => {
-    for (const input of inputs) {
+    for (const input of inNameOrder(inputs, (item) => item.id)) {
       const reviewedAt = new Date(input.criadaEm);
       if (Number.isNaN(reviewedAt.getTime())) continue;
       const fields = {
@@ -183,10 +189,9 @@ export async function storeReviews(accountId: string, location: string, inputs: 
         reviewedAt,
         syncedAt: now,
       };
-      const current = byName.get(input.id);
+      const current = byName.get(input.id) ?? (await addReview(tx, { accountId, reviewName: input.id, googleReply: input.respostaGoogle, ...fields }));
       if (!current) {
-        await tx.profileReview.create({ data: { accountId, reviewName: input.id, googleReply: input.respostaGoogle, ...fields } });
-        created.push(input);
+        created.add(input);
         continue;
       }
       const googleReply = input.respostaGoogle ?? (current.state === "published" ? current.googleReply : null);
@@ -195,7 +200,7 @@ export async function storeReviews(accountId: string, location: string, inputs: 
       if (corrected) await tx.profileReview.updateMany({ where: { accountId, reviewName: input.id, state: { in: ["awaiting", "approved", "failed"] }, autoState: { in: [...corrected.from] } }, data: corrected.data });
     }
   });
-  return created;
+  return inputs.filter((input) => created.has(input));
 }
 
 export async function discardDrafts(accountId: string, names: readonly string[], locations: readonly string[]): Promise<number> {
