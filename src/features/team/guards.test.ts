@@ -43,6 +43,16 @@ describe("team guards on the pages", () => {
     assert.deepEqual(locked, []);
   });
 
+  it("controls a person may not use are not shown to them", () => {
+    const profile = read("src/app/app/profile/page.tsx");
+    assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} podeEditar=\{canWrite\} \/>/);
+    assert.match(profile, /\{canAdd \? <ProfileFormFields/);
+    assert.match(read("src/features/tracking/blocks.tsx"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
+    for (const f of ["src/app/app/health/page.tsx", "src/app/app/citations/page.tsx"]) assert.match(read(f), /podeEditar=\{[^}]*can\(scope\.papel, "escrever"\)\}/, f);
+    assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton/);
+    assert.match(read("src/app/app/grid/page.tsx"), /const readOnly = canWrite \? null/);
+  });
+
   it("team, brand and connections check the role on their own page", () => {
     for (const [file, route] of [
       ["src/app/app/team/page.tsx", "/app/team"],
