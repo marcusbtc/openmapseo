@@ -2,7 +2,7 @@
   "use strict";
 
   const { start, say, day, dateTime, el, status } = chatWidget;
-  const TONES = { scheduled: "good", published: "good", approved: "good", failed: "bad", draft: "pending" };
+  const TONES = { scheduled: "good", published: "good", approved: "good", failed: "bad", paused: "bad", draft: "pending" };
 
   function when(post) {
     if (post.publishedAt) return say("publishedOn", { date: dateTime(post.publishedAt, post.schedule?.timeZone) });
@@ -31,7 +31,7 @@
 
   function ready(data) {
     const post = data.post ?? data;
-    const refusal = post.schedule?.error;
+    const refusal = post.status === "paused" ? null : post.schedule?.error;
     return el(
       "article",
       { class: "post" },

@@ -11,8 +11,8 @@ import type { CardTexts } from "./post-card";
 import { PostImage } from "./post-image";
 import { useGooglePostEditor, type EditorTexts } from "./use-google-post-editor";
 
-export function EditorGoogle({ local, postagens, texts, cartao, idioma }: { local: string; postagens: GooglePost[]; texts: EditorTexts; cartao: CardTexts; idioma: string }) {
-  const editor = useGooglePostEditor(texts);
+export function EditorGoogle({ profileId, local, postagens, texts, cartao, idioma }: { profileId: string; local: string; postagens: GooglePost[]; texts: EditorTexts; cartao: CardTexts; idioma: string }) {
+  const editor = useGooglePostEditor(texts, profileId);
   const { phase, setPhase, close } = editor;
   const data = (iso: string | null) => (iso ? new Intl.DateTimeFormat(idioma, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso)) : null);
   let window: ReactNode = null;
@@ -29,7 +29,7 @@ export function EditorGoogle({ local, postagens, texts, cartao, idioma }: { loca
   }
 
   return (
-    <div className="cx-post-manage" data-editor-google="connected">
+    <div className="cx-post-manage" data-editor-google="connected" data-business={profileId}>
       {window ? (
         <Window titulo={windowTitle} close={close}>
           {window}

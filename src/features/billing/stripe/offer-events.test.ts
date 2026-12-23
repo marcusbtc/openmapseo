@@ -40,6 +40,7 @@ function deps(invoices: Record<string, PaidInvoice>, subscription: SubscriptionS
       async saveCustomer(accountId, customerId) {
         customers.push([accountId, customerId]);
       },
+      accountExists: async () => true,
     },
     session: async () => ({}),
     invoice: async (id) => invoices[id] ?? null,

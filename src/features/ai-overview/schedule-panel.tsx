@@ -31,7 +31,7 @@ export type ScheduleData = {
   history: Array<{ round: string; at: string; checked: number; cited: number; percent: number | null; change: number | null }>;
 };
 
-function ScheduleStatus({ schedule, actions }: { schedule: ScheduleData; actions: ScheduleActions }) {
+function ScheduleStatus({ profileId, schedule, actions }: { profileId: string; schedule: ScheduleData; actions: ScheduleActions }) {
   const { confirm, setConfirm, pending, act } = actions;
   const t = useTranslations("app.aiOverview.schedule");
   return (
@@ -55,7 +55,7 @@ function ScheduleStatus({ schedule, actions }: { schedule: ScheduleData; actions
       <div className="oml-row">
         {confirm === "run" ? (
           <>
-            <button type="button" className="oml-btn2 oml-sm" disabled={pending} aria-busy={pending} onClick={() => act(() => runAiScheduleNowAction(schedule.perRun), t("saved"))}>
+            <button type="button" className="oml-btn2 oml-sm" disabled={pending} aria-busy={pending} onClick={() => act(() => runAiScheduleNowAction(profileId, schedule.perRun), t("saved"))}>
               {t("runConfirm", { credits: schedule.perRun })}
             </button>
             <button type="button" className="oml-btn3 oml-sm" onClick={() => setConfirm(null)}>
@@ -64,7 +64,7 @@ function ScheduleStatus({ schedule, actions }: { schedule: ScheduleData; actions
           </>
         ) : confirm === "delete" ? (
           <>
-            <button type="button" className="oml-btn3 oml-sm oml-bad" disabled={pending} onClick={() => act(() => deleteAiScheduleAction(), t("deleted"))}>
+            <button type="button" className="oml-btn3 oml-sm oml-bad" disabled={pending} onClick={() => act(() => deleteAiScheduleAction(profileId), t("deleted"))}>
               {t("deleteConfirm")}
             </button>
             <button type="button" className="oml-btn3 oml-sm" onClick={() => setConfirm(null)}>
@@ -76,7 +76,7 @@ function ScheduleStatus({ schedule, actions }: { schedule: ScheduleData; actions
             <button type="button" className="oml-btn2 oml-sm" disabled={pending} onClick={() => setConfirm("run")}>
               {t("runNow", { credits: schedule.perRun })}
             </button>
-            <button type="button" className="oml-btn2 oml-sm" disabled={pending} onClick={() => act(() => setAiScheduleActiveAction(!schedule.active), schedule.active ? t("pausedDone") : t("resumedDone"))}>
+            <button type="button" className="oml-btn2 oml-sm" disabled={pending} onClick={() => act(() => setAiScheduleActiveAction(profileId, !schedule.active), schedule.active ? t("pausedDone") : t("resumedDone"))}>
               {schedule.active ? t("pause") : t("resume")}
             </button>
             <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={() => setConfirm("delete")}>
@@ -126,7 +126,7 @@ export function AiSchedulePanel({ schedule, ...setup }: { schedule: ScheduleData
       </h2>
       <p className="oml-s">{t("lede")}</p>
 
-      {schedule ? <ScheduleStatus schedule={schedule} actions={actions} /> : null}
+      {schedule ? <ScheduleStatus profileId={setup.profileId} schedule={schedule} actions={actions} /> : null}
 
       {notice ? (
         <p className={notice.ok ? "oml-p oml-ok" : "oml-p oml-bad"} role="status">

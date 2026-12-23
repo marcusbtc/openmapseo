@@ -9,7 +9,7 @@ import { stripeKeyFromEnv } from "@/features/billing/stripe/key";
 import { handleStripeEvent } from "@/features/billing/stripe/offer-events";
 import { purchaseIdsOfPayment, readCharge, readPaidInvoice, readSubscriptionState, stripeFromEnv } from "@/features/billing/stripe/offer-stripe";
 import { prismaReversalStore } from "@/features/billing/stripe/reversal-store";
-import { prismaCreditStore } from "@/features/billing/stripe/store";
+import { accountExists, prismaCreditStore } from "@/features/billing/stripe/store";
 import { prismaSubscriptionStore } from "@/features/billing/stripe/subscription-store";
 import { db } from "@/platform/db/db";
 
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
           reversals: {
             store: prismaReversalStore(db),
             charge: (chargeId) => readCharge(client(), chargeId),
-            purchaseIds: (paymentIntentId) => purchaseIdsOfPayment(client(), paymentIntentId),
+            purchaseIds: (paymentIntentId) => purchaseIdsOfPayment(client(), paymentIntentId, (accountId) => accountExists(db, accountId)),
           },
         },
         event,

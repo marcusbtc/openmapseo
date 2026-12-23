@@ -65,7 +65,7 @@ const { runAccountAction } = await import("./run");
 const { generateAccountKey } = await import("./keys");
 const { memoryReplayStore } = await import("./idempotency");
 const { encryptSecret } = await import("@/platform/ai/vault");
-const { changeAccountSchedule } = await import("@/features/posts/schedule");
+const { changeAccountSchedule, readAccountSchedule } = await import("@/features/posts/schedule");
 const { accountReviewsRoot, store } = await import("@/features/reviews/store");
 
 type Json = Record<string, unknown>;
@@ -257,5 +257,44 @@ describe("account API: posts for several profiles", () => {
     const posts = googleCalls.filter((c) => c.method === "POST");
     assert.deepEqual(posts.map((c) => c.path.replace(/\/localPosts$/, "")), [LOCATIONS[1], LOCATIONS[2]]);
     assert.deepEqual(await failure(call("publish_google_post", { post_id: "multi-1", profile_ids: [profileIds[1]], confirm: true })), [400, "invalid_params"]);
+  });
+
+  it("publish_google_post with post_id sends a calendar post to its own business, not to the one the connection works on", async () => {
+    const reading = await readAccountSchedule(accountId);
+    assert.ok(reading.ok);
+    const copy = reading.agenda.posts.find((item) => item.profileId === profileIds[2]);
+    assert.ok(copy);
+    const before = googleCalls.length;
+    await call("publish_google_post", { post_id: copy.id, confirm: true });
+    assert.deepEqual(googleCalls.slice(before).filter((c) => c.method === "POST").map((c) => c.path.replace(/\/localPosts$/, "")), [LOCATIONS[2]]);
+    assert.deepEqual(await failure(call("publish_google_post", { post_id: copy.id, profile_id: profileIds[0], confirm: true })), [409, "other_business"]);
+  });
+
+  it("publish_google_post with post_id accepts the post's own profile_id, and a post without a business still goes only to the connection's business", async () => {
+    const reading = await readAccountSchedule(accountId);
+    assert.ok(reading.ok);
+    const copy = reading.agenda.posts.find((item) => item.profileId === profileIds[1]);
+    assert.ok(copy);
+    const before = googleCalls.length;
+    await call("publish_google_post", { post_id: copy.id, profile_id: profileIds[1], confirm: true });
+    assert.deepEqual(googleCalls.slice(before).filter((c) => c.method === "POST").map((c) => c.path.replace(/\/localPosts$/, "")), [LOCATIONS[1]]);
+    const day = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "loose-post", postType: "novidade", titulo: "Rolls", texto: "Warm rolls at noon.", dia: day, cta: { tipo: "nenhum" } })).ok);
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "loose-post", agora: new Date().toISOString() })).ok);
+    assert.deepEqual(await failure(call("publish_google_post", { post_id: "loose-post", profile_id: profileIds[1], confirm: true })), [409, "other_business"]);
+  });
+
+  it("schedule_post without profile_ids refuses a post of a business the key's creator may not see", async () => {
+    const day = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "sul-only", postType: "novidade", titulo: "Sul bread", texto: "Bread for the Sul bakery.", dia: day, cta: { tipo: "nenhum" }, profileId: profileIds[2]! })).ok);
+    assert.deepEqual(await failure(call("schedule_post", { id: "sul-only", time: "08:00", time_zone: "UTC" }, keys.analyst)), [404, "no_profile"]);
+    assert.equal(await db.scheduledPost.count({ where: { accountId, postId: "sul-only" } }), 0);
+  });
+
+  it("schedule_post without profile_ids refuses a post with no business when the account has several", async () => {
+    const day = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "no-business", postType: "novidade", titulo: "Rye bread", texto: "Rye bread on Tuesdays.", dia: day, cta: { tipo: "nenhum" } })).ok);
+    assert.deepEqual(await failure(call("schedule_post", { id: "no-business", time: "08:00", time_zone: "UTC" })), [404, "no_profile"]);
+    assert.equal(await db.scheduledPost.count({ where: { accountId, postId: "no-business" } }), 0);
   });
 });

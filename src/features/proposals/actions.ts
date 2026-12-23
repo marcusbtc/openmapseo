@@ -35,7 +35,7 @@ export async function createProposalAction(input: unknown): Promise<ProposalAnsw
 export async function revokeProposalLinkAction(id: string): Promise<ProposalAnswer> {
   const scope = await currentScope();
   if (!scope || !can(scope.papel, "escrever")) return { ok: false, code: "role" };
-  const done = typeof id === "string" ? await revokeProposalLink(scope.accountId, id) : null;
+  const done = typeof id === "string" ? await revokeProposalLink(scope.accountId, id, scope.perfis) : null;
   if (!done) return { ok: false, code: "not_found" };
   revalidatePath("/app/prospect-proposals");
   return { ok: true, proposal: done };

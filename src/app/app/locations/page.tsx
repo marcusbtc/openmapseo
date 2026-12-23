@@ -9,6 +9,8 @@ import { LocationsFilters } from "@/features/agency/locations-filters";
 import { LocationsStats } from "@/features/agency/locations-stats";
 import { readLocations } from "@/features/agency/locations-store";
 import { LocationsTable } from "@/features/agency/locations-table";
+import { NotInUseNotice } from "@/features/businesses/not-in-use";
+import { locationsSummary } from "@/platform/google-business/locations-store";
 import { screenTitle } from "@/demo/health";
 import { currentScope } from "@/features/team/scope";
 import { can } from "@/features/team/roles";
@@ -28,7 +30,8 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
   if (!e) return null;
   const [sp, t, locale] = await Promise.all([searchParams, getTranslations("app.locais"), getLocale()]);
   const f = readFilter(sp);
-  const all = await readLocations(e.accountId, can(e.papel, "verTodos"));
+  const managesBusinesses = can(e.papel, "gerirConta") && !e.perfis;
+  const [all, googleList] = await Promise.all([readLocations(e.accountId, can(e.papel, "verTodos")), managesBusinesses ? locationsSummary(e.accountId) : null]);
   const filtered = sortLocations(filterLocations(all, f), f.ordem, locale);
   const { items, pagina, paginas } = paginate(filtered, f.pagina);
   const r = summarizeLocations(all);
@@ -49,6 +52,8 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
           </Link>
         ) : null}
       </PageHeader>
+
+      {googleList ? <NotInUseNotice use={{ listed: googleList.total, inUse: googleList.usedItems }} /> : null}
 
       {all.length === 0 ? (
         <section className="oml-empty">

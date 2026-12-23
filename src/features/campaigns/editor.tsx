@@ -16,6 +16,7 @@ import { db } from "@/platform/db/db";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { CampaignForm } from "./campaign-form";
+import { editorBusinesses } from "./editor-business";
 import type { CampaignFormTexts, CampaignFormValue } from "./campaign-form-setup";
 import { hourLabel, weekdayNames } from "./campaigns-screen";
 import { DEFAULT_HOUR, DEFAULT_TIME_ZONE, DEFAULT_WEEKDAY, runsPerMonth } from "./model";
@@ -51,12 +52,8 @@ export async function CampaignEditor({ id, keyword, size, keywords: listKeywords
       </div>
     );
   }
-  const [profiles, balance, campaign] = await Promise.all([
-    db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, name: true, city: true } }),
-    db.creditBalance.findUnique({ where: { accountId: scope.accountId }, select: { balance: true } }),
-    id ? readCampaign(scope.accountId, id) : null,
-  ]);
-  const visible = profiles.filter((p) => sees(scope.perfis, p.id));
+  const [balance, campaign] = await Promise.all([db.creditBalance.findUnique({ where: { accountId: scope.accountId }, select: { balance: true } }), id ? readCampaign(scope.accountId, id) : null]);
+  const visible = await editorBusinesses(scope, campaign?.profileId ?? null);
   if ((id && (!campaign || !sees(scope.perfis, campaign.profileId))) || visible.length === 0) {
     return (
       <div className="oml-page cp">
@@ -77,7 +74,7 @@ export async function CampaignEditor({ id, keyword, size, keywords: listKeywords
   const initial: CampaignFormValue = campaign
     ? {
         id: campaign.id,
-        profileId: visible.some((p) => p.id === campaign.profileId) ? campaign.profileId : visible[0]!.id,
+        profileId: visible.some((p) => p.id === campaign.profileId) ? campaign.profileId : (visible.find((p) => !p.inactive) ?? visible[0]!).id,
         keywords: campaign.keywords,
         size: campaign.shape.size,
         spacing: campaign.shape.spacing,
@@ -121,6 +118,8 @@ export async function CampaignEditor({ id, keyword, size, keywords: listKeywords
   });
   const texts: CampaignFormTexts = {
     business: t("business"),
+    inactiveBusiness: String(t.raw("inactiveBusiness")),
+    inactiveHint: t("inactiveHint"),
     keywords: t("keywords"),
     keywordsHint: t("keywordsHint"),
     keywordsCount: String(t.raw("keywordsCount")),

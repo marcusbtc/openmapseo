@@ -14,6 +14,7 @@ import { ConnectedAgents } from "@/features/mcp-auth/agents";
 import { context } from "@/platform/app-context";
 
 import "@/ui/styles/settings.css";
+import "@/features/businesses/google-accounts.css";
 import { routeGuard } from "@/features/team/guard";
 
 function ConnectionTabs({ api, aria, google, mcp }: { api: boolean; aria: string; google: string; mcp: string }) {

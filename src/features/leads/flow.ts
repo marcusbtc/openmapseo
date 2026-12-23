@@ -1,4 +1,5 @@
 import type { Chargeable } from "@/features/billing/credits/source";
+import { taskFailed } from "@/platform/dataforseo/queue";
 
 import { checkQuery, businessesFromBody, mapsRequest } from "./maps";
 import type { Finding, LeadsQuery, QueryError, LeadBusiness } from "./types";
@@ -62,7 +63,7 @@ export async function replySearch(accountId: string, request: SearchRequest, dep
   const cityCode = !center && deps.cityCode ? await deps.cityCode(request.country, request.city.trim()) : null;
   const { endpoint, corpo } = mapsRequest(request, cityCode, center);
   const r = await deps.chamar(endpoint, corpo);
-  if (!r.ok) return { ok: false, erro: "api" };
+  if (!r.ok || taskFailed(r.corpo)) return { ok: false, erro: "api" };
 
   const read = businessesFromBody(r.corpo, request.limite);
   if (read.found === 0) {

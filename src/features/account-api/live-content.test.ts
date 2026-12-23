@@ -110,6 +110,7 @@ describe("AI post tools and the post schedule", () => {
     delete process.env.ANTHROPIC_API_KEY;
     globalThis.fetch = offline;
     await db.connectedAccount.deleteMany({ where: { accountId: context.accountId, displayName: "AI posts test" } });
+    await db.googleProfile.deleteMany({ where: { accountId: context.accountId, name: "AI posts test" } });
   });
 
   it("write_post_draft charges the AI draft price, saves a draft and refunds a refusal", async () => {
@@ -146,6 +147,7 @@ describe("AI post tools and the post schedule", () => {
 
   it("schedule_post approves and schedules a draft, list_posts shows it, and cancel_scheduled_post stops it", async () => {
     await db.connectedAccount.create({ data: { accountId: context.accountId, network: "GOOGLE_BUSINESS", encryptedToken: "unused", externalAccountId: "accounts/1/locations/2", displayName: "AI posts test", validatedAt: new Date() } });
+    await db.googleProfile.create({ data: { accountId: context.accountId, name: "AI posts test", source: "google_empresa", googleLocation: "accounts/1/locations/2" } });
     const created = await call("create_post_draft", { title: "Autumn menu", text: "Pumpkin bread is back.", day: "2027-10-05", idempotency_key: retryKey("live-ai-sched-0001") });
     const scheduled = await call("schedule_post", { id: created.id, time: "09:30", time_zone: "America/New_York" });
     assert.deepEqual([scheduled.status, scheduled.phase], ["scheduled", "approved"]);

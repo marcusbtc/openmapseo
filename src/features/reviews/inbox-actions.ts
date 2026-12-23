@@ -108,7 +108,7 @@ export async function discardSelectedAction(form: FormData) {
 export async function saveAutoSyncAction(form: FormData) {
   const access = await replier();
   const back = backTo(form, INBOX);
-  if (!access.canReply) redirect(withParams(back, { erro: "dono" }));
+  if (!access.canReply || access.allowed !== null) redirect(withParams(back, { erro: "dono" }));
   const frequency = readFrequency(form.get("frequency"));
   if (!frequency) redirect(withParams(back, { erro: "other" }));
   await saveAutoSync(access.accountId, frequency);

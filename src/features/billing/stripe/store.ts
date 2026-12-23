@@ -11,8 +11,13 @@ function isUniqueViolation(error: unknown): boolean {
   return msg.includes("Unique constraint") || msg.includes("unique");
 }
 
+export async function accountExists(db: PrismaClient, accountId: string): Promise<boolean> {
+  return Boolean(await db.account.findUnique({ where: { id: accountId }, select: { id: true } }));
+}
+
 export function prismaCreditStore(db: PrismaClient): CreditStore {
   return {
+    accountExists: (accountId) => accountExists(db, accountId),
     async credit(input) {
       try {
         return await db.$transaction(async (tx) => {

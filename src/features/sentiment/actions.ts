@@ -5,8 +5,9 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
-import { writerAccount } from "@/platform/auth/app-session";
+import { businessForAction } from "@/features/businesses/scoped-business";
 import { readCompetitorsState } from "@/features/competitors/store";
+import { requirePermission } from "@/features/team/scope";
 
 import { liveSentimentDeps } from "./live";
 import { advanceSentiment, runOwnSentiment, startCompetitorSentiment, type SentimentView } from "./run";
@@ -16,28 +17,31 @@ const ROUTE = "/app/reviews/themes";
 
 export type SentimentActionResult = { ok: true; message: string } | { ok: false; message: string };
 
-async function accountId(): Promise<string | null> {
+async function pageBusiness(profileId: unknown): Promise<{ account: string; profileId: string } | null> {
   try {
-    return (await writerAccount()).accountId;
+    const scoped = await businessForAction(profileId, "escrever");
+    return { account: scoped.accountId, profileId: scoped.business.id };
   } catch {
     return null;
   }
 }
 
-export async function runOwnThemesAction(profileId: string, confirmedCost: number): Promise<SentimentActionResult> {
+export async function runOwnThemesAction(requested: string, confirmedCost: number): Promise<SentimentActionResult> {
   const t = await getTranslations("app.reviewThemes");
-  const account = await accountId();
-  if (!account) return { ok: false, message: t("err.noAccess") };
+  const scoped = await pageBusiness(requested);
+  if (!scoped) return { ok: false, message: t("err.noAccess") };
+  const { account, profileId } = scoped;
   const result = await runOwnSentiment(account, profileId, { confirmedCost, key: randomUUID() }, await liveSentimentDeps(account));
   revalidatePath(ROUTE);
   if (!result.ok) return { ok: false, message: t(`err.${result.code}`, { credits: result.credits }) };
   return { ok: true, message: t("doneOwn", { credits: result.charged }) };
 }
 
-export async function runCompetitorThemesAction(profileId: string, placeIds: string[], confirmedCost: number): Promise<SentimentActionResult> {
+export async function runCompetitorThemesAction(requested: string, placeIds: string[], confirmedCost: number): Promise<SentimentActionResult> {
   const t = await getTranslations("app.reviewThemes");
-  const account = await accountId();
-  if (!account) return { ok: false, message: t("err.noAccess") };
+  const scoped = await pageBusiness(requested);
+  if (!scoped) return { ok: false, message: t("err.noAccess") };
+  const { account, profileId } = scoped;
   const state = await readCompetitorsState(account, profileId);
   const chosen = (state.ultima?.leitura.competitors ?? []).filter((competitor) => placeIds.includes(competitor.placeId)).slice(0, COMPETITORS_PER_RUN);
   if (!chosen.length) return { ok: false, message: t("err.pickCompetitor") };
@@ -57,9 +61,9 @@ export async function runCompetitorThemesAction(profileId: string, placeIds: str
 }
 
 export async function advanceThemesAction(ids: string[]): Promise<SentimentView[]> {
-  const account = await accountId();
-  if (!account) return [];
-  const deps = await liveSentimentDeps(account);
-  const views = await Promise.all(ids.slice(0, 10).map((id) => advanceSentiment(account, id, deps)));
+  const scope = await requirePermission("escrever").catch(() => null);
+  if (!scope) return [];
+  const deps = await liveSentimentDeps(scope.accountId);
+  const views = await Promise.all(ids.slice(0, 10).map((id) => advanceSentiment(scope.accountId, id, deps, scope.perfis)));
   return views.filter((view): view is SentimentView => view !== null);
 }

@@ -10,6 +10,8 @@ import { connectionErrorText, networkText } from "@/features/connections/message
 import type { NetworkTokens } from "@/features/connections/oauth";
 import { ConnectionError, isTokenFailure, type Connection, type ConnectionCheck } from "@/features/connections/types";
 import { prisma } from "@/platform/db/prisma";
+import { failedAccountsText } from "@/platform/google-business/account-failures";
+import { serverTranslation } from "@/platform/i18n/server";
 
 export type ConnectionSummary = {
   network: ConnectableNetwork;
@@ -136,6 +138,7 @@ async function saveConnection(
     externalAccountId: check.account.id,
     displayName: check.account.name.slice(0, 200),
     validatedAt: new Date(),
+    googleEmail: check.email?.slice(0, 320) ?? null,
   };
   await prisma.connectedAccount.upsert({
     where: { accountId_network: { accountId, network } },
@@ -144,6 +147,12 @@ async function saveConnection(
   });
   if (check.businesses) await storeList(accountId, check.businesses);
   clearCache(cachePrefix(accountId, network));
+}
+
+async function missingAccountsNotice(check: Extract<ConnectionCheck, { ok: true }>): Promise<string> {
+  const accounts = check.businesses?.contas ?? [];
+  if (!accounts.some((account) => account.erro)) return "";
+  return ` ${await networkText("contasSemResposta", { names: failedAccountsText(accounts, await serverTranslation("app.empresas")) })}`;
 }
 
 export async function connectNetwork(accountId: string, rawNetwork: unknown, fields: ConnectionFields): Promise<ConnectionResult> {
@@ -164,7 +173,7 @@ export async function connectNetwork(accountId: string, rawNetwork: unknown, fie
     expiresAt: renewsWithRefreshToken ? null : check.account.expiresAt,
   });
   const messageKey = client || renewsWithRefreshToken ? "conectouRenova" : "conectou";
-  return { ok: true, message: await networkText(messageKey, { network: NETWORK_LABELS[network], account: check.account.name }) };
+  return { ok: true, message: `${await networkText(messageKey, { network: NETWORK_LABELS[network], account: check.account.name })}${await missingAccountsNotice(check)}` };
 }
 
 export async function connectNetworkWithOAuth(accountId: string, network: ConnectableNetwork, tokens: NetworkTokens): Promise<ConnectionResult> {
@@ -176,7 +185,7 @@ export async function connectNetworkWithOAuth(accountId: string, network: Connec
     encryptedRefreshToken: tokens.refreshToken ? encryptSecret(tokens.refreshToken) : null,
     expiresAt: tokens.expiresAt,
   });
-  return { ok: true, message: await networkText("conectadoOAuth", { network: NETWORK_LABELS[network], account: check.account.name }) };
+  return { ok: true, message: `${await networkText("conectadoOAuth", { network: NETWORK_LABELS[network], account: check.account.name })}${await missingAccountsNotice(check)}` };
 }
 
 export async function disconnectNetwork(accountId: string, rawNetwork: unknown): Promise<ConnectionResult> {

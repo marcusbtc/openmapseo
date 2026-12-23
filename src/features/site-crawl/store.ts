@@ -211,6 +211,11 @@ export async function crawlDetail(accountId: string, id: string): Promise<CrawlD
   };
 }
 
+export async function crawlStatus(accountId: string, id: string, allowed: readonly string[] | null): Promise<{ status: CrawlView["status"]; pages: number } | null> {
+  const found = await crawlDetail(accountId, id);
+  return found && (!allowed || allowed.includes(found.profileId)) ? { status: found.status, pages: found.pages } : null;
+}
+
 export async function latestCrawl(accountId: string, profileId: string): Promise<CrawlDetail | null> {
   const row = await db.siteCrawl.findFirst({ where: { accountId, profileId }, orderBy: { createdAt: "desc" }, select: { id: true } });
   return row ? crawlDetail(accountId, row.id) : null;

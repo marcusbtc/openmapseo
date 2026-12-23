@@ -88,6 +88,7 @@ export default async function GridPage({
   const requestedSize = oddSize(readSize(rawSize, leitura?.tamanho ?? DEFAULT_SIZE));
   const tracking = requestedKeyword ? <GridTracking accountId={c.accountId} palavra={requestedKeyword} tamanho={requestedSize} /> : null;
   const run: RunGridProps = {
+    profileId: profile.id,
     t: runTexts,
     palavra: requestedKeyword,
     tamanho: requestedSize,
@@ -125,15 +126,21 @@ export default async function GridPage({
 
   const plan = { texts, planTexts, lang, name: profile.name, place, run, formKey };
 
-  if (!leitura) return <GridEmpty lang={lang} texts={texts} business={business} aviso={<FirstScan {...plan} />} />;
+  const readOnly = canWrite ? null : (
+    <p className="oml-notice" data-grid="read-only" role="status">
+      {t("readOnly")}
+    </p>
+  );
+
+  if (!leitura) return <GridEmpty lang={lang} texts={texts} business={business} aviso={readOnly ?? <FirstScan {...plan} />} />;
 
   const list = previous.length > 1 ? <PreviousScans texts={texts} lang={lang} kilometers={kilometers} previous={previous} currentId={leitura.id} /> : null;
 
   const [access, base] = await Promise.all([gridAccess(c.accountId, leitura.id), publicUrl()]);
   const share = <GridSharePanel key={leitura.id} gridId={leitura.id} initialUrl={access?.token ? gridLinks(base, access.token).page : null} pdfHref={ownerPdfPath(leitura.id)} />;
 
-  const next = <NextScan {...plan} leitura={leitura} />;
-  const jump = (
+  const next = readOnly ?? <NextScan {...plan} leitura={leitura} />;
+  const jump = readOnly ? null : (
     <a className="oml-btn2" href="#gr-next" data-grid="run-again">
       {texts.runAgain}
     </a>

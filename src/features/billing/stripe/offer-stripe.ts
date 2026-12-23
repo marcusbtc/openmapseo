@@ -70,12 +70,19 @@ export async function readCharge(stripe: Stripe, chargeId: string): Promise<Char
   return { id: charge.id, amount: charge.amount, amountRefunded: charge.amount_refunded, paymentIntentId: idOf(charge.payment_intent) || null };
 }
 
-export async function purchaseIdsOfPayment(stripe: Stripe, paymentIntentId: string): Promise<string[]> {
+function invoiceAccount(invoice: Stripe.InvoicePayment["invoice"]): string {
+  if (typeof invoice === "string" || "deleted" in invoice) return "";
+  return metaOf(invoice.parent?.subscription_details?.metadata).accountId ?? "";
+}
+
+export async function purchaseIdsOfPayment(stripe: Stripe, paymentIntentId: string, accountExists: (accountId: string) => Promise<boolean>): Promise<string[]> {
   if (!paymentIntentId) return [];
   const [sessions, payments] = await Promise.all([
     stripe.checkout.sessions.list({ payment_intent: paymentIntentId, limit: 10 }),
-    stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: paymentIntentId }, limit: 10 }),
+    stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: paymentIntentId }, limit: 10, expand: ["data.invoice"] }),
   ]);
-  const ours = sessions.data.filter((session) => metaOf(session.metadata).accountId || session.client_reference_id);
-  return [...ours.map((session) => session.id), ...payments.data.map((payment) => idOf(payment.invoice))].filter(Boolean);
+  const ours = sessions.data.map((session) => ({ id: session.id, accountId: metaOf(session.metadata).accountId || session.client_reference_id || "" })).filter((row) => row.accountId);
+  const invoices = payments.data.map((payment) => ({ id: idOf(payment.invoice), accountId: invoiceAccount(payment.invoice) })).filter((row) => row.id);
+  const kept = await Promise.all([...ours, ...invoices].map(async (row) => (!row.accountId || (await accountExists(row.accountId)) ? [row.id] : [])));
+  return kept.flat();
 }

@@ -1,5 +1,6 @@
 import { quote } from "@/features/gbp/prices";
 import { businessesFromBody, mapsBody, MAPS_LEADS } from "@/features/leads/maps";
+import { taskFailed } from "@/platform/dataforseo/queue";
 
 import { countryLanguage, countryLocation, isSearchCountry } from "./countries";
 
@@ -46,7 +47,7 @@ export async function searchBusinesses(accountId: string, query: BusinessQuery, 
   if (!center && location === null) return { ok: true, matches: [], charged: 0 };
   const body = mapsBody({ term: name, city, language: countryLanguage(query.country), depth: RESULTS_READ, where: center ?? { location: location! } });
   const answer = await deps.call(MAPS_LEADS, body).catch(() => ({ ok: false, body: null }));
-  if (!answer.ok) return { ok: false, code: "api" };
+  if (!answer.ok || taskFailed(answer.body)) return { ok: false, code: "api" };
   const matches = businessesFromBody(answer.body, BUSINESS_SEARCH_LIMIT, query.country).items.map((b) => ({
     id: b.placeId ?? b.id.replace(/^cid:/, ""),
     name: b.name,

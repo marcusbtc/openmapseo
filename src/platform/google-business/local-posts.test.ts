@@ -186,6 +186,17 @@ describe("preview and confirmation before publishing", () => {
     assert.equal(g.requests[0].metodo, "POST");
   });
 
+  it("a preview made for one business does not publish to another", async () => {
+    const g = fakeGoogleClient({ [`POST ${POSTS}`]: { corpo: created } });
+    const preview = preparePreview(SECRET, "conta-1", "novo", input, LOCAL);
+    assert.ok(preview.ok);
+    const base = { segredo: SECRET, accountId: "conta-1", alvo: "novo", input: preview.rascunho, assinatura: preview.assinatura, confirmed: true, use: use(g.f) };
+    assert.deepEqual(await publishConfirmed({ ...base, location: "accounts/111/locations/333" }), { ok: false, erro: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, location: null }), { ok: false, erro: "confirmar" });
+    assert.equal(g.requests.length, 0);
+    assert.equal((await publishConfirmed({ ...base, location: LOCAL })).ok, true);
+  });
+
   it("the preview does not accept an odd target", () => {
     assert.deepEqual(preparePreview(SECRET, "conta-1", "../../v1/accounts", input), { ok: false, erro: "nao_encontrado" });
   });

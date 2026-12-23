@@ -57,6 +57,7 @@ export default async function AiGridPage({ searchParams }: { searchParams: Promi
       ) : (
         <>
           <AiGridForm
+            profileId={profile.id}
             prompts={saved?.prompts ?? []}
             initialPrompt={initialPrompt}
             initialEngines={state.current?.engines ?? ["ai_mode"]}

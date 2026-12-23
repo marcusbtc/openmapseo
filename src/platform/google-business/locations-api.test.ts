@@ -11,6 +11,8 @@ const loc = (account: string, n: number, extra: Record<string, unknown> = {}) =>
   ...extra,
 });
 
+const googleError = (failure: string, status: number) => Object.assign(new Error(`google ${status}`), { failure, status });
+
 function fakeGoogle(accounts: Array<{ name: string; accountName: string; type: string }>, locations: Record<string, unknown[]>, options: { accountsPage?: number; failedAt?: string } = {}) {
   const urls: string[] = [];
   const ask = async (url: string) => {
@@ -18,13 +20,14 @@ function fakeGoogle(accounts: Array<{ name: string; accountName: string; type: s
     const u = new URL(url);
     const token = u.searchParams.get("pageToken");
     const start = token ? Number(token) : 0;
+    if (u.pathname.endsWith("/invitations")) return { invitations: [] };
     if (url.startsWith(ACCOUNTS_URL)) {
       const tam = Math.min(Number(u.searchParams.get("pageSize")), options.accountsPage ?? ACCOUNTS_PAGE);
       const slice = accounts.slice(start, start + tam);
       return { accounts: slice, ...(start + tam < accounts.length ? { nextPageToken: String(start + tam) } : {}) };
     }
     const account = u.pathname.match(/accounts\/[\w-]+/)![0];
-    if (account === options.failedAt) throw new Error("sem permissão nessa conta");
+    if (account === options.failedAt) throw googleError("forbidden", 403);
     const all = locations[account] ?? [];
     const tam = Number(u.searchParams.get("pageSize"));
     const slice = all.slice(start, start + tam);
@@ -45,7 +48,7 @@ describe("Google Business business list", () => {
     assert.equal(r.contas.length, 3);
     assert.deepEqual(r.contas.map((c) => c.locais.length), [1, 250, 2]);
     assert.equal(r.total, 253);
-    assert.equal(r.calls, 2 + 1 + 3 + 1);
+    assert.equal(r.calls, 2 + 1 + 3 + 1 + 3);
     assert.equal(g.urls.length, r.calls);
   });
 
@@ -60,20 +63,19 @@ describe("Google Business business list", () => {
     const mask = doLocal.searchParams.get("readMask") ?? "";
     for (const c of ["name", "title", "storefrontAddress", "metadata", "openInfo"]) assert.ok(mask.split(",").includes(c), c);
     assert.ok(g.urls.every((u) => u.startsWith("https://mybusiness")));
+    assert.equal(g.urls[2], `${ACCOUNTS_URL}/1/invitations`);
   });
 
-  it("user groups are not queried, and one failing account does not break the others", async () => {
+  it("one failing account does not break the others and keeps its code", async () => {
     const accounts = [
       { name: "accounts/1", accountName: "Pessoal", type: "PERSONAL" },
-      { name: "accounts/2", accountName: "Equipe", type: "USER_GROUP" },
       { name: "accounts/3", accountName: "Grupo", type: "LOCATION_GROUP" },
     ];
     const g = fakeGoogle(accounts, { "accounts/1": [loc("a", 1)], "accounts/3": [loc("c", 3)] }, { failedAt: "accounts/1" });
     const r = await collectBusinesses(g.pedir);
     assert.equal(r.contas.length, 2);
-    assert.equal(r.contas[0].erro, "sem permissão nessa conta");
+    assert.deepEqual(r.contas[0].erro, { code: "forbidden", status: 403 });
     assert.equal(r.contas[1].locais.length, 1);
-    assert.ok(!g.urls.some((u) => u.includes("accounts/2/")));
   });
 
   it("does not repeat an account or location that Google returns twice", async () => {

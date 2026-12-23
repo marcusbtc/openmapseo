@@ -16,7 +16,7 @@ export type EditorTexts = Record<string, string> & {
 
 export type GooglePostEditor = ReturnType<typeof useGooglePostEditor>;
 
-export function useGooglePostEditor(texts: EditorTexts) {
+export function useGooglePostEditor(texts: EditorTexts, profileId: string) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ tipo: "lista" });
   const [pending, begin] = useTransition();
@@ -25,14 +25,14 @@ export function useGooglePostEditor(texts: EditorTexts) {
 
   const viewPreview = (target: string, fields: Fields) =>
     begin(async () => {
-      const r = await prepareGooglePost(target, fields).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      const r = await prepareGooglePost(profileId, target, fields).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
       if (!r.ok) return setPhase({ tipo: "editando", alvo: target, campos: fields, erro: errorOf(r.erro) });
       setPhase({ tipo: "previa", alvo: target, campos: fields, rascunho: r.rascunho, assinatura: r.assinatura });
     });
 
   const publish = (f: Extract<Phase, { tipo: "previa" }>) =>
     begin(async () => {
-      const r = await publishGooglePost(f.alvo, f.rascunho, f.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      const r = await publishGooglePost(profileId, f.alvo, f.rascunho, f.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
       if (!r.ok) return setPhase({ ...f, erro: errorOf(r.erro) });
       setPhase({ tipo: "lista", aviso: { ok: true, texto: texts.published } });
       router.refresh();

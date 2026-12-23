@@ -12,6 +12,7 @@ import { isBillingOn } from "@/features/billing/mode";
 import { BillingProvider } from "@/features/billing/when-billing";
 import { currentScope, profilesFilter } from "@/features/team/scope";
 import { can } from "@/features/team/roles";
+import { mainBusinessFor } from "@/features/businesses/scoped-business";
 import { prisma } from "@/platform/db/prisma";
 
 import { context } from "@/platform/app-context";
@@ -50,16 +51,15 @@ export default async function Layout({ children }: { children: ReactNode }) {
     );
   }
   const session = await auth();
-  const filter = await profilesFilter();
+  const [filter, scope] = await Promise.all([profilesFilter(), currentScope()]);
   const profilesWhere = { accountId: c.accountId ?? "", active: true, ...filter };
-  const [eu, balance, scope, profiles, totalProfiles, principal] = await Promise.all([
+  const [eu, balance, profiles, totalProfiles, principal] = await Promise.all([
     session?.user?.id
       ? prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, lastName: true, email: true, profilePhoto: true } })
       : Promise.resolve(null),
     c.accountId
       ? prisma.creditBalance.findUnique({ where: { accountId: c.accountId }, select: { balance: true } })
       : Promise.resolve(null),
-    currentScope(),
     c.accountId
       ? prisma.googleProfile.findMany({
           where: profilesWhere,
@@ -69,13 +69,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         })
       : Promise.resolve([]),
     c.accountId ? prisma.googleProfile.count({ where: profilesWhere }) : Promise.resolve(0),
-    c.accountId
-      ? prisma.googleProfile.findFirst({
-          where: { accountId: c.accountId, active: true },
-          orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-          select: { id: true },
-        })
-      : Promise.resolve(null),
+    c.accountId && scope ? mainBusinessFor(scope) : Promise.resolve(null),
   ]);
   const role = scope?.papel ?? "dono";
   const businesses = {
@@ -92,7 +86,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const billing = isBillingOn();
   const creditsLabel = billing ? tAccount("credits", { n: balance?.balance ?? 0 }) : tAccount("creditsUnlimited");
   const planRow = `${tTitles("planOpen")} · ${creditsLabel}`;
-  const activeBusiness = businesses.list.find((b) => b.primary)?.name ?? businesses.list[0]?.name ?? null;
+  const activeBusiness = principal?.name ?? null;
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
