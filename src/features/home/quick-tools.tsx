@@ -1,9 +1,9 @@
 import { ChevronRight, Compass, FileBarChart2, Grid3X3, MessageSquare, Search, TrendingUp, Users } from "lucide-react";
-import Link from "next/link";
 
 import { sortForGoal } from "@/features/onboarding/plan";
 import type { Goal } from "@/features/onboarding/quiz";
 import type { Translate } from "@/features/health/types";
+import Link from "@/ui/app/link";
 
 const QUICK_TOOLS = [
   { href: "/app/grid", titleKey: "quickGrid", bodyKey: "quickGridBody", Icon: Grid3X3 },

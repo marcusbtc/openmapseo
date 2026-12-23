@@ -1,4 +1,4 @@
-export const APP_ONLY_LIMIT = 13;
+export const APP_ONLY_LIMIT = 14;
 
 export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = {
   "features/account-api/actions#revokeAccountKeyAction": ["revoke_api_key"],
@@ -151,6 +151,7 @@ export const APP_ONLY_SERVER_ACTIONS: Readonly<Record<string, string>> = {
   "features/access/actions#continueWithGoogle": "Google sign-in happens in a person's browser; a key is already signed in.",
   "features/access/actions#signOut": "Ends a browser session; a key has no session, and revoke_api_key ends a key.",
   "features/account-api/actions#createAccountKeyAction": "A key must not mint keys: a signed-in owner or manager creates each key, so a leaked key cannot spread.",
+  "features/businesses/actions#chooseBusinessAction": "Remembers the business one person looks at in the browser; every tool names its business with profile_id.",
   "features/data-feed/actions#createFeedTokenAction": "A key must not mint credentials: a signed-in owner or manager creates or rotates the feed token, so a leaked key cannot keep reading after it is revoked.",
   "features/account-api/activate-actions#createActivationKeyAction": "A key must not mint keys: the owner of a new account creates its first key on the activation screen.",
   "features/account/actions#deleteAccount": "Deleting the account erases every profile and cannot be undone, so the owner types the confirmation word in the app.",

@@ -3103,7 +3103,6 @@
       "csvRead": "Última lectura (ISO 8601, hora de {zone})",
       "colTeam": "Equipo",
       "colActions": "Acciones",
-      "current": "abierto",
       "reviews": "{n} reseñas",
       "never": "Nunca",
       "open": "Abrir",
@@ -3112,7 +3111,7 @@
       "prev": "Anterior",
       "next": "Siguiente",
       "pageOf": "Página {n} de {total}",
-      "openNote": "Abrir cambia el cliente en el que trabaja la app (Perfil, Reseñas, Posts) para todo el equipo"
+      "openNote": "Abrir muestra el negocio solo para ti. El principal es el que usan las tareas automáticas y la API cuando no se indica otro."
     },
     "calendario": {
       "title": "Publicaciones",
@@ -5014,6 +5013,19 @@
     },
     "offers": {
       "pricePlaceholder": "0,00"
+    },
+    "business": {
+      "picker": "Negocio de esta pantalla",
+      "pick": "Elige un negocio",
+      "pickFailed": "No se pudo cambiar. Inténtalo de nuevo.",
+      "main": "Principal",
+      "refusedTitle": "No tienes acceso a este negocio",
+      "refusedText": "Este enlace abre un negocio que no puedes ver en esta cuenta. Pide acceso al dueño de la cuenta o continúa con uno de los tuyos.",
+      "openMine": "Continuar con mi negocio",
+      "noneTitle": "Todavía no tienes ningún negocio asignado",
+      "makeMain": "Hacer principal",
+      "makeMainOf": "Hacer de {name} el negocio principal",
+      "makeMainFailed": "No se pudo cambiar el negocio principal. Inténtalo de nuevo."
     }
   },
   "acesso": {

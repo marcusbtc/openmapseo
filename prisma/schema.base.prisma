@@ -92,6 +92,7 @@ model User {
   darkTheme           Boolean                 @default(false) @map("tema_escuro")
   emailNotifications  Boolean                 @default(true) @map("notificacoes_email")
   role                String                  @default("dono") @map("papel")
+  chosenProfileId     String?                 @map("perfil_escolhido")
   createdAt           DateTime                @default(now()) @map("criado_em")
   updatedAt           DateTime                @default(now()) @updatedAt @map("updated_at")
   tokens              PasswordToken[]
@@ -1102,6 +1103,18 @@ model OfferList {
   updatedAt DateTime @updatedAt @map("atualizada_em")
 
   @@map("listas_ofertas")
+}
+
+model BusinessOffers {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  profileId String   @unique @map("perfil_id")
+  products  Json     @default("[]") @map("produtos")
+  services  Json     @default("[]") @map("servicos")
+  updatedAt DateTime @updatedAt @map("atualizada_em")
+
+  @@index([accountId])
+  @@map("ofertas_da_empresa")
 }
 
 model ProfileAccess {

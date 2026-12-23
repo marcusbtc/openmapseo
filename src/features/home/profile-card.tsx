@@ -1,10 +1,10 @@
 import { ArrowRight, Grid3X3 } from "lucide-react";
-import Link from "next/link";
 
 import type { Translate } from "@/features/health/types";
 import { MiniGrade, Stars } from "@/features/home/charts";
 import { initials, type HomeProfile } from "@/features/home/model";
-import { OpenProfile, type ProfileOpener } from "@/features/home/open-profile";
+import { OpenProfile } from "@/features/home/open-profile";
+import Link from "@/ui/app/link";
 
 const STATE_COLOR = { ruim: "bad", atencao: "warn", ok: "ok", sem_leitura: "neutral" } as const;
 
@@ -15,7 +15,6 @@ export function ProfileCard({
   num,
   howLongAgo,
   atual,
-  opener,
 }: {
   p: HomeProfile;
   t: Translate;
@@ -23,7 +22,6 @@ export function ProfileCard({
   num: Intl.NumberFormat;
   howLongAgo: (d: Date) => string;
   atual: boolean;
-  opener: ProfileOpener;
 }) {
   const openItems = p.saude ? p.saude.items.filter((i) => i.pointsLost > 0).length : 0;
   return (
@@ -58,12 +56,10 @@ export function ProfileCard({
             </span>
           </div>
           <OpenProfile
-            opener={opener}
             profileId={p.id}
             href="/app/grid"
             label={t("openGrid", { name: p.nome })}
             className="in-mini"
-            fallback={<MiniGrade size={p.grade.size} cells={p.grade.cells} />}
           >
             <MiniGrade size={p.grade.size} cells={p.grade.cells} />
           </OpenProfile>
@@ -74,7 +70,7 @@ export function ProfileCard({
             <Grid3X3 size={14} strokeWidth={1.75} aria-hidden="true" />
             <span>{t("noScan")}</span>
           </span>
-          <OpenProfile opener={opener} profileId={p.id} href="/app/grid" label={`${t("seeGrid")}: ${p.nome}`} className="in-profile-noscan-link">
+          <OpenProfile profileId={p.id} href="/app/grid" label={`${t("seeGrid")}: ${p.nome}`} className="in-profile-noscan-link">
             {t("seeGrid")}
             <ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
           </OpenProfile>
@@ -103,7 +99,7 @@ export function ProfileCard({
       </div>
       <div className="oml-row oml-sp in-profile-foot">
         <span className="oml-s">{p.saude ? t("readAgo", { when: howLongAgo(p.saude.lidaEm) }) : t("notRead")}</span>
-        <OpenProfile opener={opener} profileId={p.id} className="oml-btn2 oml-sm" href="/app/health">
+        <OpenProfile profileId={p.id} className="oml-btn2 oml-sm" href="/app/health">
           {!p.saude ? t("readNow") : openItems ? t("toReview", { n: openItems }) : t("nothingWaiting")}
         </OpenProfile>
       </div>

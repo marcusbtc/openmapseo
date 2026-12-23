@@ -3,11 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CornerDownLeft, Search, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { setPrimaryAction } from "@/features/businesses/actions";
+import { withBusiness } from "@/features/businesses/address";
+import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { useBusinessChoice } from "@/features/businesses/current-business";
 import { AppIcon } from "@/ui/app/icons";
-import type { MenuBusiness } from "@/ui/app/business-switcher";
 import { findEntries, type CommandEntry, type CommandNavItem } from "@/ui/app/command-entries";
 
 const OPEN_EVENT = "openmapseo-command-open";
@@ -108,19 +109,12 @@ function CommandGroup({
   );
 }
 
-export function CommandPalette({
-  items,
-  businesses,
-  canSwitch,
-}: {
-  items: CommandNavItem[];
-  businesses: MenuBusiness[];
-  canSwitch: boolean;
-}) {
+export function CommandPalette({ items }: { items: CommandNavItem[] }) {
   const t = useTranslations("app.nav");
   const router = useRouter();
   const { open, query, setQuery, activeIndex, setActiveIndex, closePalette } = usePaletteState();
-  const [pending, startTransition] = useTransition();
+  const { businesses, current } = useCurrentBusiness();
+  const { choose, choosing, failed } = useBusinessChoice(closePalette);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const titleId = useId();
@@ -137,28 +131,22 @@ export function CommandPalette({
   }, [open]);
 
   const entries = useMemo(
-    () => findEntries({ items, businesses: canSwitch ? businesses : [], query, businessFallback: t("businesses") }),
-    [businesses, canSwitch, items, query, t],
+    () => findEntries({ items, businesses, query, businessFallback: t("businesses") }),
+    [businesses, items, query, t],
   );
 
   function activate(entry: CommandEntry) {
     if (entry.kind === "page" && entry.href) {
       closePalette();
-      router.push(entry.href);
+      router.push(withBusiness(entry.href, current?.id ?? null));
       return;
     }
     if (entry.kind === "business" && entry.businessId) {
-      if (entry.primary) {
+      if (entry.businessId === current?.id) {
         closePalette();
         return;
       }
-      startTransition(async () => {
-        const result = await setPrimaryAction(entry.businessId!);
-        if (result.ok) {
-          closePalette();
-          router.refresh();
-        }
-      });
+      choose(entry.businessId);
     }
   }
 
@@ -215,7 +203,12 @@ export function CommandPalette({
           </button>
         </div>
 
-        <div className="cx-cmd-body" id={listId} role="listbox" aria-busy={pending}>
+        <div className="cx-cmd-body" id={listId} role="listbox" aria-busy={choosing}>
+          {failed ? (
+            <p role="alert" className="cx-business-error">
+              {t("switchFailed")}
+            </p>
+          ) : null}
           {entries.length === 0 ? (
             <p className="cx-cmd-none">{t("commandEmpty")}</p>
           ) : (

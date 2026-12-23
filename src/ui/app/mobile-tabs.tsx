@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { AppIcon, type IconName } from "@/ui/app/icons";
+import Link from "@/ui/app/link";
 
 const TABS: Array<{ href: string; labelKey: "tabHome" | "tabGrid" | "reviews" | "calendar"; icon: IconName }> = [
   { href: "/app", labelKey: "tabHome", icon: "home" },

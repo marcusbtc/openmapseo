@@ -11,7 +11,6 @@ import { profileState, ratingsByGroup, type HomeProfile, type ProfileGrid, type 
 
 export type HomeData = {
   perfis: HomeProfile[];
-  activeId: string | null;
   comGoogle: boolean;
   saldo: number;
   agora: Date;
@@ -26,22 +25,17 @@ function readJson(text: string): unknown {
 }
 
 export async function readHome(accountId: string | null): Promise<HomeData> {
-  if (!accountId) return { perfis: [], activeId: null, comGoogle: false, saldo: 0, agora: new Date() };
+  if (!accountId) return { perfis: [], comGoogle: false, saldo: 0, agora: new Date() };
   return readAccountHome(accountId, await profilesFilter());
 }
 
 export async function readAccountHome(accountId: string, scope: { id?: { in: string[] } }): Promise<HomeData> {
   const now = new Date();
-  const [rows, active, balance, google] = await Promise.all([
+  const [rows, balance, google] = await Promise.all([
     prisma.googleProfile.findMany({
       where: { accountId, active: true, ...scope },
       orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
       select: { id: true, name: true, city: true, category: true, favorite: true, ratingHundredths: true, reviewCount: true, updatedAt: true },
-    }),
-    prisma.googleProfile.findFirst({
-      where: { accountId, active: true },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-      select: { id: true },
     }),
     prisma.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }),
     prisma.connectedAccount.count({ where: { accountId, network: "GOOGLE_BUSINESS" } }),
@@ -104,5 +98,5 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
     }),
   );
 
-  return { perfis: profiles, activeId: active?.id ?? null, comGoogle: google > 0, saldo: balance?.balance ?? 0, agora: now };
+  return { perfis: profiles, comGoogle: google > 0, saldo: balance?.balance ?? 0, agora: now };
 }

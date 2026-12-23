@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getAppSession } from "@/platform/auth/app-session";
 import { auth } from "@/platform/auth/auth";
-import { canViewProfile, hasPermission } from "@/features/team/scope";
+import { scopedBusiness, saveChoice } from "@/features/businesses/scoped-business";
+import { canViewProfile, currentScope, hasPermission } from "@/features/team/scope";
 import { refreshIfStale, refreshList, type UpdateResult } from "@/platform/google-business/locations-refresh";
 import { setPrimary, saveSelection } from "@/platform/google-business/locations-store";
 
@@ -62,11 +63,19 @@ export async function refreshStaleBusinessesAction(): Promise<BusinessesResult> 
   return runRefresh((accountId) => refreshIfStale(accountId));
 }
 
+export async function chooseBusinessAction(profileId: string): Promise<{ ok: boolean }> {
+  const scope = await currentScope();
+  const business = scope ? await scopedBusiness(scope, profileId) : null;
+  if (!scope || !business) return { ok: false };
+  await saveChoice(scope.userId, business.id);
+  return { ok: true };
+}
+
 export async function setPrimaryAction(profileId: string): Promise<BusinessesResult> {
   const d = await owner(false);
   if ("erro" in d) return { ok: false, codigo: d.erro };
   if (typeof profileId !== "string" || profileId.length > 64) return { ok: false, codigo: "invalida" };
-  if (!(await hasPermission("escrever")) || !(await canViewProfile(profileId))) return { ok: false, codigo: "papel" };
+  if (!(await hasPermission("gerirConta")) || !(await canViewProfile(profileId))) return { ok: false, codigo: "papel" };
   try {
     const r = await setPrimary(d.accountId, profileId);
     if (!r.ok) return { ok: false, codigo: "invalida" };

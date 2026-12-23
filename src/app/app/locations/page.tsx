@@ -1,6 +1,5 @@
 import { Download, Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { csvHref } from "@/features/agency/csv-href";
@@ -14,6 +13,7 @@ import { locationsSummary } from "@/platform/google-business/locations-store";
 import { screenTitle } from "@/demo/health";
 import { currentScope } from "@/features/team/scope";
 import { can } from "@/features/team/roles";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/agency/locations.css";
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LocationsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const e = await currentScope();
   if (!e) return null;
-  const [sp, t, locale] = await Promise.all([searchParams, getTranslations("app.locais"), getLocale()]);
+  const [sp, t, tb, locale] = await Promise.all([searchParams, getTranslations("app.locais"), getTranslations("app.business"), getLocale()]);
   const f = readFilter(sp);
   const managesBusinesses = can(e.papel, "gerirConta") && !e.perfis;
   const [all, googleList] = await Promise.all([readLocations(e.accountId, can(e.papel, "verTodos")), managesBusinesses ? locationsSummary(e.accountId) : null]);
@@ -40,7 +40,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
   const groups = options(all, "grupo", locale);
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const filtering = !!(f.q || f.estado || f.cidade || f.grupo);
-  const canSwitch = can(e.papel, "escrever");
+  const canMakeMain = can(e.papel, "gerirConta") && all.length > 1;
 
   return (
     <div className="oml-page">
@@ -88,7 +88,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
             {items.length === 0 ? (
               <p className="oml-s">{t("noMatch")}</p>
             ) : (
-              <LocationsTable t={t} locale={locale} num={num} items={items} showGroup={groups.length > 0} showTeam={can(e.papel, "verTodos")} canSwitch={canSwitch} />
+              <LocationsTable t={t} locale={locale} num={num} items={items} showGroup={groups.length > 0} showTeam={can(e.papel, "verTodos")} mainLabel={tb("main")} canMakeMain={canMakeMain} />
             )}
 
             {paginas > 1 ? (
@@ -106,7 +106,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                 ) : null}
               </nav>
             ) : null}
-            {canSwitch ? <p className="oml-s">{t("openNote")}</p> : null}
+            {all.length > 1 ? <p className="oml-s">{t("openNote")}</p> : null}
           </section>
         </>
       )}

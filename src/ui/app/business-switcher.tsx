@@ -1,14 +1,12 @@
 "use client";
 
 import { Check, ChevronDown, MapPin, Plus } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
-import { setPrimaryAction } from "@/features/businesses/actions";
-
-export type MenuBusiness = { id: string; name: string; city: string | null; primary: boolean };
+import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { useBusinessChoice } from "@/features/businesses/current-business";
+import Link from "@/ui/app/link";
 
 function businessInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -16,31 +14,25 @@ function businessInitials(name: string): string {
 }
 
 export function BusinessSwitcher({
-  businesses,
-  total,
   plan,
-  canSwitch,
   canAdd,
   expand,
   planHref = "/app/account",
 }: {
-  businesses: MenuBusiness[];
-  total: number;
   plan: string;
-  canSwitch: boolean;
   canAdd: boolean;
   expand?: () => void;
   planHref?: string;
 }) {
   const t = useTranslations("app.nav");
-  const router = useRouter();
+  const tb = useTranslations("app.business");
+  const { businesses, current } = useCurrentBusiness();
   const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const { choose, choosing, failed } = useBusinessChoice(() => setOpen(false));
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menuId = useId();
-  const current = businesses.find((business) => business.primary) ?? null;
+  const total = businesses.length;
   const position = current ? businesses.indexOf(current) + 1 : 0;
 
   useEffect(() => {
@@ -63,18 +55,11 @@ export function BusinessSwitcher({
   }, [open]);
 
   function switchTo(id: string) {
-    if (!canSwitch || id === current?.id) {
+    if (id === current?.id) {
       setOpen(false);
       return;
     }
-    startTransition(async () => {
-      const r = await setPrimaryAction(id);
-      setFailed(!r.ok);
-      if (r.ok) {
-        setOpen(false);
-        router.refresh();
-      }
-    });
+    choose(id);
   }
 
   return (
@@ -85,7 +70,7 @@ export function BusinessSwitcher({
         className="cx-business-button"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-busy={pending}
+        aria-busy={choosing}
         title={current?.name ?? (total ? t("pickBusiness") : t("noBusiness"))}
         onClick={() => {
           if (expand) {
@@ -117,13 +102,14 @@ export function BusinessSwitcher({
                     type="button"
                     className="cx-business-option"
                     aria-current={e.id === current?.id ? "true" : undefined}
-                    disabled={pending || (!canSwitch && e.id !== current?.id)}
+                    disabled={choosing}
                     onClick={() => switchTo(e.id)}
                   >
                     <span className="cx-business-option-text">
                       <span className="cx-business-option-name">{e.name}</span>
                       {e.city ? <span className="cx-business-option-sub">{e.city}</span> : null}
                     </span>
+                    {e.primary && total > 1 ? <span className="oml-tag">{tb("main")}</span> : null}
                     {e.id === current?.id ? <Check size={16} aria-hidden="true" /> : null}
                   </button>
                 </li>
@@ -138,7 +124,7 @@ export function BusinessSwitcher({
             </p>
           ) : null}
           <div className="cx-business-foot">
-            {total > businesses.length || total > 1 ? (
+            {total > 1 ? (
               <Link href="/app/locations" className="cx-business-link" onClick={() => setOpen(false)}>
                 {t("allBusinesses", { n: total })}
               </Link>

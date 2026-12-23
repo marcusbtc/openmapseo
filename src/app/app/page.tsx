@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Grid3X3 } from "lucide-react";
@@ -14,7 +13,7 @@ import { GetStarted } from "@/features/home/get-started";
 import { HealthCard } from "@/features/home/health-card";
 import { aggregateHealth, readOrder, buildWaits, profilesWaiting, sortProfiles } from "@/features/home/model";
 import { PlanCard } from "@/features/home/plan-card";
-import { OpenProfile, type ProfileOpener } from "@/features/home/open-profile";
+import { OpenProfile } from "@/features/home/open-profile";
 import { ProfilesSection } from "@/features/home/profiles-section";
 import { QuickTools } from "@/features/home/quick-tools";
 import { Focus, Phone, WaitingCard } from "@/features/home/waits";
@@ -22,7 +21,9 @@ import type { QuizTranslate } from "@/features/onboarding/copy";
 import { readOpenPlan } from "@/features/onboarding/open-plan";
 import { readOnboarding } from "@/features/onboarding/store";
 import { isBillingOn } from "@/features/billing/mode";
+import { businessScreen } from "@/features/businesses/business-screen";
 import { hasPermission } from "@/features/team/scope";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 import "@/features/home/home.css";
 import { capitalizeFirst, dateFormatter } from "@/platform/i18n/dates";
@@ -34,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
-type Search = { perfil?: string | string[]; ordem?: string | string[] };
+type Search = { business?: string | string[]; perfil?: string | string[]; ordem?: string | string[] };
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<Search> }) {
   const c = await context();
@@ -51,10 +52,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   ]);
   const t = tt as unknown as Translate;
   const itemName = (id: string) => (th as unknown as Translate)(`item.${id}`);
-  const [data, onboarding, canWrite, seesAll, to] = await Promise.all([
+  const [data, onboarding, seesAll, to] = await Promise.all([
     readHome(c.accountId),
     c.accountId ? readOnboarding(c.accountId) : null,
-    hasPermission("escrever"),
     hasPermission("verTodos"),
     getTranslations("onboarding"),
   ]);
@@ -65,15 +65,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     return <GetStarted t={t} dados={data} hasAccount={!!c.accountId} admin={s.admin} connectHref={connectHref} plan={plan ? <PlanCard plan={plan} lead /> : null} />;
   }
 
-  const id = typeof sp.perfil === "string" ? sp.perfil : null;
-  const um = data.perfis.find((p) => p.id === id) ?? null;
+  const screen = await businessScreen("/app", sp, sp.business ?? sp.perfil);
+  if (screen.notice) return screen.notice;
+  const active = data.perfis.find((p) => p.id === screen.business?.id) ?? data.perfis[0];
+  const um = sp.perfil === undefined ? null : active;
   const scope = um ? [um] : data.perfis;
   const order = readOrder(sp.ordem);
   const billing = isBillingOn();
   const waits = buildWaits({ perfis: scope, comGoogle: data.comGoogle, saldo: data.saldo, billing });
   const health = aggregateHealth(scope);
-  const opener: ProfileOpener = { activeId: data.activeId, canSwitch: canWrite };
-  const active = data.perfis.find((p) => p.id === data.activeId) ?? data.perfis[0];
   const graded = scope.flatMap((p) => (p.grade ? [p.grade] : []));
   const avgRank = graded.length ? graded.reduce((sum, g) => sum + g.avgRank, 0) / graded.length : null;
   const telemetry = {
@@ -122,12 +122,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <Link href="/app" aria-current={um ? undefined : "page"}>
               {t("viewAll", { n: data.perfis.length })}
             </Link>
-            <Link href={`/app?perfil=${encodeURIComponent((um ?? active).id)}`} aria-current={um ? "page" : undefined}>
+            <Link href={`/app?perfil=${encodeURIComponent(active.id)}`} aria-current={um ? "page" : undefined}>
               {um ? um.nome : t("viewOne")}
             </Link>
           </nav>
         ) : null}
-        <OpenProfile opener={opener} profileId={um?.id ?? null} className="oml-btn2" href="/app/grid">
+        <OpenProfile profileId={um?.id ?? null} className="oml-btn2" href="/app/grid">
           <Grid3X3 size={15} strokeWidth={1.75} aria-hidden="true" />
           {t("scan")}
         </OpenProfile>
@@ -137,7 +137,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         t={t}
         itemName={itemName}
         waits={waits}
-        opener={opener}
         avgRank={avgRank}
         num={num}
         prontos={health ? health.prontos : null}
@@ -149,13 +148,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           t={t}
           espera={waits[0] ?? null}
           viewedId={um?.id ?? null}
-          opener={opener}
           itemName={itemName}
           telemetry={telemetry}
           telemetryLabels={telemetryLabels}
           intNum={intNum}
         />
-        <HealthCard t={t} health={health} viewedId={um?.id ?? null} opener={opener} itemName={itemName} />
+        <HealthCard t={t} health={health} viewedId={um?.id ?? null} itemName={itemName} />
       </div>
 
       <ProfilesSection
@@ -166,11 +164,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         top3Label={top3Label}
         num={num}
         howLongAgo={howLongAgo}
-        opener={opener}
       />
 
       <div className="in-pair in-pair-top">
-        <WaitingCard t={t} waits={waits} itemName={itemName} opener={opener} />
+        <WaitingCard t={t} waits={waits} itemName={itemName} />
         <QuickTools t={t} goal={onboarding?.answers.goal ?? null} />
       </div>
     </div>
