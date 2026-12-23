@@ -96,17 +96,12 @@ export function SchedulePanel({
         </p>
       ) : null}
       {status === "published" && schedule?.publishedAt ? <p className="oml-notice" data-tone="ok">{t("schedule.publishedOn", { date: formatInstant(schedule.publishedAt, locale, schedule.timeZone, true) })}</p> : null}
-      {status === "failed" && schedule ? (
-        <div className="oml-notice" data-tone="bad" role="alert">
+      {retry && schedule ? (
+        <div className="oml-notice" data-tone={status === "paused" ? "warn" : "bad"} role="alert">
           <span>
-            {t("schedule.failedLede", { reason: t(`publishError.${publishErrorKey(schedule.errorCode)}`) })}
+            {t(status === "paused" ? "schedule.pausedLede" : "schedule.failedLede", { reason: t(`publishError.${publishErrorKey(schedule.errorCode)}`) })}
             {schedule.errorText ? ` ${t("schedule.googleSaid", { text: schedule.errorText })}` : null}
           </span>
-        </div>
-      ) : null}
-      {status === "paused" && schedule ? (
-        <div className="oml-notice" data-tone="warn" role="alert" data-paused={schedule.errorCode ?? ""}>
-          <span>{t("schedule.pausedLede", { reason: t(`publishError.${publishErrorKey(schedule.errorCode)}`) })}</span>
         </div>
       ) : null}
       {!connected ? (

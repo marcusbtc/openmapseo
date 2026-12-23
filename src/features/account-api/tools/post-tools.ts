@@ -135,7 +135,7 @@ const schedulePost = defineAction({
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("Local time, HH:MM, 24 hours."),
     day: day.optional().describe("Calendar day, YYYY-MM-DD. Omit to keep the post's day. A draft, or a post whose schedule is still waiting, can change day; any other approved post needs reopen_post first."),
     time_zone: timeZoneArg,
-    profile_ids: profileIds.optional().describe(`Connected profiles from list_profiles to publish to, up to ${PROFILES_PER_POST}. Omit for the profile the post already has, or the only connected profile of the account.`),
+    profile_ids: profileIds.optional().describe(`Connected profiles from list_profiles to publish to, up to ${PROFILES_PER_POST}. Omit for the profile the post already has, or the only connected profile of the account. A post whose business is gone, off or unlinked is paused and not sent; send this to pick one.`),
     language,
   }),
   output: post.extend({ copies: z.array(z.object({ profileId: z.string(), postId: z.string(), scheduled: z.boolean(), error: z.string().nullable() })).describe("One entry per profile in profile_ids, the first is this post. Empty without profile_ids.") }),

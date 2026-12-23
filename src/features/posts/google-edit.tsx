@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { businessForPage } from "@/features/businesses/scoped-business";
@@ -18,7 +19,7 @@ export async function GoogleEdit() {
   const [shown, messages, tm] = await Promise.all([businessForPage(undefined), getMessages(), getTranslations("app.motores")]);
   const texts = (messages as unknown as { app: { postagensGoogle: EditorTexts } }).app.postagensGoogle;
   const business = shown.state === "found" ? shown.business : null;
-  if (business && !business.googleLocation) return <NotLinked title={texts.title} lede={texts.notLinked.replace("{name}", business.name)} link={texts.openConnections} />;
+  if (business && !business.googleLocation) return <NotLinked title={texts.title} lede={texts.notLinked.replace("{name}", () => business.name)} link={texts.openConnections} />;
   const state = await editState(user.accountId, language, business?.googleLocation);
 
   if (state.tipo === "conectado" && business) {
@@ -65,9 +66,9 @@ function NotLinked({ title, lede, link }: { title: string; lede: string; link: s
         <p className="oml-s">{lede}</p>
       </div>
       <div className="oml-row">
-        <a className="oml-btn2" href="/app/connections">
+        <Link className="oml-btn2" href="/app/connections">
           {link}
-        </a>
+        </Link>
       </div>
     </section>
   );
