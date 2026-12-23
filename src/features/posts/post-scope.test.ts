@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createDraft, type Agenda, type Post } from "./model";
-import { keepHiddenPosts, postVisible, visibleAgenda } from "./post-scope";
+import { createDraft, type Agenda, type Command, type Post } from "./model";
+import { mayChange, postVisible, visibleAgenda } from "./post-scope";
 
 function post(id: string, profileId?: string, titulo = "Open on Sunday"): Post {
   const made = createDraft({ id, tipo: "novidade", titulo, texto: "We open on Sunday from 9am.", dia: "2026-12-28", cta: { tipo: "nenhum" }, ...(profileId ? { profileId } : {}) });
@@ -19,21 +19,20 @@ describe("posts a limited team member may see and change", () => {
     assert.equal(postVisible(post("p-other", "north"), ["south"]), false);
   });
 
-  it("keeps the posts the member cannot see when the member saves the calendar", () => {
-    const saved = keepHiddenPosts(stored, { posts: [post("p-south", "south", "New title")], timeZone: "America/Asuncion" }, ["south"]);
-    assert.deepEqual(saved.posts.map((item) => item.id).sort(), ["p-north", "p-south"]);
-    assert.equal(saved.posts.find((item) => item.id === "p-south")?.titulo, "New title");
+  it("lets a limited member change only the posts they can see", () => {
+    const remove = (id: string): Command => ({ tipo: "apagar", id });
+    assert.equal(mayChange(stored, remove("p-south"), ["south"]), true);
+    assert.equal(mayChange(stored, remove("p-main"), ["south"]), true);
+    assert.equal(mayChange(stored, remove("p-north"), ["south"]), false);
+    assert.equal(mayChange(stored, remove("p-north"), []), false);
+    assert.equal(mayChange(stored, remove("p-north"), null), true);
   });
 
-  it("ignores a change that moves or overwrites a post of another business", () => {
-    const saved = keepHiddenPosts(stored, { posts: [post("p-north", "south", "Taken"), post("p-main", "north", "Moved")] }, ["south"]);
-    assert.equal(saved.posts.find((item) => item.id === "p-north")?.titulo, "Open on Sunday");
-    assert.equal(saved.posts.find((item) => item.id === "p-main")?.profileId, undefined);
-    assert.equal(saved.posts.filter((item) => item.id === "p-north").length, 1);
-  });
-
-  it("saves the calendar as sent for a person who sees every business", () => {
-    const incoming: Agenda = { posts: [post("p-new")] };
-    assert.deepEqual(keepHiddenPosts(stored, incoming, null), incoming);
+  it("lets a limited member create a post only for their own businesses", () => {
+    const create = (id: string, profileId?: string): Command => ({ tipo: "criar", id, postType: "novidade", titulo: "Open on Sunday", texto: "From 9am.", dia: "2026-12-28", cta: { tipo: "nenhum" }, ...(profileId ? { profileId } : {}) });
+    assert.equal(mayChange(stored, create("p-new", "south"), ["south"]), true);
+    assert.equal(mayChange(stored, create("p-new", "north"), ["south"]), false);
+    assert.equal(mayChange(stored, create("p-north", "south"), ["south"]), false);
+    assert.equal(mayChange(stored, create("p-new", "north"), null), true);
   });
 });

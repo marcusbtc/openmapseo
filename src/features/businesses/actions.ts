@@ -5,12 +5,12 @@ import { revalidatePath } from "next/cache";
 import { getAppSession } from "@/platform/auth/app-session";
 import { auth } from "@/platform/auth/auth";
 import { canViewProfile, hasPermission } from "@/features/team/scope";
-import { refreshList } from "@/platform/google-business/locations-refresh";
+import { refreshIfStale, refreshList, type UpdateResult } from "@/platform/google-business/locations-refresh";
 import { setPrimary, saveSelection } from "@/platform/google-business/locations-store";
 
 export type BusinessesResult =
   | { ok: true; usedItems?: number; total?: number; withError?: number }
-  | { ok: false; codigo: "sessao" | "papel" | "sem_conexao" | "espere" | "falhou" | "invalida"; mensagem?: string };
+  | { ok: false; codigo: "sessao" | "papel" | "sem_conexao" | "espere" | "expirado" | "falhou" | "invalida" | "em_dia"; mensagem?: string };
 
 async function owner(manage = true): Promise<{ accountId: string } | { erro: "sessao" | "papel" }> {
   const [s, session] = await Promise.all([getAppSession(), auth()]);
@@ -39,17 +39,27 @@ export async function saveBusinessesAction(ids: string[]): Promise<BusinessesRes
   }
 }
 
-export async function updateBusinessesAction(): Promise<BusinessesResult> {
+const FAILURE_CODES = { wait: "espere", expired: "expirado", not_connected: "sem_conexao", failed: "falhou", fresh: "em_dia" } as const;
+
+async function runRefresh(refresh: (accountId: string) => Promise<UpdateResult>): Promise<BusinessesResult> {
   const d = await owner();
   if ("erro" in d) return { ok: false, codigo: d.erro };
   try {
-    const r = await refreshList(d.accountId);
-    if (!r.ok) return r.mensagem === "wait" ? { ok: false, codigo: "espere" } : { ok: false, codigo: "falhou", mensagem: r.mensagem };
-    refreshScreens();
+    const r = await refresh(d.accountId);
+    if (r.ok || r.reason !== "fresh") refreshScreens();
+    if (!r.ok) return { ok: false, codigo: FAILURE_CODES[r.reason], mensagem: r.reason === "failed" ? r.mensagem : undefined };
     return { ok: true, total: r.total, withError: r.withError };
   } catch {
     return { ok: false, codigo: "falhou" };
   }
+}
+
+export async function updateBusinessesAction(): Promise<BusinessesResult> {
+  return runRefresh((accountId) => refreshList(accountId));
+}
+
+export async function refreshStaleBusinessesAction(): Promise<BusinessesResult> {
+  return runRefresh((accountId) => refreshIfStale(accountId));
 }
 
 export async function setPrimaryAction(profileId: string): Promise<BusinessesResult> {

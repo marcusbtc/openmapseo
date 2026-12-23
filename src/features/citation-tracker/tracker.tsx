@@ -30,17 +30,17 @@ function useErrorText() {
   return (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.failed"));
 }
 
-export function TrackerRows({ rows, canEdit }: { rows: RowView[]; canEdit: boolean }) {
+export function TrackerRows({ profileId, rows, canEdit }: { profileId: string; rows: RowView[]; canEdit: boolean }) {
   return (
     <ul className="oml-col ct-list" data-citation-tracker="">
       {rows.map((r) => (
-        <TrackerRow key={r.id} row={r} canEdit={canEdit} />
+        <TrackerRow key={r.id} profileId={profileId} row={r} canEdit={canEdit} />
       ))}
     </ul>
   );
 }
 
-function TrackerRow({ row, canEdit }: { row: RowView; canEdit: boolean }) {
+function TrackerRow({ profileId, row, canEdit }: { profileId: string; row: RowView; canEdit: boolean }) {
   const t = useTranslations("app.citationTracker");
   const locale = useLocale();
   const router = useRouter();
@@ -55,7 +55,7 @@ function TrackerRow({ row, canEdit }: { row: RowView; canEdit: boolean }) {
   const save = (input: { status?: ListingStatus; listingUrl?: string | null; notes?: string }) =>
     begin(async () => {
       setMessage(null);
-      const r = await updateListingAction(row.id, input).catch(() => ({ ok: false as const, code: "failed" }));
+      const r = await updateListingAction(profileId, row.id, input).catch(() => ({ ok: false as const, code: "failed" }));
       if (!r.ok) {
         setStatus(row.status);
         return setMessage({ tone: "bad", text: errorText(r.code) });
@@ -67,7 +67,7 @@ function TrackerRow({ row, canEdit }: { row: RowView; canEdit: boolean }) {
   const check = () =>
     begin(async () => {
       setMessage(null);
-      const r = await recheckListingAction(row.id).catch(() => ({ ok: false as const, code: "failed" }));
+      const r = await recheckListingAction(profileId, row.id).catch(() => ({ ok: false as const, code: "failed" }));
       if (!r.ok) return setMessage({ tone: "bad", text: errorText(r.code) });
       router.refresh();
     });
@@ -75,7 +75,7 @@ function TrackerRow({ row, canEdit }: { row: RowView; canEdit: boolean }) {
   const remove = () => {
     if (!window.confirm(t("removeConfirm", { name: row.name }))) return;
     begin(async () => {
-      await removeDirectoryAction(row.id).catch(() => null);
+      await removeDirectoryAction(profileId, row.id).catch(() => null);
       router.refresh();
     });
   };
@@ -169,7 +169,7 @@ function TrackerRow({ row, canEdit }: { row: RowView; canEdit: boolean }) {
   );
 }
 
-export function AddDirectory() {
+export function AddDirectory({ profileId }: { profileId: string }) {
   const t = useTranslations("app.citationTracker");
   const router = useRouter();
   const errorText = useErrorText();
@@ -184,7 +184,7 @@ export function AddDirectory() {
         e.preventDefault();
         begin(async () => {
           setError(null);
-          const r = await addDirectoryAction({ name, url }).catch(() => ({ ok: false as const, code: "failed" }));
+          const r = await addDirectoryAction(profileId, { name, url }).catch(() => ({ ok: false as const, code: "failed" }));
           if (!r.ok) return setError(errorText(r.code));
           setName("");
           setUrl("");

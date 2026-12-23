@@ -16,7 +16,7 @@ type Phase =
   | { kind: "editing"; loaded: LoadedFields; form: Form; error?: string }
   | { kind: "review"; loaded: LoadedFields; form: Form; diffs: DiffLine[]; reverification: boolean; error?: string };
 
-export function ProfileFieldsEditor({ profileId, canEdit }: { profileId: string; canEdit: boolean }) {
+export function ProfileFieldsEditor({ profileId, businessName, canEdit }: { profileId: string; businessName: string; canEdit: boolean }) {
   const t = useTranslations("app.profileEdit");
   const locale = useLocale();
   const router = useRouter();
@@ -84,6 +84,7 @@ export function ProfileFieldsEditor({ profileId, canEdit }: { profileId: string;
       {phase.kind === "review" ? (
         <Window close={close}>
           <ChangeReview
+            businessName={businessName}
             diffs={phase.diffs}
             reverification={phase.reverification}
             error={phase.error}
@@ -97,12 +98,14 @@ export function ProfileFieldsEditor({ profileId, canEdit }: { profileId: string;
   );
 }
 
-export function ChangeReview({ diffs, reverification, error, pending, send, back }: { diffs: DiffLine[]; reverification: boolean; error?: string; pending: boolean; send: () => void; back: () => void }) {
+type ReviewProps = { businessName: string; diffs: DiffLine[]; reverification: boolean; error?: string; pending: boolean; send: () => void; back: () => void };
+
+export function ChangeReview({ businessName, diffs, reverification, error, pending, send, back }: ReviewProps) {
   const t = useTranslations("app.profileEdit");
   return (
     <section className="oml-col fg-board" data-profile-edit-review="">
       <h3 className="oml-h2" id="ficha-google-janela">
-        {t("confirmTitle")}
+        {t("confirmTitle", { name: businessName })}
       </h3>
       <p className="oml-s">{t("confirmText")}</p>
       {reverification ? (

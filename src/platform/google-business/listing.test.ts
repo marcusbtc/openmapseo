@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { listingBody, mergeServices, readEdit, readListing, googlePeriod } from "./listing";
-import { listingClient, INFO, READ_LISTING, prepareEdit, saveConfirmed, type ListingClient } from "./listing-api";
+import { listingBody, mergeServices, readEdit, readListing, googlePeriod, serviceChanges } from "./listing";
+import { listingClient, INFO, READ_LISTING, prepareEdit, saveConfirmed, type ListingClient, type SavedListing } from "./listing-api";
 
 const LOCAL = "accounts/111/locations/222";
 const TOKEN = "ya29.token-de-teste-nao-real";
@@ -44,7 +44,7 @@ describe("lerFicha", () => {
       { dia: "SUNDAY", abre: "00:00", fecha: "24:00" },
     ]);
     assert.deepEqual(f.servicos, [
-      { nome: "Banho", descricao: "Para todos os portes" },
+      { nome: "Banho", descricao: "Para todos os portes", preco: { moeda: "PYG", valor: 120000 } },
       { nome: "Tosa", descricao: "" },
     ]);
     assert.equal(f.estruturados, 1);
@@ -188,7 +188,8 @@ describe("clienteFicha", () => {
       [`PATCH ${INFO}/locations/222?updateMask=profile.description`]: [{ corpo: { profile: { description: "Nova" } } }],
     });
     const f = await listingClient({ token: TOKEN, local: LOCAL, fetch: g.f }).save({ descricao: "Nova" });
-    assert.equal(f.descricao, "Nova");
+    assert.equal(f.ficha.descricao, "Nova");
+    assert.deepEqual(f.mascara, ["profile.description"]);
     assert.deepEqual(g.requests.map((p) => p.metodo), ["GET", "PATCH", "GET"]);
     assert.deepEqual(g.requests[1].corpo, { profile: { description: "Nova" } });
   });
@@ -206,20 +207,21 @@ describe("clienteFicha", () => {
 });
 
 describe("salvarConfirmado", () => {
-  const useFake = (calls: string[]) => async (fn: (c: ListingClient) => Promise<ReturnType<typeof readListing>>) =>
+  const useFake = (calls: string[]) => async (fn: (c: ListingClient) => Promise<SavedListing>) =>
     fn({
       ler: async () => readListing(LOCATION),
       save: async () => {
         calls.push("salvar");
-        return readListing(LOCATION);
+        return { ficha: readListing(LOCATION), raw: LOCATION, mascara: ["profile.description"] };
       },
     });
 
   it("without confirmation or with the edit swapped after the preview, Google is not even called", async () => {
     const calls: string[] = [];
-    const preview = prepareEdit(SECRET, "conta-1", { descricao: "Nova" });
+    const target = { profileId: "business-1", location: LOCAL };
+    const preview = prepareEdit(SECRET, "conta-1", target, { descricao: "Nova" });
     assert.ok(preview.ok);
-    const base = { segredo: SECRET, accountId: "conta-1", use: useFake(calls) };
+    const base = { segredo: SECRET, accountId: "conta-1", target, use: useFake(calls) };
     assert.deepEqual(await saveConfirmed({ ...base, input: preview.edit, assinatura: preview.assinatura, confirmed: false }), { ok: false, erro: "confirmar" });
     assert.deepEqual(await saveConfirmed({ ...base, input: { descricao: "Outra" }, assinatura: preview.assinatura, confirmed: true }), { ok: false, erro: "confirmar" });
     assert.deepEqual(await saveConfirmed({ ...base, accountId: "conta-2", input: preview.edit, assinatura: preview.assinatura, confirmed: true }), { ok: false, erro: "confirmar" });
@@ -227,5 +229,38 @@ describe("salvarConfirmado", () => {
     const ok = await saveConfirmed({ ...base, input: preview.edit, assinatura: preview.assinatura, confirmed: true });
     assert.equal(ok.ok, true);
     assert.deepEqual(calls, ["salvar"]);
+  });
+
+  it("a preview made for one business or location does not save on another", async () => {
+    const calls: string[] = [];
+    const target = { profileId: "business-1", location: LOCAL };
+    const preview = prepareEdit(SECRET, "conta-1", target, { descricao: "Nova" });
+    assert.ok(preview.ok);
+    const base = { segredo: SECRET, accountId: "conta-1", input: preview.edit, assinatura: preview.assinatura, confirmed: true, use: useFake(calls) };
+    assert.deepEqual(await saveConfirmed({ ...base, target: { profileId: "business-2", location: LOCAL } }), { ok: false, erro: "confirmar" });
+    assert.deepEqual(await saveConfirmed({ ...base, target: { profileId: "business-1", location: "accounts/111/locations/333" } }), { ok: false, erro: "confirmar" });
+    assert.deepEqual(calls, []);
+  });
+});
+
+describe("service changes in the preview", () => {
+  it("shows each changed text, the kept price, the new and the removed services", () => {
+    const before = [
+      { nome: "Banho", descricao: "Para todos os portes", preco: { moeda: "PYG", valor: 120000 } },
+      { nome: "Tosa", descricao: "" },
+      { nome: "Hotel", descricao: "Diárias" },
+    ];
+    const after = [
+      { nome: "Banho", descricao: "Só cães pequenos" },
+      { nome: "Tosa", descricao: "" },
+      { nome: "Creche", descricao: "Meio período" },
+    ];
+    const r = serviceChanges(before, after);
+    assert.equal(r.iguais, 1);
+    assert.deepEqual(r.mudancas, [
+      { tipo: "alterado", antes: before[0], depois: { nome: "Banho", descricao: "Só cães pequenos", preco: { moeda: "PYG", valor: 120000 } } },
+      { tipo: "novo", antes: null, depois: after[2] },
+      { tipo: "removido", antes: before[2], depois: null },
+    ]);
   });
 });

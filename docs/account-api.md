@@ -30,7 +30,7 @@ Create a key in the app under **Connections → API and MCP**. It starts with `o
 
 An action that works on a profile takes an optional `profile_id`. Omit it for the account's main profile; `list_profiles` has the ids and marks the main one, and `set_main_profile` changes it, the same way as changing Business in use in the app. A `profile_id` that is not in the account answers `404 no_profile`.
 
-Actions that read from or write to Google work on the one Google business the connection follows, which is the main profile when it is linked to Google. They take `profile_id` as a safety check: a profile that is not that business answers `409 other_business` instead of reaching another business; call `set_main_profile` first. The post calendar, products and services belong to the account, so those actions take no `profile_id`.
+Actions that read from or write to Google work on the one Google business the connection follows, which is the main profile when it is linked to Google. They take `profile_id` as a safety check: a profile that is not that business answers `409 other_business` instead of reaching another business; call `set_main_profile` first. The Google listing, services and performance actions are different: they go to the Google business linked to the profile, and a profile with no Google link answers `409 no_google_link`. The post calendar, products and services belong to the account, so those actions take no `profile_id`.
 
 Reviews of every connected profile live in one list: `sync_reviews` and `list_reviews` with `all_profiles` fetch and read it, each review names its profile, and `draft_review_replies_bulk` and `approve_review_replies_bulk` draft and publish many replies at once, each to its own profile. `schedule_post` and `publish_google_post` take `profile_ids` to publish one post to several connected profiles.
 
@@ -110,7 +110,7 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | 403 | `missing_scope`, `owner_only`, `manager_only`, `forbidden`, `google_forbidden` | The key lacks the scope of the action, the person who created the key lacks the role, or the account or the connected Google account may not do this. |
 | 404 | `not_found`, `no_profile`, `route_not_found`, `unknown_pack`, `unknown_competitor`, `no_subscription` | The item, the profile or the route does not exist in this account. |
 | 405 | `method_not_allowed` | The route exists with another method. The `Allow` header names it. |
-| 409 | `wrong_phase`, `duplicate`, `in_progress`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `profile_changed`, `nothing_changed`, `other_business`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user`, `already_subscribed` | The step does not fit the current state. |
+| 409 | `wrong_phase`, `duplicate`, `in_progress`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `profile_changed`, `nothing_changed`, `other_business`, `no_google_link`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user`, `already_subscribed` | The step does not fit the current state. |
 | 422 | `no_website`, `no_city`, `no_location`, `no_category`, `no_place_id`, `no_name`, `no_results`, `site_not_allowed`, `profile_mismatch`, `not_editable`, `google_rejected`, `unreadable_image`, `failed` | The profile lacks what the read needs, the read found nothing, or Google refused the content. |
 | 429 | `rate_limited`, `daily_limit`, `too_soon`, `google_rate_limited` | 60 calls per minute per key (on MCP only `tools/call` counts); some actions have their own limit. Wait for `Retry-After`. |
 | 500 | `internal` | Something failed on the server. |
@@ -616,7 +616,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `get_google_listing`
 
-The connected Google Business listing read live from Google: title, description, opening hours, services and category. Needs Google Business connected. Works on the business connected to the account.
+The connected Google Business listing read live from Google: title, description, opening hours, services and category. Needs Google Business connected. Works on the Google profile linked to the chosen profile.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/google-listing`
@@ -626,7 +626,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -655,7 +655,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `get_profile_insights`
 
-Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the business connected to the account. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.
+Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the Google profile linked to the chosen profile. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/insights`
@@ -665,7 +665,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `days` | 30 \| 90 \| 180 \| 365 \| 545 | no | Period in days: 30 days, or 3, 6, 12 and 18 months. Only 30, 90, 180, 365 or 545 is accepted. Default 30. |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -4616,7 +4616,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_posts`
 
-The post calendar of the account: drafts, approved, scheduled, published and failed posts with the day of each one and its schedule. schedule_post sends an approved post to Google at a set time; publish_google_post with post_id sends one now.
+The post calendar of the account: drafts, approved, scheduled, published, failed and paused posts with the day of each one and its schedule. schedule_post sends an approved post to Google at a set time; publish_google_post with post_id sends one now.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/posts`
@@ -4626,7 +4626,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `month` | string | no | Only posts of this month, YYYY-MM. |
-| `status` | draft \| approved \| scheduled \| published \| failed | no | Only posts with this status. |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | no | Only posts with this status. |
 
 Returns:
 
@@ -4647,7 +4647,7 @@ Returns:
 | `posts[].published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `posts[].publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `posts[].googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `posts[].status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `posts[].status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `posts[].schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `posts[].schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `posts[].schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4695,7 +4695,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4751,7 +4751,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4806,7 +4806,7 @@ Returns:
 | `post.published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `post.publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `post.googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `post.status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `post.status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `post.schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `post.schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `post.schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4865,7 +4865,7 @@ Returns:
 | `posts[].published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `posts[].publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `posts[].googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `posts[].status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `posts[].status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `posts[].schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `posts[].schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `posts[].schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4926,7 +4926,7 @@ Returns:
 | `post.published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `post.publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `post.googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `post.status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `post.status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `post.schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `post.schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `post.schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4980,7 +4980,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5011,7 +5011,7 @@ Input:
 | `time` | string | yes | Local time, HH:MM, 24 hours. |
 | `day` | string | no | Calendar day, YYYY-MM-DD. Omit to keep the post's day. A draft, or a post whose schedule is still waiting, can change day; any other approved post needs reopen_post first. |
 | `time_zone` | string | no | IANA time zone of day and time, for example America/Sao_Paulo. Omit to use the calendar's time zone (list_posts timeZone), or America/Sao_Paulo when the calendar has none. |
-| `profile_ids` | string[] | no | Connected profiles from list_profiles to publish to, up to 20. Omit for the profile the post already has, or the main profile. |
+| `profile_ids` | string[] | no | Connected profiles from list_profiles to publish to, up to 20. Omit for the profile the post already has, or the only connected profile of the account. A post whose business is gone, off or unlinked is paused and not sent; send this to pick one. |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
 
 Returns:
@@ -5032,7 +5032,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5055,7 +5055,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `cancel_scheduled_post`
 
-Stop the automatic publication of a scheduled or failed post. The post stays approved in the calendar. Free. A post that is already on Google stays there.
+Stop the automatic publication of a scheduled, failed or paused post. The post stays approved in the calendar. Free. A post that is already on Google stays there.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/posts/{id}/cancel-schedule`
@@ -5084,7 +5084,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5131,7 +5131,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5178,7 +5178,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error. |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5266,7 +5266,7 @@ Input:
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `post_id` | string | no | Id of an approved calendar post from list_posts. Do not send text, cta or cta_url with it. |
+| `post_id` | string | no | Id of an approved calendar post from list_posts. It goes to the business of the post. Do not send text, cta or cta_url with it. |
 | `text` | string | no | Post text. Required unless post_id is sent. |
 | `cta` | LEARN_MORE \| BOOK \| ORDER \| SHOP \| SIGN_UP \| CALL | no | Button under the post. |
 | `cta_url` | string | no | https address for every cta except CALL. |
@@ -6391,6 +6391,7 @@ Input:
 | `description` | string | no | The business description. Send an empty string to clear it. |
 | `hours` | object[] | no | Every opening period of the week. Up to 3 per day. Send an empty list to remove the hours. |
 | `services` | object[] | no | The full list of free-form services. Services Google keeps in its own catalogue stay as they are. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -6405,7 +6406,7 @@ Returns:
 | `edit.services` | object[] | Optional. |
 | `edit.services[].name` | string |  |
 | `edit.services[].description` | string |  |
-| `signature` | string | Pass it to save_google_listing with the same edit. |
+| `signature` | string | Pass it to save_google_listing with the same edit and the same profile_id. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/google-listing/preview"
@@ -6429,7 +6430,7 @@ Input:
 | `signature` | string | yes | signature from preview_google_listing for this same edit. |
 | `confirm` | true | yes | Must be true. The change goes public on Google. |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -6467,7 +6468,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -6492,7 +6493,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -6528,7 +6529,7 @@ Input:
 | `signature` | string | yes |  |
 | `confirm` | true | yes | Must be true. The services go public on Google. |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:

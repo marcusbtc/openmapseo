@@ -206,7 +206,7 @@ export default async function DomainPage({ searchParams }: { searchParams: Promi
             {t("notConfigured")}
           </p>
         ) : null}
-        <AnalyzeDomain t={analyzeTexts(t, state.saldo, a !== null)} configured={state.configured} dominioInicial={a?.dominio ?? normalizeDomain(request) ?? state.profileDomain ?? ""} paisInicial={a?.pais ?? state.profileCountry} />
+        <AnalyzeDomain profileId={state.profileId} t={analyzeTexts(t, state.saldo, a !== null)} configured={state.configured} dominioInicial={a?.dominio ?? normalizeDomain(request) ?? state.profileDomain ?? ""} paisInicial={a?.pais ?? state.profileCountry} />
         {state.recentes.length > 1 ? (
           <p className="oml-s dom-recent">
             {t("recentTitle")}

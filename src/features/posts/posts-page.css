@@ -62,6 +62,7 @@
 .ap .ap-piece-dot[data-status="draft"] { border: 1.5px solid var(--oml-t3); background: transparent; }
 .ap .ap-piece-dot[data-status="scheduled"] { background: var(--color-navy); }
 .ap .ap-piece-dot[data-status="failed"] { background: var(--oml-bad); }
+.ap .ap-piece-dot[data-status="paused"] { background: var(--oml-notice); }
 .ap .ap-piece-title { min-width: 0; overflow-wrap: anywhere; }
 .ap .ap-piece:hover { background: var(--mist-400); }
 .ap .ap-piece:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
@@ -91,7 +92,7 @@
 .ap .ap-month-items > li:last-child { border-bottom: 0; }
 .ap .ap-month-item {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto;
+  grid-template-columns: 136px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
@@ -114,6 +115,7 @@
 .ap .ap-month-title { font-size: var(--text-base); font-weight: 500; overflow-wrap: anywhere; }
 .ap .ap-month-meta { display: flex; flex-wrap: wrap; gap: var(--space-0-5) var(--space-3); min-width: 0; font-size: var(--text-xs); color: var(--oml-t3); }
 .ap .ap-piece[data-status="failed"] svg { color: var(--oml-bad); }
+.ap .ap-piece[data-status="paused"] svg { color: var(--oml-notice); }
 .ap .ap-piece[data-status="published"] svg { color: var(--oml-ok); }
 
 @media (max-width: 900px) {

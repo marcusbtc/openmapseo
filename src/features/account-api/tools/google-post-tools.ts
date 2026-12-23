@@ -5,6 +5,8 @@ import { z } from "zod";
 import { dirPosts } from "@/features/posts/archive";
 import { googleInputOf } from "@/features/posts/google-input";
 import { readPublications, recordPublication } from "@/features/posts/published";
+import type { Post } from "@/features/posts/model";
+import { businessTarget } from "@/features/posts/post-business";
 import { markPublishedNow } from "@/features/posts/scheduler";
 import { PROFILES_PER_POST } from "@/features/posts/multi-profile";
 import { CTA_KINDS } from "@/platform/google-business/local-posts";
@@ -54,7 +56,17 @@ const listGooglePosts = defineAction({
   },
 });
 
-async function calendarInput(accountId: string, id: string, args: Record<string, unknown>): Promise<{ input: ReturnType<typeof googleInputOf>; target: string }> {
+async function postLocation(accountId: string, item: Post, args: Record<string, unknown>): Promise<string | null> {
+  if (!item.profileId) {
+    await checkGoogleProfile(accountId, args);
+    return null;
+  }
+  if (typeof args.profile_id === "string" && args.profile_id !== item.profileId) return fail("post_otherBusiness");
+  const business = await businessTarget(accountId, item.profileId);
+  return business.ok ? business.location : fail("sem_perfil");
+}
+
+async function calendarInput(accountId: string, id: string, args: Record<string, unknown>): Promise<{ input: ReturnType<typeof googleInputOf>; target: string; location: string | null }> {
   if (args.text !== undefined || args.cta !== undefined || args.cta_url !== undefined) {
     throw new AccountApiError(400, "invalid_params", "post_id: send either post_id or text, cta and cta_url. The calendar post already has its text and button.");
   }
@@ -62,7 +74,7 @@ async function calendarInput(accountId: string, id: string, args: Record<string,
   if (item.fase !== "aprovado") return fail("post_aprovarAntes");
   const publication = (await readPublications(dirPosts(), accountId))[id];
   const target = typeof args.post_name === "string" ? args.post_name : (publication?.googleName ?? "novo");
-  return { input: googleInputOf(item, args.image_url), target };
+  return { input: googleInputOf(item, args.image_url), target, location: await postLocation(accountId, item, args) };
 }
 
 const publishGooglePost = defineAction({
@@ -75,7 +87,7 @@ const publishGooglePost = defineAction({
   idempotency: "replay",
   destructive: true,
   input: z.object({
-    post_id: postId.optional().describe("Id of an approved calendar post from list_posts. Do not send text, cta or cta_url with it."),
+    post_id: postId.optional().describe("Id of an approved calendar post from list_posts. It goes to the business of the post. Do not send text, cta or cta_url with it."),
     text: z.string().min(1).max(1500).optional().describe("Post text. Required unless post_id is sent."),
     cta: z.enum(CTA_KINDS).optional().describe("Button under the post."),
     cta_url: z.string().url().max(2000).optional().describe("https address for every cta except CALL."),
@@ -100,15 +112,15 @@ const publishGooglePost = defineAction({
   async run(context, args) {
     const { accountId } = context;
     if (Array.isArray(args.profile_ids)) return publishToProfiles(context, args);
-    await checkGoogleProfile(accountId, args);
     const calendarId = typeof args.post_id === "string" ? args.post_id : null;
+    if (calendarId === null) await checkGoogleProfile(accountId, args);
     if (calendarId === null && typeof args.text !== "string") throw new AccountApiError(400, "invalid_params", "text: send text or post_id.");
-    const { input, target } = calendarId
+    const { input, target, location } = calendarId
       ? await calendarInput(accountId, calendarId, args)
-      : { input: { texto: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, imagem: args.image_url }, target: typeof args.post_name === "string" ? args.post_name : "novo" };
-    const preview = preparePost(accountId, target, input);
+      : { input: { texto: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, imagem: args.image_url }, target: typeof args.post_name === "string" ? args.post_name : "novo", location: null };
+    const preview = preparePost(accountId, target, input, location);
     if (!preview.ok) return fail(preview.erro);
-    const done = await publishPost(accountId, String(args.language), { alvo: target, input, assinatura: preview.assinatura, confirmed: args.confirm });
+    const done = await publishPost(accountId, String(args.language), { alvo: target, input, assinatura: preview.assinatura, confirmed: args.confirm }, location);
     if (!done.ok) return fail(done.erro === "confirmar" || isDraftError(done.erro) ? done.erro : `g_${done.erro}`);
     if (calendarId) {
       const at = new Date();
@@ -135,12 +147,13 @@ async function publishToProfiles(context: AccountContext, args: Record<string, u
   const profiles: Array<{ profileId: string; published: boolean; name: string | null; error: { code: string; message: string | null } | null }> = [];
   let first: { name: string; estado: string | null; link: string | null; texto: string } | null = null;
   for (const item of locations) {
-    const done = await publishPost(accountId, String(args.language), { alvo: "novo", input, assinatura: preview.assinatura, confirmed: args.confirm }, item.location);
+    const signed = preparePost(accountId, "novo", input, item.location);
+    const done = signed.ok ? await publishPost(accountId, String(args.language), { alvo: "novo", input, assinatura: signed.assinatura, confirmed: args.confirm }, item.location) : signed;
     if (done.ok) {
       first ??= done.post;
       profiles.push({ profileId: item.profileId, published: true, name: done.post.name, error: null });
     } else {
-      profiles.push({ profileId: item.profileId, published: false, name: null, error: { code: done.erro, message: done.detalhe ?? null } });
+      profiles.push({ profileId: item.profileId, published: false, name: null, error: { code: done.erro, message: "detalhe" in done ? (done.detalhe ?? null) : null } });
     }
   }
   if (!first) {

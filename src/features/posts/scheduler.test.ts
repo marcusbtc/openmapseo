@@ -38,6 +38,7 @@ let serial = 0;
 async function accountWithDraft(day = "2027-03-10", tipo = "novidade") {
   serial += 1;
   const created = await db.account.create({ data: { name: `Scheduler ${serial}` } });
+  await db.googleProfile.create({ data: { accountId: created.id, name: `Bakery ${serial}`, source: "google_empresa", googleLocation: `accounts/${serial}/locations/1`, favorite: true } });
   const id = `post-${serial}`;
   const result = await changeAccountSchedule(created.id, { tipo: "criar", id, postType: tipo, titulo: "Sourdough on Saturday", texto: "Fresh sourdough every Saturday at 7.", dia: day, cta: { tipo: "saber_mais", url: "https://example.com" } });
   assert.ok(result.ok);

@@ -8,6 +8,7 @@ import { withConnection } from "@/features/connections/accounts";
 import { get as getGoogle } from "@/platform/google-business";
 import { isTokenFailure } from "@/features/connections/types";
 
+import { guardListing, protectionView } from "./protected-listing";
 import { readSnapshot } from "./google";
 import {
   emailSubject,
@@ -213,8 +214,10 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
       continue;
     }
     res.lidos += 1;
-    const alerts = compareSnapshots(profile.name, profile.id, before, reading.snapshot, p, day, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind));
-    const prox = nextSnapshot(before, reading.snapshot);
+    const view = await protectionView(accountId, profile.id, before?.listing ?? null, stored?.readAt ?? null);
+    const guarded = guardListing(before?.listing ?? null, reading.snapshot.listing, view, stored?.readAt ?? null);
+    const alerts = compareSnapshots(profile.name, profile.id, before, { ...reading.snapshot, listing: guarded.compared }, p, day, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind));
+    const prox = nextSnapshot(before, { ...reading.snapshot, listing: guarded.stored });
     const data = {
       profileCardJson: JSON.stringify(prox.listing),
       reviewsJson: JSON.stringify(prox.seenReviews),

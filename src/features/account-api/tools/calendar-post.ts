@@ -39,7 +39,7 @@ export const post = z.object({
   published: z.boolean().describe("true when this post was sent to Google, by publish_google_post or by its schedule."),
   publishedAt: isoDate.nullable(),
   googlePostName: z.string().nullable().describe("Name of the post on Google, as list_google_posts returns it."),
-  status: z.enum(POST_STATUSES).describe("draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error)."),
+  status: z.enum(POST_STATUSES).describe("draft, approved (not scheduled), scheduled (waits for its time), published, failed or paused; see schedule.error."),
   schedule: z
     .object({
       publishAt: isoDate.describe("When the post goes to Google, UTC."),

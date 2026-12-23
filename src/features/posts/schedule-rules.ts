@@ -7,10 +7,10 @@ const BACKOFF_FACTOR = 3;
 const MAX_AHEAD_MS = 366 * 24 * 60 * 60 * 1000;
 const RETRYABLE = new Set(["indisponivel", "limite"]);
 
-export const SCHEDULE_STATES = ["scheduled", "publishing", "published", "failed"] as const;
+export const SCHEDULE_STATES = ["scheduled", "publishing", "published", "failed", "paused"] as const;
 export type ScheduleState = (typeof SCHEDULE_STATES)[number];
 
-export const POST_STATUSES = ["draft", "approved", "scheduled", "published", "failed"] as const;
+export const POST_STATUSES = ["draft", "approved", "scheduled", "published", "failed", "paused"] as const;
 export type PostStatus = (typeof POST_STATUSES)[number];
 
 export type ScheduleView = {
@@ -29,6 +29,9 @@ export type ScheduleView = {
 
 export type Publication = { at: string; googleName: string } | null;
 
+export const BUSINESS_PAUSES = ["business_missing", "business_inactive", "business_unlinked", "business_choose"] as const;
+export type BusinessPause = (typeof BUSINESS_PAUSES)[number];
+
 export function isScheduleState(value: string): value is ScheduleState {
   return (SCHEDULE_STATES as readonly string[]).includes(value);
 }
@@ -37,6 +40,7 @@ export function statusOf(post: Post, schedule: ScheduleView | null, publication:
   if (post.fase !== "aprovado") return "draft";
   if (schedule?.state === "published") return "published";
   if (schedule?.state === "failed") return "failed";
+  if (schedule?.state === "paused") return "paused";
   if (schedule) return "scheduled";
   return publication ? "published" : "approved";
 }

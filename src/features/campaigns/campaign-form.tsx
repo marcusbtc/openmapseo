@@ -12,6 +12,11 @@ import { CampaignShape } from "./campaign-shape";
 import { KEYWORDS_MAX } from "./keywords";
 import { useCampaignForm } from "./use-campaign-form";
 
+function businessLabel(p: CampaignSetup["profiles"][number], inactiveModel: string): string {
+  const name = p.city ? `${p.name} · ${p.city}` : p.name;
+  return p.inactive ? fill(inactiveModel, { name }) : name;
+}
+
 export function CampaignForm(setup: CampaignSetup) {
   const { t, profiles, levels, runsPerMonth, balance, suggest } = setup;
   const form = useCampaignForm(setup);
@@ -31,10 +36,15 @@ export function CampaignForm(setup: CampaignSetup) {
           <select className="oml-in" value={profileId} onChange={(event) => pickProfile(event.target.value)} disabled={pending} data-campaign="business">
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.city ? `${p.name} · ${p.city}` : p.name}
+                {businessLabel(p, t.inactiveBusiness)}
               </option>
             ))}
           </select>
+          {profiles.find((p) => p.id === profileId)?.inactive ? (
+            <span className="oml-hint" data-campaign="inactive-business">
+              {t.inactiveHint}
+            </span>
+          ) : null}
         </label>
         <label className="oml-lb">
           {t.keywords}
