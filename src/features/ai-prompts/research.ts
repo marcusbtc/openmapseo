@@ -1,12 +1,12 @@
-import type { AnthropicAnswer, AnthropicConfig } from "@/platform/ai/anthropic";
+import type { AiAnswer, AiConfig, AiRequest } from "@/platform/ai/text";
 
 import { parsePromptAnswer, researchRequest, RESEARCH_MAX_TOKENS, type PromptLanguage, type ResearchFacts } from "./model";
 
 const MIN_USEFUL = 5;
 
 export type ResearchDeps = {
-  config: AnthropicConfig | null;
-  ask: (config: AnthropicConfig, request: { system: string; user: string; maxTokens: number }) => Promise<AnthropicAnswer>;
+  config: AiConfig | null;
+  ask: (config: AiConfig, request: AiRequest) => Promise<AiAnswer>;
   facts: (accountId: string, profileId: string) => Promise<Omit<ResearchFacts, "language">>;
   charge: (accountId: string, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; code: "balance" | "repeat" }>;
   refund: (accountId: string, credits: number, reference: string) => Promise<void>;

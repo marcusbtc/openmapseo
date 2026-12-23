@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import type { AiAnswer } from "@/platform/ai/text";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -27,19 +27,19 @@ const { writeDescriptionOptions } = await import("./service");
 
 type Request = { system: string; user: string; maxTokens: number };
 
-const answer = (value: unknown): AnthropicAnswer => ({ ok: true, text: JSON.stringify(value), inputTokens: 600, outputTokens: 700 });
+const answer = (value: unknown): AiAnswer => ({ ok: true, text: JSON.stringify(value), inputTokens: 600, outputTokens: 700 });
 const OPTIONS = [
   "Padaria Bella is a bakery in São Paulo that bakes sourdough and French bread every morning and makes cakes to order for birthdays.",
   "In São Paulo, Padaria Bella bakes bread before sunrise and serves breakfast at the counter, with cakes made to order.",
   "Padaria Bella is a neighbourhood bakery in São Paulo with fresh bread, breakfast and cakes made to order for any celebration.",
 ];
 
-function model(reply: (request: Request) => AnthropicAnswer) {
+function model(reply: (request: Request) => AiAnswer) {
   const calls: Request[] = [];
   return {
     calls,
     deps: {
-      config: { apiKey: "test", model: "test-model" },
+      config: { provider: "anthropic" as const, apiKey: "test", model: "test-model" },
       ask: async (_config: unknown, request: Request) => {
         calls.push(request);
         return reply(request);

@@ -113,11 +113,12 @@ export function aiClusterCredits(count: number): number {
 
 export type AiClusterOutcome = { ok: true; list: ListDetail; clusters: Cluster[]; charged: number } | { ok: false; error: "not_found" | "empty" | "off" | "balance" | "repeat" | "ai" };
 
-export async function clusterListWithAi(accountId: string, id: string, language: string, key: string, perfis: readonly string[] | null = null, deps: AiDeps = realAiDeps()): Promise<AiClusterOutcome> {
+export async function clusterListWithAi(accountId: string, id: string, language: string, key: string, perfis: readonly string[] | null = null, given?: AiDeps): Promise<AiClusterOutcome> {
   const list = await readKeywordList(accountId, id, perfis);
   if (!list) return { ok: false, error: "not_found" };
   if (list.items.length < 2) return { ok: false, error: "empty" };
   if (list.aiClusters && list.aiClusters.language === language) return { ok: true, list, clusters: list.aiClusters.clusters, charged: 0 };
+  const deps = given ?? (await realAiDeps());
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };
   const reference = `keyword-clusters:${key.slice(0, 80)}`;

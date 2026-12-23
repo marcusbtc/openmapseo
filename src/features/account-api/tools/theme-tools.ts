@@ -59,7 +59,7 @@ const getReviewThemes = defineAction({
   async run({ accountId }, args) {
     const profile = await accountProfile(accountId, args.profile_id);
     const latest = await latestSentiments(accountId, profile.id);
-    const deps = liveSentimentDeps(accountId);
+    const deps = await liveSentimentDeps(accountId);
     const competitors = await Promise.all(latest.competitors.map(async (row) => (row.status === "reading" ? ((await advanceSentiment(accountId, row.id, deps)) ?? row) : row)));
     const quoted = await ownQuote(accountId, profile.id);
     return { profile: { id: profile.id, name: profile.name }, own: latest.own ? view(latest.own) : null, competitors: competitors.map(view), nextRun: { reviews: quoted.reviews, credits: quoted.credits } };
@@ -79,7 +79,7 @@ const runReviewThemes = defineAction({
     const profile = await accountProfile(accountId, args.profile_id);
     const quoted = await ownQuote(accountId, profile.id);
     if (typeof args.max_credits === "number" && quoted.credits > args.max_credits) return fail("confirmar");
-    const result = await runOwnSentiment(accountId, profile.id, { confirmedCost: quoted.credits, key: keyOf(args) }, liveSentimentDeps(accountId));
+    const result = await runOwnSentiment(accountId, profile.id, { confirmedCost: quoted.credits, key: keyOf(args) }, await liveSentimentDeps(accountId));
     if (!result.ok) return failed(result);
     return { analysis: view(result.analysis), creditsCharged: result.charged };
   },
@@ -104,7 +104,7 @@ const runCompetitorReviewThemes = defineAction({
     const state = await readCompetitorsState(accountId, profile.id);
     const chosen = (state.ultima?.leitura.competitors ?? []).filter((competitor) => ids.includes(competitor.placeId));
     if (chosen.length !== new Set(ids).size) return fail("sem_concorrente");
-    const deps = liveSentimentDeps(accountId);
+    const deps = await liveSentimentDeps(accountId);
     const key = keyOf(args);
     const analyses: SentimentView[] = [];
     let charged = 0;

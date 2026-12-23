@@ -6,7 +6,7 @@ import { researchPrompts, type ResearchDeps } from "./research";
 function deps(answer: string | null, balance = 10) {
   const state = { balance, saved: [] as string[][], refunds: [] as string[], charges: [] as string[] };
   const d: ResearchDeps = {
-    config: { apiKey: "k", model: "m" },
+    config: { provider: "anthropic" as const, apiKey: "k", model: "m" },
     ask: async () => (answer === null ? { ok: false, failure: "unavailable", detail: "x" } : { ok: true, text: answer, inputTokens: 1, outputTokens: 1 }),
     facts: async () => ({ name: "Fetalmed", categories: ["Clínica de ultrassom"], services: [], city: "Curitiba", keywords: [] }),
     charge: async (_a, ref) => {

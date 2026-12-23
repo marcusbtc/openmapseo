@@ -1,7 +1,7 @@
 import "server-only";
 
 import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
-import { anthropicFromEnv } from "@/platform/ai/anthropic";
+import { textAi } from "@/platform/ai/saved";
 import { db } from "@/platform/db/db";
 
 import type { OwnContacts } from "./auto-reply-check";
@@ -78,7 +78,7 @@ export async function readAutoReplies(accountId: string, profiles: readonly Inbo
     return row?.status === "on" ? [{ location: profile.location, since: row.enabledAt }] : [];
   });
   const waiting = await waitingReviews(accountId, on, now);
-  const aiReady = anthropicFromEnv() !== null;
+  const aiReady = (await textAi()) !== null;
   const settings = profiles.map((profile): AutoReplySetting => {
     const conditions: AutoReplyConditions = { price, canPay: payable, googleReady: fetchWorks && !denied.has(profile.location), aiReady };
     const state = autoReplyStatus(byProfile.get(profile.id) ?? null, conditions);

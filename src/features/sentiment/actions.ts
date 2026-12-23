@@ -28,7 +28,7 @@ export async function runOwnThemesAction(profileId: string, confirmedCost: numbe
   const t = await getTranslations("app.reviewThemes");
   const account = await accountId();
   if (!account) return { ok: false, message: t("err.noAccess") };
-  const result = await runOwnSentiment(account, profileId, { confirmedCost, key: randomUUID() }, liveSentimentDeps(account));
+  const result = await runOwnSentiment(account, profileId, { confirmedCost, key: randomUUID() }, await liveSentimentDeps(account));
   revalidatePath(ROUTE);
   if (!result.ok) return { ok: false, message: t(`err.${result.code}`, { credits: result.credits }) };
   return { ok: true, message: t("doneOwn", { credits: result.charged }) };
@@ -41,7 +41,7 @@ export async function runCompetitorThemesAction(profileId: string, placeIds: str
   const state = await readCompetitorsState(account, profileId);
   const chosen = (state.ultima?.leitura.competitors ?? []).filter((competitor) => placeIds.includes(competitor.placeId)).slice(0, COMPETITORS_PER_RUN);
   if (!chosen.length) return { ok: false, message: t("err.pickCompetitor") };
-  const deps = liveSentimentDeps(account);
+  const deps = await liveSentimentDeps(account);
   const each = confirmedCost / chosen.length;
   let started = 0;
   let failure: string | null = null;
@@ -59,7 +59,7 @@ export async function runCompetitorThemesAction(profileId: string, placeIds: str
 export async function advanceThemesAction(ids: string[]): Promise<SentimentView[]> {
   const account = await accountId();
   if (!account) return [];
-  const deps = liveSentimentDeps(account);
+  const deps = await liveSentimentDeps(account);
   const views = await Promise.all(ids.slice(0, 10).map((id) => advanceSentiment(account, id, deps)));
   return views.filter((view): view is SentimentView => view !== null);
 }

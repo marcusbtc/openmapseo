@@ -3,7 +3,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import { askAnthropic } from "@/platform/ai/anthropic";
+import { askAi } from "@/platform/ai/text";
 import { db } from "@/platform/db/db";
 import type { GoogleErrorCode } from "@/platform/google-business/local-posts-api";
 import { fetchGoogleReviews, replyOnGoogle } from "@/platform/google-business/replies";
@@ -43,7 +43,7 @@ export async function draftReply(ctx: ReviewsContext, id: string, key: string = 
     select: { name: true },
   });
   const prompt = draftPrompt({ business: profile?.name ?? null, author: review.autor, stars: review.estrelas, text: originalReviewText(review.texto), language: ctx.language });
-  const answer = await askAnthropic(ctx.ai, { ...prompt, maxTokens: DRAFT_MAX_TOKENS });
+  const answer = await askAi(ctx.ai, { ...prompt, maxTokens: DRAFT_MAX_TOKENS });
   const text = answer.ok ? cleanDraft(answer.text) : null;
   if (!text) {
     await refundDraft(ctx.accountId, charge.charged, reference);

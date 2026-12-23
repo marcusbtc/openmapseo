@@ -2,16 +2,14 @@
 
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { startTransition, useActionState, useRef, type FormEvent } from "react";
 
 import { saveIntegrationAction, type IntegrationResult } from "@/features/settings/integration-actions";
 import type { Field, GroupId, Provider } from "@/features/settings/integration-catalog";
 import type { FieldSummary } from "@/platform/config";
 import { protectedAddress } from "@/features/site/protected-email";
 
-function SaveButton() {
-  const { pending } = useFormStatus();
+function SaveButton({ pending }: { pending: boolean }) {
   const t = useTranslations("app.telas.integrations");
   return (
     <button type="submit" className="oml-btn2" disabled={pending} aria-busy={pending}>
@@ -27,9 +25,19 @@ function inputType(field: Field): string {
 
 export function IntegrationForm({ group, provider, summary }: { group: GroupId; provider: Provider; summary?: Record<string, FieldSummary> }) {
   const t = useTranslations("app.telas.integrations");
-  const [result, submit] = useActionState<IntegrationResult, FormData>(saveIntegrationAction.bind(null, group, provider.id), null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [result, submit, pending] = useActionState<IntegrationResult, FormData>(async (previous, form) => {
+    const next = await saveIntegrationAction(group, provider.id, previous, form);
+    if (next?.ok) formRef.current?.reset();
+    return next;
+  }, null);
+  const send = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    startTransition(() => submit(form));
+  };
   return (
-    <form action={submit} className="st-form">
+    <form ref={formRef} onSubmit={send} className="st-form">
       {provider.whereToGet ? (
         <div className="oml-row">
           <a href={provider.whereToGet.link} target="_blank" rel="noreferrer" className="oml-btn2 oml-sm">
@@ -60,8 +68,8 @@ export function IntegrationForm({ group, provider, summary }: { group: GroupId; 
         );
       })}
       <div className="st-form-actions">
-        <SaveButton />
-        {result ? (
+        <SaveButton pending={pending} />
+        {result && !pending ? (
           <p role={result.ok ? "status" : "alert"} className={`oml-s ${result.ok ? "oml-ok" : "oml-bad"}`}>
             {result.message}
           </p>

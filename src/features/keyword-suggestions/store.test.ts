@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import type { AiAnswer } from "@/platform/ai/text";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -29,9 +29,9 @@ const { keywordIdeas, keywordSuggestions, suggestionVolumes } = await import("./
 
 type Request = { system: string; user: string; maxTokens: number };
 
-function model(reply: () => AnthropicAnswer) {
+function model(reply: () => AiAnswer) {
   const calls: Request[] = [];
-  return { calls, deps: { config: { apiKey: "test", model: "test-model" }, ask: async (_c: unknown, r: Request) => (calls.push(r), reply()) } };
+  return { calls, deps: { config: { provider: "anthropic" as const, apiKey: "test", model: "test-model" }, ask: async (_c: unknown, r: Request) => (calls.push(r), reply()) } };
 }
 
 async function business(balance = 5) {

@@ -132,6 +132,7 @@ describe("system settings are admin only", () => {
   it("every action that stores global settings checks admin before storing", () => {
     const actions: Array<[string, string, RegExp]> = [
       ["features/settings/integration-actions.ts", "saveIntegrationAction", /saveIntegration\(/],
+      ["features/settings/integration-actions.ts", "removeIntegrationAction", /removeIntegration\(/],
     ];
     for (const [file, name, stores] of actions) {
       const body = bodyOf(file, name);

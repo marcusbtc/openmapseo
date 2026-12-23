@@ -2,7 +2,8 @@ import "server-only";
 
 import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
-import { anthropicFromEnv, askAnthropic, type AnthropicAnswer, type AnthropicConfig } from "@/platform/ai/anthropic";
+import { textAi } from "@/platform/ai/saved";
+import { askAi, type AiAnswer, type AiConfig, type AiRequest } from "@/platform/ai/text";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/platform/db/db";
 import { originalReviewText } from "@/platform/google-business/review-text";
@@ -21,12 +22,12 @@ export const BULK_DRAFT_ITEM = "rascunhoIaNossa" as const;
 const PARALLEL = 4;
 
 export type DraftDeps = {
-  config: AnthropicConfig | null;
-  ask: (config: AnthropicConfig, request: { system: string; user: string; maxTokens: number }) => Promise<AnthropicAnswer>;
+  config: AiConfig | null;
+  ask: (config: AiConfig, request: AiRequest) => Promise<AiAnswer>;
   now: () => Date;
 };
 
-export const realDraftDeps = (): DraftDeps => ({ config: anthropicFromEnv(), ask: (config, request) => askAnthropic(config, request), now: () => new Date() });
+export const realDraftDeps = async (): Promise<DraftDeps> => ({ config: await textAi(), ask: (config, request) => askAi(config, request), now: () => new Date() });
 
 export function bulkDraftPrice(): number {
   return quote(BULK_DRAFT_ITEM);
@@ -79,7 +80,7 @@ export async function settleDraft(id: string, text: string, charged: number, whe
   return done.count === 1;
 }
 
-export async function askForReply(config: AnthropicConfig, row: DraftRow, business: string, language: string, ask: DraftDeps["ask"]): Promise<string | null> {
+export async function askForReply(config: AiConfig, row: DraftRow, business: string, language: string, ask: DraftDeps["ask"]): Promise<string | null> {
   const prompt = draftPrompt({ business, author: row.author, stars: starsOf(row.stars), text: originalReviewText(row.text), language });
   try {
     const answer = await ask(config, { ...prompt, maxTokens: DRAFT_MAX_TOKENS });
@@ -119,10 +120,11 @@ async function draftOne(accountId: string, row: DraftRow, business: string, lang
 
 export type BulkDraftRequest = { names: readonly string[]; language: string; expectedCredits?: number | null };
 
-export async function draftMany(accountId: string, profiles: readonly InboxProfile[], request: BulkDraftRequest, key: string, deps: DraftDeps = realDraftDeps()): Promise<BulkDraftResult> {
+export async function draftMany(accountId: string, profiles: readonly InboxProfile[], request: BulkDraftRequest, key: string, given?: DraftDeps): Promise<BulkDraftResult> {
   const names = [...new Set(request.names.filter((name) => typeof name === "string" && name.length > 0 && name.length <= 300))];
   if (!names.length) return { ok: false, codigo: "vazio" };
   if (names.length > BULK_DRAFT_MAX) return { ok: false, codigo: "muitos" };
+  const deps = given ?? (await realDraftDeps());
   if (typeof request.expectedCredits === "number" && request.expectedCredits !== bulkDraftCost(names.length, Boolean(deps.config))) return { ok: false, codigo: "confirmar" };
   await releaseStale(accountId, deps.now());
   const chosen = { reviewName: { in: names }, location: { in: locationsOf(profiles, { profileId: null }) } };

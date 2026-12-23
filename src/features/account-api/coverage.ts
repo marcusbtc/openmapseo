@@ -1,4 +1,4 @@
-export const APP_ONLY_LIMIT = 12;
+export const APP_ONLY_LIMIT = 13;
 
 export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = {
   "features/account-api/actions#revokeAccountKeyAction": ["revoke_api_key"],
@@ -158,5 +158,6 @@ export const APP_ONLY_SERVER_ACTIONS: Readonly<Record<string, string>> = {
   "features/reports/unlock-action#unlockReport": "A client opens a shared report page with its password; there is no account or key on that page.",
   "features/settings/actions#saveSystemAction": "Server administrator setting (the public address of the server), not an account setting.",
   "features/settings/actions#addPersonAction": "Server administrator screen; people join an account through invite_team_member.",
-  "features/settings/integration-actions#saveIntegrationAction": "Server administrator credentials for email, not an account setting.",
+  "features/settings/integration-actions#saveIntegrationAction": "Server administrator credentials for email and AI, not an account setting.",
+  "features/settings/integration-actions#removeIntegrationAction": "Server administrator credentials for email and AI, not an account setting.",
 };

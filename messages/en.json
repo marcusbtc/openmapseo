@@ -839,6 +839,26 @@
               "hint": "A domain verified in Resend. To test: <address>onboarding@resend.dev</address>"
             }
           }
+        },
+        "ai": {
+          "name": "AI",
+          "summary": "Writes post drafts, review replies, descriptions and ideas with your own key.",
+          "hint": "Use your own key from Claude, OpenAI or Gemini. The provider bills you for the use. The key is stored encrypted on this server.",
+          "which": "AI provider",
+          "inUse": "{name} writes the texts now.",
+          "inUseServer": "{name} writes the texts now, with the key set in the server setup. A key saved here takes its place.",
+          "kept": "The {name} key is saved but not in use. Save and test to write with {name}.",
+          "images": "A Gemini key also makes the images of the posts, even when another AI writes the texts.",
+          "removeKey": "Remove the {name} key",
+          "fields": {
+            "apiKey": {
+              "label": "API key"
+            },
+            "model": {
+              "label": "Model",
+              "hint": "Leave it empty to use the model shown in the field"
+            }
+          }
         }
       },
       "accountForms": {
@@ -5621,7 +5641,11 @@
     "integracoes": {
       "salvo": "Saved.",
       "desconhecida": "Unknown connection.",
-      "preencha": "Fill in: {field}."
+      "preencha": "Fill in: {field}.",
+      "testado": "Saved. {name} answered the test and writes the texts from now on.",
+      "chaveRecusada": "{name} refused this key. Copy it again and check that nothing is missing. Nothing was saved.",
+      "modeloDesconhecido": "{name} did not find the model {model} for this key. Nothing was saved.",
+      "testeFalhou": "{name} did not pass the test ({detail}). Check the balance and the limits of your account there, then try again. Nothing was saved."
     },
     "receipt": {
       "subject": "Receipt: {credits} credits added",
