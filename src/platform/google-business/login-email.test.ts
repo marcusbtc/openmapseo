@@ -17,7 +17,7 @@ import type { AccountRead, BusinessList } from "./locations-api";
 const idToken = (claims: Record<string, unknown>) => `header.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.signature`;
 
 const list = (contas: AccountRead[], invitations: BusinessList["invitations"] = []): BusinessList => ({ contas, total: 0, calls: 1, invitations, invitationsReadFor: [] });
-const account = (id: string, nome: string, extra: Partial<AccountRead> = {}): AccountRead => ({ id, nome, tipo: "LOCATION_GROUP", locais: [], erro: null, count: 0, shared: 0, ...extra });
+const account = (id: string, nome: string, extra: Partial<AccountRead> = {}): AccountRead => ({ id, nome, tipo: "LOCATION_GROUP", locais: [], erro: null, count: 0, shared: 0, sharedLocations: [], ...extra });
 const keyOf = (error: unknown) => (error as { chave?: string }).chave;
 const valuesOf = (error: unknown) => (error as { valores?: Record<string, string> }).valores;
 

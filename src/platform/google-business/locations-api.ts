@@ -29,7 +29,7 @@ export type BusinessLocation = {
 
 export type AccountFailure = { code: string; status: number | null };
 
-export type AccountRead = BusinessAccount & { locais: BusinessLocation[]; erro: AccountFailure | null; count: number; shared: number };
+export type AccountRead = BusinessAccount & { locais: BusinessLocation[]; erro: AccountFailure | null; count: number; shared: number; sharedLocations: string[] };
 
 export type PendingInvitation = { name: string; googleAccount: string; targetType: "ACCOUNT" | "LOCATION"; targetName: string; address: string | null; role: string | null };
 
@@ -129,18 +129,18 @@ async function readAccountLocations(ask: Fetcher, account: BusinessAccount, list
   const pages = await paginate(ask, `${INFO_URL}/${account.id}/locations?readMask=${READ_LOCATIONS}`, LOCATIONS_PAGE, counter);
   const seenItems = new Set<string>();
   const locations: BusinessLocation[] = [];
-  let shared = 0;
+  const shared: string[] = [];
   for (const page of pages) {
     for (const raw of list(field(page, "locations"))) {
       const l = readLocation(raw, account.id);
       if (!l || seenItems.has(l.id)) continue;
       seenItems.add(l.id);
-      if (account.tipo === "USER_GROUP" && listed.has(l.location)) shared += 1;
+      if (account.tipo === "USER_GROUP" && listed.has(l.location)) shared.push(l.location);
       else locations.push(l);
     }
   }
   for (const l of locations) listed.add(l.location);
-  return { ...account, locais: locations, erro: null, count: seenItems.size, shared };
+  return { ...account, locais: locations, erro: null, count: seenItems.size, shared: shared.length, sharedLocations: shared };
 }
 
 export function readInvitation(raw: unknown, account: string): PendingInvitation | null {
@@ -187,7 +187,7 @@ export async function collectBusinesses(ask: Fetcher): Promise<BusinessList> {
       output.push(await readAccountLocations(ask, account, listed, counter));
     } catch (e) {
       if (isTokenFailure(e)) throw e;
-      output.push({ ...account, locais: [], erro: failureOf(e), count: 0, shared: 0 });
+      output.push({ ...account, locais: [], erro: failureOf(e), count: 0, shared: 0, sharedLocations: [] });
     }
   }
   const invitations = await readInvitations(ask, output, counter);

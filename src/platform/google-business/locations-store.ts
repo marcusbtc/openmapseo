@@ -43,7 +43,7 @@ async function adjustPrimary(tx: Client, accountId: string): Promise<void> {
 }
 
 export async function storeList(accountId: string, list: BusinessList, now = new Date()): Promise<void> {
-  const idsDaGoogle = new Set(list.contas.flatMap((c) => c.locais.map((l) => `${l.conta}|${l.location}`)));
+  const idsDaGoogle = new Set(list.contas.flatMap((c) => [...c.locais.map((l) => `${l.conta}|${l.location}`), ...c.sharedLocations.map((l) => `${c.id}|${l}`)]));
   const accountsWithError = new Set(list.contas.filter((c) => c.erro).map((c) => c.id));
   await db.$transaction(async (tx) => {
     const existingItems = await tx.googleLocation.findMany({ where: { accountId }, select: { id: true, googleAccount: true, location: true } });

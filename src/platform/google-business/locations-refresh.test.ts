@@ -45,7 +45,7 @@ const location = (account: string, n: number) => ({
   closed: false,
 });
 
-const account = (id: string, nome: string, tipo: AccountRead["tipo"], extra: Partial<AccountRead> = {}): AccountRead => ({ id, nome, tipo, locais: [], erro: null, count: 0, shared: 0, ...extra });
+const account = (id: string, nome: string, tipo: AccountRead["tipo"], extra: Partial<AccountRead> = {}): AccountRead => ({ id, nome, tipo, locais: [], erro: null, count: 0, shared: 0, sharedLocations: [], ...extra });
 
 function fullList(): BusinessList {
   return {
