@@ -72,7 +72,7 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/reviews/actions.ts"), /requirePrimaryClient\(\)/);
     assert.match(read("src/features/posts/google-actions.ts"), /primaryInScope\(\)/);
     for (const f of ["src/features/health/actions.ts", "src/features/citations/actions.ts", "src/features/ai-overview/actions.ts", "src/features/domain/actions.ts"]) assert.match(read(f), /requirePrimaryClient\(\)/, f);
-    for (const f of ["src/features/grid/actions.ts", "src/features/competitors/actions.ts"]) assert.match(read(f), /businessForAction\([^)]*, "escrever"\)/, f);
+    for (const f of ["src/features/grid/actions.ts", "src/features/competitors/actions.ts", "src/features/sentiment/actions.ts"]) assert.match(read(f), /businessForAction\([^)]*, "escrever"\)/, f);
     assert.match(read("src/features/gbp/identity-actions.ts"), /requirePermission\("gerirConta"\)/);
     assert.match(read("src/features/profile/google-listing-actions.ts"), /primaryInScope\(\)/);
     assert.match(read("src/features/tracking/actions.ts"), /hasPermission\("gerirConta"\)/);

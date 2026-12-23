@@ -20,9 +20,18 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 const { db } = await import("@/platform/db/db");
 const { crawlStatus } = await import("@/features/site-crawl/store");
 const { primaryPlaceId } = await import("@/features/pre-analysis/store");
+const { advanceSentiment } = await import("@/features/sentiment/run");
+
+const noCalls = {
+  now: () => new Date(),
+  ask: () => Promise.reject(new Error("no AI call expected")),
+  call: () => Promise.reject(new Error("no outside call expected")),
+  aiOn: true,
+  readerOn: true,
+};
 
 describe("a member limited to one business that is not the main one", () => {
-  const ids = { account: "", main: "", own: "", crawlMain: "", crawlOwn: "" };
+  const ids = { account: "", main: "", own: "", crawlMain: "", crawlOwn: "", themesMain: "", themesOwn: "" };
 
   before(async () => {
     const account = await db.account.create({ data: { name: "Agency" } });
@@ -33,6 +42,9 @@ describe("a member limited to one business that is not the main one", () => {
     const crawl = (profileId: string) => db.siteCrawl.create({ data: { accountId: account.id, profileId, site: "https://bakery.example", maxPages: 10, pages: 4 } });
     ids.crawlMain = (await crawl(ids.main)).id;
     ids.crawlOwn = (await crawl(ids.own)).id;
+    const themes = (profileId: string, reference: string) => db.reviewSentiment.create({ data: { accountId: account.id, profileId, subject: "own", name: "Bakery", status: "ready", reference, reviewCount: 3 } });
+    ids.themesMain = (await themes(ids.main, "themes-main")).id;
+    ids.themesOwn = (await themes(ids.own, "themes-own")).id;
   });
 
   after(async () => {
@@ -44,6 +56,12 @@ describe("a member limited to one business that is not the main one", () => {
     assert.equal(await crawlStatus(ids.account, ids.crawlMain, [ids.own]), null);
     assert.equal((await crawlStatus(ids.account, ids.crawlOwn, [ids.own]))?.pages, 4);
     assert.equal((await crawlStatus(ids.account, ids.crawlMain, null))?.pages, 4);
+  });
+
+  it("cannot follow the themes analysis of another business", async () => {
+    assert.equal(await advanceSentiment(ids.account, ids.themesMain, noCalls, [ids.own]), null);
+    assert.equal((await advanceSentiment(ids.account, ids.themesOwn, noCalls, [ids.own]))?.reviewCount, 3);
+    assert.equal((await advanceSentiment(ids.account, ids.themesMain, noCalls, null))?.reviewCount, 3);
   });
 
   it("starts the pre-analysis from their own business, not the main one", async () => {
