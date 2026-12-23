@@ -51,6 +51,10 @@ describe("Google accounts on the businesses page", () => {
     assert.match(h, /Google refused access to this account \(code 403\) · never read/);
   });
 
+  it("starts the reason of a failed account with a capital letter in every language", () => {
+    for (const loc of ["pt-BR", "en", "es"] as const) assert.match(html(FULL, { loc }), /<span class="oml-tag biz-acc-state oml-bad">\p{Lu}/u);
+  });
+
   it("first says how many businesses Google returned and how many are not in use, with a link to the list", () => {
     const h = html(FULL);
     assert.match(h, /Google returned 23 businesses\. 16 businesses are not in use\. <a href="#biz-list">Choose which ones to use<\/a>/);

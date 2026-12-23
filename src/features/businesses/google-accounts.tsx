@@ -50,9 +50,13 @@ function listSummary(data: AccountsCardData, t: Translate): Notice | null {
   return { tone: "bad", text: failed.length === data.accounts.length ? t("allFailed", { names }) : t("someFailed", { names }) };
 }
 
+function sentence(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function AccountLine({ account, t }: { account: AccountsCardData["accounts"][number]; t: Translate }) {
   const state = account.error
-    ? `${failureReason(account.error, t)} · ${account.readAt ? t("accountLastRead", { date: account.readAt }) : t("accountNeverRead")}`
+    ? `${sentence(failureReason(account.error, t))} · ${account.readAt ? t("accountLastRead", { date: account.readAt }) : t("accountNeverRead")}`
     : account.count === 0
       ? t("accountNone")
       : t("accountUse", { inUse: account.inUse, notInUse: notInUseCount(account) });
