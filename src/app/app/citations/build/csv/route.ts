@@ -1,15 +1,18 @@
 import { getTranslations } from "next-intl/server";
 
+import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { requestedBusiness } from "@/features/businesses/scoped-business";
 import { trackerCsv, trackerState } from "@/features/citation-tracker/store";
 import { currentScope } from "@/features/team/scope";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
   const scope = await currentScope();
   if (!scope) return new Response("Unauthorized", { status: 401 });
-  const state = await trackerState(scope.accountId, undefined, { google: async () => null });
-  if (!state || (scope.perfis && !scope.perfis.includes(state.profile.id))) return new Response("Not found", { status: 404 });
+  const asked = await requestedBusiness(scope, new URL(req.url).searchParams.get(BUSINESS_PARAM) ?? undefined);
+  const state = asked.state === "found" ? await trackerState(scope.accountId, asked.business.id, { google: async () => null }) : null;
+  if (!state) return new Response("Not found", { status: 404 });
   const t = await getTranslations("app.citationTracker");
   const body = trackerCsv(state, {
     header: [t("colDirectory"), t("colStatus"), t("colListing"), t("colAdd"), t("colCheck"), t("colChecked"), t("colNotes")],

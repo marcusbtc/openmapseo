@@ -25,13 +25,9 @@ export type RankState = {
 
 const MAX_READINGS = 1_000;
 
-export async function readRankState(accountId: string, profileId?: string): Promise<RankState> {
+export async function readRankState(accountId: string, profileId: string | null): Promise<RankState> {
   const [profile, balance] = await Promise.all([
-    db.googleProfile.findFirst({
-      where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-      select: { id: true, name: true, city: true, site: true, category: true },
-    }),
+    profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, site: true, category: true } }) : null,
     db.creditBalance.findUnique({ where: { accountId } }),
   ]);
   const configured = dataForSeoCredentials() !== null;
@@ -126,15 +122,12 @@ function storeDeps(accountId: string): TrackDeps {
 export async function trackAccount(
   accountId: string,
   request: { perfilId: string; palavras: readonly unknown[]; pais: unknown; dispositivo: unknown; chave: string; confirmedCost: number },
-  profileId?: string,
-): Promise<TrackResult | { ok: false; codigo: "sem_perfil" | "sem_site" | "perfil_mudou" }> {
+): Promise<TrackResult | { ok: false; codigo: "sem_perfil" | "sem_site" }> {
   const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    where: { accountId, active: true, id: request.perfilId },
     select: { id: true, site: true },
   });
   if (!profile) return { ok: false, codigo: "sem_perfil" };
-  if (profile.id !== request.perfilId) return { ok: false, codigo: "perfil_mudou" };
   const domain = measurableDomain(profile.site);
   if (!domain) return { ok: false, codigo: "sem_site" };
   if (!ehPais(request.pais) || !isDevice(request.dispositivo)) return { ok: false, codigo: "invalido" };

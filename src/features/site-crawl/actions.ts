@@ -2,24 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 
-import { primaryProfile } from "@/features/reports/profile";
+import { businessForAction } from "@/features/businesses/scoped-business";
 import { currentScope } from "@/features/team/scope";
-import { writerAccount } from "@/platform/auth/app-session";
 
 import { crawlStatus, startCrawl, type CrawlStart } from "./store";
 
 export type CrawlStartState = { ok: true; id: string } | { ok: false; code: Exclude<CrawlStart, { ok: true }>["code"] | "role" | "failed" };
 
-export async function startCrawlAction(maxPages: number): Promise<CrawlStartState> {
-  let accountId: string;
+export async function startCrawlAction(profileId: string, maxPages: number): Promise<CrawlStartState> {
+  const owner = await businessForAction(profileId, "escrever").catch(() => null);
+  if (!owner) return { ok: false, code: "role" };
   try {
-    ({ accountId } = await writerAccount());
-  } catch {
-    return { ok: false, code: "role" };
-  }
-  try {
-    const profile = await primaryProfile(accountId);
-    const started = await startCrawl(accountId, maxPages, profile?.id);
+    const started = await startCrawl(owner.accountId, maxPages, owner.business.id);
     if (!started.ok) return started;
     revalidatePath("/app/site-audit");
     return { ok: true, id: started.id };

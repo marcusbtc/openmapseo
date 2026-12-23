@@ -11,12 +11,13 @@ import { CHECKS, type CheckState, type CheckResult } from "@/features/site-audit
 import { latestAudit } from "@/features/site-audit/run";
 import { screenTitle } from "@/demo/health";
 import { siteDomain } from "@/features/reports/format";
-import { primaryProfile } from "@/features/reports/profile";
-import { requireUser } from "@/platform/auth/session";
+import { businessSummary } from "@/features/reports/profile";
 
 import "@/features/reports/reports.css";
 import "@/features/reports/tools.css";
-import { clientGuard } from "@/features/team/guard";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { PageHeader } from "@/ui/app/page-header";
 import { dateFormatter } from "@/platform/i18n/dates";
 
@@ -47,16 +48,17 @@ function path(url: string): string {
   }
 }
 
-export default async function SiteAuditPage() {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const [user, t, language] = await Promise.all([requireUser(), getTranslations("app.siteAudit"), getLocale()]);
-  const profile = await primaryProfile(user.accountId);
-  const site = siteDomain(profile?.site);
-  const latest = profile && user.accountId && site ? await latestAudit(user.accountId, profile.id) : null;
-  const r = latest?.result ?? null;
+export default async function SiteAuditPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const screen = await businessScreen("/app/site-audit", await searchParams);
+  if (screen.notice) return screen.notice;
   const scope = await currentScope();
-  const canRun = Boolean(scope && can(scope.papel, "escrever"));
+  if (!scope) return null;
+  const [t, language] = await Promise.all([getTranslations("app.siteAudit"), getLocale()]);
+  const profile = await businessSummary(scope.accountId, screen.business?.id ?? null);
+  const site = siteDomain(profile?.site);
+  const latest = profile && site ? await latestAudit(scope.accountId, profile.id) : null;
+  const r = latest?.result ?? null;
+  const canRun = can(scope.papel, "escrever");
 
   const detail = (c: CheckResult) => {
     const v = { ...(c.values ?? {}) };
@@ -85,7 +87,9 @@ export default async function SiteAuditPage() {
 
   return (
     <div className="oml-page">
-      <PageHeader title={t("title")} lede={t("lede")} />
+      <PageHeader title={t("title")} lede={t("lede")}>
+        <BusinessSelect />
+      </PageHeader>
 
       {!profile ? (
         <EmptyCard titulo={t("noProfileTitle")} texto={t("noProfileText")} acao={{ href: "/app/profile", rotulo: t("openProfile"), principal: true }} />
@@ -100,7 +104,7 @@ export default async function SiteAuditPage() {
             </span>
           </p>
           {canRun ? (
-            <RunAuditButton
+            <RunAuditButton key={profile.id}
               profileId={profile.id}
               rotulo={r ? t("rerun") : t("run")}
               rodando={t("running")}
@@ -179,7 +183,7 @@ export default async function SiteAuditPage() {
         </>
       ) : null}
 
-      {profile && user.accountId && site ? <CrawlSection accountId={user.accountId} profileId={profile.id} canRun={canRun} /> : null}
+      {profile && site ? <CrawlSection accountId={scope.accountId} profileId={profile.id} canRun={canRun} /> : null}
 
       <details className="oml-fold oml-fold-box">
         <summary>{t("readTitle")}</summary>

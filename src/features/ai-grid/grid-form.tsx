@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 

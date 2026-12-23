@@ -6,12 +6,14 @@ import { screenTitle } from "@/demo/health";
 import { searchConsoleState, type SearchConsoleState } from "@/platform/google-business/search-console";
 import type { ScData } from "@/platform/google-business/search-console-api";
 import { siteDomain } from "@/features/reports/format";
-import { primaryProfile } from "@/features/reports/profile";
-import { requireUser } from "@/platform/auth/session";
+import { businessSummary } from "@/features/reports/profile";
 
 import "@/features/reports/reports.css";
 import "@/features/reports/tools.css";
-import { clientGuard } from "@/features/team/guard";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
+import { currentScope } from "@/features/team/scope";
 import { PageHeader } from "@/ui/app/page-header";
 
 export const dynamic = "force-dynamic";
@@ -228,17 +230,21 @@ function Connected({ dados, t, idioma, exemplo = false }: { dados: ScData; t: T;
   );
 }
 
-export default async function SearchConsolePage() {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const [user, t, language] = await Promise.all([requireUser(), getTranslations("app.searchConsole"), getLocale()]);
-  const profile = await primaryProfile(user.accountId);
+export default async function SearchConsolePage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const screen = await businessScreen("/app/search-console", await searchParams);
+  if (screen.notice) return screen.notice;
+  const scope = await currentScope();
+  if (!scope) return null;
+  const [t, language] = await Promise.all([getTranslations("app.searchConsole"), getLocale()]);
+  const profile = await businessSummary(scope.accountId, screen.business?.id ?? null);
   const site = siteDomain(profile?.site);
-  const state: SearchConsoleState = user.accountId ? await searchConsoleState(user.accountId, profile?.site ?? null) : { tipo: "desconectado", oauth: false };
+  const state = await searchConsoleState(scope.accountId, profile?.site ?? null);
 
   return (
     <div className="oml-page">
-      <PageHeader title={t("title")} lede={t("lede")} />
+      <PageHeader title={t("title")} lede={t("lede")}>
+        <BusinessSelect />
+      </PageHeader>
       {state.tipo === "conectado" ? (
         <Connected dados={state.dados} t={t} idioma={language} />
       ) : (

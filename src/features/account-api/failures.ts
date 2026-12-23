@@ -192,7 +192,6 @@ const KNOWN: Record<string, Known> = {
   fase: WRONG_PHASE,
   fase_errada: WRONG_PHASE,
   confirmar: { status: 409, code: "confirmation_failed", message: "The request was not confirmed or its price changed. Read the action again and retry." },
-  perfil_mudou: { status: 409, code: "profile_changed", message: "The main profile changed during the call. Try again." },
   repetida: { status: 409, code: "already_charged", message: "This idempotency_key was already charged. Send a new one to read again." },
   cheio: { status: 409, code: "list_full", message: "The list is full." },
   ilegivel: UNREADABLE,

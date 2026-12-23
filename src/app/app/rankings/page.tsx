@@ -1,18 +1,20 @@
 import { activeDiscount } from "@/features/billing/discount";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { EmptyCard, MapTile } from "@/features/reports/parts";
 import { TrackRank } from "@/features/organic-rank/track-button";
-import { clientGuard } from "@/features/team/guard";
 import { screenTitle } from "@/demo/health";
 import { rateFor } from "@/features/gbp/prices";
 import { readRankState } from "@/features/organic-rank/store";
 import { clearKeywords, ehPais, DEPTH, summarize, suggestKeywords, type Pais } from "@/features/organic-rank/read";
 import { RankTable } from "@/features/organic-rank/rank-table";
 import { RankTrend } from "@/features/organic-rank/rank-trend";
-import { requireUser } from "@/platform/auth/session";
+import { currentScope } from "@/features/team/scope";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/reports/reports.css";
@@ -28,11 +30,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("rankings")) } };
 }
 
-export default async function RankPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const [user, t, locale, { q }] = await Promise.all([requireUser(), getTranslations("app.rankings"), getLocale(), searchParams]);
-  const state = await readRankState(user.accountId);
+export default async function RankPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const query = await searchParams;
+  const screen = await businessScreen("/app/rankings", query);
+  if (screen.notice) return screen.notice;
+  const scope = await currentScope();
+  if (!scope) return null;
+  const [t, locale] = await Promise.all([getTranslations("app.rankings"), getLocale()]);
+  const state = await readRankState(scope.accountId, screen.business?.id ?? null);
   const profile = state.perfil;
   const city = profile?.city?.trim() || null;
   const summary = summarize(state.linhas);
@@ -44,12 +49,14 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
   const savedKeywords = state.ultimas.palavras.length
     ? state.ultimas.palavras
     : suggestKeywords([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, city);
-  const initialKeywords = typeof q === "string" ? clearKeywords([q, ...(state.ultimas.palavras.length ? savedKeywords : [])]) : savedKeywords;
+  const initialKeywords = typeof query.q === "string" ? clearKeywords([query.q, ...(state.ultimas.palavras.length ? savedKeywords : [])]) : savedKeywords;
   const initialCountry: Pais = state.ultimas.pais ?? (ehPais(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
 
   return (
     <div className="oml-page">
-      <PageHeader title={t("title")} lede={t("lede")} />
+      <PageHeader title={t("title")} lede={t("lede")}>
+        <BusinessSelect />
+      </PageHeader>
 
       {!profile ? (
         <EmptyCard titulo={t("noProfileTitle")} texto={t("noProfileText")} acao={{ href: "/app/profile", rotulo: t("noProfileAction"), principal: true }} />
@@ -74,6 +81,7 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
           ) : null}
 
           <TrackRank
+            key={profile.id}
             perfilId={profile.id}
             initialKeywords={initialKeywords}
             initialCountry={initialCountry}

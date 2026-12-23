@@ -9,7 +9,7 @@ import { CRAWL_DEFAULT_PAGES } from "./crawl";
 
 const PAGE_CHOICES = [10, 25, 50, 100, 200] as const;
 
-export function CrawlRunner({ canRun, running }: { canRun: boolean; running: { id: string; pages: number; max: number } | null }) {
+export function CrawlRunner({ profileId, canRun, running }: { profileId: string; canRun: boolean; running: { id: string; pages: number; max: number } | null }) {
   const t = useTranslations("app.siteCrawl");
   const router = useRouter();
   const [pages, setPages] = useState<number>(CRAWL_DEFAULT_PAGES);
@@ -34,7 +34,7 @@ export function CrawlRunner({ canRun, running }: { canRun: boolean; running: { i
   const start = () =>
     begin(async () => {
       setError(null);
-      const r = await startCrawlAction(pages).catch(() => ({ ok: false as const, code: "failed" as const }));
+      const r = await startCrawlAction(profileId, pages).catch(() => ({ ok: false as const, code: "failed" as const }));
       if (!r.ok) return setError(t.has(`errors.${r.code}`) ? t(`errors.${r.code}`) : t("errors.failed"));
       router.refresh();
     });

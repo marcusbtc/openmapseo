@@ -78,12 +78,8 @@ async function liveDeps(): Promise<ResearchDeps> {
 
 export type AccountResearchResult = ResearchResult | { ok: false; code: "no_profile" };
 
-export async function researchAccountPrompts(accountId: string, key: string, language: PromptLanguage, profileId?: string, deps?: ResearchDeps): Promise<AccountResearchResult> {
-  const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { id: true },
-  });
+export async function researchAccountPrompts(accountId: string, key: string, language: PromptLanguage, profileId: string, deps?: ResearchDeps): Promise<AccountResearchResult> {
+  const profile = await db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true } });
   if (!profile) return { ok: false, code: "no_profile" };
   return researchPrompts(accountId, profile.id, key, language, deps ?? (await liveDeps()));
 }

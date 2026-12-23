@@ -26,6 +26,13 @@ describe("the domain analysis belongs to the business the page shows", () => {
     await assert.rejects(analyzeDomainAction(member.main, "example.com", "BR", "dom-12345678"), refused("clienteFora"));
   });
 
+  it("asks which business it is for when the account has one", async () => {
+    await twoBusinesses();
+    await assert.rejects(analyzeDomainAction(null, "example.com", "BR", "dom-12345678"), refused("clienteFora"));
+    await twoBusinesses("analista", "second");
+    await assert.rejects(analyzeDomainAction(null, "example.com", "BR", "dom-12345678"), refused("clienteFora"));
+  });
+
   it("still runs for an account without a business", async () => {
     const account = await db.account.create({ data: { name: "No business yet" } });
     const user = await db.user.create({ data: { accountId: account.id, name: "Bo", email: "bo@example.com", passwordHash: "x", role: "dono" } });

@@ -80,10 +80,9 @@ export type AiGridState = {
 
 const HISTORY = 24;
 
-async function activeProfile(accountId: string, profileId?: string): Promise<GridProfile | null> {
+async function activeProfile(accountId: string, profileId: string): Promise<GridProfile | null> {
   return db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    where: { accountId, active: true, id: profileId },
     select: { id: true, name: true, site: true, city: true, category: true },
   });
 }
@@ -105,8 +104,12 @@ export async function readAiGrid(accountId: string, id: string): Promise<AiGridR
   return runView(row, profile?.name ?? "");
 }
 
-export async function readAiGridState(accountId: string, profileId?: string, runId?: string | null): Promise<AiGridState> {
-  const [profile, balance] = await Promise.all([activeProfile(accountId, profileId), db.creditBalance.findUnique({ where: { accountId } })]);
+export async function aiGridBusiness(accountId: string, runId: string): Promise<string | null> {
+  return (await db.aiGridRun.findFirst({ where: { accountId, id: runId }, select: { profileId: true } }))?.profileId ?? null;
+}
+
+export async function readAiGridState(accountId: string, profileId: string | null, runId: string | null): Promise<AiGridState> {
+  const [profile, balance] = await Promise.all([profileId ? activeProfile(accountId, profileId) : null, db.creditBalance.findUnique({ where: { accountId } })]);
   const configured = dataForSeoCredentials() !== null;
   if (!profile) return { profile: null, balance: balance?.balance ?? 0, configured, position: null, runs: [], current: null };
   const [runs, place] = await Promise.all([listAiGridRuns(accountId, profile.id), previewPlace(accountId, profile.id).catch(() => null)]);
@@ -159,7 +162,7 @@ export type AiGridRequest = { prompt: unknown; engines: readonly unknown[]; size
 
 export type AccountAiGridResult = AiGridResult | { ok: false; code: "no_profile" | "no_position" | "far_center" };
 
-export async function runAccountAiGrid(accountId: string, request: AiGridRequest, profileId?: string, scheduleId: string | null = null, deps: AiGridDeps = liveDeps(accountId)): Promise<AccountAiGridResult> {
+export async function runAccountAiGrid(accountId: string, request: AiGridRequest, profileId: string, scheduleId: string | null = null, deps: AiGridDeps = liveDeps(accountId)): Promise<AccountAiGridResult> {
   const profile = await activeProfile(accountId, profileId);
   if (!profile) return { ok: false, code: "no_profile" };
   const place = await previewPlace(accountId, profile.id).catch(() => null);

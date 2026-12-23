@@ -58,13 +58,9 @@ function vista(l: Row): AnalysisView {
 const MAX_RECENT = 12;
 const MAX_HISTORY = 12;
 
-export async function readDomainState(accountId: string, request?: string | null, profileId?: string): Promise<DomainState> {
+export async function readDomainState(accountId: string, request: string | null, profileId: string | null): Promise<DomainState> {
   const [profile, balance] = await Promise.all([
-    db.googleProfile.findFirst({
-      where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-      select: { id: true, site: true, phone: true, address: true },
-    }),
+    profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, site: true, phone: true, address: true } }) : null,
     db.creditBalance.findUnique({ where: { accountId } }),
   ]);
   const fromClient = { accountId, profileId: profile?.id ?? null };
@@ -139,12 +135,8 @@ function storeDeps(accountId: string): AnalysisDeps {
   };
 }
 
-export async function analyzeAccountDomain(accountId: string, request: { dominio: unknown; pais: unknown; chave: string }, profileId?: string): Promise<AnalysisResult> {
+export async function analyzeAccountDomain(accountId: string, request: { dominio: unknown; pais: unknown; chave: string }, profileId: string | null): Promise<AnalysisResult> {
   if (!isDomainCountry(request.pais)) return { ok: false, codigo: "invalido" };
-  const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { id: true },
-  });
+  const profile = profileId ? await db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true } }) : null;
   return analyzeDomain({ accountId, perfilId: profile?.id ?? null, dominio: request.dominio, pais: request.pais, chave: request.chave }, storeDeps(accountId));
 }

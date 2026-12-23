@@ -86,10 +86,9 @@ function readPages(json: string | null): PageRow[] {
   }
 }
 
-async function profileOf(accountId: string, profileId?: string) {
+async function profileOf(accountId: string, profileId: string) {
   return db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    where: { accountId, active: true, id: profileId },
     select: { id: true, name: true, phone: true, address: true, city: true, site: true, latitude: true, longitude: true, googleLocation: true },
   });
 }
@@ -118,7 +117,7 @@ async function liveExtras(accountId: string, profileId: string): Promise<Pick<Cr
   return { hours, services, cities: cities.slice(0, 20) };
 }
 
-export async function startCrawl(accountId: string, rawPages: unknown, profileId?: string, deps: CrawlDeps = {}): Promise<CrawlStart> {
+export async function startCrawl(accountId: string, rawPages: unknown, profileId: string, deps: CrawlDeps = {}): Promise<CrawlStart> {
   const profile = await profileOf(accountId, profileId);
   if (!profile) return { ok: false, code: "no_profile" };
   if (!profile.site?.trim()) return { ok: false, code: "no_site" };

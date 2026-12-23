@@ -1,6 +1,7 @@
 import { Lightbulb } from "lucide-react";
-import Link from "next/link";
 import type { getTranslations } from "next-intl/server";
+
+import Link from "@/ui/app/link";
 
 type T = Awaited<ReturnType<typeof getTranslations<"app.aiOverview">>>;
 

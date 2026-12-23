@@ -1,31 +1,25 @@
 import { AlertTriangle, BookOpen, Building2, CheckCircle2, MapPin, Phone, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { CopyButton } from "@/ui/app/copy-button";
 import { EmptyCard, MapTile, CardTop } from "@/features/reports/parts";
 import { VerifyNow, type VerifyTexts } from "@/features/citations/check-now";
-import { PrimaryPicker } from "@/features/businesses/main-business";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { CitationTabs } from "@/features/citation-tracker/tabs";
-import { auth } from "@/platform/auth/auth";
 import { currentScope } from "@/features/team/scope";
-import { can, sees } from "@/features/team/roles";
 import { CheckHistory, MissingDirectories } from "@/features/citations/sections";
 import { readCitationsState } from "@/features/citations/store";
 import { CHECK_TTL_MIN, CITATION_STATE_ATTR, type Citation, type NapBase } from "@/features/citations/check";
 import { screenTitle } from "@/demo/health";
 import { quote } from "@/features/gbp/prices";
-import { prisma } from "@/platform/db/prisma";
 
 import "@/features/reports/reports.css";
 import "@/features/reports/tools.css";
 import "@/features/citations/citations.css";
-import "@/features/businesses/businesses.css";
 
-import { setPrimaryAction } from "@/features/businesses/actions";
-import { context } from "@/platform/app-context";
-import { clientGuard } from "@/features/team/guard";
 import { PageHeader } from "@/ui/app/page-header";
 import { dateFormatter } from "@/platform/i18n/dates";
 
@@ -38,11 +32,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type T = Awaited<ReturnType<typeof getTranslations<"app.citations">>>;
 
-function Header({ t, children }: { t: T; children?: ReactNode }) {
+function Header({ t }: { t: T }) {
   return (
     <PageHeader title={t("title")} lede={t("lede")}>
       <CitationTabs current="check" />
-      {children}
+      <BusinessSelect />
     </PageHeader>
   );
 }
@@ -109,23 +103,14 @@ function CitationRow({ c, t }: { c: Citation; t: T }) {
   );
 }
 
-export default async function CitationsPage() {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const c = await context();
-  if (!c) return null;
+export default async function CitationsPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const screen = await businessScreen("/app/citations", await searchParams);
+  if (screen.notice) return screen.notice;
+  const scope = await currentScope();
+  if (!scope) return null;
   const [t, locale] = await Promise.all([getTranslations("app.citations"), getLocale()]);
 
-  if (!c.accountId) {
-    return (
-      <div className="oml-page">
-        <Header t={t} />
-        <EmptyCard titulo={t("noAccountTitle")} texto={t("noAccountText")} acao={{ href: "/login", rotulo: t("signIn"), principal: true }} />
-      </div>
-    );
-  }
-
-  const state = await readCitationsState(c.accountId);
+  const state = await readCitationsState(scope.accountId, screen.business?.id ?? null);
   if (!state.perfil || !state.nap) {
     return (
       <div className="oml-page">
@@ -136,19 +121,14 @@ export default async function CitationsPage() {
   }
 
   const { perfil, nap, saldo, checks } = state;
-  const [session, comGoogle] = await Promise.all([auth(), prisma.connectedAccount.count({ where: { accountId: c.accountId, network: "GOOGLE_BUSINESS" } })]);
-  const role = session?.user?.role;
   const latest = checks[0] ?? null;
   const data = (d: Date) => dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" }).format(d);
   const r = latest?.result ?? null;
   const divergent = r ? r.citations.filter((x) => x.state === "divergente").length : 0;
 
-  const scope = await currentScope();
   return (
     <div className="oml-page">
-      <Header t={t}>
-        <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={perfil.id} swap={setPrimaryAction} podeEditar={(role === "CLIENT_ADMIN" || role === "SUPER_ADMIN") && !!scope && can(scope.papel, "escrever")} comGoogle={comGoogle > 0} />
-      </Header>
+      <Header t={t} />
 
       <section className="oml-card cit-nap" aria-labelledby="cit-nap">
         <CardTop id="cit-nap" titulo={t("napTitle")} nivel={2} icon={<Building2 size={15} strokeWidth={1.85} />}>
@@ -177,13 +157,13 @@ export default async function CitationsPage() {
             <dd className="oml-mono">{nap.phone ?? <span className="oml-bad">{t("missingPhone")}</span>}</dd>
           </div>
         </dl>
-        {r && latest ? <VerifyNow profileId={perfil.id} t={verifyTexts(t, saldo, data(latest.feitaEm))} /> : null}
+        {r && latest ? <VerifyNow key={perfil.id} profileId={perfil.id} t={verifyTexts(t, saldo, data(latest.feitaEm))} /> : null}
       </section>
 
       {!r || !latest ? (
         <section className="oml-empty">
           <p className="oml-p">{t("noCheckText")}</p>
-          <VerifyNow profileId={perfil.id} t={verifyTexts(t, saldo, null)} />
+          <VerifyNow key={perfil.id} profileId={perfil.id} t={verifyTexts(t, saldo, null)} />
         </section>
       ) : (
         <>

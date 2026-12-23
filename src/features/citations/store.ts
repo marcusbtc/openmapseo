@@ -12,7 +12,6 @@ type CheckView = { feitaEm: Date; result: CheckOutcome };
 
 export type CitationsState = {
   perfil: { id: string; nome: string; cidade: string | null } | null;
-  perfis: Array<{ id: string; nome: string; cidade: string | null }>;
   nap: NapBase | null;
   saldo: number;
   checks: CheckView[];
@@ -27,18 +26,12 @@ function readResult(json: string): CheckOutcome | null {
   }
 }
 
-export async function readCitationsState(accountId: string, profileId?: string): Promise<CitationsState> {
-  const [all, balance] = await Promise.all([
-    db.googleProfile.findMany({
-      where: { accountId, active: true },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-      select: { id: true, name: true, city: true, address: true, phone: true },
-    }),
+export async function readCitationsState(accountId: string, profileId: string | null): Promise<CitationsState> {
+  const [row, balance] = await Promise.all([
+    profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, address: true, phone: true } }) : null,
     db.creditBalance.findUnique({ where: { accountId } }),
   ]);
-  const profiles = all.map((p) => ({ id: p.id, nome: p.name, cidade: p.city }));
-  const row = profileId ? all.find((p) => p.id === profileId) : all[0];
-  if (!row) return { perfil: null, perfis: profiles, nap: null, saldo: balance?.balance ?? 0, checks: [] };
+  if (!row) return { perfil: null, nap: null, saldo: balance?.balance ?? 0, checks: [] };
   const rows = await db.citationCheck.findMany({ where: { accountId, profileId: row.id }, orderBy: { doneAt: "desc" }, take: 12 });
   const checks = rows.flatMap((l) => {
     const result = readResult(l.resultJson);
@@ -46,7 +39,6 @@ export async function readCitationsState(accountId: string, profileId?: string):
   });
   return {
     perfil: { id: row.id, nome: row.name, cidade: row.city },
-    perfis: profiles,
     nap: { name: row.name, address: row.address, phone: row.phone, city: row.city },
     saldo: balance?.balance ?? 0,
     checks,
@@ -107,7 +99,7 @@ function storeDeps(accountId: string): CheckDeps {
   };
 }
 
-export async function verifyAccountCitations(accountId: string, key: string, profileId?: string): Promise<CitationsActionResult | { ok: false; codigo: "sem_perfil" }> {
+export async function verifyAccountCitations(accountId: string, key: string, profileId: string | null): Promise<CitationsActionResult | { ok: false; codigo: "sem_perfil" }> {
   const state = await readCitationsState(accountId, profileId);
   if (!state.perfil || !state.nap) return { ok: false, codigo: "sem_perfil" };
   return verifyNow({ accountId, perfilId: state.perfil.id, nap: state.nap, chave: key }, storeDeps(accountId));

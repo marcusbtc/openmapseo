@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { getTranslations } from "next-intl/server";
 
 import type { GridEngine } from "@/features/ai-overview/read";

@@ -1,16 +1,18 @@
 import { FileText, Link2, Search, Shield, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { MapTile, CardTop } from "@/features/reports/parts";
 import { AnalyzeDomain, type AnalyzeTexts } from "@/features/domain/analyze-form";
-import { clientGuard } from "@/features/team/guard";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { screenTitle } from "@/demo/health";
 import { analysisCost } from "@/features/domain/analyze";
 import { readDomainState, type AnalysisView } from "@/features/domain/store";
 import { dataDaApi, DOMAIN_COUNTRY_LIST, normalizeDomain } from "@/features/domain/read";
-import { requireUser } from "@/platform/auth/session";
+import { currentScope } from "@/features/team/scope";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/reports/reports.css";
@@ -180,12 +182,15 @@ function Tables({ a, t, locale }: { a: AnalysisView; t: T; locale: string }) {
   );
 }
 
-export default async function DomainPage({ searchParams }: { searchParams: Promise<{ d?: string | string[] }> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const [user, sp, t, locale] = await Promise.all([requireUser(), searchParams, getTranslations("app.domain"), getLocale()]);
-  const request = typeof sp.d === "string" ? sp.d : null;
-  const state = await readDomainState(user.accountId, request);
+export default async function DomainPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const query = await searchParams;
+  const screen = await businessScreen("/app/domain", query);
+  if (screen.notice) return screen.notice;
+  const scope = await currentScope();
+  if (!scope) return null;
+  const [t, locale] = await Promise.all([getTranslations("app.domain"), getLocale()]);
+  const request = typeof query.d === "string" ? query.d : null;
+  const state = await readDomainState(scope.accountId, request, screen.business?.id ?? null);
   const a = state.atual;
   const n = new Intl.NumberFormat(locale);
   const usd = new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -197,7 +202,9 @@ export default async function DomainPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="oml-page">
-      <PageHeader title={t("title")} lede={t("lede")} />
+      <PageHeader title={t("title")} lede={t("lede")}>
+        <BusinessSelect />
+      </PageHeader>
 
       <section className={a ? "oml-card dom-card-form" : "oml-empty"} aria-label={t("formTitle")}>
         {a ? null : <p className="oml-p">{t("emptyText")}</p>}
@@ -206,7 +213,7 @@ export default async function DomainPage({ searchParams }: { searchParams: Promi
             {t("notConfigured")}
           </p>
         ) : null}
-        <AnalyzeDomain profileId={state.profileId} t={analyzeTexts(t, state.saldo, a !== null)} configured={state.configured} dominioInicial={a?.dominio ?? normalizeDomain(request) ?? state.profileDomain ?? ""} paisInicial={a?.pais ?? state.profileCountry} />
+        <AnalyzeDomain key={state.profileId} profileId={state.profileId} t={analyzeTexts(t, state.saldo, a !== null)} configured={state.configured} dominioInicial={a?.dominio ?? normalizeDomain(request) ?? state.profileDomain ?? ""} paisInicial={a?.pais ?? state.profileCountry} />
         {state.recentes.length > 1 ? (
           <p className="oml-s dom-recent">
             {t("recentTitle")}
