@@ -30,6 +30,7 @@ const { actionByName, AccountApiError, parseInput } = await import("./tools");
 const { runAccountAction } = await import("./run");
 const { answerAccountRequest } = await import("./rest");
 const { handleMcpMessages } = await import("./mcp");
+const { mainBusinessId } = await import("@/features/businesses/main-id");
 const { generateAccountKey } = await import("./keys");
 const { memoryReplayStore } = await import("./idempotency");
 const sharp = (await import("sharp")).default;
@@ -197,22 +198,35 @@ describe("profiles: main business and connect", () => {
     await db.googleProfile.update({ where: { id: mainId }, data: { googleLocation: null } });
   });
 
-  it("set_main_profile is refused when the key's creator may not see the profile", async () => {
+  it("set_main_profile is for the people who may use Make main in the app: owners and managers", async () => {
     await db.profileAccess.create({ data: { userId: analystId, profileId: mainId } });
-    assert.deepEqual(await failure(call("set_main_profile", { id: secondId }, keys.analyst)), [403, "forbidden"]);
-    assert.equal((await call("set_main_profile", { id: mainId }, keys.analyst)).main, true);
+    for (const id of [mainId, secondId]) assert.deepEqual(await failure(call("set_main_profile", { id }, keys.analyst)), [403, "manager_only"]);
+    assert.equal(await mainBusinessId(accountId), mainId);
+    await db.user.update({ where: { id: analystId }, data: { role: "gerente" } });
+    assert.equal((await call("set_main_profile", { id: secondId }, keys.analyst)).main, true);
+    await db.user.update({ where: { id: analystId }, data: { role: "analista" } });
+    assert.equal((await call("set_main_profile", { id: mainId })).main, true);
   });
 
-  it("connect_profile adds a profile without the paid lookup, makes it main, and a repeated key adds it once", async () => {
+  it("connect_profile adds a profile without the paid lookup, leaves the main one as it was, and a repeated key adds it once", async () => {
     const before = await db.googleProfile.count({ where: { accountId } });
     const input = { name: "Corner bakery", city: "Austin", idempotency_key: "connect-profile-1" };
     const first = await call("connect_profile", input);
     const again = await call("connect_profile", input);
     assert.deepEqual(again, first);
-    assert.deepEqual([first.name, first.main, first.lookupFailed, first.creditsCharged], ["Corner bakery", true, false, 0]);
+    assert.deepEqual([first.name, first.main, first.lookupFailed, first.creditsCharged], ["Corner bakery", false, false, 0]);
+    assert.equal(await mainBusinessId(accountId), mainId);
     assert.equal(await db.googleProfile.count({ where: { accountId } }), before + 1);
     assert.deepEqual(await failure(call("connect_profile", { name: "x" })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("connect_profile", { maps_link: "https://example.com/not-maps" })), [400, "invalid_params"]);
+  });
+
+  it("connect_profile makes the first profile of the account the main one", async () => {
+    await db.googleProfile.updateMany({ where: { accountId }, data: { active: false } });
+    const only = await call("connect_profile", { name: "Only bakery", city: "Austin", idempotency_key: "connect-profile-2" });
+    assert.deepEqual([only.main, await mainBusinessId(accountId)], [true, only.id]);
+    await db.googleProfile.update({ where: { id: String(only.id) }, data: { active: false, favorite: false } });
+    await db.googleProfile.updateMany({ where: { accountId, id: { not: String(only.id) } }, data: { active: true } });
     await call("set_main_profile", { id: mainId });
   });
 });

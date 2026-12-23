@@ -23,12 +23,12 @@ import { setPrimary } from "@/platform/google-business/locations-store";
 import { englishTranslator } from "@/platform/i18n/translator";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
-import { keyOwner, requireKeyWriter } from "@/features/account-api/owner";
+import { keyOwner, requireAccountManager, requireKeyWriter } from "@/features/account-api/owner";
 import { fail, idempotencyKey, isoDate } from "@/features/account-api/shared";
 
 const setMainProfile = defineAction({
   name: "set_main_profile",
-  description: "Make a profile the main one: the one actions use when profile_id is left out, and the Google business the connection works on when the profile is linked to Google. Same as changing Business in use in the app. Free.",
+  description: "Make a profile the main one: the one actions use when profile_id is left out, and the Google business the connection works on when the profile is linked to Google. The business each person opens in the app does not change. Needs a key from an owner or manager. Free.",
   scope: "write",
   method: "POST",
   path: "/profiles/{id}/main",
@@ -38,7 +38,7 @@ const setMainProfile = defineAction({
     const id = String(args.id);
     const profile = await prisma.googleProfile.findFirst({ where: { id, accountId: context.accountId, active: true }, select: { id: true, name: true, googleLocation: true } });
     if (!profile) return fail("sem_perfil");
-    await requireKeyWriter(context, profile.id);
+    await requireAccountManager(context);
     const done = await setPrimary(context.accountId, profile.id);
     if (!done.ok) return fail("sem_perfil");
     return { id: profile.id, name: profile.name, main: true as const, googleLinked: profile.googleLocation !== null };
@@ -47,7 +47,7 @@ const setMainProfile = defineAction({
 
 const connectProfileAction = defineAction({
   name: "connect_profile",
-  description: "Add a business profile to the account from its name, city and Google Maps link, the way the app's Connect form does. The new profile becomes the main one. Spends the connectProfile price in get_credits. Send idempotency_key so a retry does not add it twice.",
+  description: "Add a business profile to the account from its name, city and Google Maps link. Only the first profile of an account becomes the main one. Spends the connectProfile price in get_credits. Send idempotency_key so a retry does not add it twice.",
   scope: "run",
   method: "POST",
   path: "/profiles",
@@ -68,16 +68,16 @@ const connectProfileAction = defineAction({
     category: z.string().nullable(),
     placeId: z.string().nullable(),
     mapsLink: z.string().nullable(),
-    main: z.literal(true),
+    main: z.boolean(),
     lookupFailed: z.boolean().describe("true when the business lookup did not answer and the profile keeps what was sent."),
     creditsCharged: z.number(),
   }),
   async run(context, args) {
     await requireKeyWriter(context);
-    const done = await connectProfile(context.accountId, { nome: String(args.name), cidade: String(args.city), link: String(args.maps_link) }, { makeMain: true });
+    const done = await connectProfile(context.accountId, { nome: String(args.name), cidade: String(args.city), link: String(args.maps_link) }, { makeMain: false });
     if (!done.ok) return fail(done.codigo === "saldo" ? "saldo" : `conectar_${done.codigo}`);
     const p = done.profile;
-    return { id: p.id, name: p.nome, city: p.cidade, address: p.endereco, phone: p.telefone, website: p.site, category: p.categoria, placeId: p.placeId, mapsLink: p.linkMaps, main: true as const, lookupFailed: done.warningCode !== null, creditsCharged: done.credits };
+    return { id: p.id, name: p.nome, city: p.cidade, address: p.endereco, phone: p.telefone, website: p.site, category: p.categoria, placeId: p.placeId, mapsLink: p.linkMaps, main: p.favorite, lookupFailed: done.warningCode !== null, creditsCharged: done.credits };
   },
 });
 
