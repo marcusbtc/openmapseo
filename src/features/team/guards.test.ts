@@ -61,6 +61,13 @@ describe("team guards on the pages", () => {
     }
   });
 
+  it("tells a person who cannot edit the Google listing that their role cannot, not that only the owner can", () => {
+    for (const locale of ["en", "pt-BR", "es"]) {
+      const messages = JSON.parse(read(`messages/${locale}.json`)) as { app: { fichaGoogle: { ownerOnly: string }; equipe: { role: Record<string, string> } } };
+      assert.doesNotMatch(messages.app.fichaGoogle.ownerOnly.toLowerCase(), new RegExp(messages.app.equipe.role.dono!.toLowerCase()), locale);
+    }
+  });
+
   it("team, brand and connections check the role on their own page", () => {
     for (const [file, route] of [
       ["src/app/app/team/page.tsx", "/app/team"],
