@@ -111,8 +111,10 @@ describe("the Google listing follows the business on screen", () => {
   });
 
   it("sends new services to the business on screen", async () => {
-    const { accountId, second } = await world();
-    await db.offerList.create({ data: { accountId, products: [], services: [{ id: "s1", name: "Cakes", description: "To order", price: "", photos: 0, onGoogle: false }] } });
+    const { accountId, main, second } = await world();
+    const service = (id: string, name: string) => ({ id, name, description: "To order", price: "", photos: 0, onGoogle: false });
+    await db.businessOffers.create({ data: { accountId, profileId: main.id, products: [], services: [service("s0", "Bread")] } });
+    await db.businessOffers.create({ data: { accountId, profileId: second.id, products: [], services: [service("s1", "Cakes")] } });
     const preview = await listing.prepareServicesSubmit(accountId, second, "en");
     assert.ok(preview.ok);
     assert.equal(preview.local, SECOND);

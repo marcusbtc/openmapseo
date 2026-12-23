@@ -3,15 +3,13 @@ import { getTranslations } from "next-intl/server";
 
 import { OffersPage } from "@/features/offers/offers-page";
 import { screenTitle } from "@/demo/health";
-import { clientGuard } from "@/features/team/guard";
+import type { PageQuery } from "@/features/businesses/address";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
   return { title: { absolute: screenTitle(t("products")) } };
 }
 
-export default async function Page() {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  return <OffersPage tipo="products" />;
+export default async function Page({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  return <OffersPage tipo="products" query={await searchParams} />;
 }

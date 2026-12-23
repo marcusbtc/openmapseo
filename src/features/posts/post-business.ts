@@ -1,12 +1,19 @@
 import "server-only";
 
+import { mainBusinessId } from "@/features/businesses/main-id";
 import { db } from "@/platform/db/db";
 
 import type { Agenda, Post } from "./model";
+import type { PostHomes } from "./post-scope";
 import { changeAccountScheduleWith, readAccountSchedule } from "./schedule";
 import type { BusinessPause } from "./schedule-rules";
 
 export type PostBusiness = { ok: true; profileId: string; location: string } | { ok: false; reason: BusinessPause };
+
+export async function postHomes(accountId: string): Promise<PostHomes> {
+  const [main, active] = await Promise.all([mainBusinessId(accountId), db.googleProfile.findMany({ where: { accountId, active: true }, select: { id: true } })]);
+  return { main, active: new Set(active.map((business) => business.id)) };
+}
 
 export async function businessTarget(accountId: string, profileId: string): Promise<PostBusiness> {
   const business = await db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { active: true, googleLocation: true } });

@@ -95,10 +95,11 @@ describe("one post for many profiles", () => {
     assert.ok(rows.every((row) => row.status === "published" && row.googleName?.startsWith(rows.length ? "accounts/5/locations/" : "")));
   });
 
-  it("offers the profile the Google connection works on first, so the default target is where a plain schedule goes", async () => {
+  it("offers the business of the screen first, and the usual order when there is none", async () => {
     const { accountId, profiles } = await accountWithDraft();
-    await db.connectedAccount.create({ data: { accountId, network: "GOOGLE_BUSINESS", encryptedToken: "unused", externalAccountId: "accounts/5/locations/c", displayName: "Shop 3", validatedAt: new Date() } });
-    assert.deepEqual((await postTargets(accountId, null)).map((profile) => profile.id), [profiles[2]!.id, profiles[0]!.id, profiles[1]!.id]);
+    const [first, second, third] = profiles.map((profile) => profile.id);
+    assert.deepEqual((await postTargets(accountId, null, third!)).map((profile) => profile.id), [third, first, second]);
+    assert.deepEqual((await postTargets(accountId, null, null)).map((profile) => profile.id), [first, second, third]);
   });
 
   it("refuses a profile that is not connected, too many profiles and a time in the past", async () => {

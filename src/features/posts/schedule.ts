@@ -1,6 +1,6 @@
 import { dirPosts, readScheduleFrom, storeScheduleIn } from "./archive";
 import { apply, type Agenda, type Command, type PostError } from "./model";
-import { mayChange } from "./post-scope";
+import { EVERY_POST, mayChange, type PostReach } from "./post-scope";
 import { dropStaleSchedules } from "./schedule-store";
 
 const EMPTY_SCHEDULE: Agenda = { posts: [] };
@@ -44,11 +44,11 @@ export async function changeAccountScheduleWith(accountId: string, change: (agen
   });
 }
 
-export async function changeAccountSchedule(accountId: string, command: Command, allowed: readonly string[] | null = null): Promise<{ ok: true; agenda: Agenda } | PostError | ScheduleFailure> {
+export async function changeAccountSchedule(accountId: string, command: Command, reach: PostReach = EVERY_POST): Promise<{ ok: true; agenda: Agenda } | PostError | ScheduleFailure> {
   return serialized(accountId, async () => {
     const reading = await readAccountSchedule(accountId);
     if (!reading.ok) return reading;
-    if (!mayChange(reading.agenda, command, allowed)) return { ok: false, erro: "fora" };
+    if (!mayChange(reading.agenda, command, reach)) return { ok: false, erro: "fora" };
     const changed = apply(reading.agenda, command);
     if (!changed.ok) return changed;
     await storeAccountSchedule(accountId, changed.agenda);

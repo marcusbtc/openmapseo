@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { HealthTracking } from "@/features/tracking/blocks";
-import { businessForPage } from "@/features/businesses/scoped-business";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { ReadNow } from "@/features/health/read-now";
 import { NoReading, NoProfile, HealthScreenContent } from "@/features/health/screen";
 import { readTexts } from "@/features/health/read-copy";
@@ -15,22 +15,18 @@ import { buildScreen } from "@/features/health/health";
 import { pastReadings } from "@/features/health/history-section";
 import { OlderReading, PastReadingNotice, RefusedNotice } from "@/features/health/history-view";
 import { ComparisonCard } from "@/features/health/history-compare";
-import { HealthPicker } from "@/features/health/health-picker";
 
-import "@/features/businesses/businesses.css";
 import "@/ui/state/state.css";
 import "@/features/health/screen.css";
 import "@/features/health/history.css";
 
-import { auth } from "@/platform/auth/auth";
 import { currentScope } from "@/features/team/scope";
-import { can, sees } from "@/features/team/roles";
+import { can } from "@/features/team/roles";
 import { RecommendationsPanel } from "@/features/recommendations/panel";
 import "@/features/recommendations/recommendations.css";
-import { prisma } from "@/platform/db/prisma";
 
 import { context } from "@/platform/app-context";
-import { clientGuard } from "@/features/team/guard";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,23 +56,16 @@ function Plain({ t, children }: { t: Translate; children: ReactNode }) {
 }
 
 export default async function HealthPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
+  const query = await searchParams;
+  const screen = await businessScreen("/app/health", query);
+  if (screen.notice) return screen.notice;
   const c = await context();
   if (!c) return null;
-  const [tt, tstat, locale, query] = await Promise.all([getTranslations("app.health"), getTranslations("app.status"), getLocale(), searchParams]);
+  const [tt, tstat, locale] = await Promise.all([getTranslations("app.health"), getTranslations("app.status"), getLocale()]);
   const t = tt as unknown as Translate;
   const ts = tstat as unknown as Translate;
 
-  const requested = await businessForPage(query.business);
-  if (requested.state === "refused") {
-    return (
-      <Plain t={t}>
-        <RefusedNotice message={t("history.refusedBusiness")} href="/app/health" linkText={t("history.openMain")} />
-      </Plain>
-    );
-  }
-  const state = c.accountId && requested.state === "found" ? await readHealthState(c.accountId, requested.business.id) : null;
+  const state = c.accountId ? await readHealthState(c.accountId, screen.business?.id ?? null) : null;
   if (!state || !state.profile) {
     return (
       <Plain t={t}>
@@ -87,14 +76,10 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
 
   const { profile, balance } = state;
   const accountId = c.accountId!;
-  const [session, comGoogle, scope] = await Promise.all([auth(), prisma.connectedAccount.count({ where: { accountId, network: "GOOGLE_BUSINESS" } }), currentScope()]);
-  const role = session?.user?.role;
-  const selector = (
-    <HealthPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={profile.id} podeEditar={(role === "CLIENT_ADMIN" || role === "SUPER_ADMIN") && !!scope && can(scope.papel, "escrever")} comGoogle={comGoogle > 0} />
-  );
-  const past = await pastReadings({ accountId, profileId: profile.id, address: query.business === undefined ? {} : { business: profile.id }, query, t, locale });
+  const scope = await currentScope();
+  const past = await pastReadings({ accountId, profileId: profile.id, query, t, locale });
   const latest = past.shown?.profile ? { profile: past.shown.profile, readAt: past.shown.readAt, id: past.shown.id } : null;
-  const reading = <ReadNow profileId={profile.id} t={readTexts(t, balance, latest !== null)} destaque />;
+  const reading = <ReadNow key={profile.id} profileId={profile.id} t={readTexts(t, balance, latest !== null)} destaque />;
 
   const automatic = <HealthTracking accountId={accountId} perfilId={profile.id} />;
   const nextSteps = <RecommendationsPanel accountId={accountId} profileId={profile.id} canRun={scope ? can(scope.papel, "escrever") : false} />;
@@ -106,7 +91,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
     return (
       <div className="oml-page">
         <Header titulo={t("title")} lede={t("ledeReal", { name: profile.name })}>
-          {selector}
+          <BusinessSelect />
         </Header>
         {view.kind === "refused" ? <RefusedNotice message={t("history.refusedReading")} href={past.latestHref} linkText={t("history.openLatest")} /> : null}
         {view.kind === "same" ? <p className="oml-notice">{t("history.sameReading")}</p> : null}
@@ -135,7 +120,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
     return (
       <div className="oml-page">
         <Header titulo={t("title")}>
-          {selector}
+          <BusinessSelect />
         </Header>
         <NoReading nome={profile.name} t={t} leitura={reading} />
         {past.history}
@@ -150,7 +135,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   return (
     <div className="oml-page">
       <Header titulo={t("title")} lede={t("ledeReal", { name: screenData.nome })}>
-        {selector}
+        <BusinessSelect />
       </Header>
       <HealthScreenContent tela={screenData} t={t} ts={ts} locale={locale} lidaEm={latest.readAt} leitura={reading} storage={storage} pontos={past.points} aviso={notLatest} historico={past.history} rodape={
           <>

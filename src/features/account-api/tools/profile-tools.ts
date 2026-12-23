@@ -54,7 +54,7 @@ const getProfile = defineAction({
     latestHealth: z.object({ readAt: isoDate, score: z.number(), readings: z.number().describe("Health readings stored for this profile."), data: healthData }).nullable(),
   }),
   async run({ accountId }, args) {
-    const profile = (await readPanel(accountId)).perfis.find((p) => p.id === args.id);
+    const { profile } = await readPanel(accountId, String(args.id));
     if (!profile) return fail("sem_perfil");
     const reading = await readLatestReading(accountId, profile.id);
     return {

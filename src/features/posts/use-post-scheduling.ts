@@ -12,11 +12,12 @@ import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
 
 export type PostScheduling = ReturnType<typeof usePostScheduling>;
 
-export function ownBusiness(post: Post, profiles: ReadonlyArray<{ id: string }>): string | null {
-  return post.profileId ?? (profiles.length === 1 ? profiles[0]!.id : null);
+export function ownBusiness(post: Post | null, { businessId, profiles }: Pick<CalendarSetup, "businessId" | "profiles">): string | null {
+  return profiles.find((profile) => profile.id === post?.profileId)?.id ?? businessId;
 }
 
-export function usePostScheduling({ canStore, schedules, profiles }: CalendarSetup, calendar: PostCalendarState) {
+export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarState) {
+  const { canStore, schedules, profiles } = setup;
   const { agenda, post, fields, setError, setNotice, start, messageOf, applyCommand } = calendar;
   const router = useRouter();
   const t = useTranslations("app.calendario");
@@ -45,7 +46,7 @@ export function usePostScheduling({ canStore, schedules, profiles }: CalendarSet
   function scheduleNow(time: string, timeZone: string, targets: PublishTarget[] = []) {
     if (!post || !canStore) return;
     const many = targets.length > 1 || targets.some((target) => target.title || target.text);
-    const profileId = targets[0]?.profileId ?? ownBusiness(post, profiles);
+    const profileId = targets[0]?.profileId ?? ownBusiness(post, setup);
     let edit: Command | null = null;
     if (post.fase === "rascunho" && !sameFields(post, fields)) {
       edit = { tipo: "editar", id: post.id, postType: fields.tipo, titulo: fields.titulo, texto: fields.texto, dia: fields.dia, cta: ctaFromFields(fields), imageUrl: fields.imageUrl };

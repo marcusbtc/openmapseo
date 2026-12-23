@@ -74,7 +74,7 @@ const connectProfileAction = defineAction({
   }),
   async run(context, args) {
     await requireKeyWriter(context);
-    const done = await connectProfile(context.accountId, { nome: String(args.name), cidade: String(args.city), link: String(args.maps_link) });
+    const done = await connectProfile(context.accountId, { nome: String(args.name), cidade: String(args.city), link: String(args.maps_link) }, { makeMain: true });
     if (!done.ok) return fail(done.codigo === "saldo" ? "saldo" : `conectar_${done.codigo}`);
     const p = done.profile;
     return { id: p.id, name: p.nome, city: p.cidade, address: p.endereco, phone: p.telefone, website: p.site, category: p.categoria, placeId: p.placeId, mapsLink: p.linkMaps, main: true as const, lookupFailed: done.warningCode !== null, creditsCharged: done.credits };

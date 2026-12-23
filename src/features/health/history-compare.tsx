@@ -1,5 +1,5 @@
 import { GitCompare } from "lucide-react";
-import Link from "next/link";
+import Link from "@/ui/app/link";
 
 import type { Comparison } from "./history-model";
 import { CheckWord, checkNames } from "./history-view";

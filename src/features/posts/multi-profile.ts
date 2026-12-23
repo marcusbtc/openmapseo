@@ -34,12 +34,9 @@ export type MultiDeps = {
 
 export const realMultiDeps = (): MultiDeps => ({ connected: googleConnected, profiles: inboxProfiles, newId: () => `p${randomBytes(6).toString("hex")}` });
 
-export async function postTargets(accountId: string, allowed: readonly string[] | null): Promise<InboxProfile[]> {
-  const [profiles, connection] = await Promise.all([
-    inboxProfiles(accountId, allowed),
-    db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: "GOOGLE_BUSINESS" } }, select: { externalAccountId: true } }),
-  ]);
-  const index = profiles.findIndex((profile) => profile.location === connection?.externalAccountId);
+export async function postTargets(accountId: string, allowed: readonly string[] | null, first: string | null): Promise<InboxProfile[]> {
+  const profiles = await inboxProfiles(accountId, allowed);
+  const index = profiles.findIndex((profile) => profile.id === first);
   return index > 0 ? [profiles[index]!, ...profiles.filter((_, position) => position !== index)] : profiles;
 }
 

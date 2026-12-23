@@ -50,22 +50,23 @@ describe("links of the past readings", () => {
     rmSync(directory, { recursive: true, force: true });
   });
 
-  const past = (profileId: string, query: Record<string, string> = {}) => pastReadings({ accountId: ids.account, profileId, address: {}, query, t, locale: "en" });
+  const past = (profileId: string, query: Record<string, string> = {}) => pastReadings({ accountId: ids.account, profileId, query, t, locale: "en" });
 
   it("links the newest reading by its id when the health page shows an earlier one", async () => {
     const result = await past(ids.mixed);
     assert.equal(result.view.kind, "latest");
-    assert.equal(result.latestHref, `/app/health?reading=${ids.newest}`);
+    const mixed = `/app/health?business=${ids.mixed}`;
+    assert.equal(result.latestHref, `${mixed}&reading=${ids.newest}`);
     assert.deepEqual(
       result.points.map((p) => [p.key, p.href, p.current ?? false]),
       [
-        [ids.complete, "/app/health", true],
-        [ids.newest, `/app/health?reading=${ids.newest}`, false],
+        [ids.complete, mixed, true],
+        [ids.newest, `${mixed}&reading=${ids.newest}`, false],
       ],
     );
     const html = renderToStaticMarkup(<>{result.history}</>);
-    assert.match(html, new RegExp(`<a class="health-history-date" href="/app/health\\?reading=${ids.newest}">[^<]*</a><span class="health-history-score">\\d+</span><span[^>]*>[^<]*</span><span class="oml-chip health-history-tag">Latest</span>`));
-    assert.match(html, /<li aria-current="true"><a class="health-history-date" href="\/app\/health">/);
+    assert.match(html, new RegExp(`<a class="health-history-date" href="/app/health\\?business=${ids.mixed}&amp;reading=${ids.newest}">[^<]*</a><span class="health-history-score">\\d+</span><span[^>]*>[^<]*</span><span class="oml-chip health-history-tag">Latest</span>`));
+    assert.match(html, new RegExp(`<li aria-current="true"><a class="health-history-date" href="/app/health\\?business=${ids.mixed}">`));
     assert.equal(result.shown?.id, ids.complete);
   });
 
@@ -79,8 +80,8 @@ describe("links of the past readings", () => {
 
   it("keeps the health page as the link of the latest reading when it shows that reading", async () => {
     const result = await past(ids.plain);
-    assert.equal(result.latestHref, "/app/health");
-    assert.equal(result.points.at(-1)?.href, "/app/health");
+    assert.equal(result.latestHref, `/app/health?business=${ids.plain}`);
+    assert.equal(result.points.at(-1)?.href, `/app/health?business=${ids.plain}`);
     assert.deepEqual(await past(ids.plain, { reading: ids.plainLatest }).then((r) => r.view), { kind: "latest" });
     assert.equal(result.shown?.id, ids.plainLatest);
   });

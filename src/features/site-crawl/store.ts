@@ -97,7 +97,7 @@ async function profileOf(accountId: string, profileId?: string) {
 async function liveExtras(accountId: string, profileId: string): Promise<Pick<CrawlProfile, "hours" | "services" | "cities">> {
   const [profile, offers, connection] = await Promise.all([
     db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { city: true, googleLocation: true } }),
-    readOffers(accountId).catch(() => null),
+    readOffers(accountId, profileId).catch(() => null),
     db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: "GOOGLE_BUSINESS" } }, select: { validatedAt: true } }),
   ]);
   const services = offers?.ok ? offers.offers.services.map((s) => s.name) : [];

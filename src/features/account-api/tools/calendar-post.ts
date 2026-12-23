@@ -89,7 +89,7 @@ function view(item: Post, publications: Publications, schedules: Record<string, 
 }
 
 export async function viewsOf(accountId: string) {
-  const [publications, schedules] = await Promise.all([readPublications(dirPosts(), accountId), readSchedules(accountId)]);
+  const [publications, schedules] = await Promise.all([readPublications(dirPosts(), accountId), readSchedules(accountId, null)]);
   return (item: Post) => view(item, publications, schedules);
 }
 

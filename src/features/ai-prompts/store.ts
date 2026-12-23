@@ -47,7 +47,7 @@ export async function savePromptSet(accountId: string, profileId: string, prompt
 async function facts(accountId: string, profileId: string) {
   const [profile, offers, grids, campaigns, checks] = await Promise.all([
     db.googleProfile.findFirst({ where: { accountId, id: profileId }, select: { name: true, category: true, categoriesJson: true, city: true } }),
-    readOffers(accountId).catch(() => null),
+    readOffers(accountId, profileId).catch(() => null),
     db.gridReading.findMany({ where: { accountId, profileId }, orderBy: { readAt: "desc" }, take: 30, select: { keyword: true } }),
     db.gridCampaign.findMany({ where: { accountId, profileId }, select: { keywordsJson: true } }),
     db.aiOverviewCheck.findMany({ where: { accountId, profileId }, orderBy: { doneAt: "desc" }, take: 30, select: { query: true } }),

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { chartReadings, compareOptions, openView, readingHistory, shownReading, type HealthQuery, type OpenView } from "./history";
 import type { ChartPoint } from "./history-chart";
 import { healthHref, pageParam, type StoredReading } from "./history-model";
-import { ReadingHistory, type Address } from "./history-view";
+import { ReadingHistory } from "./history-view";
 import { dateTime, day, readingDay } from "./screen";
 import type { Translate } from "./types";
 
@@ -14,18 +14,17 @@ export type PastReadings = { view: OpenView; shown: StoredReading | null; latest
 export async function pastReadings({
   accountId,
   profileId,
-  address,
   query,
   t,
   locale,
 }: {
   accountId: string;
   profileId: string;
-  address: Address;
   query: HealthQuery & { page?: string | string[] };
   t: Translate;
   locale: string;
 }): Promise<PastReadings> {
+  const address = { business: profileId };
   const [readings, history, options, shown] = await Promise.all([
     chartReadings(accountId, profileId),
     readingHistory(accountId, profileId, pageParam(query.page)),

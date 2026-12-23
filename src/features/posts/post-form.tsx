@@ -8,6 +8,7 @@ import { TEXT_LIMIT, TITLE_LIMIT } from "./model";
 import { BUTTONS, KINDS } from "./post-fields";
 import { StatusChip } from "./status-chip";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
+import { ownBusiness } from "./use-post-scheduling";
 
 export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: PostCalendarState }) {
   const { canStore, imageAi } = setup;
@@ -78,7 +79,7 @@ export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: 
       ) : null}
       <ImagePicker
         value={fields.imageUrl}
-        profileId={post?.profileId ?? null}
+        profileId={ownBusiness(post, setup)}
         disabled={locked || pending || !canStore}
         texts={{
           label: t("image.label"),

@@ -8,6 +8,7 @@ import { writePostDraftAction } from "./actions";
 import type { PostKind } from "./model";
 
 export function AiPanel({
+  profileId,
   kind,
   defaultLanguage,
   aiOn,
@@ -16,6 +17,7 @@ export function AiPanel({
   disabled,
   onDraft,
 }: {
+  profileId: string | null;
   kind: PostKind;
   defaultLanguage: WritingLanguage;
   aiOn: boolean;
@@ -35,7 +37,7 @@ export function AiPanel({
   function write() {
     setMessage(null);
     start(async () => {
-      const result = await writePostDraftAction({ topic, kind, language, tone });
+      const result = await writePostDraftAction({ profileId, topic, kind, language, tone });
       if (!result.ok) {
         setMessage({ tone: "bad", text: result.erro });
         return;

@@ -7,7 +7,8 @@ import Link from "@/ui/app/link";
 import { currentScope } from "@/features/team/scope";
 
 import { addressWith, BUSINESS_PARAM, type PageQuery } from "./address";
-import { mainBusinessId, requestedBusiness, type ScopedBusiness } from "./scoped-business";
+import { mainBusinessId } from "./main-id";
+import { requestedBusiness, type ScopedBusiness } from "./scoped-business";
 
 export type BusinessScreen = { notice: ReactNode; business: null } | { notice: null; business: ScopedBusiness | null };
 

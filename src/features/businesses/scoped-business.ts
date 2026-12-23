@@ -5,6 +5,8 @@ import { currentScope, type Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { TranslatableError } from "@/platform/i18n/error";
 
+import { MAIN_FIRST } from "./main-id";
+
 export type ScopedBusiness = { id: string; name: string; city: string | null; googleLocation: string | null };
 
 export type RequestedBusiness = { state: "found"; business: ScopedBusiness } | { state: "none" } | { state: "refused" };
@@ -12,7 +14,6 @@ export type RequestedBusiness = { state: "found"; business: ScopedBusiness } | {
 type BusinessScope = Pick<Scope, "accountId" | "papel" | "perfis"> & Partial<Pick<Scope, "chosen">>;
 
 const FIELDS = { id: true, name: true, city: true, googleLocation: true } as const;
-const MAIN_FIRST = [{ favorite: "desc" as const }, { updatedAt: "desc" as const }, { id: "asc" as const }];
 
 export async function scopedBusiness(scope: BusinessScope, profileId: unknown): Promise<ScopedBusiness | null> {
   if (typeof profileId !== "string" || !profileId || !sees(scope.perfis, profileId)) return null;
@@ -37,11 +38,6 @@ export async function requestedBusiness(scope: BusinessScope, requested: string 
 export async function mainBusinessFor(scope: BusinessScope): Promise<ScopedBusiness | null> {
   const main = await requestedBusiness({ ...scope, perfis: null, chosen: null }, undefined);
   return main.state === "found" && sees(scope.perfis, main.business.id) ? main.business : null;
-}
-
-export async function mainBusinessId(accountId: string): Promise<string | null> {
-  const main = await db.googleProfile.findFirst({ where: { accountId, active: true }, orderBy: MAIN_FIRST, select: { id: true } });
-  return main?.id ?? null;
 }
 
 export async function saveChoice(userId: string, profileId: string): Promise<void> {

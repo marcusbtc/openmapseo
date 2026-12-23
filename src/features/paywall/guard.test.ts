@@ -24,6 +24,7 @@ const GUARD_HOMES: Record<string, string> = {
   requireAccountOwner: "features/connections/owner-guard.ts",
   sessionOwner: "features/connections/connect-route.ts",
   googleOwner: "features/posts/owner.ts",
+  businessToWriteFor: "features/posts/owner.ts",
 };
 
 const ROOT_GUARD = "sessionUser";

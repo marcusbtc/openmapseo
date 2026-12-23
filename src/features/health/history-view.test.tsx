@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { createTranslator, type Messages } from "next-intl";
+import { Children, isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { buildScreen, parseProfile, rawSampleProfile } from "./health";
@@ -103,6 +104,27 @@ describe("the list of past readings", () => {
     const html = renderToStaticMarkup(<ReadingHistory history={page(rows.slice(0, 1))} options={options.slice(0, 1)} address={{}} openId="r3" latestId="r3" t={t} locale="en" />);
     assert.match(html, /data-health="history-empty"/);
     assert.doesNotMatch(html, /<form/);
+  });
+});
+
+function formKey(node: ReactNode): string | null {
+  for (const child of Children.toArray(node)) {
+    if (!isValidElement<{ children?: ReactNode; options?: unknown }>(child)) continue;
+    const found = child.props.options ? child.key : formKey(child.props.children);
+    if (found) return found;
+  }
+  return null;
+}
+
+describe("the comparison form when the business changes", () => {
+  it("starts again with the readings of the business on the screen", () => {
+    const rows: HistoryPage["rows"] = [
+      { id: "r2", readAt: at(9), score: 74, delta: 5, changed: 2, older: false },
+      { id: "r1", readAt: at(1), score: 69, delta: null, changed: null, older: false },
+    ];
+    const keyFor = (business: string) => formKey(ReadingHistory({ history: page(rows), options: rows, address: { business }, openId: "r2", latestId: "r2", t, locale: "en" }));
+    assert.match(String(keyFor("b1")), /b1/);
+    assert.notEqual(keyFor("b1"), keyFor("b2"));
   });
 });
 

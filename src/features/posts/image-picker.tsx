@@ -101,7 +101,7 @@ export function ImagePicker({
           <input ref={file} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={(event) => void upload(event.target.files?.[0])} />
         </div>
       </div>
-      {ai && aiPrompt !== null ? <AiImagePanel price={ai.price} initialPrompt={aiPrompt} disabled={disabled} onUse={(url) => onChange(url)} onClose={() => setAiPrompt(null)} /> : null}
+      {ai && aiPrompt !== null ? <AiImagePanel profileId={profileId} price={ai.price} initialPrompt={aiPrompt} disabled={disabled} onUse={(url) => onChange(url)} onClose={() => setAiPrompt(null)} /> : null}
       {state.kind === "error" ? (
         <p className="oml-s oml-bad" role="alert">
           {texts.error(state.code)}

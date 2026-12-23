@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
-import { businessForPage } from "@/features/businesses/scoped-business";
+import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { editState } from "@/platform/google-business/posts";
 import { requireUser } from "@/platform/auth/session";
+import Link from "@/ui/app/link";
 
 import type { CardTexts } from "./post-card";
 import { EditorGoogle } from "./google-editor";
@@ -13,12 +13,11 @@ import "./posts.css";
 
 const CONNECT = "/api/app/connect/google-empresa";
 
-export async function GoogleEdit() {
+export async function GoogleEdit({ business }: { business: ScopedBusiness | null }) {
   const user = await requireUser();
   const language = await getLocale();
-  const [shown, messages, tm] = await Promise.all([businessForPage(undefined), getMessages(), getTranslations("app.motores")]);
+  const [messages, tm] = await Promise.all([getMessages(), getTranslations("app.motores")]);
   const texts = (messages as unknown as { app: { postagensGoogle: EditorTexts } }).app.postagensGoogle;
-  const business = shown.state === "found" ? shown.business : null;
   if (business && !business.googleLocation) return <NotLinked title={texts.title} lede={texts.notLinked.replace("{name}", () => business.name)} link={texts.openConnections} />;
   const state = await editState(user.accountId, language, business?.googleLocation);
 

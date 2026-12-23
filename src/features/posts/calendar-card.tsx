@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+
+import Link from "@/ui/app/link";
 
 import { CalendarBoard } from "./calendar-board";
 import { MonthGrid, MonthList } from "./calendar-month";

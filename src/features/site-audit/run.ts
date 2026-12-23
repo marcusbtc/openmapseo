@@ -52,7 +52,7 @@ export async function runAudit(accountId: string, profileId?: string): Promise<{
 
   const speedPage = measureSpeed(url.toString());
   const indexedPages = pagesWithImpressions(accountId, profile.site);
-  const offersPage = readOffers(accountId).catch(() => null);
+  const offersPage = readOffers(accountId, profile.id).catch(() => null);
 
   const reading = await readSite(url.toString(), pageReader());
   if (!reading.ok) {

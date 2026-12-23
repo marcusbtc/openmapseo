@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, type DragEvent, type KeyboardEvent } from "react";
+
+import Link from "@/ui/app/link";
 
 import { POST_KIND_ATTR, type Post } from "./model";
 import { calendarHref, dropPlan, hourOf, HOURS, nudgeTarget, weekOf, type DropPlan, type DropTarget } from "./calendar-views";

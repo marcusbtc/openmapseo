@@ -9,19 +9,20 @@ const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
 const FROM_MEMBER = ["reviews/all", "reviews/queue", "keyword-lists", "leads", "pre-analysis", "prospect-proposals"];
 
+const FROM_ADDRESS: Record<string, string> = {
+  "/app/health": "src/app/app/health/page.tsx",
+  "/app/posts": "src/app/app/posts/page.tsx",
+  "/app/posts/analyze": "src/app/app/posts/analyze/page.tsx",
+  "/app/profile": "src/app/app/profile/page.tsx",
+};
+
 const FROM_CLIENT = [
-  "profile",
   "insights",
   "reviews",
   "reviews/analyze",
   "review-card",
-  "posts",
-  "posts/analyze",
   "categories",
-  "products",
-  "services",
   "grid",
-  "health",
   "keywords",
   "site-audit",
   "search-console",
@@ -52,6 +53,17 @@ describe("team guards on the pages", () => {
     assert.deepEqual(without, []);
   });
 
+  it("each converted screen takes its business from the address and shows the notice before it reads anything", () => {
+    const reading = /const screen = await businessScreen\([^;]+\);\s*if \(screen\.notice\) return screen\.notice;/;
+    for (const [route, file] of Object.entries(FROM_ADDRESS)) {
+      assert.match(read(file), reading, route);
+      assert.ok(read(file).includes(`businessScreen("${route}"`), route);
+      assert.doesNotMatch(read(file), /clientGuard|primaryInScope/, route);
+    }
+    assert.match(read("src/features/offers/offers-page.tsx"), reading);
+    for (const page of ["products", "services"]) assert.match(read(`src/app/app/${page}/page.tsx`), /<OffersPage |OffersPage\(/, page);
+  });
+
   it("screens that filter by the member's businesses open even when the main business is not theirs", () => {
     const locked = FROM_MEMBER.filter((p) => /clientGuard/.test(read(`src/app/app/${p}/page.tsx`)));
     assert.deepEqual(locked, []);
@@ -59,11 +71,12 @@ describe("team guards on the pages", () => {
 
   it("controls a person may not use are not shown to them", () => {
     const profile = read("src/app/app/profile/page.tsx");
-    assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} business=\{onScreen\} podeEditar=\{canWrite\} \/>/);
+    assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} business=\{screen\.business\} podeEditar=\{canWrite\} \/>/);
     assert.match(profile, /\{canAdd \? <ProfileFormFields/);
     assert.match(read("src/features/tracking/blocks.tsx"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
     assert.match(read("src/features/reviews/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
-    for (const f of ["src/app/app/health/page.tsx", "src/app/app/citations/page.tsx"]) assert.match(read(f), /podeEditar=\{[^}]*can\(scope\.papel, "escrever"\)\}/, f);
+    assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.papel, "escrever"\) : false\}/);
+    assert.match(read("src/app/app/citations/page.tsx"), /podeEditar=\{[^}]*can\(scope\.papel, "escrever"\)\}/);
     assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton/);
     assert.match(read("src/app/app/grid/page.tsx"), /const readOnly = canWrite \? null/);
   });
@@ -110,7 +123,8 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/billing/pricing-actions.ts"), /userHasPermission\(user\.id, "gerirConta"\)/);
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
     assert.match(read("src/features/reviews/actions.ts"), /requirePrimaryClient\(\)/);
-    assert.match(read("src/features/posts/google-actions.ts"), /primaryInScope\(\)/);
+    for (const name of ["prepareGooglePost", "publishGooglePost", "listProfilePhotosAction"]) assert.match(read("src/features/posts/google-actions.ts"), new RegExp(`function ${name}\\([^{]*\\{\\s*const d = await ownerBusiness\\(profileId\\);`), name);
+    assert.match(read("src/features/posts/owner.ts"), /hasPermission\("escrever"\)/);
     assert.match(read("src/features/domain/actions.ts"), /requirePrimaryClient\(\)/);
     for (const f of BUSINESS_ACTIONS) assert.match(read(`src/features/${f}`), /businessForAction\(/, f);
     for (const f of ["src/features/grid/actions.ts", "src/features/competitors/actions.ts", "src/features/sentiment/actions.ts"]) assert.match(read(f), /businessForAction\([^)]*, "escrever"\)/, f);

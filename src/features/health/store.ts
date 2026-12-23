@@ -14,19 +14,16 @@ type ReadingView = { readAt: Date; nota: number; profile: PublicProfile | null }
 
 export type HealthState = {
   profile: AccountProfile | null;
-  perfis: Array<{ id: string; nome: string; cidade: string | null }>;
   balance: number;
   readings: ReadingView[];
 };
 
-export async function readHealthState(accountId: string, profileId?: string): Promise<HealthState> {
-  const [all, balance] = await Promise.all([
-    db.googleProfile.findMany({ where: { accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, name: true, city: true, placeId: true, cid: true, favorite: true } }),
+export async function readHealthState(accountId: string, profileId: string | null): Promise<HealthState> {
+  const [profileRow, balance] = await Promise.all([
+    profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true, name: true, city: true, placeId: true, cid: true, favorite: true } }) : null,
     db.creditBalance.findUnique({ where: { accountId } }),
   ]);
-  const profileRow = profileId ? all.find((p) => p.id === profileId) : all[0];
-  const profiles = all.map((p) => ({ id: p.id, nome: p.name, cidade: p.city }));
-  if (!profileRow) return { profile: null, perfis: profiles, balance: balance?.balance ?? 0, readings: [] };
+  if (!profileRow) return { profile: null, balance: balance?.balance ?? 0, readings: [] };
   const rows = await db.healthReading.findMany({ where: { accountId, profileId: profileRow.id }, orderBy: { readAt: "asc" } });
   const readings = rows.map((l): ReadingView => {
     let raw: unknown = null;
@@ -40,7 +37,6 @@ export async function readHealthState(accountId: string, profileId?: string): Pr
   });
   return {
     profile: { id: profileRow.id, name: profileRow.name, city: profileRow.city, placeId: profileRow.placeId, cid: profileRow.cid, favorite: profileRow.favorite },
-    perfis: profiles,
     balance: balance?.balance ?? 0,
     readings,
   };
@@ -79,12 +75,6 @@ function storeDeps(accountId: string): ReadingDeps {
       });
     },
   };
-}
-
-export async function readAccountProfile(accountId: string, key: string): Promise<ReadingResult | { ok: false; codigo: "sem_perfil" }> {
-  const state = await readHealthState(accountId);
-  if (!state.profile) return { ok: false, codigo: "sem_perfil" };
-  return readNow({ accountId, target: state.profile, key }, storeDeps(accountId));
 }
 
 export async function readProfileById(accountId: string, profileId: string, key: string): Promise<ReadingResult | { ok: false; codigo: "sem_perfil" }> {
