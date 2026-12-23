@@ -12,6 +12,6 @@ export function failureReason(failure: AccountFailure, t: Translate): string {
 export function failedAccountsText(accounts: ReadonlyArray<{ nome: string; erro: AccountFailure | null }>, t: Translate): string {
   return accounts
     .filter((a) => a.erro)
-    .map((a) => `${a.nome} (${failureReason(a.erro as AccountFailure, t)})`)
-    .join(", ");
+    .map((a) => `${a.nome}: ${failureReason(a.erro as AccountFailure, t)}`)
+    .join("; ");
 }

@@ -1036,7 +1036,11 @@
         "chooseBusinesses": "Elegir negocios",
         "businessesInUse": "{used} de {total} negocios en uso",
         "endsWith": "termina en {lastDigits}",
-        "pasteToken": "Pegar token"
+        "pasteToken": "Pegar token",
+        "loginAs": "Login de Google: {email}",
+        "emailUnknown": "Email desconocido, vuelve a conectar para verlo",
+        "accountsSummary": "{total, plural, one {# cuenta de Google} other {# cuentas de Google}}",
+        "accountsFailed": "{n, plural, one {# no respondió} other {# no respondieron}}"
       },
       "apiPanel": {
         "neverUsed": "Nunca usada",
@@ -1821,7 +1825,42 @@
       "seeProfile": "Abrir Perfil del negocio",
       "pickerLabel": "Negocio en uso",
       "pickerManage": "Gestionar negocios",
-      "pickerError": "No se pudo cambiar ahora."
+      "pickerError": "No se pudo cambiar ahora.",
+      "failureWithCode": "{reason} (código {code})",
+      "failure": {
+        "forbidden": "Google negó el acceso a esta cuenta",
+        "rateLimited": "Google pidió esperar después de muchas lecturas",
+        "unavailable": "Google no respondió",
+        "notFound": "Google no encontró esta cuenta",
+        "expiredToken": "el acceso a Google venció",
+        "invalidToken": "el acceso a Google venció",
+        "other": "Google rechazó la lectura"
+      },
+      "loginAs": "Conectado como {email}",
+      "emailUnknown": "Email desconocido. Vuelve a conectar para verlo.",
+      "accountsTitle": "Cuentas de Google en este login",
+      "accountNone": "Ningún negocio",
+      "accountInUse": "{used} de {total} en la app",
+      "accountShared": "{n, plural, one {# ya aparece en otra cuenta} other {# ya aparecen en otra cuenta}}",
+      "accountLastRead": "leída el {date}",
+      "accountNeverRead": "nunca leída",
+      "invitationKind": "Invitación recibida",
+      "invitationPending": "Falta que la aceptes en Google",
+      "invitationAccept": "Aceptar en Google",
+      "listNeverRead": "La lista aún no se leyó.",
+      "listReading": "Leyendo de nuevo la lista de Google.",
+      "reasonsTitle": "¿Falta un negocio?",
+      "reasonOtherLogin": "Está en otro login de Google o en una Cuenta de marca. Usa Cambiar cuenta en Conexiones y elige ese login.",
+      "reasonInvitation": "Alguien compartió el negocio contigo y la invitación sigue pendiente. Acéptala en Google y luego actualiza la lista.",
+      "reasonExpired": "El acceso a Google venció. Vuelve a conectar Google.",
+      "reasonNew": "Se creó o se compartió hace poco. Actualiza la lista.",
+      "allFailed": "Google no respondió para ninguna cuenta: {names}. No cambió nada. Inténtalo de nuevo en un momento.",
+      "someFailed": "Google no respondió para {names}. Los negocios de esas cuentas quedaron como estaban.",
+      "listFailed": "La última lectura falló: {reason}.",
+      "expiredTitle": "El acceso a Google venció",
+      "expiredBody": "Google ya no acepta el acceso guardado. Vuelve a conectar Google para leer la lista de nuevo.",
+      "reconnect": "Volver a conectar Google",
+      "refreshExpired": "El acceso a Google venció. Vuelve a conectar Google para leer la lista."
     },
     "siteAudit": {
       "title": "Auditoría del sitio",
@@ -5663,7 +5702,10 @@
       "recusouStatus": "{platform} rechazó (error {status}).",
       "limiteTempo": "se alcanzó el límite de la API. Inténtalo de nuevo en {time}.",
       "leiturasSeguidas": "demasiadas lecturas seguidas. Inténtalo de nuevo en {time}.",
-      "desconectado": "{network} desconectado."
+      "desconectado": "{network} desconectado.",
+      "gbpContasSemResposta": "Google no respondió para {names}. Inténtalo de nuevo en un momento.",
+      "gbpConvitePendente": "aún no hay negocios en este login, pero hay una invitación pendiente para {names}. Acéptala en Google y vuelve a conectar.",
+      "contasSemResposta": "Google no respondió para {names}. Abre Gestionar negocios para intentarlo de nuevo."
     },
     "connect": {
       "plataforma": "La plataforma",

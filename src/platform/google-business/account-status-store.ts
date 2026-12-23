@@ -26,6 +26,7 @@ export type GoogleAccountsView = {
   listedAt: Date | null;
   triedAt: Date | null;
   listError: AccountFailure | null;
+  stale: boolean;
   accounts: GoogleAccountStatus[];
   invitations: GoogleInvitationView[];
 };
@@ -74,7 +75,7 @@ export async function clearAccountStatus(tx: Client, accountId: string): Promise
   await tx.googleInvitation.deleteMany({ where: { accountId } });
 }
 
-export async function readAccountStatus(accountId: string): Promise<GoogleAccountsView> {
+export async function readAccountStatus(accountId: string, now = Date.now()): Promise<GoogleAccountsView> {
   const [con, accounts, invitations, inUse] = await Promise.all([
     db.connectedAccount.findUnique({
       where: { accountId_network: { accountId, network: NETWORK } },
@@ -90,6 +91,7 @@ export async function readAccountStatus(accountId: string): Promise<GoogleAccoun
     listedAt: con?.locationsListedAt ?? null,
     triedAt: con?.listTriedAt ?? null,
     listError: failure(con?.listErrorCode ?? null, con?.listErrorStatus ?? null),
+    stale: autoRefreshDue(con ? { locationsListedAt: con.locationsListedAt, listTriedAt: con.listTriedAt } : null, now),
     accounts: accounts.map((a) => ({
       id: a.googleAccount,
       name: a.name,

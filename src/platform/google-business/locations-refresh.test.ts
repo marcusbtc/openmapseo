@@ -134,11 +134,13 @@ describe("Google accounts behind the login", () => {
   it("reads the list again when it is more than 24 hours old, once, without a loop on failure", async () => {
     const accountId = await connected({ listedHoursAgo: 25 });
     const broken = failing(withStatus(new ConnectionError("GOOGLE_BUSINESS", "unavailable", "googleInstavel"), 500));
+    assert.equal((await readAccountStatus(accountId, NOW)).stale, true);
     const first = await refreshIfStale(accountId, NOW, broken.read);
     assert.equal(!first.ok && first.reason, "failed");
     const second = await refreshIfStale(accountId, NOW + 1000, broken.read);
     assert.equal(!second.ok && second.reason, "fresh");
     assert.equal(broken.calls.length, 1);
+    assert.equal((await readAccountStatus(accountId, NOW + 1000)).stale, false);
     const tomorrow = reader(fullList());
     assert.equal((await refreshIfStale(accountId, NOW + 25 * HOUR, tomorrow.read)).ok, true);
     assert.equal(tomorrow.calls.length, 1);
@@ -150,6 +152,7 @@ describe("Google accounts behind the login", () => {
     const r = await refreshIfStale(accountId, NOW, fresh.read);
     assert.equal(!r.ok && r.reason, "fresh");
     assert.equal(fresh.calls.length, 0);
+    assert.equal((await readAccountStatus(accountId, NOW)).stale, false);
   });
 
   it("an old connection without an email keeps it unknown", async () => {

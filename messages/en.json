@@ -1036,7 +1036,11 @@
         "chooseBusinesses": "Choose businesses",
         "businessesInUse": "{used} of {total} businesses in use",
         "endsWith": "ends in {lastDigits}",
-        "pasteToken": "Paste token"
+        "pasteToken": "Paste token",
+        "loginAs": "Google login: {email}",
+        "emailUnknown": "Email not known, reconnect to see it",
+        "accountsSummary": "{total, plural, one {# Google account} other {# Google accounts}}",
+        "accountsFailed": "{n, plural, one {# did not answer} other {# did not answer}}"
       },
       "apiPanel": {
         "neverUsed": "Never used",
@@ -1821,7 +1825,42 @@
       "seeProfile": "Open Business profile",
       "pickerLabel": "Business in use",
       "pickerManage": "Manage businesses",
-      "pickerError": "Could not switch right now."
+      "pickerError": "Could not switch right now.",
+      "failureWithCode": "{reason} (code {code})",
+      "failure": {
+        "forbidden": "Google refused access to this account",
+        "rateLimited": "Google asked to wait after too many reads",
+        "unavailable": "Google did not answer",
+        "notFound": "Google did not find this account",
+        "expiredToken": "access to Google expired",
+        "invalidToken": "access to Google expired",
+        "other": "Google refused the read"
+      },
+      "loginAs": "Connected as {email}",
+      "emailUnknown": "Email not known. Reconnect to see it.",
+      "accountsTitle": "Google accounts on this login",
+      "accountNone": "No businesses",
+      "accountInUse": "{used} of {total} in the app",
+      "accountShared": "{n, plural, one {# already listed in another account} other {# already listed in another account}}",
+      "accountLastRead": "last read {date}",
+      "accountNeverRead": "never read",
+      "invitationKind": "Invitation received",
+      "invitationPending": "Waiting for you to accept it on Google",
+      "invitationAccept": "Accept on Google",
+      "listNeverRead": "The list was not read yet.",
+      "listReading": "Reading the list from Google again.",
+      "reasonsTitle": "A business is missing?",
+      "reasonOtherLogin": "It is in another Google login or in a Brand Account. Use Switch account in Connections and pick that login.",
+      "reasonInvitation": "Someone shared it with you and the invitation is still pending. Accept it on Google, then refresh the list.",
+      "reasonExpired": "Access to Google expired. Reconnect Google.",
+      "reasonNew": "It was created or shared a moment ago. Refresh the list.",
+      "allFailed": "Google did not answer for any account: {names}. Nothing was changed. Try again shortly.",
+      "someFailed": "Google did not answer for {names}. Their businesses were left as they were.",
+      "listFailed": "The last read failed: {reason}.",
+      "expiredTitle": "Access to Google expired",
+      "expiredBody": "Google no longer accepts the saved access. Reconnect Google to read the list again.",
+      "reconnect": "Reconnect Google",
+      "refreshExpired": "Access to Google expired. Reconnect Google to read the list."
     },
     "siteAudit": {
       "title": "Site audit",
@@ -5663,7 +5702,10 @@
       "recusouStatus": "{platform} refused (error {status}).",
       "limiteTempo": "API limit reached. Try again in {time}.",
       "leiturasSeguidas": "too many reads in a row. Try again in {time}.",
-      "desconectado": "{network} disconnected."
+      "desconectado": "{network} disconnected.",
+      "gbpContasSemResposta": "Google did not answer for {names}. Try again in a moment.",
+      "gbpConvitePendente": "no business on this login yet, but an invitation is pending for {names}. Accept it on Google, then connect again.",
+      "contasSemResposta": "Google did not answer for {names}. Open Manage businesses to try again."
     },
     "connect": {
       "plataforma": "The platform",
