@@ -4911,25 +4911,372 @@
   },
   "onboarding": {
     "metaTitle": "Começar",
-    "steps": "Passos",
-    "account": "Conta",
-    "finishLater": "Terminar depois",
-    "continue": "Continuar",
-    "skip": "Pular por agora",
-    "step_business": "Sua empresa",
-    "step_ready": "Pronto",
-    "businessTitle": "Encontre sua empresa no Google",
-    "businessSub": "Busque pelo nome e pela cidade ou cole o link do Google Maps. Conectar é grátis; as leituras pagas mostram o custo antes de rodar.",
-    "businessDone": "{name} está conectado. Você pode adicionar mais negócios depois, na tela Perfil da empresa.",
-    "businessManage": "Abrir Perfil da empresa",
-    "readyTitle": "Tudo pronto",
-    "readySub": "Abra o Início para ver a saúde do perfil, a grade de posição e as avaliações esperando resposta",
-    "itemBusiness": "Perfil da empresa",
-    "missBusiness": "sem ele, a maioria das telas fica vazia",
-    "on": "ligado",
-    "later": "depois",
-    "connectNow": "Ligar agora",
-    "open": "Abrir o Open Map SEO"
+    "progress": "{n} de {total}",
+    "back": "Voltar",
+    "skip": "Pular",
+    "next": "Continuar",
+    "seePlan": "Ver meu plano",
+    "findOnGoogle": "Buscar no Google",
+    "saving": "Salvando…",
+    "finishLater": "Continuar depois",
+    "sideEmpty": "Seu plano",
+    "sideEmptyText": "Ele se monta aqui enquanto você responde.",
+    "sidePlan": "Seu plano até aqui",
+    "question": {
+      "who": "O que você quer fazer crescer?",
+      "type": "{lens, select, shop {O que a sua loja vende?} prospect {Que tipo de negócio você procura?} agency {Qual é o ramo do primeiro cliente?} other {Qual é o seu ramo?}}",
+      "offer": "{lens, select, shop {Quais produtos você quer vender mais?} other {O que esse cliente quer vender mais?}}",
+      "goal": "O que mais importa agora?",
+      "city": "Em qual cidade?",
+      "company": "{lens, select, shop {Qual é a sua loja?} agency {Qual é o primeiro cliente?} many {Comece por um local} other {Qual é a sua empresa?}}"
+    },
+    "sub": {
+      "who": "As próximas perguntas mudam conforme a resposta.",
+      "type": "{lens, select, prospect {A busca no mapa começa por ele.} other {A próxima pergunta depende disso.}}",
+      "offer": "{options, select, yes {Escolha até 3. A primeira entra no seu plano.} other {Escreva como o cliente procura no Google.}}",
+      "goal": "Seu plano começa por aqui. O resto continua disponível.",
+      "city": "Você vê o custo antes de rodar a busca.",
+      "company": "{lens, select, shop {A cidade define onde olhar a procura e os concorrentes.} many {Os outros entram depois, na mesma conta. Conectar é grátis.} other {Use o nome como está no Google. Conectar é grátis.}}"
+    },
+    "audiences": {
+      "own": {
+        "title": "Meu negócio",
+        "sub": "Um endereço"
+      },
+      "many": {
+        "title": "Vários locais da minha empresa",
+        "sub": "Filiais ou franquias"
+      },
+      "shop": {
+        "title": "Minha loja online",
+        "sub": "Vendo pela internet, com ou sem loja física"
+      },
+      "agency": {
+        "title": "Clientes da minha agência",
+        "sub": "Cuido do perfil de outras empresas"
+      }
+    },
+    "types": {
+      "food": {
+        "name": "Restaurante ou café",
+        "question": "O que as pessoas vêm comer?",
+        "options": {
+          "o1": "pizzaria",
+          "o2": "hamburgueria",
+          "o3": "almoço",
+          "o4": "café da manhã",
+          "o5": "sushi",
+          "o6": "comida por delivery"
+        },
+        "step": "Publicar o prato da semana",
+        "reviews": "Quem escolhe onde comer lê antes",
+        "lead": "restaurantes"
+      },
+      "dent": {
+        "name": "Dentista",
+        "question": "Para quais tratamentos você quer mais pacientes?",
+        "options": {
+          "o1": "implante dentário",
+          "o2": "aparelho",
+          "o3": "clareamento dental",
+          "o4": "dentista de urgência",
+          "o5": "limpeza dental",
+          "o6": "lente de contato dental"
+        },
+        "step": "Cadastrar os tratamentos no perfil",
+        "reviews": "Paciente novo lê antes de marcar",
+        "lead": "dentistas"
+      },
+      "health": {
+        "name": "Clínica ou saúde",
+        "question": "Que atendimento você quer ver mais na agenda?",
+        "options": {
+          "o1": "fisioterapia",
+          "o2": "psicólogo",
+          "o3": "nutricionista",
+          "o4": "dermatologista",
+          "o5": "pediatra",
+          "o6": "exames"
+        },
+        "step": "Cadastrar os atendimentos no perfil",
+        "reviews": "Paciente novo lê antes de marcar",
+        "lead": "clínicas"
+      },
+      "beauty": {
+        "name": "Beleza e estética",
+        "question": "Que serviço você quer encher de horários?",
+        "options": {
+          "o1": "salão de beleza",
+          "o2": "barbearia",
+          "o3": "manicure",
+          "o4": "depilação",
+          "o5": "sobrancelha",
+          "o6": "limpeza de pele"
+        },
+        "step": "Publicar uma foto do trabalho",
+        "reviews": "Cliente nova lê antes de marcar",
+        "lead": "salões de beleza"
+      },
+      "home": {
+        "name": "Serviço na casa do cliente",
+        "question": "Para que serviço você quer mais chamados?",
+        "options": {
+          "o1": "eletricista",
+          "o2": "encanador",
+          "o3": "chaveiro",
+          "o4": "conserto de ar-condicionado",
+          "o5": "dedetização",
+          "o6": "diarista"
+        },
+        "step": "Cadastrar os serviços no perfil",
+        "reviews": "Quem abre a porta de casa lê antes",
+        "lead": "eletricistas"
+      },
+      "auto": {
+        "name": "Oficina e carros",
+        "question": "O que você mais quer atender na oficina?",
+        "options": {
+          "o1": "mecânico",
+          "o2": "troca de óleo",
+          "o3": "funilaria",
+          "o4": "freios",
+          "o5": "pneus",
+          "o6": "lava-jato"
+        },
+        "step": "Cadastrar os serviços no perfil",
+        "reviews": "Quem deixa o carro lê antes",
+        "lead": "oficinas mecânicas"
+      },
+      "law": {
+        "name": "Advogado ou contador",
+        "question": "Que tipo de caso você quer atender mais?",
+        "options": {
+          "o1": "advogado trabalhista",
+          "o2": "advogado de divórcio",
+          "o3": "advogado previdenciário",
+          "o4": "contador",
+          "o5": "abrir empresa",
+          "o6": "imposto de renda"
+        },
+        "step": "Cadastrar as áreas no perfil",
+        "reviews": "Quem procura confiança lê antes",
+        "lead": "advogados"
+      },
+      "retail": {
+        "name": "Loja física",
+        "question": "O que as pessoas vêm comprar?",
+        "options": {
+          "o1": "roupas",
+          "o2": "calçados",
+          "o3": "móveis",
+          "o4": "farmácia",
+          "o5": "pet shop",
+          "o6": "material de construção"
+        },
+        "step": "Cadastrar os produtos no perfil",
+        "reviews": "Quem vai até a loja lê antes",
+        "lead": "lojas"
+      },
+      "other": {
+        "name": "Outro",
+        "question": "{lens, select, agency {O que esse cliente faz?} other {O que você faz?}}",
+        "reviews": "Cliente novo lê antes de escolher"
+      },
+      "fashion": {
+        "name": "Moda e calçados",
+        "options": {
+          "o1": "vestido de festa",
+          "o2": "tênis de corrida",
+          "o3": "roupa plus size",
+          "o4": "bolsa feminina",
+          "o5": "moda infantil"
+        }
+      },
+      "decor": {
+        "name": "Casa e decoração",
+        "options": {
+          "o1": "sofá",
+          "o2": "tapete",
+          "o3": "luminária",
+          "o4": "jogo de cama",
+          "o5": "móveis planejados"
+        }
+      },
+      "cosmetics": {
+        "name": "Beleza e cuidados",
+        "options": {
+          "o1": "perfume",
+          "o2": "maquiagem",
+          "o3": "protetor solar",
+          "o4": "shampoo",
+          "o5": "skincare"
+        }
+      },
+      "tech": {
+        "name": "Eletrônicos",
+        "options": {
+          "o1": "celular",
+          "o2": "fone de ouvido",
+          "o3": "notebook",
+          "o4": "acessórios para celular",
+          "o5": "videogame"
+        }
+      },
+      "grocery": {
+        "name": "Comida e bebida",
+        "options": {
+          "o1": "vinho",
+          "o2": "café especial",
+          "o3": "suplementos",
+          "o4": "cesta de presente",
+          "o5": "produtos naturais"
+        }
+      },
+      "pet": {
+        "name": "Pet",
+        "options": {
+          "o1": "ração",
+          "o2": "cama para cachorro",
+          "o3": "brinquedo para gato",
+          "o4": "coleira",
+          "o5": "petiscos"
+        }
+      },
+      "otherShop": {
+        "name": "Outro"
+      }
+    },
+    "goals": {
+      "lead": {
+        "title": "Conseguir clientes para a agência",
+        "sub": "Achar negócios que precisam de ajuda"
+      },
+      "rank": {
+        "title": "{hasKeyword, select, yes {Aparecer quando buscam \"{keyword}\"} other {Subir no Google Maps}}",
+        "sub": "{area, select, neighborhoods {Ver em que bairros aparece e em quais some} other {Ver em que ruas aparece e em quais some}}"
+      },
+      "reviews": {
+        "title": "Ter mais e melhores avaliações",
+        "sub": "Responder todas e pedir novas"
+      },
+      "ai": {
+        "title": "Aparecer nas respostas de IA",
+        "sub": "{hasKeyword, select, yes {Quando pedem uma indicação de \"{keyword}\"} other {Quando pedem uma indicação}}"
+      },
+      "nearby": {
+        "title": "{hasKeyword, select, yes {Saber onde procuram \"{keyword}\"} other {Saber onde procuram o que vendo}}",
+        "sub": "O que as pessoas buscam na sua cidade"
+      },
+      "rivals": {
+        "title": "Conhecer meus concorrentes",
+        "sub": "{hasKeyword, select, yes {Lojas por perto e sites que vendem \"{keyword}\"} other {Lojas por perto e sites que vendem o mesmo}}"
+      },
+      "site": {
+        "title": "Aparecer mais no Google",
+        "sub": "Quando alguém busca o que você vende"
+      }
+    },
+    "plan": {
+      "connect": "Conectar a empresa",
+      "grid": "Ver {area, select, neighborhoods {em que bairros} other {em que ruas}} o perfil aparece{hasKeyword, select, yes { para \"{keyword}\"} other {}}",
+      "services": "Cadastrar os serviços no perfil",
+      "products": "Cadastrar os produtos no perfil",
+      "posts": "Publicar uma novidade no perfil",
+      "health": "Completar o que falta no perfil",
+      "competitors": "Comparar com os concorrentes",
+      "reviews": "Responder às avaliações paradas",
+      "reviewCard": "Criar o cartão para pedir avaliação",
+      "ai": "Ver se a IA indica a empresa{hasKeyword, select, yes { para \"{keyword}\"} other {}}",
+      "prospects": "Buscar {hasTerm, select, yes {{term}} other {negócios}}{hasCity, select, yes { em {city}} other {}}",
+      "stores": "Achar lojas com {hasTerm, select, yes {\"{term}\"} other {o mesmo produto}} por perto",
+      "preAnalysis": "Fazer a pré-análise de um deles",
+      "proposals": "Montar a primeira proposta",
+      "keywords": "Ver como buscam {hasKeyword, select, yes {\"{keyword}\"} other {seu produto}}{hasCity, select, yes { em {city}} other {}}",
+      "rivalSite": "Analisar o site de um concorrente",
+      "ownSite": "Comparar com o seu site",
+      "rankings": "Ver a posição do seu site para {hasKeyword, select, yes {\"{keyword}\"} other {seu produto}}",
+      "siteAudit": "Achar o que corrigir no site"
+    },
+    "hintFilled": "Já vem preenchido com suas respostas",
+    "hints": {
+      "connect": "Conectar é grátis",
+      "grid": "Mostra o custo antes de rodar",
+      "services": "Com os nomes que o cliente usa para procurar",
+      "products": "Com os nomes que o cliente usa para procurar",
+      "posts": "Um texto curto e uma foto bastam",
+      "health": "Mostra ponto por ponto o que falta",
+      "competitors": "Quem aparece nas mesmas buscas",
+      "reviews": "Comece pelas que estão sem resposta",
+      "reviewCard": "Para o cliente avaliar pelo celular",
+      "ai": "Mostra o custo antes de rodar",
+      "leads": "Mostra o custo antes de rodar",
+      "preAnalysis": "Para mostrar o que dá para melhorar",
+      "proposals": "Para enviar ao negócio que você escolheu",
+      "keywords": "Mostra o custo antes de rodar",
+      "rivalSite": "Mostra o custo antes de rodar",
+      "ownSite": "Mostra o custo antes de rodar",
+      "rankings": "Mostra o custo antes de rodar",
+      "siteAudit": "Mostra o custo antes de rodar"
+    },
+    "field": {
+      "otherKeyword": "Outro",
+      "keywords": "Até 3, separados por vírgula",
+      "name": "Nome da empresa",
+      "shopName": "Nome da loja",
+      "city": "{area, select, served {Cidade onde atende} other {Cidade}}",
+      "mainCity": "Cidade principal",
+      "site": "Site (se tiver)",
+      "mapsLink": "Link do Google Maps",
+      "storefront": "Clientes visitam um endereço seu?",
+      "storefrontNo": "Não, só online",
+      "storefrontYes": "Sim, tenho loja física"
+    },
+    "picked": "{state, select, empty {Nada escolhido ainda} full {{max} de {max}. Tire um para trocar.} over {São no máximo {max}. Tire {extra}.} other {{n} de {max}}}",
+    "useLink": "Prefiro colar o link do Maps",
+    "useName": "Prefiro buscar pelo nome",
+    "shopNote": "Mostramos o que as pessoas buscam, não quem elas são.",
+    "errors": {
+      "choose": "Escolha uma opção ou toque em Pular.",
+      "keywords": "Escolha ou escreva pelo menos um.",
+      "tooMany": "São no máximo 3. Tire um para continuar.",
+      "name": "{kind, select, shop {Escreva o nome da loja.} other {Escreva o nome da empresa ou cole o link do Maps.}}",
+      "city": "Escreva a cidade.",
+      "site": "Confira o endereço do site. Exemplo: minhaloja.com",
+      "link": "Esse link não abre uma empresa no Google Maps. Copie o link do botão Compartilhar.",
+      "balance": "O saldo não cobre esta busca. Pule por agora e volte depois.",
+      "failed": "Não deu para salvar. Confira a internet e tente de novo."
+    },
+    "planTitle": "Seu plano está pronto",
+    "planSub": "Três passos, na ordem que mais ajuda o seu objetivo.",
+    "start": "Começar",
+    "open": "Abrir",
+    "goHome": "Ir para o Início",
+    "typedBusiness": "Os dados do Google ainda não vieram. A empresa está salva com o que você digitou.",
+    "typedBusinessFix": "Colar o link do Maps",
+    "answersTitle": "Suas respostas",
+    "answers": {
+      "who": "O que faz crescer",
+      "type": "Ramo",
+      "offer": "O que vende",
+      "goal": "Objetivo",
+      "city": "Cidade",
+      "company": "Empresa"
+    },
+    "unanswered": "Sem resposta",
+    "change": "Mudar",
+    "answer": "Responder",
+    "changeAnswer": "Mudar: {answer}",
+    "giveAnswer": "Responder: {answer}",
+    "listName": "Minhas buscas",
+    "home": {
+      "title": "Seu plano",
+      "progress": "{done} de {total} prontos",
+      "answers": "Rever respostas",
+      "markDone": "Já fiz",
+      "markDoneLabel": "Já fiz: {step}",
+      "done": "Feito",
+      "hide": "Esconder o plano"
+    }
   },
   "clientReport": {
     "title": "Relatório mensal",

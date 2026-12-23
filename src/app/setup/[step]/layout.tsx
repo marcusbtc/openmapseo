@@ -9,6 +9,7 @@ import "@/ui/styles/guides.css";
 import "@/ui/styles/oml.css";
 import "@/ui/styles/settings.css";
 import "@/features/onboarding/onboarding.css";
+import "@/features/onboarding/quiz.css";
 
 export const dynamic = "force-dynamic";
 

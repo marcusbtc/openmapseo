@@ -42,6 +42,7 @@ import { SCHEDULE_ACTIONS } from "./tools/schedule-tools";
 import { SEARCH_ACTIONS } from "./tools/search-tools";
 import { SETUP_ACTIONS } from "./tools/setup-tools";
 import { SITE_CRAWL_ACTIONS } from "./tools/site-crawl-tools";
+import { STARTER_PLAN_ACTIONS } from "./tools/starter-plan-tools";
 import { TEAM_ACTIONS } from "./tools/team-tools";
 import { ACCOUNT_SCOPES, scopesOf } from "./scopes";
 import { GOOGLE_CONNECT_ACTIONS } from "./tools/google-connect-tools";
@@ -155,6 +156,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...CLIENT_ACTIONS,
   ...CATALOG_ACTIONS,
   ...SETUP_ACTIONS,
+  ...STARTER_PLAN_ACTIONS,
   ...LISTING_ACTIONS,
   ...PROTECTION_ACTIONS,
   ...PROFILE_EDIT_ACTIONS,

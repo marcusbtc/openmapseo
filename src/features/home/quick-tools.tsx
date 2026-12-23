@@ -1,6 +1,8 @@
 import { ChevronRight, Compass, FileBarChart2, Grid3X3, MessageSquare, Search, TrendingUp, Users } from "lucide-react";
 import Link from "next/link";
 
+import { sortForGoal } from "@/features/onboarding/plan";
+import type { Goal } from "@/features/onboarding/quiz";
 import type { Translate } from "@/features/health/types";
 
 const QUICK_TOOLS = [
@@ -12,7 +14,7 @@ const QUICK_TOOLS = [
   { href: "/app/keywords", titleKey: "quickKeywords", bodyKey: "quickKeywordsBody", Icon: TrendingUp },
 ] as const;
 
-export function QuickTools({ t }: { t: Translate }) {
+export function QuickTools({ t, goal }: { t: Translate; goal: Goal | null }) {
   return (
     <section className="oml-card in-quick" aria-labelledby="in-quick-h">
       <div className="oml-col in-tight">
@@ -25,7 +27,7 @@ export function QuickTools({ t }: { t: Translate }) {
         <p className="oml-s">{t("quickToolsSub")}</p>
       </div>
       <ul className="in-quick-list">
-        {QUICK_TOOLS.map(({ href, titleKey, bodyKey, Icon: ToolIcon }) => (
+        {sortForGoal<(typeof QUICK_TOOLS)[number]>(QUICK_TOOLS, goal).map(({ href, titleKey, bodyKey, Icon: ToolIcon }) => (
           <li key={href}>
             <Link className="in-quick-link" href={href}>
               <span className="in-quick-icon" aria-hidden="true">

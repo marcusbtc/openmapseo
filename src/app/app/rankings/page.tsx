@@ -9,7 +9,7 @@ import { clientGuard } from "@/features/team/guard";
 import { screenTitle } from "@/demo/health";
 import { rateFor } from "@/features/gbp/prices";
 import { readRankState } from "@/features/organic-rank/store";
-import { ehPais, DEPTH, summarize, suggestKeywords, type Pais } from "@/features/organic-rank/read";
+import { clearKeywords, ehPais, DEPTH, summarize, suggestKeywords, type Pais } from "@/features/organic-rank/read";
 import { RankTable } from "@/features/organic-rank/rank-table";
 import { RankTrend } from "@/features/organic-rank/rank-trend";
 import { requireUser } from "@/platform/auth/session";
@@ -28,10 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("rankings")) } };
 }
 
-export default async function RankPage() {
+export default async function RankPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const lockout = await clientGuard();
   if (lockout) return lockout;
-  const [user, t, locale] = await Promise.all([requireUser(), getTranslations("app.rankings"), getLocale()]);
+  const [user, t, locale, { q }] = await Promise.all([requireUser(), getTranslations("app.rankings"), getLocale(), searchParams]);
   const state = await readRankState(user.accountId);
   const profile = state.perfil;
   const city = profile?.city?.trim() || null;
@@ -41,9 +41,10 @@ export default async function RankPage() {
   const dayHour = dateFormatter(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 
-  const initialKeywords = state.ultimas.palavras.length
+  const savedKeywords = state.ultimas.palavras.length
     ? state.ultimas.palavras
     : suggestKeywords([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, city);
+  const initialKeywords = typeof q === "string" ? clearKeywords([q, ...(state.ultimas.palavras.length ? savedKeywords : [])]) : savedKeywords;
   const initialCountry: Pais = state.ultimas.pais ?? (ehPais(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
 
   return (

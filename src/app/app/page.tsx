@@ -13,10 +13,14 @@ import { readHome } from "@/features/home/data";
 import { GetStarted } from "@/features/home/get-started";
 import { HealthCard } from "@/features/home/health-card";
 import { aggregateHealth, readOrder, buildWaits, profilesWaiting, sortProfiles } from "@/features/home/model";
+import { PlanCard } from "@/features/home/plan-card";
 import { OpenProfile, type ProfileOpener } from "@/features/home/open-profile";
 import { ProfilesSection } from "@/features/home/profiles-section";
 import { QuickTools } from "@/features/home/quick-tools";
 import { Focus, Phone, WaitingCard } from "@/features/home/waits";
+import type { QuizTranslate } from "@/features/onboarding/copy";
+import { readOpenPlan } from "@/features/onboarding/open-plan";
+import { readOnboarding } from "@/features/onboarding/store";
 import { isBillingOn } from "@/features/billing/mode";
 import { hasPermission } from "@/features/team/scope";
 import { PageHeader } from "@/ui/app/page-header";
@@ -47,9 +51,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   ]);
   const t = tt as unknown as Translate;
   const itemName = (id: string) => (th as unknown as Translate)(`item.${id}`);
-  const data = await readHome(c.accountId);
+  const [data, onboarding, canWrite, seesAll, to] = await Promise.all([
+    readHome(c.accountId),
+    c.accountId ? readOnboarding(c.accountId) : null,
+    hasPermission("escrever"),
+    hasPermission("verTodos"),
+    getTranslations("onboarding"),
+  ]);
+  const plan = c.accountId && onboarding && seesAll ? await readOpenPlan(c.accountId, onboarding, to as unknown as QuizTranslate) : null;
 
-  if (!data.perfis.length) return <GetStarted t={t} dados={data} hasAccount={!!c.accountId} admin={s.admin} />;
+  if (!data.perfis.length) {
+    const connectHref = seesAll && !onboarding?.progress.completed ? "/setup/business" : "/app/profile";
+    return <GetStarted t={t} dados={data} hasAccount={!!c.accountId} admin={s.admin} connectHref={connectHref} plan={plan ? <PlanCard plan={plan} lead /> : null} />;
+  }
 
   const id = typeof sp.perfil === "string" ? sp.perfil : null;
   const um = data.perfis.find((p) => p.id === id) ?? null;
@@ -58,7 +72,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const billing = isBillingOn();
   const waits = buildWaits({ perfis: scope, comGoogle: data.comGoogle, saldo: data.saldo, billing });
   const health = aggregateHealth(scope);
-  const opener: ProfileOpener = { activeId: data.activeId, canSwitch: await hasPermission("escrever") };
+  const opener: ProfileOpener = { activeId: data.activeId, canSwitch: canWrite };
   const active = data.perfis.find((p) => p.id === data.activeId) ?? data.perfis[0];
   const graded = scope.flatMap((p) => (p.grade ? [p.grade] : []));
   const avgRank = graded.length ? graded.reduce((sum, g) => sum + g.avgRank, 0) / graded.length : null;
@@ -118,6 +132,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           {t("scan")}
         </OpenProfile>
       </PageHeader>
+      {plan ? <PlanCard plan={plan} /> : null}
       <Phone
         t={t}
         itemName={itemName}
@@ -156,7 +171,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <div className="in-pair in-pair-top">
         <WaitingCard t={t} waits={waits} itemName={itemName} opener={opener} />
-        <QuickTools t={t} />
+        <QuickTools t={t} goal={onboarding?.answers.goal ?? null} />
       </div>
     </div>
   );

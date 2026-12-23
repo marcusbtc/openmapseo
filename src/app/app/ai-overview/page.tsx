@@ -18,7 +18,7 @@ import { shareOfVoice } from "@/features/ai-overview/mentions";
 import { siteDomain } from "@/features/reports/format";
 import { requireUser } from "@/platform/auth/session";
 import { readAiOverviewState } from "@/features/ai-overview/store";
-import { MAX_SEARCHES, ehMotorIa, isAiCountry, summarize, suggestSearches, type AiCountry } from "@/features/ai-overview/read";
+import { clearSearches, MAX_SEARCHES, ehMotorIa, isAiCountry, summarize, suggestSearches, type AiCountry } from "@/features/ai-overview/read";
 import { readPromptSet } from "@/features/ai-prompts/store";
 import { enginePrices } from "@/features/ai-overview/charges";
 
@@ -37,10 +37,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("aiOverview")) } };
 }
 
-export default async function AiOverviewPage() {
+export default async function AiOverviewPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const lockout = await clientGuard();
   if (lockout) return lockout;
-  const [user, t, locale] = await Promise.all([requireUser(), getTranslations("app.aiOverview"), getLocale()]);
+  const [user, t, locale, { q }] = await Promise.all([requireUser(), getTranslations("app.aiOverview"), getLocale(), searchParams]);
   const real = await readAiOverviewState(user.accountId);
   const [saved, promptSet] = real.profile ? await Promise.all([readAiSchedule(user.accountId, real.profile.id), readPromptSet(user.accountId, real.profile.id)]) : [null, null];
   const enginePrice = enginePrices();
@@ -56,11 +56,12 @@ export default async function AiOverviewPage() {
   const has = summary.verificadas > 0;
   const day = dateFormatter(locale, { day: "numeric", month: "short", year: "numeric" });
 
-  const initialSearches = state.ultimas.buscas.length
+  const savedSearches = state.ultimas.buscas.length
     ? state.ultimas.buscas
     : promptSet?.prompts.length
       ? promptSet.prompts.slice(0, MAX_SEARCHES)
       : suggestSearches([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, actualCity);
+  const initialSearches = typeof q === "string" ? clearSearches([q, ...(state.ultimas.buscas.length ? savedSearches : [])]) : savedSearches;
   const initialEngines = state.ultimas.motores.filter(ehMotorIa);
   const initialCountry: AiCountry = state.ultimas.country ?? (isAiCountry(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
   const tc = await getTranslations("app.campaigns");
