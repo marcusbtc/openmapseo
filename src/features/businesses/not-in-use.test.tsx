@@ -8,7 +8,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ConnectionSummary } from "@/features/connections/accounts";
 import { ConnectionsPanel } from "@/features/connections/panel";
 
-import { NotInUseNotice } from "./not-in-use";
+import { GoogleAccountsCard } from "./google-accounts";
+import { BUSINESS_LIST_HREF, NotInUseNotice } from "./not-in-use";
 
 const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Messages;
 const MSG = { "pt-BR": read("pt-BR"), en: read("en"), es: read("es") };
@@ -39,6 +40,7 @@ function connection(extra: Partial<ConnectionSummary> = {}): ConnectionSummary {
 }
 
 const noop = async () => ({ ok: true, message: "" });
+const refresh = async () => ({ ok: true as const });
 const panel = (c: ConnectionSummary) =>
   render(<ConnectionsPanel connections={[c]} canEdit now={NOW} oauth={{ networks: ["GOOGLE_BUSINESS"] }} notice={null} actions={{ connectNetwork: noop, disconnectNetwork: noop, testNetwork: noop }} />);
 
@@ -71,5 +73,16 @@ describe("businesses that Google returned but are not in use", () => {
     assert.match(h, /class="cx-network-account" data-businesses="login-email">Lakeside Dental</);
     assert.match(h, /7 of 7 businesses in use/);
     assert.doesNotMatch(h, /data-businesses="not-in-use"/);
+  });
+
+  it("the Connections page shows the login email once", () => {
+    const data = { email: "ana@example.com", listedAt: null, listError: null, totals: { listed: 23, inUse: 7 }, accounts: [], invitations: [] };
+    const h = render(
+      <>
+        <ConnectionsPanel connections={[connection()]} canEdit now={NOW} oauth={{ networks: ["GOOGLE_BUSINESS"] }} notice={null} actions={{ connectNetwork: noop, disconnectNetwork: noop, testNetwork: noop }} />
+        <GoogleAccountsCard data={data} canEdit expired={false} reconnectHref="/api/app/connect/google-empresa" listHref={BUSINESS_LIST_HREF} showNotInUse={false} stale={false} refresh={refresh} refreshStale={refresh} />
+      </>,
+    );
+    assert.equal(h.split("ana@example.com").length - 1, 1);
   });
 });
