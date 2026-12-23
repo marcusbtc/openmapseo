@@ -119,8 +119,10 @@ export async function adoptLegacySchedules(accountId?: string): Promise<number> 
   return adopted;
 }
 
-async function profileNames(accountId: string): Promise<Map<string, string>> {
-  const profiles = await db.googleProfile.findMany({ where: { accountId }, select: { id: true, name: true } });
+type ListedProfiles = readonly string[] | "every";
+
+async function profileNames(accountId: string, profileIds: ListedProfiles): Promise<Map<string, string>> {
+  const profiles = await db.googleProfile.findMany({ where: { accountId, ...(profileIds === "every" ? {} : { id: { in: [...profileIds] } }) }, select: { id: true, name: true } });
   return new Map(profiles.map((p) => [p.id, p.name]));
 }
 
@@ -131,11 +133,11 @@ function lacksMetrics(row: CampaignRow): Date | null {
   return Number.isNaN(slotAt.getTime()) ? null : slotAt;
 }
 
-export async function listCampaigns(accountId: string, profileId?: string): Promise<CampaignView[]> {
+export async function listCampaigns(accountId: string, profileIds: ListedProfiles): Promise<CampaignView[]> {
   await adoptLegacySchedules(accountId);
-  const where = { accountId, ...(profileId ? { profileId } : {}) };
+  const where = { accountId, ...(profileIds === "every" ? {} : { profileId: { in: [...profileIds] } }) };
   const order = [{ active: "desc" as const }, { nextAt: "asc" as const }, { createdAt: "asc" as const }];
-  const [first, names] = await Promise.all([db.gridCampaign.findMany({ where, orderBy: order }), profileNames(accountId)]);
+  const [first, names] = await Promise.all([db.gridCampaign.findMany({ where, orderBy: order }), profileNames(accountId, profileIds)]);
   const stale = first.flatMap((row) => {
     const slotAt = lacksMetrics(row);
     return slotAt ? [{ id: row.id, slotAt }] : [];
@@ -160,12 +162,8 @@ function scheduleData(schedule: CampaignSchedule) {
   return { frequency: schedule.frequency, weekday: schedule.weekday, hour: schedule.hour, timeZone: schedule.timeZone };
 }
 
-async function activeProfile(accountId: string, profileId: string | undefined): Promise<{ id: string; name: string } | null> {
-  return db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { id: true, name: true },
-  });
+async function activeProfile(accountId: string, profileId: string): Promise<{ id: string; name: string } | null> {
+  return db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true } });
 }
 
 export type SaveResult = { ok: true; campaign: CampaignView } | { ok: false; codigo: "sem_perfil" | "nao_achou" | "center_too_far" };
@@ -180,7 +178,7 @@ async function centerFits(accountId: string, profileId: string, center: Center |
   return !business || withinReach(business, center);
 }
 
-export async function createCampaign(accountId: string, profileId: string | undefined, input: CampaignInput, options: { runNow: boolean }, now = new Date()): Promise<SaveResult> {
+export async function createCampaign(accountId: string, profileId: string, input: CampaignInput, options: { runNow: boolean }, now = new Date()): Promise<SaveResult> {
   const profile = await activeProfile(accountId, profileId);
   if (!profile) return { ok: false, codigo: "sem_perfil" };
   if (!(await centerFits(accountId, profile.id, input.center))) return { ok: false, codigo: "center_too_far" };
@@ -323,14 +321,14 @@ export async function slotRuns(campaignId: string, slotAt: Date): Promise<Campai
 export type KeywordSchedule = { campaignId: string; keyword: string; frequency: CampaignFrequency; size: number; spacingKm: number; pins: PinOffset[] | null; active: boolean; nextAt: Date; lastAt: Date | null; status: CampaignStatus };
 
 export async function keywordSchedules(accountId: string, profileId: string): Promise<KeywordSchedule[]> {
-  const campaigns = await listCampaigns(accountId, profileId);
+  const campaigns = await listCampaigns(accountId, [profileId]);
   return campaigns.flatMap((c) =>
     c.keywords.map((keyword) => ({ campaignId: c.id, keyword, frequency: c.schedule.frequency, size: c.shape.size, spacingKm: spacingKm(c.shape.spacing), pins: c.shape.pins, active: c.active, nextAt: c.nextAt, lastAt: c.lastAt, status: c.status })),
   );
 }
 
 export async function saveKeywordCampaign(accountId: string, profileId: string, keyword: string, size: number, frequency: CampaignFrequency | "off", now = new Date()): Promise<void> {
-  const campaigns = await listCampaigns(accountId, profileId);
+  const campaigns = await listCampaigns(accountId, [profileId]);
   const same = campaigns.filter((c) => c.keywords.length === 1 && c.keywords[0]!.toLocaleLowerCase() === keyword.toLocaleLowerCase());
   if (frequency === "off") {
     for (const c of same) await setCampaignActive(accountId, c.id, false, now);

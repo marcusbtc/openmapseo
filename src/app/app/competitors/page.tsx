@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { SearchCompetitors, type SearchTexts } from "@/features/competitors/search";
@@ -10,11 +9,13 @@ import { readCompetitorsState } from "@/features/competitors/store";
 import { readGapState } from "@/features/competitors/gap-store";
 import { screenTitle } from "@/demo/health";
 
-import { context } from "@/platform/app-context";
-
 import "@/features/competitors/competitors.css";
-import { clientGuard } from "@/features/team/guard";
-import { hasPermission } from "@/features/team/scope";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
+import { can } from "@/features/team/roles";
+import { currentScope } from "@/features/team/scope";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 import { dateFormatter } from "@/platform/i18n/dates";
 
@@ -43,19 +44,21 @@ function searchTexts(t: Translate, price: number, balance: number, alreadySearch
   };
 }
 
-export default async function CompetitorsPage() {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const c = await context();
-  if (!c) return null;
+export default async function CompetitorsPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const screen = await businessScreen("/app/competitors", await searchParams);
+  if (screen.notice) return screen.notice;
+  const scope = await currentScope();
+  if (!scope) return null;
   const [tt, locale] = await Promise.all([getTranslations("app.competitors"), getLocale()]);
   const t = tt as unknown as Translate;
 
-  const state = c.accountId ? await readCompetitorsState(c.accountId) : null;
-  if (!state || !state.alvo) {
+  const state = await readCompetitorsState(scope.accountId, screen.business?.id ?? null);
+  if (!state.alvo) {
     return (
       <div className="oml-page cc">
-        <PageHeader title={t("title")} lede={t("lede")} />
+        <PageHeader title={t("title")} lede={t("lede")}>
+          <BusinessSelect />
+        </PageHeader>
         <section className="oml-empty">
           <p className="oml-p">{t("noProfileText")}</p>
           <Link className="oml-btn" href="/app/profile">
@@ -71,7 +74,9 @@ export default async function CompetitorsPage() {
   if (missing && !ultima) {
     return (
       <div className="oml-page cc">
-        <PageHeader title={t("title")} lede={t("lede")} />
+        <PageHeader title={t("title")} lede={t("lede")}>
+          <BusinessSelect />
+        </PageHeader>
         <section className="oml-empty">
           <p className="oml-p">{t("missingText")}</p>
           <Link className="oml-btn" href="/app/profile">
@@ -82,14 +87,16 @@ export default async function CompetitorsPage() {
     );
   }
 
-  const gap = c.accountId && ultima ? await readGapState(c.accountId, alvo.id, alvo.site, ultima.leitura) : null;
-  const canRun = await hasPermission("escrever");
-  const button = canRun ? <SearchCompetitors profileId={alvo.id} t={searchTexts(t, preco, saldo, ultima !== null)} desligado={missing} lowBalance={saldo < preco} /> : null;
+  const gap = ultima ? await readGapState(scope.accountId, alvo.id, alvo.site, ultima.leitura) : null;
+  const canRun = can(scope.papel, "escrever");
+  const button = canRun ? <SearchCompetitors key={alvo.id} profileId={alvo.id} t={searchTexts(t, preco, saldo, ultima !== null)} desligado={missing} lowBalance={saldo < preco} /> : null;
 
   if (!ultima) {
     return (
       <div className="oml-page cc">
-        <PageHeader title={t("title")} lede={t("lede")} />
+        <PageHeader title={t("title")} lede={t("lede")}>
+          <BusinessSelect />
+        </PageHeader>
         <section className="oml-empty">
           <p className="oml-p">{t("emptyText", { term: alvo.categoria ?? "", city: alvo.cidade ?? "" })}</p>
           {button}
@@ -111,10 +118,11 @@ export default async function CompetitorsPage() {
   return (
     <div className="oml-page cc">
       <PageHeader title={t("title")} lede={lede}>
+        <BusinessSelect />
         {button}
       </PageHeader>
       <CompetitorsScreen leitura={leitura} t={t} locale={locale} />
-      {gap && (gap.available || gap.ultima) ? <KeywordGap profileId={canRun ? alvo.id : null} t={t} locale={locale} saldo={saldo} {...gap} /> : null}
+      {gap && (gap.available || gap.ultima) ? <KeywordGap key={alvo.id} profileId={canRun ? alvo.id : null} t={t} locale={locale} saldo={saldo} {...gap} /> : null}
     </div>
   );
 }

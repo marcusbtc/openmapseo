@@ -21,7 +21,7 @@ import { keywordSchedules } from "@/features/campaigns/store";
 import { GRID_LEVELS, top3Percent, type GridLevel } from "@/features/grid/model";
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
-import { accountProfile, charge, country, fail, idempotencyKey, iso, isoDate, keyOf, profileId, profileIdOf, profileRef, unwrap, upper } from "@/features/account-api/shared";
+import { accountProfile, charge, country, fail, idempotencyKey, iso, isoDate, keyOf, profileId, profileIdOf, profileOrMain, profileRef, unwrap, upper } from "@/features/account-api/shared";
 
 const listKeywords = defineAction({
   name: "list_keywords",
@@ -42,8 +42,8 @@ const listKeywords = defineAction({
     ),
   }),
   async run({ accountId }, args) {
-    const chosen = await profileIdOf(accountId, args);
-    const [grid, rank] = await Promise.all([readGridState(accountId, null, chosen), readRankState(accountId, chosen)]);
+    const chosen = await profileOrMain(accountId, args);
+    const [grid, rank] = await Promise.all([readGridState(accountId, null, chosen), readRankState(accountId, chosen ?? undefined)]);
     const profile = grid.profile ?? rank.perfil;
     const tracked = profile ? await keywordSchedules(accountId, profile.id) : [];
     type Entry = { keyword: string; grid: { id: string; size: number; level: GridLevel; nearbyAverage: number; inTop3: number; top3Percent: number; readAt: string } | null; organicRank: { rank: number | null; best: number | null; country: string; device: (typeof DEVICES)[number]; readAt: string } | null; tracking: { frequency: "weekly" | "biweekly" | "monthly"; active: boolean; nextAt: string } | null };

@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { withBusiness } from "@/features/businesses/address";
+
 import { createKeywordListAction, type ListAnswer } from "./actions";
 
 export function CreateListForm({
@@ -34,7 +36,7 @@ export function CreateListForm({
             return;
           }
           setName("");
-          router.push(`/app/keyword-lists?list=${encodeURIComponent(answer.id)}`);
+          router.push(withBusiness(`/app/keyword-lists?list=${encodeURIComponent(answer.id)}`, profileId || initialProfile));
           router.refresh();
         });
       }}

@@ -10,7 +10,7 @@ const INTENT_ATTR: Record<Intent, string> = { urgent: "urgent", price: "price", 
 const newKey = () => `k${crypto.randomUUID().replace(/-/g, "")}`;
 
 export function ListGroups({ setup, editor }: { setup: ListEditorSetup; editor: ListEditorState }) {
-  const { list, t, locale, canWrite, aiPrice, volumePrice } = setup;
+  const { list, businessId, t, locale, canWrite, aiPrice, volumePrice } = setup;
   const { pending, view, setView, clusters, run } = editor;
   const nf = new Intl.NumberFormat(locale);
 
@@ -51,7 +51,7 @@ export function ListGroups({ setup, editor }: { setup: ListEditorSetup; editor: 
       {canWrite && (aiPrice || volumePrice) ? (
         <div className="oml-row">
           {aiPrice ? (
-            <button type="button" className="oml-btn2 oml-sm" disabled={pending || list.items.length < 2} onClick={() => run(() => clusterKeywordListAction(list.id, newKey()), (a) => {
+            <button type="button" className="oml-btn2 oml-sm" disabled={pending || list.items.length < 2} onClick={() => run(() => clusterKeywordListAction(list.id, businessId, newKey()), (a) => {
                   setView("ai");
                   return fill(t.groupedAi, { credits: a.charged ?? 0 });
                 })} data-keyword-list-ai="">
@@ -59,7 +59,7 @@ export function ListGroups({ setup, editor }: { setup: ListEditorSetup; editor: 
             </button>
           ) : null}
           {volumePrice ? (
-            <button type="button" className="oml-btn2 oml-sm" disabled={pending || list.items.length === 0} onClick={() => run(() => keywordListVolumeAction(list.id, newKey()), (a) => fill(t.volumeAdded, { credits: a.charged ?? 0 }))} data-keyword-list-volume="">
+            <button type="button" className="oml-btn2 oml-sm" disabled={pending || list.items.length === 0} onClick={() => run(() => keywordListVolumeAction(list.id, businessId, newKey()), (a) => fill(t.volumeAdded, { credits: a.charged ?? 0 }))} data-keyword-list-volume="">
               {volumePrice}
             </button>
           ) : null}

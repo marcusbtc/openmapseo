@@ -7,10 +7,11 @@ import { screenTitle } from "@/demo/health";
 import { readInsightsPeriod } from "@/platform/google-business/performance-api";
 import { insightsState } from "@/platform/google-business/performance";
 import { requireUser } from "@/platform/auth/session";
-import { businessForPage } from "@/features/businesses/scoped-business";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 
 import "@/features/insights/insights.css";
-import { clientGuard } from "@/features/team/guard";
 import { PageHeader } from "@/ui/app/page-header";
 
 export const dynamic = "force-dynamic";
@@ -20,17 +21,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("profileInsights")) } };
 }
 
-export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ p?: string; meta?: string }> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const [{ p, meta: rawMeta }, user, t] = await Promise.all([searchParams, requireUser(), getTranslations("app.insightsPerfil")]);
-  const days = readInsightsPeriod(p);
-  const meta = readMeta(rawMeta);
-  const onScreen = await businessForPage(undefined);
-  const state = await insightsState(user.accountId, onScreen.state === "found" ? onScreen.business : null, days);
+export default async function InsightsPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const sp = await searchParams;
+  const screen = await businessScreen("/app/insights", sp);
+  if (screen.notice) return screen.notice;
+  const [user, t] = await Promise.all([requireUser(), getTranslations("app.insightsPerfil")]);
+  const days = readInsightsPeriod(sp.p);
+  const meta = readMeta(sp.meta);
+  const state = await insightsState(user.accountId, screen.business, days);
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
+        <BusinessSelect />
         {state.tipo === "conectado" ? <InsightsPeriods atual={days} meta={meta} titulo={t("period")} rotulo={(n) => periodLabel(t, readInsightsPeriod(n))} /> : null}
       </PageHeader>
       <ProfileInsights estado={state} meta={meta} />

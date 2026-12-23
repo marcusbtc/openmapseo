@@ -11,7 +11,7 @@ import { analyzeAccountDomain, readDomainState } from "@/features/domain/store";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
-import { charge, country, fail, idempotencyKey, iso, isoDate, keyOf, profileId, profileIdOf, unwrap, upper } from "@/features/account-api/shared";
+import { charge, country, fail, idempotencyKey, iso, isoDate, keyOf, profileId, profileIdOf, profileOrMain, unwrap, upper } from "@/features/account-api/shared";
 
 const overview = z
   .object({
@@ -154,7 +154,7 @@ const getKeywordGap = defineAction({
     latest: z.object({ readAt: isoDate, ...gapRead }).nullable(),
   }),
   async run({ accountId }, args) {
-    const competitors = await readCompetitorsState(accountId, await profileIdOf(accountId, args));
+    const competitors = await readCompetitorsState(accountId, await profileOrMain(accountId, args));
     if (!competitors.alvo) return fail("sem_perfil");
     const state = await readGapState(accountId, competitors.alvo.id, competitors.alvo.site, competitors.ultima?.leitura ?? null);
     return {
@@ -177,7 +177,7 @@ const runKeywordGap = defineAction({
   input: z.object({ competitor_place_id: z.string().min(1).max(200).describe("placeId of a competitor from get_keyword_gap."), profile_id: profileId, idempotency_key: idempotencyKey }),
   output: z.object({ ...charge, ...gapRead }),
   async run({ accountId }, args) {
-    const done = unwrap(await searchAccountGap(accountId, String(args.competitor_place_id), keyOf(args), await profileIdOf(accountId, args)));
+    const done = unwrap(await searchAccountGap(accountId, String(args.competitor_place_id), keyOf(args), await profileOrMain(accountId, args)));
     return { creditsCharged: done.charged, repeated: done.repetida, ...gapView(done.leitura) };
   },
 });

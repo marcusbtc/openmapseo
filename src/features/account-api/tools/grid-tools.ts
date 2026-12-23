@@ -2,19 +2,20 @@ import "server-only";
 
 import { z } from "zod";
 
+import { mainBusinessId } from "@/features/businesses/main-id";
 import { regularPrice, unitsPerPrice } from "@/features/gbp/prices";
 import { gridMetrics, roundMetric, type GridMetrics } from "@/features/grid/metrics";
 import { cellOffsets, DEFAULT_LEVEL, GRID_LEVELS, gridSummary as summarizeGrid, LATTICE_REACH, LEVEL_DEPTH, PIN_LIMIT, radiusKm, spacingKm, SPACING_METERS, top3Percent } from "@/features/grid/model";
 import { gridLinks } from "@/features/grid/share-links";
 import { createGridShare, gridAccess, revokeGridShare } from "@/features/grid/share-store";
-import { readGridState, runAccountGrid, runProfileGrid } from "@/features/grid/store";
+import { readGridState, runProfileGrid } from "@/features/grid/store";
 import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
 import { failure } from "@/features/account-api/failures";
-import { charge, gridCenterInput, idempotencyKey, isoDate, keyOf, profileId, profileIdOf, profileRef, unwrap } from "@/features/account-api/shared";
+import { charge, gridCenterInput, idempotencyKey, isoDate, keyOf, profileId, profileOrMain, profileRef, unwrap } from "@/features/account-api/shared";
 
 const gridLevelOutput = z.enum(GRID_LEVELS).describe("Reading level: standard and premium read the top 20 per pin, ultra reads the top 100.");
 
@@ -56,7 +57,7 @@ const listGrids = defineAction({
   input: z.object({ profile_id: profileId }),
   output: z.object({ profile: profileRef, grids: z.array(gridSummary) }),
   async run({ accountId }, args) {
-    const state = await readGridState(accountId, null, await profileIdOf(accountId, args));
+    const state = await readGridState(accountId, null, await profileOrMain(accountId, args));
     return {
       profile: state.profile ? { id: state.profile.id, name: state.profile.name } : null,
       grids: state.previous.map((g) => ({
@@ -230,7 +231,7 @@ const runGridAction = defineAction({
   output: z.object({ id: z.string().describe("Grid id for get_grid."), ...charge }),
   async run({ accountId }, args) {
     const request = { palavra: String(args.keyword), tamanho: Number(args.size), chave: keyOf(args), idioma: String(args.language), level: args.level, pins: args.pins, spacingKm: args.spacing_km, center: args.center };
-    const result = typeof args.profile_id === "string" ? await runProfileGrid(accountId, args.profile_id, { ...request, trackingId: null }) : await runAccountGrid(accountId, request);
+    const result = await runProfileGrid(accountId, typeof args.profile_id === "string" ? args.profile_id : await mainBusinessId(accountId), { ...request, trackingId: null });
     const done = unwrap(result);
     return { id: done.id, creditsCharged: done.charged, repeated: done.repetida };
   },

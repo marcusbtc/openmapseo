@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/ui/app/link";
 
 import { fill, type GridTexts } from "@/features/grid/grid-texts";
 import { DEFAULT_SPACING } from "@/features/grid/model";

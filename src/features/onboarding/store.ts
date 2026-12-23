@@ -136,11 +136,11 @@ async function saveList(accountId: string, before: Onboarding, answers: Answers,
   const items = answers.keywords.map((keyword) => ({ keyword, volume: null, cpc: null }));
   if (before.listId) {
     const stale = before.answers.keywords.filter((keyword) => !answers.keywords.includes(keyword));
-    const updated = await updateKeywordList(accountId, before.listId, { profileId, add: items, remove: stale });
+    const updated = await updateKeywordList(accountId, before.listId, profileId, { profileId, add: items, remove: stale });
     if (updated.ok) return before.listId;
   }
   if (!items.length) return null;
-  const created = await createKeywordList(accountId, { name, profileId, items });
+  const created = await createKeywordList(accountId, profileId, { name, profileId, items });
   return created.ok ? created.list.id : null;
 }
 

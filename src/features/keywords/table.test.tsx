@@ -22,7 +22,7 @@ const research = await runResearch({ service: "banho e tosa", perfil: { cidade: 
 function screen(extra: Partial<Parameters<typeof KeywordsScreen>[0]> = {}, texts = PT, locale = "pt-BR") {
   assert.equal(research.ok, true);
   const terms = research.ok ? research.termos : null;
-  return renderToStaticMarkup(<KeywordsScreen cidade="Foz do Iguaçu" service="banho e tosa" synonyms="pet shop" neighborhoods="Centro, Jardim América" termos={terms} texts={texts} locale={locale} {...extra} />);
+  return renderToStaticMarkup(<KeywordsScreen cidade="Foz do Iguaçu" service="banho e tosa" synonyms="pet shop" neighborhoods="Centro, Jardim América" termos={terms} texts={texts} locale={locale} businessId={null} {...extra} />);
 }
 
 function row(html: string, keyword: string): string {

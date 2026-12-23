@@ -139,7 +139,7 @@ const listCampaignsAction = defineAction({
   input: z.object({ profile_id: profileId.describe("Only campaigns of this profile. Omit for every profile.") }),
   output: z.object({ campaigns: z.array(campaign) }),
   async run({ accountId }, args) {
-    const chosen = typeof args.profile_id === "string" ? (await accountProfile(accountId, args.profile_id)).id : undefined;
+    const chosen = typeof args.profile_id === "string" ? [(await accountProfile(accountId, args.profile_id)).id] : "every";
     return { campaigns: (await listCampaigns(accountId, chosen)).map(view) };
   },
 });

@@ -26,16 +26,6 @@ const HEALTH_READS_AT_ONCE = 3;
 
 const TRANSIENT = new Set(["saldo", "api", "sem_acesso", "erro"]);
 
-export type PrimaryProfile = { id: string; name: string };
-
-export async function primaryProfile(accountId: string): Promise<PrimaryProfile | null> {
-  return db.googleProfile.findFirst({
-    where: { accountId, active: true },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { id: true, name: true },
-  });
-}
-
 export type TrackingView = {
   id: string;
   tipo: TrackingKind;
@@ -60,8 +50,8 @@ export async function listTrackings(accountId: string, profileId: string, kind: 
 
 export type kind = { type: TrackingKind; choice: FrequencyChoice; palavra: string; tamanho: number };
 
-export async function saveTracking(accountId: string, request: kind, now = new Date(), profileId?: string): Promise<{ ok: true } | { ok: false; codigo: "sem_perfil" | "invalida" }> {
-  const profile = profileId ? await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true, name: true } }) : await primaryProfile(accountId);
+export async function saveTracking(accountId: string, profileId: string, request: kind, now = new Date()): Promise<{ ok: true } | { ok: false; codigo: "sem_perfil" | "invalida" }> {
+  const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true } });
   if (!profile) return { ok: false, codigo: "sem_perfil" };
   const keyword = request.type === "saude" ? "" : request.palavra;
   const size = request.type === "saude" ? 0 : (gridSize(request.tamanho) ?? 0);

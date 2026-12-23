@@ -7,7 +7,7 @@ import { readCompetitorsState, searchAccountCompetitors } from "@/features/compe
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
-import { charge, idempotencyKey, isoDate, keyOf, profileId, profileIdOf, unwrap } from "@/features/account-api/shared";
+import { charge, idempotencyKey, isoDate, keyOf, profileId, profileOrMain, unwrap } from "@/features/account-api/shared";
 
 const competitorsRead = {
   term: z.string().describe("The category searched."),
@@ -51,7 +51,7 @@ const getCompetitors = defineAction({
   input: z.object({ profile_id: profileId }),
   output: z.object({ credits: z.number().describe("What run_competitors costs."), latest: z.object({ readAt: isoDate, ...competitorsRead }).nullable() }),
   async run({ accountId }, args) {
-    const state = await readCompetitorsState(accountId, await profileIdOf(accountId, args));
+    const state = await readCompetitorsState(accountId, await profileOrMain(accountId, args));
     return { credits: state.preco, latest: state.ultima ? { readAt: state.ultima.lidaEm.toISOString(), ...competitorsView(state.ultima.leitura) } : null };
   },
 });
@@ -66,7 +66,7 @@ const runCompetitors = defineAction({
   input: z.object({ profile_id: profileId, idempotency_key: idempotencyKey }),
   output: z.object({ ...charge, ...competitorsRead }),
   async run({ accountId }, args) {
-    const done = unwrap(await searchAccountCompetitors(accountId, keyOf(args), await profileIdOf(accountId, args)));
+    const done = unwrap(await searchAccountCompetitors(accountId, keyOf(args), await profileOrMain(accountId, args)));
     return { creditsCharged: done.charged, repeated: done.repetida, ...competitorsView(done.leitura) };
   },
 });

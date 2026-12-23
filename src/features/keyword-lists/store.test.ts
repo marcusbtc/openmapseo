@@ -54,37 +54,37 @@ after(async () => {
 describe("keyword lists", () => {
   it("are created, renamed, filled, emptied and deleted", async () => {
     const { accountId, profileId } = await account();
-    const made = await createKeywordList(accountId, { name: " Ideas ", profileId, items: [item("dentista campinas", 880), item("Dentista Campinas")] });
+    const made = await createKeywordList(accountId, null, { name: " Ideas ", profileId, items: [item("dentista campinas", 880), item("Dentista Campinas")] });
     assert.ok(made.ok);
     assert.equal(made.list.name, "Ideas");
     assert.equal(made.list.count, 1);
     assert.equal(made.list.city, "Campinas");
-    const changed = await updateKeywordList(accountId, made.list.id, { name: "Dentist ideas", add: [item("implante"), item("clareamento")], remove: ["DENTISTA campinas"] });
+    const changed = await updateKeywordList(accountId, made.list.id, null, { name: "Dentist ideas", add: [item("implante"), item("clareamento")], remove: ["DENTISTA campinas"] });
     assert.ok(changed.ok);
     assert.deepEqual(changed.list.items.map((i) => i.keyword), ["implante", "clareamento"]);
     assert.equal(changed.added, 2);
     assert.deepEqual((await listKeywordLists(accountId)).map((l) => [l.name, l.count]), [["Dentist ideas", 2]]);
     assert.equal(await deleteKeywordList(accountId, made.list.id), true);
-    assert.equal(await readKeywordList(accountId, made.list.id), null);
+    assert.equal(await readKeywordList(accountId, made.list.id, null), null);
     assert.equal(await deleteKeywordList(accountId, made.list.id), false);
   });
 
   it("refuse a blank name, a profile of another account and more lists than the limit", async () => {
     const { accountId } = await account();
     const stranger = await account();
-    assert.deepEqual(await createKeywordList(accountId, { name: "  " }), { ok: false, code: "name" });
-    assert.deepEqual(await createKeywordList(accountId, { name: "x", profileId: stranger.profileId }), { ok: false, code: "no_profile" });
+    assert.deepEqual(await createKeywordList(accountId, null, { name: "  " }), { ok: false, code: "name" });
+    assert.deepEqual(await createKeywordList(accountId, null, { name: "x", profileId: stranger.profileId }), { ok: false, code: "no_profile" });
     for (let i = 0; i < LISTS_MAX; i += 1) await db.keywordList.create({ data: { accountId, name: `l${i}` } });
-    assert.deepEqual(await createKeywordList(accountId, { name: "one too many" }), { ok: false, code: "limit" });
+    assert.deepEqual(await createKeywordList(accountId, null, { name: "one too many" }), { ok: false, code: "limit" });
     const first = await db.keywordList.findFirstOrThrow({ where: { accountId } });
-    assert.deepEqual(await updateKeywordList(stranger.accountId, first.id, { name: "taken" }), { ok: false, code: "not_found" });
+    assert.deepEqual(await updateKeywordList(stranger.accountId, first.id, null, { name: "taken" }), { ok: false, code: "not_found" });
   });
 
   it("hide lists of profiles a member cannot see", async () => {
     const { accountId, profileId, otherId } = await account();
-    await createKeywordList(accountId, { name: "Main", profileId });
-    await createKeywordList(accountId, { name: "Other", profileId: otherId });
-    await createKeywordList(accountId, { name: "Shared" });
+    await createKeywordList(accountId, null, { name: "Main", profileId });
+    await createKeywordList(accountId, null, { name: "Other", profileId: otherId });
+    await createKeywordList(accountId, null, { name: "Shared" });
     assert.deepEqual((await listKeywordLists(accountId, [profileId])).map((l) => l.name).sort(), ["Main", "Shared"]);
   });
 });
@@ -92,7 +92,7 @@ describe("keyword lists", () => {
 describe("clusters", () => {
   it("free ones use the list's city", async () => {
     const { accountId, profileId } = await account();
-    const made = await createKeywordList(accountId, { name: "c", profileId, items: [item("dentista campinas", 100), item("dentista perto de mim", 50)] });
+    const made = await createKeywordList(accountId, null, { name: "c", profileId, items: [item("dentista campinas", 100), item("dentista perto de mim", 50)] });
     assert.ok(made.ok);
     assert.deepEqual(freeClusters(made.list).map((c) => [c.name, c.intent, c.keywords.length]), [["dentista", "local", 2]]);
   });
@@ -100,39 +100,39 @@ describe("clusters", () => {
   it("AI ones charge one draft per 100 keywords, are kept until the list changes, and are refunded on failure", async () => {
     const { accountId, profileId } = await account();
     const items = Array.from({ length: 150 }, (_, i) => item(`dentista ${i}`));
-    const made = await createKeywordList(accountId, { name: "big", profileId, items });
+    const made = await createKeywordList(accountId, null, { name: "big", profileId, items });
     assert.ok(made.ok);
     const ai = model(() => ({ ok: true, text: `Dentists: ${items.map((_, i) => i + 1).join(", ")}`, inputTokens: 1, outputTokens: 1 }));
-    const done = await clusterListWithAi(accountId, made.list.id, "en", "clusters-1", null, ai.deps);
+    const done = await clusterListWithAi(accountId, made.list.id, null, "en", "clusters-1", null, ai.deps);
     assert.ok(done.ok);
     assert.equal(done.charged, 2);
     assert.equal(await balanceOf(accountId), 3);
     assert.deepEqual(done.clusters.map((c) => [c.name, c.keywords.length]), [["Dentists", 150]]);
-    const again = await clusterListWithAi(accountId, made.list.id, "en", "clusters-2", null, ai.deps);
+    const again = await clusterListWithAi(accountId, made.list.id, null, "en", "clusters-2", null, ai.deps);
     assert.ok(again.ok);
     assert.equal(again.charged, 0);
     assert.equal(ai.count(), 1);
-    await updateKeywordList(accountId, made.list.id, { add: [item("new one")] });
-    assert.equal((await readKeywordList(accountId, made.list.id))!.aiClusters, null);
+    await updateKeywordList(accountId, made.list.id, null, { add: [item("new one")] });
+    assert.equal((await readKeywordList(accountId, made.list.id, null))!.aiClusters, null);
     const broken = model(() => ({ ok: true, text: "no clusters here", inputTokens: 1, outputTokens: 1 }));
-    assert.deepEqual(await clusterListWithAi(accountId, made.list.id, "en", "clusters-3", null, broken.deps), { ok: false, error: "ai" });
+    assert.deepEqual(await clusterListWithAi(accountId, made.list.id, null, "en", "clusters-3", null, broken.deps), { ok: false, error: "ai" });
     assert.equal(await balanceOf(accountId), 3);
   });
 
   it("refuse a list with fewer than two keywords and work without AI only for free", async () => {
     const { accountId } = await account();
-    const made = await createKeywordList(accountId, { name: "tiny", items: [item("a")] });
+    const made = await createKeywordList(accountId, null, { name: "tiny", items: [item("a")] });
     assert.ok(made.ok);
-    assert.deepEqual(await clusterListWithAi(accountId, made.list.id, "en", "k", null, model(() => ({ ok: false, failure: "unavailable", detail: "" })).deps), { ok: false, error: "empty" });
+    assert.deepEqual(await clusterListWithAi(accountId, made.list.id, null, "en", "k", null, model(() => ({ ok: false, failure: "unavailable", detail: "" })).deps), { ok: false, error: "empty" });
   });
 });
 
 describe("search volume for a list", () => {
   it("is off and charges nothing when the data provider is not configured", async () => {
     const { accountId, profileId } = await account();
-    const made = await createKeywordList(accountId, { name: "v", profileId, items: [item("dentista")] });
+    const made = await createKeywordList(accountId, null, { name: "v", profileId, items: [item("dentista")] });
     assert.ok(made.ok);
-    assert.deepEqual(await addListVolumes(accountId, made.list.id, "vol-1"), { ok: false, code: "off" });
+    assert.deepEqual(await addListVolumes(accountId, made.list.id, null, "vol-1"), { ok: false, code: "off" });
     assert.equal(await balanceOf(accountId), 5);
   });
 });

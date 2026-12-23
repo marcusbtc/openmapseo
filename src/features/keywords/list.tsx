@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { startGridHref } from "@/features/keywords/grid";
 import { termKey, type AdCompetition, type TrendDirection, type YearTrend, type SearchTerm } from "@/features/keywords/types";
+import Link from "@/ui/app/link";
 
 import { fill, type KeywordTexts } from "./copy";
 
@@ -163,10 +164,10 @@ export function KeywordList({
                       </td>
                       <td data-label={t.colCompetition}>{t[KEY_LENGTH[x.concorrencia]]}</td>
                       <td className="keywords-c-action">
-                        <a className="pk-link keywords-grid-link" href={startGridHref({ palavra: x.texto })} data-keywords-grid="">
+                        <Link className="pk-link keywords-grid-link" href={startGridHref({ palavra: x.texto })} data-keywords-grid="">
                           {t.gridLink}
                           <span className="keywords-sr">: {x.texto}</span>
-                        </a>
+                        </Link>
                       </td>
                     </tr>
                   );

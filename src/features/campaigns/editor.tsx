@@ -1,9 +1,10 @@
 import "server-only";
 
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { isBillingOn } from "@/features/billing/mode";
+import { BusinessSelect } from "@/features/businesses/business-select";
+import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { DEFAULT_LEVEL, DEFAULT_SIZE, DEFAULT_SPACING, GRID_LEVELS, gridCost, gridRegularCost, listLevelRate, oddSizes, PIN_LIMIT, SPACING_METERS } from "@/features/grid/model";
 import { PLAN_TEXT_KEYS, type PlanTexts } from "@/features/grid/plan";
 import type { LevelOption, SpacingOption } from "@/features/grid/shape-controls";
@@ -13,6 +14,7 @@ import { suggestConfig } from "@/features/keyword-suggestions/config";
 import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { CampaignForm } from "./campaign-form";
@@ -32,10 +34,11 @@ function fill(model: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), model);
 }
 
-export async function CampaignEditor({ id, keyword, size, keywords: listKeywords }: { id?: string; keyword?: string; size?: number; keywords?: readonly string[] }) {
+export async function CampaignEditor({ id, business, keyword, size, keywords: listKeywords }: { id?: string; business: ScopedBusiness | null; keyword?: string; size?: number; keywords?: readonly string[] }) {
   const scope = await currentScope();
   const [t, grid, locale] = await Promise.all([getTranslations("app.campaigns"), getTranslations("app.grid"), getLocale()]);
   const title = id ? t("editTitle") : t("newTitle");
+  const picker = id ? null : <BusinessSelect />;
   const back = (
     <Link className="oml-btn2" href="/app/campaigns">
       {t("back")}
@@ -44,7 +47,7 @@ export async function CampaignEditor({ id, keyword, size, keywords: listKeywords
   if (!scope || !can(scope.papel, "gerirConta")) {
     return (
       <div className="oml-page cp">
-        <PageHeader title={title} />
+        <PageHeader title={title}>{picker}</PageHeader>
         <section className="oml-empty">
           <p className="oml-p">{t("ownerOnly")}</p>
           {back}
@@ -53,19 +56,20 @@ export async function CampaignEditor({ id, keyword, size, keywords: listKeywords
     );
   }
   const [balance, campaign] = await Promise.all([db.creditBalance.findUnique({ where: { accountId: scope.accountId }, select: { balance: true } }), id ? readCampaign(scope.accountId, id) : null]);
-  const visible = await editorBusinesses(scope, campaign?.profileId ?? null);
-  if ((id && (!campaign || !sees(scope.perfis, campaign.profileId))) || visible.length === 0) {
+  const missing = Boolean(id) && (!campaign || !sees(scope.perfis, campaign.profileId));
+  const visible = campaign ? await editorBusinesses(scope, campaign.profileId) : business ? [{ id: business.id, name: business.name, city: business.city }] : [];
+  if (missing || visible.length === 0) {
     return (
       <div className="oml-page cp">
-        <PageHeader title={title} />
+        <PageHeader title={title}>{picker}</PageHeader>
         <section className="oml-empty">
-          <p className="oml-p">{visible.length === 0 ? t("noBusiness") : t("notFound")}</p>
-          {visible.length === 0 ? (
+          <p className="oml-p">{missing ? t("notFound") : t("noBusiness")}</p>
+          {missing ? (
+            back
+          ) : (
             <Link className="oml-btn" href="/app/profile">
               {t("connect")}
             </Link>
-          ) : (
-            back
           )}
         </section>
       </div>
@@ -150,7 +154,9 @@ export async function CampaignEditor({ id, keyword, size, keywords: listKeywords
   };
   return (
     <div className="oml-page gr cp" data-campaigns={id ? "edit" : "new"}>
-      <PageHeader title={title} lede={t("formLede")} />
+      <PageHeader title={title} lede={t("formLede")}>
+        {picker}
+      </PageHeader>
       <CampaignForm
         t={texts}
         planTexts={planTexts}

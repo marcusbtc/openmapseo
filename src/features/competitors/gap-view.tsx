@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { Translate } from "@/features/health/types";
 import { DIFFICULTY_ATTR, difficultyBand, type CompetitorWithSite, type GapReading } from "@/features/competitors/gap";
+import Link from "@/ui/app/link";
 
 import { SearchGap, type GapSearchTexts } from "./gap-search";
 import { BAND_KEY, BAND_CLASS, GapPanel } from "./gap-charts";

@@ -9,11 +9,9 @@ export type KeywordFields = { service: string; synonyms: string; neighborhoods: 
 
 export type KeywordForm = { city: City | null; service: string; synonyms: string; neighborhoods: string; request: ResearchRequest | null };
 
-export async function keywordForm(accountId: string | null, fallbackCity: string, fields: KeywordFields): Promise<KeywordForm> {
-  const profile = accountId
-    ? await db.googleProfile.findFirst({ where: { accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { city: true, address: true } })
-    : null;
-  const city = cityOf(profile?.city ?? "") ?? cityOf(fallbackCity);
+export async function keywordForm(accountId: string, profileId: string | null, fields: KeywordFields): Promise<KeywordForm> {
+  const profile = profileId ? await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { city: true, address: true } }) : null;
+  const city = cityOf(profile?.city ?? "");
   const fromAddress = city ? addressNeighborhood(profile?.address, city) : null;
   const neighborhoods = fields.neighborhoods === undefined ? (fromAddress ?? "") : fields.neighborhoods;
   const service = fields.service;

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ORIGINS, partes100, variation, type Origin, type Totals } from "@/platform/google-business/performance-api";
 import type { InsightsState } from "@/platform/google-business/performance";
 import type { InsightsWithHistory } from "@/features/insights/history-store";
+import Link from "@/ui/app/link";
 
 import type { Meta } from "./insights-filters";
 import type { InsightsT, InsightsView } from "./insights-view";

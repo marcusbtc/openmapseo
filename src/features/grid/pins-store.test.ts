@@ -103,7 +103,7 @@ describe("a custom pin set through the real store and ledger", () => {
         view.pontos.map((p) => [p.row - 2, p.column - 2]),
         PINS.map(([r, c]) => [r, c]),
       );
-      const state = await readGridState(accountId);
+      const state = await readGridState(accountId, null, profile.id);
       assert.equal(state.leitura?.id, result.id);
       assert.deepEqual(state.leitura?.pins, PINS);
       assert.deepEqual([state.previous[0]?.custom, state.previous[0]?.spacing, state.previous[0]?.total], [true, 500, 7]);

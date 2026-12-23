@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "@/ui/app/link";
 
 import { keywordSchedules } from "@/features/campaigns/store";
-import { gridHistory, listTrackings, primaryProfile } from "@/features/tracking/store";
+import { gridHistory, listTrackings } from "@/features/tracking/store";
 import { auth } from "@/platform/auth/auth";
 import { hasPermission } from "@/features/team/scope";
 import { gridSize, DEFAULT_SIZE } from "@/features/grid/model";
@@ -24,10 +24,8 @@ async function canEdit(): Promise<boolean> {
   return (role === "CLIENT_ADMIN" || role === "SUPER_ADMIN") && (await hasPermission("gerirConta"));
 }
 
-export async function GridTracking({ accountId, palavra: keyword, tamanho }: { accountId: string; palavra: string; tamanho: number }) {
-  const profile = await primaryProfile(accountId);
-  if (!profile) return null;
-  const [schedules, points, edit, tt, locale] = await Promise.all([keywordSchedules(accountId, profile.id), gridHistory(accountId, profile.id, keyword), canEdit(), getTranslations("app.tracking"), getLocale()]);
+export async function GridTracking({ accountId, profileId, palavra: keyword, tamanho }: { accountId: string; profileId: string; palavra: string; tamanho: number }) {
+  const [schedules, points, edit, tt, locale] = await Promise.all([keywordSchedules(accountId, profileId), gridHistory(accountId, profileId, keyword), canEdit(), getTranslations("app.tracking"), getLocale()]);
   const t = tt as unknown as Translate;
   const side = gridSize(tamanho) ?? DEFAULT_SIZE;
   const same = (a: string) => a.toLocaleLowerCase() === keyword.toLocaleLowerCase();

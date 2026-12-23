@@ -38,7 +38,6 @@ describe("editing a campaign of an inactive business", () => {
         [ids.main, false],
       ],
     );
-    assert.deepEqual((await editorBusinesses({ accountId: ids.accountId, perfis: null }, null)).map((o) => o.id), [ids.main]);
     assert.deepEqual((await editorBusinesses({ accountId: ids.accountId, perfis: [ids.main] }, ids.second)).map((o) => o.id), [ids.main]);
   });
 

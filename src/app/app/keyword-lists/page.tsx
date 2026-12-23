@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
+import { withBusiness, type PageQuery } from "@/features/businesses/address";
+import { itemScreen } from "@/features/businesses/business-screen";
+import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { suggestConfig } from "@/features/keyword-suggestions/config";
 import { CreateListForm } from "@/features/keyword-lists/create-form";
 import { ListEditor } from "@/features/keyword-lists/editor";
 import type { ListTexts } from "@/features/keyword-lists/list-editor-setup";
 import { ITEMS_MAX } from "@/features/keyword-lists/model";
-import { aiClusterCredits, freeClusters, listKeywordLists, readKeywordList } from "@/features/keyword-lists/store";
+import { aiClusterCredits, freeClusters, listBusiness, listKeywordLists, readKeywordList } from "@/features/keyword-lists/store";
 import { keywordVolumeCredits, keywordVolumeOn } from "@/features/keywords/store";
 import { keywordIdeasOn } from "@/features/keyword-suggestions/store";
 import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { dateFormatter } from "@/platform/i18n/dates";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/keyword-lists/keyword-lists.css";
@@ -27,22 +30,27 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("keywordLists")) } };
 }
 
-export default async function KeywordListsPage({ searchParams }: { searchParams: Promise<{ list?: string | string[] }> }) {
+export default async function KeywordListsPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
   const scope = await currentScope();
   if (!scope) return null;
-  const [t, sp, locale, messages] = await Promise.all([getTranslations("app.keywordLists"), searchParams, getLocale(), getMessages()]);
+  const sp = await searchParams;
+  const owner = typeof sp.list === "string" ? await listBusiness(scope.accountId, sp.list, scope.perfis) : null;
+  const screen = await itemScreen("/app/keyword-lists", sp, owner ? async () => owner : null);
+  if (screen.notice) return screen.notice;
+  const businessId = screen.business?.id ?? null;
+  const [t, locale, messages] = await Promise.all([getTranslations("app.keywordLists"), getLocale(), getMessages()]);
   const raw = (messages as unknown as { app: { keywordLists: ListTexts } }).app.keywordLists;
   const [lists, profileRows] = await Promise.all([
     listKeywordLists(scope.accountId, scope.perfis),
-    db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, name: true, city: true } }),
+    db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: MAIN_FIRST, select: { id: true, name: true, city: true } }),
   ]);
   const profiles = profileRows.filter((p) => sees(scope.perfis, p.id)).map((p) => ({ id: p.id, label: [p.name, p.city].filter(Boolean).join(" · ") }));
-  const wanted = typeof sp.list === "string" ? sp.list : (lists[0]?.id ?? null);
-  const list = wanted ? await readKeywordList(scope.accountId, wanted, scope.perfis) : null;
+  const wanted = typeof sp.list === "string" ? sp.list : ((lists.find((l) => l.profileId === businessId) ?? lists.find((l) => l.profileId === null))?.id ?? null);
+  const list = wanted ? await readKeywordList(scope.accountId, wanted, businessId, scope.perfis) : null;
   const canWrite = can(scope.papel, "escrever");
-  const suggestProfile = list?.profileId ?? profiles[0]?.id ?? null;
-  const suggest = list && canWrite && suggestProfile ? await suggestConfig(scope.accountId, suggestProfile, { titleKey: "title" }) : null;
+  const suggest = list && canWrite && businessId ? await suggestConfig(scope.accountId, businessId, { titleKey: "title" }) : null;
   const createTexts = { name: t("name"), namePlaceholder: t("namePlaceholder"), profile: t("profile"), profileNone: t("profileNone"), create: t("create"), creating: t("creating"), errors: raw.errors };
+  const addressOf = (l: { id: string; profileId: string | null }) => withBusiness(`/app/keyword-lists?list=${encodeURIComponent(l.id)}`, profiles.some((p) => p.id === l.profileId) ? l.profileId : businessId);
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")} />
@@ -56,7 +64,7 @@ export default async function KeywordListsPage({ searchParams }: { searchParams:
               <ul className="kl-lists">
                 {lists.map((l) => (
                   <li key={l.id}>
-                    <Link className="kl-list-link" href={`/app/keyword-lists?list=${encodeURIComponent(l.id)}`} aria-current={l.id === list?.id ? "page" : undefined} data-keyword-list-link={l.id}>
+                    <Link className="kl-list-link" href={addressOf(l)} aria-current={l.id === list?.id ? "page" : undefined} data-keyword-list-link={l.id}>
                       <span>{l.name}</span>
                       <span className="oml-s">{t("listCount", { n: l.count })}</span>
                     </Link>
@@ -72,7 +80,7 @@ export default async function KeywordListsPage({ searchParams }: { searchParams:
               <h2 id="kl-new" className="oml-h3">
                 {t("newTitle")}
               </h2>
-              <CreateListForm profiles={profiles} initialProfile={profiles[0]?.id ?? null} t={createTexts} primary={!list} />
+              <CreateListForm key={businessId} profiles={profiles} initialProfile={businessId} t={createTexts} primary={!list} />
             </section>
           ) : null}
         </aside>
@@ -80,6 +88,7 @@ export default async function KeywordListsPage({ searchParams }: { searchParams:
           <ListEditor
             key={list.id}
             list={{ id: list.id, name: list.name, profileId: list.profileId, items: list.items, city: list.city, aiClusters: list.aiClusters ? { clusters: list.aiClusters.clusters, builtAt: dateFormatter(locale, { dateStyle: "medium" }).format(list.aiClusters.builtAt) } : null }}
+            businessId={businessId}
             freeClusters={freeClusters(list)}
             profiles={profiles}
             t={raw}

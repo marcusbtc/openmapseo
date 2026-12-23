@@ -112,11 +112,8 @@ export async function keywordIdeas(accountId: string, profileId: string, languag
 }
 
 export async function profileCity(accountId: string, profileId: string | null) {
-  const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { city: true },
-  });
+  if (!profileId) return null;
+  const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { city: true } });
   return profile ? cityOf(profile.city ?? "") : null;
 }
 

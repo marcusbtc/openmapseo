@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { withBusiness } from "@/features/businesses/address";
+
 import { deleteKeywordListAction, updateKeywordListAction, type ListAnswer } from "./actions";
 import { fill, type ListEditorSetup } from "./list-editor-setup";
 
 export type ListEditorState = ReturnType<typeof useListEditor>;
 
-export function useListEditor({ list, freeClusters, t }: ListEditorSetup) {
+export function useListEditor({ list, businessId, freeClusters, t }: ListEditorSetup) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [name, setName] = useState(list.name);
@@ -46,7 +48,7 @@ export function useListEditor({ list, freeClusters, t }: ListEditorSetup) {
         setStatus({ tone: "bad", text: errorText(answer.code) });
         return;
       }
-      router.push("/app/keyword-lists");
+      router.push(withBusiness("/app/keyword-lists", businessId));
       router.refresh();
     });
   }

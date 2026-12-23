@@ -126,7 +126,7 @@ describe("old grid schedules", () => {
     const health = await db.scheduledRun.create({ data: { accountId, profileId, type: "saude", frequency: "semanal", active: true, nextAt } });
 
     assert.equal(await adoptLegacySchedules(accountId), 2);
-    const campaigns = await listCampaigns(accountId);
+    const campaigns = await listCampaigns(accountId, "every");
     assert.equal(campaigns.length, 2);
     const padaria = campaigns.find((c) => c.keywords[0] === "padaria")!;
     assert.deepEqual(padaria.keywords, ["padaria"]);
@@ -173,7 +173,7 @@ describe("the campaign scheduler", () => {
     assert.equal(second.claimed, 0);
     assert.equal(calls.length, 2);
     assert.equal(await balanceOf(accountId), 80);
-    const after = (await listCampaigns(accountId))[0]!;
+    const after = (await listCampaigns(accountId, "every"))[0]!;
     assert.ok(after.nextAt.getTime() > Date.now());
     assert.equal(after.status, "ok");
     assert.equal(after.summary?.credits, 20);
@@ -239,7 +239,7 @@ describe("the campaign scheduler", () => {
     const stored = await db.profileAlert.findMany({ where: { accountId, type: "campaign_balance" } });
     assert.equal(stored.length, 1);
     assert.match(stored[0]!.title, /6/);
-    const after = (await listCampaigns(accountId)).find((item) => item.id === c.id)!;
+    const after = (await listCampaigns(accountId, "every")).find((item) => item.id === c.id)!;
     assert.equal(after.status, "balance");
     assert.ok(after.nextAt.getTime() > Date.now());
     assert.deepEqual((await db.gridCampaignRun.findMany({ where: { accountId } })).map((r) => r.status), ["skipped_balance", "skipped_balance"]);
@@ -335,7 +335,7 @@ describe("a campaign with a moved centre", () => {
     assert.deepEqual(data.calls[0]!.center, moved);
     const reading = await db.gridReading.findFirstOrThrow({ where: { accountId } });
     assert.deepEqual([reading.centerLatitude, reading.centerLongitude], [moved.latitude, moved.longitude]);
-    assert.deepEqual((await listCampaigns(accountId))[0]!.center, moved);
+    assert.deepEqual((await listCampaigns(accountId, "every"))[0]!.center, moved);
   });
 
   it("refuses a centre more than 50 km from a business whose position is known, and null resets it", async () => {
@@ -365,13 +365,13 @@ describe("a campaign with a moved centre", () => {
     const { accountId, profileId } = await account(100);
     const c = await campaign(accountId, profileId, ["padaria"]);
     await runCampaigns(fakeData().deps, { campaignId: c.id });
-    const listed = (await listCampaigns(accountId))[0]!;
+    const listed = (await listCampaigns(accountId, "every"))[0]!;
     assert.deepEqual([listed.summary?.depth, listed.summary?.arp, listed.summary?.atrp, listed.summary?.solv], [20, 2.3, 2.3, 78]);
     const row = await db.gridCampaign.findUniqueOrThrow({ where: { id: c.id } });
     const old = JSON.parse(row.lastSummaryJson!) as Record<string, unknown>;
     for (const key of ["depth", "arp", "atrp", "solv"]) delete old[key];
     await db.gridCampaign.update({ where: { id: c.id }, data: { lastSummaryJson: JSON.stringify(old) } });
-    const again = (await listCampaigns(accountId))[0]!;
+    const again = (await listCampaigns(accountId, "every"))[0]!;
     assert.deepEqual([again.summary?.arp, again.summary?.atrp, again.summary?.solv], [2.3, 2.3, 78]);
   });
 });

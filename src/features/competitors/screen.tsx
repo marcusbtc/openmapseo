@@ -1,9 +1,9 @@
 import { Building2, Globe, MessageSquare, Star, Trophy } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { Translate } from "@/features/health/types";
 import { compare, distanceKm, readingMap, segmentAverage, type Comparison, type CompetitorsReading, type Tom } from "@/features/competitors/model";
+import Link from "@/ui/app/link";
 
 const TONE_CLASS: Record<Tom, string> = { ok: "oml-ok", aviso: "oml-warn", ruim: "oml-bad" };
 
