@@ -9,7 +9,7 @@ import type { Translate } from "./types";
 function ChangeTable({ comparison, t, ts, locale, rows, label }: { comparison: Comparison; t: Translate; ts: Translate; locale: string; rows: Comparison["changed"]; label: string }) {
   return (
     <div className="oml-t-scroll" role="region" aria-label={label} tabIndex={0}>
-      <table className="oml-t health-table health-compare-table">
+      <table className="oml-t health-points">
         <thead>
           <tr>
             <th scope="col">{t("history.checkColumn")}</th>

@@ -1661,7 +1661,7 @@
         "tableSummary": "Ver como tabla",
         "tableDate": "Fecha",
         "tableScore": "Nota",
-        "pointLabel": "{date}: nota {score}. Abrir esta lectura."
+        "pointLabel": "Abrir la lectura del {date}, nota {score}"
       }
     },
     "profile": {

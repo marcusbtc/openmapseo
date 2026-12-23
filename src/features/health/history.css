@@ -4,9 +4,9 @@
 .health-dot-link:focus-visible .health-dot { stroke: var(--focus-ring); stroke-width: 3; }
 .health-dot-link:hover .health-dot { fill: var(--oml-ink); }
 
-.health-table-fold { margin-top: calc(-1 * var(--space-1)); }
-.health-table { margin-top: var(--space-2); font-variant-numeric: tabular-nums; }
-.health-table tr[aria-current] th { font-weight: 600; }
+.health-points-fold { margin-top: calc(-1 * var(--space-1)); }
+.health-points { margin-top: var(--space-2); font-variant-numeric: tabular-nums; }
+.health-points tr[aria-current] th { font-weight: 600; }
 
 .health-past { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .health-past a { font-weight: 500; text-decoration: underline; }
@@ -59,6 +59,6 @@
   .health-history-date { grid-column: 1; }
   .health-history-score { grid-column: 2; grid-row: 1; text-align: right; }
   .health-history-change { grid-column: 1 / -1; }
-  .health-history-list .oml-chip { grid-column: 1 / -1; justify-self: start; }
+  .health-history-tag { grid-column: 1 / -1; justify-self: start; }
   .health-compare-form button { width: 100%; }
 }

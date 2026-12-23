@@ -63,24 +63,26 @@ export function ScoreLine({ points, t, width, className }: { points: readonly Ch
 
 export function ScoreTable({ points, t }: { points: readonly ChartPoint[]; t: Translate }) {
   return (
-    <details className="oml-fold health-table-fold" data-health="chart-table">
+    <details className="oml-fold health-points-fold" data-health="chart-table">
       <summary>{t("history.tableSummary")}</summary>
-      <table className="oml-t health-table">
-        <thead>
-          <tr>
-            <th scope="col">{t("history.tableDate")}</th>
-            <th scope="col">{t("history.tableScore")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {[...points].reverse().map((p) => (
-            <tr key={p.key} aria-current={p.current ? "true" : undefined}>
-              <th scope="row">{p.href ? <a href={p.href}>{p.title}</a> : p.title}</th>
-              <td>{p.score}</td>
+      <div className="oml-t-scroll" role="region" aria-label={t("historyAria")} tabIndex={0}>
+        <table className="oml-t health-points">
+          <thead>
+            <tr>
+              <th scope="col">{t("history.tableDate")}</th>
+              <th scope="col">{t("history.tableScore")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {[...points].reverse().map((p) => (
+              <tr key={p.key} aria-current={p.current ? "true" : undefined}>
+                <th scope="row">{p.href ? <a href={p.href}>{p.title}</a> : p.title}</th>
+                <td>{p.score}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </details>
   );
 }

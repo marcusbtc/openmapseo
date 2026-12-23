@@ -1661,7 +1661,7 @@
         "tableSummary": "Show as a table",
         "tableDate": "Date",
         "tableScore": "Score",
-        "pointLabel": "{date}: score {score}. Open this reading."
+        "pointLabel": "Open the reading of {date}, score {score}"
       }
     },
     "profile": {

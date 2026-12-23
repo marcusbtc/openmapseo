@@ -181,8 +181,7 @@ export function ReadingHistory({
                 <span className="health-history-change" data-tone={row.delta && row.delta > 0 ? "up" : row.delta && row.delta < 0 ? "down" : undefined}>
                   {changeText(row, t)}
                 </span>
-                {row.id === latestId ? <span className="oml-chip">{t("history.latest")}</span> : null}
-                {row.id === openId && row.id !== latestId ? <span className="oml-chip">{t("history.open")}</span> : null}
+                {row.id === latestId || row.id === openId ? <span className="oml-chip health-history-tag">{row.id === latestId ? t("history.latest") : t("history.open")}</span> : null}
               </li>
             ))}
           </ol>

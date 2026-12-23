@@ -29,7 +29,7 @@ const page = (rows: HistoryPage["rows"], total = rows.length, current = 1, pages
 describe("the score chart of past readings", () => {
   it("links every point to its reading with a label for the keyboard and screen readers", () => {
     const html = renderToStaticMarkup(<ScoreLine points={points} t={t} width={560} className="x" />);
-    assert.match(html, /<a href="\/app\/health\?reading=r1" class="health-dot-link" aria-label="Dec 1, 12:30: score 60. Open this reading.">/);
+    assert.match(html, /<a href="\/app\/health\?reading=r1" class="health-dot-link" aria-label="Open the reading of Dec 1, 12:30, score 60">/);
     assert.match(html, /aria-current="page"/);
     assert.match(html, /<polyline/);
     assert.doesNotMatch(html, /legend/i);
