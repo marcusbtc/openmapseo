@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 
 import type { SubscriptionStore } from "./offer-events";
+import { accountExists } from "./store";
 
 export const LIVE_SUBSCRIPTION_STATUSES = ["active", "trialing", "past_due", "unpaid", "incomplete"] as const;
 
@@ -11,9 +12,17 @@ function isUniqueViolation(error: unknown): boolean {
   return Boolean(box && (box.code === "P2002" || (box.message ?? "").includes("Unique constraint")));
 }
 
+async function accountGone(db: PrismaClient, accountId: string, what: string): Promise<boolean> {
+  if (await accountExists(db, accountId)) return false;
+  console.warn(`[billing] ${what} for a deleted account skipped`);
+  return true;
+}
+
 export function prismaSubscriptionStore(db: PrismaClient): SubscriptionStore {
   return {
+    accountExists: (accountId) => accountExists(db, accountId),
     async save(state) {
+      if (await accountGone(db, state.accountId, "subscription update")) return;
       const data = {
         accountId: state.accountId,
         customerId: state.customerId,
@@ -33,6 +42,7 @@ export function prismaSubscriptionStore(db: PrismaClient): SubscriptionStore {
       }
     },
     async saveCustomer(accountId, customerId) {
+      if (await accountGone(db, accountId, "customer update")) return;
       try {
         await db.stripeCustomer.upsert({ where: { accountId }, create: { accountId, customerId }, update: { customerId } });
       } catch (error) {

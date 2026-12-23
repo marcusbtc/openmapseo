@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { PageHeader } from "@/ui/app/page-header";
+import { hasCancellablePlan } from "@/features/billing/stripe/cancel-plans";
 import { DeleteAccountForm, ProfileForm, PreferencesForm, AccountPhoto } from "@/features/account/forms";
 import { auth } from "@/platform/auth/auth";
 import { readRole, can } from "@/features/team/roles";
@@ -27,12 +28,13 @@ export default async function MyAccountPage() {
   if (!session?.user?.id) redirect("/login");
   const u = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { name: true, lastName: true, email: true, profilePhoto: true, createdAt: true, emailNotifications: true, role: true },
+    select: { accountId: true, name: true, lastName: true, email: true, profilePhoto: true, createdAt: true, emailNotifications: true, role: true },
   });
   if (!u) redirect("/login");
   const name = [u.name, u.lastName].filter(Boolean).join(" ");
   const t = await getTranslations("app.telas.account");
   const locale = await getLocale();
+  const plan = await hasCancellablePlan(prisma, u.accountId);
 
   return (
     <div className="oml-page oml-settings">
@@ -52,7 +54,7 @@ export default async function MyAccountPage() {
       </div>
       <details className="oml-fold oml-fold-box">
         <summary>{t("delete")}</summary>
-        <DeleteAccountForm dono={can(readRole(u.role), "gerirEquipe")} />
+        <DeleteAccountForm dono={can(readRole(u.role), "gerirEquipe")} plan={plan} />
       </details>
     </div>
   );

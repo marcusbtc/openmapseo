@@ -1,5 +1,6 @@
 import { APPROVED_PACKS, type ApprovedPack } from "@/features/gbp/prices";
 
+import { reportByHand } from "./by-hand";
 import { feeCents } from "./fee";
 
 const PAID_KINDS = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
@@ -21,6 +22,7 @@ export type CreditStore = {
     credits: number;
     reference: string;
   }): Promise<{ kind: "creditado"; balance: number } | { kind: "ja_creditado"; balance: number }>;
+  accountExists?(accountId: string): Promise<boolean>;
 };
 
 export type CreditedPurchase = {
@@ -166,6 +168,10 @@ async function runCreditedHook(onCredited: CreditedHook, purchase: CreditedPurch
 }
 
 export async function creditAndNotify(store: CreditStore, purchase: Omit<CreditedPurchase, "balance">, reference: string, onCredited?: CreditedHook): Promise<CreditResult> {
+  if (store.accountExists && !(await store.accountExists(purchase.accountId))) {
+    await reportByHand("a payment came for a missing account, refund it by hand", { event: purchase.eventId, pack: purchase.packId });
+    return { tipo: "ignorado" };
+  }
   const applied = await store.credit({
     accountId: purchase.accountId,
     eventId: purchase.eventId,
