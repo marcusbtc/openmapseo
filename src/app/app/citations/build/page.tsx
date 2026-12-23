@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
+import { BUSINESS_PARAM, type PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { kitText } from "@/features/citation-tracker/model";
 import { trackerState } from "@/features/citation-tracker/store";
 import { AddDirectory, TrackerRows } from "@/features/citation-tracker/tracker";
@@ -10,9 +12,8 @@ import { CitationTabs } from "@/features/citation-tracker/tabs";
 import { EmptyCard, CardTop } from "@/features/reports/parts";
 import { can } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
-import { clientGuard } from "@/features/team/guard";
-import { context } from "@/platform/app-context";
 import { CopyButton } from "@/ui/app/copy-button";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/reports/reports.css";
@@ -27,16 +28,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("citationBuilding")) } };
 }
 
-export default async function CitationBuildingPage() {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const c = await context();
-  if (!c?.accountId) return null;
-  const [t, scope, locale] = await Promise.all([getTranslations("app.citationTracker"), currentScope(), getLocale()]);
-  const state = await trackerState(c.accountId);
+export default async function CitationBuildingPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const screen = await businessScreen("/app/citations/build", await searchParams);
+  if (screen.notice) return screen.notice;
+  const scope = await currentScope();
+  if (!scope) return null;
+  const [t, locale] = await Promise.all([getTranslations("app.citationTracker"), getLocale()]);
+  const state = await trackerState(scope.accountId, screen.business?.id ?? null);
   const header = (
     <PageHeader title={t("title")} lede={t("lede")}>
       <CitationTabs current="build" />
+      <BusinessSelect />
     </PageHeader>
   );
   if (!state) {
@@ -47,7 +49,7 @@ export default async function CitationBuildingPage() {
       </div>
     );
   }
-  const canEdit = Boolean(scope && can(scope.papel, "escrever"));
+  const canEdit = can(scope.papel, "escrever");
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
   const dayName = (code: string) => {
     const index = WEEK.indexOf(code);
@@ -90,7 +92,7 @@ export default async function CitationBuildingPage() {
 
       <section className="oml-card ct-progress" aria-labelledby="ct-progress">
         <CardTop id="ct-progress" titulo={t("progressTitle")} nivel={2}>
-          <a className="oml-btn3 oml-sm" href="/app/citations/build/csv" download>
+          <a className="oml-btn3 oml-sm" href={`/app/citations/build/csv?${new URLSearchParams({ [BUSINESS_PARAM]: state.profile.id })}`} download>
             {t("csv")}
           </a>
         </CardTop>
@@ -105,13 +107,13 @@ export default async function CitationBuildingPage() {
 
       <section className="oml-card" aria-labelledby="ct-directories">
         <CardTop id="ct-directories" titulo={t("directoriesTitle")} nivel={2} />
-        <TrackerRows profileId={state.profile.id} rows={state.rows.map((r) => ({ id: r.id, name: r.name, signupUrl: r.signupUrl, custom: r.custom, status: r.status, listingUrl: r.listingUrl, notes: r.notes, recheck: r.recheck, napCheck: r.napCheck }))} canEdit={canEdit} />
+        <TrackerRows key={state.profile.id} profileId={state.profile.id} rows={state.rows.map((r) => ({ id: r.id, name: r.name, signupUrl: r.signupUrl, custom: r.custom, status: r.status, listingUrl: r.listingUrl, notes: r.notes, recheck: r.recheck, napCheck: r.napCheck }))} canEdit={canEdit} />
       </section>
 
       {canEdit ? (
         <section className="oml-card" aria-labelledby="ct-add">
           <CardTop id="ct-add" titulo={t("addTitle")} nivel={2} />
-          <AddDirectory profileId={state.profile.id} />
+          <AddDirectory key={state.profile.id} profileId={state.profile.id} />
         </section>
       ) : null}
     </div>

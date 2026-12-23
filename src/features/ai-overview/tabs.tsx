@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+
+import Link from "@/ui/app/link";
 
 export type AiTab = "checks" | "grid" | "prompts";
 

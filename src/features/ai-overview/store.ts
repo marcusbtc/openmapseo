@@ -24,13 +24,9 @@ export type AiOverviewState = {
 
 const MAX_ROWS = 400;
 
-export async function readAiOverviewState(accountId: string, profileId?: string): Promise<AiOverviewState> {
+export async function readAiOverviewState(accountId: string, profileId: string | null): Promise<AiOverviewState> {
   const [profile, balance] = await Promise.all([
-    db.googleProfile.findFirst({
-      where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-      select: { id: true, name: true, city: true, site: true, category: true },
-    }),
+    profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, site: true, category: true } }) : null,
     db.creditBalance.findUnique({ where: { accountId } }),
   ]);
   const configured = dataForSeoCredentials() !== null;
@@ -124,13 +120,9 @@ function storeDeps(accountId: string): VerifyDeps {
 export async function verifyAccount(
   accountId: string,
   request: { buscas: readonly unknown[]; motores: readonly unknown[]; pais: unknown; chave: string; confirmedCost: number },
-  profileId?: string,
+  profileId: string | null,
 ): Promise<VerifyResult | { ok: false; codigo: "sem_perfil" }> {
-  const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { id: true, name: true, site: true, city: true },
-  });
+  const profile = profileId ? await db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, site: true, city: true } }) : null;
   if (!profile) return { ok: false, codigo: "sem_perfil" };
   if (!isAiCountry(request.pais)) return { ok: false, codigo: "invalido" };
   return verify(

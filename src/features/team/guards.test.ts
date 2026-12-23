@@ -10,9 +10,15 @@ const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 const FROM_MEMBER = ["reviews/all", "keyword-lists", "leads", "pre-analysis", "prospect-proposals"];
 
 const FROM_ADDRESS: Record<string, string> = {
+  "/app/ai-overview": "src/app/app/ai-overview/page.tsx",
+  "/app/ai-overview/grid": "src/app/app/ai-overview/grid/page.tsx",
+  "/app/ai-overview/prompts": "src/app/app/ai-overview/prompts/page.tsx",
   "/app/campaigns": "src/app/app/campaigns/page.tsx",
   "/app/campaigns/new": "src/app/app/campaigns/new/page.tsx",
+  "/app/citations": "src/app/app/citations/page.tsx",
+  "/app/citations/build": "src/app/app/citations/build/page.tsx",
   "/app/competitors": "src/app/app/competitors/page.tsx",
+  "/app/domain": "src/app/app/domain/page.tsx",
   "/app/grid": "src/app/app/grid/page.tsx",
   "/app/insights": "src/app/app/insights/page.tsx",
   "/app/keywords": "src/app/app/keywords/page.tsx",
@@ -20,22 +26,17 @@ const FROM_ADDRESS: Record<string, string> = {
   "/app/posts": "src/app/app/posts/page.tsx",
   "/app/posts/analyze": "src/app/app/posts/analyze/page.tsx",
   "/app/profile": "src/app/app/profile/page.tsx",
+  "/app/rankings": "src/app/app/rankings/page.tsx",
   "/app/review-card": "src/app/app/review-card/page.tsx",
   "/app/reviews": "src/app/app/reviews/page.tsx",
   "/app/reviews/analyze": "src/app/app/reviews/analyze/page.tsx",
   "/app/reviews/queue": "src/app/app/reviews/queue/page.tsx",
   "/app/reviews/themes": "src/app/app/reviews/themes/page.tsx",
+  "/app/search-console": "src/app/app/search-console/page.tsx",
+  "/app/site-audit": "src/app/app/site-audit/page.tsx",
 };
 
-const FROM_CLIENT = [
-  "categories",
-  "site-audit",
-  "search-console",
-  "ai-overview",
-  "rankings",
-  "citations",
-  "domain",
-];
+const FROM_CLIENT = ["categories"];
 
 const BUSINESS_ACTIONS = [
   "ai-grid/actions.ts",
@@ -50,6 +51,7 @@ const BUSINESS_ACTIONS = [
   "reviews/actions.ts",
   "reviews/inbox-actions.ts",
   "site-audit/actions.ts",
+  "site-crawl/actions.ts",
   "tracking/actions.ts",
 ];
 
@@ -82,8 +84,7 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/tracking/blocks.tsx"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
     assert.match(read("src/features/reviews/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
     assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.papel, "escrever"\) : false\}/);
-    assert.match(read("src/app/app/citations/page.tsx"), /podeEditar=\{[^}]*can\(scope\.papel, "escrever"\)\}/);
-    assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton/);
+    assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton key=\{profile\.id\}/);
     assert.match(read("src/app/app/grid/page.tsx"), /const readOnly = canWrite \? null/);
   });
 
@@ -130,7 +131,7 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
     for (const name of ["prepareGooglePost", "publishGooglePost", "listProfilePhotosAction"]) assert.match(read("src/features/posts/google-actions.ts"), new RegExp(`function ${name}\\([^{]*\\{\\s*const d = await ownerBusiness\\(profileId\\);`), name);
     assert.match(read("src/features/posts/owner.ts"), /hasPermission\("escrever"\)/);
-    assert.match(read("src/features/domain/actions.ts"), /requirePrimaryClient\(\)/);
+    assert.match(read("src/features/domain/actions.ts"), /requirePermission\("escrever"\);\s*if \(await mainBusinessId\(user\.accountId\)\) throw/);
     for (const f of BUSINESS_ACTIONS) assert.match(read(`src/features/${f}`), /businessForAction\(/, f);
     for (const f of ["src/features/grid/actions.ts", "src/features/competitors/actions.ts", "src/features/sentiment/actions.ts"]) assert.match(read(f), /businessForAction\([^)]*, "escrever"\)/, f);
     assert.match(read("src/features/gbp/identity-actions.ts"), /requirePermission\("gerirConta"\)/);

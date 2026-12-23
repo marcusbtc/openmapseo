@@ -11,7 +11,7 @@ import { analyzeAccountDomain, readDomainState } from "@/features/domain/store";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
-import { charge, country, fail, idempotencyKey, iso, isoDate, keyOf, profileId, profileIdOf, profileOrMain, unwrap, upper } from "@/features/account-api/shared";
+import { charge, country, fail, idempotencyKey, iso, isoDate, keyOf, profileId, profileOrMain, unwrap, upper } from "@/features/account-api/shared";
 
 const overview = z
   .object({
@@ -84,7 +84,7 @@ const getDomain = defineAction({
     recent: z.array(z.object({ domain: z.string(), readAt: isoDate })),
   }),
   async run({ accountId }, args) {
-    const state = await readDomainState(accountId, typeof args.domain === "string" ? args.domain : null, await profileIdOf(accountId, args));
+    const state = await readDomainState(accountId, typeof args.domain === "string" ? args.domain : null, await profileOrMain(accountId, args));
     const current = state.atual;
     return {
       profileDomain: state.profileDomain,
@@ -114,7 +114,7 @@ const runDomainAnalysis = defineAction({
     ...charge,
   }),
   async run({ accountId }, args) {
-    const done = unwrap(await analyzeAccountDomain(accountId, { dominio: args.domain, pais: upper(args.country), chave: keyOf(args) }, await profileIdOf(accountId, args)));
+    const done = unwrap(await analyzeAccountDomain(accountId, { dominio: args.domain, pais: upper(args.country), chave: keyOf(args) }, await profileOrMain(accountId, args)));
     return { domain: done.dominio, overviewRead: done.visao, backlinksRead: done.backlinks, backlinksUnavailable: done.withoutSignature, creditsCharged: done.charged, repeated: done.repetida };
   },
 });

@@ -35,10 +35,9 @@ export type TrackerRow = {
 
 export type TrackerState = { profile: { id: string; name: string }; kit: Kit; rows: TrackerRow[]; progress: Progress; lastNapCheck: Date | null };
 
-async function profileOf(accountId: string, profileId?: string) {
+async function profileOf(accountId: string, profileId: string) {
   return db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    where: { accountId, active: true, id: profileId },
     select: { id: true, name: true, address: true, phone: true, city: true, site: true, category: true, categoriesJson: true, googleLocation: true },
   });
 }
@@ -106,8 +105,8 @@ async function latestNapCheck(accountId: string, profileId: string): Promise<{ a
   }
 }
 
-export async function trackerState(accountId: string, profileId?: string, deps: KitDeps = {}): Promise<TrackerState | null> {
-  const p = await profileOf(accountId, profileId);
+export async function trackerState(accountId: string, profileId: string | null, deps: KitDeps = {}): Promise<TrackerState | null> {
+  const p = profileId ? await profileOf(accountId, profileId) : null;
   if (!p) return null;
   const [listings, kit, nap] = await Promise.all([db.citationListing.findMany({ where: { accountId, profileId: p.id }, orderBy: { createdAt: "asc" } }), kitOf(accountId, p, deps), latestNapCheck(accountId, p.id)]);
   const country = businessCountry(p.phone, p.address);
@@ -140,7 +139,7 @@ async function knownDirectory(accountId: string, profileId: string, directory: s
   return Boolean(await db.citationListing.findFirst({ where: { accountId, profileId, directory, customName: { not: null } }, select: { id: true } }));
 }
 
-export async function updateListing(accountId: string, profileId: string | undefined, directory: string, raw: unknown): Promise<UpdateResult> {
+export async function updateListing(accountId: string, profileId: string, directory: string, raw: unknown): Promise<UpdateResult> {
   const p = await profileOf(accountId, profileId);
   if (!p) return { ok: false, code: "no_profile" };
   const read = readUpdate(raw);
@@ -156,7 +155,7 @@ export async function updateListing(accountId: string, profileId: string | undef
   return row ? { ok: true, row } : { ok: false, code: "unknown_directory" };
 }
 
-export async function addCustomDirectory(accountId: string, profileId: string | undefined, raw: unknown): Promise<{ ok: true; id: string } | { ok: false; code: CustomError | "no_profile" | "too_many" }> {
+export async function addCustomDirectory(accountId: string, profileId: string, raw: unknown): Promise<{ ok: true; id: string } | { ok: false; code: CustomError | "no_profile" | "too_many" }> {
   const p = await profileOf(accountId, profileId);
   if (!p) return { ok: false, code: "no_profile" };
   const read = readCustom(raw);
@@ -170,7 +169,7 @@ export async function addCustomDirectory(accountId: string, profileId: string | 
   return { ok: true, id };
 }
 
-export async function removeCustomDirectory(accountId: string, profileId: string | undefined, directory: string): Promise<boolean> {
+export async function removeCustomDirectory(accountId: string, profileId: string, directory: string): Promise<boolean> {
   const p = await profileOf(accountId, profileId);
   if (!p || !directory.startsWith("custom:")) return false;
   const { count } = await db.citationListing.deleteMany({ where: { accountId, profileId: p.id, directory } });
@@ -179,7 +178,7 @@ export async function removeCustomDirectory(accountId: string, profileId: string
 
 export type RecheckDeps = { fetcher?: (url: string) => Fetcher };
 
-export async function recheckListing(accountId: string, profileId: string | undefined, directory: string, deps: RecheckDeps = {}): Promise<{ ok: true; recheck: Recheck } | { ok: false; code: "no_profile" | "no_url" | "rate_limited" | "unknown_directory" }> {
+export async function recheckListing(accountId: string, profileId: string, directory: string, deps: RecheckDeps = {}): Promise<{ ok: true; recheck: Recheck } | { ok: false; code: "no_profile" | "no_url" | "rate_limited" | "unknown_directory" }> {
   const p = await profileOf(accountId, profileId);
   if (!p) return { ok: false, code: "no_profile" };
   const row = await db.citationListing.findUnique({ where: { accountId_profileId_directory: { accountId, profileId: p.id, directory } } });

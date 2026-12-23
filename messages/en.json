@@ -2490,8 +2490,7 @@
       "errorInvalid": "The request could not be read. Reload the page and try again.",
       "errorApi": "The check failed. Nothing was charged. Try again in a few minutes.",
       "sharedSiteTitle": "The profile's website is a page on another site",
-      "sharedSiteText": "The profile points to {site}. Google rankings can only be measured on the business's own domain. Change the profile's website to a domain you own and come back.",
-      "errorProfileChanged": "The main profile changed since the page opened. Reload the page and check the website before you run it."
+      "sharedSiteText": "The profile points to {site}. Google rankings can only be measured on the business's own domain. Change the profile's website to a domain you own and come back."
     },
     "clientReports": {
       "title": "Client reports",

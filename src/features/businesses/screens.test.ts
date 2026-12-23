@@ -17,16 +17,29 @@ const { readsOf } = await import("@/features/businesses/page-test/reads");
 const { openPage } = await import("@/features/businesses/page-test/render");
 const { addBusinessRows } = await import("@/features/businesses/page-test/rows");
 const { SHARED_READS } = await import("@/features/businesses/page-test/shared-reads");
+const { aiChecksOfBoth, aiGridsOfBoth } = await import("@/features/ai-overview/business-world");
+const { domainOf, giveSites } = await import("@/features/businesses/page-test/sites");
+const { citationsOfBoth } = await import("@/features/citations/business-world");
 const { competitorsOfBoth } = await import("@/features/competitors/business-world");
+const { domainsOfBoth } = await import("@/features/domain/business-world");
 const { gridsOfBoth } = await import("@/features/grid/business-world");
 const { insightsPerLocation } = await import("@/features/insights/business-world");
+const { rankingsOfBoth } = await import("@/features/organic-rank/business-world");
 const { linkToGoogle, reviewsInEveryStage } = await import("@/features/reviews/business-world");
+const { auditsOfBoth } = await import("@/features/site-audit/business-world");
+const { searchConsoleOf } = await import("@/platform/google-business/search-console-world");
 const { isBusinessScreen } = await import("./address");
 
 const SCREENS = {
+  "/app/ai-overview": () => import("@/app/app/ai-overview/page"),
+  "/app/ai-overview/grid": () => import("@/app/app/ai-overview/grid/page"),
+  "/app/ai-overview/prompts": () => import("@/app/app/ai-overview/prompts/page"),
   "/app/campaigns": () => import("@/app/app/campaigns/page"),
   "/app/campaigns/new": () => import("@/app/app/campaigns/new/page"),
+  "/app/citations": () => import("@/app/app/citations/page"),
+  "/app/citations/build": () => import("@/app/app/citations/build/page"),
   "/app/competitors": () => import("@/app/app/competitors/page"),
+  "/app/domain": () => import("@/app/app/domain/page"),
   "/app/grid": () => import("@/app/app/grid/page"),
   "/app/health": () => import("@/app/app/health/page"),
   "/app/insights": () => import("@/app/app/insights/page"),
@@ -35,29 +48,46 @@ const SCREENS = {
   "/app/posts/analyze": () => import("@/app/app/posts/analyze/page"),
   "/app/products": () => import("@/app/app/products/page"),
   "/app/profile": () => import("@/app/app/profile/page"),
+  "/app/rankings": () => import("@/app/app/rankings/page"),
   "/app/review-card": () => import("@/app/app/review-card/page"),
   "/app/reviews": () => import("@/app/app/reviews/page"),
   "/app/reviews/analyze": () => import("@/app/app/reviews/analyze/page"),
   "/app/reviews/queue": () => import("@/app/app/reviews/queue/page"),
   "/app/reviews/themes": () => import("@/app/app/reviews/themes/page"),
+  "/app/search-console": () => import("@/app/app/search-console/page"),
   "/app/services": () => import("@/app/app/services/page"),
+  "/app/site-audit": () => import("@/app/app/site-audit/page"),
 };
 
 const SHOWS: Partial<Record<keyof typeof SCREENS, string[]>> = {
+  "/app/ai-overview": ["Tracked question of"],
+  "/app/ai-overview/grid": ["Grid prompt of"],
+  "/app/ai-overview/prompts": ["Saved prompt of"],
   "/app/campaigns": ["campaign keyword of"],
+  "/app/citations": ["Street of", "Listing of"],
+  "/app/citations/build": ["Street of", "Own directory of", "Listing note of"],
   "/app/competitors": ["Rival of", "gap keyword of"],
+  "/app/domain": ["Anchor text of"],
   "/app/grid": ["latest scan of", "older scan of", "Rival of", "campaign keyword of"],
   "/app/insights": ["search term of"],
   "/app/keywords": ["Trade city of"],
+  "/app/rankings": ["ranked keyword of"],
   "/app/reviews": ["New client of", "Waiting reply of", "Approved reply of", "Published reply of"],
   "/app/reviews/queue": ["Waiting reply of", "Approved reply of", "Published reply of"],
+  "/app/site-audit": ["Crawl issue of"],
 };
 
 type World = Pick<TwoBusinesses, "accountId" | "main" | "second">;
 
 const PREPARE: Partial<Record<keyof typeof SCREENS, (world: World) => Promise<void>>> = {
+  "/app/ai-overview": aiChecksOfBoth,
+  "/app/ai-overview/grid": aiGridsOfBoth,
+  "/app/ai-overview/prompts": aiGridsOfBoth,
   "/app/campaigns": async (world) => void (await gridsOfBoth(world)),
+  "/app/citations": citationsOfBoth,
+  "/app/citations/build": citationsOfBoth,
   "/app/competitors": competitorsOfBoth,
+  "/app/domain": domainsOfBoth,
   "/app/grid": async (world) => void (await gridsOfBoth(world)),
   "/app/insights": async (world) => {
     await linkToGoogle(world);
@@ -66,10 +96,17 @@ const PREPARE: Partial<Record<keyof typeof SCREENS, (world: World) => Promise<vo
   "/app/keywords": async ({ main, second }) => {
     for (const id of [main, second]) await db.googleProfile.update({ where: { id }, data: { city: `Trade city of ${id}` } });
   },
+  "/app/rankings": rankingsOfBoth,
   "/app/reviews": reviewsInEveryStage,
   "/app/reviews/queue": reviewsInEveryStage,
   "/app/reviews/themes": reviewsInEveryStage,
   "/app/reviews/analyze": reviewsInEveryStage,
+  "/app/search-console": async (world) => {
+    await linkToGoogle(world);
+    await giveSites(world);
+    globalThis.fetch = searchConsoleOf([domainOf(world.main), domainOf(world.second)]);
+  },
+  "/app/site-audit": auditsOfBoth,
 };
 
 const root = process.cwd();

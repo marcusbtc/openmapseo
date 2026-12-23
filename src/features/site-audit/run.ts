@@ -32,17 +32,16 @@ export async function latestAudit(accountId: string, profileId: string): Promise
 
 const AUDIT_WAIT_MS = 2 * 60_000;
 
-export async function runLimitedAudit(accountId: string, profileId?: string): Promise<{ ok: true; result: AuditResult } | { ok: false; erro: AuditFailure | "espera" }> {
-  if (limitExceeded("auditoria-site", profileId ? `${accountId}:${profileId}` : accountId, 1, AUDIT_WAIT_MS)) return { ok: false, erro: "espera" };
+export async function runLimitedAudit(accountId: string, profileId: string): Promise<{ ok: true; result: AuditResult } | { ok: false; erro: AuditFailure | "espera" }> {
+  if (limitExceeded("auditoria-site", `${accountId}:${profileId}`, 1, AUDIT_WAIT_MS)) return { ok: false, erro: "espera" };
   return runAudit(accountId, profileId);
 }
 
 export type AuditFailure = "sem_perfil" | "sem_site" | "endereco" | UnreadReason;
 
-export async function runAudit(accountId: string, profileId?: string): Promise<{ ok: true; result: AuditResult } | { ok: false; erro: AuditFailure }> {
+export async function runAudit(accountId: string, profileId: string): Promise<{ ok: true; result: AuditResult } | { ok: false; erro: AuditFailure }> {
   const profile = await prisma.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    where: { accountId, active: true, id: profileId },
     select: { id: true, name: true, phone: true, address: true, city: true, site: true, placeId: true, cid: true },
   });
   if (!profile) return { ok: false, erro: "sem_perfil" };

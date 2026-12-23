@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
 import { WhenBilling } from "@/features/billing/when-billing";
+import { withBusiness } from "@/features/businesses/address";
 import { analyzeDomainAction } from "@/features/domain/actions";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
@@ -64,7 +65,7 @@ export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisIn
       if (r.ok) {
         setNotice({ tom: "ok", texto: r.repetida ? t.repetido : r.backlinks ? t.feito : t.doneWithoutBacklinks });
         setDomain(r.dominio);
-        router.push(`/app/domain?d=${encodeURIComponent(r.dominio)}`);
+        router.push(withBusiness(`/app/domain?d=${encodeURIComponent(r.dominio)}`, profileId));
         router.refresh();
         return;
       }

@@ -36,8 +36,6 @@ function trackNotice(r: TrackActionResult, t: T): Notice {
       return { tom: "erro", texto: t("errorNoProfile") };
     case "sem_site":
       return { tom: "erro", texto: t("errorNoSite") };
-    case "perfil_mudou":
-      return { tom: "erro", texto: t("errorProfileChanged") };
     case "invalido":
       return { tom: "erro", texto: t("errorInvalid") };
     default:

@@ -337,7 +337,7 @@ describe("screen and links", () => {
     assert.doesNotMatch(action, /request\??\.(site|dominio)/);
     const store = read("src/features/organic-rank/store.ts");
     assert.match(store, /spendCredits\(account, "posicaoOrganica", quantity, reference, \{ source: "real" \}\)/);
-    assert.match(store, /if \(profile\.id !== request\.perfilId\) return \{ ok: false, codigo: "perfil_mudou" \}/);
+    assert.match(store, /where: \{ accountId, active: true, id: request\.perfilId \}/);
   });
 
   it("the screen is in the menu, the open routes and the bug report", () => {

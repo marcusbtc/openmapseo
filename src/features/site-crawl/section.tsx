@@ -114,7 +114,7 @@ export async function CrawlSection({ accountId, profileId, canRun }: { accountId
       <p className="oml-s">
         {done ? t("lastRun", { date: when.format(done.createdAt) }) : t("never")} · {t("left", { n: left })}
       </p>
-      <CrawlRunner canRun={canRun && left > 0} running={running} />
+      <CrawlRunner key={profileId} profileId={profileId} canRun={canRun && left > 0} running={running} />
       {latest?.status === "failed" ? (
         <p className="oml-s oml-bad" role="status">
           {t.has(`errors.${latest.error}`) ? t(`errors.${latest.error}`) : t("errors.failed")}

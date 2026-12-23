@@ -1,6 +1,5 @@
 import { activeDiscount } from "@/features/billing/discount";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { EmptyCard } from "@/features/reports/parts";
@@ -16,7 +15,6 @@ import { AiTabs } from "@/features/ai-overview/tabs";
 import { Tips } from "@/features/ai-overview/tips";
 import { shareOfVoice } from "@/features/ai-overview/mentions";
 import { siteDomain } from "@/features/reports/format";
-import { requireUser } from "@/platform/auth/session";
 import { readAiOverviewState } from "@/features/ai-overview/store";
 import { clearSearches, MAX_SEARCHES, ehMotorIa, isAiCountry, summarize, suggestSearches, type AiCountry } from "@/features/ai-overview/read";
 import { readPromptSet } from "@/features/ai-prompts/store";
@@ -24,7 +22,11 @@ import { enginePrices } from "@/features/ai-overview/charges";
 
 import "@/features/reports/reports.css";
 import "@/features/reports/tools.css";
-import { clientGuard } from "@/features/team/guard";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
+import { currentScope } from "@/features/team/scope";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 import { dateFormatter } from "@/platform/i18n/dates";
 
@@ -37,12 +39,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("aiOverview")) } };
 }
 
-export default async function AiOverviewPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const [user, t, locale, { q }] = await Promise.all([requireUser(), getTranslations("app.aiOverview"), getLocale(), searchParams]);
-  const real = await readAiOverviewState(user.accountId);
-  const [saved, promptSet] = real.profile ? await Promise.all([readAiSchedule(user.accountId, real.profile.id), readPromptSet(user.accountId, real.profile.id)]) : [null, null];
+export default async function AiOverviewPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const query = await searchParams;
+  const screen = await businessScreen("/app/ai-overview", query);
+  if (screen.notice) return screen.notice;
+  const scope = await currentScope();
+  if (!scope) return null;
+  const [t, locale] = await Promise.all([getTranslations("app.aiOverview"), getLocale()]);
+  const real = await readAiOverviewState(scope.accountId, screen.business?.id ?? null);
+  const [saved, promptSet] = real.profile ? await Promise.all([readAiSchedule(scope.accountId, real.profile.id), readPromptSet(scope.accountId, real.profile.id)]) : [null, null];
   const enginePrice = enginePrices();
   const state = real;
   const profile = real.profile;
@@ -61,7 +66,7 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
     : promptSet?.prompts.length
       ? promptSet.prompts.slice(0, MAX_SEARCHES)
       : suggestSearches([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, actualCity);
-  const initialSearches = typeof q === "string" ? clearSearches([q, ...(state.ultimas.buscas.length ? savedSearches : [])]) : savedSearches;
+  const initialSearches = typeof query.q === "string" ? clearSearches([query.q, ...(state.ultimas.buscas.length ? savedSearches : [])]) : savedSearches;
   const initialEngines = state.ultimas.motores.filter(ehMotorIa);
   const initialCountry: AiCountry = state.ultimas.country ?? (isAiCountry(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
   const tc = await getTranslations("app.campaigns");
@@ -69,7 +74,9 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
 
   return (
     <div className="oml-page">
-      <PageHeader title={t("title")} lede={t("lede")} />
+      <PageHeader title={t("title")} lede={t("lede")}>
+        <BusinessSelect />
+      </PageHeader>
       <AiTabs current="checks" />
 
       {!profile ? (
@@ -94,6 +101,7 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
 
           {profile ? (
             <VerifyAi
+              key={profile.id}
               profileId={profile.id}
               initialSearches={initialSearches}
               initialEngines={initialEngines}
@@ -108,6 +116,7 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
 
           {profile ? (
             <AiSchedulePanel
+              key={`${profile.id}:schedule`}
               profileId={profile.id}
               schedule={schedule}
               initialSearches={initialSearches}

@@ -2490,8 +2490,7 @@
       "errorInvalid": "Não deu para ler o pedido. Recarregue a página e tente de novo.",
       "errorApi": "A consulta falhou. Nada foi cobrado. Tente de novo em alguns minutos.",
       "sharedSiteTitle": "O site do perfil é uma página de outro site",
-      "sharedSiteText": "O perfil aponta para {site}. A posição no Google só dá para medir num domínio da própria empresa. Troque o site do perfil por um domínio seu e volte aqui.",
-      "errorProfileChanged": "O perfil principal mudou desde que a tela abriu. Recarregue a página e confira o site antes de ler."
+      "sharedSiteText": "O perfil aponta para {site}. A posição no Google só dá para medir num domínio da própria empresa. Troque o site do perfil por um domínio seu e volte aqui."
     },
     "clientReports": {
       "title": "Relatórios de clientes",
