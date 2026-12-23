@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 
 import type { SubscriptionStore } from "./offer-events";
+import { accountExists } from "./store";
 
 export const LIVE_SUBSCRIPTION_STATUSES = ["active", "trialing", "past_due", "unpaid", "incomplete"] as const;
 
@@ -12,7 +13,7 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 async function accountGone(db: PrismaClient, accountId: string, what: string): Promise<boolean> {
-  if (await db.account.findUnique({ where: { id: accountId }, select: { id: true } })) return false;
+  if (await accountExists(db, accountId)) return false;
   console.warn(`[billing] ${what} for a deleted account skipped`);
   return true;
 }

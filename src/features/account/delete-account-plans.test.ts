@@ -16,7 +16,9 @@ const { deleteAccountAfterPlans } = await import("./delete-account");
 const { hasCancellablePlan } = await import("@/features/billing/stripe/cancel-plans");
 const { receiveWebhook } = await import("@/features/billing/stripe/credit");
 const { handleStripeEvent } = await import("@/features/billing/stripe/offer-events");
-const { prismaCreditStore } = await import("@/features/billing/stripe/store");
+const { purchaseIdsOfPayment } = await import("@/features/billing/stripe/offer-stripe");
+const { prismaReversalStore } = await import("@/features/billing/stripe/reversal-store");
+const { accountExists, prismaCreditStore } = await import("@/features/billing/stripe/store");
 const { prismaSubscriptionStore } = await import("@/features/billing/stripe/subscription-store");
 
 after(async () => {
@@ -144,7 +146,7 @@ describe("deleting an account cancels its plans first", () => {
 describe("Stripe events that arrive after the account is gone", () => {
   const SECRET = "whsec_test_deleted";
 
-  async function deliver(event: object, subscription: { id: string; accountId: string; customerId: string }) {
+  async function deliver(event: object, subscription: { id: string; accountId: string; customerId: string }, purchaseIds: (paymentIntentId: string) => Promise<string[]> = async () => []) {
     const payload = JSON.stringify(event);
     return receiveWebhook({
       live: false,
@@ -172,11 +174,7 @@ describe("Stripe events that arrive after the account is gone", () => {
             }),
             subscription: async () => ({ ...subscription, status: "canceled", cancelAtPeriodEnd: false, currentPeriodEnd: null, planId: null, credits: null }),
             percent: 0,
-            reversals: {
-              store: { findPurchase: async () => null, findDispute: async () => null, reverse: async () => ({ applied: false, balance: 0, credits: 0 }) },
-              charge: async () => null,
-              purchaseIds: async () => [],
-            },
+            reversals: { store: prismaReversalStore(db), charge: async () => null, purchaseIds },
           },
           parsed,
         ),
@@ -196,5 +194,33 @@ describe("Stripe events that arrive after the account is gone", () => {
     assert.equal(await db.stripeCustomer.count({ where: { accountId: account.accountId } }), 0);
     assert.equal(await db.creditBalance.count({ where: { accountId: account.accountId } }), 0);
     assert.equal(await db.stripeEvent.count({ where: { accountId: account.accountId } }), 0);
+  });
+
+  it("accepts a late refund of a payment made before the account was deleted", async () => {
+    const live = await accountWith([]);
+    const gone = await accountWith([{ id: "sub_a", status: "active" }]);
+    const invoiceId = `in_gone_${serial}`;
+    await db.stripeEvent.create({ data: { eventId: `evt_old_${serial}`, sessionId: invoiceId, accountId: gone.accountId, packId: "plan", credits: 1250 } });
+    const owner = (accountId: string) => ({ parent: { subscription_details: { metadata: { accountId } } } });
+    const payments = new Map([
+      ["pi_gone", { sessions: [{ id: `cs_gone_${serial}`, metadata: { accountId: gone.accountId }, client_reference_id: null }], invoices: [{ id: invoiceId, ...owner(gone.accountId) }] }],
+      ["pi_live", { sessions: [{ id: `cs_live_${serial}`, metadata: {}, client_reference_id: live.accountId }], invoices: [{ id: `in_live_${serial}`, ...owner(live.accountId) }] }],
+    ]);
+    const client = {
+      checkout: { sessions: { list: async (params: { payment_intent: string }) => ({ data: payments.get(params.payment_intent)?.sessions ?? [] }) } },
+      invoicePayments: {
+        list: async (params: { payment: { payment_intent: string }; expand?: string[] }) => ({
+          data: (payments.get(params.payment.payment_intent)?.invoices ?? []).map((invoice) => ({ invoice: params.expand?.includes("data.invoice") ? invoice : invoice.id })),
+        }),
+      },
+    } as unknown as Stripe;
+    const purchaseIds = (paymentIntentId: string) => purchaseIdsOfPayment(client, paymentIntentId, (accountId) => accountExists(db, accountId));
+    assert.deepEqual(await purchaseIds("pi_live"), [`cs_live_${serial}`, `in_live_${serial}`]);
+    assert.equal(await deleteAccountAfterPlans(gone.accountId, fakeStripe(new Map(), gone.accountId).stripe), "deleted");
+    const charge = { id: `ch_${serial}`, amount: 2000, amount_refunded: 2000, payment_intent: "pi_gone" };
+    const refunded = await deliver({ id: `evt_refund_${serial}`, type: "charge.refunded", livemode: false, data: { object: charge } }, { id: gone.id("sub_a"), accountId: gone.accountId, customerId: gone.customerId }, purchaseIds);
+    assert.equal(refunded.status, 200);
+    assert.equal(await db.paymentReversal.count({ where: { accountId: gone.accountId } }), 0);
+    assert.equal(await db.creditBalance.count({ where: { accountId: gone.accountId } }), 0);
   });
 });
