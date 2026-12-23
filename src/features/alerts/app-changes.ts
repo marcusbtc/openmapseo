@@ -3,7 +3,7 @@ import "server-only";
 import { db } from "@/platform/db/db";
 
 import { readListing } from "./google";
-import type { Alert, Listing, ListingField } from "./rules";
+import { copyListingField, type Listing, type ListingField } from "./rules";
 
 export async function rememberAppEdit(accountId: string, profileId: string, location: unknown, fields: readonly ListingField[]): Promise<boolean> {
   if (!fields.length) return false;
@@ -18,13 +18,9 @@ export async function rememberAppEdit(accountId: string, profileId: string, loca
   if (!stored) return false;
   const saved = readListing(location);
   const next: Listing = { ...stored };
-  for (const field of fields) Object.assign(next, { [field]: saved[field] });
+  for (const field of fields) copyListingField(next, saved, field);
   await db.profileWatch.update({ where: { id: row.id }, data: { profileCardJson: JSON.stringify(next) } });
   return true;
-}
-
-export function withoutProtectedListing(alerts: readonly Alert[], protectedProfile: boolean): Alert[] {
-  return protectedProfile ? alerts.filter((a) => a.kind !== "ficha") : [...alerts];
 }
 
 const EDIT_TO_LOCATION: Record<string, { key: string; fields: ListingField[]; wrap?: (v: unknown) => unknown }> = {

@@ -8,7 +8,7 @@ import { withConnection } from "@/features/connections/accounts";
 import { get as getGoogle } from "@/platform/google-business";
 import { isTokenFailure } from "@/features/connections/types";
 
-import { withoutProtectedListing } from "./app-changes";
+import { guardListing, protectionView } from "./protected-listing";
 import { readSnapshot } from "./google";
 import {
   emailSubject,
@@ -35,7 +35,6 @@ import { originalReviewText } from "@/platform/google-business/review-text";
 import { forwardAlerts } from "@/features/webhooks/alerts-bridge";
 import { reportJobError } from "@/platform/observability/jobs";
 import { forEachLimited } from "@/platform/cron/pool";
-import { protectedProfileIds } from "@/features/profile-protection/app-edits";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 export const ALERTS_ROUTE = "/app/alerts";
@@ -192,7 +191,6 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
   const turn = (id: string) => byProfile.get(id)?.readAt.getTime() ?? -1;
   const profiles = [...allProfiles].sort((a, b) => turn(a.id) - turn(b.id)).slice(0, PER_RUN);
   const p = await readAccountPreferences(accountId);
-  const guarded = await protectedProfileIds(accountId, profiles.map((x) => x.id));
   const day = now.toISOString().slice(0, 10);
   const all: Array<Alert & { id: string }> = [];
 
@@ -216,9 +214,10 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
       continue;
     }
     res.lidos += 1;
-    const compared = compareSnapshots(profile.name, profile.id, before, reading.snapshot, p, day, translator(p.language, "alertas"));
-    const alerts = withoutProtectedListing(compared, guarded.has(profile.id)).filter((a) => enabledKind(p, a.kind));
-    const prox = nextSnapshot(before, reading.snapshot);
+    const view = await protectionView(accountId, profile.id, before?.listing ?? null, stored?.readAt ?? null);
+    const guarded = guardListing(before?.listing ?? null, reading.snapshot.listing, view, stored?.readAt ?? null);
+    const alerts = compareSnapshots(profile.name, profile.id, before, { ...reading.snapshot, listing: guarded.compared }, p, day, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind));
+    const prox = nextSnapshot(before, { ...reading.snapshot, listing: guarded.stored });
     const data = {
       profileCardJson: JSON.stringify(prox.listing),
       reviewsJson: JSON.stringify(prox.seenReviews),
