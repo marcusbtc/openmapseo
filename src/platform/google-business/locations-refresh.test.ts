@@ -22,6 +22,7 @@ const { ConnectionError, withStatus } = await import("@/features/connections/typ
 const { refreshList, refreshIfStale } = await import("./locations-refresh");
 const { readAccountStatus } = await import("./account-status-store");
 const { readList, saveSelection } = await import("./locations-store");
+const { collectBusinesses } = await import("./locations-api");
 
 import type { AccountRead, BusinessList } from "./locations-api";
 
@@ -174,6 +175,29 @@ describe("Google accounts behind the login", () => {
     assert.equal(!r.ok && r.reason, "fresh");
     assert.equal(fresh.calls.length, 0);
     assert.equal((await readAccountStatus(accountId, NOW)).stale, false);
+  });
+
+  it("a business in use under a user group stays in use when another account lists it again", async () => {
+    const accountId = await connected();
+    const accounts = [
+      { name: "accounts/2", accountName: "Shops Group", type: "LOCATION_GROUP" },
+      { name: "accounts/3", accountName: "Team", type: "USER_GROUP" },
+    ];
+    const google = (groupFails: boolean) => async (url: string) => {
+      const path = new URL(url).pathname;
+      if (path.endsWith("/v1/accounts")) return { accounts };
+      if (path.endsWith("/invitations")) return {};
+      if (groupFails && path.includes("accounts/2/")) throw withStatus(new ConnectionError("GOOGLE_BUSINESS", "unavailable", "googleInstavel"), 500);
+      return { locations: [{ name: "locations/1", title: "Business 1" }] };
+    };
+    const fromGoogle = (groupFails: boolean) => async () => ({ list: await collectBusinesses(google(groupFails)), email: null });
+    await refreshList(accountId, NOW, fromGoogle(true));
+    const team = (await readList(accountId)).locais.find((l) => l.contaGoogle === "accounts/3");
+    await saveSelection(accountId, [team?.id ?? ""]);
+    await refreshList(accountId, NOW + HOUR, fromGoogle(false));
+    const active = await db.googleProfile.findMany({ where: { accountId, active: true }, select: { googleLocation: true } });
+    assert.deepEqual(active.map((p) => p.googleLocation), ["accounts/3/locations/1"]);
+    assert.equal((await readList(accountId)).usedItems, 1);
   });
 
   it("an old connection without an email keeps it unknown", async () => {
