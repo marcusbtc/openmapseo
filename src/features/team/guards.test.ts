@@ -10,6 +10,12 @@ const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 const FROM_MEMBER = ["reviews/all", "keyword-lists", "leads", "pre-analysis", "prospect-proposals"];
 
 const FROM_ADDRESS: Record<string, string> = {
+  "/app/campaigns": "src/app/app/campaigns/page.tsx",
+  "/app/campaigns/new": "src/app/app/campaigns/new/page.tsx",
+  "/app/competitors": "src/app/app/competitors/page.tsx",
+  "/app/grid": "src/app/app/grid/page.tsx",
+  "/app/insights": "src/app/app/insights/page.tsx",
+  "/app/keywords": "src/app/app/keywords/page.tsx",
   "/app/health": "src/app/app/health/page.tsx",
   "/app/posts": "src/app/app/posts/page.tsx",
   "/app/posts/analyze": "src/app/app/posts/analyze/page.tsx",
@@ -22,15 +28,11 @@ const FROM_ADDRESS: Record<string, string> = {
 };
 
 const FROM_CLIENT = [
-  "insights",
   "categories",
-  "grid",
-  "keywords",
   "site-audit",
   "search-console",
   "ai-overview",
   "rankings",
-  "competitors",
   "citations",
   "domain",
 ];
@@ -58,10 +60,10 @@ describe("team guards on the pages", () => {
   });
 
   it("each converted screen takes its business from the address and shows the notice before it reads anything", () => {
-    const reading = /const screen = await businessScreen\([^;]+\);\s*if \(screen\.notice\) return screen\.notice;/;
+    const reading = /const screen = await (?:businessScreen|itemScreen)\([^;]+\);\s*if \(screen\.notice\) return screen\.notice;/;
     for (const [route, file] of Object.entries(FROM_ADDRESS)) {
       assert.match(read(file), reading, route);
-      assert.ok(read(file).includes(`businessScreen("${route}"`), route);
+      assert.ok(new RegExp(`(?:businessScreen|itemScreen)\\("${route}"`).test(read(file)), route);
       assert.doesNotMatch(read(file), /clientGuard|primaryInScope/, route);
     }
     assert.match(read("src/features/offers/offers-page.tsx"), reading);

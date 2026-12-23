@@ -23,10 +23,10 @@ export type CompetitorsState = {
   ultima: { lidaEm: Date; leitura: CompetitorsReading } | null;
 };
 
-async function accountTarget(accountId: string, profileId?: string): Promise<CompetitorsTarget | null> {
+async function accountTarget(accountId: string, profileId: string | null): Promise<CompetitorsTarget | null> {
+  if (!profileId) return null;
   const p = await db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(profileId ? { id: profileId } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    where: { accountId, active: true, id: profileId },
     select: { id: true, name: true, placeId: true, mapsLink: true, ratingHundredths: true, reviewCount: true, updatedAt: true, site: true, category: true, city: true, address: true },
   });
   if (!p) return null;
@@ -44,7 +44,7 @@ async function accountTarget(accountId: string, profileId?: string): Promise<Com
   };
 }
 
-export async function readCompetitorsState(accountId: string, profileId?: string): Promise<CompetitorsState> {
+export async function readCompetitorsState(accountId: string, profileId: string | null): Promise<CompetitorsState> {
   const [target, balance] = await Promise.all([accountTarget(accountId, profileId), db.creditBalance.findUnique({ where: { accountId } })]);
   const price = quote("concorrentes");
   if (!target) return { alvo: target, saldo: balance?.balance ?? 0, preco: price, ultima: null };
@@ -131,7 +131,7 @@ const deps: CompetitorsDeps = {
   },
 };
 
-export async function searchAccountCompetitors(accountId: string, key: string, profileId?: string): Promise<CompetitorsSearchResult> {
+export async function searchAccountCompetitors(accountId: string, key: string, profileId: string | null): Promise<CompetitorsSearchResult> {
   const target = await accountTarget(accountId, profileId);
   return searchCompetitors({ accountId, alvo: target, chave: key }, deps);
 }

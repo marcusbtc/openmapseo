@@ -41,7 +41,7 @@ async function answerAll(accountId: string) {
 
 async function listOf(accountId: string) {
   const lists = await listKeywordLists(accountId);
-  const details = await Promise.all(lists.map((list) => readKeywordList(accountId, list.id)));
+  const details = await Promise.all(lists.map((list) => readKeywordList(accountId, list.id, null)));
   return details.map((list) => ({ name: list!.name, profileId: list!.profileId, keywords: list!.items.map((item) => item.keyword).sort() }));
 }
 

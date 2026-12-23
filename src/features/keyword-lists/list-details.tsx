@@ -1,14 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { BUSINESS_PARAM } from "@/features/businesses/address";
+import Link from "@/ui/app/link";
 
 import { updateKeywordListAction } from "./actions";
 import type { ListEditorSetup } from "./list-editor-setup";
 import type { ListEditorState } from "./use-list-editor";
 
 export function ListDetails({ setup, editor }: { setup: ListEditorSetup; editor: ListEditorState }) {
-  const { list, profiles, t, canWrite } = setup;
+  const { list, businessId, profiles, t, canWrite } = setup;
   const { pending, name, setName, profileId, setProfileId, view, status, run, deleteList } = editor;
+
+  const csv = new URLSearchParams({ groups: view, ...(businessId ? { [BUSINESS_PARAM]: businessId } : {}) });
 
   return (
     <section className="oml-card oml-col" aria-labelledby="kl-name">
@@ -23,7 +26,7 @@ export function ListDetails({ setup, editor }: { setup: ListEditorSetup; editor:
           <Link className="oml-btn3 oml-sm" href={`/app/campaigns/new?list=${encodeURIComponent(list.id)}`} data-keyword-list-campaign="">
             {t.useCampaign}
           </Link>
-          <a className="oml-btn3 oml-sm" href={`/app/keyword-lists/${encodeURIComponent(list.id)}/csv?groups=${view}`} data-keyword-list-csv="">
+          <a className="oml-btn3 oml-sm" href={`/app/keyword-lists/${encodeURIComponent(list.id)}/csv?${csv}`} data-keyword-list-csv="">
             {t.exportCsv}
           </a>
         </div>

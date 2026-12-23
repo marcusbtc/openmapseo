@@ -1,7 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BUSINESS_PARAM } from "@/features/businesses/address";
 import type { SearchTerm } from "@/features/keywords/types";
+import Link from "@/ui/app/link";
 
 import { KeywordList } from "./list";
 import { type KeywordTexts } from "./copy";
@@ -26,6 +27,7 @@ export function KeywordsScreen({
   waiting = false,
   action,
   save,
+  businessId,
 }: {
   cidade: string | null;
   service: string;
@@ -41,6 +43,7 @@ export function KeywordsScreen({
   waiting?: boolean;
   action?: (form: FormData) => Promise<void>;
   save?: ReactNode;
+  businessId: string | null;
 }) {
   if (!cidade) {
     return (
@@ -58,6 +61,7 @@ export function KeywordsScreen({
   return (
     <div className="keywords">
       <form className="oml-card pk-form" {...(action ? { action } : { method: "get", action: "/app/keywords" })} aria-label={t.search}>
+        {businessId ? <input type="hidden" name={BUSINESS_PARAM} value={businessId} /> : null}
         <div className="pk-line">
           <label className="oml-lb pk-service">
             {t.service}

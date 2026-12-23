@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { withBusiness } from "@/features/businesses/address";
+import { useCurrentBusiness } from "@/features/businesses/business-context";
 import type { Center } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
 import { planFrom, planRequest, type PlanState } from "@/features/grid/plan";
@@ -14,8 +16,9 @@ import { KEYWORDS_MAX, readKeywords } from "./keywords";
 
 export type CampaignFormState = ReturnType<typeof useCampaignForm>;
 
-export function useCampaignForm({ t, initial, place }: CampaignSetup) {
+export function useCampaignForm({ t, initial, profiles, place }: CampaignSetup) {
   const router = useRouter();
+  const { current } = useCurrentBusiness();
   const [pending, begin] = useTransition();
   const [profileId, setProfileId] = useState(initial.profileId);
   const [where, setWhere] = useState<PreviewResult>(place);
@@ -29,6 +32,13 @@ export function useCampaignForm({ t, initial, place }: CampaignSetup) {
   const [hour, setHour] = useState(initial.hour);
   const [runNow, setRunNow] = useState(!initial.id);
   const [error, setError] = useState<string | null>(null);
+  const inactive = profiles.find((p) => p.id === profileId)?.inactive === true;
+
+  if (!initial.id && profileId !== initial.profileId) {
+    setProfileId(initial.profileId);
+    setWhere(place);
+    setGridCenter(null);
+  }
 
   const keywords = readKeywords(keywordsText);
   const request = planRequest(state);
@@ -85,7 +95,7 @@ export function useCampaignForm({ t, initial, place }: CampaignSetup) {
         return;
       }
       if (result.ok) {
-        router.push("/app/campaigns");
+        router.push(withBusiness("/app/campaigns", inactive ? (current?.id ?? null) : profileId));
         router.refresh();
         return;
       }
@@ -96,6 +106,7 @@ export function useCampaignForm({ t, initial, place }: CampaignSetup) {
   return {
     pending,
     profileId,
+    inactive,
     where,
     loadingMap,
     keywordsText,

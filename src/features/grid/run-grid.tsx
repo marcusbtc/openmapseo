@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
 import { WhenBilling } from "@/features/billing/when-billing";
+import { withBusiness } from "@/features/businesses/address";
 import { runGridAction } from "@/features/grid/actions";
 import type { SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
@@ -132,7 +133,7 @@ export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initia
       key.current = null;
       if (r.ok) {
         setNotice({ tom: "ok", texto: r.repetida ? t.repeated : t.done });
-        router.push("/app/grid");
+        router.push(withBusiness("/app/grid", profileId));
         router.refresh();
         return;
       }

@@ -49,3 +49,13 @@ export async function openPage(page: PageModule, address: string, businesses: Me
     </AppRouterContext>,
   );
 }
+
+export async function openedOrSent(page: PageModule, address: string, businesses: MenuBusiness[], params?: Record<string, string>): Promise<string> {
+  try {
+    return await openPage(page, address, businesses, params);
+  } catch (error) {
+    const sentTo = (error as { digest?: string }).digest?.split(";")[2];
+    if (!sentTo) throw error;
+    return `sent to ${sentTo}`;
+  }
+}

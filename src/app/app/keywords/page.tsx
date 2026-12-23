@@ -10,14 +10,14 @@ import { keywordResearchCredits, storedResearch } from "@/features/keywords/stor
 import { prisma } from "@/platform/db/prisma";
 import { listKeywordLists } from "@/features/keyword-lists/store";
 import { SaveToList } from "@/features/keyword-lists/save-research";
-import { businessForPage } from "@/features/businesses/scoped-business";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { can } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 
-import { context } from "@/platform/app-context";
 import "@/features/keywords/keywords.css";
 import "@/features/keyword-lists/keyword-lists.css";
-import { clientGuard } from "@/features/team/guard";
 import { PageHeader } from "@/ui/app/page-header";
 
 function text(value: string | string[] | undefined): string {
@@ -32,19 +32,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
-type Search = { service?: string | string[]; synonyms?: string | string[]; neighborhoods?: string | string[]; failed?: string | string[] };
-
 const FAILURES = ["limite", "provedor", "local", "saldo", "vazio"] as const;
 
-export default async function KeywordsPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
-  const c = await context();
-  if (!c) return null;
-  const [sp, locale, messages] = await Promise.all([searchParams, getLocale(), getMessages()]);
+export default async function KeywordsPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const sp = await searchParams;
+  const screen = await businessScreen("/app/keywords", sp);
+  if (screen.notice) return screen.notice;
+  const businessId = screen.business?.id ?? null;
+  const [scope, locale, messages] = await Promise.all([currentScope(), getLocale(), getMessages()]);
+  if (!scope) return null;
   const texts = (messages as unknown as { app: { keywords: KeywordTexts } }).app.keywords;
 
-  const prepared = await keywordForm(c.accountId ?? null, c.city, { service: text(sp.service), synonyms: text(sp.synonyms), neighborhoods: sp.neighborhoods === undefined ? undefined : text(sp.neighborhoods) });
+  const prepared = await keywordForm(scope.accountId, businessId, { service: text(sp.service), synonyms: text(sp.synonyms), neighborhoods: sp.neighborhoods === undefined ? undefined : text(sp.neighborhoods) });
   const { city, service } = prepared;
   const synonymsText = prepared.synonyms;
   const neighborhoodsText = prepared.neighborhoods;
@@ -54,16 +53,15 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   const terms = result?.tipo === "real" ? result.research.termos : null;
   const origin = result?.tipo === "real" ? result.nivel : "cidade";
   const waiting = Boolean(prepared.request) && !failure && !result;
-  const balance = c.accountId ? ((await prisma.creditBalance.findUnique({ where: { accountId: c.accountId }, select: { balance: true } }))?.balance ?? 0) : 0;
+  const balance = (await prisma.creditBalance.findUnique({ where: { accountId: scope.accountId }, select: { balance: true } }))?.balance ?? 0;
 
-  const scope = terms ? await currentScope() : null;
   const listTexts = (messages as unknown as { app: { keywordLists: { saveLabel: string; saveNew: string; saveShown: string; saving: string; savedTo: string; openList: string; errors: Record<string, string> } } }).app.keywordLists;
   const save =
-    scope && terms && can(scope.papel, "escrever") ? (
+    terms && can(scope.papel, "escrever") ? (
       <SaveToList
         config={{
           lists: (await listKeywordLists(scope.accountId, scope.perfis)).map((l) => ({ id: l.id, name: l.name, profileId: l.profileId })),
-          profileId: await businessForPage(undefined).then((open) => (open.state === "found" ? open.business.id : null)),
+          profileId: businessId,
           newName: [service, city].filter(Boolean).join(" · ").slice(0, 80),
           texts: { label: listTexts.saveLabel, newList: listTexts.saveNew, save: listTexts.saveShown, saving: listTexts.saving, saved: listTexts.savedTo, open: listTexts.openList, errors: listTexts.errors },
         }}
@@ -73,8 +71,10 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="oml-page pk">
-      <PageHeader title={texts.title} lede={texts.lede} />
-      <KeywordsScreen cidade={city} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} termos={terms} texts={texts} locale={locale} origem={origin} falha={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} save={save} />
+      <PageHeader title={texts.title} lede={texts.lede}>
+        <BusinessSelect />
+      </PageHeader>
+      <KeywordsScreen key={businessId} cidade={city} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} termos={terms} texts={texts} locale={locale} origem={origin} falha={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} save={save} businessId={businessId} />
     </div>
   );
 }

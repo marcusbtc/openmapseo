@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef } from "react";
+
+import Link from "@/ui/app/link";
 
 export type ItemMenu = { href: string; texto: string; atual: boolean };
 

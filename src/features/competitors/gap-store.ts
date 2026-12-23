@@ -113,7 +113,7 @@ function depsDa(accountId: string): GapDeps {
   };
 }
 
-export async function searchAccountGap(accountId: string, placeId: string, key: string, profileId?: string): Promise<GapResult> {
+export async function searchAccountGap(accountId: string, placeId: string, key: string, profileId: string | null): Promise<GapResult> {
   const state = await readCompetitorsState(accountId, profileId);
   return searchGap(
     { accountId, alvo: state.alvo ? { id: state.alvo.id, site: state.alvo.site } : null, concorrentes: state.ultima?.leitura ?? null, placeId, chave: key },

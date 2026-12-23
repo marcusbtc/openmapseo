@@ -1,6 +1,7 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { WhenBilling } from "@/features/billing/when-billing";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import type { CampaignView } from "./store";
@@ -42,7 +43,7 @@ function lastResult(t: Translate, campaign: CampaignView, locale: string): strin
   return t("lastResult", { average, top3: s.top3Percent ?? 0 });
 }
 
-export function CampaignsScreen({ t, campaigns, locale, canEdit, balance }: { t: Translate; campaigns: readonly CampaignView[]; locale: string; canEdit: boolean; balance: string }) {
+export function CampaignsScreen({ t, picker, campaigns, locale, canEdit, balance }: { t: Translate; picker?: ReactNode; campaigns: readonly CampaignView[]; locale: string; canEdit: boolean; balance: string }) {
   const active = campaigns.filter((c) => c.active);
   const monthly = active.reduce((sum, c) => sum + c.cost.perMonth, 0);
   const grids = active.reduce((sum, c) => sum + c.keywords.length, 0);
@@ -57,6 +58,7 @@ export function CampaignsScreen({ t, campaigns, locale, canEdit, balance }: { t:
   return (
     <div className="oml-page cp" data-campaigns="list">
       <PageHeader title={t("title")} lede={t("lede")}>
+        {picker}
         {campaigns.length ? create : null}
       </PageHeader>
       {campaigns.length === 0 ? (

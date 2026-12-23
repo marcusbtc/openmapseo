@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 
-import { requirePermission, requirePrimaryClient } from "@/features/team/scope";
-import { context } from "@/platform/app-context";
+import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { businessForAction } from "@/features/businesses/scoped-business";
 
 import { keywordForm } from "./request";
 import { researchKeywords } from "./store";
@@ -16,14 +16,12 @@ function field(form: FormData, name: string): string {
 }
 
 export async function runKeywordResearchAction(form: FormData): Promise<void> {
-  const c = await context();
-  await requirePermission("escrever");
-  await requirePrimaryClient();
+  const { accountId, business } = await businessForAction(field(form, BUSINESS_PARAM), "escrever");
   const fields = { service: field(form, "service"), synonyms: field(form, "synonyms"), neighborhoods: field(form, "neighborhoods") };
-  const query = new URLSearchParams({ service: fields.service, synonyms: fields.synonyms, neighborhoods: fields.neighborhoods });
-  const prepared = await keywordForm(c?.accountId ?? null, c?.city ?? "", fields);
+  const query = new URLSearchParams({ service: fields.service, synonyms: fields.synonyms, neighborhoods: fields.neighborhoods, [BUSINESS_PARAM]: business.id });
+  const prepared = await keywordForm(accountId, business.id, fields);
   if (prepared.request) {
-    const result = await researchKeywords(c?.accountId ?? null, prepared.request);
+    const result = await researchKeywords(accountId, prepared.request);
     if (result.tipo === "falha") query.set("failed", result.motivo);
     if (result.tipo === "vazio") query.set("failed", "vazio");
   }

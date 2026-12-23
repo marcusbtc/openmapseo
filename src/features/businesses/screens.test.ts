@@ -7,6 +7,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 
 import { removeTestDatabase } from "@/features/businesses/action-test/setup";
+import type { TwoBusinesses } from "@/features/businesses/action-test/fixtures";
 import type { Read } from "@/features/businesses/page-test/reads";
 import type { PageModule } from "@/features/businesses/page-test/render";
 
@@ -16,11 +17,20 @@ const { readsOf } = await import("@/features/businesses/page-test/reads");
 const { openPage } = await import("@/features/businesses/page-test/render");
 const { addBusinessRows } = await import("@/features/businesses/page-test/rows");
 const { SHARED_READS } = await import("@/features/businesses/page-test/shared-reads");
-const { reviewsInEveryStage } = await import("@/features/reviews/business-world");
+const { competitorsOfBoth } = await import("@/features/competitors/business-world");
+const { gridsOfBoth } = await import("@/features/grid/business-world");
+const { insightsPerLocation } = await import("@/features/insights/business-world");
+const { linkToGoogle, reviewsInEveryStage } = await import("@/features/reviews/business-world");
 const { isBusinessScreen } = await import("./address");
 
 const SCREENS = {
+  "/app/campaigns": () => import("@/app/app/campaigns/page"),
+  "/app/campaigns/new": () => import("@/app/app/campaigns/new/page"),
+  "/app/competitors": () => import("@/app/app/competitors/page"),
+  "/app/grid": () => import("@/app/app/grid/page"),
   "/app/health": () => import("@/app/app/health/page"),
+  "/app/insights": () => import("@/app/app/insights/page"),
+  "/app/keywords": () => import("@/app/app/keywords/page"),
   "/app/posts": () => import("@/app/app/posts/page"),
   "/app/posts/analyze": () => import("@/app/app/posts/analyze/page"),
   "/app/products": () => import("@/app/app/products/page"),
@@ -34,14 +44,39 @@ const SCREENS = {
 };
 
 const SHOWS: Partial<Record<keyof typeof SCREENS, string[]>> = {
+  "/app/campaigns": ["campaign keyword of"],
+  "/app/competitors": ["Rival of", "gap keyword of"],
+  "/app/grid": ["latest scan of", "older scan of", "Rival of", "campaign keyword of"],
+  "/app/insights": ["search term of"],
+  "/app/keywords": ["Trade city of"],
   "/app/reviews": ["New client of", "Waiting reply of", "Approved reply of", "Published reply of"],
   "/app/reviews/queue": ["Waiting reply of", "Approved reply of", "Published reply of"],
+};
+
+type World = Pick<TwoBusinesses, "accountId" | "main" | "second">;
+
+const PREPARE: Partial<Record<keyof typeof SCREENS, (world: World) => Promise<void>>> = {
+  "/app/campaigns": async (world) => void (await gridsOfBoth(world)),
+  "/app/competitors": competitorsOfBoth,
+  "/app/grid": async (world) => void (await gridsOfBoth(world)),
+  "/app/insights": async (world) => {
+    await linkToGoogle(world);
+    globalThis.fetch = insightsPerLocation();
+  },
+  "/app/keywords": async ({ main, second }) => {
+    for (const id of [main, second]) await db.googleProfile.update({ where: { id }, data: { city: `Trade city of ${id}` } });
+  },
+  "/app/reviews": reviewsInEveryStage,
+  "/app/reviews/queue": reviewsInEveryStage,
+  "/app/reviews/themes": reviewsInEveryStage,
+  "/app/reviews/analyze": reviewsInEveryStage,
 };
 
 const root = process.cwd();
 const files = mkdtempSync(path.join(tmpdir(), "screens-"));
 process.chdir(files);
-globalThis.fetch = async () => {
+process.env.APP_SECRET = "s".repeat(40);
+const noOutsideService: typeof fetch = async () => {
   throw new Error("a screen must not call an outside service in this test");
 };
 after(async () => {
@@ -70,7 +105,8 @@ describe("a screen opened for a business that is not the main one", () => {
     it(`${pathname} reads, shows and links only to that business`, async () => {
       const { accountId, main, second, userId } = await twoBusinesses();
       await addBusinessRows(accountId, [main, second], userId);
-      if (pathname.startsWith("/app/reviews")) await reviewsInEveryStage({ accountId, main, second });
+      globalThis.fetch = noOutsideService;
+      await PREPARE[pathname as keyof typeof SCREENS]?.({ accountId, main, second });
       const businesses = await db.googleProfile.findMany({ where: { accountId }, select: { id: true, name: true, city: true, favorite: true } });
       const page = (await load()) as unknown as PageModule;
       const { result: html, reads } = await readsOf(() => openPage(page, `${pathname}?business=${second}`, businesses.map((b) => ({ id: b.id, name: b.name, city: b.city, primary: b.favorite }))));

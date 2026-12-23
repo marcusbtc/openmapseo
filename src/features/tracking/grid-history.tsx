@@ -3,7 +3,7 @@ import { RANK_OUTSIDE, top3Percent } from "@/features/grid/model";
 
 import type { Translate } from "./copy";
 import { dateFormatter } from "@/platform/i18n/dates";
-
+import Link from "@/ui/app/link";
 
 function shortDay(data: Date, locale: string): string {
   return dateFormatter(locale, { day: "numeric", month: "short" }).format(data);
@@ -114,9 +114,9 @@ export function GridHistory({
         <nav className="tracking-keywords" aria-label={t("otherKeywords")}>
           <span className="oml-s">{t("otherKeywords")}</span>
           {others.map((o) => (
-            <a key={o.palavra} className="oml-chip" href={`/app/grid?n=${o.tamanho}&q=${encodeURIComponent(o.palavra)}`}>
+            <Link key={o.palavra} className="oml-chip" href={`/app/grid?n=${o.tamanho}&q=${encodeURIComponent(o.palavra)}`}>
               {o.palavra}
-            </a>
+            </Link>
           ))}
         </nav>
       ) : null}

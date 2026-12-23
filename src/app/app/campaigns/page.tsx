@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
+import { listedBusinesses } from "@/features/campaigns/campaign-business";
 import { CampaignsScreen, type Translate } from "@/features/campaigns/campaigns-screen";
 import { listCampaigns } from "@/features/campaigns/store";
-import { can, sees } from "@/features/team/roles";
+import { can } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 
@@ -17,20 +21,22 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("campaigns")) } };
 }
 
-export default async function CampaignsPage() {
+export default async function CampaignsPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const screen = await businessScreen("/app/campaigns", await searchParams);
+  if (screen.notice) return screen.notice;
   const scope = await currentScope();
   if (!scope) return null;
   const [t, locale, campaigns, balance] = await Promise.all([
     getTranslations("app.campaigns"),
     getLocale(),
-    listCampaigns(scope.accountId),
+    screen.business ? listedBusinesses(scope, screen.business.id).then((ids) => listCampaigns(scope.accountId, ids)) : [],
     db.creditBalance.findUnique({ where: { accountId: scope.accountId }, select: { balance: true } }),
   ]);
-  const visible = campaigns.filter((c) => sees(scope.perfis, c.profileId));
   return (
     <CampaignsScreen
       t={t as unknown as Translate}
-      campaigns={visible}
+      picker={<BusinessSelect />}
+      campaigns={campaigns}
       locale={locale}
       canEdit={can(scope.papel, "gerirConta")}
       balance={t("balance", { balance: balance?.balance ?? 0 })}

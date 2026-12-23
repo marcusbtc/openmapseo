@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 
+import { scopedBusiness } from "@/features/businesses/scoped-business";
 import { can, sees } from "@/features/team/roles";
 import { currentScope, type Scope } from "@/features/team/scope";
 
@@ -43,7 +44,7 @@ export async function createKeywordListAction(input: { name: string; profileId?:
   if (!scope) return { ok: false, code: "role" };
   const profileId = profileOf(scope, input?.profileId);
   if (profileId === false) return { ok: false, code: "no_profile" };
-  const done = await createKeywordList(scope.accountId, { name: input?.name, profileId, items: incoming(input ?? {}) });
+  const done = await createKeywordList(scope.accountId, profileId, { name: input?.name, profileId, items: incoming(input ?? {}) });
   if (!done.ok) return { ok: false, code: done.code };
   revalidatePath(PATH);
   return { ok: true, id: done.list.id, added: done.added, skipped: done.skipped };
@@ -55,7 +56,7 @@ export async function updateKeywordListAction(id: string, change: { name?: strin
   const profileId = change?.profileId === undefined ? undefined : profileOf(scope, change.profileId);
   if (profileId === false) return { ok: false, code: "no_profile" };
   const remove = Array.isArray(change?.remove) ? change.remove.filter((k): k is string => typeof k === "string").slice(0, ITEMS_MAX) : [];
-  const done = await updateKeywordList(scope.accountId, String(id), { name: change?.name, profileId, add: incoming(change ?? {}), remove }, scope.perfis);
+  const done = await updateKeywordList(scope.accountId, String(id), profileId ?? null, { name: change?.name, profileId, add: incoming(change ?? {}), remove }, scope.perfis);
   if (!done.ok) return { ok: false, code: done.code };
   revalidatePath(PATH);
   return { ok: true, id: done.list.id, added: done.added, skipped: done.skipped };
@@ -69,21 +70,30 @@ export async function deleteKeywordListAction(id: string): Promise<ListAnswer> {
   return { ok: true, id: String(id), added: 0, skipped: 0 };
 }
 
+async function openBusiness(scope: Scope, raw: unknown): Promise<string | null | false> {
+  if (raw === null) return null;
+  return (await scopedBusiness(scope, raw))?.id ?? false;
+}
+
 const key = (raw: unknown) => (typeof raw === "string" && /^[A-Za-z0-9_-]{8,80}$/.test(raw) ? raw : crypto.randomUUID());
 
-export async function clusterKeywordListAction(id: string, idempotencyKey: string): Promise<ListAnswer> {
+export async function clusterKeywordListAction(id: string, businessId: string | null, idempotencyKey: string): Promise<ListAnswer> {
   const scope = await writer();
   if (!scope) return { ok: false, code: "role" };
-  const done = await clusterListWithAi(scope.accountId, String(id), await getLocale(), key(idempotencyKey), scope.perfis);
+  const business = await openBusiness(scope, businessId);
+  if (business === false) return { ok: false, code: "no_profile" };
+  const done = await clusterListWithAi(scope.accountId, String(id), business, await getLocale(), key(idempotencyKey), scope.perfis);
   if (!done.ok) return { ok: false, code: done.error };
   revalidatePath(PATH);
   return { ok: true, id: done.list.id, added: 0, skipped: 0, charged: done.charged };
 }
 
-export async function keywordListVolumeAction(id: string, idempotencyKey: string): Promise<ListAnswer> {
+export async function keywordListVolumeAction(id: string, businessId: string | null, idempotencyKey: string): Promise<ListAnswer> {
   const scope = await writer();
   if (!scope) return { ok: false, code: "role" };
-  const done = await addListVolumes(scope.accountId, String(id), key(idempotencyKey), scope.perfis);
+  const business = await openBusiness(scope, businessId);
+  if (business === false) return { ok: false, code: "no_profile" };
+  const done = await addListVolumes(scope.accountId, String(id), business, key(idempotencyKey), scope.perfis);
   if (!done.ok) return { ok: false, code: done.code === "limit" ? "volume_limit" : done.code };
   revalidatePath(PATH);
   return { ok: true, id: done.list.id, added: 0, skipped: 0, charged: done.charged };

@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
+
+import Link from "@/ui/app/link";
 
 import { createKeywordListAction, updateKeywordListAction, type ListAnswer } from "./actions";
 

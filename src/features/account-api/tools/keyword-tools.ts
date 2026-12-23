@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { mainBusinessId } from "@/features/businesses/main-id";
 import { INTENTS, type Cluster } from "@/features/keyword-lists/cluster";
 import { ITEMS_MAX, LIST_NAME_MAX, keywordListCsv, readCpc, readVolume, type KeywordItem } from "@/features/keyword-lists/model";
 import { addListVolumes, clusterListWithAi, createKeywordList, deleteKeywordList, freeClusters, listKeywordLists, readKeywordList, updateKeywordList, type ListDetail, type ListSummary } from "@/features/keyword-lists/store";
@@ -201,7 +202,7 @@ const getKeywordList = defineAction({
   input: z.object({ id: listId }),
   output: listDetail,
   async run(context, args) {
-    const list = await readKeywordList(context.accountId, String(args.id), await visibleProfiles(context));
+    const list = await readKeywordList(context.accountId, String(args.id), await mainBusinessId(context.accountId), await visibleProfiles(context));
     if (!list) return fail("nao_achado");
     return detailView(list);
   },
@@ -224,7 +225,7 @@ const createKeywordListTool = defineAction({
   async run(context, args) {
     const profile = typeof args.profile_id === "string" ? await accountProfile(context.accountId, args.profile_id) : null;
     await requireKeyWriter(context, profile?.id);
-    const done = await createKeywordList(context.accountId, { name: args.name, profileId: profile?.id ?? null, items: itemsOf(args.keywords) });
+    const done = await createKeywordList(context.accountId, await mainBusinessId(context.accountId), { name: args.name, profileId: profile?.id ?? null, items: itemsOf(args.keywords) });
     if (!done.ok) return listFailure(done.code);
     return detailView(done.list);
   },
@@ -250,6 +251,7 @@ const updateKeywordListTool = defineAction({
     const done = await updateKeywordList(
       context.accountId,
       String(args.id),
+      await mainBusinessId(context.accountId),
       { name: args.name, ...(profile ? { profileId: profile.id } : {}), add: itemsOf(args.add), remove: Array.isArray(args.remove) ? (args.remove as string[]) : [] },
       await visibleProfiles(context),
     );
@@ -297,18 +299,18 @@ const clusterKeywordList = defineAction({
   }),
   output: z.object({ id: z.string(), method: z.enum(["free", "ai"]), clusters: z.array(cluster), creditsCharged: z.number(), csv: z.string().describe("The list as CSV: keyword, volume, CPC, group and intent.") }),
   async run(context, args) {
-    const perfis = await visibleProfiles(context);
+    const [perfis, main] = await Promise.all([visibleProfiles(context), mainBusinessId(context.accountId)]);
     const t = englishTranslator("app.keywordLists");
     const csvOf = (list: ListDetail, clusters: Cluster[]) =>
       keywordListCsv(list.items, new Map(clusters.flatMap((c) => c.keywords.map((k) => [k, { cluster: c.name || t("clusterOther"), intent: c.intent }] as const))), { keyword: "keyword", volume: "monthly_searches", cpc: "cpc", cluster: "group", intent: "intent" }, (intent) => intent);
     if (args.method !== "ai") {
-      const list = await readKeywordList(context.accountId, String(args.id), perfis);
+      const list = await readKeywordList(context.accountId, String(args.id), main, perfis);
       if (!list) return fail("nao_achado");
       const clusters = freeClusters(list);
       return { id: list.id, method: "free" as const, clusters: clusters.map(clusterView), creditsCharged: 0, csv: csvOf(list, clusters) };
     }
     await requireKeyWriter(context);
-    const done = await clusterListWithAi(context.accountId, String(args.id), String(args.language), keyOf(args), perfis);
+    const done = await clusterListWithAi(context.accountId, String(args.id), main, String(args.language), keyOf(args), perfis);
     if (!done.ok) {
       if (done.error === "balance") return fail("saldo");
       throw CLUSTER_ERRORS[done.error] ?? CLUSTER_ERRORS.ai!;
@@ -328,7 +330,7 @@ const addKeywordListVolume = defineAction({
   output: listDetail.extend({ volumeLevel: z.enum(["city", "country"]), creditsCharged: z.number() }),
   async run(context, args) {
     await requireKeyWriter(context);
-    const done = await addListVolumes(context.accountId, String(args.id), keyOf(args), await visibleProfiles(context));
+    const done = await addListVolumes(context.accountId, String(args.id), await mainBusinessId(context.accountId), keyOf(args), await visibleProfiles(context));
     if (!done.ok) {
       if (done.code === "not_found") return fail("nao_achado");
       return volumeFailure(done.code, "balance" in done ? done.balance : undefined);

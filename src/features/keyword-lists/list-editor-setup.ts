@@ -9,6 +9,7 @@ export type EditorList = { id: string; name: string; profileId: string | null; i
 
 export type ListEditorSetup = {
   list: EditorList;
+  businessId: string | null;
   freeClusters: Cluster[];
   profiles: ReadonlyArray<{ id: string; label: string }>;
   t: ListTexts;

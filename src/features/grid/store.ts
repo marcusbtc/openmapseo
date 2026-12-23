@@ -66,7 +66,6 @@ type GridReadingSummary = {
 
 export type GridState = {
   profile: GridProfile | null;
-  perfis: Array<{ id: string; name: string; city: string | null }>;
   balance: number;
   leitura: GridReadingView | null;
   previous: GridReadingSummary[];
@@ -156,18 +155,14 @@ export function rowView(l: GridRow): GridReadingView | null {
   };
 }
 
-export async function readGridState(accountId: string, readingId?: string | null, profileId?: string): Promise<GridState> {
-  const [all, balance] = await Promise.all([
-    db.googleProfile.findMany({
-      where: { accountId, active: true },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-      select: { id: true, name: true, city: true, placeId: true, cid: true, category: true },
-    }),
+export async function readGridState(accountId: string, readingId: string | null, profileId: string | null): Promise<GridState> {
+  const [profile, balance] = await Promise.all([
+    profileId
+      ? db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true, name: true, city: true, placeId: true, cid: true, category: true } })
+      : null,
     db.creditBalance.findUnique({ where: { accountId } }),
   ]);
-  const profile = (profileId ? all.find((p) => p.id === profileId) : all[0]) ?? null;
-  const profiles = all.map((p) => ({ id: p.id, name: p.name, city: p.city }));
-  const base = { profile, perfis: profiles, balance: balance?.balance ?? 0 };
+  const base = { profile, balance: balance?.balance ?? 0 };
   if (!profile) return { ...base, leitura: null, previous: [] };
   const [previous, chosen] = await Promise.all([
     db.gridReading.findMany({
@@ -303,24 +298,11 @@ const PROFILE = { id: true, name: true, city: true, placeId: true, cid: true } a
 
 export async function runProfileGrid(
   accountId: string,
-  profileId: string,
+  profileId: string | null,
   request: { palavra: string; tamanho: number; chave: string; idioma: string; level?: unknown; pins?: unknown; spacingKm?: unknown; center?: unknown; trackingId: string | null },
 ): Promise<GridResult | { ok: false; codigo: "sem_perfil" }> {
-  const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: PROFILE });
+  const profile = profileId ? await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: PROFILE }) : null;
   if (!profile) return { ok: false, codigo: "sem_perfil" };
   const { trackingId, ...resto } = request;
   return runGrid({ accountId, alvo: profile, ...resto }, storeDeps(accountId, trackingId));
-}
-
-export async function runAccountGrid(
-  accountId: string,
-  request: { palavra: string; tamanho: number; chave: string; idioma: string; level?: unknown; pins?: unknown; spacingKm?: unknown; center?: unknown },
-): Promise<GridResult | { ok: false; codigo: "sem_perfil" }> {
-  const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: PROFILE,
-  });
-  if (!profile) return { ok: false, codigo: "sem_perfil" };
-  return runGrid({ accountId, alvo: profile, ...request }, storeDeps(accountId));
 }
