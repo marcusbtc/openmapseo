@@ -1,4 +1,4 @@
-import { isCid, type DayHours, type HoursBand, type Review, type Competitor, type Listing, type PlaceId, type Post, type Weekday } from "./types";
+import { isCid, type DayHours, type HoursBand, type Review, type Competitor, type Coordinate, type Listing, type PlaceId, type Post, type SegmentReading, type Weekday } from "./types";
 
 type Obj = Record<string, unknown>;
 
@@ -16,16 +16,16 @@ export const ENDPOINTS_PRE = {
   updatesGet: "business_data/google/my_business_updates/task_get/",
 } as const;
 
-const PRE_ANALYSIS_REVIEWS = 10;
+const REVIEWS_STEP = 10;
+const REVIEWS_MAX = 50;
 const POSTS_NA_PRE = 5;
 const PRE_ANALYSIS_COMPETITORS = 5;
+const SEGMENT_SIZE = 100;
 const TEXT_MAX = 280;
 const DEFAULT_LOCATION = 2840;
 
 export const QUEUED = new Set([20100, 40601, 40602]);
 export const NO_RESULTS = 40102;
-
-export type Coordinate = { latitude: number; longitude: number };
 
 export type ApiRequest = { endpoint: string; corpo: unknown[] };
 
@@ -54,10 +54,14 @@ export function listingRequest(placeId: PlaceId, language: string): ApiRequest {
   return { endpoint: ENDPOINTS_PRE.info, corpo: [{ keyword: keywordOf(placeId), language_code: language, location_code: DEFAULT_LOCATION }] };
 }
 
-export function reviewsRequest(placeId: string, c: Coordinate | null, language: string): ApiRequest {
+export function reviewsDepth(total: number): number {
+  return Math.min(REVIEWS_MAX, Math.max(REVIEWS_STEP, Math.ceil(total / REVIEWS_STEP) * REVIEWS_STEP));
+}
+
+export function reviewsRequest(placeId: string, c: Coordinate | null, language: string, total: number): ApiRequest {
   return {
     endpoint: ENDPOINTS_PRE.reviewsPost,
-    corpo: [{ ...(isCid(placeId) ? { cid: placeId } : { place_id: placeId }), ...local(c), language_code: language, depth: PRE_ANALYSIS_REVIEWS, sort_by: "newest", priority: 2 }],
+    corpo: [{ ...(isCid(placeId) ? { cid: placeId } : { place_id: placeId }), ...local(c), language_code: language, depth: reviewsDepth(total), sort_by: "newest", priority: 2 }],
   };
 }
 
@@ -71,7 +75,7 @@ export function postsRequest(placeId: string, c: Coordinate | null, language: st
 export function competitorsRequest(category: string, c: Coordinate, language: string): ApiRequest {
   return {
     endpoint: ENDPOINTS_PRE.maps,
-    corpo: [{ keyword: category, location_coordinate: `${c.latitude.toFixed(7)},${c.longitude.toFixed(7)},14z`, language_code: language, depth: 20 }],
+    corpo: [{ keyword: category, location_coordinate: `${c.latitude.toFixed(7)},${c.longitude.toFixed(7)},14z`, language_code: language, depth: SEGMENT_SIZE }],
   };
 }
 
@@ -122,6 +126,23 @@ function siteDe(item: Obj): string | null {
   return domain ? `https://${domain}` : null;
 }
 
+function imagesOf(item: Obj): Pick<Listing, "hasCover" | "hasLogo"> {
+  return {
+    ...("main_image" in item ? { hasCover: str(item.main_image) !== null } : {}),
+    ...("logo" in item ? { hasLogo: str(item.logo) !== null } : {}),
+  };
+}
+
+function coordinateOf(item: Obj): Coordinate | null {
+  const latitude = num(item.latitude);
+  const longitude = num(item.longitude);
+  return latitude !== null && longitude !== null ? { latitude, longitude } : null;
+}
+
+function countOf(v: unknown): number {
+  return Math.max(0, Math.floor(num(v) ?? 0));
+}
+
 function addressOf(item: Obj): string | null {
   const direct = str(item.address);
   if (direct) return direct;
@@ -144,15 +165,13 @@ export function listingFromBody(body: unknown, request: PlaceId): ParsedListing 
   const cid = str(item.cid);
   if (isCid(request) ? cid !== request : placeId && placeId !== request) return null;
   const rating = obj(item.rating);
-  const lat = num(item.latitude);
-  const lng = num(item.longitude);
   const services = list(item.services)
     .map((s) => (typeof s === "string" ? str(s) : str(obj(s).title)))
     .filter((s): s is string => s !== null);
   return {
     placeId,
     cid,
-    coordinate: lat !== null && lng !== null ? { latitude: lat, longitude: lng } : null,
+    coordinate: coordinateOf(item),
     ficha: {
       nome: name,
       endereco: addressOf(item),
@@ -166,8 +185,9 @@ export function listingFromBody(body: unknown, request: PlaceId): ParsedListing 
       horario: hoursOf(item),
       faqNoSite: false,
       nota: num(rating.value),
-      totalAvaliacoes: Math.max(0, Math.floor(num(rating.votes_count) ?? 0)),
-      totalFotos: Math.max(0, Math.floor(num(item.total_photos) ?? 0)),
+      totalAvaliacoes: countOf(rating.votes_count),
+      totalFotos: countOf(item.total_photos),
+      ...imagesOf(item),
     },
   };
 }
@@ -190,7 +210,7 @@ export function resultReviews(result: unknown): Review[] {
   return list(obj(result).items)
     .map(obj)
     .filter((i) => num(obj(i.rating).value) !== null)
-    .slice(0, PRE_ANALYSIS_REVIEWS)
+    .slice(0, REVIEWS_MAX)
     .map((i) => ({
       data: moment(i.timestamp),
       nota: Math.min(5, Math.max(1, Math.round(num(obj(i.rating).value) ?? 0))),
@@ -212,12 +232,18 @@ export function resultPosts(result: unknown): Post[] {
     .slice(0, POSTS_NA_PRE);
 }
 
-export function resultCompetitors(result: unknown, eu: { placeId: string | null; cid: string | null }): Competitor[] {
+type OwnIds = { placeId: string | null; cid: string | null };
+
+function othersOnMap(result: unknown, own: OwnIds): Obj[] {
   return list(obj(result).items)
     .map(obj)
     .filter((i) => i.type === undefined || i.type === "maps_search")
-    .filter((i) => !(eu.placeId && str(i.place_id) === eu.placeId) && !(eu.cid && str(i.cid) === eu.cid))
-    .filter((i) => str(i.title))
+    .filter((i) => !(own.placeId && str(i.place_id) === own.placeId) && !(own.cid && str(i.cid) === own.cid))
+    .filter((i) => str(i.title));
+}
+
+export function resultCompetitors(result: unknown, own: OwnIds): Competitor[] {
+  return othersOnMap(result, own)
     .slice(0, PRE_ANALYSIS_COMPETITORS)
     .map((i, n) => ({
       posicao: num(i.rank_absolute) ?? n + 1,
@@ -225,6 +251,20 @@ export function resultCompetitors(result: unknown, eu: { placeId: string | null;
       categoria: str(i.category),
       nota: num(obj(i.rating).value),
     }));
+}
+
+export function resultSegment(result: unknown, own: OwnIds & { coordinate: Coordinate | null }): SegmentReading {
+  return {
+    own: own.coordinate,
+    places: othersOnMap(result, own)
+      .slice(0, SEGMENT_SIZE)
+      .map((i) => ({
+        name: str(i.title) ?? "",
+        rating: num(obj(i.rating).value),
+        reviewCount: countOf(obj(i.rating).votes_count),
+        coordinate: coordinateOf(i),
+      })),
+  };
 }
 
 const FAQ = /\bfaqs?\b|frequently asked|perguntas frequentes|preguntas frecuentes|"FAQPage"/i;

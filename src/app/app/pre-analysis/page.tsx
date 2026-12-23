@@ -11,6 +11,7 @@ import { PreAnalysisPanel } from "@/features/pre-analysis/panel";
 import { depthPrices } from "@/features/pre-analysis/price";
 import { searchPlace } from "@/features/pre-analysis/search-place";
 import { primaryPlaceId } from "@/features/pre-analysis/store";
+import "@/features/grid/grid.css";
 import "@/features/pre-analysis/pre-analysis.css";
 import { clientGuard } from "@/features/team/guard";
 import { context } from "@/platform/app-context";
@@ -29,6 +30,7 @@ export default async function PreAnalysisPage({ searchParams }: { searchParams: 
   const [t, c, locale, address] = await Promise.all([getTranslations("app.pre"), context(), getLocale(), searchParams]);
   const [placeId, business, balance] = c.accountId ? await Promise.all([primaryPlaceId(c.accountId), activeBusinessPlace(c.accountId), readBalance(c.accountId)]) : [null, null, undefined];
   const startKey = c.accountId ? await ticketKey(c.accountId, address) : null;
+  const mapsKey = process.env.GOOGLE_MAPS_BROWSER_KEY?.trim();
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")} />
@@ -39,6 +41,7 @@ export default async function PreAnalysisPage({ searchParams }: { searchParams: 
         searchDefaults={{ ...searchPlace(business, locale), countries: countryOptions(locale) }}
         defaultPlaceId={placeId}
         balance={balance}
+        googleMap={mapsKey ? { key: mapsKey, language: locale } : null}
       />
     </div>
   );

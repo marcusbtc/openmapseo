@@ -1,9 +1,14 @@
 import { preAnalysisCopy, presentChecklist, ratingNumber, type PreAnalysisCopy } from "./copy";
-import type { Review, Competitor, Post, Report } from "./types";
+import { levelCounts, scoreLevel } from "./scale";
+import { segmentVista, type SegmentVista } from "./segment-view";
+import type { Review, Competitor, Level, Post, Report } from "./types";
 
 type ItemVista = {
   rotulo: string;
   estado: "pronto" | "pendente";
+  level: Level;
+  levelText: string;
+  why: string;
   detalhe: string;
   noPdf: boolean;
 };
@@ -17,10 +22,12 @@ export type Vista = {
   cobranca: string;
   priceNotice: string | null;
   sampleNotice: string | null;
+  score: { value: number; level: Level; text: string; counts: string };
   checklist: ItemVista[];
   postsSummary: string | null;
   reviewsSummary: string | null;
   competitorsSummary: string | null;
+  segment: SegmentVista | null;
   fileName: string;
   profundidade: Report["pedido"]["profundidade"];
 };
@@ -74,15 +81,20 @@ export function vistaDe(report: Report, copy: PreAnalysisCopy = preAnalysisCopy(
     cobranca: copy.t("credits", { n: report.cobranca.creditos }),
     priceNotice: null,
     sampleNotice: report.origem === "exemplo" ? copy.t("report.sampleNotice") : null,
-    checklist: presentChecklist(report, copy).map((item) => ({
-      rotulo: item.rotulo,
-      estado: item.estado,
-      detalhe: item.detalhe,
+    score: {
+      value: report.score,
+      level: scoreLevel(report.score),
+      text: copy.t("report.scoreOf", { score: report.score }),
+      counts: copy.t("report.levelCounts", levelCounts(report.checklist)),
+    },
+    checklist: presentChecklist(report, copy).map(({ id: _id, ...item }) => ({
+      ...item,
       noPdf: hide && item.estado === "pendente",
     })),
     postsSummary: posts === null ? null : postsSummary(posts, copy),
     reviewsSummary: avaliacoes === null ? null : reviewsSummary(avaliacoes, ficha.totalAvaliacoes, copy),
     competitorsSummary: concorrentes === null ? null : competitorsSummary(concorrentes, copy),
+    segment: segmentVista(report.readings, copy),
     fileName: fileName(report),
     profundidade: report.pedido.profundidade,
   };

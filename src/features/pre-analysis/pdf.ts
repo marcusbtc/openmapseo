@@ -1,250 +1,138 @@
+import { MARGIN, NAVY, serialize, UTIL } from "@/features/reports/pdf-kit";
+
 import { dayText, preAnalysisCopy, presentChecklist, ratingNumber, type PreAnalysisCopy, type PresentedItem } from "./copy";
-import type { Report } from "./types";
+import { drawSegment, MAP_ROOM } from "./pdf-segment";
+import { pdfSheet, type PdfSheet } from "./pdf-sheet";
+import { levelCounts, scoreLevel } from "./scale";
+import { segmentVista } from "./segment-view";
+import type { Level, Report } from "./types";
 
-const CP1252_EXTRA: Record<string, number> = {
-  "€": 0x80, "‚": 0x82, "ƒ": 0x83, "„": 0x84, "…": 0x85, "†": 0x86, "‡": 0x87, "ˆ": 0x88, "‰": 0x89,
-  "Š": 0x8a, "‹": 0x8b, "Œ": 0x8c, "Ž": 0x8e, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95,
-  "–": 0x96, "—": 0x97, "˜": 0x98, "™": 0x99, "š": 0x9a, "›": 0x9b, "œ": 0x9c, "ž": 0x9e, "Ÿ": 0x9f,
-};
-
-function winAnsi(ch: string): number | null {
-  const code = ch.codePointAt(0) ?? 0;
-  if (code >= 0xa0 && code <= 0xff) return code;
-  return CP1252_EXTRA[ch] ?? null;
-}
-
-type Row = { texto: string; tamanho: number; space: number };
-
-const DROPPED = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Emoji_Component}\p{Cf}\p{Co}\p{Cs}\p{So}\p{Mn}\uFE0E\uFE0F]/u;
-const KEPT_ASCII = /^[\x20-\x7e]$/;
-
-function encodable(ch: string): boolean {
-  return KEPT_ASCII.test(ch) || winAnsi(ch) !== null;
-}
-
-export function printable(text: string): string {
-  let out = "";
-  for (const ch of text.normalize("NFC")) {
-    if (/\s/u.test(ch)) {
-      out += " ";
-      continue;
-    }
-    if (encodable(ch)) {
-      out += ch;
-      continue;
-    }
-    if (DROPPED.test(ch)) continue;
-    const base = ch.normalize("NFD").replace(/\p{M}/gu, "");
-    if (base && [...base].every(encodable)) {
-      out += base;
-      continue;
-    }
-    out += /[\p{L}\p{N}]/u.test(ch) ? "?" : "";
-  }
-  return out.replace(/ {2,}/g, " ").trim();
-}
-
-function literal(text: string): string {
-  let out = "";
-  for (const ch of text) {
-    if (ch === "\\") {
-      out += "\\\\";
-      continue;
-    }
-    if (ch === "(" || ch === ")") {
-      out += "\\" + ch;
-      continue;
-    }
-    const code = ch.codePointAt(0) ?? 63;
-    if (code >= 32 && code <= 126) {
-      out += ch;
-      continue;
-    }
-    const win = winAnsi(ch);
-    out += win === null ? "" : "\\" + win.toString(8).padStart(3, "0");
-  }
-  return `(${out})`;
-}
-
-function wrap(text: string, limit = 88): string[] {
-  const keywords = text.split(/\s+/).filter(Boolean);
-  const rows: string[] = [];
-  let current = "";
-  for (const keyword of keywords) {
-    const next = current ? `${current} ${keyword}` : keyword;
-    if (next.length > limit && current) {
-      rows.push(current);
-      current = keyword;
-    } else {
-      current = next;
-    }
-  }
-  if (current) rows.push(current);
-  return rows.length > 0 ? rows : [""];
-}
-
-function pdfItems(report: Report, copy: PreAnalysisCopy): PresentedItem[] {
-  const items = presentChecklist(report, copy);
-  if (!report.pedido.esconderPendencias) return items;
-  return items.filter((item) => item.estado === "pronto");
-}
-
-function add(rows: Row[], text: string, size: number, space: number) {
-  for (const chunk of wrap(printable(text))) rows.push({ texto: chunk, tamanho: size, space });
-}
+export { printable } from "./pdf-text";
 
 export type PdfBrand = { name: string; footer: string | null; credit: string | null };
 
-function closing(rows: Row[], brand: PdfBrand | undefined): Row[] {
-  if (!brand) return rows;
-  if (brand.footer) add(rows, brand.footer, 9, 22);
-  if (brand.credit) add(rows, brand.credit, 9, brand.footer ? 13 : 22);
-  return rows;
+const MUTED = "#5b6b78";
+const RAIL = "#dfe5ea";
+const LEVELS: readonly Level[] = ["weak", "fair", "good"];
+const LEVEL_HEX: Record<Level, string> = { weak: "#a3241b", fair: "#946200", good: "#0b6b4c" };
+const SCALE_WIDTH = 96;
+const ITEM_WIDTH = UTIL - SCALE_WIDTH - 24;
+const REVIEWS_SHOWN = 10;
+const BODY = { size: 10, leading: 14 };
+const NOTE = { size: 9, leading: 12.5, hex: MUTED };
+
+function heading(sheet: PdfSheet, text: string) {
+  sheet.room(48);
+  sheet.space(16);
+  sheet.text(text, { size: 13, bold: true, hex: NAVY });
+  sheet.space(2);
 }
 
-function rowsOf(report: Report, copy: PreAnalysisCopy, brand?: PdfBrand): Row[] {
-  const { t } = copy;
-  const { ficha, posts, avaliacoes, concorrentes } = report.readings;
-  const noCategory = t("report.noCategory");
-  const rows: Row[] = [];
-  if (brand) add(rows, brand.name, 12, 24);
-  add(rows, report.pedido.profundidade === "rapida" ? t("quickResult") : t("fullResult"), 20, 30);
-  add(rows, ficha.nome, 16, 22);
-  add(rows, t("report.pdfPlace", { category: ficha.categoria ?? noCategory, address: ficha.endereco ?? t("report.noAddress") }), 11, 16);
-  add(rows, t("report.pdfContact", { phone: ficha.telefone ?? t("report.notProvided"), site: ficha.site ?? t("report.notProvided") }), 11, 16);
-  add(
-    rows,
+function drawIdentity(sheet: PdfSheet, report: Report, { t, locale }: PreAnalysisCopy) {
+  const { ficha } = report.readings;
+  const missing = t("report.notProvided");
+  sheet.text(report.pedido.profundidade === "rapida" ? t("quickResult") : t("fullResult"), { size: 20, bold: true, hex: NAVY });
+  sheet.space(4);
+  sheet.text(ficha.nome, { size: 15, bold: true });
+  sheet.space(2);
+  sheet.text(t("report.pdfPlace", { category: ficha.categoria ?? t("report.noCategory"), address: ficha.endereco ?? t("report.noAddress") }), BODY);
+  sheet.text(t("report.pdfContact", { phone: ficha.telefone ?? missing, site: ficha.site ?? missing }), BODY);
+  sheet.text(
     t("report.pdfStats", {
-      rating: ficha.nota === null ? t("report.noRating") : ratingNumber(ficha.nota, copy),
+      rating: ficha.nota === null ? t("report.noRating") : ratingNumber(ficha.nota, { t, locale }),
       reviews: ficha.totalAvaliacoes,
       photos: ficha.totalFotos,
     }),
-    11,
-    16,
+    BODY,
   );
-  add(rows, ficha.reivindicado ? t("report.pdfClaimed") : t("report.pdfNotClaimed"), 11, 20);
-  if (report.origem === "exemplo") {
-    add(rows, t("report.sampleNotice"), 11, 24);
-  } else if (report.cobranca.creditos > 0) {
-    add(rows, t("report.pdfCharged", { n: report.cobranca.creditos }), 12, 24);
-  }
-  add(rows, t("ask"), 13, 18);
-  for (const item of pdfItems(report, copy)) {
-    add(rows, t("report.pdfItem", { label: item.rotulo, detail: item.detalhe }), 11, 15);
-  }
-  if (report.pedido.profundidade === "rapida") {
-    add(rows, t("report.pdfQuickNote"), 11, 16);
-    return closing(rows, brand);
-  }
-  add(rows, t("posts"), 13, 18);
-  if (!posts || posts.length === 0) add(rows, t("report.pdfNoPosts"), 11, 15);
-  for (const post of posts ?? []) {
-    add(rows, t("report.pdfPost", { date: dayText(post.data, copy), kind: post.tipo ?? t("report.update"), text: post.texto ?? t("report.noText") }), 11, 15);
-  }
-  add(rows, t("reviews"), 13, 18);
-  if (!avaliacoes || avaliacoes.length === 0) add(rows, t("report.pdfNoReviews"), 11, 15);
-  for (const review of avaliacoes ?? []) {
-    add(
-      rows,
-      t("report.pdfReview", {
-        date: dayText(review.data, copy),
-        rating: review.nota,
-        text: review.texto ?? t("report.noText"),
-        reply: review.respondida ? t("report.answered") : t("report.noReply"),
-      }),
-      11,
-      15,
-    );
-  }
-  add(rows, t("competitors"), 13, 18);
-  if (!concorrentes || concorrentes.length === 0) add(rows, t("report.pdfNoCompetitors"), 11, 15);
-  for (const competitor of concorrentes ?? []) {
-    add(rows, t("report.pdfCompetitor", { position: competitor.posicao, name: competitor.nome, category: competitor.categoria ?? noCategory }), 11, 15);
-  }
-  return closing(rows, brand);
+  sheet.text(ficha.reivindicado ? t("report.pdfClaimed") : t("report.pdfNotClaimed"), BODY);
+  if (report.origem === "exemplo") sheet.text(t("report.sampleNotice"), NOTE);
+  else if (report.cobranca.creditos > 0) sheet.text(t("report.pdfCharged", { n: report.cobranca.creditos }), NOTE);
 }
 
-function draw(rows: Row[]): string[] {
-  const pages: string[] = [];
-  let commands = ["BT"];
-  let y = 790;
-  let opened = false;
-  const close = () => {
-    if (!opened) return;
-    commands.push("ET");
-    pages.push(commands.join("\n"));
-    commands = ["BT"];
-    y = 790;
-    opened = false;
-  };
-  for (const row of rows) {
-    if (y - row.space < 56) close();
-    if (!opened) {
-      commands.push(`/F1 ${row.tamanho} Tf`);
-      commands.push(`48 ${y} Td`);
-      opened = true;
-    } else {
-      commands.push(`/F1 ${row.tamanho} Tf`);
-      commands.push(`0 -${row.space} Td`);
-      y -= row.space;
-    }
-    commands.push(`${literal(row.texto)} Tj`);
-  }
-  close();
-  return pages;
+function drawScore(sheet: PdfSheet, report: Report, { t }: PreAnalysisCopy) {
+  const { score, checklist } = report;
+  const radius = 32;
+  sheet.room(100);
+  sheet.space(92);
+  const x = MARGIN + radius + 6;
+  const y = sheet.y + radius + 8;
+  sheet.arc(x, y, radius, 0, 360, 8, RAIL);
+  if (score > 0) sheet.arc(x, y, radius, 0, score * 3.6, 8, LEVEL_HEX[scoreLevel(score)]);
+  const digits = String(score);
+  sheet.put(digits, x - digits.length * 5.6, y - 7, { size: 20, bold: true, hex: NAVY });
+  sheet.put(`${t("report.scoreLabel")}: ${t("report.scoreOf", { score })}`, MARGIN + radius * 2 + 32, y + 3, { size: 14, bold: true, hex: NAVY });
+  if (!report.pedido.esconderPendencias) sheet.put(t("report.levelCounts", levelCounts(checklist)), MARGIN + radius * 2 + 32, y - 13, NOTE);
 }
 
-function concatenate(parts: Uint8Array[]): Uint8Array {
-  const total = parts.reduce((soma, part) => soma + part.length, 0);
-  const output = new Uint8Array(total);
-  let cursor = 0;
-  for (const part of parts) {
-    output.set(part, cursor);
-    cursor += part.length;
-  }
-  return output;
-}
-
-function serialize(objects: Uint8Array[]): Uint8Array {
-  const encoder = new TextEncoder();
-  const parts: Uint8Array[] = [new Uint8Array([...encoder.encode("%PDF-1.4\n%"), 0xe2, 0xe3, 0xcf, 0xd3, 0x0a])];
-  const offsets = [0];
-  let cursor = parts[0].length;
-  objects.forEach((body, index) => {
-    offsets.push(cursor);
-    const block = concatenate([encoder.encode(`${index + 1} 0 obj\n`), body, encoder.encode("\nendobj\n")]);
-    parts.push(block);
-    cursor += block.length;
+function drawItem(sheet: PdfSheet, item: PresentedItem) {
+  const rows = sheet.lines(item.detalhe, BODY, ITEM_WIDTH).length * BODY.leading + sheet.lines(item.why, NOTE, ITEM_WIDTH).length * NOTE.leading;
+  sheet.room(Math.min(rows + 34, 400));
+  sheet.space(8);
+  sheet.line(MARGIN, sheet.y, UTIL, RAIL);
+  sheet.space(2);
+  sheet.text(item.rotulo, { size: 10.5, bold: true, leading: 15 }, ITEM_WIDTH);
+  const x = MARGIN + UTIL - SCALE_WIDTH;
+  const hex = LEVEL_HEX[item.level];
+  sheet.put(item.levelText, x, sheet.y, { size: 9.5, bold: true, hex });
+  LEVELS.forEach((level, index) => {
+    sheet.box(x + index * (SCALE_WIDTH / 3), sheet.y - 11, SCALE_WIDTH / 3 - 3, 5, index <= LEVELS.indexOf(item.level) ? hex : RAIL);
   });
-  let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (let i = 1; i < offsets.length; i += 1) {
-    xref += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  sheet.text(item.detalhe, BODY, ITEM_WIDTH);
+  sheet.text(item.why, NOTE, ITEM_WIDTH);
+}
+
+function drawReadings(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
+  const { t } = copy;
+  const { posts, avaliacoes, concorrentes } = report.readings;
+  const segment = segmentVista(report.readings, copy);
+  if (segment) {
+    if (segment.map) sheet.room(MAP_ROOM);
+    heading(sheet, t("report.segment.title"));
+    drawSegment(sheet, report.readings, segment, copy);
   }
-  xref += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${cursor}\n%%EOF\n`;
-  parts.push(encoder.encode(xref));
-  return concatenate(parts);
+  heading(sheet, t("posts"));
+  if (!posts?.length) sheet.text(t("report.pdfNoPosts"), BODY);
+  for (const post of posts ?? []) {
+    sheet.text(t("report.pdfPost", { date: dayText(post.data, copy), kind: post.tipo ?? t("report.update"), text: post.texto ?? t("report.noText") }), BODY);
+    sheet.space(4);
+  }
+  heading(sheet, t("reviews"));
+  if (!avaliacoes?.length) sheet.text(t("report.pdfNoReviews"), BODY);
+  for (const review of (avaliacoes ?? []).slice(0, REVIEWS_SHOWN)) {
+    const reply = review.respondida ? t("report.answered") : t("report.noReply");
+    sheet.text(t("report.pdfReview", { date: dayText(review.data, copy), rating: review.nota, text: review.texto ?? t("report.noText"), reply }), BODY);
+    sheet.space(4);
+  }
+  heading(sheet, t("competitors"));
+  if (!concorrentes?.length) sheet.text(t("report.pdfNoCompetitors"), BODY);
+  for (const { posicao, nome, categoria } of concorrentes ?? []) {
+    sheet.text(t("report.pdfCompetitor", { position: posicao, name: nome, category: categoria ?? t("report.noCategory") }), BODY);
+  }
 }
 
 export function pdfDe(report: Report, brand?: PdfBrand, copy: PreAnalysisCopy = preAnalysisCopy()): Uint8Array {
-  const flows = draw(rowsOf(report, copy, brand)).map((text) => new TextEncoder().encode(text));
-  const encoder = new TextEncoder();
-  const quantity = flows.length;
-  const sourceId = 3 + quantity * 2;
-  const objects: Uint8Array[] = [];
-  objects.push(encoder.encode("<< /Type /Catalog /Pages 2 0 R >>"));
-  const children = Array.from({ length: quantity }, (_, i) => `${3 + i * 2} 0 R`).join(" ");
-  objects.push(encoder.encode(`<< /Type /Pages /Count ${quantity} /Kids [${children}] >>`));
-  flows.forEach((flow, index) => {
-    const pageId = 3 + index * 2;
-    objects.push(
-      encoder.encode(
-        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents ${pageId + 1} 0 R /Resources << /Font << /F1 ${sourceId} 0 R >> >> >>`,
-      ),
-    );
-    objects.push(
-      concatenate([encoder.encode(`<< /Length ${flow.length} >>\nstream\n`), flow, encoder.encode("\nendstream")]),
-    );
-  });
-  objects.push(encoder.encode("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"));
-  return serialize(objects);
+  const sheet = pdfSheet();
+  if (brand) {
+    sheet.text(brand.name, { size: 12, bold: true });
+    sheet.space(6);
+  }
+  drawIdentity(sheet, report, copy);
+  drawScore(sheet, report, copy);
+  heading(sheet, copy.t("ask"));
+  const items = presentChecklist(report, copy).filter((item) => !report.pedido.esconderPendencias || item.estado === "pronto");
+  for (const item of items) drawItem(sheet, item);
+  if (report.pedido.profundidade === "rapida") {
+    sheet.space(12);
+    sheet.text(copy.t("report.pdfQuickNote"), NOTE);
+  } else drawReadings(sheet, report, copy);
+  if (brand?.footer) {
+    sheet.space(12);
+    sheet.text(brand.footer, NOTE);
+  }
+  if (brand?.credit) {
+    sheet.space(brand.footer ? 2 : 12);
+    sheet.text(brand.credit, NOTE);
+  }
+  return serialize(sheet.finish());
 }
