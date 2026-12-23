@@ -106,7 +106,7 @@ export async function writePostDraft(accountId: string, request: DraftRequest, k
   return { ok: true, draft: written.post, charged: paid.charged };
 }
 
-export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string; withImage?: boolean };
+export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string; withImage?: boolean; profileId?: string };
 
 export type MonthOutcome = { ok: true; created: Post[]; charged: number; failed: number; imagesFailed: number } | { ok: false; erro: AiFailure };
 
@@ -128,12 +128,12 @@ function newPostId(): string {
   return `ai-${randomBytes(6).toString("hex")}`;
 }
 
-function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; post: AiPost }>): { agenda: Agenda; created: string[] } | null {
+function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; post: AiPost }>, profileId?: string): { agenda: Agenda; created: string[] } | null {
   let current = agenda;
   const created: string[] = [];
   for (const draft of drafts) {
     const id = newPostId();
-    const result = apply(current, { tipo: "criar", id, postType: draft.kind, titulo: draft.post.titulo, texto: draft.post.texto, dia: draft.day, cta: draft.post.cta });
+    const result = apply(current, { tipo: "criar", id, postType: draft.kind, titulo: draft.post.titulo, texto: draft.post.texto, dia: draft.day, cta: draft.post.cta, ...(profileId ? { profileId } : {}) });
     if (!result.ok) return null;
     current = result.agenda;
     created.push(id);
@@ -204,7 +204,7 @@ export async function fillMonth(accountId: string, request: MonthRequest, key: s
   let stored: Agenda | null = null;
   if (drafts.length) {
     const changed = await changeAccountScheduleWith(accountId, (current: Agenda) => {
-      const next = addDrafts(current, drafts);
+      const next = addDrafts(current, drafts, request.profileId);
       if (!next) return null;
       createdIds = next.created;
       return next.agenda;

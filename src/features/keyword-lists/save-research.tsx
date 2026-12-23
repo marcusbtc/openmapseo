@@ -7,7 +7,11 @@ import { createKeywordListAction, updateKeywordListAction, type ListAnswer } fro
 
 export type SaveTexts = { label: string; newList: string; save: string; saving: string; saved: string; open: string; errors: Readonly<Record<string, string>> };
 
-export type SaveConfig = { lists: ReadonlyArray<{ id: string; name: string }>; newName: string; texts: SaveTexts };
+type SaveTarget = { id: string; name: string; profileId: string | null };
+
+export type SaveConfig = { lists: ReadonlyArray<SaveTarget>; profileId: string | null; newName: string; texts: SaveTexts };
+
+type SaveRow = { keyword: string; volume: number | null };
 
 const NEW = "new";
 
@@ -15,13 +19,28 @@ function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
 }
 
-export function SaveToList({ config, items }: { config: SaveConfig; items: ReadonlyArray<{ keyword: string; volume: number | null }> }) {
+function openBusinessFirst(config: SaveConfig): SaveTarget[] {
+  const own = config.profileId ? config.lists.filter((l) => l.profileId === config.profileId) : [];
+  return [...own, ...config.lists.filter((l) => !own.includes(l))];
+}
+
+function firstTarget(config: SaveConfig): string {
+  const first = config.profileId ? config.lists.find((l) => l.profileId === config.profileId) : config.lists[0];
+  return first?.id ?? NEW;
+}
+
+export function saveResearch(target: string, config: SaveConfig, items: ReadonlyArray<SaveRow>): Promise<ListAnswer> {
+  const rows = items.map((i) => ({ keyword: i.keyword, volume: i.volume, cpc: null }));
+  return target === NEW ? createKeywordListAction({ name: config.newName, profileId: config.profileId, items: rows }) : updateKeywordListAction(target, { items: rows });
+}
+
+export function SaveToList({ config, items }: { config: SaveConfig; items: ReadonlyArray<SaveRow> }) {
   const t = config.texts;
-  const [target, setTarget] = useState(config.lists[0]?.id ?? NEW);
+  const lists = openBusinessFirst(config);
+  const [target, setTarget] = useState(() => firstTarget(config));
   const [pending, start] = useTransition();
   const [done, setDone] = useState<{ id: string; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const rows = items.map((i) => ({ keyword: i.keyword, volume: i.volume, cpc: null }));
   return (
     <form
       className="oml-row ksave"
@@ -30,7 +49,7 @@ export function SaveToList({ config, items }: { config: SaveConfig; items: Reado
         setError(null);
         setDone(null);
         start(async () => {
-          const answer: ListAnswer = await (target === NEW ? createKeywordListAction({ name: config.newName, items: rows }) : updateKeywordListAction(target, { items: rows })).catch(() => ({ ok: false, code: "failed" }));
+          const answer: ListAnswer = await saveResearch(target, config, items).catch(() => ({ ok: false, code: "failed" }));
           if (!answer.ok) {
             setError(t.errors[answer.code] ?? t.errors.failed ?? "");
             return;
@@ -44,7 +63,7 @@ export function SaveToList({ config, items }: { config: SaveConfig; items: Reado
       <label className="oml-lb ksave-target">
         {t.label}
         <select className="oml-in" value={target} onChange={(e) => setTarget(e.target.value)} disabled={pending}>
-          {config.lists.map((l) => (
+          {lists.map((l) => (
             <option key={l.id} value={l.id}>
               {l.name}
             </option>
@@ -52,8 +71,8 @@ export function SaveToList({ config, items }: { config: SaveConfig; items: Reado
           <option value={NEW}>{fill(t.newList, { name: config.newName })}</option>
         </select>
       </label>
-      <button type="submit" className="oml-btn2" disabled={pending || rows.length === 0}>
-        {pending ? t.saving : fill(t.save, { n: rows.length })}
+      <button type="submit" className="oml-btn2" disabled={pending || items.length === 0}>
+        {pending ? t.saving : fill(t.save, { n: items.length })}
       </button>
       {done ? (
         <p className="oml-s" role="status">

@@ -21,9 +21,19 @@ export type Listing = {
   hours: string | null;
   openStatus: string | null;
   googleEdited: boolean;
+  categoryId?: string | null;
+  categoryIds?: string[];
 };
 
-type ListingField = Exclude<keyof Listing, "googleEdited">;
+export type ListingField = Exclude<keyof Listing, "googleEdited" | "categoryId" | "categoryIds">;
+
+const ID_OF: Partial<Record<ListingField, "categoryId" | "categoryIds">> = { category: "categoryId", categories: "categoryIds" };
+
+export function copyListingField(target: Listing, source: Listing, field: ListingField): void {
+  Object.assign(target, { [field]: source[field] });
+  const id = ID_OF[field];
+  if (id) Object.assign(target, { [id]: source[id] });
+}
 
 const LISTING_FIELDS: readonly ListingField[] = ["title", "address", "phone", "site", "category", "categories", "description", "hours", "openStatus"];
 
@@ -54,10 +64,16 @@ export type Change = { field: ListingField; before: string | null; after: string
 
 const show = (v: string | string[] | null): string | null => (Array.isArray(v) ? (v.length ? v.join(", ") : null) : v);
 
+function sameField(before: Listing, after: Listing, c: ListingField): boolean {
+  const id = ID_OF[c];
+  if (id && before[id] !== undefined && after[id] !== undefined) return normal(before[id] ?? null) === normal(after[id] ?? null);
+  return normal(before[c]) === normal(after[c]);
+}
+
 export function listingChanges(before: Listing, after: Listing): Change[] {
   const output: Change[] = [];
   for (const c of LISTING_FIELDS) {
-    if (normal(before[c]) !== normal(after[c])) output.push({ field: c, before: show(before[c]), after: show(after[c]) });
+    if (!sameField(before, after, c)) output.push({ field: c, before: show(before[c]), after: show(after[c]) });
   }
   return output;
 }

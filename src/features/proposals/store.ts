@@ -112,13 +112,17 @@ export async function createProposal(accountId: string, input: CreateInput): Pro
   return { ok: true, proposal: summary(row) };
 }
 
-export async function listProposals(accountId: string, limit = 100): Promise<ProposalSummary[]> {
-  const rows = await db.proposal.findMany({ where: { accountId }, orderBy: { createdAt: "desc" }, take: limit });
+function visibleTo(accountId: string, allowed: readonly string[] | null) {
+  return allowed ? { accountId, OR: [{ profileId: null }, { profileId: { in: [...allowed] } }] } : { accountId };
+}
+
+export async function listProposals(accountId: string, limit = 100, allowed: readonly string[] | null = null): Promise<ProposalSummary[]> {
+  const rows = await db.proposal.findMany({ where: visibleTo(accountId, allowed), orderBy: { createdAt: "desc" }, take: limit });
   return rows.map(summary);
 }
 
-export async function revokeProposalLink(accountId: string, id: string): Promise<ProposalSummary | null> {
-  const row = await db.proposal.findFirst({ where: { id, accountId } });
+export async function revokeProposalLink(accountId: string, id: string, allowed: readonly string[] | null = null): Promise<ProposalSummary | null> {
+  const row = await db.proposal.findFirst({ where: { id, ...visibleTo(accountId, allowed) } });
   if (!row) return null;
   if (!row.shareToken) return summary(row);
   return summary(await db.proposal.update({ where: { id: row.id }, data: { shareToken: null, revokedAt: new Date() } }));
@@ -144,6 +148,6 @@ export async function proposalByToken(token: string): Promise<LoadedProposal | n
   return loaded(await db.proposal.findUnique({ where: { shareToken: token } }));
 }
 
-export async function ownProposal(accountId: string, id: string): Promise<LoadedProposal | null> {
-  return loaded(await db.proposal.findFirst({ where: { id, accountId } }));
+export async function ownProposal(accountId: string, id: string, allowed: readonly string[] | null = null): Promise<LoadedProposal | null> {
+  return loaded(await db.proposal.findFirst({ where: { id, ...visibleTo(accountId, allowed) } }));
 }

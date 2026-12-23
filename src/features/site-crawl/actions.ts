@@ -6,7 +6,7 @@ import { primaryProfile } from "@/features/reports/profile";
 import { currentScope } from "@/features/team/scope";
 import { writerAccount } from "@/platform/auth/app-session";
 
-import { crawlDetail, startCrawl, type CrawlStart } from "./store";
+import { crawlStatus, startCrawl, type CrawlStart } from "./store";
 
 export type CrawlStartState = { ok: true; id: string } | { ok: false; code: Exclude<CrawlStart, { ok: true }>["code"] | "role" | "failed" };
 
@@ -32,6 +32,5 @@ export async function startCrawlAction(maxPages: number): Promise<CrawlStartStat
 export async function crawlStatusAction(id: string): Promise<{ status: "running" | "done" | "failed"; pages: number } | null> {
   const scope = await currentScope();
   if (!scope) return null;
-  const found = await crawlDetail(scope.accountId, String(id).slice(0, 64));
-  return found ? { status: found.status, pages: found.pages } : null;
+  return crawlStatus(scope.accountId, String(id).slice(0, 64), scope.perfis);
 }

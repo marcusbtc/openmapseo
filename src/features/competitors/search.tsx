@@ -32,7 +32,7 @@ function newKey(): string {
   return `c${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-export function SearchCompetitors({ t, desligado = false, lowBalance = false }: { t: SearchTexts; desligado?: boolean; lowBalance?: boolean }) {
+export function SearchCompetitors({ profileId, t, desligado = false, lowBalance = false }: { profileId: string; t: SearchTexts; desligado?: boolean; lowBalance?: boolean }) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
@@ -45,7 +45,7 @@ export function SearchCompetitors({ t, desligado = false, lowBalance = false }: 
     begin(async () => {
       let r: Awaited<ReturnType<typeof searchCompetitorsAction>>;
       try {
-        r = await searchCompetitorsAction(used);
+        r = await searchCompetitorsAction(profileId, used);
       } catch {
         setNotice({ tom: "erro", texto: t.searchError });
         return;

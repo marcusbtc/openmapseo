@@ -32,6 +32,11 @@ export async function requestedBusiness(scope: BusinessScope, requested: string 
   return main ? { state: "found", business: main } : { state: "none" };
 }
 
+export async function mainBusinessFor(scope: BusinessScope): Promise<ScopedBusiness | null> {
+  const main = await requestedBusiness({ ...scope, perfis: null }, undefined);
+  return main.state === "found" && sees(scope.perfis, main.business.id) ? main.business : null;
+}
+
 export async function actionBusiness(scope: BusinessScope, profileId: unknown, permission: Permission): Promise<ScopedBusiness> {
   if (!can(scope.papel, permission)) throw new TranslatableError("servidor.acesso", "semPermissao");
   const business = await scopedBusiness(scope, profileId);

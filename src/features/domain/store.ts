@@ -22,6 +22,7 @@ export type AnalysisView = {
 type HistoryPoint = { feitaEm: Date; trafego: number | null; palavras: number | null; autoridade: number | null; dominios: number | null };
 
 export type DomainState = {
+  profileId: string | null;
   profileDomain: string | null;
   profileCountry: DomainCountry;
   saldo: number;
@@ -87,6 +88,7 @@ export async function readDomainState(accountId: string, request?: string | null
     : [];
   const views = rows.map(vista);
   return {
+    profileId: profile?.id ?? null,
     profileDomain,
     profileCountry,
     saldo: balance?.balance ?? 0,

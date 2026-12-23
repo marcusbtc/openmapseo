@@ -245,7 +245,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
         </section>
       ) : (
         <>
-          <AutoSyncPanel setting={autoSync} canEdit={access.canReply} back={back} saved={one(sp.auto) === "saved"} />
+          <AutoSyncPanel setting={autoSync} canEdit={access.canReply && access.allowed === null}back={back} saved={one(sp.auto) === "saved"} />
           <AutoReplyPanel overview={autoReplies} canEdit={access.canReply} aiOn={aiOn} back={back} selected={filter.profileId} saved={savedReply === "on" || savedReply === "off" ? savedReply : null} />
           <InboxFilters sp={sp} filter={filter} anyFilter={anyFilter} profiles={profiles} t={t} />
           <SyncStatus profiles={profiles} marks={marks} t={t} now={now} locale={locale} />

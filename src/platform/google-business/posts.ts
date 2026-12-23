@@ -24,13 +24,13 @@ function client(con: Connection, language: string, location?: string | null): Lo
   return localPostsClient({ token: con.token, local: location ?? con.externalAccountId, idioma: language });
 }
 
-export async function editState(accountId: string, language: string): Promise<EditState> {
+export async function editState(accountId: string, language: string, location?: string | null): Promise<EditState> {
   const oauth = isOAuthEnabled("google-empresa");
   const l = await prisma.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { displayName: true, validatedAt: true } });
   if (!l) return { tipo: "desconectado", oauth };
   if (!l.validatedAt) return { tipo: "caiu", oauth, local: l.displayName };
   try {
-    const posts = await withConnection(accountId, NETWORK, (con) => client(con, language).list(), droppedOnGoogle);
+    const posts = await withConnection(accountId, NETWORK, (con) => client(con, language, location).list(), droppedOnGoogle);
     return { tipo: "conectado", local: l.displayName, postagens: posts };
   } catch (e) {
     if (droppedOnGoogle(e) || (e instanceof ConnectionError && e.failure === "expiredToken")) return { tipo: "caiu", oauth, local: l.displayName };
@@ -38,8 +38,8 @@ export async function editState(accountId: string, language: string): Promise<Ed
   }
 }
 
-export function preparePost(accountId: string, target: unknown, input: unknown): Preview {
-  return preparePreview(systemSecret(), accountId, target, input);
+export function preparePost(accountId: string, target: unknown, input: unknown, location: string | null = null): Preview {
+  return preparePreview(systemSecret(), accountId, target, input, location);
 }
 
 export async function publishPost(accountId: string, language: string, p: { alvo: unknown; input: unknown; assinatura: unknown; confirmed: unknown }, location?: string | null): Promise<PublishResult> {
@@ -48,6 +48,7 @@ export async function publishPost(accountId: string, language: string, p: { alvo
       ...p,
       segredo: systemSecret(),
       accountId,
+      location: location ?? null,
       use: (fn) => withConnection(accountId, NETWORK, (con) => fn(client(con, language, location)), droppedOnGoogle),
     });
   } catch (e) {

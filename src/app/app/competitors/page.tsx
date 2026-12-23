@@ -14,6 +14,7 @@ import { context } from "@/platform/app-context";
 
 import "@/features/competitors/competitors.css";
 import { clientGuard } from "@/features/team/guard";
+import { hasPermission } from "@/features/team/scope";
 import { PageHeader } from "@/ui/app/page-header";
 import { dateFormatter } from "@/platform/i18n/dates";
 
@@ -82,7 +83,8 @@ export default async function CompetitorsPage() {
   }
 
   const gap = c.accountId && ultima ? await readGapState(c.accountId, alvo.id, alvo.site, ultima.leitura) : null;
-  const button = <SearchCompetitors t={searchTexts(t, preco, saldo, ultima !== null)} desligado={missing} lowBalance={saldo < preco} />;
+  const canRun = await hasPermission("escrever");
+  const button = canRun ? <SearchCompetitors profileId={alvo.id} t={searchTexts(t, preco, saldo, ultima !== null)} desligado={missing} lowBalance={saldo < preco} /> : null;
 
   if (!ultima) {
     return (
@@ -112,7 +114,7 @@ export default async function CompetitorsPage() {
         {button}
       </PageHeader>
       <CompetitorsScreen leitura={leitura} t={t} locale={locale} />
-      {gap && (gap.available || gap.ultima) ? <KeywordGap t={t} locale={locale} saldo={saldo} {...gap} /> : null}
+      {gap && (gap.available || gap.ultima) ? <KeywordGap profileId={canRun ? alvo.id : null} t={t} locale={locale} saldo={saldo} {...gap} /> : null}
     </div>
   );
 }

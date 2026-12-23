@@ -135,6 +135,7 @@ function path(url: string): string {
 }
 
 export function KeywordGap({
+  profileId,
   t,
   locale,
   available,
@@ -144,6 +145,7 @@ export function KeywordGap({
   options,
   ultima,
 }: {
+  profileId: string | null;
   t: Translate;
   locale: string;
   available: boolean;
@@ -167,10 +169,11 @@ export function KeywordGap({
     );
   } else if (options.length === 0) {
     body = <p className="oml-s">{t("gapNoCompetitor")}</p>;
-  } else {
+  } else if (profileId) {
     const initial = ultima ? (options.find((o) => o.dominio === ultima.leitura.competitorDomain)?.placeId ?? null) : null;
     body = (
       <SearchGap
+        profileId={profileId}
         t={texts(t, preco, saldo)}
         initial={initial}
         lowBalance={saldo < preco}
