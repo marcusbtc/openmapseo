@@ -73,7 +73,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/onboarding/actions#markToolDoneAction": ["save_starter_plan", "get_starter_plan"],
   "features/onboarding/actions#dismissPlanAction": ["save_starter_plan"],
   "features/organic-rank/actions#trackRankAction": ["run_rankings", "get_rankings"],
-  "features/posts/actions#storePosts": ["create_post_draft", "update_post_draft", "approve_post", "reopen_post", "delete_post"],
+  "features/posts/actions#changePostAction": ["create_post_draft", "update_post_draft", "approve_post", "reopen_post", "delete_post"],
   "features/posts/actions#writePostDraftAction": ["write_post_draft"],
   "features/posts/actions#generatePostImageAction": ["generate_post_image"],
   "features/posts/actions#fillMonthAction": ["fill_post_month"],

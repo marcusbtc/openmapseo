@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 
-import { storePosts } from "./actions";
+import { changePostAction } from "./actions";
 import type { WritingLanguage } from "./ai-writer";
 import { calendarHref, hrefVista, shortDay, type CalendarView, type Vista } from "./calendar-views";
 import type { ImagePromptParts } from "./image-prompt";
@@ -113,14 +113,11 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     window.scrollTo({ top: 0 });
   }
 
-  function persist(proxima: Agenda) {
+  function persist(command: Command) {
     if (!canStore) return;
     start(async () => {
-      const stored = await storePosts(proxima);
-      if (stored.erro) {
-        setError(stored.erro);
-        return;
-      }
+      const stored = await changePostAction(command);
+      if (stored.erro) setError(stored.erro);
       router.refresh();
     });
   }
@@ -133,7 +130,7 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     }
     setAgenda(result.agenda);
     setError(null);
-    persist(result.agenda);
+    persist(command);
     return result.agenda;
   }
 

@@ -4616,7 +4616,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_posts`
 
-The post calendar of the account: drafts, approved, scheduled, published and failed posts with the day of each one and its schedule. schedule_post sends an approved post to Google at a set time; publish_google_post with post_id sends one now.
+The post calendar of the account: drafts, approved, scheduled, published, failed and paused posts with the day of each one and its schedule. schedule_post sends an approved post to Google at a set time; publish_google_post with post_id sends one now.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/posts`
@@ -4626,7 +4626,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `month` | string | no | Only posts of this month, YYYY-MM. |
-| `status` | draft \| approved \| scheduled \| published \| failed | no | Only posts with this status. |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | no | Only posts with this status. |
 
 Returns:
 
@@ -4647,7 +4647,7 @@ Returns:
 | `posts[].published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `posts[].publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `posts[].googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `posts[].status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `posts[].status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `posts[].schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `posts[].schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `posts[].schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4695,7 +4695,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4751,7 +4751,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4806,7 +4806,7 @@ Returns:
 | `post.published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `post.publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `post.googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `post.status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `post.status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `post.schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `post.schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `post.schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4865,7 +4865,7 @@ Returns:
 | `posts[].published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `posts[].publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `posts[].googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `posts[].status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `posts[].status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `posts[].schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `posts[].schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `posts[].schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4926,7 +4926,7 @@ Returns:
 | `post.published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `post.publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `post.googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `post.status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `post.status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `post.schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `post.schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `post.schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -4980,7 +4980,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5011,7 +5011,7 @@ Input:
 | `time` | string | yes | Local time, HH:MM, 24 hours. |
 | `day` | string | no | Calendar day, YYYY-MM-DD. Omit to keep the post's day. A draft, or a post whose schedule is still waiting, can change day; any other approved post needs reopen_post first. |
 | `time_zone` | string | no | IANA time zone of day and time, for example America/Sao_Paulo. Omit to use the calendar's time zone (list_posts timeZone), or America/Sao_Paulo when the calendar has none. |
-| `profile_ids` | string[] | no | Connected profiles from list_profiles to publish to, up to 20. Omit for the profile the post already has, or the main profile. |
+| `profile_ids` | string[] | no | Connected profiles from list_profiles to publish to, up to 20. Omit for the profile the post already has, or the only connected profile of the account. |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
 
 Returns:
@@ -5032,7 +5032,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5055,7 +5055,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `cancel_scheduled_post`
 
-Stop the automatic publication of a scheduled or failed post. The post stays approved in the calendar. Free. A post that is already on Google stays there.
+Stop the automatic publication of a scheduled, failed or paused post. The post stays approved in the calendar. Free. A post that is already on Google stays there.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/posts/{id}/cancel-schedule`
@@ -5084,7 +5084,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5131,7 +5131,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5178,7 +5178,7 @@ Returns:
 | `published` | boolean | true when this post was sent to Google, by publish_google_post or by its schedule. |
 | `publishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `googlePostName` | string \| null | Name of the post on Google, as list_google_posts returns it. |
-| `status` | draft \| approved \| scheduled \| published \| failed | draft, approved (not scheduled), scheduled (waits for its time), published or failed (the schedule gave up; see schedule.error). |
+| `status` | draft \| approved \| scheduled \| published \| failed \| paused | draft, approved (not scheduled), scheduled (waits for its time), published, failed (the schedule gave up; see schedule.error) or paused (the business of the post is missing, off or not linked to Google; see schedule.error, then schedule_post with profile_ids). |
 | `schedule` | object \| null | The automatic publication of this post. null when it is not scheduled. |
 | `schedule.publishAt` | string | When the post goes to Google, UTC. |
 | `schedule.day` | string | Calendar day, YYYY-MM-DD. |
@@ -5266,7 +5266,7 @@ Input:
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `post_id` | string | no | Id of an approved calendar post from list_posts. Do not send text, cta or cta_url with it. |
+| `post_id` | string | no | Id of an approved calendar post from list_posts. It goes to the business of the post. Do not send text, cta or cta_url with it. |
 | `text` | string | no | Post text. Required unless post_id is sent. |
 | `cta` | LEARN_MORE \| BOOK \| ORDER \| SHOP \| SIGN_UP \| CALL | no | Button under the post. |
 | `cta_url` | string | no | https address for every cta except CALL. |

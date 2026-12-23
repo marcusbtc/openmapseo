@@ -22,6 +22,7 @@ import "@/features/posts/posts-page.css";
 import { clientGuard } from "@/features/team/guard";
 import { currentScope } from "@/features/team/scope";
 import { postTargets } from "@/features/posts/multi-profile";
+import { settleLegacyBusinesses } from "@/features/posts/post-business";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -34,6 +35,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const c = await context();
   if (!c) return null;
   const sp = await searchParams;
+  if (c.accountId) await settleLegacyBusinesses(c.accountId);
   const reading = c.accountId ? await readScheduleFrom(dirPosts(), c.accountId) : { ok: false as const, erro: "ausente" as const };
   const agenda = reading.ok ? reading.agenda : { posts: [] };
   const today = todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE);

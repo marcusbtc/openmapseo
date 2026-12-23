@@ -3,14 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 
-import { cancelScheduleAction, scheduleProfilesAction, schedulePostAction, storePosts } from "./actions";
+import { cancelScheduleAction, changePostAction, scheduleProfilesAction, schedulePostAction } from "./actions";
 import { shortDay, type DropPlan } from "./calendar-views";
-import { apply, type Post } from "./model";
+import { apply, type Command, type Post } from "./model";
 import { ctaFromFields, sameFields } from "./post-fields";
 import type { PublishTarget } from "./schedule-panel";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
 
 export type PostScheduling = ReturnType<typeof usePostScheduling>;
+
+export function ownBusiness(post: Post, profiles: ReadonlyArray<{ id: string }>): string | null {
+  return post.profileId ?? (profiles.length === 1 ? profiles[0]!.id : null);
+}
 
 export function usePostScheduling({ canStore, schedules, profiles }: CalendarSetup, calendar: PostCalendarState) {
   const { agenda, post, fields, setError, setNotice, start, messageOf, applyCommand } = calendar;
@@ -40,24 +44,25 @@ export function usePostScheduling({ canStore, schedules, profiles }: CalendarSet
 
   function scheduleNow(time: string, timeZone: string, targets: PublishTarget[] = []) {
     if (!post || !canStore) return;
-    const ownProfile = post.profileId ?? profiles[0]?.id ?? null;
-    const many = targets.length > 1 || targets.some((target) => target.profileId !== ownProfile || target.title || target.text);
-    let next = agenda;
+    const many = targets.length > 1 || targets.some((target) => target.title || target.text);
+    const profileId = targets[0]?.profileId ?? ownBusiness(post, profiles);
+    let edit: Command | null = null;
     if (post.fase === "rascunho" && !sameFields(post, fields)) {
-      const edited = apply(agenda, { tipo: "editar", id: post.id, postType: fields.tipo, titulo: fields.titulo, texto: fields.texto, dia: fields.dia, cta: ctaFromFields(fields), imageUrl: fields.imageUrl });
+      edit = { tipo: "editar", id: post.id, postType: fields.tipo, titulo: fields.titulo, texto: fields.texto, dia: fields.dia, cta: ctaFromFields(fields), imageUrl: fields.imageUrl };
+      const edited = apply(agenda, edit);
       if (!edited.ok) {
         setError(messageOf(edited.erro));
         return;
       }
-      next = edited.agenda;
     }
     setError(null);
     setNotice(null);
     start(async () => {
-      if (next !== agenda) {
-        const stored = await storePosts(next);
+      if (edit) {
+        const stored = await changePostAction(edit);
         if (stored.erro) {
           setError(stored.erro);
+          router.refresh();
           return;
         }
       }
@@ -74,7 +79,7 @@ export function usePostScheduling({ canStore, schedules, profiles }: CalendarSet
         router.refresh();
         return;
       }
-      const result = await schedulePostAction({ id: post.id, time, timeZone });
+      const result = await schedulePostAction({ id: post.id, time, timeZone, ...(profileId ? { profileId } : {}) });
       if (!result.ok) {
         setError(result.erro);
         router.refresh();

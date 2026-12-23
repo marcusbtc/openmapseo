@@ -34,7 +34,7 @@ function ctaOf(args: Record<string, unknown>): { tipo: string; url?: string } | 
 
 const listPosts = defineAction({
   name: "list_posts",
-  description: "The post calendar of the account: drafts, approved, scheduled, published and failed posts with the day of each one and its schedule. schedule_post sends an approved post to Google at a set time; publish_google_post with post_id sends one now.",
+  description: "The post calendar of the account: drafts, approved, scheduled, published, failed and paused posts with the day of each one and its schedule. schedule_post sends an approved post to Google at a set time; publish_google_post with post_id sends one now.",
   scope: "read",
   method: "GET",
   path: "/posts",
@@ -135,7 +135,7 @@ const schedulePost = defineAction({
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("Local time, HH:MM, 24 hours."),
     day: day.optional().describe("Calendar day, YYYY-MM-DD. Omit to keep the post's day. A draft, or a post whose schedule is still waiting, can change day; any other approved post needs reopen_post first."),
     time_zone: timeZoneArg,
-    profile_ids: profileIds.optional().describe(`Connected profiles from list_profiles to publish to, up to ${PROFILES_PER_POST}. Omit for the profile the post already has, or the main profile.`),
+    profile_ids: profileIds.optional().describe(`Connected profiles from list_profiles to publish to, up to ${PROFILES_PER_POST}. Omit for the profile the post already has, or the only connected profile of the account.`),
     language,
   }),
   output: post.extend({ copies: z.array(z.object({ profileId: z.string(), postId: z.string(), scheduled: z.boolean(), error: z.string().nullable() })).describe("One entry per profile in profile_ids, the first is this post. Empty without profile_ids.") }),
@@ -157,14 +157,14 @@ const schedulePost = defineAction({
       return { ...(await viewsOf(accountId))(item), copies: done.results.map((result) => ({ profileId: result.profileId, postId: result.postId, scheduled: result.ok, error: result.erro })) };
     }
     const done = await scheduleCalendarPost(accountId, request);
-    if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : `post_${done.erro}`);
+    if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
     return { ...(await viewsOf(accountId))(done.post), copies: [] };
   },
 });
 
 const cancelScheduledPost = defineAction({
   name: "cancel_scheduled_post",
-  description: "Stop the automatic publication of a scheduled or failed post. The post stays approved in the calendar. Free. A post that is already on Google stays there.",
+  description: "Stop the automatic publication of a scheduled, failed or paused post. The post stays approved in the calendar. Free. A post that is already on Google stays there.",
   scope: "write",
   method: "POST",
   path: "/posts/{id}/cancel-schedule",

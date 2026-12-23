@@ -1286,7 +1286,8 @@
       "replaceImage": "Trocar imagem",
       "dropHint": "ou arraste para cá",
       "removeImage": "Remover imagem",
-      "uploading": "Enviando…"
+      "uploading": "Enviando…",
+      "notLinked": "{name} ainda não está ligada ao Google. Faça a ligação em Conexões para editar os posts dela aqui."
     },
     "insightsPerfil": {
       "title": "Desempenho do perfil",
@@ -3080,7 +3081,8 @@
         "approved": "Aprovado",
         "scheduled": "Agendado",
         "published": "Publicado",
-        "failed": "Falhou"
+        "failed": "Falhou",
+        "paused": "Pausado"
       },
       "statusLegend": "Situação",
       "monthList": "Posts deste mês",
@@ -3182,7 +3184,8 @@
         "textFor": "Texto para {name}",
         "savedMany": "{count, plural, one {# post agendado} other {# posts agendados}}",
         "failedFor": "{name}: {reason}",
-        "profileTag": "Para {name}"
+        "profileTag": "Para {name}",
+        "pausedLede": "Pausado, nada foi enviado ao Google: {reason} Escolha a empresa e agende de novo."
       },
       "publishError": {
         "token": "a conexão com o Google caiu. Conecte de novo.",
@@ -3199,7 +3202,11 @@
         "texto_longo": "o texto é maior do que o Google permite.",
         "cta_invalido": "o botão não é válido.",
         "cta_url": "o link do botão precisa começar com https.",
-        "imagem_url": "o link da foto precisa começar com https."
+        "imagem_url": "o link da foto precisa começar com https.",
+        "business_missing": "a empresa deste post foi removida da conta.",
+        "business_inactive": "a empresa deste post está desativada.",
+        "business_unlinked": "a empresa deste post não está mais ligada ao Google.",
+        "business_choose": "o post não diz para qual empresa ele é."
       },
       "views": {
         "label": "Visualização do calendário",

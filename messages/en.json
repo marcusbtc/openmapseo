@@ -1286,7 +1286,8 @@
       "replaceImage": "Replace image",
       "dropHint": "or drag it here",
       "removeImage": "Remove image",
-      "uploading": "Uploading…"
+      "uploading": "Uploading…",
+      "notLinked": "{name} is not linked to Google yet. Link it in Connections to edit its posts here."
     },
     "insightsPerfil": {
       "title": "Profile insights",
@@ -3080,7 +3081,8 @@
         "approved": "Approved",
         "scheduled": "Scheduled",
         "published": "Published",
-        "failed": "Failed"
+        "failed": "Failed",
+        "paused": "Paused"
       },
       "statusLegend": "Status",
       "monthList": "Posts this month",
@@ -3182,7 +3184,8 @@
         "textFor": "Text for {name}",
         "savedMany": "{count, plural, one {# post scheduled} other {# posts scheduled}}",
         "failedFor": "{name}: {reason}",
-        "profileTag": "For {name}"
+        "profileTag": "For {name}",
+        "pausedLede": "Paused, nothing went to Google: {reason} Choose the business and schedule it again."
       },
       "publishError": {
         "token": "the Google connection dropped. Connect again.",
@@ -3199,7 +3202,11 @@
         "texto_longo": "the text is longer than Google allows.",
         "cta_invalido": "the button is not valid.",
         "cta_url": "the button link must start with https.",
-        "imagem_url": "the photo link must start with https."
+        "imagem_url": "the photo link must start with https.",
+        "business_missing": "the business of this post was removed from the account.",
+        "business_inactive": "the business of this post is turned off.",
+        "business_unlinked": "the business of this post is no longer linked to Google.",
+        "business_choose": "the post does not say which business it is for."
       },
       "views": {
         "label": "Calendar view",

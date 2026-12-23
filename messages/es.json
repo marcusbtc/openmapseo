@@ -1286,7 +1286,8 @@
       "replaceImage": "Cambiar imagen",
       "dropHint": "o arrástrala aquí",
       "removeImage": "Quitar imagen",
-      "uploading": "Subiendo…"
+      "uploading": "Subiendo…",
+      "notLinked": "{name} todavía no está vinculada a Google. Vincúlala en Conexiones para editar sus publicaciones aquí."
     },
     "insightsPerfil": {
       "title": "Rendimiento del perfil",
@@ -3080,7 +3081,8 @@
         "approved": "Aprobada",
         "scheduled": "Programada",
         "published": "Publicada",
-        "failed": "Falló"
+        "failed": "Falló",
+        "paused": "Pausada"
       },
       "statusLegend": "Estado",
       "monthList": "Publicaciones de este mes",
@@ -3182,7 +3184,8 @@
         "textFor": "Texto para {name}",
         "savedMany": "{count, plural, one {# publicación programada} other {# publicaciones programadas}}",
         "failedFor": "{name}: {reason}",
-        "profileTag": "Para {name}"
+        "profileTag": "Para {name}",
+        "pausedLede": "En pausa, no se envió nada a Google: {reason} Elige la empresa y prográmala de nuevo."
       },
       "publishError": {
         "token": "la conexión con Google se cayó. Conecta de nuevo.",
@@ -3199,7 +3202,11 @@
         "texto_longo": "el texto es más largo de lo que Google permite.",
         "cta_invalido": "el botón no es válido.",
         "cta_url": "el enlace del botón debe empezar con https.",
-        "imagem_url": "el enlace de la foto debe empezar con https."
+        "imagem_url": "el enlace de la foto debe empezar con https.",
+        "business_missing": "la empresa de esta publicación se quitó de la cuenta.",
+        "business_inactive": "la empresa de esta publicación está desactivada.",
+        "business_unlinked": "la empresa de esta publicación ya no está vinculada a Google.",
+        "business_choose": "la publicación no dice para qué empresa es."
       },
       "views": {
         "label": "Vista del calendario",

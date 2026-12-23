@@ -1272,6 +1272,7 @@ model ScheduledPost {
   accountId     String    @map("account_id")
   account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
   postId        String    @map("post_id")
+  profileId     String?   @map("profile_id")
   publishAt     DateTime  @map("publish_at")
   localDay      String    @map("local_day")
   localTime     String    @map("local_time")
