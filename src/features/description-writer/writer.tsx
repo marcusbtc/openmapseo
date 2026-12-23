@@ -146,7 +146,7 @@ export function DescriptionWriter({ profileId, businessName, price, canEdit }: {
       ) : null}
       {phase.kind === "review" ? (
         <Window close={() => !pending && setPhase({ ...phase, kind: "options", error: undefined })}>
-          <ChangeReview diffs={phase.diffs} reverification={phase.reverification} error={phase.error} pending={pending} send={() => send(phase)} back={() => setPhase({ ...phase, kind: "options", error: undefined })} />
+          <ChangeReview businessName={businessName} diffs={phase.diffs} reverification={phase.reverification} error={phase.error} pending={pending} send={() => send(phase)} back={() => setPhase({ ...phase, kind: "options", error: undefined })} />
         </Window>
       ) : null}
     </section>

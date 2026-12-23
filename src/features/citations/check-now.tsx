@@ -28,7 +28,7 @@ function fill(text: string, values: Record<string, number>): string {
   return text.replace(/\{(\w+)\}/g, (integer, key: string) => (key in values ? String(values[key]) : integer));
 }
 
-export function VerifyNow({ t }: { t: VerifyTexts }) {
+export function VerifyNow({ profileId, t }: { profileId: string; t: VerifyTexts }) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
@@ -41,7 +41,7 @@ export function VerifyNow({ t }: { t: VerifyTexts }) {
     begin(async () => {
       let r: Awaited<ReturnType<typeof verifyCitationsAction>>;
       try {
-        r = await verifyCitationsAction(used);
+        r = await verifyCitationsAction(profileId, used);
       } catch {
         setNotice({ tom: "erro", texto: t.erroApi });
         return;

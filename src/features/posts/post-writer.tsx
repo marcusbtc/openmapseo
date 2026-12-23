@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { AiPanel } from "./ai-panel";
 import { shortDay } from "./calendar-views";
+import type { Post } from "./model";
 import { fieldsFromAi } from "./post-fields";
 import { PostForm } from "./post-form";
 import { SchedulePanel } from "./schedule-panel";
@@ -44,9 +45,14 @@ export function PostWriter({ setup, calendar, scheduling }: { setup: CalendarSet
           />
         ) : null}
       </div>
-      <PostPreview business={setup.business} calendar={calendar} />
+      <PostPreview business={previewBusiness(setup, post)} calendar={calendar} />
     </div>
   );
+}
+
+export function previewBusiness({ business, profiles }: Pick<CalendarSetup, "business" | "profiles">, post: Post | null): string {
+  const own = post ? ownBusiness(post, profiles) : null;
+  return profiles.find((profile) => profile.id === own)?.name ?? business;
 }
 
 function PostPreview({ business, calendar }: { business: string; calendar: PostCalendarState }) {

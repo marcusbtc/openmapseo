@@ -42,7 +42,7 @@ export default async function AiPromptsPage() {
       ) : (
         <>
           <p className="oml-s">{t("profileLine", { name: profile.name })}</p>
-          <PromptsPanel initial={saved?.prompts ?? []} researchOn={await promptResearchOn()} price={quote(PROMPT_ITEM)} balance={balance?.balance ?? 0} language={locale} />
+          <PromptsPanel profileId={profile.id} initial={saved?.prompts ?? []} researchOn={await promptResearchOn()} price={quote(PROMPT_ITEM)} balance={balance?.balance ?? 0} language={locale} />
           <details className="oml-fold oml-fold-box">
             <summary>{ta("readTitle")}</summary>
             <p className="oml-s">{t("readText")}</p>

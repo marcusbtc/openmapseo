@@ -23,6 +23,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/billing/pricing-actions#manageSubscriptionAction": ["get_billing_portal_link", "get_subscription", "cancel_subscription"],
   "features/businesses/actions#saveBusinessesAction": ["list_google_businesses", "save_google_businesses"],
   "features/businesses/actions#updateBusinessesAction": ["refresh_google_businesses"],
+  "features/businesses/actions#refreshStaleBusinessesAction": ["refresh_google_businesses"],
   "features/businesses/actions#setPrimaryAction": ["set_main_profile"],
   "features/campaigns/actions#saveCampaignAction": ["create_campaign", "update_campaign"],
   "features/campaigns/actions#setCampaignActiveAction": ["pause_campaign", "resume_campaign"],

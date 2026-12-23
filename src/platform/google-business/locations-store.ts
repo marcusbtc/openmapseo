@@ -4,13 +4,14 @@ import { db } from "@/platform/db/db";
 import { clearCache } from "@/features/connections/cache";
 import type { BusinessList, BusinessLocation } from "@/platform/google-business/locations-api";
 import { choosePrimary, type ListedLocation } from "@/platform/google-business/locations-selection";
+import { clearAccountStatus, storeAccountStatus } from "@/platform/google-business/account-status-store";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 type LocationView = ListedLocation & { local: string; telefone: string | null; site: string | null; placeId: string | null };
 
 export type SavedList = { locais: LocationView[]; listedAt: Date | null; usedItems: number };
 
-type Client = Pick<typeof db, "googleLocation" | "googleProfile" | "connectedAccount">;
+type Client = Pick<typeof db, "googleLocation" | "googleProfile" | "connectedAccount" | "googleBusinessAccount" | "googleInvitation">;
 
 function profileData(l: BusinessLocation | { title: string; city: string | null; address: string | null; phone: string | null; site: string | null; category: string | null; placeId: string | null; mapsLink: string | null; verified: boolean | null }) {
   return {
@@ -41,11 +42,12 @@ async function adjustPrimary(tx: Client, accountId: string): Promise<void> {
   if (principal) await tx.googleProfile.updateMany({ where: { accountId, id: principal, favorite: false }, data: { favorite: true } });
 }
 
-export async function storeList(accountId: string, list: BusinessList): Promise<void> {
+export async function storeList(accountId: string, list: BusinessList, now = new Date()): Promise<void> {
   const idsDaGoogle = new Set(list.contas.flatMap((c) => c.locais.map((l) => `${l.conta}|${l.location}`)));
+  const sharedIds = new Set(list.contas.flatMap((c) => c.sharedLocations.map((l) => `${c.id}|${l}`)));
   const accountsWithError = new Set(list.contas.filter((c) => c.erro).map((c) => c.id));
   await db.$transaction(async (tx) => {
-    const existingItems = await tx.googleLocation.findMany({ where: { accountId }, select: { id: true, googleAccount: true, location: true } });
+    const existingItems = await tx.googleLocation.findMany({ where: { accountId }, select: { id: true, googleAccount: true, location: true, selected: true } });
     const byKey = new Map(existingItems.map((e) => [`${e.googleAccount}|${e.location}`, e.id]));
     for (const c of list.contas) {
       for (const l of c.locais) {
@@ -68,14 +70,19 @@ export async function storeList(accountId: string, list: BusinessList): Promise<
         else await tx.googleLocation.create({ data: { accountId, googleAccount: c.id, location: l.location, ...data } });
       }
     }
-    const disappeared = existingItems.filter((e) => !idsDaGoogle.has(`${e.googleAccount}|${e.location}`) && !accountsWithError.has(e.googleAccount));
+    const kept = (e: { googleAccount: string; location: string; selected: boolean }) => {
+      const key = `${e.googleAccount}|${e.location}`;
+      return idsDaGoogle.has(key) || accountsWithError.has(e.googleAccount) || (e.selected && sharedIds.has(key));
+    };
+    const disappeared = existingItems.filter((e) => !kept(e));
     for (const e of disappeared) {
       await tx.googleProfile.updateMany({ where: { accountId, googleLocation: `${e.googleAccount}/${e.location}` }, data: { active: false, favorite: false } });
       await tx.googleLocation.delete({ where: { id: e.id } });
     }
     if (disappeared.length > 0) await adjustPrimary(tx, accountId);
     await alignConnection(tx, accountId);
-    await tx.connectedAccount.updateMany({ where: { accountId, network: NETWORK }, data: { locationsListedAt: new Date() } });
+    await storeAccountStatus(tx, accountId, list, now);
+    await tx.connectedAccount.updateMany({ where: { accountId, network: NETWORK }, data: { locationsListedAt: now } });
   });
   clearCache(`${accountId}:${NETWORK}:`);
 }
@@ -158,6 +165,7 @@ export async function clearLocations(accountId: string): Promise<void> {
   await db.$transaction(async (tx) => {
     await tx.googleProfile.updateMany({ where: { accountId, googleLocation: { not: null } }, data: { active: false, favorite: false } });
     await tx.googleLocation.deleteMany({ where: { accountId } });
+    await clearAccountStatus(tx, accountId);
     await adjustPrimary(tx, accountId);
   });
 }

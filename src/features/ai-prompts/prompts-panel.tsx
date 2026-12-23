@@ -16,7 +16,7 @@ function newKey(): string {
   return `r${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-export function PromptsPanel({ initial, researchOn, price, balance, language }: { initial: string[]; researchOn: boolean; price: number; balance: number; language: string }) {
+export function PromptsPanel({ profileId, initial, researchOn, price, balance, language }: { profileId: string; initial: string[]; researchOn: boolean; price: number; balance: number; language: string }) {
   const t = useTranslations("app.aiPrompts");
   const ta = useTranslations("app.aiOverview");
   const [text, setText] = useState(initial.join("\n"));
@@ -31,7 +31,7 @@ export function PromptsPanel({ initial, researchOn, price, balance, language }: 
     setNotice(null);
     start(async () => {
       try {
-        const r = await researchPromptsAction({ key: used, language });
+        const r = await researchPromptsAction({ profileId, key: used, language });
         key.current = null;
         if (r.ok) {
           setText(r.prompts.join("\n"));
@@ -46,7 +46,7 @@ export function PromptsPanel({ initial, researchOn, price, balance, language }: 
   function save() {
     start(async () => {
       try {
-        const r = await savePromptsAction(prompts);
+        const r = await savePromptsAction(profileId, prompts);
         setNotice(r.ok ? { ok: true, text: t("saved", { n: r.count }) } : { ok: false, text: t(`errors.${r.code}`) });
       } catch {
         setNotice({ ok: false, text: ta("errorApi") });

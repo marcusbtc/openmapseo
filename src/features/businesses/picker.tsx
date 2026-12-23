@@ -18,7 +18,6 @@ export function BusinessPicker({
   primeiraVez,
   listNotice,
   save,
-  update,
 }: {
   locais: ListedLocation[];
   listedAt: string | null;
@@ -26,7 +25,6 @@ export function BusinessPicker({
   primeiraVez: boolean;
   listNotice: Notice | null;
   save: (ids: string[]) => Promise<BusinessesResult>;
-  update: () => Promise<BusinessesResult>;
 }) {
   const t = useTranslations("app.empresas");
   const initial = useMemo(() => new Set(locais.filter((l) => l.selecionada).map((l) => l.id)), [locais]);
@@ -71,15 +69,6 @@ export function BusinessPicker({
     });
   }
 
-  function onUpdate() {
-    start(async () => {
-      const r = await update();
-      if (r.ok) {
-        setNotice({ tipo: "ok", texto: `${t("refreshed", { total: r.total ?? 0 })}${r.withError ? ` ${t("partialError", { n: r.withError })}` : ""}` });
-      } else setNotice({ tipo: "erro", texto: r.codigo === "espere" ? t("refreshWait") : t("refreshFailed") });
-    });
-  }
-
   return (
     <div className="biz-oml" data-businesses="picker">
       {primeiraVez ? (
@@ -121,9 +110,6 @@ export function BusinessPicker({
         </p>
         {podeEditar ? (
           <div className="oml-row biz-oml-footer-actions">
-            <button type="button" className="oml-btn2" onClick={onUpdate} disabled={pending}>
-              {pending ? t("refreshing") : t("refresh")}
-            </button>
             <button type="button" className="oml-btn" onClick={onSave} disabled={pending || !changed}>
               {pending ? t("saving") : t("save")}
             </button>

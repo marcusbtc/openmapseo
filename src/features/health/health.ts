@@ -31,6 +31,8 @@ const profileSchema = z.object({
   services: z.array(z.string()),
 });
 
+export const profileShape = profileSchema.shape;
+
 type ParsedProfile = z.infer<typeof profileSchema>;
 
 export type PublicProfile = Omit<ParsedProfile, "placeId"> & { placeId: PlaceId };

@@ -101,6 +101,7 @@ export default async function SiteAuditPage() {
           </p>
           {canRun ? (
             <RunAuditButton
+              profileId={profile.id}
               rotulo={r ? t("rerun") : t("run")}
               rodando={t("running")}
               errors={errors}

@@ -39,7 +39,7 @@ const action = async () => ({ ok: true as const });
 function html(loc: Loc, extra: { podeEditar?: boolean; primeiraVez?: boolean } = {}) {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={loc} messages={MSG[loc]} timeZone="America/Sao_Paulo">
-      <BusinessPicker locais={LOCATIONS} listedAt="3 de dez., 18:00" podeEditar={extra.podeEditar ?? true} primeiraVez={extra.primeiraVez ?? false} listNotice={null} save={action} update={action} />
+      <BusinessPicker locais={LOCATIONS} listedAt="3 de dez., 18:00" podeEditar={extra.podeEditar ?? true} primeiraVez={extra.primeiraVez ?? false} listNotice={null} save={action} />
     </NextIntlClientProvider>,
   );
 }
@@ -61,14 +61,13 @@ describe("business selection (screen)", () => {
     assert.match(h, /Grupo Foz · Grupo de empresas<\/h2><span class="oml-s oml-mono">0 de 2</);
   });
 
-  it("shows search, summary and save/update; save starts disabled (nothing changed)", () => {
+  it("shows search, summary and save; save starts disabled (nothing changed)", () => {
     const h = html("pt-BR");
     assert.match(h, /type="search"/);
     assert.match(h, /1 de 4 em uso/);
     assert.match(h, /1 marcada/);
     assert.match(h, /Lista lida em 3 de dez\., 18:00/);
     assert.match(h, /<button type="button" class="oml-btn" disabled="">Salvar seleção/);
-    assert.match(h, />Atualizar lista</);
     assert.match(h, />Marcar todas</);
   });
 

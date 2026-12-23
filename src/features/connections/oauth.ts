@@ -68,9 +68,11 @@ function pkceChallenge(verifier: string): string {
   return base64Url(createHash("sha256").update(verifier).digest());
 }
 
+const LOGIN_EMAIL_SCOPES = "openid email";
+
 export function googleScopes(): string {
-  if (env("GOOGLE_SEARCH_CONSOLE") !== "0") return `${BUSINESS_PROFILE_SCOPE} ${SEARCH_CONSOLE_SCOPE}`;
-  return BUSINESS_PROFILE_SCOPE;
+  if (env("GOOGLE_SEARCH_CONSOLE") !== "0") return `${LOGIN_EMAIL_SCOPES} ${BUSINESS_PROFILE_SCOPE} ${SEARCH_CONSOLE_SCOPE}`;
+  return `${LOGIN_EMAIL_SCOPES} ${BUSINESS_PROFILE_SCOPE}`;
 }
 
 function withQuery(base: string, params: Record<string, string>): string {

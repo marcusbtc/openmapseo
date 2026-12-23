@@ -24,6 +24,7 @@ import { screenTitle } from "@/demo/health";
 import { buildCard } from "@/features/gbp/card";
 import { readPanel } from "@/features/gbp/record";
 import { currentScope } from "@/features/team/scope";
+import { scopedBusiness } from "@/features/businesses/scoped-business";
 import { can, sees } from "@/features/team/roles";
 import { prisma } from "@/platform/db/prisma";
 import { readLatestReading } from "@/features/health/store";
@@ -61,7 +62,7 @@ export default async function IdentityPage() {
   const ts = tstat as unknown as Translate;
   const real = panel.perfis.find((p) => p.favorite) ?? panel.perfis[0] ?? null;
   const profile = real;
-  const latest = real ? await readLatestReading(user.accountId, real.id) : null;
+  const [latest, onScreen] = await Promise.all([real ? readLatestReading(user.accountId, real.id) : null, real && scope ? scopedBusiness(scope, real.id) : null]);
   const audit = latest ? auditProfile(latest.profile) : null;
   const card = profile ? buildCard(profile, latest && audit ? { lidaEm: latest.readAt, nota: audit.nota, perfil: latest.profile } : null) : null;
 
@@ -81,11 +82,11 @@ export default async function IdentityPage() {
       comGoogle={comGoogle > 0}
     />
   );
-  const googleListing = (
+  const googleListing = onScreen ? (
     <Suspense fallback={null}>
-      <GoogleListing accountId={user.accountId} podeEditar={canWrite} />
+      <GoogleListing accountId={user.accountId} business={onScreen} podeEditar={canWrite} />
     </Suspense>
-  );
+  ) : null;
   const credits = <CreditsFold t={t} balance={panel.balance} />;
 
   if (!profile || !card) {

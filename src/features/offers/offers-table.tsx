@@ -113,7 +113,7 @@ function DeliveryConfirm({ delivery, services }: { delivery: Delivery; services:
   const { googleBusy, confirmSend, setDelivery } = services;
   return (
     <div className="oml-col cx-offers-send" data-offers-confirm-google="">
-      <h2 className="oml-h3">{t("sendConfirmTitle", { n: delivery.novos.length })}</h2>
+      <h2 className="oml-h3">{t("sendConfirmTitle", { n: delivery.novos.length, name: delivery.negocio.nome })}</h2>
       <ul className="cx-offers-send-list">
         {delivery.novos.map((s, idx) => (
           <li key={`${s.nome}-${idx}`}>

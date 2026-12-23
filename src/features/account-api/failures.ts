@@ -105,6 +105,7 @@ const MORE_KNOWN: Record<string, Known> = {
   conectar_link: invalid("maps_link is not a Google Maps link."),
   extensao_chave: { status: 503, code: "not_configured", message: "This server has no signing key for the Chrome extension." },
   extensao_fechada: { status: 403, code: "forbidden", message: "The Chrome extension opens after the first payment, a monthly plan or pay as you go." },
+  sem_vinculo: { status: 409, code: "no_google_link", message: "This profile is not linked to a Google business. Link it in the app under Connections, or pass another profile_id." },
   outro_negocio: { status: 409, code: "other_business", message: "This profile is not the Google business the connection works on. Call set_main_profile with it first." },
   post_image: invalid("image_url must be an https address."),
   webhook_url: invalid("url is not a full http or https address, or it carries a user name, a password or an unusual port."),
