@@ -3,9 +3,15 @@ import "@/features/businesses/action-test/setup";
 import { registerHooks } from "node:module";
 
 const intl = new URL("./intl-stub.ts", import.meta.url).href;
+const given = new URL("./given.ts", import.meta.url).href;
+
+function resolved(specifier: string, parent = ""): string {
+  if (specifier === "next-intl/server") return intl;
+  return specifier === "react/jsx-runtime" && parent.split("?")[0] !== given ? given : specifier;
+}
 
 registerHooks({
-  resolve: (specifier, context, nextResolve) => nextResolve(specifier === "next-intl/server" ? intl : specifier, context),
+  resolve: (specifier, context, nextResolve) => nextResolve(resolved(specifier, context.parentURL), context),
   load: (url, context, nextLoad) => (url.split("?")[0]!.endsWith(".css") ? { format: "module", source: "export default {};", shortCircuit: true } : nextLoad(url, context)),
 });
 

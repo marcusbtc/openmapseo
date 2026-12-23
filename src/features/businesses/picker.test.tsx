@@ -5,7 +5,6 @@ import { NextIntlClientProvider, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ListedLocation } from "@/platform/google-business/locations-selection";
-import { PrimaryPicker } from "./main-business";
 import { BusinessPicker } from "./picker";
 
 const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Messages & { app: { empresas: Record<string, unknown> } };
@@ -113,27 +112,6 @@ describe("business selection (screen)", () => {
       }
       for (const kind of ["PERSONAL", "LOCATION_GROUP", "ORGANIZATION", "USER_GROUP", "OUTRO"]) assert.ok(base.includes(`type.${kind}`));
     }
-  });
-});
-
-describe("primary business picker", () => {
-  const options = [{ id: "p1", nome: "Alfa Pet", cidade: "Foz do Iguaçu" }, { id: "p2", nome: "Beta Pet", cidade: null }];
-  const render = (extra: { comGoogle: boolean; options?: typeof options }) =>
-    renderToStaticMarkup(
-      <NextIntlClientProvider locale="pt-BR" messages={MSG["pt-BR"]} timeZone="America/Sao_Paulo">
-        <PrimaryPicker options={extra.options ?? options} atual="p2" swap={action} podeEditar comGoogle={extra.comGoogle} />
-      </NextIntlClientProvider>,
-    );
-
-  it("with more than one business, shows the list with the current one chosen and the manage shortcut", () => {
-    const h = render({ comGoogle: true });
-    assert.match(h, /<option value="p2" selected="">Beta Pet<\/option>/);
-    assert.match(h, /Alfa Pet · Foz do Iguaçu/);
-    assert.match(h, /href="\/app\/connections\/businesses"/);
-  });
-
-  it("with one business and no Google connected, shows nothing", () => {
-    assert.equal(render({ comGoogle: false, options: options.slice(0, 1) }), "");
   });
 });
 

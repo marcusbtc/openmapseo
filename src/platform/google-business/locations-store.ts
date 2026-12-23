@@ -1,6 +1,7 @@
 import "server-only";
 
 import { db } from "@/platform/db/db";
+import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { clearCache } from "@/features/connections/cache";
 import { giveAccountListToMain } from "@/features/offers/store";
 import type { BusinessList, BusinessLocation } from "@/platform/google-business/locations-api";
@@ -29,7 +30,7 @@ function profileData(l: BusinessLocation | { title: string; city: string | null;
 }
 
 async function alignConnection(tx: Client, accountId: string): Promise<void> {
-  const target = await tx.googleProfile.findFirst({ where: { accountId, active: true, googleLocation: { not: null } }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }] });
+  const target = await tx.googleProfile.findFirst({ where: { accountId, active: true, googleLocation: { not: null } }, orderBy: MAIN_FIRST });
   if (!target?.googleLocation) return;
   const con = await tx.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { externalAccountId: true } });
   if (con && con.externalAccountId !== target.googleLocation)
@@ -37,7 +38,7 @@ async function alignConnection(tx: Client, accountId: string): Promise<void> {
 }
 
 async function adjustPrimary(tx: Client, accountId: string): Promise<void> {
-  const activeItems = await tx.googleProfile.findMany({ where: { accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, favorite: true } });
+  const activeItems = await tx.googleProfile.findMany({ where: { accountId, active: true }, orderBy: MAIN_FIRST, select: { id: true, favorite: true } });
   const principal = choosePrimary(activeItems);
   await tx.googleProfile.updateMany({ where: { accountId, NOT: { id: principal ?? "" }, favorite: true }, data: { favorite: false } });
   if (principal) await tx.googleProfile.updateMany({ where: { accountId, id: principal, favorite: false }, data: { favorite: true } });

@@ -48,6 +48,7 @@ if (existsSync(localDatabase)) {
 process.chdir(directory);
 
 export const { db } = await import("@/platform/db/db");
+const { MAIN_FIRST } = await import("@/features/businesses/main-id");
 const { AccountApiError, actionByName } = await import("./tools");
 const { runAccountAction } = await import("./run");
 const { generateAccountKey } = await import("./keys");
@@ -83,7 +84,7 @@ export async function failureOf(run: Promise<unknown>): Promise<{ status: number
 }
 
 before(async () => {
-  let profile = await db.googleProfile.findFirst({ where: { active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }] });
+  let profile = await db.googleProfile.findFirst({ where: { active: true }, orderBy: MAIN_FIRST });
   if (!profile) {
     const account = await db.account.create({ data: { name: "Test account" } });
     profile = await db.googleProfile.create({ data: { accountId: account.id, name: "Test bakery", city: "Austin", site: "https://example.com", placeId: "ChIJN1t_tDeuEmsRUsoyG83frY4", source: "manual", favorite: true } });

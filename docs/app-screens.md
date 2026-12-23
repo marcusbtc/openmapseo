@@ -4,7 +4,7 @@ Each signed-in screen answers one question. This page says which question, where
 
 Coverage:
 
-- **Open business**: the one chosen in the business switcher. The choice is shared by the whole account.
+- **Open business**: the one in the address (`business=<id>`), shown in the picker of the screen and in the menu. Buttons, AI texts, charges and links use the same one. Each person has their own choice, and it changes nothing for anyone else. An address without a business opens the one the person chose last, or the main business of the account.
 - **All businesses**: every active business the member can see.
 - **Account**: the account, whatever business is open.
 - **Any business**: a business you name on the screen, yours or not.
@@ -17,7 +17,7 @@ Coverage:
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
 | `/app` | How are my businesses doing, and what do I do next? | Saved health readings, grids and reviews | All businesses |
-| `/app/locations` | Which business needs attention, and how do I switch to it? | Saved health readings, grids and reviews | All businesses |
+| `/app/locations` | Which business needs attention, how do I open it, and which one is the main one? | Saved health readings, grids and reviews | All businesses |
 
 ## Business profile
 
@@ -38,7 +38,7 @@ Coverage:
 | `/app/pre-analysis` | What can I show this prospect? | Saved DataForSEO reading | Any business |
 | `/app/leads` | Which businesses near here need my service? | Saved DataForSEO search | Any business |
 | `/app/grid` | Where on the map do I show up, and where do I not? | Saved DataForSEO grid | Open business |
-| `/app/campaigns` | Which grids run by themselves, when, and at what cost? | The campaigns you set | All businesses |
+| `/app/campaigns` | Which grids run by themselves, when, and at what cost? | The campaigns you set | Open business |
 | `/app/campaigns/new` | What should this campaign measure, and what will it cost? | The price list and your choices | The business you pick |
 | `/app/campaigns/[id]` | What does this campaign measure, and what does it cost? | The saved campaign and the price list | The business of the campaign |
 | `/app/competitors` | Who is ahead of me, and why? | Saved DataForSEO search | Open business |
@@ -52,10 +52,10 @@ Coverage:
 | --- | --- | --- | --- |
 | `/app/reviews` | Which reviews of this business still need a reply? | Saved reviews | Open business |
 | `/app/reviews/all` | Which reviews of all my businesses still need a reply, and which profiles answer on their own? | Saved reviews and the auto reply setting | All businesses |
-| `/app/reviews/queue` | Which reply drafts can I approve? | Saved drafts | All businesses |
+| `/app/reviews/queue` | Which reply drafts can I approve? | Saved drafts | Open business |
 | `/app/reviews/themes` | What do customers praise and complain about? | AI reading of the saved reviews | Open business |
-| `/app/reviews/analyze` | How is this business doing on reviews over time? | Saved DataForSEO analysis | Any business |
-| `/app/review-card` | Can I print a card that asks for a review? | The place in the address | Any business |
+| `/app/reviews/analyze` | How is this business doing on reviews over time? | Saved DataForSEO analysis | Open business, or any business you pick |
+| `/app/review-card` | Can I print a card that asks for a review? | The place in the address | Open business, or any business you pick |
 
 ## Website
 
@@ -82,8 +82,8 @@ Coverage:
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
-| `/app/posts` | What goes out this month? | The calendar you fill, and the publishing log | Account |
-| `/app/posts/analyze` | How often does this business post, and what about? | Saved DataForSEO analysis | Any business |
+| `/app/posts` | What goes out this month? | The calendar you fill, and the publishing log | Open business |
+| `/app/posts/analyze` | How often does this business post, and what about? | Saved DataForSEO analysis | Open business, or any business you pick |
 
 ## AI answers
 

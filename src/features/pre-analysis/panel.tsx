@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
+import { useStart } from "@/features/businesses/use-start";
 import { placeOfAddress, type Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
@@ -160,7 +161,7 @@ export function PreAnalysisPanel({
   const router = useRouter();
   const parameters = useSearchParams();
   const [mode, setMode] = useState<Mode>("link");
-  const [place, setPlace] = useState(placeOfAddress(parameters.get("placeId")) ?? defaultPlaceId ?? "");
+  const [place, setPlace] = useStart(placeOfAddress(parameters.get("placeId")) ?? defaultPlaceId ?? "");
   const [depth, setDepth] = useState<Depth>(parameters.get("depth") === "full" ? "completa" : "rapida");
   const [hidden, setHidden] = useState(false);
   const [vista, setVista] = useState<Vista | null>(null);

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
+import { startingScreen } from "@/features/businesses/business-screen";
+import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { presentHref } from "@/features/present/link";
 import { ProposalForm } from "@/features/proposals/create-form";
 import { RevokeProposalLink } from "@/features/proposals/revoke-button";
@@ -20,14 +22,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("proposals")) } };
 }
 
-export default async function ProposalsPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
+export default async function ProposalsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const scope = await currentScope();
   if (!scope) return null;
-  const [t, locale, sp] = await Promise.all([getTranslations("app.proposals"), getLocale(), searchParams]);
+  const sp = await searchParams;
+  const screen = await startingScreen("/app/prospect-proposals", sp);
+  if (screen.notice) return screen.notice;
+  const [t, locale] = await Promise.all([getTranslations("app.proposals"), getLocale()]);
   const [proposals, snapshots, profiles] = await Promise.all([
     listProposals(scope.accountId, 100, scope.perfis),
     listPreAnalysisSnapshots(scope.accountId),
-    db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, name: true, city: true } }),
+    db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: MAIN_FIRST, select: { id: true, name: true, city: true } }),
   ]);
   const date = (d: Date) => formatDate(d, locale, { day: "numeric", month: "short", year: "numeric" });
   const from = typeof sp.from === "string" ? sp.from : null;
@@ -35,7 +40,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
     profiles: profiles.filter((p) => sees(scope.perfis, p.id)).map((p) => ({ value: `profile:${p.id}`, label: [p.name, p.city].filter(Boolean).join(" · ") })),
     preAnalyses: snapshots.map((s) => ({ value: `pre:${s.id}`, label: t("preOption", { name: s.name, date: date(s.createdAt) }) })),
   };
-  const initial = from && snapshots.some((s) => s.id === from) ? `pre:${from}` : (sources.profiles[0]?.value ?? sources.preAnalyses[0]?.value ?? "");
+  const initial = from && snapshots.some((s) => s.id === from) ? `pre:${from}` : screen.business ? `profile:${screen.business.id}` : (sources.preAnalyses[0]?.value ?? "");
   const canEdit = can(scope.papel, "escrever");
   return (
     <div className="oml-page">
@@ -47,7 +52,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
           </h2>
           <p className="oml-s">{t("newLede")}</p>
         </div>
-        <ProposalForm sources={sources} initialSource={initial} language={locale} canEdit={canEdit} />
+        <ProposalForm key={initial} sources={sources} initialSource={initial} language={locale} canEdit={canEdit} />
       </section>
       {sources.profiles.length || sources.preAnalyses.length ? (
         <section className="oml-card" aria-labelledby="proposal-present">
@@ -60,7 +65,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
           <form className="oml-row pp-present" method="get" action="/present" data-proposal-present-form="">
             <label className="oml-lb pp-present-source">
               {t("source")}
-              <select className="oml-in" name="from" defaultValue={initial}>
+              <select key={initial} className="oml-in" name="from" defaultValue={initial}>
                 {sources.profiles.length ? (
                   <optgroup label={t("sourceProfiles")}>
                     {sources.profiles.map((o) => (

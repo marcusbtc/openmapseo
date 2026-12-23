@@ -60,24 +60,8 @@ export async function canViewProfile(profileId: string): Promise<boolean> {
   return !!e && sees(e.perfis, profileId);
 }
 
-export async function primaryInScope(): Promise<boolean> {
-  const e = await currentScope();
-  if (!e) return false;
-  if (!e.perfis) return true;
-  const principal = await db.googleProfile.findFirst({
-    where: { accountId: e.accountId, active: true },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { id: true },
-  });
-  return !principal || e.perfis.includes(principal.id);
-}
-
 export async function requirePermission(permission: Permission): Promise<Scope> {
   const e = await currentScope();
   if (!e || !can(e.papel, permission)) throw new TranslatableError("servidor.acesso", "semPermissao");
   return e;
-}
-
-export async function requirePrimaryClient(): Promise<void> {
-  if (!(await primaryInScope())) throw new TranslatableError("servidor.acesso", "clienteFora");
 }

@@ -8,11 +8,6 @@ export type ProfileSummary = { id: string; name: string; city: string | null; si
 
 const FIELDS = { id: true, name: true, city: true, site: true, phone: true } as const;
 
-export async function primaryProfile(accountId: string | null | undefined): Promise<ProfileSummary | null> {
-  if (!accountId) return null;
-  return prisma.googleProfile.findFirst({ where: { accountId, active: true }, orderBy: MAIN_FIRST, select: FIELDS });
-}
-
 export async function businessSummary(accountId: string, profileId: string | null): Promise<ProfileSummary | null> {
   if (!profileId) return null;
   return prisma.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: FIELDS });

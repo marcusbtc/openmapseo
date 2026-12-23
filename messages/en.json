@@ -229,7 +229,7 @@
       "title": "Pre-analysis",
       "lede": "Reads any Google profile, rates each item weak, fair or good, and gives you a score and a PDF",
       "place": "Maps link, Place ID or CID",
-      "placeHint": "Paste the business link from Google Maps, short links too, or its Place ID or CID. It starts with the business in use; opening a business from Lead search fills it in too.",
+      "placeHint": "Paste the business link from Google Maps, short links too, or its Place ID or CID. It starts with the business you chose; opening a business from Lead search fills it in too.",
       "type": "Pre-analysis type",
       "quick": "Quick",
       "quickText": "The profile, with a score and each item rated",
@@ -1873,9 +1873,6 @@
       "backToConnections": "Back to Connections",
       "openConnections": "Open Connections",
       "seeProfile": "Open Business profile",
-      "pickerLabel": "Business in use",
-      "pickerManage": "Manage businesses",
-      "pickerError": "Could not switch right now.",
       "failureWithCode": "{reason} (code {code})",
       "failure": {
         "forbidden": "Google refused access to this account",
@@ -2938,15 +2935,10 @@
     "equipe": {
       "title": "Team",
       "lede": "The people who sign in and the clients each one can open",
-      "switching": "Switching…",
-      "switchFailed": "Could not switch clients",
       "guardTitle": "Your role can't open this screen",
       "guardText": "The account owner looks after the team, the brand and the connections (managers can also change the brand and connections). Ask them if you need something here.",
       "guardBack": "Back to Home",
-      "outTitle": "The client open right now isn't assigned to you",
-      "outText": "The app works on one client at a time. Pick one of yours to continue. The switch applies to the whole team, so check with whoever is working.",
       "outNone": "No clients are assigned to you yet. Ask the account owner to assign some under Team.",
-      "workOn": "Work on this client",
       "errOwnerOnly": "Only the account owner can change the team",
       "errEmail": "Invalid email",
       "errGeneric": "Check the fields and try again",
@@ -3009,8 +3001,7 @@
       "expired": "Expired",
       "expires": "Valid until {when}",
       "revoke": "Cancel",
-      "errEmailInUse": "That email can't be invited. Use another address.",
-      "outReadOnly": "The app works on one client at a time, and your role can view but not switch it. Ask someone on the team to open one of yours."
+      "errEmailInUse": "That email can't be invited. Use another address."
     },
     "marca": {
       "title": "Agency brand",
@@ -3696,7 +3687,7 @@
       "lede": "Every connected profile in one list. Select reviews, write AI drafts, then approve them in the queue",
       "tabs": {
         "label": "Reviews view",
-        "profile": "Business in use",
+        "profile": "One business",
         "all": "All profiles",
         "queue": "Approval queue ({count})",
         "themes": "Themes"

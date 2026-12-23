@@ -49,10 +49,10 @@ describe("mobile sizes", () => {
 });
 
 describe("phone width", () => {
-  it("the business in use picker shrinks to the screen instead of widening the page", () => {
+  it("the business picker shrinks to the screen instead of widening the page", () => {
     const businesses = read("src/features/businesses/businesses.css");
-    assert.match(businesses, /^\.biz-picker-main \{[^}]*min-width: 0;[^}]*max-width: 100%;/m);
-    assert.match(businesses, /^\.biz-picker-main select \{[^}]*min-width: 0;[^}]*max-width: 100%;[^}]*text-overflow: ellipsis;/m);
+    assert.match(businesses, /^\.biz-select \{[^}]*min-width: 0;[^}]*max-width: 100%;/m);
+    assert.match(businesses, /^\.biz-select select \{[^}]*width: 100%;[^}]*text-overflow: ellipsis;/m);
     assert.match(oml, /^\.oml-head-actions \{[^}]*min-width: 0;/m);
   });
 });

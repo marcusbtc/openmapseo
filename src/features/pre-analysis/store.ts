@@ -70,15 +70,6 @@ export async function readAccountPreAnalysis(accountId: string, request: Request
   return snapshotId ? { ...result, snapshotId } : result;
 }
 
-export async function primaryPlaceId(accountId: string, allowed: readonly string[] | null = null): Promise<string | null> {
-  const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(allowed ? { id: { in: [...allowed] } } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { placeId: true },
-  });
-  return profile?.placeId ?? null;
-}
-
 export async function searchAccountBusinesses(accountId: string, query: BusinessQuery, key: string): Promise<BusinessSearchResult> {
   return searchBusinesses(accountId, query, key, {
     credentials: () => dataForSeoCredentials() !== null,

@@ -60,10 +60,11 @@ export type DetailProps = {
   prices: EnablePrices;
   upgrade: number;
   now: Date;
+  picker?: ReactNode;
   edits?: ReactNode;
 };
 
-export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, prices, upgrade, now, edits = null }: DetailProps) {
+export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, prices, upgrade, now, picker = null, edits = null }: DetailProps) {
   const { summary, profile } = detail;
   const on = summary.status === "on";
   const paidUntil = prices.base > 0 && summary.paidThrough && summary.paidThrough.getTime() > now.getTime() ? summary.paidThrough : null;
@@ -77,6 +78,7 @@ export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, p
         <Link href="/app/profile-protection">{t("back")}</Link>
       </p>
       <PageHeader title={profile.name} lede={lede}>
+        {picker}
         {on && canManage ? <CheckNowButton profileId={profile.id} /> : null}
       </PageHeader>
 

@@ -326,12 +326,6 @@
 .gr .gr-share { gap: var(--space-3); padding: var(--space-4-5); }
 .gr-share-url { font-family: var(--font-number); font-size: var(--text-sm); }
 
-.gr-business { min-width: 0; }
-.gr-business select { min-width: 0; text-overflow: ellipsis; }
-.gr-business-one { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--text-base); }
-.gr-business-label { font-size: var(--text-sm); color: var(--oml-t2); }
-.gr-business-name { font-weight: 500; color: var(--oml-ink); overflow-wrap: anywhere; }
-
 .gr-plan { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); align-items: start; gap: var(--space-4); min-width: 0; }
 .gr-plan-frame { gap: var(--space-3); }
 .gr-plan-map { max-height: none; isolation: isolate; }

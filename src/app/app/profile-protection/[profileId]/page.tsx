@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { ProtectionDetailScreen } from "@/features/profile-protection/detail";
 import { AUTO_RESTORE_DAILY_CAP, monthlyCredits, upgradeCost } from "@/features/profile-protection/model";
 import { protectionDetail } from "@/features/profile-protection/overview";
@@ -32,7 +33,9 @@ export default async function ProfileProtectionDetailPage({ params }: { params: 
   if (!detail) {
     return (
       <div className="oml-page pp" data-protection="detail">
-        <PageHeader title={t("title")} />
+        <PageHeader title={t("title")}>
+          <BusinessSelect />
+        </PageHeader>
         <section className="oml-empty">
           <p className="oml-p">{t("notFound")}</p>
           <Link className="oml-btn" href="/app/profile-protection">
@@ -55,6 +58,7 @@ export default async function ProfileProtectionDetailPage({ params }: { params: 
       prices={{ base, auto, chargeBase: base, chargeAuto: auto, cap: AUTO_RESTORE_DAILY_CAP }}
       upgrade={row ? upgradeCost(true, row.periodCredits, row.periodItem) : 0}
       now={new Date()}
+      picker={<BusinessSelect />}
       edits={<ProfileEditHistory accountId={scope.accountId} profileId={profileId} folded={false} />}
     />
   );

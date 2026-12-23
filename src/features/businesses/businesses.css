@@ -1,10 +1,19 @@
-.biz-picker-main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3-5); min-width: 0; max-width: 100%; }
-.biz-picker-main label { font-size: var(--text-sm); color: var(--oml-t3); }
-.biz-picker-main select { width: auto; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
-.biz-picker-main a { font-size: var(--text-base); font-weight: 500; color: var(--oml-link); text-decoration: none; }
-.biz-picker-main a:hover { color: var(--oml-link-h); text-decoration: underline; }
+.biz-select { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; }
+.biz-select-field { position: relative; display: flex; min-width: 0; max-width: 260px; }
+.biz-select-field::after {
+  content: ""; position: absolute; right: var(--space-3-5); top: calc(50% - 5px); width: 7px; height: 7px;
+  border: solid var(--oml-t3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none;
+}
+.biz-select select {
+  appearance: none; width: 100%; min-height: 36px; padding: 0 var(--space-6) 0 var(--space-3); border: 1px solid var(--oml-line-2); border-radius: var(--radius-sm);
+  background: var(--oml-card); color: var(--oml-ink); font: inherit; font-size: var(--text-sm); font-weight: 500; text-overflow: ellipsis; cursor: pointer;
+}
+.biz-select select:focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; }
+.biz-select select[aria-busy="true"] { cursor: progress; }
+.biz-select-only { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: 500; color: var(--oml-ink); }
+.biz-select-error { font-size: var(--text-sm); color: var(--color-error); }
 @media (max-width: 640px) {
-  .biz-picker-main { width: 100%; }
-  .biz-picker-main select { width: 100%; }
-  .biz-picker-main a { display: inline-flex; align-items: center; min-height: 44px; }
+  .biz-select, .biz-select-field { width: 100%; max-width: none; }
+  .biz-select select { min-height: 44px; font-size: var(--text-lg); }
+  .biz-select-only { max-width: 100%; }
 }

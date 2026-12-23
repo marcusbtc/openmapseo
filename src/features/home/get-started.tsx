@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import type { ReactNode } from "react";
 
 import type { Translate } from "@/features/health/types";

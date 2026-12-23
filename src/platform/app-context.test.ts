@@ -11,22 +11,9 @@ const { contextOf } = await import("@/platform/app-context");
 
 const SESSION = { accountId: "acc", firstName: "", accountName: "Bright Oak Agency", admin: false };
 
-describe("the business a screen talks about", () => {
-  it("is the active profile", () => {
-    const c = contextOf(SESSION, { name: "Bright Oak Dental", city: "Austin" });
-    assert.equal(c.businessName, "Bright Oak Dental");
-    assert.equal(c.city, "Austin");
-  });
-
-  it("is the account when no profile is active", () => {
-    const c = contextOf(SESSION, null);
-    assert.equal(c.businessName, "Bright Oak Agency");
-    assert.equal(c.city, "");
-  });
-
-  it("is never an invented business", () => {
-    const c = contextOf({ ...SESSION, accountId: null, accountName: null }, null);
-    assert.equal(c.businessName, "");
-    assert.equal(c.city, "");
+describe("what every screen knows without asking", () => {
+  it("is the account and the admin, never a business: a screen takes its business from the address", () => {
+    assert.deepEqual(contextOf(SESSION), { accountId: "acc", admin: false });
+    assert.deepEqual(contextOf({ ...SESSION, accountId: null, accountName: null }), { accountId: null, admin: false });
   });
 });

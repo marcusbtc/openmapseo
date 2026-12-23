@@ -1,6 +1,5 @@
 import { CalendarClock, Eye, FileBarChart2, Send } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { BuildAll, ReportClient, type ClientView } from "@/features/reports/client-report";
@@ -13,6 +12,7 @@ import { isLanguage, periodBounds, monthName, periodOf, type ReportLanguage } fr
 import { reportLinks } from "@/features/reports/monthly-store";
 import { accountProfiles } from "@/features/reports/profile";
 import { requireUser } from "@/platform/auth/session";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/reports/reports.css";

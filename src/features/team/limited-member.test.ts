@@ -19,7 +19,6 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 
 const { db } = await import("@/platform/db/db");
 const { crawlStatus } = await import("@/features/site-crawl/store");
-const { primaryPlaceId } = await import("@/features/pre-analysis/store");
 const { advanceSentiment } = await import("@/features/sentiment/run");
 
 const noCalls = {
@@ -62,11 +61,5 @@ describe("a member limited to one business that is not the main one", () => {
     assert.equal(await advanceSentiment(ids.account, ids.themesMain, noCalls, [ids.own]), null);
     assert.equal((await advanceSentiment(ids.account, ids.themesOwn, noCalls, [ids.own]))?.reviewCount, 3);
     assert.equal((await advanceSentiment(ids.account, ids.themesMain, noCalls, null))?.reviewCount, 3);
-  });
-
-  it("starts the pre-analysis from their own business, not the main one", async () => {
-    assert.equal(await primaryPlaceId(ids.account), "place-main");
-    assert.equal(await primaryPlaceId(ids.account, [ids.own]), "place-own");
-    assert.equal(await primaryPlaceId(ids.account, []), null);
   });
 });

@@ -6,10 +6,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { NextIntlClientProvider, type Messages } from "next-intl";
+import type { Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { GridBusiness } from "./business";
 import { GridEmpty, GridScreen } from "./grid-screen";
 import { GRID_TEXTS_EN } from "./grid-texts";
 import { vistaGrade } from "./grid-view";
@@ -36,21 +35,7 @@ const MESSAGES = { en: read("en"), "pt-BR": read("pt-BR"), es: read("es") };
 type Locale = keyof typeof MESSAGES;
 
 const GOIANIA = { latitude: -16.6769539, longitude: -49.2754011 };
-const swap = async () => ({ ok: true as const });
 const count = (html: string, pattern: RegExp) => (html.match(pattern) ?? []).length;
-
-function business(locale: Locale, options: Array<{ id: string; name: string; city: string | null }>, canEdit = true) {
-  return renderToStaticMarkup(
-    <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="America/Sao_Paulo">
-      <GridBusiness options={options} current={options[0]!.id} canEdit={canEdit} withGoogle={false} label={MESSAGES[locale].app.empresas.pickerLabel!} swap={swap} />
-    </NextIntlClientProvider>,
-  );
-}
-
-const TWO = [
-  { id: "a", name: "Padaria Bella Paulista", city: "São Paulo" },
-  { id: "b", name: "Fetal Clinic Test", city: "Goiânia" },
-];
 
 function plan(size: number, source: "exact" | "address" | "city", locale: Locale = "en") {
   const texts = MESSAGES[locale].app.grid as Record<string, string>;
@@ -71,30 +56,6 @@ function plan(size: number, source: "exact" | "address" | "city", locale: Locale
 }
 
 describe("business choice on the grid screen", () => {
-  it("shows the select of businesses in use when the person has two or more", () => {
-    const html = business("en", TWO);
-    assert.match(html, /<label for="emp-principal">Business in use<\/label>/);
-    assert.equal(count(html, /<select/g), 1);
-    assert.equal(count(html, /<option/g), 2);
-    assert.match(html, /<option value="a" selected="">Padaria Bella Paulista · São Paulo<\/option>/);
-    assert.match(html, /<option value="b">Fetal Clinic Test · Goiânia<\/option>/);
-    assert.doesNotMatch(html, /<select[^>]*disabled/);
-  });
-
-  it("locks the select for someone who may not change the business in use", () => {
-    assert.match(business("en", TWO, false), /<select[^>]*disabled=""/);
-  });
-
-  it("shows the name and city as plain text when there is one business", () => {
-    for (const [locale, label] of [["en", "Business in use"], ["pt-BR", "Empresa em uso"], ["es", "Negocio en uso"]] as const) {
-      const html = business(locale, [TWO[0]!]);
-      assert.doesNotMatch(html, /<select/);
-      assert.match(html, new RegExp(`${label}</span>`));
-      assert.match(html, /Padaria Bella Paulista · São Paulo/);
-    }
-    assert.match(business("en", [{ id: "c", name: "Solo Shop", city: null }]), />Solo Shop<\/span>/);
-  });
-
   it("sits under the title on the empty screen and on the screen with a reading, with one h1 each", () => {
     const row = <p data-grid="business">Solo Shop</p>;
     const empty = renderToStaticMarkup(<GridEmpty aviso={<p>none</p>} business={row} />);

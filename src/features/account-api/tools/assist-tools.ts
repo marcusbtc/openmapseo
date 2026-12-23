@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { mainBusinessId } from "@/features/businesses/main-id";
 import { AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
 import { OFFER_LIMITS, INCLUDES_MAX, PROPOSAL_LANGUAGES } from "@/features/proposals/model";
 import { createProposal, listProposals, revokeProposalLink, type ProposalSummary } from "@/features/proposals/store";
@@ -125,9 +126,9 @@ const calculateReviewGoal = defineAction({
   }),
   async run({ accountId }, args) {
     const explicit = args.rating !== undefined && args.review_count !== undefined;
+    const id = typeof args.profile_id === "string" ? args.profile_id : await mainBusinessId(accountId);
     const row = await prisma.googleProfile.findFirst({
-      where: { accountId, active: true, ...(typeof args.profile_id === "string" ? { id: args.profile_id } : {}) },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+      where: { accountId, active: true, id: id ?? "" },
       select: { id: true, name: true, ratingHundredths: true, reviewCount: true, updatedAt: true },
     });
     if (typeof args.profile_id === "string" && !row) return fail("sem_perfil");
