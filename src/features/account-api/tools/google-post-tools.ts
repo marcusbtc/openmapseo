@@ -57,7 +57,10 @@ const listGooglePosts = defineAction({
 });
 
 async function postLocation(accountId: string, item: Post, args: Record<string, unknown>): Promise<string | null> {
-  if (!item.profileId) return null;
+  if (!item.profileId) {
+    await checkGoogleProfile(accountId, args);
+    return null;
+  }
   if (typeof args.profile_id === "string" && args.profile_id !== item.profileId) return fail("post_otherBusiness");
   const business = await businessTarget(accountId, item.profileId);
   return business.ok ? business.location : fail("sem_perfil");
@@ -109,8 +112,8 @@ const publishGooglePost = defineAction({
   async run(context, args) {
     const { accountId } = context;
     if (Array.isArray(args.profile_ids)) return publishToProfiles(context, args);
-    await checkGoogleProfile(accountId, args);
     const calendarId = typeof args.post_id === "string" ? args.post_id : null;
+    if (calendarId === null) await checkGoogleProfile(accountId, args);
     if (calendarId === null && typeof args.text !== "string") throw new AccountApiError(400, "invalid_params", "text: send text or post_id.");
     const { input, target, location } = calendarId
       ? await calendarInput(accountId, calendarId, args)
