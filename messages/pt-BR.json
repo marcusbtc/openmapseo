@@ -1035,8 +1035,7 @@
         "manageBusinesses": "Gerenciar empresas",
         "businessesInUse": "{used} de {total} empresas em uso",
         "endsWith": "final {lastDigits}",
-        "pasteToken": "Colar token",
-        "loginAs": "Login do Google: {email}"
+        "pasteToken": "Colar token"
       },
       "apiPanel": {
         "neverUsed": "Nunca usada",

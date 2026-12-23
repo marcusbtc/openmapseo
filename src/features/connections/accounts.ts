@@ -22,7 +22,6 @@ export type ConnectionSummary = {
   viaOAuth: boolean;
   renewsItself: boolean;
   businesses?: { total: number; usedItems: number };
-  googleEmail: string | null;
 };
 
 export type ConnectionResult = { ok: boolean; message: string };
@@ -79,7 +78,7 @@ export async function listConnections(accountId: string): Promise<ConnectionSumm
   await prisma.connectedAccount.deleteMany({ where: { accountId, network: { not: "GOOGLE_BUSINESS" } } });
   const rows = await prisma.connectedAccount.findMany({
     where: { accountId, network: "GOOGLE_BUSINESS" },
-    select: { displayName: true, externalAccountId: true, expiresAt: true, validatedAt: true, encryptedRefreshToken: true, encryptedApp: true, googleEmail: true },
+    select: { displayName: true, externalAccountId: true, expiresAt: true, validatedAt: true, encryptedRefreshToken: true, encryptedApp: true },
   });
   const businesses = rows.length ? await locationsSummary(accountId) : null;
   return rows.map((row) => ({
@@ -91,7 +90,6 @@ export async function listConnections(accountId: string): Promise<ConnectionSumm
     verifiedAt: row.validatedAt?.toISOString() ?? null,
     viaOAuth: !!row.encryptedRefreshToken,
     renewsItself: !!row.encryptedApp,
-    googleEmail: row.googleEmail,
   }));
 }
 

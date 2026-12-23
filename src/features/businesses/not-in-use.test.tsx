@@ -34,7 +34,6 @@ function connection(extra: Partial<ConnectionSummary> = {}): ConnectionSummary {
     viaOAuth: true,
     renewsItself: false,
     businesses: { total: 23, usedItems: 7 },
-    googleEmail: "ana@example.com",
     ...extra,
   };
 }
@@ -61,16 +60,15 @@ describe("businesses that Google returned but are not in use", () => {
     assert.equal(render(<NotInUseNotice use={{ listed: 0, inUse: 0 }} />), "");
   });
 
-  it("the Connections card shows the login email and the businesses not in use", () => {
+  it("the Connections card shows the businesses not in use", () => {
     const h = panel(connection());
-    assert.match(h, /Google login: ana@example\.com/);
     assert.match(h, /Google returned 23 businesses\. 16 businesses are not in use\. <a href="\/app\/connections\/businesses">Choose which ones to use/);
     assert.doesNotMatch(h, /7 of 23 businesses in use/);
   });
 
-  it("the Connections card keeps the business name for an old connection and the short line when all are in use", () => {
-    const h = panel(connection({ googleEmail: null, businesses: { total: 7, usedItems: 7 } }));
-    assert.match(h, /class="cx-network-account" data-businesses="login-email">Lakeside Dental</);
+  it("the Connections card keeps the business name and the short line when all are in use", () => {
+    const h = panel(connection({ businesses: { total: 7, usedItems: 7 } }));
+    assert.match(h, /class="cx-network-account">Lakeside Dental</);
     assert.match(h, /7 of 7 businesses in use/);
     assert.doesNotMatch(h, /data-businesses="not-in-use"/);
   });

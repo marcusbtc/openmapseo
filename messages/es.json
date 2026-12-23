@@ -1035,8 +1035,7 @@
         "manageBusinesses": "Gestionar negocios",
         "businessesInUse": "{used} de {total} negocios en uso",
         "endsWith": "termina en {lastDigits}",
-        "pasteToken": "Pegar token",
-        "loginAs": "Login de Google: {email}"
+        "pasteToken": "Pegar token"
       },
       "apiPanel": {
         "neverUsed": "Nunca usada",

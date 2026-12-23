@@ -132,11 +132,7 @@ function NetworkCards({ connections, canEdit, now, actions, oauth }: Props) {
                 </span>
                 <div className="cx-network-who">
                   <h2 className="cx-network-name">{info.label}</h2>
-                  {connection ? (
-                    <p className="cx-network-account" data-businesses="login-email">
-                      {connection.googleEmail ? t("loginAs", { email: connection.googleEmail }) : connection.accountName}
-                    </p>
-                  ) : null}
+                  {connection ? <p className="cx-network-account">{connection.accountName}</p> : null}
                 </div>
                 <span className="cx-rack-status" data-state={NETWORK_BADGE_ATTR[status.health]}>
                   {networkStatusLabel(status, t)}
