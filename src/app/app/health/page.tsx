@@ -4,7 +4,6 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { HealthTracking } from "@/features/tracking/blocks";
-import { PrimaryPicker } from "@/features/businesses/main-business";
 import { businessForPage } from "@/features/businesses/scoped-business";
 import { ReadNow } from "@/features/health/read-now";
 import { NoReading, NoProfile, HealthScreenContent } from "@/features/health/screen";
@@ -16,7 +15,7 @@ import { buildScreen } from "@/features/health/health";
 import { pastReadings } from "@/features/health/history-section";
 import { OlderReading, PastReadingNotice, RefusedNotice } from "@/features/health/history-view";
 import { ComparisonCard } from "@/features/health/history-compare";
-import { switchHealthBusiness } from "@/features/health/switch-business";
+import { HealthPicker } from "@/features/health/health-picker";
 
 import "@/features/businesses/businesses.css";
 import "@/ui/state/state.css";
@@ -91,7 +90,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   const [session, comGoogle, scope] = await Promise.all([auth(), prisma.connectedAccount.count({ where: { accountId, network: "GOOGLE_BUSINESS" } }), currentScope()]);
   const role = session?.user?.role;
   const selector = (
-    <PrimaryPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={profile.id} swap={switchHealthBusiness} podeEditar={role === "CLIENT_ADMIN" || role === "SUPER_ADMIN"} comGoogle={comGoogle > 0} />
+    <HealthPicker options={state.perfis.filter((p) => sees(scope?.perfis ?? null, p.id))} atual={profile.id} podeEditar={role === "CLIENT_ADMIN" || role === "SUPER_ADMIN"} comGoogle={comGoogle > 0} />
   );
   const past = await pastReadings({ accountId, profileId: profile.id, address: query.business === undefined ? {} : { business: profile.id }, query, t, locale });
   const latest = past.shown?.profile ? { profile: past.shown.profile, readAt: past.shown.readAt, id: past.shown.id } : null;
