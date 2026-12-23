@@ -1,5 +1,5 @@
 import { Building2, Database, FileText, Globe, Home, MapPin, Phone, ShieldCheck, Star, Tag, Tags } from "lucide-react";
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import type { ReactNode } from "react";
 
 import { dateTime } from "@/features/health/screen";

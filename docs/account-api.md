@@ -6113,7 +6113,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `set_main_profile`
 
-Make a profile the main one: the one actions use when profile_id is left out, and the Google business the connection works on when the profile is linked to Google. Same as changing Business in use in the app. Free.
+Make a profile the main one: the one actions use when profile_id is left out, and the Google business the connection works on when the profile is linked to Google. The business each person opens in the app does not change. Needs a key from an owner or manager. Free.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/profiles/{id}/main`
@@ -6139,7 +6139,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `connect_profile`
 
-Add a business profile to the account from its name, city and Google Maps link, the way the app's Connect form does. The new profile becomes the main one. Spends the connectProfile price in get_credits. Send idempotency_key so a retry does not add it twice.
+Add a business profile to the account from its name, city and Google Maps link. Only the first profile of an account becomes the main one. Spends the connectProfile price in get_credits. Send idempotency_key so a retry does not add it twice.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/profiles`
@@ -6167,7 +6167,7 @@ Returns:
 | `category` | string \| null |  |
 | `placeId` | string \| null |  |
 | `mapsLink` | string \| null |  |
-| `main` | true |  |
+| `main` | boolean |  |
 | `lookupFailed` | boolean | true when the business lookup did not answer and the profile keeps what was sent. |
 | `creditsCharged` | number |  |
 

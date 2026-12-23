@@ -11,7 +11,7 @@ type Editing = { id: string | null; name: string; description: string; price: st
 
 export type OffersState = ReturnType<typeof useOffers>;
 
-export function useOffers({ tipo, items: initialItems, exemplo, ilegivel }: { tipo: OfferKind; items: OfferItem[]; exemplo: boolean; ilegivel: boolean }) {
+export function useOffers({ businessId, tipo, items: initialItems, exemplo, ilegivel }: { businessId: string | null; tipo: OfferKind; items: OfferItem[]; exemplo: boolean; ilegivel: boolean }) {
   const t = useTranslations("app.ofertas");
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
@@ -51,7 +51,7 @@ export function useOffers({ tipo, items: initialItems, exemplo, ilegivel }: { ti
       return;
     }
     start(async () => {
-      const res = await saveOffer(tipo, editing.id, r.input);
+      const res = await saveOffer(businessId, tipo, editing.id, r.input);
       if (!res.ok) {
         setError(res.erro);
         return;
@@ -75,7 +75,7 @@ export function useOffers({ tipo, items: initialItems, exemplo, ilegivel }: { ti
       return;
     }
     start(async () => {
-      const res = await removeOffer(tipo, id);
+      const res = await removeOffer(businessId, tipo, id);
       if (!res.ok) {
         setError(res.erro);
         return;

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 
+import { withBusiness } from "@/features/businesses/address";
+
 import { changePostAction } from "./actions";
 import type { WritingLanguage } from "./ai-writer";
 import { calendarHref, hrefVista, shortDay, type CalendarView, type Vista } from "./calendar-views";
@@ -17,6 +19,7 @@ export type CalendarSetup = {
   canStore: boolean;
   mes: string;
   hoje: string;
+  businessId: string | null;
   business: string;
   aviso: string | null;
   initialView: Vista;
@@ -36,7 +39,7 @@ export type CalendarSetup = {
 
 export type PostCalendarState = ReturnType<typeof usePostCalendar>;
 
-export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialView, initialId, schedules, publications, calendarView, focusDay }: CalendarSetup) {
+export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialView, initialId, businessId, schedules, publications, calendarView, focusDay }: CalendarSetup) {
   const router = useRouter();
   const t = useTranslations("app.calendario");
   const locale = useLocale();
@@ -109,7 +112,8 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     setError(null);
     setNotice(null);
     setAiOpen(openAi);
-    window.history.pushState(null, "", proxima === "calendario" && calendarView !== "month" ? calendarHref(calendarView, focusDay ?? defaultDay) : hrefVista(proxima, mes, target?.id ?? null));
+    const href = proxima === "calendario" && calendarView !== "month" ? calendarHref(calendarView, focusDay ?? defaultDay) : hrefVista(proxima, mes, target?.id ?? null);
+    window.history.pushState(null, "", withBusiness(href, businessId));
     window.scrollTo({ top: 0 });
   }
 
@@ -147,11 +151,12 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
         texto: fields.texto,
         dia: fields.dia,
         cta,
+        ...(businessId ? { profileId: businessId } : {}),
         ...(fields.imageUrl ? { imageUrl: fields.imageUrl } : {}),
       });
       if (!proxima) return;
       setPreferred(id);
-      window.history.replaceState(null, "", hrefVista("escrever", mes, id));
+      window.history.replaceState(null, "", withBusiness(hrefVista("escrever", mes, id), businessId));
       return;
     }
     applyCommand({
@@ -171,7 +176,7 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     if (!proxima) return;
     setPreferred(null);
     setFields(fieldsOf(null, defaultDay));
-    window.history.replaceState(null, "", hrefVista("escrever", mes, null));
+    window.history.replaceState(null, "", withBusiness(hrefVista("escrever", mes, null), businessId));
   }
 
   return { texts, defaultDay, agenda, vista, layoutMode, setLayoutMode, isNarrow, dropDay, setDropDay, post, locked, empty, savedZone, fields, setFields, error, setError, notice, setNotice, aiOpen, pending, start, messageOf, statusFor, statusLabel, pieceName, irPara, applyCommand, keep, remove };

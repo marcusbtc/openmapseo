@@ -5,7 +5,7 @@ import { searchLink, type Target } from "@/features/extension/target";
 
 import "./target-panel.css";
 
-export async function ExtensionTarget({ alvo, custo, doLink = false, children }: { alvo: Target; custo?: string; doLink?: boolean; children?: ReactNode }) {
+export async function ExtensionTarget({ alvo, custo, doLink = false, own = false, children }: { alvo: Target; custo?: string; doLink?: boolean; own?: boolean; children?: ReactNode }) {
   const t = await getTranslations("app.alvo");
   const title = alvo.name ?? alvo.keyword;
   const keyword = alvo.name && alvo.keyword ? alvo.keyword : null;
@@ -19,7 +19,7 @@ export async function ExtensionTarget({ alvo, custo, doLink = false, children }:
       <header className="cx-target-header">
         <div className="cx-target-title">
           <p className="oml-s" id="alvo-extensao">
-            {doLink ? t("sectionLink") : t("section")}
+            {own ? t("sectionBusiness") : doLink ? t("sectionLink") : t("section")}
           </p>
           {title ? <p className="oml-h2 cx-target-name">{title}</p> : null}
           {keyword ? (

@@ -24,7 +24,7 @@ const { changeAccountSchedule, readAccountSchedule } = await import("./schedule"
 const { schedulePost, scheduleOf } = await import("./scheduler");
 
 const NOW = new Date("2027-03-01T12:00:00Z");
-const EVERYONE = { now: NOW, allowed: null };
+const EVERYONE = { now: NOW, allowed: null, main: null };
 const connected = async () => true;
 let serial = 0;
 
@@ -83,11 +83,12 @@ describe("the calendar sends one change at a time", () => {
 
   it("refuses a limited member's change to a post of another business and keeps that post", async () => {
     const { accountId, profileId } = await account();
-    const member = { now: NOW, allowed: ["south"] };
+    const member = { now: NOW, allowed: ["south"], main: profileId };
     assert.ok((await changeCalendar(accountId, { ...create("north-post"), profileId }, EVERYONE)).ok);
     for (const change of [{ tipo: "editar", id: "north-post", titulo: "Taken" }, { tipo: "mover", id: "north-post", dia: "2027-03-15" }, { tipo: "aprovar", id: "north-post" }, { tipo: "apagar", id: "north-post" }, { ...create("new-north"), profileId }]) {
       assert.deepEqual(await changeCalendar(accountId, change, member), { ok: false, erro: "fora" });
     }
+    assert.deepEqual(await changeCalendar(accountId, create("for-the-main-one"), member), { ok: false, erro: "fora" });
     assert.ok((await changeCalendar(accountId, { ...create("south-post"), profileId: "south" }, member)).ok);
     assert.ok((await changeCalendar(accountId, { tipo: "editar", id: "south-post", titulo: "Own post" }, member)).ok);
     const reading = await readAccountSchedule(accountId);

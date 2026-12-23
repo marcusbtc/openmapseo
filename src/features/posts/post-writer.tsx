@@ -19,6 +19,7 @@ export function PostWriter({ setup, calendar, scheduling }: { setup: CalendarSet
     <div className="ap-write">
       <div className="oml-col ap-write-main">
         <AiPanel
+          profileId={ownBusiness(post, setup)}
           kind={fields.tipo}
           defaultLanguage={defaultLanguage}
           aiOn={aiOn}
@@ -39,7 +40,7 @@ export function PostWriter({ setup, calendar, scheduling }: { setup: CalendarSet
             pending={pending}
             isDraft={post.fase === "rascunho"}
             profiles={profiles}
-            ownProfile={ownBusiness(post, profiles)}
+            ownProfile={ownBusiness(post, setup)}
             onSchedule={scheduleNow}
             onCancel={cancelNow}
           />
@@ -50,9 +51,9 @@ export function PostWriter({ setup, calendar, scheduling }: { setup: CalendarSet
   );
 }
 
-export function previewBusiness({ business, profiles }: Pick<CalendarSetup, "business" | "profiles">, post: Post | null): string {
-  const own = post ? ownBusiness(post, profiles) : null;
-  return profiles.find((profile) => profile.id === own)?.name ?? business;
+export function previewBusiness(setup: Pick<CalendarSetup, "businessId" | "business" | "profiles">, post: Post | null): string {
+  const own = ownBusiness(post, setup);
+  return setup.profiles.find((profile) => profile.id === own)?.name ?? setup.business;
 }
 
 function PostPreview({ business, calendar }: { business: string; calendar: PostCalendarState }) {

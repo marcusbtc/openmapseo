@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { useRef, useState, useTransition } from "react";
 
 import { WhenBilling } from "@/features/billing/when-billing";

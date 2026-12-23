@@ -78,12 +78,12 @@ export function prepareListing(accountId: string, business: ListingBusiness, inp
   return prepareEdit(systemSecret(), accountId, target, input);
 }
 
-async function syncBadges(accountId: string, noGoogle: readonly GoogleService[]): Promise<void> {
-  const reading = await readOffers(accountId);
+async function syncBadges(accountId: string, profileId: string, noGoogle: readonly GoogleService[]): Promise<void> {
+  const reading = await readOffers(accountId, profileId);
   if (!reading.ok || !reading.existe) return;
   const current = reading.offers.services;
   const nova = current.map((i) => ({ ...i, onGoogle: isOnGoogle(i.name, noGoogle) }));
-  if (nova.some((i, n) => i.onGoogle !== current[n].onGoogle)) await storeList(accountId, "services", nova);
+  if (nova.some((i, n) => i.onGoogle !== current[n].onGoogle)) await storeList(accountId, profileId, "services", nova);
 }
 
 export type ListingSave = { input: unknown; assinatura: unknown; confirmed: unknown; local: unknown };
@@ -116,7 +116,7 @@ export async function saveListing(accountId: string, business: ListingBusiness, 
     return r;
   }
   await approval.saved(r.saved).catch((e) => console.error("[google-listing] app edit", e));
-  await syncBadges(accountId, r.saved.ficha.servicos).catch((e) => console.error("[google-listing] badges", e));
+  await syncBadges(accountId, business.id, r.saved.ficha.servicos).catch((e) => console.error("[google-listing] badges", e));
   return { ok: true, ficha: r.saved.ficha };
 }
 
@@ -127,7 +127,7 @@ export type ServicesSubmitPreview =
 export async function prepareServicesSubmit(accountId: string, business: ListingBusiness, language: string): Promise<ServicesSubmitPreview> {
   const target = targetOf(business);
   if (!target) return { ok: false, erro: "sem_vinculo" };
-  const reading = await readOffers(accountId);
+  const reading = await readOffers(accountId, business.id);
   if (!reading.ok) return { ok: false, erro: "ilegivel" };
   let listing: GoogleListing;
   try {
@@ -140,7 +140,7 @@ export async function prepareServicesSubmit(accountId: string, business: Listing
   if (!listing.categoria) return { ok: false, erro: "sem_categoria" };
   const { servicos, novos } = mergeServices(listing.servicos, reading.offers.services);
   if (!novos.length) {
-    await syncBadges(accountId, listing.servicos).catch(() => {});
+    await syncBadges(accountId, business.id, listing.servicos).catch(() => {});
     return { ok: false, erro: "nada" };
   }
   const preview = prepareEdit(systemSecret(), accountId, target, { servicos });
@@ -153,7 +153,7 @@ export type ReadServicesResult = { ok: true; added: number; onGoogle: number } |
 export async function readServicesFromGoogle(accountId: string, business: ListingBusiness, language: string, newId: () => string): Promise<ReadServicesResult> {
   const target = targetOf(business);
   if (!target) return { ok: false, erro: "sem_vinculo" };
-  const reading = await readOffers(accountId);
+  const reading = await readOffers(accountId, business.id);
   if (!reading.ok) return { ok: false, erro: "ilegivel" };
   let listing: GoogleListing;
   try {
@@ -166,6 +166,6 @@ export async function readServicesFromGoogle(accountId: string, business: Listin
   const missingItems = listing.servicos.filter((s) => !current.some((i) => isOnGoogle(i.name, [s])));
   if (current.length + missingItems.length > ITEMS_MAX) return { ok: false, erro: "cheio" };
   const nova = [...current, ...missingItems.map((s) => ({ id: newId(), name: s.nome, description: s.descricao, price: "", photos: 0, onGoogle: true }))];
-  await storeList(accountId, "services", nova);
+  await storeList(accountId, business.id, "services", nova);
   return { ok: true, added: missingItems.length, onGoogle: listing.servicos.length };
 }

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { validTimeZone, type Agenda, type Command, type PostErrorCode, type PostInput } from "./model";
+import type { PostReach } from "./post-scope";
 import { changeAccountSchedule } from "./schedule";
 
 export type CalendarChangeResult = { ok: true; agenda: Agenda } | { ok: false; erro: PostErrorCode | "shape" | "ilegivel" | "conta" };
@@ -62,8 +63,8 @@ export function calendarChangeOf(value: unknown, now: Date): Command | null {
   return null;
 }
 
-export async function changeCalendar(accountId: string, value: unknown, by: { allowed: readonly string[] | null; now?: Date }): Promise<CalendarChangeResult> {
+export async function changeCalendar(accountId: string, value: unknown, by: PostReach & { now?: Date }): Promise<CalendarChangeResult> {
   const command = calendarChangeOf(value, by.now ?? new Date());
   if (!command) return { ok: false, erro: "shape" };
-  return changeAccountSchedule(accountId, command, by.allowed);
+  return changeAccountSchedule(accountId, command, by);
 }

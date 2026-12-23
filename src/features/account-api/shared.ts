@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 import { CENTER_REACH_KM } from "@/features/grid/grid-center";
+import { mainBusinessId } from "@/features/businesses/main-id";
 import { prisma } from "@/platform/db/prisma";
 
 import type { AccountContext } from "./action";
@@ -80,6 +81,10 @@ export async function accountProfile(accountId: string, id?: unknown): Promise<A
 
 export async function profileIdOf(accountId: string, args: Record<string, unknown>): Promise<string | undefined> {
   return typeof args.profile_id === "string" ? (await accountProfile(accountId, args.profile_id)).id : undefined;
+}
+
+export async function profileOrMain(accountId: string, args: Record<string, unknown>): Promise<string | null> {
+  return (await profileIdOf(accountId, args)) ?? mainBusinessId(accountId);
 }
 
 export const googleProfileId = z

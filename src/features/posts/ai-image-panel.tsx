@@ -9,7 +9,7 @@ import { IMAGE_PROMPT_MAX } from "./image-prompt";
 type Result = { url: string; charged: number };
 type Message = { tone: "ok" | "bad"; text: string };
 
-export function AiImagePanel({ price, initialPrompt, disabled, onUse, onClose }: { price: number; initialPrompt: string; disabled: boolean; onUse: (url: string) => void; onClose: () => void }) {
+export function AiImagePanel({ profileId, price, initialPrompt, disabled, onUse, onClose }: { profileId: string | null; price: number; initialPrompt: string; disabled: boolean; onUse: (url: string) => void; onClose: () => void }) {
   const t = useTranslations("app.calendario.aiImage");
   const id = useId();
   const [prompt, setPrompt] = useState(initialPrompt);
@@ -20,7 +20,7 @@ export function AiImagePanel({ price, initialPrompt, disabled, onUse, onClose }:
   function generate() {
     setMessage(null);
     start(async () => {
-      const answer = await generatePostImageAction({ prompt });
+      const answer = await generatePostImageAction({ profileId, prompt });
       if (!answer.ok) {
         setMessage({ tone: "bad", text: answer.erro });
         return;

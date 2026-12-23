@@ -6,7 +6,8 @@ import { removeTestDatabase } from "@/features/businesses/action-test/setup";
 const { db } = await import("@/platform/db/db");
 const { twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
 const { signInAs } = await import("@/features/businesses/action-test/session-stub");
-const { businessForPage, mainBusinessId, saveChoice } = await import("./scoped-business");
+const { mainBusinessId } = await import("./main-id");
+const { businessForPage, saveChoice } = await import("./scoped-business");
 const { chooseBusinessAction, setPrimaryAction } = await import("./actions");
 
 const favorites = async (accountId: string) => (await db.googleProfile.findMany({ where: { accountId, favorite: true }, select: { id: true } })).map((p) => p.id);

@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { readSavedBrand } from "@/features/agency/brand";
 import { brandForReport } from "@/features/agency/brand-model";
+import { mainBusinessId } from "@/features/businesses/main-id";
 import { readInput, summarize, type OfferItem, type OfferKind } from "@/features/offers/model";
 import { readOffers, removeAccountOffer, saveAccountOffer } from "@/features/offers/store";
 import type { TeamRole } from "@/features/team/roles";
@@ -51,7 +52,7 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
     input: z.object({}),
     output: many === "products" ? z.object({ summary, products: z.array(offer) }) : z.object({ summary, services: z.array(offer) }),
     async run({ accountId }) {
-      const reading = await readOffers(accountId);
+      const reading = await readOffers(accountId, await mainBusinessId(accountId));
       if (!reading.ok) return fail(reading.erro);
       const items = reading.offers[kind];
       const counted = summarize(items);
@@ -70,7 +71,8 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
     output: offer,
     async run({ accountId }, args) {
       const id = typeof args.id === "string" ? args.id : null;
-      const reading = await readOffers(accountId);
+      const business = (await mainBusinessId(accountId)) ?? fail("sem_perfil");
+      const reading = await readOffers(accountId, business);
       if (!reading.ok) return fail(reading.erro);
       const current = id === null ? null : (reading.offers[kind].find((item) => item.id === id) ?? fail("nao_achado"));
       const merged = mergeOffer(current, args);
@@ -78,7 +80,7 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
       const read = readInput(merged);
       if (!read.ok) return fail(read.erro);
       const newId = randomBytes(8).toString("hex");
-      const items = unwrapOffer(await saveAccountOffer(accountId, kind, id, read.input, newId));
+      const items = unwrapOffer(await saveAccountOffer(accountId, business, kind, id, read.input, newId));
       const saved = items.find((item) => item.id === (id ?? newId));
       return saved ? offerView(saved) : fail("nao_achado");
     },
@@ -93,7 +95,8 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
     input: z.object({ id: itemId }),
     output: z.object({ deleted: z.literal(true), remaining: z.number() }),
     async run({ accountId }, args) {
-      const items = unwrapOffer(await removeAccountOffer(accountId, kind, String(args.id)));
+      const business = (await mainBusinessId(accountId)) ?? fail("sem_perfil");
+      const items = unwrapOffer(await removeAccountOffer(accountId, business, kind, String(args.id)));
       return { deleted: true as const, remaining: items.length };
     },
   });

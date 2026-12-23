@@ -1,5 +1,5 @@
 import { History } from "lucide-react";
-import Link from "next/link";
+import Link from "@/ui/app/link";
 
 import type { IdItem } from "./health";
 import { COMPARE_LIMIT, healthHref, type CheckState, type HealthAddress, type HistoryPage, type ReadingPoint, type StoredReading } from "./history-model";
@@ -190,7 +190,7 @@ export function ReadingHistory({
           </ol>
           <Pager history={history} here={here} t={t} />
           <h3 className="oml-section-title health-section">{t("history.compareTitle")}</h3>
-          <CompareForm options={options} address={address} from={compare?.from} to={compare?.to} t={t} locale={locale} />
+          <CompareForm key={address.business} options={options} address={address} from={compare?.from} to={compare?.to} t={t} locale={locale} />
         </>
       )}
     </section>

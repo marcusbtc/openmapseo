@@ -5,21 +5,20 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { writerAccount } from "@/platform/auth/app-session";
 import { TranslatableError } from "@/platform/i18n/error";
 import { TEXT_LIMIT, TITLE_LIMIT, type PostKind } from "@/features/posts/model";
 import { fillMonth, writePostDraft, type AiFailure } from "@/features/posts/ai-drafts";
 import { generatePostImage, type ImageFailure } from "@/features/posts/ai-image";
 import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
 import { isTone, isWritingLanguage, TOPIC_MAX, FILL_MONTH_MAX, type AiPost } from "@/features/posts/ai-writer";
-import { googleOwner } from "@/features/posts/owner";
+import { businessToWriteFor, googleOwner, postReach } from "@/features/posts/owner";
 import { readAccountSchedule } from "@/features/posts/schedule";
 import { postVisible } from "@/features/posts/post-scope";
 import { changeCalendar } from "@/features/posts/calendar-change";
 import { businessForAction } from "@/features/businesses/scoped-business";
 import { cancelSchedule, schedulePost } from "@/features/posts/scheduler";
 import { scheduleForProfiles, type MultiProblem } from "@/features/posts/multi-profile";
-import { currentScope } from "@/features/team/scope";
+import { currentScope, requirePermission } from "@/features/team/scope";
 import { isTimeZone } from "@/features/posts/time-zone";
 
 const ROUTE = "/app/posts";
@@ -32,18 +31,21 @@ function actionError(error: unknown): "noAccess" | "plan" | "save" {
   return "save";
 }
 
-async function allowedProfiles(): Promise<string[] | null> {
-  const scope = await currentScope();
-  return scope ? scope.perfis : [];
+function namedBusiness(change: unknown): unknown {
+  return change && typeof change === "object" && "profileId" in change ? change.profileId : null;
+}
+
+function creates(change: unknown): boolean {
+  return Boolean(change) && typeof change === "object" && (change as { tipo?: unknown }).tipo === "criar";
 }
 
 export async function changePostAction(change: unknown): Promise<{ erro: string | null }> {
   const t = await getTranslations("app.calendario.err");
   try {
-    const { accountId } = await writerAccount();
-    const business = change && typeof change === "object" && "profileId" in change ? (change as { profileId?: unknown }).profileId : undefined;
-    if (business !== undefined) await businessForAction(business);
-    const result = await changeCalendar(accountId, change, { allowed: await allowedProfiles() });
+    const scope = await requirePermission("escrever");
+    const business = namedBusiness(change);
+    if (creates(change) || business !== null) await businessToWriteFor(business);
+    const result = await changeCalendar(scope.accountId, change, await postReach(scope));
     if (!result.ok) return { erro: result.erro === "ilegivel" || result.erro === "conta" ? t("save") : t(result.erro, { max: result.erro === "titulo" ? TITLE_LIMIT : TEXT_LIMIT }) };
     revalidatePath(ROUTE);
     return { erro: null };
@@ -56,7 +58,7 @@ function kindOf(value: unknown): PostKind {
   return value === "oferta" || value === "evento" ? value : "novidade";
 }
 
-type AiInput = { topic?: unknown; kind?: unknown; language?: unknown; tone?: unknown };
+type AiInput = { profileId?: unknown; topic?: unknown; kind?: unknown; language?: unknown; tone?: unknown };
 
 function aiFields(input: AiInput) {
   if (!isWritingLanguage(input.language) || !isTone(input.tone)) return null;
@@ -69,15 +71,15 @@ async function aiError(code: AiFailure | "input" | "noAccess"): Promise<string> 
 }
 
 export async function writePostDraftAction(input: AiInput): Promise<{ ok: true; draft: AiPost; charged: number } | { ok: false; erro: string }> {
-  let accountId: string;
+  let writing: { accountId: string; profileId: string | null };
   try {
-    accountId = (await writerAccount()).accountId;
+    writing = await businessToWriteFor(input.profileId);
   } catch {
     return { ok: false, erro: await aiError("noAccess") };
   }
   const fields = aiFields(input);
   if (!fields) return { ok: false, erro: await aiError("input") };
-  const result = await writePostDraft(accountId, fields, randomUUID());
+  const result = await writePostDraft(writing.accountId, writing.profileId, fields, randomUUID());
   if (!result.ok) return { ok: false, erro: await aiError(result.erro) };
   return result;
 }
@@ -85,9 +87,9 @@ export async function writePostDraftAction(input: AiInput): Promise<{ ok: true; 
 type MonthInput = AiInput & { count?: unknown; weekdays?: unknown; timeZone?: unknown; withImage?: unknown };
 
 export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; created: number; failed: number; imagesFailed: number; charged: number } | { ok: false; erro: string }> {
-  let accountId: string;
+  let writing: { accountId: string; profileId: string | null };
   try {
-    accountId = (await writerAccount()).accountId;
+    writing = await businessToWriteFor(input.profileId);
   } catch {
     return { ok: false, erro: await aiError("noAccess") };
   }
@@ -96,7 +98,7 @@ export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; cr
   const weekdays = Array.isArray(input.weekdays) ? input.weekdays.filter((day): day is number => typeof day === "number" && Number.isInteger(day) && day >= 0 && day <= 6) : [];
   if (!fields || count < 1 || count > FILL_MONTH_MAX || !weekdays.length) return { ok: false, erro: await aiError("input") };
   const timeZone = isTimeZone(input.timeZone) ? input.timeZone : "UTC";
-  const result = await fillMonth(accountId, { ...fields, count, weekdays, timeZone, withImage: input.withImage === true }, randomUUID());
+  const result = await fillMonth(writing.accountId, writing.profileId, { ...fields, count, weekdays, timeZone, withImage: input.withImage === true }, randomUUID());
   if (!result.ok) return { ok: false, erro: await aiError(result.erro) };
   revalidatePath(ROUTE);
   return { ok: true, created: result.created.length, failed: result.failed, imagesFailed: result.imagesFailed, charged: result.charged };
@@ -107,25 +109,25 @@ async function imageError(code: ImageFailure | "input" | "noAccess"): Promise<st
   return t(code, { max: IMAGE_PROMPT_MAX });
 }
 
-export async function generatePostImageAction(input: { prompt?: unknown }): Promise<{ ok: true; url: string; charged: number } | { ok: false; erro: string }> {
-  let accountId: string;
+export async function generatePostImageAction(input: { profileId?: unknown; prompt?: unknown }): Promise<{ ok: true; url: string; charged: number } | { ok: false; erro: string }> {
+  let writing: { accountId: string; profileId: string | null };
   try {
-    accountId = (await writerAccount()).accountId;
+    writing = await businessToWriteFor(input.profileId);
   } catch {
     return { ok: false, erro: await imageError("noAccess") };
   }
   if (typeof input.prompt !== "string") return { ok: false, erro: await imageError("input") };
-  const result = await generatePostImage(accountId, input.prompt, randomUUID());
+  const result = await generatePostImage(writing.accountId, writing.profileId, input.prompt, randomUUID());
   if (!result.ok) return { ok: false, erro: await imageError(result.erro) };
   return { ok: true, url: result.url, charged: result.charged };
 }
 
 async function postInScope(accountId: string, id: string): Promise<boolean> {
-  const allowed = await allowedProfiles();
-  if (allowed === null) return true;
+  const scope = await currentScope();
+  if (!scope) return false;
   const reading = await readAccountSchedule(accountId);
   const post = reading.ok ? reading.agenda.posts.find((item) => item.id === id) : undefined;
-  return !post || postVisible(post, allowed);
+  return !post || postVisible(post, await postReach(scope));
 }
 
 async function scheduleError(code: MultiProblem | "noAccess" | "save"): Promise<string> {

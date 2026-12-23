@@ -53,7 +53,7 @@ export async function requireEveryProfile(context: AccountContext): Promise<void
   if (!owner || !can(owner.role, "verTodos")) throw MANAGER_ONLY;
 }
 
-export async function requireBillingManager(context: AccountContext): Promise<void> {
+export async function requireAccountManager(context: AccountContext): Promise<void> {
   if (!context.key.createdById) return;
   const owner = await keyOwner(context);
   if (!owner || !can(owner.role, "gerirConta")) throw MANAGER_ONLY;

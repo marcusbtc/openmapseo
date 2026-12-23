@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import { z } from "zod";
 
+import { mainBusinessId } from "@/features/businesses/main-id";
 import { AI_DRAFT_ITEM, fillMonth, writePostDraft } from "@/features/posts/ai-drafts";
 import { aiImagesOn, defaultImagePrompt, generatePostImage, POST_IMAGE_ITEM } from "@/features/posts/ai-image";
 import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
@@ -50,12 +51,13 @@ const writePostDraftAction = defineAction({
     const target = typeof args.day === "string" ? args.day : addDays(todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE), 1);
     const key = keyOf(args);
     const writing = args.language as WritingLanguage;
-    const written = await writePostDraft(accountId, { topic: String(args.topic), kind, language: writing, tone: args.tone as Tone }, key);
+    const business = await mainBusinessId(accountId);
+    const written = await writePostDraft(accountId, business, { topic: String(args.topic), kind, language: writing, tone: args.tone as Tone }, key);
     if (!written.ok) return fail(written.erro === "saldo" ? "saldo" : `post_${written.erro}`);
     const id = `ai-${randomBytes(6).toString("hex")}`;
     const created = await change(accountId, { tipo: "criar", id, postType: kind, titulo: written.draft.titulo, texto: written.draft.texto, dia: target, cta: written.draft.cta }, id);
     if (!withImage) return { post: created, creditsCharged: written.charged, imageError: null };
-    const image = await generatePostImage(accountId, await defaultImagePrompt(accountId, writing, written.draft), `${key}:image`);
+    const image = await generatePostImage(accountId, business, await defaultImagePrompt(accountId, business, writing, written.draft), `${key}:image`);
     if (!image.ok) return { post: created, creditsCharged: written.charged, imageError: `image_${image.erro}` };
     const withPhoto = await change(accountId, { tipo: "editar", id, imageUrl: image.url }, id);
     return { post: withPhoto, creditsCharged: written.charged + image.charged, imageError: null };
@@ -91,6 +93,7 @@ const fillPostMonth = defineAction({
     const weekdays = (args.weekdays as string[]).map((name) => WEEKDAYS.indexOf(name as (typeof WEEKDAYS)[number]));
     const done = await fillMonth(
       accountId,
+      await mainBusinessId(accountId),
       {
         count: Number(args.count),
         weekdays,
@@ -101,6 +104,7 @@ const fillPostMonth = defineAction({
         start: typeof args.start_day === "string" ? args.start_day : undefined,
         timeZone: agenda.timeZone ?? FALLBACK_TIME_ZONE,
         withImage: args.with_image === true || args.with_image === "true",
+        unassigned: true,
       },
       keyOf(args),
     );
@@ -140,8 +144,9 @@ const generatePostImageTool = defineAction({
     const given = typeof args.prompt === "string" && args.prompt.trim() ? args.prompt : null;
     const source = target ?? (typeof args.text === "string" && args.text.trim() ? { titulo: "", texto: args.text } : null);
     if (!given && !source) return fail("image_source");
-    const prompt = given ?? (await defaultImagePrompt(accountId, writing, source!));
-    const image = await generatePostImage(accountId, prompt, keyOf(args));
+    const business = target?.profileId ?? (await mainBusinessId(accountId));
+    const prompt = given ?? (await defaultImagePrompt(accountId, business, writing, source!));
+    const image = await generatePostImage(accountId, business, prompt, keyOf(args));
     if (!image.ok) return fail(image.erro === "saldo" ? "saldo" : `image_${image.erro}`);
     const changed = attach ? await change(accountId, { tipo: "editar", id: target.id, imageUrl: image.url }, target.id) : null;
     return { imageId: image.imageId, url: image.url, prompt: image.prompt, creditsCharged: image.charged, post: changed };

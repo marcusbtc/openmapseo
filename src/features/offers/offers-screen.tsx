@@ -1,10 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useId } from "react";
 
 import type { OfferItem, OfferKind } from "@/features/offers/model";
+import { BusinessSelect } from "@/features/businesses/business-select";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { OfferDialog } from "./offer-dialog";
@@ -15,6 +16,7 @@ import { useOffers } from "./use-offers";
 export function OffersScreen({
   tipo,
   items: initialItems,
+  businessId,
   businessName,
   exemplo,
   ilegivel = false,
@@ -22,6 +24,7 @@ export function OffersScreen({
 }: {
   tipo: OfferKind;
   items: OfferItem[];
+  businessId: string | null;
   businessName: string;
   exemplo: boolean;
   ilegivel?: boolean;
@@ -29,7 +32,7 @@ export function OffersScreen({
 }) {
   const t = useTranslations("app.ofertas");
   const tt = useTranslations(`app.ofertas.${tipo}`);
-  const offers = useOffers({ tipo, items: initialItems, exemplo, ilegivel });
+  const offers = useOffers({ businessId, tipo, items: initialItems, exemplo, ilegivel });
   const { items, notice, canStore, open } = offers;
   const titleId = useId();
   const idGoogle = useId();
@@ -67,6 +70,7 @@ export function OffersScreen({
   return (
     <div className="oml-page" data-type={tipo}>
       <PageHeader title={tt("title")} lede={tt("lede", { name: businessName })}>
+        <BusinessSelect />
         {items.length ? (
           <>
             {readGoogleButton(false)}

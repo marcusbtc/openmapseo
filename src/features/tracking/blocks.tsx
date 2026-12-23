@@ -2,7 +2,7 @@ import "server-only";
 
 import { getLocale, getTranslations } from "next-intl/server";
 
-import Link from "next/link";
+import Link from "@/ui/app/link";
 
 import { keywordSchedules } from "@/features/campaigns/store";
 import { gridHistory, listTrackings, primaryProfile } from "@/features/tracking/store";

@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 import { clearCache } from "@/features/connections/cache";
+import { giveAccountListToMain } from "@/features/offers/store";
 import type { BusinessList, BusinessLocation } from "@/platform/google-business/locations-api";
 import { choosePrimary, type ListedLocation } from "@/platform/google-business/locations-selection";
 import { clearAccountStatus, storeAccountStatus } from "@/platform/google-business/account-status-store";
@@ -46,6 +47,7 @@ export async function storeList(accountId: string, list: BusinessList, now = new
   const idsDaGoogle = new Set(list.contas.flatMap((c) => c.locais.map((l) => `${l.conta}|${l.location}`)));
   const sharedIds = new Set(list.contas.flatMap((c) => c.sharedLocations.map((l) => `${c.id}|${l}`)));
   const accountsWithError = new Set(list.contas.filter((c) => c.erro).map((c) => c.id));
+  await giveAccountListToMain(accountId);
   await db.$transaction(async (tx) => {
     const existingItems = await tx.googleLocation.findMany({ where: { accountId }, select: { id: true, googleAccount: true, location: true, selected: true } });
     const byKey = new Map(existingItems.map((e) => [`${e.googleAccount}|${e.location}`, e.id]));
@@ -122,6 +124,7 @@ export type SelectionResult = { ok: true; usedItems: number } | { ok: false; cod
 export async function saveSelection(accountId: string, ids: readonly string[]): Promise<SelectionResult> {
   const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { id: true } });
   if (!con) return { ok: false, codigo: "sem_conexao" };
+  await giveAccountListToMain(accountId);
   const requests = new Set(ids);
   const usedItems = await db.$transaction(async (tx) => {
     const locations = await tx.googleLocation.findMany({ where: { accountId } });
@@ -152,6 +155,7 @@ export async function saveSelection(accountId: string, ids: readonly string[]): 
 export async function setPrimary(accountId: string, profileId: string): Promise<{ ok: boolean }> {
   const target = await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true } });
   if (!target) return { ok: false };
+  await giveAccountListToMain(accountId);
   await db.$transaction(async (tx) => {
     await tx.googleProfile.updateMany({ where: { accountId, favorite: true, NOT: { id: target.id } }, data: { favorite: false } });
     await tx.googleProfile.update({ where: { id: target.id }, data: { favorite: true } });
@@ -162,6 +166,7 @@ export async function setPrimary(accountId: string, profileId: string): Promise<
 }
 
 export async function clearLocations(accountId: string): Promise<void> {
+  await giveAccountListToMain(accountId);
   await db.$transaction(async (tx) => {
     await tx.googleProfile.updateMany({ where: { accountId, googleLocation: { not: null } }, data: { active: false, favorite: false } });
     await tx.googleLocation.deleteMany({ where: { accountId } });

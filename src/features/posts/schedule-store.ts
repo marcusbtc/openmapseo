@@ -39,8 +39,8 @@ export function scheduleView(row: Row): ScheduleView | null {
   };
 }
 
-export async function readSchedules(accountId: string): Promise<Record<string, ScheduleView>> {
-  const rows = await db.scheduledPost.findMany({ where: { accountId } });
+export async function readSchedules(accountId: string, postIds: readonly string[] | null): Promise<Record<string, ScheduleView>> {
+  const rows = await db.scheduledPost.findMany({ where: { accountId, ...(postIds ? { postId: { in: [...postIds] } } : {}) } });
   const views: Record<string, ScheduleView> = {};
   for (const row of rows) {
     const view = scheduleView(row);

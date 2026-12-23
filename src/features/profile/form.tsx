@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { withBusiness } from "@/features/businesses/address";
 import { connectProfileAction } from "@/features/gbp/identity-actions";
 
 export type FormTexts = {
@@ -45,7 +46,7 @@ export function ProfileFormFields({ initialName, t, embedded = false }: { initia
           return;
         }
         setNotice(r.warningCode === "consulta_falhou" ? t.lookupNotice : t.connectedOk);
-        router.refresh();
+        router.push(withBusiness("/app/profile", r.profile.id));
       } catch {
         setError(t.erroGenerico);
       }

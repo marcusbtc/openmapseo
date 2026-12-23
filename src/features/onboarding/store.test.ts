@@ -23,6 +23,8 @@ process.chdir(directory);
 const { db } = await import("@/platform/db/db");
 const { dismissPlan, markToolDone, readOnboarding, saveAnswers, saveStep, skipStep } = await import("./store");
 const { listKeywordLists, readKeywordList } = await import("@/features/keyword-lists/store");
+const { mainBusinessId } = await import("@/features/businesses/main-id");
+const { readOffers, saveAccountOffer } = await import("@/features/offers/store");
 const { readOpenPlan } = await import("./open-plan");
 
 const LIST = "First keywords";
@@ -107,6 +109,28 @@ describe("a change after the end", () => {
     await saveStep(accountId, "company", { businessName: "Bella Trattoria", city: "Austin" }, LIST);
     const active = await db.googleProfile.findMany({ where: { accountId, active: true }, select: { name: true } });
     assert.deepEqual(active, [{ name: "Bella Trattoria" }]);
+  });
+});
+
+describe("a business corrected in the setup", () => {
+  const typed = { businessName: "My bakery", city: "Austin", site: "", mapsLink: "", storefront: false };
+  const onMaps = { ...typed, mapsLink: "https://www.google.com/maps/place/My+bakery/@30.2,-97.7,17z", storefront: true };
+  const productsOf = async (accountId: string) => {
+    const reading = await readOffers(accountId, await mainBusinessId(accountId));
+    return reading.ok ? reading.offers.products.map(({ name }) => name) : null;
+  };
+
+  it("keeps its products, whether it goes to Google Maps or comes back", async () => {
+    const accountId = await newAccount();
+    await saveStep(accountId, "who", { audience: "own" }, LIST);
+    assert.ok((await saveStep(accountId, "company", typed, LIST)).ok);
+    const first = (await mainBusinessId(accountId))!;
+    await saveAccountOffer(accountId, first, "products", null, { name: "Rye bread", description: "", price: "" }, "p1");
+    assert.ok((await saveStep(accountId, "company", onMaps, LIST)).ok);
+    assert.notEqual(await mainBusinessId(accountId), first);
+    assert.deepEqual(await productsOf(accountId), ["Rye bread"]);
+    assert.ok((await saveStep(accountId, "company", typed, LIST)).ok);
+    assert.deepEqual(await productsOf(accountId), ["Rye bread"]);
   });
 });
 

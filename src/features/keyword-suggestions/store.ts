@@ -56,7 +56,7 @@ export async function trackedKeywords(accountId: string, profileId: string): Pro
 }
 
 async function suggestionInput(accountId: string, profile: ProfileFacts, exclude: readonly string[]): Promise<SuggestionInput> {
-  const [offers, terms, tracked] = await Promise.all([readOffers(accountId), searchTerms(accountId, profile.googleLocation), trackedKeywords(accountId, profile.id)]);
+  const [offers, terms, tracked] = await Promise.all([readOffers(accountId, profile.id), searchTerms(accountId, profile.googleLocation), trackedKeywords(accountId, profile.id)]);
   return {
     businessName: profile.name,
     city: profile.city,

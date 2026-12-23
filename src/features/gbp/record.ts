@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Chargeable } from "@/features/billing/credits/source";
+import { joinsAsMain } from "@/features/businesses/new-business";
 import { callDataForSeo, businessInfoRequest, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db, isSqlite } from "@/platform/db/db";
 import type { Credits } from "@/features/gbp/money";
@@ -78,17 +79,15 @@ async function currentBalance(accountId: string): Promise<number> {
   return row?.balance ?? 0;
 }
 
-export async function readPanel(accountId: string): Promise<{ balance: number; perfis: ProfileView[] }> {
-  const [balance, profiles] = await Promise.all([
-    currentBalance(accountId),
-    db.googleProfile.findMany({ where: { accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }] }),
-  ]);
-  return { balance, perfis: profiles.map(vista) };
+export async function readPanel(accountId: string, profileId: string | null): Promise<{ balance: number; profile: ProfileView | null }> {
+  const [balance, row] = await Promise.all([currentBalance(accountId), profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true } }) : null]);
+  return { balance, profile: row ? vista(row) : null };
 }
 
 export async function connectProfile(
   accountId: string,
   input: { nome: string; cidade: string; link: string },
+  options: { makeMain: boolean },
 ): Promise<ConnectResult> {
   const name = input.nome.trim();
   const city = input.cidade.trim();
@@ -156,7 +155,7 @@ export async function connectProfile(
         },
       });
     }
-    await tx.googleProfile.updateMany({ where: { accountId, favorite: true }, data: { favorite: false } });
+    const favorite = await joinsAsMain(tx, accountId, options.makeMain);
     return tx.googleProfile.create({
       data: {
         accountId,
@@ -174,7 +173,7 @@ export async function connectProfile(
         ratingHundredths: identity.notaCentesimos,
         reviewCount: identity.totalAvaliacoes,
         source: identity.origem,
-        favorite: true,
+        favorite,
         costMicroUsd,
       },
     });

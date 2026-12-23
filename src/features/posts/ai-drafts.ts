@@ -28,6 +28,8 @@ import {
 import { chargeImages, defaultImagePrompt, imageFacts, makeImage, POST_IMAGE_ITEM, realImageDeps, refundImages, type ImageDeps } from "./ai-image";
 import { checkImagePrompt } from "./image-prompt";
 import { apply, type Agenda, type Post, type PostKind } from "./model";
+import { postHomes } from "./post-business";
+import { agendaOfBusiness } from "./post-scope";
 import { changeAccountScheduleWith, readAccountSchedule } from "./schedule";
 import { addDays, todayIn } from "./time-zone";
 
@@ -51,15 +53,11 @@ export type DraftOutcome = { ok: true; draft: AiPost; charged: number } | { ok: 
 
 export type DraftRequest = { topic: string; kind: PostKind; language: WritingLanguage; tone: Tone; day?: string };
 
-export async function businessFacts(accountId: string): Promise<BusinessFacts> {
+export async function businessFacts(accountId: string, profileId: string | null): Promise<BusinessFacts> {
   const [profile, account, offers] = await Promise.all([
-    db.googleProfile.findFirst({
-      where: { accountId, active: true },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-      select: { name: true, category: true, city: true, site: true, phone: true },
-    }),
+    profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { name: true, category: true, city: true, site: true, phone: true } }) : null,
     db.account.findUnique({ where: { id: accountId }, select: { name: true } }),
-    readOffers(accountId),
+    readOffers(accountId, profileId),
   ]);
   const listed = offers.ok ? [...offers.offers.services, ...offers.offers.products].map((item) => item.name) : [];
   return {
@@ -88,13 +86,13 @@ async function writeOne(deps: AiDeps & { config: AiConfig }, facts: BusinessFact
   return { ok: true, post: reading.post };
 }
 
-export async function writePostDraft(accountId: string, request: DraftRequest, key: string, given?: AiDeps): Promise<DraftOutcome> {
+export async function writePostDraft(accountId: string, profileId: string | null, request: DraftRequest, key: string, given?: AiDeps): Promise<DraftOutcome> {
   const topic = checkTopic(request.topic);
   if (!topic.ok) return { ok: false, erro: topic.erro };
   const deps = given ?? (await realAiDeps());
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
-  const facts = await businessFacts(accountId);
+  const facts = await businessFacts(accountId, profileId);
   const reference = `post-draft:${key.slice(0, 80)}`;
   const paid = await charge(accountId, 1, reference);
   if (!paid.ok) return paid;
@@ -106,7 +104,7 @@ export async function writePostDraft(accountId: string, request: DraftRequest, k
   return { ok: true, draft: written.post, charged: paid.charged };
 }
 
-export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string; withImage?: boolean; profileId?: string };
+export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string; withImage?: boolean; unassigned?: boolean };
 
 export type MonthOutcome = { ok: true; created: Post[]; charged: number; failed: number; imagesFailed: number } | { ok: false; erro: AiFailure };
 
@@ -128,7 +126,7 @@ function newPostId(): string {
   return `ai-${randomBytes(6).toString("hex")}`;
 }
 
-function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; post: AiPost }>, profileId?: string): { agenda: Agenda; created: string[] } | null {
+function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; post: AiPost }>, profileId: string | null): { agenda: Agenda; created: string[] } | null {
   let current = agenda;
   const created: string[] = [];
   for (const draft of drafts) {
@@ -141,10 +139,10 @@ function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; 
   return { agenda: current, created };
 }
 
-async function addImages(accountId: string, posts: Post[], language: WritingLanguage, deps: ImageDeps & { config: NonNullable<ImageDeps["config"]> }): Promise<Agenda | null> {
-  const facts = await imageFacts(accountId);
+async function addImages(accountId: string, profileId: string | null, posts: Post[], language: WritingLanguage, deps: ImageDeps & { config: NonNullable<ImageDeps["config"]> }): Promise<Agenda | null> {
+  const facts = await imageFacts(accountId, profileId);
   const made = await inPool(posts, PARALLEL, async (post) => {
-    const checked = checkImagePrompt(await defaultImagePrompt(accountId, language, post, facts), facts.name);
+    const checked = checkImagePrompt(await defaultImagePrompt(accountId, profileId, language, post, facts), facts.name);
     if (!checked.ok) return null;
     const image = await makeImage(deps, checked.prompt);
     return image.ok ? { id: post.id, url: image.url } : null;
@@ -165,7 +163,7 @@ function imageCount(agenda: Agenda | null, ids: readonly string[]): number {
   return agenda ? agenda.posts.filter((post) => ids.includes(post.id) && post.imageUrl).length : 0;
 }
 
-export async function fillMonth(accountId: string, request: MonthRequest, key: string, givenAi?: AiDeps, givenImages?: ImageDeps): Promise<MonthOutcome> {
+export async function fillMonth(accountId: string, profileId: string | null, request: MonthRequest, key: string, givenAi?: AiDeps, givenImages?: ImageDeps): Promise<MonthOutcome> {
   const topic = checkTopic(request.topic, true);
   if (!topic.ok) return { ok: false, erro: topic.erro };
   const [deps, imageDeps] = await Promise.all([givenAi ?? realAiDeps(), givenImages ?? realImageDeps()]);
@@ -177,10 +175,11 @@ export async function fillMonth(accountId: string, request: MonthRequest, key: s
   const reading = await readAccountSchedule(accountId);
   if (!reading.ok) return { ok: false, erro: "calendar" };
   const start = request.start ?? addDays(todayIn(request.timeZone), 1);
-  const taken = new Set(reading.agenda.posts.map((post) => post.dia));
+  const planned = request.unassigned ? reading.agenda : agendaOfBusiness(reading.agenda, profileId, await postHomes(accountId));
+  const taken = new Set(planned.posts.map((post) => post.dia));
   const days = fillDays(start, request.weekdays, count, taken);
   if (!days.length) return { ok: false, erro: "days" };
-  const facts = await businessFacts(accountId);
+  const facts = await businessFacts(accountId, profileId);
   const reference = `post-month:${key.slice(0, 80)}`;
   const imageReference = `post-month-image:${key.slice(0, 80)}`;
   const paid = await charge(accountId, days.length, reference);
@@ -204,7 +203,7 @@ export async function fillMonth(accountId: string, request: MonthRequest, key: s
   let stored: Agenda | null = null;
   if (drafts.length) {
     const changed = await changeAccountScheduleWith(accountId, (current: Agenda) => {
-      const next = addDrafts(current, drafts, request.profileId);
+      const next = addDrafts(current, drafts, request.unassigned ? null : profileId);
       if (!next) return null;
       createdIds = next.created;
       return next.agenda;
@@ -216,7 +215,7 @@ export async function fillMonth(accountId: string, request: MonthRequest, key: s
   if (owed > 0) await refundDraft(accountId, Math.min(owed, paid.charged), reference);
   let imagesMade = 0;
   if (imageConfig && stored && keptCount) {
-    const withImages = await addImages(accountId, stored.posts.filter((post) => createdIds.includes(post.id)), request.language, { ...imageDeps, config: imageConfig });
+    const withImages = await addImages(accountId, profileId, stored.posts.filter((post) => createdIds.includes(post.id)), request.language, { ...imageDeps, config: imageConfig });
     if (withImages) stored = withImages;
     imagesMade = imageCount(withImages, createdIds);
   }

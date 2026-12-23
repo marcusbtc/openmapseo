@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
@@ -8,6 +7,7 @@ import { publishErrorKey } from "./publish-errors";
 import type { PostStatus, ScheduleView } from "./schedule-rules";
 import { StatusChip } from "./status-chip";
 import { dateFormatter } from "@/platform/i18n/dates";
+import Link from "@/ui/app/link";
 
 const subscribeNever = () => () => undefined;
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";

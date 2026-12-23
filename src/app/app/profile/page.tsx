@@ -1,17 +1,17 @@
 import { Activity, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import Link from "next/link";
 import { Suspense } from "react";
 
-import { PrimaryPicker } from "@/features/businesses/main-business";
+import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
+import type { PageQuery } from "@/features/businesses/address";
 import { ProfileCard, Identifiers, NoProfile } from "@/features/profile/card";
 import { CreditsFold } from "@/features/profile/credits-fold";
 import { NumberTiles } from "@/features/profile/number-tiles";
 import { GoogleListing } from "@/features/profile/google-listing";
 import { ProfileFormFields } from "@/features/profile/form";
 import { profileFormTexts } from "@/features/profile/form-copy";
-import "@/features/businesses/businesses.css";
 import "@/features/profile/profile.css";
 import "@/features/profile-edit/profile-edit.css";
 import { ProfileEditHistory } from "@/features/profile-edit/history";
@@ -24,16 +24,14 @@ import { screenTitle } from "@/demo/health";
 import { buildCard } from "@/features/gbp/card";
 import { readPanel } from "@/features/gbp/record";
 import { currentScope } from "@/features/team/scope";
-import { scopedBusiness } from "@/features/businesses/scoped-business";
-import { can, sees } from "@/features/team/roles";
+import { can } from "@/features/team/roles";
 import { prisma } from "@/platform/db/prisma";
 import { readLatestReading } from "@/features/health/store";
 import { auditProfile } from "@/features/health/health";
 import { auth } from "@/platform/auth/auth";
 import { requireUser } from "@/platform/auth/session";
 
-import { setPrimaryAction } from "@/features/businesses/actions";
-import { clientGuard } from "@/features/team/guard";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,16 +41,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
-export default async function IdentityPage() {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
+export default async function IdentityPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
+  const screen = await businessScreen("/app/profile", await searchParams);
+  if (screen.notice) return screen.notice;
   const user = await requireUser();
   const [tt, tstat, locale, account, panel, comGoogle, session] = await Promise.all([
     getTranslations("app.profile"),
     getTranslations("app.status"),
     getLocale(),
     prisma.account.findUnique({ where: { id: user.accountId }, select: { name: true } }),
-    readPanel(user.accountId),
+    readPanel(user.accountId, screen.business?.id ?? null),
     prisma.connectedAccount.count({ where: { accountId: user.accountId, network: "GOOGLE_BUSINESS" } }),
     auth(),
   ]);
@@ -60,31 +58,21 @@ export default async function IdentityPage() {
   const role = session?.user?.role;
   const t = tt as unknown as Translate;
   const ts = tstat as unknown as Translate;
-  const real = panel.perfis.find((p) => p.favorite) ?? panel.perfis[0] ?? null;
-  const profile = real;
-  const [latest, onScreen] = await Promise.all([real ? readLatestReading(user.accountId, real.id) : null, real && scope ? scopedBusiness(scope, real.id) : null]);
+  const { profile } = panel;
+  const latest = profile ? await readLatestReading(user.accountId, profile.id) : null;
   const audit = latest ? auditProfile(latest.profile) : null;
   const card = profile ? buildCard(profile, latest && audit ? { lidaEm: latest.readAt, nota: audit.nota, perfil: latest.profile } : null) : null;
 
-  const form = profileFormTexts(t, !!real);
+  const form = profileFormTexts(t, !!profile);
 
   const details: ParsedDetails | null =
     latest && audit ? { perfil: latest.profile, states: Object.fromEntries(audit.items.map((i) => [i.id, i.estado])) } : null;
   const canEdit = role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
   const canWrite = canEdit && (scope ? can(scope.papel, "escrever") : false);
   const canAdd = scope ? can(scope.papel, "gerirConta") : false;
-  const selector = (
-    <PrimaryPicker
-      options={panel.perfis.filter((p) => sees(scope?.perfis ?? null, p.id)).map((p) => ({ id: p.id, nome: p.nome, cidade: p.cidade }))}
-      atual={real?.id ?? ""}
-      swap={setPrimaryAction}
-      podeEditar={canWrite}
-      comGoogle={comGoogle > 0}
-    />
-  );
-  const googleListing = onScreen ? (
-    <Suspense fallback={null}>
-      <GoogleListing accountId={user.accountId} business={onScreen} podeEditar={canWrite} />
+  const googleListing = screen.business ? (
+    <Suspense key={`google-${screen.business.id}`} fallback={null}>
+      <GoogleListing accountId={user.accountId} business={screen.business} podeEditar={canWrite} />
     </Suspense>
   ) : null;
   const credits = <CreditsFold t={t} balance={panel.balance} />;
@@ -92,9 +80,7 @@ export default async function IdentityPage() {
   if (!profile || !card) {
     return (
       <div className="oml-page profile-oml">
-        <PageHeader title={t("title")} lede={t("lede")}>
-          {selector}
-        </PageHeader>
+        <PageHeader title={t("title")} lede={t("lede")} />
         <NoProfile t={t} manage={comGoogle > 0 && canAdd} />
         {canAdd ? <ProfileFormFields initialName={account?.name ?? ""} t={form} /> : null}
         {credits}
@@ -117,7 +103,7 @@ export default async function IdentityPage() {
           </>
         }
       >
-        {selector}
+        <BusinessSelect />
         {card.linkMaps ? (
           <a className="oml-btn2" href={card.linkMaps} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.nome })}>
             <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -151,11 +137,11 @@ export default async function IdentityPage() {
         ) : null}
       </div>
 
-      <Suspense fallback={null}>
+      <Suspense key={`fields-${profile.id}`} fallback={null}>
         <ProfileFieldsSection accountId={user.accountId} profileId={profile.id} canEdit={canWrite} />
       </Suspense>
 
-      <Suspense fallback={null}>
+      <Suspense key={`description-${profile.id}`} fallback={null}>
         <DescriptionWriterSection accountId={user.accountId} profileId={profile.id} canEdit={canWrite} />
       </Suspense>
 

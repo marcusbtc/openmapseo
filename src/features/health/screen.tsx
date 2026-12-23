@@ -1,5 +1,5 @@
 import { Activity, ListChecks, TrendingUp } from "lucide-react";
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { StateIcon, More, Summary } from "@/ui/state/state-view";

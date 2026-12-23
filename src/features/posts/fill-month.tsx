@@ -14,7 +14,7 @@ function weekdayNames(locale: string): string[] {
   return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(2023, 0, 1 + index))));
 }
 
-export function FillMonth({ aiOn, price, imagePrice, defaultLanguage, timeZone }: { aiOn: boolean; price: number; imagePrice: number | null; defaultLanguage: WritingLanguage; timeZone: string }) {
+export function FillMonth({ profileId, aiOn, price, imagePrice, defaultLanguage, timeZone }: { profileId: string | null; aiOn: boolean; price: number; imagePrice: number | null; defaultLanguage: WritingLanguage; timeZone: string }) {
   const t = useTranslations("app.calendario");
   const locale = useLocale();
   const router = useRouter();
@@ -38,7 +38,7 @@ export function FillMonth({ aiOn, price, imagePrice, defaultLanguage, timeZone }
   function run() {
     setMessage(null);
     start(async () => {
-      const result = await fillMonthAction({ count, weekdays, topic, language, tone, timeZone, withImage: images });
+      const result = await fillMonthAction({ profileId, count, weekdays, topic, language, tone, timeZone, withImage: images });
       if (!result.ok) {
         setMessage({ tone: "bad", text: result.erro });
         return;

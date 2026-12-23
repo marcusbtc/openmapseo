@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/ui/app/link";
 
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 import { WhenBilling } from "@/features/billing/when-billing";

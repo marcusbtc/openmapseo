@@ -33,9 +33,9 @@ export type ImageFailure = ImagePromptProblem | "blocked" | "ia" | "timeout" | "
 
 export type ImageOutcome = { ok: true; url: string; imageId: string; charged: number; prompt: string } | { ok: false; erro: ImageFailure };
 
-export async function imageFacts(accountId: string): Promise<ImageFacts> {
+export async function imageFacts(accountId: string, profileId: string | null): Promise<ImageFacts> {
   const [profile, account] = await Promise.all([
-    db.googleProfile.findFirst({ where: { accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { name: true, category: true, city: true } }),
+    profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { name: true, category: true, city: true } }) : null,
     db.account.findUnique({ where: { id: accountId }, select: { name: true } }),
   ]);
   return { name: profile?.name || account?.name || "", category: profile?.category ?? null, city: profile?.city ?? null };
@@ -45,8 +45,8 @@ export function promptPartsFor(language: WritingLanguage, facts: ImageFacts): Im
   return imagePromptParts(translator(language, PROMPT_NAMESPACE), facts);
 }
 
-export async function defaultImagePrompt(accountId: string, language: WritingLanguage, post: { titulo: string; texto: string }, facts?: ImageFacts): Promise<string> {
-  return composeImagePrompt(promptPartsFor(language, facts ?? (await imageFacts(accountId))), imageSubject(post.titulo, post.texto));
+export async function defaultImagePrompt(accountId: string, profileId: string | null, language: WritingLanguage, post: { titulo: string; texto: string }, facts?: ImageFacts): Promise<string> {
+  return composeImagePrompt(promptPartsFor(language, facts ?? (await imageFacts(accountId, profileId))), imageSubject(post.titulo, post.texto));
 }
 
 function imageIdOf(url: string): string {
@@ -78,8 +78,8 @@ export async function refundImages(accountId: string, credits: number, reference
   await refundCredits(accountId, POST_IMAGE_ITEM, credits, reference);
 }
 
-export async function generatePostImage(accountId: string, rawPrompt: string, key: string, given?: ImageDeps): Promise<ImageOutcome> {
-  const facts = await imageFacts(accountId);
+export async function generatePostImage(accountId: string, profileId: string | null, rawPrompt: string, key: string, given?: ImageDeps): Promise<ImageOutcome> {
+  const facts = await imageFacts(accountId, profileId);
   const checked = checkImagePrompt(rawPrompt, facts.name);
   if (!checked.ok) return { ok: false, erro: checked.erro };
   const deps = given ?? (await realImageDeps());

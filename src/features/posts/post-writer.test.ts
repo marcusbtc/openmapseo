@@ -13,6 +13,7 @@ const { previewBusiness } = await import("./post-writer");
 
 const post = (extra: Partial<Post> = {}): Post => ({ id: "p1", tipo: "novidade", titulo: "Open late", texto: "Until 9 pm.", dia: "2027-03-10", cta: { tipo: "nenhum" }, fase: "rascunho", ...extra }) as Post;
 const setup = {
+  businessId: "b1",
   business: "Corner Bakery",
   profiles: [
     { id: "b1", name: "Corner Bakery" },
@@ -25,9 +26,10 @@ describe("the business shown in the post preview", () => {
     assert.equal(previewBusiness(setup, post({ profileId: "b2" })), "Lakeside Dental");
   });
 
-  it("is the main business while there is no post or the post has no known business", () => {
+  it("is the business of the screen while there is no post or the post has no known business", () => {
     assert.equal(previewBusiness(setup, null), "Corner Bakery");
     assert.equal(previewBusiness(setup, post()), "Corner Bakery");
     assert.equal(previewBusiness(setup, post({ profileId: "gone" })), "Corner Bakery");
+    assert.equal(previewBusiness({ ...setup, businessId: "b2", business: "Lakeside Dental" }, null), "Lakeside Dental");
   });
 });

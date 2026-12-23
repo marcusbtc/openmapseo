@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { context } from "@/platform/app-context";
 import { readOffers } from "@/features/offers/store";
 import type { OfferKind } from "@/features/offers/model";
-import { businessForPage } from "@/features/businesses/scoped-business";
+import type { PageQuery } from "@/features/businesses/address";
+import { businessScreen } from "@/features/businesses/business-screen";
+import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { listingConnection } from "@/platform/google-business/google-listing";
 
 import type { GoogleOffers } from "./use-google-services";
@@ -17,21 +19,25 @@ function print(text: string): string {
   return `${text.length}-${(h >>> 0).toString(36)}`;
 }
 
-async function googleOffers(accountId: string): Promise<GoogleOffers> {
-  const [connection, onScreen] = await Promise.all([listingConnection(accountId), businessForPage(undefined)]);
-  const business = onScreen.state === "found" ? onScreen.business : null;
+const ROUTE = { products: "/app/products", services: "/app/services" } as const;
+
+async function googleOffers(accountId: string, business: ScopedBusiness | null): Promise<GoogleOffers> {
+  const connection = await listingConnection(accountId);
   const negocio = business ? { id: business.id, nome: business.name } : null;
   if (connection.tipo === "conectado" && !business?.googleLocation) return { tipo: "sem_vinculo", negocio };
   return { tipo: connection.tipo, negocio };
 }
 
-export async function OffersPage({ tipo }: { tipo: OfferKind }) {
+export async function OffersPage({ tipo, query }: { tipo: OfferKind; query: PageQuery }) {
+  const screen = await businessScreen(ROUTE[tipo], query);
+  if (screen.notice) return screen.notice;
   const c = await context();
   if (!c) return null;
-  const businessName = c.businessName || (await getTranslations("app.ofertas"))("yourBusiness");
-  if (!c.accountId) return <OffersScreen tipo={tipo} items={[]} businessName={businessName} exemplo />;
-  const [reading, google] = await Promise.all([readOffers(c.accountId), tipo === "services" ? googleOffers(c.accountId) : null]);
+  const { business } = screen;
+  const businessName = business?.name ?? (await getTranslations("app.ofertas"))("yourBusiness");
+  if (!c.accountId) return <OffersScreen tipo={tipo} items={[]} businessId={null} businessName={businessName} exemplo />;
+  const [reading, google] = await Promise.all([readOffers(c.accountId, business?.id ?? null), tipo === "services" ? googleOffers(c.accountId, business) : null]);
   const items = reading.ok ? reading.offers[tipo] : [];
-  const key = print(JSON.stringify(items));
-  return <OffersScreen key={key} tipo={tipo} items={items} businessName={businessName} exemplo={false} ilegivel={!reading.ok} google={google} />;
+  const key = `${business?.id}-${print(JSON.stringify(items))}`;
+  return <OffersScreen key={key} tipo={tipo} items={items} businessId={business?.id ?? null} businessName={businessName} exemplo={false} ilegivel={!reading.ok} google={google} />;
 }
