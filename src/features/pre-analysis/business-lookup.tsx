@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
+import { useStart } from "@/features/businesses/use-start";
 import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 
 import { searchPreAnalysisBusinesses } from "./actions";
@@ -16,8 +17,8 @@ export function useBusinessLookup(searchDefaults: SearchDefaults, setError: (mes
   const t = useTranslations("app.pre");
   const router = useRouter();
   const [name, setName] = useState("");
-  const [city, setCity] = useState(searchDefaults.city);
-  const [country, setCountry] = useState(searchDefaults.country);
+  const [city, setCity] = useStart(searchDefaults.city);
+  const [country, setCountry] = useStart(searchDefaults.country);
   const [matches, setMatches] = useState<BusinessMatch[] | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);

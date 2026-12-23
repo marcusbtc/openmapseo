@@ -57,6 +57,12 @@ describe("the address after a person picks another business", () => {
     assert.equal(pickedAddress("/app/campaigns/new", query("business=a&q=dentist"), "b"), "/app/campaigns/new?business=b");
   });
 
+  it("keeps what the person looked for outside the business", () => {
+    assert.equal(pickedAddress("/app/leads", query("list=9&term=dentist&city=Austin&business=a"), "b"), "/app/leads?list=9&term=dentist&business=b");
+    assert.equal(pickedAddress("/app/pre-analysis", query("placeId=p1&depth=full&business=a"), "b"), "/app/pre-analysis?placeId=p1&depth=full&business=b");
+    assert.equal(pickedAddress("/app/prospect-proposals", query("from=s1&business=a"), "b"), "/app/prospect-proposals?business=b");
+  });
+
   it("keeps the single view of Home on the business that was picked", () => {
     assert.equal(pickedAddress("/app", query("perfil=a&business=a"), "b"), "/app?perfil=b&business=b");
     assert.equal(pickedAddress("/app", query("business=a"), "b"), "/app?business=b");

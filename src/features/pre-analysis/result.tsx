@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 
+import Link from "@/ui/app/link";
 import { WhenBilling } from "@/features/billing/when-billing";
 import { ScoreBlock, ScaleItem } from "@/features/pre-analysis/scale-parts";
 import { SegmentBlock } from "@/features/pre-analysis/segment-block";
@@ -45,9 +46,9 @@ export function PreAnalysisResult({
             {t("download")}
           </button>
           {proposalHref ? (
-            <a className="oml-btn2" href={proposalHref} data-pre-analysis-proposal="">
+            <Link className="oml-btn2" href={proposalHref} data-pre-analysis-proposal="">
               {t("makeProposal")}
-            </a>
+            </Link>
           ) : null}
           {presentHref ? (
             <a className="oml-btn2" href={presentHref} data-pre-analysis-present="">

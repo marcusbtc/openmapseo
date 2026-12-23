@@ -11,10 +11,9 @@ import type { PageModule } from "@/features/businesses/page-test/render";
 
 const { db } = await import("@/platform/db/db");
 const { twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
-const { openPage } = await import("@/features/businesses/page-test/render");
+const { openedOrSent, openPage } = await import("@/features/businesses/page-test/render");
 const { addBusinessRows } = await import("@/features/businesses/page-test/rows");
 const { linkToGoogle } = await import("@/features/reviews/business-world");
-const { chosenPlace } = await import("./region-store");
 const { saveChoice } = await import("./scoped-business");
 
 const root = process.cwd();
@@ -54,34 +53,68 @@ describe("the protection of one business", () => {
 });
 
 describe("a screen of the account that starts from a business", () => {
-  async function twoCities() {
-    const world = await twoBusinesses();
+  const LEADS = () => import("@/app/app/leads/page");
+  const PRE_ANALYSIS = () => import("@/app/app/pre-analysis/page");
+  const PROPOSALS = () => import("@/app/app/prospect-proposals/page");
+  const SCREENS = [
+    ["/app/leads", LEADS],
+    ["/app/pre-analysis", PRE_ANALYSIS],
+    ["/app/prospect-proposals", PROPOSALS],
+  ] as const;
+
+  async function twoCities(...given: Parameters<typeof twoBusinesses>) {
+    const world = await twoBusinesses(...given);
     await db.googleProfile.update({ where: { id: world.main }, data: { city: "Main city", placeId: "place-main" } });
     await db.googleProfile.update({ where: { id: world.second }, data: { city: "Second city", placeId: "place-second" } });
     return world;
   }
 
-  it("fills the search for new clients with the city of the chosen business", async () => {
+  const sent = async (load: Promise<unknown>, address: string, menu: Awaited<ReturnType<typeof menuOf>>) => openedOrSent((await load) as PageModule, address, menu);
+
+  it("puts the chosen business in the address, so the menu and the screen name the same one", async () => {
     const world = await twoCities();
-    const page = () => import("@/app/app/leads/page");
-    assert.match(await open(page(), "/app/leads", await menuOf(world.accountId)), /value="Main city"/);
+    const menu = await menuOf(world.accountId);
+    for (const [address, page] of SCREENS) assert.equal(await sent(page(), address, menu), `sent to ${address}?business=${world.main}`);
     await saveChoice(world.userId, world.second);
-    const html = await open(page(), "/app/leads", await menuOf(world.accountId));
-    assert.match(html, /value="Second city"/);
-    assert.doesNotMatch(html, /Main city/);
+    for (const [address, page] of SCREENS) assert.equal(await sent(page(), address, menu), `sent to ${address}?business=${world.second}`);
+    assert.equal(await sent(LEADS(), "/app/leads?list=9&term=dentist", menu), `sent to /app/leads?list=9&term=dentist&business=${world.second}`);
   });
 
-  it("starts the pre-analysis from the chosen business", async () => {
+  it("follows the address and not the saved choice", async () => {
     const world = await twoCities();
-    await saveChoice(world.userId, world.second);
-    assert.deepEqual(await chosenPlace(), { placeId: "place-second", city: "Second city", phone: null, address: null });
+    const menu = await menuOf(world.accountId);
+    const leads = await open(LEADS(), `/app/leads?business=${world.second}`, menu);
+    assert.match(leads, /value="Second city"/);
+    assert.doesNotMatch(leads, /Main city/);
+    const preAnalysis = await open(PRE_ANALYSIS(), `/app/pre-analysis?business=${world.second}`, menu);
+    assert.match(preAnalysis, /value="place-second"/);
+    assert.doesNotMatch(preAnalysis, /place-main|Main city/);
+    const proposals = await open(PROPOSALS(), `/app/prospect-proposals?business=${world.second}`, menu);
+    assert.equal([...proposals.matchAll(new RegExp(`<option value="profile:${world.second}" selected="">`, "g"))].length, 2);
+    assert.doesNotMatch(proposals, new RegExp(`<option value="profile:${world.main}" selected`));
   });
 
-  it("starts from the main business for a person who chose none, and from nothing for a person without access", async () => {
-    await twoCities();
-    assert.equal((await chosenPlace())?.placeId, "place-main");
-    await twoBusinesses("leitor");
-    assert.equal(await chosenPlace(), null);
+  it("refuses a business the person may not see", async () => {
+    const world = await twoCities("analista", "second");
+    const menu = await menuOf(world.accountId, [world.second]);
+    for (const [address, page] of SCREENS) assert.match(await open(page(), `${address}?business=${world.main}`, menu), /data-business="refused"/, address);
+  });
+
+  it("still opens for a person without any business", async () => {
+    const world = await twoCities("leitor");
+    for (const [address, page] of SCREENS) {
+      const html = await open(page(), address, await menuOf(world.accountId, []));
+      assert.match(html, /oml-page/, address);
+      assert.doesNotMatch(html, /data-business=|Main city|place-main/, address);
+    }
+  });
+
+  it("returns from a presentation to the business that was presented", async () => {
+    const world = await twoCities();
+    await addBusinessRows(world.accountId, [world.main, world.second], world.userId);
+    const { loadDeck } = await import("@/features/present/store");
+    const deck = await loadDeck(world.accountId, null, { kind: "profile", id: world.second }, "en");
+    assert.equal(deck?.backHref, `/app/prospect-proposals?business=${world.second}`);
   });
 });
 

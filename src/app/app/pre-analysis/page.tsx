@@ -2,7 +2,8 @@ import { screenTitle } from "@/demo/health";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { chosenPlace } from "@/features/businesses/region-store";
+import { startingScreen } from "@/features/businesses/business-screen";
+import { businessPlace } from "@/features/businesses/region-store";
 import { ticketKey } from "@/features/extension/ticket";
 import { readBalance } from "@/features/leads/run";
 import { businessSearchPrice } from "@/features/pre-analysis/business-search";
@@ -24,7 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PreAnalysisPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [t, c, locale, address] = await Promise.all([getTranslations("app.pre"), context(), getLocale(), searchParams]);
-  const [business, balance] = c.accountId ? await Promise.all([chosenPlace(), readBalance(c.accountId)]) : [null, undefined];
+  const screen = await startingScreen("/app/pre-analysis", address);
+  if (screen.notice) return screen.notice;
+  const [business, balance] = c.accountId ? await Promise.all([businessPlace(c.accountId, screen.business?.id ?? null), readBalance(c.accountId)]) : [null, undefined];
   const startKey = c.accountId ? await ticketKey(c.accountId, address) : null;
   const mapsKey = process.env.GOOGLE_MAPS_BROWSER_KEY?.trim();
   return (

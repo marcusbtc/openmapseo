@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { PageHeader } from "@/ui/app/page-header";
 import Link from "@/ui/app/link";
-import { currentScope } from "@/features/team/scope";
+import { currentScope, type Scope } from "@/features/team/scope";
 
 import { addressWith, BUSINESS_PARAM, type PageQuery } from "./address";
 import { hasBusiness } from "./main-id";
@@ -12,17 +12,27 @@ import { requestedBusiness, scopedBusiness, type ScopedBusiness } from "./scoped
 
 export type BusinessScreen = { notice: ReactNode; business: null } | { notice: null; business: ScopedBusiness | null };
 
+const WITHOUT_BUSINESS: BusinessScreen = { notice: null, business: null };
+
+async function openedScreen(scope: Scope, pathname: string, query: PageQuery, asked: string | string[] | undefined): Promise<BusinessScreen> {
+  const found = await requestedBusiness(scope, asked);
+  if (found.state === "refused") return { notice: <RefusedBusiness pathname={pathname} />, business: null };
+  if (found.state === "none") return WITHOUT_BUSINESS;
+  if (query[BUSINESS_PARAM] === undefined) redirect(addressWith(pathname, query, found.business.id));
+  return { notice: null, business: found.business };
+}
+
+export async function startingScreen(pathname: string, query: PageQuery): Promise<BusinessScreen> {
+  const scope = await currentScope();
+  return scope ? openedScreen(scope, pathname, query, query[BUSINESS_PARAM]) : WITHOUT_BUSINESS;
+}
+
 export async function businessScreen(pathname: string, query: PageQuery, asked = query[BUSINESS_PARAM]): Promise<BusinessScreen> {
   const scope = await currentScope();
-  if (!scope) return { notice: null, business: null };
-  const found = await requestedBusiness(scope, asked);
-  if (found.state === "found") {
-    if (query[BUSINESS_PARAM] === undefined) redirect(addressWith(pathname, query, found.business.id));
-    return { notice: null, business: found.business };
-  }
-  if (found.state === "refused") return { notice: <RefusedBusiness pathname={pathname} />, business: null };
-  if (scope.perfis && (await hasBusiness(scope.accountId))) return { notice: <NoBusinessYet />, business: null };
-  return { notice: null, business: null };
+  if (!scope) return WITHOUT_BUSINESS;
+  const screen = await openedScreen(scope, pathname, query, asked);
+  const nothingToShow = !screen.notice && !screen.business && scope.perfis && (await hasBusiness(scope.accountId));
+  return nothingToShow ? { notice: <NoBusinessYet />, business: null } : screen;
 }
 
 export async function itemScreen(pathname: string, query: PageQuery, businessOf: ((accountId: string) => Promise<string | null>) | null, instead = pathname): Promise<BusinessScreen> {

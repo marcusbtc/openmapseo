@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
+import { useStart } from "@/features/businesses/use-start";
 import type { LeadSource, OpenedList, SearchSummary } from "@/features/leads/run";
 import type { SearchResponse } from "@/features/leads/flow";
 import type { LeadDefaults } from "@/features/leads/defaults";
@@ -29,8 +30,8 @@ export function useLeadsSearch({ initialBalance, defaults, initialList }: LeadsS
   const router = useRouter();
   const resultRef = useRef<HTMLElement>(null);
   const [term, setTerm] = useState(defaults.term ?? "");
-  const [city, setCity] = useState(defaults.city);
-  const [country, setCountry] = useState(defaults.country);
+  const [city, setCity] = useStart(defaults.city);
+  const [country, setCountry] = useStart(defaults.country);
   const [limitText, setLimitText] = useState("100");
   const limit = Number(limitText);
   const limitOk = limitText.trim() !== "" && Number.isInteger(limit) && limit >= 1 && limit <= LIMIT_MAX;

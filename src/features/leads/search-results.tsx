@@ -1,7 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { LeadBusiness } from "@/features/leads/types";

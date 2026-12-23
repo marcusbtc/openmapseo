@@ -20,8 +20,10 @@ export const BUSINESS_SCREENS = [
   "/app/insights",
   "/app/keyword-lists",
   "/app/keywords",
+  "/app/leads",
   "/app/posts",
   "/app/posts/analyze",
+  "/app/pre-analysis",
   "/app/products",
   "/app/profile",
   "/app/prospect-proposals",
@@ -39,7 +41,7 @@ export const BUSINESS_SCREENS = [
 const EXACT: ReadonlySet<string> = new Set(BUSINESS_SCREENS);
 const CAMPAIGN = /^\/app\/campaigns\/(?!new$)[^/]+$/;
 const PROTECTION = /^\/app\/profile-protection\/([^/]+)$/;
-const KEPT: Readonly<Record<string, readonly string[]>> = { "/app/insights": ["p", "meta"] };
+const KEPT: Readonly<Record<string, readonly string[]>> = { "/app/insights": ["p", "meta"], "/app/leads": ["list", "term"], "/app/pre-analysis": ["placeId", "depth"] };
 
 export function isBusinessScreen(pathname: string): boolean {
   return EXACT.has(pathname) || CAMPAIGN.test(pathname);
