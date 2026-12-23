@@ -8,7 +8,7 @@ import ptBR from "../../../messages/pt-BR.json";
 
 import { NEW_PERSON_STEPS } from "./instructions";
 import { requestedScopes, scopeSubset } from "./oauth-scopes";
-import { redirectUriMatches, redirectUriProblem } from "./redirect-uri";
+import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
 import { parseRegistration } from "./registration";
 import { acceptedResources, canonicalResource, resourceFor } from "./resource";
 import { safeReturnPath, signInDestination } from "./return-rule";
@@ -24,10 +24,21 @@ describe("redirect URIs", () => {
     assert.equal(redirectUriProblem("http://localhost:6274/oauth/callback"), null);
     assert.equal(redirectUriProblem("http://127.0.0.1/cb"), null);
     assert.equal(redirectUriProblem("http://[::1]:8080/cb"), null);
-    assert.equal(redirectUriProblem("cursor://anysphere.cursor-mcp/oauth/callback"), null);
-    assert.equal(redirectUriProblem("vscode://vscode.github-authentication/did-authenticate"), null);
-    for (const bad of ["cursor:callback", "cursor:///oauth/callback", "vscode-evil://x/cb"]) assert.ok(redirectUriProblem(bad), bad);
-    for (const bad of ["http://example.com/cb", "http://localhost.evil.com/cb", "ftp://x/cb", "myapp://callback/cb", "https://a.example/cb#frag", "https://user:pw@a.example/cb", "", 5]) assert.ok(redirectUriProblem(bad), String(bad));
+    for (const bad of ["http://example.com/cb", "http://localhost.evil.com/cb", "ftp://x/cb", "file://x/cb", "javascript://x/%0aalert(1)", "data:text/html,x", "https://a.example/cb#frag", "https://user:pw@a.example/cb", "", 5]) assert.ok(redirectUriProblem(bad), String(bad));
+  });
+
+  it("allow the link of any app that has a host and a path, or a reverse-domain scheme and a path", () => {
+    for (const link of ["cursor://anysphere.cursor-mcp/oauth/callback", "vscode://vscode.github-authentication/did-authenticate", "windsurf://codeium.windsurf/oauth/callback", "zed://mcp/oauth/callback", "com.example.app:/oauth?package=x"]) assert.equal(redirectUriProblem(link), null, link);
+    for (const bad of ["cursor:callback", "cursor:///oauth/callback", "myapp://callback", "myapp:/callback", "com.example.app:callback"]) assert.ok(redirectUriProblem(bad), bad);
+  });
+
+  it("name the place the person goes back to, and mark the ones on the person's device", () => {
+    assert.equal(redirectHost("https://agent.example/cb"), "agent.example");
+    assert.equal(redirectHost("http://127.0.0.1:43123/cb"), "127.0.0.1:43123");
+    assert.equal(redirectHost("windsurf://codeium.windsurf/cb"), "windsurf://codeium.windsurf");
+    assert.equal(redirectHost("com.example.app:/oauth"), "com.example.app:");
+    for (const local of ["http://localhost:1/cb", "windsurf://codeium.windsurf/cb", "com.example.app:/oauth"]) assert.ok(isLocalRedirect(local), local);
+    assert.ok(!isLocalRedirect("https://agent.example/cb"));
   });
 
   it("match exactly, except the port of a loopback address", () => {
@@ -46,7 +57,31 @@ describe("redirect URIs", () => {
     assert.ok("error" in parseRegistration({ redirect_uris: [REDIRECTS[0]], response_types: ["token"] }));
     const ok = parseRegistration({ client_name: "  Example\u0000 Agent ", redirect_uris: REDIRECTS });
     assert.ok(!("error" in ok));
-    if (!("error" in ok)) assert.equal(ok.name, "Example Agent");
+    if (!("error" in ok)) assert.deepEqual([ok.metadata.client_name, ok.metadata.redirect_uris], ["Example Agent", [REDIRECTS[0]]]);
+  });
+
+  it("keep what the server supports from the metadata of a client and drop the rest", () => {
+    const parsed = parseRegistration({
+      redirect_uris: [REDIRECTS[0]],
+      grant_types: ["authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:device_code"],
+      response_types: ["code", "code id_token"],
+      scope: "openid profile email read",
+      application_type: "web",
+      contacts: [],
+      logo_uri: "",
+      policy_uri: null,
+      skip_consent: true,
+    });
+    assert.deepEqual(parsed, {
+      metadata: {
+        client_name: "MCP client",
+        redirect_uris: [REDIRECTS[0]],
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        token_endpoint_auth_method: "none",
+        scope: "read offline_access",
+      },
+    });
   });
 });
 

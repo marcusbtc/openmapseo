@@ -5,6 +5,7 @@ import { OFFLINE_SCOPE } from "./oauth-scopes";
 import { AUTHORIZE_PATH, MCP_PATH, PROTECTED_RESOURCE_PATH, REGISTER_PATH, REVOKE_PATH, TOKEN_PATH } from "./paths";
 
 const ADVERTISED_SCOPES = [...ACCOUNT_SCOPES, OFFLINE_SCOPE];
+const CLIENT_AUTH_METHODS = ["none", "client_secret_post", "client_secret_basic"];
 
 export function trimBase(base: string): string {
   return base.replace(/\/+$/, "");
@@ -45,8 +46,8 @@ export function authorizationServerMetadata(base: string) {
     response_modes_supported: ["query"],
     grant_types_supported: ["authorization_code", "refresh_token"],
     code_challenge_methods_supported: ["S256"],
-    token_endpoint_auth_methods_supported: ["none"],
-    revocation_endpoint_auth_methods_supported: ["none"],
+    token_endpoint_auth_methods_supported: CLIENT_AUTH_METHODS,
+    revocation_endpoint_auth_methods_supported: CLIENT_AUTH_METHODS,
     authorization_response_iss_parameter_supported: true,
   };
 }

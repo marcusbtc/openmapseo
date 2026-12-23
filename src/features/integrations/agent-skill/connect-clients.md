@@ -36,6 +36,15 @@ On a Team or Enterprise plan, an owner adds the connector first, at https://clau
 1. Run `claude mcp add --transport http openmapseo {{ORIGIN}}/api/account/mcp`. Add `--scope user` to have it in every project.
 2. The person types `/mcp`, chooses openmapseo and signs in. From a shell, `claude mcp login openmapseo` does the same.
 
+### Grok
+
+The person does every step, on the web.
+
+1. Open https://grok.com/connectors, press **New Connector** and choose **Custom**.
+2. Paste `{{ORIGIN}}/api/account/mcp`, sign in to Open Map SEO and approve.
+
+On Grok Business or Enterprise, a team admin adds the connector first, in the cloud console.
+
 ### Gemini app
 
 The person does every step, on the web at https://gemini.google.com. Google limits custom apps to personal Google Accounts, adults in the United States, and English. If the option is missing, use Gemini CLI, Antigravity or another app from this page.
@@ -76,9 +85,55 @@ The person does every step, on the web at https://gemini.google.com. Google limi
 1. Run `codex mcp add openmapseo --url {{ORIGIN}}/api/account/mcp`.
 2. Run `codex mcp login openmapseo`. A browser opens and the person signs in.
 
+### Perplexity
+
+The person does every step.
+
+1. Open **Plugins**, press **Add custom**, choose **Add MCP connector** and then **Remote**.
+2. Set the name to `Open Map SEO` and the server URL to `{{ORIGIN}}/api/account/mcp`. Under **Advanced**, choose OAuth and Streamable HTTP. Press **Add as plugin**.
+3. Press **Connect**, sign in to Open Map SEO and approve.
+
+In an organization, an admin may have to allow custom connectors.
+
+### Mistral (Le Chat)
+
+The person does every step. In an organization, only an administrator can do this.
+
+1. Open the **Connectors** page, press **Add Connector** and open the **Custom MCP Connector** tab.
+2. Set the name to `openmapseo` and the server URL to `{{ORIGIN}}/api/account/mcp`. Press **Connect**.
+3. Sign in to Open Map SEO and approve.
+
+### Manus
+
+Manus asks for a key. The person does every step.
+
+1. In Open Map SEO, open **Connections**, then **API and MCP**, and create a key.
+2. In Manus, open **Settings**, **Integrations**, **Custom MCP Servers** and press **Add Server**.
+3. Paste `{{ORIGIN}}/api/account/mcp` and the key.
+
+### VS Code
+
+1. The person opens the Command Palette, runs **MCP: Add Server** and chooses **HTTP**.
+2. Paste `{{ORIGIN}}/api/account/mcp` and set the name to `openmapseo`.
+3. Sign in to Open Map SEO when VS Code asks, and approve.
+
+### OpenClaw
+
+1. Run `openclaw mcp add openmapseo --url {{ORIGIN}}/api/account/mcp --transport streamable-http --auth oauth`.
+2. Run `openclaw mcp login openmapseo`. A browser opens and the person signs in.
+
+### Hermes
+
+1. Run `hermes mcp add openmapseo --url {{ORIGIN}}/api/account/mcp --auth oauth`.
+2. Run `hermes mcp login openmapseo`. A browser opens and the person signs in.
+
 ### Any other app
 
-Add a remote MCP server over Streamable HTTP with the address `{{ORIGIN}}/api/account/mcp` and OAuth sign-in. If the app has no OAuth, the person creates a key in Connections and types it in the settings of the app, never in the chat.
+Open Map SEO accepts any app that can add a remote MCP server, from any provider and in any country. Look in the settings of the app for MCP servers, connectors, plugins or custom apps.
+
+1. Add a remote MCP server over Streamable HTTP with the address `{{ORIGIN}}/api/account/mcp`.
+2. Choose OAuth, then the person signs in to Open Map SEO and approves.
+3. If the app has no OAuth, the person creates a key in Connections, under API and MCP, and types it in the settings of the app as a Bearer token, never in the chat.
 
 ## After you connect
 
