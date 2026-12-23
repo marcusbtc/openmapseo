@@ -48,9 +48,17 @@ describe("team guards on the pages", () => {
     assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} podeEditar=\{canWrite\} \/>/);
     assert.match(profile, /\{canAdd \? <ProfileFormFields/);
     assert.match(read("src/features/tracking/blocks.tsx"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
+    assert.match(read("src/features/reviews/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
     for (const f of ["src/app/app/health/page.tsx", "src/app/app/citations/page.tsx"]) assert.match(read(f), /podeEditar=\{[^}]*can\(scope\.papel, "escrever"\)\}/, f);
     assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton/);
     assert.match(read("src/app/app/grid/page.tsx"), /const readOnly = canWrite \? null/);
+  });
+
+  it("names every role that may change the automatic run", () => {
+    for (const locale of ["en", "pt-BR", "es"]) {
+      const messages = JSON.parse(read(`messages/${locale}.json`)) as { app: { tracking: { ownerOnly: string }; equipe: { role: Record<string, string> } } };
+      assert.match(messages.app.tracking.ownerOnly.toLowerCase(), new RegExp(messages.app.equipe.role.gerente!.toLowerCase()), locale);
+    }
   });
 
   it("team, brand and connections check the role on their own page", () => {
