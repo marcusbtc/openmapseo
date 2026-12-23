@@ -47,7 +47,7 @@ async function world() {
   google = fakeGoogle({ "222": bakery("222", "Centro Bakery"), "333": bakery("333", "Norte Bakery") });
   const account = await db.account.create({ data: { name: "Bakeries" } });
   await db.connectedAccount.create({
-    data: { accountId: account.id, network: "GOOGLE_BUSINESS", encryptedToken: encryptSecret("ya29.listing-test-token-0000000000"), externalAccountId: CONNECTED, displayName: "Centro Bakery", validatedAt: new Date() },
+    data: { accountId: account.id, network: "GOOGLE_BUSINESS", encryptedToken: encryptSecret(`ya29.test-token-${account.id}`), externalAccountId: CONNECTED, displayName: "Centro Bakery", validatedAt: new Date() },
   });
   const add = (name: string, googleLocation: string | null, favorite = false) =>
     db.googleProfile.create({ data: { accountId: account.id, name, source: googleLocation ? "google_empresa" : "manual", googleLocation, favorite } });

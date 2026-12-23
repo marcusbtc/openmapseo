@@ -64,13 +64,14 @@ export function listingClient({ token, local, idioma = "pt-BR", fetch: f = fetch
     async ler(): Promise<GoogleListing> {
       return readListing(await readRaw());
     },
-    async save(edit: Edit): Promise<SavedListing> {
+    async save(edit: Edit, beforeWrite: (sent: SentListing) => Promise<void> = async () => {}): Promise<SavedListing> {
       const before = await readRaw();
       const c = listingBody(before, edit, idioma);
       if (!c.ok) throw new GoogleListingError(c.erro);
       if (!c.mascara.length) throw new GoogleListingError("nada_mudou");
+      await beforeWrite({ corpo: c.corpo, mascara: c.mascara });
       await ask("PATCH", `${url}?updateMask=${c.mascara.join(",")}`, c.corpo);
-      const raw = await readRaw();
+      const raw = await readRaw().catch(() => ({ ...(before && typeof before === "object" ? before : {}), ...c.corpo }));
       return { ficha: readListing(raw), raw, mascara: c.mascara };
     },
   };
@@ -79,6 +80,8 @@ export function listingClient({ token, local, idioma = "pt-BR", fetch: f = fetch
 export type ListingClient = ReturnType<typeof listingClient>;
 
 export type SavedListing = { ficha: GoogleListing; raw: unknown; mascara: string[] };
+
+export type SentListing = { corpo: Record<string, unknown>; mascara: string[] };
 
 export type ListingTarget = { profileId: string; location: string };
 
@@ -105,6 +108,7 @@ export async function saveConfirmed(p: {
   assinatura: unknown;
   confirmed: unknown;
   use: (fn: (c: ListingClient) => Promise<SavedListing>) => Promise<SavedListing>;
+  beforeWrite?: (sent: SentListing) => Promise<void>;
 }): Promise<ConfirmedSave> {
   if (p.confirmed !== true) return { ok: false, erro: "confirmar" };
   const preview = prepareEdit(p.segredo, p.accountId, p.target, p.input);
@@ -113,7 +117,7 @@ export async function saveConfirmed(p: {
   const expected = Buffer.from(preview.assinatura);
   if (received.length !== expected.length || !timingSafeEqual(received, expected)) return { ok: false, erro: "confirmar" };
   try {
-    return { ok: true, saved: await p.use((c) => c.save(preview.edit)) };
+    return { ok: true, saved: await p.use((c) => c.save(preview.edit, p.beforeWrite)) };
   } catch (e) {
     if (e instanceof GoogleListingError) return { ok: false, erro: e.codigo, detalhe: e.detalhe };
     throw e;

@@ -26,7 +26,20 @@ for (const name of ["BILLING", "CREDIT_DISCOUNT_PERCENT", "CREDIT_DISCOUNT_UNTIL
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 let google = fakeGoogle({});
-globalThis.fetch = ((url: string | URL | Request, init?: RequestInit) => google.handler(String(url instanceof Request ? url.url : url), init)) as typeof fetch;
+type Hook = { when: (method: string, address: string) => boolean; run: () => Promise<Response | null> };
+let hook: Hook | null = null;
+globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+  const address = String(url instanceof Request ? url.url : url);
+  const armed = hook;
+  if (armed && armed.when(init?.method ?? "GET", address)) {
+    hook = null;
+    const answer = await armed.run();
+    if (answer) return answer;
+  }
+  return google.handler(address, init);
+}) as typeof fetch;
+
+const afterTheWrite = (run: Hook["run"]): Hook => ({ when: (method, address) => method === "GET" && google.patches().length > 0 && address.includes("locations/333"), run });
 
 const { db } = await import("@/platform/db/db");
 const { encryptSecret } = await import("@/platform/ai/vault");
@@ -53,7 +66,7 @@ async function world() {
   const account = await db.account.create({ data: { name: "Bakeries" } });
   await db.creditBalance.create({ data: { accountId: account.id, balance: 1000 } });
   await db.connectedAccount.create({
-    data: { accountId: account.id, network: "GOOGLE_BUSINESS", encryptedToken: encryptSecret("ya29.saved-test-token-00000000000000"), externalAccountId: CONNECTED, displayName: "Centro Bakery", validatedAt: new Date() },
+    data: { accountId: account.id, network: "GOOGLE_BUSINESS", encryptedToken: encryptSecret(`ya29.test-token-${account.id}`), externalAccountId: CONNECTED, displayName: "Centro Bakery", validatedAt: new Date() },
   });
   const add = (name: string, googleLocation: string, favorite = false) => db.googleProfile.create({ data: { accountId: account.id, name, source: "google_empresa", googleLocation, favorite } });
   const main = await add("Centro Bakery", CONNECTED, true);
@@ -126,6 +139,51 @@ describe("an edit saved through the app with protection on", () => {
     google.state.failPatch = { status: 400, body: { error: { message: "Bad description." } } };
     assert.equal((await sendDescription(accountId, second, "Norte opens at six.")).ok, false);
     assert.deepEqual(await protection.approved(), before);
+  });
+
+  it("is not undone by a protection check that runs between the write and the read after it", async () => {
+    const { accountId, second } = await world();
+    const notices: Notice[] = [];
+    const protection = await protect(accountId, second.id, true, notices);
+    hook = afterTheWrite(async () => {
+      await checkProtection(protection.id, protectionDeps(notices));
+      return null;
+    });
+    assert.equal((await sendDescription(accountId, second, "Norte opens at six.")).ok, true);
+    assert.equal(hook, null);
+    assert.equal((google.state.locations["333"]!.profile as { description: string }).description, "Norte opens at six.");
+    assert.deepEqual(notices, []);
+  });
+
+  it("counts as saved when Google took the write and only the read after it failed", async () => {
+    const { accountId, second } = await world();
+    const notices: Notice[] = [];
+    const protection = await protect(accountId, second.id, true, notices);
+    hook = afterTheWrite(async () => new Response(JSON.stringify({ error: { message: "backend error" } }), { status: 503 }));
+    const saved = await sendDescription(accountId, second, "Norte opens at six.");
+    assert.equal(hook, null);
+    assert.equal(saved.ok && saved.ficha.descricao, "Norte opens at six.");
+    assert.equal((await protection.approved()).description, "Norte opens at six.");
+    assert.equal((await checkProtection(protection.id, protectionDeps(notices))).changes, 0);
+    assert.equal((google.state.locations["333"]!.profile as { description: string }).description, "Norte opens at six.");
+    assert.deepEqual(notices, []);
+  });
+
+  it("gives back only what this edit approved when Google refuses it", async () => {
+    const { accountId, second } = await world();
+    const protection = await protect(accountId, second.id, false);
+    const before = await protection.approved();
+    hook = {
+      when: (method) => method === "PATCH",
+      run: async () => {
+        const approved = await protection.approved();
+        await db.profileProtection.update({ where: { id: protection.id }, data: { approvedJson: JSON.stringify({ ...approved, description: "Kept by the owner." }) } });
+        return new Response(JSON.stringify({ error: { message: "Bad description." } }), { status: 400 });
+      },
+    };
+    assert.equal((await sendDescription(accountId, second, "Norte opens at six.")).ok, false);
+    assert.equal(hook, null);
+    assert.deepEqual(await protection.approved(), { ...before, description: "Kept by the owner." });
   });
 });
 

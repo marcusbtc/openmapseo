@@ -10,7 +10,7 @@ import { systemSecret } from "@/platform/crypto/secret";
 
 import { isOnGoogle, mergeServices, type EditError, type GoogleListing, type GoogleService } from "./listing";
 import { listingClient, GoogleListingError, prepareEdit, saveConfirmed, type ListingClient, type ListingErrorCode, type ListingPreview, type ListingTarget } from "./listing-api";
-import { rememberListingSave } from "./listing-saved";
+import { listingApproval } from "./listing-saved";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 
@@ -92,6 +92,8 @@ export async function saveListing(accountId: string, business: ListingBusiness, 
   const target = targetOf(business);
   if (!target) return { ok: false, erro: "sem_vinculo" };
   if (p.local !== target.location) return { ok: false, erro: "outro_vinculo" };
+  const approval = listingApproval(accountId, business.id, new Date());
+  const undo = () => approval.undo().catch((e) => console.error("[google-listing] approval", e));
   let r: Awaited<ReturnType<typeof saveConfirmed>>;
   try {
     r = await saveConfirmed({
@@ -102,13 +104,18 @@ export async function saveListing(accountId: string, business: ListingBusiness, 
       segredo: systemSecret(),
       accountId,
       use: (fn) => readOn(accountId, target.location, language, fn),
+      beforeWrite: approval.approve,
     });
   } catch (e) {
+    await undo();
     const code = errorCode(e);
     return { ok: false, erro: code === "caiu" ? "token" : code };
   }
-  if (!r.ok) return r;
-  await rememberListingSave(accountId, business.id, r.saved, new Date()).catch((e) => console.error("[google-listing] app edit", e));
+  if (!r.ok) {
+    await undo();
+    return r;
+  }
+  await approval.saved(r.saved).catch((e) => console.error("[google-listing] app edit", e));
   await syncBadges(accountId, r.saved.ficha.servicos).catch((e) => console.error("[google-listing] badges", e));
   return { ok: true, ficha: r.saved.ficha };
 }

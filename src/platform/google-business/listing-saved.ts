@@ -2,26 +2,34 @@ import "server-only";
 
 import { rememberAppEdit } from "@/features/alerts/app-changes";
 import type { ListingField } from "@/features/alerts/rules";
-import { approveAppEdit } from "@/features/profile-protection/app-edits";
+import { approveAppEdit, closeAppEditChanges, undoAppEdit } from "@/features/profile-protection/app-edits";
 
-import { readFieldValues, type FieldValues, type ProtectedField } from "./location-fields";
-import type { SavedListing } from "./listing-api";
+import { maskFields, readFieldValues, type FieldValues, type ProtectedField } from "./location-fields";
+import type { SavedListing, SentListing } from "./listing-api";
 
-const SAVED_FIELDS: Record<string, { field: ProtectedField; alert: ListingField }> = {
-  "profile.description": { field: "description", alert: "description" },
-  regularHours: { field: "hours", alert: "hours" },
-};
+const ALERT_FIELDS: Partial<Record<ProtectedField, ListingField>> = { description: "description", hours: "hours" };
 
-export function savedFields(mask: readonly string[]): { approved: ProtectedField[]; alerts: ListingField[] } {
-  const known = mask.map((m) => SAVED_FIELDS[m]).filter((x) => x !== undefined);
-  return { approved: known.map((k) => k.field), alerts: known.map((k) => k.alert) };
+export function sentValues(sent: SentListing): FieldValues {
+  const values = readFieldValues(sent.corpo);
+  return Object.fromEntries(maskFields(sent.mascara.join(",")).map((f) => [f, values[f] ?? null]));
 }
 
-export async function rememberListingSave(accountId: string, profileId: string, saved: SavedListing, now: Date): Promise<void> {
-  const { approved, alerts } = savedFields(saved.mascara);
-  if (!approved.length) return;
-  const current = readFieldValues(saved.raw);
-  const values: FieldValues = Object.fromEntries(approved.map((f) => [f, current[f] ?? null]));
-  await approveAppEdit(accountId, profileId, values, now);
-  await rememberAppEdit(accountId, profileId, saved.raw, alerts);
+export function listingApproval(accountId: string, profileId: string, now: Date) {
+  let wrote: FieldValues = {};
+  let previous: FieldValues | null = null;
+  return {
+    async approve(sent: SentListing): Promise<void> {
+      wrote = sentValues(sent);
+      previous = await approveAppEdit(accountId, profileId, wrote, now);
+    },
+    async undo(): Promise<void> {
+      if (previous) await undoAppEdit(accountId, profileId, wrote, previous);
+    },
+    async saved(result: SavedListing): Promise<void> {
+      const fields = Object.keys(wrote) as ProtectedField[];
+      if (previous) await closeAppEditChanges(accountId, profileId, fields, now);
+      const alerts = fields.map((f) => ALERT_FIELDS[f]).filter((f): f is ListingField => f !== undefined);
+      await rememberAppEdit(accountId, profileId, result.raw, alerts);
+    },
+  };
 }
