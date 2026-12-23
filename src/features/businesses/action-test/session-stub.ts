@@ -6,10 +6,6 @@ export function signInAs(user: SignedInUser | null): void {
   current = user;
 }
 
-export async function signedInUser(): Promise<SignedInUser | null> {
-  return current;
-}
-
 export async function sessionUser(): Promise<SignedInUser | null> {
   return current;
 }

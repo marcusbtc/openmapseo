@@ -32,6 +32,20 @@ const FROM_CLIENT = [
   "domain",
 ];
 
+const BUSINESS_ACTIONS = [
+  "ai-grid/actions.ts",
+  "ai-overview/actions.ts",
+  "ai-overview/schedule-actions.ts",
+  "ai-prompts/actions.ts",
+  "citation-tracker/actions.ts",
+  "citations/actions.ts",
+  "domain/actions.ts",
+  "health/actions.ts",
+  "organic-rank/actions.ts",
+  "site-audit/actions.ts",
+  "tracking/actions.ts",
+];
+
 describe("team guards on the pages", () => {
   it("each primary client screen calls clientGuard at the top", () => {
     const without = FROM_CLIENT.filter((p) => !/const lockout = await clientGuard\(\);\s*if \(lockout\) return lockout;/.test(read(`src/app/app/${p}/page.tsx`)));
@@ -66,7 +80,8 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
     assert.match(read("src/features/reviews/actions.ts"), /requirePrimaryClient\(\)/);
     assert.match(read("src/features/posts/google-actions.ts"), /primaryInScope\(\)/);
-    for (const f of ["src/features/health/actions.ts", "src/features/citations/actions.ts", "src/features/ai-overview/actions.ts", "src/features/competitors/actions.ts", "src/features/domain/actions.ts"]) assert.match(read(f), /requirePrimaryClient\(\)/, f);
+    for (const f of ["src/features/competitors/actions.ts", "src/features/domain/actions.ts"]) assert.match(read(f), /requirePrimaryClient\(\)/, f);
+    for (const f of BUSINESS_ACTIONS) assert.match(read(`src/features/${f}`), /businessForAction\(/, f);
     assert.match(read("src/features/profile/google-listing-actions.ts"), /primaryInScope\(\)/);
     assert.match(read("src/features/tracking/actions.ts"), /hasPermission\("gerirConta"\)/);
     assert.match(read("src/features/reports/actions.ts"), /canViewProfile\(profile\.id\)/);
