@@ -2,18 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 
+import { businessForAction } from "@/features/businesses/scoped-business";
 import { verifyAccountCitations } from "@/features/citations/store";
 import type { CitationsActionResult } from "@/features/citations/check";
-import { requirePrimaryClient, requirePermission } from "@/features/team/scope";
-import { requireUser } from "@/platform/auth/session";
 
 export type CitationsActionOutcome = CitationsActionResult | { ok: false; codigo: "sem_perfil" };
 
-export async function verifyCitationsAction(key: string): Promise<CitationsActionOutcome> {
-  const user = await requireUser();
-  await requirePermission("escrever");
-  await requirePrimaryClient();
-  const result = await verifyAccountCitations(user.accountId, String(key));
+export async function verifyCitationsAction(profileId: string, key: string): Promise<CitationsActionOutcome> {
+  const { accountId, business } = await businessForAction(profileId);
+  const result = await verifyAccountCitations(accountId, String(key), business.id);
   if (result.ok) revalidatePath("/app/citations");
   return result;
 }

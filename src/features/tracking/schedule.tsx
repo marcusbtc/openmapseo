@@ -25,6 +25,7 @@ export type ScheduleTexts = {
 type Choice = "desligado" | "semanal" | "mensal";
 
 export function TrackingSchedule({
+  profileId,
   t,
   tipo,
   atual,
@@ -32,6 +33,7 @@ export function TrackingSchedule({
   tamanho,
   podeEditar,
 }: {
+  profileId: string;
   t: ScheduleTexts;
   tipo: "grade" | "saude";
   atual: Choice;
@@ -56,7 +58,7 @@ export function TrackingSchedule({
     begin(async () => {
       let r: Awaited<ReturnType<typeof saveTrackingAction>>;
       try {
-        r = await saveTrackingAction({ tipo, frequencia: value, palavra, tamanho });
+        r = await saveTrackingAction({ profileId, tipo, frequencia: value, palavra, tamanho });
       } catch {
         setChoice(before);
         setNotice({ tom: "erro", texto: t.erro });

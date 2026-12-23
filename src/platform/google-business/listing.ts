@@ -8,7 +8,8 @@ const SERVICES_MAX = 200;
 export const DAY_INTERVALS_MAX = 3;
 
 export type Period = { dia: Day; abre: string; fecha: string };
-export type GoogleService = { nome: string; descricao: string };
+export type ServicePrice = { moeda: string; valor: number };
+export type GoogleService = { nome: string; descricao: string; preco?: ServicePrice };
 
 export type GoogleListing = {
   titulo: string;
@@ -79,6 +80,16 @@ function sortHours(h: readonly Period[]): Period[] {
   return [...h].sort((a, b) => DAYS.indexOf(a.dia) - DAYS.indexOf(b.dia) || minutes(a.abre) - minutes(b.abre) || minutes(a.fecha) - minutes(b.fecha));
 }
 
+function readPrice(v: unknown): ServicePrice | null {
+  const p = obj(v);
+  const currency = str(p.currencyCode);
+  if (!currency) return null;
+  const units = Number(p.units ?? 0);
+  const nanos = typeof p.nanos === "number" ? p.nanos : 0;
+  const value = units + nanos / 1e9;
+  return Number.isFinite(value) ? { moeda: currency, valor: value } : null;
+}
+
 export function readListing(raw: unknown): GoogleListing {
   const l = obj(raw);
   const hours: Period[] = [];
@@ -97,7 +108,9 @@ export function readListing(raw: unknown): GoogleListing {
     }
     const label = obj(obj(item.freeFormServiceItem).label);
     const name = row(label.displayName);
-    if (name) services.push({ nome: name, descricao: paragraph(label.description) });
+    if (!name) continue;
+    const price = readPrice(item.price);
+    services.push(price ? { nome: name, descricao: paragraph(label.description), preco: price } : { nome: name, descricao: paragraph(label.description) });
   }
   const meta = obj(l.metadata);
   return {
@@ -185,7 +198,8 @@ export function googlePeriod(p: Period): Obj {
 }
 
 const sameHours = (a: readonly Period[], b: readonly Period[]) => JSON.stringify(sortHours(a)) === JSON.stringify(sortHours(b));
-const sameServices = (a: readonly GoogleService[], b: readonly GoogleService[]) => JSON.stringify(a) === JSON.stringify(b);
+const serviceTexts = (l: readonly GoogleService[]) => JSON.stringify(l.map((s) => [s.nome, s.descricao]));
+const sameServices = (a: readonly GoogleService[], b: readonly GoogleService[]) => serviceTexts(a) === serviceTexts(b);
 
 export type BodyError = "sem_categoria" | "servicos_bloqueados";
 
@@ -243,4 +257,23 @@ export function mergeServices(noGoogle: readonly GoogleService[], fromApp: reado
 export function isOnGoogle(name: string, noGoogle: readonly GoogleService[]): boolean {
   const k = nameKey(name);
   return noGoogle.some((s) => nameKey(s.nome) === k);
+}
+
+export type ServiceChange = { tipo: "novo" | "alterado" | "removido"; antes: GoogleService | null; depois: GoogleService | null };
+
+export function serviceChanges(before: readonly GoogleService[], after: readonly GoogleService[]): { mudancas: ServiceChange[]; iguais: number } {
+  const old = new Map(before.map((s) => [nameKey(s.nome), s]));
+  const kept = new Set<string>();
+  const changes: ServiceChange[] = [];
+  let same = 0;
+  for (const s of after) {
+    const key = nameKey(s.nome);
+    const previous = old.get(key);
+    kept.add(key);
+    if (!previous) changes.push({ tipo: "novo", antes: null, depois: s });
+    else if (previous.nome !== s.nome || previous.descricao !== s.descricao) changes.push({ tipo: "alterado", antes: previous, depois: { ...s, ...(previous.preco ? { preco: previous.preco } : {}) } });
+    else same += 1;
+  }
+  for (const s of before) if (!kept.has(nameKey(s.nome))) changes.push({ tipo: "removido", antes: s, depois: null });
+  return { mudancas: changes, iguais: same };
 }

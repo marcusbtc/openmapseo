@@ -10,6 +10,7 @@ import { keywordResearchCredits, storedResearch } from "@/features/keywords/stor
 import { prisma } from "@/platform/db/prisma";
 import { listKeywordLists } from "@/features/keyword-lists/store";
 import { SaveToList } from "@/features/keyword-lists/save-research";
+import { businessForPage } from "@/features/businesses/scoped-business";
 import { can } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 
@@ -61,7 +62,8 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
     scope && terms && can(scope.papel, "escrever") ? (
       <SaveToList
         config={{
-          lists: (await listKeywordLists(scope.accountId, scope.perfis)).map((l) => ({ id: l.id, name: l.name })),
+          lists: (await listKeywordLists(scope.accountId, scope.perfis)).map((l) => ({ id: l.id, name: l.name, profileId: l.profileId })),
+          profileId: await businessForPage(undefined).then((open) => (open.state === "found" ? open.business.id : null)),
           newName: [service, city].filter(Boolean).join(" · ").slice(0, 80),
           texts: { label: listTexts.saveLabel, newList: listTexts.saveNew, save: listTexts.saveShown, saving: listTexts.saving, saved: listTexts.savedTo, open: listTexts.openList, errors: listTexts.errors },
         }}

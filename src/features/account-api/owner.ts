@@ -41,6 +41,12 @@ export async function requireKeyWriter(context: AccountContext, profileId?: stri
   return owner;
 }
 
+export async function requireKeyViewer(context: AccountContext, profileId: string): Promise<void> {
+  if (!context.key.createdById) return;
+  const owner = await keyOwner(context);
+  if (!owner || !sees(owner.profiles, profileId)) throw PROFILE_HIDDEN;
+}
+
 export async function requireEveryProfile(context: AccountContext): Promise<void> {
   if (!context.key.createdById) return;
   const owner = await keyOwner(context);

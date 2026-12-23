@@ -1379,7 +1379,10 @@
       "trendChange": "{change} ({before} to {recent})",
       "trendNone": "No term moved this way.",
       "trendsWaiting": "{n, plural, one {One more month of search terms is} other {# more months of search terms are}} needed: this shows once the last 6 full months are stored.",
-      "trendsHint": "Impressions over the last 3 full months against the 3 before. Terms Google only reports as few searches count as zero."
+      "trendsHint": "Impressions over the last 3 full months against the 3 before. Terms Google only reports as few searches count as zero.",
+      "notLinked": "{name} is not linked to a Google profile yet, so Google has no numbers to show for it.",
+      "noBusiness": "Add a business and link it to Google to see its numbers.",
+      "linkInConnections": "Link it in Connections"
     },
     "keywords": {
       "title": "Keywords",
@@ -1619,6 +1622,52 @@
           "title": "Review link",
           "detail": "Opens the right profile"
         }
+      },
+      "history": {
+        "title": "Past readings",
+        "lede": "{n, plural, one {# reading saved} other {# readings saved}}. Opening or comparing them costs nothing.",
+        "empty": "Only one reading so far. Read again later to see what changed.",
+        "first": "First reading",
+        "delta": "{delta} points",
+        "sameScore": "Same score",
+        "changed": "{n, plural, =0 {no check changed} one {# check changed} other {# checks changed}}",
+        "olderFormat": "older format",
+        "open": "Open now",
+        "latest": "Latest",
+        "pageOf": "Page {page} of {pages}",
+        "newer": "Newer readings",
+        "older": "Older readings",
+        "pagesLabel": "Pages of past readings",
+        "compareTitle": "Compare two readings",
+        "compareFrom": "Earlier reading",
+        "compareTo": "Later reading",
+        "compareButton": "Compare",
+        "compareLimit": "Only the last {n} readings can be picked here.",
+        "option": "{date}, score {score}",
+        "pastNotice": "This is the reading of {date}. It is not the latest.",
+        "latestNotice": "This is the reading of {date}, the latest one.",
+        "openLatest": "Open the latest reading",
+        "olderShape": "This reading was saved in an older format. These checks were not saved: {checks}.",
+        "unreadable": "The details of this reading could not be read. Only the score is shown.",
+        "refusedReading": "This reading does not exist or belongs to another business.",
+        "refusedBusiness": "This business is not available to you.",
+        "openMain": "Open the health of your main business",
+        "compareHeading": "{from} compared with {to}",
+        "scoreChange": "Score {from} to {to}",
+        "gained": "{n, plural, one {# point gained} other {# points gained}}",
+        "lost": "{n, plural, one {# point lost} other {# points lost}}",
+        "pointsUnknown": "Points per check are not shown, because a reading in an older format did not save them.",
+        "noChange": "No check changed.",
+        "changedTitle": "{n, plural, one {# check changed} other {# checks changed}}",
+        "unchangedFold": "{n, plural, one {# check did not change} other {# checks did not change}}",
+        "notCompared": "Not compared, because one of the readings did not save them: {checks}.",
+        "sameReading": "Pick two different readings to compare.",
+        "checkColumn": "Check",
+        "savedChecks": "Checks saved in this reading",
+        "tableSummary": "Show as a table",
+        "tableDate": "Date",
+        "tableScore": "Score",
+        "pointLabel": "Open the reading of {date}, score {score}"
       }
     },
     "profile": {
@@ -2668,7 +2717,7 @@
       "googleConnectLink": "Connections",
       "readDone": "Read from Google: {added, plural, =0 {no new services} one {# new service} other {# new services}} out of {total} on the profile",
       "sendDone": "{n, plural, one {# service sent} other {# services sent}} to Google. It can take a few minutes to show.",
-      "sendConfirmTitle": "Send {n, plural, one {# service} other {# services}} to Google?",
+      "sendConfirmTitle": "Send {n, plural, one {# service} other {# services}} to Google for {name}?",
       "sendConfirmText": "They go to your public profile. The {n} already on Google stay as they are, and so do the {structured} suggested by Google.",
       "sendConfirm": "Send to Google",
       "sending": "Sending to Google…",
@@ -2689,9 +2738,13 @@
         "nada_mudou": "Nothing changed on Google",
         "confirmar": "Something changed after the preview. Try again.",
         "dono": "Only the account owner changes Google",
-        "sessao": "Sign in again"
+        "sessao": "Sign in again",
+        "sem_vinculo": "This business is not linked to a Google profile. Link it in Connections.",
+        "outro_vinculo": "The Google profile of this business changed after the preview. Try again.",
+        "fora": "You cannot change this business. Ask the account owner."
       },
-      "yourBusiness": "your business"
+      "yourBusiness": "your business",
+      "googleNotLinked": "{name} is not linked to a Google profile yet. Link it in"
     },
     "categoriasTela": {
       "title": "Categories",
@@ -2739,7 +2792,7 @@
       "removeService": "Remove",
       "preview": "See preview",
       "cancel": "Cancel",
-      "confirmTitle": "Send to Google?",
+      "confirmTitle": "Send to Google for {name}?",
       "confirmText": "This changes your public profile. Google can take a few minutes to show it, and sometimes reviews the change first.",
       "before": "On Google now",
       "after": "After sending",
@@ -2780,8 +2833,22 @@
         "nada_mudou": "That is already how it is on Google",
         "confirmar": "Something changed after the preview. See the preview again.",
         "dono": "Only the account owner changes Google",
-        "sessao": "Sign in again"
-      }
+        "sessao": "Sign in again",
+        "sem_vinculo": "This business is not linked to a Google profile. Link it in Connections.",
+        "outro_vinculo": "The Google profile of this business changed after the preview. See the preview again.",
+        "fora": "You cannot change this business. Ask the account owner."
+      },
+      "notLinked": "{name} is not linked to a Google profile yet, so there is nothing to show or edit here.",
+      "linkInConnections": "Link it in Connections",
+      "servicePrice": "Price on Google",
+      "serviceNotOnGoogle": "Not on Google yet",
+      "serviceLeavesGoogle": "Removed from Google",
+      "serviceChange": {
+        "novo": "New service: {name}",
+        "alterado": "Changed: {name}",
+        "removido": "Removed: {name}"
+      },
+      "servicesUnchanged": "{n, plural, one {# other service stays the same.} other {# other services stay the same.}}"
     },
     "alerts": {
       "title": "Profile alerts",
@@ -3574,6 +3641,8 @@
       "connect": "Connect a business",
       "notFound": "This campaign was not found.",
       "business": "Business",
+      "inactiveBusiness": "{name} (inactive)",
+      "inactiveHint": "This business is inactive, so the campaign does not run. Choose an active business to move the campaign.",
       "keywords": "Keywords, one per line",
       "keywordsHint": "Each keyword is one rank grid per run.",
       "keywordsCount": "{n} of {max}.",
@@ -3972,7 +4041,7 @@
       "review": "Review changes",
       "checking": "Comparing with Google…",
       "cancel": "Cancel",
-      "confirmTitle": "Send these changes to Google?",
+      "confirmTitle": "Send these changes to Google for {name}?",
       "confirmText": "Only the fields below change. Google can take a few minutes to show them.",
       "reverify": "The name or the address changes. Google may ask you to verify the business again, and the profile can stay hidden until you do.",
       "before": "On Google now",

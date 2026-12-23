@@ -31,6 +31,10 @@ export function hoursAsText(regular: unknown): string | null {
   return periods.length ? periods.map((p) => p.linha).join("; ") : null;
 }
 
+function categoryId(c: unknown): string | null {
+  return text(field(c, "name"))?.replace(/^categories\//, "") ?? null;
+}
+
 export function readListing(l: unknown): Listing {
   const end = field(l, "storefrontAddress");
   const address = [
@@ -55,6 +59,10 @@ export function readListing(l: unknown): Listing {
     hours: hoursAsText(field(l, "regularHours")),
     openStatus: text(field(l, "openInfo", "status")),
     googleEdited: field(l, "metadata", "hasGoogleUpdated") === true,
+    categoryId: categoryId(field(l, "categories", "primaryCategory")),
+    categoryIds: list(field(l, "categories", "additionalCategories"))
+      .map(categoryId)
+      .filter((x): x is string => !!x),
   };
 }
 

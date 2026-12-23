@@ -18,6 +18,7 @@ import type { AccountAiGridResult } from "./store";
 type Notice = { ok: boolean; text: string; balance?: boolean };
 
 export type GridFormProps = {
+  profileId: string;
   prompts: string[];
   initialPrompt: string;
   initialEngines: GridEngine[];
@@ -40,7 +41,7 @@ function GridSchedule({ schedule, cost, pending, ready, onRepeat }: { schedule: 
     <>
       {schedule.exists ? (
         <div className="oml-row">
-          <button type="button" className="oml-btn3 oml-sm" disabled={pending || !ready} onClick={() => onRepeat(true)} data-ai="grid-schedule">
+          <button type="button" className="oml-btn3 oml-sm oml-wrap" disabled={pending || !ready} onClick={() => onRepeat(true)} data-ai="grid-schedule">
             {t("scheduleAdd", { credits: cost })}
           </button>
           {schedule.gridPrompt ? (
@@ -92,7 +93,7 @@ export function AiGridForm(props: GridFormProps) {
     setNotice(null);
     start(async () => {
       try {
-        const r = await runAiGridAction({ prompt: clean, engines, size, spacing, country, key: used, confirmedCost: cost });
+        const r = await runAiGridAction({ profileId: props.profileId, prompt: clean, engines, size, spacing, country, key: used, confirmedCost: cost });
         key.current = null;
         setNotice(explain(r));
       } catch {
@@ -104,7 +105,7 @@ export function AiGridForm(props: GridFormProps) {
   function repeat(on: boolean) {
     start(async () => {
       try {
-        const r = await scheduleAiGridAction(on ? { prompt: clean, engines, size, spacing } : null);
+        const r = await scheduleAiGridAction(props.profileId, on ? { prompt: clean, engines, size, spacing } : null);
         setNotice(r.ok ? { ok: true, text: on ? t("scheduleOn") : t("scheduleOff") } : { ok: false, text: t(`errors.${r.code}`) });
       } catch {
         setNotice({ ok: false, text: ta("errorApi") });

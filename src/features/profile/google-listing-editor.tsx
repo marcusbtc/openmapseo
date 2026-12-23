@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 
-import { prepareGoogleListing, saveGoogleListing } from "@/features/profile/google-listing-actions";
+import { prepareGoogleListing, saveGoogleListing, type PreviewBusiness } from "@/features/profile/google-listing-actions";
 import type { Edit, EditPart, GoogleListing } from "@/platform/google-business/listing";
 
 import { daysOf, inputOf, type Fields } from "./google-listing-fields";
@@ -18,9 +18,9 @@ import { Window } from "./google-listing-window";
 type Phase =
   | { tipo: "parado"; aviso?: string }
   | { tipo: "editando"; campos: Fields; erro?: string }
-  | { tipo: "previa"; campos: Fields; edit: Edit; assinatura: string; erro?: string };
+  | { tipo: "previa"; campos: Fields; edit: Edit; assinatura: string; negocio: PreviewBusiness; erro?: string };
 
-export function GoogleListingEditor({ ficha, local, podeEditar }: { ficha: GoogleListing; local: string; podeEditar: boolean }) {
+export function GoogleListingEditor({ ficha, business, podeEditar }: { ficha: GoogleListing; business: { id: string; name: string }; podeEditar: boolean }) {
   const t = useTranslations("app.fichaGoogle");
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ tipo: "parado" });
@@ -35,14 +35,14 @@ export function GoogleListingEditor({ ficha, local, podeEditar }: { ficha: Googl
 
   const viewPreview = (fields: Fields) =>
     begin(async () => {
-      const r = await prepareGoogleListing(inputOf(fields)).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      const r = await prepareGoogleListing(business.id, inputOf(fields)).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
       if (!r.ok) return setPhase({ tipo: "editando", campos: fields, erro: errorOf(r.erro) });
-      setPhase({ tipo: "previa", campos: fields, edit: r.edit, assinatura: r.assinatura });
+      setPhase({ tipo: "previa", campos: fields, edit: r.edit, assinatura: r.assinatura, negocio: r.negocio });
     });
 
   const send = (f: Extract<Phase, { tipo: "previa" }>) =>
     begin(async () => {
-      const r = await saveGoogleListing(f.edit, f.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      const r = await saveGoogleListing(f.negocio.id, f.negocio.local, f.edit, f.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
       if (!r.ok) return setPhase({ ...f, erro: errorOf(r.erro) });
       setPhase({ tipo: "parado", aviso: t("saved") });
       router.refresh();
@@ -58,7 +58,15 @@ export function GoogleListingEditor({ ficha, local, podeEditar }: { ficha: Googl
   }
   if (phase.tipo === "previa") {
     window = (
-      <GoogleListingPreview ficha={ficha} edit={phase.edit} erro={phase.erro} pending={pending} send={() => send(phase)} back={() => setPhase({ tipo: "editando", campos: phase.campos })} />
+      <GoogleListingPreview
+        ficha={ficha}
+        edit={phase.edit}
+        businessName={phase.negocio.nome}
+        erro={phase.erro}
+        pending={pending}
+        send={() => send(phase)}
+        back={() => setPhase({ tipo: "editando", campos: phase.campos })}
+      />
     );
   }
 
@@ -72,7 +80,7 @@ export function GoogleListingEditor({ ficha, local, podeEditar }: { ficha: Googl
   return (
     <div className="oml-col fg" data-listing-google="connected">
       {window ? <Window close={close}>{window}</Window> : null}
-      <p className="oml-s">{t("profile", { local })}</p>
+      <p className="oml-s">{t("profile", { local: business.name })}</p>
       {!podeEditar ? <p className="oml-s">{t("ownerOnly")}</p> : null}
       {phase.tipo === "parado" && phase.aviso ? (
         <p className="oml-p oml-ok" role="status">
