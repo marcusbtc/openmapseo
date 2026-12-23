@@ -32,6 +32,17 @@ describe("posts published on Google", () => {
     assert.deepEqual(Object.keys(await readPublications(directory, ACCOUNT)), ["post-two"]);
   });
 
+  it("keeps every publication recorded or forgotten at the same time", async () => {
+    const account = "sametimeacct1";
+    await recordPublication(directory, account, "post-old", { at: "2027-01-01T10:00:00.000Z", googleName: "accounts/1/locations/2/localPosts/1" });
+    await Promise.all([
+      recordPublication(directory, account, "post-a", { at: "2027-01-03T10:00:00.000Z", googleName: "accounts/1/locations/2/localPosts/5" }),
+      recordPublication(directory, account, "post-b", { at: "2027-01-03T10:00:00.000Z", googleName: "accounts/1/locations/2/localPosts/6" }),
+      forgetPublication(directory, account, "post-old"),
+    ]);
+    assert.deepEqual(Object.keys(await readPublications(directory, account)).sort(), ["post-a", "post-b"]);
+  });
+
   it("ignores a broken file and broken entries", async () => {
     writeFileSync(path.join(directory, "brokenaccount.published.json"), "{not json");
     assert.deepEqual(await readPublications(directory, "brokenaccount"), {});
