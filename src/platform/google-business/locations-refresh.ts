@@ -2,26 +2,52 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 import { withConnection } from "@/features/connections/accounts";
+import { googleAccessToken } from "@/features/connections/google";
+import { isTokenFailure } from "@/features/connections/types";
 import { listBusinesses } from "@/platform/google-business";
+import { autoRefreshDue, recordListFailure, saveLoginEmail } from "@/platform/google-business/account-status-store";
+import { failureOf, type BusinessList } from "@/platform/google-business/locations-api";
 import { storeList } from "@/platform/google-business/locations-store";
 import { connectionErrorText, networkText } from "@/features/connections/messages";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 const LIST_WAIT_MS = 90_000;
 
-export type UpdateResult = { ok: true; total: number; contas: number; withError: number } | { ok: false; mensagem: string };
+export type UpdateFailure = "not_connected" | "wait" | "expired" | "failed" | "fresh";
 
-export async function refreshList(accountId: string, now = Date.now()): Promise<UpdateResult> {
-  const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { locationsListedAt: true } });
-  if (!con) return { ok: false, mensagem: await networkText("gbpNaoConectado") };
+export type UpdateResult = { ok: true; total: number; contas: number; withError: number } | { ok: false; mensagem: string; reason: UpdateFailure };
+
+export type ListReader = (accountId: string) => Promise<{ list: BusinessList; email: string | null }>;
+
+const readFromGoogle: ListReader = (accountId) =>
+  withConnection(accountId, NETWORK, async (c) => {
+    const list = await listBusinesses(c.token);
+    const email = await googleAccessToken(NETWORK, c.token).then((access) => access.email, () => null);
+    return { list, email };
+  });
+
+const LIST_TIMES = { locationsListedAt: true, listTriedAt: true } as const;
+
+export async function refreshList(accountId: string, now = Date.now(), read: ListReader = readFromGoogle): Promise<UpdateResult> {
+  const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: LIST_TIMES });
+  if (!con) return { ok: false, reason: "not_connected", mensagem: await networkText("gbpNaoConectado") };
   const latest = con.locationsListedAt?.getTime() ?? 0;
-  if (now - latest < LIST_WAIT_MS) return { ok: false, mensagem: "wait" };
+  if (now - latest < LIST_WAIT_MS) return { ok: false, reason: "wait", mensagem: "wait" };
   try {
-    const list = await withConnection(accountId, NETWORK, (c) => listBusinesses(c.token));
-    await storeList(accountId, list);
-    console.info(`[google-empresa] lista lida: contas=${list.contas.length} locais=${list.total} chamadas=${list.calls} contasComErro=${list.contas.filter((c) => c.erro).length}`);
-    return { ok: true, total: list.total, contas: list.contas.length, withError: list.contas.filter((c) => c.erro).length };
+    const { list, email } = await read(accountId);
+    await storeList(accountId, list, new Date(now));
+    if (email) await saveLoginEmail(accountId, email);
+    const withError = list.contas.filter((c) => c.erro).length;
+    console.info(`[google-empresa] lista lida: contas=${list.contas.length} locais=${list.total} chamadas=${list.calls} contasComErro=${withError} convites=${list.invitations.length}`);
+    return { ok: true, total: list.total, contas: list.contas.length, withError };
   } catch (e) {
-    return { ok: false, mensagem: await connectionErrorText(e, await networkText("listaFalhou")) };
+    await recordListFailure(accountId, failureOf(e), new Date(now));
+    return { ok: false, reason: isTokenFailure(e) ? "expired" : "failed", mensagem: await connectionErrorText(e, await networkText("listaFalhou")) };
   }
+}
+
+export async function refreshIfStale(accountId: string, now = Date.now(), read: ListReader = readFromGoogle): Promise<UpdateResult> {
+  const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { ...LIST_TIMES, validatedAt: true } });
+  if (!con?.validatedAt || !autoRefreshDue(con, now)) return { ok: false, reason: "fresh", mensagem: "fresh" };
+  return refreshList(accountId, now, read);
 }

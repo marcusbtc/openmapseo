@@ -4,7 +4,7 @@ import type { ConnectableNetwork } from "@/features/connections/catalog";
 import { readCache, writeCache } from "@/features/connections/cache";
 import { asArray, nonEmptyString, pick, redactTokens, requestJson, tokenFingerprint, type JsonResponse } from "@/features/connections/http";
 import { blockUntil } from "@/features/connections/limits";
-import { ConnectionError } from "@/features/connections/types";
+import { ConnectionError, withStatus } from "@/features/connections/types";
 
 const QUOTA_BLOCK_MS = 10 * 60_000;
 const TOKEN_INFO_URL = "https://oauth2.googleapis.com/tokeninfo";
@@ -39,6 +39,15 @@ export function googleApiError(
   secrets: Array<string | null | undefined>,
   context: GoogleErrorContext,
 ): ConnectionError {
+  return withStatus(classifyGoogleError(network, response, secrets, context), response.status);
+}
+
+function classifyGoogleError(
+  network: ConnectableNetwork,
+  response: JsonResponse,
+  secrets: Array<string | null | undefined>,
+  context: GoogleErrorContext,
+): ConnectionError {
   const reasons = errorReasons(response.body).join(" ");
   const message = redactTokens(pick(response.body, "error", "message"), secrets);
   const { status } = response;
@@ -64,12 +73,27 @@ export function googleApiError(
   return new ConnectionError(network, "unavailable", message ? "recusou" : "recusouStatus", { platform: "Google", detail: message, status });
 }
 
-export type GoogleAccessToken = { accessToken: string; expiresAt: Date | null; scopes: string[] };
+export type GoogleAccessToken = { accessToken: string; expiresAt: Date | null; scopes: string[]; email: string | null };
 
 export type OAuthClient = { id: string; secret: string };
 
 function scopesOf(body: unknown): string[] {
   return (nonEmptyString(pick(body, "scope")) ?? "").split(" ").filter(Boolean);
+}
+
+function idTokenClaims(idToken: string | null): unknown {
+  const payload = idToken?.split(".")[1];
+  if (!payload) return null;
+  try {
+    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+export function emailFromTokenBody(body: unknown): string | null {
+  const email = nonEmptyString(pick(body, "email")) ?? nonEmptyString(pick(idTokenClaims(nonEmptyString(pick(body, "id_token"))), "email"));
+  return email && email.includes("@") && email.length <= 320 ? email.toLowerCase() : null;
 }
 
 async function exchangeRefreshToken(network: ConnectableNetwork, refreshToken: string, client?: OAuthClient | null) {
@@ -88,7 +112,7 @@ async function exchangeRefreshToken(network: ConnectableNetwork, refreshToken: s
     throw new ConnectionError(network, "invalidToken", "refreshInvalido");
   }
   const lifetimeSeconds = Number(pick(response.body, "expires_in")) || 3600;
-  const token: GoogleAccessToken = { accessToken, expiresAt: null, scopes: scopesOf(response.body) };
+  const token: GoogleAccessToken = { accessToken, expiresAt: null, scopes: scopesOf(response.body), email: emailFromTokenBody(response.body) };
   return { token, cacheMs: Math.max(60, lifetimeSeconds - 120) * 1000 };
 }
 
@@ -101,6 +125,7 @@ async function inspectAccessToken(network: ConnectableNetwork, accessToken: stri
     accessToken,
     expiresAt: lifetimeSeconds > 0 ? new Date(Date.now() + lifetimeSeconds * 1000) : null,
     scopes: scopesOf(response.body),
+    email: emailFromTokenBody(response.body),
   };
   return { token, cacheMs: lifetimeSeconds > 120 ? (lifetimeSeconds - 60) * 1000 : 0 };
 }

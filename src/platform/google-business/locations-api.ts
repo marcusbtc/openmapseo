@@ -27,10 +27,18 @@ export type BusinessLocation = {
   closed: boolean;
 };
 
+export type AccountFailure = { code: string; status: number | null };
+
+export type AccountRead = BusinessAccount & { locais: BusinessLocation[]; erro: AccountFailure | null; count: number; shared: number };
+
+export type PendingInvitation = { name: string; googleAccount: string; targetType: "ACCOUNT" | "LOCATION"; targetName: string; address: string | null; role: string | null };
+
 export type BusinessList = {
-  contas: Array<BusinessAccount & { locais: BusinessLocation[]; erro: string | null }>;
+  contas: AccountRead[];
   total: number;
   calls: number;
+  invitations: PendingInvitation[];
+  invitationsReadFor: string[];
 };
 
 export type Fetcher = (url: string) => Promise<unknown>;
@@ -74,11 +82,24 @@ export function readLocation(raw: unknown, account: string): BusinessLocation | 
   };
 }
 
-async function paginate(ask: Fetcher, base: string, size: number, counter: { n: number }): Promise<unknown[]> {
+const TOKEN_FAILURES = new Set(["invalidToken", "expiredToken"]);
+
+export function failureOf(error: unknown): AccountFailure {
+  const code = field(error, "failure");
+  const status = field(error, "status");
+  return { code: typeof code === "string" ? code : "unknown", status: typeof status === "number" ? status : null };
+}
+
+function isTokenFailure(error: unknown): boolean {
+  return TOKEN_FAILURES.has(failureOf(error).code);
+}
+
+async function paginate(ask: Fetcher, base: string, size: number | null, counter: { n: number }): Promise<unknown[]> {
   const pages: unknown[] = [];
   let token: string | null = null;
   for (let i = 0; i < MAX_PAGES; i++) {
-    const url: string = `${base}${base.includes("?") ? "&" : "?"}pageSize=${size}${token ? `&pageToken=${encodeURIComponent(token)}` : ""}`;
+    const params = [size ? `pageSize=${size}` : null, token ? `pageToken=${encodeURIComponent(token)}` : null].filter(Boolean).join("&");
+    const url: string = params ? `${base}${base.includes("?") ? "&" : "?"}${params}` : base;
     counter.n += 1;
     const page: unknown = await ask(url);
     pages.push(page);
@@ -88,40 +109,87 @@ async function paginate(ask: Fetcher, base: string, size: number, counter: { n: 
   return pages;
 }
 
-export async function collectBusinesses(ask: Fetcher): Promise<BusinessList> {
-  const counter = { n: 0 };
+async function readAccounts(ask: Fetcher, counter: { n: number }): Promise<BusinessAccount[]> {
   const accountPages = await paginate(ask, ACCOUNTS_URL, ACCOUNTS_PAGE, counter);
-  const views = new Set<string>();
+  const seen = new Set<string>();
   const accounts: BusinessAccount[] = [];
   for (const page of accountPages) {
     for (const raw of list(field(page, "accounts"))) {
       const c = readAccount(raw);
-      if (c && !views.has(c.id)) {
-        views.add(c.id);
+      if (c && !seen.has(c.id)) {
+        seen.add(c.id);
         accounts.push(c);
       }
     }
   }
-  const output: BusinessList["contas"] = [];
-  for (const account of accounts) {
-    if (account.tipo === "USER_GROUP") continue;
-    try {
-      const pages = await paginate(ask, `${INFO_URL}/${account.id}/locations?readMask=${READ_LOCATIONS}`, LOCATIONS_PAGE, counter);
-      const seenItems = new Set<string>();
-      const locations: BusinessLocation[] = [];
-      for (const page of pages) {
-        for (const raw of list(field(page, "locations"))) {
-          const l = readLocation(raw, account.id);
-          if (l && !seenItems.has(l.id)) {
-            seenItems.add(l.id);
-            locations.push(l);
-          }
-        }
-      }
-      output.push({ ...account, locais: locations, erro: null });
-    } catch (e) {
-      output.push({ ...account, locais: [], erro: e instanceof Error ? e.message.slice(0, 200) : "erro" });
+  return [...accounts.filter((a) => a.tipo !== "USER_GROUP"), ...accounts.filter((a) => a.tipo === "USER_GROUP")];
+}
+
+async function readAccountLocations(ask: Fetcher, account: BusinessAccount, listed: Set<string>, counter: { n: number }): Promise<AccountRead> {
+  const pages = await paginate(ask, `${INFO_URL}/${account.id}/locations?readMask=${READ_LOCATIONS}`, LOCATIONS_PAGE, counter);
+  const seenItems = new Set<string>();
+  const locations: BusinessLocation[] = [];
+  let shared = 0;
+  for (const page of pages) {
+    for (const raw of list(field(page, "locations"))) {
+      const l = readLocation(raw, account.id);
+      if (!l || seenItems.has(l.id)) continue;
+      seenItems.add(l.id);
+      if (account.tipo === "USER_GROUP" && listed.has(l.location)) shared += 1;
+      else locations.push(l);
     }
   }
-  return { contas: output, total: output.reduce((s, c) => s + c.locais.length, 0), calls: counter.n };
+  for (const l of locations) listed.add(l.location);
+  return { ...account, locais: locations, erro: null, count: seenItems.size, shared };
+}
+
+export function readInvitation(raw: unknown, account: string): PendingInvitation | null {
+  const name = text(field(raw, "name"));
+  if (!name || !/^accounts\/[\w-]+\/invitations\/[\w-]+$/.test(name)) return null;
+  const location = field(raw, "targetLocation");
+  const target = field(raw, "targetAccount");
+  const targetName = location ? text(field(location, "locationName")) : text(field(target, "accountName"));
+  return {
+    name,
+    googleAccount: account,
+    targetType: location ? "LOCATION" : "ACCOUNT",
+    targetName: (targetName ?? name).slice(0, 200),
+    address: location ? text(field(location, "address")) : null,
+    role: text(field(raw, "role")),
+  };
+}
+
+async function readInvitations(ask: Fetcher, accounts: AccountRead[], counter: { n: number }): Promise<Pick<BusinessList, "invitations" | "invitationsReadFor">> {
+  const invitations = new Map<string, PendingInvitation>();
+  const readFor: string[] = [];
+  for (const account of accounts.filter((a) => !a.erro)) {
+    try {
+      const pages = await paginate(ask, `${ACCOUNTS_URL.replace(/\/accounts$/, "")}/${account.id}/invitations`, null, counter);
+      for (const raw of pages.flatMap((page) => list(field(page, "invitations")))) {
+        const invitation = readInvitation(raw, account.id);
+        if (invitation && !invitations.has(invitation.name)) invitations.set(invitation.name, invitation);
+      }
+      readFor.push(account.id);
+    } catch (e) {
+      if (failureOf(e).code === "rateLimited" || isTokenFailure(e)) break;
+    }
+  }
+  return { invitations: [...invitations.values()], invitationsReadFor: readFor };
+}
+
+export async function collectBusinesses(ask: Fetcher): Promise<BusinessList> {
+  const counter = { n: 0 };
+  const accounts = await readAccounts(ask, counter);
+  const listed = new Set<string>();
+  const output: AccountRead[] = [];
+  for (const account of accounts) {
+    try {
+      output.push(await readAccountLocations(ask, account, listed, counter));
+    } catch (e) {
+      if (isTokenFailure(e)) throw e;
+      output.push({ ...account, locais: [], erro: failureOf(e), count: 0, shared: 0 });
+    }
+  }
+  const invitations = await readInvitations(ask, output, counter);
+  return { contas: output, total: output.reduce((s, c) => s + c.locais.length, 0), calls: counter.n, ...invitations };
 }
