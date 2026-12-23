@@ -33,6 +33,9 @@ export async function refreshList(accountId: string, now = Date.now(), read: Lis
   if (!con) return { ok: false, reason: "not_connected", mensagem: await networkText("gbpNaoConectado") };
   const latest = con.locationsListedAt?.getTime() ?? 0;
   if (now - latest < LIST_WAIT_MS) return { ok: false, reason: "wait", mensagem: "wait" };
+  const idle = { OR: [{ listTriedAt: null }, { listTriedAt: { lt: new Date(now - LIST_WAIT_MS) } }] };
+  const claimed = await db.connectedAccount.updateMany({ where: { accountId, network: NETWORK, ...idle }, data: { listTriedAt: new Date(now) } });
+  if (claimed.count === 0) return { ok: false, reason: "wait", mensagem: "wait" };
   try {
     const { list, email } = await read(accountId);
     await storeList(accountId, list, new Date(now));
