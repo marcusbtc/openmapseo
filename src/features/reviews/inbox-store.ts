@@ -24,7 +24,7 @@ export async function inboxProfiles(accountId: string, allowed: readonly string[
   return visibleProfiles(profiles, allowed);
 }
 
-async function linkedLocations(accountId: string): Promise<Set<string>> {
+export async function linkedLocations(accountId: string): Promise<Set<string>> {
   const rows = await db.googleProfile.findMany({ where: { accountId, active: true, googleLocation: { not: null } }, select: { googleLocation: true } });
   return new Set(rows.flatMap((row) => (row.googleLocation ? [row.googleLocation] : [])));
 }

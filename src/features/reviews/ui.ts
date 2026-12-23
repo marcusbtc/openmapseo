@@ -1,7 +1,7 @@
 import type { Translate } from "@/features/health/types";
 import { dateFormatter } from "@/platform/i18n/dates";
 
-const ERROR_CODES: readonly string[] = ["fase", "saldo", "ia", "dono", "g_token", "g_permissao", "g_api_desligada", "g_limite", "g_recusado", "g_nao_encontrado", "g_indisponivel"];
+const ERROR_CODES: readonly string[] = ["fase", "saldo", "ia", "dono", "sem_google", "g_token", "g_permissao", "g_api_desligada", "g_limite", "g_recusado", "g_nao_encontrado", "g_indisponivel"];
 
 export function errorKey(code: string | undefined): string | null {
   if (!code) return null;

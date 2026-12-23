@@ -43,7 +43,7 @@ async function findReview(accountId: string, id: unknown): Promise<Review> {
 
 async function reviewById(accountId: string, id: unknown) {
   const found = await findReview(accountId, id);
-  return view(found, (await autoProgressOf(accountId)).get(found.id));
+  return view(found, (await autoProgressOf(accountId, null)).get(found.id));
 }
 
 const dateArg = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -99,7 +99,7 @@ const listReviews = defineAction({
       onlyUnansweredGoogle: isOn(args.unanswered),
     });
     const kept = typeof args.phase === "string" && !(args.phase in PHASES) ? [] : found;
-    const automatic = await autoProgressOf(context.accountId);
+    const automatic = await autoProgressOf(context.accountId, null);
     return { total: kept.length, reviews: kept.slice(offset, offset + Number(args.limit)).map((item) => view(item, automatic.get(item.id))) };
   },
 });
@@ -142,7 +142,7 @@ const syncReviews = defineAction({
       return { total: done.reviews, locations: done.locations.map((item) => ({ profileId: item.profileId, name: item.name, status: item.status, reviews: item.reviews, error: item.error, until: item.until })) };
     }
     await checkGoogleProfile(accountId, args);
-    const done = unwrap(await syncGoogleReviews(accountId));
+    const done = unwrap(await syncGoogleReviews(accountId, null));
     return { total: done.total };
   },
 });
@@ -243,7 +243,7 @@ const publishReviewReply = defineAction({
   async run({ accountId }, args) {
     await checkGoogleProfile(accountId, args);
     await findReview(accountId, args.id);
-    const done = unwrap(await publishReply(accountId, String(args.id), String(args.text).replace(/\r\n/g, "\n")));
+    const done = unwrap(await publishReply(accountId, null, String(args.id), String(args.text).replace(/\r\n/g, "\n")));
     return { id: String(args.id), published: true as const, text: done.text };
   },
 });

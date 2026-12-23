@@ -7,20 +7,22 @@ import { routePermission } from "./roles";
 const root = new URL("../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
-const FROM_MEMBER = ["reviews/all", "reviews/queue", "keyword-lists", "leads", "pre-analysis", "prospect-proposals"];
+const FROM_MEMBER = ["reviews/all", "keyword-lists", "leads", "pre-analysis", "prospect-proposals"];
 
 const FROM_ADDRESS: Record<string, string> = {
   "/app/health": "src/app/app/health/page.tsx",
   "/app/posts": "src/app/app/posts/page.tsx",
   "/app/posts/analyze": "src/app/app/posts/analyze/page.tsx",
   "/app/profile": "src/app/app/profile/page.tsx",
+  "/app/review-card": "src/app/app/review-card/page.tsx",
+  "/app/reviews": "src/app/app/reviews/page.tsx",
+  "/app/reviews/analyze": "src/app/app/reviews/analyze/page.tsx",
+  "/app/reviews/queue": "src/app/app/reviews/queue/page.tsx",
+  "/app/reviews/themes": "src/app/app/reviews/themes/page.tsx",
 };
 
 const FROM_CLIENT = [
   "insights",
-  "reviews",
-  "reviews/analyze",
-  "review-card",
   "categories",
   "grid",
   "keywords",
@@ -43,6 +45,8 @@ const BUSINESS_ACTIONS = [
   "domain/actions.ts",
   "health/actions.ts",
   "organic-rank/actions.ts",
+  "reviews/actions.ts",
+  "reviews/inbox-actions.ts",
   "site-audit/actions.ts",
   "tracking/actions.ts",
 ];
@@ -122,7 +126,6 @@ describe("team guards on the pages", () => {
     for (const f of ["src/features/connections/owner-guard.ts", "src/features/account-api/actions.ts"]) assert.match(read(f), /hasPermission\("gerirConta"\)/, f);
     assert.match(read("src/features/billing/pricing-actions.ts"), /userHasPermission\(user\.id, "gerirConta"\)/);
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
-    assert.match(read("src/features/reviews/actions.ts"), /requirePrimaryClient\(\)/);
     for (const name of ["prepareGooglePost", "publishGooglePost", "listProfilePhotosAction"]) assert.match(read("src/features/posts/google-actions.ts"), new RegExp(`function ${name}\\([^{]*\\{\\s*const d = await ownerBusiness\\(profileId\\);`), name);
     assert.match(read("src/features/posts/owner.ts"), /hasPermission\("escrever"\)/);
     assert.match(read("src/features/domain/actions.ts"), /requirePrimaryClient\(\)/);

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { randomUUID } from "node:crypto";
 

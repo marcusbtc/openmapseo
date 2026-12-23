@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { getTranslations } from "next-intl/server";
 
 import styles from "./inbox.module.css";

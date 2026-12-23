@@ -5,27 +5,28 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/platform/auth/auth";
 
-import { requirePrimaryClient, requirePermission } from "@/features/team/scope";
+import { withBusiness } from "@/features/businesses/address";
+import { businessForAction, type ScopedBusiness } from "@/features/businesses/scoped-business";
+import { currentScope } from "@/features/team/scope";
 
-import { readAccount, reviewsContext } from "./account";
+import { readBusinessReviews, reviewsContext, type ReviewsContext } from "./account";
 import { fetchedDestination } from "./fetch-result";
 import { approveReply, draftReply, markReviewsSeen, publishReply, rejectReply, syncGoogleReviews } from "./replies";
-import { reviewLocations, reviewVisible, visibleState } from "./review-scope";
+import { reviewsOf, type OwnsReview } from "./review-scope";
 
-async function requireAccount() {
-  const ctx = await reviewsContext();
-  if (!ctx) redirect("/app");
-  const scope = await requirePermission("escrever");
-  await requirePrimaryClient();
-  return { ...ctx, locations: await reviewLocations(scope) };
+type Work = ReviewsContext & { business: ScopedBusiness; owns: OwnsReview; back: string };
+
+function destination(form: FormData, businessId: string): string {
+  const back = String(form.get("volta") ?? "");
+  const known = back.startsWith("/app/reviews") && !back.includes("://");
+  return withBusiness(known ? back.slice(0, 300) : "/app/reviews", businessId);
 }
 
-function destination(form: FormData): string {
-  const back = String(form.get("volta") ?? "");
-  if (!back.startsWith("/app/reviews") || back.startsWith("//") || back.includes("://")) {
-    return "/app/reviews";
-  }
-  return back.slice(0, 300);
+async function openWork(form: FormData): Promise<Work> {
+  const [ctx, scope] = await Promise.all([reviewsContext(), currentScope()]);
+  if (!ctx || !scope) redirect("/app");
+  const { business } = await businessForAction(form.get("business"));
+  return { ...ctx, business, owns: await reviewsOf(ctx.accountId, business, scope.perfis !== null), back: destination(form, business.id) };
 }
 
 function withError(back: string, error: string): string {
@@ -36,59 +37,60 @@ function revalidateReviews() {
   for (const path of ["/app/reviews", "/app/reviews/all", "/app/reviews/queue"]) revalidatePath(path);
 }
 
-async function goBack(form: FormData, ok: boolean, error = "fase") {
+function goBack(work: Work, ok: boolean, error = "fase"): never {
   revalidateReviews();
-  redirect(ok ? destination(form) : withError(destination(form), error));
+  redirect(ok ? work.back : withError(work.back, error));
 }
 
-async function requireOwner(form: FormData) {
-  const [ctx, session] = await Promise.all([requireAccount(), auth()]);
+async function openGoogleWork(form: FormData): Promise<Work> {
+  const [work, session] = await Promise.all([openWork(form), auth()]);
   const role = session?.user?.role;
-  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") await goBack(form, false, "dono");
-  return ctx;
+  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") goBack(work, false, "dono");
+  if (!work.business.googleLocation) goBack(work, false, "sem_google");
+  return work;
 }
 
-async function visibleReview(form: FormData, ctx: { locations: readonly string[] | null }): Promise<string> {
+function ownReview(form: FormData, work: Work): string {
   const id = String(form.get("id") ?? "");
-  if (!reviewVisible(id, ctx.locations)) await goBack(form, false);
+  if (!work.owns(id)) goBack(work, false);
   return id;
 }
 
 export async function requestDraftAction(form: FormData) {
-  const ctx = await requireAccount();
-  const r = await draftReply(ctx, await visibleReview(form, ctx));
-  await goBack(form, r.ok, r.ok ? undefined : r.codigo);
+  const work = await openWork(form);
+  const r = await draftReply(work, ownReview(form, work));
+  goBack(work, r.ok, r.ok ? undefined : r.codigo);
 }
 
 export async function approveAction(form: FormData) {
-  const ctx = await requireAccount();
-  const r = await approveReply(ctx.accountId, await visibleReview(form, ctx));
-  await goBack(form, r.ok);
+  const work = await openWork(form);
+  const r = await approveReply(work.accountId, ownReview(form, work));
+  goBack(work, r.ok);
 }
 
 export async function rejectAction(form: FormData) {
-  const ctx = await requireAccount();
-  const r = await rejectReply(ctx.accountId, await visibleReview(form, ctx));
-  await goBack(form, r.ok);
+  const work = await openWork(form);
+  const r = await rejectReply(work.accountId, ownReview(form, work));
+  goBack(work, r.ok);
 }
 
 export async function searchGoogleAction(form: FormData) {
-  const ctx = await requireOwner(form);
-  const r = await syncGoogleReviews(ctx.accountId);
-  if (!r.ok) return goBack(form, false, r.codigo);
+  const work = await openGoogleWork(form);
+  const r = await syncGoogleReviews(work.accountId, work.business.googleLocation);
+  if (!r.ok) return goBack(work, false, r.codigo);
   revalidateReviews();
-  redirect(fetchedDestination(destination(form), r.total));
+  redirect(fetchedDestination(work.back, r.fetched));
 }
 
 export async function publishGoogleAction(form: FormData) {
-  const ctx = await requireOwner(form);
+  const work = await openGoogleWork(form);
   const seen = String(form.get("texto") ?? "").replace(/\r\n/g, "\n");
-  const r = await publishReply(ctx.accountId, await visibleReview(form, ctx), seen);
-  await goBack(form, r.ok, r.ok ? undefined : r.codigo);
+  const r = await publishReply(work.accountId, work.business.googleLocation, ownReview(form, work), seen);
+  goBack(work, r.ok, r.ok ? undefined : r.codigo);
 }
 
 export async function markSeenAction(form: FormData) {
-  const ctx = await requireAccount();
-  await markReviewsSeen(ctx.accountId, ctx.locations ? visibleState(await readAccount(ctx.accountId), ctx.locations).avaliacoes.map((review) => review.id) : undefined);
-  await goBack(form, true);
+  const work = await openWork(form);
+  await markReviewsSeen(work.accountId, (await readBusinessReviews(work.accountId, work.owns)).avaliacoes.map((review) => review.id));
+  goBack(work, true);
 }

@@ -17,8 +17,8 @@ export type GoogleResult<T> = { ok: true; valor: T } | { ok: false; erro: Google
 
 const droppedOnGoogle = (e: unknown) => isTokenFailure(e) || (e instanceof LocalPostsError && e.codigo === "token");
 
-function client(con: Connection): ReviewsClient {
-  return reviewsClient({ token: con.token, local: con.externalAccountId });
+function client(con: Connection, location: string | null): ReviewsClient {
+  return reviewsClient({ token: con.token, local: location ?? con.externalAccountId });
 }
 
 export async function googleLink(accountId: string): Promise<GoogleLink> {
@@ -29,9 +29,9 @@ export async function googleLink(accountId: string): Promise<GoogleLink> {
   return { tipo: "conectado", local: l.displayName };
 }
 
-async function comGoogle<T>(accountId: string, fn: (c: ReviewsClient) => Promise<T>): Promise<GoogleResult<T>> {
+async function comGoogle<T>(accountId: string, location: string | null, fn: (c: ReviewsClient) => Promise<T>): Promise<GoogleResult<T>> {
   try {
-    return { ok: true, valor: await withConnection(accountId, NETWORK, (con) => fn(client(con)), droppedOnGoogle) };
+    return { ok: true, valor: await withConnection(accountId, NETWORK, (con) => fn(client(con, location)), droppedOnGoogle) };
   } catch (e) {
     if (e instanceof LocalPostsError) return { ok: false, erro: e.codigo, detalhe: e.detalhe };
     if (droppedOnGoogle(e) || e instanceof ConnectionError) return { ok: false, erro: "token" };
@@ -39,12 +39,12 @@ async function comGoogle<T>(accountId: string, fn: (c: ReviewsClient) => Promise
   }
 }
 
-export function fetchGoogleReviews(accountId: string): Promise<GoogleResult<ReviewInput[]>> {
-  return comGoogle(accountId, (c) => c.list());
+export function fetchGoogleReviews(accountId: string, location: string | null): Promise<GoogleResult<ReviewInput[]>> {
+  return comGoogle(accountId, location, (c) => c.list());
 }
 
-export function replyOnGoogle(accountId: string, name: string, text: string): Promise<GoogleResult<string>> {
-  return comGoogle(accountId, (c) => c.reply(name, text));
+export function replyOnGoogle(accountId: string, location: string | null, name: string, text: string): Promise<GoogleResult<string>> {
+  return comGoogle(accountId, location, (c) => c.reply(name, text));
 }
 
 export type LocationsGoogle = {

@@ -1,6 +1,9 @@
-import Link from "next/link";
+import Link from "@/ui/app/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { BUSINESS_PARAM, withBusiness } from "@/features/businesses/address";
+import { BusinessSelect } from "@/features/businesses/business-select";
+import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { PageHeader } from "@/ui/app/page-header";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import type { Translate } from "@/features/health/types";
@@ -8,9 +11,9 @@ import type { Translate } from "@/features/health/types";
 import { approveSelectedAction, discardSelectedAction } from "./inbox-actions";
 import { APPROVE_MAX, PUBLISH_PER_RUN } from "./bulk-publish";
 import { PendingButton } from "./inbox-client";
-import { QUEUE_STATES, type InboxRow, type InboxSearch } from "./inbox";
+import { profileInInbox, QUEUE_STATES, type InboxRow, type InboxSearch } from "./inbox";
 import type { InboxAccess } from "./inbox-access";
-import { inboxProfiles, queueRows, recentlyPublished } from "./inbox-store";
+import { queueRows, recentlyPublished } from "./inbox-store";
 import { countParam, inboxErrorKey, reasonKey } from "./inbox-view";
 import { AutoReplyNote, AutoReplyTag } from "./auto-reply-note";
 import { ReviewTabs } from "./tabs";
@@ -73,10 +76,10 @@ function QueueItem({ row, t, now, locale, editable }: { row: InboxRow; t: Transl
   );
 }
 
-export async function QueueScreen({ sp, access }: { sp: InboxSearch; access: InboxAccess }) {
+export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; access: InboxAccess; business: ScopedBusiness | null }) {
   const [tt, locale] = await Promise.all([getTranslations("app.reviewsInbox"), getLocale()]);
   const t = tt as unknown as Translate;
-  const profiles = await inboxProfiles(access.accountId, access.allowed);
+  const profiles = business ? profileInInbox(business) : [];
   const now = new Date();
   const [rows, recent] = await Promise.all([queueRows(access.accountId, profiles, QUEUE_STATES, 100), recentlyPublished(access.accountId, profiles, new Date(now.getTime() - DAY_MS))]);
   const errorKey = inboxErrorKey(one(sp.erro));
@@ -85,7 +88,9 @@ export async function QueueScreen({ sp, access }: { sp: InboxSearch; access: Inb
 
   return (
     <>
-      <PageHeader title={t("queue.title")} lede={t("queue.lede", { n: PUBLISH_PER_RUN })} />
+      <PageHeader title={t("queue.title")} lede={t("queue.lede", { n: PUBLISH_PER_RUN })}>
+        <BusinessSelect />
+      </PageHeader>
       <ReviewTabs current="queue" queued={rows.length} />
       {errorKey ? (
         <p className="oml-notice" data-tone="bad" role="alert">
@@ -106,13 +111,14 @@ export async function QueueScreen({ sp, access }: { sp: InboxSearch; access: Inb
       {rows.length === 0 ? (
         <section className="oml-empty">
           <p className="oml-p">{t("queue.empty")}</p>
-          <Link className="oml-btn" href="/app/reviews/all?r=no">
+          <Link className="oml-btn" href={business ? `/app/reviews/all?r=no&p=${business.id}` : "/app/reviews/all?r=no"}>
             {t("queue.emptyAction")}
           </Link>
         </section>
       ) : (
         <form action={approveSelectedAction} className="oml-col">
-          <input type="hidden" name="back" value="/app/reviews/queue" />
+          <input type="hidden" name="back" value={withBusiness("/app/reviews/queue", business?.id ?? null)} />
+          <input type="hidden" name={BUSINESS_PARAM} value={business?.id} />
           <ul className={styles.list} aria-label={t("queue.listLabel")}>
             {rows.map((row) => (
               <QueueItem key={row.id} row={row} t={t} now={now} locale={locale} editable={access.canReply} />

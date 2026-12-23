@@ -21,16 +21,17 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 
 const { db } = await import("@/platform/db/db");
 const { queuedCount } = await import("./inbox-store");
-const { reviewLocations, reviewVisible, visibleState } = await import("./review-scope");
+const { reviewOwner, reviewsOf, stateOf } = await import("./review-scope");
 
 const NORTH = "accounts/9/locations/north";
 const SOUTH = "accounts/9/locations/south";
+const CLOSED = "accounts/9/locations/closed";
 
 function review(location: string | null, id: string): Review {
   return { id: location ? `${location}/reviews/${id}` : id, autor: "Client", estrelas: 5, texto: "Good", criadaEm: "2026-12-01T10:00:00Z", respostaGoogle: null, sinal: "nova", fase: { tipo: "sem_rascunho" } };
 }
 
-describe("reviews a team member may see and act on", () => {
+describe("reviews of the business on the screen", () => {
   const ids = { account: "", north: "", south: "" };
 
   before(async () => {
@@ -51,19 +52,31 @@ describe("reviews a team member may see and act on", () => {
     rmSync(directory, { recursive: true, force: true });
   });
 
-  it("lists only the locations of the member's businesses", async () => {
-    assert.equal(await reviewLocations({ accountId: ids.account, perfis: null }), null);
-    assert.deepEqual(await reviewLocations({ accountId: ids.account, perfis: [ids.south] }), [SOUTH]);
-    assert.deepEqual(await reviewLocations({ accountId: ids.account, perfis: [] }), []);
+  const business = (name: "north" | "south", googleLocation: string | null) => ({ id: ids[name], googleLocation });
+  const shown = async (name: "north" | "south", googleLocation: string | null, limited = false) =>
+    stateOf({ avaliacoes: [review(NORTH, "a"), review(SOUTH, "b"), review(CLOSED, "c"), review(null, "sample")], creditos: 9 }, await reviewsOf(ids.account, business(name, googleLocation), limited)).avaliacoes.map((item) => item.id);
+
+  it("shows only the reviews of the business the person picked", async () => {
+    assert.deepEqual(await shown("south", SOUTH), [`${SOUTH}/reviews/b`]);
+    assert.deepEqual(await shown("south", null), []);
   });
 
-  it("hides reviews of other businesses and reviews without a business from a limited member", () => {
-    const state = { avaliacoes: [review(NORTH, "a"), review(SOUTH, "b"), review(null, "sample")], creditos: 0 };
-    assert.deepEqual(visibleState(state, [SOUTH]).avaliacoes.map((item) => item.id), [`${SOUTH}/reviews/b`]);
-    assert.equal(visibleState(state, null).avaliacoes.length, 3);
-    assert.equal(reviewVisible(`${NORTH}/reviews/a`, [SOUTH]), false);
-    assert.equal(reviewVisible(`${SOUTH}/reviews/b`, [SOUTH]), true);
-    assert.equal(reviewVisible("sample", [SOUTH]), false);
+  it("shows reviews of no business in use on the main one, and never to a limited member", async () => {
+    assert.deepEqual(await shown("north", NORTH), [`${NORTH}/reviews/a`, `${CLOSED}/reviews/c`, "sample"]);
+    assert.deepEqual(await shown("north", NORTH, true), [`${NORTH}/reviews/a`]);
+  });
+
+  it("adds up the credits of the reviews on the screen, or gives the account total when it shows them all", () => {
+    const drafted = (id: string): Review => ({ ...review(SOUTH, id), fase: { tipo: "aguardando", texto: "Thanks", creditos: 1, origem: "nossa" } });
+    const state = { avaliacoes: [review(NORTH, "a"), drafted("b"), drafted("c")], creditos: 9 };
+    assert.equal(stateOf(state, (id) => id.startsWith(SOUTH)).creditos, 2);
+    assert.equal(stateOf(state, () => true).creditos, 9);
+  });
+
+  it("names the business a review belongs to, and the main one when it belongs to none", async () => {
+    assert.deepEqual(await reviewOwner(ids.account, `${SOUTH}/reviews/b`), { name: "South bakery" });
+    assert.deepEqual(await reviewOwner(ids.account, `${CLOSED}/reviews/c`), { name: "North bakery" });
+    assert.deepEqual(await reviewOwner(ids.account, "sample"), { name: "North bakery" });
   });
 
   it("counts the approval queue only for the member's businesses", async () => {

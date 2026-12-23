@@ -3,9 +3,11 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { mainBusinessId } from "@/features/businesses/main-id";
 import type { CallFn } from "@/features/engines/flow";
 import { quote, type PriceItem } from "@/features/gbp/prices";
 import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { reviewsOf, type OwnsReview } from "@/features/reviews/review-scope";
 import type { AiAnswer, AiRequest } from "@/platform/ai/text";
 import { db } from "@/platform/db/db";
 
@@ -86,13 +88,13 @@ async function profileOf(accountId: string, profileId: string) {
   return db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true, name: true, googleLocation: true } });
 }
 
-async function savedScreenReviews(accountId: string): Promise<ReviewInput[]> {
+async function savedScreenReviews(accountId: string, owns: OwnsReview): Promise<ReviewInput[]> {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(accountId)) return [];
   try {
     const raw = record(JSON.parse(await readFile(path.join(process.cwd(), "dados", "avaliacoes", `${accountId}.json`), "utf8")));
     const items = Array.isArray(raw.avaliacoes) ? raw.avaliacoes.map(record) : [];
     return items
-      .filter((item) => typeof item.texto === "string" && item.texto.trim())
+      .filter((item) => typeof item.texto === "string" && item.texto.trim() && owns(String(item.id)))
       .sort((a, b) => String(b.criadaEm ?? "").localeCompare(String(a.criadaEm ?? "")))
       .slice(0, OWN_MAX_REVIEWS)
       .map((item) => ({ stars: Number(item.estrelas) || 3, text: String(item.texto) }));
@@ -101,19 +103,14 @@ async function savedScreenReviews(accountId: string): Promise<ReviewInput[]> {
   }
 }
 
-async function isMainProfile(accountId: string, profileId: string): Promise<boolean> {
-  const main = await db.googleProfile.findFirst({ where: { accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true } });
-  return main?.id === profileId;
-}
-
 async function ownReviews(accountId: string, profile: { id: string; googleLocation: string | null } | null): Promise<ReviewInput[]> {
   if (!profile) return [];
   const rows = profile.googleLocation
     ? await db.profileReview.findMany({ where: { accountId, location: profile.googleLocation, text: { not: "" } }, orderBy: { reviewedAt: "desc" }, take: OWN_MAX_REVIEWS, select: { stars: true, text: true } })
     : [];
   const synced = rows.filter((row) => row.text.trim()).map((row) => ({ stars: row.stars, text: row.text }));
-  if (synced.length || !(await isMainProfile(accountId, profile.id))) return synced;
-  return savedScreenReviews(accountId);
+  if (synced.length || (await mainBusinessId(accountId)) !== profile.id) return synced;
+  return savedScreenReviews(accountId, await reviewsOf(accountId, profile, false));
 }
 
 export async function ownQuote(accountId: string, profileId: string): Promise<{ reviews: number; units: number; credits: number }> {

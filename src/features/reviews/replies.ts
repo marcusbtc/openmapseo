@@ -4,7 +4,6 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import { askAi } from "@/platform/ai/text";
-import { db } from "@/platform/db/db";
 import type { GoogleErrorCode } from "@/platform/google-business/local-posts-api";
 import { fetchGoogleReviews, replyOnGoogle } from "@/platform/google-business/replies";
 import { isGoogleReview } from "@/platform/google-business/replies-api";
@@ -14,6 +13,7 @@ import { cleanDraft, draftPrompt, DRAFT_MAX_TOKENS } from "./ai-draft";
 import { chargeDraft, refundDraft } from "./draft-charge";
 import { mirrorAccountSync } from "./inbox-store";
 import { approve, ingest, markSeen, publish, publishableText, reject, requestDraft, type Result, type State } from "./machine";
+import { reviewOwner } from "./review-scope";
 
 export type DraftResult = { ok: true; text: string; charged: number } | { ok: false; codigo: "fase" | "saldo" | "ia" };
 
@@ -37,11 +37,7 @@ export async function draftReply(ctx: ReviewsContext, id: string, key: string = 
   const reference = `rascunho:${id.slice(0, 80)}:${key}`;
   const charge = await chargeDraft(ctx.accountId, reference);
   if (!charge.ok) return { ok: false, codigo: "saldo" };
-  const profile = await db.googleProfile.findFirst({
-    where: { accountId: ctx.accountId, active: true },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: { name: true },
-  });
+  const profile = await reviewOwner(ctx.accountId, id);
   const prompt = draftPrompt({ business: profile?.name ?? null, author: review.autor, stars: review.estrelas, text: originalReviewText(review.texto), language: ctx.language });
   const answer = await askAi(ctx.ai, { ...prompt, maxTokens: DRAFT_MAX_TOKENS });
   const text = answer.ok ? cleanDraft(answer.text) : null;
@@ -94,20 +90,20 @@ export async function markReviewsSeen(accountId: string, ids?: readonly string[]
 
 export type GoogleStepFailure = { ok: false; codigo: `g_${GoogleErrorCode}` };
 
-export async function syncGoogleReviews(accountId: string): Promise<{ ok: true; total: number } | GoogleStepFailure> {
-  const r = await fetchGoogleReviews(accountId);
+export async function syncGoogleReviews(accountId: string, location: string | null): Promise<{ ok: true; total: number; fetched: number } | GoogleStepFailure> {
+  const r = await fetchGoogleReviews(accountId, location);
   if (!r.ok) return { ok: false, codigo: `g_${r.erro}` };
   const state = await applyAccount(accountId, (current) => ingest(current, r.valor).estado);
   await mirrorAccountSync(accountId, r.valor).catch((error: unknown) => console.error("[reviews] mirror into the all-profiles list failed", error));
-  return { ok: true, total: state.avaliacoes.length };
+  return { ok: true, total: state.avaliacoes.length, fetched: r.valor.length };
 }
 
-export async function publishReply(accountId: string, id: string, seen: string): Promise<{ ok: true; text: string } | { ok: false; codigo: "fase" } | GoogleStepFailure> {
+export async function publishReply(accountId: string, location: string | null, id: string, seen: string): Promise<{ ok: true; text: string } | { ok: false; codigo: "fase" } | GoogleStepFailure> {
   if (!isGoogleReview(id)) return { ok: false, codigo: "fase" };
   const current = (await readAccount(accountId)).avaliacoes.find((a) => a.id === id);
   const text = current ? publishableText(current) : null;
   if (!text || text !== seen) return { ok: false, codigo: "fase" };
-  const r = await replyOnGoogle(accountId, id, text);
+  const r = await replyOnGoogle(accountId, location, id, text);
   if (!r.ok) return { ok: false, codigo: `g_${r.erro}` };
   const done = await step(accountId, (state) => publish(state, id, text, new Date().toISOString()));
   return done.ok ? { ok: true, text } : { ok: false, codigo: "fase" };
