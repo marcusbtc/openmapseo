@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import { WhenBilling } from "@/features/billing/when-billing";
 import { ScoreBlock, ScaleItem } from "@/features/pre-analysis/scale-parts";
 import { SegmentBlock } from "@/features/pre-analysis/segment-block";
+import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
 import type { Vista } from "@/features/pre-analysis/view";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -14,6 +15,7 @@ export function PreAnalysisResult({
   download,
   proposalHref = null,
   presentHref = null,
+  googleMap = null,
   ref,
 }: {
   vista: Vista;
@@ -22,6 +24,7 @@ export function PreAnalysisResult({
   download: () => void;
   proposalHref?: string | null;
   presentHref?: string | null;
+  googleMap?: GoogleMapAccess | null;
   ref?: Ref<HTMLElement>;
 }) {
   const summaries = [
@@ -85,7 +88,7 @@ export function PreAnalysisResult({
         ))}
       </ul>
 
-      {vista.segment ? <SegmentBlock segment={vista.segment} t={t} /> : null}
+      {vista.segment ? <SegmentBlock segment={vista.segment} googleMap={googleMap} t={t} /> : null}
     </section>
   );
 }

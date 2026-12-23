@@ -29,6 +29,7 @@ export default async function PreAnalysisPage() {
   if (lockout) return lockout;
   const [t, admin, c, locale] = await Promise.all([getTranslations("app.pre"), userIsAdmin(), context(), getLocale()]);
   const [placeId, business, balance] = c.accountId ? await Promise.all([primaryPlaceId(c.accountId), activeBusinessPlace(c.accountId), readBalance(c.accountId)]) : [null, null, undefined];
+  const mapsKey = process.env.GOOGLE_MAPS_BROWSER_KEY?.trim();
   const defaults = leadDefaults(business, locale);
   return (
     <div className="oml-page">
@@ -40,6 +41,7 @@ export default async function PreAnalysisPage() {
         searchDefaults={{ ...defaults, countries: COUNTRIES.map((country) => country.id) }}
         defaultPlaceId={placeId}
         balance={balance}
+        googleMap={mapsKey ? { key: mapsKey, language: locale } : null}
       />
     </div>
   );

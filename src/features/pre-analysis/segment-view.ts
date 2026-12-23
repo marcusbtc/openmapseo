@@ -6,6 +6,8 @@ import type { Readings } from "./types";
 
 type Bar = { position: number; name: string; reviews: string; share: number; own: boolean };
 
+export type SegmentPlace = { name: string; own: boolean; left: number; topo: number; latitude: number; longitude: number };
+
 export type SegmentVista = {
   summary: string;
   average: string;
@@ -13,14 +15,14 @@ export type SegmentVista = {
   barsLabel: string;
   top: Bar[];
   bars: Bar[];
-  map: { mosaic: Mosaic; places: Array<{ name: string; own: boolean; left: number; topo: number }> } | null;
+  map: { mosaic: Mosaic; places: SegmentPlace[] } | null;
 };
 
 function mapVista(readings: Readings): SegmentVista["map"] {
   const points = mapPointsOf(readings);
   if (points.length === 0) return null;
   const mosaic = osmMosaic(points);
-  return { mosaic, places: points.map((point) => ({ name: point.name, own: point.own, ...mosaicSlot(point, mosaic) })) };
+  return { mosaic, places: points.map((point) => ({ name: point.name, own: point.own, latitude: point.latitude, longitude: point.longitude, ...mosaicSlot(point, mosaic) })) };
 }
 
 export function segmentVista(readings: Readings, copy: PreAnalysisCopy): SegmentVista | null {
