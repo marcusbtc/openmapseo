@@ -59,7 +59,7 @@ describe("team guards on the pages", () => {
 
   it("controls a person may not use are not shown to them", () => {
     const profile = read("src/app/app/profile/page.tsx");
-    assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} podeEditar=\{canWrite\} \/>/);
+    assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} business=\{onScreen\} podeEditar=\{canWrite\} \/>/);
     assert.match(profile, /\{canAdd \? <ProfileFormFields/);
     assert.match(read("src/features/tracking/blocks.tsx"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
     assert.match(read("src/features/reviews/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
@@ -115,7 +115,7 @@ describe("team guards on the pages", () => {
     for (const f of ["src/features/grid/actions.ts", "src/features/competitors/actions.ts", "src/features/sentiment/actions.ts"]) assert.match(read(f), /businessForAction\([^)]*, "escrever"\)/, f);
     assert.match(read("src/features/gbp/identity-actions.ts"), /requirePermission\("gerirConta"\)/);
     assert.match(read("src/features/pre-analysis/actions.ts"), /const \{ t \} = copy;\s*if \(!\(await hasPermission\("escrever"\)\)\)/);
-    assert.match(read("src/features/profile/google-listing-actions.ts"), /primaryInScope\(\)/);
+    assert.match(read("src/features/profile/google-listing-actions.ts"), /businessForAction\(profileId, "escrever"\)/);
     assert.match(read("src/features/tracking/actions.ts"), /hasPermission\("gerirConta"\)/);
     assert.match(read("src/features/reports/actions.ts"), /canViewProfile\(profile\.id\)/);
   });

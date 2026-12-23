@@ -41,7 +41,7 @@ function GridSchedule({ schedule, cost, pending, ready, onRepeat }: { schedule: 
     <>
       {schedule.exists ? (
         <div className="oml-row">
-          <button type="button" className="oml-btn3 oml-sm" disabled={pending || !ready} onClick={() => onRepeat(true)} data-ai="grid-schedule">
+          <button type="button" className="oml-btn3 oml-sm oml-wrap" disabled={pending || !ready} onClick={() => onRepeat(true)} data-ai="grid-schedule">
             {t("scheduleAdd", { credits: cost })}
           </button>
           {schedule.gridPrompt ? (

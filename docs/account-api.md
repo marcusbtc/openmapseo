@@ -30,7 +30,7 @@ Create a key in the app under **Connections → API and MCP**. It starts with `o
 
 An action that works on a profile takes an optional `profile_id`. Omit it for the account's main profile; `list_profiles` has the ids and marks the main one, and `set_main_profile` changes it, the same way as changing Business in use in the app. A `profile_id` that is not in the account answers `404 no_profile`.
 
-Actions that read from or write to Google work on the one Google business the connection follows, which is the main profile when it is linked to Google. They take `profile_id` as a safety check: a profile that is not that business answers `409 other_business` instead of reaching another business; call `set_main_profile` first. The post calendar, products and services belong to the account, so those actions take no `profile_id`.
+Actions that read from or write to Google work on the one Google business the connection follows, which is the main profile when it is linked to Google. They take `profile_id` as a safety check: a profile that is not that business answers `409 other_business` instead of reaching another business; call `set_main_profile` first. The Google listing, services and performance actions are different: they go to the Google business linked to the profile, and a profile with no Google link answers `409 no_google_link`. The post calendar, products and services belong to the account, so those actions take no `profile_id`.
 
 Reviews of every connected profile live in one list: `sync_reviews` and `list_reviews` with `all_profiles` fetch and read it, each review names its profile, and `draft_review_replies_bulk` and `approve_review_replies_bulk` draft and publish many replies at once, each to its own profile. `schedule_post` and `publish_google_post` take `profile_ids` to publish one post to several connected profiles.
 
@@ -110,7 +110,7 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | 403 | `missing_scope`, `owner_only`, `manager_only`, `forbidden`, `google_forbidden` | The key lacks the scope of the action, the person who created the key lacks the role, or the account or the connected Google account may not do this. |
 | 404 | `not_found`, `no_profile`, `route_not_found`, `unknown_pack`, `unknown_competitor`, `no_subscription` | The item, the profile or the route does not exist in this account. |
 | 405 | `method_not_allowed` | The route exists with another method. The `Allow` header names it. |
-| 409 | `wrong_phase`, `duplicate`, `in_progress`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `profile_changed`, `nothing_changed`, `other_business`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user`, `already_subscribed` | The step does not fit the current state. |
+| 409 | `wrong_phase`, `duplicate`, `in_progress`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `profile_changed`, `nothing_changed`, `other_business`, `no_google_link`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user`, `already_subscribed` | The step does not fit the current state. |
 | 422 | `no_website`, `no_city`, `no_location`, `no_category`, `no_place_id`, `no_name`, `no_results`, `site_not_allowed`, `profile_mismatch`, `not_editable`, `google_rejected`, `unreadable_image`, `failed` | The profile lacks what the read needs, the read found nothing, or Google refused the content. |
 | 429 | `rate_limited`, `daily_limit`, `too_soon`, `google_rate_limited` | 60 calls per minute per key (on MCP only `tools/call` counts); some actions have their own limit. Wait for `Retry-After`. |
 | 500 | `internal` | Something failed on the server. |
@@ -616,7 +616,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `get_google_listing`
 
-The connected Google Business listing read live from Google: title, description, opening hours, services and category. Needs Google Business connected. Works on the business connected to the account.
+The connected Google Business listing read live from Google: title, description, opening hours, services and category. Needs Google Business connected. Works on the Google profile linked to the chosen profile.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/google-listing`
@@ -626,7 +626,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -655,7 +655,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `get_profile_insights`
 
-Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the business connected to the account. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.
+Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the Google profile linked to the chosen profile. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/insights`
@@ -665,7 +665,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `days` | 30 \| 90 \| 180 \| 365 \| 545 | no | Period in days: 30 days, or 3, 6, 12 and 18 months. Only 30, 90, 180, 365 or 545 is accepted. Default 30. |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -6391,6 +6391,7 @@ Input:
 | `description` | string | no | The business description. Send an empty string to clear it. |
 | `hours` | object[] | no | Every opening period of the week. Up to 3 per day. Send an empty list to remove the hours. |
 | `services` | object[] | no | The full list of free-form services. Services Google keeps in its own catalogue stay as they are. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -6405,7 +6406,7 @@ Returns:
 | `edit.services` | object[] | Optional. |
 | `edit.services[].name` | string |  |
 | `edit.services[].description` | string |  |
-| `signature` | string | Pass it to save_google_listing with the same edit. |
+| `signature` | string | Pass it to save_google_listing with the same edit and the same profile_id. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/google-listing/preview"
@@ -6429,7 +6430,7 @@ Input:
 | `signature` | string | yes | signature from preview_google_listing for this same edit. |
 | `confirm` | true | yes | Must be true. The change goes public on Google. |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -6467,7 +6468,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -6492,7 +6493,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 
 Returns:
 
@@ -6528,7 +6529,7 @@ Input:
 | `signature` | string | yes |  |
 | `confirm` | true | yes | Must be true. The services go public on Google. |
 | `language` | en \| pt-BR \| es | no | Language for text sent to or read from Google. Default "en". |
-| `profile_id` | string | no | Profile id from list_profiles. The call goes to the Google business the connection works on; a profile that is not that business answers 409 other_business, so the call never lands on another business. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit it for the main profile. The call goes to the Google business linked to this profile; a profile with no Google link answers 409 no_google_link. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:

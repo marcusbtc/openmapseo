@@ -48,7 +48,7 @@ function attributesInput(form: AttributeForm, loaded: LoadedAttribute[]): Record
   return Object.keys(changes).length ? { attributes: changes } : {};
 }
 
-export function LocationEditor({ profileId, canEdit }: { profileId: string; canEdit: boolean }) {
+export function LocationEditor({ profileId, businessName, canEdit }: { profileId: string; businessName: string; canEdit: boolean }) {
   const t = useTranslations("app.profileEdit");
   const locale = useLocale();
   const router = useRouter();
@@ -143,7 +143,7 @@ export function LocationEditor({ profileId, canEdit }: { profileId: string; canE
       ) : null}
       {phase.kind === "review" ? (
         <Window close={close}>
-          <ChangeReview diffs={phase.diffs} reverification={phase.reverification} error={phase.error} pending={pending} send={() => send(phase)} back={() => setPhase(phase.back)} />
+          <ChangeReview businessName={businessName} diffs={phase.diffs} reverification={phase.reverification} error={phase.error} pending={pending} send={() => send(phase)} back={() => setPhase(phase.back)} />
         </Window>
       ) : null}
     </section>

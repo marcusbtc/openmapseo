@@ -1379,7 +1379,10 @@
       "trendChange": "{change} ({before} a {recent})",
       "trendNone": "Ningún término cambió en ese sentido.",
       "trendsWaiting": "{n, plural, one {Falta un mes de términos de búsqueda} other {Faltan # meses de términos de búsqueda}}: esto aparece cuando los últimos 6 meses completos estén guardados.",
-      "trendsHint": "Impresiones de los últimos 3 meses completos frente a los 3 anteriores. Los términos que Google solo muestra como pocas búsquedas cuentan como cero."
+      "trendsHint": "Impresiones de los últimos 3 meses completos frente a los 3 anteriores. Los términos que Google solo muestra como pocas búsquedas cuentan como cero.",
+      "notLinked": "{name} todavía no está vinculado a un perfil de Google, así que Google no tiene números para mostrar.",
+      "noBusiness": "Agrega un negocio y vincúlalo a Google para ver sus números.",
+      "linkInConnections": "Vincular en Conexiones"
     },
     "keywords": {
       "title": "Palabras clave",
@@ -1619,6 +1622,52 @@
           "title": "Enlace de reseñas",
           "detail": "Abre el perfil correcto"
         }
+      },
+      "history": {
+        "title": "Lecturas anteriores",
+        "lede": "{n, plural, one {# lectura guardada} other {# lecturas guardadas}}. Abrirlas o compararlas no cuesta nada.",
+        "empty": "Solo hay una lectura por ahora. Vuelve a leer más tarde para ver qué cambió.",
+        "first": "Primera lectura",
+        "delta": "{delta} puntos",
+        "sameScore": "Misma nota",
+        "changed": "{n, plural, =0 {ningún punto cambió} one {# punto cambió} other {# puntos cambiaron}}",
+        "olderFormat": "formato antiguo",
+        "open": "Abierta ahora",
+        "latest": "Más reciente",
+        "pageOf": "Página {page} de {pages}",
+        "newer": "Lecturas más nuevas",
+        "older": "Lecturas más antiguas",
+        "pagesLabel": "Páginas de las lecturas anteriores",
+        "compareTitle": "Comparar dos lecturas",
+        "compareFrom": "Lectura anterior",
+        "compareTo": "Lectura posterior",
+        "compareButton": "Comparar",
+        "compareLimit": "Aquí solo se pueden elegir las últimas {n} lecturas.",
+        "option": "{date}, nota {score}",
+        "pastNotice": "Esta es la lectura del {date}. No es la más reciente.",
+        "latestNotice": "Esta es la lectura del {date}, la más reciente.",
+        "openLatest": "Abrir la lectura más reciente",
+        "olderShape": "Esta lectura se guardó en un formato antiguo. Estos puntos no se guardaron: {checks}.",
+        "unreadable": "No se pudieron leer los detalles de esta lectura. Solo se muestra la nota.",
+        "refusedReading": "Esta lectura no existe o es de otra empresa.",
+        "refusedBusiness": "No tienes acceso a esta empresa.",
+        "openMain": "Abrir la salud de tu empresa principal",
+        "compareHeading": "{from} comparada con {to}",
+        "scoreChange": "Nota de {from} a {to}",
+        "gained": "{n, plural, one {# punto ganado} other {# puntos ganados}}",
+        "lost": "{n, plural, one {# punto perdido} other {# puntos perdidos}}",
+        "pointsUnknown": "Los puntos por elemento no se muestran, porque una lectura en formato antiguo no los guardó.",
+        "noChange": "Ningún punto cambió.",
+        "changedTitle": "{n, plural, one {# punto cambió} other {# puntos cambiaron}}",
+        "unchangedFold": "{n, plural, one {# punto no cambió} other {# puntos no cambiaron}}",
+        "notCompared": "Sin comparar, porque una de las lecturas no los guardó: {checks}.",
+        "sameReading": "Elige dos lecturas diferentes para comparar.",
+        "checkColumn": "Punto",
+        "savedChecks": "Puntos guardados en esta lectura",
+        "tableSummary": "Ver como tabla",
+        "tableDate": "Fecha",
+        "tableScore": "Nota",
+        "pointLabel": "Abrir la lectura del {date}, nota {score}"
       }
     },
     "profile": {
@@ -2668,7 +2717,7 @@
       "googleConnectLink": "Conexiones",
       "readDone": "Lista leída de Google: {added, plural, =0 {ningún servicio nuevo} one {# servicio nuevo} other {# servicios nuevos}} de {total} en el perfil",
       "sendDone": "{n, plural, one {# servicio enviado} other {# servicios enviados}} a Google. Puede tardar unos minutos en aparecer.",
-      "sendConfirmTitle": "¿Enviar {n, plural, one {# servicio} other {# servicios}} a Google?",
+      "sendConfirmTitle": "¿Enviar {n, plural, one {# servicio} other {# servicios}} a Google en {name}?",
       "sendConfirmText": "Van a tu perfil público. Los {n} que ya están en Google quedan como están, y también los {structured} sugeridos por Google.",
       "sendConfirm": "Enviar a Google",
       "sending": "Enviando a Google…",
@@ -2689,9 +2738,13 @@
         "nada_mudou": "Nada cambió en Google",
         "confirmar": "Algo cambió después de la vista previa. Intenta de nuevo.",
         "dono": "Solo el dueño de la cuenta cambia Google",
-        "sessao": "Inicia sesión de nuevo"
+        "sessao": "Inicia sesión de nuevo",
+        "sem_vinculo": "Este negocio no está vinculado a un perfil de Google. Vincúlalo en Conexiones.",
+        "outro_vinculo": "El perfil de Google de este negocio cambió después de la vista previa. Intenta de nuevo.",
+        "fora": "No puedes cambiar este negocio. Pide ayuda al dueño de la cuenta."
       },
-      "yourBusiness": "tu negocio"
+      "yourBusiness": "tu negocio",
+      "googleNotLinked": "{name} todavía no está vinculado a un perfil de Google. Vincúlalo en"
     },
     "categoriasTela": {
       "title": "Categorías",
@@ -2739,7 +2792,7 @@
       "removeService": "Quitar",
       "preview": "Ver vista previa",
       "cancel": "Cancelar",
-      "confirmTitle": "¿Enviar a Google?",
+      "confirmTitle": "¿Enviar a Google en {name}?",
       "confirmText": "Esto cambia tu perfil público. Google puede tardar unos minutos en mostrarlo, y a veces revisa el cambio antes.",
       "before": "Ahora en Google",
       "after": "Después de enviar",
@@ -2780,8 +2833,22 @@
         "nada_mudou": "Eso ya está así en Google",
         "confirmar": "Algo cambió después de la vista previa. Mira la vista previa de nuevo.",
         "dono": "Solo el dueño de la cuenta cambia Google",
-        "sessao": "Inicia sesión de nuevo"
-      }
+        "sessao": "Inicia sesión de nuevo",
+        "sem_vinculo": "Este negocio no está vinculado a un perfil de Google. Vincúlalo en Conexiones.",
+        "outro_vinculo": "El perfil de Google de este negocio cambió después de la vista previa. Mira la vista previa de nuevo.",
+        "fora": "No puedes cambiar este negocio. Pide ayuda al dueño de la cuenta."
+      },
+      "notLinked": "{name} todavía no está vinculado a un perfil de Google, así que no hay nada para ver ni editar aquí.",
+      "linkInConnections": "Vincular en Conexiones",
+      "servicePrice": "Precio en Google",
+      "serviceNotOnGoogle": "Todavía no está en Google",
+      "serviceLeavesGoogle": "Sale de Google",
+      "serviceChange": {
+        "novo": "Servicio nuevo: {name}",
+        "alterado": "Cambiado: {name}",
+        "removido": "Eliminado: {name}"
+      },
+      "servicesUnchanged": "{n, plural, one {# servicio más queda igual.} other {# servicios más quedan iguales.}}"
     },
     "alerts": {
       "title": "Alertas del perfil",
@@ -3974,7 +4041,7 @@
       "review": "Revisar cambios",
       "checking": "Comparando con Google…",
       "cancel": "Cancelar",
-      "confirmTitle": "¿Enviar estos cambios a Google?",
+      "confirmTitle": "¿Enviar estos cambios a Google en {name}?",
       "confirmText": "Solo cambian los campos de abajo. Google puede tardar unos minutos en mostrarlos.",
       "reverify": "El nombre o la dirección cambia. Google puede pedir verificar el negocio otra vez, y el perfil puede quedar oculto hasta entonces.",
       "before": "En Google ahora",
