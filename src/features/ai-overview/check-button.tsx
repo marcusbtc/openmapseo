@@ -49,6 +49,7 @@ function CountryPicker({ country, choose }: { country: AiCountry; choose: (count
 type Notice = { tom: "ok" | "erro"; texto: string; saldo?: boolean };
 
 export function VerifyAi({
+  profileId,
   initialSearches,
   initialEngines,
   initialCountry,
@@ -58,6 +59,7 @@ export function VerifyAi({
   configured,
   empty,
 }: {
+  profileId: string;
   initialSearches: string[];
   initialEngines: MotorIa[];
   initialCountry: AiCountry;
@@ -118,7 +120,7 @@ export function VerifyAi({
     begin(async () => {
       let r: VerifyActionResult;
       try {
-        r = await verifyAiOverviewAction({ buscas: searches, motores: engines, pais: country, chave: used, confirmedCost: cost });
+        r = await verifyAiOverviewAction({ profileId, buscas: searches, motores: engines, pais: country, chave: used, confirmedCost: cost });
       } catch {
         setNotice({ tom: "erro", texto: t("errorApi") });
         return;

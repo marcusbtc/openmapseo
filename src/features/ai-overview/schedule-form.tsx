@@ -14,6 +14,7 @@ import type { ScheduleData } from "./schedule-panel";
 import type { ScheduleActions } from "./use-schedule-actions";
 
 export type ScheduleSetup = {
+  profileId: string;
   initialSearches: string[];
   initialEngines: MotorIa[];
   initialCountry: AiCountry;
@@ -31,7 +32,7 @@ const subscribeNever = () => () => undefined;
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function ScheduleForm({ schedule, setup, actions }: { schedule: ScheduleData | null; setup: ScheduleSetup; actions: ScheduleActions }) {
-  const { initialSearches, initialEngines, initialCountry, enginePrice, gridCost = 0, discount = null, weekdays, hours, defaultTimeZone } = setup;
+  const { profileId, initialSearches, initialEngines, initialCountry, enginePrice, gridCost = 0, discount = null, weekdays, hours, defaultTimeZone } = setup;
   const { act, pending } = actions;
   const t = useTranslations("app.aiOverview.schedule");
   const ta = useTranslations("app.aiOverview");
@@ -50,7 +51,7 @@ export function ScheduleForm({ schedule, setup, actions }: { schedule: ScheduleD
 
   const toggle = (m: MotorIa) => setEngines((current) => (current.includes(m) ? current.filter((x) => x !== m) : AI_ENGINES.filter((x) => x === m || current.includes(x))));
 
-  const save = () => act(() => saveAiScheduleAction({ searches, engines, country, frequency, weekday, hour, timeZone }), t("saved"));
+  const save = () => act(() => saveAiScheduleAction(profileId, { searches, engines, country, frequency, weekday, hour, timeZone }), t("saved"));
 
   return (
     <details className="oml-fold oml-fold-line" open={!schedule}>
