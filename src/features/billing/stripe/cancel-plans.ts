@@ -50,7 +50,7 @@ async function listOrEmpty(stripe: PlanCanceller, customerId: string): Promise<R
   }
 }
 
-export async function cancelPlan(stripe: PlanCanceller, subscriptionId: string): Promise<void> {
+async function cancelPlan(stripe: PlanCanceller, subscriptionId: string): Promise<void> {
   try {
     await stripe.cancel(subscriptionId);
   } catch (error) {

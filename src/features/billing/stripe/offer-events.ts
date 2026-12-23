@@ -1,5 +1,6 @@
 import { PAYG_ITEM, readPaygAmount } from "@/features/billing/offer";
 
+import { reportByHand } from "./by-hand";
 import { cancellable } from "./cancel-plans";
 import { creditAndNotify, creditCheckout, metadataCredits, type CreditedHook, type CreditResult, type CreditStore } from "./credit";
 import { feeCents } from "./fee";
@@ -52,7 +53,6 @@ export type OfferDeps = {
   session: (sessionId: string) => Promise<unknown>;
   invoice: (invoiceId: string) => Promise<PaidInvoice | null>;
   subscription: (subscriptionId: string) => Promise<SubscriptionState | null>;
-  cancelPlan: (subscriptionId: string) => Promise<void>;
   percent: number;
   onCredited?: CreditedHook;
   reversals: ReversalDeps;
@@ -130,10 +130,7 @@ async function refreshSubscription(deps: OfferDeps, subscriptionId: string, extr
   const accountId = state.accountId || extra.accountId || "";
   if (!accountId) return state;
   if (!(await deps.subscriptions.accountExists(accountId))) {
-    if (cancellable(state.status)) {
-      await deps.cancelPlan(state.id);
-      console.warn("[billing] plan of a deleted account canceled", state.id);
-    }
+    if (cancellable(state.status)) await reportByHand("a plan of a missing account is still charged, cancel it by hand", { subscription: state.id });
     return state;
   }
   await deps.subscriptions.save({ ...state, accountId, checkoutSessionId: extra.checkoutSessionId, firstInvoiceId: extra.firstInvoiceId });

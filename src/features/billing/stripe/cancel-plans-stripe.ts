@@ -1,13 +1,13 @@
 import "server-only";
 
-import type Stripe from "stripe";
-
 import type { PlanCanceller, RemoteCheckout } from "./cancel-plans";
 import { stripeFromEnv } from "./offer-stripe";
 
 const REQUEST = { timeout: 15_000, maxNetworkRetries: 2 };
 
-export function planCanceller(stripe: Stripe): PlanCanceller {
+export function stripePlanCanceller(): PlanCanceller | null {
+  const stripe = stripeFromEnv();
+  if (!stripe) return null;
   return {
     async list(customerId) {
       const rows = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 }, REQUEST).autoPagingToArray({ limit: 1000 });
@@ -31,9 +31,4 @@ export function planCanceller(stripe: Stripe): PlanCanceller {
       return { status: session.status ?? "", customerId: typeof session.customer === "string" ? session.customer : (session.customer?.id ?? null) };
     },
   };
-}
-
-export function stripePlanCanceller(): PlanCanceller | null {
-  const stripe = stripeFromEnv();
-  return stripe ? planCanceller(stripe) : null;
 }

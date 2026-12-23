@@ -45,7 +45,6 @@ function deps(invoices: Record<string, PaidInvoice>, subscription: SubscriptionS
     session: async () => ({}),
     invoice: async (id) => invoices[id] ?? null,
     subscription: async () => subscription,
-    cancelPlan: async () => assert.fail("no plan may be canceled"),
     percent: 8,
     reversals: {
       store: {

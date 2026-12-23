@@ -50,7 +50,6 @@ async function deliver(event: object): Promise<{ status: number; corpo: Record<s
           session: async () => ({}),
           invoice: async () => null,
           subscription: async () => null,
-          cancelPlan: async () => assert.fail("no plan may be canceled"),
           percent: 8,
           reversals: {
             store: prismaReversalStore(db),

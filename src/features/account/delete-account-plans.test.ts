@@ -210,7 +210,7 @@ describe("deleting an account cancels its plans first", () => {
 describe("Stripe events that arrive after the account is gone", () => {
   const SECRET = "whsec_test_deleted";
 
-  type Options = { status?: string; cancelPlan?: (subscriptionId: string) => Promise<void>; purchaseIds?: (paymentIntentId: string) => Promise<string[]> };
+  type Options = { status?: string; purchaseIds?: (paymentIntentId: string) => Promise<string[]> };
 
   async function deliver(event: object, subscription: { id: string; accountId: string; customerId: string }, options: Options = {}) {
     const payload = JSON.stringify(event);
@@ -239,7 +239,6 @@ describe("Stripe events that arrive after the account is gone", () => {
               lines: [{ metadata: { kind: "subscription", plan: "omseo_sub_1250_monthly", credits: "1250" }, lookupKey: null, quantity: 1, amount: 2000 }],
             }),
             subscription: async () => ({ ...subscription, status: options.status ?? "canceled", cancelAtPeriodEnd: false, currentPeriodEnd: null, planId: null, credits: null }),
-            cancelPlan: options.cancelPlan ?? (async () => assert.fail("no plan may be canceled")),
             percent: 0,
             reversals: { store: prismaReversalStore(db), charge: async () => null, purchaseIds: options.purchaseIds ?? (async () => []) },
           },
@@ -291,35 +290,34 @@ describe("Stripe events that arrive after the account is gone", () => {
     assert.equal(await db.creditBalance.count({ where: { accountId: gone.accountId } }), 0);
   });
 
-  it("cancels a plan that a checkout opened before the deletion creates afterwards", async () => {
+  it("asks for a plan and a payment of a missing account to be handled by hand and changes nothing", async () => {
     serial += 1;
     const account = await db.account.create({ data: { name: `Late ${serial}` } });
     assert.equal(await deleteAccountAfterPlans(account.id, fakeStripe(new Map(), account.id).stripe), "deleted");
     const subscription = { id: `sub_late_${serial}`, accountId: account.id, customerId: `cus_late_${serial}` };
     const session = { id: `cs_late_${serial}`, mode: "subscription", client_reference_id: account.id, metadata: { accountId: account.id, kind: "subscription" }, subscription: subscription.id, invoice: `in_late_${serial}`, payment_status: "paid" };
-    const event = { id: `evt_late_${serial}`, type: "checkout.session.completed", livemode: false, data: { object: session } };
-    const canceled: string[] = [];
-    await assert.rejects(deliver(event, subscription, { status: "active", cancelPlan: async () => Promise.reject(new Error("Stripe is down")) }));
     const errors = mock.method(console, "error", () => undefined);
-    const retried = await deliver(event, subscription, { status: "active", cancelPlan: async (id) => void canceled.push(id) });
+    const answer = await deliver({ id: `evt_late_${serial}`, type: "checkout.session.completed", livemode: false, data: { object: session } }, subscription, { status: "active" });
     errors.mock.restore();
-    assert.equal(retried.status, 200);
-    assert.deepEqual(canceled, [subscription.id]);
+    assert.equal(answer.status, 200);
     const lines = errors.mock.calls.map((call) => call.arguments.map(String).join(" "));
-    assert.equal(lines.filter((line) => line.includes(event.id)).length, 1);
+    assert.equal(lines.filter((line) => line.includes("cancel it by hand") && line.includes(subscription.id)).length, 1);
+    assert.equal(lines.filter((line) => line.includes("refund it by hand") && line.includes(`evt_late_${serial}`)).length, 1);
     assert.ok(lines.every((line) => !line.includes("buyer@example.com")));
     assert.equal(await db.billingSubscription.count({ where: { id: subscription.id } }), 0);
     assert.equal(await db.creditBalance.count({ where: { accountId: account.id } }), 0);
   });
 
-  it("never cancels the plan of an account that exists or that carries no account id", async () => {
-    const account = await accountWith([]);
-    const subscription = { id: account.id("sub_live"), accountId: account.accountId, customerId: account.customerId };
-    const updated = await deliver({ id: `evt_upd_${serial}`, type: "customer.subscription.updated", livemode: false, data: { object: { id: subscription.id } } }, subscription, { status: "active" });
-    assert.equal(updated.status, 200);
-    assert.equal(await db.billingSubscription.count({ where: { id: subscription.id, status: "active" } }), 1);
-    const foreign = { id: account.id("sub_foreign"), accountId: "", customerId: "cus_foreign" };
-    const unknown = await deliver({ id: `evt_foreign_${serial}`, type: "customer.subscription.updated", livemode: false, data: { object: { id: foreign.id } } }, foreign, { status: "active" });
-    assert.equal(unknown.status, 200);
+  it("asks for nothing by hand when the late plan is already canceled or carries no account id", async () => {
+    const gone = await accountWith([]);
+    assert.equal(await deleteAccountAfterPlans(gone.accountId, fakeStripe(new Map(), gone.accountId).stripe), "deleted");
+    const errors = mock.method(console, "error", () => undefined);
+    const update = (id: string) => ({ id: `evt_${id}`, type: "customer.subscription.updated", livemode: false, data: { object: { id } } });
+    const canceled = { id: gone.id("sub_done"), accountId: gone.accountId, customerId: gone.customerId };
+    const foreign = { id: gone.id("sub_foreign"), accountId: "", customerId: "cus_foreign" };
+    assert.equal((await deliver(update(canceled.id), canceled, { status: "canceled" })).status, 200);
+    assert.equal((await deliver(update(foreign.id), foreign, { status: "active" })).status, 200);
+    errors.mock.restore();
+    assert.equal(errors.mock.callCount(), 0);
   });
 });
