@@ -227,14 +227,14 @@
     },
     "pre": {
       "title": "Pre-analysis",
-      "lede": "Reads any Google profile, marks each field ready or still open, and gives you a PDF",
+      "lede": "Reads any Google profile, rates each item weak, fair or good, and gives you a score and a PDF",
       "place": "Maps link, Place ID or CID",
       "placeHint": "Paste the business link from Google Maps, short links too, or its Place ID or CID. It starts with the business in use; opening a business from Lead search fills it in too.",
       "type": "Pre-analysis type",
       "quick": "Quick",
-      "quickText": "The profile and the checklist",
+      "quickText": "The profile, with a score and each item rated",
       "full": "Full",
-      "fullText": "The profile, the latest post, reviews, and nearby shops",
+      "fullText": "The profile, reviews, posts, and a map and ranking of the businesses around it",
       "credits": "{n, plural, one {# credit} other {# credits}}",
       "hide": "Hide open items in the PDF",
       "hideHint": "This screen still lists them",
@@ -247,9 +247,7 @@
       "posts": "Posts",
       "reviews": "Reviews",
       "competitors": "Nearby shops",
-      "ask": "Checklist",
-      "ready": "Ready",
-      "open": "Open",
+      "ask": "Every item, from weakest to best",
       "outPdf": "Out of the PDF",
       "options": "PDF options",
       "report": {
@@ -265,13 +263,6 @@
         "reviewsSummary": "Last {read} of {total, plural, one {# review} other {# reviews}}{unanswered, plural, =0 {} other {, # unanswered}}",
         "competitorsNone": "No competitors on the map",
         "competitorsSummary": "{n} on the map. First is {name}.",
-        "itemDescription": "Description",
-        "itemServices": "Services",
-        "itemAttributes": "Attributes",
-        "itemHours": "Hours",
-        "itemFaq": "FAQ on the site",
-        "noDescription": "No profile description.",
-        "noServices": "No services listed.",
         "noAttributes": "No attributes on the profile.",
         "noHours": "No hours on the profile.",
         "faqYes": "The site has an FAQ.",
@@ -292,7 +283,6 @@
         "pdfClaimed": "Profile claimed.",
         "pdfNotClaimed": "Profile not claimed.",
         "pdfCharged": "Charged for this pre-analysis: {n, plural, one {# credit} other {# credits}}. Data read from Google.",
-        "pdfItem": "{label}. {detail}",
         "pdfQuickNote": "Posts, reviews, and competitors are in the full pre-analysis.",
         "pdfNoPosts": "No recent posts.",
         "pdfPost": "{date}. {kind}. {text}",
@@ -341,6 +331,128 @@
           "has_parking_garage": "Parking garage",
           "is_owned_by_women": "Women-owned",
           "has_air_conditioning": "Air conditioning"
+        },
+        "level": {
+          "weak": "Weak",
+          "fair": "Fair",
+          "good": "Good"
+        },
+        "scoreLabel": "Score",
+        "scoreOf": "{score} out of 100",
+        "levelCounts": "{weak} weak, {fair} fair, {good} good",
+        "items": {
+          "rating": {
+            "label": "Average rating",
+            "why": "A good average gives the customer confidence before the first contact."
+          },
+          "review-count": {
+            "label": "Number of reviews",
+            "why": "A profile needs a minimum of reviews before people trust it."
+          },
+          "descricao": {
+            "label": "Description",
+            "why": "The description tells customers the story of the business and what makes it different."
+          },
+          "photos": {
+            "label": "Photos",
+            "why": "Photos show the business is real and active."
+          },
+          "cover": {
+            "label": "Cover photo",
+            "why": "The cover usually appears as the main picture of the profile."
+          },
+          "logo": {
+            "label": "Logo",
+            "why": "The logo helps customers recognise the business on Google."
+          },
+          "horario": {
+            "label": "Hours",
+            "why": "Customers check the hours before they call or visit."
+          },
+          "phone": {
+            "label": "Phone number",
+            "why": "The phone is one of the main ways to reach the business."
+          },
+          "website": {
+            "label": "Website",
+            "why": "A website adds credibility and one more way to get in touch."
+          },
+          "faq-no-site": {
+            "label": "FAQ on the site",
+            "why": "Answers on the site clear up doubts before the first contact."
+          },
+          "name": {
+            "label": "Business name",
+            "why": "The name should be the real one, as customers know it."
+          },
+          "servicos": {
+            "label": "Services",
+            "why": "Listed services help customers find the business and understand what it does."
+          },
+          "atributos": {
+            "label": "Attributes",
+            "why": "Attributes such as payment and accessibility answer common questions."
+          },
+          "claimed": {
+            "label": "Claimed profile",
+            "why": "Only a claimed profile can be edited and answer reviews."
+          },
+          "unanswered": {
+            "label": "Reviews without a reply",
+            "why": "A reply shows the business cares about what customers say."
+          },
+          "uncommented": {
+            "label": "Reviews without a comment",
+            "why": "People trust reviews with text more than stars alone."
+          },
+          "review-trend": {
+            "label": "Recent reviews",
+            "why": "Compares the latest reviews with the overall average."
+          },
+          "last-post": {
+            "label": "Latest post",
+            "why": "Regular posts show that the business is active on Google."
+          },
+          "segment-average": {
+            "label": "Reviews against the segment",
+            "why": "Compares the number of reviews with the businesses around it in the same category."
+          },
+          "segment-top": {
+            "label": "Top 10 most reviewed",
+            "why": "Shows if the business is among the 10 most reviewed of the segment."
+          }
+        },
+        "found": {
+          "rating": "{rating, plural, =0 {The profile has no rating yet.} other {The average is {text}. Recommended: 4 or more.}}",
+          "review-count": "{n, plural, =0 {No reviews yet.} one {# review.} other {# reviews.}} Recommended minimum: {min}.",
+          "descricao": "{n, plural, =0 {The profile has no description.} one {# character.} other {# characters.}} Recommended minimum: {min}.",
+          "photos": "{n, plural, =0 {No photos on the profile.} one {# photo.} other {# photos.}} Recommended minimum: {min}.",
+          "cover": "{level, select, good {The profile has a cover photo.} other {The profile has no cover photo.}}",
+          "logo": "{level, select, good {The profile has a logo.} other {The profile has no logo.}}",
+          "phone": "The profile has no phone number.",
+          "website": "The profile has no website.",
+          "name": "{n, plural, one {# character.} other {# characters.}} Recommended maximum: {max}.",
+          "claimed": "{level, select, good {The profile is claimed.} other {Nobody claimed this profile yet.}}",
+          "unanswered": "{n, plural, =0 {All of the latest {read} reviews have a reply.} one {# of the latest {read} reviews has no reply.} other {# of the latest {read} reviews have no reply.}}",
+          "uncommented": "{n, plural, =0 {All of the latest {read} reviews have a comment.} one {# of the latest {read} reviews has no comment.} other {# of the latest {read} reviews have no comment.}}",
+          "review-trend": "{level, select, good {The recent average is steady or rising} other {The recent average is falling}}: {recentText} in the latest {n} reviews, {overallText} overall.",
+          "last-post": "{days, plural, =-1 {The profile has no recent posts.} =0 {The latest post is from today.} one {The latest post is # day old.} other {The latest post is # days old.}} Recommended maximum: {max} days.",
+          "segment-average": "{n, plural, one {# review.} other {# reviews.}} The segment average is {average}. {analysed, plural, one {# business analysed.} other {# businesses analysed.}} Category: {category}.",
+          "segment-top": "Position {position} by number of reviews, among {total} businesses."
+        },
+        "segment": {
+          "title": "In the region",
+          "summary": "{analysed, plural, one {# business} other {# businesses}} on Google Maps for “{category}” around this address.",
+          "mapLabel": "Map of the businesses in the region",
+          "own": "This business",
+          "others": "Other businesses",
+          "mapCredit": "Map data ©",
+          "topTitle": "Most reviewed",
+          "barsTitle": "Reviews of every business analysed",
+          "average": "Segment average: {n}",
+          "barsLabel": "{name} is number {position} of {total} by number of reviews",
+          "reviews": "{n, plural, one {# review} other {# reviews}}",
+          "pdfRow": "{position}. {name}"
         }
       },
       "errors": {
@@ -383,8 +495,8 @@
       "addCredits": "Add credits",
       "previewTitle": "What your pre-analysis includes",
       "previewBody": "Generate a clean, shareable diagnostic before you pitch or start an optimization sprint.",
-      "previewItem1": "Every profile field marked ready or still open",
-      "previewItem2": "In the full one, the latest post, reviews and nearby shops too",
+      "previewItem1": "A score from 0 to 100, with every item rated weak, fair or good",
+      "previewItem2": "In the full one, reviews, posts and a comparison with up to 100 businesses around",
       "previewItem3": "White-label PDF ready to download or send"
     },
     "leads": {

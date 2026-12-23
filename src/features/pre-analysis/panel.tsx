@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 
 import { placeOfAddress, type Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
+import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
 import type { Vista } from "@/features/pre-analysis/view";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 import { WhenBilling } from "@/features/billing/when-billing";
@@ -139,6 +140,7 @@ export function PreAnalysisPanel({
   searchDefaults,
   defaultPlaceId = null,
   balance,
+  googleMap = null,
 }: {
   startKey?: string | null;
   prices: Record<Depth, number>;
@@ -146,6 +148,7 @@ export function PreAnalysisPanel({
   searchDefaults: SearchDefaults;
   defaultPlaceId?: string | null;
   balance?: number;
+  googleMap?: GoogleMapAccess | null;
 }) {
   const t = useTranslations("app.pre");
   const tipId = useId();
@@ -269,6 +272,7 @@ export function PreAnalysisPanel({
           vista={vista}
           t={t}
           titleIdValue={titleIdValue}
+          googleMap={googleMap}
           download={() => downloadPdf(pdfBase64, vista.fileName)}
           proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null}
           presentHref={snapshotId ? presentHref({ kind: "pre", id: snapshotId }) : null}

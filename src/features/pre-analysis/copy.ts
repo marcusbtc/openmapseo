@@ -4,11 +4,19 @@ import { formatDate } from "@/platform/i18n/dates";
 import { parseLocale, type Locale } from "@/platform/i18n/locale";
 import { translator, type Translate } from "@/platform/i18n/translator";
 
-import type { DayHours, HoursBand, ItemAsk, Listing, Report } from "./types";
+import type { DayHours, HoursBand, ItemAsk, Level, Listing, Report } from "./types";
 
 export type PreAnalysisCopy = { t: Translate; locale: Locale };
 
-export type PresentedItem = { id: ItemAsk["id"]; rotulo: string; estado: ItemAsk["estado"]; detalhe: string };
+export type PresentedItem = {
+  id: ItemAsk["id"];
+  rotulo: string;
+  estado: ItemAsk["estado"];
+  level: Level;
+  levelText: string;
+  why: string;
+  detalhe: string;
+};
 
 const KNOWN_ATTRIBUTES: Readonly<Record<string, string>> = en.app.pre.report.attribute;
 const MINUTE_MS = 60_000;
@@ -72,34 +80,49 @@ export function attributeName(id: string, copy: PreAnalysisCopy): string {
   return Object.hasOwn(KNOWN_ATTRIBUTES, id) ? copy.t(`report.attribute.${id}`) : humanAttribute(id);
 }
 
-function detail(id: ItemAsk["id"], listing: Listing, copy: PreAnalysisCopy): string {
-  switch (id) {
-    case "descricao":
-      return listing.descricao?.trim() || copy.t("report.noDescription");
+function finding(item: ItemAsk, listing: Listing, copy: PreAnalysisCopy): string {
+  const { rating, recent, overall, analysed } = item.values;
+  return copy.t(`report.found.${item.id}`, {
+    ...item.values,
+    level: item.level,
+    ...(rating === undefined ? {} : { text: ratingNumber(rating, copy) }),
+    ...(recent === undefined ? {} : { recentText: ratingNumber(recent, copy), overallText: ratingNumber(overall, copy) }),
+    ...(analysed === undefined ? {} : { total: analysed + 1, category: listing.categoria ?? copy.t("report.noCategory") }),
+  });
+}
+
+function detail(item: ItemAsk, listing: Listing, copy: PreAnalysisCopy): string {
+  switch (item.id) {
+    case "descricao": {
+      const text = listing.descricao?.trim();
+      if (!text) return finding(item, listing, copy);
+      return item.level === "good" ? text : `${text} ${finding(item, listing, copy)}`;
+    }
     case "servicos":
-      return listing.servicos.length ? listing.servicos.join(", ") : copy.t("report.noServices");
+      return listing.servicos.join(", ");
     case "atributos":
       return listing.atributos.length ? listing.atributos.map((a) => attributeName(a, copy)).join(", ") : copy.t("report.noAttributes");
     case "horario":
       return listing.horario?.length ? hoursText(listing.horario, copy) : copy.t("report.noHours");
     case "faq-no-site":
       return listing.faqNoSite ? copy.t("report.faqYes") : copy.t("report.faqNo");
+    case "phone":
+      return listing.telefone?.trim() || finding(item, listing, copy);
+    case "website":
+      return listing.site?.trim() || finding(item, listing, copy);
+    default:
+      return finding(item, listing, copy);
   }
 }
-
-const LABEL_KEYS: Record<ItemAsk["id"], string> = {
-  descricao: "itemDescription",
-  servicos: "itemServices",
-  atributos: "itemAttributes",
-  horario: "itemHours",
-  "faq-no-site": "itemFaq",
-};
 
 export function presentChecklist(report: Report, copy: PreAnalysisCopy): PresentedItem[] {
   return report.checklist.map((item) => ({
     id: item.id,
-    rotulo: copy.t(`report.${LABEL_KEYS[item.id]}`),
+    rotulo: copy.t(`report.items.${item.id}.label`),
     estado: item.estado,
-    detalhe: detail(item.id, report.readings.ficha, copy),
+    level: item.level,
+    levelText: copy.t(`report.level.${item.level}`),
+    why: copy.t(`report.items.${item.id}.why`),
+    detalhe: detail(item, report.readings.ficha, copy),
   }));
 }

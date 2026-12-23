@@ -3388,7 +3388,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_pre_analysis`
 
-Read any business and return a pre-sale checklist of what its profile is missing. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs 2 credits and reads the listing; full costs 5 credits and adds posts, reviews and competitors. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Set include_pdf to get the PDF as base64.
+Read any business and return a pre-sale score with each profile item rated weak, fair or good. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs 2 credits and reads the listing; full costs 5 credits and adds posts, reviews and a comparison with the businesses around it. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Set include_pdf to get the PDF as base64.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/pre-analyses`
@@ -3416,9 +3416,11 @@ Returns:
 | `address` | string |  |
 | `rating` | string | Rating and review count as text. |
 | `claimed` | string | Whether the profile is claimed, as text. |
+| `score` | number | 0 to 100: the average of every item, weak 0, fair 50, good 100. |
 | `checklist` | object[] |  |
 | `checklist[].label` | string |  |
-| `checklist[].ready` | boolean |  |
+| `checklist[].ready` | boolean | true when level is good. |
+| `checklist[].level` | weak \| fair \| good |  |
 | `checklist[].detail` | string |  |
 | `posts` | string \| null | One-line summary. null for depth quick. |
 | `reviews` | string \| null | One-line summary. null for depth quick. |

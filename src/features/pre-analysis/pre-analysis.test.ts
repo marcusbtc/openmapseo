@@ -115,13 +115,28 @@ test("the quick PDF charges 2 and does not charge 6", () => {
   assert.equal(vista.priceNotice, null);
   assert.equal(vista.postsSummary, null);
   assert.deepEqual(
-    report.checklist.map((item) => item.id),
-    ["descricao", "servicos", "atributos", "horario", "faq-no-site"],
+    report.checklist.map(({ id, level }) => [id, level]),
+    [
+      ["faq-no-site", "weak"],
+      ["atributos", "weak"],
+      ["rating", "good"],
+      ["review-count", "good"],
+      ["descricao", "good"],
+      ["photos", "good"],
+      ["cover", "good"],
+      ["logo", "good"],
+      ["horario", "good"],
+      ["phone", "good"],
+      ["website", "good"],
+      ["name", "good"],
+      ["servicos", "good"],
+      ["claimed", "good"],
+    ],
   );
-  assert.deepEqual(
-    report.checklist.map((item) => item.estado),
-    ["pronto", "pronto", "pendente", "pronto", "pendente"],
-  );
+  assert.equal(report.score, 85);
+  assert.match(text, /Score: 85 out of 100/);
+  assert.match(text, /2 weak, 0 fair, 12 good/);
+  assert.equal(vista.segment, null);
 });
 
 test("hiding pending items removes the open items only from the PDF", () => {
@@ -130,7 +145,8 @@ test("hiding pending items removes the open items only from the PDF", () => {
   assert.match(text, /Banho, tosa e ração para cães e gatos/);
   assert.doesNotMatch(text, /No attributes on the profile/);
   assert.doesNotMatch(text, /No FAQ on the site/);
-  assert.equal(vista.checklist.length, 5);
+  assert.doesNotMatch(text, /2 weak/);
+  assert.equal(vista.checklist.length, 14);
   assert.equal(vista.checklist.filter((item) => item.noPdf).length, 2);
 });
 
@@ -148,6 +164,9 @@ test("the full PDF brings posts, reviews and competitors and charges 5", () => {
   assert.equal(vista.postsSummary, "1 post");
   assert.equal(vista.reviewsSummary, "Last 2 of 128 reviews, 1 unanswered");
   assert.match(vista.competitorsSummary ?? "", /Pet Center Três Fronteiras/);
+  assert.match(text, /Top 10 most reviewed/);
+  assert.match(text, /Position 3 by number of reviews, among 5 businesses/);
+  assert.match(text, /4 businesses on Google Maps for “Pet shop”/);
   assert.match(vista.fileName, /pre-analysis-full-pet-shop-do-lago\.pdf/);
 });
 
@@ -218,7 +237,7 @@ for (const [language, expected] of [
     assert.equal(vista.cobranca, expected.charged);
     assert.equal(vista.reviewsSummary, expected.reviews);
     assert.match(vista.checklist.find((item) => /Hor/.test(item.rotulo))?.detalhe ?? "", expected.hours);
-    const shown = [vista.categoria, vista.nota, vista.reivindicado, vista.cobranca, vista.postsSummary, vista.reviewsSummary, vista.competitorsSummary, ...vista.checklist.flatMap((item) => [item.rotulo, item.detalhe])].join(" | ");
+    const shown = [vista.categoria, vista.nota, vista.reivindicado, vista.cobranca, vista.postsSummary, vista.reviewsSummary, vista.competitorsSummary, vista.score.text, vista.score.counts, vista.segment?.summary, vista.segment?.average, vista.segment?.barsLabel, ...vista.checklist.flatMap((item) => [item.rotulo, item.levelText, item.why, item.detalhe])].join(" | ");
     assert.doesNotMatch(shown, ENGLISH);
     const text = pdfText(pdf);
     assert.match(text, expected.pdf);

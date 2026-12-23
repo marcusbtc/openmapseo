@@ -1,6 +1,9 @@
 import type { Ref } from "react";
 
 import { WhenBilling } from "@/features/billing/when-billing";
+import { ScoreBlock, ScaleItem } from "@/features/pre-analysis/scale-parts";
+import { SegmentBlock } from "@/features/pre-analysis/segment-block";
+import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
 import type { Vista } from "@/features/pre-analysis/view";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -12,6 +15,7 @@ export function PreAnalysisResult({
   download,
   proposalHref = null,
   presentHref = null,
+  googleMap = null,
   ref,
 }: {
   vista: Vista;
@@ -20,6 +24,7 @@ export function PreAnalysisResult({
   download: () => void;
   proposalHref?: string | null;
   presentHref?: string | null;
+  googleMap?: GoogleMapAccess | null;
   ref?: Ref<HTMLElement>;
 }) {
   const summaries = [
@@ -63,6 +68,8 @@ export function PreAnalysisResult({
         </WhenBilling>
       )}
 
+      <ScoreBlock score={vista.score} label={t("report.scoreLabel")} />
+
       {summaries.length ? (
         <ul className="cx-pre-analysis-summaries">
           {summaries.map((r) => (
@@ -72,23 +79,16 @@ export function PreAnalysisResult({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="oml-s">{t("fullText")}</p>
-      )}
+      ) : null}
 
       <h3 className="oml-h3">{t("ask")}</h3>
       <ul className="cx-pre-analysis-list">
         {vista.checklist.map((item) => (
-          <li key={item.rotulo} className="oml-li oml-compact" data-state={item.estado} data-outside={item.noPdf ? "yes" : "no"}>
-            <div className="cx-pre-analysis-item">
-              <strong>{item.rotulo}</strong>
-              {item.detalhe ? <span className="oml-s">{item.detalhe}</span> : null}
-            </div>
-            {item.noPdf ? <span className="oml-tag">{t("outPdf")}</span> : null}
-            <span className={`cx-pre-analysis-state ${item.estado === "pronto" ? "oml-ok" : "oml-warn"}`}>{item.estado === "pronto" ? t("ready") : t("open")}</span>
-          </li>
+          <ScaleItem key={item.rotulo} item={item} outside={t("outPdf")} />
         ))}
       </ul>
+
+      {vista.segment ? <SegmentBlock segment={vista.segment} googleMap={googleMap} t={t} /> : null}
     </section>
   );
 }
