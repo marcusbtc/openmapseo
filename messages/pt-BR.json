@@ -1803,7 +1803,7 @@
       "refresh": "Atualizar lista",
       "refreshing": "Lendo o Google",
       "readAt": "Lista lida em {date}",
-      "refreshed": "{total, plural, one {Lista atualizada: # empresa.} other {Lista atualizada: # empresas.}}",
+      "refreshed": "{total, plural, =0 {Lista atualizada: nenhuma empresa.} one {Lista atualizada: # empresa.} other {Lista atualizada: # empresas.}}",
       "refreshWait": "O Google limita essa leitura a uma por minuto. Tente de novo em instantes.",
       "refreshFailed": "Não deu para ler a lista agora. Tente de novo em instantes.",
       "firstTime": "Perfil da Empresa no Google conectado. Marque as empresas que você quer usar.",

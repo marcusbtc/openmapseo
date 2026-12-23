@@ -1803,7 +1803,7 @@
       "refresh": "Refresh list",
       "refreshing": "Reading Google",
       "readAt": "List read on {date}",
-      "refreshed": "{total, plural, one {List refreshed: # business.} other {List refreshed: # businesses.}}",
+      "refreshed": "{total, plural, =0 {List refreshed: no businesses.} one {List refreshed: # business.} other {List refreshed: # businesses.}}",
       "refreshWait": "Google limits this read to one per minute. Try again shortly.",
       "refreshFailed": "Could not read the list right now. Try again shortly.",
       "firstTime": "Google Business Profile connected. Pick the businesses you want to use.",
