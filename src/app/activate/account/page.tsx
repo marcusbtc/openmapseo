@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { DeleteAccountForm, ProfileForm } from "@/features/account/forms";
+import { hasCancellablePlan } from "@/features/billing/stripe/cancel-plans";
 import { PaywallFrame } from "@/features/paywall/frame";
 import { frameTexts } from "@/features/paywall/frame-texts";
 import { PAYWALL_PATH } from "@/features/paywall/rule";
@@ -15,11 +16,12 @@ export default async function ActivateAccountPage() {
   const user = await signedInUser();
   if (!user) redirect("/login");
   if (!(await accountLocked(user.accountId))) redirect("/app/account");
-  const [row, t, account, frame] = await Promise.all([
+  const [row, t, account, frame, plan] = await Promise.all([
     db.user.findUnique({ where: { id: user.id }, select: { name: true, lastName: true, email: true, role: true } }),
     getTranslations("paywall"),
     getTranslations("app.telas.account"),
     frameTexts(),
+    hasCancellablePlan(db, user.accountId),
   ]);
   if (!row) redirect("/login");
   return (
@@ -39,7 +41,7 @@ export default async function ActivateAccountPage() {
         </section>
         <details className="oml-fold oml-fold-box">
           <summary>{account("delete")}</summary>
-          <DeleteAccountForm dono={can(readRole(row.role), "gerirEquipe")} />
+          <DeleteAccountForm dono={can(readRole(row.role), "gerirEquipe")} plan={plan} />
         </details>
       </div>
     </PaywallFrame>

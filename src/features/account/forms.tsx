@@ -189,7 +189,7 @@ export function PreferencesForm({ emailNotifications }: { emailNotifications: bo
   );
 }
 
-export function DeleteAccountForm({ dono }: { dono: boolean }) {
+export function DeleteAccountForm({ dono, plan = false }: { dono: boolean; plan?: boolean }) {
   const t = useTranslations("app.telas.accountForms");
   const [r, setR] = useState<AccountResult | null>(null);
   const [pending, start] = useTransition();
@@ -203,6 +203,7 @@ export function DeleteAccountForm({ dono }: { dono: boolean }) {
       }
     >
       <p className="oml-s">{t("deleteBody")}</p>
+      {plan ? <p className="oml-s">{t("deletePlanEnds")}</p> : null}
       {dono ? (
         <>
           <div className="st-form-grid">
