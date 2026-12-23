@@ -88,7 +88,7 @@ export default async function KeywordListsPage({ searchParams }: { searchParams:
             t={raw}
             locale={locale}
             canWrite={canWrite}
-            aiPrice={keywordIdeasOn() ? t("groupAi", { n: aiClusterCredits(list.items.length) }) : null}
+            aiPrice={(await keywordIdeasOn()) ? t("groupAi", { n: aiClusterCredits(list.items.length) }) : null}
             volumePrice={keywordVolumeOn() ? t("addVolume", { n: keywordVolumeCredits() }) : null}
             suggest={suggest}
             itemsMax={ITEMS_MAX}

@@ -5,14 +5,15 @@ import { accountReviewsRoot, readFrom } from "@/features/reviews/store";
 import { updateAccountReviews, withStoredStages } from "@/features/reviews/stage-sync";
 import { currentLanguage } from "@/platform/i18n/server";
 import { draftCost, sampleWriter, type Writer, type State, type AiOrigin } from "@/features/reviews/machine";
-import { anthropicFromEnv, type AnthropicConfig } from "@/platform/ai/anthropic";
+import { textAi } from "@/platform/ai/saved";
+import type { AiConfig } from "@/platform/ai/text";
 
 export type ReviewsContext = {
   accountId: string;
   origem: AiOrigin;
   writer: Writer;
   preco: 0 | 1;
-  ai: AnthropicConfig | null;
+  ai: AiConfig | null;
   language: string;
 };
 
@@ -22,9 +23,9 @@ export async function reviewsContext(): Promise<ReviewsContext | null> {
   return accountReviewsContext(s.accountId, await currentLanguage());
 }
 
-export function accountReviewsContext(accountId: string, language: string): ReviewsContext {
+export async function accountReviewsContext(accountId: string, language: string): Promise<ReviewsContext> {
   const origin: AiOrigin = "nossa";
-  const ai = anthropicFromEnv();
+  const ai = await textAi();
   const sample = sampleWriter(language);
   const writer: Writer = ai ? { source: "real", escrever: sample.escrever } : sample;
   return { accountId, origem: origin, writer, preco: draftCost(origin, writer), ai, language };

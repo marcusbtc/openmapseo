@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import type { AiAnswer } from "@/platform/ai/text";
 import type { ReviewInput } from "./machine";
 
 registerHooks({
@@ -86,13 +86,13 @@ const DATA: Record<string, ReviewInput[]> = {
   [LOCATIONS[2]!]: [review(LOCATIONS[2]!, "s1", 1, "Cold bread", "2027-01-09")],
 };
 
-const answer = (text: string): AnthropicAnswer => ({ ok: true, text, inputTokens: 5, outputTokens: 5 });
-const aiDeps = (ask: (user: string) => AnthropicAnswer) => {
+const answer = (text: string): AiAnswer => ({ ok: true, text, inputTokens: 5, outputTokens: 5 });
+const aiDeps = (ask: (user: string) => AiAnswer) => {
   const calls: Array<{ system: string; user: string }> = [];
   return {
     calls,
     deps: {
-      config: { apiKey: "test", model: "test" },
+      config: { provider: "anthropic" as const, apiKey: "test", model: "test" },
       ask: async (_config: unknown, request: { system: string; user: string; maxTokens: number }) => {
         calls.push(request);
         return ask(request.user);

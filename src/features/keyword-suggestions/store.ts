@@ -5,7 +5,7 @@ import { cityOf } from "@/features/keywords/types";
 import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { readOffers } from "@/features/offers/store";
-import { AI_DRAFT_ITEM, realAiDeps, type AiDeps } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM, aiWritingOn, realAiDeps, type AiDeps } from "@/features/posts/ai-drafts";
 import { refundDraft } from "@/features/reviews/draft-charge";
 import { db } from "@/platform/db/db";
 
@@ -83,15 +83,16 @@ export function keywordIdeasCredits(): number {
   return quote(AI_DRAFT_ITEM);
 }
 
-export function keywordIdeasOn(deps: AiDeps = realAiDeps()): boolean {
-  return deps.config !== null;
+export async function keywordIdeasOn(): Promise<boolean> {
+  return aiWritingOn();
 }
 
 export type IdeasOutcome = { ok: true; ideas: Suggestion[]; charged: number } | { ok: false; error: "no_profile" | "off" | "balance" | "repeat" | "ai" };
 
-export async function keywordIdeas(accountId: string, profileId: string, language: string, key: string, known: readonly string[] = [], deps: AiDeps = realAiDeps()): Promise<IdeasOutcome> {
+export async function keywordIdeas(accountId: string, profileId: string, language: string, key: string, known: readonly string[] = [], given?: AiDeps): Promise<IdeasOutcome> {
   const profile = await profileFacts(accountId, profileId);
   if (!profile) return { ok: false, error: "no_profile" };
+  const deps = given ?? (await realAiDeps());
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };
   const input = await suggestionInput(accountId, profile, []);

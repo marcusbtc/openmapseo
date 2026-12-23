@@ -16,7 +16,7 @@ export async function RecommendationsPanel({ accountId, profileId, canRun }: { a
   const locale = await getLocale();
   const [view, t] = await Promise.all([getRecommendations(accountId, profileId, writingLanguageOf(locale)), getTranslations("app.recommendations")]);
   if (!view) return null;
-  const ai = aiWritingOn();
+  const ai = await aiWritingOn();
   const price = quote(AI_DRAFT_ITEM);
   const label = view.actions.length ? (price > 0 ? t("update", { n: price }) : t("updateFree")) : price > 0 ? t("build", { n: price }) : t("buildFree");
   const errors = Object.fromEntries(ERRORS.map((code) => [code, t(`errors.${code}`)]));

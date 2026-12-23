@@ -6,7 +6,8 @@ import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { readOffers } from "@/features/offers/store";
 import { refundDraft } from "@/features/reviews/draft-charge";
-import { anthropicFromEnv, askAnthropic, type AnthropicAnswer, type AnthropicConfig } from "@/platform/ai/anthropic";
+import { textAi } from "@/platform/ai/saved";
+import { askAi, type AiAnswer, type AiConfig, type AiRequest } from "@/platform/ai/text";
 import { db } from "@/platform/db/db";
 
 import {
@@ -34,14 +35,14 @@ export const AI_DRAFT_ITEM = "rascunhoIaNossa" as const;
 const PARALLEL = 4;
 
 export type AiDeps = {
-  config: AnthropicConfig | null;
-  ask: (config: AnthropicConfig, request: { system: string; user: string; maxTokens: number }) => Promise<AnthropicAnswer>;
+  config: AiConfig | null;
+  ask: (config: AiConfig, request: AiRequest) => Promise<AiAnswer>;
 };
 
-export const realAiDeps = (): AiDeps => ({ config: anthropicFromEnv(), ask: (config, request) => askAnthropic(config, request) });
+export const realAiDeps = async (): Promise<AiDeps> => ({ config: await textAi(), ask: (config, request) => askAi(config, request) });
 
-export function aiWritingOn(): boolean {
-  return anthropicFromEnv() !== null;
+export async function aiWritingOn(): Promise<boolean> {
+  return (await textAi()) !== null;
 }
 
 export type AiFailure = TopicProblem | "refused" | "saldo" | "ia" | "off" | "repeat" | "days" | "calendar" | "imagesOff";
@@ -78,7 +79,7 @@ async function charge(accountId: string, quantity: number, reference: string): P
   return { ok: true, charged: spent.charged };
 }
 
-async function writeOne(deps: AiDeps & { config: AnthropicConfig }, facts: BusinessFacts, request: DraftRequest & { angle?: string }): Promise<{ ok: true; post: AiPost } | { ok: false; erro: "refused" | "ia" }> {
+async function writeOne(deps: AiDeps & { config: AiConfig }, facts: BusinessFacts, request: DraftRequest & { angle?: string }): Promise<{ ok: true; post: AiPost } | { ok: false; erro: "refused" | "ia" }> {
   const prompt = postPrompt({ facts, topic: request.topic, kind: request.kind, language: request.language, tone: request.tone, day: request.day, angle: request.angle });
   const answer = await deps.ask(deps.config, { ...prompt, maxTokens: POST_DRAFT_MAX_TOKENS });
   if (!answer.ok) return { ok: false, erro: "ia" };
@@ -87,9 +88,10 @@ async function writeOne(deps: AiDeps & { config: AnthropicConfig }, facts: Busin
   return { ok: true, post: reading.post };
 }
 
-export async function writePostDraft(accountId: string, request: DraftRequest, key: string, deps: AiDeps = realAiDeps()): Promise<DraftOutcome> {
+export async function writePostDraft(accountId: string, request: DraftRequest, key: string, given?: AiDeps): Promise<DraftOutcome> {
   const topic = checkTopic(request.topic);
   if (!topic.ok) return { ok: false, erro: topic.erro };
+  const deps = given ?? (await realAiDeps());
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
   const facts = await businessFacts(accountId);
@@ -163,9 +165,10 @@ function imageCount(agenda: Agenda | null, ids: readonly string[]): number {
   return agenda ? agenda.posts.filter((post) => ids.includes(post.id) && post.imageUrl).length : 0;
 }
 
-export async function fillMonth(accountId: string, request: MonthRequest, key: string, deps: AiDeps = realAiDeps(), imageDeps: ImageDeps = realImageDeps()): Promise<MonthOutcome> {
+export async function fillMonth(accountId: string, request: MonthRequest, key: string, givenAi?: AiDeps, givenImages?: ImageDeps): Promise<MonthOutcome> {
   const topic = checkTopic(request.topic, true);
   if (!topic.ok) return { ok: false, erro: topic.erro };
+  const [deps, imageDeps] = await Promise.all([givenAi ?? realAiDeps(), givenImages ?? realImageDeps()]);
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
   const imageConfig = request.withImage ? imageDeps.config : null;

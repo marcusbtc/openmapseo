@@ -50,7 +50,7 @@ export default async function ReviewThemesPage() {
         competitors={list}
         analyses={latest.competitors}
         competitorPrice={competitorQuote()}
-        aiOn={sentimentAiOn()}
+        aiOn={await sentimentAiOn()}
         readerOn={competitorReaderOn()}
         locale={locale}
         profileName={profile.name}

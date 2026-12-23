@@ -3,7 +3,8 @@ import "server-only";
 import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { refundCredits } from "@/features/reviews/draft-charge";
-import { generateImage, geminiImageFromEnv, type GeminiImageAnswer, type GeminiImageConfig } from "@/platform/ai/image";
+import { generateImage, type GeminiImageAnswer, type GeminiImageConfig } from "@/platform/ai/image";
+import { imageAi } from "@/platform/ai/saved";
 import { db } from "@/platform/db/db";
 import { uploadPostPhoto, type PostPhotoUpload } from "@/platform/google-business/post-photo-upload";
 import { translator } from "@/platform/i18n/translator";
@@ -20,12 +21,12 @@ export type ImageDeps = {
   store?: (bytes: Uint8Array) => Promise<PostPhotoUpload>;
 };
 
-export const realImageDeps = (): ImageDeps => ({ config: geminiImageFromEnv(), generate: (config, prompt) => generateImage(config, prompt) });
+export const realImageDeps = async (): Promise<ImageDeps> => ({ config: await imageAi(), generate: (config, prompt) => generateImage(config, prompt) });
 
 const storeAiImage = (bytes: Uint8Array) => uploadPostPhoto(bytes, "ai");
 
-export function aiImagesOn(): boolean {
-  return geminiImageFromEnv() !== null;
+export async function aiImagesOn(): Promise<boolean> {
+  return (await imageAi()) !== null;
 }
 
 export type ImageFailure = ImagePromptProblem | "blocked" | "ia" | "timeout" | "saldo" | "repeat" | "off" | "store";
@@ -77,10 +78,11 @@ export async function refundImages(accountId: string, credits: number, reference
   await refundCredits(accountId, POST_IMAGE_ITEM, credits, reference);
 }
 
-export async function generatePostImage(accountId: string, rawPrompt: string, key: string, deps: ImageDeps = realImageDeps()): Promise<ImageOutcome> {
+export async function generatePostImage(accountId: string, rawPrompt: string, key: string, given?: ImageDeps): Promise<ImageOutcome> {
   const facts = await imageFacts(accountId);
   const checked = checkImagePrompt(rawPrompt, facts.name);
   if (!checked.ok) return { ok: false, erro: checked.erro };
+  const deps = given ?? (await realImageDeps());
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
   const reference = `post-image:${key.slice(0, 80)}`;

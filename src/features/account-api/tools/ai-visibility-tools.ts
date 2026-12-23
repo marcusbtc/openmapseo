@@ -204,7 +204,7 @@ const promptsOutput = z.object({
 
 async function promptsView(accountId: string, profile: { id: string; name: string }) {
   const set = await readPromptSet(accountId, profile.id);
-  return { profile: { id: profile.id, name: profile.name }, prompts: set.prompts, source: set.source, updatedAt: set.updatedAt?.toISOString() ?? null, researchAvailable: promptResearchOn(), creditsPerResearch: quote(PROMPT_ITEM) };
+  return { profile: { id: profile.id, name: profile.name }, prompts: set.prompts, source: set.source, updatedAt: set.updatedAt?.toISOString() ?? null, researchAvailable: await promptResearchOn(), creditsPerResearch: quote(PROMPT_ITEM) };
 }
 
 const getPrompts = defineAction({

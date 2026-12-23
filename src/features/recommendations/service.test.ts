@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { AnthropicAnswer } from "@/platform/ai/anthropic";
+import type { AiAnswer } from "@/platform/ai/text";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -35,11 +35,11 @@ const ACTIONS = [
   { title: "Track padaria campinas", detail: "SoLV is 22%.", screen: "campaigns" },
 ];
 
-const answer = (value: unknown): AnthropicAnswer => ({ ok: true, text: JSON.stringify(value), inputTokens: 1500, outputTokens: 700 });
+const answer = (value: unknown): AiAnswer => ({ ok: true, text: JSON.stringify(value), inputTokens: 1500, outputTokens: 700 });
 
-function model(reply: (request: Request) => AnthropicAnswer) {
+function model(reply: (request: Request) => AiAnswer) {
   const calls: Request[] = [];
-  return { calls, deps: { config: { apiKey: "test", model: "test-model" }, ask: async (_c: unknown, r: Request) => (calls.push(r), reply(r)) } };
+  return { calls, deps: { config: { provider: "anthropic" as const, apiKey: "test", model: "test-model" }, ask: async (_c: unknown, r: Request) => (calls.push(r), reply(r)) } };
 }
 
 const PROFILE_JSON = {

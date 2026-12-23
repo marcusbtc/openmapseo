@@ -43,9 +43,10 @@ export async function descriptionFacts(accountId: string, profileId: string): Pr
   };
 }
 
-export async function writeDescriptionOptions(accountId: string, profileId: string, request: DescriptionRequest, key: string, deps: AiDeps = realAiDeps()): Promise<DescriptionOutcome> {
+export async function writeDescriptionOptions(accountId: string, profileId: string, request: DescriptionRequest, key: string, given?: AiDeps): Promise<DescriptionOutcome> {
   const facts = await descriptionFacts(accountId, profileId);
   if (!facts) return { ok: false, error: "no_profile" };
+  const deps = given ?? (await realAiDeps());
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };
   const reference = `description-draft:${key.slice(0, 80)}`;

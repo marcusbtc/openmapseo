@@ -45,7 +45,7 @@ export type RecommendationsFailure = "no_profile" | "no_readings" | "off" | "bal
 
 export type RecommendationsOutcome = { ok: true; actions: Recommendation[]; charged: number; cached: boolean; builtAt: Date; language: string } | { ok: false; error: RecommendationsFailure };
 
-export async function runRecommendations(accountId: string, profileId: string, language: WritingLanguage, key: string, deps: AiDeps = realAiDeps()): Promise<RecommendationsOutcome> {
+export async function runRecommendations(accountId: string, profileId: string, language: WritingLanguage, key: string, given?: AiDeps): Promise<RecommendationsOutcome> {
   const readings = await readProfileReadings(accountId, profileId);
   if (!readings) return { ok: false, error: "no_profile" };
   if (!hasReadings(readings)) return { ok: false, error: "no_readings" };
@@ -53,6 +53,7 @@ export async function runRecommendations(accountId: string, profileId: string, l
   const row = await db.profileRecommendation.findUnique({ where: { accountId_profileId: { accountId, profileId } } });
   const kept = row ? storedActions(row.actionsJson) : [];
   if (row && kept.length && row.readingsKey === fingerprint && row.language === language) return { ok: true, actions: kept, charged: 0, cached: true, builtAt: row.createdAt, language };
+  const deps = given ?? (await realAiDeps());
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };
   const reference = `recommendations:${key.slice(0, 80)}`;
