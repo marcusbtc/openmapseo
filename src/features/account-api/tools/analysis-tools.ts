@@ -9,7 +9,6 @@ import { listAnalyses } from "@/features/engines/store";
 import { readTarget } from "@/features/extension/target";
 import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
 import { BUSINESS_SEARCH_LIMIT } from "@/features/pre-analysis/business-search";
-import { COUNTRIES } from "@/features/leads/maps";
 import { readAccountPreAnalysis, resolvePlace, searchAccountBusinesses } from "@/features/pre-analysis/store";
 import { documentBrand } from "@/features/reports/brand";
 import { latestAudit, runLimitedAudit } from "@/features/site-audit/run";
@@ -163,7 +162,7 @@ const findBusiness = defineAction({
   input: z.object({
     name: z.string().min(2).max(120).describe("Business name, or part of it."),
     city: z.string().min(1).max(80),
-    country: z.enum(COUNTRIES.map((c) => c.id) as [string, ...string[]]).describe("Country code of the city."),
+    country: z.string().regex(/^[A-Z]{2}$/).describe("Two-letter ISO code of the country, such as BR, US or DE. Matches come only from this country."),
     idempotency_key: idempotencyKey,
   }),
   output: z.object({
@@ -185,7 +184,7 @@ const findBusiness = defineAction({
     if (found.code === "balance") throw new AccountApiError(402, "insufficient_credits", `Not enough credits: the search costs ${found.price} and the balance is ${found.balance}.`);
     if (found.code === "no_access") return fail("sem_acesso");
     if (found.code === "api") return fail("api");
-    throw new AccountApiError(400, "invalid_params", "name needs at least 2 characters and city cannot be empty.");
+    throw new AccountApiError(400, "invalid_params", "name needs at least 2 characters, city cannot be empty and country must be a valid two-letter ISO code.");
   },
 });
 
