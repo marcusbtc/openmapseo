@@ -3,10 +3,10 @@
 import { FileText, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 
-import type { Depth } from "@/features/pre-analysis/types";
+import { placeOfAddress, type Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
 import type { Vista } from "@/features/pre-analysis/view";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
@@ -125,15 +125,22 @@ function HidePendingOption({ hidden, setHidden }: { hidden: boolean; setHidden: 
   );
 }
 
+function forgetStart() {
+  const address = new URL(window.location.href);
+  if (!address.searchParams.has("start")) return;
+  address.searchParams.delete("start");
+  window.history.replaceState(null, "", address);
+}
+
 export function PreAnalysisPanel({
-  canPair = false,
+  startKey = null,
   prices,
   searchPrice,
   searchDefaults,
   defaultPlaceId = null,
   balance,
 }: {
-  canPair?: boolean;
+  startKey?: string | null;
   prices: Record<Depth, number>;
   searchPrice: number;
   searchDefaults: SearchDefaults;
@@ -146,11 +153,11 @@ export function PreAnalysisPanel({
   const searchTipId = useId();
   const titleIdValue = useId();
   const resultRef = useRef<HTMLElement>(null);
+  const started = useRef(false);
   const router = useRouter();
   const parameters = useSearchParams();
-  const requestUrl = parameters.get("placeId");
   const [mode, setMode] = useState<Mode>("link");
-  const [place, setPlace] = useState(requestUrl && /^[A-Za-z0-9_-]{8,200}$/.test(requestUrl) ? requestUrl : (defaultPlaceId ?? ""));
+  const [place, setPlace] = useState(placeOfAddress(parameters.get("placeId")) ?? defaultPlaceId ?? "");
   const [depth, setDepth] = useState<Depth>(parameters.get("depth") === "full" ? "completa" : "rapida");
   const [hidden, setHidden] = useState(false);
   const [vista, setVista] = useState<Vista | null>(null);
@@ -166,10 +173,11 @@ export function PreAnalysisPanel({
 
   const target = mode === "link" ? place.trim() : (lookup.picked ?? "");
 
-  function generate() {
+  function generate(key: string = crypto.randomUUID()) {
     setError(null);
     start(async () => {
-      const result = await generatePreAnalysis({ place: target, profundidade: depth, esconderPendencias: hidden }, crypto.randomUUID());
+      const result = await generatePreAnalysis({ place: target, profundidade: depth, esconderPendencias: hidden }, key);
+      forgetStart();
       if (!result.ok) {
         setVista(null);
         setPdfBase64(null);
@@ -182,6 +190,14 @@ export function PreAnalysisPanel({
       if (!result.vista.sampleNotice) router.refresh();
     });
   }
+
+  const startOnce = useEffectEvent(() => {
+    if (!startKey || started.current) return;
+    started.current = true;
+    generate(startKey);
+  });
+
+  useEffect(() => startOnce(), []);
 
   const hasResult = Boolean(vista && pdfBase64);
   const insufficient = typeof balance === "number" && balance < prices[depth];
@@ -245,12 +261,6 @@ export function PreAnalysisPanel({
             ) : null}
           </div>
         </form>
-
-        {canPair ? (
-          <p className="oml-s">
-            {t("pairText")} <Link href="/app/extension">{t("pairOpen")}</Link>
-          </p>
-        ) : null}
       </div>
 
       {vista && pdfBase64 ? (

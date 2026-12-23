@@ -175,7 +175,7 @@ describe("system settings are admin only", () => {
     assert.ok(enable.indexOf("allowedToken(token, key.publicKey)") < enable.indexOf("return execute("));
     assert.match(enable, /extensionOpen\(\{ admin: accountWithAdmin\(/);
     const page = source("app/app/extension/page.tsx");
-    assert.ok(page.indexOf("extensionOpen({ admin, paid })") < page.indexOf("issueForAccount("));
+    assert.ok(page.indexOf("extensionOpen({ admin, paid })") < page.indexOf("/api/extension-download"));
     const download = source("app/api/extension-download/route.ts");
     assert.ok(download.indexOf("extensionOpen({ admin, paid })") < download.indexOf("zipStore("));
   });

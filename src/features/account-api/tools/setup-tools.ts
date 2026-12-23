@@ -83,12 +83,12 @@ const connectProfileAction = defineAction({
 
 const getExtensionCode = defineAction({
   name: "get_extension_code",
-  description: "A new pairing code for the Chrome extension, valid for 7 days, and the download address of the extension. Free. Only for accounts that may use the extension, as in the app.",
+  description: "The download address of the Chrome extension, and a pairing code valid for 7 days. Only extension 0.3.0 and older ask for the code: newer ones use the session of the app in the same browser. Free. Only for accounts that may use the extension, as in the app.",
   scope: "write",
   method: "POST",
   path: "/extension/code",
   input: z.object({}),
-  output: z.object({ code: z.string().describe("Paste it in the extension."), expiresAt: isoDate, downloadUrl: z.string() }),
+  output: z.object({ code: z.string().describe("For extension 0.3.0 and older."), expiresAt: isoDate, downloadUrl: z.string() }),
   async run(context) {
     const owner = await keyOwner(context);
     const admin = owner !== null && roleOf(owner.email) === "SUPER_ADMIN";

@@ -54,7 +54,7 @@ O Open Map SEO não tem ligação, endosso ou afiliação com o Google, o GBP Ch
 | **Auditoria do site e Search Console** | Velocidade, checagens na página e desempenho de busca do site da empresa. |
 | **Busca de leads** | Empresas no Maps para uma busca e uma cidade, com link para a pré-análise de cada uma. |
 | **Agências** | Locais, papéis na equipe, marca própria e relatórios mensais para o cliente. |
-| **Extensão do Chrome** | Leia qualquer perfil direto na página do Google Maps. |
+| **Extensão do Chrome** | Análise rápida ou completa de uma empresa, com um clique na Pesquisa Google ou no Google Maps. |
 | **MCP e API** | Chame as mesmas ferramentas pelo Claude, por outro agente ou pelo seu código. |
 
 Um tour com dados de exemplo roda em [openmapseo.com/pt/demo](https://openmapseo.com/pt/demo). A lista completa está em [openmapseo.com/pt/features](https://openmapseo.com/pt/features).
