@@ -19,10 +19,10 @@ const translate = (namespace: string) => createTranslator({ locale: "en", messag
 const page = readFileSync(new URL("../../app/app/purchase/page.tsx", import.meta.url), "utf8");
 const pay = async () => undefined;
 
-function render(canPay: boolean, notice: string | null = null): string {
+function render(canPay: boolean, notice: string | null = null, canBuy = true): string {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={messages} timeZone="America/Sao_Paulo">
-      <OffersScreen t={translate("app.purchase")} offerT={translate("offer")} locale="en" balance={23} feePercent={4} canPay={canPay} notice={notice} plan={null} payAction={pay} />
+      <OffersScreen t={translate("app.purchase")} offerT={translate("offer")} locale="en" balance={23} feePercent={4} canPay={canPay} canBuy={canBuy} notice={notice} plan={null} payAction={pay} />
     </NextIntlClientProvider>,
   );
 }
@@ -50,6 +50,13 @@ describe("buying credits inside the app", () => {
     const html = render(false, "Nothing was charged.");
     assert.doesNotMatch(html, /data-offer-choice/);
     assert.match(html, /Nothing was charged\./);
+  });
+
+  it("shows no purchase buttons to a team member who may not buy, and says who can", () => {
+    const html = render(true, null, false);
+    assert.doesNotMatch(html, /data-offer-choice/);
+    assert.match(html, /Only the account owner or a manager can buy credits\./);
+    assert.match(page, /canBuy=\{manages\}/);
   });
 
   it("app screens send a buyer to the in-app purchase page, not to the public pricing page", () => {

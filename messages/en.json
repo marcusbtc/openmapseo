@@ -3411,6 +3411,7 @@
       "canceled": "You left the checkout. Nothing was charged.",
       "failed": "That payment did not go through. Nothing was charged.",
       "roleError": "Only the account owner or an admin can buy credits.",
+      "buyersOnly": "Only the account owner or a manager can buy credits. Ask one of them to add credits.",
       "priceList": "See what each run costs",
       "historyLink": "See the credit history"
     },

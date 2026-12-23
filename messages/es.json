@@ -3411,6 +3411,7 @@
       "canceled": "Saliste del pago. No se cobró nada.",
       "failed": "Ese pago no se completó. No se cobró nada.",
       "roleError": "Solo el dueño de la cuenta o un administrador puede comprar créditos.",
+      "buyersOnly": "Solo el dueño de la cuenta o un gerente puede comprar créditos. Pídele a uno de ellos que agregue créditos.",
       "priceList": "Ver cuánto cuesta cada lectura",
       "historyLink": "Ver el historial de créditos"
     },

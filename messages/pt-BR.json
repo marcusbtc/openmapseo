@@ -3411,6 +3411,7 @@
       "canceled": "Você saiu do pagamento. Nada foi cobrado.",
       "failed": "Esse pagamento não passou. Nada foi cobrado.",
       "roleError": "Só o dono da conta ou um administrador pode comprar créditos.",
+      "buyersOnly": "Só o dono da conta ou um gerente pode comprar créditos. Peça a um deles para adicionar créditos.",
       "priceList": "Ver quanto custa cada leitura",
       "historyLink": "Ver o histórico de créditos"
     },
