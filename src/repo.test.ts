@@ -55,8 +55,7 @@ test("the old OpenGBP name only survives where old data still needs it", () => {
 
 test("nothing points at the old central app anymore", () => {
   const found = execFileSync("git", ["grep", "-l", "/central"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
-  const capturedPages = /^extension\/test\/fixtures\/maps-list-[a-z-]+\.html$/;
-  assert.deepEqual(found.filter((file) => !capturedPages.test(file) && !/^(src\/repo\.test\.ts|src\/platform\/db\/database-url\.test\.ts|README(\.pt|\.es)?\.md)$/.test(file)), []);
+  assert.deepEqual(found.filter((file) => !/^(src\/repo\.test\.ts|src\/platform\/db\/database-url\.test\.ts|README(\.pt|\.es)?\.md)$/.test(file)), []);
 });
 
 test("a failed schema push on deploy is reported and does not keep the app stopped", () => {

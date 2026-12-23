@@ -4,9 +4,12 @@ import path from "node:path";
 const SKIP_FOLDERS = new Set(["test", "node_modules", "sample", "script", "dist"]);
 const SKIP_FILES = new Set(["package.json", "package-lock.json", "tsconfig.json", "chrome-types.d.ts"]);
 
-const PUBLIC_KEY_FILE = "lib/public-key.mjs";
+const CONFIG_FILE = "lib/config.mjs";
+const MANIFEST_FILE = "manifest.json";
 
 export type ZipInput = { name: string; data: Uint8Array };
+
+export type Server = { origin: string; quick: number | null; full: number | null };
 
 export function crc32(data: Uint8Array): number {
   let c = ~0;
@@ -30,14 +33,14 @@ export function extensionFiles(root: string, base = ""): ZipInput[] {
   return output.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function publicKeyModule(publicKey: Uint8Array): string {
-  return `export const PUBLIC_KEY = new Uint8Array([${Array.from(publicKey).join(", ")}]);\n`;
-}
-
-export function withPublicKey(inputs: readonly ZipInput[], publicKey: Uint8Array): ZipInput[] {
-  if (publicKey.byteLength !== 32) throw new Error("public key must be 32 bytes");
-  if (!inputs.some((input) => input.name === PUBLIC_KEY_FILE)) throw new Error("extension public key file is missing");
-  return inputs.map((input) => (input.name === PUBLIC_KEY_FILE ? { name: input.name, data: Buffer.from(publicKeyModule(publicKey)) } : input));
+export function withServer(inputs: readonly ZipInput[], server: Server): ZipInput[] {
+  const { protocol, hostname, origin } = new URL(server.origin);
+  const changes: Record<string, (data: Uint8Array) => string> = {
+    [CONFIG_FILE]: () => `export const SERVER = ${JSON.stringify({ ...server, origin })};\n`,
+    [MANIFEST_FILE]: (data) => `${JSON.stringify({ ...JSON.parse(Buffer.from(data).toString("utf8")), host_permissions: [`${protocol}//${hostname}/*`] }, null, 2)}\n`,
+  };
+  for (const name of Object.keys(changes)) if (!inputs.some((input) => input.name === name)) throw new Error(`extension file is missing: ${name}`);
+  return inputs.map((input) => (changes[input.name] ? { name: input.name, data: Buffer.from(changes[input.name](input.data)) } : input));
 }
 
 function u16(value: number): Buffer {

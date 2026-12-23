@@ -6,10 +6,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { verifyToken } from "../../../extension/lib/pairing.mjs";
-
-import { seedPair, signToken } from "./token";
-import { crc32, extensionFiles, extensionVersion, publicKeyModule, withPublicKey, zipStore } from "./zip";
+import { crc32, extensionFiles, extensionVersion, withServer, zipStore } from "./zip";
 
 const EXTENSION = fileURLToPath(new URL("../../../extension", import.meta.url));
 
@@ -20,28 +17,21 @@ describe("extension zip", () => {
     for (const name of names) assert.equal(/^(test|node_modules|sample|script|dist)\//.test(name) || name === "package.json" || name.endsWith(".d.mts"), false, name);
   });
 
-  it("ships the public key of the server that issues the pairing codes", async () => {
-    const pair = seedPair(new Uint8Array(32).fill(7));
-    const files = withPublicKey(extensionFiles(EXTENSION), pair.publicKey);
-    const packed = files.find((file) => file.name === "lib/public-key.mjs");
-    assert.ok(packed);
-    const folder = mkdtempSync(path.join(tmpdir(), "oms-key-"));
-    const file = path.join(folder, "public-key.mjs");
-    writeFileSync(file, packed.data);
-    const shipped = (await import(pathToFileURL(file).href)) as { PUBLIC_KEY: Uint8Array };
-    assert.deepEqual(Array.from(shipped.PUBLIC_KEY), Array.from(pair.publicKey));
-    const code = signToken(pair.privateKey, { v: 1, exp: Math.floor(Date.now() / 1000) + 60, jti: "pairing-code-1" });
-    assert.deepEqual(await verifyToken(code, shipped.PUBLIC_KEY), { ok: true, token: code });
-    const other = seedPair(new Uint8Array(32).fill(9));
-    const foreign = signToken(other.privateKey, { v: 1, exp: Math.floor(Date.now() / 1000) + 60, jti: "pairing-code-2" });
-    assert.deepEqual(await verifyToken(foreign, shipped.PUBLIC_KEY), { ok: false, code: "signature" });
+  it("ships the address and the prices of the server it was downloaded from", async () => {
+    const files = withServer(extensionFiles(EXTENSION), { origin: "http://localhost:3123/", quick: 3, full: null });
     assert.equal(files.length, extensionFiles(EXTENSION).length);
+    const text = (name: string) => Buffer.from(files.find((file) => file.name === name)?.data ?? []).toString("utf8");
+    const file = path.join(mkdtempSync(path.join(tmpdir(), "oms-config-")), "config.mjs");
+    writeFileSync(file, text("lib/config.mjs"));
+    const shipped = (await import(pathToFileURL(file).href)) as { SERVER: unknown };
+    assert.deepEqual(shipped.SERVER, { origin: "http://localhost:3123", quick: 3, full: null });
+    const manifest = JSON.parse(text("manifest.json"));
+    assert.deepEqual(manifest.host_permissions, ["http://localhost/*"]);
+    assert.equal(manifest.version, extensionVersion(files));
   });
 
-  it("refuses a public key of the wrong size or a package without the key file", () => {
-    assert.throws(() => withPublicKey(extensionFiles(EXTENSION), new Uint8Array(31)));
-    assert.throws(() => withPublicKey([{ name: "manifest.json", data: Buffer.from("{}") }], new Uint8Array(32)));
-    assert.match(publicKeyModule(new Uint8Array(32)), /^export const PUBLIC_KEY = new Uint8Array\(\[0(, 0){31}\]\);\n$/);
+  it("refuses a package without the files it has to change", () => {
+    assert.throws(() => withServer([{ name: "manifest.json", data: Buffer.from("{}") }], { origin: "https://app.example", quick: 2, full: 5 }), /lib\/config\.mjs/);
   });
 
   it("reads the version from the manifest", () => {

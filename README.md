@@ -54,7 +54,7 @@ Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Ch
 | **Site audit and Search Console** | Page speed, on-page checks and search performance for the business website. |
 | **Lead finder** | Businesses on Maps for a search and city, with a link to a pre-analysis of each one. |
 | **Agencies** | Locations, team roles, white-label brand and monthly client reports. |
-| **Chrome extension** | Read any profile right from the Google Maps page. |
+| **Chrome extension** | Quick or full analysis of a business, in one click from Google Search or Google Maps. |
 | **MCP and API** | Call the same tools from Claude, another agent or your own code. |
 
 A tour with sample data runs at [openmapseo.com/demo](https://openmapseo.com/demo). The full list is at [openmapseo.com/features](https://openmapseo.com/features).

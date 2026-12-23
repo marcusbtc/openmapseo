@@ -55,7 +55,7 @@ Coverage:
 | `/app/reviews/queue` | Which reply drafts can I approve? | Saved drafts | All businesses |
 | `/app/reviews/themes` | What do customers praise and complain about? | AI reading of the saved reviews | Open business |
 | `/app/reviews/analyze` | How is this business doing on reviews over time? | Saved DataForSEO analysis | Any business |
-| `/app/review-card` | Can I print a card that asks for a review? | The place sent by the extension | Any business |
+| `/app/review-card` | Can I print a card that asks for a review? | The place in the address | Any business |
 
 ## Website
 
@@ -102,7 +102,7 @@ Coverage:
 | `/app/team` | Who has access, and to what? | Members and invitations | Account |
 | `/app/brand` | How does my logo look on client reports? | The brand you save | Account |
 | `/app/account` | How do I change my name, photo and notices? | Your user | You |
-| `/app/extension` | How do I install the browser extension? | Your extension code | You |
+| `/app/extension` | How do I install and use the browser extension? | Nothing | You |
 | `/app/purchase` | How do I get more credits? | The credit balance and the price list. With `BILLING=off` it says nothing is charged | Account |
 | `/app/credits` | Where did my credits go? | The credit ledger | Account |
 | `/app/report-bug` | How do I tell someone this broke? | Nothing | You |

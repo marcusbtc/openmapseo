@@ -251,8 +251,6 @@
       "ready": "Listo",
       "open": "Abierto",
       "outPdf": "Fuera del PDF",
-      "pairText": "El preanálisis también empieza en la extensión de Chrome, con un negocio abierto en Google Maps.",
-      "pairOpen": "Ver el código de vinculación",
       "options": "Opciones del PDF",
       "report": {
         "noCategory": "Sin categoría",
@@ -458,23 +456,22 @@
       "emptyBody": "Elige un término de búsqueda y ciudad para descubrir perfiles sin reclamar, sin sitio web y oportunidades comerciales."
     },
     "extension": {
-      "title": "Vincular este navegador",
-      "lede": "Pega este código en la extensión. Dura siete días y no incluye la cuenta de Google.",
-      "missing": "El código de vinculación no está disponible: la extensión todavía no está configurada en este servidor. Pregunta a quien lo administra.",
-      "copyButton": "Copiar código",
-      "copied": "Copiado",
-      "codeTitle": "Código de vinculación",
-      "copyFailed": "No se pudo copiar. Selecciona el código y cópialo a mano.",
+      "title": "Extensión de Chrome",
+      "lede": "Dos botones en la Búsqueda de Google y en Google Maps: análisis rápido y análisis completo del negocio que estás viendo.",
       "installTitle": "Instalar la extensión",
       "installLede": "No está en Chrome Web Store, así que cárgala a mano una vez por navegador",
       "download": "Descargar la extensión (.zip)",
       "step1": "Descomprime el archivo en una carpeta que vas a conservar",
       "step2": "Abre chrome://extensions y activa el Modo de desarrollador",
       "step3": "Haz clic en Cargar descomprimida y elige esa carpeta",
-      "step4": "Abre la extensión y pega el código de emparejamiento de abajo",
+      "step4": "Recarga las páginas de Google que ya tenías abiertas",
       "lockedTitle": "La extensión se abre con tu primera compra",
-      "lockedLede": "Elige un plan mensual o el pago por uso, y esta página muestra la descarga y el código de emparejamiento",
-      "lockedButton": "Ver planes y precios"
+      "lockedLede": "Elige un plan mensual o el pago por uso, y esta página muestra la descarga",
+      "lockedButton": "Ver planes y precios",
+      "useTitle": "Cómo se usa",
+      "use1": "Busca un negocio en Google o abre su perfil en Google Maps",
+      "use2": "Haz clic en Análisis rápido o Análisis completo, y el resultado se abre aquí",
+      "useNote": "Mantén la sesión de Open Map SEO abierta en el mismo navegador. No hay ningún código que pegar."
     },
     "grid": {
       "title": "Cuadrícula de posición",

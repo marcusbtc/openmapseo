@@ -251,8 +251,6 @@
       "ready": "Ready",
       "open": "Open",
       "outPdf": "Out of the PDF",
-      "pairText": "Runs also start in the Chrome extension, from a business open on Google Maps.",
-      "pairOpen": "See the pairing code",
       "options": "PDF options",
       "report": {
         "noCategory": "No category",
@@ -458,23 +456,22 @@
       "emptyBody": "Choose a search term and city to discover unclaimed listings, profiles without websites, and high-value prospects."
     },
     "extension": {
-      "title": "Pair this browser",
-      "lede": "Paste this code into the extension. It lasts seven days and does not include the Google account.",
-      "missing": "The pairing code is not available: the extension is not set up on this server yet. Ask whoever runs it.",
-      "copyButton": "Copy code",
-      "copied": "Copied",
-      "codeTitle": "Pairing code",
-      "copyFailed": "Could not copy. Select the code and copy it by hand.",
+      "title": "Chrome extension",
+      "lede": "Two buttons on Google Search and Google Maps: quick analysis and full analysis of the business you are looking at.",
       "installTitle": "Install the extension",
       "installLede": "It is not in the Chrome Web Store, so load it by hand once per browser",
       "download": "Download the extension (.zip)",
       "step1": "Unzip the file into a folder you will keep",
       "step2": "Open chrome://extensions and turn on Developer mode",
       "step3": "Click Load unpacked and pick that folder",
-      "step4": "Open the extension and paste the pairing code below",
+      "step4": "Reload the Google pages you already had open",
       "lockedTitle": "The extension opens with your first purchase",
-      "lockedLede": "Choose a monthly plan or pay as you go, and this page shows the download and the pairing code",
-      "lockedButton": "See plans and prices"
+      "lockedLede": "Choose a monthly plan or pay as you go, and this page shows the download",
+      "lockedButton": "See plans and prices",
+      "useTitle": "How to use it",
+      "use1": "Search for a business on Google, or open its profile on Google Maps",
+      "use2": "Click Quick analysis or Full analysis, and the result opens here",
+      "useNote": "Stay signed in to Open Map SEO in the same browser. There is no code to paste."
     },
     "grid": {
       "title": "Rank grid",

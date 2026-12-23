@@ -1,25 +1,20 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { EN_TEXTS } from "../lib/popup-model.mjs";
 
-function catalogEntries(locale) {
-  return JSON.parse(readFileSync(new URL(`../_locales/${locale}/messages.json`, import.meta.url), "utf8"));
-}
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const catalog = (locale) => JSON.parse(read(`_locales/${locale}/messages.json`));
 
-test("en is the base and pt_BR and es repeat the same keys", () => {
-  const en = catalogEntries("en");
-  assert.deepEqual(en, EN_TEXTS);
-  const keys = Object.keys(en).sort();
-  for (const locale of ["pt_BR", "es"]) {
-    const extra = catalogEntries(locale);
-    assert.deepEqual(Object.keys(extra).sort(), keys);
-    for (const key of keys) {
-      assert.equal(typeof extra[key].message, "string");
-      assert.ok(extra[key].message.length > 0);
-    }
+test("the three languages have the same texts, and every text is used", () => {
+  const keys = Object.keys(catalog("en")).sort();
+  assert.deepEqual(readdirSync(new URL("../_locales", import.meta.url)).sort(), ["en", "es", "pt_BR"]);
+  for (const locale of ["en", "pt_BR", "es"]) {
+    const texts = catalog(locale);
+    assert.deepEqual(Object.keys(texts).sort(), keys);
+    for (const key of keys) assert.ok(texts[key].message.length > 0, `${locale} ${key}`);
+    assert.match(texts.panel_credits.message, /\$COUNT\$/);
+    assert.equal(texts.panel_credits.placeholders.count.content, "$1");
   }
-  assert.equal(en.popup_store_status.message, "not yet");
-  assert.equal(catalogEntries("pt_BR").popup_store_status.message, "ainda não");
-  assert.equal(catalogEntries("es").popup_store_status.message, "aún no");
+  const code = ["manifest.json", "content.js", "popup.html", "popup.js"].map(read).join("\n");
+  for (const key of keys) assert.ok(code.includes(key), key);
 });
