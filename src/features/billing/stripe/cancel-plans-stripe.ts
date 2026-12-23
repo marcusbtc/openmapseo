@@ -1,14 +1,12 @@
 import "server-only";
 
-import { isBillingOn } from "@/features/billing/mode";
-
 import type { PlanCanceller } from "./cancel-plans";
 import { stripeFromEnv } from "./offer-stripe";
 
 const REQUEST = { timeout: 15_000, maxNetworkRetries: 2 };
 
 export function stripePlanCanceller(): PlanCanceller | null {
-  const stripe = isBillingOn() ? stripeFromEnv() : null;
+  const stripe = stripeFromEnv();
   if (!stripe) return null;
   return {
     async list(customerId) {
