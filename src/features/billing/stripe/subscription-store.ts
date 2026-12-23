@@ -20,6 +20,7 @@ async function accountGone(db: PrismaClient, accountId: string, what: string): P
 
 export function prismaSubscriptionStore(db: PrismaClient): SubscriptionStore {
   return {
+    accountExists: (accountId) => accountExists(db, accountId),
     async save(state) {
       if (await accountGone(db, state.accountId, "subscription update")) return;
       const data = {

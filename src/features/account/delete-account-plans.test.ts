@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
-import { after, describe, it } from "node:test";
+import { after, describe, it, mock } from "node:test";
 
 import Stripe from "stripe";
 
@@ -44,11 +44,34 @@ function missing(): Error {
   return Object.assign(new Error("No such subscription"), { code: "resource_missing", statusCode: 404 });
 }
 
-function fakeStripe(remote: Map<string, { customerId: string; status: string }>, accountId: string, failOn: Set<string> = new Set()) {
+type FakeCheckout = { accountId: string; status: string; customerId: string | null; paidWith?: string };
+
+const noCheckouts = { openCheckouts: async () => [], expireCheckout: async () => undefined, checkout: async () => ({ status: "expired", customerId: null }) };
+
+function fakeStripe(remote: Map<string, { customerId: string; status: string }>, accountId: string, failOn: Set<string> = new Set(), checkouts = new Map<string, FakeCheckout>()) {
   const calls: string[] = [];
   return {
     calls,
     stripe: {
+      async openCheckouts() {
+        calls.push("checkouts");
+        return [...checkouts].filter(([, row]) => row.status === "open").map(([id, row]) => ({ id, accountId: row.accountId }));
+      },
+      async expireCheckout(sessionId: string) {
+        calls.push(`expire:${sessionId}`);
+        const row = checkouts.get(sessionId)!;
+        if (row.paidWith) {
+          row.status = "complete";
+          remote.set(row.paidWith, { customerId: row.customerId!, status: "active" });
+        }
+        if (row.status !== "open" || failOn.has(sessionId)) throw new Error("Only open sessions can be expired");
+        row.status = "expired";
+      },
+      async checkout(sessionId: string) {
+        calls.push(`checkout:${sessionId}`);
+        const row = checkouts.get(sessionId)!;
+        return { status: row.status, customerId: row.customerId };
+      },
       async list(customerId: string) {
         calls.push(`list:${customerId}`);
         return [...remote].filter(([, row]) => row.customerId === customerId).map(([id, row]) => ({ id, status: row.status }));
@@ -102,6 +125,7 @@ describe("deleting an account cancels its plans first", () => {
   it("keeps the account when Stripe does not answer the list", async () => {
     const account = await accountWith([{ id: "sub_a", status: "active" }]);
     const stripe = {
+      ...noCheckouts,
       list: async () => {
         throw Object.assign(new Error("timeout"), { type: "StripeConnectionError" });
       },
@@ -147,18 +171,48 @@ describe("deleting an account cancels its plans first", () => {
       throw new Stripe.errors.StripeInvalidRequestError({ type: "invalid_request_error", code: "resource_missing", statusCode: 404, message: `No such object: '${id}'; a similar object exists in ${mode} mode, but a ${key} mode key was used to make this request.` });
     };
     const live = await accountWith([{ id: "sub_a", status: "active" }]);
-    assert.equal(await deleteAccountAfterPlans(live.accountId, { list: otherMode("live", "test"), cancel: otherMode("live", "test") }), "plan_not_canceled");
+    assert.equal(await deleteAccountAfterPlans(live.accountId, { ...noCheckouts, list: otherMode("live", "test"), cancel: otherMode("live", "test") }), "plan_not_canceled");
     assert.equal(await exists(live.accountId), true);
     const test = await accountWith([{ id: "sub_a", status: "active" }]);
-    assert.equal(await deleteAccountAfterPlans(test.accountId, { list: otherMode("test", "live"), cancel: otherMode("test", "live") }), "deleted");
+    assert.equal(await deleteAccountAfterPlans(test.accountId, { ...noCheckouts, list: otherMode("test", "live"), cancel: otherMode("test", "live") }), "deleted");
     assert.equal(await exists(test.accountId), false);
+  });
+
+  it("closes the account's open checkouts before it lists and cancels the plans", async () => {
+    const account = await accountWith([{ id: "sub_a", status: "active" }]);
+    const remote = new Map([[account.id("sub_a"), { customerId: account.customerId, status: "active" }]]);
+    const checkouts = new Map<string, FakeCheckout>([
+      [account.id("cs_open"), { accountId: account.accountId, status: "open", customerId: null }],
+      [account.id("cs_paid"), { accountId: account.accountId, status: "open", customerId: account.id("cus_new"), paidWith: account.id("sub_new") }],
+      [account.id("cs_other"), { accountId: "someone_else", status: "open", customerId: null }],
+    ]);
+    const fake = fakeStripe(remote, account.accountId, new Set(), checkouts);
+    assert.equal(await deleteAccountAfterPlans(account.accountId, fake.stripe), "deleted");
+    assert.equal(await exists(account.accountId), false);
+    assert.deepEqual([...checkouts.values()].map((row) => row.status), ["expired", "complete", "open"]);
+    assert.equal(remote.get(account.id("sub_new"))?.status, "canceled");
+    assert.equal(remote.get(account.id("sub_a"))?.status, "canceled");
+    const firstList = fake.calls.findIndex((call) => call.startsWith("list:"));
+    assert.ok(fake.calls.findLastIndex((call) => call.startsWith("expire:") || call.startsWith("checkout:")) < firstList);
+    assert.ok(!fake.calls.includes(`expire:${account.id("cs_other")}`));
+  });
+
+  it("keeps the account when Stripe does not close a checkout", async () => {
+    const account = await accountWith([]);
+    const checkouts = new Map<string, FakeCheckout>([[account.id("cs_open"), { accountId: account.accountId, status: "open", customerId: null }]]);
+    const fake = fakeStripe(new Map(), account.accountId, new Set([account.id("cs_open")]), checkouts);
+    assert.equal(await deleteAccountAfterPlans(account.accountId, fake.stripe), "plan_not_canceled");
+    assert.equal(await exists(account.accountId), true);
+    assert.equal(checkouts.get(account.id("cs_open"))?.status, "open");
   });
 });
 
 describe("Stripe events that arrive after the account is gone", () => {
   const SECRET = "whsec_test_deleted";
 
-  async function deliver(event: object, subscription: { id: string; accountId: string; customerId: string }, purchaseIds: (paymentIntentId: string) => Promise<string[]> = async () => []) {
+  type Options = { status?: string; cancelPlan?: (subscriptionId: string) => Promise<void>; purchaseIds?: (paymentIntentId: string) => Promise<string[]> };
+
+  async function deliver(event: object, subscription: { id: string; accountId: string; customerId: string }, options: Options = {}) {
     const payload = JSON.stringify(event);
     return receiveWebhook({
       live: false,
@@ -181,12 +235,13 @@ describe("Stripe events that arrive after the account is gone", () => {
               customerId: subscription.customerId,
               accountId: subscription.accountId,
               locale: "en",
-              customerEmail: "",
+              customerEmail: "buyer@example.com",
               lines: [{ metadata: { kind: "subscription", plan: "omseo_sub_1250_monthly", credits: "1250" }, lookupKey: null, quantity: 1, amount: 2000 }],
             }),
-            subscription: async () => ({ ...subscription, status: "canceled", cancelAtPeriodEnd: false, currentPeriodEnd: null, planId: null, credits: null }),
+            subscription: async () => ({ ...subscription, status: options.status ?? "canceled", cancelAtPeriodEnd: false, currentPeriodEnd: null, planId: null, credits: null }),
+            cancelPlan: options.cancelPlan ?? (async () => assert.fail("no plan may be canceled")),
             percent: 0,
-            reversals: { store: prismaReversalStore(db), charge: async () => null, purchaseIds },
+            reversals: { store: prismaReversalStore(db), charge: async () => null, purchaseIds: options.purchaseIds ?? (async () => []) },
           },
           parsed,
         ),
@@ -230,9 +285,41 @@ describe("Stripe events that arrive after the account is gone", () => {
     assert.deepEqual(await purchaseIds("pi_live"), [`cs_live_${serial}`, `in_live_${serial}`]);
     assert.equal(await deleteAccountAfterPlans(gone.accountId, fakeStripe(new Map(), gone.accountId).stripe), "deleted");
     const charge = { id: `ch_${serial}`, amount: 2000, amount_refunded: 2000, payment_intent: "pi_gone" };
-    const refunded = await deliver({ id: `evt_refund_${serial}`, type: "charge.refunded", livemode: false, data: { object: charge } }, { id: gone.id("sub_a"), accountId: gone.accountId, customerId: gone.customerId }, purchaseIds);
+    const refunded = await deliver({ id: `evt_refund_${serial}`, type: "charge.refunded", livemode: false, data: { object: charge } }, { id: gone.id("sub_a"), accountId: gone.accountId, customerId: gone.customerId }, { purchaseIds });
     assert.equal(refunded.status, 200);
     assert.equal(await db.paymentReversal.count({ where: { accountId: gone.accountId } }), 0);
     assert.equal(await db.creditBalance.count({ where: { accountId: gone.accountId } }), 0);
+  });
+
+  it("cancels a plan that a checkout opened before the deletion creates afterwards", async () => {
+    serial += 1;
+    const account = await db.account.create({ data: { name: `Late ${serial}` } });
+    assert.equal(await deleteAccountAfterPlans(account.id, fakeStripe(new Map(), account.id).stripe), "deleted");
+    const subscription = { id: `sub_late_${serial}`, accountId: account.id, customerId: `cus_late_${serial}` };
+    const session = { id: `cs_late_${serial}`, mode: "subscription", client_reference_id: account.id, metadata: { accountId: account.id, kind: "subscription" }, subscription: subscription.id, invoice: `in_late_${serial}`, payment_status: "paid" };
+    const event = { id: `evt_late_${serial}`, type: "checkout.session.completed", livemode: false, data: { object: session } };
+    const canceled: string[] = [];
+    await assert.rejects(deliver(event, subscription, { status: "active", cancelPlan: async () => Promise.reject(new Error("Stripe is down")) }));
+    const errors = mock.method(console, "error", () => undefined);
+    const retried = await deliver(event, subscription, { status: "active", cancelPlan: async (id) => void canceled.push(id) });
+    errors.mock.restore();
+    assert.equal(retried.status, 200);
+    assert.deepEqual(canceled, [subscription.id]);
+    const lines = errors.mock.calls.map((call) => call.arguments.map(String).join(" "));
+    assert.equal(lines.filter((line) => line.includes(event.id)).length, 1);
+    assert.ok(lines.every((line) => !line.includes("buyer@example.com")));
+    assert.equal(await db.billingSubscription.count({ where: { id: subscription.id } }), 0);
+    assert.equal(await db.creditBalance.count({ where: { accountId: account.id } }), 0);
+  });
+
+  it("never cancels the plan of an account that exists or that carries no account id", async () => {
+    const account = await accountWith([]);
+    const subscription = { id: account.id("sub_live"), accountId: account.accountId, customerId: account.customerId };
+    const updated = await deliver({ id: `evt_upd_${serial}`, type: "customer.subscription.updated", livemode: false, data: { object: { id: subscription.id } } }, subscription, { status: "active" });
+    assert.equal(updated.status, 200);
+    assert.equal(await db.billingSubscription.count({ where: { id: subscription.id, status: "active" } }), 1);
+    const foreign = { id: account.id("sub_foreign"), accountId: "", customerId: "cus_foreign" };
+    const unknown = await deliver({ id: `evt_foreign_${serial}`, type: "customer.subscription.updated", livemode: false, data: { object: { id: foreign.id } } }, foreign, { status: "active" });
+    assert.equal(unknown.status, 200);
   });
 });

@@ -1,5 +1,6 @@
 import { PAYG_ITEM, readPaygAmount } from "@/features/billing/offer";
 
+import { cancellable } from "./cancel-plans";
 import { creditAndNotify, creditCheckout, metadataCredits, type CreditedHook, type CreditResult, type CreditStore } from "./credit";
 import { feeCents } from "./fee";
 import { handleReversal, REVERSAL_EVENTS, type ReversalDeps } from "./reversal";
@@ -42,6 +43,7 @@ export type SubscriptionState = {
 export type SubscriptionStore = {
   save(state: SubscriptionState & { checkoutSessionId?: string | null; firstInvoiceId?: string | null }): Promise<void>;
   saveCustomer(accountId: string, customerId: string): Promise<void>;
+  accountExists(accountId: string): Promise<boolean>;
 };
 
 export type OfferDeps = {
@@ -50,6 +52,7 @@ export type OfferDeps = {
   session: (sessionId: string) => Promise<unknown>;
   invoice: (invoiceId: string) => Promise<PaidInvoice | null>;
   subscription: (subscriptionId: string) => Promise<SubscriptionState | null>;
+  cancelPlan: (subscriptionId: string) => Promise<void>;
   percent: number;
   onCredited?: CreditedHook;
   reversals: ReversalDeps;
@@ -126,6 +129,13 @@ async function refreshSubscription(deps: OfferDeps, subscriptionId: string, extr
   if (!state) return null;
   const accountId = state.accountId || extra.accountId || "";
   if (!accountId) return state;
+  if (!(await deps.subscriptions.accountExists(accountId))) {
+    if (cancellable(state.status)) {
+      await deps.cancelPlan(state.id);
+      console.warn("[billing] plan of a deleted account canceled", state.id);
+    }
+    return state;
+  }
   await deps.subscriptions.save({ ...state, accountId, checkoutSessionId: extra.checkoutSessionId, firstInvoiceId: extra.firstInvoiceId });
   if (state.customerId) await deps.subscriptions.saveCustomer(accountId, state.customerId);
   return state;

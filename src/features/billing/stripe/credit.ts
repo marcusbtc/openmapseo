@@ -168,7 +168,7 @@ async function runCreditedHook(onCredited: CreditedHook, purchase: CreditedPurch
 
 export async function creditAndNotify(store: CreditStore, purchase: Omit<CreditedPurchase, "balance">, reference: string, onCredited?: CreditedHook): Promise<CreditResult> {
   if (store.accountExists && !(await store.accountExists(purchase.accountId))) {
-    console.warn("[billing] payment event for a deleted account skipped", purchase.eventId);
+    console.error("[billing] payment for a deleted account, refund it by hand", purchase.eventId, purchase.packId);
     return { tipo: "ignorado" };
   }
   const applied = await store.credit({

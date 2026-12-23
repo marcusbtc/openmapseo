@@ -3,6 +3,8 @@ import Stripe from "stripe";
 
 import { sendPurchaseAlert } from "@/features/billing/purchase-alert";
 import { sendPurchaseReceipt } from "@/features/billing/receipt-delivery";
+import { cancelPlan } from "@/features/billing/stripe/cancel-plans";
+import { planCanceller } from "@/features/billing/stripe/cancel-plans-stripe";
 import { receiveWebhook } from "@/features/billing/stripe/credit";
 import { feePercent } from "@/features/billing/stripe/fee";
 import { stripeKeyFromEnv } from "@/features/billing/stripe/key";
@@ -41,6 +43,7 @@ export async function POST(request: Request) {
           session: (sessionId) => client().checkout.sessions.retrieve(sessionId, { expand: ["line_items.data.price.product"] }),
           invoice: (invoiceId) => readPaidInvoice(client(), invoiceId),
           subscription: (subscriptionId) => readSubscriptionState(client(), subscriptionId),
+          cancelPlan: (subscriptionId) => cancelPlan(planCanceller(client()), subscriptionId),
           percent: feePercent(),
           onCredited: (purchase) => {
             after(() => sendPurchaseReceipt(purchase));

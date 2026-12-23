@@ -4,16 +4,21 @@ export const CANCELLABLE_STATUSES = ["active", "trialing", "past_due", "unpaid",
 
 export type RemoteSubscription = { id: string; status: string };
 
+export type RemoteCheckout = { id: string; accountId: string };
+
 export type PlanCanceller = {
   list(customerId: string): Promise<RemoteSubscription[]>;
   cancel(subscriptionId: string): Promise<void>;
+  openCheckouts(): Promise<RemoteCheckout[]>;
+  expireCheckout(sessionId: string): Promise<void>;
+  checkout(sessionId: string): Promise<{ status: string; customerId: string | null }>;
 };
 
-export type StoredPlans = { customerIds: string[]; liveIds: string[] };
+export type StoredPlans = { accountId: string; customerIds: string[]; liveIds: string[] };
 
 export type CancelOutcome = { ok: true; canceled: string[] } | { ok: false };
 
-const cancellable = (status: string) => (CANCELLABLE_STATUSES as readonly string[]).includes(status);
+export const cancellable = (status: string) => (CANCELLABLE_STATUSES as readonly string[]).includes(status);
 
 const LIVE_OBJECT_WITH_TEST_KEY = "similar object exists in live mode";
 
@@ -29,7 +34,7 @@ export async function storedPlans(db: PrismaClient, accountId: string): Promise<
     db.billingSubscription.findMany({ where: { accountId }, select: { id: true, customerId: true, status: true } }),
   ]);
   const customerIds = [customer?.customerId, ...subscriptions.map((row) => row.customerId)].filter((id): id is string => Boolean(id));
-  return { customerIds: [...new Set(customerIds)], liveIds: subscriptions.filter((row) => cancellable(row.status)).map((row) => row.id) };
+  return { accountId, customerIds: [...new Set(customerIds)], liveIds: subscriptions.filter((row) => cancellable(row.status)).map((row) => row.id) };
 }
 
 export async function hasCancellablePlan(db: PrismaClient, accountId: string): Promise<boolean> {
@@ -45,12 +50,33 @@ async function listOrEmpty(stripe: PlanCanceller, customerId: string): Promise<R
   }
 }
 
-async function cancelOne(stripe: PlanCanceller, subscriptionId: string): Promise<void> {
+export async function cancelPlan(stripe: PlanCanceller, subscriptionId: string): Promise<void> {
   try {
     await stripe.cancel(subscriptionId);
   } catch (error) {
     if (!isMissing(error)) throw error;
   }
+}
+
+async function closeCheckout(stripe: PlanCanceller, sessionId: string): Promise<string | null> {
+  try {
+    await stripe.expireCheckout(sessionId);
+    return null;
+  } catch (error) {
+    const session = await stripe.checkout(sessionId);
+    if (session.status === "open") throw error;
+    return session.status === "complete" ? session.customerId : null;
+  }
+}
+
+async function closeCheckouts(stripe: PlanCanceller, accountId: string): Promise<string[]> {
+  const paidBy: string[] = [];
+  for (const session of await stripe.openCheckouts()) {
+    if (session.accountId !== accountId) continue;
+    const customerId = await closeCheckout(stripe, session.id);
+    if (customerId) paidBy.push(customerId);
+  }
+  return paidBy;
 }
 
 async function plansToCancel(stripe: PlanCanceller, stored: StoredPlans): Promise<string[]> {
@@ -65,8 +91,9 @@ async function plansToCancel(stripe: PlanCanceller, stored: StoredPlans): Promis
 export async function cancelAccountPlans(stripe: PlanCanceller | null, stored: StoredPlans): Promise<CancelOutcome> {
   if (!stripe) return stored.liveIds.length === 0 ? { ok: true, canceled: [] } : { ok: false };
   try {
-    const ids = await plansToCancel(stripe, stored);
-    for (const id of ids) await cancelOne(stripe, id);
+    const paidBy = await closeCheckouts(stripe, stored.accountId);
+    const ids = await plansToCancel(stripe, { ...stored, customerIds: [...new Set([...stored.customerIds, ...paidBy])] });
+    for (const id of ids) await cancelPlan(stripe, id);
     return { ok: true, canceled: ids };
   } catch (error) {
     console.error("[billing] could not cancel the plans before deleting an account", error instanceof Error ? error.name : "unknown");
