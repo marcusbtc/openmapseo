@@ -22,6 +22,7 @@ import "@/features/posts/posts-page.css";
 import { clientGuard } from "@/features/team/guard";
 import { currentScope } from "@/features/team/scope";
 import { postTargets } from "@/features/posts/multi-profile";
+import { onlyPosts, visibleAgenda } from "@/features/posts/post-scope";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -35,7 +36,8 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   if (!c) return null;
   const sp = await searchParams;
   const reading = c.accountId ? await readScheduleFrom(dirPosts(), c.accountId) : { ok: false as const, erro: "ausente" as const };
-  const agenda = reading.ok ? reading.agenda : { posts: [] };
+  const scope = await currentScope();
+  const agenda = visibleAgenda(reading.ok ? reading.agenda : { posts: [] }, scope ? scope.perfis : []);
   const today = todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE);
   const todayKey = dayOf(today);
   if (!todayKey) return null;
@@ -44,10 +46,9 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const mes = calendarView !== "month" ? focusDay.slice(0, 7) : typeof sp.mes === "string" && gradeDoMes(sp.mes) ? sp.mes : today.slice(0, 7);
   const t = await getTranslations("app.calendario");
   const accountId = c.accountId;
-  const scope = await currentScope();
   const [schedules, publications, connected, owner, locale, profiles, place] = await Promise.all([
-    accountId ? readSchedules(accountId) : {},
-    accountId ? readPublications(dirPosts(), accountId) : {},
+    accountId ? readSchedules(accountId).then((all) => onlyPosts(all, agenda)) : {},
+    accountId ? readPublications(dirPosts(), accountId).then((all) => onlyPosts(all, agenda)) : {},
     accountId ? googleConnected(accountId) : false,
     googleOwner(),
     getLocale(),

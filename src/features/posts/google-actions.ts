@@ -5,7 +5,7 @@ import { getLocale } from "next-intl/server";
 
 import { getAppSession } from "@/platform/auth/app-session";
 import { auth } from "@/platform/auth/auth";
-import { primaryInScope, hasPermission } from "@/features/team/scope";
+import { canViewProfile, primaryInScope, hasPermission } from "@/features/team/scope";
 import { PHOTO_INPUT_MAX, type PhotoError } from "@/platform/google-business/post-photo";
 import { uploadPostPhoto } from "@/platform/google-business/post-photo-upload";
 import type { Preview, PublishResult } from "@/platform/google-business/local-posts-api";
@@ -49,6 +49,7 @@ export async function uploadGooglePostPhoto(form: FormData): Promise<{ ok: true;
 export async function listProfilePhotosAction(profileId: unknown): Promise<PhotosResult | NoOwner> {
   const d = await owner();
   if ("erro" in d) return d;
+  if (typeof profileId === "string" && profileId && !(await canViewProfile(profileId))) return { ok: false, erro: "dono" };
   const location = typeof profileId === "string" && profileId ? await profileLocation(d.accountId, profileId) : null;
   return profilePhotos(d.accountId, location);
 }
