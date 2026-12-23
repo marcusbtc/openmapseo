@@ -69,6 +69,7 @@ model Account {
   siteCrawls         SiteCrawl[]
   citationListings   CitationListing[]
   dataFeedTokens     DataFeedToken[]
+  onboarding         OnboardingAnswers?
 
   @@map("contas")
 }
@@ -1642,4 +1643,29 @@ model DataFeedToken {
 
   @@index([accountId])
   @@map("data_feed_tokens")
+}
+
+model OnboardingAnswers {
+  id            String    @id @default(cuid())
+  accountId     String    @unique @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  step          String    @default("who")
+  audience      String?
+  businessType  String?   @map("business_type")
+  keywordsJson  String    @default("[]") @map("keywords_json") @db.Text
+  goal          String?
+  businessName  String?   @map("business_name")
+  city          String?
+  site          String?
+  mapsLink      String?   @map("maps_link") @db.Text
+  storefront    Boolean   @default(false)
+  profileId     String?   @map("profile_id")
+  keywordListId String?   @map("keyword_list_id")
+  doneToolsJson String    @default("[]") @map("done_tools_json") @db.Text
+  completedAt   DateTime? @map("completed_at")
+  dismissedAt   DateTime? @map("dismissed_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@map("onboarding_answers")
 }

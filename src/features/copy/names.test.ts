@@ -328,6 +328,7 @@ const SAME_IN_EVERY_LANGUAGE = new Set([
   "−6 pts", "−8 pts", "ARP", "ATRP", "SoLV", "ARP {arp} · ATRP {atrp} · SoLV {solv}%",
   "“{keyword}”: ARP {arp} · ATRP {atrp} · SoLV {solv}%.",
   "CPC", "–", "Local", "General", "{n} / {total}", "{rating} ★",
+  "sushi", "manicure", "perfume", "shampoo", "skincare",
 ]);
 
 describe("copy: translations", () => {

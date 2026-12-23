@@ -41,6 +41,12 @@ export async function requireKeyWriter(context: AccountContext, profileId?: stri
   return owner;
 }
 
+export async function requireEveryProfile(context: AccountContext): Promise<void> {
+  if (!context.key.createdById) return;
+  const owner = await keyOwner(context);
+  if (!owner || !can(owner.role, "verTodos")) throw MANAGER_ONLY;
+}
+
 export async function requireBillingManager(context: AccountContext): Promise<void> {
   if (!context.key.createdById) return;
   const owner = await keyOwner(context);

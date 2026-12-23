@@ -18,11 +18,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("leads")) } };
 }
 
-export default async function LeadsPage({ searchParams }: { searchParams: Promise<{ list?: string | string[] }> }) {
+type Search = { list?: string | string[]; term?: string | string[]; city?: string | string[] };
+
+const readField = (value: string | string[] | undefined) => (typeof value === "string" ? value.trim().slice(0, 80) : "");
+
+export default async function LeadsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const lockout = await clientGuard();
   if (lockout) return lockout;
   const user = await requireUser();
-  const { list } = await searchParams;
+  const { list, term, city } = await searchParams;
   const listId = typeof list === "string" && list.length <= 40 ? list : null;
   const [t, history, balance, business, locale, initialList] = await Promise.all([
     getTranslations("app.leads"),
@@ -32,10 +36,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     getLocale(),
     listId ? openList(user.accountId, listId) : Promise.resolve(null),
   ]);
+  const fromBusiness = leadDefaults(business, locale);
+  const defaults = { ...fromBusiness, term: readField(term), city: readField(city) || fromBusiness.city };
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")} />
-      <LeadsPanel initialBalance={balance} history={history} custo={leadsSearchCost()} enabled={searchEnabled()} defaults={leadDefaults(business, locale)} initialList={initialList} />
+      <LeadsPanel initialBalance={balance} history={history} custo={leadsSearchCost()} enabled={searchEnabled()} defaults={defaults} initialList={initialList} />
     </div>
   );
 }

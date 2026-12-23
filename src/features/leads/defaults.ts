@@ -2,7 +2,7 @@ import { knownBusinessCountry, type BusinessPlace } from "@/features/businesses/
 
 import { COUNTRIES } from "./maps";
 
-export type LeadDefaults = { country: string; city: string };
+export type LeadDefaults = { country: string; city: string; term?: string };
 
 export function screenCountry(locale: string): string {
   if (locale.startsWith("es")) return "PY";

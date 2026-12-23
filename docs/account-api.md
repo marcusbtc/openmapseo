@@ -144,7 +144,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-217 actions.
+219 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -296,6 +296,8 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`get_checkout`](#get_checkout) | `read` | GET | `/checkouts/{id}` |
 | [`export_lead_search_csv`](#export_lead_search_csv) | `read` | GET | `/lead-searches/{id}/csv` |
 | [`export_locations_csv`](#export_locations_csv) | `read` | GET | `/locations/csv` |
+| [`get_starter_plan`](#get_starter_plan) | `read` | GET | `/starter-plan` |
+| [`save_starter_plan`](#save_starter_plan) | `write` | POST | `/starter-plan` |
 | [`preview_google_listing`](#preview_google_listing) | `run` | POST | `/google-listing/preview` |
 | [`save_google_listing`](#save_google_listing) | `run` | POST | `/google-listing` |
 | [`import_google_services`](#import_google_services) | `write` | POST | `/services/import` |
@@ -6297,6 +6299,80 @@ Returns:
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/locations/csv"
+```
+
+### `get_starter_plan`
+
+The setup answers and the first steps they gave. Free.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/starter-plan`
+
+Input:
+
+No input.
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `completed` | boolean |  |
+| `hidden` | boolean |  |
+| `answers` | object |  |
+| `answers.audience` | string \| null |  |
+| `answers.businessType` | string \| null |  |
+| `answers.keywords` | string[] |  |
+| `answers.goal` | string \| null |  |
+| `answers.city` | string \| null |  |
+| `steps` | object[] |  |
+| `steps[].step` | string |  |
+| `steps[].title` | string |  |
+| `steps[].path` | string |  |
+| `steps[].done` | boolean |  |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/starter-plan"
+```
+
+### `save_starter_plan`
+
+Answer the setup questions, check a step off, or hide the plan on Home. Fields left out keep their value. Add the business with connect_profile. Free.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/starter-plan`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `audience` | own \| many \| shop \| agency | no |  |
+| `business_type` | food \| dent \| health \| beauty \| home \| auto \| law \| retail \| other \| fashion \| decor \| cosmetics \| tech \| grocery \| pet \| otherShop | no |  |
+| `keywords` | string[] | no |  |
+| `goal` | lead \| rank \| reviews \| ai \| nearby \| rivals \| site | no |  |
+| `city` | string | no | Where an agency looks for clients. |
+| `done_step` | string | no | step from get_starter_plan. |
+| `hide` | true | no |  |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `completed` | boolean |  |
+| `hidden` | boolean |  |
+| `answers` | object |  |
+| `answers.audience` | string \| null |  |
+| `answers.businessType` | string \| null |  |
+| `answers.keywords` | string[] |  |
+| `answers.goal` | string \| null |  |
+| `answers.city` | string \| null |  |
+| `steps` | object[] |  |
+| `steps[].step` | string |  |
+| `steps[].title` | string |  |
+| `steps[].path` | string |  |
+| `steps[].done` | boolean |  |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/starter-plan"
 ```
 
 ### `preview_google_listing`

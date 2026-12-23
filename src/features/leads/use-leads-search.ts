@@ -28,7 +28,7 @@ export type LeadsSearch = ReturnType<typeof useLeadsSearch>;
 export function useLeadsSearch({ initialBalance, defaults, initialList }: LeadsSetup) {
   const router = useRouter();
   const resultRef = useRef<HTMLElement>(null);
-  const [term, setTerm] = useState("");
+  const [term, setTerm] = useState(defaults.term ?? "");
   const [city, setCity] = useState(defaults.city);
   const [country, setCountry] = useState(defaults.country);
   const [limitText, setLimitText] = useState("100");
