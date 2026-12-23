@@ -177,13 +177,13 @@ export default async function CitationsPage() {
             <dd className="oml-mono">{nap.phone ?? <span className="oml-bad">{t("missingPhone")}</span>}</dd>
           </div>
         </dl>
-        {r && latest ? <VerifyNow t={verifyTexts(t, saldo, data(latest.feitaEm))} /> : null}
+        {r && latest ? <VerifyNow profileId={perfil.id} t={verifyTexts(t, saldo, data(latest.feitaEm))} /> : null}
       </section>
 
       {!r || !latest ? (
         <section className="oml-empty">
           <p className="oml-p">{t("noCheckText")}</p>
-          <VerifyNow t={verifyTexts(t, saldo, null)} />
+          <VerifyNow profileId={perfil.id} t={verifyTexts(t, saldo, null)} />
         </section>
       ) : (
         <>
