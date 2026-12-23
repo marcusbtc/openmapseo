@@ -24,6 +24,7 @@ import { screenTitle } from "@/demo/health";
 import { buildCard } from "@/features/gbp/card";
 import { readPanel } from "@/features/gbp/record";
 import { currentScope } from "@/features/team/scope";
+import { scopedBusiness } from "@/features/businesses/scoped-business";
 import { can, sees } from "@/features/team/roles";
 import { prisma } from "@/platform/db/prisma";
 import { readLatestReading } from "@/features/health/store";
@@ -61,7 +62,7 @@ export default async function IdentityPage() {
   const ts = tstat as unknown as Translate;
   const real = panel.perfis.find((p) => p.favorite) ?? panel.perfis[0] ?? null;
   const profile = real;
-  const latest = real ? await readLatestReading(user.accountId, real.id) : null;
+  const [latest, onScreen] = await Promise.all([real ? readLatestReading(user.accountId, real.id) : null, real && scope ? scopedBusiness(scope, real.id) : null]);
   const audit = latest ? auditProfile(latest.profile) : null;
   const card = profile ? buildCard(profile, latest && audit ? { lidaEm: latest.readAt, nota: audit.nota, perfil: latest.profile } : null) : null;
 
@@ -71,20 +72,21 @@ export default async function IdentityPage() {
     latest && audit ? { perfil: latest.profile, states: Object.fromEntries(audit.items.map((i) => [i.id, i.estado])) } : null;
   const canEdit = role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
   const canWrite = canEdit && (scope ? can(scope.papel, "escrever") : false);
+  const canAdd = scope ? can(scope.papel, "gerirConta") : false;
   const selector = (
     <PrimaryPicker
       options={panel.perfis.filter((p) => sees(scope?.perfis ?? null, p.id)).map((p) => ({ id: p.id, nome: p.nome, cidade: p.cidade }))}
       atual={real?.id ?? ""}
       swap={setPrimaryAction}
-      podeEditar={canEdit}
+      podeEditar={canWrite}
       comGoogle={comGoogle > 0}
     />
   );
-  const googleListing = (
+  const googleListing = onScreen ? (
     <Suspense fallback={null}>
-      <GoogleListing accountId={user.accountId} podeEditar={canEdit} />
+      <GoogleListing accountId={user.accountId} business={onScreen} podeEditar={canWrite} />
     </Suspense>
-  );
+  ) : null;
   const credits = <CreditsFold t={t} balance={panel.balance} />;
 
   if (!profile || !card) {
@@ -93,8 +95,8 @@ export default async function IdentityPage() {
         <PageHeader title={t("title")} lede={t("lede")}>
           {selector}
         </PageHeader>
-        <NoProfile t={t} manage={comGoogle > 0} />
-        <ProfileFormFields initialName={account?.name ?? ""} t={form} />
+        <NoProfile t={t} manage={comGoogle > 0 && canAdd} />
+        {canAdd ? <ProfileFormFields initialName={account?.name ?? ""} t={form} /> : null}
         {credits}
       </div>
     );
@@ -161,12 +163,14 @@ export default async function IdentityPage() {
 
       <div className="oml-col profile-folds">
         <ProfileEditHistory accountId={user.accountId} profileId={profile.id} />
-        <details className="profile-fold">
-          <summary>{form.titulo}</summary>
-          <div className="profile-fold-body">
-            <ProfileFormFields initialName={account?.name ?? ""} t={form} embedded />
-          </div>
-        </details>
+        {canAdd ? (
+          <details className="profile-fold">
+            <summary>{form.titulo}</summary>
+            <div className="profile-fold-body">
+              <ProfileFormFields initialName={account?.name ?? ""} t={form} embedded />
+            </div>
+          </details>
+        ) : null}
         {credits}
         <Identifiers cartao={card} t={t} locale={locale} />
       </div>

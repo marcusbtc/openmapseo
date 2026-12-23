@@ -13,7 +13,7 @@ export function runOptions({ t, texts, balance, kilometers }: { t: T; texts: Gri
   spacings: SpacingOption[];
 } {
   const runTexts = Object.fromEntries(
-    (["keyword", "size", "sizeValue", "spacing", "credits", "cost", "balance", "run", "runPins", "runPin", "running", "done", "repeated", "errBalance", "errNoAccess", "errApi", "errDropped", "errNotFound", "errOtherProfile", "errNoLocation", "errInvalid", "errNoProfile", "errBusy", "errCenterFar", "topUp", "addCredits", "levelTitle"] as const).map((k) => [k, k === "balance" ? t("balance", { balance }) : k === "errCenterFar" ? fill(texts.errCenterFar, { km: CENTER_REACH_KM }) : texts[k]]),
+    (["keyword", "size", "sizeValue", "spacing", "credits", "cost", "balance", "run", "runPins", "runPin", "running", "done", "repeated", "errBalance", "errNoAccess", "errApi", "errDropped", "errNotFound", "errOtherProfile", "errNoLocation", "errInvalid", "errNoProfile", "errBusy", "errNoPermission", "errCenterFar", "topUp", "addCredits", "levelTitle"] as const).map((k) => [k, k === "balance" ? t("balance", { balance }) : k === "errCenterFar" ? fill(texts.errCenterFar, { km: CENTER_REACH_KM }) : texts[k]]),
   ) as RunTexts;
   const counts = Array.from({ length: PIN_LIMIT + 1 }, (_, n) => n);
   const levels = GRID_LEVELS.map((id): LevelOption => ({

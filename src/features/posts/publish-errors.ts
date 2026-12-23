@@ -14,6 +14,10 @@ export const PUBLISH_ERRORS = [
   "cta_invalido",
   "cta_url",
   "imagem_url",
+  "business_missing",
+  "business_inactive",
+  "business_unlinked",
+  "business_choose",
 ] as const;
 
 export type PublishErrorKey = (typeof PUBLISH_ERRORS)[number];

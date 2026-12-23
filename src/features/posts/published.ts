@@ -40,14 +40,32 @@ async function store(dir: string, accountId: string, publications: Publications)
   await rename(temp, file);
 }
 
+const queues = new Map<string, Promise<unknown>>();
+
+async function change(dir: string, accountId: string, next: (current: Publications) => Publications | null): Promise<void> {
+  const file = fileOf(dir, accountId);
+  const run = (queues.get(file) ?? Promise.resolve()).then(async () => {
+    const changed = next(await readPublications(dir, accountId));
+    if (changed) await store(dir, accountId, changed);
+  });
+  const settled = run.catch(() => undefined);
+  queues.set(file, settled);
+  try {
+    await run;
+  } finally {
+    if (queues.get(file) === settled) queues.delete(file);
+  }
+}
+
 export async function recordPublication(dir: string, accountId: string, postId: string, publication: Publication): Promise<void> {
   if (!POST_ID.test(postId)) throw new Error("Invalid post.");
-  await store(dir, accountId, { ...(await readPublications(dir, accountId)), [postId]: publication });
+  await change(dir, accountId, (current) => ({ ...current, [postId]: publication }));
 }
 
 export async function forgetPublication(dir: string, accountId: string, postId: string): Promise<void> {
-  const current = await readPublications(dir, accountId);
-  if (!(postId in current)) return;
-  const { [postId]: _removed, ...rest } = current;
-  await store(dir, accountId, rest);
+  await change(dir, accountId, (current) => {
+    if (!(postId in current)) return null;
+    const { [postId]: _removed, ...rest } = current;
+    return rest;
+  });
 }

@@ -32,7 +32,7 @@ function fill(text: string, values: Record<string, number>): string {
   return text.replace(/\{(\w+)\}/g, (integer, key: string) => (key in values ? String(values[key]) : integer));
 }
 
-export function AnalyzeDomain({ t, configured, dominioInicial, paisInicial }: { t: AnalyzeTexts; configured: boolean; dominioInicial: string; paisInicial: string }) {
+export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisInicial }: { profileId: string | null; t: AnalyzeTexts; configured: boolean; dominioInicial: string; paisInicial: string }) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [domain, setDomain] = useState(dominioInicial);
@@ -55,7 +55,7 @@ export function AnalyzeDomain({ t, configured, dominioInicial, paisInicial }: { 
     begin(async () => {
       let r: Awaited<ReturnType<typeof analyzeDomainAction>>;
       try {
-        r = await analyzeDomainAction(domain, country, used);
+        r = await analyzeDomainAction(profileId, domain, country, used);
       } catch {
         setNotice({ tom: "erro", texto: t.erroApi });
         return;

@@ -40,12 +40,12 @@ export async function generatePreAnalysis(raw: unknown, key: unknown): Promise<G
   const user = await requireUser();
   const copy = preAnalysisCopy(await currentLanguage());
   const { t } = copy;
+  if (!(await hasPermission("escrever"))) return { ok: false, mensagem: t("errors.role") };
   const fields = fieldsOf(raw);
   const place = await resolvePlace(placeText(fields));
   if (!place.ok) return { ok: false, mensagem: t(PLACE_ERRORS[place.code]) };
   const read = pedidoDe({ placeId: place.id, profundidade: fields.profundidade, esconderPendencias: fields.esconderPendencias });
   if (!read.ok) return { ok: false, mensagem: t("errors.placeId") };
-  if (!(await hasPermission("escrever"))) return { ok: false, mensagem: t("errors.role") };
   if (typeof key !== "string") return { ok: false, mensagem: t(ERROR_KEYS.invalido) };
   const r = await readAccountPreAnalysis(user.accountId, read.pedido, key, searchLanguageOf(copy.locale));
   if (!r.ok) {

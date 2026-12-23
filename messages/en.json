@@ -639,6 +639,8 @@
       "earlier": "Earlier grids",
       "earlierItem": "{keyword} · {n}×{n} · nearby average {average}",
       "errBusy": "This grid is already running. Wait for it to finish.",
+      "errNoPermission": "You can't run a grid for this business. Ask the account owner.",
+      "readOnly": "Your role can see grids but not run them.",
       "reading": "“{keyword}” on a {n}×{n} grid, searched {date}",
       "mapCredit": "Map ©",
       "bands": "Pins by rank",
@@ -1033,7 +1035,6 @@
         "timeYesterday": "yesterday",
         "timeDaysAgo": "{d} days ago",
         "manageBusinesses": "Manage businesses",
-        "chooseBusinesses": "Choose businesses",
         "businessesInUse": "{used} of {total} businesses in use",
         "endsWith": "ends in {lastDigits}",
         "pasteToken": "Paste token"
@@ -1286,7 +1287,8 @@
       "replaceImage": "Replace image",
       "dropHint": "or drag it here",
       "removeImage": "Remove image",
-      "uploading": "Uploading…"
+      "uploading": "Uploading…",
+      "notLinked": "{name} is not linked to Google yet. Link it in Connections to edit its posts here."
     },
     "insightsPerfil": {
       "title": "Profile insights",
@@ -1377,7 +1379,10 @@
       "trendChange": "{change} ({before} to {recent})",
       "trendNone": "No term moved this way.",
       "trendsWaiting": "{n, plural, one {One more month of search terms is} other {# more months of search terms are}} needed: this shows once the last 6 full months are stored.",
-      "trendsHint": "Impressions over the last 3 full months against the 3 before. Terms Google only reports as few searches count as zero."
+      "trendsHint": "Impressions over the last 3 full months against the 3 before. Terms Google only reports as few searches count as zero.",
+      "notLinked": "{name} is not linked to a Google profile yet, so Google has no numbers to show for it.",
+      "noBusiness": "Add a business and link it to Google to see its numbers.",
+      "linkInConnections": "Link it in Connections"
     },
     "keywords": {
       "title": "Keywords",
@@ -1472,7 +1477,7 @@
       "saving": "Saving…",
       "saved": "Saved. The first run happens within the hour.",
       "savedOff": "Turned off. The history stays.",
-      "ownerOnly": "Only the account owner can change the automatic run.",
+      "ownerOnly": "Only an account owner or manager can change the automatic run.",
       "errorNoProfile": "Connect a business first.",
       "error": "Could not save. Try again.",
       "historyTitle": "Rank over time",
@@ -1850,10 +1855,9 @@
       "refresh": "Refresh list",
       "refreshing": "Reading Google",
       "readAt": "List read on {date}",
-      "refreshed": "{total, plural, one {List refreshed: # business.} other {List refreshed: # businesses.}}",
+      "refreshed": "{total, plural, =0 {List refreshed: no businesses.} one {List refreshed: # business.} other {List refreshed: # businesses.}}",
       "refreshWait": "Google limits this read to one per minute. Try again shortly.",
       "refreshFailed": "Could not read the list right now. Try again shortly.",
-      "partialError": "{n, plural, one {# Google account did not answer and was left as it was.} other {# Google accounts did not answer and were left as they were.}}",
       "firstTime": "Google Business Profile connected. Pick the businesses you want to use.",
       "noneTitle": "No businesses found",
       "noneBody": "This Google login has no businesses on Business Profile. Switch accounts in Connections.",
@@ -1867,7 +1871,45 @@
       "seeProfile": "Open Business profile",
       "pickerLabel": "Business in use",
       "pickerManage": "Manage businesses",
-      "pickerError": "Could not switch right now."
+      "pickerError": "Could not switch right now.",
+      "failureWithCode": "{reason} (code {code})",
+      "failure": {
+        "forbidden": "Google refused access to this account",
+        "rateLimited": "Google asked to wait after too many reads",
+        "unavailable": "Google did not answer",
+        "notFound": "Google did not find this account",
+        "expiredToken": "access to Google expired",
+        "invalidToken": "access to Google expired",
+        "other": "Google refused the read"
+      },
+      "loginAs": "Connected as {email}",
+      "emailUnknown": "Email not known. Reconnect to see it.",
+      "accountsTitle": "Google accounts on this login",
+      "accountNone": "No businesses",
+      "accountUse": "{inUse} in use, {notInUse} not in use",
+      "accountShared": "{n, plural, one {# already listed in another account} other {# already listed in another account}}",
+      "accountLastRead": "last read {date}",
+      "accountNeverRead": "never read",
+      "invitationKind": "Invitation received",
+      "invitationPending": "Waiting for you to accept it on Google",
+      "invitationAccept": "Accept on Google",
+      "listNeverRead": "The list was not read yet.",
+      "listReading": "Reading the list from Google again.",
+      "reasonsTitle": "A business is missing?",
+      "reasonNotInUse": "Google returned it, but it is not in use. {n, plural, one {# business is not in use.} other {# businesses are not in use.}}",
+      "reasonOtherLogin": "It is in another Google login or in a Brand Account. Use Switch account in Connections and pick that login.",
+      "reasonInvitation": "Someone shared it with you and the invitation is still pending. Accept it on Google, then refresh the list.",
+      "reasonExpired": "Access to Google expired. Reconnect Google.",
+      "reasonNew": "It was created or shared a moment ago. Refresh the list.",
+      "allFailed": "Google did not answer for any account: {names}. Nothing was changed. Try again shortly.",
+      "someFailed": "Google did not answer for {names}. Their businesses were left as they were.",
+      "listFailed": "The last read failed: {reason}.",
+      "expiredTitle": "Access to Google expired",
+      "expiredBody": "Google no longer accepts the saved access. Reconnect Google to read the list again.",
+      "reconnect": "Reconnect Google",
+      "refreshExpired": "Access to Google expired. Reconnect Google to read the list.",
+      "notInUse": "Google returned {total, plural, one {# business} other {# businesses}}. {notInUse, plural, one {# business is not in use.} other {# businesses are not in use.}}",
+      "chooseToUse": "Choose which ones to use"
     },
     "siteAudit": {
       "title": "Site audit",
@@ -2675,7 +2717,7 @@
       "googleConnectLink": "Connections",
       "readDone": "Read from Google: {added, plural, =0 {no new services} one {# new service} other {# new services}} out of {total} on the profile",
       "sendDone": "{n, plural, one {# service sent} other {# services sent}} to Google. It can take a few minutes to show.",
-      "sendConfirmTitle": "Send {n, plural, one {# service} other {# services}} to Google?",
+      "sendConfirmTitle": "Send {n, plural, one {# service} other {# services}} to Google for {name}?",
       "sendConfirmText": "They go to your public profile. The {n} already on Google stay as they are, and so do the {structured} suggested by Google.",
       "sendConfirm": "Send to Google",
       "sending": "Sending to Google…",
@@ -2696,9 +2738,13 @@
         "nada_mudou": "Nothing changed on Google",
         "confirmar": "Something changed after the preview. Try again.",
         "dono": "Only the account owner changes Google",
-        "sessao": "Sign in again"
+        "sessao": "Sign in again",
+        "sem_vinculo": "This business is not linked to a Google profile. Link it in Connections.",
+        "outro_vinculo": "The Google profile of this business changed after the preview. Try again.",
+        "fora": "You cannot change this business. Ask the account owner."
       },
-      "yourBusiness": "your business"
+      "yourBusiness": "your business",
+      "googleNotLinked": "{name} is not linked to a Google profile yet. Link it in"
     },
     "categoriasTela": {
       "title": "Categories",
@@ -2715,7 +2761,7 @@
       "openConnections": "Connect in Connections",
       "dropped": "The Google connection stopped working. Connect again to edit.",
       "profile": "Profile: {local}",
-      "ownerOnly": "Only the account owner edits the profile on Google",
+      "ownerOnly": "Your role can see the profile on Google but not edit it.",
       "description": "Description",
       "hours": "Opening hours",
       "services": "Services",
@@ -2746,7 +2792,7 @@
       "removeService": "Remove",
       "preview": "See preview",
       "cancel": "Cancel",
-      "confirmTitle": "Send to Google?",
+      "confirmTitle": "Send to Google for {name}?",
       "confirmText": "This changes your public profile. Google can take a few minutes to show it, and sometimes reviews the change first.",
       "before": "On Google now",
       "after": "After sending",
@@ -2787,8 +2833,22 @@
         "nada_mudou": "That is already how it is on Google",
         "confirmar": "Something changed after the preview. See the preview again.",
         "dono": "Only the account owner changes Google",
-        "sessao": "Sign in again"
-      }
+        "sessao": "Sign in again",
+        "sem_vinculo": "This business is not linked to a Google profile. Link it in Connections.",
+        "outro_vinculo": "The Google profile of this business changed after the preview. See the preview again.",
+        "fora": "You cannot change this business. Ask the account owner."
+      },
+      "notLinked": "{name} is not linked to a Google profile yet, so there is nothing to show or edit here.",
+      "linkInConnections": "Link it in Connections",
+      "servicePrice": "Price on Google",
+      "serviceNotOnGoogle": "Not on Google yet",
+      "serviceLeavesGoogle": "Removed from Google",
+      "serviceChange": {
+        "novo": "New service: {name}",
+        "alterado": "Changed: {name}",
+        "removido": "Removed: {name}"
+      },
+      "servicesUnchanged": "{n, plural, one {# other service stays the same.} other {# other services stay the same.}}"
     },
     "alerts": {
       "title": "Profile alerts",
@@ -3126,7 +3186,8 @@
         "approved": "Approved",
         "scheduled": "Scheduled",
         "published": "Published",
-        "failed": "Failed"
+        "failed": "Failed",
+        "paused": "Paused"
       },
       "statusLegend": "Status",
       "monthList": "Posts this month",
@@ -3228,7 +3289,8 @@
         "textFor": "Text for {name}",
         "savedMany": "{count, plural, one {# post scheduled} other {# posts scheduled}}",
         "failedFor": "{name}: {reason}",
-        "profileTag": "For {name}"
+        "profileTag": "For {name}",
+        "pausedLede": "Paused, nothing went to Google: {reason} Choose the business and schedule it again."
       },
       "publishError": {
         "token": "the Google connection dropped. Connect again.",
@@ -3245,7 +3307,11 @@
         "texto_longo": "the text is longer than Google allows.",
         "cta_invalido": "the button is not valid.",
         "cta_url": "the button link must start with https.",
-        "imagem_url": "the photo link must start with https."
+        "imagem_url": "the photo link must start with https.",
+        "business_missing": "the business of this post was removed from the account.",
+        "business_inactive": "the business of this post is turned off.",
+        "business_unlinked": "the business of this post is no longer linked to Google.",
+        "business_choose": "the post does not say which business it is for."
       },
       "views": {
         "label": "Calendar view",
@@ -3455,6 +3521,7 @@
       "canceled": "You left the checkout. Nothing was charged.",
       "failed": "That payment did not go through. Nothing was charged.",
       "roleError": "Only the account owner or an admin can buy credits.",
+      "buyersOnly": "Only the account owner or a manager can buy credits. Ask one of them to add credits.",
       "priceList": "See what each run costs",
       "historyLink": "See the credit history"
     },
@@ -3574,6 +3641,8 @@
       "connect": "Connect a business",
       "notFound": "This campaign was not found.",
       "business": "Business",
+      "inactiveBusiness": "{name} (inactive)",
+      "inactiveHint": "This business is inactive, so the campaign does not run. Choose an active business to move the campaign.",
       "keywords": "Keywords, one per line",
       "keywordsHint": "Each keyword is one rank grid per run.",
       "keywordsCount": "{n} of {max}.",
@@ -3972,7 +4041,7 @@
       "review": "Review changes",
       "checking": "Comparing with Google…",
       "cancel": "Cancel",
-      "confirmTitle": "Send these changes to Google?",
+      "confirmTitle": "Send these changes to Google for {name}?",
       "confirmText": "Only the fields below change. Google can take a few minutes to show them.",
       "reverify": "The name or the address changes. Google may ask you to verify the business again, and the profile can stay hidden until you do.",
       "before": "On Google now",
@@ -5709,7 +5778,10 @@
       "recusouStatus": "{platform} refused (error {status}).",
       "limiteTempo": "API limit reached. Try again in {time}.",
       "leiturasSeguidas": "too many reads in a row. Try again in {time}.",
-      "desconectado": "{network} disconnected."
+      "desconectado": "{network} disconnected.",
+      "gbpContasSemResposta": "Google did not answer for {names}. Try again in a moment.",
+      "gbpConvitePendente": "no business on this login yet, but an invitation is pending for {names}. Accept it on Google, then connect again.",
+      "contasSemResposta": "Google did not answer for {names}. Open Manage businesses to try again."
     },
     "connect": {
       "plataforma": "The platform",

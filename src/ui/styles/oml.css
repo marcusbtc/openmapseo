@@ -332,7 +332,7 @@ input.oml-in[type="email"][readonly] { background: var(--oml-washed); color: var
 .oml-notice[data-tone="warn"] { border-color: color-mix(in srgb, var(--oml-notice) 24%, transparent); background: var(--oml-notice-soft); color: var(--oml-notice); }
 .oml-notice[data-tone="bad"] { border-color: color-mix(in srgb, var(--oml-bad) 24%, transparent); background: var(--oml-bad-soft); color: var(--oml-bad); }
 .oml-notice[data-tone] { font-weight: 500; }
-.oml-notice.oml-inline { padding: 0; border-radius: 0; background: none; }
+.oml-notice.oml-inline { padding: 0; border: 0; border-radius: 0; background: none; }
 .oml-notice > svg { flex: none; margin-top: 3px; }
 .oml-notice a:not(.oml-btn, .oml-btn2, .oml-btn3) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 

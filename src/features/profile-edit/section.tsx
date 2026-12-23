@@ -12,8 +12,8 @@ export async function ProfileFieldsSection({ accountId, profileId, canEdit }: { 
   if (!profile || !connection?.validatedAt) return null;
   return (
     <>
-      <ProfileFieldsEditor profileId={profile.id} canEdit={canEdit} />
-      <LocationEditor profileId={profile.id} canEdit={canEdit} />
+      <ProfileFieldsEditor profileId={profile.id} businessName={profile.name} canEdit={canEdit} />
+      <LocationEditor profileId={profile.id} businessName={profile.name} canEdit={canEdit} />
     </>
   );
 }

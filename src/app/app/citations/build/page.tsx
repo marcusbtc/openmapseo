@@ -105,13 +105,13 @@ export default async function CitationBuildingPage() {
 
       <section className="oml-card" aria-labelledby="ct-directories">
         <CardTop id="ct-directories" titulo={t("directoriesTitle")} nivel={2} />
-        <TrackerRows rows={state.rows.map((r) => ({ id: r.id, name: r.name, signupUrl: r.signupUrl, custom: r.custom, status: r.status, listingUrl: r.listingUrl, notes: r.notes, recheck: r.recheck, napCheck: r.napCheck }))} canEdit={canEdit} />
+        <TrackerRows profileId={state.profile.id} rows={state.rows.map((r) => ({ id: r.id, name: r.name, signupUrl: r.signupUrl, custom: r.custom, status: r.status, listingUrl: r.listingUrl, notes: r.notes, recheck: r.recheck, napCheck: r.napCheck }))} canEdit={canEdit} />
       </section>
 
       {canEdit ? (
         <section className="oml-card" aria-labelledby="ct-add">
           <CardTop id="ct-add" titulo={t("addTitle")} nivel={2} />
-          <AddDirectory />
+          <AddDirectory profileId={state.profile.id} />
         </section>
       ) : null}
     </div>

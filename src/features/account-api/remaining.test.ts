@@ -181,7 +181,7 @@ describe("the remaining actions: schemas", () => {
 });
 
 describe("profiles: main business and connect", () => {
-  it("set_main_profile moves the main profile, and Google actions refuse a profile that is not the connected business", async () => {
+  it("set_main_profile moves the main profile, and Google actions refuse a profile that is not the connected business or has no Google link", async () => {
     const moved = await call("set_main_profile", { id: secondId });
     assert.deepEqual([moved.id, moved.main, moved.googleLinked], [secondId, true, false]);
     const profiles = (await call("list_profiles")).profiles as Array<{ id: string; main: boolean }>;
@@ -189,7 +189,7 @@ describe("profiles: main business and connect", () => {
     assert.deepEqual(await failure(call("set_main_profile", { id: "not-here" })), [404, "no_profile"]);
     await db.connectedAccount.create({ data: { accountId, network: "GOOGLE_BUSINESS", externalAccountId: "accounts/1/locations/9", displayName: "Main bakery", encryptedToken: "x" } });
     await db.googleProfile.update({ where: { id: mainId }, data: { googleLocation: "accounts/1/locations/9" } });
-    assert.deepEqual(await failure(call("get_google_listing", { profile_id: secondId })), [409, "other_business"]);
+    assert.deepEqual(await failure(call("get_google_listing", { profile_id: secondId })), [409, "no_google_link"]);
     assert.deepEqual(await failure(call("publish_google_post", { text: "Hi", confirm: true, profile_id: secondId })), [409, "other_business"]);
     const back = await call("set_main_profile", { id: mainId });
     assert.equal(back.googleLinked, true);
@@ -218,6 +218,9 @@ describe("profiles: main business and connect", () => {
 });
 
 describe("Google listing and services without a Google connection", () => {
+  before(() => db.googleProfile.update({ where: { id: mainId }, data: { googleLocation: "accounts/1/locations/9" } }));
+  after(() => db.googleProfile.update({ where: { id: mainId }, data: { googleLocation: null } }));
+
   it("preview returns the edit and a signature; save checks confirm and signature before Google", async () => {
     const preview = await call("preview_google_listing", { description: " Fresh bread daily ", hours: [{ day: "MONDAY", opens: "08:00", closes: "18:00" }] });
     assert.deepEqual(preview.edit, { description: "Fresh bread daily", hours: [{ day: "MONDAY", opens: "08:00", closes: "18:00" }] });
