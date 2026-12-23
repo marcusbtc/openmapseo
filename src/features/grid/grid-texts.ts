@@ -60,6 +60,7 @@ export const GRID_TEXTS_EN = {
   errInvalid: "Type a keyword and pick a grid size",
   errNoProfile: "Connect a Google profile first",
   errBusy: "This grid is already running. Wait for it to finish.",
+  errNoPermission: "You can't run a grid for this business. Ask the account owner.",
   topUp: "See plans and prices",
   noProfile: "Connect your Google profile to search Google Maps for real",
   connect: "Connect a profile",

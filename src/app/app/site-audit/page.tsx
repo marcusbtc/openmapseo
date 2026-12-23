@@ -99,13 +99,15 @@ export default async function SiteAuditPage() {
               <span className="oml-mono">{site}</span> · {dateTime ? t("lastRun", { date: dateTime }) : t("neverRun")}
             </span>
           </p>
-          <RunAuditButton
-            profileId={profile.id}
-            rotulo={r ? t("rerun") : t("run")}
-            rodando={t("running")}
-            errors={errors}
-            blocked={{ title: t("blocked.title"), text: t("blocked.text"), fix: t("blocked.fix", { agent: "OpenMapSEO-Audit" }) }}
-          />
+          {canRun ? (
+            <RunAuditButton
+              profileId={profile.id}
+              rotulo={r ? t("rerun") : t("run")}
+              rodando={t("running")}
+              errors={errors}
+              blocked={{ title: t("blocked.title"), text: t("blocked.text"), fix: t("blocked.fix", { agent: "OpenMapSEO-Audit" }) }}
+            />
+          ) : null}
         </section>
       )}
       {r ? (

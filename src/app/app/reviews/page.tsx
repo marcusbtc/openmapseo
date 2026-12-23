@@ -20,7 +20,9 @@ import { reviewsContext, readAccount } from "@/features/reviews/account";
 import "@/ui/app/reviews-posts.css";
 import { clientGuard } from "@/features/team/guard";
 import { ReviewTabs } from "@/features/reviews/tabs";
+import { reviewLocations, visibleState } from "@/features/reviews/review-scope";
 import { queuedCount } from "@/features/reviews/inbox-store";
+import { currentScope } from "@/features/team/scope";
 import { autoProgressOf } from "@/features/reviews/auto-reply";
 import { PendingButton } from "@/features/reviews/pending-button";
 import { fetchedCount } from "@/features/reviews/fetch-result";
@@ -48,7 +50,10 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       </div>
     );
   }
-  const [state, google, queued, autoReplies] = await Promise.all([readAccount(ctx.accountId), googleLink(ctx.accountId), queuedCount(ctx.accountId), autoProgressOf(ctx.accountId)]);
+  const scope = await currentScope();
+  const locations = scope ? await reviewLocations(scope) : [];
+  const [stored, google, queued, autoReplies] = await Promise.all([readAccount(ctx.accountId), googleLink(ctx.accountId), queuedCount(ctx.accountId, locations), autoProgressOf(ctx.accountId)]);
+  const state = visibleState(stored, locations);
   const errorCode = errorKey(um(sp.erro));
   const fetched = fetchedCount(sp);
   const error = errorCode ? t(errorCode) : null;

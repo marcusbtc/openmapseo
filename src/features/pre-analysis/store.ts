@@ -70,9 +70,9 @@ export async function readAccountPreAnalysis(accountId: string, request: Request
   return snapshotId ? { ...result, snapshotId } : result;
 }
 
-export async function primaryPlaceId(accountId: string): Promise<string | null> {
+export async function primaryPlaceId(accountId: string, allowed: readonly string[] | null = null): Promise<string | null> {
   const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true },
+    where: { accountId, active: true, ...(allowed ? { id: { in: [...allowed] } } : {}) },
     orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
     select: { placeId: true },
   });

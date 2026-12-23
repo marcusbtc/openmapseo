@@ -68,10 +68,11 @@ export function SchedulePanel({
   const [time, setTime] = useState(schedule?.localTime ?? "09:00");
   const [chosenZone, setChosenZone] = useState<string | null>(null);
   const zone = chosenZone ?? schedule?.timeZone ?? savedZone ?? (detected || "UTC");
-  const showForm = canSchedule && connected && (status === "draft" || status === "approved" || status === "failed");
+  const retry = status === "failed" || status === "paused";
+  const showForm = canSchedule && connected && (status === "draft" || status === "approved" || retry);
   const zones = showForm ? zoneList(zone) : [];
   const [targets, setTargets] = useState<Record<string, TargetDraft>>(() => Object.fromEntries(profiles.map((profile) => [profile.id, { on: profile.id === ownProfile, title: "", text: "" }])));
-  const chooser = showForm && profiles.length > 1;
+  const chooser = showForm && (profiles.length > 1 || (profiles.length > 0 && (status === "paused" || !profiles.some((profile) => profile.id === ownProfile))));
   const chosen: PublishTarget[] = profiles
     .filter((profile) => targets[profile.id]?.on)
     .map((profile) => {
@@ -95,10 +96,10 @@ export function SchedulePanel({
         </p>
       ) : null}
       {status === "published" && schedule?.publishedAt ? <p className="oml-notice" data-tone="ok">{t("schedule.publishedOn", { date: formatInstant(schedule.publishedAt, locale, schedule.timeZone, true) })}</p> : null}
-      {status === "failed" && schedule ? (
-        <div className="oml-notice" data-tone="bad" role="alert">
+      {retry && schedule ? (
+        <div className="oml-notice" data-tone={status === "paused" ? "warn" : "bad"} role="alert">
           <span>
-            {t("schedule.failedLede", { reason: t(`publishError.${publishErrorKey(schedule.errorCode)}`) })}
+            {t(status === "paused" ? "schedule.pausedLede" : "schedule.failedLede", { reason: t(`publishError.${publishErrorKey(schedule.errorCode)}`) })}
             {schedule.errorText ? ` ${t("schedule.googleSaid", { text: schedule.errorText })}` : null}
           </span>
         </div>
@@ -160,9 +161,9 @@ export function SchedulePanel({
           ) : null}
           <div className="oml-row">
             <button type="button" className="oml-btn2" disabled={pending || !time || (chooser && chosen.length === 0)} onClick={() => onSchedule(time, zone, chooser ? chosen : undefined)}>
-              {status === "failed" ? t("schedule.againButton") : t("schedule.submitButton")}
+              {retry ? t("schedule.againButton") : t("schedule.submitButton")}
             </button>
-            {status === "failed" ? (
+            {retry ? (
               <button type="button" className="oml-btn3" disabled={pending} onClick={onCancel}>
                 {t("schedule.cancelButton")}
               </button>

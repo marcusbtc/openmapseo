@@ -84,6 +84,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Pro
         balance={balance?.balance ?? 0}
         feePercent={feePercent()}
         canPay={stripeKeyFromEnv().tipo === "pronta"}
+        canBuy={manages}
         notice={offersNotice(query, translate, offer, locale, Boolean(plan))}
         plan={plan}
         payAction={payAction}

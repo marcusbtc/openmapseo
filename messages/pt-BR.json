@@ -639,6 +639,8 @@
       "earlier": "Grades anteriores",
       "earlierItem": "{keyword} · {n}×{n} · média perto {average}",
       "errBusy": "Esta grade já está rodando. Espere terminar.",
+      "errNoPermission": "Você não pode rodar uma grade para esta empresa. Fale com o dono da conta.",
+      "readOnly": "Seu papel pode ver as grades, mas não rodar.",
       "reading": "“{keyword}” numa grade {n}×{n}, buscada em {date}",
       "mapCredit": "Mapa ©",
       "bands": "Pontos por posição",
@@ -1033,7 +1035,6 @@
         "timeYesterday": "ontem",
         "timeDaysAgo": "há {d} dias",
         "manageBusinesses": "Gerenciar empresas",
-        "chooseBusinesses": "Escolher empresas",
         "businessesInUse": "{used} de {total} empresas em uso",
         "endsWith": "final {lastDigits}",
         "pasteToken": "Colar token"
@@ -1286,7 +1287,8 @@
       "replaceImage": "Trocar imagem",
       "dropHint": "ou arraste para cá",
       "removeImage": "Remover imagem",
-      "uploading": "Enviando…"
+      "uploading": "Enviando…",
+      "notLinked": "{name} ainda não está ligada ao Google. Faça a ligação em Conexões para editar os posts dela aqui."
     },
     "insightsPerfil": {
       "title": "Desempenho do perfil",
@@ -1472,7 +1474,7 @@
       "saving": "Salvando…",
       "saved": "Salvo. A primeira execução acontece em até uma hora.",
       "savedOff": "Desligado. O histórico continua guardado.",
-      "ownerOnly": "Só o dono da conta muda a execução automática.",
+      "ownerOnly": "Só um dono ou gerente da conta pode mudar a execução automática.",
       "errorNoProfile": "Conecte uma empresa primeiro.",
       "error": "Não deu para salvar. Tente de novo.",
       "historyTitle": "Posição ao longo do tempo",
@@ -1804,10 +1806,9 @@
       "refresh": "Atualizar lista",
       "refreshing": "Lendo o Google",
       "readAt": "Lista lida em {date}",
-      "refreshed": "{total, plural, one {Lista atualizada: # empresa.} other {Lista atualizada: # empresas.}}",
+      "refreshed": "{total, plural, =0 {Lista atualizada: nenhuma empresa.} one {Lista atualizada: # empresa.} other {Lista atualizada: # empresas.}}",
       "refreshWait": "O Google limita essa leitura a uma por minuto. Tente de novo em instantes.",
       "refreshFailed": "Não deu para ler a lista agora. Tente de novo em instantes.",
-      "partialError": "{n, plural, one {# conta do Google não respondeu e ficou como estava.} other {# contas do Google não responderam e ficaram como estavam.}}",
       "firstTime": "Perfil da Empresa no Google conectado. Marque as empresas que você quer usar.",
       "noneTitle": "Nenhuma empresa encontrada",
       "noneBody": "Esse login do Google não tem empresas no Perfil da Empresa. Troque de conta em Conexões.",
@@ -1821,7 +1822,45 @@
       "seeProfile": "Abrir Perfil da empresa",
       "pickerLabel": "Empresa em uso",
       "pickerManage": "Gerenciar empresas",
-      "pickerError": "Não deu para trocar agora."
+      "pickerError": "Não deu para trocar agora.",
+      "failureWithCode": "{reason} (código {code})",
+      "failure": {
+        "forbidden": "o Google negou o acesso a esta conta",
+        "rateLimited": "o Google pediu para esperar depois de muitas leituras",
+        "unavailable": "o Google não respondeu",
+        "notFound": "o Google não encontrou esta conta",
+        "expiredToken": "o acesso ao Google venceu",
+        "invalidToken": "o acesso ao Google venceu",
+        "other": "o Google recusou a leitura"
+      },
+      "loginAs": "Conectado como {email}",
+      "emailUnknown": "Email desconhecido. Reconecte para ver.",
+      "accountsTitle": "Contas do Google neste login",
+      "accountNone": "Nenhuma empresa",
+      "accountUse": "{inUse} em uso, {notInUse} sem uso",
+      "accountShared": "{n, plural, one {# já aparece em outra conta} other {# já aparecem em outra conta}}",
+      "accountLastRead": "lida em {date}",
+      "accountNeverRead": "nunca lida",
+      "invitationKind": "Convite recebido",
+      "invitationPending": "Falta você aceitar no Google",
+      "invitationAccept": "Aceitar no Google",
+      "listNeverRead": "A lista ainda não foi lida.",
+      "listReading": "Lendo a lista do Google de novo.",
+      "reasonsTitle": "Falta uma empresa?",
+      "reasonNotInUse": "O Google devolveu a empresa, mas ela não está em uso. {n, plural, one {# empresa não está em uso.} other {# empresas não estão em uso.}}",
+      "reasonOtherLogin": "Ela está em outro login do Google ou em uma Conta de marca. Use Trocar conta em Conexões e escolha esse login.",
+      "reasonInvitation": "Alguém compartilhou a empresa com você e o convite ainda não foi aceito. Aceite no Google e depois atualize a lista.",
+      "reasonExpired": "O acesso ao Google venceu. Reconecte o Google.",
+      "reasonNew": "Ela foi criada ou compartilhada há pouco. Atualize a lista.",
+      "allFailed": "O Google não respondeu para nenhuma conta: {names}. Nada mudou. Tente de novo em instantes.",
+      "someFailed": "O Google não respondeu para {names}. As empresas dessas contas ficaram como estavam.",
+      "listFailed": "A última leitura falhou: {reason}.",
+      "expiredTitle": "O acesso ao Google venceu",
+      "expiredBody": "O Google não aceita mais o acesso salvo. Reconecte o Google para ler a lista de novo.",
+      "reconnect": "Reconectar o Google",
+      "refreshExpired": "O acesso ao Google venceu. Reconecte o Google para ler a lista.",
+      "notInUse": "O Google devolveu {total, plural, one {# empresa} other {# empresas}}. {notInUse, plural, one {# empresa não está em uso.} other {# empresas não estão em uso.}}",
+      "chooseToUse": "Escolha quais usar"
     },
     "siteAudit": {
       "title": "Auditoria do site",
@@ -2669,7 +2708,7 @@
       "openConnections": "Conectar em Conexões",
       "dropped": "A conexão com o Google parou de funcionar. Conecte de novo para editar.",
       "profile": "Perfil: {local}",
-      "ownerOnly": "Só o dono da conta edita a ficha no Google",
+      "ownerOnly": "Seu papel pode ver a ficha no Google, mas não editar.",
       "description": "Descrição",
       "hours": "Horário de funcionamento",
       "services": "Serviços",
@@ -3080,7 +3119,8 @@
         "approved": "Aprovado",
         "scheduled": "Agendado",
         "published": "Publicado",
-        "failed": "Falhou"
+        "failed": "Falhou",
+        "paused": "Pausado"
       },
       "statusLegend": "Situação",
       "monthList": "Posts deste mês",
@@ -3182,7 +3222,8 @@
         "textFor": "Texto para {name}",
         "savedMany": "{count, plural, one {# post agendado} other {# posts agendados}}",
         "failedFor": "{name}: {reason}",
-        "profileTag": "Para {name}"
+        "profileTag": "Para {name}",
+        "pausedLede": "Pausado, nada foi enviado ao Google: {reason} Escolha a empresa e agende de novo."
       },
       "publishError": {
         "token": "a conexão com o Google caiu. Conecte de novo.",
@@ -3199,7 +3240,11 @@
         "texto_longo": "o texto é maior do que o Google permite.",
         "cta_invalido": "o botão não é válido.",
         "cta_url": "o link do botão precisa começar com https.",
-        "imagem_url": "o link da foto precisa começar com https."
+        "imagem_url": "o link da foto precisa começar com https.",
+        "business_missing": "a empresa deste post foi removida da conta.",
+        "business_inactive": "a empresa deste post está desativada.",
+        "business_unlinked": "a empresa deste post não está mais ligada ao Google.",
+        "business_choose": "o post não diz para qual empresa ele é."
       },
       "views": {
         "label": "Visualização do calendário",
@@ -3409,6 +3454,7 @@
       "canceled": "Você saiu do pagamento. Nada foi cobrado.",
       "failed": "Esse pagamento não passou. Nada foi cobrado.",
       "roleError": "Só o dono da conta ou um administrador pode comprar créditos.",
+      "buyersOnly": "Só o dono da conta ou um gerente pode comprar créditos. Peça a um deles para adicionar créditos.",
       "priceList": "Ver quanto custa cada leitura",
       "historyLink": "Ver o histórico de créditos"
     },
@@ -5665,7 +5711,10 @@
       "recusouStatus": "{platform} recusou (erro {status}).",
       "limiteTempo": "limite da API atingido. Tente de novo em {time}.",
       "leiturasSeguidas": "muitas leituras seguidas. Tente de novo em {time}.",
-      "desconectado": "{network} desconectado."
+      "desconectado": "{network} desconectado.",
+      "gbpContasSemResposta": "o Google não respondeu para {names}. Tente de novo em instantes.",
+      "gbpConvitePendente": "ainda não há empresa neste login, mas há um convite pendente para {names}. Aceite no Google e conecte de novo.",
+      "contasSemResposta": "O Google não respondeu para {names}. Abra Gerenciar empresas para tentar de novo."
     },
     "connect": {
       "plataforma": "A plataforma",

@@ -132,4 +132,15 @@ describe("one post for many profiles", () => {
     assert.equal(reopened.agenda.posts[0]!.profileId, "prof_1");
     assert.equal(agendaDe({ telefone: "", posts: [{ id: "abc", tipo: "novidade", titulo: "Hi", texto: "Hello", dia: "2027-03-01", cta: { tipo: "nenhum" }, profileId: "bad id!" }] })?.posts[0]!.profileId, undefined);
   });
+
+  it("gives every copy the photo of the post", async () => {
+    const { accountId, id, profiles } = await accountWithDraft();
+    const photo = "https://example.com/croissants.jpg";
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "editar", id, imageUrl: photo })).ok);
+    const done = await scheduleForProfiles(accountId, { id, time: "09:30", timeZone: "UTC", language: "en", targets: profiles.map((profile) => ({ profileId: profile.id })) }, NOW, deps());
+    assert.ok(done.ok);
+    const agenda = await readAccountSchedule(accountId);
+    assert.ok(agenda.ok);
+    assert.deepEqual(agenda.agenda.posts.map((post) => post.imageUrl), [photo, photo, photo]);
+  });
 });
