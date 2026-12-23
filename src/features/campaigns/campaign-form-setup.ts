@@ -8,6 +8,8 @@ import type { PreviewResult } from "./actions";
 
 export type CampaignFormTexts = {
   business: string;
+  inactiveBusiness: string;
+  inactiveHint: string;
   keywords: string;
   keywordsHint: string;
   keywordsCount: string;
@@ -57,7 +59,7 @@ export type CampaignSetup = {
   t: CampaignFormTexts;
   planTexts: PlanTexts;
   initial: CampaignFormValue;
-  profiles: ReadonlyArray<{ id: string; name: string; city: string | null }>;
+  profiles: ReadonlyArray<{ id: string; name: string; city: string | null; inactive?: true }>;
   place: PreviewResult;
   sizes: readonly number[];
   spacings: readonly SpacingOption[];

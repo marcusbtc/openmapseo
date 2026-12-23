@@ -3528,6 +3528,8 @@
       "connect": "Conectar uma empresa",
       "notFound": "Esta campanha não foi encontrada.",
       "business": "Empresa",
+      "inactiveBusiness": "{name} (inativa)",
+      "inactiveHint": "Esta empresa está inativa, então a campanha não roda. Escolha uma empresa ativa para mover a campanha.",
       "keywords": "Palavras-chave, uma por linha",
       "keywordsHint": "Cada palavra-chave é uma grade por execução.",
       "keywordsCount": "{n} de {max}.",

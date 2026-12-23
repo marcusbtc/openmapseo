@@ -3528,6 +3528,8 @@
       "connect": "Conectar un negocio",
       "notFound": "No se encontró esta campaña.",
       "business": "Negocio",
+      "inactiveBusiness": "{name} (inactivo)",
+      "inactiveHint": "Este negocio está inactivo, así que la campaña no se ejecuta. Elige un negocio activo para mover la campaña.",
       "keywords": "Palabras clave, una por línea",
       "keywordsHint": "Cada palabra clave es una cuadrícula por ejecución.",
       "keywordsCount": "{n} de {max}.",

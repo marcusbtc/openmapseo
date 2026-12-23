@@ -3528,6 +3528,8 @@
       "connect": "Connect a business",
       "notFound": "This campaign was not found.",
       "business": "Business",
+      "inactiveBusiness": "{name} (inactive)",
+      "inactiveHint": "This business is inactive, so the campaign does not run. Choose an active business to move the campaign.",
       "keywords": "Keywords, one per line",
       "keywordsHint": "Each keyword is one rank grid per run.",
       "keywordsCount": "{n} of {max}.",

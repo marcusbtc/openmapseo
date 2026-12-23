@@ -61,7 +61,7 @@ export async function saveCampaignAction(input: CampaignFormInput): Promise<Camp
     if (input.id) {
       const current = await readCampaign(scope.accountId, String(input.id));
       if (!current || !sees(scope.perfis, current.profileId)) return { ok: false, codigo: "nao_achou" };
-      const saved = await updateCampaign(scope.accountId, current.id, { ...parsed, center: parsed.center ?? null, profileId: input.profileId });
+      const saved = await updateCampaign(scope.accountId, current.id, { ...parsed, center: parsed.center ?? null, ...(input.profileId === current.profileId ? {} : { profileId: input.profileId }) });
       if (!saved.ok) return saved;
       refresh();
       return { ok: true, id: saved.campaign.id };
