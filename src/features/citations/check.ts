@@ -1,3 +1,4 @@
+import { taskFailed } from "@/platform/dataforseo/queue";
 import { resultHost } from "@/platform/dataforseo/serp-item";
 
 import { urlDirectory, countryDirectories, type Directory, type Country } from "./directories";
@@ -209,7 +210,7 @@ export async function verifyNow(input: { accountId: string; perfilId: string; na
     await giveBack();
     return { ok: false, codigo: "api" };
   }
-  if (responses.some((r) => !r.ok)) {
+  if (responses.some((r) => !r.ok || taskFailed(r.corpo))) {
     await giveBack();
     return { ok: false, codigo: "api" };
   }

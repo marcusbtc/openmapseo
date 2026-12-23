@@ -49,6 +49,11 @@ export function firstTaskStatus(body: unknown): number | null {
   return typeof code === "number" ? code : null;
 }
 
+export function taskFailed(body: unknown): boolean {
+  const status = firstTaskStatus(body);
+  return status !== null && status !== TASK_READY && status !== NO_RESULTS;
+}
+
 function taskCost(task: Obj): number {
   return typeof task.cost === "number" && Number.isFinite(task.cost) ? dollarsToMicroUsd(task.cost) : 0;
 }

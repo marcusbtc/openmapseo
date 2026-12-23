@@ -185,6 +185,14 @@ describe("leads search billing", () => {
     assert.equal(b.saldo(), 350);
   });
 
+  it("a failed Maps task is an error, not an empty search", async () => {
+    const failed = fakeDeps(350, { corpo: { status_code: 20000, tasks: [{ status_code: 50000, result: null }] } });
+    assert.deepEqual(await replySearch("conta-1", REQUEST, failed.deps), { ok: false, erro: "api" });
+    assert.equal(failed.saldo(), 350);
+    const nothing = fakeDeps(350, { corpo: { status_code: 20000, tasks: [{ status_code: 40102, result: null }] } });
+    assert.equal((await replySearch("conta-1", REQUEST, nothing.deps)).ok, true);
+  });
+
   it("no business found neither charges nor stores", async () => {
     const b = fakeDeps(350, { corpo: mapsBody([]) });
     const r = await replySearch("conta-1", REQUEST, b.deps);
