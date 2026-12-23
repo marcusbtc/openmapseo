@@ -43,10 +43,11 @@ async function adjustPrimary(tx: Client, accountId: string): Promise<void> {
 }
 
 export async function storeList(accountId: string, list: BusinessList, now = new Date()): Promise<void> {
-  const idsDaGoogle = new Set(list.contas.flatMap((c) => [...c.locais.map((l) => `${l.conta}|${l.location}`), ...c.sharedLocations.map((l) => `${c.id}|${l}`)]));
+  const idsDaGoogle = new Set(list.contas.flatMap((c) => c.locais.map((l) => `${l.conta}|${l.location}`)));
+  const sharedIds = new Set(list.contas.flatMap((c) => c.sharedLocations.map((l) => `${c.id}|${l}`)));
   const accountsWithError = new Set(list.contas.filter((c) => c.erro).map((c) => c.id));
   await db.$transaction(async (tx) => {
-    const existingItems = await tx.googleLocation.findMany({ where: { accountId }, select: { id: true, googleAccount: true, location: true } });
+    const existingItems = await tx.googleLocation.findMany({ where: { accountId }, select: { id: true, googleAccount: true, location: true, selected: true } });
     const byKey = new Map(existingItems.map((e) => [`${e.googleAccount}|${e.location}`, e.id]));
     for (const c of list.contas) {
       for (const l of c.locais) {
@@ -69,7 +70,11 @@ export async function storeList(accountId: string, list: BusinessList, now = new
         else await tx.googleLocation.create({ data: { accountId, googleAccount: c.id, location: l.location, ...data } });
       }
     }
-    const disappeared = existingItems.filter((e) => !idsDaGoogle.has(`${e.googleAccount}|${e.location}`) && !accountsWithError.has(e.googleAccount));
+    const kept = (e: { googleAccount: string; location: string; selected: boolean }) => {
+      const key = `${e.googleAccount}|${e.location}`;
+      return idsDaGoogle.has(key) || accountsWithError.has(e.googleAccount) || (e.selected && sharedIds.has(key));
+    };
+    const disappeared = existingItems.filter((e) => !kept(e));
     for (const e of disappeared) {
       await tx.googleProfile.updateMany({ where: { accountId, googleLocation: `${e.googleAccount}/${e.location}` }, data: { active: false, favorite: false } });
       await tx.googleLocation.delete({ where: { id: e.id } });
