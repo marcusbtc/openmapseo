@@ -2,7 +2,7 @@ import { screenTitle } from "@/demo/health";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { activeBusinessPlace } from "@/features/businesses/region-store";
+import { chosenPlace } from "@/features/businesses/region-store";
 import { ticketKey } from "@/features/extension/ticket";
 import { readBalance } from "@/features/leads/run";
 import { businessSearchPrice } from "@/features/pre-analysis/business-search";
@@ -10,10 +10,8 @@ import { countryOptions } from "@/features/pre-analysis/countries";
 import { PreAnalysisPanel } from "@/features/pre-analysis/panel";
 import { depthPrices } from "@/features/pre-analysis/price";
 import { searchPlace } from "@/features/pre-analysis/search-place";
-import { primaryPlaceId } from "@/features/pre-analysis/store";
 import "@/features/grid/grid.css";
 import "@/features/pre-analysis/pre-analysis.css";
-import { currentScope } from "@/features/team/scope";
 import { context } from "@/platform/app-context";
 import { PageHeader } from "@/ui/app/page-header";
 
@@ -25,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PreAnalysisPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [t, c, locale, address, scope] = await Promise.all([getTranslations("app.pre"), context(), getLocale(), searchParams, currentScope()]);
-  const [placeId, business, balance] = c.accountId ? await Promise.all([primaryPlaceId(c.accountId, scope ? scope.perfis : []), activeBusinessPlace(c.accountId), readBalance(c.accountId)]) : [null, null, undefined];
+  const [t, c, locale, address] = await Promise.all([getTranslations("app.pre"), context(), getLocale(), searchParams]);
+  const [business, balance] = c.accountId ? await Promise.all([chosenPlace(), readBalance(c.accountId)]) : [null, undefined];
   const startKey = c.accountId ? await ticketKey(c.accountId, address) : null;
   const mapsKey = process.env.GOOGLE_MAPS_BROWSER_KEY?.trim();
   return (
@@ -37,7 +35,7 @@ export default async function PreAnalysisPage({ searchParams }: { searchParams: 
         prices={depthPrices()}
         searchPrice={businessSearchPrice()}
         searchDefaults={{ ...searchPlace(business, locale), countries: countryOptions(locale) }}
-        defaultPlaceId={placeId}
+        defaultPlaceId={business?.placeId ?? null}
         balance={balance}
         googleMap={mapsKey ? { key: mapsKey, language: locale } : null}
       />

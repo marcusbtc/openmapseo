@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
+import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { actionOpenWhileLocked, LOCKED_STEPS } from "@/features/paywall/rule";
 import { prisma } from "@/platform/db/prisma";
 
@@ -108,7 +109,7 @@ const listProfiles = defineAction({
   async run({ accountId }) {
     const profiles = await prisma.googleProfile.findMany({
       where: { accountId, active: true },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+      orderBy: MAIN_FIRST,
       select: { id: true, name: true, city: true, category: true, ratingHundredths: true, reviewCount: true },
     });
     return {

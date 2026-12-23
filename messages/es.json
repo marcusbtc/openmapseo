@@ -229,7 +229,7 @@
       "title": "Preanálisis",
       "lede": "Lee cualquier perfil de Google, califica cada ítem como débil, regular o bueno y te da un puntaje y un PDF",
       "place": "Enlace de Maps, Place ID o CID",
-      "placeHint": "Pega el enlace del negocio en Google Maps, también el corto, o su Place ID o CID. Ya viene con el negocio en uso; abrir un negocio desde la Búsqueda de leads también lo completa.",
+      "placeHint": "Pega el enlace del negocio en Google Maps, también el corto, o su Place ID o CID. Ya viene con el negocio que elegiste; abrir un negocio desde la Búsqueda de leads también lo completa.",
       "type": "Tipo de preanálisis",
       "quick": "Rápido",
       "quickText": "El perfil, con un puntaje y cada ítem calificado",
@@ -2943,10 +2943,7 @@
       "guardTitle": "Esta pantalla no está habilitada para tu rol",
       "guardText": "El dueño de la cuenta se ocupa del equipo, la marca y las conexiones (el gerente también de la marca y las conexiones). Pídeselo si necesitas algo aquí.",
       "guardBack": "Volver al Inicio",
-      "outTitle": "El cliente abierto ahora no está asignado a ti",
-      "outText": "La app trabaja un cliente a la vez. Elige uno de los tuyos para seguir. El cambio vale para todo el equipo, así que coordina con quien esté trabajando.",
       "outNone": "Todavía no tienes clientes asignados. Pide al dueño de la cuenta que los asigne en Equipo.",
-      "workOn": "Trabajar en este cliente",
       "errOwnerOnly": "Solo el dueño de la cuenta cambia el equipo",
       "errEmail": "Correo inválido",
       "errGeneric": "Revisa los campos e inténtalo de nuevo",
@@ -3009,8 +3006,7 @@
       "expired": "Vencida",
       "expires": "Vale hasta {when}",
       "revoke": "Cancelar",
-      "errEmailInUse": "Ese correo no se puede invitar. Usa otra dirección.",
-      "outReadOnly": "La app trabaja un cliente a la vez, y tu rol puede ver, pero no cambiarlo. Pide a alguien del equipo que abra uno de los tuyos."
+      "errEmailInUse": "Ese correo no se puede invitar. Usa otra dirección."
     },
     "marca": {
       "title": "Marca de la agencia",
@@ -3696,7 +3692,7 @@
       "lede": "Todos los perfiles conectados en una lista. Selecciona reseñas, escribe borradores con IA y apruébalos en la cola",
       "tabs": {
         "label": "Vista de reseñas",
-        "profile": "Negocio en uso",
+        "profile": "Un negocio",
         "all": "Todos los perfiles",
         "queue": "Cola de aprobación ({count})",
         "themes": "Temas"

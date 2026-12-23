@@ -51,6 +51,16 @@ This repository is the complete app that a person installs on their own server: 
 - Import with the `@/` alias. A feature may import from `platform/`, `ui/` and other features. Only tests may read files under `src/app/`.
 - Put tests next to the code as `*.test.ts` or `*.test.tsx`. `npm test` runs every test under `src/` plus the extension tests, so there is no list to update.
 
+## Which business a screen uses
+
+A screen, its buttons, AI texts, charges and links use one business: the one in the address (`business=<id>`).
+
+- A page under `src/app/app` starts with `businessScreen` or `itemScreen` from `src/features/businesses/business-screen.tsx`, stops when it returns a `notice`, and puts `BusinessSelect` in its header.
+- A store or an action takes the business as a required parameter. It never picks one by itself.
+- Link to app screens with `@/ui/app/link`, which keeps the open business in the address. Add it yourself to `redirect`, `router.push`, forms and file downloads.
+- Give a client component that keeps values of a business in its state `key={business.id}`.
+- Only jobs, the API and the setup use the main business of the account. The lint rule `local/main-business` fails anywhere else, and `scripts/main-business-rule.mjs` lists the allowed files with the reason of each one.
+
 ## English only
 
 Everything in this repository is written in English. The only exception is user-facing text, which the app ships in English, Portuguese and Spanish.

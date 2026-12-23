@@ -1,9 +1,9 @@
 import "server-only";
 
-import { profilesFilter } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 
 import type { BusinessPlace } from "./region";
+import { businessForPage } from "./scoped-business";
 
 type Place = BusinessPlace & { city: string | null };
 
@@ -14,11 +14,7 @@ export async function businessPlace(accountId: string, profileId: string | null)
   return db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: PLACE });
 }
 
-export async function activeBusinessPlace(accountId: string | null): Promise<Place | null> {
-  if (!accountId) return null;
-  return db.googleProfile.findFirst({
-    where: { accountId, active: true, ...(await profilesFilter()) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
-    select: PLACE,
-  });
+export async function chosenPlace(): Promise<(Place & { placeId: string | null }) | null> {
+  const chosen = await businessForPage(undefined);
+  return chosen.state === "found" ? db.googleProfile.findUnique({ where: { id: chosen.business.id }, select: { ...PLACE, placeId: true } }) : null;
 }

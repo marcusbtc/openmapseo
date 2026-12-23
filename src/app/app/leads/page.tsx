@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { leadsSearchCost } from "@/features/billing/credits/debit";
 import { searchEnabled, readBalance, listSearches, openList } from "@/features/leads/run";
 import { requireUser } from "@/platform/auth/session";
-import { activeBusinessPlace } from "@/features/businesses/region-store";
+import { chosenPlace } from "@/features/businesses/region-store";
 import { leadDefaults } from "@/features/leads/defaults";
 
 import { LeadsPanel } from "@/features/leads/panel";
@@ -29,7 +29,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     getTranslations("app.leads"),
     listSearches(user.accountId),
     readBalance(user.accountId),
-    activeBusinessPlace(user.accountId),
+    chosenPlace(),
     getLocale(),
     listId ? openList(user.accountId, listId) : Promise.resolve(null),
   ]);

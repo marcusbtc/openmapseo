@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 import { CENTER_REACH_KM } from "@/features/grid/grid-center";
-import { mainBusinessId } from "@/features/businesses/main-id";
+import { MAIN_FIRST, mainBusinessId } from "@/features/businesses/main-id";
 import { prisma } from "@/platform/db/prisma";
 
 import type { AccountContext } from "./action";
@@ -72,7 +72,7 @@ export type AccountProfile = { id: string; name: string; city: string | null; ad
 export async function accountProfile(accountId: string, id?: unknown): Promise<AccountProfile> {
   const profile = await prisma.googleProfile.findFirst({
     where: { accountId, active: true, ...(typeof id === "string" ? { id } : {}) },
-    orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+    orderBy: MAIN_FIRST,
     select: { id: true, name: true, city: true, address: true, site: true, placeId: true },
   });
   if (!profile) throw failure({ ok: false, codigo: "sem_perfil" });

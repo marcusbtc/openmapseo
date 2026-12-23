@@ -1,6 +1,6 @@
 import "server-only";
 
-import { mainBusinessId } from "@/features/businesses/main-id";
+import { MAIN_FIRST, mainBusinessId } from "@/features/businesses/main-id";
 import { connectProfile } from "@/features/gbp/record";
 import { saveTypedProfile } from "@/features/gbp/typed-profile";
 import { createKeywordList, updateKeywordList } from "@/features/keyword-lists/store";
@@ -58,7 +58,7 @@ export async function readOnboarding(accountId: string): Promise<Onboarding> {
     readRow(accountId),
     db.googleProfile.findMany({
       where: { accountId, active: true },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+      orderBy: MAIN_FIRST,
       select: { id: true, name: true, city: true, address: true, site: true, source: true },
     }),
   ]);

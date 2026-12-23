@@ -1,5 +1,6 @@
 import "server-only";
 
+import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { withConnection } from "@/features/connections/accounts";
 import { isTokenFailure } from "@/features/connections/types";
 import { db } from "@/platform/db/db";
@@ -34,7 +35,7 @@ export function liveBackfillDeps(): BackfillDeps {
 }
 
 async function locationsOf(accountId: string, connected: string): Promise<string[]> {
-  const profiles = await db.googleProfile.findMany({ where: { accountId, active: true, googleLocation: { not: null } }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], take: LOCATIONS_PER_ACCOUNT * 2, select: { googleLocation: true } });
+  const profiles = await db.googleProfile.findMany({ where: { accountId, active: true, googleLocation: { not: null } }, orderBy: MAIN_FIRST, take: LOCATIONS_PER_ACCOUNT * 2, select: { googleLocation: true } });
   const all = [connected, ...profiles.map((p) => p.googleLocation ?? "")].filter((l) => LOCATION.test(l));
   return [...new Set(all)].slice(0, LOCATIONS_PER_ACCOUNT);
 }

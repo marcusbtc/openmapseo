@@ -229,7 +229,7 @@
       "title": "Pré-análise",
       "lede": "Lê qualquer perfil do Google, avalia cada item como fraco, razoável ou bom e entrega uma nota e um PDF",
       "place": "Link do Maps, Place ID ou CID",
-      "placeHint": "Cole o link do negócio no Google Maps, inclusive o curto, ou o Place ID ou o CID. Já vem com o negócio em uso; abrir um negócio pela Busca de leads também preenche.",
+      "placeHint": "Cole o link do negócio no Google Maps, inclusive o curto, ou o Place ID ou o CID. Já vem com a empresa que você escolheu; abrir um negócio pela Busca de leads também preenche.",
       "type": "Tipo de pré-análise",
       "quick": "Rápida",
       "quickText": "O perfil, com uma nota e cada item avaliado",
@@ -2943,10 +2943,7 @@
       "guardTitle": "Esta tela não está liberada para o seu papel",
       "guardText": "Quem cuida da equipe, da marca e das conexões é o dono da conta (e o gerente, na marca e nas conexões). Peça a ele se precisar de algo aqui.",
       "guardBack": "Voltar ao Início",
-      "outTitle": "O cliente aberto agora não está liberado para você",
-      "outText": "O app trabalha um cliente por vez. Escolha um dos seus para continuar. A troca vale para a equipe toda, então combine com quem estiver usando.",
       "outNone": "Ainda não há clientes liberados para você. Peça ao dono da conta para liberar em Equipe.",
-      "workOn": "Trabalhar neste cliente",
       "errOwnerOnly": "Só o dono da conta mexe na equipe",
       "errEmail": "E-mail inválido",
       "errGeneric": "Confira os campos e tente de novo",
@@ -3009,8 +3006,7 @@
       "expired": "Vencido",
       "expires": "Vale até {when}",
       "revoke": "Cancelar",
-      "errEmailInUse": "Esse e-mail não pode ser convidado. Use outro endereço.",
-      "outReadOnly": "O app trabalha um cliente por vez, e o seu papel pode ver, mas não trocar. Peça a alguém da equipe para abrir um dos seus."
+      "errEmailInUse": "Esse e-mail não pode ser convidado. Use outro endereço."
     },
     "marca": {
       "title": "Marca da agência",
@@ -3696,7 +3692,7 @@
       "lede": "Todos os perfis conectados em uma lista. Selecione avaliações, gere rascunhos com IA e aprove na fila",
       "tabs": {
         "label": "Visão das avaliações",
-        "profile": "Empresa em uso",
+        "profile": "Uma empresa",
         "all": "Todos os perfis",
         "queue": "Fila de aprovação ({count})",
         "themes": "Temas"

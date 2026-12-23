@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { mainBusinessId } from "@/features/businesses/main-id";
+import { hasBusiness } from "@/features/businesses/main-id";
 import { businessForAction } from "@/features/businesses/scoped-business";
 import type { AnalysisResult } from "@/features/domain/analyze";
 import { analyzeAccountDomain } from "@/features/domain/store";
@@ -17,7 +17,7 @@ async function analysisOwner(profileId: string | null): Promise<{ accountId: str
   }
   const user = await requireUser();
   await requirePermission("escrever");
-  if (await mainBusinessId(user.accountId)) throw new TranslatableError("servidor.acesso", "clienteFora");
+  if (await hasBusiness(user.accountId)) throw new TranslatableError("servidor.acesso", "clienteFora");
   return { accountId: user.accountId, profileId: null };
 }
 

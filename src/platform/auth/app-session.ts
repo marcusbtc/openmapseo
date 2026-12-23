@@ -5,7 +5,7 @@ import { cache } from "react";
 
 import { TranslatableError } from "@/platform/i18n/error";
 import { auth } from "@/platform/auth/auth";
-import { requirePrimaryClient, requirePermission } from "@/features/team/scope";
+import { requirePermission } from "@/features/team/scope";
 import { prisma } from "@/platform/db/prisma";
 
 export type AppSession = {
@@ -43,6 +43,5 @@ async function readerAccount(): Promise<{ accountId: string }> {
 export async function writerAccount(): Promise<{ accountId: string }> {
   const { accountId } = await readerAccount();
   await requirePermission("escrever");
-  await requirePrimaryClient();
   return { accountId };
 }

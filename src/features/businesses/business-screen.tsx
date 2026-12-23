@@ -7,7 +7,7 @@ import Link from "@/ui/app/link";
 import { currentScope } from "@/features/team/scope";
 
 import { addressWith, BUSINESS_PARAM, type PageQuery } from "./address";
-import { mainBusinessId } from "./main-id";
+import { hasBusiness } from "./main-id";
 import { requestedBusiness, scopedBusiness, type ScopedBusiness } from "./scoped-business";
 
 export type BusinessScreen = { notice: ReactNode; business: null } | { notice: null; business: ScopedBusiness | null };
@@ -21,7 +21,7 @@ export async function businessScreen(pathname: string, query: PageQuery, asked =
     return { notice: null, business: found.business };
   }
   if (found.state === "refused") return { notice: <RefusedBusiness pathname={pathname} />, business: null };
-  if (scope.perfis && (await mainBusinessId(scope.accountId))) return { notice: <NoBusinessYet />, business: null };
+  if (scope.perfis && (await hasBusiness(scope.accountId))) return { notice: <NoBusinessYet />, business: null };
   return { notice: null, business: null };
 }
 

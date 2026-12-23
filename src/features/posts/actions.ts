@@ -11,7 +11,8 @@ import { fillMonth, writePostDraft, type AiFailure } from "@/features/posts/ai-d
 import { generatePostImage, type ImageFailure } from "@/features/posts/ai-image";
 import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
 import { isTone, isWritingLanguage, TOPIC_MAX, FILL_MONTH_MAX, type AiPost } from "@/features/posts/ai-writer";
-import { businessToWriteFor, googleOwner, postReach } from "@/features/posts/owner";
+import { businessToWriteFor, googleOwner } from "@/features/posts/owner";
+import { postReach } from "@/features/posts/post-business";
 import { readAccountSchedule } from "@/features/posts/schedule";
 import { postVisible } from "@/features/posts/post-scope";
 import { changeCalendar } from "@/features/posts/calendar-change";

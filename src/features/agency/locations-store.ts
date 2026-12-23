@@ -1,5 +1,6 @@
 import "server-only";
 
+import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { profileState } from "@/features/home/model";
 import { db } from "@/platform/db/db";
 import { ownersByProfile } from "@/features/team/team";
@@ -25,7 +26,7 @@ export async function readAccountLocations(accountId: string, withTeam: boolean,
   const [profiles, locations, owners] = await Promise.all([
     db.googleProfile.findMany({
       where: { accountId, active: true, ...scope },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+      orderBy: MAIN_FIRST,
       take: 5000,
       select: { id: true, name: true, city: true, category: true, favorite: true, ratingHundredths: true, reviewCount: true, googleLocation: true, updatedAt: true },
     }),

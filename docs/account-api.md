@@ -28,9 +28,9 @@ Create a key in the app under **Connections → API and MCP**. It starts with `o
 
 ## Profiles
 
-An action that works on a profile takes an optional `profile_id`. Omit it for the account's main profile; `list_profiles` has the ids and marks the main one, and `set_main_profile` changes it, the same way as changing Business in use in the app. A `profile_id` that is not in the account answers `404 no_profile`.
+An action that works on a profile takes an optional `profile_id`. Omit it for the account's main profile; `list_profiles` has the ids and marks the main one, and `set_main_profile` changes it, the same way as **Make main** in Locations. The business a person opens in the app is their own choice and changes nothing here. A `profile_id` that is not in the account answers `404 no_profile`.
 
-Actions that read from or write to Google work on the one Google business the connection follows, which is the main profile when it is linked to Google. They take `profile_id` as a safety check: a profile that is not that business answers `409 other_business` instead of reaching another business; call `set_main_profile` first. The Google listing, services and performance actions are different: they go to the Google business linked to the profile, and a profile with no Google link answers `409 no_google_link`. The post calendar, products and services belong to the account, so those actions take no `profile_id`.
+Actions that read from or write to Google work on the one Google business the connection follows, which is the main profile when it is linked to Google. They take `profile_id` as a safety check: a profile that is not that business answers `409 other_business` instead of reaching another business; call `set_main_profile` first. The Google listing, services and performance actions are different: they go to the Google business linked to the profile, and a profile with no Google link answers `409 no_google_link`. The post calendar belongs to the account, and the product and service lists are those of the main profile, so those actions take no `profile_id`.
 
 Reviews of every connected profile live in one list: `sync_reviews` and `list_reviews` with `all_profiles` fetch and read it, each review names its profile, and `draft_review_replies_bulk` and `approve_review_replies_bulk` draft and publish many replies at once, each to its own profile. `schedule_post` and `publish_google_post` take `profile_ids` to publish one post to several connected profiles.
 
@@ -5872,7 +5872,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_products`
 
-The products the business lists in the app, with description, price and whether each is on Google.
+The products the main business lists in the app, with description, price and whether each is on Google.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/products`
@@ -5904,7 +5904,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `save_product`
 
-Add a product to the app's list, or change one when id is sent. With id, only the fields sent change. Free. Nothing is sent to Google.
+Add a product to the main business's list in the app, or change one when id is sent. With id, only the fields sent change. Free. Nothing is sent to Google.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/products`
@@ -5937,7 +5937,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `delete_product`
 
-Remove a product from the app's list. Free. Nothing changes on Google.
+Remove a product from the main business's list in the app. Free. Nothing changes on Google.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/products/{id}/delete`
@@ -5961,7 +5961,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_services`
 
-The services the business lists in the app, with description, price and whether each is on Google.
+The services the main business lists in the app, with description, price and whether each is on Google.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/services`
@@ -5993,7 +5993,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `save_service`
 
-Add a service to the app's list, or change one when id is sent. With id, only the fields sent change. Free. Nothing is sent to Google.
+Add a service to the main business's list in the app, or change one when id is sent. With id, only the fields sent change. Free. Nothing is sent to Google.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/services`
@@ -6026,7 +6026,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `delete_service`
 
-Remove a service from the app's list. Free. Nothing changes on Google.
+Remove a service from the main business's list in the app. Free. Nothing changes on Google.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/services/{id}/delete`

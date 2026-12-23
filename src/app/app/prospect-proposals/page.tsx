@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
+import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { presentHref } from "@/features/present/link";
 import { ProposalForm } from "@/features/proposals/create-form";
 import { RevokeProposalLink } from "@/features/proposals/revoke-button";
@@ -27,7 +28,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
   const [proposals, snapshots, profiles] = await Promise.all([
     listProposals(scope.accountId, 100, scope.perfis),
     listPreAnalysisSnapshots(scope.accountId),
-    db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }], select: { id: true, name: true, city: true } }),
+    db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: MAIN_FIRST, select: { id: true, name: true, city: true } }),
   ]);
   const date = (d: Date) => formatDate(d, locale, { day: "numeric", month: "short", year: "numeric" });
   const from = typeof sp.from === "string" ? sp.from : null;

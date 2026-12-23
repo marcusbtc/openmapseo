@@ -45,7 +45,7 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
   const summary = z.object({ listed: z.number(), onGoogle: z.number(), offGoogle: z.number(), withoutDescription: z.number() });
   const list = defineAction({
     name: `list_${many}`,
-    description: `The ${many} the business lists in the app, with description, price and whether each is on Google.`,
+    description: `The ${many} the main business lists in the app, with description, price and whether each is on Google.`,
     scope: "read",
     method: "GET",
     path: `/${many}`,
@@ -62,7 +62,7 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
   });
   const save = defineAction({
     name: `save_${one}`,
-    description: `Add a ${one} to the app's list, or change one when id is sent. With id, only the fields sent change. Free. Nothing is sent to Google.`,
+    description: `Add a ${one} to the main business's list in the app, or change one when id is sent. With id, only the fields sent change. Free. Nothing is sent to Google.`,
     scope: "write",
     method: "POST",
     path: `/${many}`,
@@ -87,7 +87,7 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
   });
   const remove = defineAction({
     name: `delete_${one}`,
-    description: `Remove a ${one} from the app's list. Free. Nothing changes on Google.`,
+    description: `Remove a ${one} from the main business's list in the app. Free. Nothing changes on Google.`,
     scope: "write",
     method: "POST",
     path: `/${many}/{id}/delete`,

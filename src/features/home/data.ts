@@ -1,5 +1,6 @@
 import "server-only";
 
+import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { profilesFilter } from "@/features/team/scope";
 import { prisma } from "@/platform/db/prisma";
 import { rankBand, top3Percent } from "@/features/grid/model";
@@ -34,7 +35,7 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
   const [rows, balance, google] = await Promise.all([
     prisma.googleProfile.findMany({
       where: { accountId, active: true, ...scope },
-      orderBy: [{ favorite: "desc" }, { updatedAt: "desc" }],
+      orderBy: MAIN_FIRST,
       select: { id: true, name: true, city: true, category: true, favorite: true, ratingHundredths: true, reviewCount: true, updatedAt: true },
     }),
     prisma.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }),
