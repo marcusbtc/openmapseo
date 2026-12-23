@@ -35,6 +35,11 @@ describe("the score chart of past readings", () => {
     assert.doesNotMatch(html, /legend/i);
   });
 
+  it("draws the focus ring around a chart point reached with the keyboard", () => {
+    const css = readFileSync(new URL("./history.css", import.meta.url), "utf8");
+    assert.match(css, /\.health-dot-link:focus-visible \.health-dot-hit \{[^}]*stroke: var\(--focus-ring\);[^}]*stroke-width: var\(--focus-width\);/);
+  });
+
   it("offers the same points as a table with links", () => {
     const html = renderToStaticMarkup(<ScoreTable points={points} t={t} />);
     assert.match(html, /<summary>Show as a table<\/summary>/);

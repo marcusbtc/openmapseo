@@ -1,6 +1,7 @@
 .health-dot-link { cursor: pointer; }
 .health-dot-hit { fill: transparent; stroke: none; }
 .health-dot-link:focus-visible { outline: none; }
+.health-dot-link:focus-visible .health-dot-hit { stroke: var(--focus-ring); stroke-width: var(--focus-width); }
 .health-dot-link:focus-visible .health-dot { stroke: var(--focus-ring); stroke-width: 3; }
 .health-dot-link:hover .health-dot { fill: var(--oml-ink); }
 
