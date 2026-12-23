@@ -156,7 +156,8 @@ const schedulePost = defineAction({
       const item = await findPost(accountId, id);
       return { ...(await viewsOf(accountId))(item), copies: done.results.map((result) => ({ profileId: result.profileId, postId: result.postId, scheduled: result.ok, error: result.erro })) };
     }
-    const done = await scheduleCalendarPost(accountId, request);
+    const owner = await requireKeyWriter(context);
+    const done = await scheduleCalendarPost(accountId, { ...request, allowed: owner?.profiles ?? null });
     if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
     return { ...(await viewsOf(accountId))(done.post), copies: [] };
   },

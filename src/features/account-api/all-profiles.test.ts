@@ -270,6 +270,13 @@ describe("account API: posts for several profiles", () => {
     assert.deepEqual(await failure(call("publish_google_post", { post_id: copy.id, profile_id: profileIds[0], confirm: true })), [409, "other_business"]);
   });
 
+  it("schedule_post without profile_ids refuses a post of a business the key's creator may not see", async () => {
+    const day = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "sul-only", postType: "novidade", titulo: "Sul bread", texto: "Bread for the Sul bakery.", dia: day, cta: { tipo: "nenhum" }, profileId: profileIds[2]! })).ok);
+    assert.deepEqual(await failure(call("schedule_post", { id: "sul-only", time: "08:00", time_zone: "UTC" }, keys.analyst)), [404, "no_profile"]);
+    assert.equal(await db.scheduledPost.count({ where: { accountId, postId: "sul-only" } }), 0);
+  });
+
   it("schedule_post without profile_ids refuses a post with no business when the account has several", async () => {
     const day = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "no-business", postType: "novidade", titulo: "Rye bread", texto: "Rye bread on Tuesdays.", dia: day, cta: { tipo: "nenhum" } })).ok);
