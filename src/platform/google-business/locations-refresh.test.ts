@@ -184,6 +184,16 @@ describe("Google accounts behind the login", () => {
     assert.equal(tomorrow.calls.length, 1);
   });
 
+  it("two reads at the same time read Google once and keep no error", async () => {
+    const accountId = await connected({ listedHoursAgo: 25 });
+    const google = reader(fullList());
+    const slow = async (id: string) => (await new Promise((done) => setTimeout(done, 20)), google.read(id));
+    const results = await Promise.all([refreshIfStale(accountId, NOW, slow), refreshList(accountId, NOW + 5, slow)]);
+    assert.equal(google.calls.length, 1);
+    assert.equal(results.filter((r) => r.ok).length, 1);
+    assert.equal((await readAccountStatus(accountId, NOW + 10)).listError, null);
+  });
+
   it("does not read a list that is less than 24 hours old", async () => {
     const accountId = await connected({ listedHoursAgo: 2 });
     const fresh = reader(fullList());
