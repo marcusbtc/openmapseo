@@ -7,15 +7,15 @@ import { dateTime } from "@/features/health/screen";
 import { screenTitle } from "@/demo/health";
 import { auth } from "@/platform/auth/auth";
 import { listConnections } from "@/features/connections/accounts";
-import { readAccountStatus, type GoogleAccountsView } from "@/platform/google-business/account-status-store";
+import { readAccountStatus } from "@/platform/google-business/account-status-store";
 import { readList } from "@/platform/google-business/locations-store";
-import { isOAuthEnabled } from "@/features/connections/oauth";
-import { GoogleAccountsCard, type AccountsCardData } from "@/features/businesses/google-accounts";
+import { GoogleAccountsSection, reconnectHref } from "@/features/businesses/google-accounts-section";
 
-import { refreshStaleBusinessesAction, updateBusinessesAction, saveBusinessesAction } from "@/features/businesses/actions";
+import { saveBusinessesAction } from "@/features/businesses/actions";
 import { context } from "@/platform/app-context";
 
 import "@/features/businesses/picker.css";
+import "@/features/businesses/google-accounts.css";
 import { routeGuard } from "@/features/team/guard";
 import { PageHeader } from "@/ui/app/page-header";
 
@@ -26,15 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
-function cardData(view: GoogleAccountsView, locale: string): AccountsCardData {
-  return {
-    email: view.email,
-    listedAt: view.listedAt ? dateTime(view.listedAt, locale) : null,
-    listError: view.listError,
-    accounts: view.accounts.map((a) => ({ ...a, readAt: a.readAt ? dateTime(a.readAt, locale) : null })),
-    invitations: view.invitations.map(({ name, targetName, address }) => ({ name, targetName, address })),
-  };
-}
+const LIST_ID = "biz-list";
 
 export default async function BusinessesPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const lockout = await routeGuard("/app/connections/businesses");
@@ -74,18 +66,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
 
   const [list, view] = await Promise.all([readList(accountId), readAccountStatus(accountId)]);
   const expired = !connection.verifiedAt;
-  const reconnectHref = isOAuthEnabled("google-empresa") ? "/api/app/connect/google-empresa" : "/app/connections";
-  const accountsCard = (
-    <GoogleAccountsCard
-      data={cardData(view, locale)}
-      canEdit={canEdit}
-      expired={expired}
-      reconnectHref={reconnectHref}
-      stale={canEdit && !expired && view.stale}
-      refresh={updateBusinessesAction}
-      refreshStale={refreshStaleBusinessesAction}
-    />
-  );
+  const accountsCard = <GoogleAccountsSection view={view} locale={locale} canEdit={canEdit} expired={expired} listHref={`#${LIST_ID}`} showNotInUse />;
 
   if (expired) {
     return (
@@ -97,7 +78,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
           </h2>
           <p className="oml-s">{t("expiredBody")}</p>
           {canEdit ? (
-            <a className="oml-btn" href={reconnectHref}>
+            <a className="oml-btn" href={reconnectHref()}>
               {t("reconnect")}
             </a>
           ) : null}
@@ -129,7 +110,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
     <div className="oml-page biz-oml-page">
       {top}
       {accountsCard}
-      <section className="biz-oml-body" aria-label={t("title")}>
+      <section className="biz-oml-body" id={LIST_ID} aria-label={t("title")}>
         <BusinessPicker
           locais={list.locais.map(({ id, contaGoogle, contaNome, contaTipo, title, endereco, city, category, verificada, fechada, selecionada }) => ({
             id,

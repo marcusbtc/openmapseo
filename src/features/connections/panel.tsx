@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
+import { NotInUseNotice, notInUseCount } from "@/features/businesses/not-in-use";
 import { BrandLogo, NETWORK_BRANDS } from "@/features/connections/brands";
 import { CONNECTABLE_NETWORKS, networkCatalog, type ConnectableNetwork } from "@/features/connections/catalog";
 import type { Translate } from "@/platform/i18n/translator";
@@ -31,6 +32,8 @@ type PanelT = ReturnType<typeof useTranslations>;
 
 
 const connectUrl = (target: string) => `/api/app/connect/${target}`;
+
+const businessUse = (businesses: { total: number; usedItems: number }) => ({ listed: businesses.total, inUse: businesses.usedItems });
 
 function timeAgo(iso: string, now: number, t: PanelT): string {
   const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
@@ -66,6 +69,20 @@ function networkStatusLabel(health: ReturnType<typeof tokenStatus>, t: PanelT): 
   if (health.health === "expiring") return health.text;
   if (health.health === "broken") return t("tokenDropped");
   return t("notConnectedNetwork");
+}
+
+function CardSummary({ connection, now, t }: { connection: ConnectionSummary; now: number; t: PanelT }) {
+  const businesses = connection.businesses;
+  const parts = [
+    businesses && businesses.total > 0 && notInUseCount(businessUse(businesses)) === 0 ? t("businessesInUse", { used: businesses.usedItems, total: businesses.total }) : null,
+    connection.verifiedAt ? t("testPrefix", { when: timeAgo(connection.verifiedAt, now, t) }) : null,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return (
+    <p className="cx-network-businesses" data-businesses="summary-card">
+      {parts.join(" · ")}
+    </p>
+  );
 }
 
 const NETWORK_BADGE_ATTR: Record<ReturnType<typeof tokenStatus>["health"], string> = { ok: "in-use", expiring: "broken", broken: "broken", off: "off" };
@@ -115,26 +132,18 @@ function NetworkCards({ connections, canEdit, now, actions, oauth }: Props) {
                 </span>
                 <div className="cx-network-who">
                   <h2 className="cx-network-name">{info.label}</h2>
-                  {connection ? <p className="cx-network-account">{connection.accountName}</p> : null}
+                  {connection ? (
+                    <p className="cx-network-account" data-businesses="login-email">
+                      {connection.googleEmail ? t("loginAs", { email: connection.googleEmail }) : connection.accountName}
+                    </p>
+                  ) : null}
                 </div>
                 <span className="cx-rack-status" data-state={NETWORK_BADGE_ATTR[status.health]}>
                   {networkStatusLabel(status, t)}
                 </span>
               </div>
-              {connection?.verifiedAt || (connection?.businesses && connection.businesses.total > 0) ? (
-                <p className="cx-network-businesses" data-businesses="summary-card">
-                  {[
-                    connection.businesses && connection.businesses.total > 0
-                      ? connection.businesses.usedItems === 0
-                        ? t("chooseBusinesses")
-                        : t("businessesInUse", { used: connection.businesses.usedItems, total: connection.businesses.total })
-                      : null,
-                    connection.verifiedAt ? t("testPrefix", { when: timeAgo(connection.verifiedAt, now, t) }) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              ) : null}
+              {connection ? <CardSummary connection={connection} now={now} t={t} /> : null}
+              {connection?.businesses ? <NotInUseNotice use={businessUse(connection.businesses)} inline /> : null}
               <div className="cx-network-actions">
                 {network === "GOOGLE_BUSINESS" && connection && status.health !== "broken" ? (
                   <Link className={status.health === "ok" ? "oml-btn oml-sm" : "oml-btn2 oml-sm"} href="/app/connections/businesses">

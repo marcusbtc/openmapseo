@@ -33,16 +33,3 @@
   .biz-oml-footer-actions { width: 100%; }
   .biz-oml-footer-actions button { flex: 1; }
 }
-
-.biz-acc { gap: var(--space-3); }
-.biz-acc-head { gap: var(--space-0-5); min-width: 0; }
-.biz-acc-head h2 { overflow-wrap: anywhere; }
-.biz-acc-subtitle { margin: 0; font-weight: 500; }
-.biz-acc-list { list-style: none; margin: 0; padding: 0; }
-.biz-acc-list li + li { border-top: 1px solid var(--oml-line); }
-.biz-acc-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; }
-.biz-acc-text { display: flex; flex-direction: column; gap: var(--space-0-5); flex: 1 1 220px; min-width: 0; }
-.biz-acc-text strong { font-weight: 500; overflow-wrap: anywhere; }
-.biz-acc-state { white-space: normal; }
-.biz-acc-reasons summary { cursor: pointer; font-size: var(--text-base); }
-.biz-acc-reasons ul { margin: var(--space-2) 0 0; padding-left: var(--space-5); color: var(--oml-t2); font-size: var(--text-base); line-height: 1.5; }

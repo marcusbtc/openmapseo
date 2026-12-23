@@ -23,7 +23,6 @@ export type ConnectionSummary = {
   renewsItself: boolean;
   businesses?: { total: number; usedItems: number };
   googleEmail: string | null;
-  googleAccounts: { total: number; failed: number };
 };
 
 export type ConnectionResult = { ok: boolean; message: string };
@@ -83,9 +82,6 @@ export async function listConnections(accountId: string): Promise<ConnectionSumm
     select: { displayName: true, externalAccountId: true, expiresAt: true, validatedAt: true, encryptedRefreshToken: true, encryptedApp: true, googleEmail: true },
   });
   const businesses = rows.length ? await locationsSummary(accountId) : null;
-  const [total, failed] = rows.length
-    ? await Promise.all([prisma.googleBusinessAccount.count({ where: { accountId } }), prisma.googleBusinessAccount.count({ where: { accountId, errorCode: { not: null } } })])
-    : [0, 0];
   return rows.map((row) => ({
     ...(businesses ? { businesses } : {}),
     network: "GOOGLE_BUSINESS",
@@ -96,7 +92,6 @@ export async function listConnections(accountId: string): Promise<ConnectionSumm
     viaOAuth: !!row.encryptedRefreshToken,
     renewsItself: !!row.encryptedApp,
     googleEmail: row.googleEmail,
-    googleAccounts: { total, failed },
   }));
 }
 

@@ -1033,14 +1033,10 @@
         "timeYesterday": "yesterday",
         "timeDaysAgo": "{d} days ago",
         "manageBusinesses": "Manage businesses",
-        "chooseBusinesses": "Choose businesses",
         "businessesInUse": "{used} of {total} businesses in use",
         "endsWith": "ends in {lastDigits}",
         "pasteToken": "Paste token",
-        "loginAs": "Google login: {email}",
-        "emailUnknown": "Email not known, reconnect to see it",
-        "accountsSummary": "{total, plural, one {# Google account} other {# Google accounts}}",
-        "accountsFailed": "{n, plural, one {# did not answer} other {# did not answer}}"
+        "loginAs": "Google login: {email}"
       },
       "apiPanel": {
         "neverUsed": "Never used",
@@ -1840,7 +1836,7 @@
       "emailUnknown": "Email not known. Reconnect to see it.",
       "accountsTitle": "Google accounts on this login",
       "accountNone": "No businesses",
-      "accountInUse": "{used} of {total} in the app",
+      "accountUse": "{inUse} in use, {notInUse} not in use",
       "accountShared": "{n, plural, one {# already listed in another account} other {# already listed in another account}}",
       "accountLastRead": "last read {date}",
       "accountNeverRead": "never read",
@@ -1850,6 +1846,7 @@
       "listNeverRead": "The list was not read yet.",
       "listReading": "Reading the list from Google again.",
       "reasonsTitle": "A business is missing?",
+      "reasonNotInUse": "Google returned it, but it is not in use. {n, plural, one {# business is not in use.} other {# businesses are not in use.}}",
       "reasonOtherLogin": "It is in another Google login or in a Brand Account. Use Switch account in Connections and pick that login.",
       "reasonInvitation": "Someone shared it with you and the invitation is still pending. Accept it on Google, then refresh the list.",
       "reasonExpired": "Access to Google expired. Reconnect Google.",
@@ -1860,7 +1857,9 @@
       "expiredTitle": "Access to Google expired",
       "expiredBody": "Google no longer accepts the saved access. Reconnect Google to read the list again.",
       "reconnect": "Reconnect Google",
-      "refreshExpired": "Access to Google expired. Reconnect Google to read the list."
+      "refreshExpired": "Access to Google expired. Reconnect Google to read the list.",
+      "notInUse": "Google returned {total, plural, one {# business} other {# businesses}}. {notInUse, plural, one {# business is not in use.} other {# businesses are not in use.}}",
+      "chooseToUse": "Choose which ones to use"
     },
     "siteAudit": {
       "title": "Site audit",

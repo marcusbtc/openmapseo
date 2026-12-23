@@ -21,7 +21,7 @@ const { db } = await import("@/platform/db/db");
 const { ConnectionError, withStatus } = await import("@/features/connections/types");
 const { refreshList, refreshIfStale } = await import("./locations-refresh");
 const { readAccountStatus } = await import("./account-status-store");
-const { readList } = await import("./locations-store");
+const { readList, saveSelection } = await import("./locations-store");
 
 import type { AccountRead, BusinessList } from "./locations-api";
 
@@ -105,6 +105,27 @@ describe("Google accounts behind the login", () => {
     assert.equal(byId.get("accounts/2")?.readAt?.getTime(), NOW);
     assert.deepEqual(view.invitations, [{ name: "accounts/1/invitations/a", targetType: "LOCATION", targetName: "Lakeside Dental", address: "1 Lake Rd" }]);
     assert.equal((await readList(accountId)).locais.length, 3);
+  });
+
+  it("counts the businesses in use and not in use for each account and in total", async () => {
+    const accountId = await connected();
+    await refreshList(accountId, NOW, reader(fullList()).read);
+    const chosen = (await readList(accountId)).locais.find((l) => l.contaGoogle === "accounts/2");
+    await saveSelection(accountId, [chosen?.id ?? ""]);
+    const view = await readAccountStatus(accountId, NOW);
+    const byId = new Map(view.accounts.map((a) => [a.id, [a.listed, a.inUse]]));
+    assert.deepEqual(Object.fromEntries(byId), { "accounts/1": [0, 0], "accounts/2": [2, 1], "accounts/3": [1, 0], "accounts/4": [0, 0] });
+    assert.deepEqual(view.totals, { listed: 3, inUse: 1 });
+  });
+
+  it("an old connection with businesses but no account rows still counts them", async () => {
+    const accountId = await connected();
+    await db.googleLocation.createMany({
+      data: [1, 2, 3].map((n) => ({ accountId, googleAccount: "accounts/9", accountName: "Old", accountType: "LOCATION_GROUP", location: `locations/${n}`, title: `Old ${n}`, selected: n === 1 })),
+    });
+    const view = await readAccountStatus(accountId, NOW);
+    assert.equal(view.accounts.length, 0);
+    assert.deepEqual(view.totals, { listed: 3, inUse: 1 });
   });
 
   it("an account that fails later keeps its last count and read time, and its businesses", async () => {

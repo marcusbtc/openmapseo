@@ -1,9 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import type { BusinessesResult } from "@/features/businesses/actions";
+import { NotInUseNotice, notInUseCount, type BusinessUse } from "@/features/businesses/not-in-use";
 import { failedAccountsText, failureReason } from "@/platform/google-business/account-failures";
 import type { AccountFailure } from "@/platform/google-business/locations-api";
 import type { Translate } from "@/platform/i18n/translator";
@@ -14,7 +16,8 @@ export type AccountsCardData = {
   email: string | null;
   listedAt: string | null;
   listError: AccountFailure | null;
-  accounts: Array<{ id: string; name: string; type: string; count: number; shared: number; inUse: number; readAt: string | null; error: AccountFailure | null }>;
+  totals: BusinessUse;
+  accounts: Array<{ id: string; name: string; type: string; count: number; shared: number; listed: number; inUse: number; readAt: string | null; error: AccountFailure | null }>;
   invitations: Array<{ name: string; targetName: string; address: string | null }>;
 };
 
@@ -25,6 +28,8 @@ type Props = {
   canEdit: boolean;
   expired: boolean;
   reconnectHref: string;
+  listHref: string;
+  showNotInUse: boolean;
   stale: boolean;
   refresh: () => Promise<BusinessesResult>;
   refreshStale: () => Promise<BusinessesResult>;
@@ -50,7 +55,7 @@ function AccountLine({ account, t }: { account: AccountsCardData["accounts"][num
     ? `${failureReason(account.error, t)} · ${account.readAt ? t("accountLastRead", { date: account.readAt }) : t("accountNeverRead")}`
     : account.count === 0
       ? t("accountNone")
-      : t("accountInUse", { used: account.inUse, total: account.count - account.shared });
+      : t("accountUse", { inUse: account.inUse, notInUse: notInUseCount(account) });
   return (
     <li className="biz-acc-line" data-google-account={account.id} data-state={account.error ? "error" : "ok"}>
       <span className="biz-acc-text">
@@ -65,11 +70,17 @@ function AccountLine({ account, t }: { account: AccountsCardData["accounts"][num
   );
 }
 
-function Reasons({ t }: { t: Translate }) {
+function Reasons({ totals, listHref, t }: { totals: BusinessUse; listHref: string; t: Translate }) {
+  const notInUse = notInUseCount(totals);
   return (
     <details className="biz-acc-reasons" data-businesses="reasons">
       <summary>{t("reasonsTitle")}</summary>
       <ul>
+        {notInUse > 0 ? (
+          <li data-businesses="reason-not-in-use">
+            {t("reasonNotInUse", { n: notInUse })} <Link href={listHref}>{t("chooseToUse")}</Link>
+          </li>
+        ) : null}
         <li>{t("reasonOtherLogin")}</li>
         <li>{t("reasonInvitation")}</li>
         <li>{t("reasonExpired")}</li>
@@ -79,7 +90,7 @@ function Reasons({ t }: { t: Translate }) {
   );
 }
 
-export function GoogleAccountsCard({ data, canEdit, expired, reconnectHref, stale, refresh, refreshStale }: Props) {
+export function GoogleAccountsCard({ data, canEdit, expired, reconnectHref, listHref, showNotInUse, stale, refresh, refreshStale }: Props) {
   const t = useTranslations("app.empresas") as unknown as Translate;
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, start] = useTransition();
@@ -114,6 +125,7 @@ export function GoogleAccountsCard({ data, canEdit, expired, reconnectHref, stal
           </button>
         ) : null}
       </div>
+      {showNotInUse ? <NotInUseNotice use={data.totals} href={listHref} /> : null}
       {summary && !expired ? (
         <p className="oml-notice" data-tone={summary.tone} data-businesses="accounts-summary">
           {summary.text}
@@ -154,7 +166,7 @@ export function GoogleAccountsCard({ data, canEdit, expired, reconnectHref, stal
           ) : null}
         </p>
       ) : null}
-      <Reasons t={t} />
+      <Reasons totals={data.totals} listHref={listHref} t={t} />
     </section>
   );
 }

@@ -1033,14 +1033,10 @@
         "timeYesterday": "ayer",
         "timeDaysAgo": "hace {d} días",
         "manageBusinesses": "Gestionar negocios",
-        "chooseBusinesses": "Elegir negocios",
         "businessesInUse": "{used} de {total} negocios en uso",
         "endsWith": "termina en {lastDigits}",
         "pasteToken": "Pegar token",
-        "loginAs": "Login de Google: {email}",
-        "emailUnknown": "Email desconocido, vuelve a conectar para verlo",
-        "accountsSummary": "{total, plural, one {# cuenta de Google} other {# cuentas de Google}}",
-        "accountsFailed": "{n, plural, one {# no respondió} other {# no respondieron}}"
+        "loginAs": "Login de Google: {email}"
       },
       "apiPanel": {
         "neverUsed": "Nunca usada",
@@ -1840,7 +1836,7 @@
       "emailUnknown": "Email desconocido. Vuelve a conectar para verlo.",
       "accountsTitle": "Cuentas de Google en este login",
       "accountNone": "Ningún negocio",
-      "accountInUse": "{used} de {total} en la app",
+      "accountUse": "{inUse} en uso, {notInUse} sin usar",
       "accountShared": "{n, plural, one {# ya aparece en otra cuenta} other {# ya aparecen en otra cuenta}}",
       "accountLastRead": "leída el {date}",
       "accountNeverRead": "nunca leída",
@@ -1850,6 +1846,7 @@
       "listNeverRead": "La lista aún no se leyó.",
       "listReading": "Leyendo de nuevo la lista de Google.",
       "reasonsTitle": "¿Falta un negocio?",
+      "reasonNotInUse": "Google devolvió el negocio, pero no está en uso. {n, plural, one {# negocio no está en uso.} other {# negocios no están en uso.}}",
       "reasonOtherLogin": "Está en otro login de Google o en una Cuenta de marca. Usa Cambiar cuenta en Conexiones y elige ese login.",
       "reasonInvitation": "Alguien compartió el negocio contigo y la invitación sigue pendiente. Acéptala en Google y luego actualiza la lista.",
       "reasonExpired": "El acceso a Google venció. Vuelve a conectar Google.",
@@ -1860,7 +1857,9 @@
       "expiredTitle": "El acceso a Google venció",
       "expiredBody": "Google ya no acepta el acceso guardado. Vuelve a conectar Google para leer la lista de nuevo.",
       "reconnect": "Volver a conectar Google",
-      "refreshExpired": "El acceso a Google venció. Vuelve a conectar Google para leer la lista."
+      "refreshExpired": "El acceso a Google venció. Vuelve a conectar Google para leer la lista.",
+      "notInUse": "Google devolvió {total, plural, one {# negocio} other {# negocios}}. {notInUse, plural, one {# negocio no está en uso.} other {# negocios no están en uso.}}",
+      "chooseToUse": "Elige cuáles usar"
     },
     "siteAudit": {
       "title": "Auditoría del sitio",

@@ -14,6 +14,7 @@ export type GoogleAccountStatus = {
   type: string;
   count: number;
   shared: number;
+  listed: number;
   inUse: number;
   readAt: Date | null;
   error: AccountFailure | null;
@@ -27,9 +28,12 @@ export type GoogleAccountsView = {
   triedAt: Date | null;
   listError: AccountFailure | null;
   stale: boolean;
+  totals: { listed: number; inUse: number };
   accounts: GoogleAccountStatus[];
   invitations: GoogleInvitationView[];
 };
+
+const sum = (counts: Map<string, number>): number => [...counts.values()].reduce((a, b) => a + b, 0);
 
 const failure = (code: string | null, status: number | null): AccountFailure | null => (code ? { code, status } : null);
 
@@ -76,28 +80,35 @@ export async function clearAccountStatus(tx: Client, accountId: string): Promise
 }
 
 export async function readAccountStatus(accountId: string, now = Date.now()): Promise<GoogleAccountsView> {
-  const [con, accounts, invitations, inUse] = await Promise.all([
+  const [con, accounts, invitations, rows] = await Promise.all([
     db.connectedAccount.findUnique({
       where: { accountId_network: { accountId, network: NETWORK } },
       select: { googleEmail: true, locationsListedAt: true, listTriedAt: true, listErrorCode: true, listErrorStatus: true },
     }),
     db.googleBusinessAccount.findMany({ where: { accountId }, orderBy: { name: "asc" } }),
     db.googleInvitation.findMany({ where: { accountId }, orderBy: { targetName: "asc" } }),
-    db.googleLocation.groupBy({ by: ["googleAccount"], where: { accountId, selected: true }, _count: { _all: true } }),
+    db.googleLocation.groupBy({ by: ["googleAccount", "selected"], where: { accountId }, _count: { _all: true } }),
   ]);
-  const usedBy = new Map(inUse.map((row) => [row.googleAccount, row._count._all]));
+  const usedBy = new Map<string, number>();
+  const listedBy = new Map<string, number>();
+  for (const row of rows) {
+    listedBy.set(row.googleAccount, (listedBy.get(row.googleAccount) ?? 0) + row._count._all);
+    if (row.selected) usedBy.set(row.googleAccount, row._count._all);
+  }
   return {
     email: con?.googleEmail ?? null,
     listedAt: con?.locationsListedAt ?? null,
     triedAt: con?.listTriedAt ?? null,
     listError: failure(con?.listErrorCode ?? null, con?.listErrorStatus ?? null),
     stale: autoRefreshDue(con ? { locationsListedAt: con.locationsListedAt, listTriedAt: con.listTriedAt } : null, now),
+    totals: { listed: sum(listedBy), inUse: sum(usedBy) },
     accounts: accounts.map((a) => ({
       id: a.googleAccount,
       name: a.name,
       type: a.type,
       count: a.businessCount,
       shared: a.sharedCount,
+      listed: listedBy.get(a.googleAccount) ?? 0,
       inUse: usedBy.get(a.googleAccount) ?? 0,
       readAt: a.readAt,
       error: failure(a.errorCode, a.errorStatus),
