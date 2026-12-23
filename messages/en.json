@@ -1873,9 +1873,6 @@
       "backToConnections": "Back to Connections",
       "openConnections": "Open Connections",
       "seeProfile": "Open Business profile",
-      "pickerLabel": "Business in use",
-      "pickerManage": "Manage businesses",
-      "pickerError": "Could not switch right now.",
       "failureWithCode": "{reason} (code {code})",
       "failure": {
         "forbidden": "Google refused access to this account",
@@ -2938,8 +2935,6 @@
     "equipe": {
       "title": "Team",
       "lede": "The people who sign in and the clients each one can open",
-      "switching": "Switching…",
-      "switchFailed": "Could not switch clients",
       "guardTitle": "Your role can't open this screen",
       "guardText": "The account owner looks after the team, the brand and the connections (managers can also change the brand and connections). Ask them if you need something here.",
       "guardBack": "Back to Home",

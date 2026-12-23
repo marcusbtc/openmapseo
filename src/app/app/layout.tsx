@@ -23,7 +23,7 @@ import "@/ui/styles/panels.css";
 import "@/features/account/account.css";
 import "@/ui/styles/guides.css";
 import "@/ui/styles/oml.css";
-import "@/features/businesses/business-select.css";
+import "@/features/businesses/businesses.css";
 import "@/ui/app/command-palette.css";
 import "@/ui/app/topbar.css";
 

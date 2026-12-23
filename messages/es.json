@@ -1873,9 +1873,6 @@
       "backToConnections": "Volver a Conexiones",
       "openConnections": "Abrir Conexiones",
       "seeProfile": "Abrir Perfil del negocio",
-      "pickerLabel": "Negocio en uso",
-      "pickerManage": "Gestionar negocios",
-      "pickerError": "No se pudo cambiar ahora.",
       "failureWithCode": "{reason} (código {code})",
       "failure": {
         "forbidden": "Google negó el acceso a esta cuenta",
@@ -2938,8 +2935,6 @@
     "equipe": {
       "title": "Equipo",
       "lede": "Las personas que entran y los clientes que cada una puede abrir",
-      "switching": "Cambiando…",
-      "switchFailed": "No se pudo cambiar de cliente",
       "guardTitle": "Esta pantalla no está habilitada para tu rol",
       "guardText": "El dueño de la cuenta se ocupa del equipo, la marca y las conexiones (el gerente también de la marca y las conexiones). Pídeselo si necesitas algo aquí.",
       "guardBack": "Volver al Inicio",

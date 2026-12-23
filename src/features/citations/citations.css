@@ -1,7 +1,3 @@
-.oml-page .biz-picker-main { color: var(--oml-ink); }
-.oml-page .biz-picker-main label { color: var(--oml-t2); }
-.oml-page .biz-picker-main a { color: var(--oml-link); font-weight: 400; }
-
 .oml-page .cit-nap { gap: var(--space-4); }
 .oml-page .cit-nap-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); margin: 0; }
 .oml-page .cit-nap-list > div { background: var(--oml-floor); border-radius: var(--radius-control); padding: var(--space-3) var(--space-3-5); min-width: 0; }

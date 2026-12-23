@@ -1873,9 +1873,6 @@
       "backToConnections": "Voltar para Conexões",
       "openConnections": "Abrir Conexões",
       "seeProfile": "Abrir Perfil da empresa",
-      "pickerLabel": "Empresa em uso",
-      "pickerManage": "Gerenciar empresas",
-      "pickerError": "Não deu para trocar agora.",
       "failureWithCode": "{reason} (código {code})",
       "failure": {
         "forbidden": "o Google negou o acesso a esta conta",
@@ -2938,8 +2935,6 @@
     "equipe": {
       "title": "Equipe",
       "lede": "As pessoas que entram e os clientes que cada uma pode abrir",
-      "switching": "Trocando…",
-      "switchFailed": "Não deu para trocar de cliente",
       "guardTitle": "Esta tela não está liberada para o seu papel",
       "guardText": "Quem cuida da equipe, da marca e das conexões é o dono da conta (e o gerente, na marca e nas conexões). Peça a ele se precisar de algo aqui.",
       "guardBack": "Voltar ao Início",

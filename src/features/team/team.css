@@ -29,7 +29,6 @@
 .eq-roles { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3) var(--space-5); }
 .eq-role-def { display: flex; flex-direction: column; gap: var(--space-0-5); }
 .eq-role-def dd { margin: 0; }
-.eq-swap { gap: var(--space-2); }
 
 @media (max-width: 720px) {
   .eq-list { display: flex; flex-direction: column; }

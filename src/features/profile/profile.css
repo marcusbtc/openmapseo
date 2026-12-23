@@ -61,10 +61,6 @@
 .profile-button { align-self: flex-start; }
 .profile-credits { align-items: flex-start; gap: var(--space-3); }
 
-.profile-oml .biz-picker-main label { color: var(--oml-t3); }
-.profile-oml .biz-picker-main a { color: var(--oml-link); }
-.profile-oml .biz-picker-main a:hover { color: var(--oml-link-h); }
-
 .fg-card { gap: var(--space-4); }
 .fg-head { gap: var(--space-1); }
 .fg { gap: var(--space-4); }
