@@ -40,8 +40,7 @@ export async function settleLegacyBusinesses(accountId: string): Promise<void> {
   if (!reading.ok) return;
   const businessOf = new Map(reading.agenda.posts.map((post) => [post.id, post.profileId ?? null]));
   const rows = await db.scheduledPost.findMany({ where: { accountId, profileId: null }, select: { id: true, postId: true, status: true } });
-  const orphan = reading.agenda.posts.some((post) => !post.profileId) || rows.some((row) => !businessOf.get(row.postId));
-  if (!orphan) return;
+  if (!rows.length && reading.agenda.posts.every((post) => post.profileId)) return;
   const sole = await soleLinkedBusiness(accountId);
   if (sole) await givePostBusiness(accountId, sole, null);
   for (const row of rows) {

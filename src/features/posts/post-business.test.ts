@@ -195,13 +195,8 @@ describe("old calendars when the calendar is read", () => {
 
   it("copies the business of a post to its old schedule row", async () => {
     const { accountId, businesses } = await account(2);
-    await legacySchedule(accountId, "old-e");
-    await db.scheduledPost.updateMany({ where: { accountId }, data: { profileId: null } });
-    const moved = await changeAccountSchedule(accountId, { tipo: "reabrir", id: "old-e" });
-    assert.ok(moved.ok);
-    await db.scheduledPost.deleteMany({ where: { accountId } });
     await draft(accountId, "old-f", businesses[1]!.id);
-    await changeAccountSchedule(accountId, { tipo: "aprovar", id: "old-f", agora: NOW.toISOString() });
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "old-f", agora: NOW.toISOString() })).ok);
     await db.scheduledPost.create({ data: { accountId, postId: "old-f", publishAt: DUE, localDay: "2027-03-10", localTime: "12:00", timeZone: "UTC", language: "en", status: "scheduled", nextAttemptAt: DUE } });
     await settleLegacyBusinesses(accountId);
     const row = await db.scheduledPost.findFirst({ where: { accountId, postId: "old-f" } });
