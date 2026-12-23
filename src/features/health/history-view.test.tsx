@@ -84,6 +84,16 @@ describe("the list of past readings", () => {
     assert.match(html, /Page 2 of 3/);
   });
 
+  it("keeps the open reading or comparison while paging and keeps the page when opening a row", () => {
+    const opened = renderToStaticMarkup(<ReadingHistory history={page(rows, 45, 2, 3)} options={options} address={{}} openId="r2" latestId="r3" t={t} locale="en" />);
+    assert.match(opened, /href="\/app\/health\?reading=r2">Newer readings/);
+    assert.match(opened, /href="\/app\/health\?reading=r2&amp;page=3">Older readings/);
+    assert.match(opened, /<a class="health-history-date" href="\/app\/health\?reading=r1&amp;page=2">/);
+    assert.match(opened, /<a class="health-history-date" href="\/app\/health\?page=2">/);
+    const compared = renderToStaticMarkup(<ReadingHistory history={page(rows, 45, 1, 3)} options={options} address={{}} openId={null} latestId="r3" compare={{ from: "r1", to: "r3" }} t={t} locale="en" />);
+    assert.match(compared, /href="\/app\/health\?from=r1&amp;to=r3&amp;page=2">Older readings/);
+  });
+
   it("explains that one reading has nothing to compare yet", () => {
     const html = renderToStaticMarkup(<ReadingHistory history={page(rows.slice(0, 1))} options={options.slice(0, 1)} address={{}} openId="r3" latestId="r3" t={t} locale="en" />);
     assert.match(html, /data-health="history-empty"/);

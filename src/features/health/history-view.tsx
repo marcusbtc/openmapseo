@@ -2,7 +2,7 @@ import { History } from "lucide-react";
 import Link from "next/link";
 
 import type { IdItem } from "./health";
-import { COMPARE_LIMIT, healthHref, type CheckState, type HistoryPage, type ReadingPoint, type StoredReading } from "./history-model";
+import { COMPARE_LIMIT, healthHref, type CheckState, type HealthAddress, type HistoryPage, type ReadingPoint, type StoredReading } from "./history-model";
 import { dateTime } from "./screen";
 import type { Translate } from "./types";
 
@@ -92,13 +92,13 @@ function changeText(row: HistoryPage["rows"][number], t: Translate): string {
   return `${score} · ${checks}`;
 }
 
-function Pager({ history, address, t }: { history: HistoryPage; address: Address; t: Translate }) {
+function Pager({ history, here, t }: { history: HistoryPage; here: HealthAddress; t: Translate }) {
   if (history.pages < 2) return null;
   return (
     <nav className="health-pager" aria-label={t("history.pagesLabel")}>
-      {history.page > 1 ? <Link href={healthHref({ ...address, page: history.page - 1 })}>{t("history.newer")}</Link> : <span />}
+      {history.page > 1 ? <Link href={healthHref({ ...here, page: history.page - 1 })}>{t("history.newer")}</Link> : <span />}
       <span className="oml-s">{t("history.pageOf", { page: history.page, pages: history.pages })}</span>
-      {history.page < history.pages ? <Link href={healthHref({ ...address, page: history.page + 1 })}>{t("history.older")}</Link> : <span />}
+      {history.page < history.pages ? <Link href={healthHref({ ...here, page: history.page + 1 })}>{t("history.older")}</Link> : <span />}
     </nav>
   );
 }
@@ -152,6 +152,8 @@ export function ReadingHistory({
   t: Translate;
   locale: string;
 }) {
+  const here: HealthAddress = { ...address, reading: openId && openId !== latestId ? openId : undefined, from: compare?.from, to: compare?.to };
+  const rowHref = (id: string) => healthHref({ ...address, reading: id === latestId ? undefined : id, page: history.page });
   return (
     <section className="oml-card health-history" aria-labelledby="saude-historico-titulo" data-health="past-readings">
       <div className="oml-sp health-head">
@@ -172,7 +174,7 @@ export function ReadingHistory({
           <ol className="health-history-list">
             {history.rows.map((row) => (
               <li key={row.id} aria-current={row.id === openId ? "true" : undefined}>
-                <Link href={row.id === latestId ? healthHref(address) : healthHref({ ...address, reading: row.id })} className="health-history-date">
+                <Link href={rowHref(row.id)} className="health-history-date">
                   {dateTime(row.readAt, locale)}
                 </Link>
                 <span className="health-history-score">{row.score}</span>
@@ -184,7 +186,7 @@ export function ReadingHistory({
               </li>
             ))}
           </ol>
-          <Pager history={history} address={address} t={t} />
+          <Pager history={history} here={here} t={t} />
           <h3 className="oml-section-title health-section">{t("history.compareTitle")}</h3>
           <CompareForm options={options} address={address} from={compare?.from} to={compare?.to} t={t} locale={locale} />
         </>

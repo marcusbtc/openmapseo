@@ -6,30 +6,32 @@ import { CheckWord, checkNames } from "./history-view";
 import { dateTime } from "./screen";
 import type { Translate } from "./types";
 
-function ChangeTable({ comparison, t, ts, locale, rows }: { comparison: Comparison; t: Translate; ts: Translate; locale: string; rows: Comparison["changed"] }) {
+function ChangeTable({ comparison, t, ts, locale, rows, label }: { comparison: Comparison; t: Translate; ts: Translate; locale: string; rows: Comparison["changed"]; label: string }) {
   return (
-    <table className="oml-t health-table health-compare-table">
-      <thead>
-        <tr>
-          <th scope="col">{t("history.checkColumn")}</th>
-          <th scope="col">{dateTime(comparison.from.readAt, locale)}</th>
-          <th scope="col">{dateTime(comparison.to.readAt, locale)}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.id}>
-            <th scope="row">{t(`item.${row.id}`)}</th>
-            <td>
-              <CheckWord state={row.before} ts={ts} />
-            </td>
-            <td>
-              <CheckWord state={row.after} ts={ts} />
-            </td>
+    <div className="oml-t-scroll" role="region" aria-label={label} tabIndex={0}>
+      <table className="oml-t health-table health-compare-table">
+        <thead>
+          <tr>
+            <th scope="col">{t("history.checkColumn")}</th>
+            <th scope="col">{dateTime(comparison.from.readAt, locale)}</th>
+            <th scope="col">{dateTime(comparison.to.readAt, locale)}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">{t(`item.${row.id}`)}</th>
+              <td>
+                <CheckWord state={row.before} ts={ts} />
+              </td>
+              <td>
+                <CheckWord state={row.after} ts={ts} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -60,7 +62,7 @@ export function ComparisonCard({ comparison, t, ts, locale, latestHref }: { comp
       {comparison.changed.length > 0 ? (
         <>
           <h3 className="oml-section-title health-section">{t("history.changedTitle", { n: comparison.changed.length })}</h3>
-          <ChangeTable comparison={comparison} rows={comparison.changed} t={t} ts={ts} locale={locale} />
+          <ChangeTable comparison={comparison} rows={comparison.changed} label={t("history.changedTitle", { n: comparison.changed.length })} t={t} ts={ts} locale={locale} />
         </>
       ) : (
         <p className="oml-s health-support">{t("history.noChange")}</p>
@@ -68,7 +70,7 @@ export function ComparisonCard({ comparison, t, ts, locale, latestHref }: { comp
       {unchanged.length > 0 ? (
         <details className="oml-fold">
           <summary>{t("history.unchangedFold", { n: unchanged.length })}</summary>
-          <ChangeTable comparison={comparison} rows={unchanged} t={t} ts={ts} locale={locale} />
+          <ChangeTable comparison={comparison} rows={unchanged} label={t("history.unchangedFold", { n: unchanged.length })} t={t} ts={ts} locale={locale} />
         </details>
       ) : null}
       {comparison.notCompared.length > 0 ? <p className="oml-notice">{t("history.notCompared", { checks: checkNames(comparison.notCompared, t) })}</p> : null}
