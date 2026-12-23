@@ -82,6 +82,22 @@ const failing = (error: unknown) => {
   return { calls, read: async (accountId: string): Promise<never> => (calls.push(accountId), Promise.reject(error)) };
 };
 
+const GROUP_AND_TEAM = [
+  { name: "accounts/2", accountName: "Shops Group", type: "LOCATION_GROUP" },
+  { name: "accounts/3", accountName: "Team", type: "USER_GROUP" },
+];
+
+const groupAndTeam = (groupFails: boolean) => async () => {
+  const ask = async (url: string) => {
+    const path = new URL(url).pathname;
+    if (path.endsWith("/v1/accounts")) return { accounts: GROUP_AND_TEAM };
+    if (path.endsWith("/invitations")) return {};
+    if (groupFails && path.includes("accounts/2/")) throw withStatus(new ConnectionError("GOOGLE_BUSINESS", "unavailable", "googleInstavel"), 500);
+    return { locations: [{ name: "locations/1", title: "Business 1" }] };
+  };
+  return { list: await collectBusinesses(ask), email: null };
+};
+
 describe("Google accounts behind the login", () => {
   after(async () => {
     await db.$disconnect();
@@ -179,25 +195,23 @@ describe("Google accounts behind the login", () => {
 
   it("a business in use under a user group stays in use when another account lists it again", async () => {
     const accountId = await connected();
-    const accounts = [
-      { name: "accounts/2", accountName: "Shops Group", type: "LOCATION_GROUP" },
-      { name: "accounts/3", accountName: "Team", type: "USER_GROUP" },
-    ];
-    const google = (groupFails: boolean) => async (url: string) => {
-      const path = new URL(url).pathname;
-      if (path.endsWith("/v1/accounts")) return { accounts };
-      if (path.endsWith("/invitations")) return {};
-      if (groupFails && path.includes("accounts/2/")) throw withStatus(new ConnectionError("GOOGLE_BUSINESS", "unavailable", "googleInstavel"), 500);
-      return { locations: [{ name: "locations/1", title: "Business 1" }] };
-    };
-    const fromGoogle = (groupFails: boolean) => async () => ({ list: await collectBusinesses(google(groupFails)), email: null });
-    await refreshList(accountId, NOW, fromGoogle(true));
+    await refreshList(accountId, NOW, groupAndTeam(true));
     const team = (await readList(accountId)).locais.find((l) => l.contaGoogle === "accounts/3");
     await saveSelection(accountId, [team?.id ?? ""]);
-    await refreshList(accountId, NOW + HOUR, fromGoogle(false));
+    await refreshList(accountId, NOW + HOUR, groupAndTeam(false));
     const active = await db.googleProfile.findMany({ where: { accountId, active: true }, select: { googleLocation: true } });
     assert.deepEqual(active.map((p) => p.googleLocation), ["accounts/3/locations/1"]);
     assert.equal((await readList(accountId)).usedItems, 1);
+  });
+
+  it("a copy under a user group that is not in use goes away when the other account answers again", async () => {
+    const accountId = await connected();
+    await refreshList(accountId, NOW, groupAndTeam(false));
+    const shop = (await readList(accountId)).locais.find((l) => l.contaGoogle === "accounts/2");
+    await saveSelection(accountId, [shop?.id ?? ""]);
+    await refreshList(accountId, NOW + HOUR, groupAndTeam(true));
+    await refreshList(accountId, NOW + 2 * HOUR, groupAndTeam(false));
+    assert.deepEqual((await readList(accountId)).locais.map((l) => [l.contaGoogle, l.selecionada]), [["accounts/2", true]]);
   });
 
   it("an old connection without an email keeps it unknown", async () => {
