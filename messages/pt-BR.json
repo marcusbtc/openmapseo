@@ -2671,7 +2671,7 @@
       "openConnections": "Conectar em Conexões",
       "dropped": "A conexão com o Google parou de funcionar. Conecte de novo para editar.",
       "profile": "Perfil: {local}",
-      "ownerOnly": "Só o dono da conta edita a ficha no Google",
+      "ownerOnly": "Seu papel pode ver a ficha no Google, mas não editar.",
       "description": "Descrição",
       "hours": "Horário de funcionamento",
       "services": "Serviços",

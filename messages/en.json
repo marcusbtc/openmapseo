@@ -2671,7 +2671,7 @@
       "openConnections": "Connect in Connections",
       "dropped": "The Google connection stopped working. Connect again to edit.",
       "profile": "Profile: {local}",
-      "ownerOnly": "Only the account owner edits the profile on Google",
+      "ownerOnly": "Your role can see the profile on Google but not edit it.",
       "description": "Description",
       "hours": "Opening hours",
       "services": "Services",
