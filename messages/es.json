@@ -1474,7 +1474,7 @@
       "saving": "Guardando…",
       "saved": "Guardado. La primera ejecución ocurre en menos de una hora.",
       "savedOff": "Apagado. El historial se mantiene.",
-      "ownerOnly": "Solo el dueño de la cuenta cambia la ejecución automática.",
+      "ownerOnly": "Solo un dueño o gerente de la cuenta puede cambiar la ejecución automática.",
       "errorNoProfile": "Conecta un negocio primero.",
       "error": "No se pudo guardar. Intenta de nuevo.",
       "historyTitle": "Posición en el tiempo",

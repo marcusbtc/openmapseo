@@ -1474,7 +1474,7 @@
       "saving": "Saving…",
       "saved": "Saved. The first run happens within the hour.",
       "savedOff": "Turned off. The history stays.",
-      "ownerOnly": "Only the account owner can change the automatic run.",
+      "ownerOnly": "Only an account owner or manager can change the automatic run.",
       "errorNoProfile": "Connect a business first.",
       "error": "Could not save. Try again.",
       "historyTitle": "Rank over time",
