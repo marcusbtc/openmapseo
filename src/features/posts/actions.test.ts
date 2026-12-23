@@ -12,11 +12,13 @@ const { twoBusinesses } = await import("@/features/businesses/action-test/fixtur
 const { db } = await import("@/platform/db/db");
 const actions = await import("./actions");
 const google = await import("./google-actions");
-const { readAccountSchedule } = await import("./schedule");
+const { linkToGoogle, locationOf } = await import("@/features/reviews/business-world");
+const { changeAccountSchedule: saveSchedule, readAccountSchedule } = await import("./schedule");
 
 const root = process.cwd();
 const directory = mkdtempSync(path.join(tmpdir(), "post-actions-"));
 process.chdir(directory);
+process.env.APP_SECRET = "s".repeat(40);
 
 const closed = globalThis.fetch;
 const prompts: string[] = [];
@@ -119,6 +121,29 @@ describe("AI writes and charges for the business on screen", () => {
 });
 
 describe("Google posts go to the business on screen", () => {
+  const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+  it("schedules a post without a business for the business named by the screen", async () => {
+    const world = await twoBusinesses();
+    await linkToGoogle(world);
+    await saveSchedule(world.accountId, { tipo: "criar", id: "loose", postType: "novidade", titulo: "Bread", texto: "Fresh today.", dia: nextWeek, cta: { tipo: "nenhum" } });
+    assert.deepEqual(await actions.schedulePostAction({ id: "loose", time: "09:00", timeZone: "UTC", profileId: world.second }), { ok: true });
+    assert.deepEqual(await db.scheduledPost.findMany({ where: { accountId: world.accountId }, select: { postId: true, profileId: true } }), [{ postId: "loose", profileId: world.second }]);
+  });
+
+  it("lists the photos of the business named by the screen", async () => {
+    const world = await twoBusinesses();
+    await linkToGoogle(world);
+    const asked: string[] = [];
+    globalThis.fetch = async (url) => {
+      asked.push(String(url));
+      return Response.json({ mediaItems: [] });
+    };
+    assert.equal((await google.listProfilePhotosAction(world.second)).ok, true);
+    assert.ok(asked.length > 0);
+    for (const url of asked) assert.ok(url.includes(locationOf(world.second)), url);
+  });
+
   it("refuses the photos, the preview and the publication of a business the person may not see", async () => {
     const { main, foreign } = await twoBusinesses("analista", "second");
     for (const profileId of [main, foreign, null, undefined]) {

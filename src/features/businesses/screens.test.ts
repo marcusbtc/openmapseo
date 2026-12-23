@@ -13,6 +13,7 @@ import type { PageModule } from "@/features/businesses/page-test/render";
 
 const { db } = await import("@/platform/db/db");
 const { twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
+const { givenIn, mentions } = await import("@/features/businesses/page-test/given");
 const { readsOf } = await import("@/features/businesses/page-test/reads");
 const { openPage } = await import("@/features/businesses/page-test/render");
 const { addBusinessRows } = await import("@/features/businesses/page-test/rows");
@@ -137,28 +138,50 @@ function nameOf(read: Read): string {
   return [`${read.model}.${read.operation}`, Object.keys(select ?? {}).join(",")].filter(Boolean).join(" ");
 }
 
+const MAIN_NAME = "Main bakery";
+const sharedSeen = new Set<string>();
+
+async function opened(pathname: keyof typeof SCREENS, { accountId, main, second }: World) {
+  const businesses = await db.googleProfile.findMany({ where: { accountId }, select: { id: true, name: true, city: true, favorite: true } });
+  const menu = businesses.map((b) => ({ id: b.id, name: b.name, city: b.city, primary: b.favorite }));
+  const page = (await SCREENS[pathname]()) as unknown as PageModule;
+  const { result, reads } = await readsOf(() => givenIn(() => openPage(page, `${pathname}?business=${second}`, menu)));
+  const { result: html, given } = result;
+  const text = html.replace(PICKER, "");
+  const shared = SHARED_READS.filter((item) => item.screen === pathname).map((item) => item.read);
+  const outside = reads.filter((read) => read.args.includes(main) || read.found.includes(main));
+  for (const read of outside) sharedSeen.add(`${pathname} ${nameOf(read)}`);
+  const problems = [
+    ...(html.match(PICKER)?.length === 1 ? [] : ["no business picker, or more than one"]),
+    ...(text.includes(MAIN_NAME) ? ["shows the name of the main business"] : []),
+    ...(text.includes(main) ? ["shows data of the main business"] : []),
+    ...new Set(given.filter((item) => item.value !== menu && [main, MAIN_NAME].some((mark) => mentions(item.value, mark))).map((item) => `gives the main business to ${item.to} in ${item.prop}`)),
+    ...new Set(wrongLinks(html, second).map((href) => `link without the business: ${href}`)),
+    ...outside.filter((read) => !shared.includes(nameOf(read))).map((read) => `reads the main business: ${nameOf(read)} ${read.args.slice(0, 160)}`),
+  ];
+  return { html, problems };
+}
+
 describe("a screen opened for a business that is not the main one", () => {
-  for (const [pathname, load] of Object.entries(SCREENS)) {
+  for (const pathname of Object.keys(SCREENS) as (keyof typeof SCREENS)[]) {
     it(`${pathname} reads, shows and links only to that business`, async () => {
       const { accountId, main, second, userId } = await twoBusinesses();
       await addBusinessRows(accountId, [main, second], userId);
       globalThis.fetch = noOutsideService;
-      await PREPARE[pathname as keyof typeof SCREENS]?.({ accountId, main, second });
-      const businesses = await db.googleProfile.findMany({ where: { accountId }, select: { id: true, name: true, city: true, favorite: true } });
-      const page = (await load()) as unknown as PageModule;
-      const { result: html, reads } = await readsOf(() => openPage(page, `${pathname}?business=${second}`, businesses.map((b) => ({ id: b.id, name: b.name, city: b.city, primary: b.favorite }))));
-      const shared = SHARED_READS.filter((item) => item.screen === pathname).map((item) => item.read);
-      const outside = reads.filter((read) => read.args.includes(main) || read.found.includes(main));
-      const problems = [
-        ...(html.match(PICKER)?.length === 1 ? [] : ["no business picker, or more than one"]),
-        ...(html.replace(PICKER, "").match(/Main bakery/g) ?? []).map(() => "shows the name of the main business"),
-        ...(html.replace(PICKER, "").includes(main) ? ["shows data of the main business"] : []),
-        ...(SHOWS[pathname as keyof typeof SCREENS] ?? []).filter((text) => !html.includes(`${text} ${second}`)).map((text) => `does not show "${text}" of the business`),
-        ...new Set(wrongLinks(html, second).map((href) => `link without the business: ${href}`)),
-        ...outside.filter((read) => !shared.includes(nameOf(read))).map((read) => `reads the main business: ${nameOf(read)} ${read.args.slice(0, 160)}`),
-        ...shared.filter((read) => !outside.some((item) => nameOf(item) === read)).map((read) => `no longer needs the shared read ${read}`),
-      ];
+      await PREPARE[pathname]?.({ accountId, main, second });
+      const { html, problems } = await opened(pathname, { accountId, main, second });
+      const missing = (SHOWS[pathname] ?? []).filter((text) => !html.includes(`${text} ${second}`)).map((text) => `does not show "${text}" of the business`);
+      assert.deepEqual([...problems, ...missing], []);
+    });
+
+    it(`${pathname} keeps to that business when nothing is saved yet`, async () => {
+      globalThis.fetch = noOutsideService;
+      const { problems } = await opened(pathname, await twoBusinesses());
       assert.deepEqual(problems, []);
     });
   }
+
+  it("needs every shared read that is written down", () => {
+    assert.deepEqual(SHARED_READS.filter((item) => !sharedSeen.has(`${item.screen} ${item.read}`)).map((item) => `${item.screen} ${item.read}`), []);
+  });
 });
