@@ -109,6 +109,13 @@ describe("Google accounts on the businesses page", () => {
     assert.deepEqual(refreshNotice({ ok: false, codigo: "espere" }, t).reconnect, undefined);
   });
 
+  it("after Refresh list on a login without businesses, says so in the three languages", () => {
+    const text = (loc: Loc) => refreshNotice({ ok: true, total: 0 }, translator(loc, "app.empresas")).text;
+    assert.equal(text("pt-BR"), "Lista atualizada: nenhuma empresa.");
+    assert.equal(text("en"), "List refreshed: no businesses.");
+    assert.equal(text("es"), "Lista actualizada: ningún negocio.");
+  });
+
   it("speaks Portuguese and Spanish", () => {
     assert.match(html(FULL, { loc: "pt-BR" }), /Conectado como ana@example\.com.*O Google devolveu 23 empresas\. 16 empresas não estão em uso\. <a href="#biz-list">Escolha quais usar.*Contas do Google neste login.*6 em uso, 16 sem uso.*Convite recebido.*Falta uma empresa\?/s);
     assert.match(html(FULL, { loc: "es" }), /Conectado como ana@example\.com.*Google devolvió 23 negocios\. 16 negocios no están en uso\. <a href="#biz-list">Elige cuáles usar.*Cuentas de Google en este login.*6 en uso, 16 sin usar.*Invitación recibida.*¿Falta un negocio\?/s);
