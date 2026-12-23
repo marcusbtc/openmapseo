@@ -1,18 +1,14 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createContext, startTransition, useContext, useEffect, useMemo, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import { startTransition, useEffect, useMemo, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 
 import { chooseBusinessAction } from "@/features/businesses/actions";
 import { businessInAddress, pickedAddress } from "@/features/businesses/address";
-
-export type MenuBusiness = { id: string; name: string; city: string | null; primary: boolean };
-
-type CurrentBusiness = { businesses: MenuBusiness[]; current: MenuBusiness | null };
+import { CurrentBusinessContext, type MenuBusiness } from "@/features/businesses/business-context";
 
 const TAB_KEY = "app:business";
 const TAB_EVENT = "openmapseo-business";
-const CurrentBusinessContext = createContext<CurrentBusiness>({ businesses: [], current: null });
 
 function businessOfTab(): string | null {
   try {
@@ -51,10 +47,6 @@ export function BusinessProvider({ businesses, saved, children }: { businesses: 
 
   const value = useMemo(() => ({ businesses, current }), [businesses, current]);
   return <CurrentBusinessContext value={value}>{children}</CurrentBusinessContext>;
-}
-
-export function useCurrentBusiness(): CurrentBusiness {
-  return useContext(CurrentBusinessContext);
 }
 
 export function useBusinessChoice(onChosen?: () => void) {

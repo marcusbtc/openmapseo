@@ -4,7 +4,8 @@ import { Check, ChevronDown, MapPin, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { useBusinessChoice, useCurrentBusiness } from "@/features/businesses/current-business";
+import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { useBusinessChoice } from "@/features/businesses/current-business";
 import Link from "@/ui/app/link";
 
 function businessInitials(name: string): string {

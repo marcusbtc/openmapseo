@@ -6,7 +6,8 @@ import { CornerDownLeft, Search, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { withBusiness } from "@/features/businesses/address";
-import { useBusinessChoice, useCurrentBusiness } from "@/features/businesses/current-business";
+import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { useBusinessChoice } from "@/features/businesses/current-business";
 import { AppIcon } from "@/ui/app/icons";
 import { findEntries, type CommandEntry, type CommandNavItem } from "@/ui/app/command-entries";
 
