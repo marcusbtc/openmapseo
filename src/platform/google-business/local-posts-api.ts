@@ -122,8 +122,8 @@ export function localPostsClient({ token, local, idioma = "pt-BR", fetch: f = fe
   };
 }
 
-function signPreview(secret: Buffer | string, accountId: string, target: string, r: Draft): string {
-  const data = JSON.stringify([accountId, target, r.texto, r.cta, r.ctaUrl, r.imagem]);
+function signPreview(secret: Buffer | string, accountId: string, target: string, r: Draft, location: string | null): string {
+  const data = JSON.stringify([accountId, location ?? "", target, r.texto, r.cta, r.ctaUrl, r.imagem]);
   return createHmac("sha256", secret).update(data).digest("base64url");
 }
 
@@ -137,11 +137,11 @@ function isPostTarget(v: unknown): v is string {
 
 export type Preview = { ok: true; rascunho: Draft; assinatura: string } | { ok: false; erro: DraftError | "nao_encontrado" };
 
-export function preparePreview(secret: Buffer | string, accountId: string, target: unknown, input: unknown): Preview {
+export function preparePreview(secret: Buffer | string, accountId: string, target: unknown, input: unknown, location: string | null = null): Preview {
   if (!isPostTarget(target)) return { ok: false, erro: "nao_encontrado" };
   const r = readDraft(input);
   if (!r.ok) return r;
-  return { ok: true, rascunho: r.rascunho, assinatura: signPreview(secret, accountId, target, r.rascunho) };
+  return { ok: true, rascunho: r.rascunho, assinatura: signPreview(secret, accountId, target, r.rascunho, location) };
 }
 
 export type PublishResult = { ok: true; post: GooglePost } | { ok: false; erro: DraftError | GoogleErrorCode | "confirmar"; detalhe?: string | null };
@@ -153,10 +153,11 @@ export async function publishConfirmed(p: {
   input: unknown;
   assinatura: unknown;
   confirmed: unknown;
+  location?: string | null;
   use: (fn: (c: LocalPostsClient) => Promise<GooglePost>) => Promise<GooglePost>;
 }): Promise<PublishResult> {
   if (p.confirmed !== true) return { ok: false, erro: "confirmar" };
-  const preview = preparePreview(p.segredo, p.accountId, p.alvo, p.input);
+  const preview = preparePreview(p.segredo, p.accountId, p.alvo, p.input, p.location ?? null);
   if (!preview.ok) return preview;
   const received = Buffer.from(typeof p.assinatura === "string" ? p.assinatura : "");
   const expected = Buffer.from(preview.assinatura);

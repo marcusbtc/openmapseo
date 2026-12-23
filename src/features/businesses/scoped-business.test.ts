@@ -18,7 +18,7 @@ process.env.DATABASE_URL = `file:${path.join(directory, "scope.db")}`;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 const { db } = await import("@/platform/db/db");
-const { actionBusiness, requestedBusiness, scopedBusiness } = await import("./scoped-business");
+const { actionBusiness, mainBusinessFor, requestedBusiness, scopedBusiness } = await import("./scoped-business");
 
 const refusal = (key: string) => (error: unknown) => (error as { chave?: string }).chave === key;
 
@@ -63,6 +63,13 @@ describe("which business a page or an action works on", () => {
     assert.equal(result.state === "found" && result.business.id, ids.second);
     assert.deepEqual(await requestedBusiness(member("analista", [ids.second]), ids.main), { state: "refused" });
     assert.deepEqual(await requestedBusiness(member("analista", []), undefined), { state: "none" });
+  });
+
+  it("names the main business as open only to a person who may see it", async () => {
+    assert.equal((await mainBusinessFor(owner()))?.name, "Main bakery");
+    assert.equal((await mainBusinessFor(member("leitor", [ids.main, ids.second])))?.name, "Main bakery");
+    assert.equal(await mainBusinessFor(member("analista", [ids.second])), null);
+    assert.equal(await mainBusinessFor(member("analista", [])), null);
   });
 
   it("never falls back to the main business in an action", async () => {

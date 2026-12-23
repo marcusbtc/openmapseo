@@ -11,7 +11,6 @@ import { ITEMS_MAX } from "@/features/keyword-lists/model";
 import { aiClusterCredits, freeClusters, listKeywordLists, readKeywordList } from "@/features/keyword-lists/store";
 import { keywordVolumeCredits, keywordVolumeOn } from "@/features/keywords/store";
 import { keywordIdeasOn } from "@/features/keyword-suggestions/store";
-import { clientGuard } from "@/features/team/guard";
 import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
@@ -29,8 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function KeywordListsPage({ searchParams }: { searchParams: Promise<{ list?: string | string[] }> }) {
-  const lockout = await clientGuard();
-  if (lockout) return lockout;
   const scope = await currentScope();
   if (!scope) return null;
   const [t, sp, locale, messages] = await Promise.all([getTranslations("app.keywordLists"), searchParams, getLocale(), getMessages()]);

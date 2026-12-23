@@ -199,8 +199,8 @@ function reviewTexts(result: unknown): ReviewInput[] {
     .slice(0, COMPETITOR_ANALYZED);
 }
 
-export async function advanceSentiment(accountId: string, id: string, deps: SentimentDeps): Promise<SentimentView | null> {
-  const row = await db.reviewSentiment.findFirst({ where: { id, accountId } });
+export async function advanceSentiment(accountId: string, id: string, deps: SentimentDeps, allowed: readonly string[] | null = null): Promise<SentimentView | null> {
+  const row = await db.reviewSentiment.findFirst({ where: { id, accountId, ...(allowed ? { profileId: { in: [...allowed] } } : {}) } });
   if (!row) return null;
   if (row.status !== "reading" || !row.taskId) return viewOf(row);
   if (deps.now().getTime() - row.createdAt.getTime() > READ_TIMEOUT_MS) return viewOf(await fail(row, "timeout"));

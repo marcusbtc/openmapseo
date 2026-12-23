@@ -20,6 +20,7 @@ export function OffersScreen({
   balance,
   feePercent,
   canPay,
+  canBuy = true,
   notice,
   plan,
   payAction,
@@ -31,6 +32,7 @@ export function OffersScreen({
   balance: number;
   feePercent: number;
   canPay: boolean;
+  canBuy?: boolean;
   notice: string | null;
   plan: ReactNode;
   payAction: (form: FormData) => Promise<void>;
@@ -51,7 +53,11 @@ export function OffersScreen({
           <p className="oml-num purchase-number">{t("balanceValue", { n: balance })}</p>
           {history ? <HistoryLink t={t} /> : null}
         </article>
-        {canPay ? (
+        {canPay && !canBuy ? (
+          <p className="oml-notice" role="status" data-purchase="buyers-only">
+            {t("buyersOnly")}
+          </p>
+        ) : canPay ? (
           <section className="oml-col" aria-label={offerT("title")}>
             <OfferChoiceForms t={offerT} locale={locale} feePercent={feePercent} chosen={null} payAction={payAction} look="app" current={plan} from="app" />
           </section>

@@ -639,6 +639,8 @@
       "earlier": "Grades anteriores",
       "earlierItem": "{keyword} · {n}×{n} · média perto {average}",
       "errBusy": "Esta grade já está rodando. Espere terminar.",
+      "errNoPermission": "Você não pode rodar uma grade para esta empresa. Fale com o dono da conta.",
+      "readOnly": "Seu papel pode ver as grades, mas não rodar.",
       "reading": "“{keyword}” numa grade {n}×{n}, buscada em {date}",
       "mapCredit": "Mapa ©",
       "bands": "Pontos por posição",
@@ -1285,7 +1287,8 @@
       "replaceImage": "Trocar imagem",
       "dropHint": "ou arraste para cá",
       "removeImage": "Remover imagem",
-      "uploading": "Enviando…"
+      "uploading": "Enviando…",
+      "notLinked": "{name} ainda não está ligada ao Google. Faça a ligação em Conexões para editar os posts dela aqui."
     },
     "insightsPerfil": {
       "title": "Desempenho do perfil",
@@ -1471,7 +1474,7 @@
       "saving": "Salvando…",
       "saved": "Salvo. A primeira execução acontece em até uma hora.",
       "savedOff": "Desligado. O histórico continua guardado.",
-      "ownerOnly": "Só o dono da conta muda a execução automática.",
+      "ownerOnly": "Só um dono ou gerente da conta pode mudar a execução automática.",
       "errorNoProfile": "Conecte uma empresa primeiro.",
       "error": "Não deu para salvar. Tente de novo.",
       "historyTitle": "Posição ao longo do tempo",
@@ -2705,7 +2708,7 @@
       "openConnections": "Conectar em Conexões",
       "dropped": "A conexão com o Google parou de funcionar. Conecte de novo para editar.",
       "profile": "Perfil: {local}",
-      "ownerOnly": "Só o dono da conta edita a ficha no Google",
+      "ownerOnly": "Seu papel pode ver a ficha no Google, mas não editar.",
       "description": "Descrição",
       "hours": "Horário de funcionamento",
       "services": "Serviços",
@@ -3116,7 +3119,8 @@
         "approved": "Aprovado",
         "scheduled": "Agendado",
         "published": "Publicado",
-        "failed": "Falhou"
+        "failed": "Falhou",
+        "paused": "Pausado"
       },
       "statusLegend": "Situação",
       "monthList": "Posts deste mês",
@@ -3218,7 +3222,8 @@
         "textFor": "Texto para {name}",
         "savedMany": "{count, plural, one {# post agendado} other {# posts agendados}}",
         "failedFor": "{name}: {reason}",
-        "profileTag": "Para {name}"
+        "profileTag": "Para {name}",
+        "pausedLede": "Pausado, nada foi enviado ao Google: {reason} Escolha a empresa e agende de novo."
       },
       "publishError": {
         "token": "a conexão com o Google caiu. Conecte de novo.",
@@ -3235,7 +3240,11 @@
         "texto_longo": "o texto é maior do que o Google permite.",
         "cta_invalido": "o botão não é válido.",
         "cta_url": "o link do botão precisa começar com https.",
-        "imagem_url": "o link da foto precisa começar com https."
+        "imagem_url": "o link da foto precisa começar com https.",
+        "business_missing": "a empresa deste post foi removida da conta.",
+        "business_inactive": "a empresa deste post está desativada.",
+        "business_unlinked": "a empresa deste post não está mais ligada ao Google.",
+        "business_choose": "o post não diz para qual empresa ele é."
       },
       "views": {
         "label": "Visualização do calendário",
@@ -3445,6 +3454,7 @@
       "canceled": "Você saiu do pagamento. Nada foi cobrado.",
       "failed": "Esse pagamento não passou. Nada foi cobrado.",
       "roleError": "Só o dono da conta ou um administrador pode comprar créditos.",
+      "buyersOnly": "Só o dono da conta ou um gerente pode comprar créditos. Peça a um deles para adicionar créditos.",
       "priceList": "Ver quanto custa cada leitura",
       "historyLink": "Ver o histórico de créditos"
     },

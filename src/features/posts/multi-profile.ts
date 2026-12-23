@@ -69,7 +69,7 @@ function copyFor(post: Post, target: ProfileTarget, id: string, day: string): { 
   const text = override(target.text, post.texto, TEXT_LIMIT);
   if (title === null) return { ok: false, erro: "titulo" };
   if (text === null) return { ok: false, erro: "texto" };
-  const created = createDraft({ id, tipo: post.tipo, titulo: title, texto: text, dia: day, cta: post.cta, profileId: target.profileId });
+  const created = createDraft({ id, tipo: post.tipo, titulo: title, texto: text, dia: day, cta: post.cta, profileId: target.profileId, ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}) });
   return created.ok ? { ok: true, post: created.valor } : { ok: false, erro: created.erro };
 }
 

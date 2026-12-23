@@ -639,6 +639,8 @@
       "earlier": "Earlier grids",
       "earlierItem": "{keyword} · {n}×{n} · nearby average {average}",
       "errBusy": "This grid is already running. Wait for it to finish.",
+      "errNoPermission": "You can't run a grid for this business. Ask the account owner.",
+      "readOnly": "Your role can see grids but not run them.",
       "reading": "“{keyword}” on a {n}×{n} grid, searched {date}",
       "mapCredit": "Map ©",
       "bands": "Pins by rank",
@@ -1285,7 +1287,8 @@
       "replaceImage": "Replace image",
       "dropHint": "or drag it here",
       "removeImage": "Remove image",
-      "uploading": "Uploading…"
+      "uploading": "Uploading…",
+      "notLinked": "{name} is not linked to Google yet. Link it in Connections to edit its posts here."
     },
     "insightsPerfil": {
       "title": "Profile insights",
@@ -1471,7 +1474,7 @@
       "saving": "Saving…",
       "saved": "Saved. The first run happens within the hour.",
       "savedOff": "Turned off. The history stays.",
-      "ownerOnly": "Only the account owner can change the automatic run.",
+      "ownerOnly": "Only an account owner or manager can change the automatic run.",
       "errorNoProfile": "Connect a business first.",
       "error": "Could not save. Try again.",
       "historyTitle": "Rank over time",
@@ -2705,7 +2708,7 @@
       "openConnections": "Connect in Connections",
       "dropped": "The Google connection stopped working. Connect again to edit.",
       "profile": "Profile: {local}",
-      "ownerOnly": "Only the account owner edits the profile on Google",
+      "ownerOnly": "Your role can see the profile on Google but not edit it.",
       "description": "Description",
       "hours": "Opening hours",
       "services": "Services",
@@ -3116,7 +3119,8 @@
         "approved": "Approved",
         "scheduled": "Scheduled",
         "published": "Published",
-        "failed": "Failed"
+        "failed": "Failed",
+        "paused": "Paused"
       },
       "statusLegend": "Status",
       "monthList": "Posts this month",
@@ -3218,7 +3222,8 @@
         "textFor": "Text for {name}",
         "savedMany": "{count, plural, one {# post scheduled} other {# posts scheduled}}",
         "failedFor": "{name}: {reason}",
-        "profileTag": "For {name}"
+        "profileTag": "For {name}",
+        "pausedLede": "Paused, nothing went to Google: {reason} Choose the business and schedule it again."
       },
       "publishError": {
         "token": "the Google connection dropped. Connect again.",
@@ -3235,7 +3240,11 @@
         "texto_longo": "the text is longer than Google allows.",
         "cta_invalido": "the button is not valid.",
         "cta_url": "the button link must start with https.",
-        "imagem_url": "the photo link must start with https."
+        "imagem_url": "the photo link must start with https.",
+        "business_missing": "the business of this post was removed from the account.",
+        "business_inactive": "the business of this post is turned off.",
+        "business_unlinked": "the business of this post is no longer linked to Google.",
+        "business_choose": "the post does not say which business it is for."
       },
       "views": {
         "label": "Calendar view",
@@ -3445,6 +3454,7 @@
       "canceled": "You left the checkout. Nothing was charged.",
       "failed": "That payment did not go through. Nothing was charged.",
       "roleError": "Only the account owner or an admin can buy credits.",
+      "buyersOnly": "Only the account owner or a manager can buy credits. Ask one of them to add credits.",
       "priceList": "See what each run costs",
       "historyLink": "See the credit history"
     },

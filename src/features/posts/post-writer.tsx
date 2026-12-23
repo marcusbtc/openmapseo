@@ -8,7 +8,7 @@ import { fieldsFromAi } from "./post-fields";
 import { PostForm } from "./post-form";
 import { SchedulePanel } from "./schedule-panel";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
-import type { PostScheduling } from "./use-post-scheduling";
+import { ownBusiness, type PostScheduling } from "./use-post-scheduling";
 
 export function PostWriter({ setup, calendar, scheduling }: { setup: CalendarSetup; calendar: PostCalendarState; scheduling: PostScheduling }) {
   const { canStore, schedules, connected, canSchedule, aiOn, aiPrice, defaultLanguage, profiles } = setup;
@@ -38,7 +38,7 @@ export function PostWriter({ setup, calendar, scheduling }: { setup: CalendarSet
             pending={pending}
             isDraft={post.fase === "rascunho"}
             profiles={profiles}
-            ownProfile={post.profileId ?? profiles[0]?.id ?? null}
+            ownProfile={ownBusiness(post, profiles)}
             onSchedule={scheduleNow}
             onCancel={cancelNow}
           />

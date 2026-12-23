@@ -639,6 +639,8 @@
       "earlier": "Cuadrículas anteriores",
       "earlierItem": "{keyword} · {n}×{n} · promedio cerca {average}",
       "errBusy": "Esta cuadrícula ya está corriendo. Espera a que termine.",
+      "errNoPermission": "No puedes correr una cuadrícula para esta empresa. Habla con el dueño de la cuenta.",
+      "readOnly": "Tu rol puede ver las cuadrículas, pero no correrlas.",
       "reading": "“{keyword}” en una cuadrícula {n}×{n}, buscada el {date}",
       "mapCredit": "Mapa ©",
       "bands": "Puntos por posición",
@@ -1285,7 +1287,8 @@
       "replaceImage": "Cambiar imagen",
       "dropHint": "o arrástrala aquí",
       "removeImage": "Quitar imagen",
-      "uploading": "Subiendo…"
+      "uploading": "Subiendo…",
+      "notLinked": "{name} todavía no está vinculada a Google. Vincúlala en Conexiones para editar sus publicaciones aquí."
     },
     "insightsPerfil": {
       "title": "Rendimiento del perfil",
@@ -1471,7 +1474,7 @@
       "saving": "Guardando…",
       "saved": "Guardado. La primera ejecución ocurre en menos de una hora.",
       "savedOff": "Apagado. El historial se mantiene.",
-      "ownerOnly": "Solo el dueño de la cuenta cambia la ejecución automática.",
+      "ownerOnly": "Solo un dueño o gerente de la cuenta puede cambiar la ejecución automática.",
       "errorNoProfile": "Conecta un negocio primero.",
       "error": "No se pudo guardar. Intenta de nuevo.",
       "historyTitle": "Posición en el tiempo",
@@ -2705,7 +2708,7 @@
       "openConnections": "Conectar en Conexiones",
       "dropped": "La conexión con Google dejó de funcionar. Conecta de nuevo para editar.",
       "profile": "Perfil: {local}",
-      "ownerOnly": "Solo el dueño de la cuenta edita el perfil en Google",
+      "ownerOnly": "Tu rol puede ver el perfil en Google, pero no editarlo.",
       "description": "Descripción",
       "hours": "Horario de atención",
       "services": "Servicios",
@@ -3116,7 +3119,8 @@
         "approved": "Aprobada",
         "scheduled": "Programada",
         "published": "Publicada",
-        "failed": "Falló"
+        "failed": "Falló",
+        "paused": "Pausada"
       },
       "statusLegend": "Estado",
       "monthList": "Publicaciones de este mes",
@@ -3218,7 +3222,8 @@
         "textFor": "Texto para {name}",
         "savedMany": "{count, plural, one {# publicación programada} other {# publicaciones programadas}}",
         "failedFor": "{name}: {reason}",
-        "profileTag": "Para {name}"
+        "profileTag": "Para {name}",
+        "pausedLede": "En pausa, no se envió nada a Google: {reason} Elige la empresa y prográmala de nuevo."
       },
       "publishError": {
         "token": "la conexión con Google se cayó. Conecta de nuevo.",
@@ -3235,7 +3240,11 @@
         "texto_longo": "el texto es más largo de lo que Google permite.",
         "cta_invalido": "el botón no es válido.",
         "cta_url": "el enlace del botón debe empezar con https.",
-        "imagem_url": "el enlace de la foto debe empezar con https."
+        "imagem_url": "el enlace de la foto debe empezar con https.",
+        "business_missing": "la empresa de esta publicación se quitó de la cuenta.",
+        "business_inactive": "la empresa de esta publicación está desactivada.",
+        "business_unlinked": "la empresa de esta publicación ya no está vinculada a Google.",
+        "business_choose": "la publicación no dice para qué empresa es."
       },
       "views": {
         "label": "Vista del calendario",
@@ -3445,6 +3454,7 @@
       "canceled": "Saliste del pago. No se cobró nada.",
       "failed": "Ese pago no se completó. No se cobró nada.",
       "roleError": "Solo el dueño de la cuenta o un administrador puede comprar créditos.",
+      "buyersOnly": "Solo el dueño de la cuenta o un gerente puede comprar créditos. Pídele a uno de ellos que agregue créditos.",
       "priceList": "Ver cuánto cuesta cada lectura",
       "historyLink": "Ver el historial de créditos"
     },

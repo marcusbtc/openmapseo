@@ -3,12 +3,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
 import { readCompetitorsState } from "@/features/competitors/store";
-import { queuedCount } from "@/features/reviews/inbox-store";
+import { scopedQueuedCount } from "@/features/reviews/review-scope";
 import { ReviewTabs } from "@/features/reviews/tabs";
 import { competitorReaderOn, sentimentAiOn } from "@/features/sentiment/live";
 import { competitorQuote, latestSentiments, ownQuote } from "@/features/sentiment/run";
 import { ThemesScreen } from "@/features/sentiment/screen";
 import { clientGuard } from "@/features/team/guard";
+import { currentScope } from "@/features/team/scope";
 import { context } from "@/platform/app-context";
 import { prisma } from "@/platform/db/prisma";
 import { PageHeader } from "@/ui/app/page-header";
@@ -37,7 +38,7 @@ export default async function ReviewThemesPage() {
     );
   }
   const accountId = c.accountId;
-  const [quoted, latest, competitors, queued] = await Promise.all([ownQuote(accountId, profile.id), latestSentiments(accountId, profile.id), readCompetitorsState(accountId, profile.id), queuedCount(accountId)]);
+  const [quoted, latest, competitors, queued] = await Promise.all([ownQuote(accountId, profile.id), latestSentiments(accountId, profile.id), readCompetitorsState(accountId, profile.id), currentScope().then((scope) => (scope ? scopedQueuedCount(scope) : 0))]);
   const list = (competitors.ultima?.leitura.competitors ?? []).slice(0, 8).map((competitor) => ({ placeId: competitor.placeId, name: competitor.name, rating: competitor.rating, reviewCount: competitor.reviewCount }));
   return (
     <div className="oml-page ap">
