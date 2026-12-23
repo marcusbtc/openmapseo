@@ -217,6 +217,15 @@ describe("read the profile now", () => {
     assert.equal(estado.movimentos.length, 2);
   });
 
+  it("a failed task: refunds the credit and says the reading failed, not that the profile is missing", async () => {
+    for (const [status, code] of [[50000, "api"], [40102, "nao_achou"]] as const) {
+      const { estado, deps } = build({ resposta: { ok: true, corpo: { status_code: 20000, tasks: [{ status_code: status, result: null }] } } });
+      assert.deepEqual(await readNow(input, deps), { ok: false, codigo: code });
+      assert.equal(estado.saldo, 10);
+      assert.equal(estado.storedItems.length, 0);
+    }
+  });
+
   it("a response without a profile, from another profile or incomplete: refunds the credit", async () => {
     for (const [response, code] of [
       [{ ok: true, corpo: { tasks: [{ result: [{ items: [] }] }] } }, "nao_achou"],

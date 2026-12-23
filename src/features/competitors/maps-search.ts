@@ -1,5 +1,5 @@
 import type { Center } from "@/features/grid/model";
-import { firstTaskStatus, NO_RESULTS, TASK_READY } from "@/platform/dataforseo/queue";
+import { firstTaskStatus, taskFailed } from "@/platform/dataforseo/queue";
 
 import type { MapsPlace } from "./model";
 
@@ -75,7 +75,6 @@ export function placesFromMapsSearch(body: unknown): MapsPlace[] {
 }
 
 export function placesOfFinishedSearch(body: unknown): MapsPlace[] {
-  const status = firstTaskStatus(body);
-  if (status !== null && status !== TASK_READY && status !== NO_RESULTS) throw new Error(`DataForSEO Maps search failed: task ${status}`);
+  if (taskFailed(body)) throw new Error(`DataForSEO Maps search failed: task ${firstTaskStatus(body)}`);
   return placesFromMapsSearch(body);
 }

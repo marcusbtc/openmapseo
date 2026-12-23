@@ -1,4 +1,5 @@
 import { BUSINESS_INFO_LIVE, BUSINESS_INFO_LOCATION, businessKeyword } from "@/platform/dataforseo/client";
+import { taskFailed } from "@/platform/dataforseo/queue";
 
 import { auditProfile, healthCredits, parseProfile, type PublicProfile } from "./health";
 
@@ -139,7 +140,7 @@ export async function readNow(input: { accountId: string; target: ReadingTarget;
     await giveBack();
     return { ok: false, codigo: "api" };
   }
-  if (!response.ok) {
+  if (!response.ok || taskFailed(response.corpo)) {
     await giveBack();
     return { ok: false, codigo: "api" };
   }

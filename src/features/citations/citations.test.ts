@@ -238,6 +238,19 @@ describe("citations: verifyNow", () => {
     assert.equal(log.storedItems.length, 0);
   });
 
+  it("a search whose task failed inside a good answer refunds the credit, one with no results does not", async () => {
+    const answer = (status: number) => ({ ok: true, corpo: { status_code: 20000, tasks: [{ status_code: status, result: null }] }, costMicroUsd: 0, erro: null });
+    for (const status of [40200, 50000]) {
+      const { d, log } = deps({ search: async () => answer(status) });
+      assert.deepEqual(await verifyNow(INPUT, d), { ok: false, codigo: "api" });
+      assert.deepEqual(log.refunds, [[quote("citacoes"), "reembolso:citacoes:perfil1:chave-de-teste-123"]]);
+      assert.equal(log.storedItems.length, 0);
+    }
+    const nothing = deps({ search: async () => answer(40102) });
+    assert.deepEqual(await verifyNow(INPUT, nothing.d), { ok: true, achadas: 0, divergentes: 0, charged: quote("citacoes"), repetida: false });
+    assert.equal(nothing.log.refunds.length, 0);
+  });
+
   it("a search that throws and a failed store also refund", async () => {
     const launches = deps({ search: async () => Promise.reject(new Error("rede")) });
     assert.deepEqual(await verifyNow(INPUT, launches.d), { ok: false, codigo: "api" });

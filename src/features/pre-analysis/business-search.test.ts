@@ -76,6 +76,9 @@ test("refuses a short name, a missing city, an unknown country and a bad key, an
   }
   const broken = build({ call: async () => ({ ok: false, body: null }) });
   assert.deepEqual(await searchBusinesses("a1", { name: "Bella", city: "São Paulo", country: "BR" }, "search-0006", broken.deps), { ok: false, code: "api" });
+  const refused = build({ call: async () => ({ ok: true, body: { status_code: 20000, tasks: [{ status_code: 40200, result: null }] } }) });
+  assert.deepEqual(await searchBusinesses("a1", { name: "Bella", city: "São Paulo", country: "BR" }, "search-0008", refused.deps), { ok: false, code: "api" });
+  assert.deepEqual(refused.spent, []);
   const noCenter = build({ cityCenter: async () => null });
   await searchBusinesses("a1", { name: "Bella", city: "Asunción", country: "PY" }, "search-0007", noCenter.deps);
   assert.deepEqual(noCenter.calls[0]!.body, { keyword: "Bella Asunción", location_code: 2600, language_code: "es", depth: 20 });
