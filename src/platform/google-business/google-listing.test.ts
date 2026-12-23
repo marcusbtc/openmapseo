@@ -132,7 +132,7 @@ describe("the Google listing follows the business on screen", () => {
     const { accountId, second, typed } = await world();
     assert.deepEqual(await insightsState(accountId, typed, 30), { tipo: "sem_vinculo", oauth: false, local: "Typed Bakery" });
     assert.deepEqual(await insightsState(accountId, null, 30), { tipo: "sem_vinculo", oauth: false, local: "" });
-    assert.deepEqual(google.state.calls, []);
+    assert.equal(google.state.calls.length, 0);
     const state = await insightsState(accountId, second, 30);
     assert.equal(state.tipo !== "desconectado" && state.local, "Norte Bakery");
     assert.ok(google.state.calls.some((c) => c.host === "businessprofileperformance.googleapis.com"));

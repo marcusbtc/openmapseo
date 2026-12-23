@@ -185,7 +185,7 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: InsightsWi
 
 function NotLinked({ name, t }: { name: string; t: InsightsT }) {
   return (
-    <section className="oml-empty" data-insights="sem_vinculo">
+    <section className="oml-empty" data-insights="not-linked">
       <p className="oml-p">{name ? t("notLinked", { name }) : t("noBusiness")}</p>
       <Link prefetch={false} className="oml-btn2" href="/app/connections" data-connect-google="">
         {t("linkInConnections")}
