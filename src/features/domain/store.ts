@@ -5,6 +5,7 @@ import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
 import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
+import { measurableDomain } from "@/features/organic-rank/read";
 import { siteDomain } from "@/features/reports/format";
 
 import { analyzeDomain, type AnalysisDeps, type AnalysisResult } from "./analyze";
@@ -58,7 +59,7 @@ function vista(l: Row): AnalysisView {
 const MAX_RECENT = 12;
 const MAX_HISTORY = 12;
 
-export async function readDomainState(accountId: string, request: string | null, profileId: string | null): Promise<DomainState> {
+export async function readDomainState(accountId: string, request: string | null, profileId: string | null, { ownFirst = false }: { ownFirst?: boolean } = {}): Promise<DomainState> {
   const [profile, balance] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, site: true, phone: true, address: true } }) : null,
     db.creditBalance.findUnique({ where: { accountId } }),
@@ -77,7 +78,9 @@ export async function readDomainState(accountId: string, request: string | null,
     if (recentItems.length >= MAX_RECENT) break;
   }
 
-  const chosen = normalizeDomain(request ?? "") ?? recentItems[0]?.dominio ?? null;
+  const ownDomain = ownFirst ? measurableDomain(profileDomain) : null;
+  const ownAnalysis = ownDomain && !request ? await db.domainAnalysis.findFirst({ where: { ...fromClient, domain: ownDomain }, select: { id: true } }) : null;
+  const chosen = normalizeDomain(request ?? "") ?? (ownAnalysis ? ownDomain : null) ?? recentItems[0]?.dominio ?? null;
   const latest = chosen ? await db.domainAnalysis.findFirst({ where: { ...fromClient, domain: chosen }, orderBy: { doneAt: "desc" }, select: { country: true } }) : null;
   const rows = latest
     ? await db.domainAnalysis.findMany({ where: { ...fromClient, domain: chosen!, country: latest.country }, orderBy: { doneAt: "desc" }, take: MAX_HISTORY })
@@ -99,6 +102,19 @@ export async function readDomainState(accountId: string, request: string | null,
     })),
     recentes: recentItems,
   };
+}
+
+const MAX_COMPARED = 6;
+
+export type DomainBoard = { state: DomainState; own: string | null; compared: AnalysisView[] };
+
+export async function readDomainBoard(accountId: string, request: string | null, profileId: string | null): Promise<DomainBoard> {
+  const state = await readDomainState(accountId, request, profileId, { ownFirst: true });
+  const own = measurableDomain(state.profileDomain);
+  const others = state.recentes.map((recent) => recent.dominio);
+  const wanted = [...new Set([state.atual?.dominio, own, ...others].filter((domain): domain is string => Boolean(domain)))].slice(0, MAX_COMPARED);
+  const rows = await Promise.all(wanted.map((domain) => db.domainAnalysis.findFirst({ where: { accountId, profileId: state.profileId, domain }, orderBy: { doneAt: "desc" } })));
+  return { state, own, compared: rows.filter((row) => row !== null).map(vista) };
 }
 
 function storeDeps(accountId: string): AnalysisDeps {

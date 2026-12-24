@@ -38,22 +38,6 @@
 .oml-page .cx-tool-marks .cx-engine-pill[data-checked="true"] svg { color: var(--color-navy); }
 .oml-page .cx-tool-marks .cx-engine-pill:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.oml-page .cx-console-bars {
-  display: grid;
-  gap: var(--space-2);
-  align-items: end;
-  height: 180px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.oml-page .cx-console-bars > li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-2); height: 100%; min-width: 0; }
-.oml-page .cx-console-bar { display: block; width: 100%; max-width: 40px; border-radius: 4px 4px 0 0; background: var(--color-navy); transform-origin: bottom center; animation: oml-fade-up 420ms var(--oml-ease-out) both; transition: background-color var(--duration-short) var(--curve); }
-.oml-page .cx-console-bars > li:hover .cx-console-bar { background: var(--color-navy-light); }
-.oml-page .cx-console-bars > li:last-child .cx-console-bar { background: var(--color-accent); border: 1px solid var(--color-navy); }
-.oml-page .cx-console-bars > li:last-child:hover .cx-console-bar { background: var(--color-accent-dark); }
-.oml-page .cx-console-date { font-size: var(--text-xs); white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
-
 .oml-page .cx-report-clients { display: flex; flex-direction: column; gap: var(--space-3); }
 .oml-page .cx-report-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; margin: 0; overflow: hidden; }
 .oml-page .cx-report-stats > div { display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; padding: var(--space-4) var(--space-4-5); border-left: 1px solid var(--oml-line); }
@@ -66,14 +50,7 @@
 .oml-page .cx-report-last { display: flex; flex-direction: column; gap: var(--space-2); }
 .oml-page .cx-report-schedule-form { display: flex; flex-direction: column; gap: var(--space-3); }
 
-@media (prefers-reduced-motion: reduce) {
-  .oml-page .cx-console-bar { animation: none; }
-}
-
 @media (max-width: 640px) {
-  .oml-page .cx-console-date { visibility: hidden; }
-  .oml-page .cx-console-bars > li:first-child .cx-console-date { visibility: visible; align-self: flex-start; overflow: visible; max-width: none; }
-  .oml-page .cx-console-bars > li:last-child .cx-console-date { visibility: visible; align-self: flex-end; overflow: visible; max-width: none; }
   .oml-page .cx-report-stats { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
   .oml-page .cx-report-stats > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-0-5) var(--space-3); padding: var(--space-3-5) var(--space-4); border-left: 0; border-top: 1px solid var(--oml-line); }
   .oml-page .cx-report-stats > div:first-child { border-top: 0; }
