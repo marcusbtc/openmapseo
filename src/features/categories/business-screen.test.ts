@@ -116,6 +116,19 @@ describe("the categories in the profile", () => {
     assert.equal(suggestion(html), false);
   });
 
+  it("does not call a category missing when the connection is broken and the additional ones were never read", async () => {
+    const world = await twoBusinesses();
+    await linkToGoogle(world);
+    await db.connectedAccount.updateMany({ where: { accountId: world.accountId }, data: { validatedAt: null } });
+    await db.googleProfile.update({ where: { id: world.main }, data: { category: "Bakery" } });
+    await addGrid(world.accountId, world.main, "bread", "2026-12-20T12:00:00Z", [LEADER, { name: "Old bakery", category: "Bakery", ranks: Array(9).fill(2) }]);
+    const html = await opened(world);
+    assert.match(html, /Not read from Google yet/);
+    assert.match(html, /Google did not return the categories just now/);
+    assert.match(html, /Its category could not be compared with yours/);
+    assert.doesNotMatch(html, /which your profile does not have|data-categories-edit/);
+  });
+
   it("only shows the comparison to a person who cannot edit", async () => {
     const world = await twoBusinesses("leitor", "second");
     await linkToGoogle(world);

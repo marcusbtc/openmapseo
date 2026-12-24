@@ -39,8 +39,9 @@ async function othersOf(accountId: string, reading: GridReadingView, own: OwnCat
 export async function CategoriesSection({ accountId, profileId, businessName, saved, canEdit }: { accountId: string; profileId: string; businessName: string; saved: SavedCategories; canEdit: boolean }) {
   const locale = await getLocale();
   const [google, readings, balance] = await Promise.all([readOwnCategories(accountId, profileId, locale), latestGridByKeyword(accountId, profileId), balanceOf(accountId)]);
-  const connected = google.ok || (google.code !== "no_profile" && google.code !== "no_google");
-  const own = google.ok ? google.own : storedCategories(saved);
+  const managed = google.ok || google.code !== "no_profile";
+  const connected = managed && (google.ok || google.code !== "no_google");
+  const own = google.ok ? google.own : storedCategories(saved, managed);
   const day = dateFormatter(locale, { day: "numeric", month: "short" });
   const keywords: KeywordReading[] = await Promise.all(
     readings.map(async (reading) => ({
@@ -57,7 +58,8 @@ export async function CategoriesSection({ accountId, profileId, businessName, sa
       profileId={profileId}
       businessName={businessName}
       own={own.list.map(({ label, role }) => ({ label, role }))}
-      stale={connected && !google.ok}
+      additionalRead={own.additionalRead}
+      stale={managed && !google.ok}
       canEdit={canEdit && connected}
       canRun={canEdit}
       keywords={keywords}

@@ -128,7 +128,7 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
 
       {details ? null : <NoDetails t={t} />}
 
-      <Suspense key={`categories-${profile.id}`} fallback={<CategoriesFrame own={storedCategories(saved).list} busy />}>
+      <Suspense key={`categories-${profile.id}`} fallback={<CategoriesFrame own={storedCategories(saved, false).list} busy />}>
         <CategoriesSection accountId={user.accountId} profileId={profile.id} businessName={profile.nome} saved={saved} canEdit={canWrite} />
       </Suspense>
 
