@@ -11,7 +11,8 @@ import { readTexts } from "@/features/health/read-copy";
 import type { Translate } from "@/features/health/types";
 import { screenTitle } from "@/demo/health";
 import { readHealthState } from "@/features/health/store";
-import { buildScreen } from "@/features/health/health";
+import { openFixes } from "@/features/health/fixes";
+import { auditProfile, buildScreen } from "@/features/health/health";
 import { pastReadings } from "@/features/health/history-section";
 import { OlderReading, PastReadingNotice, RefusedNotice } from "@/features/health/history-view";
 import { ComparisonCard } from "@/features/health/history-compare";
@@ -79,7 +80,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   const scope = await currentScope();
   const past = await pastReadings({ accountId, profileId: profile.id, query, t, locale });
   const latest = past.shown?.profile ? { profile: past.shown.profile, readAt: past.shown.readAt, id: past.shown.id } : null;
-  const reading = <ReadNow key={profile.id} profileId={profile.id} t={readTexts(t, balance, latest !== null)} destaque />;
+  const reading = <ReadNow key={profile.id} profileId={profile.id} t={readTexts(t, balance, latest !== null)} destaque={latest === null || openFixes(auditProfile(latest.profile).items).length === 0} />;
 
   const automatic = <HealthTracking accountId={accountId} perfilId={profile.id} />;
   const nextSteps = <RecommendationsPanel accountId={accountId} profileId={profile.id} canRun={scope ? can(scope.papel, "escrever") : false} />;
@@ -108,6 +109,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
             pontos={past.points}
             aviso={<PastReadingNotice readAt={view.reading.readAt} latestHref={past.latestHref} locale={locale} t={t} />}
             historico={past.history}
+            past
           />
         ) : null}
         {view.kind === "reading" && !view.reading.profile ? <OlderReading reading={view.reading} t={t} ts={ts} locale={locale} latestHref={view.reading.id === past.latestId ? null : past.latestHref} /> : null}
@@ -137,13 +139,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
       <Header titulo={t("title")} lede={t("ledeReal", { name: screenData.nome })}>
         <BusinessSelect />
       </Header>
-      <HealthScreenContent tela={screenData} t={t} ts={ts} locale={locale} lidaEm={latest.readAt} leitura={reading} storage={storage} pontos={past.points} aviso={notLatest} historico={past.history} rodape={
-          <>
-            {nextSteps}
-            {automatic}
-          </>
-        }
-      />
+      <HealthScreenContent tela={screenData} t={t} ts={ts} locale={locale} lidaEm={latest.readAt} leitura={reading} storage={storage} pontos={past.points} aviso={notLatest} historico={past.history} suggestions={nextSteps} rodape={automatic} />
     </div>
   );
 }

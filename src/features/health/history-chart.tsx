@@ -2,9 +2,11 @@ import type { Translate } from "./types";
 
 export type ChartPoint = { key: string; at: number; score: number; label: string; title: string; href?: string; current?: boolean };
 
-const HEIGHT = 150;
+const HEIGHT = 190;
+const VALUES_SHOWN = 8;
 const LEFT = 30;
-const TOP = 14;
+const INSET = 16;
+const TOP = 20;
 const BASE = HEIGHT - 22;
 
 function anchor(index: number, length: number): "start" | "middle" | "end" {
@@ -27,7 +29,7 @@ function Dot({ point, cx, cy, t }: { point: ChartPoint; cx: number; cy: number; 
 export function ScoreLine({ points, t, width, className }: { points: readonly ChartPoint[]; t: Translate; width: number; className: string }) {
   const first = points[0].at;
   const last = points[points.length - 1].at;
-  const x = (p: ChartPoint) => (last === first ? (width + LEFT) / 2 : LEFT + ((p.at - first) / (last - first)) * (width - LEFT - 14));
+  const x = (p: ChartPoint) => (last === first ? (width + LEFT) / 2 : LEFT + INSET + ((p.at - first) / (last - first)) * (width - LEFT - 2 * INSET));
   const y = (score: number) => BASE - (score / 100) * (BASE - TOP);
   const line = points.map((p) => `${x(p).toFixed(1)},${y(p.score).toFixed(1)}`).join(" ");
   const area = `${x(points[0]).toFixed(1)},${BASE.toFixed(1)} ${line} ${x(points[points.length - 1]).toFixed(1)},${BASE.toFixed(1)}`;
@@ -45,13 +47,20 @@ export function ScoreLine({ points, t, width, className }: { points: readonly Ch
       ))}
       {points.length > 1 ? (
         <g aria-hidden="true">
-          <polygon points={area} className="health-area" fill="color-mix(in srgb, var(--color-success) 8%, transparent)" />
+          <polygon points={area} className="health-area" />
           <polyline points={line} className="health-line" fill="none" />
         </g>
       ) : null}
       {points.map((p) => (
         <Dot key={p.key} point={p} cx={x(p)} cy={y(p.score)} t={t} />
       ))}
+      {points.length <= (width < 400 ? VALUES_SHOWN / 2 : VALUES_SHOWN)
+        ? points.map((p) => (
+            <text key={p.key} x={x(p)} y={y(p.score) - 11} textAnchor="middle" className="health-value" aria-hidden="true">
+              {p.score}
+            </text>
+          ))
+        : null}
       {labelled.map((i) => (
         <text key={points[i].key} x={x(points[i])} y={HEIGHT - 4} textAnchor={anchor(i, points.length)} className="health-axis" aria-hidden="true">
           {points[i].label}

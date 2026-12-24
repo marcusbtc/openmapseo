@@ -1603,7 +1603,7 @@
     },
     "health": {
       "title": "Profile health",
-      "ledeReal": "What {name} is still missing on Google",
+      "ledeReal": "How {name} looks on Google and what to complete",
       "noProfile": "Connect your Google profile to see the score and what is missing",
       "openProfile": "Connect the profile",
       "exampleChip": "Example",
@@ -1637,7 +1637,50 @@
       "historyChange": "{delta} points since {date}",
       "historyChangeNone": "No change since {date}",
       "historyAria": "Score over time",
-      "itemsTitle": "Item by item",
+      "verdict": "{n, plural, one {# fix away from 100} other {# fixes away from 100}}",
+      "verdictDone": "{n, plural, one {The # item checked is complete} other {All # items checked are complete}}",
+      "firstTitle": "How complete is your profile?",
+      "fixTitle": "What to fix, biggest gain first",
+      "fixTitlePast": "What was missing in this reading",
+      "openProfileEditor": "Edit profile",
+      "openServices": "Edit services",
+      "openGoogle": "Open Google",
+      "fix": {
+        "reivindicadoFalta": "Claim the profile",
+        "categoriaFalta": "Choose a primary category",
+        "descricaoFalta": "Write a description",
+        "descricaoParcial": "Write a longer description",
+        "telefoneFalta": "Add a phone number",
+        "siteFalta": "Add your website",
+        "horarioFalta": "Add opening hours",
+        "horarioParcial": "Complete the opening hours",
+        "enderecoFalta": "Complete the address",
+        "capaFalta": "Choose a cover photo",
+        "fotosFalta": "Add photos",
+        "fotosParcial": "Add more photos",
+        "servicosFalta": "List your services",
+        "servicosParcial": "List more services",
+        "atributosFalta": "Fill in the attributes"
+      },
+      "why": {
+        "reivindicado": "Only the owner of a claimed profile can edit it and reply to reviews.",
+        "categoria": "It tells Google and customers what kind of business you are.",
+        "descricao": "It tells people what you do before they call or visit.",
+        "telefone": "Without a number, customers cannot call from the profile.",
+        "site": "Without a link, customers cannot get to your site from the profile.",
+        "horario": "People check whether you are open before they leave home.",
+        "endereco": "Customers need it to get directions to you.",
+        "capa": "It is the photo you choose to represent the business.",
+        "fotos": "They show the place, the team and the work before the first visit.",
+        "servicos": "People see whether you do what they need without having to ask.",
+        "atributos": "They answer common questions, such as accessibility and ways to pay."
+      },
+      "listing": {
+        "title": "Your profile on Google",
+        "unknown": "Not in this reading",
+        "days": "{n, plural, one {# day a week} other {# days a week}}",
+        "photos": "{n, plural, =0 {No photos} one {# photo} other {# photos}}"
+      },
       "askTitle": "Ready for Ask",
       "askManual": "Does not affect the score. Check it below.",
       "manualTitle": "Manual checklist",
@@ -1756,7 +1799,8 @@
         "tableSummary": "Show as a table",
         "tableDate": "Date",
         "tableScore": "Score",
-        "pointLabel": "Open the reading of {date}, score {score}"
+        "pointLabel": "Open the reading of {date}, score {score}",
+        "earlier": "{n, plural, one {Show # earlier reading} other {Show # earlier readings}}"
       }
     },
     "profile": {
