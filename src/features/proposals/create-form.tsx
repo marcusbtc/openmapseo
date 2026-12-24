@@ -9,7 +9,7 @@ import { INCLUDES_MAX, OFFER_LIMITS } from "./model";
 
 export type SourceOption = { value: string; label: string };
 
-export function ProposalForm({ sources, initialSource, language, canEdit }: { sources: { profiles: SourceOption[]; preAnalyses: SourceOption[] }; initialSource: string; language: string; canEdit: boolean }) {
+export function ProposalForm({ sources, initialSource, language, canEdit, hideItems }: { sources: { profiles: SourceOption[]; preAnalyses: SourceOption[] }; initialSource: string; language: string; canEdit: boolean; hideItems: boolean }) {
   const t = useTranslations("app.proposals");
   const router = useRouter();
   const id = useId();
@@ -109,6 +109,13 @@ export function ProposalForm({ sources, initialSource, language, canEdit }: { so
           <input className="oml-in" name="validUntil" maxLength={OFFER_LIMITS.validUntil} autoComplete="off" placeholder={t("validUntilPlaceholder")} />
         </label>
       </div>
+      <label className="oml-tile oml-choice oml-choice-row">
+        <input type="checkbox" name="hideItems" defaultChecked={hideItems} />
+        <span className="oml-col">
+          <span className="oml-lb">{t("hideItems")}</span>
+          <span className="oml-hint">{t("hideItemsHint")}</span>
+        </span>
+      </label>
       {error ? (
         <p className="oml-p oml-bad" role="alert">
           {error}

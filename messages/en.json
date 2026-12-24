@@ -318,20 +318,14 @@
       "full": "Full",
       "fullText": "The profile, reviews, posts, and a map and ranking of the businesses around it",
       "credits": "{n, plural, one {# credit} other {# credits}}",
-      "hide": "Hide open items in the PDF",
-      "hideHint": "This screen still lists them",
       "generating": "Reading Google… A full read can take up to a minute",
-      "generate": "Generate the PDF",
+      "generate": "Run the pre-analysis",
       "download": "Download PDF",
       "quickResult": "Quick pre-analysis",
       "fullResult": "Full pre-analysis",
       "charged": "Charged: {n}",
       "posts": "Posts",
       "reviews": "Reviews",
-      "competitors": "Nearby shops",
-      "ask": "Every item, from weakest to best",
-      "outPdf": "Out of the PDF",
-      "options": "PDF options",
       "report": {
         "noCategory": "No category",
         "noAddress": "Address not provided",
@@ -535,6 +529,20 @@
           "barsLabel": "{name} is number {position} of {total} by number of reviews",
           "reviews": "{n, plural, one {# review} other {# reviews}}",
           "pdfRow": "{position}. {name}"
+        },
+        "facts": {
+          "rating": "Rating",
+          "ratingNote": "Out of 5",
+          "reviews": "Reviews",
+          "photos": "Photos",
+          "replies": "Reviews answered",
+          "repliesNote": "{answered} of the latest {read}",
+          "post": "Latest post",
+          "postValue": "{days, plural, =-1 {None} =0 {Today} one {# day ago} other {# days ago}}",
+          "postNote": "Recommended: every {max} days",
+          "region": "Position in the region",
+          "regionValue": "{position} of {total}",
+          "regionNote": "By number of reviews"
         }
       },
       "errors": {
@@ -579,7 +587,40 @@
       "previewBody": "Generate a clean, shareable diagnostic before you pitch or start an optimization sprint.",
       "previewItem1": "A score from 0 to 100, with every item rated weak, fair or good",
       "previewItem2": "In the full one, reviews, posts and a comparison with up to 100 businesses around",
-      "previewItem3": "White-label PDF ready to download or send"
+      "previewItem3": "White-label PDF ready to download or send",
+      "back": "New pre-analysis",
+      "improve": {
+        "title": "What to improve",
+        "none": "Nothing to improve. Every item is good.",
+        "weak": "Weak · {n}",
+        "fair": "Fair · {n}",
+        "good": "{n, plural, one {# item is good} other {# items are good}}",
+        "hidden": "{n, plural, one {# item to improve} other {# items to improve}}",
+        "hiddenNote": "The details are part of the work plan."
+      },
+      "history": {
+        "title": "Previous pre-analyses",
+        "lede": "Open any of them again without a new reading.",
+        "more": "Show {n} more",
+        "less": "Show fewer",
+        "profileOnly": "profile only",
+        "profileOnlyNotice": "When this pre-analysis ran, only the profile items were saved. The score counts just those items. Run it again to see reviews, posts and the region.",
+        "missing": "This pre-analysis was not found in your account.",
+        "change": {
+          "up": "{n, plural, one {# point up} other {# points up}}",
+          "down": "{n, plural, one {# point down} other {# points down}}",
+          "same": "no change"
+        }
+      },
+      "ask": "Every item, from weakest to best",
+      "competitors": "Nearby shops",
+      "view": {
+        "label": "What the client sees",
+        "all": "Show everything",
+        "client": "Hide what to fix",
+        "allHint": "Every item appears, with what was found and what to do.",
+        "clientHint": "The client sees the score, the good items and how many there are to improve, but not which ones. The PDF, the presentation and the proposal follow this choice."
+      }
     },
     "leads": {
       "title": "Lead search",
@@ -2578,37 +2619,25 @@
     },
     "rankings": {
       "title": "Google rankings",
-      "lede": "Where your website shows up in regular Google search for your keywords, check after check",
-      "profileLine": "Profile: {name}",
-      "lastCheck": "last check on {when}",
-      "keywordsTile": "Keywords tracked",
-      "keywordsTileNote": "{outside, plural, =0 {all in the top {max}} one {# outside the top {max}} other {# outside the top {max}}}",
+      "lede": "Which page of Google your website is on when someone searches for what you sell",
+      "lastCheck": "Last check on {when}",
       "averageLabel": "Average position",
-      "averageNote": "of the keywords where the site shows up",
-      "top3Label": "In the top 3",
-      "top10Note": "{n} on page one (top 10)",
-      "movedLabel": "Up / down",
-      "movedNote": "since the previous check",
-      "tableLabel": "Position of each keyword",
+      "tableLabel": "Keyword by keyword",
       "colKeyword": "Keyword",
       "colPosition": "Position",
-      "colChange": "Change",
-      "colBest": "Best",
-      "colPage": "Page",
-      "colAhead": "Ahead of you",
-      "colHistory": "History",
-      "tableEmpty": "No keyword checked yet",
+      "colChange": "Since the previous check",
+      "colPage": "Page of your website",
+      "colAhead": "Who is ahead",
+      "colHistory": "Path so far",
       "outside": "not in top {max}",
       "up": "up {n}",
       "down": "down {n}",
       "entered": "new",
       "left": "dropped out",
       "historyLabel": "History of {keyword}: {positions}",
-      "trendTitle": "Trend",
-      "trendRow": "{found} of {total} on Google",
-      "trendAverage": "average {average}",
+      "trendTitle": "Check by check",
       "readTitle": "How to read",
-      "readText": "The position counts organic results only, without ads or the map. Not in top {max} means the site did not show up in the first {max} positions. Rankings change with the country, the device and the day, so compare checks made the same way.",
+      "readText": "The position counts only the websites in the regular Google list, without ads or the map. Each page of Google has about 10 websites, so number 11 is already the second page. Positions change with the country, the device and the day, so compare checks made the same way.",
       "sourcePrefix": "Good keywords come from",
       "sourceLink": "Keywords",
       "gridLink": "Maps ranking (Rank grid)",
@@ -2636,9 +2665,9 @@
         "mobile": "Phone",
         "desktop": "Computer"
       },
-      "formTitle": "New check",
-      "formLede": "Up to {max}, one per line. Each one is searched in Google's top {depth} for {domain}.",
-      "keywordsLabel": "Keywords",
+      "formTitle": "Check positions",
+      "formLede": "Up to {max}, one per line. We look for {domain} in the first {depth} results of each search.",
+      "keywordsLabel": "What your customers search for",
       "keywordsPlaceholder": "dentist in Austin\nteeth whitening austin",
       "countryLabel": "Search country",
       "deviceLabel": "Device",
@@ -2660,7 +2689,79 @@
       "errorInvalid": "The request could not be read. Reload the page and try again.",
       "errorApi": "The check failed. Nothing was charged. Try again in a few minutes.",
       "sharedSiteTitle": "The profile's website is a page on another site",
-      "sharedSiteText": "The profile points to {site}. Google rankings can only be measured on the business's own domain. Change the profile's website to a domain you own and come back."
+      "sharedSiteText": "The profile points to {site}. Google rankings can only be measured on the business's own domain. Change the profile's website to a domain you own and come back.",
+      "scoreOf": "of {total}",
+      "scoreText": "{n, plural, one {keyword with your website on the first page of Google} other {keywords with your website on the first page of Google}}",
+      "gained": "{n} more than in the previous check",
+      "lost": "{n} fewer than in the previous check",
+      "gainedNone": "Same as the previous check",
+      "factRose": "Went up",
+      "factDropped": "Went down",
+      "factSame": "Stayed the same",
+      "checkAgain": "Check again",
+      "close": "Close",
+      "settingLabel": "Search country and device",
+      "ladderLabel": "Where {domain} shows up in Google results",
+      "zones": {
+        "top": {
+          "name": "1 to 3",
+          "place": "Top of page 1",
+          "meaning": "The first websites a person sees."
+        },
+        "first": {
+          "name": "4 to 10",
+          "place": "Rest of page 1",
+          "meaning": "Still on the first page, further down."
+        },
+        "second": {
+          "name": "11 to 20",
+          "place": "Page 2",
+          "meaning": "The person has to go to the second page."
+        },
+        "far": {
+          "name": "21 to {max}",
+          "place": "Pages 3 to 5",
+          "meaning": "Far away: few people get this far."
+        },
+        "missing": {
+          "name": "Not found",
+          "place": "Outside the first {max}",
+          "meaning": "Google did not show your website for that search."
+        }
+      },
+      "firstPageEnd": "End of the first page",
+      "zoneNone": "No keyword here",
+      "moreKeywords": "{n} more in the list below",
+      "guideTitle": "How you will read the result",
+      "startTitle": "Find out which page of Google you are on",
+      "startText": "Write what your customers search for. We look for your website in the results and show its position for each search.",
+      "focusTitle": "Where to start",
+      "focusNone": "Nothing urgent in this check. Check again in a week to see if the positions hold.",
+      "focus": {
+        "near": "It is at number {rank}, {places, plural, one {# position} other {# positions}} away from the first page.",
+        "dropped": "It went from number {before} to number {rank}.",
+        "left": "It was at number {before} and left the first {max}.",
+        "missing": "Your website is not in the first {max} positions."
+      },
+      "focusStep": {
+        "near": "Improve the page that already shows up with more details, prices and photos.",
+        "dropped": "See what the websites ahead show that your page does not.",
+        "left": "Open your website and check that the page about this still exists.",
+        "missing": "Create a page on your website just about this."
+      },
+      "openPage": "Open {page}",
+      "pageNumber": "Page {page}",
+      "same": "Same",
+      "firstCheck": "First check",
+      "was": "was {rank}",
+      "wasOutside": "was not found",
+      "best": "best: {rank}",
+      "historyLater": "Shows after the second check",
+      "historyNote": "In the path, the green band is the first page of Google. The higher the line, the better.",
+      "nobodyAhead": "Nobody, you are first",
+      "homePage": "Home page",
+      "noPage": "None",
+      "trendLede": "How many keywords were on the first page in each check"
     },
     "clientReports": {
       "title": "Client reports",
@@ -4747,7 +4848,9 @@
       },
       "present": "Present",
       "presentTitle": "Present on a call",
-      "presentLede": "Open a full-screen slide view of a profile or a pre-analysis, with your brand and, when a proposal exists, its offer. Arrow keys or a clicker move the slides."
+      "presentLede": "Open a full-screen slide view of a profile or a pre-analysis, with your brand and, when a proposal exists, its offer. Arrow keys or a clicker move the slides.",
+      "hideItems": "Hide what to fix",
+      "hideItemsHint": "The proposal shows the score, but not the items to improve or the first steps."
     },
     "suggestions": {
       "title": "Suggestions",
@@ -6269,7 +6372,8 @@
     "dataNote": "Data read on {date}.",
     "madeWith": "Made with Open Map SEO",
     "downloadPdf": "Download PDF",
-    "pageTitle": "Proposal for {name}"
+    "pageTitle": "Proposal for {name}",
+    "itemsHidden": "There are items to improve. The details are part of the work plan."
   },
   "present": {
     "pageTitle": "{name} · presentation",
@@ -6310,6 +6414,7 @@
     "goal": "new {n, plural, one {five-star review} other {five-star reviews}} to reach {target} ★",
     "goalReached": "Your rating already matches or beats the competitors. Keep new reviews coming.",
     "actionsTitle": "The first 5 actions",
-    "offerTitle": "Our proposal"
+    "offerTitle": "Our proposal",
+    "healthHidden": "There are items to improve. The details are part of the work plan."
   }
 }

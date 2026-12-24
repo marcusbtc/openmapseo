@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { cache, type CSSProperties } from "react";
 
+import { CLIENT_VIEW } from "@/features/pre-analysis/address";
 import { presentTranslator } from "@/features/present/copy";
 import { PresentDeck } from "@/features/present/deck";
 import { readPresentSource } from "@/features/present/model";
@@ -24,29 +25,29 @@ export const dynamic = "force-dynamic";
 const NAVY = "#092742";
 const LIME = "#D1E231";
 
-type Props = { searchParams: Promise<{ from?: string | string[] }> };
+type Props = { searchParams: Promise<{ from?: string | string[]; view?: string | string[] }> };
 
-const loadFor = cache(async (from: string | null) => {
+const loadFor = cache(async (from: string | null, clientView: boolean) => {
   const source = readPresentSource(from);
   const scope = await currentScope();
   if (!scope || !source) return { scope, deck: null };
   const locale = await getLocale();
-  return { scope, deck: await loadDeck(scope.accountId, scope.perfis, source, isProposalLanguage(locale) ? locale : "en") };
+  return { scope, deck: await loadDeck(scope.accountId, scope.perfis, source, isProposalLanguage(locale) ? locale : "en", clientView) };
 });
 
-const fromOf = async (searchParams: Props["searchParams"]) => {
+const deckOf = async (searchParams: Props["searchParams"]) => {
   const sp = await searchParams;
-  return typeof sp.from === "string" ? sp.from : null;
+  return loadFor(typeof sp.from === "string" ? sp.from : null, sp.view === CLIENT_VIEW);
 };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { deck } = await loadFor(await fromOf(searchParams));
+  const { deck } = await deckOf(searchParams);
   const base: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
   return deck ? { ...base, title: { absolute: presentTranslator(deck.language)("pageTitle", { name: deck.businessName }) } } : base;
 }
 
 export default async function PresentPage({ searchParams }: Props) {
-  const { scope, deck } = await loadFor(await fromOf(searchParams));
+  const { scope, deck } = await deckOf(searchParams);
   if (!scope) redirect("/login");
   if (!deck) notFound();
   const t = presentTranslator(deck.language);

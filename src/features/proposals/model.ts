@@ -29,11 +29,13 @@ export type ProposalFindings = {
   reviews: { rating: number | null; count: number | null; answeredPct: number | null } | null;
   competitors: Array<{ name: string; rating: number | null; reviewCount: number | null }>;
   actions: Array<{ title: string; detail: string }>;
+  hidden?: { openItems: boolean };
 };
 
 export type PreAnalysisData = {
   version: 1;
   listing: Readings["ficha"];
+  reading?: Omit<Readings, "ficha">;
   answeredPct: number | null;
   competitors: Array<{ name: string; rank: number; rating: number | null }>;
 };
@@ -71,9 +73,11 @@ function gapsOf(items: ReadonlyArray<{ id?: string; item?: string; estado?: stri
 
 export function snapshotFromPreAnalysis(readings: Readings): PreAnalysisData {
   const reviews = readings.avaliacoes ?? [];
+  const { ficha, ...reading } = readings;
   return {
     version: 1,
-    listing: readings.ficha,
+    listing: ficha,
+    reading,
     answeredPct: reviews.length ? Math.round((reviews.filter((r) => r.respondida).length / reviews.length) * 100) : null,
     competitors: (readings.concorrentes ?? []).slice(0, 10).map((c) => ({ name: c.nome, rank: c.posicao, rating: c.nota })),
   };
@@ -139,6 +143,17 @@ export function findingsFromReadings(r: ProfileReadings, actions: readonly Recom
     reviews: r.reviews ? { rating: r.reviews.rating, count: r.reviews.count, answeredPct: r.reviews.answeredPct } : null,
     competitors: (r.competitors?.top ?? []).slice(0, RIVALS_MAX).map((c) => ({ name: c.name, rating: c.rating, reviewCount: c.reviewCount })),
     actions: actions.slice(0, ACTIONS_MAX).map(({ title, detail }) => ({ title, detail })),
+  };
+}
+
+export function withoutOpenItems(f: ProposalFindings): ProposalFindings {
+  const openItems = (f.health?.gaps.length ?? 0) > 0 || f.actions.length > 0;
+  return {
+    ...f,
+    health: f.health ? { ...f.health, gaps: [] } : null,
+    reviews: f.reviews ? { ...f.reviews, answeredPct: null } : null,
+    actions: [],
+    hidden: { openItems },
   };
 }
 

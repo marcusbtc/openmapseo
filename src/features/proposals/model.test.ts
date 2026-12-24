@@ -6,7 +6,7 @@ import type { Readings } from "@/features/pre-analysis/types";
 import type { ProfileReadings } from "@/features/recommendations/model";
 
 import { proposalTranslator } from "./copy";
-import { findingsFromPreAnalysis, findingsFromReadings, firstSteps, readOffer, snapshotFromPreAnalysis } from "./model";
+import { findingsFromPreAnalysis, findingsFromReadings, firstSteps, readOffer, snapshotFromPreAnalysis, withoutOpenItems } from "./model";
 import { proposalPdf, proposalSections } from "./pdf";
 
 const PRE: Readings = {
@@ -98,6 +98,18 @@ describe("proposal PDF", () => {
       const sections = proposalSections(doc, proposalTranslator(language), language);
       assert.deepEqual(sections.map((s) => s.id), ["health", "grid", "reviews", "steps", "offer"]);
       assert.doesNotMatch(JSON.stringify(sections), /proposal\.|\{[a-z]+\}/, language);
+    }
+  });
+
+  it("hides what to fix in each language and stores none of it", () => {
+    const findings = withoutOpenItems(findingsFromReadings(READINGS, [{ title: "Reply today", detail: "Why.", screen: "posts" as const }]));
+    assert.doesNotMatch(JSON.stringify(findings), /descricao|fotos|Reply today/);
+    assert.equal(findings.reviews?.answeredPct, null);
+    for (const language of ["en", "pt-BR", "es"] as const) {
+      const sections = proposalSections({ ...doc, findings }, proposalTranslator(language), language);
+      assert.deepEqual(sections.map((s) => s.id), ["health", "grid", "reviews", "offer"]);
+      assert.deepEqual(sections[0].lines, [proposalTranslator(language)("itemsHidden")]);
+      assert.doesNotMatch(JSON.stringify(sections), /proposal\.|itemsHidden/, language);
     }
   });
 
