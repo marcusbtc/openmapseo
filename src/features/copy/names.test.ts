@@ -187,7 +187,7 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
   "app.alvo.hotelTitle": ["app.credits.item.hotelReviewsAnalysis"],
   "app.alvo.cardTitle": ["app.credits.item.reviewCard", "app.credits.item.reviewCardOtherBusiness", "app.recommendations.screens.reviewCard"],
   "app.reviewThemes.title": ["app.credits.item.competitorReviewThemes"],
-  "app.nav.health": ["app.credits.item.health", "app.recommendations.screens.health", "app.profile.seeHealth"],
+  "app.nav.health": ["app.credits.item.health", "app.recommendations.screens.health"],
   "app.nav.alerts": ["app.webhooks.back", "app.credits.item.alertEmail"],
   "app.nav.keywords": ["app.credits.item.localKeywords", "app.credits.item.localKeywordsLive", "app.recommendations.screens.keywords", "app.aiOverview.tips.words.action"],
   "app.nav.rankings": ["app.credits.item.rankingKeyword"],

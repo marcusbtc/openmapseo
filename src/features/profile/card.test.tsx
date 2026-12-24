@@ -6,22 +6,17 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { buildCard } from "@/features/gbp/card";
 import type { ProfileView } from "@/features/gbp/record";
-import { auditProfile, parseProfile } from "@/features/health/health";
+import { parseProfile } from "@/features/health/health";
 import type { Translate } from "@/features/health/types";
-import { ProfileCard, Identifiers, NoProfile, LatestReading } from "./card";
-import { Attributes, Description, Photos, Hours, NoDetails, Services } from "./overview";
+import { Identifiers, NoProfile } from "./card";
 
-type Msg = { app: { profile: Record<string, string>; pre: { report: { attribute: Record<string, string> } } } } & Messages;
+type Msg = { app: { profile: Record<string, unknown> & { formLede: string }; pre: { report: { attribute: Record<string, string> } } } } & Messages;
 const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Msg;
 const MSG = { "pt-BR": read("pt-BR"), en: read("en"), es: read("es") };
 type Loc = keyof typeof MSG;
 
 function translator(loc: Loc): Translate {
   return createTranslator({ locale: loc, messages: MSG[loc] as Messages, namespace: "app.profile" }) as unknown as Translate;
-}
-
-function statusTranslator(loc: Loc): Translate {
-  return createTranslator({ locale: loc, messages: MSG[loc] as Messages, namespace: "app.status" }) as unknown as Translate;
 }
 
 function profile(partial: Partial<ProfileView> = {}): ProfileView {
@@ -47,13 +42,17 @@ function leaves(obj: unknown, prefix = ""): string[] {
   return Object.entries(obj as Record<string, unknown>).flatMap(([k, v]) => leaves(v, prefix ? `${prefix}.${k}` : k));
 }
 
+function textAt(messages: Record<string, unknown>, path: string): string {
+  return String(path.split(".").reduce<unknown>((at, key) => (at as Record<string, unknown>)[key], messages) ?? "");
+}
+
 describe("profile messages", () => {
   it("the three languages have the same keys and none empty", () => {
     const base = leaves(MSG["pt-BR"].app.profile).sort();
     assert.ok(base.length > 50);
     assert.deepEqual(leaves(MSG.en.app.profile).sort(), base);
     assert.deepEqual(leaves(MSG.es.app.profile).sort(), base);
-    for (const loc of Object.keys(MSG) as Loc[]) for (const k of base) assert.ok(MSG[loc].app.profile[k]?.trim(), `${loc} ${k}`);
+    for (const loc of Object.keys(MSG) as Loc[]) for (const k of base) assert.ok(textAt(MSG[loc].app.profile, k).trim(), `${loc} ${k}`);
   });
 
   it("does not promise a charge that does not exist: connecting is free and the pack only records", () => {
@@ -63,166 +62,52 @@ describe("profile messages", () => {
   });
 });
 
-describe("profile screen", () => {
-  it("with a recent reading, the card completes what was missing (the value stays closed, without repeating the source)", () => {
+describe("profile states", () => {
+  it("a reading completes what the saved profile was missing", () => {
     const card = buildCard(profile({ telefone: null, notaCentesimos: null, totalAvaliacoes: null }), reading());
-    const html = renderToStaticMarkup(<ProfileCard cartao={card} t={translator("pt-BR")} ts={statusTranslator("pt-BR")} locale="pt-BR" />);
-    assert.match(html, /Pet Shop Exemplo/);
-    assert.match(html, /Foz do Iguaçu/);
-    assert.match(html, /\+55 45 99999-0000/);
-    assert.doesNotMatch(html, /da leitura de/);
-    assert.match(html, /4,6 · 128 avaliações/);
-    assert.match(html, /Lido no Google/);
-    assert.doesNotMatch(html, /data-profile="typed"/);
-    assert.doesNotMatch(html, /US\$/);
-    assert.match(html, /Informações básicas/);
-    assert.doesNotMatch(html, /Pet store|Pet groomer|data-field="category"/);
+    assert.equal(card.telefone?.valor, "+55 45 99999-0000");
+    assert.deepEqual(card.nota?.valor, { valor: 4.6, total: 128 });
   });
 
-  it("a typed profile, without city or reading: says what is missing instead of inventing", () => {
-    const card = buildCard(profile({ origem: "manual", cidade: null, endereco: null, telefone: null, site: null, categoria: null, categoriasAdicionais: [], reivindicado: null, notaCentesimos: null, totalAvaliacoes: null, placeId: null, linkMaps: null }), null);
-    const html = renderToStaticMarkup(<ProfileCard cartao={card} t={translator("pt-BR")} ts={statusTranslator("pt-BR")} locale="pt-BR" />);
-    assert.match(html, /data-profile="typed"/);
-    assert.match(html, /data-profile="no-city"/);
-    assert.match(html, /Cidade não informada/);
-    assert.equal((html.match(/data-field="[a-z]+" data-state="unknown"/g) ?? []).length, 5);
-    assert.match(html, /aria-label="Ok: 0\. Parcial: 0\. Faltando: 0\. Desconhecido: 5\."/);
-    assert.match(html, /Ainda não foi lido no Google: faça uma leitura em Saúde do perfil\./);
-    assert.doesNotMatch(html, /Ainda não lido\. Faça/);
-    assert.doesNotMatch(html, /data-state="missing"/);
-    assert.doesNotMatch(html, /Faltando no Google/);
-    assert.doesNotMatch(html, /Place ID/);
-    assert.doesNotMatch(html, /href=/);
-  });
-
-  it("a profile read on Google: only a field that needs attention carries the state word, missing in red", () => {
+  it("a profile read on Google says which fields are missing", () => {
     const card = buildCard(profile({ telefone: null, site: null, reivindicado: false }), null);
     assert.deepEqual(card.states, { endereco: "ok", categoria: "ok", telefone: "falta", site: "falta", reivindicado: "falta", nota: "ok" });
     assert.deepEqual(card.count, { ok: 3, parcial: 0, falta: 3, desconhecido: 0 });
-    const html = renderToStaticMarkup(<ProfileCard cartao={card} t={translator("pt-BR")} ts={statusTranslator("pt-BR")} locale="pt-BR" />);
-    const order = [...html.matchAll(/data-field="([a-z]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(order, ["address", "phone", "website", "claimed", "rating"]);
-    const rows = [...html.matchAll(/<div class="oml-li profile-li" data-field="[a-z]+" data-state="(ok|missing)">(.*?)<\/div>/g)];
-    assert.equal(rows.length, 5);
-    for (const [, state, body] of rows) {
-      if (state === "ok") assert.doesNotMatch(body, /profile-state/);
-      else assert.match(body, /class="profile-state oml-bad" data-state="missing">Faltando</);
-    }
-    assert.match(html, /Faltando no Google/);
-    assert.match(html, /role="img" aria-label="Ok: 2\. Parcial: 0\. Faltando: 3\. Desconhecido: 0\."/);
   });
 
-  it("a profile from Google Business: already read on Google (empty field is missing), the rating is still unknown and it is not 'typed'", () => {
-    const card = buildCard(profile({ origem: "google_empresa", telefone: null, notaCentesimos: null, totalAvaliacoes: null }), null);
+  it("a profile from Google Business has empty fields missing and the rating unknown until a reading", () => {
+    const linked = profile({ origem: "google_empresa", telefone: null, notaCentesimos: null, totalAvaliacoes: null });
+    const card = buildCard(linked, null);
     assert.equal(card.states.telefone, "falta");
     assert.equal(card.states.nota, "desconhecido");
     assert.equal(card.states.endereco, "ok");
-    const html = renderToStaticMarkup(<ProfileCard cartao={card} t={translator("pt-BR")} ts={statusTranslator("pt-BR")} locale="pt-BR" />);
-    assert.doesNotMatch(html, /data-profile="typed"/);
-    assert.match(html, /Perfil da Empresa no Google/);
-    const parsed = buildCard(profile({ origem: "google_empresa", notaCentesimos: null, totalAvaliacoes: null }), reading());
-    assert.equal(parsed.states.nota, "ok");
+    assert.equal(buildCard(linked, reading()).states.nota, "ok");
   });
 
   it("claimed that the reading did not report is unknown, never missing", () => {
-    const card = buildCard(profile({ reivindicado: null }), null);
-    assert.equal(card.states.reivindicado, "desconhecido");
-    const html = renderToStaticMarkup(<ProfileCard cartao={card} t={translator("pt-BR")} ts={statusTranslator("pt-BR")} locale="pt-BR" />);
-    const row = html.match(/<div class="oml-li profile-li" data-field="claimed" data-state="unknown">(.*?)<\/div>/);
-    assert.ok(row);
-    assert.match(row[1], /data-state="unknown">Desconhecido</);
-    assert.match(row[1], /<span class="profile-value"><\/span>/);
-    assert.match(html, /Desconhecido: 1\./);
+    assert.equal(buildCard(profile({ reivindicado: null }), null).states.reivindicado, "desconhecido");
   });
 
-  it("the reading count keeps unknown apart and the latest reading does not repeat the summary", () => {
-    const card = buildCard(profile(), reading());
-    assert.deepEqual(card.leitura?.count, { ok: 8, parcial: 2, falta: 1, desconhecido: 0 });
-    const without = buildCard(profile(), (() => { const l = reading(); return { ...l, perfil: { ...l.perfil, claimed: null } }; })());
+  it("the reading count keeps unknown apart", () => {
+    assert.deepEqual(buildCard(profile(), reading()).leitura?.count, { ok: 8, parcial: 2, falta: 1, desconhecido: 0 });
+    const read = reading();
+    const without = buildCard(profile(), { ...read, perfil: { ...read.perfil, claimed: null } });
     assert.equal(without.leitura?.count.desconhecido, 1);
     assert.equal(without.leitura?.count.falta, 1);
-    const html = renderToStaticMarkup(<LatestReading cartao={without} t={translator("pt-BR")} locale="pt-BR" />);
-    assert.doesNotMatch(html, /state-bar|state-summary/);
-  });
-
-  it("the latest reading is a number: the score, what it is out of and when it was read", () => {
-    const card = buildCard(profile(), reading());
-    const html = renderToStaticMarkup(<LatestReading cartao={card} t={translator("pt-BR")} locale="pt-BR" />);
-    assert.match(html, /<strong>83<\/strong>/);
-    assert.match(html, /de 100 · lida em 2 de dez\./);
-    assert.doesNotMatch(html, /perfil-fatos|12 fotos|href=|<svg/);
-    assert.equal(renderToStaticMarkup(<LatestReading cartao={buildCard(profile(), null)} t={translator("pt-BR")} locale="pt-BR" />), "");
-  });
-
-  it("without a reading: one sentence and one action, which leads to Health, where the price is", () => {
-    const html = renderToStaticMarkup(<NoDetails t={translator("pt-BR")} />);
-    assert.match(html, /data-profile="no-details"/);
-    assert.equal((html.match(/<p /g) ?? []).length, 1);
-    assert.equal((html.match(/<a /g) ?? []).length, 1);
-    assert.match(html, /<a class="oml-btn" href="\/app\/health">Ler o perfil<\/a>/);
-    assert.doesNotMatch(html, /crédito/);
-  });
-
-  it("without a profile: an honest empty state", () => {
-    const html = renderToStaticMarkup(<NoProfile t={translator("es")} />);
-    assert.match(html, /Ningún perfil conectado/);
-    assert.match(html, /data-profile="no-profile"/);
-  });
-
-  it("EN and ES leave no stray Portuguese", () => {
-    const pt = /Endereço|Telefone|Reivindicado|Não informado|Origem|Lido no Google|Atualizado em|Cidade não|leitura/;
-    for (const loc of ["en", "es"] as const) {
-      const card = buildCard(profile({ telefone: null }), reading());
-      const html = (
-        renderToStaticMarkup(<ProfileCard cartao={card} t={translator(loc)} ts={statusTranslator(loc)} locale={loc} />) +
-        renderToStaticMarkup(<LatestReading cartao={card} t={translator(loc)} locale={loc} />) +
-        renderToStaticMarkup(<NoDetails t={translator(loc)} />)
-      ).replace(/<[^>]*>/g, " ");
-      assert.doesNotMatch(html, pt, loc);
-    }
-    const en = renderToStaticMarkup(<ProfileCard cartao={buildCard(profile(), null)} t={translator("en")} ts={statusTranslator("en")} locale="en" />);
-    assert.match(en, /Google rating/);
-    assert.match(en, /4\.6 · 128 reviews/);
   });
 });
 
-describe("profile details read", () => {
-  const details = () => {
-    const l = reading();
-    return { perfil: l.perfil, states: Object.fromEntries(auditProfile(l.perfil).items.map((i) => [i.id, i.estado])) };
-  };
-
-  it("shows only what the reading brought: description with count, services, hours in days and photos", () => {
-    const t = translator("pt-BR");
-    const ts = statusTranslator("pt-BR");
-    const d = details();
-    const html = [Description, Services, Hours, Photos].map((C) => renderToStaticMarkup(<C d={d} t={t} ts={ts} />)).join("") + renderToStaticMarkup(<Attributes d={d} t={t} ts={ts} locale="pt-BR" />);
-    assert.match(html, /Banho e tosa\./);
-    assert.match(html, /13 de 750 caracteres/);
-    assert.match(html, /<li class="oml-chip profile-chip">Banho<\/li>/);
-    assert.match(html, /Nenhum atributo marcado no Google</);
-    assert.match(html, /Horário em 6 de 7 dias/);
-    assert.match(html, /12 fotos/);
-    assert.match(html, /Foto de capa definida/);
-    assert.doesNotMatch(html, /\d{1,2}:\d{2}/, "não inventa horários");
+describe("profile screen", () => {
+  it("without a profile: an honest empty state that leads to a screen that exists", () => {
+    const html = renderToStaticMarkup(<NoProfile t={translator("es")} />);
+    assert.match(html, /Ningún perfil conectado/);
+    assert.match(html, /data-profile="no-profile"/);
+    assert.match(renderToStaticMarkup(<NoProfile t={translator("en")} manage />), /href="\/app\/connections\/businesses"/);
   });
 
-  it("names the Google attributes in the screen language and keeps unknown ones readable", () => {
-    const d = details();
-    const withAttributes = { ...d, perfil: { ...d.perfil, attributes: ["has_wheelchair_accessible_entrance", "has_wheelchair_accessible_seating", "has_rooftop_garden"] } };
-    const chips = (loc: Loc) => [...renderToStaticMarkup(<Attributes d={withAttributes} t={translator(loc)} ts={statusTranslator(loc)} locale={loc} />).matchAll(/<li class="oml-chip profile-chip">([^<]*)<\/li>/g)].map((m) => m[1]);
-    assert.deepEqual(chips("pt-BR"), ["Entrada acessível para cadeirantes", MSG["pt-BR"].app.pre.report.attribute.has_wheelchair_accessible_seating, "Rooftop garden"]);
-    assert.deepEqual(chips("es"), ["Entrada accesible para sillas de ruedas", MSG.es.app.pre.report.attribute.has_wheelchair_accessible_seating, "Rooftop garden"]);
-    assert.deepEqual(chips("en"), ["Wheelchair accessible entrance", "Wheelchair accessible seating", "Rooftop garden"]);
-  });
-
-  it("identifiers stay folded, and the no-reading notice leads to a screen that exists", () => {
-    const t = translator("en");
-    const card = buildCard(profile(), null);
-    const ids = renderToStaticMarkup(<Identifiers cartao={card} t={t} locale="en" />);
+  it("identifiers stay folded", () => {
+    const ids = renderToStaticMarkup(<Identifiers cartao={buildCard(profile(), null)} t={translator("en")} locale="en" />);
     assert.match(ids, /^<details class="profile-fold" data-profile="ids"><summary>Identifiers<\/summary>/);
     assert.match(ids, /ChIJexemplo0001/);
-    assert.match(renderToStaticMarkup(<NoDetails t={t} />), /href="\/app\/health"/);
-    assert.match(renderToStaticMarkup(<NoProfile t={t} manage />), /href="\/app\/connections\/businesses"/);
   });
 });

@@ -59,7 +59,7 @@ export default async function ProfileProtectionDetailPage({ params }: { params: 
       upgrade={row ? upgradeCost(true, row.periodCredits, row.periodItem) : 0}
       now={new Date()}
       picker={<BusinessSelect />}
-      edits={<ProfileEditHistory accountId={scope.accountId} profileId={profileId} folded={false} />}
+      edits={<ProfileEditHistory accountId={scope.accountId} profileId={profileId} />}
     />
   );
 }

@@ -26,7 +26,7 @@ export async function RecommendationsPanel({ accountId, profileId, canRun }: { a
   const actions = view.sameLanguage ? view.actions : [];
   return (
     <section className="oml-card rc-card" aria-labelledby="recommendations-title" data-recommendations="">
-      <div className="oml-col fg-head">
+      <div className="oml-col">
         <h2 className="oml-h2" id="recommendations-title">
           {t("title")}
         </h2>

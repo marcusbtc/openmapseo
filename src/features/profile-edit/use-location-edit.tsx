@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useTransition, type ReactNode } from "react";
 
 import { Window } from "@/features/profile/google-listing-window";
 import { refusalKind } from "@/platform/google-business/location-fields";
@@ -48,7 +48,9 @@ function attributesInput(form: AttributeForm, loaded: LoadedAttribute[]): Record
   return Object.keys(changes).length ? { attributes: changes } : {};
 }
 
-export function LocationEditor({ profileId, businessName, canEdit }: { profileId: string; businessName: string; canEdit: boolean }) {
+export type LocationEdit = { openAddress: () => void; openAttributes: () => void; pending: boolean; notice: { text: string; tone?: "ok" | "warn" } | null; dialog: ReactNode };
+
+export function useLocationEdit(profileId: string, businessName: string): LocationEdit {
   const t = useTranslations("app.profileEdit");
   const locale = useLocale();
   const router = useRouter();
@@ -100,37 +102,8 @@ export function LocationEditor({ profileId, businessName, canEdit }: { profileId
     if (!pending) setPhase({ kind: "idle" });
   };
 
-  return (
-    <section className="oml-card fg-card" aria-labelledby="profile-location-title" data-profile="location-edit">
-      <div className="oml-row oml-sp">
-        <div className="oml-col fg-head">
-          <h2 className="oml-h2" id="profile-location-title">
-            {t("locationTitle")}
-          </h2>
-          <p className="oml-s">{t("locationLede")}</p>
-        </div>
-        {canEdit ? (
-          <div className="oml-row">
-            <button type="button" className="oml-btn2 oml-sm" onClick={openAddress} disabled={pending} data-profile-edit-open="address">
-              {t("editAddress")}
-            </button>
-            <button type="button" className="oml-btn2 oml-sm" onClick={openAttributes} disabled={pending} data-profile-edit-open="attributes">
-              {t("editAttributes")}
-            </button>
-          </div>
-        ) : null}
-      </div>
-      {!canEdit ? <p className="oml-s">{t("ownerOnly")}</p> : null}
-      {pending && phase.kind === "idle" ? (
-        <p className="oml-s" role="status">
-          {t("loading")}
-        </p>
-      ) : null}
-      {phase.kind === "idle" && phase.notice ? (
-        <p className="oml-notice" data-tone={phase.tone} role="status">
-          {phase.notice}
-        </p>
-      ) : null}
+  const dialog = (
+    <>
       {phase.kind === "address" ? (
         <Window close={close}>
           <AddressFields phase={phase} pending={pending} change={(form) => setPhase({ ...phase, form, error: undefined })} submit={() => review(phase, addressInput(phase.form, phase.loaded))} close={close} />
@@ -146,8 +119,10 @@ export function LocationEditor({ profileId, businessName, canEdit }: { profileId
           <ChangeReview businessName={businessName} diffs={phase.diffs} reverification={phase.reverification} error={phase.error} pending={pending} send={() => send(phase)} back={() => setPhase(phase.back)} />
         </Window>
       ) : null}
-    </section>
+    </>
   );
+
+  return { openAddress, openAttributes, pending, notice: phase.kind === "idle" && phase.notice ? { text: phase.notice, tone: phase.tone } : null, dialog };
 }
 
 function Actions({ pending, close }: { pending: boolean; close: () => void }) {
