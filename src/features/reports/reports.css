@@ -7,7 +7,6 @@
 .oml-page .cx-report-value[data-text] { font-size: 17px; }
 
 .oml-page .cx-report-badge { align-self: flex-start; font-weight: 500; }
-.oml-page .cx-report-loose { align-self: flex-start; }
 
 .oml-page table.oml-t tr:last-child td { border-bottom: 0; }
 
