@@ -10,8 +10,9 @@ import { getTranslations } from "next-intl/server";
 import type { AttributeChoice, AttributeType, ServiceArea } from "@/platform/google-business/location-fields";
 import type { GoogleCategory } from "@/platform/google-business/location-fields-api";
 
+import { liveCategories } from "./live-categories";
 import { changedAttributeLines, editLines, type AttributeValue, type CategoryRef, type EditableField, type FieldDiff } from "./model";
-import { applyProfileEdit, previewProfileEdit, readAttributeOptions, readEditableFields, searchEditCategories } from "./service";
+import { applyProfileEdit, findEditCategory, previewProfileEdit, readAttributeOptions, readEditableFields, searchEditCategories } from "./service";
 
 export type EditFailure = { ok: false; code: string; detail?: string | null; written?: EditableField[] };
 
@@ -29,25 +30,18 @@ async function allowed(profileId: unknown): Promise<Allowed | EditFailure> {
   return { accountId: scope.accountId, label: user.nome || user.email };
 }
 
-function category(v: unknown): CategoryRef | null {
-  const c = v && typeof v === "object" ? (v as { name?: unknown; displayName?: unknown }) : null;
-  return typeof c?.name === "string" ? { name: c.name, displayName: typeof c.displayName === "string" ? c.displayName : null } : null;
-}
-
 export async function loadProfileFieldsAction(profileId: string): Promise<LoadedFields | EditFailure> {
   const who = await allowed(profileId);
   if ("ok" in who) return who;
   const read = await readEditableFields(who.accountId, profileId);
   if (!read.ok) return { ok: false, code: read.code };
   const phone = read.values.phone as { primaryPhone?: unknown } | null;
-  const categories = read.values.categories as { primaryCategory?: unknown; additionalCategories?: unknown } | null;
   return {
     ok: true,
     title: typeof read.values.title === "string" ? read.values.title : "",
     phone: typeof phone?.primaryPhone === "string" ? phone.primaryPhone : "",
     website: typeof read.values.website === "string" ? read.values.website : "",
-    primary: category(categories?.primaryCategory),
-    additional: (Array.isArray(categories?.additionalCategories) ? categories.additionalCategories : []).map(category).filter((c): c is CategoryRef => c !== null),
+    ...liveCategories(read.values.categories),
     regionCode: read.regionCode,
     pending: read.pendingFields,
   };
@@ -74,6 +68,8 @@ export type LoadedAddress = {
   serviceArea: ServiceArea | null;
   pending: EditableField[];
 };
+
+const appLanguage = (language: string) => (["en", "pt-BR", "es"].includes(language) ? language : "en");
 
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -104,7 +100,7 @@ export type LoadedAttribute = { name: string; label: string; group: string; valu
 export async function loadProfileAttributesAction(profileId: string, language: string): Promise<{ ok: true; language: string; attributes: LoadedAttribute[] } | EditFailure> {
   const who = await allowed(profileId);
   if ("ok" in who) return who;
-  const found = await readAttributeOptions(who.accountId, profileId, ["en", "pt-BR", "es"].includes(language) ? language : "en");
+  const found = await readAttributeOptions(who.accountId, profileId, appLanguage(language));
   if (!found.ok) return { ok: false, code: found.code };
   return { ok: true, language: found.language, attributes: found.options.map((o) => ({ name: o.name, label: o.label, group: o.group, valueType: o.valueType, choices: o.choices, current: o.current })) };
 }
@@ -125,7 +121,16 @@ export async function searchProfileCategoriesAction(profileId: string, term: str
   const who = await allowed(profileId);
   if ("ok" in who) return who;
   if (typeof term !== "string" || term.trim().length < 2) return { ok: true, categories: [] };
-  const found = await searchEditCategories(who.accountId, profileId, term, regionCode ?? "US", ["en", "pt-BR", "es"].includes(language) ? language : "en");
+  const found = await searchEditCategories(who.accountId, profileId, term, regionCode ?? "US", appLanguage(language));
+  if (!found.ok) return { ok: false, code: found.code };
+  return found;
+}
+
+export async function findProfileCategoryAction(profileId: string, name: string, regionCode: string | null, language: string): Promise<{ ok: true; category: CategoryRef | null } | EditFailure> {
+  const who = await allowed(profileId);
+  if ("ok" in who) return who;
+  if (typeof name !== "string" || !name.trim()) return { ok: true, category: null };
+  const found = await findEditCategory(who.accountId, profileId, name, regionCode ?? "US", appLanguage(language));
   if (!found.ok) return { ok: false, code: found.code };
   return found;
 }

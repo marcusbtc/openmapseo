@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import type { ReviewsResult, CategoriesResult, HotelResult } from "@/features/engines/analyses";
+import type { ReviewsResult, HotelResult } from "@/features/engines/analyses";
 
 import "./engine.css";
 import "./result-screens.css";
@@ -24,15 +24,6 @@ function Bars({ linhas, ruim }: { linhas: Array<{ rotulo: string; valor: number;
         </li>
       ))}
     </ul>
-  );
-}
-
-function Header({ titulo, resumo }: { titulo: string | null; resumo: string }) {
-  return (
-    <header className="cx-result-header">
-      {titulo ? <h2>{titulo}</h2> : null}
-      <p className="cx-result-meta">{resumo}</p>
-    </header>
   );
 }
 
@@ -177,77 +168,6 @@ export async function HotelResultView({ r }: { r: HotelResult }) {
           )}
         </Card>
       </div>
-    </div>
-  );
-}
-
-export async function CategoriesResultView({ r }: { r: CategoriesResult }) {
-  const t = await getTranslations("app.motores");
-  const title = r.perfil ? t("cProfile", { total: r.total, keyword: r.palavra ?? "" }) : t("cWord", { total: r.total, keyword: r.palavra ?? "" });
-  return (
-    <div className="cx-result cx-reviews" data-result-kind="categories">
-      {r.perfil ? (
-        <NumberHeader
-          titulo={r.perfil.nome}
-          resumo={title}
-          numero={String(r.faltam.length)}
-          rotulo={r.faltam.length ? t("cFocus") : t("cNoneMissing")}
-        />
-      ) : (
-        <Header titulo={null} resumo={title} />
-      )}
-      {r.perfil ? (
-        <MapTiles
-          facts={[
-            { label: t("cMainLabel"), value: r.perfil.principal ?? t("none") },
-            { label: t("cExtraLabel"), value: String(r.perfil.extras.length) },
-          ]}
-        />
-      ) : null}
-      {r.perfil ? (
-        <div className="oml-g2 cx-reviews-grid">
-          <Card titulo={t("cYours")}>
-            <ul className="cx-result-chips">
-              {r.perfil.principal ? (
-                <li>
-                  {r.perfil.principal}
-                  <b>{t("cMain")}</b>
-                </li>
-              ) : null}
-              {r.perfil.extras.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </Card>
-          <Card titulo={t("cMissing")}>
-            {r.faltam.length ? (
-              <ul className="cx-result-chips cx-result-chips--missing">
-                {r.faltam.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="oml-s">{t("cNoneMissing")}</p>
-            )}
-          </Card>
-        </div>
-      ) : null}
-      <Card titulo={t("cCount")} wide>
-        <Bars linhas={r.counts.map((c) => ({ rotulo: c.categoria, valor: c.total, texto: `${c.total} (${c.principal} ${t("cMain")})` }))} />
-      </Card>
-      <Card titulo={t("cCompetitors")} wide>
-        <ol className="cx-result-list cx-result-list--two">
-          {r.concorrentes.map((c) => (
-            <li key={`${c.posicao}-${c.nome}`}>
-              <span className="oml-pin">{c.posicao}</span>
-              <span>
-                {c.nome}
-                <span className="oml-s">{[c.categoria, c.nota !== null ? `${c.nota}★` : null].filter(Boolean).join(" · ")}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </Card>
     </div>
   );
 }

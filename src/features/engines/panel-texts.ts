@@ -1,8 +1,10 @@
+import "server-only";
+
 import { getTranslations } from "next-intl/server";
 
 import type { PanelTexts } from "./engine-panel";
 
-export async function enginePanelTexts(cost: number, balance: number): Promise<PanelTexts> {
+export async function panelTexts(cost: number, balance: number): Promise<PanelTexts> {
   const t = await getTranslations("app.motores");
   return {
     run: t("run", { n: cost }),

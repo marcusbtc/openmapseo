@@ -6,7 +6,7 @@ import { hourLabel, weekdayNames } from "@/features/campaigns/campaigns-screen";
 
 type CampaignTexts = Awaited<ReturnType<typeof getTranslations<"app.campaigns">>>;
 
-export function scheduleData(saved: AiScheduleView, { tc, locale, day }: { tc: CampaignTexts; locale: string; day: Intl.DateTimeFormat }): ScheduleData {
+export function scheduleData(saved: AiScheduleView, { tc, locale }: { tc: CampaignTexts; locale: string }): ScheduleData {
   const zoned = (date: Date, timeZone: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone }).format(date);
   return {
     searches: saved.searches,
@@ -24,6 +24,5 @@ export function scheduleData(saved: AiScheduleView, { tc, locale, day }: { tc: C
     perRun: saved.cost.perRun,
     perMonth: saved.cost.perMonth,
     grid: saved.grid ? { prompt: saved.grid.prompt, size: saved.grid.size } : null,
-    history: saved.history.map((h) => ({ round: h.round, at: day.format(h.at), checked: h.checked, cited: h.cited, percent: h.percent, change: h.change })),
   };
 }

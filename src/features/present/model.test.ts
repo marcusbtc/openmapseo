@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { withoutOpenItems, type ProposalFindings, type ProposalOffer } from "@/features/proposals/model";
-
+import { withoutOpenItems, type Findings } from "./findings";
 import { buildDeck, gridCells, readPresentSource, presentHref, reviewTarget } from "./model";
 
-const findings: ProposalFindings = {
+const findings: Findings = {
   business: { name: "Padaria do Largo", city: "Campinas", category: "Padaria" },
   source: "profile",
   readAt: "2026-12-10T10:00:00.000Z",
@@ -33,18 +32,16 @@ const findings: ProposalFindings = {
   ],
 };
 
-const offer: ProposalOffer = { planName: "Local Pro", price: "R$ 890", period: "por mês", includes: ["Posts", "Reviews"], notes: "", validUntil: "31/01" };
-
 describe("present sources", () => {
-  it("reads a pre-analysis, a profile or a proposal and nothing else", () => {
+  it("reads a pre-analysis or a profile and nothing else", () => {
     assert.deepEqual(readPresentSource("pre:abc123"), { kind: "pre", id: "abc123" });
     assert.deepEqual(readPresentSource("profile:p1"), { kind: "profile", id: "p1" });
-    assert.deepEqual(readPresentSource("proposal:x9"), { kind: "proposal", id: "x9" });
+    assert.equal(readPresentSource("proposal:x9"), null);
     assert.equal(readPresentSource("grid:1"), null);
     assert.equal(readPresentSource("pre:"), null);
     assert.equal(readPresentSource(`pre:${"a".repeat(65)}`), null);
     assert.equal(readPresentSource(undefined), null);
-    assert.equal(presentHref({ kind: "proposal", id: "x 9" }), "/present?from=proposal%3Ax%209");
+    assert.equal(presentHref({ kind: "profile", id: "x 9" }), "/present?from=profile%3Ax%209");
   });
 });
 
@@ -66,22 +63,22 @@ describe("grid snapshot", () => {
 
 describe("the deck", () => {
   it("has every slide in order when the data is there", () => {
-    const deck = buildDeck({ findings, offer, grid: { keyword: "padaria campinas", size: 3, ranks: [1, 2, 3, 4, 5, null, 12, 1, 1] } });
+    const deck = buildDeck({ findings, grid: { keyword: "padaria campinas", size: 3, ranks: [1, 2, 3, 4, 5, null, 12, 1, 1] } });
     assert.deepEqual(
       deck.map((s) => s.kind),
-      ["cover", "rivals", "health", "grid", "reviews", "actions", "offer"],
+      ["cover", "rivals", "health", "grid", "reviews", "actions"],
     );
   });
 
   it("leaves out the slides and issues that say what to fix when they are hidden", () => {
-    const deck = buildDeck({ findings: withoutOpenItems(findings), offer, grid: null });
+    const deck = buildDeck({ findings: withoutOpenItems(findings), grid: null });
     assert.ok(!deck.some((s) => s.kind === "actions" || s.kind === "reviews"));
     const health = deck.find((s) => s.kind === "health");
     assert.deepEqual(health, { kind: "health", score: 64, issues: [], hidden: true });
   });
 
   it("puts the business first among its top 3 competitors", () => {
-    const rivals = buildDeck({ findings, offer: null, grid: null }).find((s) => s.kind === "rivals");
+    const rivals = buildDeck({ findings, grid: null }).find((s) => s.kind === "rivals");
     assert.ok(rivals && rivals.kind === "rivals");
     assert.deepEqual(
       rivals.rows.map((r) => [r.name, r.you, r.rating, r.reviewCount]),
@@ -95,14 +92,14 @@ describe("the deck", () => {
   });
 
   it("shows the five issues that cost the most points", () => {
-    const health = buildDeck({ findings, offer: null, grid: null }).find((s) => s.kind === "health");
+    const health = buildDeck({ findings, grid: null }).find((s) => s.kind === "health");
     assert.ok(health && health.kind === "health");
     assert.equal(health.score, 64);
     assert.deepEqual(health.issues.map((i) => i.item), ["descricao", "fotos", "horario", "site", "telefone"]);
   });
 
   it("counts the five-star reviews needed to match the leader", () => {
-    const reviews = buildDeck({ findings, offer: null, grid: null }).find((s) => s.kind === "reviews");
+    const reviews = buildDeck({ findings, grid: null }).find((s) => s.kind === "reviews");
     assert.ok(reviews && reviews.kind === "reviews");
     assert.equal(reviews.target, 4.7);
     assert.equal(reviews.needed, 171);
@@ -117,19 +114,19 @@ describe("the deck", () => {
   });
 
   it("uses the stored actions, or the plan steps when there are none", () => {
-    const stored = buildDeck({ findings, offer: null, grid: null }).find((s) => s.kind === "actions");
+    const stored = buildDeck({ findings, grid: null }).find((s) => s.kind === "actions");
     assert.ok(stored && stored.kind === "actions");
     assert.deepEqual(stored.actions.map((a) => a.title), ["Write the description", "Reply to reviews"]);
     assert.deepEqual(stored.steps, []);
-    const planned = buildDeck({ findings: { ...findings, actions: [] }, offer: null, grid: null }).find((s) => s.kind === "actions");
+    const planned = buildDeck({ findings: { ...findings, actions: [] }, grid: null }).find((s) => s.kind === "actions");
     assert.ok(planned && planned.kind === "actions");
     assert.deepEqual(planned.actions, []);
     assert.equal(planned.steps[0]!.key, "fix.descricao");
   });
 
-  it("leaves out slides it has no data for, and the offer when the proposal has none", () => {
-    const bare: ProposalFindings = { ...findings, health: null, grids: [], reviews: null, competitors: [], actions: [] };
-    const deck = buildDeck({ findings: bare, offer: { planName: "", price: "", period: "", includes: [], notes: "", validUntil: "" }, grid: null });
+  it("leaves out slides it has no data for", () => {
+    const bare: Findings = { ...findings, health: null, grids: [], reviews: null, competitors: [], actions: [] };
+    const deck = buildDeck({ findings: bare, grid: null });
     assert.deepEqual(
       deck.map((s) => s.kind),
       ["cover", "actions"],
@@ -137,7 +134,7 @@ describe("the deck", () => {
   });
 
   it("shows the grid slide from the stored grid summary when there is no snapshot", () => {
-    const grid = buildDeck({ findings, offer: null, grid: null }).find((s) => s.kind === "grid");
+    const grid = buildDeck({ findings, grid: null }).find((s) => s.kind === "grid");
     assert.ok(grid && grid.kind === "grid");
     assert.equal(grid.snapshot, null);
     assert.deepEqual(grid.grids, findings.grids);

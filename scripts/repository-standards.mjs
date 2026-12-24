@@ -50,10 +50,13 @@ export const BODY_SECTIONS = ["Why", "What changed", "Verification"];
 export const TITLE_MAX = 80;
 export const AREA_SHARE = 0.2;
 export const FIRST_ENFORCED_PULL_REQUEST = 14;
+export const OUTCOME_HEADING = "## Outcome";
 
 const TYPE_NAMES = Object.keys(TYPES).join("|");
 const TITLE = new RegExp(`^(${TYPE_NAMES})(\\([a-z0-9-]+\\))?(!)?: \\S.*[^.\\s]$`);
 const BRANCH = new RegExp(`^(${TYPE_NAMES})/[a-z0-9]+(?:[.-][a-z0-9]+)*$`);
+const SESSION_BRANCH = /^claude\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CLOSING = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+((?:#\d+(?:,\s*and\s+|,\s*|\s+and\s+)?)+)/gi;
 const VERSION = /^v(\d+)\.(\d+)\.(\d+)$/;
 const GENERATED = new Set(["package-lock.json"]);
 
@@ -95,6 +98,20 @@ export function labelChanges(pullRequest) {
   };
 }
 
+export function closingNumbers(text) {
+  const found = [...text.matchAll(CLOSING)].flatMap((match) => match[1].match(/\d+/g).map(Number));
+  return [...new Set(found)];
+}
+
+export function sectionText(body, heading) {
+  const lines = body.split("\n");
+  const start = lines.findIndex((line) => new RegExp(`^#{2,3} ${heading}\\s*$`).test(line));
+  if (start < 0) return null;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => /^#{1,3} /.test(line));
+  return (end < 0 ? rest : rest.slice(0, end)).join("\n").trim();
+}
+
 export function pullRequestProblems(pullRequest) {
   const problems = [];
   const { add, remove } = labelChanges(pullRequest);
@@ -106,9 +123,32 @@ export function pullRequestProblems(pullRequest) {
   if (!title) problems.push(`title is not "type(scope): summary" with a type in ${TYPE_NAMES}, or it ends with a period`);
   if (pullRequest.title.length > TITLE_MAX) problems.push(`title has ${pullRequest.title.length} characters, the limit is ${TITLE_MAX}`);
   if (title && !title.breaking && pullRequest.labels.includes(BREAKING_LABEL)) problems.push(`label "${BREAKING_LABEL}" needs "!" before the colon in the title`);
-  if (!pullRequest.fork && !BRANCH.test(pullRequest.branch)) problems.push(`branch "${pullRequest.branch}" is not "type/kebab-case-name"`);
+  const branchIsNamed = pullRequest.fork || BRANCH.test(pullRequest.branch) || SESSION_BRANCH.test(pullRequest.branch);
+  if (!branchIsNamed) problems.push(`branch "${pullRequest.branch}" is not "type/kebab-case-name"`);
   for (const section of BODY_SECTIONS) {
-    if (!new RegExp(`^## ${section}\\s*$`, "m").test(pullRequest.body)) problems.push(`description has no "## ${section}" section`);
+    const text = sectionText(pullRequest.body, section);
+    if (text === null) problems.push(`description has no "## ${section}" section`);
+    else if (!text) problems.push(`"## ${section}" is empty`);
+  }
+  for (const number of pullRequest.closesPullRequests) {
+    problems.push(`description would close pull request #${number}; write its number without "fixes", "closes" or "resolves"`);
+  }
+  return problems;
+}
+
+export function issueProblems(issue) {
+  const problems = [];
+  const types = issue.labels.filter((label) => label.startsWith("type: "));
+  if (types.length !== 1) problems.push(`needs one "type: " label and has ${types.length}`);
+  const boxes = (sectionText(issue.body, "Done when") ?? "").match(/^\s*[-*] \[[ xX]\] \S.*$/gm) ?? [];
+  if (!boxes.length) problems.push('has no checklist under "Done when"');
+  if (!issue.closed) return problems;
+  if (issue.completed) {
+    for (const box of boxes.filter((line) => line.includes("[ ]"))) problems.push(`closed with an open item: ${box.trim().slice(6)}`);
+  }
+  if (!issue.comments.some((comment) => comment.trimStart().startsWith(`${OUTCOME_HEADING}\n`))) {
+    const content = issue.completed ? "links the pull request and the proof" : "gives the reason";
+    problems.push(`closed without a comment that starts with "${OUTCOME_HEADING}" and ${content}`);
   }
   return problems;
 }
@@ -148,15 +188,31 @@ function gh(...args) {
 const api = (path) => JSON.parse(gh("api", `repos/{owner}/{repo}/${path}`));
 const apiPages = (path) => JSON.parse(gh("api", "--paginate", "--slurp", `repos/{owner}/{repo}/${path}`)).flat();
 
+const plain = (text) => (text ?? "").replaceAll("\r\n", "\n");
+
 function toPullRequest(raw) {
+  const body = plain(raw.body);
   return {
     number: raw.number,
     title: raw.title,
-    body: (raw.body ?? "").replaceAll("\r\n", "\n"),
+    body,
     branch: raw.head.ref,
     fork: raw.head.repo?.full_name !== raw.base.repo.full_name,
     labels: raw.labels.map((label) => label.name),
     files: apiPages(`pulls/${raw.number}/files?per_page=100`).map((file) => ({ path: file.filename, changes: file.changes })),
+    closesPullRequests: raw.merged_at ? [] : closingNumbers(body).filter((number) => api(`issues/${number}`).pull_request),
+  };
+}
+
+function readIssue(number) {
+  const raw = api(`issues/${number}`);
+  if (raw.pull_request) throw new Error(`#${number} is a pull request. Use: check ${number}`);
+  return {
+    body: plain(raw.body),
+    labels: raw.labels.map((label) => label.name),
+    closed: raw.state === "closed",
+    completed: raw.state_reason === "completed",
+    comments: apiPages(`issues/${number}/comments?per_page=100`).map((comment) => plain(comment.body)),
   };
 }
 
@@ -189,15 +245,21 @@ function report(name, problems) {
 }
 
 function syncLabels() {
-  for (const { name, color, description } of LABELS) gh("label", "create", name, "--color", color, "--description", description, "--force");
+  const existing = new Set(apiPages("labels?per_page=100").map((label) => label.name));
+  for (const { name, color, description } of LABELS) {
+    const [method, path] = existing.has(name) ? ["PATCH", `labels/${encodeURIComponent(name)}`] : ["POST", "labels"];
+    const nameField = method === "POST" ? ["-f", `name=${name}`] : [];
+    gh("api", "--silent", "--method", method, `repos/{owner}/{repo}/${path}`, ...nameField, "-f", `color=${color}`, "-f", `description=${description}`);
+  }
   console.log(`${LABELS.length} labels synced`);
 }
 
 function applyLabels(pullRequest) {
   const { add, remove } = labelChanges(pullRequest);
-  const flags = [...add.flatMap((label) => ["--add-label", label]), ...remove.flatMap((label) => ["--remove-label", label])];
-  if (flags.length) gh("pr", "edit", String(pullRequest.number), ...flags);
-  console.log(`#${pullRequest.number} ${expectedLabels(pullRequest).join(", ")}${flags.length ? "" : " (unchanged)"}`);
+  const path = `repos/{owner}/{repo}/issues/${pullRequest.number}/labels`;
+  if (add.length) gh("api", "--silent", "--method", "POST", path, ...add.flatMap((label) => ["-f", `labels[]=${label}`]));
+  for (const label of remove) gh("api", "--silent", "--method", "DELETE", `${path}/${encodeURIComponent(label)}`);
+  console.log(`#${pullRequest.number} ${expectedLabels(pullRequest).join(", ")}${add.length + remove.length ? "" : " (unchanged)"}`);
 }
 
 function audit() {
@@ -226,6 +288,7 @@ const USAGE = `Usage: node scripts/repository-standards.mjs <command>
   labels            create or update the repository labels
   label <n|all>     set the type and area labels of a pull request
   check <n>         check the title, branch, description and labels of a pull request
+  check-issue <n>   check that an issue can start, or that a closed one is finished
   audit             check every open or merged pull request and every release
   next              print the next version and the pull requests in it`;
 
@@ -235,6 +298,7 @@ function main([command, target]) {
   else if (command === "label" && target === "all") readPullRequests().forEach(applyLabels);
   else if (command === "label" && number > 0) applyLabels(readPullRequest(number));
   else if (command === "check" && number > 0) report(`#${number}`, pullRequestProblems(readPullRequest(number)));
+  else if (command === "check-issue" && number > 0) report(`#${number}`, issueProblems(readIssue(number)));
   else if (command === "audit") audit();
   else if (command === "next") next();
   else {

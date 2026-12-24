@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { PageQuery } from "@/features/businesses/address";
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { EnginePanel } from "@/features/engines/engine-panel";
-import { enginePanelTexts } from "@/features/engines/panel-texts";
+import { panelTexts } from "@/features/engines/panel-texts";
 import { engineCost, targetKey, targetMatches } from "@/features/engines/prices";
 import { SavedAt } from "@/features/engines/saved-at";
 import { balanceOf } from "@/features/engines/store";
@@ -40,7 +40,7 @@ async function editorTexts(): Promise<EditorTexts> {
 async function RunReading({ accountId, target, running }: { accountId: string; target: Target; running: string | null }) {
   const cost = engineCost(ENGINE, target);
   const balance = await balanceOf(accountId);
-  return <EnginePanel motor={ENGINE} params={targetParams(target)} custo={cost} saldo={balance} rodando={running} texts={await enginePanelTexts(cost, balance)} />;
+  return <EnginePanel motor={ENGINE} params={targetParams(target)} custo={cost} saldo={balance} rodando={running} texts={await panelTexts(cost, balance)} />;
 }
 
 async function SavedSource({ reading }: { reading: SavedReading }) {
