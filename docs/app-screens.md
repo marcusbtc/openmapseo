@@ -23,12 +23,12 @@ Coverage:
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
-| `/app/profile` | Is my Google profile right, and how do I fix it? | Saved profile reading, and Google when connected | Open business |
+| `/app/profile` | Is my Google profile right, which categories do the businesses that rank use, and how do I fix it? | Saved profile reading, saved grids, and Google when connected | Open business |
 | `/app/profile-protection` | Is anyone changing my profiles? | Saved comparisons with the approved version | All businesses |
 | `/app/profile-protection/[profileId]` | What changed on this profile, and is it back to normal? | Saved comparisons with the approved version | The business in the address |
 | `/app/products` | Which products can reply and post drafts mention? | The list you type here. Google has no API for products | Open business |
 | `/app/services` | Which services do I offer, and are they on Google? | The list you type here, and Google when connected | Open business |
-| `/app/categories` | Which categories do the businesses that rank use, and which ones is this profile missing? | Saved DataForSEO analysis | A search you type, or any business you pick |
+| `/app/categories` | None. It redirects to `/app/profile` | Nothing | Server |
 
 ## Local visibility
 
@@ -76,7 +76,6 @@ Coverage:
 | --- | --- | --- | --- |
 | `/app/reports` | Is this month's report ready, sent and opened? | Saved reports and schedules | All businesses |
 | `/app/clients` | Which clients have a panel, and what is its link? | The panels you create | Account |
-| `/app/prospect-proposals` | Which proposals did I make, and is each link still on? | Saved proposals. Opens are not tracked | Account |
 
 ## Content
 

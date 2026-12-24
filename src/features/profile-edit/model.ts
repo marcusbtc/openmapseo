@@ -12,6 +12,8 @@ import {
   type ServiceArea,
 } from "@/platform/google-business/location-fields";
 
+import { liveCategories } from "./live-categories";
+
 export const EDITABLE_FIELDS = ["title", "phone", "website", "categories", "description", "address", "serviceArea", "attributes"] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
 export type EditValues = Partial<Record<EditableField, unknown>>;
@@ -204,11 +206,6 @@ export function readFieldsInput(raw: unknown, businessName = ""): ReadInput {
   return { ok: true, input };
 }
 
-function liveCategory(v: unknown): CategoryRef | null {
-  const c = obj(v);
-  return typeof c.name === "string" ? { name: c.name, displayName: typeof c.displayName === "string" ? c.displayName : null } : null;
-}
-
 function liveArea(v: unknown): ServiceArea | null {
   const a = obj(v);
   return a.businessType === "CUSTOMER_LOCATION_ONLY" || a.businessType === "CUSTOMER_AND_BUSINESS_LOCATION" ? (v as ServiceArea) : null;
@@ -281,9 +278,9 @@ export function wantedValues(input: FieldsInput, live: EditValues, meta: readonl
     out.phone = input.phone || extra.length ? { primaryPhone: input.phone || null, additionalPhones: extra } : null;
   }
   if (input.primaryCategory || input.additionalCategories) {
-    const current = obj(live.categories);
-    const primary = input.primaryCategory ?? liveCategory(current.primaryCategory);
-    const extra = input.additionalCategories ?? list(current.additionalCategories).map(liveCategory).filter((c): c is CategoryRef => c !== null);
+    const now = liveCategories(live.categories);
+    const primary = input.primaryCategory ?? now.primary;
+    const extra = input.additionalCategories ?? now.additional;
     out.categories = { primaryCategory: primary, additionalCategories: extra.filter((c) => c.name !== primary?.name) };
   }
   if (input.address) out.address = wantedAddress(input.address, live);

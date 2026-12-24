@@ -144,7 +144,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-219 actions.
+216 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -319,9 +319,6 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`get_profile_recommendations`](#get_profile_recommendations) | `read` | GET | `/profile/recommendations` |
 | [`run_profile_recommendations`](#run_profile_recommendations) | `run` | POST | `/profile/recommendations` |
 | [`calculate_review_goal`](#calculate_review_goal) | `read` | GET | `/reviews/goal` |
-| [`create_proposal`](#create_proposal) | `write` | POST | `/proposals` |
-| [`list_proposals`](#list_proposals) | `read` | GET | `/proposals` |
-| [`revoke_proposal_link`](#revoke_proposal_link) | `write` | POST | `/proposals/{id}/revoke` |
 | [`suggest_keywords`](#suggest_keywords) | `read` | GET | `/keywords/suggestions` |
 | [`suggest_keywords_ai`](#suggest_keywords_ai) | `run` | POST | `/keywords/suggestions/ai` |
 | [`get_keyword_volume`](#get_keyword_volume) | `run` | POST | `/keywords/volume` |
@@ -3425,7 +3422,7 @@ Returns:
 | Field | Type | Notes |
 | --- | --- | --- |
 | `creditsCharged` | number |  |
-| `preAnalysisId` | string \| null | Pass it to create_proposal as pre_analysis_id. null when the reading was not stored. |
+| `preAnalysisId` | string \| null | Pass it to get_present_link as pre_analysis_id. null when the reading was not stored. |
 | `name` | string |  |
 | `category` | string |  |
 | `address` | string |  |
@@ -7146,115 +7143,6 @@ Returns:
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/reviews/goal"
 ```
 
-### `create_proposal`
-
-Build a branded proposal PDF for a prospect from a stored pre-analysis (pre_analysis_id from run_pre_analysis) or from a profile of the account (profile_id): health score and gaps, grid ranks, reviews against the top 3 competitors and the top 5 stored What to do next actions, then the agency's own plan and price as free text. Free: it reads stored data only and makes no paid read. The agency brand from get_brand goes on it. Answers a public page and PDF link, noindex, that revoke_proposal_link turns off.
-
-- Scope: `write`
-- REST: `POST /api/account/v1/proposals`
-- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
-
-Input:
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
-| `pre_analysis_id` | string | no | preAnalysisId from run_pre_analysis. Takes the place of profile_id. |
-| `prospect_name` | string | no | Name on the cover. Omit for the business name. |
-| `language` | en \| pt-BR \| es | no |  Default "en". |
-| `plan_name` | string | no |  |
-| `price` | string | no | The agency's price as text, such as R$ 890. |
-| `period` | string | no | Such as per month. |
-| `includes` | string[] | no | What the plan includes, one item each. |
-| `notes` | string | no |  |
-| `valid_until` | string | no | Validity as text, such as January 31. |
-| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | string |  |
-| `prospectName` | string |  |
-| `source` | profile \| pre_analysis |  |
-| `profileId` | string \| null |  |
-| `preAnalysisId` | string \| null |  |
-| `language` | en \| pt-BR \| es |  |
-| `shared` | boolean | false after revoke_proposal_link. |
-| `pageUrl` | string \| null | Public page with the proposal, noindex. null after revoke_proposal_link. |
-| `pdfUrl` | string \| null | Public PDF of the proposal. null after revoke_proposal_link. |
-| `createdAt` | string | ISO 8601 date and time, UTC. |
-| `revokedAt` | string \| null | ISO 8601 date and time, UTC. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/proposals"
-```
-
-### `list_proposals`
-
-Proposals of the account, newest first, with their public page and PDF links while shared. Free.
-
-- Scope: `read`
-- REST: `GET /api/account/v1/proposals`
-
-Input:
-
-No input.
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `proposals` | object[] |  |
-| `proposals[].id` | string |  |
-| `proposals[].prospectName` | string |  |
-| `proposals[].source` | profile \| pre_analysis |  |
-| `proposals[].profileId` | string \| null |  |
-| `proposals[].preAnalysisId` | string \| null |  |
-| `proposals[].language` | en \| pt-BR \| es |  |
-| `proposals[].shared` | boolean | false after revoke_proposal_link. |
-| `proposals[].pageUrl` | string \| null | Public page with the proposal, noindex. null after revoke_proposal_link. |
-| `proposals[].pdfUrl` | string \| null | Public PDF of the proposal. null after revoke_proposal_link. |
-| `proposals[].createdAt` | string | ISO 8601 date and time, UTC. |
-| `proposals[].revokedAt` | string \| null | ISO 8601 date and time, UTC. |
-
-```bash
-curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/proposals"
-```
-
-### `revoke_proposal_link`
-
-Turn off the public page and PDF of a proposal. The address answers 404 from then on; the proposal stays in list_proposals and the owner can still download it in the app. Free.
-
-- Scope: `write`
-- REST: `POST /api/account/v1/proposals/{id}/revoke`
-
-Input:
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `id` | string | yes | Proposal id from list_proposals. |
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | string |  |
-| `prospectName` | string |  |
-| `source` | profile \| pre_analysis |  |
-| `profileId` | string \| null |  |
-| `preAnalysisId` | string \| null |  |
-| `language` | en \| pt-BR \| es |  |
-| `shared` | boolean | false after revoke_proposal_link. |
-| `pageUrl` | string \| null | Public page with the proposal, noindex. null after revoke_proposal_link. |
-| `pdfUrl` | string \| null | Public PDF of the proposal. null after revoke_proposal_link. |
-| `createdAt` | string | ISO 8601 date and time, UTC. |
-| `revokedAt` | string \| null | ISO 8601 date and time, UTC. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/proposals/ID/revoke"
-```
-
 ### `suggest_keywords`
 
 8 to 12 keyword ideas for a grid or a campaign of a profile, free, from data the account already has: the primary and additional categories, the services and products, the Google searches stored from the insights with their counts, and the keywords already tracked. The business name is left out.
@@ -7644,7 +7532,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `get_present_link`
 
-Link to the full-screen Present mode for a sales call and the slides it shows: the business against its top competitors, health score and top issues, latest rank grid, reviews with the five-star reviews needed to catch up, top 5 actions and, when a proposal exists, its offer. Built from a pre-analysis, a proposal or a profile (the default). The link opens in the app for a signed-in member; arrow keys or a clicker move the slides. Free.
+Link to the full-screen Present mode for a sales call and the slides it shows: the business against its top competitors, health score and top issues, latest rank grid, reviews with the five-star reviews needed to catch up and top 5 actions. Built from a pre-analysis or a profile (the default). The link opens in the app for a signed-in member; arrow keys or a clicker move the slides. Free.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/present-link`
@@ -7655,18 +7543,17 @@ Input:
 | --- | --- | --- | --- |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
 | `pre_analysis_id` | string | no | preAnalysisId from run_pre_analysis. Takes the place of profile_id. |
-| `proposal_id` | string | no | Proposal id from list_proposals. Takes the place of profile_id. |
-| `language` | en \| pt-BR \| es | no | Language of the slides when no proposal sets one. Default "en". |
+| `language` | en \| pt-BR \| es | no | Language of the slides. Default "en". |
 
 Returns:
 
 | Field | Type | Notes |
 | --- | --- | --- |
 | `url` | string |  |
-| `source` | profile \| pre_analysis \| proposal |  |
+| `source` | profile \| pre_analysis |  |
 | `language` | en \| pt-BR \| es |  |
 | `businessName` | string |  |
-| `slides` | (cover \| rivals \| health \| grid \| reviews \| actions \| offer)[] | Slides in order. A slide without data is left out. |
+| `slides` | (cover \| rivals \| health \| grid \| reviews \| actions)[] | Slides in order. A slide without data is left out. |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/present-link"

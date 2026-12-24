@@ -1,0 +1,19 @@
+name: Task
+description: Work on the code, the build or the documentation that a person using the app does not see
+labels: ["type: maintenance"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or missing today, with the file or the command.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: One line per result that a person can check in a test, in a log or in a file.
+      value: "- [ ] "
+    validations:
+      required: true
