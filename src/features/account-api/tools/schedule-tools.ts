@@ -104,7 +104,7 @@ const buildAllReportsAction = defineAction({
 
 const checkAlerts = defineAction({
   name: "check_alerts",
-  description: "Read the Google businesses of the account now and raise alerts for what changed since the last check. Free. Owner or manager key only. Once every two minutes.",
+  description: "Read the Google businesses of the account now and raise alerts for what changed since the last check. Free; emails cost alertEmail credits per address. Owner or manager key only. Once every two minutes.",
   scope: "write",
   method: "POST",
   path: "/alerts/check",
@@ -128,7 +128,7 @@ const checkAlerts = defineAction({
 
 const sendTestAlert = defineAction({
   name: "send_test_alert",
-  description: "Send a test alert on every channel turned on in the alert settings. Free. Owner or manager key only. Once every two minutes.",
+  description: "Send a test alert to the first alert address, for alertEmail credits. Owner or manager key only. Once every two minutes.",
   scope: "write",
   method: "POST",
   path: "/alerts/test",

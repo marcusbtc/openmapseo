@@ -10,15 +10,20 @@ import { isWebhookKind } from "./events";
 import { createEndpoint, deleteEndpoint, eventsFrom, rotateSecret, testEndpoint, TESTS_PER_HOUR, updateEndpoint } from "./store";
 
 const WEBHOOKS_ROUTE = "/app/alerts/webhooks";
+const ALERTS_ROUTE = "/app/alerts";
 
-export type WebhookActionResult = { ok: true; message: string; secret?: string | null } | { ok: false; message: string };
+export type WebhookActionResult = { ok: boolean; message: string; secret?: string | null };
+type Texts = Awaited<ReturnType<typeof getTranslations<"app.webhooks">>>;
+
+const ADDRESS_PROBLEMS = ["dns", "private", "https", "url"] as const;
+const isAddressProblem = (code: string): code is (typeof ADDRESS_PROBLEMS)[number] => (ADDRESS_PROBLEMS as readonly string[]).includes(code);
 
 async function account(): Promise<string> {
   await requirePermission("gerirConta");
   return (await writerAccount()).accountId;
 }
 
-async function guarded(run: (accountId: string, t: Awaited<ReturnType<typeof getTranslations>>) => Promise<WebhookActionResult>): Promise<WebhookActionResult> {
+async function guarded(run: (accountId: string, t: Texts) => Promise<WebhookActionResult>): Promise<WebhookActionResult> {
   const t = await getTranslations("app.webhooks");
   let accountId: string;
   try {
@@ -29,10 +34,20 @@ async function guarded(run: (accountId: string, t: Awaited<ReturnType<typeof get
   try {
     const result = await run(accountId, t);
     revalidatePath(WEBHOOKS_ROUTE);
+    revalidatePath(ALERTS_ROUTE);
     return result;
   } catch {
     return { ok: false, message: t("err.save") };
   }
+}
+
+async function testDelivery(accountId: string, id: string, t: Texts): Promise<WebhookActionResult> {
+  const delivery = await testEndpoint(accountId, id, { title: t("testTitle"), lines: [t("testBody")], link: null });
+  if (!delivery) return { ok: false, message: t("err.missing") };
+  if (delivery === "limit") return { ok: false, message: t("err.testLimit", { max: TESTS_PER_HOUR }) };
+  if (delivery.status === "delivered") return { ok: true, message: t("testOk", { code: delivery.responseCode ?? 0 }) };
+  const code = delivery.error ?? "";
+  return { ok: false, message: t("testFailed", { reason: isAddressProblem(code) ? t(`err.${code}`) : code }) };
 }
 
 export async function addWebhookAction(_: WebhookActionResult | null, form: FormData): Promise<WebhookActionResult> {
@@ -41,7 +56,8 @@ export async function addWebhookAction(_: WebhookActionResult | null, form: Form
     if (!isWebhookKind(kind)) return { ok: false, message: t("err.url") };
     const created = await createEndpoint(accountId, { kind, url: String(form.get("url") ?? ""), name: String(form.get("name") ?? ""), events: form.getAll("events") });
     if (!created.ok) return { ok: false, message: t(`err.${created.code}`) };
-    return { ok: true, message: created.secret ? t("addedWithSecret") : t("added"), secret: created.secret };
+    const tested = await testDelivery(accountId, created.endpoint.id, t);
+    return { ok: tested.ok, message: `${created.secret ? t("addedWithSecret") : t("added")} ${tested.message}`, secret: created.secret };
   });
 }
 
@@ -53,14 +69,7 @@ export async function saveWebhookAction(id: string, change: { active?: boolean; 
 }
 
 export async function testWebhookAction(id: string): Promise<WebhookActionResult> {
-  return guarded(async (accountId, t) => {
-    const delivery = await testEndpoint(accountId, id, { title: t("testTitle"), lines: [t("testBody")], link: null });
-    if (!delivery) return { ok: false, message: t("err.missing") };
-    if (delivery === "limit") return { ok: false, message: t("err.testLimit", { max: TESTS_PER_HOUR }) };
-    if (delivery.status === "delivered") return { ok: true, message: t("testOk", { code: delivery.responseCode ?? 0 }) };
-    const code = delivery.error ?? "";
-    return { ok: false, message: t("testFailed", { reason: ["dns", "private", "https", "url"].includes(code) ? t(`err.${code}`) : code }) };
-  });
+  return guarded((accountId, t) => testDelivery(accountId, id, t));
 }
 
 export async function rotateWebhookSecretAction(id: string): Promise<WebhookActionResult> {

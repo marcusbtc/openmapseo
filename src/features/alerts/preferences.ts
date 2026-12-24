@@ -66,20 +66,27 @@ export function readPreferences(raw: unknown): Preferences {
   };
 }
 
-export function formPreferences(f: { get(name: string): unknown }): Preferences {
-  const marked = (n: string) => f.get(n) === "on" || f.get(n) === "true";
+type FormFields = { get(name: string): unknown };
+
+const marked = (form: FormFields, name: string) => form.get(name) === "on" || form.get(name) === "true";
+
+export function withEmailForm(current: Preferences, form: FormFields): Preferences {
+  return readPreferences({ ...current, email: { enabled: marked(form, "emailEnabled"), to: form.get("emailTo") } });
+}
+
+export function withTriggersForm(current: Preferences, form: FormFields): Preferences {
   return readPreferences({
-    email: { enabled: marked("emailEnabled"), to: f.get("emailTo") },
+    ...current,
     kinds: {
-      negativeReview: marked("negativeReview"),
-      newReview: marked("newReview"),
-      listing: marked("listing"),
-      rank: marked("rank"),
-      suspension: marked("suspension"),
+      negativeReview: marked(form, "negativeReview"),
+      newReview: marked(form, "newReview"),
+      listing: marked(form, "listing"),
+      rank: marked(form, "rank"),
+      suspension: marked(form, "suspension"),
     },
-    negativeRating: f.get("negativeRating"),
-    rankDrop: f.get("rankDrop"),
-    language: f.get("language"),
+    negativeRating: form.get("negativeRating"),
+    rankDrop: form.get("rankDrop"),
+    language: form.get("language"),
   });
 }
 
