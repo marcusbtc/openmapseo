@@ -130,21 +130,33 @@ function recordEmails(result: SendResult, email: EmailOutcome): void {
   result.charged += email.charged;
 }
 
-async function storeNew(accountId: string, profileId: string | null, alerts: Alert[]): Promise<Array<Alert & { id: string }>> {
-  const newItems: Array<Alert & { id: string }> = [];
-  for (const a of alerts) {
-    const ja = await db.profileAlert.findUnique({ where: { accountId_key: { accountId, key: a.key } }, select: { id: true } });
-    if (ja) continue;
-    try {
-      const l = await db.profileAlert.create({
-        data: { accountId, profileId, type: a.kind, severity: a.severity, title: a.title.slice(0, 300), detailJson: JSON.stringify(a.detail).slice(0, 8000), key: a.key.slice(0, 300) },
-        select: { id: true },
-      });
-      newItems.push({ ...a, id: l.id });
-    } catch {
-    }
+type NewAlert = Alert & { profileId: string | null };
+type StoredAlert = NewAlert & { id: string };
+
+const KEY_MAX = 300;
+const STORE_TRIES = 5;
+const ofProfile = (profileId: string | null, alerts: readonly Alert[]): NewAlert[] => alerts.map((alert) => ({ ...alert, profileId }));
+const isDuplicate = (error: unknown) => Boolean(error && typeof error === "object" && (error as { code?: unknown }).code === "P2002");
+
+async function storeNew(accountId: string, alerts: readonly NewAlert[], tries = STORE_TRIES): Promise<StoredAlert[]> {
+  const byKey = new Map(alerts.map((alert) => [alert.key.slice(0, KEY_MAX), alert]));
+  const known = await db.profileAlert.findMany({ where: { accountId, key: { in: [...byKey.keys()] } }, select: { key: true } });
+  for (const { key } of known) byKey.delete(key);
+  if (!byKey.size) return [];
+  const data = [...byKey].map(([key, a]) => ({ accountId, profileId: a.profileId, type: a.kind, severity: a.severity, title: a.title.slice(0, 300), detailJson: JSON.stringify(a.detail).slice(0, 8000), key }));
+  try {
+    const rows = await db.profileAlert.createManyAndReturn({ data, select: { id: true, key: true } });
+    return rows.map(({ id, key }) => ({ ...byKey.get(key)!, id }));
+  } catch (error) {
+    if (tries > 1 && isDuplicate(error)) return storeNew(accountId, alerts, tries - 1);
+    throw error;
   }
-  return newItems;
+}
+
+async function storeAndSend(accountId: string, p: Preferences, alerts: readonly NewAlert[]): Promise<{ novos: number; sent: string[] }> {
+  const stored = await storeNew(accountId, alerts);
+  const delivery = await sendAlerts(accountId, p, stored);
+  return { novos: stored.length, sent: delivery.channels };
 }
 
 async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert & { id: string }>): Promise<SendResult> {
@@ -232,7 +244,7 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
       create: { accountId, profileId: profile.id, ...data },
       update: data,
     });
-    all.push(...(await storeNew(accountId, profile.id, alerts)));
+    all.push(...(await storeNew(accountId, ofProfile(profile.id, alerts))));
   }
 
   res.novos = all.length;
@@ -270,19 +282,20 @@ export async function alertRankDrop(accountId: string, profileId: string, readin
   const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { name: true } });
   if (!profile) return { novos: 0, sent: [] };
   const alerts = rankDropAlerts(profile.name, profileId, readings, p.rankDrop, now.toISOString().slice(0, 10), translator(p.language, "alertas"));
-  const newItems = await storeNew(accountId, profileId, alerts);
-  const delivery = await sendAlerts(accountId, p, newItems);
-  return { novos: newItems.length, sent: delivery.channels };
+  return storeAndSend(accountId, p, ofProfile(profileId, alerts));
 }
 
-export async function alertNewReviews(accountId: string, profile: { id: string; name: string }, reviews: readonly ReviewInput[]): Promise<{ novos: number; sent: string[] }> {
-  if (!reviews.length) return { novos: 0, sent: [] };
-  const p = await readAccountPreferences(accountId);
+export type ProfileReviews = { profile: { id: string; name: string }; reviews: readonly ReviewInput[] };
+
+function reviewAlerts({ profile, reviews }: ProfileReviews, p: Preferences): NewAlert[] {
   const parsed = reviews.map((r) => ({ id: reviewIdOf(r.id), author: r.autor.slice(0, 80), rating: r.estrelas, text: originalReviewText(r.texto).slice(0, 600), date: r.criadaEm, answered: r.respostaGoogle !== null }));
-  const alerts = newReviewAlerts(profile.name, profile.id, parsed, p, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind));
-  const newItems = await storeNew(accountId, profile.id, alerts);
-  const delivery = await sendAlerts(accountId, p, newItems);
-  return { novos: newItems.length, sent: delivery.channels };
+  return ofProfile(profile.id, newReviewAlerts(profile.name, profile.id, parsed, p, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind)));
+}
+
+export async function alertNewReviews(accountId: string, found: readonly ProfileReviews[]): Promise<{ novos: number; sent: string[] }> {
+  if (!found.some(({ reviews }) => reviews.length)) return { novos: 0, sent: [] };
+  const p = await readAccountPreferences(accountId);
+  return storeAndSend(accountId, p, found.flatMap((item) => reviewAlerts(item, p)));
 }
 
 export type { CampaignBalanceNotice };
@@ -291,18 +304,14 @@ export async function alertCampaignBalance(accountId: string, notice: CampaignBa
   const p = await readAccountPreferences(accountId);
   const profile = await db.googleProfile.findFirst({ where: { id: notice.profileId, accountId }, select: { name: true } });
   const alert = campaignBalanceAlert(profile?.name ?? "", notice, translator(p.language, "alertas"));
-  const newItems = await storeNew(accountId, notice.profileId, [alert]);
-  const delivery = await sendAlerts(accountId, p, newItems);
-  return { novos: newItems.length, sent: delivery.channels };
+  return storeAndSend(accountId, p, ofProfile(notice.profileId, [alert]));
 }
 
 export async function alertPostFailed(accountId: string, failure: { postId: string; title: string; code: string; detail: string | null }, now = new Date()): Promise<{ novos: number; sent: string[] }> {
   const p = await readAccountPreferences(accountId);
   const reason = translator(p.language, "app.calendario")(`publishError.${publishErrorKey(failure.code)}`);
   const alert = postFailedAlert(failure, reason, translator(p.language, "alertas"), now);
-  const newItems = await storeNew(accountId, null, [alert]);
-  const delivery = await sendAlerts(accountId, p, newItems);
-  return { novos: newItems.length, sent: delivery.channels };
+  return storeAndSend(accountId, p, ofProfile(null, [alert]));
 }
 
 export type ProtectionNotice = {
@@ -315,21 +324,23 @@ export type ProtectionNotice = {
   detail: Record<string, unknown>;
 };
 
-export async function alertProtection(accountId: string, notice: ProtectionNotice): Promise<{ novos: number; sent: string[] }> {
-  const p = await readAccountPreferences(accountId);
+function protectionAlert(notice: ProtectionNotice, p: Preferences): NewAlert {
   const t = translator(p.language, "alertas");
   const fields = (notice.fields ?? []).map((f) => t(`protectionField.${f}`)).join(", ");
   const reason = notice.reason ? (notice.reason.detail ?? translator(p.language, "app.protection")(`error.${notice.reason.code}`)) : "";
-  const alert: Alert = {
+  return {
+    profileId: notice.profileId,
     kind: "protection",
     severity: notice.kind === "restored" ? "info" : "alto",
     title: t(`protection.${notice.kind}`, { ...notice.values, fields, reason }),
     detail: notice.detail,
     key: notice.key,
   };
-  const newItems = await storeNew(accountId, notice.profileId, [alert]);
-  const delivery = await sendAlerts(accountId, p, newItems);
-  return { novos: newItems.length, sent: delivery.channels };
+}
+
+export async function alertProtection(accountId: string, notices: readonly ProtectionNotice[]): Promise<{ novos: number; sent: string[] }> {
+  const p = await readAccountPreferences(accountId);
+  return storeAndSend(accountId, p, notices.map((notice) => protectionAlert(notice, p)));
 }
 
 export async function sendTest(accountId: string): Promise<TestResult> {

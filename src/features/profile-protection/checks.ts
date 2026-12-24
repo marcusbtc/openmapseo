@@ -6,6 +6,7 @@ import { db } from "@/platform/db/db";
 import { fieldKey, type ProtectedField } from "@/platform/google-business/location-fields";
 import type { LiveProfile } from "@/platform/google-business/location-fields-api";
 import { reportJobError } from "@/platform/observability/jobs";
+import type { ProtectionNotice } from "@/features/alerts/service";
 
 import { liveDeps, problemOf, type ProtectionDeps } from "./deps";
 import { googleReady, managedProfile } from "./managed-profiles";
@@ -50,13 +51,15 @@ async function renew(row: ProtectionRow, profileName: string, deps: ProtectionDe
   const outcome = await db.$transaction((tx) => renewIn(tx, row, now));
   if (!outcome) return { ok: true, charged: 0 };
   if (outcome.ok) return { ok: true, charged: outcome.charged };
-  await deps.notify(row.accountId, {
-    kind: "paused",
-    profileId: row.profileId,
-    key: `protection-paused:${row.id}:${outcome.reference}`,
-    values: { name: profileName, needed: outcome.needed, balance: outcome.balance },
-    detail: { protectionId: row.id, needed: outcome.needed, balance: outcome.balance },
-  });
+  await deps.notify(row.accountId, [
+    {
+      kind: "paused",
+      profileId: row.profileId,
+      key: `protection-paused:${row.id}:${outcome.reference}`,
+      values: { name: profileName, needed: outcome.needed, balance: outcome.balance },
+      detail: { protectionId: row.id, needed: outcome.needed, balance: outcome.balance },
+    },
+  ]);
   return { ok: false };
 }
 
@@ -91,7 +94,7 @@ async function recordDifferences(row: ProtectionRow, live: LiveProfile, now: Dat
   return { fresh, freshFields };
 }
 
-async function autoRestore(row: ProtectionRow, profileName: string, deps: ProtectionDeps): Promise<{ restored: number; failed: number }> {
+async function autoRestore(row: ProtectionRow, profileName: string, notices: ProtectionNotice[], deps: ProtectionDeps): Promise<{ restored: number; failed: number }> {
   const result = { restored: 0, failed: 0 };
   const now = deps.now();
   const day = utcDay(now);
@@ -99,7 +102,7 @@ async function autoRestore(row: ProtectionRow, profileName: string, deps: Protec
   const candidates = await db.profileChange.findMany({ where: { protectionId: row.id, OR: [{ status: "open" }, { status: "failed", attempts: { lt: MAX_AUTO_ATTEMPTS } }] }, orderBy: { detectedAt: "asc" } });
   for (const change of candidates) {
     if (restoresLeft(day, count, now) <= 0) {
-      await deps.notify(row.accountId, { kind: "cap", profileId: row.profileId, key: `protection-cap:${row.id}:${day}`, values: { name: profileName }, detail: { protectionId: row.id, day } });
+      notices.push({ kind: "cap", profileId: row.profileId, key: `protection-cap:${row.id}:${day}`, values: { name: profileName }, detail: { protectionId: row.id, day } });
       break;
     }
     const outcome = await restoreChange(row.accountId, change.id, "auto", deps);
@@ -109,11 +112,11 @@ async function autoRestore(row: ProtectionRow, profileName: string, deps: Protec
     await db.profileProtection.update({ where: { id: row.id }, data: { autoDay: day, autoCount: count } });
     if (outcome.ok) {
       result.restored += 1;
-      await deps.notify(row.accountId, { kind: "restored", profileId: row.profileId, key: `protection-restored:${change.id}`, fields: [change.field], values: { name: profileName }, detail: { protectionId: row.id, changeId: change.id, field: change.field } });
+      notices.push({ kind: "restored", profileId: row.profileId, key: `protection-restored:${change.id}`, fields: [change.field], values: { name: profileName }, detail: { protectionId: row.id, changeId: change.id, field: change.field } });
     } else {
       result.failed += 1;
       const detail = "detail" in outcome ? outcome.detail : null;
-      await deps.notify(row.accountId, {
+      notices.push({
         kind: "restoreFailed",
         profileId: row.profileId,
         key: `protection-restore-failed:${change.id}:${change.attempts + 1}`,
@@ -160,8 +163,9 @@ export async function checkProtection(protectionId: string, deps: ProtectionDeps
   summary.checked = true;
   const { fresh, freshFields } = await recordDifferences(row, live, now);
   summary.changes = fresh.length;
+  const notices: ProtectionNotice[] = [];
   if (fresh.length) {
-    await deps.notify(row.accountId, {
+    notices.push({
       kind: "changed",
       profileId: row.profileId,
       key: `protection-change:${row.id}:${shortHash(fresh.sort().join("\n"))}`,
@@ -170,10 +174,14 @@ export async function checkProtection(protectionId: string, deps: ProtectionDeps
       detail: { protectionId: row.id, fields: freshFields, sources: Object.fromEntries(differences(readApproved(row.approvedJson), live).map((d) => [d.field, d.source])) },
     });
   }
-  if (row.autoRestore) {
-    const auto = await autoRestore(row, name, deps);
-    summary.restored = auto.restored;
-    summary.failed = auto.failed;
+  try {
+    if (row.autoRestore) {
+      const auto = await autoRestore(row, name, notices, deps);
+      summary.restored = auto.restored;
+      summary.failed = auto.failed;
+    }
+  } finally {
+    if (notices.length) await deps.notify(row.accountId, notices);
   }
   await release({ checkError: null });
   return summary;

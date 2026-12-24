@@ -12,7 +12,7 @@ export type GoogleRunner = <T>(accountId: string, location: string, run: (client
 export type ProtectionDeps = {
   now: () => Date;
   google: GoogleRunner;
-  notify: (accountId: string, notice: ProtectionNotice) => Promise<void>;
+  notify: (accountId: string, notices: ProtectionNotice[]) => Promise<void>;
 };
 
 const droppedOnGoogle = (e: unknown) => isTokenFailure(e) || (e instanceof LocationFieldsError && e.code === "token");
@@ -21,9 +21,9 @@ export function liveDeps(): ProtectionDeps {
   return {
     now: () => new Date(),
     google: (accountId, location, run) => withConnection(accountId, NETWORK, (con) => run(locationFieldsClient({ token: con.token, location })), droppedOnGoogle),
-    async notify(accountId, notice) {
+    async notify(accountId, notices) {
       const { alertProtection } = await import("@/features/alerts/service");
-      await alertProtection(accountId, notice);
+      await alertProtection(accountId, notices);
     },
   };
 }

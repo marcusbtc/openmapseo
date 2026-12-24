@@ -51,7 +51,7 @@ const { readApproved } = await import("@/features/profile-protection/model");
 const { watchAccount } = await import("@/features/alerts/service");
 const { applyProfileEdit, liveEditDeps } = await import("@/features/profile-edit/service");
 
-type Notice = Parameters<ReturnType<typeof liveDeps>["notify"]>[1];
+type Notice = Parameters<ReturnType<typeof liveDeps>["notify"]>[1][number];
 
 after(async () => {
   await db.$disconnect();
@@ -75,8 +75,8 @@ async function world() {
 }
 
 function protectionDeps(notices: Notice[]) {
-  return { ...liveDeps(), async notify(_accountId: string, notice: Notice) {
-    notices.push(notice);
+  return { ...liveDeps(), async notify(_accountId: string, found: Notice[]) {
+    notices.push(...found);
   } };
 }
 
