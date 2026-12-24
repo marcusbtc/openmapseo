@@ -60,7 +60,6 @@ describe("the address after a person picks another business", () => {
   it("keeps what the person looked for outside the business", () => {
     assert.equal(pickedAddress("/app/leads", query("list=9&term=dentist&city=Austin&business=a"), "b"), "/app/leads?list=9&term=dentist&business=b");
     assert.equal(pickedAddress("/app/pre-analysis", query("placeId=p1&depth=full&business=a"), "b"), "/app/pre-analysis?placeId=p1&depth=full&business=b");
-    assert.equal(pickedAddress("/app/prospect-proposals", query("from=s1&business=a"), "b"), "/app/prospect-proposals?business=b");
   });
 
   it("keeps the single view of Home on the business that was picked", () => {

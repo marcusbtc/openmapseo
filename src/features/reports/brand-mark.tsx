@@ -1,9 +1,9 @@
-export function BrandMark({ brand }: { brand: { name: string; logoUrl: string | null } }) {
+export function BrandMark({ brand }: { brand: { name: string; logoUrl: string | null; logoName?: string } }) {
   if (brand.logoUrl) {
     return (
       <span className="rp-logo-box">
         {/* eslint-disable-next-line @next/next/no-img-element -- external agency logo */}
-        <img className="rp-logo" src={brand.logoUrl} alt={brand.name} />
+        <img className="rp-logo" src={brand.logoUrl} alt={brand.logoName ?? brand.name} />
       </span>
     );
   }

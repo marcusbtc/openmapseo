@@ -66,6 +66,23 @@ describe("Google Business business list", () => {
     assert.equal(g.urls[2], `${ACCOUNTS_URL}/1/invitations`);
   });
 
+  it("asks for the additional categories and reads them in Google's order, without repeats", async () => {
+    const categories = {
+      primaryCategory: { name: "categories/gcid:bakery", displayName: "Bakery" },
+      additionalCategories: [
+        { name: "categories/gcid:cafe", displayName: " Cafe " },
+        { name: "categories/gcid:cake_shop", displayName: "Cake shop" },
+        { name: "categories/gcid:cafe", displayName: "Cafe" },
+        { name: "categories/gcid:unnamed" },
+      ],
+    };
+    const g = fakeGoogle([{ name: "accounts/1", accountName: "A", type: "PERSONAL" }], { "accounts/1": [loc("a", 1, { categories }), loc("a", 2)] });
+    const r = await collectBusinesses(g.pedir);
+    const mask = new URL(g.urls[1]).searchParams.get("readMask") ?? "";
+    assert.ok(mask.split(",").includes("categories"));
+    assert.deepEqual(r.contas[0].locais.map((l) => [l.category, l.additionalCategories]), [["Bakery", ["Cafe", "Cake shop"]], [null, []]]);
+  });
+
   it("one failing account does not break the others and keeps its code", async () => {
     const accounts = [
       { name: "accounts/1", accountName: "Pessoal", type: "PERSONAL" },

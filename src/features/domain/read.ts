@@ -168,6 +168,10 @@ export type BacklinksReading = {
   items: Backlink[];
 };
 
+export function listIsWhole(reading: BacklinksReading): boolean {
+  return reading.items.length < MAX_BACKLINKS && (reading.items.length > 0 || reading.domains === 0);
+}
+
 export function readBacklinksSummary(body: unknown): Omit<BacklinksReading, "items"> | null {
   const r = resultado0(body);
   if (!r) return null;

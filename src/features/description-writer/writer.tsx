@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 
-import { ChangeReview } from "@/features/profile-edit/editor";
+import { ChangeReview } from "@/features/profile-edit/edit-window";
 import { previewProfileFieldsAction, saveProfileFieldsAction, type DiffLine } from "@/features/profile-edit/actions";
 import { Window } from "@/features/profile/google-listing-window";
 

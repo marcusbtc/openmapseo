@@ -1,97 +1,63 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
-import { WhenBilling } from "@/features/billing/when-billing";
-import { verifyCitationsAction } from "@/features/citations/actions";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { WhenBilling } from "@/features/billing/when-billing";
+import { verifyCitationsAction, type CitationsActionOutcome } from "@/features/citations/actions";
 
-export type VerifyTexts = {
-  botao: string;
-  custo: string;
-  saldo: string;
-  ultima: string | null;
-  checking: string;
-  topUp: string;
-  feito: string;
-  repetido: string;
-  erroSaldo: string;
-  erroSemAcesso: string;
-  erroApi: string;
-  erroInvalido: string;
-  erroSemPerfil: string;
-};
+type Notice = { tone: "ok" | "bad"; text: string; topUp?: boolean };
 
-function fill(text: string, values: Record<string, number>): string {
-  return text.replace(/\{(\w+)\}/g, (integer, key: string) => (key in values ? String(values[key]) : integer));
-}
+const ERROR_TEXT = { sem_acesso: "errorNoAccess", sem_perfil: "errorNoProfile", sem_nap: "errorNoProfile", invalido: "errorInvalid", api: "errorApi" } as const;
 
-export function VerifyNow({ profileId, t }: { profileId: string; t: VerifyTexts }) {
+export function VerifyNow({ profileId, credits, balance, freeRepeatMinutes, lastCheck }: { profileId: string; credits: number; balance: number; freeRepeatMinutes: number; lastCheck: string | null }) {
+  const t = useTranslations("app.citations");
   const router = useRouter();
   const [pending, begin] = useTransition();
-  const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const key = useRef<string | null>(null);
+
+  function noticeOf(outcome: CitationsActionOutcome): Notice {
+    if (outcome.ok) return { tone: "ok", text: outcome.repetida ? t("repeated", { min: freeRepeatMinutes }) : t("done", { found: outcome.achadas, mismatched: outcome.divergentes }) };
+    if (outcome.codigo === "saldo") return { tone: "bad", text: t("errorBalance", { balance: outcome.saldo }), topUp: true };
+    return { tone: "bad", text: t(ERROR_TEXT[outcome.codigo]) };
+  }
 
   function verify() {
     key.current ??= `c${crypto.randomUUID().replace(/-/g, "")}`;
     const used = key.current;
     setNotice(null);
     begin(async () => {
-      let r: Awaited<ReturnType<typeof verifyCitationsAction>>;
       try {
-        r = await verifyCitationsAction(profileId, used);
+        const outcome = await verifyCitationsAction(profileId, used);
+        key.current = null;
+        setNotice(noticeOf(outcome));
+        if (outcome.ok) router.refresh();
       } catch {
-        setNotice({ tom: "erro", texto: t.erroApi });
-        return;
-      }
-      key.current = null;
-      if (r.ok) {
-        setNotice({ tom: "ok", texto: r.repetida ? t.repetido : fill(t.feito, { found: r.achadas, mismatched: r.divergentes }) });
-        router.refresh();
-        return;
-      }
-      switch (r.codigo) {
-        case "saldo":
-          setNotice({ tom: "erro", texto: fill(t.erroSaldo, { balance: r.saldo }), saldo: true });
-          break;
-        case "sem_acesso":
-          setNotice({ tom: "erro", texto: t.erroSemAcesso });
-          break;
-        case "sem_perfil":
-        case "sem_nap":
-          setNotice({ tom: "erro", texto: t.erroSemPerfil });
-          break;
-        case "invalido":
-          setNotice({ tom: "erro", texto: t.erroInvalido });
-          break;
-        default:
-          setNotice({ tom: "erro", texto: t.erroApi });
+        setNotice({ tone: "bad", text: t("errorApi") });
       }
     });
   }
 
   return (
-    <div className="cit-verify">
-      <div className="cit-verify-line">
-        <button type="button" className="oml-btn" onClick={verify} disabled={pending} aria-busy={pending}>
-          {pending ? t.checking : t.botao}
-        </button>
-        <p className="oml-s">
-          <WhenBilling>
-            {t.custo} · {t.saldo}
-            {t.ultima ? " · " : null}
-          </WhenBilling>
-          {t.ultima}
-        </p>
-      </div>
+    <>
+      <button type="button" className="oml-btn" onClick={verify} disabled={pending} aria-busy={pending}>
+        {pending ? t("checking") : lastCheck ? t("checkAgain") : t("checkNow")}
+      </button>
       {notice ? (
-        <p className="oml-notice" data-tone={notice.tom === "ok" ? "ok" : "bad"} role="status">
-          {notice.texto}{" "}
-          {notice.saldo ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
+        <p className="oml-notice" data-tone={notice.tone} role="status">
+          {notice.text} {notice.topUp ? <Link href={PURCHASE_PATH}>{t("topUp")}</Link> : null}
         </p>
       ) : null}
-    </div>
+      <WhenBilling>
+        <p className="cit-quiet">
+          {t("cost", { credits })} · {t("balance", { balance })}
+        </p>
+      </WhenBilling>
+      {lastCheck ? <p className="cit-quiet">{t("lastCheck", { when: lastCheck })}</p> : null}
+    </>
   );
 }

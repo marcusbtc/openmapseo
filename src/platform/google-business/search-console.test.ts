@@ -127,7 +127,7 @@ describe("Search Console: calls to Google", () => {
     assert.equal(query.url, `${SC}/sites/sc-domain%3Apetshop.com.br/searchAnalytics/query`);
     assert.equal(query.corpo?.dataState, "final");
     assert.ok(requests.every((p) => p.auth === `Bearer ${TOKEN}`));
-    assert.equal(requests.length, 7);
+    assert.equal(requests.length, 8);
   });
 
   it("a scope error becomes 'escopo' (asks to connect again); a dropped network becomes 'indisponivel'", async () => {

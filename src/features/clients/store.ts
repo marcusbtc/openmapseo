@@ -1,14 +1,14 @@
 import "server-only";
 
-import { aiGridReportRuns } from "@/features/ai-grid/report-store";
-
 import { readAccountLocations } from "@/features/agency/locations-store";
-import { LEVEL_DEPTH, storedLevel } from "@/features/grid/model";
-import { storedRanks } from "@/features/grid/store";
+import { aiGridReportRuns } from "@/features/ai-grid/report-store";
+import { chartReadings } from "@/features/health/history";
+import { latestReadings, readLatestMaps, readMaps, readPerformance } from "@/features/home/dashboard-data";
+import { healthTrend, type HealthTrend, type KeywordMap, type Performance } from "@/features/home/dashboard-model";
 import { isShareToken, newShareToken } from "@/features/reports/share-token";
 import { db } from "@/platform/db/db";
 
-import { latestGrids, readClientName, readProfileIds, type ClientInputError, type PanelLocation } from "./model";
+import { openLocation, readClientName, readProfileIds, summaryOf, type ClientInputError, type PanelLocation, type ScoreSummary } from "./model";
 
 export type ClientView = {
   id: string;
@@ -21,9 +21,16 @@ export type ClientView = {
 
 export type ClientSaveResult = { ok: true; client: ClientView } | { ok: false; code: ClientInputError | "missing" };
 
-export type ClientPanel = { accountId: string; name: string; locations: PanelLocation[]; sharedAt: Date | null };
+export type PanelDetail = {
+  location: PanelLocation;
+  maps: KeywordMap[];
+  performance: Performance | null;
+  health: HealthTrend | null;
+  report: { token: string; period: string } | null;
+  ai: { percent: number; prompt: string; top: { name: string; percent: number } | null } | null;
+};
 
-const GRID_ROWS_PER_PROFILE = 40;
+export type ClientPanel = { accountId: string; name: string; locations: PanelLocation[]; open: PanelDetail | null };
 
 async function ownProfiles(accountId: string, ids: readonly string[]): Promise<string[]> {
   if (!ids.length) return [];
@@ -99,40 +106,73 @@ export async function revokeClient(accountId: string, id: string): Promise<boole
   return saved.count === 1;
 }
 
-async function latestAiGrid(accountId: string, profileId: string): Promise<PanelLocation["ai"]> {
-  const profile = await db.googleProfile.findFirst({ where: { accountId, id: profileId }, select: { name: true } });
-  const [run] = await aiGridReportRuns(accountId, profileId, profile?.name ?? "", new Date(), 1);
+async function latestAiGrid(accountId: string, profileId: string, business: string): Promise<PanelDetail["ai"]> {
+  const [run] = await aiGridReportRuns(accountId, profileId, business, new Date(), 1);
   if (!run) return null;
-  const top = run.competitors.find((c) => !c.you) ?? null;
-  return { saiv: run.saiv, prompt: run.prompt, readAt: run.readAt, top: top ? { name: top.name, percent: top.percent } : null };
+  const top = run.competitors.find((competitor) => !competitor.you) ?? null;
+  return { percent: run.saiv, prompt: run.prompt, top: top ? { name: top.name, percent: top.percent } : null };
 }
 
 async function panelLocations(accountId: string, profileIds: readonly string[]): Promise<PanelLocation[]> {
   if (!profileIds.length) return [];
-  const ids = [...profileIds];
-  const [rows, grids, reports, ai] = await Promise.all([
-    readAccountLocations(accountId, false, { id: { in: ids } }),
-    Promise.all(
-      ids.map((profileId) =>
-        db.gridReading.findMany({ where: { accountId, profileId, source: "real" }, orderBy: { readAt: "desc" }, take: GRID_ROWS_PER_PROFILE, select: { profileId: true, keyword: true, readAt: true, pointsJson: true, level: true } }),
-      ),
-    ),
-    db.clientReport.findMany({ where: { accountId, profileId: { in: ids } }, orderBy: [{ period: "desc" }, { createdAt: "desc" }], select: { profileId: true, token: true, period: true } }),
-    Promise.all(ids.map(async (profileId) => [profileId, await latestAiGrid(accountId, profileId)] as const)),
-  ]);
-  const aiByProfile = new Map(ai);
-  const latest = latestGrids(grids.flat().map((g) => ({ profileId: g.profileId, keyword: g.keyword, readAt: g.readAt, ranks: storedRanks(g.pointsJson), depth: LEVEL_DEPTH[storedLevel(g.level)] })));
-  const lastReport = new Map<string, { token: string; period: string }>();
-  for (const r of reports) if (!lastReport.has(r.profileId)) lastReport.set(r.profileId, { token: r.token, period: r.period });
+  const [rows, maps] = await Promise.all([readAccountLocations(accountId, false, { id: { in: [...profileIds] } }), latestReadings(accountId, profileIds).then((readings) => readLatestMaps(accountId, readings))]);
   return rows
-    .map((l) => ({ id: l.id, name: l.nome, city: l.cidade, category: l.categoria, health: l.saude, rating: l.nota, reviews: l.avaliacoes, grids: latest.get(l.id) ?? [], report: lastReport.get(l.id) ?? null, ai: aiByProfile.get(l.id) ?? null }))
+    .map((row) => {
+      const map = maps.get(row.id);
+      return {
+        id: row.id,
+        name: row.nome,
+        city: row.cidade,
+        category: row.categoria,
+        health: row.saude,
+        rating: row.nota,
+        reviews: row.avaliacoes,
+        map: map ? { keyword: map.keyword, percent: map.readings[0].top3Percent, readAt: map.readings[0].readAt } : null,
+      };
+    })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function clientPanel(token: unknown): Promise<ClientPanel | null> {
+async function panelDetail(accountId: string, location: PanelLocation): Promise<PanelDetail> {
+  const profile = await db.googleProfile.findFirst({ where: { accountId, id: location.id }, select: { googleLocation: true } });
+  const [maps, performance, health, report, ai] = await Promise.all([
+    readMaps(accountId, location.id),
+    profile?.googleLocation ? readPerformance(accountId, profile.googleLocation) : null,
+    chartReadings(accountId, location.id),
+    db.clientReport.findFirst({ where: { accountId, profileId: location.id }, orderBy: [{ period: "desc" }, { createdAt: "desc" }], select: { token: true, period: true } }),
+    latestAiGrid(accountId, location.id, location.name),
+  ]);
+  return { location, maps, performance, health: healthTrend(health), report, ai };
+}
+
+export async function clientPanel(token: unknown, wantedLocation?: unknown): Promise<ClientPanel | null> {
   if (!isShareToken(token)) return null;
   const client = await db.agencyClient.findUnique({ where: { shareToken: token }, include: { locations: { select: { profileId: true, accountId: true } } } });
   if (!client || client.shareToken !== token) return null;
   const profileIds = client.locations.filter((l) => l.accountId === client.accountId).map((l) => l.profileId);
-  return { accountId: client.accountId, name: client.name, locations: await panelLocations(client.accountId, profileIds), sharedAt: client.sharedAt };
+  const locations = await panelLocations(client.accountId, profileIds);
+  const open = openLocation(locations, wantedLocation);
+  return { accountId: client.accountId, name: client.name, locations, open: open ? await panelDetail(client.accountId, open) : null };
+}
+
+export async function sharedClientName(token: unknown): Promise<{ accountId: string; name: string } | null> {
+  if (!isShareToken(token)) return null;
+  return db.agencyClient.findUnique({ where: { shareToken: token }, select: { accountId: true, name: true } });
+}
+
+export type ClientCardData = { client: ClientView; summary: ScoreSummary; map: KeywordMap | null };
+
+export async function clientCards(accountId: string): Promise<ClientCardData[]> {
+  const clients = await listClients(accountId);
+  const ids = [...new Set(clients.flatMap((client) => client.locations.map((location) => location.id)))];
+  if (!ids.length) return clients.map((client) => ({ client, summary: summaryOf([]), map: null }));
+  const [rows, readings] = await Promise.all([readAccountLocations(accountId, false, { id: { in: ids } }), latestReadings(accountId, ids)]);
+  const scores = new Map(rows.map((row) => [row.id, { health: row.saude, rating: row.nota, reviews: row.avaliacoes }]));
+  const newest = new Map(clients.map((client) => [client.id, readings.find((reading) => client.locations.some((location) => location.id === reading.profileId))]));
+  const maps = await readLatestMaps(accountId, [...new Set([...newest.values()].filter((reading) => reading !== undefined))]);
+  return clients.map((client) => ({
+    client,
+    summary: summaryOf(client.locations.flatMap((location) => scores.get(location.id) ?? [])),
+    map: maps.get(newest.get(client.id)?.profileId ?? "") ?? null,
+  }));
 }

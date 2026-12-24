@@ -18,7 +18,8 @@ process.env.DATABASE_URL = `file:${path.join(directory, "team.db")}`;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 const { db } = await import("@/platform/db/db");
-const { updateMember, removeMember } = await import("./team");
+const { createInvite, openInvite, updateMember, removeMember } = await import("./team");
+const { resendInvite } = await import("./invite-mail");
 
 let serial = 0;
 
@@ -32,12 +33,40 @@ async function accountWithTwoOwners() {
 
 const ownerCount = (accountId: string) => db.user.count({ where: { accountId, role: "dono" } });
 
-describe("team changes keep at least one owner", () => {
-  after(async () => {
-    await db.$disconnect();
-    rmSync(directory, { recursive: true, force: true });
+after(async () => {
+  await db.$disconnect();
+  rmSync(directory, { recursive: true, force: true });
+});
+
+describe("sending an invitation again", () => {
+  async function expiredInvite() {
+    const { accountId, first } = await accountWithTwoOwners();
+    const bakery = await db.googleProfile.create({ data: { accountId, name: "Bakery", source: "busca" } });
+    const invited = await createInvite(accountId, first, `noor-${serial}@example.com`, "analista", [bakery.id]);
+    assert.ok(invited.ok);
+    await db.teamInvite.update({ where: { id: invited.id }, data: { expiresAt: new Date(0) } });
+    return { accountId, first, bakery, invited };
+  }
+
+  it("opens a new link for the same person, role and clients and closes the old one", async () => {
+    const { accountId, first, bakery, invited } = await expiredInvite();
+    const again = await resendInvite(accountId, first, invited.id, (key) => key);
+    assert.ok(again?.sent.ok);
+    const open = await db.teamInvite.findMany({ where: { accountId } });
+    assert.deepEqual(open.map((i) => [i.email, i.role, i.profilesJson]), [[again.email, "analista", JSON.stringify([bakery.id])]]);
+    assert.equal(await openInvite(invited.token), null);
+    assert.equal((await openInvite(again.sent.link.split("/").at(-1)!))?.papel, "analista");
   });
 
+  it("does not touch an invitation of another account", async () => {
+    const { invited } = await expiredInvite();
+    const other = await accountWithTwoOwners();
+    assert.equal(await resendInvite(other.accountId, other.first, invited.id, (key) => key), null);
+    assert.ok(await db.teamInvite.findUnique({ where: { id: invited.id } }));
+  });
+});
+
+describe("team changes keep at least one owner", () => {
   it("refuses one of two owners demoting each other at the same time", async () => {
     const { accountId, first, second } = await accountWithTwoOwners();
     const results = await Promise.all([updateMember(accountId, first, second, "gerente", []), updateMember(accountId, second, first, "gerente", [])]);

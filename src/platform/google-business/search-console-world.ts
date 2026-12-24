@@ -12,7 +12,7 @@ export function searchConsoleOf(domains: readonly string[], asked: string[] = []
     const domain = decodeURIComponent(property).slice(PROPERTY.length);
     const { dimensions } = JSON.parse(String(init?.body)) as { dimensions?: string[] };
     asked.push(domain);
-    const key = { query: `google search of ${domain}`, page: `https://${domain}/bread`, date: "2026-12-01" }[dimensions?.[0] ?? "date"];
-    return Response.json({ rows: [{ ...(dimensions ? { keys: [key] } : {}), clicks: 3, impressions: 90, ctr: 0.03, position: 6 }] });
+    const values: Record<string, string> = { query: `google search of ${domain}`, page: `https://${domain}/bread`, date: "2026-12-01" };
+    return Response.json({ rows: [{ ...(dimensions ? { keys: dimensions.map((dimension) => values[dimension]) } : {}), clicks: 1, impressions: 90, ctr: 0.011, position: 6 }] });
   };
 }
