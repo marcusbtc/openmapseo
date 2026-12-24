@@ -19,7 +19,7 @@ export const APP_ROUTES: readonly RouteMeta[] = [
   { prefix: "/app/profile-protection", labelKey: "nav.protection", icon: "shield", groupKey: "nav.groupInfo" },
   { prefix: "/app/products", labelKey: "nav.products", icon: "package", groupKey: "nav.groupInfo" },
   { prefix: "/app/services", labelKey: "nav.services", icon: "briefcase", groupKey: "nav.groupInfo" },
-  { prefix: "/app/categories", labelKey: "nav.categories", icon: "tags", groupKey: "nav.groupInfo" },
+  { prefix: "/app/categories", labelKey: "nav.categories", icon: "pin", groupKey: "nav.groupInfo" },
   { prefix: "/app/insights", labelKey: "nav.profileInsights", icon: "insights", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/pre-analysis", labelKey: "nav.pre", icon: "preAnalysis", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/leads", labelKey: "nav.leads", icon: "leads", groupKey: "nav.groupAnalysis" },
