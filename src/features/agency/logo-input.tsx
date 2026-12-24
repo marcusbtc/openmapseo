@@ -50,7 +50,7 @@ export function LogoInput({ logo, name, onPick, onRemove }: { logo: LogoState; n
 
   return (
     <div className="oml-lb">
-      <label htmlFor={id}>{t("logo")}</label>
+      <label className="cx-only-reader" htmlFor={id}>{t("logo")}</label>
       <div className="br-logo" data-over={over || undefined} onDragOver={(event) => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
         <input
           ref={input}
@@ -58,7 +58,7 @@ export function LogoInput({ logo, name, onPick, onRemove }: { logo: LogoState; n
           className="cx-only-reader"
           type="file"
           accept={LOGO_TYPES.join(",")}
-          aria-describedby={`${id}-hint`}
+          aria-describedby={problem ? `${id}-problem` : undefined}
           onChange={(event) => {
             take(event.currentTarget.files?.[0]);
             event.currentTarget.value = "";
@@ -83,9 +83,11 @@ export function LogoInput({ logo, name, onPick, onRemove }: { logo: LogoState; n
           ) : null}
         </span>
       </div>
-      <span id={`${id}-hint`} className={problem ? "oml-hint oml-bad" : "oml-hint"} role={problem ? "alert" : undefined}>
-        {t(problem ?? "logoHint")}
-      </span>
+      {problem ? (
+        <span id={`${id}-problem`} className="oml-hint oml-bad" role="alert">
+          {t(problem)}
+        </span>
+      ) : null}
     </div>
   );
 }
