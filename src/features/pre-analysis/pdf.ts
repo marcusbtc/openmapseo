@@ -5,7 +5,7 @@ import { drawSegment, MAP_ROOM } from "./pdf-segment";
 import { pdfSheet, type PdfSheet } from "./pdf-sheet";
 import { levelCounts, scoreLevel } from "./scale";
 import { segmentVista } from "./segment-view";
-import type { Level, Report } from "./types";
+import type { Level, Post, Report, Review } from "./types";
 
 export { printable } from "./pdf-text";
 
@@ -36,8 +36,9 @@ function drawIdentity(sheet: PdfSheet, report: Report, { t, locale }: PreAnalysi
   sheet.text(ficha.nome, { size: 15, bold: true });
   sheet.space(2);
   sheet.text(t("report.pdfPlace", { category: ficha.categoria ?? t("report.noCategory"), address: ficha.endereco ?? t("report.noAddress") }), BODY);
-  sheet.text(t("report.pdfContact", { phone: ficha.telefone ?? missing, site: ficha.site ?? missing }), BODY);
-  sheet.text(
+  const hide = report.pedido.esconderPendencias;
+  if (!hide) sheet.text(t("report.pdfContact", { phone: ficha.telefone ?? missing, site: ficha.site ?? missing }), BODY);
+  if (!hide) sheet.text(
     t("report.pdfStats", {
       rating: ficha.nota === null ? t("report.noRating") : ratingNumber(ficha.nota, { t, locale }),
       reviews: ficha.totalAvaliacoes,
@@ -45,7 +46,7 @@ function drawIdentity(sheet: PdfSheet, report: Report, { t, locale }: PreAnalysi
     }),
     BODY,
   );
-  sheet.text(ficha.reivindicado ? t("report.pdfClaimed") : t("report.pdfNotClaimed"), BODY);
+  if (!hide || ficha.reivindicado) sheet.text(ficha.reivindicado ? t("report.pdfClaimed") : t("report.pdfNotClaimed"), BODY);
   if (report.origem === "exemplo") sheet.text(t("report.sampleNotice"), NOTE);
   else if (report.cobranca.creditos > 0) sheet.text(t("report.pdfCharged", { n: report.cobranca.creditos }), NOTE);
 }
@@ -82,15 +83,8 @@ function drawItem(sheet: PdfSheet, item: PresentedItem) {
   sheet.text(item.why, NOTE, ITEM_WIDTH);
 }
 
-function drawReadings(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
+function drawActivity(sheet: PdfSheet, posts: Post[] | null, avaliacoes: Review[] | null, copy: PreAnalysisCopy) {
   const { t } = copy;
-  const { posts, avaliacoes, concorrentes } = report.readings;
-  const segment = segmentVista(report.readings, copy);
-  if (segment) {
-    if (segment.map) sheet.room(MAP_ROOM);
-    heading(sheet, t("report.segment.title"));
-    drawSegment(sheet, report.readings, segment, copy);
-  }
   heading(sheet, t("posts"));
   if (!posts?.length) sheet.text(t("report.pdfNoPosts"), BODY);
   for (const post of posts ?? []) {
@@ -104,6 +98,35 @@ function drawReadings(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
     sheet.text(t("report.pdfReview", { date: dayText(review.data, copy), rating: review.nota, text: review.texto ?? t("report.noText"), reply }), BODY);
     sheet.space(4);
   }
+}
+
+function drawItems(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
+  const items = presentChecklist(report, copy);
+  const good = items.filter((item) => item.estado === "pronto");
+  const open = items.length - good.length;
+  if (!report.pedido.esconderPendencias) {
+    heading(sheet, copy.t("ask"));
+    for (const item of items) drawItem(sheet, item);
+    return;
+  }
+  if (open > 0) {
+    heading(sheet, copy.t("improve.hidden", { n: open }));
+    sheet.text(copy.t("improve.hiddenNote"), BODY);
+  }
+  if (good.length > 0) heading(sheet, copy.t("improve.good", { n: good.length }));
+  for (const item of good) drawItem(sheet, item);
+}
+
+function drawReadings(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
+  const { t } = copy;
+  const { posts, avaliacoes, concorrentes } = report.readings;
+  const segment = segmentVista(report.readings, copy);
+  if (segment) {
+    if (segment.map) sheet.room(MAP_ROOM);
+    heading(sheet, t("report.segment.title"));
+    drawSegment(sheet, report.readings, segment, copy);
+  }
+  if (!report.pedido.esconderPendencias) drawActivity(sheet, posts, avaliacoes, copy);
   heading(sheet, t("competitors"));
   if (!concorrentes?.length) sheet.text(t("report.pdfNoCompetitors"), BODY);
   for (const { posicao, nome, categoria } of concorrentes ?? []) {
@@ -119,9 +142,7 @@ export function pdfDe(report: Report, brand?: PdfBrand, copy: PreAnalysisCopy = 
   }
   drawIdentity(sheet, report, copy);
   drawScore(sheet, report, copy);
-  heading(sheet, copy.t("ask"));
-  const items = presentChecklist(report, copy).filter((item) => !report.pedido.esconderPendencias || item.estado === "pronto");
-  for (const item of items) drawItem(sheet, item);
+  drawItems(sheet, report, copy);
   if (report.pedido.profundidade === "rapida") {
     sheet.space(12);
     sheet.text(copy.t("report.pdfQuickNote"), NOTE);

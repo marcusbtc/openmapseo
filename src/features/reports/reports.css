@@ -87,10 +87,6 @@
 .oml-page .cx-report-last { display: flex; flex-direction: column; gap: var(--space-2); }
 .oml-page .cx-report-schedule-form { display: flex; flex-direction: column; gap: var(--space-3); }
 
-.oml-page .cx-position-row { display: block; color: var(--oml-ink); }
-.oml-page .cx-position-page { max-width: 24ch; overflow-wrap: anywhere; }
-.oml-page .cx-position-short { white-space: nowrap; font-variant-numeric: tabular-nums; }
-
 @media (prefers-reduced-motion: reduce) {
   .oml-page .cx-console-bar { animation: none; }
 }

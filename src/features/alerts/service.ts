@@ -1,13 +1,15 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { translator } from "@/platform/i18n/translator";
 import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
-import { sendEmail } from "@/platform/email";
 import { withConnection } from "@/features/connections/accounts";
 import { get as getGoogle } from "@/platform/google-business";
 import { isTokenFailure } from "@/features/connections/types";
 
+import { sendPaidEmails, type EmailOutcome } from "./email-charge";
 import { guardListing, protectionView } from "./protected-listing";
 import { readSnapshot } from "./google";
 import {
@@ -80,6 +82,7 @@ const isChannel = (value: string): value is AlertChannel => value === "email";
 
 export type AlertView = {
   id: string;
+  profileId: string | null;
   kind: string;
   severity: string;
   title: string;
@@ -101,6 +104,7 @@ export async function listAlerts(accountId: string, limit = 50): Promise<AlertVi
     }
     return {
       id: l.id,
+      profileId: l.profileId,
       kind: l.type,
       severity: l.severity,
       title: l.title,
@@ -117,7 +121,14 @@ export async function markRead(accountId: string): Promise<void> {
   await db.profileAlert.updateMany({ where: { accountId, readAt: null }, data: { readAt: new Date() } });
 }
 
-export type SendResult = { channels: string[]; errors: string[] };
+export type SendResult = { channels: string[]; errors: string[]; charged: number };
+export type TestResult = SendResult & { to: string | null };
+
+function recordEmails(result: SendResult, email: EmailOutcome): void {
+  if (email.sent) result.channels.push("email");
+  result.errors.push(...email.errors);
+  result.charged += email.charged;
+}
 
 async function storeNew(accountId: string, profileId: string | null, alerts: Alert[]): Promise<Array<Alert & { id: string }>> {
   const newItems: Array<Alert & { id: string }> = [];
@@ -137,7 +148,7 @@ async function storeNew(accountId: string, profileId: string | null, alerts: Ale
 }
 
 async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert & { id: string }>): Promise<SendResult> {
-  const r: SendResult = { channels: [], errors: [] };
+  const r: SendResult = { channels: [], errors: [], charged: 0 };
   if (!alerts.length) return r;
   const emails = await emailRecipients(accountId, p);
   const base = await publicUrl().catch(() => "");
@@ -145,18 +156,8 @@ async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert
   const t = translator(p.language, "alertas");
   await forwardAlerts(accountId, alerts, link);
 
-  if (emails.length) {
-    let was = 0;
-    for (const e of emails) {
-      try {
-        await sendEmail(e, emailSubject(alerts, t), htmlEmail(alerts, link, t), { requireProvider: true });
-        was += 1;
-      } catch (err) {
-        r.errors.push(`e-mail para ${e}: ${err instanceof Error ? err.message.slice(0, 160) : "falhou"}`);
-      }
-    }
-    if (was) r.channels.push("email");
-  }
+  const email = await sendPaidEmails(accountId, emails, { subject: emailSubject(alerts, t), html: htmlEmail(alerts, link, t), reference: alerts[0].id });
+  recordEmails(r, email);
   await db.profileAlert.updateMany({
     where: { accountId, id: { in: alerts.map((a) => a.id) } },
     data: { sentVia: r.channels.join(","), sendError: r.errors.length ? r.errors.join(" | ").slice(0, 500) : null },
@@ -171,12 +172,13 @@ export type WatchResult = {
   novos: number;
   sent: string[];
   errors: string[];
+  charged: number;
 };
 
 const PER_RUN = 8;
 
 export async function watchAccount(accountId: string, now = new Date()): Promise<WatchResult> {
-  const res: WatchResult = { perfis: 0, tentados: 0, lidos: 0, novos: 0, sent: [], errors: [] };
+  const res: WatchResult = { perfis: 0, tentados: 0, lidos: 0, novos: 0, sent: [], errors: [], charged: 0 };
   const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { validatedAt: true } });
   if (!con?.validatedAt) return res;
   const allProfiles = await db.googleProfile.findMany({
@@ -238,6 +240,7 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
     const delivery = await sendAlerts(accountId, p, all);
     res.sent = delivery.channels;
     res.errors.push(...delivery.errors);
+    res.charged = delivery.charged;
   }
   return res;
 }
@@ -329,23 +332,17 @@ export async function alertProtection(accountId: string, notice: ProtectionNotic
   return { novos: newItems.length, sent: delivery.channels };
 }
 
-export async function sendTest(accountId: string): Promise<SendResult> {
+export async function sendTest(accountId: string): Promise<TestResult> {
   const p = await readAccountPreferences(accountId);
   const emails = await emailRecipients(accountId, p);
-  const r: SendResult = { channels: [], errors: [] };
+  const r: SendResult = { channels: [], errors: [], charged: 0 };
   const t = translator(p.language, "alertas");
   const sample: Alert[] = [{ kind: "avaliacao_negativa", severity: "alto", title: t("testTitle"), detail: { texto: t("testBody") }, key: "teste" }];
   const base = await publicUrl().catch(() => "");
   const link = base ? `${base}${ALERTS_ROUTE}` : null;
-  if (emails.length) {
-    try {
-      await sendEmail(emails[0], emailSubject(sample, t), htmlEmail(sample, link, t), { requireProvider: true });
-      r.channels.push("email");
-    } catch (e) {
-      r.errors.push(`e-mail: ${e instanceof Error ? e.message.slice(0, 160) : "falhou"}`);
-    }
-  }
-  return r;
+  const email = await sendPaidEmails(accountId, emails.slice(0, 1), { subject: emailSubject(sample, t), html: htmlEmail(sample, link, t), reference: `test-${randomUUID()}` });
+  recordEmails(r, email);
+  return { ...r, to: emails[0] ?? null };
 }
 
 export async function alertsSummary(accountId: string, now = new Date()): Promise<{ recentes: number; critical: number }> {

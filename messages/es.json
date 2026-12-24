@@ -317,20 +317,14 @@
       "full": "Completo",
       "fullText": "El perfil, las reseñas, las publicaciones y un mapa y ranking de los negocios alrededor",
       "credits": "{n, plural, one {# crédito} other {# créditos}}",
-      "hide": "Ocultar ítems abiertos en el PDF",
-      "hideHint": "Esta pantalla sigue listándolos",
       "generating": "Leyendo Google… Una lectura completa puede tardar hasta un minuto",
-      "generate": "Generar el PDF",
+      "generate": "Hacer preanálisis",
       "download": "Descargar PDF",
       "quickResult": "Preanálisis rápido",
       "fullResult": "Preanálisis completo",
       "charged": "Cobrado: {n}",
       "posts": "Publicaciones",
       "reviews": "Reseñas",
-      "competitors": "Locales cercanos",
-      "ask": "Todos los ítems, del más débil al mejor",
-      "outPdf": "Fuera del PDF",
-      "options": "Opciones del PDF",
       "report": {
         "noCategory": "Sin categoría",
         "noAddress": "Dirección no informada",
@@ -534,6 +528,20 @@
           "barsLabel": "{name} es el número {position} de {total} en cantidad de reseñas",
           "reviews": "{n, plural, one {# reseña} other {# reseñas}}",
           "pdfRow": "{position}. {name}"
+        },
+        "facts": {
+          "rating": "Calificación en Google",
+          "ratingNote": "De 5",
+          "reviews": "Reseñas",
+          "photos": "Fotos",
+          "replies": "Reseñas respondidas",
+          "repliesNote": "{answered} de las últimas {read}",
+          "post": "Última publicación",
+          "postValue": "{days, plural, =-1 {Ninguna} =0 {Hoy} one {Hace # día} other {Hace # días}}",
+          "postNote": "Recomendado: cada {max} días",
+          "region": "Posición en la región",
+          "regionValue": "{position} de {total}",
+          "regionNote": "Por número de reseñas"
         }
       },
       "errors": {
@@ -578,7 +586,40 @@
       "previewBody": "Genera un diagnóstico claro y compartible antes de una reunión o de iniciar la optimización.",
       "previewItem1": "Un puntaje de 0 a 100, con cada ítem calificado como débil, regular o bueno",
       "previewItem2": "En el completo, también reseñas, publicaciones y la comparación con hasta 100 negocios alrededor",
-      "previewItem3": "PDF de marca blanca listo para descargar o enviar"
+      "previewItem3": "PDF de marca blanca listo para descargar o enviar",
+      "back": "Nuevo preanálisis",
+      "improve": {
+        "title": "Qué mejorar",
+        "none": "Nada que mejorar. Todos los ítems están bien.",
+        "weak": "Débil · {n}",
+        "fair": "Regular · {n}",
+        "good": "{n, plural, one {# ítem está bien} other {# ítems están bien}}",
+        "hidden": "{n, plural, one {# ítem por mejorar} other {# ítems por mejorar}}",
+        "hiddenNote": "Los detalles forman parte del plan de trabajo."
+      },
+      "history": {
+        "title": "Preanálisis anteriores",
+        "lede": "Abre cualquiera de nuevo sin hacer otra lectura.",
+        "more": "Ver {n} más",
+        "less": "Ver menos",
+        "profileOnly": "solo el perfil",
+        "profileOnlyNotice": "Cuando se hizo este preanálisis, solo se guardaron los ítems del perfil. El puntaje cuenta únicamente esos ítems. Hazlo de nuevo para ver reseñas, publicaciones y la región.",
+        "missing": "Este preanálisis no se encontró en tu cuenta.",
+        "change": {
+          "up": "{n, plural, one {subió # punto} other {subió # puntos}}",
+          "down": "{n, plural, one {bajó # punto} other {bajó # puntos}}",
+          "same": "sin cambios"
+        }
+      },
+      "ask": "Todos los ítems, del más débil al mejor",
+      "competitors": "Locales cercanos",
+      "view": {
+        "label": "Lo que ve el cliente",
+        "all": "Mostrar todo",
+        "client": "Ocultar qué hacer",
+        "allHint": "Aparecen todos los ítems, con lo que se encontró y qué hacer.",
+        "clientHint": "El cliente ve el puntaje, los ítems buenos y cuántos hay para mejorar, pero no cuáles son. El PDF, la presentación y la propuesta siguen esta elección."
+      }
     },
     "leads": {
       "title": "Búsqueda de leads",
@@ -1170,7 +1211,7 @@
         "scopeRead": "Leer",
         "scopeReadHint": "Perfiles del negocio y los datos leídos de cada uno",
         "scopeWrite": "Escribir",
-        "scopeWriteHint": "Cambiar lo que se guarda en la cuenta sin gastar créditos: borradores, aprobaciones, productos, servicios, informes y ajustes de alertas",
+        "scopeWriteHint": "Cambiar lo que se guarda en la cuenta sin gastar créditos: borradores, aprobaciones, productos, servicios, informes y ajustes de alertas. Los correos de alerta que activaste siguen gastando créditos",
         "scopeRun": "Ejecutar",
         "scopeRunHint": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
         "scopeBilling": "Cobro",
@@ -1462,7 +1503,7 @@
     },
     "keywords": {
       "title": "Palabras clave",
-      "lede": "Cómo la gente busca un servicio en tu ciudad y tus barrios, de la búsqueda más fuerte a la más débil",
+      "lede": "Lo que la gente escribe en Google antes de comprar, en tu ciudad o en todo un país",
       "cityLabel": "Ciudad del perfil",
       "cityEdit": "Cambiar en el perfil",
       "service": "Servicio",
@@ -1475,17 +1516,13 @@
       "neighborhoodsPlaceholder": "ej.: Centro, Jardín América",
       "search": "Buscar",
       "searching": "Buscando… puede tardar medio minuto",
-      "noCity": "La ciudad viene del perfil. Conecta el perfil y completa la ciudad antes de buscar.",
+      "noCity": "La búsqueda local necesita la ciudad del perfil. Complétala, o elige compradores de todo un país arriba.",
       "openProfile": "Abrir el perfil",
-      "realCity": "Volumen, tendencia y competencia de Google Ads, medidos en tu ciudad en los últimos 12 meses",
+      "realCity": "Volumen, tendencia, coste por clic y competencia de Google Ads, medidos en tu ciudad en los últimos 12 meses",
       "realCountry": "Volumen, tendencia y competencia de Google Ads. Google Ads no separa tu ciudad, así que el número es del país: las frases con la ciudad en el texto igual miden la búsqueda local.",
       "errorProvider": "La consulta a Google Ads no volvió. Prueba de nuevo en unos minutos. No se cobró nada.",
       "errorLimit": "Esta cuenta llegó al límite de búsquedas de volumen de las últimas 24 horas. Prueba de nuevo mañana; las búsquedas repetidas el mismo día no cuentan.",
-      "errorCountry": "El país configurado para el volumen no existe en Google Ads. Pide a quien administra este servidor que corrija el país. No se cobró nada.",
-      "summaryTerms": "{n} frases",
-      "summaryTerm": "{n} frase",
-      "summaryVolume": "{n} con volumen",
-      "summaryGrid": "{n} buenas para la cuadrícula",
+      "errorCountry": "Google Ads no tiene datos de palabras para este país. Elige otro país, o pide a quien administra este servidor que revise el país configurado. No se cobró nada.",
       "filterLabel": "Filtrar frases",
       "filterPlaceholder": "Filtrar por palabra",
       "filterAll": "Todas las frases",
@@ -1516,20 +1553,63 @@
       "compHigh": "Alta",
       "compNone": "Sin dato",
       "gridLink": "Ver en la cuadrícula",
-      "gridLinkFor": "Ver en la cuadrícula: {sentence}",
       "notesTitle": "Cómo leerlo",
       "note1": "Google Ads junta variaciones parecidas en un solo volumen",
       "note2": "En una ciudad pequeña, muchas frases vuelven sin número y aparecen como poca búsqueda",
       "note3": "El volumen es de la ciudad. La cuadrícula muestra la posición por barrio.",
-      "note4": "La competencia es de anunciantes pagos en Google, no de la búsqueda local en el mapa",
+      "note4": "La competencia cuenta anunciantes de pago en Google. No dice si es difícil aparecer en los resultados gratuitos o en el mapa.",
       "note5": "La tendencia compara el promedio de los 3 últimos meses con el de los 3 primeros de los 12; un cambio de hasta 10% cuenta como estable",
-      "filterShow": "Mostrar",
       "moreOptions": "Sinónimos y barrios",
       "cost": "Una búsqueda nueva cuesta {credits} créditos. La misma búsqueda en el mismo día no se cobra otra vez.",
       "balance": "Saldo: {balance} créditos",
       "errorBalance": "Créditos insuficientes para esta búsqueda. Agrega créditos y busca otra vez.",
       "notRun": "Esta búsqueda aún no se hizo hoy. Pulsa Buscar para hacerla.",
-      "errorEmpty": "La búsqueda no encontró nada que medir para este servicio. No se cobró nada."
+      "errorEmpty": "La búsqueda no encontró nada que medir para esta frase. No se cobró nada.",
+      "marketQuestion": "¿A quién quieres llegar?",
+      "marketLocal": "Personas cerca de mi negocio",
+      "marketLocalHint": "Búsqueda local: tu ciudad, barrios y “cerca de mí”. Para tiendas, clínicas y servicios.",
+      "marketOnline": "Compradores de todo un país",
+      "marketOnlineHint": "Búsqueda por producto, sin ciudad. Para tiendas online y marcas que envían.",
+      "product": "Producto o categoría",
+      "productPlaceholder": "ej.: zapatillas para correr",
+      "country": "País",
+      "moreOptionsOnline": "Otros nombres del producto",
+      "synonymsPlaceholderOnline": "ej.: tenis deportivos, calzado",
+      "realOnline": "Volumen, tendencia, coste por clic y competencia de Google Ads en todo el país: {country}. Últimos 12 meses.",
+      "resultTitle": "{service} · {place}",
+      "statTop": "Más buscada",
+      "statVolume": "Con volumen",
+      "statVolumeNote": "de {total} frases",
+      "statBuyNote": "frases con precio, comprar o tienda",
+      "statGridNote": "frases locales con volumen",
+      "statRising": "En alza",
+      "statRisingNote": "subieron más de 10% en 12 meses",
+      "intentBuy": "Listo para comprar",
+      "intentCompare": "Comparando",
+      "intentLearn": "Informándose",
+      "intentBroad": "Amplia",
+      "sortRising": "Mayor alza",
+      "sortCpc": "Mayor coste por clic",
+      "colCpc": "Coste por clic",
+      "colRank": "Posición del sitio",
+      "rankLink": "Ver mi posición",
+      "note6": "El coste por clic es el promedio que pagaron los anunciantes, en dólares. Un coste alto suele indicar que la frase trae ventas.",
+      "noteOnline": "El volumen cuenta a todos los que buscaron en el país, no las visitas a tu tienda",
+      "noteIntent": "Listo para comprar, comparando e informándose salen de las palabras de la frase. Amplia significa que la frase no da pistas.",
+      "starterTitle": "De tu negocio",
+      "starterHint": "Elige una para completar la búsqueda",
+      "filterRelated": "Nuevas",
+      "showMore": "Mostrar {n} más (quedan {left})",
+      "moreTitle": "¿Quieres más palabras?",
+      "moreText": "Una búsqueda más profunda en Google Ads encuentra hasta 400 palabras relacionadas a partir de estas, cada una con volumen, tendencia y costo por clic.",
+      "moreCost": "Cuesta más que una búsqueda normal porque hace varias consultas. Si llegan menos de 20 palabras nuevas, los créditos vuelven.",
+      "moreOwnKey": "Hace hasta 3 consultas pagas en la cuenta de DataForSEO de este servidor.",
+      "moreButton": "Buscar más palabras · {credits} créditos",
+      "moreButtonFree": "Buscar más palabras",
+      "moreSearching": "Buscando… puede tardar un minuto",
+      "moreDone": "{n} palabras relacionadas entraron en esta lista. Usa el filtro Nuevas para ver solo esas.",
+      "moreFew": "Palabras nuevas encontradas: {n}. Google Ads no tiene otras con búsquedas para este tema.",
+      "moreRefunded": "Los créditos volvieron."
     },
     "tracking": {
       "title": "Ejecutar automáticamente",
@@ -2559,37 +2639,25 @@
     },
     "rankings": {
       "title": "Posición en Google",
-      "lede": "Dónde aparece tu sitio en la búsqueda normal de Google para tus palabras, verificación tras verificación",
-      "profileLine": "Perfil: {name}",
-      "lastCheck": "última lectura el {when}",
-      "keywordsTile": "Palabras seguidas",
-      "keywordsTileNote": "{outside, plural, =0 {todas en las {max} primeras} one {# fuera de las {max} primeras} other {# fuera de las {max} primeras}}",
+      "lede": "En qué página de Google aparece tu sitio cuando alguien busca lo que vendes",
+      "lastCheck": "Última lectura el {when}",
       "averageLabel": "Posición media",
-      "averageNote": "de las palabras en que aparece el sitio",
-      "top3Label": "En el top 3",
-      "top10Note": "{n} en la primera página (top 10)",
-      "movedLabel": "Subieron / bajaron",
-      "movedNote": "desde la lectura anterior",
-      "tableLabel": "Posición de cada palabra",
+      "tableLabel": "Palabra por palabra",
       "colKeyword": "Palabra",
       "colPosition": "Posición",
-      "colChange": "Cambio",
-      "colBest": "Mejor",
-      "colPage": "Página",
-      "colAhead": "Por delante",
-      "colHistory": "Historial",
-      "tableEmpty": "Ninguna palabra verificada todavía",
+      "colChange": "Desde la lectura anterior",
+      "colPage": "Página de tu sitio",
+      "colAhead": "Quién está adelante",
+      "colHistory": "Camino hasta aquí",
       "outside": "fuera de las {max}",
       "up": "subió {n}",
       "down": "bajó {n}",
       "entered": "entró",
       "left": "salió",
       "historyLabel": "Historial de {keyword}: {positions}",
-      "trendTitle": "Tendencia",
-      "trendRow": "{found} de {total} en Google",
-      "trendAverage": "media {average}",
+      "trendTitle": "Lectura a lectura",
       "readTitle": "Cómo leer",
-      "readText": "La posición cuenta solo los resultados orgánicos, sin anuncios ni el mapa. Fuera de las {max} quiere decir que el sitio no apareció en las {max} primeras posiciones. La posición cambia con el país, el dispositivo y el día, así que compara lecturas hechas de la misma forma.",
+      "readText": "La posición cuenta solo los sitios de la lista normal de Google, sin anuncios ni el mapa. Cada página de Google tiene cerca de 10 sitios, así que el lugar 11 ya es la segunda página. La posición cambia con el país, el dispositivo y el día, por eso compara lecturas hechas de la misma forma.",
       "sourcePrefix": "Las buenas palabras salen de",
       "sourceLink": "Palabras clave",
       "gridLink": "Posición en Maps (Cuadrícula de posición)",
@@ -2617,9 +2685,9 @@
         "mobile": "Celular",
         "desktop": "Computadora"
       },
-      "formTitle": "Nueva verificación",
-      "formLede": "Hasta {max}, una por línea. Cada una se busca en el top {depth} de Google para encontrar {domain}.",
-      "keywordsLabel": "Palabras",
+      "formTitle": "Revisar posiciones",
+      "formLede": "Hasta {max}, una por línea. Buscamos {domain} en los {depth} primeros resultados de cada búsqueda.",
+      "keywordsLabel": "Lo que buscan tus clientes",
       "keywordsPlaceholder": "dentista en Asunción\nblanqueamiento dental asunción",
       "countryLabel": "País de la búsqueda",
       "deviceLabel": "Dispositivo",
@@ -2641,7 +2709,79 @@
       "errorInvalid": "No se pudo leer el pedido. Recarga la página e inténtalo de nuevo.",
       "errorApi": "La consulta falló. No se cobró nada. Inténtalo de nuevo en unos minutos.",
       "sharedSiteTitle": "El sitio del perfil es una página de otro sitio",
-      "sharedSiteText": "El perfil apunta a {site}. La posición en Google solo se puede medir en un dominio propio del negocio. Cambia el sitio del perfil por un dominio tuyo y vuelve aquí."
+      "sharedSiteText": "El perfil apunta a {site}. La posición en Google solo se puede medir en un dominio propio del negocio. Cambia el sitio del perfil por un dominio tuyo y vuelve aquí.",
+      "scoreOf": "de {total}",
+      "scoreText": "{n, plural, one {palabra con tu sitio en la primera página de Google} other {palabras con tu sitio en la primera página de Google}}",
+      "gained": "{n} más que en la lectura anterior",
+      "lost": "{n} menos que en la lectura anterior",
+      "gainedNone": "Igual que en la lectura anterior",
+      "factRose": "Subieron",
+      "factDropped": "Bajaron",
+      "factSame": "Siguen igual",
+      "checkAgain": "Revisar de nuevo",
+      "close": "Cerrar",
+      "settingLabel": "País y dispositivo de la búsqueda",
+      "ladderLabel": "Dónde aparece {domain} en los resultados de Google",
+      "zones": {
+        "top": {
+          "name": "1 a 3",
+          "place": "Arriba en la página 1",
+          "meaning": "Los primeros sitios que ve la persona."
+        },
+        "first": {
+          "name": "4 a 10",
+          "place": "Resto de la página 1",
+          "meaning": "Todavía en la primera página, más abajo."
+        },
+        "second": {
+          "name": "11 a 20",
+          "place": "Página 2",
+          "meaning": "La persona tiene que pasar a la segunda página."
+        },
+        "far": {
+          "name": "21 a {max}",
+          "place": "Páginas 3 a 5",
+          "meaning": "Lejos: pocas personas llegan hasta aquí."
+        },
+        "missing": {
+          "name": "No aparece",
+          "place": "Fuera de las {max} primeras",
+          "meaning": "Google no mostró tu sitio para esa búsqueda."
+        }
+      },
+      "firstPageEnd": "Fin de la primera página",
+      "zoneNone": "Ninguna palabra aquí",
+      "moreKeywords": "{n} más en la lista de abajo",
+      "guideTitle": "Cómo vas a leer el resultado",
+      "startTitle": "Descubre en qué página de Google estás",
+      "startText": "Escribe lo que buscan tus clientes. Buscamos tu sitio en los resultados y mostramos la posición de cada búsqueda.",
+      "focusTitle": "Por dónde empezar",
+      "focusNone": "Nada urgente en esta lectura. Revisa de nuevo en una semana para ver si las posiciones se mantienen.",
+      "focus": {
+        "near": "Está en el lugar {rank}, a {places, plural, one {# posición} other {# posiciones}} de la primera página.",
+        "dropped": "Bajó del lugar {before} al {rank}.",
+        "left": "Estaba en el lugar {before} y salió de las {max} primeras.",
+        "missing": "Tu sitio no aparece en las {max} primeras posiciones."
+      },
+      "focusStep": {
+        "near": "Mejora la página que ya aparece con más detalles, precios y fotos.",
+        "dropped": "Mira qué muestran los sitios de adelante que tu página no muestra.",
+        "left": "Abre tu sitio y revisa que la página sobre esto todavía exista.",
+        "missing": "Crea una página de tu sitio solo sobre ese tema."
+      },
+      "openPage": "Abrir {page}",
+      "pageNumber": "Página {page}",
+      "same": "Igual",
+      "firstCheck": "Primera lectura",
+      "was": "era {rank}",
+      "wasOutside": "no aparecía",
+      "best": "mejor: {rank}",
+      "historyLater": "Aparece en la segunda lectura",
+      "historyNote": "En el camino, la franja verde es la primera página de Google. Cuanto más alta la línea, mejor.",
+      "nobodyAhead": "Nadie, eres el primero",
+      "homePage": "Página de inicio",
+      "noPage": "Ninguna",
+      "trendLede": "Cuántas palabras estaban en la primera página en cada lectura"
     },
     "clientReports": {
       "title": "Informes de clientes",
@@ -2999,23 +3139,20 @@
     },
     "alerts": {
       "title": "Alertas del perfil",
-      "lede": "Un correo cuando un perfil recibe una reseña negativa, cambia su ficha, cae en el ranking o Google lo suspende",
-      "ledeNoEmail": "Las alertas aparecen aquí cuando un perfil recibe una reseña negativa, cambia su ficha, cae en el ranking o Google lo suspende",
+      "lede": "Entérate cuando un perfil recibe una reseña negativa, cambia su ficha, cae en el ranking o Google lo suspende",
       "ledeNoAccount": "Entra con una cuenta para recibir alertas de tu perfil",
       "noGoogle": "Conecta el Perfil de Empresa de Google para que empiecen las alertas",
       "googleExpired": "La conexión con Google dejó de funcionar. Renuévala para seguir con las alertas.",
       "noProfiles": "Aún no hay ningún negocio de Google elegido",
       "goConnections": "Abrir Conexiones",
       "partialError": "Parte de la última revisión falló: {error}",
-      "schedule": "se revisa cada 2 horas, sin gastar créditos",
+      "schedule": "Se revisa cada 2 horas, sin gastar créditos",
       "checkNow": "Revisar ahora",
       "sendTest": "Enviar prueba",
-      "prefsTitle": "Qué avisar y por dónde",
-      "channels": "Canales",
-      "emailTo": "Correos",
+      "prefsTitle": "Qué avisar",
+      "emailTo": "Direcciones, hasta 5",
       "emailToHint": "Separa con comas. Vacío envía a quienes en la cuenta reciben avisos por correo.",
       "emailOff": "El correo todavía no está configurado en este servidor",
-      "types": "Alertas",
       "type": {
         "negativeReview": "Reseña negativa",
         "newReview": "Cualquier reseña nueva",
@@ -3024,19 +3161,17 @@
         "suspension": "Suspensión o pérdida de control"
       },
       "typeHint": {
-        "negativeReview": "Nota igual o menor a la definida en los límites",
+        "negativeReview": "De esta nota hacia abajo",
         "newReview": "También las buenas",
         "listing": "Nombre, dirección, teléfono, sitio, categorías, horario o descripción, incluso ediciones hechas por Google",
-        "rank": "De la cuadrícula programada, cuando una palabra cae",
+        "rank": "De la cuadrícula programada, cuando una palabra cae. Salir del top 3 siempre avisa.",
         "suspension": "Suspendido, desactivado, conflicto de propiedad o verificación perdida"
       },
       "badRating": "Una reseña es negativa con",
       "badRatingOption": "{n, plural, one {# estrella} other {# estrellas o menos}}",
       "rankDrop": "Avisar al perder",
-      "rankDropHint": "Posiciones en una palabra. Salir del top 3 siempre avisa.",
       "save": "Guardar",
       "listTitle": "Últimas alertas",
-      "unread": "{count, plural, one {# nueva} other {# nuevas}}",
       "markRead": "Marcar todo como leído",
       "empty": "Aún no hay alertas. La primera revisión solo registra cómo está cada perfil hoy.",
       "severity": {
@@ -3044,8 +3179,6 @@
         "alto": "Importante",
         "info": "Info"
       },
-      "sentBy": "enviado por {channels}",
-      "onlyHere": "solo aquí",
       "checking": "Revisando…",
       "sending": "Enviando…",
       "marking": "Guardando…",
@@ -3070,14 +3203,56 @@
         "pt-BR": "Português",
         "es": "Español"
       },
-      "watching": "{count, plural, one {# perfil vigilado} other {# perfiles vigilados}}",
-      "recent": "{count, plural, one {# alerta} other {# alertas}} en los últimos 30 días",
-      "lastCheck": "última revisión {when}",
-      "limits": "Límites e idioma",
-      "webhooksLink": "Webhooks y chat",
-      "filterAll": "Todos",
-      "filterUnread": "No leídos",
-      "alwaysOn": "Siempre activas: cuadrículas programadas omitidas, publicación que no salió y protección del perfil."
+      "alwaysOn": "Siempre activas: cuadrículas programadas omitidas, publicación que no salió y protección del perfil.",
+      "sendTestPrice": "Enviar prueba · {n, plural, one {# crédito} other {# créditos}}",
+      "destinations": "A dónde van las alertas",
+      "emailPrice": "{n, plural, one {# crédito} other {# créditos}} por correo, para cada dirección. Las alertas de la misma revisión van juntas en un correo.",
+      "emailFree": "Las alertas de la misma revisión van juntas en un correo",
+      "emailEnabled": "Enviar las alertas por correo",
+      "saveEmail": "Guardar correo",
+      "noRecipients": "Todavía no hay direcciones",
+      "notSetUp": "Sin configurar",
+      "on": "Activo",
+      "off": "Desactivado",
+      "paused": "En pausa",
+      "edit": "Editar",
+      "close": "Cerrar",
+      "neverSent": "Todavía no se envió nada",
+      "lastDelivered": "Última entrega {when}",
+      "lastFailed": "La última entrega falló {when}{code, plural, =0 {} other {, respuesta {code}}}",
+      "connectFree": "Slack, Discord y los webhooks no gastan créditos",
+      "connect": "Enviar las alertas también a",
+      "outOfCredits": "Los correos de alerta se detuvieron porque se acabaron los créditos. Las alertas siguen aquí, en Slack, Discord y los webhooks.",
+      "addCredits": "Agregar créditos",
+      "factWatching": "Vigilando",
+      "factWatchingNote": "{count, plural, one {perfil de Google} other {perfiles de Google}}",
+      "factLastCheck": "Última revisión",
+      "never": "Todavía no",
+      "factRecent": "Alertas en 30 días",
+      "noneCritical": "Ninguna crítica",
+      "factEmailCredits": "Créditos en correos",
+      "factEmailCreditsNote": "Últimos 30 días",
+      "rankDropUnit": "posiciones o más",
+      "sentByEmail": "Enviado por correo",
+      "unpaid": "Correo no enviado: sin créditos",
+      "someUnpaid": "Algunas direcciones quedaron fuera: sin créditos",
+      "filterLabel": "Filtrar alertas",
+      "filter": {
+        "all": "Todas",
+        "unread": "No leídas",
+        "reviews": "Reseñas",
+        "listing": "Perfil",
+        "rankings": "Posiciones",
+        "posts": "Publicaciones"
+      },
+      "open": {
+        "review": "Abrir reseñas",
+        "profile": "Abrir perfil",
+        "rank": "Abrir cuadrícula",
+        "campaign": "Abrir cuadrículas programadas",
+        "post": "Abrir publicaciones",
+        "protection": "Abrir protección del perfil"
+      }
     },
     "equipe": {
       "title": "Equipo",
@@ -4403,19 +4578,19 @@
       "aiTop": "Más nombrado: {name} ({percent}%)"
     },
     "webhooks": {
-      "title": "Webhooks y alertas en el chat",
-      "lede": "Envía las alertas de la cuenta a tus sistemas como JSON firmado, o a un canal de Slack o Discord. Hasta {max} destinos.",
+      "title": "Slack, Discord y webhooks",
+      "lede": "Recibe las alertas de la cuenta en un canal de chat o en tus sistemas. Hasta {max} destinos.",
       "ledeNoAccount": "Crea una cuenta para enviar alertas a webhooks, Slack o Discord.",
       "back": "Volver a Alertas del perfil",
       "addTitle": "Agregar un destino",
-      "kind": "Destino",
+      "kind": "A dónde enviar",
       "kinds": {
         "webhook": "Webhook",
         "slack": "Slack",
         "discord": "Discord"
       },
-      "name": "Nombre",
-      "namePlaceholder": "Por ejemplo: CRM",
+      "name": "Nombre (opcional)",
+      "namePlaceholder": "Por ejemplo: Recepción",
       "url": "Dirección",
       "urlHint": {
         "webhook": "Una dirección https que acepte un POST con JSON. Las direcciones de red privada o local se rechazan.",
@@ -4431,9 +4606,9 @@
         "balance_low": "Saldo bajo",
         "post_failed": "Post no publicado"
       },
-      "add": "Agregar destino",
-      "adding": "Agregando",
-      "added": "Destino agregado",
+      "add": "Agregar y enviar una prueba",
+      "adding": "Agregando…",
+      "added": "Destino agregado.",
       "addedWithSecret": "Webhook agregado. Copia el secreto de firma ahora: se muestra una sola vez.",
       "secretLabel": "Secreto de firma",
       "secretHint": "Guárdalo en tu servidor para comprobar el encabezado X-OpenMapSEO-Signature. No se vuelve a mostrar.",
@@ -4462,13 +4637,13 @@
       },
       "nextTry": "próximo intento {when}",
       "signatureTitle": "Cómo comprobar la firma",
-      "signatureBody": "Cada solicitud de webhook es un POST con JSON y los encabezados X-OpenMapSEO-Event, X-OpenMapSEO-Delivery y X-OpenMapSEO-Signature: t=<hora unix>,v1=<hex>. Calcula el HMAC-SHA256 de la hora, un punto y el cuerpo sin cambios con tu secreto, compáralo con v1 y rechaza horas de más de 5 minutos. Una entrega sin respuesta 2xx se reintenta después de 1, 5 y 30 minutos, 2 y 12 horas.",
+      "signatureBody": "Cada solicitud de webhook es un POST con JSON y los encabezados X-OpenMapSEO-Event, X-OpenMapSEO-Delivery y X-OpenMapSEO-Signature: t='<'hora unix'>',v1='<'hex'>'. Calcula el HMAC-SHA256 de la hora, un punto y el cuerpo sin cambios con tu secreto, compáralo con v1 y rechaza horas de más de 5 minutos. Una entrega sin respuesta 2xx se reintenta después de 1, 5 y 30 minutos, 2 y 12 horas.",
       "saved": "Guardado",
       "rotated": "Nuevo secreto creado. Cópialo ahora: se muestra una sola vez.",
       "deleted": "Destino eliminado",
       "testTitle": "Prueba de Open Map SEO",
       "testBody": "Este destino recibe tus alertas.",
-      "testOk": "Prueba entregada, respuesta {code}",
+      "testOk": "Prueba entregada, respuesta {code}.",
       "testFailed": "La prueba no llegó: {reason}",
       "err": {
         "noAccess": "Solo quien administra la cuenta puede cambiar los destinos",
@@ -4483,7 +4658,36 @@
         "missing": "Ese destino ya no existe",
         "testLimit": "Puedes enviar {max} pruebas por destino cada hora. Vuelve a intentarlo más tarde."
       },
-      "automationLink": "Usar con Zapier, Make o n8n"
+      "automationLink": "Usar con Zapier, Make o n8n",
+      "kindHint": {
+        "slack": "Un canal",
+        "discord": "Un canal",
+        "webhook": "Tu propio sistema"
+      },
+      "stepsTitle": {
+        "slack": "Obtén la dirección en Slack",
+        "discord": "Obtén la dirección en Discord",
+        "webhook": "Obtén la dirección en tu sistema"
+      },
+      "steps": {
+        "slack": {
+          "one": "Abre api.slack.com/apps y crea una app en tu espacio de trabajo",
+          "two": "En Incoming Webhooks, activa la opción, agrega un webhook y elige el canal",
+          "three": "Copia la dirección y pégala abajo"
+        },
+        "discord": {
+          "one": "Abre los ajustes del canal y entra en Integraciones",
+          "two": "En Webhooks, crea un webhook nuevo",
+          "three": "Copia la dirección del webhook y pégala abajo"
+        },
+        "webhook": {
+          "one": "En Zapier, Make, n8n o tu servidor, crea una dirección que reciba un webhook",
+          "two": "Copia la dirección y pégala abajo",
+          "three": "Después de agregarlo, guarda el secreto de firma: se muestra una sola vez"
+        }
+      },
+      "chooseEvents": "Elegir qué eventos enviar",
+      "eventCount": "{count} de {total} eventos"
     },
     "reviewThemes": {
       "title": "Temas de las reseñas",
@@ -4589,9 +4793,10 @@
         "categoriesGridFallback": "Categorías de una cuadrícula de posición",
         "categoriesAnalysis": "Comparación de categorías",
         "categoriesCompletion": "Complemento de categorías",
-        "localKeywords": "Palabras clave locales",
+        "localKeywords": "Palabras clave",
         "localKeywordsLive": "Palabras clave locales, en vivo",
         "keywordVolume": "Volumen de palabras clave",
+        "moreKeywords": "Más palabras relacionadas",
         "monitoringMonth": "Protección del perfil, mensual",
         "protectionMonth": "Protección del perfil con restauración, mensual",
         "reviewDraft": "Borrador de respuesta con IA",
@@ -4626,7 +4831,8 @@
         "postImage": "Imagen de publicación con IA",
         "competitorReviewThemes": "Temas de las reseñas de competidores",
         "aiAnswerClaude": "Revisión del Resumen de IA en Claude",
-        "aiAnswerPerplexity": "Revisión del Resumen de IA en Perplexity"
+        "aiAnswerPerplexity": "Revisión del Resumen de IA en Perplexity",
+        "alertEmail": "Alertas del perfil, correo"
       }
     },
     "descriptionWriter": {
@@ -4776,7 +4982,9 @@
       },
       "present": "Presentar",
       "presentTitle": "Presentar en una reunión",
-      "presentLede": "Abre a pantalla completa una presentación de un perfil o de un preanálisis, con tu marca y, si hay una propuesta, su oferta. Las flechas del teclado o un presentador cambian las diapositivas."
+      "presentLede": "Abre a pantalla completa una presentación de un perfil o de un preanálisis, con tu marca y, si hay una propuesta, su oferta. Las flechas del teclado o un presentador cambian las diapositivas.",
+      "hideItems": "Ocultar qué hacer",
+      "hideItemsHint": "La propuesta muestra el puntaje, pero no los ítems por mejorar ni los primeros pasos."
     },
     "suggestions": {
       "title": "Sugerencias",
@@ -5309,7 +5517,7 @@
       "canTitle": "Podrá",
       "scope": {
         "read": "Ver tus perfiles de empresa y los datos leídos de cada uno",
-        "write": "Cambiar lo que se guarda en la cuenta sin gastar créditos, como borradores, productos e informes",
+        "write": "Cambiar lo que se guarda en la cuenta sin gastar créditos, como borradores, productos e informes. Los correos de alerta que activaste siguen gastando créditos",
         "run": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
         "billing": "Comprar créditos desde el chat. Solo tú puedes pagar, en la página de pago; el agente no puede cobrarte. También puede cancelar tu plan mensual"
       },
@@ -5355,7 +5563,7 @@
       "revoke": "Desconectar",
       "scope": {
         "read": "Leer",
-        "write": "Escribir",
+        "write": "Escribir. Los correos de alerta que activaste siguen gastando créditos",
         "run": "Ejecutar",
         "billing": "Cobro"
       }
@@ -6031,9 +6239,11 @@
       "enviadoPor": "Enviado por {channels}.",
       "atencao": "Atención: {error}",
       "acabouTestar": "Se acaba de enviar una prueba. Espera 2 minutos e inténtalo de nuevo.",
-      "semCanal": "Ningún canal activado. Activa el correo y guarda.",
-      "testeEnviado": "Prueba enviada por {channels}.",
-      "pronto": "Listo."
+      "semCanal": "El correo está desactivado o sin dirección. Abre Editar en Correo y actívalo.",
+      "testeEnviado": "Prueba enviada a {to}.",
+      "pronto": "Listo.",
+      "creditsUsed": "{n, plural, one {# crédito usado.} other {# créditos usados.}}",
+      "semSaldo": "Correo no enviado: se acabaron los créditos."
     },
     "acesso": {
       "semConta": "Ninguna cuenta en Open Map SEO.",
@@ -6298,7 +6508,8 @@
     "dataNote": "Datos leídos el {date}.",
     "madeWith": "Hecho con Open Map SEO",
     "downloadPdf": "Descargar PDF",
-    "pageTitle": "Propuesta para {name}"
+    "pageTitle": "Propuesta para {name}",
+    "itemsHidden": "Hay ítems por mejorar. Los detalles forman parte del plan de trabajo."
   },
   "present": {
     "pageTitle": "{name} · presentación",
@@ -6339,6 +6550,7 @@
     "goal": "{n, plural, one {nueva reseña de cinco estrellas} other {nuevas reseñas de cinco estrellas}} para llegar a {target} ★",
     "goalReached": "Tu nota ya iguala o supera la de los competidores. Sigue sumando reseñas nuevas.",
     "actionsTitle": "Las 5 primeras acciones",
-    "offerTitle": "Nuestra propuesta"
+    "offerTitle": "Nuestra propuesta",
+    "healthHidden": "Hay ítems por mejorar. Los detalles forman parte del plan de trabajo."
   }
 }

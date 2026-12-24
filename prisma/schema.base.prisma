@@ -1634,6 +1634,7 @@ model KeywordList {
   account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   profileId    String?  @map("profile_id")
   name         String
+  country      String?
   itemsJson    String   @default("[]") @map("items_json") @db.Text
   clustersJson String?  @map("clusters_json") @db.Text
   createdAt    DateTime @default(now()) @map("created_at")
