@@ -111,7 +111,7 @@ const runPreAnalysis = defineAction({
   }),
   output: z.object({
     creditsCharged: z.number(),
-    preAnalysisId: z.string().nullable().describe("Pass it to create_proposal as pre_analysis_id. null when the reading was not stored."),
+    preAnalysisId: z.string().nullable().describe("Pass it to get_present_link as pre_analysis_id. null when the reading was not stored."),
     name: z.string(),
     category: z.string(),
     address: z.string(),

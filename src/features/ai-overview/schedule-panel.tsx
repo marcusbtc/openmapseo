@@ -28,7 +28,6 @@ export type ScheduleData = {
   perRun: number;
   perMonth: number;
   grid: { prompt: string; size: number } | null;
-  history: Array<{ round: string; at: string; checked: number; cited: number; percent: number | null; change: number | null }>;
 };
 
 function ScheduleStatus({ profileId, schedule, actions }: { profileId: string; schedule: ScheduleData; actions: ScheduleActions }) {
@@ -89,30 +88,6 @@ function ScheduleStatus({ profileId, schedule, actions }: { profileId: string; s
   );
 }
 
-function ScheduleHistory({ history }: { history: ScheduleData["history"] }) {
-  const t = useTranslations("app.aiOverview.schedule");
-  const ta = useTranslations("app.aiOverview");
-  return (
-    <div className="oml-col" data-ai="schedule-history">
-      <h3 className="oml-h3">{t("historyTitle")}</h3>
-      <ul className="cx-report-list">
-        {history.map((h) => (
-          <li key={h.round} className="oml-li">
-            <span className="oml-s">{h.at}</span>
-            <span className="oml-s">
-              {ta("trendRow", { n: h.cited, total: h.checked })}
-              {h.percent !== null ? ` · ${h.percent}%` : null}
-              {h.change !== null && h.change !== 0 ? (
-                <span className={h.change > 0 ? "oml-ok" : "oml-bad"}> · {t("change", { change: `${h.change > 0 ? "+" : "−"}${Math.abs(h.change)}` })}</span>
-              ) : null}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export function AiSchedulePanel({ schedule, ...setup }: { schedule: ScheduleData | null } & ScheduleSetup) {
   const t = useTranslations("app.aiOverview.schedule");
   const ta = useTranslations("app.aiOverview");
@@ -120,11 +95,8 @@ export function AiSchedulePanel({ schedule, ...setup }: { schedule: ScheduleData
   const { notice } = actions;
 
   return (
-    <section className="oml-card" aria-labelledby="ia-schedule" data-ai="schedule">
-      <h2 id="ia-schedule" className="oml-h3">
-        {t("title")}
-      </h2>
-      <p className="oml-s">{t("lede")}</p>
+    <div className="ai-schedule" data-ai="schedule">
+      <p className="oml-p">{t("lede")}</p>
 
       {schedule ? <ScheduleStatus profileId={setup.profileId} schedule={schedule} actions={actions} /> : null}
 
@@ -135,8 +107,6 @@ export function AiSchedulePanel({ schedule, ...setup }: { schedule: ScheduleData
       ) : null}
 
       <ScheduleForm schedule={schedule} setup={setup} actions={actions} />
-
-      {schedule?.history.length ? <ScheduleHistory history={schedule.history} /> : null}
-    </section>
+    </div>
   );
 }
