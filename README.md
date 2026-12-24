@@ -157,6 +157,7 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 | `BILLING` | `off` makes every read free; the app shows "unlimited reads" instead of a balance. Docker uses `off` unless you set it. |
 | `CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL` | Time-limited discount on the credits of every paid read: a whole percent from 1 to 90 and its last day as `YYYY-MM-DD`. Without both there is no discount. |
 | `OPENMAPSEO_ADMINS` | Comma-separated admin emails. They see the admin screens and get bug reports. |
+| `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Optional. Where "Report a bug" goes: comma-separated emails (empty: `OPENMAPSEO_ADMINS`) and a Telegram group. The bot must be a member of the group, whose id starts with `-`. |
 | `CRON_SECRET` | Protects the scheduled routes below |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | "Continue with Google" and "Connect with Google" (Business Profile and Search Console). Redirect URIs: `/api/auth/callback/google` and `/api/app/connect/google-empresa/callback` |
 | `BETTER_AUTH_SECRET` | Signs the sign-in sessions. 32+ random characters. Empty: derived from `APP_SECRET`. |

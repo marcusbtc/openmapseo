@@ -6212,7 +6212,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `send_bug_report`
 
-Send a bug report to the administrators of this server by email, from the person who created this key. Free. Up to 5 per hour.
+Send a bug report to the people who run this server, by email or Telegram, from the person who created this key. Free. Up to 5 per hour.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/bug-reports`
@@ -6222,7 +6222,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `what_happened` | string | yes |  |
-| `where` | dashboard \| profile \| categories \| insights \| preAnalysis \| grid \| reviews \| health \| keywords \| siteAudit \| citations \| domain \| searchConsole \| rankings \| posts \| aiOverview \| reports \| connections \| account \| other | yes | Screen where it happened. |
+| `where` | dashboard \| locations \| profile \| products \| services \| categories \| insights \| preAnalysis \| leads \| grid \| competitors \| reviews \| health \| alerts \| keywords \| keywordLists \| rankings \| siteAudit \| citations \| domain \| searchConsole \| reports \| clients \| posts \| aiOverview \| connections \| team \| brand \| account \| credits \| other | yes | Screen where it happened. |
 | `how_often` | always \| sometimes \| once | yes |  |
 | `expected` | string | no |  Default "". |
 | `steps` | string | no |  Default "". |
