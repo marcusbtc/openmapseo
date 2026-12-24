@@ -7,6 +7,8 @@ import { foldKey } from "@/features/keywords/types";
 import { keywordIdeasAction, keywordSuggestionsAction, keywordVolumeAction } from "./actions";
 import type { Suggestion, SuggestionSource } from "./model";
 
+type DoneText = { free: string; charged: string };
+
 export type SuggestTexts = {
   title: string;
   hint: string;
@@ -21,8 +23,8 @@ export type SuggestTexts = {
   moreBusy: string;
   addVolume: string;
   addVolumeBusy: string;
-  volumeDone: string;
-  ideasDone: string;
+  volumeDone: DoneText;
+  ideasDone: DoneText;
   errors: Record<string, string>;
 };
 
@@ -79,7 +81,7 @@ export function KeywordSuggestions({ config, picked, onPick, disabled = false }:
       }
       const known = new Set(items.map((s) => foldKey(s.keyword)));
       setItems([...items, ...answer.ideas.filter((s) => !known.has(foldKey(s.keyword)))]);
-      setStatus({ tone: "ok", text: fill(t.ideasDone, { n: answer.ideas.length, credits: answer.charged }) });
+      setStatus({ tone: "ok", text: fill(answer.charged ? t.ideasDone.charged : t.ideasDone.free, { n: answer.ideas.length }) });
     });
   }
 
@@ -92,7 +94,7 @@ export function KeywordSuggestions({ config, picked, onPick, disabled = false }:
         return;
       }
       setVolumes(new Map(answer.rows.map((row) => [foldKey(row.keyword), row.volume])));
-      setStatus({ tone: "ok", text: fill(t.volumeDone, { credits: answer.charged }) });
+      setStatus({ tone: "ok", text: answer.charged ? t.volumeDone.charged : t.volumeDone.free });
     });
   }
 

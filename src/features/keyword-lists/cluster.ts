@@ -22,7 +22,9 @@ const PHRASES: Record<Exclude<Intent, "general">, readonly string[]> = {
 const STOPWORDS = new Set([
   "de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas", "para", "pra", "com", "e", "o", "a", "os", "as", "um", "uma",
   "the", "an", "in", "on", "for", "of", "and", "to", "at", "with", "my", "me", "near",
+  "does", "do", "is", "are", "can", "should", "when", "where", "which", "who",
   "el", "la", "los", "las", "del", "en", "con", "y", "un", "una", "mi",
+  "quando", "onde", "qual", "quanto", "cuando", "donde", "cual", "cuanto",
 ]);
 
 const words = (text: string) => foldKey(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
