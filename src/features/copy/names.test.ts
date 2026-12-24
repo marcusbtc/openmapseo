@@ -77,12 +77,13 @@ const SCREENS: Record<string, Screen> = {
   "/app/ai-overview": { h1: "app.aiOverview.title", sources: ["src/app/app/ai-overview/page.tsx"], mustContain: ['"app.aiOverview"', 't("title")'] },
   "/app/connections": { h1: "app.telas.connections.title", sources: ["src/app/app/connections/page.tsx"], mustContain: ['"app.telas.connections"', 't("title")'] },
   "/app/team": { h1: "app.equipe.title", sources: ["src/app/app/team/page.tsx"], mustContain: ['"app.equipe"', 't("title")'] },
-  "/app/brand": { h1: "app.marca.title", sources: ["src/app/app/brand/page.tsx"], mustContain: ['"app.marca"', 't("title")'] },
+  "/app/brand": { h1: "app.brand.title", sources: ["src/app/app/brand/page.tsx"], mustContain: ['"app.brand"', 't("title")'] },
   "/app/account": { h1: "app.telas.account.title", sources: ["src/app/app/account/page.tsx"], mustContain: ['"app.telas.account"', 't("title")'] },
   "/app/report-bug": { h1: "app.reportBug.title", sources: ["src/app/app/report-bug/page.tsx"], mustContain: ['"app.reportBug"', 't("title")'] },
 };
 
 const OFF_MENU_SCREENS: Record<string, Screen> = {
+  "/app/brand/profile": { h1: "app.brand.profile.title", sources: ["src/app/app/brand/profile/page.tsx"], mustContain: ['"app.brand.profile"', 't("title")'] },
   "/app/grid/scheduled": { h1: "app.campaigns.title", sources: ["src/app/app/grid/scheduled/page.tsx", "src/features/campaigns/campaigns-screen.tsx"], mustContain: ['"app.campaigns"', 't("title")'] },
   "/app/ai-overview/grid": { h1: "app.aiGrid.title", sources: ["src/app/app/ai-overview/grid/page.tsx"], mustContain: ['"app.aiGrid"', 't("title")'] },
   "/app/ai-overview/prompts": { h1: "app.aiPrompts.title", sources: ["src/app/app/ai-overview/prompts/page.tsx"], mustContain: ['"app.aiPrompts"', 't("title")'] },

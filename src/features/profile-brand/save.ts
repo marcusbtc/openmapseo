@@ -17,9 +17,9 @@ export type ProfileBrandSave = { ok: true; brand: ProfileBrand } | { ok: false; 
 const asError = (value: unknown) => (value instanceof Error ? value : new Error("image"));
 
 export async function saveProfileBrand(accountId: string, profileId: string, input: ProfileBrandInput, logo: LogoChange): Promise<ProfileBrandSave> {
-  const checked = validateProfileBrand(input);
-  if (!checked.ok) return checked;
   const before = await readProfileBrand(accountId, profileId);
+  const checked = validateProfileBrand(input, before ?? undefined);
+  if (!checked.ok) return checked;
   let logoUrl: string | null;
   try {
     logoUrl = await storedLogo(logo, before?.logoUrl ?? null);
