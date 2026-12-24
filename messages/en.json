@@ -5048,7 +5048,9 @@
       "factSearches": "Searches a month",
       "factWants": "The person wants",
       "factClick": "Ad click",
-      "source": "The percentage is the part of the map where you show up in the first 3, in the latest measurement. Searches and ad click prices, in US dollars, come from Google Ads, for the city of the business when available, otherwise for the country."
+      "source": "The percentage is the part of the map where you show up in the first 3, in the latest measurement.",
+      "sourceCity": "Searches and ad click prices, in US dollars, come from Google Ads, for the city of the business when available, otherwise for the country.",
+      "sourceCountry": "Searches and ad click prices, in US dollars, come from Google Ads, for the whole of {country}."
     },
     "aiGrid": {
       "title": "AI grid",

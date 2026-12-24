@@ -5048,7 +5048,9 @@
       "factSearches": "Buscas por mês",
       "factWants": "A pessoa quer",
       "factClick": "Clique em anúncio",
-      "source": "A porcentagem é a parte do mapa em que você aparece entre os 3 primeiros, na medição mais recente. Buscas e preço do clique, em dólar, vêm do Google Ads, na cidade do negócio quando ela está disponível, senão no país."
+      "source": "A porcentagem é a parte do mapa em que você aparece entre os 3 primeiros, na medição mais recente.",
+      "sourceCity": "Buscas e preço do clique, em dólar, vêm do Google Ads, na cidade do negócio quando ela está disponível, senão no país.",
+      "sourceCountry": "Buscas e preço do clique, em dólar, vêm do Google Ads e valem para o país todo: {country}."
     },
     "aiGrid": {
       "title": "Grade de IA",

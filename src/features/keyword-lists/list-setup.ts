@@ -23,6 +23,7 @@ export type OpenedList = {
   profileId: string | null;
   items: KeywordItem[];
   city: string | null;
+  country: string | null;
   topics: WordGroup[];
   topicsByAi: boolean;
   positions: WordPositions;

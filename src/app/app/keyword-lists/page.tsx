@@ -91,7 +91,7 @@ async function OpenList({ list, scope, setup, profiles }: { list: ListDetail; sc
     <ListScreen
       setup={{
         ...setup,
-        list: { id: list.id, name: list.name, profileId: list.profileId, items, city: list.city, topics: topicGroups(items, aiClusters?.clusters ?? freeClusters(list)), topicsByAi: aiClusters !== null, positions, scheduled },
+        list: { id: list.id, name: list.name, profileId: list.profileId, items, city: list.city, country: list.country, topics: topicGroups(items, aiClusters?.clusters ?? freeClusters(list)), topicsByAi: aiClusters !== null, positions, scheduled },
         profiles,
         canSchedule: schedule && businessId !== null,
         measuring: { credits: READING_COST, balance, mustAddCredits: isBillingOn() && balance < READING_COST },

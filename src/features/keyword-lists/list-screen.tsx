@@ -59,6 +59,17 @@ function Summary({ setup }: { setup: ListSetup }) {
   return searches ? `${place} ${t("summarySearches", { searches: new Intl.NumberFormat(locale).format(searches) })}` : place;
 }
 
+function Source({ country }: { country: string | null }) {
+  const t = useTranslations("app.keywordLists");
+  const locale = useLocale();
+  const searches = country ? t("sourceCountry", { country: new Intl.DisplayNames(locale, { type: "region" }).of(country) ?? country }) : t("sourceCity");
+  return (
+    <p className="oml-s">
+      {t("source")} {searches}
+    </p>
+  );
+}
+
 function Board({ setup, editor }: { setup: ListSetup; editor: ReturnType<typeof useListEditor> }) {
   const t = useTranslations("app.keywordLists");
   const { list, place, businessId, canWrite } = setup;
@@ -107,7 +118,7 @@ function Board({ setup, editor }: { setup: ListSetup; editor: ReturnType<typeof 
           )}
         </div>
       </div>
-      {adding ? null : <p className="oml-s">{t("source")}</p>}
+      {adding ? null : <Source country={list.country} />}
     </>
   );
 }

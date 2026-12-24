@@ -90,6 +90,14 @@ describe("the keyword lists", () => {
     assert.equal((await readPositions(world.accountId, world.main, items, "en"))["wedding cake"]?.change, null);
   });
 
+  it("say when the searches of a list are for a whole country", async () => {
+    const world = await twoBusinesses();
+    const { id } = await addList(world.accountId, "National", world.main);
+    assert.match(await opened(world, `/app/keyword-lists?list=${id}&business=${world.main}`), /for the city of the business/);
+    await db.keywordList.update({ where: { id }, data: { country: "PY" } });
+    assert.match(await opened(world, `/app/keyword-lists?list=${id}&business=${world.main}`), /for the whole of Paraguay/);
+  });
+
   it("ask for the first keywords when the account has no list", async () => {
     const world = await twoBusinesses();
     const html = await opened(world, `/app/keyword-lists?business=${world.main}`);
