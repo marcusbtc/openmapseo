@@ -3,6 +3,7 @@ import "server-only";
 import { withBusiness } from "@/features/businesses/address";
 import { businessPlace } from "@/features/businesses/region-store";
 import { storedRanks } from "@/features/grid/store";
+import { savedHref } from "@/features/pre-analysis/address";
 import { findingsFromPreAnalysis, findingsFromReadings, isProposalLanguage, readSnapshot, storedOffer, type ProposalFindings, type ProposalLanguage, type ProposalOffer } from "@/features/proposals/model";
 import { ownProposal } from "@/features/proposals/store";
 import { readProfileReadings } from "@/features/recommendations/readings";
@@ -44,7 +45,7 @@ async function fromPreAnalysis(accountId: string, id: string, language: Proposal
   const data = snap ? readSnapshot(snap.dataJson) : null;
   if (!snap || !data) return null;
   const offer = await latestOffer(accountId, { preAnalysisId: snap.id });
-  return { findings: findingsFromPreAnalysis(data, snap.placeId, snap.createdAt), offer: offer?.offer ?? null, language: offer?.language ?? language, profileId: null, backHref: "/app/pre-analysis" };
+  return { findings: findingsFromPreAnalysis(data, snap.placeId, snap.createdAt), offer: offer?.offer ?? null, language: offer?.language ?? language, profileId: null, backHref: savedHref(snap.id) };
 }
 
 async function fromProfile(accountId: string, id: string, perfis: readonly string[] | null, language: ProposalLanguage): Promise<Loaded | null> {

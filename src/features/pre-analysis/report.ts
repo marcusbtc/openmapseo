@@ -60,7 +60,7 @@ function filter(depth: Depth, readings: Readings): Readings {
   return readings;
 }
 
-function buildReport(input: { pedido: Request; readings: Readings; origem?: ReadingOrigin }): Report {
+export function buildReport(input: { pedido: Request; readings: Readings; origem?: ReadingOrigin }): Report {
   const readings = filter(input.pedido.profundidade, input.readings);
   const checklist = checklistDe(readings);
   return {

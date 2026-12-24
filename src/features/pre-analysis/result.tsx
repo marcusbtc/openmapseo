@@ -1,19 +1,64 @@
-import type { Ref } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useState, type Ref } from "react";
 
 import Link from "@/ui/app/link";
 import { WhenBilling } from "@/features/billing/when-billing";
-import { ScoreBlock, ScaleItem } from "@/features/pre-analysis/scale-parts";
+import { PRE_ANALYSIS_PATH } from "@/features/pre-analysis/address";
+import { FactStrip, GoodItems, LevelItems, ScoreBlock } from "@/features/pre-analysis/scale-parts";
 import { SegmentBlock } from "@/features/pre-analysis/segment-block";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
 import type { Vista } from "@/features/pre-analysis/view";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
+export type ResultPdf = { href: (hideOpenItems: boolean) => string } | { download: () => void };
+
+function PdfActions({ pdf, hide, setHide, t }: { pdf: ResultPdf; hide: boolean; setHide: (hide: boolean) => void; t: Translate }) {
+  if ("download" in pdf) {
+    return (
+      <button type="button" className="oml-btn" onClick={pdf.download}>
+        {t("download")}
+      </button>
+    );
+  }
+  return (
+    <>
+      <a className="oml-btn" href={pdf.href(hide)} download data-pre-analysis-pdf="">
+        {t("download")}
+      </a>
+      <label className="cx-pre-analysis-check">
+        <input type="checkbox" checked={hide} onChange={(event) => setHide(event.target.checked)} />
+        <span>{t("hide")}</span>
+      </label>
+    </>
+  );
+}
+
+function Improvements({ checklist, hide, t }: { checklist: Vista["checklist"]; hide: boolean; t: Translate }) {
+  const at = (level: Vista["score"]["level"]) => checklist.filter((item) => item.level === level);
+  const open = [
+    { level: "weak", items: at("weak") },
+    { level: "fair", items: at("fair") },
+  ] as const;
+  const outside = hide ? t("outPdf") : null;
+  return (
+    <div className="cx-pre-improve">
+      <h3 className="oml-h2">{t("improve.title")}</h3>
+      {open.every(({ items }) => items.length === 0) ? <p className="oml-p">{t("improve.none")}</p> : null}
+      {open.map(({ level, items }) => (
+        <LevelItems key={level} level={level} title={t(`improve.${level}`, { n: items.length })} items={items} outside={outside} />
+      ))}
+      <GoodItems title={t("improve.good", { n: at("good").length })} items={at("good")} />
+    </div>
+  );
+}
+
 export function PreAnalysisResult({
   vista,
   t,
   titleIdValue,
-  download,
+  charged,
+  pdf,
   proposalHref = null,
   presentHref = null,
   googleMap = null,
@@ -22,29 +67,40 @@ export function PreAnalysisResult({
   vista: Vista;
   t: Translate;
   titleIdValue: string;
-  download: () => void;
+  charged: boolean;
+  pdf: ResultPdf;
   proposalHref?: string | null;
   presentHref?: string | null;
   googleMap?: GoogleMapAccess | null;
   ref?: Ref<HTMLElement>;
 }) {
-  const summaries = [
-    { chave: "posts", rotulo: t("posts"), valor: vista.postsSummary },
-    { chave: "avaliacoes", rotulo: t("reviews"), valor: vista.reviewsSummary },
-    { chave: "concorrentes", rotulo: t("competitors"), valor: vista.competitorsSummary },
-  ].filter((r) => r.valor);
+  const [hide, setHide] = useState(false);
   return (
     <section ref={ref} className="oml-card cx-pre-analysis-result" tabIndex={-1} aria-labelledby={titleIdValue} data-depth={vista.profundidade}>
-      <header className="oml-sp cx-pre-analysis-result-top">
-        <div className="cx-pre-analysis-result-name">
-          <p className="oml-s">{vista.profundidade === "rapida" ? t("quickResult") : t("fullResult")}</p>
-          <h2 id={titleIdValue} className="oml-h2 oml-h2-lg cx-pre-analysis-name">{vista.nome}</h2>
-          <p className="oml-s">{[vista.categoria, vista.nota, vista.reivindicado].filter(Boolean).join(" · ")}</p>
+      <header className="cx-pre-analysis-result-top">
+        <div className="cx-pre-analysis-result-title">
+          <div className="cx-pre-analysis-result-name">
+            <p className="oml-s">{[vista.profundidade === "rapida" ? t("quickResult") : t("fullResult"), vista.readAt].filter(Boolean).join(" · ")}</p>
+            <h2 id={titleIdValue} className="oml-h2 oml-h2-lg cx-pre-analysis-name">{vista.nome}</h2>
+            <p className="oml-s">{[vista.categoria, vista.endereco, vista.reivindicado].filter(Boolean).join(" · ")}</p>
+            {charged && !vista.sampleNotice ? (
+              <WhenBilling>
+                <p className="oml-s cx-pre-analysis-receipt">
+                  {t("charged", { n: vista.cobranca })}
+                  {vista.priceNotice ? <span className="oml-warn cx-pre-analysis-notice">{vista.priceNotice}</span> : null}
+                </p>
+              </WhenBilling>
+            ) : null}
+          </div>
+          {"href" in pdf ? (
+            <Link className="oml-btn3 cx-pre-back" href={PRE_ANALYSIS_PATH}>
+              <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
+              {t("back")}
+            </Link>
+          ) : null}
         </div>
-        <div className="oml-row">
-          <button type="button" className="oml-btn" onClick={download}>
-            {t("download")}
-          </button>
+        <div className="cx-pre-analysis-result-actions">
+          <PdfActions pdf={pdf} hide={hide} setHide={setHide} t={t} />
           {proposalHref ? (
             <Link className="oml-btn2" href={proposalHref} data-pre-analysis-proposal="">
               {t("makeProposal")}
@@ -58,36 +114,15 @@ export function PreAnalysisResult({
         </div>
       </header>
 
-      {vista.sampleNotice ? (
-        <p className="oml-s">{vista.sampleNotice}</p>
-      ) : (
-        <WhenBilling>
-          <p className="oml-s cx-pre-analysis-receipt">
-            {t("charged", { n: vista.cobranca })}
-            {vista.priceNotice ? <span className="oml-warn cx-pre-analysis-notice">{vista.priceNotice}</span> : null}
-          </p>
-        </WhenBilling>
-      )}
+      {vista.profileOnly ? <p className="oml-notice">{t("history.profileOnlyNotice")}</p> : null}
+      {vista.sampleNotice ? <p className="oml-s">{vista.sampleNotice}</p> : null}
 
-      <ScoreBlock score={vista.score} label={t("report.scoreLabel")} />
+      <div className="cx-pre-overview">
+        <ScoreBlock score={vista.score} label={t("report.scoreLabel")} />
+        <FactStrip facts={vista.facts} />
+      </div>
 
-      {summaries.length ? (
-        <ul className="cx-pre-analysis-summaries">
-          {summaries.map((r) => (
-            <li key={r.chave} className="oml-soft cx-pre-analysis-summary">
-              <span className="oml-s">{r.rotulo}</span>
-              <span className="cx-pre-analysis-summary-value">{r.valor}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <h3 className="oml-h3">{t("ask")}</h3>
-      <ul className="cx-pre-analysis-list">
-        {vista.checklist.map((item) => (
-          <ScaleItem key={item.rotulo} item={item} outside={t("outPdf")} />
-        ))}
-      </ul>
+      <Improvements checklist={vista.checklist} hide={hide} t={t} />
 
       {vista.segment ? <SegmentBlock segment={vista.segment} googleMap={googleMap} t={t} /> : null}
     </section>

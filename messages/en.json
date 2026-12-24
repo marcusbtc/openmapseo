@@ -236,20 +236,16 @@
       "full": "Full",
       "fullText": "The profile, reviews, posts, and a map and ranking of the businesses around it",
       "credits": "{n, plural, one {# credit} other {# credits}}",
-      "hide": "Hide open items in the PDF",
-      "hideHint": "This screen still lists them",
+      "hide": "Leave open items out of the PDF",
       "generating": "Reading Google… A full read can take up to a minute",
-      "generate": "Generate the PDF",
+      "generate": "Run the pre-analysis",
       "download": "Download PDF",
       "quickResult": "Quick pre-analysis",
       "fullResult": "Full pre-analysis",
       "charged": "Charged: {n}",
       "posts": "Posts",
       "reviews": "Reviews",
-      "competitors": "Nearby shops",
-      "ask": "Every item, from weakest to best",
       "outPdf": "Out of the PDF",
-      "options": "PDF options",
       "report": {
         "noCategory": "No category",
         "noAddress": "Address not provided",
@@ -453,6 +449,20 @@
           "barsLabel": "{name} is number {position} of {total} by number of reviews",
           "reviews": "{n, plural, one {# review} other {# reviews}}",
           "pdfRow": "{position}. {name}"
+        },
+        "facts": {
+          "rating": "Rating",
+          "ratingNote": "Out of 5",
+          "reviews": "Reviews",
+          "photos": "Photos",
+          "replies": "Reviews answered",
+          "repliesNote": "{answered} of the latest {read}",
+          "post": "Latest post",
+          "postValue": "{days, plural, =-1 {None} =0 {Today} one {# day ago} other {# days ago}}",
+          "postNote": "Recommended: every {max} days",
+          "region": "Position in the region",
+          "regionValue": "{position} of {total}",
+          "regionNote": "By number of reviews"
         }
       },
       "errors": {
@@ -497,7 +507,29 @@
       "previewBody": "Generate a clean, shareable diagnostic before you pitch or start an optimization sprint.",
       "previewItem1": "A score from 0 to 100, with every item rated weak, fair or good",
       "previewItem2": "In the full one, reviews, posts and a comparison with up to 100 businesses around",
-      "previewItem3": "White-label PDF ready to download or send"
+      "previewItem3": "White-label PDF ready to download or send",
+      "back": "New pre-analysis",
+      "improve": {
+        "title": "What to improve",
+        "none": "Nothing to improve. Every item is good.",
+        "weak": "Weak · {n}",
+        "fair": "Fair · {n}",
+        "good": "{n, plural, one {# item is good} other {# items are good}}"
+      },
+      "history": {
+        "title": "Previous pre-analyses",
+        "lede": "Open any of them again without a new reading.",
+        "more": "Show {n} more",
+        "less": "Show fewer",
+        "profileOnly": "profile only",
+        "profileOnlyNotice": "When this pre-analysis ran, only the profile items were saved. The score counts just those items. Run it again to see reviews, posts and the region.",
+        "missing": "This pre-analysis was not found in your account.",
+        "change": {
+          "up": "{n, plural, one {# point up} other {# points up}}",
+          "down": "{n, plural, one {# point down} other {# points down}}",
+          "same": "no change"
+        }
+      }
     },
     "leads": {
       "title": "Lead search",

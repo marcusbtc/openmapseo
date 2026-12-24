@@ -3,21 +3,25 @@
 import { FileText, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useTransition, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 
+import { BUSINESS_PARAM, withBusiness } from "@/features/businesses/address";
 import { useStart } from "@/features/businesses/use-start";
+import { savedHref, savedPdfHref } from "@/features/pre-analysis/address";
 import { placeOfAddress, type Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
+import type { HistoryEntry, OpenedPreAnalysis } from "@/features/pre-analysis/history";
 import type { Vista } from "@/features/pre-analysis/view";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 import { WhenBilling } from "@/features/billing/when-billing";
 
 import { generatePreAnalysis } from "./actions";
 import { BusinessLookupFields, useBusinessLookup, type SearchDefaults } from "./business-lookup";
+import { PreAnalysisHistory } from "./history-list";
 import { PreAnalysisPreview } from "./preview";
-import { PreAnalysisResult } from "./result";
+import { PreAnalysisResult, type ResultPdf } from "./result";
 
 const OPTIONS: { id: Depth; titulo: "quick" | "full"; texto: "quickText" | "fullText" }[] = [
   { id: "rapida", titulo: "quick", texto: "quickText" },
@@ -25,6 +29,16 @@ const OPTIONS: { id: Depth; titulo: "quick" | "full"; texto: "quickText" | "full
 ];
 
 type Mode = "link" | "name";
+
+type Fresh = { vista: Vista; pdfBase64: string; id: string | null; over: string | null };
+
+type Shown = { vista: Vista; id: string | null; pdfBase64: string | null };
+
+function shownReading(fresh: Fresh | null, saved: OpenedPreAnalysis | null): Shown | null {
+  const openId = saved?.id ?? null;
+  if (fresh && openId === (fresh.id ?? fresh.over)) return fresh;
+  return saved ? { vista: saved.vista, id: saved.id, pdfBase64: null } : null;
+}
 
 function downloadPdf(base64: string, name: string) {
   const binary = atob(base64);
@@ -38,6 +52,11 @@ function downloadPdf(base64: string, name: string) {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
+}
+
+function pdfOf({ id, vista, pdfBase64 }: Shown): ResultPdf {
+  if (id) return { href: (hideOpenItems) => savedPdfHref(id, hideOpenItems) };
+  return { download: () => downloadPdf(pdfBase64 ?? "", vista.fileName) };
 }
 
 function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (depth: Depth) => void; prices: Record<Depth, number> }) {
@@ -111,19 +130,54 @@ function PlaceField({
   );
 }
 
-function HidePendingOption({ hidden, setHidden }: { hidden: boolean; setHidden: (hidden: boolean) => void }) {
+function FormActions({
+  price,
+  balance,
+  pending,
+  ready,
+  secondary,
+  error,
+  errorId,
+}: {
+  price: number;
+  balance: number | undefined;
+  pending: boolean;
+  ready: boolean;
+  secondary: boolean;
+  error: string | null;
+  errorId: string;
+}) {
   const t = useTranslations("app.pre");
+  const insufficient = typeof balance === "number" && balance < price;
   return (
-    <details className="oml-fold">
-      <summary>{t("options")}</summary>
-      <label className="cx-pre-analysis-check">
-        <input type="checkbox" checked={hidden} onChange={(event) => setHidden(event.target.checked)} />
-        <span>
-          <span className="cx-pre-analysis-check-name">{t("hide")}</span>
-          <span className="oml-hint cx-pre-analysis-check-hint">{t("hideHint")}</span>
-        </span>
-      </label>
-    </details>
+    <div className="oml-row cx-pre-analysis-actions">
+      <button
+        type="submit"
+        className={secondary ? "oml-btn2" : "oml-btn"}
+        disabled={pending || !ready}
+        aria-busy={pending}
+      >
+        {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+        <span>{pending ? t("generating") : t("generate")}</span>
+      </button>
+      {typeof balance === "number" ? (
+        <WhenBilling>
+          <p className="oml-s cx-pre-analysis-balance" data-low={insufficient ? "true" : undefined}>
+            <span>{t("balanceLabel", { n: balance })}</span>
+            {insufficient ? (
+              <Link className="cx-pre-analysis-add-credits" href={PURCHASE_PATH}>
+                {t("addCredits")}
+              </Link>
+            ) : null}
+          </p>
+        </WhenBilling>
+      ) : null}
+      {error ? (
+        <p id={errorId} className="oml-bad cx-pre-analysis-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -134,6 +188,15 @@ function forgetStart() {
   window.history.replaceState(null, "", address);
 }
 
+function useFocusOnChange(target: RefObject<HTMLElement | null>, vista: Vista | null) {
+  const focused = useRef(vista);
+  useEffect(() => {
+    if (focused.current === vista) return;
+    focused.current = vista;
+    if (vista) target.current?.focus();
+  }, [target, vista]);
+}
+
 export function PreAnalysisPanel({
   startKey = null,
   prices,
@@ -142,6 +205,8 @@ export function PreAnalysisPanel({
   defaultPlaceId = null,
   balance,
   googleMap = null,
+  history = [],
+  saved = null,
 }: {
   startKey?: string | null;
   prices: Record<Depth, number>;
@@ -150,6 +215,8 @@ export function PreAnalysisPanel({
   defaultPlaceId?: string | null;
   balance?: number;
   googleMap?: GoogleMapAccess | null;
+  history?: HistoryEntry[];
+  saved?: OpenedPreAnalysis | null;
 }) {
   const t = useTranslations("app.pre");
   const tipId = useId();
@@ -161,37 +228,33 @@ export function PreAnalysisPanel({
   const router = useRouter();
   const parameters = useSearchParams();
   const [mode, setMode] = useState<Mode>("link");
-  const [place, setPlace] = useStart(placeOfAddress(parameters.get("placeId")) ?? defaultPlaceId ?? "");
-  const [depth, setDepth] = useState<Depth>(parameters.get("depth") === "full" ? "completa" : "rapida");
-  const [hidden, setHidden] = useState(false);
-  const [vista, setVista] = useState<Vista | null>(null);
-  const [pdfBase64, setPdfBase64] = useState<string | null>(null);
-  const [snapshotId, setSnapshotId] = useState<string | null>(null);
+  const [place, setPlace] = useStart(saved?.placeId ?? placeOfAddress(parameters.get("placeId")) ?? defaultPlaceId ?? "");
+  const [depth, setDepth] = useStart<Depth>(saved?.depth ?? (parameters.get("depth") === "full" ? "completa" : "rapida"));
+  const [fresh, setFresh] = useState<Fresh | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const lookup = useBusinessLookup(searchDefaults, setError);
 
-  useEffect(() => {
-    if (vista) resultRef.current?.focus();
-  }, [vista, pdfBase64]);
+  const shown = shownReading(fresh, saved);
+  useFocusOnChange(resultRef, shown?.vista ?? null);
 
   const target = mode === "link" ? place.trim() : (lookup.picked ?? "");
 
   function generate(key: string = crypto.randomUUID()) {
     setError(null);
     start(async () => {
-      const result = await generatePreAnalysis({ place: target, profundidade: depth, esconderPendencias: hidden }, key);
+      const result = await generatePreAnalysis({ place: target, profundidade: depth, esconderPendencias: false }, key);
       forgetStart();
       if (!result.ok) {
-        setVista(null);
-        setPdfBase64(null);
         setError(result.mensagem);
         return;
       }
-      setVista(result.vista);
-      setPdfBase64(result.pdfBase64);
-      setSnapshotId(result.snapshotId ?? null);
-      if (!result.vista.sampleNotice) router.refresh();
+      const id = result.snapshotId ?? null;
+      start(() => {
+        setFresh({ vista: result.vista, pdfBase64: result.pdfBase64, id, over: saved?.id ?? null });
+        if (id) router.replace(withBusiness(savedHref(id), parameters.get(BUSINESS_PARAM)));
+        router.refresh();
+      });
     });
   }
 
@@ -203,11 +266,11 @@ export function PreAnalysisPanel({
 
   useEffect(() => startOnce(), []);
 
-  const hasResult = Boolean(vista && pdfBase64);
-  const insufficient = typeof balance === "number" && balance < prices[depth];
+  const hasResult = shown !== null;
+  const historyList = history.length ? <PreAnalysisHistory entries={history} openId={shown?.id ?? null} /> : null;
 
   return (
-    <div className="cx-pre-analysis" data-result={hasResult ? "" : undefined}>
+    <div className="cx-pre-analysis" data-result={hasResult ? "" : undefined} data-history={history.length ? "" : undefined}>
       <div className="cx-pre-analysis-column">
         <form
           className="oml-card cx-pre-analysis-form"
@@ -234,52 +297,26 @@ export function PreAnalysisPanel({
 
           <DepthChoice depth={depth} setDepth={setDepth} prices={prices} />
 
-          <HidePendingOption hidden={hidden} setHidden={setHidden} />
-
-          <div className="oml-row cx-pre-analysis-actions">
-            <button
-              type="submit"
-              className={hasResult ? "oml-btn2" : "oml-btn"}
-              disabled={pending || target === ""}
-              aria-busy={pending}
-            >
-              {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
-              <span>{pending ? t("generating") : t("generate")}</span>
-            </button>
-            {typeof balance === "number" ? (
-              <WhenBilling>
-                <p className="oml-s cx-pre-analysis-balance" data-low={insufficient ? "true" : undefined}>
-                  <span>{t("balanceLabel", { n: balance })}</span>
-                  {insufficient ? (
-                    <Link className="cx-pre-analysis-add-credits" href={PURCHASE_PATH}>
-                      {t("addCredits")}
-                    </Link>
-                  ) : null}
-                </p>
-              </WhenBilling>
-            ) : null}
-            {error ? (
-              <p id={errorId} className="oml-bad cx-pre-analysis-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-          </div>
+          <FormActions price={prices[depth]} balance={balance} pending={pending} ready={target !== ""} secondary={hasResult} error={error} errorId={errorId} />
         </form>
+        {hasResult ? historyList : null}
       </div>
 
-      {vista && pdfBase64 ? (
+      {shown ? (
         <PreAnalysisResult
+          key={shown.id ?? "unsaved"}
           ref={resultRef}
-          vista={vista}
+          vista={shown.vista}
           t={t}
           titleIdValue={titleIdValue}
           googleMap={googleMap}
-          download={() => downloadPdf(pdfBase64, vista.fileName)}
-          proposalHref={snapshotId ? `/app/prospect-proposals?from=${encodeURIComponent(snapshotId)}` : null}
-          presentHref={snapshotId ? presentHref({ kind: "pre", id: snapshotId }) : null}
+          charged={shown.pdfBase64 !== null}
+          pdf={pdfOf(shown)}
+          proposalHref={shown.id ? `/app/prospect-proposals?from=${encodeURIComponent(shown.id)}` : null}
+          presentHref={shown.id ? presentHref({ kind: "pre", id: shown.id }) : null}
         />
       ) : (
-        <PreAnalysisPreview />
+        (historyList ?? <PreAnalysisPreview />)
       )}
     </div>
   );

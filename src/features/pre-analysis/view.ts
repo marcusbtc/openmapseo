@@ -1,6 +1,9 @@
+import { formatDate } from "@/platform/i18n/dates";
+
 import { preAnalysisCopy, presentChecklist, ratingNumber, type PreAnalysisCopy } from "./copy";
 import { levelCounts, scoreLevel } from "./scale";
 import { segmentVista, type SegmentVista } from "./segment-view";
+import { factsOf, type Fact } from "./facts";
 import type { Review, Competitor, Level, Post, Report } from "./types";
 
 type ItemVista = {
@@ -22,7 +25,10 @@ export type Vista = {
   cobranca: string;
   priceNotice: string | null;
   sampleNotice: string | null;
-  score: { value: number; level: Level; text: string; counts: string };
+  readAt: string | null;
+  profileOnly: boolean;
+  score: { value: number; level: Level; text: string; counts: string; levels: Record<Level, number> };
+  facts: Fact[];
   checklist: ItemVista[];
   postsSummary: string | null;
   reviewsSummary: string | null;
@@ -69,9 +75,14 @@ function fileName(report: Report): string {
   return `pre-analysis-${kind}-${part}.pdf`;
 }
 
-export function vistaDe(report: Report, copy: PreAnalysisCopy = preAnalysisCopy()): Vista {
+function readAtText(readAt: string | undefined, copy: PreAnalysisCopy): string | null {
+  return readAt ? formatDate(readAt, copy.locale, { dateStyle: "medium", timeStyle: "short" }) : null;
+}
+
+export function vistaDe(report: Report, copy: PreAnalysisCopy = preAnalysisCopy(), profileOnly = false): Vista {
   const { ficha, posts, avaliacoes, concorrentes } = report.readings;
   const hide = report.pedido.esconderPendencias;
+  const levels = levelCounts(report.checklist);
   return {
     nome: ficha.nome,
     categoria: ficha.categoria ?? copy.t("report.noCategory"),
@@ -81,12 +92,16 @@ export function vistaDe(report: Report, copy: PreAnalysisCopy = preAnalysisCopy(
     cobranca: copy.t("credits", { n: report.cobranca.creditos }),
     priceNotice: null,
     sampleNotice: report.origem === "exemplo" ? copy.t("report.sampleNotice") : null,
+    readAt: readAtText(report.readings.readAt, copy),
+    profileOnly,
     score: {
       value: report.score,
       level: scoreLevel(report.score),
       text: copy.t("report.scoreOf", { score: report.score }),
-      counts: copy.t("report.levelCounts", levelCounts(report.checklist)),
+      counts: copy.t("report.levelCounts", levels),
+      levels,
     },
+    facts: factsOf(report, copy),
     checklist: presentChecklist(report, copy).map(({ id: _id, ...item }) => ({
       ...item,
       noPdf: hide && item.estado === "pendente",

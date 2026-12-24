@@ -34,6 +34,7 @@ export type ProposalFindings = {
 export type PreAnalysisData = {
   version: 1;
   listing: Readings["ficha"];
+  reading?: Omit<Readings, "ficha">;
   answeredPct: number | null;
   competitors: Array<{ name: string; rank: number; rating: number | null }>;
 };
@@ -71,9 +72,11 @@ function gapsOf(items: ReadonlyArray<{ id?: string; item?: string; estado?: stri
 
 export function snapshotFromPreAnalysis(readings: Readings): PreAnalysisData {
   const reviews = readings.avaliacoes ?? [];
+  const { ficha, ...reading } = readings;
   return {
     version: 1,
-    listing: readings.ficha,
+    listing: ficha,
+    reading,
     answeredPct: reviews.length ? Math.round((reviews.filter((r) => r.respondida).length / reviews.length) * 100) : null,
     competitors: (readings.concorrentes ?? []).slice(0, 10).map((c) => ({ name: c.nome, rank: c.posicao, rating: c.nota })),
   };
