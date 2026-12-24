@@ -14,6 +14,11 @@ import { ProfileFormFields } from "@/features/profile/form";
 import { profileFormTexts } from "@/features/profile/form-copy";
 import "@/features/profile/profile.css";
 import "@/features/profile-edit/profile-edit.css";
+import "@/features/engines/engine.css";
+import "@/features/categories/profile-categories.css";
+import { CategoriesFrame } from "@/features/categories/categories-card";
+import { storedCategories } from "@/features/categories/compare";
+import { CategoriesSection } from "@/features/categories/section";
 import { ProfileEditHistory } from "@/features/profile-edit/history";
 import { ProfileFieldsSection } from "@/features/profile-edit/section";
 import { DescriptionWriterSection } from "@/features/description-writer/section";
@@ -89,6 +94,7 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
   }
 
   const reading = card.leitura;
+  const saved = card.categoria?.valor ?? null;
   const sub = [card.cidade, card.categoria?.valor.principal].filter(Boolean).join(" · ");
   const claimed = card.reivindicado ? (card.reivindicado.valor ? t("rowClaimed") : null) : null;
 
@@ -121,6 +127,10 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
       <NumberTiles card={card} t={t} locale={locale} />
 
       {details ? null : <NoDetails t={t} />}
+
+      <Suspense key={`categories-${profile.id}`} fallback={<CategoriesFrame own={storedCategories(saved).list} busy />}>
+        <CategoriesSection accountId={user.accountId} profileId={profile.id} businessName={profile.nome} saved={saved} canEdit={canWrite} />
+      </Suspense>
 
       <div className="oml-g2 profile-top-aligned">
         <div className="oml-col profile-column">

@@ -1,12 +1,16 @@
 import "server-only";
 
 import { editedLocation, rememberAppEdit } from "@/features/alerts/app-changes";
+import { sameName, type OwnCategories, type OwnCategory } from "@/features/categories/compare";
+import { readCache, writeCache } from "@/features/connections/cache";
 import { liveDeps as protectionDeps, problemOf, type GoogleProblemCode, type GoogleRunner } from "@/features/profile-protection/deps";
 import { OPEN_CHANGE, readApproved, readJson } from "@/features/profile-protection/model";
 import { db } from "@/platform/db/db";
 import { displayLines, type AttributeMeta, type FieldValues, type ProtectedField, type ServiceArea } from "@/platform/google-business/location-fields";
 import type { GoogleCategory, LiveProfile, LocationFieldsClient } from "@/platform/google-business/location-fields-api";
+import { LOCALES } from "@/platform/i18n/locale";
 
+import { categoryLabel, liveCategories } from "./live-categories";
 import {
   editProblem,
   fieldDiffs,
@@ -16,6 +20,7 @@ import {
   readFieldsInput,
   wantedValues,
   type AttributeValue,
+  type CategoryRef,
   type EditableField,
   type EditProblem,
   type EditValues,
@@ -170,7 +175,7 @@ async function setApproved(accountId: string, profileId: string, values: FieldVa
   });
 }
 
-function categoryLabel(v: unknown): string | null {
+function primaryLabel(v: unknown): string | null {
   const primary = (v as { primaryCategory?: { displayName?: unknown; name?: unknown } | null } | null)?.primaryCategory;
   const label = primary?.displayName ?? primary?.name;
   return typeof label === "string" && label ? label : null;
@@ -178,7 +183,7 @@ function categoryLabel(v: unknown): string | null {
 
 function additionalLabels(v: unknown): string[] {
   const additional = (v as { additionalCategories?: unknown } | null)?.additionalCategories;
-  return Array.isArray(additional) ? additional.map((c) => categoryLabel({ primaryCategory: c })).filter((c) => c !== null) : [];
+  return Array.isArray(additional) ? additional.map((c) => primaryLabel({ primaryCategory: c })).filter((c) => c !== null) : [];
 }
 
 type LocalProfile = { name?: string; phone?: string | null; site?: string | null; category?: string | null; categoriesJson?: string; address?: string | null; city?: string | null };
@@ -193,7 +198,7 @@ function localUpdate(written: readonly FieldDiff[]): LocalProfile {
       data.phone = typeof primary === "string" ? primary : null;
     }
     if (d.field === "categories") {
-      data.category = categoryLabel(d.after);
+      data.category = primaryLabel(d.after);
       data.categoriesJson = JSON.stringify(additionalLabels(d.after));
     }
     if (d.field === "address") {
@@ -290,9 +295,72 @@ export type CategorySearch = { ok: true; categories: GoogleCategory[] } | Missin
 export async function searchEditCategories(accountId: string, profileId: string, term: string, regionCode: string, languageCode: string, deps: EditDeps = liveEditDeps()): Promise<CategorySearch> {
   const profile = await ready(accountId, profileId);
   if ("ok" in profile) return profile;
-  const region = /^[A-Za-z]{2}$/.test(regionCode) ? regionCode.toUpperCase() : "US";
   try {
-    return { ok: true, categories: await deps.google(accountId, profile.googleLocation, (c) => c.categories(term, region, languageCode)) };
+    return { ok: true, categories: await deps.google(accountId, profile.googleLocation, (c) => c.categories(term, searchRegion(regionCode), languageCode)) };
+  } catch (e) {
+    return { ok: false, ...problemOf(e) };
+  }
+}
+
+function searchRegion(regionCode: string): string {
+  return /^[A-Za-z]{2}$/.test(regionCode) ? regionCode.toUpperCase() : "US";
+}
+
+async function categoryNames(client: LocationFieldsClient, ids: readonly string[], languageCode: string): Promise<Map<string, string>> {
+  const key = `category-names:${languageCode}:${[...ids].sort().join(",")}`;
+  const saved = readCache<Map<string, string>>(key);
+  if (saved) return saved;
+  const names = new Map((await client.categoryNames(ids, languageCode)).map((c) => [c.name, c.displayName]));
+  writeCache(key, names);
+  return names;
+}
+
+const NO_NAMES: ReadonlyMap<string, string> = new Map();
+
+export type OwnCategoriesRead = { ok: true; own: OwnCategories } | Missing | GoogleFailure;
+
+export async function readOwnCategories(accountId: string, profileId: string, locale: string, deps: EditDeps = liveEditDeps()): Promise<OwnCategoriesRead> {
+  const profile = await ready(accountId, profileId);
+  if ("ok" in profile) return profile;
+  try {
+    const own = await deps.google(accountId, profile.googleLocation, async (client): Promise<OwnCategories> => {
+      const { primary, additional } = liveCategories(await client.ownCategories());
+      const ids = [...(primary ? [primary] : []), ...additional].map((c) => c.name);
+      const read = await Promise.all(LOCALES.map(async (language) => [language, await categoryNames(client, ids, language).catch(() => NO_NAMES)] as const));
+      const byLanguage = new Map<string, ReadonlyMap<string, string>>(read);
+      const entry = (c: CategoryRef, role: OwnCategory["role"]): OwnCategory => {
+        const label = byLanguage.get(locale)?.get(c.name) ?? categoryLabel(c);
+        return { label, role, names: [...new Set([label, categoryLabel(c), ...read.flatMap(([, names]) => names.get(c.name) ?? [])])] };
+      };
+      return {
+        list: [...(primary ? [entry(primary, "primary")] : []), ...additional.map((c) => entry(c, "additional"))],
+        allLanguages: read.every(([, names]) => ids.every((id) => names.has(id))),
+      };
+    });
+    return { ok: true, own };
+  } catch (e) {
+    return { ok: false, ...problemOf(e) };
+  }
+}
+
+export type CategoryFound = { ok: true; category: CategoryRef | null } | Missing | GoogleFailure;
+
+export async function findEditCategory(accountId: string, profileId: string, name: string, regionCode: string, locale: string, deps: EditDeps = liveEditDeps()): Promise<CategoryFound> {
+  const profile = await ready(accountId, profileId);
+  if ("ok" in profile) return profile;
+  const wanted = sameName(name);
+  try {
+    const category = await deps.google(accountId, profile.googleLocation, async (client): Promise<CategoryRef | null> => {
+      for (const language of [locale, ...LOCALES.filter((l) => l !== locale)]) {
+        const found = (await client.categories(name, searchRegion(regionCode), language)).find((c) => sameName(c.displayName) === wanted);
+        if (!found) continue;
+        if (language === locale) return found;
+        const names = await categoryNames(client, [found.name], locale).catch(() => NO_NAMES);
+        return { name: found.name, displayName: names.get(found.name) ?? found.displayName };
+      }
+      return null;
+    });
+    return { ok: true, category };
   } catch (e) {
     return { ok: false, ...problemOf(e) };
   }

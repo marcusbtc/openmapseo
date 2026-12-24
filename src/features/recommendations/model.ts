@@ -4,7 +4,7 @@ import type { WritingLanguage } from "@/features/posts/ai-writer";
 
 export const ACTION_SCREENS = {
   profile: "/app/profile",
-  categories: "/app/categories",
+  categories: "/app/profile#categories",
   services: "/app/services",
   products: "/app/products",
   posts: "/app/posts",

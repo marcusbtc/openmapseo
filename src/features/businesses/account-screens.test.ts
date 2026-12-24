@@ -118,12 +118,13 @@ describe("a screen of the account that starts from a business", () => {
   });
 });
 
-describe("a person whose businesses do not include the main one", () => {
-  it("can research categories", async () => {
-    const world = await twoBusinesses("analista", "second");
-    const html = await open(import("@/app/app/categories/page"), "/app/categories", await menuOf(world.accountId, [world.second]));
-    assert.match(html, /cx-category/);
-    assert.doesNotMatch(html, /client-out-of-scope/);
+describe("the old address of the categories", () => {
+  it("opens the categories in the profile of the business in the address", async () => {
+    const world = await twoBusinesses();
+    const menu = await menuOf(world.accountId);
+    const page = (await import("@/app/app/categories/page")) as PageModule;
+    assert.equal(await openedOrSent(page, `/app/categories?business=${world.second}`, menu), `sent to /app/profile?business=${world.second}#categories`);
+    assert.equal(await openedOrSent(page, "/app/categories", menu), "sent to /app/profile#categories");
   });
 });
 

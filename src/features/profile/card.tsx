@@ -1,10 +1,10 @@
-import { Building2, Database, FileText, Globe, Home, MapPin, Phone, ShieldCheck, Star, Tag, Tags } from "lucide-react";
+import { Building2, Database, FileText, Globe, Home, MapPin, Phone, ShieldCheck, Star } from "lucide-react";
 import Link from "@/ui/app/link";
 import type { ReactNode } from "react";
 
 import { dateTime } from "@/features/health/screen";
 import type { Translate } from "@/features/health/types";
-import { STATE_ATTR, type Count, type VisualState } from "@/ui/state/state";
+import { count as countStates, STATE_ATTR, type Count, type VisualState } from "@/ui/state/state";
 import type { Card, FieldKey } from "@/features/gbp/card";
 
 const KEYWORD: Record<VisualState, string> = { ok: "ok", parcial: "partial", falta: "missing", desconhecido: "unknown" };
@@ -39,9 +39,11 @@ function StatesSummary({ count, ts }: { count: Count; ts: Translate }) {
   );
 }
 
-const FIELD_ATTR: Record<FieldKey, string> = { categoria: "category", endereco: "address", telefone: "phone", site: "website", reivindicado: "claimed", nota: "rating" };
+type ShownKey = Exclude<FieldKey, "categoria">;
 
-type FieldRow = { chave: FieldKey; rotulo: string; texto: ReactNode };
+const FIELD_ATTR: Record<ShownKey, string> = { endereco: "address", telefone: "phone", site: "website", reivindicado: "claimed", nota: "rating" };
+
+type FieldRow = { chave: ShownKey; rotulo: string; texto: ReactNode };
 
 function Row({ rotulo, icon, children, fim, atributos }: { rotulo: string; icon?: ReactNode; children: ReactNode; fim?: ReactNode; atributos?: Record<string, string> }) {
   return (
@@ -56,8 +58,7 @@ function Row({ rotulo, icon, children, fim, atributos }: { rotulo: string; icon?
   );
 }
 
-const FIELD_ICONS: Record<FieldKey, ReactNode> = {
-  categoria: <Tag size={14} strokeWidth={1.75} aria-hidden="true" />,
+const FIELD_ICONS: Record<ShownKey, ReactNode> = {
   endereco: <Home size={14} strokeWidth={1.75} aria-hidden="true" />,
   telefone: <Phone size={14} strokeWidth={1.75} aria-hidden="true" />,
   site: <Globe size={14} strokeWidth={1.75} aria-hidden="true" />,
@@ -68,7 +69,6 @@ const FIELD_ICONS: Record<FieldKey, ReactNode> = {
 export function ProfileCard({ cartao, t, ts, locale }: { cartao: Card; t: Translate; ts: Translate; locale: string }) {
   const number = (n: number, houses = 1) => n.toLocaleString(locale, { minimumFractionDigits: houses, maximumFractionDigits: houses });
   const rows: FieldRow[] = [
-    { chave: "categoria", rotulo: t("rowCategory"), texto: cartao.categoria ? cartao.categoria.valor.principal : t("valueMissing") },
     { chave: "endereco", rotulo: t("rowAddress"), texto: cartao.endereco ?? t("valueMissing") },
     { chave: "telefone", rotulo: t("rowPhone"), texto: cartao.telefone ? cartao.telefone.valor : t("valueMissing") },
     { chave: "site", rotulo: t("rowSite"), texto: cartao.site ? cartao.site.valor : t("valueMissing") },
@@ -87,7 +87,6 @@ export function ProfileCard({ cartao, t, ts, locale }: { cartao: Card; t: Transl
       </Row>
     );
   };
-  const extras = cartao.categoria?.valor.extras ?? [];
 
   return (
     <section className="oml-card" aria-labelledby="perfil-basico-titulo" data-profile="card">
@@ -98,7 +97,7 @@ export function ProfileCard({ cartao, t, ts, locale }: { cartao: Card; t: Transl
           </span>
           {t("basicTitle")}
         </h2>
-        <StatesSummary count={cartao.count} ts={ts} />
+        <StatesSummary count={countStates(rows.map((l) => cartao.states[l.chave]))} ts={ts} />
       </div>
       {cartao.cidade === null ? (
         <p className="oml-notice" data-tone="bad" data-profile="no-city">
@@ -117,13 +116,7 @@ export function ProfileCard({ cartao, t, ts, locale }: { cartao: Card; t: Transl
         <Row rotulo={t("fieldCity")} icon={<MapPin size={14} strokeWidth={1.75} aria-hidden="true" />}>
           {cartao.cidade ?? <span className="oml-s">{t("cityUnset")}</span>}
         </Row>
-        {rows.slice(0, 1).map(rowOf)}
-        {cartao.categoria ? (
-          <Row rotulo={t("rowMoreCategories")} icon={<Tags size={14} strokeWidth={1.75} aria-hidden="true" />}>
-            {extras.length > 0 ? extras.join(", ") : t("noneValue")}
-          </Row>
-        ) : null}
-        {rows.slice(1).map(rowOf)}
+        {rows.map(rowOf)}
         <Row rotulo={t("rowSource")} icon={<Database size={14} strokeWidth={1.75} aria-hidden="true" />}>
           {cartao.origem === "dataforseo" ? t("originRead") : cartao.origem === "google_empresa" ? t("originGoogle") : t("originTyped")}
         </Row>
