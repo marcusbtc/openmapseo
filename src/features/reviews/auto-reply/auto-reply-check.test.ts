@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { draftPrompt } from "./ai-draft";
+import { draftPrompt } from "../ai-draft";
 import { replyProblem } from "./auto-reply-check";
 
 const OWN = { phone: "+55 11 98765-4321" };

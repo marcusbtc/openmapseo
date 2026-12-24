@@ -4,8 +4,8 @@ import { db } from "@/platform/db/db";
 import { reportJobError } from "@/platform/observability/jobs";
 
 import { autoSyncDue, autoSyncFreshMs, lastSyncedAt, nextAutoSyncAt, storedFrequency, type AutoSyncFrequency } from "./auto-sync-model";
-import { inboxProfiles, syncMarks } from "./inbox-store";
-import { realSyncDeps, syncInbox, type SyncDeps, type SyncSummary } from "./inbox-sync";
+import { inboxProfiles, syncMarks } from "../inbox/inbox-store";
+import { realSyncDeps, syncInbox, type SyncDeps, type SyncSummary } from "../inbox/inbox-sync";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 const CLAIM_MS = 5 * 60_000;

@@ -7,11 +7,11 @@ import { currentLanguage } from "@/platform/i18n/server";
 import { businessForAction } from "@/features/businesses/scoped-business";
 import { currentScope } from "@/features/team/scope";
 
-import { turnOffAutoReply, turnOnAutoReply } from "./auto-reply";
-import { saveAutoSync } from "./auto-sync";
-import { readFrequency } from "./auto-sync-model";
-import { approveMany } from "./bulk-publish";
-import { BULK_DRAFT_MAX, draftMany } from "./bulk-drafts";
+import { turnOffAutoReply, turnOnAutoReply } from "../auto-reply/auto-reply";
+import { saveAutoSync } from "../sync/auto-sync";
+import { readFrequency } from "../sync/auto-sync-model";
+import { approveMany } from "../bulk-publish";
+import { BULK_DRAFT_MAX, draftMany } from "../bulk-drafts";
 import { inboxAccess } from "./inbox-access";
 import { discardDrafts, draftableNames, inboxProfiles } from "./inbox-store";
 import { locationsOf, profileInInbox } from "./inbox";

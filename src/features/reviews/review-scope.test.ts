@@ -20,7 +20,7 @@ process.env.DATABASE_URL = `file:${path.join(directory, "reviews.db")}`;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 const { db } = await import("@/platform/db/db");
-const { queuedCount } = await import("./inbox-store");
+const { queuedCount } = await import("./inbox/inbox-store");
 const { reviewOwner, reviewsOf, stateOf } = await import("./review-scope");
 
 const NORTH = "accounts/9/locations/north";

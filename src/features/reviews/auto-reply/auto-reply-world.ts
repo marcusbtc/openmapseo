@@ -10,14 +10,14 @@ import { fileURLToPath } from "node:url";
 import type { AiAnswer, AiConfig } from "@/platform/ai/text";
 import type { LocationsGoogle } from "@/platform/google-business/replies";
 
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "../machine";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
     nextResolve(specifier, specifier === "server-only" ? { ...context, conditions: [...context.conditions, "react-server"] } : context),
 });
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
+const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "auto-reply-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "reviews.db")}`;
 process.env.ANTHROPIC_API_KEY = "test-key";
@@ -29,8 +29,8 @@ export const { db } = await import("@/platform/db/db");
 const { LocalPostsError } = await import("@/platform/google-business/local-posts-api");
 const { readAutoReplies, turnOnAutoReply } = await import("./auto-reply");
 const { autoProgress } = await import("./auto-reply-model");
-const { inboxProfiles, storeReviews } = await import("./inbox-store");
-const { pacer } = await import("./throttle");
+const { inboxProfiles, storeReviews } = await import("../inbox/inbox-store");
+const { pacer } = await import("../sync/throttle");
 
 export const HOUR = 3_600_000;
 export const START = Date.parse("2027-01-10T12:00:00Z");

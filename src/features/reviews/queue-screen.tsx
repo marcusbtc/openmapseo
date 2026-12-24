@@ -8,18 +8,18 @@ import { PageHeader } from "@/ui/app/page-header";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import type { Translate } from "@/features/health/types";
 
-import { approveSelectedAction, discardSelectedAction } from "./inbox-actions";
+import { approveSelectedAction, discardSelectedAction } from "./inbox/inbox-actions";
 import { APPROVE_MAX, PUBLISH_PER_RUN } from "./bulk-publish";
-import { PendingButton } from "./inbox-client";
-import { profileInInbox, QUEUE_STATES, type InboxRow, type InboxSearch } from "./inbox";
-import type { InboxAccess } from "./inbox-access";
-import { queueRows, recentlyPublished } from "./inbox-store";
-import { countParam, inboxErrorKey, reasonKey } from "./inbox-view";
-import { AutoReplyNote, AutoReplyTag } from "./auto-reply-note";
+import { PendingButton } from "./inbox/inbox-client";
+import { profileInInbox, QUEUE_STATES, type InboxRow, type InboxSearch } from "./inbox/inbox";
+import type { InboxAccess } from "./inbox/inbox-access";
+import { queueRows, recentlyPublished } from "./inbox/inbox-store";
+import { countParam, inboxErrorKey, reasonKey } from "./inbox/inbox-view";
+import { AutoReplyNote, AutoReplyTag } from "./auto-reply/auto-reply-note";
 import { ReviewHead } from "./review-head";
 import { ReviewTabs } from "./tabs";
 import { whenLabel } from "./ui";
-import styles from "./inbox.module.css";
+import styles from "./inbox/inbox.module.css";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

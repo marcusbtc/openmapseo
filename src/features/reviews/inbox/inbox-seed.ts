@@ -1,5 +1,5 @@
 import type { InboxState } from "./inbox";
-import type { Review } from "./machine";
+import type { Review } from "../machine";
 
 const REVIEW_NAME = /^(accounts\/[\w-]+\/locations\/[\w-]+)\/reviews\/[\w-]+$/;
 

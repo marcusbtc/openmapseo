@@ -24,12 +24,12 @@ process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
 const { LocalPostsError } = await import("@/platform/google-business/local-posts-api");
-const { syncInbox } = await import("./inbox-sync");
-const { inboxProfiles, listInbox } = await import("./inbox-store");
+const { syncInbox } = await import("./inbox/inbox-sync");
+const { inboxProfiles, listInbox } = await import("./inbox/inbox-store");
 const { draftMany } = await import("./bulk-drafts");
 const { approveMany } = await import("./bulk-publish");
-const { EMPTY_FILTER, mayReply } = await import("./inbox");
-const { LOCATION_GAP_MS } = await import("./throttle");
+const { EMPTY_FILTER, mayReply } = await import("./inbox/inbox");
+const { LOCATION_GAP_MS } = await import("./sync/throttle");
 
 type LocationsGoogle = import("@/platform/google-business/replies").LocationsGoogle;
 
@@ -338,7 +338,7 @@ describe("bulk approval", () => {
     await draftMany(accountId, all, { names, language: "en" }, "throttle", ai.deps);
     let now = 0;
     const stamps: Array<[string, number]> = [];
-    const { pacer } = await import("./throttle");
+    const { pacer } = await import("./sync/throttle");
     const pace = pacer({ now: () => now, sleep: async (ms) => void (now += ms) });
     const google = mockGoogle(DATA);
     const open = async <T,>(accountId: string, run: (g: LocationsGoogle) => Promise<T>) =>

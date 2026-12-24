@@ -3,11 +3,11 @@ import "server-only";
 import { stillOn, type AutoReplyTarget } from "./auto-reply";
 import { sameReply, sameReview } from "./auto-reply-model";
 import { dropDraft, leaveDraft, publishedData, WORKING, type AutoRow } from "./auto-reply-rows";
-import { approveMany, type ClaimedReply, type PublishDeps, type PublishGuard, type PublishItemResult, type SendCheck } from "./bulk-publish";
-import type { InboxState } from "./inbox";
-import { storedReviewText } from "./inbox-seed";
-import { dropAccountDrafts } from "./stage-sync";
-import { accountReviewsRoot, readFrom } from "./store";
+import { approveMany, type ClaimedReply, type PublishDeps, type PublishGuard, type PublishItemResult, type SendCheck } from "../bulk-publish";
+import type { InboxState } from "../inbox/inbox";
+import { storedReviewText } from "../inbox/inbox-seed";
+import { dropAccountDrafts } from "../sync/stage-sync";
+import { accountReviewsRoot, readFrom } from "../store";
 
 async function personWrote(accountId: string, claimed: ClaimedReply): Promise<boolean> {
   const state = await readFrom(accountReviewsRoot(), accountId);

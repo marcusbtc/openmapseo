@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
-import { PendingButton } from "./pending-button";
+import { PendingButton } from "../pending-button";
 import styles from "./inbox.module.css";
 
 export { PendingButton };

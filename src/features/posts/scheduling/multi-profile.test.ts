@@ -25,7 +25,7 @@ const { postTargets, scheduleForProfiles } = await import("./multi-profile");
 const { runDuePosts } = await import("./scheduler");
 const { changeAccountSchedule, readAccountSchedule } = await import("./schedule");
 const { agendaDe, apply } = await import("../model");
-const { inboxProfiles } = await import("@/features/reviews/inbox-store");
+const { inboxProfiles } = await import("@/features/reviews/inbox/inbox-store");
 const { profileLocation } = await import("@/platform/google-business/posts");
 
 type Post = import("../model").Post;

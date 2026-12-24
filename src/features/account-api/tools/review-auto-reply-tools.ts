@@ -2,9 +2,9 @@ import "server-only";
 
 import { z } from "zod";
 
-import { readAutoReplies, turnOffAutoReply, turnOnAutoReply, type AutoReplyOverview } from "@/features/reviews/auto-reply";
-import { AUTO_REPLY_MAX_AGE_DAYS, AUTO_REPLY_MIN_STARS, AUTO_REPLY_PER_RUN, AUTO_REPLY_REASONS } from "@/features/reviews/auto-reply-model";
-import { AUTO_SYNC_FREQUENCIES } from "@/features/reviews/auto-sync-model";
+import { readAutoReplies, turnOffAutoReply, turnOnAutoReply, type AutoReplyOverview } from "@/features/reviews/auto-reply/auto-reply";
+import { AUTO_REPLY_MAX_AGE_DAYS, AUTO_REPLY_MIN_STARS, AUTO_REPLY_PER_RUN, AUTO_REPLY_REASONS } from "@/features/reviews/auto-reply/auto-reply-model";
+import { AUTO_SYNC_FREQUENCIES } from "@/features/reviews/sync/auto-sync-model";
 import { BULK_DRAFT_ITEM } from "@/features/reviews/bulk-drafts";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";

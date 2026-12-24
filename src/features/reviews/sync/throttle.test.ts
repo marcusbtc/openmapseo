@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { backoffUntil, dueLocations, GOOGLE_GAP_MS, LOCATION_GAP_MS, pacer, sharedPacer, SYNC_FRESH_MS, type SyncMark } from "./throttle";
-import { EMPTY_FILTER, filterFromSearch, inboxWhere, locationsOf, visibleProfiles, canDraft, dayAfter } from "./inbox";
-import { inboxErrorKey, reasonKey } from "./inbox-view";
+import { EMPTY_FILTER, filterFromSearch, inboxWhere, locationsOf, visibleProfiles, canDraft, dayAfter } from "../inbox/inbox";
+import { inboxErrorKey, reasonKey } from "../inbox/inbox-view";
 
 const NOW = new Date("2027-01-10T12:00:00Z");
 const minutes = (n: number) => new Date(NOW.getTime() + n * 60_000);

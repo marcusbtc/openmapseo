@@ -4,9 +4,9 @@ import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { fetchedCount, fetchedDestination } from "./fetch-result";
-import { ButtonBody } from "./pending-button";
+import { ButtonBody } from "../pending-button";
 
-const page = readFileSync(new URL("../../app/app/reviews/page.tsx", import.meta.url), "utf8");
+const page = readFileSync(new URL("../../../app/app/reviews/page.tsx", import.meta.url), "utf8");
 
 describe("Fetch reviews feedback", () => {
   it("comes back with how many reviews were fetched, replacing an older count", () => {

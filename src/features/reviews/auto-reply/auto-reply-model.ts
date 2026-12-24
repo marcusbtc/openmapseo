@@ -1,6 +1,6 @@
 import { originalReviewText } from "@/platform/google-business/review-text";
 
-import type { AutoSyncFrequency } from "./auto-sync-model";
+import type { AutoSyncFrequency } from "../sync/auto-sync-model";
 
 const HOUR_MS = 3_600_000;
 const CRON_SLACK_MS = 10 * 60_000;

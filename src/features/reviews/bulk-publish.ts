@@ -7,11 +7,11 @@ import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-busines
 import type { LocationsGoogle } from "@/platform/google-business/replies";
 import { RESPONSE_MAX_BYTES } from "@/platform/google-business/replies-api";
 
-import { takeOver } from "./auto-reply-rows";
-import { locationsOf, type InboxProfile } from "./inbox";
-import { CLAIM_MS, releaseStale } from "./inbox-store";
-import { realSyncDeps, type OpenGoogle } from "./inbox-sync";
-import { sharedPacer, type Pacer } from "./throttle";
+import { takeOver } from "./auto-reply/auto-reply-rows";
+import { locationsOf, type InboxProfile } from "./inbox/inbox";
+import { CLAIM_MS, releaseStale } from "./inbox/inbox-store";
+import { realSyncDeps, type OpenGoogle } from "./inbox/inbox-sync";
+import { sharedPacer, type Pacer } from "./sync/throttle";
 
 import { APPROVE_MAX, PUBLISH_PER_RUN } from "./limits";
 

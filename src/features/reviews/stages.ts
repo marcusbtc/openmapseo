@@ -1,4 +1,4 @@
-import type { InboxState } from "./inbox";
+import type { InboxState } from "./inbox/inbox";
 import type { PhaseKind, Review, State } from "./machine";
 
 type Phase = Review["fase"];

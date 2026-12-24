@@ -1,6 +1,6 @@
 import { can, type TeamRole } from "@/features/team/roles";
 
-import { autoProgress, type AutoProgress, type AutoRecord } from "./auto-reply-model";
+import { autoProgress, type AutoProgress, type AutoRecord } from "../auto-reply/auto-reply-model";
 
 export const INBOX_STATES = ["none", "drafting", "awaiting", "approved", "publishing", "published", "failed"] as const;
 export type InboxState = (typeof INBOX_STATES)[number];
