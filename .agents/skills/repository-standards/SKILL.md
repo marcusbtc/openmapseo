@@ -25,7 +25,9 @@ The script reads GitHub through `gh`, so it reports what is on the public reposi
 5. `npm run typecheck`, `npm run lint`, `npm test` and `npx next build` pass on your machine. GitHub does not run them on a pull request into `dev`.
 6. `node scripts/repository-standards.mjs label <n>` ran, and `node scripts/repository-standards.mjs check <n>` prints `ok`.
 
-Open it ready for review, never as a draft. Then stop and ask the owner. An approval covers the pull requests that it names and nothing else.
+Open it ready for review, never as a draft. When every line above is true and it has no conflict, merge it into `dev` without asking the owner, because `dev` does not publish anything. A pull request from a fork waits for the owner.
+
+Into `main`, only the owner approves a merge. An approval covers the pull requests that it names and nothing else.
 
 Merge with a merge commit. Stacked pull requests go in from the bottom up, one at a time.
 
