@@ -3487,15 +3487,13 @@
     "calendario": {
       "title": "Posts",
       "titleCalendar": "Calendário",
-      "subCalendar": "Escreva o rascunho, aprove e agende para o Google.",
+      "subCalendar": "O que sai no seu perfil do Google, semana a semana",
       "back": "Voltar ao calendário",
       "newPost": "Novo post",
       "analyze": "Analisar posts",
       "prevMonth": "Mês anterior",
       "nextMonth": "Próximo mês",
       "today": "Hoje",
-      "postsThisMonth": "{count, plural, one {# post neste mês} other {# posts neste mês}}",
-      "legend": "Legenda",
       "dragHint": "Arraste um rascunho para outro dia. Posts aprovados, agendados e publicados ficam no dia deles.",
       "editPost": "Editar post",
       "approvedTag": "Aprovado",
@@ -3563,8 +3561,6 @@
       "statusLegend": "Situação",
       "monthList": "Posts deste mês",
       "monthListEmpty": "Ainda não há posts neste mês.",
-      "emptyLede": "Ainda não há posts. Escreva o primeiro com IA a partir de um tema curto, ou preencha as próximas semanas de uma vez.",
-      "writeWithAi": "Escrever com IA",
       "ai": {
         "title": "Escrever com IA",
         "lede": "A IA escreve um rascunho com base no perfil do negócio e no seu tema. Você edita antes de salvar.",
@@ -3604,7 +3600,7 @@
         }
       },
       "fill": {
-        "title": "Preencher o mês",
+        "title": "Preencher as próximas semanas",
         "lede": "A IA escreve até 8 rascunhos para as próximas semanas nos dias da semana que você escolher. Eles ficam como rascunho até você aprovar e agendar.",
         "countLabel": "Número de rascunhos",
         "weekdaysLabel": "Dias da semana",
@@ -3699,7 +3695,8 @@
         "emptyDay": "Nenhum post neste dia",
         "dragHint": "Arraste um rascunho para outro dia, ou um post agendado para outro dia e hora. Pelo teclado, foque um post e aperte Alt com uma seta.",
         "moved": "“{title}” foi para {day}",
-        "rescheduled": "“{title}” agora sai em {day} às {time}"
+        "rescheduled": "“{title}” agora sai em {day} às {time}",
+        "list": "Lista"
       },
       "image": {
         "label": "Imagem",
@@ -3750,6 +3747,51 @@
           "scene": "Cena",
           "style": "Luz natural, fiel à realidade, formato 4:3. Sem texto, letras, logotipos ou marcas na imagem, e sem rostos de pessoas reais identificáveis."
         }
+      },
+      "dash": {
+        "weeksLabel": "As próximas quatro semanas",
+        "thisWeek": "Esta semana",
+        "nextWeek": "Próxima semana",
+        "inWeeks": "Daqui a {n} semanas",
+        "gap": "Nada planejado",
+        "more": "{n, plural, one {e mais #} other {e mais #}}",
+        "writeForWeek": "Escrever um post para a semana de {week}",
+        "writeForDay": "Escrever um post para {day}",
+        "scoreOf": "de {total}",
+        "scoreText": "semanas com post publicado ou agendado",
+        "lastOut": "Último post no Google",
+        "streakLabel": "Semanas seguidas",
+        "google": "Google",
+        "notConnected": "Não conectado",
+        "step": {
+          "fix": "Ver o que parou",
+          "first": "Escrever o primeiro post",
+          "connect": "Conectar o Google",
+          "review": "Revisar o próximo post",
+          "fill": "Preencher as semanas vazias",
+          "write": "Escrever outro post"
+        },
+        "why": {
+          "fix": "{n, plural, one {# post não foi publicado.} other {# posts não foram publicados.}}",
+          "first": "Um post por semana já é um bom começo.",
+          "connect": "Os posts só saem com o seu perfil do Google conectado.",
+          "review": "{n, plural, one {# post espera você revisar e agendar.} other {# posts esperam você revisar e agendar.}}",
+          "fill": "{n, plural, one {# semana está sem nada planejado.} other {# semanas estão sem nada planejado.}}",
+          "write": "As próximas quatro semanas estão resolvidas."
+        },
+        "createTitle": "Criar com IA",
+        "create": {
+          "one": {
+            "title": "Um post",
+            "text": "Dê um tema e receba o texto pronto para editar."
+          },
+          "month": {
+            "title": "Várias semanas",
+            "text": "Até 8 rascunhos nos dias da semana que você escolher."
+          }
+        },
+        "price": "{credits, plural, =0 {Grátis neste servidor} one {# crédito por rascunho} other {# créditos por rascunho}}",
+        "createOff": "A escrita com IA não está configurada neste servidor. Você ainda pode escrever cada post."
       }
     },
     "categoriasExemplo": {
@@ -5028,64 +5070,52 @@
     },
     "keywordLists": {
       "title": "Listas de palavras",
-      "lede": "Guarde as palavras-chave que quer trabalhar, agrupe por intenção de busca e rode as grades delas uma vez ou com agendamento.",
+      "lede": "Junte as buscas em que você quer aparecer e veja, no mapa, onde o Google mostra você em cada uma.",
       "listsTitle": "Suas listas",
-      "listCount": "{n, plural, one {# palavra} other {# palavras}}",
-      "listsEmpty": "Nenhuma lista ainda. Crie uma e cole palavras ou adicione a partir das sugestões ou de uma pesquisa de palavras.",
-      "newTitle": "Nova lista",
+      "listsEmpty": "Nenhuma lista ainda. Quem pode editar esta conta cria a primeira.",
       "name": "Nome",
-      "namePlaceholder": "Dentista, centro",
+      "namePlaceholder": "Implante dentário",
       "profile": "Negócio",
-      "profileNone": "Sem negócio",
-      "create": "Criar lista",
-      "creating": "Criando…",
+      "profileNone": "Todos os negócios",
       "notFound": "Esta lista não existe ou você não tem acesso a ela.",
-      "useGrid": "Usar na grade",
-      "useCampaign": "Agendar grades",
-      "exportCsv": "Exportar CSV",
+      "useCampaign": "Agendar esta lista",
+      "exportCsv": "Baixar planilha (CSV)",
       "saveDetails": "Salvar nome e negócio",
       "saved": "Salvo.",
       "deleteList": "Excluir lista",
       "deleteConfirm": "Excluir {name}? As palavras vão junto.",
-      "addTitle": "Adicionar palavras",
-      "paste": "Colar palavras",
-      "pasteHint": "Uma por linha, ou um CSV com as colunas palavra, volume e CPC. Até {max} palavras por lista.",
+      "paste": "Digite ou cole as palavras",
+      "pasteHint": "Uma por linha. Também aceita planilha com as colunas palavra, buscas e CPC. Até {max} palavras por lista.",
       "add": "Adicionar palavras",
       "working": "Salvando…",
-      "added": "Adicionadas: {added}. Fora por passar do limite: {skipped}.",
+      "added": "Palavras adicionadas: {added}. Ficaram de fora porque a lista encheu: {skipped}.",
       "removed": "{keyword} removida.",
-      "clustersTitle": "Grupos por intenção",
-      "clustersFree": "Agrupamento grátis",
-      "clustersAi": "Agrupamento com IA",
-      "clustersFreeHint": "Feito com as palavras em comum, a cidade e \"perto de mim\". Grátis, e a mesma lista sempre dá os mesmos grupos.",
-      "aiBuilt": "Grupos da IA feitos em {date}.",
-      "clustersEmpty": "Adicione pelo menos uma palavra para ver os grupos.",
-      "clusterOther": "Outras",
-      "groupSize": "Palavras: {n} · buscas por mês: {volume}",
-      "groupAi": "Agrupar com IA{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
-      "groupedAi": "Grupos prontos.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
-      "addVolume": "Ver volume de busca{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
-      "volumeAdded": "Buscas por mês e CPC do Google Ads adicionados.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
-      "volumeSource": "Buscas por mês e CPC vêm do Google Ads, na cidade do negócio da lista quando o Google Ads tem a cidade, senão no país. Números colados ficam como você mandou.",
-      "wordsTitle": "Palavras ({n})",
-      "wordsEmpty": "A lista está vazia. Cole palavras acima ou clique numa sugestão.",
-      "colKeyword": "Palavra-chave",
-      "colVolume": "Buscas por mês",
-      "colCpc": "CPC",
-      "colCluster": "Grupo",
-      "colIntent": "Intenção",
-      "colRemove": "Remover",
-      "unknown": "–",
-      "volumeLow": "pouca",
+      "groupAi": "Separar por assunto com IA{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "groupedAi": "Assuntos prontos.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
+      "addVolume": "Ver buscas por mês{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "volumeAdded": "Buscas por mês atualizadas.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
+      "wordsTitle": "Palavras",
+      "wordsEmpty": "Esta lista ainda não tem palavras.",
+      "volumeLow": "poucas buscas",
       "remove": "Remover",
       "removeLabel": "Remover {keyword}",
-      "intents": {
-        "urgent": "Urgente",
-        "price": "Preço",
-        "best": "Melhor",
-        "info": "Dúvida",
-        "local": "Local",
-        "general": "Geral"
+      "pickList": "Escolha uma lista ou crie uma para este negócio.",
+      "options": "Opções da lista",
+      "reading": "Consultando…",
+      "pastePlaceholder": "dentista perto de mim\nimplante dentário",
+      "addedAll": "Palavras adicionadas: {added}.",
+      "search": "Procurar na lista",
+      "noMatch": "Nenhuma palavra da lista combina com a procura.",
+      "updateVolume": "Atualizar buscas por mês{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "measure": "Medir posição",
+      "mapShare": "{percent}% do mapa",
+      "outside": "20+",
+      "wants": {
+        "urgent": "atendimento já",
+        "price": "saber o preço",
+        "best": "comparar",
+        "info": "tirar uma dúvida",
+        "local": "algo por perto"
       },
       "saveLabel": "Salvar numa lista",
       "saveNew": "Nova lista: {name}",
@@ -5109,7 +5139,56 @@
         "provider": "O Google Ads não respondeu. Os créditos voltaram; tente de novo.",
         "local": "O país configurado para o volume de palavras não existe no Google Ads.",
         "failed": "Não deu certo. Tente de novo."
-      }
+      },
+      "summaryMeasured": "{inTop3, plural, =0 {{measured, plural, one {Na palavra medida, você ainda está fora do top 3.} other {Nas # palavras medidas, você ainda está fora do top 3.}}} other {Você está no top 3 em {inTop3} de {measured, plural, one {# palavra medida} other {# palavras medidas}}.}}",
+      "summaryUnmeasured": "{words, plural, one {# palavra na lista.} other {# palavras na lista.}} Escolha uma e meça sua posição no mapa.",
+      "summarySearches": "A lista soma {searches} buscas por mês.",
+      "listOption": "{name} ({n})",
+      "newOption": "+ Nova lista",
+      "firstName": "Minhas palavras",
+      "addTitle": {
+        "first": "O que o seu cliente digita no Google?",
+        "new": "Nova lista",
+        "add": "Adicionar palavras"
+      },
+      "addAction": {
+        "first": "Salvar palavras",
+        "new": "Criar lista",
+        "add": "Adicionar"
+      },
+      "cancel": "Cancelar",
+      "mapHintTitle": "Cada palavra tem o seu mapa",
+      "mapHint": "Depois de salvar, clique numa palavra para ver em que lugares do bairro o Google mostra você.",
+      "filterLabel": "Filtrar por posição",
+      "filter": {
+        "all": "Todas",
+        "top3": "No top 3",
+        "behind": "Abaixo",
+        "unmeasured": "Sem medir"
+      },
+      "topicLabel": "Assunto",
+      "topicAll": "Assuntos",
+      "topicOption": "{name} ({n})",
+      "topicOther": "Outras palavras",
+      "volumeNone": "Descubra quanta gente busca cada palavra.",
+      "volumeSome": "{n, plural, one {# palavra ainda sem número de buscas.} other {# palavras ainda sem número de buscas.}}",
+      "volumeUnknown": "buscas ainda não consultadas",
+      "searches": "{n} buscas por mês",
+      "notMeasured": "Sem medir",
+      "average": "Posição média",
+      "averageOutside": "fora dos 20",
+      "readOn": "Medido em {date}",
+      "scheduleAction": "Agendar esta lista",
+      "whoIsAbove": "Ver quem aparece acima de você",
+      "unmeasuredTitle": "Falta medir a sua posição",
+      "noBusiness": "Escolha uma empresa para medir em que posição ela aparece no mapa.",
+      "measureReadOnly": "Peça ao dono da conta para medir esta palavra.",
+      "factSearches": "Buscas por mês",
+      "factWants": "A pessoa quer",
+      "factClick": "Clique em anúncio",
+      "source": "A porcentagem é a parte do mapa em que você aparece entre os 3 primeiros, na medição mais recente.",
+      "sourceCity": "Buscas e preço do clique, em dólar, vêm do Google Ads, na cidade do negócio quando ela está disponível, senão no país.",
+      "sourceCountry": "Buscas e preço do clique, em dólar, vêm do Google Ads e valem para o país todo: {country}."
     },
     "aiGrid": {
       "title": "Grade de IA",
@@ -5405,10 +5484,6 @@
         "health": "Notas de saúde",
         "credits": "Créditos"
       }
-    },
-    "posts": {
-      "viewCalendar": "Calendário",
-      "viewAgenda": "Agenda"
     },
     "offers": {
       "pricePlaceholder": "0,00"
