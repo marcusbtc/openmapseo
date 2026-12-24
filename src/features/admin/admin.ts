@@ -8,7 +8,6 @@ export const PUBLIC_ROUTES = [
   "/app/leads",
   "/app/categories",
   "/app/grid",
-  "/app/campaigns",
   "/app/competitors",
   "/app/reviews",
   "/app/reviews/analyze",

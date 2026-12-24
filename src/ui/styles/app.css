@@ -295,7 +295,6 @@
 .app .cx-side[data-collapsed] .cx-handle { left: calc(76px - 13px); }
 @media (hover: hover) { .app .cx-side .cx-handle:hover { background: var(--color-navy-light); color: var(--color-ghost); } }
 .app .cx-side .cx-logo-app-name { color: var(--color-ghost); }
-.app .cx-side .cx-logo-sub { color: var(--navy-300); }
 .app .cx-side .cx-menu-button { color: var(--color-ghost); }
 .app .cx-side :is(.cx-logo, .cx-nav-item, .cx-business-button, .cx-account-button, .cx-menu-button):focus-visible { outline-color: var(--color-ghost); }
 

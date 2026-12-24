@@ -62,8 +62,8 @@ describe("the score chart of past readings", () => {
 
 describe("the list of past readings", () => {
   const rows: HistoryPage["rows"] = [
-    { id: "r3", readAt: at(9), score: 74, delta: 5, changed: 2, older: false },
-    { id: "r2", readAt: at(5), score: 69, delta: 0, changed: 0, older: false },
+    { id: "r3", readAt: at(9), score: 74, delta: 5, changed: ["servicos", "fotos"], older: false },
+    { id: "r2", readAt: at(5), score: 69, delta: 0, changed: [], older: false },
     { id: "r1", readAt: at(1), score: 69, delta: null, changed: null, older: true },
   ];
   const options = rows.map(({ id, readAt, score }) => ({ id, readAt, score }));
@@ -72,7 +72,7 @@ describe("the list of past readings", () => {
     const html = renderToStaticMarkup(<ReadingHistory history={page(rows)} options={options} address={{ business: "b1" }} openId="r2" latestId="r3" t={t} locale="en" />);
     assert.match(html, /<a class="health-history-date" href="\/app\/health\?business=b1">/);
     assert.match(html, /href="\/app\/health\?business=b1&amp;reading=r2"/);
-    assert.match(html, /\+5 points · 2 checks changed/);
+    assert.match(html, /\+5 points · Services, Photos/);
     assert.match(html, /Same score · no check changed/);
     assert.match(html, /First reading/);
     assert.match(html, /3 readings saved/);
@@ -119,7 +119,7 @@ function formKey(node: ReactNode): string | null {
 describe("the comparison form when the business changes", () => {
   it("starts again with the readings of the business on the screen", () => {
     const rows: HistoryPage["rows"] = [
-      { id: "r2", readAt: at(9), score: 74, delta: 5, changed: 2, older: false },
+      { id: "r2", readAt: at(9), score: 74, delta: 5, changed: ["servicos", "fotos"], older: false },
       { id: "r1", readAt: at(1), score: 69, delta: null, changed: null, older: false },
     ];
     const keyFor = (business: string) => formKey(ReadingHistory({ history: page(rows), options: rows, address: { business }, openId: "r2", latestId: "r2", t, locale: "en" }));

@@ -22,6 +22,7 @@ describe("top bar routes", () => {
   it("keeps the name of the section on inner screens", () => {
     assert.equal(routeFor("/app/profile-protection/history").labelKey, "nav.protection");
     assert.equal(routeFor("/app/posts/analyze").labelKey, "nav.posts");
+    assert.equal(routeFor("/app/grid/scheduled/new").labelKey, "nav.grid");
     assert.equal(routeFor("/app").labelKey, "nav.home");
   });
 
@@ -31,6 +32,11 @@ describe("top bar routes", () => {
     const items = groups.flatMap(([, group, block]) => [...block.matchAll(/href: "([^"]+)"/g)].map(([, href]) => ({ href, group: group ? `nav.${group}` : undefined })));
     assert.equal(items.length, [...menu.matchAll(/\{ href: "/g)].length);
     for (const { href, group } of items) assert.equal(routeFor(href).groupKey, group, href);
+  });
+
+  it("sends the addresses of the old campaigns screens to the scheduled grids", async () => {
+    const { default: config } = await import("../../../next.config");
+    assert.deepEqual(await config.redirects?.(), [{ source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true }]);
   });
 
   it("has a text for every name and group in the three languages", () => {
