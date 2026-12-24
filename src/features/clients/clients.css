@@ -1,12 +1,43 @@
-.cl-form { gap: var(--space-3); }
-.cl-locations { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.cl-card { overflow: hidden; }
+.cl-map { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 164px; padding: var(--space-4-5); background: radial-gradient(circle at 78% 50%, var(--color-navy) 0, var(--color-navy-side) 75%); color: var(--color-ghost); }
+.cl-map-text { display: flex; flex-direction: column; min-width: 0; margin: 0; font-size: var(--text-base); line-height: 1.4; }
+.cl-map-text > strong { margin-bottom: var(--space-1); font-size: 48px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.cl-map-keyword { overflow: hidden; color: var(--navy-300); text-overflow: ellipsis; }
+.cl-map-none { margin: 0; font-size: var(--text-base); color: var(--navy-300); }
+.cl-pins { flex: none; width: 128px; height: 128px; }
+.cl-pins [data-band="top"] { fill: var(--color-success-on-navy); }
+.cl-pins [data-band="middle"] { fill: var(--color-notice-on-navy); }
+.cl-pins [data-band="bottom"] { fill: var(--coral-400); }
+.cl-pins [data-band="outside"] { fill: var(--coral-600); }
+.cl-pins [data-band="open"] { fill: none; stroke: var(--color-line-on-navy-2); }
+.cl-body { display: flex; flex: 1; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-4-5) var(--space-3-5); }
+.cl-name { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.cl-name > h2 { min-width: 0; overflow-wrap: anywhere; }
+.cl-places { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cl-scores { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 var(--space-3-5); padding: 0; list-style: none; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--oml-t2); }
+.cl-scores > li { display: flex; align-items: center; gap: var(--space-1-5); }
+.cl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: auto; }
+.cl-edit { margin-left: auto; }
+
+.cl-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); overflow: hidden; }
+.cl-start-text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-4); padding: var(--space-7); }
+.cl-start-map { display: grid; place-items: center; padding: var(--space-6); background: radial-gradient(circle at 50% 50%, var(--color-navy) 0, var(--color-navy-side) 75%); }
+.cl-start-map .cl-pins { width: min(100%, 260px); height: auto; }
+
+.cl-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.cl-locations { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .cl-locations-list { display: flex; flex-direction: column; gap: var(--space-0-5); max-height: 260px; overflow: auto; padding: var(--space-1); border: 1px solid var(--oml-line); border-radius: var(--radius-control); }
 .cl-location { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm); cursor: pointer; font-size: var(--text-base); color: var(--oml-ink); min-height: 44px; }
 .cl-location:hover { background: var(--oml-washed); }
 .cl-location[hidden] { display: none; }
-.cl-location input { width: 18px; height: 18px; flex: none; }
+.cl-location input { width: 18px; height: 18px; flex: none; accent-color: var(--color-navy); }
 .cl-location .cl-location-city { margin-left: auto; }
-.cl-list { gap: var(--space-3); }
-.cl-client { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.cl-link { gap: var(--space-2); }
-.cl-actions { gap: var(--space-2); flex-wrap: wrap; }
+.cl-removal { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--oml-line); }
+
+@container conteudo (max-width: 700px) {
+  .cl-start { grid-template-columns: minmax(0, 1fr); }
+  .cl-start-text { padding: var(--space-5); }
+  .cl-start-map { order: -1; }
+  .cl-start-map .cl-pins { width: 180px; }
+}

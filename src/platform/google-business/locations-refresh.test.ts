@@ -38,7 +38,8 @@ const location = (account: string, n: number) => ({
   city: null,
   phone: null,
   site: null,
-  category: null,
+  category: null as string | null,
+  additionalCategories: [] as string[],
   placeId: null,
   mapsLink: null,
   verified: true,
@@ -222,6 +223,40 @@ describe("Google accounts behind the login", () => {
     await refreshList(accountId, NOW + HOUR, groupAndTeam(true));
     await refreshList(accountId, NOW + 2 * HOUR, groupAndTeam(false));
     assert.deepEqual((await readList(accountId)).locais.map((l) => [l.contaGoogle, l.selecionada]), [["accounts/2", true]]);
+  });
+
+  const withCategories = (category: string, additionalCategories: string[]): BusinessList => ({
+    ...fullList(),
+    contas: [account("accounts/2", "Shops Group", "LOCATION_GROUP", { locais: [{ ...location("accounts/2", 1), category, additionalCategories }], count: 1 })],
+    total: 1,
+  });
+  const savedCategories = (accountId: string) => db.googleProfile.findFirstOrThrow({ where: { accountId, active: true }, select: { id: true, category: true, categoriesJson: true, updatedAt: true } });
+
+  it("a business put in use starts with the additional categories Google listed", async () => {
+    const accountId = await connected();
+    await refreshList(accountId, NOW, reader(withCategories("Bakery", ["Cafe", "Cake shop"])).read);
+    await saveSelection(accountId, (await readList(accountId)).locais.map((l) => l.id));
+    const saved = await savedCategories(accountId);
+    assert.deepEqual([saved.category, saved.categoriesJson], ["Bakery", '["Cafe","Cake shop"]']);
+  });
+
+  it("a business already in use gets the categories of each new list and keeps its own update time", async () => {
+    const accountId = await connected();
+    await refreshList(accountId, NOW, reader(withCategories("Bakery", [])).read);
+    await saveSelection(accountId, (await readList(accountId)).locais.map((l) => l.id));
+    const old = new Date(NOW - 72 * HOUR);
+    await db.googleProfile.updateMany({ where: { accountId }, data: { updatedAt: old } });
+    await refreshList(accountId, NOW + HOUR, reader(withCategories("Cafe", ["Bakery"])).read);
+    const saved = await savedCategories(accountId);
+    assert.deepEqual([saved.category, saved.categoriesJson, saved.updatedAt.getTime()], ["Cafe", '["Bakery"]', old.getTime()]);
+  });
+
+  it("a business listed before Google's additional categories were read keeps the ones it has", async () => {
+    const accountId = await connected();
+    await db.googleLocation.create({ data: { accountId, googleAccount: "accounts/2", accountName: "Shops Group", accountType: "LOCATION_GROUP", location: "locations/1", title: "Business 1", category: "Bakery" } });
+    await db.googleProfile.create({ data: { accountId, name: "Business 1", source: "google_empresa", googleLocation: "accounts/2/locations/1", active: false, category: "Bakery", categoriesJson: '["Cafe"]' } });
+    await saveSelection(accountId, (await readList(accountId)).locais.map((l) => l.id));
+    assert.equal((await savedCategories(accountId)).categoriesJson, '["Cafe"]');
   });
 
   it("an old connection without an email keeps it unknown", async () => {

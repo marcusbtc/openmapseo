@@ -239,3 +239,13 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
 - Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
 - Add the screen to `APP_ROUTES` in `src/ui/app/routes.ts`, so the top bar can name it. `src/ui/app/routes.test.ts` fails on a screen without a name.
 - New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.
+
+## Search Console
+
+`/app/search-console` answers three questions in order: how many clicks Google Search brought, what to improve first, and which searches and pages they came through. `src/features/search-console/search-console.css` holds its layout, and the navy card, the panel and the icons come from `rankings.css`.
+
+- The navy card holds one number, the clicks of the last 28 days, and 12 weekly bars in three groups of 28 days. The pear group is the number in the panel and the sky group is what it is compared with.
+- A website with no clicks yet shows how often it appeared in the same chart and lists.
+- "Where to start" lists at most three searches: shown a lot with few clicks, just past the first page, and dropped three places or more. Each one links to its page.
+- The two lists open with five lines and one number per line. The rest sits behind a button.
+- Without numbers the same navy card says what is missing, with the only pear button of the screen, beside a drawing of what will show. The drawings carry no numbers.

@@ -1,27 +1,30 @@
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { db } from "@/platform/db/db";
 import { publicUrl } from "@/platform/config";
+import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
-import { createClientAction, updateClientAction } from "./actions";
-import { ClientForm } from "./client-form";
-import { ClientLink } from "./client-link";
+import { ClientCard } from "./client-card";
+import { ClientDialog } from "./client-dialog";
 import { panelLink } from "./links";
-import { listClients } from "./store";
+import { PinPreview, SAMPLE_PINS } from "./pin-preview";
+import { clientCards } from "./store";
 
 export async function ClientsScreen({ accountId }: { accountId: string }) {
-  const [t, clients, profiles, base] = await Promise.all([
+  const [t, locale, cards, profiles, base] = await Promise.all([
     getTranslations("app.clients"),
-    listClients(accountId),
+    getLocale(),
+    clientCards(accountId),
     db.googleProfile.findMany({ where: { accountId, active: true }, orderBy: { name: "asc" }, take: 5000, select: { id: true, name: true, city: true } }),
     publicUrl(),
   ]);
 
   return (
     <div className="oml-page">
-      <PageHeader title={t("title")} lede={t("lede")} />
+      <PageHeader title={t("title")} lede={t("lede")}>
+        {profiles.length && cards.length ? <ClientDialog profiles={profiles} /> : null}
+      </PageHeader>
 
       {profiles.length === 0 ? (
         <section className="oml-empty">
@@ -30,36 +33,27 @@ export async function ClientsScreen({ accountId }: { accountId: string }) {
             {t("addLocations")}
           </Link>
         </section>
-      ) : (
-        <section className="oml-card" aria-labelledby="cl-new">
-          <h2 id="cl-new" className="oml-h3">
-            {t("newTitle")}
-          </h2>
-          <ClientForm action={createClientAction} profiles={profiles} />
+      ) : cards.length === 0 ? (
+        <section className="oml-card oml-flush cl-start">
+          <div className="cl-start-text">
+            <h2 className="oml-h1">{t("emptyTitle")}</h2>
+            <p className="oml-p">{t("emptyBody")}</p>
+            <ClientDialog profiles={profiles} />
+          </div>
+          <div className="cl-start-map">
+            <PinPreview pins={SAMPLE_PINS} />
+          </div>
         </section>
-      )}
-
-      {clients.length === 0 ? (
-        profiles.length ? <p className="oml-s">{t("empty")}</p> : null
       ) : (
-        <section className="oml-col cl-list" aria-label={t("listLabel")}>
-          {clients.map((c) => (
-            <article key={c.id} className="oml-card cl-client" data-clients="client">
-              <div className="oml-row oml-sp">
-                <h2 className="oml-h3">{c.name}</h2>
-                <span className="oml-tag">{t("count", { n: c.locations.length })}</span>
-              </div>
-              <p className="oml-s">{c.locations.map((l) => (l.city ? `${l.name} (${l.city})` : l.name)).join(", ") || t("noLocations")}</p>
-              <ClientLink clientId={c.id} initialUrl={c.token ? panelLink(base, c.token) : null} />
-              <details className="oml-fold">
-                <summary>{t("edit")}</summary>
-                <ClientForm action={updateClientAction} profiles={profiles} client={{ id: c.id, name: c.name, locations: c.locations.map((l) => l.id) }} />
-              </details>
-            </article>
-          ))}
-        </section>
+        <>
+          <ul className="cl-cards" aria-label={t("listLabel")}>
+            {cards.map((card) => (
+              <ClientCard key={card.client.id} card={card} url={card.client.token ? panelLink(base, card.client.token) : null} profiles={profiles} t={t} locale={locale} />
+            ))}
+          </ul>
+          <p className="oml-s">{t("note")}</p>
+        </>
       )}
-      <p className="oml-s">{t("note")}</p>
     </div>
   );
 }
