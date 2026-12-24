@@ -3,6 +3,7 @@ import "server-only";
 import { createTranslator } from "next-intl";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
+import { canViewProfile } from "@/features/team/scope";
 import { sendEmail } from "@/platform/email";
 import { limitExceeded } from "@/platform/rate-limit";
 import { sendTelegramMessage, sendTelegramPhoto, type TelegramChat } from "@/platform/telegram";
@@ -21,7 +22,9 @@ export type BugSender = { id: string; email: string; nome: string | null; accoun
 export type BugSendResult = { ok: true } | { ok: false; codigo: "limite" | "semEmail" | "semDestino" | "falhou" };
 
 export async function reportedBusiness(accountId: string): Promise<string | null> {
-  return (await businessSummary(accountId, await mainBusinessId(accountId)))?.name ?? null;
+  const businessId = await mainBusinessId(accountId);
+  if (!businessId || !(await canViewProfile(businessId))) return null;
+  return (await businessSummary(accountId, businessId))?.name ?? null;
 }
 
 export async function sendBugReportToTelegram(chat: TelegramChat, texts: string[], screenshot: Buffer | null, delivery: typeof fetch = fetch): Promise<void> {
