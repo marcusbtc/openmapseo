@@ -7732,6 +7732,7 @@ Returns:
 | `schedule.day` | number | Day of the month the report is emailed, 1 to 28. |
 | `schedule.language` | pt-BR \| en \| es |  |
 | `schedule.nextAt` | string | When the next email goes out, if active. |
+| `schedule.hideNextSteps` | boolean |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/reports/schedule"
@@ -7753,6 +7754,7 @@ Input:
 | `emails` | string[] | no | Recipients. At least one when active is true. Default []. |
 | `day` | integer | no | Day of the month, 1 to 28. Default 1. |
 | `language` | pt-BR \| en \| es | no |  Default "en". |
+| `hide_next_steps` | boolean | no | Leave what to fix next out of the reports. Omit to keep. |
 
 Returns:
 
@@ -7767,6 +7769,7 @@ Returns:
 | `schedule.day` | number | Day of the month the report is emailed, 1 to 28. |
 | `schedule.language` | pt-BR \| en \| es |  |
 | `schedule.nextAt` | string | When the next email goes out, if active. |
+| `schedule.hideNextSteps` | boolean |  |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"active":true}' "https://openmapseo.com/api/account/v1/reports/schedule"

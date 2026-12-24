@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 
 import { rankBand, type RankBand } from "@/features/grid/model";
 import type { MapPin } from "@/features/home/dashboard-model";
-import { stepsFrom, streetMap } from "@/features/home/street-map";
+import { stageOf } from "@/features/home/street-map";
 
 import type { Translate } from "./copy";
 import type { ReportPin } from "./report-data";
@@ -67,7 +67,7 @@ function placeView(search: SearchPlace, map: SearchMap | undefined, client: stri
     map: {
       keyword: map.keyword,
       aria: t("ui.mapAria", { client, keyword: map.keyword }),
-      stage: center ? { size: map.size, street: streetMap(center, spacing, map.size), home: business ? stepsFrom(center, business, spacing) : { x: 0, y: 0 } } : { size: map.size, street: null, home: { x: 0, y: 0 } },
+      stage: stageOf({ center, business, spacing, size: map.size }),
       now: readingOf(pins, map.percent, map.before === null ? t("readOn", { date: day(map.readAt) }) : map.change.text, map.change.direction),
       before: map.beforePins && map.before !== null && map.beforeAt ? readingOf(map.beforePins, map.before, t("readOn", { date: day(map.beforeAt) }), "same") : null,
     },

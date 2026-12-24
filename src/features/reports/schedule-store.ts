@@ -11,9 +11,9 @@ import { accountProfiles } from "./profile";
 const HOUR = 60 * 60 * 1000;
 const MAX_SENDS_PER_HOUR = 30;
 
-export type ScheduleInput = { active: boolean; emails: unknown; day: unknown; language: unknown };
+export type ScheduleInput = { active: boolean; emails: unknown; day: unknown; language: unknown; hideNext?: boolean };
 export type ScheduleError = "vazio" | "invalido" | "muitos" | "dia" | "idioma";
-export type SavedSchedule = { active: boolean; emails: string[]; day: number; language: ReportLanguage; nextAt: Date };
+export type SavedSchedule = { active: boolean; emails: string[]; day: number; language: ReportLanguage; nextAt: Date; hideNext: boolean };
 
 export async function saveReportSchedule(accountId: string, profileId: string, input: ScheduleInput): Promise<{ ok: true; schedule: SavedSchedule } | { ok: false; codigo: ScheduleError }> {
   const emails = readEmails(input.emails);
@@ -21,19 +21,19 @@ export async function saveReportSchedule(accountId: string, profileId: string, i
   const day = readDay(input.day);
   if (day === null) return { ok: false, codigo: "dia" };
   if (!isLanguage(input.language)) return { ok: false, codigo: "idioma" };
-  const data = { emails: emails.ok ? emails.emails.join(",") : "", day, language: input.language, active: input.active, nextAt: nextSend(day, new Date()) };
-  await db.reportSchedule.upsert({
+  const data = { emails: emails.ok ? emails.emails.join(",") : "", day, language: input.language, active: input.active, nextAt: nextSend(day, new Date()), ...(input.hideNext === undefined ? {} : { hideNext: input.hideNext }) };
+  const row = await db.reportSchedule.upsert({
     where: { accountId_profileId: { accountId, profileId } },
     create: { accountId, profileId, ...data },
     update: data,
   });
-  return { ok: true, schedule: { active: data.active, emails: emails.ok ? emails.emails : [], day, language: input.language, nextAt: data.nextAt } };
+  return { ok: true, schedule: { active: data.active, emails: emails.ok ? emails.emails : [], day, language: input.language, nextAt: data.nextAt, hideNext: row.hideNext } };
 }
 
 export async function readReportSchedule(accountId: string, profileId: string): Promise<SavedSchedule | null> {
   const row = await db.reportSchedule.findUnique({ where: { accountId_profileId: { accountId, profileId } } });
   if (!row) return null;
-  return { active: row.active, emails: row.emails.split(",").filter(Boolean), day: row.day, language: isLanguage(row.language) ? row.language : "en", nextAt: row.nextAt };
+  return { active: row.active, emails: row.emails.split(",").filter(Boolean), day: row.day, language: isLanguage(row.language) ? row.language : "en", nextAt: row.nextAt, hideNext: row.hideNext };
 }
 
 export async function withoutLastReport<P extends { id: string }>(accountId: string, profiles: readonly P[], now = new Date()): Promise<P[]> {

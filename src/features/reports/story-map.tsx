@@ -6,7 +6,8 @@ import { useState } from "react";
 import type { RankBand } from "@/features/grid/model";
 import { RANK_BAND_ATTR } from "@/features/grid/model";
 import type { MapPin } from "@/features/home/dashboard-model";
-import { MapStage, type StageView } from "@/features/home/map-stage";
+import { MapStage } from "@/features/home/map-stage";
+import type { StageView } from "@/features/home/street-map";
 
 export type StoryReadingView = { percent: string; pins: MapPin[]; bands: Record<RankBand, number>; note: string; direction: "up" | "down" | "same" };
 export type StoryMapView = { keyword: string; aria: string; stage: StageView; now: StoryReadingView; before: StoryReadingView | null };
