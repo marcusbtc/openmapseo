@@ -3,6 +3,8 @@ export type PullRequest = {
   title: string;
   body: string;
   branch: string;
+  base: string;
+  merged: boolean;
   fork: boolean;
   labels: string[];
   files: { path: string; changes: number }[];
@@ -26,5 +28,6 @@ export function pullRequestProblems(pullRequest: PullRequest): string[];
 export function closingNumbers(text: string): number[];
 export function sectionText(body: string, heading: string): string | null;
 export function issueProblems(issue: Issue): string[];
+export function batchBody(pullRequests: { number: number; title: string; issues: number[] }[]): string;
 export function nextVersion(tag: string, pullRequests: Pick<PullRequest, "labels">[]): string;
 export function releaseProblems(release: { tag: string; onMain: boolean; packageVersion: string }): string[];

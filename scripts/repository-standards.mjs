@@ -43,6 +43,7 @@ export const LABELS = [
   { name: "area: app", color: "c2e0c6", description: "Signed-in app" },
   { name: "area: repository", color: "c2e0c6", description: "Contributor tooling, docs and configuration" },
   { name: BREAKING_LABEL, color: "b60205", description: "Needs a change from self-hosters or API clients on upgrade" },
+  { name: "urgent", color: "b60205", description: "The owner asked to publish this one alone, straight to main" },
   { name: SKIP_NOTES_LABEL, color: "ededed", description: "Leave out of the generated release notes" },
 ];
 
@@ -50,6 +51,9 @@ export const BODY_SECTIONS = ["Why", "What changed", "Verification"];
 export const TITLE_MAX = 80;
 export const AREA_SHARE = 0.2;
 export const FIRST_ENFORCED_PULL_REQUEST = 14;
+export const DEV_BRANCH = "dev";
+export const URGENT_LABEL = "urgent";
+export const BATCH_SIZE = 20;
 export const OUTCOME_HEADING = "## Outcome";
 
 const TYPE_NAMES = Object.keys(TYPES).join("|");
@@ -85,6 +89,7 @@ export function expectedLabels(pullRequest) {
     ...(type ? [TYPES[type]] : []),
     ...areaLabels(pullRequest.files),
     ...(title?.breaking || pullRequest.labels.includes(BREAKING_LABEL) ? [BREAKING_LABEL] : []),
+    ...(pullRequest.branch === DEV_BRANCH ? [SKIP_NOTES_LABEL] : []),
   ];
 }
 
@@ -112,6 +117,21 @@ export function sectionText(body, heading) {
   return (end < 0 ? rest : rest.slice(0, end)).join("\n").trim();
 }
 
+function baseProblem({ base, branch, labels, merged }) {
+  if (merged || base !== "main" || branch === DEV_BRANCH || labels.includes(URGENT_LABEL)) return [];
+  return [`base is main; change it to ${DEV_BRANCH}, or add the label "${URGENT_LABEL}" when the owner asked to publish this one alone`];
+}
+
+export function batchBody(pullRequests) {
+  const issues = [...new Set(pullRequests.flatMap((pullRequest) => pullRequest.issues))];
+  return [
+    `## Why\n\nPublishes ${pullRequests.length} pull requests from ${DEV_BRANCH} with one run of the checks and one deploy.`,
+    `## What changed\n\n${pullRequests.map(({ number, title }) => `- #${number} ${title}`).join("\n")}`,
+    ...(issues.length ? [`## Issues\n\n${issues.map((number) => `- fixes #${number}`).join("\n")}`] : []),
+    "## Verification\n",
+  ].join("\n\n");
+}
+
 export function pullRequestProblems(pullRequest) {
   const problems = [];
   const { add, remove } = labelChanges(pullRequest);
@@ -123,8 +143,9 @@ export function pullRequestProblems(pullRequest) {
   if (!title) problems.push(`title is not "type(scope): summary" with a type in ${TYPE_NAMES}, or it ends with a period`);
   if (pullRequest.title.length > TITLE_MAX) problems.push(`title has ${pullRequest.title.length} characters, the limit is ${TITLE_MAX}`);
   if (title && !title.breaking && pullRequest.labels.includes(BREAKING_LABEL)) problems.push(`label "${BREAKING_LABEL}" needs "!" before the colon in the title`);
-  const branchIsNamed = pullRequest.fork || BRANCH.test(pullRequest.branch) || SESSION_BRANCH.test(pullRequest.branch);
+  const branchIsNamed = pullRequest.fork || pullRequest.branch === DEV_BRANCH || BRANCH.test(pullRequest.branch) || SESSION_BRANCH.test(pullRequest.branch);
   if (!branchIsNamed) problems.push(`branch "${pullRequest.branch}" is not "type/kebab-case-name"`);
+  problems.push(...baseProblem(pullRequest));
   for (const section of BODY_SECTIONS) {
     const text = sectionText(pullRequest.body, section);
     if (text === null) problems.push(`description has no "## ${section}" section`);
@@ -197,6 +218,8 @@ function toPullRequest(raw) {
     title: raw.title,
     body,
     branch: raw.head.ref,
+    base: raw.base.ref,
+    merged: Boolean(raw.merged_at),
     fork: raw.head.repo?.full_name !== raw.base.repo.full_name,
     labels: raw.labels.map((label) => label.name),
     files: apiPages(`pulls/${raw.number}/files?per_page=100`).map((file) => ({ path: file.filename, changes: file.changes })),
@@ -284,11 +307,29 @@ function next() {
   for (const pullRequest of pullRequests) console.log(`#${pullRequest.number} [${pullRequest.labels.join(", ")}] ${pullRequest.title}`);
 }
 
+function readBatch() {
+  const pages = JSON.parse(gh("api", "--paginate", "--slurp", `repos/{owner}/{repo}/compare/main...${DEV_BRANCH}?per_page=100`));
+  const messages = pages.flatMap((page) => page.commits).map((commit) => commit.commit.message);
+  const numbers = messages.flatMap((message) => /^Merge pull request #(\d+) /.exec(message)?.[1] ?? []);
+  return [...new Set(numbers)].map((number) => {
+    const raw = api(`pulls/${number}`);
+    const issues = closingNumbers(plain(raw.body)).filter((target) => !api(`issues/${target}`).pull_request);
+    return { number: raw.number, title: raw.title, issues };
+  });
+}
+
+function batch() {
+  const pullRequests = readBatch();
+  console.error(`${pullRequests.length} of ${BATCH_SIZE} pull requests wait in ${DEV_BRANCH}`);
+  if (pullRequests.length) console.log(batchBody(pullRequests));
+}
+
 const USAGE = `Usage: node scripts/repository-standards.mjs <command>
   labels            create or update the repository labels
   label <n|all>     set the type and area labels of a pull request
   check <n>         check the title, branch, description and labels of a pull request
   check-issue <n>   check that an issue can start, or that a closed one is finished
+  batch             print how many pull requests wait in dev, and the description of the one that publishes them
   audit             check every open or merged pull request and every release
   next              print the next version and the pull requests in it`;
 
@@ -299,6 +340,7 @@ function main([command, target]) {
   else if (command === "label" && number > 0) applyLabels(readPullRequest(number));
   else if (command === "check" && number > 0) report(`#${number}`, pullRequestProblems(readPullRequest(number)));
   else if (command === "check-issue" && number > 0) report(`#${number}`, issueProblems(readIssue(number)));
+  else if (command === "batch") batch();
   else if (command === "audit") audit();
   else if (command === "next") next();
   else {

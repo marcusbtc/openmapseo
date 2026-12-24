@@ -8,13 +8,13 @@ The complete local SEO app that a person installs on their own server: Next.js, 
 | --- | --- |
 | `npm ci` and `npm ci --prefix extension` | Install the app and the extension tools |
 | `npm run dev` | Creates the SQLite database in `dados/` when it is missing and serves `http://localhost:3000` |
-| `npm run db` | Applies a change of `prisma/schema.base.prisma` to the client and the database |
+| `npm run db` | Applies a change of `prisma/schema.base.prisma` to the client and the database. Run it after you merge `dev` too, or tests of new tables fail |
 | `npm run typecheck` | Types of the app and the extension |
 | `npm run lint` | ESLint, the comment check, the file size limits and the main business rule |
 | `npm test` | Every test. `npm test -- src/features/grid/model.test.ts` runs one file |
 | `npx next build` | The production build |
 | `ACCOUNT_API_DOCS=write npm test -- src/features/account-api/tools.test.ts` | Writes `docs/account-api.md` again after a change in an API tool |
-| `node scripts/repository-standards.mjs check <n>` | Checks a pull request. `check-issue <n>` checks an issue |
+| `node scripts/repository-standards.mjs check <n>` | Checks a pull request. `check-issue <n>` checks an issue, and `batch` lists what waits in `dev` |
 
 ## What belongs in this repository
 
@@ -53,20 +53,30 @@ A screen, its buttons, AI texts, charges and links use one business: the one in 
 
 The `repository-standards` skill in `.agents/skills/repository-standards/SKILL.md` says how to name a branch, a pull request and an issue, and when each one is finished. Read it before you open or close one. The short version:
 
-1. Start from `origin/main` on a branch named `type/kebab-case-name`, such as `fix/cron-throughput`. A Claude cloud session keeps the `claude/...` branch it was given.
+1. Start from `origin/dev` on a branch named `type/kebab-case-name`, such as `fix/cron-throughput`. A Claude cloud session keeps the `claude/...` branch it was given.
 2. Review the diff. A finding stays only if a command reproduces the error.
-3. Run `npm run typecheck`, `npm run lint`, `npm test` and `npx next build`. The `check` job on GitHub runs the same steps, and `main` accepts no merge without it.
-4. Open the pull request ready for review, never as a draft. The title is `type(scope): summary`, at most 80 characters. The body uses the headings of `.github/pull_request_template.md`, even when a tool or a skill suggests another format.
+3. Run `npm run typecheck`, `npm run lint`, `npm test` and `npx next build`. GitHub does not run them on a pull request into `dev`, so your run is the only one until the batch.
+4. Open the pull request into `dev`, ready for review, never as a draft. The title is `type(scope): summary`, at most 80 characters. The body uses the headings of `.github/pull_request_template.md`, even when a tool or a skill suggests another format.
 5. Run `node scripts/repository-standards.mjs label <n>`, then `check <n>`, until it prints `ok`. Run both again after a push or a new title.
-6. The owner approves and merges, with a merge commit.
+6. It goes into `dev` with a merge commit, after the owner's approval.
 
 One pull request does one thing. When it needs another one first, use that branch as its base and say so under `## Scope`. No force-push and no direct push to `main`. Write "fixes #N" only for an issue that the merge finishes.
 
+### Many pull requests, one merge to main
+
+Every merge to `main` runs the checks on GitHub and deploys openmapseo.com. So work collects in `dev`, and one pull request takes about 20 of them to `main` together.
+
+- Never open a pull request into `main`, except the batch and an urgent fix that the owner asked to publish alone. The urgent one has the label `urgent`.
+- `node scripts/repository-standards.mjs batch` prints how many pull requests wait in `dev`. At 20, or when the owner asks, open the batch: from `dev` into `main`, with the description that the command prints.
+- Do not merge into `dev` while a batch is open, because each push runs the checks again.
+- After the batch or an urgent fix is merged, bring `main` back into `dev`: `gh api -X POST repos/{owner}/{repo}/merges -f base=dev -f head=main`.
+- Never delete `dev`.
+
 ### When several people work at once
 
-- Merge `origin/main` into your branch before you ask for a review. Do not rebase a branch that is already on GitHub.
+- Merge `origin/dev` into your branch before you ask for a review. Do not rebase a branch that is already on GitHub.
 - `messages/*.json` changes in almost every pull request. Put a new key next to the keys of its feature, and never sort or reformat the file.
-- When `docs/account-api.md` or `package-lock.json` has a conflict, take the version of `main` and generate it again, with the command above or with `npm install`.
+- When `docs/account-api.md` or `package-lock.json` has a conflict, take the version of `dev` and generate it again, with the command above or with `npm install`.
 - Both sides of a conflict are somebody's work. Keep both, then run the tests of the feature.
 
 ## English only
