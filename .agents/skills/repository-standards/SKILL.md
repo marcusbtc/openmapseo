@@ -18,20 +18,34 @@ The script reads GitHub through `gh`, so it reports what is on the public reposi
 
 ## A pull request is ready when
 
-1. It does one thing and starts from `origin/main`. When it needs another open pull request, it uses that branch as its base, and `## Scope` says so.
+1. It does one thing, starts from `origin/dev` and goes into `dev`. When it needs another open pull request, it uses that branch as its base, and `## Scope` says so.
 2. The sections of `.github/pull_request_template.md` are filled in. `## Why`, `## What changed` and `## Verification` stay. Delete another section that has nothing to say.
 3. `## Verification` has the commands you ran and their results. For a change that people see, it also has a screenshot or the text that proves it. Write what you did not check.
 4. A change in behavior has a test, and a new text is in the three files of `messages/`.
-5. The `check` job is green.
+5. `npm run typecheck`, `npm run lint`, `npm test` and `npx next build` pass on your machine. GitHub does not run them on a pull request into `dev`.
 6. `node scripts/repository-standards.mjs label <n>` ran, and `node scripts/repository-standards.mjs check <n>` prints `ok`.
 
 Open it ready for review, never as a draft. Then stop and ask the owner. An approval covers the pull requests that it names and nothing else.
 
 Merge with a merge commit. Stacked pull requests go in from the bottom up, one at a time.
 
+## A batch goes to main when
+
+Each merge to `main` runs the checks and deploys openmapseo.com, so pull requests wait in `dev` and go together.
+
+1. `node scripts/repository-standards.mjs batch` counts 20 pull requests, or the owner asks for it earlier.
+2. The four commands above passed on `dev`.
+3. The pull request goes from `dev` into `main`, with the title `chore(release): publish N pull requests from dev` and the description that `batch` prints. Fill in `## Verification`. GitHub closes an issue only from a description that is merged into `main`, so keep the `fixes` lines there.
+4. `label <n>` and `check <n>` ran, and the `check` job is green. When it fails, fix it with one push to `dev`, because each push runs it again.
+5. The owner approved it.
+
+Merge nothing into `dev` while the batch is open. Merge it with a merge commit, never with squash, because the release notes read the merge commits inside. Then run `gh api -X POST repos/{owner}/{repo}/merges -f base=dev -f head=main`.
+
+An urgent fix goes alone only when the owner asks. It starts from `origin/main`, goes into `main` and has the label `urgent`. Bring `main` into `dev` with the same command after it.
+
 ## A merged pull request is finished when
 
-1. The `ci` run of the merge on `main` passed. When it fails, fixing it comes before any other work.
+1. It reached `main` in a batch, and the `ci` run on `main` passed. When it fails, fixing it comes before any other work.
 2. Each issue it closes is finished, as described below.
 3. What was left over is a new issue, linked from the pull request.
 4. The branch is deleted, after the owner's approval.
@@ -76,7 +90,7 @@ The project is in beta, so versions start with 0.
 2. Run `node scripts/repository-standards.mjs next`. It prints the version and the pull requests in it.
 3. Read the `## Blast radius` section of each pull request in the list. When one breaks an upgrade and has no `breaking` label, add the label and run `next` again.
 4. Compare the last tag with `main` for `docs/account-api.md`, `.env.example`, `Dockerfile`, `docker-compose.yml`, `prisma/` and `engines` in `package.json`. Every change that asks for an action goes under `## Upgrading`.
-5. On the branch `chore/release-vX.Y.Z`, run `npm version X.Y.Z --no-git-tag-version`. Bug reports send this version. Open the pull request as `chore(release): vX.Y.Z` with the label `skip release notes`.
+5. On the branch `chore/release-vX.Y.Z`, run `npm version X.Y.Z --no-git-tag-version`. Bug reports send this version. Open the pull request into `dev` as `chore(release): vX.Y.Z` with the label `skip release notes`. It goes to `main` as the last one of a batch.
 6. Create the draft: `gh release create vX.Y.Z --draft --target main --title vX.Y.Z --notes-file <file>`.
 
 The Chrome extension has its own version in `extension/manifest.json`. Leave it alone here.
@@ -96,7 +110,7 @@ Each line needs a pull request or a diff that proves it. For the raw list, run `
 
 Publishing notifies people and creates the tag, so ask the owner first.
 
-1. Confirm that the `chore(release)` pull request is merged and the `ci` run on `main` passed.
+1. Confirm that the `chore(release)` pull request reached `main` and the `ci` run on `main` passed.
 2. Run `next` again. When a pull request landed after the draft, add it to the notes and recheck the version.
 3. Run `gh release edit vX.Y.Z --draft=false --latest`.
 4. Run `audit`. It confirms that the tag is on `main` and matches `package.json`.

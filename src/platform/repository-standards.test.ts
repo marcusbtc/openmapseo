@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import {
   areaLabels,
+  batchBody,
   BODY_SECTIONS,
   closingNumbers,
   type Issue,
@@ -23,6 +24,8 @@ const pullRequest = (changes: Partial<PullRequest> = {}): PullRequest => ({
   title: "fix(cron): run a few jobs at a time",
   body: BODY_SECTIONS.map((section) => `## ${section}\ntext\n`).join("\n"),
   branch: "fix/cron-throughput",
+  base: "dev",
+  merged: false,
   fork: false,
   labels: ["type: fix", "area: platform"],
   files: [{ path: "src/platform/cron/pool.ts", changes: 10 }],
@@ -62,6 +65,23 @@ describe("pull request standards", () => {
   it("accepts the branch that a cloud session names by itself", () => {
     assert.deepEqual(pullRequestProblems(pullRequest({ branch: "claude/project-thread-p1x0i5" })), []);
     assert.match(pullRequestProblems(pullRequest({ branch: "claude/" })).join("\n"), /branch/);
+  });
+
+  it("sends every change to dev, except a batch and an urgent fix", () => {
+    assert.match(pullRequestProblems(pullRequest({ base: "main" })).join("\n"), /base is main; change it to dev/);
+    assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", labels: ["type: fix", "area: platform", "urgent"] })), []);
+    assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", branch: "dev", labels: ["type: fix", "area: platform", "skip release notes"] })), []);
+    assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", merged: true })), []);
+  });
+
+  it("writes a batch that lists each pull request and closes its issues once", () => {
+    const body = batchBody([
+      { number: 40, title: "fix(grid): keep the zoom", issues: [7, 9] },
+      { number: 41, title: "feat(posts): plan a month", issues: [9] },
+    ]);
+    assert.match(body, /^- #40 fix\(grid\): keep the zoom$/m);
+    assert.deepEqual(body.match(/^- fixes #\d+$/gm), ["- fixes #7", "- fixes #9"]);
+    assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", branch: "dev", labels: ["type: fix", "area: platform", "skip release notes"], body })), ['"## Verification" is empty']);
   });
 
   it("accepts a release branch", () => {
