@@ -50,6 +50,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   const { market, city, country, service } = prepared;
   const countries = countryOptions(locale).filter((option) => countryLocation(option.id) !== null).map(({ id, name }) => ({ id, name }));
   const place = market === "online" ? countries.find((option) => option.id === country)?.name : city;
+  const listCountry = market === "online" ? country : null;
   const synonymsText = prepared.synonyms;
   const neighborhoodsText = prepared.neighborhoods;
   const failed = text(sp.failed);
@@ -65,8 +66,9 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
     terms && can(scope.papel, "escrever") ? (
       <SaveToList
         config={{
-          lists: (await listKeywordLists(scope.accountId, scope.perfis)).map((l) => ({ id: l.id, name: l.name, profileId: l.profileId })),
+          lists: (await listKeywordLists(scope.accountId, scope.perfis)).filter((l) => l.country === listCountry).map((l) => ({ id: l.id, name: l.name, profileId: l.profileId })),
           profileId: businessId,
+          country: listCountry,
           newName: [service, place].filter(Boolean).join(" · ").slice(0, 80),
           texts: { label: listTexts.saveLabel, newList: listTexts.saveNew, save: listTexts.saveShown, saving: listTexts.saving, saved: listTexts.savedTo, open: listTexts.openList, errors: listTexts.errors },
         }}

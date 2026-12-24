@@ -7341,6 +7341,7 @@ Returns:
 | `lists[].id` | string |  |
 | `lists[].name` | string |  |
 | `lists[].profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `lists[].country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `lists[].keywordCount` | number |  |
 | `lists[].withVolume` | number | Keywords with a known monthly search volume. |
 | `lists[].createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7370,6 +7371,7 @@ Returns:
 | `id` | string |  |
 | `name` | string |  |
 | `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `keywordCount` | number |  |
 | `withVolume` | number | Keywords with a known monthly search volume. |
 | `createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7411,6 +7413,7 @@ Input:
 | --- | --- | --- | --- |
 | `name` | string | yes |  |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for a list of the whole account; its volume reads use the main profile's city. |
+| `country` | string | no | Two-letter code, for keywords from market online. |
 | `keywords` | string \| object[] | no |  |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
@@ -7421,6 +7424,7 @@ Returns:
 | `id` | string |  |
 | `name` | string |  |
 | `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `keywordCount` | number |  |
 | `withVolume` | number | Keywords with a known monthly search volume. |
 | `createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7472,6 +7476,7 @@ Returns:
 | `id` | string |  |
 | `name` | string |  |
 | `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `keywordCount` | number |  |
 | `withVolume` | number | Keywords with a known monthly search volume. |
 | `createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7562,7 +7567,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `add_keyword_list_volume`
 
-Read the monthly Google Ads search volume and CPC of every keyword in a list (up to 500) and store them on the list, in the city of the list's profile when Google Ads has it, otherwise the country. One read costs 18 credits (keywordVolume in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded.
+Read the monthly Google Ads search volume and CPC of every keyword in a list (up to 500) and store them on the list, in the list's country when it has one, otherwise in the city of its profile or, when Google Ads lacks that city, its country. One read costs 18 credits (keywordVolume in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keyword-lists/{id}/volume`
@@ -7582,6 +7587,7 @@ Returns:
 | `id` | string |  |
 | `name` | string |  |
 | `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `keywordCount` | number |  |
 | `withVolume` | number | Keywords with a known monthly search volume. |
 | `createdAt` | string | ISO 8601 date and time, UTC. |

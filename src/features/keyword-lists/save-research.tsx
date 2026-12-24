@@ -10,7 +10,7 @@ export type SaveTexts = { label: string; newList: string; save: string; saving: 
 
 type SaveTarget = { id: string; name: string; profileId: string | null };
 
-export type SaveConfig = { lists: ReadonlyArray<SaveTarget>; profileId: string | null; newName: string; texts: SaveTexts };
+export type SaveConfig = { lists: ReadonlyArray<SaveTarget>; profileId: string | null; country: string | null; newName: string; texts: SaveTexts };
 
 type SaveRow = { keyword: string; volume: number | null; cpc: number | null };
 
@@ -32,7 +32,7 @@ function firstTarget(config: SaveConfig): string {
 
 export function saveResearch(target: string, config: SaveConfig, items: ReadonlyArray<SaveRow>): Promise<ListAnswer> {
   const rows = items.map((i) => ({ keyword: i.keyword, volume: i.volume, cpc: i.cpc }));
-  return target === NEW ? createKeywordListAction({ name: config.newName, profileId: config.profileId, items: rows }) : updateKeywordListAction(target, { items: rows });
+  return target === NEW ? createKeywordListAction({ name: config.newName, profileId: config.profileId, country: config.country, items: rows }) : updateKeywordListAction(target, { items: rows });
 }
 
 export function SaveToList({ config, items }: { config: SaveConfig; items: ReadonlyArray<SaveRow> }) {

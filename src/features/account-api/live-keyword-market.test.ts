@@ -77,4 +77,14 @@ describe("keyword market over MCP and REST", () => {
       await db.googleProfile.update({ where: { id: mainProfileId }, data: { city: saved.city } });
     }
   });
+
+  it("a list created with a country keeps it and reads its volume there", async () => {
+    asked.length = 0;
+    const list = await call("create_keyword_list", { name: "Shoes in Spain", country: "es", keywords: ["zapatillas"] });
+    assert.equal(list.country, "ES");
+    const read = await call("add_keyword_list_volume", { id: list.id, idempotency_key: "country-list-volume" });
+    assert.deepEqual([read.volumeLevel, read.country], ["country", "ES"]);
+    assert.deepEqual(asked.map((task) => task.location_code), [2724]);
+    assert.equal((await failureOf(call("create_keyword_list", { name: "Nowhere", country: "ZZ" }))).code, "invalid_params");
+  });
 });

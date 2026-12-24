@@ -3,6 +3,7 @@ import "server-only";
 import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { profileCity } from "@/features/keyword-suggestions/store";
+import { onlineMarket } from "@/features/keywords/online";
 import { readKeywordVolumes, type VolumeResult } from "@/features/keywords/store";
 import { AI_DRAFT_ITEM, realAiDeps, type AiDeps } from "@/features/posts/ai-drafts";
 import { refundCredits } from "@/features/reviews/draft-charge";
@@ -12,19 +13,19 @@ import { AI_CLUSTER_MAX_TOKENS, aiClusterUnits, clusterKeywords, clusterPrompt, 
 import { itemsKey } from "./items-key";
 import { LISTS_MAX, mergeItems, readListName, removeItems, storedItems, withVolumes, type KeywordItem } from "./model";
 
-export type ListSummary = { id: string; name: string; profileId: string | null; count: number; withVolume: number; createdAt: Date; updatedAt: Date };
+export type ListSummary = { id: string; name: string; profileId: string | null; country: string | null; count: number; withVolume: number; createdAt: Date; updatedAt: Date };
 
 export type AiClusters = { clusters: Cluster[]; language: string; builtAt: Date; credits: number };
 
 export type ListDetail = ListSummary & { items: KeywordItem[]; aiClusters: AiClusters | null; city: string | null };
 
-type Row = { id: string; name: string; profileId: string | null; itemsJson: string; clustersJson: string | null; createdAt: Date; updatedAt: Date };
+type Row = { id: string; name: string; profileId: string | null; country: string | null; itemsJson: string; clustersJson: string | null; createdAt: Date; updatedAt: Date };
 
 const visible = (perfis: readonly string[] | null) => (perfis ? { OR: [{ profileId: null }, { profileId: { in: [...perfis] } }] } : {});
 
 function summary(row: Row): ListSummary {
   const items = storedItems(row.itemsJson);
-  return { id: row.id, name: row.name, profileId: row.profileId, count: items.length, withVolume: items.filter((i) => i.volume !== null).length, createdAt: row.createdAt, updatedAt: row.updatedAt };
+  return { id: row.id, name: row.name, profileId: row.profileId, country: row.country, count: items.length, withVolume: items.filter((i) => i.volume !== null).length, createdAt: row.createdAt, updatedAt: row.updatedAt };
 }
 
 function isIntent(value: unknown): value is Intent {
@@ -72,17 +73,18 @@ export async function listBusiness(accountId: string, id: string, perfis: readon
   return row?.profileId && (await profileOk(accountId, row.profileId)) ? row.profileId : null;
 }
 
-export type ListFailure = "name" | "limit" | "no_profile" | "not_found";
+export type ListFailure = "name" | "country" | "limit" | "no_profile" | "not_found";
 
 export type ListChange = { ok: true; list: ListDetail; added: number; skipped: number } | { ok: false; code: ListFailure };
 
-export async function createKeywordList(accountId: string, businessId: string | null, input: { name: unknown; profileId?: string | null; items?: readonly KeywordItem[] }): Promise<ListChange> {
+export async function createKeywordList(accountId: string, businessId: string | null, input: { name: unknown; profileId?: string | null; country?: string | null; items?: readonly KeywordItem[] }): Promise<ListChange> {
   const name = readListName(input.name);
   if (!name) return { ok: false, code: "name" };
   if (!(await profileOk(accountId, input.profileId))) return { ok: false, code: "no_profile" };
+  if (input.country && !onlineMarket(input.country)) return { ok: false, code: "country" };
   if ((await db.keywordList.count({ where: { accountId } })) >= LISTS_MAX) return { ok: false, code: "limit" };
   const merged = mergeItems([], input.items ?? []);
-  const row = await db.keywordList.create({ data: { accountId, name, profileId: input.profileId ?? null, itemsJson: JSON.stringify(merged.items) } });
+  const row = await db.keywordList.create({ data: { accountId, name, profileId: input.profileId ?? null, country: input.country || null, itemsJson: JSON.stringify(merged.items) } });
   return { ok: true, list: await detail(accountId, row, businessId), added: merged.added, skipped: merged.skipped };
 }
 
@@ -147,9 +149,9 @@ export async function addListVolumes(accountId: string, id: string, businessId: 
   const list = await readKeywordList(accountId, id, businessId, perfis);
   if (!list) return { ok: false, code: "not_found" };
   if (!list.items.length) return { ok: false, code: "empty" };
-  const city = await profileCity(accountId, list.profileId ?? businessId);
-  if (!city) return { ok: false, code: "no_city" };
-  const read = await readKeywordVolumes(accountId, city, list.items.map((i) => i.keyword), key);
+  const place = list.country ? { country: list.country } : await profileCity(accountId, list.profileId ?? businessId);
+  if (!place) return { ok: false, code: "no_city" };
+  const read = await readKeywordVolumes(accountId, place, list.items.map((i) => i.keyword), key);
   if (!read.ok) return read;
   const row = await db.keywordList.findFirst({ where: { id: list.id, accountId } });
   if (!row) return { ok: false, code: "not_found" };

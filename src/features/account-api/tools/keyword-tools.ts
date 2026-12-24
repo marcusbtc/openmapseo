@@ -19,7 +19,7 @@ import { defineAction, type AccountAction, type AccountContext } from "@/feature
 import { AccountApiError } from "@/features/account-api/failures";
 import { keyOwner, requireKeyWriter } from "@/features/account-api/owner";
 import { priceOf, PRICE_NOTE } from "@/features/account-api/price-text";
-import { accountProfile, fail, idempotencyKey, isoDate, keyOf, profileId, profileRef } from "@/features/account-api/shared";
+import { accountProfile, country, fail, idempotencyKey, isoDate, keyOf, profileId, profileRef, upper } from "@/features/account-api/shared";
 
 import { getKeywordVolume, keywordText, volumeFailure } from "./keyword-volume-tool";
 
@@ -94,6 +94,7 @@ const listSummary = z.object({
   id: z.string(),
   name: z.string(),
   profileId: z.string().nullable().describe("Profile the list belongs to. null for a list of the whole account."),
+  country: z.string().nullable().describe("Country its searches are measured in. null for the city of the profile."),
   keywordCount: z.number(),
   withVolume: z.number().describe("Keywords with a known monthly search volume."),
   createdAt: isoDate,
@@ -117,7 +118,7 @@ const listDetail = listSummary.extend({
 const clusterView = (c: Cluster) => ({ name: c.name, intent: c.intent, keywords: c.keywords, monthlySearches: c.volume });
 
 function summaryView(l: ListSummary) {
-  return { id: l.id, name: l.name, profileId: l.profileId, keywordCount: l.count, withVolume: l.withVolume, createdAt: l.createdAt.toISOString(), updatedAt: l.updatedAt.toISOString() };
+  return { id: l.id, name: l.name, profileId: l.profileId, country: l.country, keywordCount: l.count, withVolume: l.withVolume, createdAt: l.createdAt.toISOString(), updatedAt: l.updatedAt.toISOString() };
 }
 
 async function detailView(l: ListDetail) {
@@ -139,6 +140,7 @@ async function visibleProfiles(context: AccountContext): Promise<string[] | null
 const LIST_ERRORS: Record<string, AccountApiError> = {
   name: new AccountApiError(400, "invalid_params", `name needs 1 to ${LIST_NAME_MAX} characters.`),
   limit: new AccountApiError(409, "limit_reached", "The account already has 50 keyword lists. Delete one first."),
+  country: new AccountApiError(400, "invalid_params", "country is not supported."),
   not_found: new AccountApiError(404, "not_found", "Not found."),
 };
 
@@ -185,6 +187,7 @@ const createKeywordListTool = defineAction({
   input: z.object({
     name: z.string().min(1).max(LIST_NAME_MAX),
     profile_id: profileId.describe("Profile id from list_profiles. Omit for a list of the whole account; its volume reads use the main profile's city."),
+    country: country.optional().describe("Two-letter code, for keywords from market online."),
     keywords: z.array(keywordInput).max(ITEMS_MAX).optional(),
     idempotency_key: idempotencyKey,
   }),
@@ -192,7 +195,7 @@ const createKeywordListTool = defineAction({
   async run(context, args) {
     const profile = typeof args.profile_id === "string" ? await accountProfile(context.accountId, args.profile_id) : null;
     await requireKeyWriter(context, profile?.id);
-    const done = await createKeywordList(context.accountId, await mainBusinessId(context.accountId), { name: args.name, profileId: profile?.id ?? null, items: itemsOf(args.keywords) });
+    const done = await createKeywordList(context.accountId, await mainBusinessId(context.accountId), { name: args.name, profileId: profile?.id ?? null, country: typeof args.country === "string" ? upper(args.country) : null, items: itemsOf(args.keywords) });
     if (!done.ok) return listFailure(done.code);
     return detailView(done.list);
   },
@@ -288,7 +291,7 @@ const clusterKeywordList = defineAction({
 
 const addKeywordListVolume = defineAction({
   name: "add_keyword_list_volume",
-  description: `Read the monthly Google Ads search volume and CPC of every keyword in a list (up to ${VOLUME_READ_MAX}) and store them on the list, in the city of the list's profile when Google Ads has it, otherwise the country. One read costs ${priceOf(VOLUME_ITEM)} (keywordVolume in get_credits); ${PRICE_NOTE} A failed read is refunded.`,
+  description: `Read the monthly Google Ads search volume and CPC of every keyword in a list (up to ${VOLUME_READ_MAX}) and store them on the list, in the list's country when it has one, otherwise in the city of its profile or, when Google Ads lacks that city, its country. One read costs ${priceOf(VOLUME_ITEM)} (keywordVolume in get_credits); ${PRICE_NOTE} A failed read is refunded.`,
   scope: "run",
   method: "POST",
   path: "/keyword-lists/{id}/volume",
