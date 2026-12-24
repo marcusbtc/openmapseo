@@ -1,0 +1,264 @@
+model GridCampaign {
+  id              String            @id @default(cuid())
+  accountId       String            @map("account_id")
+  account         Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId       String            @map("profile_id")
+  keywordsJson    String            @map("keywords_json") @db.Text
+  size            Int
+  spacingMeters   Int               @default(1000) @map("spacing_meters")
+  level           String            @default("standard")
+  pinsJson        String?           @map("pins_json") @db.Text
+  centerLatitude  Float?            @map("center_latitude")
+  centerLongitude Float?            @map("center_longitude")
+  language        String            @default("pt")
+  frequency       String
+  weekday         Int
+  hour            Int
+  timeZone        String            @default("America/Sao_Paulo") @map("time_zone")
+  active          Boolean           @default(true)
+  nextAt          DateTime          @map("next_at")
+  lastAt          DateTime?         @map("last_at")
+  lastStatus      String?           @map("last_status")
+  lastSummaryJson String?           @map("last_summary_json") @db.Text
+  legacyRunId     String?           @unique @map("legacy_run_id")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  runs            GridCampaignRun[]
+
+  @@index([active, nextAt])
+  @@index([accountId, profileId])
+  @@map("grid_campaigns")
+}
+
+model GridCampaignRun {
+  id            String       @id @default(cuid())
+  campaignId    String       @map("campaign_id")
+  campaign      GridCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  accountId     String       @map("account_id")
+  keyword       String
+  slotAt        DateTime     @map("slot_at")
+  status        String       @default("pending")
+  attempts      Int          @default(0)
+  quotedCredits Int          @default(0) @map("quoted_credits")
+  credits       Int          @default(0)
+  readyAt       DateTime     @map("ready_at")
+  claimedAt     DateTime?    @map("claimed_at")
+  finishedAt    DateTime?    @map("finished_at")
+  gridReadingId String?      @map("grid_reading_id")
+  error         String?
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  @@unique([campaignId, keyword, slotAt])
+  @@index([status, readyAt])
+  @@index([accountId, status])
+  @@map("grid_campaign_runs")
+}
+
+model GridReading {
+  id              String   @id @default(cuid())
+  accountId       String   @map("account_id")
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId       String   @map("perfil_id")
+  scheduledRunId  String?  @map("acompanhamento_id")
+  reference       String   @map("referencia")
+  keyword         String   @map("palavra")
+  size            Int      @map("tamanho")
+  level           String   @default("standard")
+  source          String   @map("fonte")
+  latitude        Float?
+  longitude       Float?
+  placeId         String?  @map("place_id")
+  cid             String?
+  pointsJson      String   @map("pontos_json") @db.Text
+  competitorsJson String   @default("[]") @map("concorrentes_json") @db.Text
+  average         Float    @map("media")
+  nearAverage     Float    @map("media_perto")
+  inTop3          Int      @map("no_topo3")
+  inTop20         Int      @map("no_topo20")
+  total           Int
+  credits         Int      @default(0) @map("creditos")
+  costMicroUsd    Int      @default(0) @map("custo_micro_usd")
+  readAt          DateTime @default(now()) @map("lida_em")
+  shareToken      String?  @map("share_token")
+  pinsJson        String?  @map("pins_json")
+  spacingMeters   Int?     @map("spacing_meters")
+  centerLatitude  Float?   @map("center_latitude")
+  centerLongitude Float?   @map("center_longitude")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, keyword, readAt])
+  @@index([accountId, profileId, readAt])
+  @@index([shareToken])
+  @@map("leituras_grade")
+}
+
+model CompetitorReading {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId String   @map("perfil_id")
+  reference String   @map("referencia")
+  term      String   @map("termo")
+  city      String   @map("cidade")
+  dataJson  String   @map("dados_json")
+  credits   Int      @default(0) @map("creditos")
+  readAt    DateTime @default(now()) @map("lida_em")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, readAt])
+  @@map("leituras_concorrentes")
+}
+
+model AiOverviewCheck {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String   @map("perfil_id")
+  round        String   @map("rodada")
+  query        String   @map("busca")
+  engine       String   @map("motor")
+  country      String   @map("pais")
+  status       String
+  hasAnswer    Boolean  @default(false) @map("tem_resposta")
+  cited        Boolean  @default(false) @map("citado")
+  sourceSite   Boolean  @default(false) @map("site_fonte")
+  resultJson   String?  @map("resultado_json") @db.Text
+  error        String?  @map("erro")
+  credits      Int      @default(0) @map("creditos")
+  costMicroUsd Int      @default(0) @map("custo_micro_usd")
+  doneAt       DateTime @default(now()) @map("feita_em")
+
+  @@unique([accountId, round, engine, query])
+  @@index([accountId, profileId, doneAt])
+  @@map("verificacoes_ia")
+}
+
+model AiGridRun {
+  id              String   @id @default(cuid())
+  accountId       String   @map("account_id")
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId       String   @map("profile_id")
+  reference       String
+  scheduleId      String?  @map("schedule_id")
+  prompt          String
+  enginesJson     String   @map("engines_json")
+  country         String
+  size            Int
+  spacingMeters   Int      @map("spacing_meters")
+  centerLatitude  Float    @map("center_latitude")
+  centerLongitude Float    @map("center_longitude")
+  cellsJson       String   @map("cells_json") @db.Text
+  answers         Int
+  failed          Int
+  mentioned       Int
+  saiv            Int
+  credits         Int      @default(0)
+  costMicroUsd    Int      @default(0) @map("cost_micro_usd")
+  doneAt          DateTime @default(now()) @map("done_at")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, doneAt])
+  @@map("ai_grid_runs")
+}
+
+model AiPromptSet {
+  id          String   @id @default(cuid())
+  accountId   String   @map("account_id")
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId   String   @map("profile_id")
+  promptsJson String   @map("prompts_json") @db.Text
+  source      String   @default("manual")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId])
+  @@map("ai_prompt_sets")
+}
+
+model OrganicRank {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String   @map("perfil_id")
+  round        String   @map("rodada")
+  keyword      String   @map("palavra")
+  country      String   @map("pais")
+  device       String   @map("dispositivo")
+  domain       String   @map("dominio")
+  status       String
+  position     Int?     @map("posicao")
+  url          String?  @db.Text
+  extraJson    String?  @map("extra_json") @db.Text
+  error        String?  @map("erro")
+  credits      Int      @default(0) @map("creditos")
+  costMicroUsd Int      @default(0) @map("custo_micro_usd")
+  doneAt       DateTime @default(now()) @map("feita_em")
+
+  @@unique([accountId, round, keyword])
+  @@index([accountId, profileId, doneAt])
+  @@map("posicoes_organicas")
+}
+
+model EngineAnalysis {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  engine       String   @map("motor")
+  targetKey    String   @map("chave_alvo")
+  targetJson   String   @map("alvo_json")
+  key          String   @map("chave")
+  status       String
+  taskJson     String?  @map("tarefa_json")
+  resultJson   String?  @map("resultado_json") @db.Text
+  credits      Int      @map("creditos")
+  costMicroUsd Int      @default(0) @map("custo_micro_usd")
+  error        String?  @map("erro")
+  createdAt    DateTime @default(now()) @map("criada_em")
+  updatedAt    DateTime @updatedAt @map("atualizada_em")
+
+  @@unique([accountId, key])
+  @@index([accountId, engine, targetKey, createdAt])
+  @@map("analises_motor")
+}
+
+model AiVisibilitySchedule {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  profileId    String    @map("profile_id")
+  searchesJson String    @map("searches_json")
+  enginesJson  String    @map("engines_json")
+  country      String
+  frequency    String
+  weekday      Int
+  hour         Int
+  timeZone     String    @default("America/Sao_Paulo") @map("time_zone")
+  active       Boolean   @default(true)
+  nextAt       DateTime  @map("next_at")
+  claimedAt    DateTime? @map("claimed_at")
+  lastAt       DateTime? @map("last_at")
+  lastStatus   String?   @map("last_status")
+  gridJson     String?   @map("grid_json")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId])
+  @@index([active, nextAt])
+  @@map("ai_visibility_schedules")
+}
+
+model KeywordList {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String?  @map("profile_id")
+  name         String
+  country      String?
+  itemsJson    String   @default("[]") @map("items_json") @db.Text
+  clustersJson String?  @map("clusters_json") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([accountId, updatedAt])
+  @@map("keyword_lists")
+}

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import { readBaseSchema } from "../../../scripts/prisma-schema.mjs";
 import { configKeysToDelete } from "./config-keys";
 import { MODELS_WITHOUT_RELATION } from "./unrelated-models";
 
-const schema = readFileSync(new URL("../../../prisma/schema.base.prisma", import.meta.url), "utf8");
+const schema = readBaseSchema(process.cwd());
 const models = [...schema.matchAll(/model (\w+) \{([\s\S]*?)\n\}/g)].map(([, name, body]) => ({ nome: name, corpo: body }));
 const delegated = (name: string) => name[0].toLowerCase() + name.slice(1);
 
