@@ -4650,7 +4650,7 @@
       "groupedAi": "Temas listos.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
       "addVolume": "Ver búsquedas al mes{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
       "volumeAdded": "Búsquedas al mes actualizadas.{credits, plural, =0 {} other { Créditos cobrados: #.}}",
-      "volumeSource": "Las búsquedas y el precio del clic en anuncio vienen de Google Ads, en la ciudad del negocio cuando está disponible, si no en el país. Los números que pegaste quedan como llegaron.",
+      "volumeSource": "Las búsquedas y el precio del clic en anuncio, en dólares, vienen de Google Ads, en la ciudad del negocio cuando está disponible, si no en el país. Los números que pegaste quedan como llegaron.",
       "wordsTitle": "Palabras",
       "wordsEmpty": "Esta lista aún no tiene palabras.",
       "colKeyword": "Palabra clave",
