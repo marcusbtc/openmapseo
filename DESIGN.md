@@ -188,6 +188,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
 
+## Settings
+
+`/app/settings` answers one question: which services this install runs on, and which one is missing. `src/features/settings/settings-screen.css` holds its layout.
+
+- The navy card (`set-hero`) counts the services that are on. A service that is on is a light card; one that is off is a dashed outline on the navy.
+- The pear button turns on the first missing service: Google, ranking data, AI, then email. With everything on there is no pear button.
+- Every form opens in a dialog. AI and email take their key there. Google and ranking data live in the server setup, so their dialog lists the steps and the lines to copy.
+- Name, photo and people are not here. They live in My account and Team, and the card on the right links to them.
+
 ## Google rankings
 
 `/app/rankings` answers one question: which page of Google the website is on. `src/features/organic-rank/rankings.css` holds its layout.
@@ -197,6 +206,14 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The only pear button checks again. The form opens in a dialog, and before the first check it sits beside a guide to the steps.
 - "Where to start" lists at most three keywords: the ones closest to the first page, the biggest drop and the ones Google does not show.
 - A screen shows one country and device at a time. With more than one, a switch sits above the card.
+
+## Citations
+
+`/app/citations` answers one question: which directories show the same name, address and phone as the Google profile. `src/features/citations/citations.css` holds its layout.
+
+- The navy card holds one number, how many directories match, with one block per directory under it. Beside it, the white card shows what every directory should say, and each directory sits on the lane of its state: all correct, to confirm, different and not found.
+- The only pear button runs the check. Before the first check the same card lists the directories it looks at.
+- "What to fix" says in words what is wrong in each listing, different details first.
 
 ## AI overview
 

@@ -66,7 +66,6 @@ Coverage:
 | `/app/rankings` | Where does my website rank in Google's organic results? | Saved DataForSEO results | Open business |
 | `/app/site-audit` | What is broken on my website? | Pages the server reads, and PageSpeed. The audit score covers the audited checks and the crawl score covers the full crawl | Open business |
 | `/app/citations` | Are my name, address and phone the same everywhere? | Saved DataForSEO check | Open business |
-| `/app/citations/build` | Which directories am I still missing? | The progress you mark here | Open business |
 | `/app/domain` | How strong is this website, and who links to it? | Saved DataForSEO analysis | Any website |
 | `/app/search-console` | Which searches bring people to my website? | Live Google Search Console | Open business |
 
@@ -111,6 +110,6 @@ Coverage:
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
-| `/app/settings` | How is this server configured? | Saved settings and environment | Server, administrators only |
+| `/app/settings` | Which services does this install run on, and which one is missing? | Saved settings and environment | Server, administrators only |
 | `/app/account/configuracoes` | None. It redirects to `/app/settings` | Nothing | Server |
 | `/app/[...missing]` | None. It shows the not found page inside the app | Nothing | You |
