@@ -24,7 +24,6 @@ export const APP_ROUTES: readonly RouteMeta[] = [
   { prefix: "/app/pre-analysis", labelKey: "nav.pre", icon: "preAnalysis", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/leads", labelKey: "nav.leads", icon: "leads", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/grid", labelKey: "nav.grid", icon: "grid", groupKey: "nav.groupAnalysis" },
-  { prefix: "/app/campaigns", labelKey: "nav.campaigns", icon: "repeat", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/competitors", labelKey: "nav.competitors", icon: "store", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/health", labelKey: "nav.health", icon: "activity", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/alerts", labelKey: "nav.alerts", icon: "alert", groupKey: "nav.groupAnalysis" },
