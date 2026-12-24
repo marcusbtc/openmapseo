@@ -1859,11 +1859,6 @@
       "ratingLabel": "Rating",
       "allRatings": "All ratings",
       "stars": "{n, plural, one {# star} other {# stars}}",
-      "outOfFive": "{n} of 5",
-      "stageLabel": "Stage",
-      "allStages": "All stages",
-      "withChange": "With a change",
-      "noGoogleReply": "No reply on Google",
       "creditsSpent": "{n, plural, one {# credit spent on drafts} other {# credits spent on drafts}}",
       "listLabel": "Reviews",
       "signalNew": "New",
@@ -1876,18 +1871,6 @@
       "approve": "Approve",
       "decline": "Decline",
       "publishGoogle": "Publish on Google",
-      "stageShort": {
-        "sem_rascunho": "No draft",
-        "aguardando": "Waiting",
-        "aprovada": "Approved",
-        "publicada": "On Google"
-      },
-      "stageLong": {
-        "sem_rascunho": "No draft",
-        "aguardando": "Waiting for approval",
-        "aprovada": "Approved",
-        "publicada": "Published on Google"
-      },
       "errors": {
         "fase": "That step does not apply to this review",
         "saldo": "Not enough credits for a draft. Add credits on the pricing page.",
@@ -1902,7 +1885,64 @@
         "g_nao_encontrado": "Google did not find this review. Fetch the reviews again.",
         "g_indisponivel": "Google did not answer. Try again."
       },
-      "noText": "Rating only, no text"
+      "noText": "Rating only, no text",
+      "sortLabel": "Sort",
+      "sort": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "lowest": "Lowest rating"
+      },
+      "lowRatings": "3 stars or fewer",
+      "viewsLabel": "Show",
+      "views": {
+        "all": "All",
+        "waiting": "No reply",
+        "drafts": "Drafts",
+        "approved": "To publish",
+        "answered": "Replied",
+        "changed": "Updates"
+      },
+      "status": {
+        "waiting": "Waiting for a reply",
+        "draft": "Draft to approve",
+        "approved": "Ready to publish",
+        "answered": "Replied"
+      },
+      "shown": "{shown} of {total, plural, one {# review} other {# reviews}}",
+      "showMore": "Show {n} more",
+      "overview": {
+        "ratingTitle": "Rating",
+        "ratingAria": "{rating} of 5 stars",
+        "onGoogle": "{n, plural, one {# review on Google} other {# reviews on Google}}",
+        "fetchedHere": "Average of {n, plural, one {# fetched review} other {# fetched reviews}}",
+        "ratingsLabel": "Reviews by rating",
+        "ratingRow": "{stars, plural, one {# star} other {# stars}}: {n, plural, one {# review} other {# reviews}}, {percent}%",
+        "partial": "Bars and months count the {n, plural, one {# review} other {# reviews}} fetched here",
+        "goal": "{n, plural, one {About # more 5-star review takes} other {About # more 5-star reviews take}} your rating to {target}",
+        "monthsTitle": "Reviews per month",
+        "last30": "in the last 30 days, {before} in the 30 days before",
+        "monthLabel": "{month}: {good} with 4 or 5 stars, {low} with 3 or fewer",
+        "tipGood": "{n} with 4 or 5 stars",
+        "tipLow": "{n} with 3 or fewer",
+        "good": "4 and 5 stars",
+        "low": "3 stars or fewer",
+        "repliesTitle": "Replies",
+        "waiting": "{n, plural, =0 {waiting. Every review has a reply.} one {review waits for a reply} other {reviews wait for a reply}}",
+        "answered": "{percent}% replied, {answered} of {total}",
+        "lines": {
+          "waitingLow": "{n} with 3 stars or fewer",
+          "drafts": "{n, plural, one {# draft to approve} other {# drafts to approve}}",
+          "approved": "{n, plural, one {# reply ready to publish} other {# replies ready to publish}}"
+        },
+        "reply": "Reply now",
+        "themesTitle": "What customers talk about",
+        "themesOpen": "Open themes",
+        "praised": "They praise",
+        "criticized": "They complain about",
+        "praise": "{n, plural, one {# compliment} other {# compliments}}",
+        "criticism": "{n, plural, one {# complaint} other {# complaints}}"
+      },
+      "noGoogleReply": "No reply on Google"
     },
     "status": {
       "ok": "Ok",
@@ -3947,6 +3987,10 @@
           "too_late": "the review was more than 7 days old",
           "low_rating": "it has 1 or 2 stars"
         }
+      },
+      "automation": {
+        "title": "Automation",
+        "state": "fetch {fetch, select, off {off} every_6_hours {every 6 hours} other {once a day}}, auto reply {n, plural, =0 {off} one {on for # profile} other {on for # profiles}}"
       }
     },
     "protection": {

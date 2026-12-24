@@ -121,7 +121,7 @@ export async function AutoReplyPanel({
   const active = settings.filter(isActive);
   const offered = settings.filter((setting) => !isActive(setting));
   return (
-    <section className={`oml-card oml-col ${styles.replyPanel}`} aria-labelledby="auto-reply-title" data-auto-reply-panel="">
+    <section className={`oml-col ${styles.replyPanel}`} aria-labelledby="auto-reply-title" data-auto-reply-panel="">
       <div className={`oml-col ${styles.replyIntro}`}>
         <h2 id="auto-reply-title" className="oml-h3">
           {t("title")}

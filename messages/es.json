@@ -1859,11 +1859,6 @@
       "ratingLabel": "Nota",
       "allRatings": "Todas las notas",
       "stars": "{n, plural, one {# estrella} other {# estrellas}}",
-      "outOfFive": "{n} de 5",
-      "stageLabel": "Etapa",
-      "allStages": "Todas las etapas",
-      "withChange": "Con cambio",
-      "noGoogleReply": "Sin respuesta en Google",
       "creditsSpent": "{n, plural, one {# crédito gastado en borradores} other {# créditos gastados en borradores}}",
       "listLabel": "Reseñas",
       "signalNew": "Nueva",
@@ -1876,18 +1871,6 @@
       "approve": "Aprobar",
       "decline": "Rechazar",
       "publishGoogle": "Publicar en Google",
-      "stageShort": {
-        "sem_rascunho": "Sin borrador",
-        "aguardando": "En espera",
-        "aprovada": "Aprobada",
-        "publicada": "En Google"
-      },
-      "stageLong": {
-        "sem_rascunho": "Sin borrador",
-        "aguardando": "Esperando aprobación",
-        "aprovada": "Aprobada",
-        "publicada": "Publicada en Google"
-      },
       "errors": {
         "fase": "Ese paso no aplica a esta reseña",
         "saldo": "Créditos insuficientes para un borrador. Agrega créditos en la página de precios.",
@@ -1902,7 +1885,64 @@
         "g_nao_encontrado": "Google no encontró esta reseña. Busca las reseñas de nuevo.",
         "g_indisponivel": "Google no respondió. Inténtalo de nuevo."
       },
-      "noText": "Solo la nota, sin texto"
+      "noText": "Solo la nota, sin texto",
+      "sortLabel": "Orden",
+      "sort": {
+        "newest": "Más nuevas",
+        "oldest": "Más antiguas",
+        "lowest": "Notas más bajas"
+      },
+      "lowRatings": "3 estrellas o menos",
+      "viewsLabel": "Mostrar",
+      "views": {
+        "all": "Todas",
+        "waiting": "Sin respuesta",
+        "drafts": "Borradores",
+        "approved": "Por publicar",
+        "answered": "Respondidas",
+        "changed": "Novedades"
+      },
+      "status": {
+        "waiting": "Sin respuesta",
+        "draft": "Borrador por aprobar",
+        "approved": "Lista para publicar",
+        "answered": "Respondida"
+      },
+      "shown": "{shown} de {total, plural, one {# reseña} other {# reseñas}}",
+      "showMore": "Mostrar {n} más",
+      "overview": {
+        "ratingTitle": "Nota",
+        "ratingAria": "{rating} de 5 estrellas",
+        "onGoogle": "{n, plural, one {# reseña en Google} other {# reseñas en Google}}",
+        "fetchedHere": "Promedio de {n, plural, one {# reseña traída} other {# reseñas traídas}}",
+        "ratingsLabel": "Reseñas por nota",
+        "ratingRow": "{stars, plural, one {# estrella} other {# estrellas}}: {n, plural, one {# reseña} other {# reseñas}}, {percent}%",
+        "partial": "Las barras y los meses cuentan {n, plural, one {la # reseña traída aquí} other {las # reseñas traídas aquí}}",
+        "goal": "Con cerca de {n, plural, one {# reseña nueva} other {# reseñas nuevas}} de 5 estrellas, tu nota llega a {target}",
+        "monthsTitle": "Reseñas por mes",
+        "last30": "en los últimos 30 días, {before} en los 30 días anteriores",
+        "monthLabel": "{month}: {good} con 4 o 5 estrellas, {low} con 3 o menos",
+        "tipGood": "{n} con 4 o 5 estrellas",
+        "tipLow": "{n} con 3 o menos",
+        "good": "4 y 5 estrellas",
+        "low": "3 estrellas o menos",
+        "repliesTitle": "Respuestas",
+        "waiting": "{n, plural, =0 {sin respuesta. Todas fueron respondidas.} one {reseña espera respuesta} other {reseñas esperan respuesta}}",
+        "answered": "{percent}% respondidas, {answered} de {total}",
+        "lines": {
+          "waitingLow": "{n} con 3 estrellas o menos",
+          "drafts": "{n, plural, one {# borrador por aprobar} other {# borradores por aprobar}}",
+          "approved": "{n, plural, one {# respuesta lista para publicar} other {# respuestas listas para publicar}}"
+        },
+        "reply": "Responder ahora",
+        "themesTitle": "De qué hablan los clientes",
+        "themesOpen": "Abrir temas",
+        "praised": "Elogian",
+        "criticized": "Se quejan de",
+        "praise": "{n, plural, one {# elogio} other {# elogios}}",
+        "criticism": "{n, plural, one {# crítica} other {# críticas}}"
+      },
+      "noGoogleReply": "Sin respuesta en Google"
     },
     "status": {
       "ok": "Ok",
@@ -3947,6 +3987,10 @@
           "too_late": "la reseña tenía más de 7 días",
           "low_rating": "tiene 1 o 2 estrellas"
         }
+      },
+      "automation": {
+        "title": "Automatización",
+        "state": "búsqueda {fetch, select, off {desactivada} every_6_hours {cada 6 horas} other {una vez al día}}, respuesta automática {n, plural, =0 {desactivada} one {activa en # perfil} other {activa en # perfiles}}"
       }
     },
     "protection": {
