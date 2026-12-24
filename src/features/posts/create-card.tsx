@@ -1,17 +1,18 @@
 "use client";
 
-import { CalendarPlus, PenLine, type LucideIcon } from "lucide-react";
+import { CalendarPlus, ImagePlus, PenLine, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
 
-type Way = { key: "one" | "month"; icon: LucideIcon; price: number; run: () => void };
+type Way = { key: "one" | "image" | "month"; icon: LucideIcon; price: number; run: () => void };
 
 export function CreateCard({ setup, calendar, onFill }: { setup: CalendarSetup; calendar: PostCalendarState; onFill: () => void }) {
-  const { aiOn, aiPrice } = setup;
+  const { aiOn, aiPrice, imageAi } = setup;
   const t = useTranslations("app.calendario.dash");
   const ways: Way[] = [
     { key: "one", icon: PenLine, price: aiPrice, run: () => calendar.irPara("escrever", null, { ai: true }) },
+    ...(imageAi ? [{ key: "image" as const, icon: ImagePlus, price: aiPrice + imageAi.price, run: () => calendar.irPara("escrever", null, { ai: true, image: true }) }] : []),
     { key: "month", icon: CalendarPlus, price: aiPrice, run: onFill },
   ];
   return (
@@ -30,7 +31,7 @@ export function CreateCard({ setup, calendar, onFill }: { setup: CalendarSetup; 
                 <span className="pd-way-text">
                   <strong>{t(`create.${key}.title`)}</strong>
                   <span>{t(`create.${key}.text`)}</span>
-                  <small>{t("price", { credits: price })}</small>
+                  <small>{t(key === "image" ? "imagePrice" : "price", { credits: price })}</small>
                 </span>
               </button>
             </li>

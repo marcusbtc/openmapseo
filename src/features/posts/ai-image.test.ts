@@ -31,6 +31,7 @@ process.chdir(directory);
 const { db } = await import("@/platform/db/db");
 const { generateImage } = await import("@/platform/ai/image");
 const { aiImagesOn, generatePostImage, defaultImagePrompt, POST_IMAGE_ITEM } = await import("./ai-image");
+const { readLibrary } = await import("./image-library");
 const { fillMonth } = await import("./ai-drafts");
 const { readAccountSchedule } = await import("./schedule");
 const { quote } = await import("@/features/gbp/prices");
@@ -55,7 +56,7 @@ function gemini(answers: Answer[]) {
     if (answer === "down") return new Response("{}", { status: 503 });
     return new Response(JSON.stringify(answer === "image" ? imageBody : blockedBody), { status: 200 });
   }) as typeof fetch;
-  const config = { apiKey: "test-key", model: "gemini-2.5-flash-image" };
+  const config = { apiKey: "test-key", model: "gemini-3.1-flash-image" };
   return { prompts, photos, deps: { config, generate: (c: typeof config, prompt: string, references: readonly ReferenceImage[]) => generateImage(c, prompt, fetcher, 40, references) } };
 }
 
@@ -91,7 +92,7 @@ describe("generate a post image with AI", () => {
 
   it("refuses without a key and charges nothing", async () => {
     const { accountId, profileId } = await account(50);
-    const result = await generatePostImage(accountId, profileId, PROMPT, "k-off");
+    const result = await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-off");
     assert.deepEqual(result, { ok: false, erro: "off" });
     assert.equal(await balanceOf(accountId), 50);
   });
@@ -99,7 +100,7 @@ describe("generate a post image with AI", () => {
   it("charges the image price once and stores the image as a post photo", async () => {
     const { accountId, profileId } = await account(50);
     const mock = gemini(["image"]);
-    const result = await generatePostImage(accountId, profileId, PROMPT, "k-ok", mock.deps);
+    const result = await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-ok", mock.deps);
     assert.ok(result.ok);
     assert.equal(result.charged, PRICE);
     assert.equal(POST_IMAGE_ITEM, "postImage");
@@ -114,7 +115,7 @@ describe("generate a post image with AI", () => {
 
   it("refunds a prompt Google's safety filter blocked", async () => {
     const { accountId, profileId } = await account(50);
-    const result = await generatePostImage(accountId, profileId, PROMPT, "k-blocked", gemini(["blocked"]).deps);
+    const result = await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-blocked", gemini(["blocked"]).deps);
     assert.deepEqual(result, { ok: false, erro: "blocked" });
     assert.equal(await balanceOf(accountId), 50);
     assert.deepEqual((await movements(accountId)).map((row) => row.type), ["gasto", "reembolso"]);
@@ -122,16 +123,16 @@ describe("generate a post image with AI", () => {
 
   it("refunds a call that timed out or failed", async () => {
     const { accountId, profileId } = await account(50);
-    assert.deepEqual(await generatePostImage(accountId, profileId, PROMPT, "k-hang", gemini(["hang"]).deps), { ok: false, erro: "timeout" });
-    assert.deepEqual(await generatePostImage(accountId, profileId, PROMPT, "k-down", gemini(["down"]).deps), { ok: false, erro: "ia" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-hang", gemini(["hang"]).deps), { ok: false, erro: "timeout" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-down", gemini(["down"]).deps), { ok: false, erro: "ia" });
     assert.equal(await balanceOf(accountId), 50);
   });
 
   it("refuses unsafe prompts and a short balance before calling the model", async () => {
     const { accountId, profileId } = await account(PRICE - 1);
     const mock = gemini(["image"]);
-    assert.deepEqual(await generatePostImage(accountId, profileId, "A selfie with Taylor Swift at the counter", "k-p", mock.deps), { ok: false, erro: "person" });
-    assert.deepEqual(await generatePostImage(accountId, profileId, PROMPT, "k-s", mock.deps), { ok: false, erro: "saldo" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: "A selfie with Taylor Swift at the counter" }, "k-p", mock.deps), { ok: false, erro: "person" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-s", mock.deps), { ok: false, erro: "saldo" });
     assert.equal(mock.prompts.length, 0);
     assert.equal(await balanceOf(accountId), PRICE - 1);
   });
@@ -139,10 +140,10 @@ describe("generate a post image with AI", () => {
   it("charges each try, so a second try with a new key is charged again", async () => {
     const { accountId, profileId } = await account(50);
     const mock = gemini(["image"]);
-    assert.ok((await generatePostImage(accountId, profileId, PROMPT, "k-1", mock.deps)).ok);
-    assert.ok((await generatePostImage(accountId, profileId, PROMPT, "k-2", mock.deps)).ok);
+    assert.ok((await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-1", mock.deps)).ok);
+    assert.ok((await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-2", mock.deps)).ok);
     assert.equal(await balanceOf(accountId), 50 - 2 * PRICE);
-    assert.deepEqual(await generatePostImage(accountId, profileId, PROMPT, "k-2", mock.deps), { ok: false, erro: "repeat" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-2", mock.deps), { ok: false, erro: "repeat" });
   });
 
   it("builds the default prompt in the post language from the business and the post", async () => {
@@ -170,9 +171,45 @@ describe("images of a business with a saved brand", () => {
     for (const [language, colors] of [["en", "Color accents close to"], ["pt-BR", "Detalhes em cores próximas de"], ["es", "Detalles en colores cercanos a"]] as const) {
       const prompt = await defaultImagePrompt(accountId, profileId, language, { titulo: "Fresh bread", texto: "Out at seven." });
       assert.ok(prompt.includes(`${colors} #1F6E8C, #8BBF4B. Close shots on a wooden table.`), prompt);
-      assert.ok((await generatePostImage(accountId, profileId, prompt, `k-${language}`, mock.deps)).ok, language);
+      assert.ok((await generatePostImage(accountId, profileId, { prompt }, `k-${language}`, mock.deps)).ok, language);
     }
     assert.deepEqual(mock.photos, [1, 1, 1]);
+  });
+
+  it("sends only the photos chosen for one image, and refuses a photo it cannot read before charging", async () => {
+    const { accountId, profileId } = await branded();
+    const mock = gemini(["image"]);
+    assert.ok((await generatePostImage(accountId, profileId, { prompt: PROMPT, references: [] }, "r-none", mock.deps)).ok);
+    const own = `posts/photo-${"a".repeat(8)}-0000-4000-8000-${profileId.replace(/[^0-9a-f]/g, "").padEnd(12, "0").slice(0, 12)}.jpg`;
+    await db.storedFile.create({ data: { path: own, type: "image/png", size: PNG.length, data: new Uint8Array(PNG) } });
+    assert.ok((await generatePostImage(accountId, profileId, { prompt: PROMPT, references: [`https://app.example.test/api/uploads/${own}`] }, "r-own", mock.deps)).ok);
+    assert.deepEqual(mock.photos, [0, 1]);
+    const before = await balanceOf(accountId);
+    for (const url of ["/api/uploads/profile-brand/reference-other.png", "http://169.254.169.254/latest", "https://lh3.googleusercontent.com.evil.test/a"]) {
+      assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, references: [url] }, `r-${url}`, mock.deps), { ok: false, erro: "reference" });
+    }
+    assert.equal(await balanceOf(accountId), before);
+  });
+
+  it("needs a photo to improve and a saved logo to place, and charges nothing without them", async () => {
+    const { accountId, profileId } = await account(50);
+    const mock = gemini(["image"]);
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, recipe: "photo" }, "p-none", mock.deps), { ok: false, erro: "reference" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, logo: true }, "l-none", mock.deps), { ok: false, erro: "logo" });
+    assert.equal(mock.prompts.length, 0);
+    assert.equal(await balanceOf(accountId), 50);
+  });
+
+  it("keeps every image it makes in the library of that business only", async () => {
+    const first = await account(100);
+    const second = await account(100);
+    const mock = gemini(["image", "blocked", "image"]);
+    const made = await generatePostImage(first.accountId, first.profileId, { prompt: PROMPT, recipe: "work" }, "b-1", mock.deps);
+    await generatePostImage(first.accountId, first.profileId, { prompt: PROMPT }, "b-2", mock.deps);
+    assert.ok(made.ok);
+    assert.deepEqual((await readLibrary(first.accountId, first.profileId)).map((image) => image.url), [made.url]);
+    assert.deepEqual(await readLibrary(second.accountId, second.profileId), []);
+    assert.deepEqual(await readLibrary(second.accountId, first.profileId), []);
   });
 
   it("sends the reference photos for each image of the month, and none for a business without them", async () => {
@@ -183,7 +220,7 @@ describe("images of a business with a saved brand", () => {
     assert.deepEqual(mock.photos, [1, 1]);
     const plain = await account(100);
     const other = gemini(["image"]);
-    assert.ok((await generatePostImage(plain.accountId, plain.profileId, PROMPT, "k-plain", other.deps)).ok);
+    assert.ok((await generatePostImage(plain.accountId, plain.profileId, { prompt: PROMPT }, "k-plain", other.deps)).ok);
     assert.deepEqual(other.photos, [0]);
   });
 });

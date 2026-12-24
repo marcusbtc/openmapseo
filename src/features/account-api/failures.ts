@@ -37,10 +37,12 @@ const IMAGES_OFF: Known = { status: 503, code: "not_configured", message: "AI im
 
 const IMAGE_KNOWN: Record<string, Known> = {
   image_short: invalid("prompt needs a few more words."),
-  image_long: invalid("prompt is longer than 1000 characters."),
+  image_long: invalid("prompt is longer than 1600 characters."),
   image_person: invalid("prompt asks for real or famous people. Describe a scene without them."),
   image_brand: invalid("prompt asks for another company's brand or logo. Describe the image without it."),
   image_text: invalid("prompt asks for an image made of text. Describe a scene and put the words in the post text."),
+  image_reference: invalid("One of the photos in reference_urls could not be read, or style is photo and there is no photo to improve."),
+  image_logo: invalid("The business has no logo saved. Save one with save_profile_brand first."),
   image_source: invalid("Send prompt, post_id or text."),
   image_blocked: { status: 422, code: "image_blocked", message: "Google's safety filter refused this image. Change the prompt and try again. No credit was spent." },
   image_ia: { status: 502, code: "ai_failed", message: "The image model did not answer. No credit was spent. Try again." },

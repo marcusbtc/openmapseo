@@ -180,7 +180,7 @@ describe("AI post images", () => {
         const answer = { refused: false, title: "Fresh bread", text: "Our bakers start at four, so the first loaves are out when we open the doors. Come by for a warm one.", button: "none" };
         return new Response(JSON.stringify({ content: [{ type: "text", text: JSON.stringify(answer) }], usage: { input_tokens: 10, output_tokens: 10 } }), { status: 200 });
       }
-      if (address === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent") {
+      if (address === "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent") {
         const prompt = (JSON.parse(String(init?.body)) as { contents: Array<{ parts: Array<{ text: string }> }> }).contents[0].parts[0].text;
         imagePrompts.push(prompt);
         if (/volcano/.test(prompt)) return new Response(JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } }), { status: 200 });

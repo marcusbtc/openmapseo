@@ -4786,7 +4786,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `write_post_draft`
 
-Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs 1 credit (reviewDraft in get_credits). with_image also generates an image for the draft, 11 credits more (postImage in get_credits), charged only when the image is made. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A refused or failed draft is not charged. Nothing is sent to Google.
+Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs 1 credit (reviewDraft in get_credits). with_image also generates an image for the draft, 19 credits more (postImage in get_credits), charged only when the image is made. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A refused or failed draft is not charged. Nothing is sent to Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/write`
@@ -4843,7 +4843,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `fill_post_month`
 
-Write 1 to 8 post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs 1 credit per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, 11 credits more per image (postImage in get_credits); images that fail are not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Nothing is sent to Google.
+Write 1 to 8 post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs 1 credit per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, 19 credits more per image (postImage in get_credits); images that fail are not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Nothing is sent to Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/fill-month`
@@ -4903,7 +4903,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `generate_post_image`
 
-Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 11 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Needs a Gemini key on the server.
+Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 19 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Needs a Gemini key on the server.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/images`
@@ -4917,6 +4917,9 @@ Input:
 | `post_id` | string | no | Calendar post to draw from and attach the image to. |
 | `text` | string | no | Post text to draw from when there is no post_id. |
 | `language` | en \| pt-BR \| es | no | Language of the prompt the app writes from post_id or text. Default "en". |
+| `style` | auto \| work \| place \| product \| offer \| photo | no | Kind of picture: work (the service being done), place, product, offer, or photo to improve the first photo in reference_urls. Default "auto". |
+| `reference_urls` | string[] | no | Photos to follow: addresses from upload_post_photo, list_profile_photos or the referencePhotos of get_profile_brand. Omit to use the saved reference photos of the business. |
+| `use_logo` | boolean \| true \| false | no | true to place the saved logo of the business in the lower right corner. |
 | `attach` | boolean \| true \| false | no | false to only return the image without attaching it to post_id. Default true. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 

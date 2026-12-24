@@ -19,3 +19,6 @@ extension/dist/*
 *.key
 
 cloudflared.token
+
+src/cloud/
+*-skills-root/

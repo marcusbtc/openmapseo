@@ -8,8 +8,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { TranslatableError } from "@/platform/i18n/error";
 import { TEXT_LIMIT, TITLE_LIMIT, type PostKind } from "@/features/posts/model";
 import { fillMonth, writePostDraft, type AiFailure } from "@/features/posts/ai-drafts";
-import { generatePostImage, type ImageFailure } from "@/features/posts/ai-image";
-import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
+import { generatePostImage, orderPrompt, type ImageFailure } from "@/features/posts/ai-image";
+import { IMAGE_REFERENCES_MAX, IMAGE_SUBJECT_MAX, isImageRecipe, PHOTO_RECIPE } from "@/features/posts/image-recipes";
 import { isTone, isWritingLanguage, TOPIC_MAX, FILL_MONTH_MAX, type AiPost } from "@/features/posts/ai-writer";
 import { businessToWriteFor, googleOwner } from "@/features/posts/owner";
 import { postReach } from "@/features/posts/post-business";
@@ -107,18 +107,31 @@ export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; cr
 
 async function imageError(code: ImageFailure | "input" | "noAccess"): Promise<string> {
   const t = await getTranslations("app.calendario.aiImage.err");
-  return t(code, { max: IMAGE_PROMPT_MAX });
+  return t(code, { max: IMAGE_SUBJECT_MAX });
 }
 
-export async function generatePostImageAction(input: { profileId?: unknown; prompt?: unknown }): Promise<{ ok: true; url: string; charged: number } | { ok: false; erro: string }> {
+type ImageInput = { profileId?: unknown; subject?: unknown; language?: unknown; recipe?: unknown; references?: unknown; logo?: unknown };
+
+function imageFields({ subject, language, recipe, references, logo }: ImageInput) {
+  if (typeof subject !== "string" || !isWritingLanguage(language) || !isImageRecipe(recipe) || !Array.isArray(references)) return null;
+  const urls = references.filter((url): url is string => typeof url === "string");
+  return urls.length > IMAGE_REFERENCES_MAX ? null : { subject: subject.trim(), language, recipe, references: urls, logo: logo === true };
+}
+
+export async function generatePostImageAction(input: ImageInput): Promise<{ ok: true; url: string; charged: number } | { ok: false; erro: string }> {
   let writing: { accountId: string; profileId: string | null };
   try {
     writing = await businessToWriteFor(input.profileId);
   } catch {
     return { ok: false, erro: await imageError("noAccess") };
   }
-  if (typeof input.prompt !== "string") return { ok: false, erro: await imageError("input") };
-  const result = await generatePostImage(writing.accountId, writing.profileId, input.prompt, randomUUID());
+  const fields = imageFields(input);
+  if (!fields) return { ok: false, erro: await imageError("input") };
+  const { subject, language, recipe, references, logo } = fields;
+  if ([...subject].length > IMAGE_SUBJECT_MAX) return { ok: false, erro: await imageError("long") };
+  if (recipe !== PHOTO_RECIPE && !(subject.match(/\p{L}{2,}/gu)?.length ?? 0)) return { ok: false, erro: await imageError("short") };
+  const prompt = await orderPrompt(writing.accountId, writing.profileId, language, recipe, subject);
+  const result = await generatePostImage(writing.accountId, writing.profileId, { prompt, recipe, references, logo }, randomUUID());
   if (!result.ok) return { ok: false, erro: await imageError(result.erro) };
   return { ok: true, url: result.url, charged: result.charged };
 }

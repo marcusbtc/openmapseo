@@ -1,4 +1,4 @@
-export const IMAGE_PROMPT_MAX = 1000;
+export const IMAGE_PROMPT_MAX = 1600;
 const PROMPT_MIN = 10;
 const SUBJECT_MAX = 400;
 const FIELD_MAX = 80;
