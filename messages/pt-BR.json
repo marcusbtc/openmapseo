@@ -5243,7 +5243,7 @@
         "todo": "A fazer",
         "submitted": "Enviado",
         "live": "No ar",
-        "needs_fix": "Precisa de ajuste"
+        "needs_fix": "Para ajustar"
       },
       "statusFor": "Status de {name}",
       "addListing": "Cadastrar",

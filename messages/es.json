@@ -5243,7 +5243,7 @@
         "todo": "Por hacer",
         "submitted": "Enviado",
         "live": "Publicado",
-        "needs_fix": "Necesita arreglo"
+        "needs_fix": "Por arreglar"
       },
       "statusFor": "Estado de {name}",
       "addListing": "Dar de alta",
