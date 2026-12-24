@@ -92,10 +92,6 @@ const templateFamilies: Record<string, { prefix: string; file: string }> = {
   "oml-r2": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
   "oml-r3": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
   "oml-r4": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
-  "rp-r1": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
-  "rp-r2": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
-  "rp-r3": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
-  "rp-r4": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
 };
 
 const hooksWithoutRule = ["cx-pre-analysis-receipt", "payg", "primary"];
@@ -320,7 +316,6 @@ describe("design system: English state values", () => {
       ["src/ui/state/state.ts", "STATE_ATTR"],
       ["src/features/home/model.ts", "PRIORITY_ATTR"],
       ["src/features/posts/model.ts", "POST_KIND_ATTR"],
-      ["src/features/citations/check.ts", "CITATION_STATE_ATTR"],
       ["src/app/app/site-audit/page.tsx", "CHECK_STATE_ATTR"],
       ["src/features/health/fixes.ts", "ITEM_ATTR"],
       ["src/features/health/screen.tsx", "ORIGIN_ATTR"],

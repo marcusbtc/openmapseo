@@ -1,11 +1,11 @@
+import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 
-import { contrast } from "@/ui/accessible-color";
 import { textColor } from "@/features/reports/brand-base";
-import { shortDate, monthName, nextPeriod, type ReportLanguage } from "@/features/reports/report-period";
-import { sections } from "@/features/reports/report-sections";
+import { shortDate, monthName } from "@/features/reports/report-period";
+import { reportStory } from "@/features/reports/report-story";
 import { markOpened } from "@/features/reports/monthly-store";
 import { reportTranslator } from "@/features/reports/copy";
 
@@ -13,11 +13,11 @@ import { reportByToken } from "@/features/reports/load-shared";
 import { reportUnlocked } from "@/features/reports/lock-server";
 import { ReportLock } from "@/features/reports/report-lock";
 import { BrandMark } from "@/features/reports/brand-mark";
-import { SharedKpis } from "@/features/reports/shared-kpis";
-import { SharedSections } from "@/features/reports/shared-sections";
-import { LOGO_COLOR, LOGO_DOT_COLOR } from "@/ui/app/logo";
+import { StoryView } from "@/features/reports/story-view";
 
+import "@/features/home/dashboard.css";
 import "@/features/reports/shared-report.css";
+import "@/features/reports/story.css";
 
 export const dynamic = "force-dynamic";
 
@@ -38,28 +38,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function monthInPhrase(period: string, language: ReportLanguage): string {
-  const m = monthName(period, language);
-  return language === "en" ? m : m.charAt(0).toLowerCase() + m.slice(1);
-}
+const accentStyle = (accent: string) => ({ "--rp-accent": accent, "--rp-about-accent": textColor(accent), "--rp-accent-navy": accent }) as CSSProperties;
 
 export default async function ClientReportPage({ params, searchParams }: Props) {
   const [{ token }, sp] = await Promise.all([params, searchParams]);
   const finding = await reportByToken(token);
   if (!finding) notFound();
-  const { rel, dados: d, idioma, marca } = finding;
+  const { rel, dados: d, idioma, marca, hideNext } = finding;
   const t = reportTranslator(idioma);
   if (!(await reportUnlocked(rel))) {
-    const accent = marca.color;
-    const lockStyle = { "--rp-accent": accent, "--rp-about-accent": textColor(accent), "--rp-accent-navy": contrast(accent, LOGO_COLOR) >= 3 ? accent : LOGO_DOT_COLOR } as CSSProperties;
     return (
-      <main className="rp rp-locked" style={lockStyle} lang={idioma as ReportLanguage}>
-        <header className="rp-top">
-          <nav className="rp-nav">
+      <main className="rp cr" style={accentStyle(marca.color)} lang={idioma}>
+        <header className="cr-top">
+          <nav className="cr-bar">
             <BrandMark brand={marca} />
           </nav>
         </header>
-        <div className="rp-body">
+        <div className="cr-page">
           <ReportLock
             token={token}
             texts={{ title: t("lock.title"), lede: t("lock.lede"), label: t("lock.label"), submit: t("lock.submit"), checking: t("lock.checking"), wrong: t("lock.wrong"), throttled: t("lock.throttled") }}
@@ -72,66 +67,39 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
   if (sp.v !== "app") await markOpened(rel.id, rel.openedAt !== null).catch(() => undefined);
 
   const month = monthName(d.period, idioma);
-  const num = (n: number, houses = 0) => n.toLocaleString(idioma, { minimumFractionDigits: houses, maximumFractionDigits: houses });
-  const accent = marca.color;
-  const accentOnNavy = contrast(accent, LOGO_COLOR) >= 3 ? accent : LOGO_DOT_COLOR;
-  const style = { "--rp-accent": accent, "--rp-about-accent": textColor(accent), "--rp-accent-navy": accentOnNavy } as CSSProperties;
-  const sub = [d.client.category, d.client.city].filter(Boolean).join(" · ");
-
-  const all = sections(d, t, idioma);
-  const plan = all.find((s) => s.id === "plano");
-  const cards = all.filter((s) => s.id !== "plano");
+  const story = reportStory(d, t, idioma, { hideNext });
+  const about = [d.client.category, d.client.city].filter(Boolean).join(" · ");
 
   return (
-    <main className="rp" style={style} lang={idioma as ReportLanguage}>
-      <header className="rp-top">
-        <nav className="rp-nav">
+    <main className="rp cr" style={accentStyle(marca.color)} lang={idioma}>
+      <header className="cr-top">
+        <nav className="cr-bar">
           <BrandMark brand={marca} />
-          <a className="rp-pdf" href={`/report/${encodeURIComponent(token)}/pdf`}>
+          <a className="cr-pdf" href={`/report/${encodeURIComponent(token)}/pdf`}>
+            <Download size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("downloadPdf")}
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5M3 13h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
           </a>
         </nav>
-
-        <div className="rp-hero">
-          <p className="rp-badge">
-            <span>{t("title")}</span>
-            {d.partial ? t("periodPartial", { month }) : t("period", { month })}
-          </p>
-          <h1 className="rp-title">{d.client.name}</h1>
-          {sub ? <p className="rp-sub">{sub}</p> : null}
-        </div>
-
-        <SharedKpis d={d} t={t} num={num} />
       </header>
 
-      <div className="rp-body">
-        {plan ? (
-          <section className="rp-plan" aria-labelledby="rp-plano">
-            <p className="rp-plan-k">{t("ui.planKicker")}</p>
-            <h2 id="rp-plano" className="rp-plan-h">
-              {t("ui.planLead", { month: monthInPhrase(nextPeriod(d.period), idioma) })}
-            </h2>
-            <ol className="rp-steps">
-              {plan.linhas.map((l, i) => (
-                <li key={i}>
-                  <span className="rp-step-n rp-mono">{i + 1}</span>
-                  <span>{l}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
+      <div className="cr-page">
+        <div className="cr-intro">
+          <p className="cr-when">
+            {t("title")} · {d.partial ? t("periodPartial", { month }) : t("period", { month })}
+          </p>
+          <h1 className="cr-name">{d.client.name}</h1>
+          {about ? <p className="cr-when">{about}</p> : null}
+          <p className="cr-lead">
+            {story.headline} {story.headlineNote ? <span data-direction={story.headlineDirection}>{story.headlineNote}</span> : null}
+          </p>
+        </div>
 
-        <h2 className="rp-section-title">{t("ui.details")}</h2>
-        <SharedSections cards={cards} d={d} num={num} t={t} language={idioma} />
+        <StoryView story={story} client={d.client.name} t={t} day={(iso) => shortDate(iso, idioma)} />
 
-        <footer className="rp-footer">
+        <footer className="cr-foot">
           <p>{t("ui.preparedBy", { brand: marca.name })}</p>
-          <p>{t("footer", { date: shortDate(d.generatedAt, idioma) })}</p>
           {marca.footer ? <p>{marca.footer}</p> : null}
+          <p>{t("footer", { date: shortDate(d.generatedAt, idioma) })}</p>
           {marca.showProduct ? <p>{t("madeWith")}</p> : null}
         </footer>
       </div>

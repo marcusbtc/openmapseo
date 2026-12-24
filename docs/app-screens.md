@@ -66,7 +66,6 @@ Coverage:
 | `/app/rankings` | Where does my website rank in Google's organic results? | Saved DataForSEO results | Open business |
 | `/app/site-audit` | What is broken on my website? | Pages the server reads, and PageSpeed. The audit score covers the audited checks and the crawl score covers the full crawl | Open business |
 | `/app/citations` | Are my name, address and phone the same everywhere? | Saved DataForSEO check | Open business |
-| `/app/citations/build` | Which directories am I still missing? | The progress you mark here | Open business |
 | `/app/domain` | How strong is this website, and who links to it? | Saved DataForSEO analysis | Any website |
 | `/app/search-console` | Which searches bring people to my website? | Live Google Search Console | Open business |
 
@@ -74,7 +73,7 @@ Coverage:
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
-| `/app/reports` | Is this month's report ready, sent and opened? | Saved reports and schedules | All businesses |
+| `/app/reports` | Which client still needs last month's report, and which one opened it? | Saved reports and schedules | All businesses |
 | `/app/clients` | Which clients have a panel, and what is its link? | The panels you create | Account |
 
 ## Content
@@ -82,7 +81,7 @@ Coverage:
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
 | `/app/posts` | What goes out this month? | The calendar you fill, and the publishing log | Open business |
-| `/app/posts/analyze` | How often does this business post, and what about? | Saved DataForSEO analysis | Open business, or any business you pick |
+| `/app/posts/analyze` | How often does this business post, and what comes next? | Posts of the connected Google profile, read live. Without a connection, and for other businesses, the saved DataForSEO analysis | Open business, or any business you pick |
 
 ## AI answers
 

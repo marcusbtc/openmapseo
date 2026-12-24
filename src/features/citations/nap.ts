@@ -35,8 +35,8 @@ export function phoneKey(phone: string): string | null {
   return d.length >= 8 ? d.slice(-8) : null;
 }
 
-export function phonesInText(text: string): string[] {
-  const findings = new Set<string>();
+function phoneMatches(text: string): Map<string, string> {
+  const findings = new Map<string, string>();
   const withoutPostalCode = text.replace(/\b\d{5}-\d{3}\b/g, " | ");
   for (const m of withoutPostalCode.matchAll(/\+?\(?\d[\d\s().-]{6,18}\d/g)) {
     const raw = m[0];
@@ -45,9 +45,17 @@ export function phonesInText(text: string): string[] {
     const local = (d.length === 8 || d.length === 9) && /\d{4,5}[-\s]\d{4}$/.test(raw);
     if (!comDdd && !local) continue;
     const key = phoneKey(d);
-    if (key) findings.add(key);
+    if (key && !findings.has(key)) findings.set(key, raw.replace(/\s+/g, " ").trim());
   }
-  return [...findings];
+  return findings;
+}
+
+export function phonesInText(text: string): string[] {
+  return [...phoneMatches(text).keys()];
+}
+
+export function firstPhone(text: string): string | null {
+  return [...phoneMatches(text).values()][0] ?? null;
 }
 
 export type PhoneState = "confere" | "diferente" | "ausente";

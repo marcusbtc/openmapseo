@@ -104,3 +104,63 @@ export function serialize(flows: string[]): Uint8Array {
   parts.push(enc.encode(xref));
   return concatenate(parts);
 }
+
+const NARROW = 0.28;
+const ADVANCE: ReadonlyArray<readonly [characters: string, advance: number]> = [
+  ["ijlI|'", 0.23],
+  [" .,:;!/\\[]tf", NARROW],
+  ["()-r`“”·", 0.34],
+  ["ckszvxyJ", 0.5],
+  ["wCDHNRUGOQ", 0.75],
+  ["mM", 0.84],
+  ["W%", 0.92],
+  ["ABEKPSVXYFTZL", 0.65],
+];
+const USUAL_ADVANCE = 0.556;
+const BOLD_GAIN = 1.06;
+
+const plain = (character: string) => character.normalize("NFD").charAt(0);
+
+export function textWidth(text: string, size: number, bold = false): number {
+  let units = 0;
+  for (const character of text) units += ADVANCE.find(([characters]) => characters.includes(plain(character)))?.[1] ?? USUAL_ADVANCE;
+  return units * size * (bold ? BOLD_GAIN : 1);
+}
+
+export function fitLines(text: string, size: number, width: number, bold = false): string[] {
+  const rows: string[] = [];
+  let current = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const next = current ? `${current} ${word}` : word;
+    if (current && textWidth(next, size, bold) > width) {
+      rows.push(current);
+      current = word;
+    } else current = next;
+  }
+  if (current) rows.push(current);
+  return rows;
+}
+
+const ARC = 0.5523;
+const at = (value: number) => value.toFixed(2);
+
+export function boxPath(x: number, y: number, width: number, height: number, radius: number): string {
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  const k = r * (1 - ARC);
+  const right = x + width;
+  const top = y + height;
+  return [
+    `${at(x + r)} ${at(y)} m`,
+    `${at(right - r)} ${at(y)} l`,
+    `${at(right - k)} ${at(y)} ${at(right)} ${at(y + k)} ${at(right)} ${at(y + r)} c`,
+    `${at(right)} ${at(top - r)} l`,
+    `${at(right)} ${at(top - k)} ${at(right - k)} ${at(top)} ${at(right - r)} ${at(top)} c`,
+    `${at(x + r)} ${at(top)} l`,
+    `${at(x + k)} ${at(top)} ${at(x)} ${at(top - k)} ${at(x)} ${at(top - r)} c`,
+    `${at(x)} ${at(y + r)} l`,
+    `${at(x)} ${at(y + k)} ${at(x + k)} ${at(y)} ${at(x + r)} ${at(y)} c`,
+    "h",
+  ].join(" ");
+}
+
+export const circlePath = (x: number, y: number, radius: number) => boxPath(x - radius, y - radius, radius * 2, radius * 2, radius);
