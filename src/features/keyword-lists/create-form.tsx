@@ -46,17 +46,19 @@ export function CreateListForm({
         {t.name}
         <input className="oml-in" value={name} onChange={(e) => setName(e.target.value)} placeholder={t.namePlaceholder} maxLength={80} required disabled={pending} />
       </label>
-      <label className="oml-lb">
-        {t.profile}
-        <select className="oml-in" value={profileId} onChange={(e) => setProfileId(e.target.value)} disabled={pending}>
-          <option value="">{t.profileNone}</option>
-          {profiles.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      {profiles.length > 1 ? (
+        <label className="oml-lb">
+          {t.profile}
+          <select className="oml-in" value={profileId} onChange={(e) => setProfileId(e.target.value)} disabled={pending}>
+            <option value="">{t.profileNone}</option>
+            {profiles.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <div className="oml-row">
         <button type="submit" className={primary ? "oml-btn" : "oml-btn2"} disabled={pending || !name.trim()}>
           {pending ? t.creating : t.create}
