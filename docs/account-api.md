@@ -20,7 +20,7 @@ Create a key in the app under **Connections → API and MCP**. It starts with `o
 | Scope | What it allows |
 | --- | --- |
 | `read` | Read stored data and read live data from the connected Google account. Spends nothing and changes nothing. |
-| `write` | Change what is stored in the account without spending credits and without changing anything on Google: drafts, approvals, the post calendar, products, services, reports, alert settings. Also the two free reads that fetch from outside: `sync_reviews` (reads from Google) and `run_site_audit` (reads the profile's website). |
+| `write` | Change what is stored in the account without spending credits and without changing anything on Google: drafts, approvals, the post calendar, products, services, reports, alert settings. Also the two free reads that fetch from outside: `sync_reviews` (reads from Google) and `run_site_audit` (reads the profile's website). Alert emails that the account has turned on are still charged, one price per address. |
 | `run` | Anything that spends credits or changes what the public sees on Google, including schedules that spend credits later. |
 | `billing` | Create a checkout link for a monthly plan or a pay-as-you-go amount, read the monthly plan and cancel it. |
 
@@ -1005,6 +1005,8 @@ Returns:
 | `prices.postImage` | number |  |
 | `prices.aiAnswerClaude` | number |  |
 | `prices.aiAnswerPerplexity` | number |  |
+| `prices.moreKeywords` | number |  |
+| `prices.alertEmail` | number |  |
 | `regularPrices` | object | Credits per unit of every priced item without a discount. Equal to prices when no discount is running. |
 | `regularPrices.connectProfile` | number |  |
 | `regularPrices.health` | number |  |
@@ -1043,6 +1045,8 @@ Returns:
 | `regularPrices.postImage` | number |  |
 | `regularPrices.aiAnswerClaude` | number |  |
 | `regularPrices.aiAnswerPerplexity` | number |  |
+| `regularPrices.moreKeywords` | number |  |
+| `regularPrices.alertEmail` | number |  |
 | `discount` | object \| null | null when no discount is running. |
 | `discount.percent` | number | Percent taken off the credits of every paid read. |
 | `discount.until` | string | Last day of the discount as YYYY-MM-DD. |
@@ -1084,6 +1088,8 @@ Returns:
 | `priceUnits.postImage` | number |  |
 | `priceUnits.aiAnswerClaude` | number |  |
 | `priceUnits.aiAnswerPerplexity` | number |  |
+| `priceUnits.moreKeywords` | number |  |
+| `priceUnits.alertEmail` | number |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credits"
@@ -2296,7 +2302,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `research_keywords`
 
-Research local keywords for a service in a profile's city: monthly search volume, 12-month trend and ad competition for each variation. Costs the localKeywords price in get_credits. The same research on the same day is not charged again, and a research that fails or finds nothing is refunded. There is also a daily limit per account.
+Research keywords for a service or product: monthly searches, 12-month trend, cost per click and ad competition. market local searches the city of a profile; market online searches a whole country, for an online store, and needs country but no profile. When unsure which one fits, ask the user before the call. Costs the localKeywords price in get_credits. Repeating it the same day is free; a failed or empty one is refunded. Daily limit per account. more finds up to 400 related keywords and is expensive (moreKeywords price): offer it with the price, and use it only when the user agrees.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keywords/research`
@@ -2305,22 +2311,29 @@ Input:
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `service` | string | yes | What the business sells, for example dog grooming. |
-| `synonyms` | string[] | no | Other names customers use for the service. Default []. |
-| `neighborhoods` | string[] | no | Neighborhoods to combine with the service. Omit to use the one in the profile's address. |
+| `service` | string | yes | What the business sells, for example dog grooming or running shoes. |
+| `market` | local \| online | no |  Default "local". |
+| `country` | string | no | Two-letter code, for example BR. Only with market online, and required there. |
+| `synonyms` | string[] | no | Other names customers use for it. Default []. |
+| `neighborhoods` | string[] | no | Only with market local. Omit to use the one in the profile's address. |
+| `more` | boolean | no | After the same research ran without it. Fewer than 20 new keywords are refunded. Default false. |
+| `offset` | integer | no | Only with more: terms to skip, 100 per answer. Later pages are free. Default 0. |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
 
 Returns:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `city` | string |  |
+| `market` | local \| online |  |
+| `city` | string \| null | null with market online. |
+| `country` | string \| null | null with market local. |
 | `service` | string |  |
 | `creditsCharged` | number | Credits taken by this call. 0 when the same research already ran today. |
 | `volumeLevel` | country \| city | Whether the volumes are for the whole country or for the city. |
+| `relatedTotal` | number \| null | Keywords found by more, of which terms has one page. null without more. |
 | `terms` | object[] |  |
 | `terms[].text` | string |  |
-| `terms[].origin` | variation \| google_idea |  |
+| `terms[].origin` | variation \| google_idea \| related |  |
 | `terms[].localIntent` | boolean |  |
 | `terms[].monthlySearches` | number \| null | null when the term has too few searches to measure. |
 | `terms[].trend` | object \| null |  |
@@ -2329,6 +2342,8 @@ Returns:
 | `terms[].trend.changePercent` | number \| null |  |
 | `terms[].trend.peakMonth` | number | Month of the year with the most searches, 1 to 12. |
 | `terms[].adCompetition` | low \| medium \| high \| no_data |  |
+| `terms[].cpc` | number \| null | Average cost per click in US dollars. |
+| `terms[].intent` | buy \| compare \| learn \| broad | What the words say about the searcher; broad when they give no clue. |
 | `terms[].goodForGrid` | boolean | true when the term suits a rank grid. |
 
 ```bash
@@ -5508,7 +5523,7 @@ Returns:
 | `alerts[].title` | string |  |
 | `alerts[].detail` | map | What changed. The fields depend on kind: before and after for suspension, recovered and listing; author, rating and text for reviews; keyword, before and now for rank. |
 | `alerts[].sentVia` | string[] | Channels the alert went out on: email. |
-| `alerts[].sendError` | string \| null |  |
+| `alerts[].sendError` | string \| null | no_credits: the balance did not cover an email. |
 | `alerts[].read` | boolean |  |
 | `alerts[].createdAt` | string | ISO 8601 date and time, UTC. |
 
@@ -7286,7 +7301,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `get_keyword_volume`
 
-Monthly Google Ads search volume and CPC for up to 100 keywords, in the city of a profile when Google Ads has it, otherwise the country. One read costs 18 credits (keywordVolume in get_credits) whatever the number of keywords; These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded and the reads count in the daily keyword limit.
+Monthly Google Ads search volume and CPC for up to 100 keywords, in the city of a profile when Google Ads has it, otherwise the country. Send country, without a profile, to measure a whole country for an online store. One read costs 18 credits (keywordVolume in get_credits) whatever the number of keywords; These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded and the reads count in the daily keyword limit.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keywords/volume`
@@ -7298,6 +7313,7 @@ Input:
 | --- | --- | --- | --- |
 | `keywords` | string[] | yes |  |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `country` | string | no | Two-letter code, for example BR. Omit to measure the profile's city. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -7308,7 +7324,7 @@ Returns:
 | `keywords` | object[] |  |
 | `keywords[].keyword` | string |  |
 | `keywords[].monthlySearches` | number \| null | null when Google Ads has too few searches to show. |
-| `keywords[].cpc` | number \| null | Average cost per click in the Google Ads account currency. null when unknown. |
+| `keywords[].cpc` | number \| null | Average cost per click in US dollars. null when unknown. |
 | `creditsCharged` | number |  |
 
 ```bash
@@ -7334,6 +7350,7 @@ Returns:
 | `lists[].id` | string |  |
 | `lists[].name` | string |  |
 | `lists[].profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `lists[].country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `lists[].keywordCount` | number |  |
 | `lists[].withVolume` | number | Keywords with a known monthly search volume. |
 | `lists[].createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7363,6 +7380,7 @@ Returns:
 | `id` | string |  |
 | `name` | string |  |
 | `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `keywordCount` | number |  |
 | `withVolume` | number | Keywords with a known monthly search volume. |
 | `createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7404,6 +7422,7 @@ Input:
 | --- | --- | --- | --- |
 | `name` | string | yes |  |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for a list of the whole account; its volume reads use the main profile's city. |
+| `country` | string | no | Two-letter code, for keywords from market online. |
 | `keywords` | string \| object[] | no |  |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
@@ -7414,6 +7433,7 @@ Returns:
 | `id` | string |  |
 | `name` | string |  |
 | `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `keywordCount` | number |  |
 | `withVolume` | number | Keywords with a known monthly search volume. |
 | `createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7465,6 +7485,7 @@ Returns:
 | `id` | string |  |
 | `name` | string |  |
 | `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `keywordCount` | number |  |
 | `withVolume` | number | Keywords with a known monthly search volume. |
 | `createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7555,7 +7576,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `add_keyword_list_volume`
 
-Read the monthly Google Ads search volume and CPC of every keyword in a list (up to 500) and store them on the list, in the city of the list's profile when Google Ads has it, otherwise the country. One read costs 18 credits (keywordVolume in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded.
+Read the monthly Google Ads search volume and CPC of every keyword in a list (up to 500) and store them on the list, in the list's country when it has one, otherwise in the city of its profile or, when Google Ads lacks that city, its country. One read costs 18 credits (keywordVolume in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keyword-lists/{id}/volume`
@@ -7575,6 +7596,7 @@ Returns:
 | `id` | string |  |
 | `name` | string |  |
 | `profileId` | string \| null | Profile the list belongs to. null for a list of the whole account. |
+| `country` | string \| null | Country its searches are measured in. null for the city of the profile. |
 | `keywordCount` | number |  |
 | `withVolume` | number | Keywords with a known monthly search volume. |
 | `createdAt` | string | ISO 8601 date and time, UTC. |
@@ -7814,7 +7836,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `check_alerts`
 
-Read the Google businesses of the account now and raise alerts for what changed since the last check. Free. Owner or manager key only. Once every two minutes.
+Read the Google businesses of the account now and raise alerts for what changed since the last check. Free; emails cost alertEmail credits per address. Owner or manager key only. Once every two minutes.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/alerts/check`
@@ -7840,7 +7862,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `send_test_alert`
 
-Send a test alert on every channel turned on in the alert settings. Free. Owner or manager key only. Once every two minutes.
+Send a test alert to the first alert address, for alertEmail credits. Owner or manager key only. Once every two minutes.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/alerts/test`
