@@ -20,7 +20,7 @@ const DESTINATIONS = {
   recuperado: { group: "listing", path: "/app/profile", action: "profile" },
   protection: { group: "listing", path: "/app/profile-protection", action: "protection" },
   posicao: { group: "rankings", path: "/app/grid", action: "rank" },
-  campaign_balance: { group: "rankings", path: "/app/campaigns", action: "campaign" },
+  campaign_balance: { group: "rankings", path: "/app/grid/scheduled", action: "campaign" },
   post_failed: { group: "posts", path: "/app/posts", action: "post" },
 } as const satisfies Record<string, Destination>;
 

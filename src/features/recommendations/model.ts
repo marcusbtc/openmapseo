@@ -11,7 +11,7 @@ export const ACTION_SCREENS = {
   reviews: "/app/reviews/all",
   reviewCard: "/app/review-card",
   grid: "/app/grid",
-  campaigns: "/app/campaigns",
+  campaigns: "/app/grid/scheduled",
   competitors: "/app/competitors",
   citations: "/app/citations",
   siteAudit: "/app/site-audit",
