@@ -172,6 +172,18 @@ Modals, the open phone menu and the account and business menus sit at `--z-modal
 
 Stylesheets read these tokens directly. The only aliases left are context colors that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer.
 
+## Home
+
+`/app` is the dashboard of the open business, and `/app?view=all` lists every profile. It reads stored data only: opening it runs no paid read and no Google call. Before the first reading it may look up the address of the business once, to place the map. `src/features/home/dashboard.css` holds its layout.
+
+- The heading greets the person by the hour, and the line below it says where the business stands.
+- The map (`db-hero`) is the one navy card of the light work area. OpenStreetMap streets, darkened with a filter, fill the card, and the credit stays on it. The panel holds one number and one next step.
+- The only pear button of the screen is in that panel: connect, add credits, run the first reading, schedule readings or open the rank grid, in that order.
+- Before the first reading the pins are hollow and the price shows before the click. With one reading there is no change and no dates. With two or more the change and the dates show.
+- A pin is green for 1 to 3, amber for 4 to 10, coral for 11 to 20 and dark coral past 20. The ring marks the business.
+- The four cards show a number, its change and a small line. Without data a card says what fills it, never a zero.
+- "After that" lists at most four things that wait, with a light button each.
+
 ## Admin account
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.

@@ -73,7 +73,8 @@ describe("team guards on the pages", () => {
     const profile = read("src/app/app/profile/page.tsx");
     assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} business=\{screen\.business\} podeEditar=\{canWrite\} \/>/);
     assert.match(profile, /\{canAdd \? <ProfileFormFields/);
-    assert.match(read("src/features/tracking/blocks.tsx"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
+    assert.match(read("src/features/tracking/blocks.tsx"), /canSchedule\(\)/);
+    assert.match(read("src/features/tracking/schedule-right.ts"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
     assert.match(read("src/features/reviews/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
     assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.papel, "escrever"\) : false\}/);
     assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton key=\{profile\.id\}/);
