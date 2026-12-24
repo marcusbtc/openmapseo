@@ -8,12 +8,11 @@ import { spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { cityCenter } from "@/platform/geocode/city";
 
-import { savePreAnalysisSnapshot } from "@/features/proposals/store";
-
 import { searchBusinesses, type BusinessQuery, type BusinessSearchResult } from "./business-search";
 import { readLivePreAnalysis, type DepsPreReal, type LivePreAnalysisResult } from "./real";
+import { snapshotFromPreAnalysis } from "./snapshot";
 import { resolvePlaceInput, type ResolvedPlace } from "./target";
-import type { Request } from "./types";
+import type { Readings, Request } from "./types";
 
 async function callProvider(accountId: string, endpoint: string, body: unknown[] | undefined) {
   const cred = dataForSeoCredentials();
@@ -63,10 +62,17 @@ function storeDeps(accountId: string): DepsPreReal {
   };
 }
 
+async function saveSnapshot(accountId: string, request: Request, readings: Readings): Promise<string> {
+  const row = await db.preAnalysisSnapshot.create({
+    data: { accountId, placeId: request.placeId, name: readings.ficha.nome.slice(0, 200), depth: request.profundidade, dataJson: JSON.stringify(snapshotFromPreAnalysis(readings)) },
+  });
+  return row.id;
+}
+
 export async function readAccountPreAnalysis(accountId: string, request: Request, key: string, language: string): Promise<LivePreAnalysisResult & { snapshotId?: string }> {
   const result = await readLivePreAnalysis({ accountId, pedido: request, chave: key, language }, storeDeps(accountId));
   if (!result.ok) return result;
-  const snapshotId = await savePreAnalysisSnapshot(accountId, request.placeId, request.profundidade, result.readings).catch(() => undefined);
+  const snapshotId = await saveSnapshot(accountId, request, result.readings).catch(() => undefined);
   return snapshotId ? { ...result, snapshotId } : result;
 }
 

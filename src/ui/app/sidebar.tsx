@@ -59,7 +59,6 @@ function navGroups(t: NavTranslator): NavGroup[] {
         { href: "/app/profile-protection", label: t("protection"), icon: "shield" },
         { href: "/app/products", label: t("products"), icon: "package" },
         { href: "/app/services", label: t("services"), icon: "briefcase" },
-        { href: "/app/categories", label: t("categories"), icon: "tags" },
       ],
     },
     {
@@ -67,7 +66,6 @@ function navGroups(t: NavTranslator): NavGroup[] {
       items: [
         { href: "/app/leads", label: t("leads"), icon: "leads" },
         { href: "/app/pre-analysis", label: t("pre"), icon: "preAnalysis" },
-        { href: "/app/prospect-proposals", label: t("proposals"), icon: "proposal" },
       ],
     },
     {

@@ -1,0 +1,31 @@
+name: Bug
+description: Something in the app, the API, the MCP server or the extension does the wrong thing
+labels: ["type: fix"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What happened, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: The screen and each step. Add the error text or a screenshot. This issue is public, so leave out keys, customer names and customer data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version in package.json or the commit, and how it runs (Docker, Node.js or openmapseo.com).
+      placeholder: 0.2.0 with Docker
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Optional. A maintainer fills this in when the work starts. One "- [ ]" line per result that a person can check on a screen, in a test or in a log.

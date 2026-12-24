@@ -311,31 +311,28 @@ const addKeywordListVolume = defineAction({
 
 const getPresentLink = defineAction({
   name: "get_present_link",
-  description: "Link to the full-screen Present mode for a sales call and the slides it shows: the business against its top competitors, health score and top issues, latest rank grid, reviews with the five-star reviews needed to catch up, top 5 actions and, when a proposal exists, its offer. Built from a pre-analysis, a proposal or a profile (the default). The link opens in the app for a signed-in member; arrow keys or a clicker move the slides. Free.",
+  description: "Link to the full-screen Present mode for a sales call and the slides it shows: the business against its top competitors, health score and top issues, latest rank grid, reviews with the five-star reviews needed to catch up and top 5 actions. Built from a pre-analysis or a profile (the default). The link opens in the app for a signed-in member; arrow keys or a clicker move the slides. Free.",
   scope: "read",
   method: "GET",
   path: "/present-link",
   input: z.object({
     profile_id: profileId,
     pre_analysis_id: z.string().min(1).max(64).optional().describe("preAnalysisId from run_pre_analysis. Takes the place of profile_id."),
-    proposal_id: z.string().min(1).max(64).optional().describe("Proposal id from list_proposals. Takes the place of profile_id."),
-    language: z.enum(LANGUAGES).default("en").describe("Language of the slides when no proposal sets one."),
+    language: z.enum(LANGUAGES).default("en").describe("Language of the slides."),
   }),
   output: z.object({
     url: z.string(),
-    source: z.enum(["profile", "pre_analysis", "proposal"]),
+    source: z.enum(["profile", "pre_analysis"]),
     language: z.enum(LANGUAGES),
     businessName: z.string(),
-    slides: z.array(z.enum(["cover", "rivals", "health", "grid", "reviews", "actions", "offer"])).describe("Slides in order. A slide without data is left out."),
+    slides: z.array(z.enum(["cover", "rivals", "health", "grid", "reviews", "actions"])).describe("Slides in order. A slide without data is left out."),
   }),
   async run(context, args) {
     const perfis = await visibleProfiles(context);
     const source =
-      typeof args.proposal_id === "string"
-        ? { kind: "proposal" as const, id: args.proposal_id }
-        : typeof args.pre_analysis_id === "string"
-          ? { kind: "pre" as const, id: args.pre_analysis_id }
-          : { kind: "profile" as const, id: (await accountProfile(context.accountId, args.profile_id)).id };
+      typeof args.pre_analysis_id === "string"
+        ? { kind: "pre" as const, id: args.pre_analysis_id }
+        : { kind: "profile" as const, id: (await accountProfile(context.accountId, args.profile_id)).id };
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(source.id)) return fail("nao_achado");
     const deck = await loadDeck(context.accountId, perfis, source, args.language as (typeof LANGUAGES)[number]);
     if (!deck) return source.kind === "profile" ? fail("sem_perfil") : fail("nao_achado");

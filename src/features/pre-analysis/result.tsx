@@ -83,7 +83,6 @@ export function PreAnalysisResult({
   pdf,
   clientView,
   setClientView,
-  proposalHref = null,
   presentHref = null,
   googleMap = null,
   ref,
@@ -95,7 +94,6 @@ export function PreAnalysisResult({
   pdf: ResultPdf;
   clientView: boolean;
   setClientView: (clientView: boolean) => void;
-  proposalHref?: string | null;
   presentHref?: string | null;
   googleMap?: GoogleMapAccess | null;
   ref?: Ref<HTMLElement>;
@@ -137,11 +135,6 @@ export function PreAnalysisResult({
               {t("download")}
             </button>
           )}
-          {proposalHref ? (
-            <Link className="oml-btn2" href={forView(proposalHref, hidden)} data-pre-analysis-proposal="">
-              {t("makeProposal")}
-            </Link>
-          ) : null}
           {presentHref ? (
             <a className="oml-btn2" href={forView(presentHref, hidden)} data-pre-analysis-present="">
               {t("present")}
