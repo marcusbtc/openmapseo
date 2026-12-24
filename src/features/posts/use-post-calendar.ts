@@ -56,8 +56,6 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
   const [agenda, setAgenda] = useState(initialSchedule);
   const [base, setBase] = useState(initialSchedule);
   const [vista, setVista] = useState<Vista>(initialView);
-  const [layoutMode, setLayoutMode] = useState<"auto" | "calendar" | "agenda">("auto");
-  const [isNarrow, setIsNarrow] = useState(false);
   const [dropDay, setDropDay] = useState<string | null>(null);
   const [chosen, setPreferred] = useState<string | null>(initialPost?.id ?? null);
   const [fields, setFields] = useState<Fields>(() => fieldsOf(initialPost, defaultDay));
@@ -69,14 +67,6 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     setBase(initialSchedule);
     setAgenda(initialSchedule);
   }
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 640px)");
-    const sync = () => setIsNarrow(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
 
   const currentPosts = useRef(agenda.posts);
   useEffect(() => {
@@ -104,14 +94,14 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
   const empty = agenda.posts.length === 0;
   const savedZone = agenda.timeZone ?? null;
 
-  function irPara(proxima: Vista, id: string | null, openAi = false) {
+  function irPara(proxima: Vista, id: string | null, { ai = false, day }: { ai?: boolean; day?: string } = {}) {
     const target = id ? agenda.posts.find((item) => item.id === id) ?? null : null;
     setVista(proxima);
     setPreferred(target?.id ?? null);
-    setFields(fieldsOf(target, defaultDay));
+    setFields(fieldsOf(target, day ?? defaultDay));
     setError(null);
     setNotice(null);
-    setAiOpen(openAi);
+    setAiOpen(ai);
     const href = proxima === "calendario" && calendarView !== "month" ? calendarHref(calendarView, focusDay ?? defaultDay) : hrefVista(proxima, mes, target?.id ?? null);
     window.history.pushState(null, "", withBusiness(href, businessId));
     window.scrollTo({ top: 0 });
@@ -179,5 +169,5 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     window.history.replaceState(null, "", withBusiness(hrefVista("escrever", mes, null), businessId));
   }
 
-  return { texts, defaultDay, agenda, vista, layoutMode, setLayoutMode, isNarrow, dropDay, setDropDay, post, locked, empty, savedZone, fields, setFields, error, setError, notice, setNotice, aiOpen, pending, start, messageOf, statusFor, statusLabel, pieceName, irPara, applyCommand, keep, remove };
+  return { texts, defaultDay, agenda, vista, dropDay, setDropDay, post, locked, empty, savedZone, fields, setFields, error, setError, notice, setNotice, aiOpen, pending, start, messageOf, statusFor, statusLabel, pieceName, irPara, applyCommand, keep, remove };
 }

@@ -12,6 +12,7 @@ const { twoBusinesses } = await import("@/features/businesses/action-test/fixtur
 const { openedOrSent } = await import("@/features/businesses/page-test/render");
 const { citiesOfBoth, SECOND_CITY, MAIN_CITY, volumesPerCity } = await import("@/features/keywords/business-world");
 const { keywordListVolumeAction } = await import("./actions");
+const { readPositions } = await import("./positions");
 const page = (await import("@/app/app/keyword-lists/page")) as unknown as PageModule;
 
 const realFetch = globalThis.fetch;
@@ -37,6 +38,15 @@ function addList(accountId: string, name: string, profileId: string | null): Pro
   return db.keywordList.create({ data: { accountId, name, profileId, itemsJson: ITEMS }, select: { id: true } });
 }
 
+async function measured(accountId: string, profileId: string, keyword: string, average: number, daysAgo = 0, inTop3 = 0): Promise<string> {
+  const readAt = new Date(Date.now() - daysAgo * 86_400_000);
+  const row = await db.gridReading.create({
+    data: { accountId, profileId, keyword, reference: `${profileId}-${average}-${daysAgo}`, size: 3, source: "real", pointsJson: "[]", average, nearAverage: average, inTop3, inTop20: 9, total: 9, readAt },
+    select: { id: true },
+  });
+  return row.id;
+}
+
 async function threeLists(world: TwoBusinesses) {
   const shared = await addList(world.accountId, "Shared list", null);
   const second = await addList(world.accountId, "Second list", world.second);
@@ -45,12 +55,54 @@ async function threeLists(world: TwoBusinesses) {
 }
 
 describe("the keyword lists", () => {
-  it("open the grid and a new campaign for the business of the list", async () => {
+  it("measure a keyword and schedule the list for the business of the list", async () => {
+    const world = await twoBusinesses();
+    await db.creditBalance.create({ data: { accountId: world.accountId, balance: 1000 } });
+    const lists = await threeLists(world);
+    const address = `/app/keyword-lists?list=${lists.second}&business=${world.second}`;
+    assert.match(await opened(world, address), /data-keyword-measure=""/);
+    const reading = await measured(world.accountId, world.second, "Wedding Cake", 2.2);
+    const html = await opened(world, address);
+    assert.match(html, new RegExp(`href="/app/grid\\?leitura=${reading}&amp;business=${world.second}"`));
+    assert.match(html, new RegExp(`href="/app/grid/scheduled/new\\?list=${lists.second}&amp;business=${world.second}"`));
+  });
+
+  it("show the latest rank of the open business, never the rank of another one", async () => {
     const world = await twoBusinesses();
     const lists = await threeLists(world);
-    const html = await opened(world, `/app/keyword-lists?list=${lists.second}&business=${world.second}`);
-    assert.match(html, new RegExp(`href="/app/grid\\?list=${lists.second}&amp;business=${world.second}"`));
-    assert.match(html, new RegExp(`href="/app/grid/scheduled/new\\?list=${lists.second}&amp;business=${world.second}"`));
+    await measured(world.accountId, world.main, "wedding cake", 1);
+    const second = await measured(world.accountId, world.second, "wedding cake", 8, 1);
+    await measured(world.accountId, world.second, "wedding cake", 15, 30);
+    const positions = await readPositions(world.accountId, world.second, [{ keyword: "wedding cake", volume: null, cpc: null }], "en");
+    assert.equal(positions["wedding cake"]?.readingId, second);
+    assert.equal(positions["wedding cake"]?.rank, 8);
+    const html = await opened(world, `/app/keyword-lists?list=${lists.shared}&business=${world.second}`);
+    assert.match(html, /data-band="middle">[\s\S]{0,80}?8<\/span>/);
+  });
+
+  it("compare a map only with an older one of the same shape", async () => {
+    const world = await twoBusinesses();
+    await measured(world.accountId, world.main, "wedding cake", 4, 1, 6);
+    const older = await measured(world.accountId, world.main, "wedding cake", 6, 9, 3);
+    const items = [{ keyword: "wedding cake", volume: null, cpc: null }];
+    assert.equal((await readPositions(world.accountId, world.main, items, "en"))["wedding cake"]?.change?.points, 34);
+    await db.gridReading.update({ where: { id: older }, data: { size: 5 } });
+    assert.equal((await readPositions(world.accountId, world.main, items, "en"))["wedding cake"]?.change, null);
+  });
+
+  it("say when the searches of a list are for a whole country", async () => {
+    const world = await twoBusinesses();
+    const { id } = await addList(world.accountId, "National", world.main);
+    assert.match(await opened(world, `/app/keyword-lists?list=${id}&business=${world.main}`), /for the city of the business/);
+    await db.keywordList.update({ where: { id }, data: { country: "PY" } });
+    assert.match(await opened(world, `/app/keyword-lists?list=${id}&business=${world.main}`), /for the whole of Paraguay/);
+  });
+
+  it("ask for the first keywords when the account has no list", async () => {
+    const world = await twoBusinesses();
+    const html = await opened(world, `/app/keyword-lists?business=${world.main}`);
+    assert.match(html, /data-keyword-list-form="first"/);
+    assert.match(html, /data-keyword-list-create=""/);
   });
 
   it("open a link to one list with the business of the list", async () => {
@@ -60,13 +112,11 @@ describe("the keyword lists", () => {
     assert.equal(await opened(world, `/app/keyword-lists?list=${lists.second}&business=${world.main}`), `sent to /app/keyword-lists?list=${lists.second}&business=${world.second}`);
   });
 
-  it("start on a list of the open business, and a new list belongs to it", async () => {
+  it("start on a list of the open business", async () => {
     const world = await twoBusinesses();
     const lists = await threeLists(world);
     const html = await opened(world, `/app/keyword-lists?business=${world.second}`);
     assert.match(html, new RegExp(`data-keyword-list="${lists.second}"`));
-    const create = /<form[^>]*data-keyword-list-create=""[\s\S]*?<\/form>/.exec(html)?.[0] ?? "";
-    assert.match(create, new RegExp(`<option value="${world.second}" selected="">`));
   });
 
   it("show every list, but never open one of another business by themselves", async () => {
