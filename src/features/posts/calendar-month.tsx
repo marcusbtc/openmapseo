@@ -1,10 +1,12 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { DragEvent } from "react";
 
 import { shortDay, weekdays } from "./calendar-views";
 import { gradeDoMes, POST_KIND_ATTR, type Post } from "./model";
+import { PostThumb } from "./post-thumb";
 import { StatusChip, StatusIcon } from "./status-chip";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
 
@@ -39,82 +41,84 @@ export function MonthGrid({ setup, calendar, doMes }: Props) {
   }
 
   return (
-    <div className="ap-cal-view-grid">
-      <div className="ap-cal-grid">
-        {weekdays(locale).map((day) => (
-          <span key={day} className="oml-s ap-cal-week">
-            {day}
-          </span>
-        ))}
-        {grade ? Array.from({ length: grade.empty }, (_, index) => <div key={`vazio-${index}`} className="ap-cal-blank" />) : null}
-        {grade?.dias.map((day) => {
-          const posts = doMes.filter((item) => item.dia === day);
-          return (
-            <div
-              key={day}
-              className="ap-cal-day"
-              data-today={day === hoje ? "true" : undefined}
-              data-past={day < hoje ? "true" : undefined}
-              data-drop-target={dropDay === day ? "true" : undefined}
-              {...release(day)}
-            >
-              <span className="oml-mono ap-cal-num">{Number(day.slice(8))}</span>
-              {posts.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="ap-piece"
-                  data-type={POST_KIND_ATTR[item.tipo]}
-                  data-phase={item.fase}
-                  data-status={statusFor(item)}
-                  draggable={item.fase === "rascunho"}
-                  aria-label={pieceName(item)}
-                  onDragStart={(event) => {
-                    event.dataTransfer.setData("text/plain", item.id);
-                    event.dataTransfer.effectAllowed = "move";
-                  }}
-                  onDragEnd={() => setDropDay(null)}
-                  onClick={() => irPara("escrever", item.id)}
-                >
-                  <span className="ap-piece-dot" data-status={statusFor(item)} aria-hidden="true" />
-                  <StatusIcon status={statusFor(item)} />
-                  <span className="ap-piece-title">{item.titulo}</span>
-                </button>
-              ))}
-            </div>
-          );
-        })}
-        {Array.from({ length: trailing }, (_, index) => (
-          <div key={`fim-${index}`} className="ap-cal-blank" />
-        ))}
-      </div>
-      <p className="oml-s">{t("dragHint")}</p>
+    <div className="ap-cal-grid">
+      {weekdays(locale).map((day) => (
+        <span key={day} className="oml-s ap-cal-week">
+          {day}
+        </span>
+      ))}
+      {grade ? Array.from({ length: grade.empty }, (_, index) => <div key={`vazio-${index}`} className="ap-cal-blank" />) : null}
+      {grade?.dias.map((day) => {
+        const posts = doMes.filter((item) => item.dia === day);
+        return (
+          <div
+            key={day}
+            className="ap-cal-day"
+            data-today={day === hoje ? "true" : undefined}
+            data-past={day < hoje ? "true" : undefined}
+            data-drop-target={dropDay === day ? "true" : undefined}
+            {...release(day)}
+          >
+            <span className="oml-mono ap-cal-num">{Number(day.slice(8))}</span>
+            {day >= hoje ? (
+              <button type="button" className="ap-day-add" aria-label={t("dash.writeForDay", { day: shortDay(day, locale) })} onClick={() => irPara("escrever", null, { day })}>
+                <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            ) : null}
+            {posts.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="ap-piece"
+                data-type={POST_KIND_ATTR[item.tipo]}
+                data-phase={item.fase}
+                data-status={statusFor(item)}
+                draggable={item.fase === "rascunho"}
+                aria-label={pieceName(item)}
+                onDragStart={(event) => {
+                  event.dataTransfer.setData("text/plain", item.id);
+                  event.dataTransfer.effectAllowed = "move";
+                }}
+                onDragEnd={() => setDropDay(null)}
+                onClick={() => irPara("escrever", item.id)}
+              >
+                <StatusIcon status={statusFor(item)} />
+                <span className="ap-piece-title">{item.titulo}</span>
+              </button>
+            ))}
+          </div>
+        );
+      })}
+      {Array.from({ length: trailing }, (_, index) => (
+        <div key={`fim-${index}`} className="ap-cal-blank" />
+      ))}
     </div>
   );
 }
 
 export function MonthList({ setup, calendar, doMes }: Props) {
-  const { profiles, hoje } = setup;
+  const { profiles, hoje, calendarView } = setup;
   const { texts, statusFor, statusLabel, irPara } = calendar;
   const t = useTranslations("app.calendario");
   const locale = useLocale();
   return (
-    <div className="oml-col ap-month-list">
-      <h3 className="oml-h3">{t("monthList")}</h3>
+    <div className="oml-col ap-month-list" data-view={calendarView}>
+      <h3 className="cx-only-reader">{t("monthList")}</h3>
       {doMes.length ? (
         <ul className="ap-month-items">
           {doMes.map((item) => {
             const status = statusFor(item);
             return (
               <li key={item.id}>
-                <button type="button" className="ap-month-item" data-type={POST_KIND_ATTR[item.tipo]} onClick={() => irPara("escrever", item.id)}>
-                  <span className="oml-mono ap-month-day" data-today={item.dia === hoje ? "true" : undefined}>
-                    {shortDay(item.dia, locale)}
-                  </span>
+                <button type="button" className="ap-month-item" onClick={() => irPara("escrever", item.id)}>
+                  <PostThumb post={item} />
                   <span className="ap-month-main">
                     <span className="ap-month-title">{item.titulo}</span>
                     <span className="ap-month-meta">
-                      <span className="ap-type">{texts.tipo[item.tipo]}</span>
+                      <span className="ap-month-day" data-today={item.dia === hoje ? "true" : undefined}>
+                        {shortDay(item.dia, locale)}
+                      </span>
+                      <span>{texts.tipo[item.tipo]}</span>
                       {item.profileId && profiles.length > 1 ? <span className="ap-month-profile">{t("schedule.profileTag", { name: profiles.find((profile) => profile.id === item.profileId)?.name ?? "" })}</span> : null}
                     </span>
                   </span>

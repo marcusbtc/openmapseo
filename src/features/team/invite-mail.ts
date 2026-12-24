@@ -5,7 +5,7 @@ import { db } from "@/platform/db/db";
 import { EmailUnavailable, sendEmail } from "@/platform/email";
 import { composeEmail } from "@/platform/email-content";
 
-import type { TeamRole } from "./roles";
+import { readProfilesJson, readRole, type TeamRole } from "./roles";
 import { createInvite, type InviteResult } from "./team";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -33,4 +33,10 @@ export async function inviteMember(accountId: string, inviterId: string, email: 
     if (!(error instanceof EmailUnavailable)) console.error("[team] invite", error);
     return { ok: true, id: created.id, link, emailed: false };
   }
+}
+
+export async function resendInvite(accountId: string, inviterId: string, id: string, t: Translate): Promise<{ email: string; sent: InviteSent } | null> {
+  const invite = await db.teamInvite.findFirst({ where: { id, accountId, acceptedAt: null }, select: { email: true, role: true, profilesJson: true } });
+  if (!invite) return null;
+  return { email: invite.email, sent: await inviteMember(accountId, inviterId, invite.email, readRole(invite.role), readProfilesJson(invite.profilesJson), t) };
 }

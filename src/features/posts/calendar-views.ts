@@ -1,7 +1,7 @@
 import { dayOf, type Day, type Post } from "./model";
 import type { ScheduleView } from "./schedule-rules";
 
-export const CALENDAR_VIEWS = ["month", "week", "day"] as const;
+export const CALENDAR_VIEWS = ["month", "week", "day", "list"] as const;
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 
 export type Vista = "calendario" | "escrever";
@@ -107,6 +107,10 @@ export function shortDay(day: string, locale: string): string {
   const [year, mes, d] = day.split("-").map(Number);
   if (!year || !mes || !d) return day;
   return new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(Date.UTC(year, mes - 1, d)));
+}
+
+export function dayAndMonth(day: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "short" }).format(utc(day));
 }
 
 export function weekdays(locale: string): string[] {
