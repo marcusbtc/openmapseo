@@ -1,26 +1,22 @@
 import { auditProfile, parseProfile } from "@/features/health/health";
-import type { Readings } from "@/features/pre-analysis/types";
+import type { PreAnalysisData } from "@/features/pre-analysis/snapshot";
 import type { ProfileReadings, Recommendation } from "@/features/recommendations/model";
 
-const PROPOSAL_LANGUAGES = ["en", "pt-BR", "es"] as const;
-export type ProposalLanguage = (typeof PROPOSAL_LANGUAGES)[number];
+const PRESENT_LANGUAGES = ["en", "pt-BR", "es"] as const;
+export type PresentLanguage = (typeof PRESENT_LANGUAGES)[number];
 
-export function isProposalLanguage(value: unknown): value is ProposalLanguage {
-  return typeof value === "string" && (PROPOSAL_LANGUAGES as readonly string[]).includes(value);
+export function isPresentLanguage(value: unknown): value is PresentLanguage {
+  return typeof value === "string" && (PRESENT_LANGUAGES as readonly string[]).includes(value);
 }
 
-const OFFER_LIMITS = { planName: 80, price: 40, period: 40, includes: 140, notes: 600, validUntil: 40 } as const;
-const INCLUDES_MAX = 12;
 const GAPS_MAX = 6;
 const ACTIONS_MAX = 5;
 const RIVALS_MAX = 3;
 const GRIDS_MAX = 3;
 
-export type ProposalOffer = { planName: string; price: string; period: string; includes: string[]; notes: string; validUntil: string };
-
 export type Gap = { item: string; state: "falta" | "parcial"; pointsLost: number };
 
-export type ProposalFindings = {
+export type Findings = {
   business: { name: string; city: string | null; category: string | null };
   source: "profile" | "pre_analysis";
   readAt: string | null;
@@ -32,32 +28,6 @@ export type ProposalFindings = {
   hidden?: { openItems: boolean };
 };
 
-export type PreAnalysisData = {
-  version: 1;
-  listing: Readings["ficha"];
-  reading?: Omit<Readings, "ficha">;
-  answeredPct: number | null;
-  competitors: Array<{ name: string; rank: number; rating: number | null }>;
-};
-
-type OfferError = keyof typeof OFFER_LIMITS | "includes_many";
-
-const line = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
-
-export function readOffer(raw: unknown): { ok: true; offer: ProposalOffer } | { ok: false; error: OfferError } {
-  const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const notes = typeof r.notes === "string" ? r.notes.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim() : "";
-  const includesRaw = Array.isArray(r.includes) ? r.includes : typeof r.includes === "string" ? r.includes.split("\n") : [];
-  const includes = includesRaw.map(line).filter(Boolean);
-  const offer: ProposalOffer = { planName: line(r.planName), price: line(r.price), period: line(r.period), includes, notes, validUntil: line(r.validUntil) };
-  for (const field of ["planName", "price", "period", "notes", "validUntil"] as const) {
-    if ([...offer[field]].length > OFFER_LIMITS[field]) return { ok: false, error: field };
-  }
-  if (includes.length > INCLUDES_MAX) return { ok: false, error: "includes_many" };
-  if (includes.some((item) => [...item].length > OFFER_LIMITS.includes)) return { ok: false, error: "includes" };
-  return { ok: true, offer };
-}
-
 function gapsOf(items: ReadonlyArray<{ id?: string; item?: string; estado?: string; state?: string; pointsLost: number }>): Gap[] {
   return items
     .map((i) => ({ item: String(i.item ?? i.id), state: (i.state ?? i.estado) as string, pointsLost: i.pointsLost }))
@@ -66,33 +36,12 @@ function gapsOf(items: ReadonlyArray<{ id?: string; item?: string; estado?: stri
     .slice(0, GAPS_MAX);
 }
 
-export function snapshotFromPreAnalysis(readings: Readings): PreAnalysisData {
-  const reviews = readings.avaliacoes ?? [];
-  const { ficha, ...reading } = readings;
-  return {
-    version: 1,
-    listing: ficha,
-    reading,
-    answeredPct: reviews.length ? Math.round((reviews.filter((r) => r.respondida).length / reviews.length) * 100) : null,
-    competitors: (readings.concorrentes ?? []).slice(0, 10).map((c) => ({ name: c.nome, rank: c.posicao, rating: c.nota })),
-  };
-}
-
-export function readSnapshot(json: string): PreAnalysisData | null {
-  try {
-    const value = JSON.parse(json) as PreAnalysisData;
-    return value && value.version === 1 && typeof value.listing?.nome === "string" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
 function cityOf(address: string | null): string | null {
   const parts = (address ?? "").split(",").map((p) => p.trim()).filter(Boolean);
   return parts.length >= 2 ? parts[parts.length - 2].replace(/\s*-\s*[A-Z]{2}$/, "").replace(/^\d{5}-?\d{3}\s*/, "") || null : null;
 }
 
-export function findingsFromPreAnalysis(data: PreAnalysisData, placeId: string, readAt: Date): ProposalFindings {
+export function findingsFromPreAnalysis(data: PreAnalysisData, placeId: string, readAt: Date): Findings {
   const l = data.listing;
   const parsed = parseProfile({
     placeId,
@@ -128,7 +77,7 @@ export function findingsFromPreAnalysis(data: PreAnalysisData, placeId: string, 
   };
 }
 
-export function findingsFromReadings(r: ProfileReadings, actions: readonly Recommendation[]): ProposalFindings {
+export function findingsFromReadings(r: ProfileReadings, actions: readonly Recommendation[]): Findings {
   return {
     business: { name: r.profile.name, city: r.profile.city, category: r.profile.category },
     source: "profile",
@@ -141,7 +90,7 @@ export function findingsFromReadings(r: ProfileReadings, actions: readonly Recom
   };
 }
 
-export function withoutOpenItems(f: ProposalFindings): ProposalFindings {
+export function withoutOpenItems(f: Findings): Findings {
   const openItems = (f.health?.gaps.length ?? 0) > 0 || f.actions.length > 0;
   return {
     ...f,
@@ -157,7 +106,7 @@ export type PlanLine = { key: string; values?: Record<string, string | number> }
 const REPLY_TARGET = 90;
 const SOLV_TARGET = 50;
 
-export function firstSteps(f: ProposalFindings): PlanLine[] {
+export function firstSteps(f: Findings): PlanLine[] {
   const steps: PlanLine[] = (f.health?.gaps ?? []).slice(0, 3).map((g) => ({ key: `fix.${g.item}` }));
   if (f.reviews?.answeredPct !== null && f.reviews?.answeredPct !== undefined && f.reviews.answeredPct < REPLY_TARGET) steps.push({ key: "reply", values: { pct: f.reviews.answeredPct } });
   const weakest = [...f.grids].sort((a, b) => a.solv - b.solv)[0];
@@ -166,24 +115,4 @@ export function firstSteps(f: ProposalFindings): PlanLine[] {
   if (leader) steps.push({ key: "reviews", values: { name: leader.name } });
   steps.push({ key: "posts" });
   return steps.slice(0, ACTIONS_MAX);
-}
-
-export function readFindings(json: string): ProposalFindings | null {
-  try {
-    const value = JSON.parse(json) as ProposalFindings;
-    return value && typeof value.business?.name === "string" && Array.isArray(value.grids) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-export function storedOffer(json: string): ProposalOffer {
-  const read = readOffer((() => {
-    try {
-      return JSON.parse(json) as unknown;
-    } catch {
-      return {};
-    }
-  })());
-  return read.ok ? read.offer : { planName: "", price: "", period: "", includes: [], notes: "", validUntil: "" };
 }

@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { withoutOpenItems, type ProposalFindings } from "@/features/proposals/model";
-
+import { withoutOpenItems, type Findings } from "./findings";
 import { buildDeck, gridCells, readPresentSource, presentHref, reviewTarget } from "./model";
 
-const findings: ProposalFindings = {
+const findings: Findings = {
   business: { name: "Padaria do Largo", city: "Campinas", category: "Padaria" },
   source: "profile",
   readAt: "2026-12-10T10:00:00.000Z",
@@ -126,7 +125,7 @@ describe("the deck", () => {
   });
 
   it("leaves out slides it has no data for", () => {
-    const bare: ProposalFindings = { ...findings, health: null, grids: [], reviews: null, competitors: [], actions: [] };
+    const bare: Findings = { ...findings, health: null, grids: [], reviews: null, competitors: [], actions: [] };
     const deck = buildDeck({ findings: bare, grid: null });
     assert.deepEqual(
       deck.map((s) => s.kind),

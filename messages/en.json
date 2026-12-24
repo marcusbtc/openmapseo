@@ -6278,70 +6278,6 @@
       "refused": "Google did not accept the post. {reason}"
     }
   },
-  "proposal": {
-    "kicker": "Proposal",
-    "preparedBy": "Prepared by {brand} on {date}",
-    "intro": "This is what the Google Business Profile shows today and the work that will bring more calls and visits.",
-    "healthTitle": "Where the profile stands",
-    "healthScore": "Health {score}/100",
-    "healthNone": "The profile health was not read.",
-    "gapLine": "{item}: {state} ({points} points)",
-    "items": {
-      "reivindicado": "Claimed",
-      "categoria": "Primary category",
-      "descricao": "Description",
-      "telefone": "Phone",
-      "site": "Website",
-      "horario": "Hours",
-      "endereco": "Address",
-      "capa": "Cover photo",
-      "fotos": "Photos",
-      "servicos": "Services",
-      "atributos": "Attributes"
-    },
-    "states": {
-      "falta": "missing",
-      "parcial": "incomplete"
-    },
-    "gridTitle": "Rank on the map",
-    "gridLine": "{keyword}: average rank {arp}, top 3 in {solv}% of the area",
-    "reviewsTitle": "Reviews against competitors",
-    "youLine": "This profile: {rating} with {count} reviews",
-    "youNoRating": "This profile has no rating yet",
-    "answered": "{pct}% of the recent reviews have a reply",
-    "rivalLine": "{name}: {rating} with {count} reviews",
-    "rivalRating": "{name}: {rating}",
-    "rivalNoRating": "{name}: no rating",
-    "stepsTitle": "What we will do first",
-    "steps": {
-      "fix": {
-        "reivindicado": "Claim the profile and confirm the owner",
-        "categoria": "Pick the primary category that matches the searches",
-        "descricao": "Write a description of up to 750 characters",
-        "telefone": "Add the phone number",
-        "site": "Add the website",
-        "horario": "Fill in the opening hours for every day",
-        "endereco": "Complete the address",
-        "capa": "Add a cover photo",
-        "fotos": "Add photos of the place, the team and the work",
-        "servicos": "List the services",
-        "atributos": "Fill in the attributes"
-      },
-      "reply": "Reply to every review, starting with the unanswered ones ({pct}% have a reply today)",
-      "grid": "Raise the rank for {keyword}, now in the top 3 in {solv}% of the area",
-      "reviews": "Ask happy customers for reviews to pass {name}",
-      "posts": "Publish a Google post every week"
-    },
-    "offerTitle": "Plan and price",
-    "priceLine": "Price: {price}",
-    "validUntil": "Valid until {date}",
-    "offerEmpty": "Price to be agreed.",
-    "dataNote": "Data read on {date}.",
-    "madeWith": "Made with Open Map SEO",
-    "downloadPdf": "Download PDF",
-    "pageTitle": "Proposal for {name}",
-    "itemsHidden": "There are items to improve. The details are part of the work plan."
-  },
   "present": {
     "pageTitle": "{name} · presentation",
     "previous": "Previous slide",
@@ -6381,6 +6317,44 @@
     "goal": "new {n, plural, one {five-star review} other {five-star reviews}} to reach {target} ★",
     "goalReached": "Your rating already matches or beats the competitors. Keep new reviews coming.",
     "actionsTitle": "The first 5 actions",
-    "healthHidden": "There are items to improve. The details are part of the work plan."
+    "healthHidden": "There are items to improve. The details are part of the work plan.",
+    "items": {
+      "reivindicado": "Claimed",
+      "categoria": "Primary category",
+      "descricao": "Description",
+      "telefone": "Phone",
+      "site": "Website",
+      "horario": "Hours",
+      "endereco": "Address",
+      "capa": "Cover photo",
+      "fotos": "Photos",
+      "servicos": "Services",
+      "atributos": "Attributes"
+    },
+    "states": {
+      "falta": "missing",
+      "parcial": "incomplete"
+    },
+    "steps": {
+      "fix": {
+        "reivindicado": "Claim the profile and confirm the owner",
+        "categoria": "Pick the primary category that matches the searches",
+        "descricao": "Write a description of up to 750 characters",
+        "telefone": "Add the phone number",
+        "site": "Add the website",
+        "horario": "Fill in the opening hours for every day",
+        "endereco": "Complete the address",
+        "capa": "Add a cover photo",
+        "fotos": "Add photos of the place, the team and the work",
+        "servicos": "List the services",
+        "atributos": "Fill in the attributes"
+      },
+      "reply": "Reply to every review, starting with the unanswered ones ({pct}% have a reply today)",
+      "grid": "Raise the rank for {keyword}, now in the top 3 in {solv}% of the area",
+      "reviews": "Ask happy customers for reviews to pass {name}",
+      "posts": "Publish a Google post every week"
+    },
+    "gridLine": "{keyword}: average rank {arp}, top 3 in {solv}% of the area",
+    "madeWith": "Made with Open Map SEO"
   }
 }

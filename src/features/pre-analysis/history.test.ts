@@ -5,7 +5,7 @@ import { inflateSync } from "node:zlib";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { snapshotFromPreAnalysis } from "@/features/proposals/model";
+import { snapshotFromPreAnalysis } from "./snapshot";
 
 import { preAnalysisCopy } from "./copy";
 import { FIXTURE, SAMPLE_PLACE_ID } from "./fixtures";

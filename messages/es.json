@@ -6278,70 +6278,6 @@
       "refused": "Google no aceptó la publicación. {reason}"
     }
   },
-  "proposal": {
-    "kicker": "Propuesta",
-    "preparedBy": "Preparada por {brand} el {date}",
-    "intro": "Esto es lo que muestra hoy el Perfil de Empresa en Google y el trabajo que traerá más llamadas y visitas.",
-    "healthTitle": "Cómo está el perfil",
-    "healthScore": "Salud {score}/100",
-    "healthNone": "La salud del perfil no se leyó.",
-    "gapLine": "{item}: {state} ({points} puntos)",
-    "items": {
-      "reivindicado": "Reclamado",
-      "categoria": "Categoría principal",
-      "descricao": "Descripción",
-      "telefone": "Teléfono",
-      "site": "Sitio web",
-      "horario": "Horario",
-      "endereco": "Dirección",
-      "capa": "Foto de portada",
-      "fotos": "Fotos",
-      "servicos": "Servicios",
-      "atributos": "Atributos"
-    },
-    "states": {
-      "falta": "falta",
-      "parcial": "incompleto"
-    },
-    "gridTitle": "Posición en el mapa",
-    "gridLine": "{keyword}: posición media {arp}, top 3 en el {solv}% del área",
-    "reviewsTitle": "Reseñas frente a los competidores",
-    "youLine": "Este perfil: {rating} con {count} reseñas",
-    "youNoRating": "Este perfil todavía no tiene calificación",
-    "answered": "El {pct}% de las reseñas recientes tiene respuesta",
-    "rivalLine": "{name}: {rating} con {count} reseñas",
-    "rivalRating": "{name}: {rating}",
-    "rivalNoRating": "{name}: sin calificación",
-    "stepsTitle": "Lo que haremos primero",
-    "steps": {
-      "fix": {
-        "reivindicado": "Reclamar el perfil y confirmar el dueño",
-        "categoria": "Elegir la categoría principal que coincide con las búsquedas",
-        "descricao": "Escribir una descripción de hasta 750 caracteres",
-        "telefone": "Agregar el teléfono",
-        "site": "Agregar el sitio web",
-        "horario": "Completar el horario de todos los días",
-        "endereco": "Completar la dirección",
-        "capa": "Agregar una foto de portada",
-        "fotos": "Agregar fotos del lugar, el equipo y el trabajo",
-        "servicos": "Listar los servicios",
-        "atributos": "Completar los atributos"
-      },
-      "reply": "Responder todas las reseñas, empezando por las que no tienen respuesta (hoy el {pct}% tiene respuesta)",
-      "grid": "Subir la posición para {keyword}, hoy en el top 3 en el {solv}% del área",
-      "reviews": "Pedir reseñas a los clientes satisfechos para superar a {name}",
-      "posts": "Publicar una publicación en Google cada semana"
-    },
-    "offerTitle": "Plan y precio",
-    "priceLine": "Precio: {price}",
-    "validUntil": "Válida hasta {date}",
-    "offerEmpty": "Precio a acordar.",
-    "dataNote": "Datos leídos el {date}.",
-    "madeWith": "Hecho con Open Map SEO",
-    "downloadPdf": "Descargar PDF",
-    "pageTitle": "Propuesta para {name}",
-    "itemsHidden": "Hay ítems por mejorar. Los detalles forman parte del plan de trabajo."
-  },
   "present": {
     "pageTitle": "{name} · presentación",
     "previous": "Diapositiva anterior",
@@ -6381,6 +6317,44 @@
     "goal": "{n, plural, one {nueva reseña de cinco estrellas} other {nuevas reseñas de cinco estrellas}} para llegar a {target} ★",
     "goalReached": "Tu nota ya iguala o supera la de los competidores. Sigue sumando reseñas nuevas.",
     "actionsTitle": "Las 5 primeras acciones",
-    "healthHidden": "Hay ítems por mejorar. Los detalles forman parte del plan de trabajo."
+    "healthHidden": "Hay ítems por mejorar. Los detalles forman parte del plan de trabajo.",
+    "items": {
+      "reivindicado": "Reclamado",
+      "categoria": "Categoría principal",
+      "descricao": "Descripción",
+      "telefone": "Teléfono",
+      "site": "Sitio web",
+      "horario": "Horario",
+      "endereco": "Dirección",
+      "capa": "Foto de portada",
+      "fotos": "Fotos",
+      "servicos": "Servicios",
+      "atributos": "Atributos"
+    },
+    "states": {
+      "falta": "falta",
+      "parcial": "incompleto"
+    },
+    "steps": {
+      "fix": {
+        "reivindicado": "Reclamar el perfil y confirmar el dueño",
+        "categoria": "Elegir la categoría principal que coincide con las búsquedas",
+        "descricao": "Escribir una descripción de hasta 750 caracteres",
+        "telefone": "Agregar el teléfono",
+        "site": "Agregar el sitio web",
+        "horario": "Completar el horario de todos los días",
+        "endereco": "Completar la dirección",
+        "capa": "Agregar una foto de portada",
+        "fotos": "Agregar fotos del lugar, el equipo y el trabajo",
+        "servicos": "Listar los servicios",
+        "atributos": "Completar los atributos"
+      },
+      "reply": "Responder todas las reseñas, empezando por las que no tienen respuesta (hoy el {pct}% tiene respuesta)",
+      "grid": "Subir la posición para {keyword}, hoy en el top 3 en el {solv}% del área",
+      "reviews": "Pedir reseñas a los clientes satisfechos para superar a {name}",
+      "posts": "Publicar una publicación en Google cada semana"
+    },
+    "gridLine": "{keyword}: posición media {arp}, top 3 en el {solv}% del área",
+    "madeWith": "Hecho con Open Map SEO"
   }
 }

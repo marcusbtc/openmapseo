@@ -17,16 +17,14 @@ registerHooks({
 });
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const directory = mkdtempSync(path.join(tmpdir(), "proposals-"));
-process.env.DATABASE_URL = `file:${path.join(directory, "proposals.db")}`;
+const directory = mkdtempSync(path.join(tmpdir(), "review-goal-"));
+process.env.DATABASE_URL = `file:${path.join(directory, "review-goal.db")}`;
 process.env.APP_URL = "https://maps.example";
 for (const name of ["BILLING", "CREDIT_DISCOUNT_PERCENT", "CREDIT_DISCOUNT_UNTIL"]) delete process.env[name];
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
-const store = await import("./store");
-const { findingsFromPreAnalysis, snapshotFromPreAnalysis } = await import("./model");
 const { actionByName } = await import("@/features/account-api/tools");
 const { runAccountAction } = await import("@/features/account-api/run");
 const { AccountApiError } = await import("@/features/account-api/failures");
@@ -38,28 +36,6 @@ after(async () => {
   process.chdir(root);
   rmSync(directory, { recursive: true, force: true });
 });
-
-const PRE = {
-  ficha: {
-    nome: "Pão de Ouro",
-    endereco: "Rua B, 20, Centro, Campinas - SP",
-    telefone: null,
-    site: null,
-    categoria: "Bakery",
-    reivindicado: false,
-    descricao: null,
-    servicos: [],
-    atributos: [],
-    horario: null,
-    faqNoSite: false,
-    nota: 3.9,
-    totalAvaliacoes: 12,
-    totalFotos: 0,
-  },
-  posts: null,
-  avaliacoes: null,
-  concorrentes: [{ posicao: 1, nome: "Pão Bom", categoria: "Bakery", nota: 4.7 }],
-};
 
 let serial = 0;
 
@@ -112,24 +88,6 @@ async function failure(run: Promise<unknown>): Promise<string> {
   }
   return "ok";
 }
-
-describe("proposals sent before the feature was removed", () => {
-  it("still open from their link, and a link that was turned off stays closed", async () => {
-    const ctx = await account();
-    const snapshotId = await store.savePreAnalysisSnapshot(ctx.accountId, "ChIJ-example-ouro", "rapida", PRE);
-    const findings = findingsFromPreAnalysis(snapshotFromPreAnalysis(PRE), "ChIJ-example-ouro", new Date("2026-12-15T10:00:00Z"));
-    const sent = { accountId: ctx.accountId, preAnalysisId: snapshotId, prospectName: "Pão de Ouro", language: "pt-BR", findingsJson: JSON.stringify(findings), offerJson: JSON.stringify({ planName: "Plano Local", price: "R$ 890" }), brandJson: "{}" };
-    const token = "t".repeat(32);
-    await db.proposal.create({ data: { ...sent, shareToken: token } });
-    await db.proposal.create({ data: { ...sent, shareToken: null, revokedAt: new Date() } });
-    const shared = await store.proposalByToken(token);
-    assert.equal(shared?.row.prospectName, "Pão de Ouro");
-    assert.equal(shared?.offer.price, "R$ 890");
-    assert.equal(shared?.language, "pt-BR");
-    assert.equal(await store.proposalByToken("u".repeat(32)), null);
-    assert.equal(await store.proposalByToken(""), null);
-  });
-});
 
 describe("the review goal over the account API", () => {
   it("calculates the review goal from the stored rating and compares with stored competitors", async () => {

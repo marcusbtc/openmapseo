@@ -6278,70 +6278,6 @@
       "refused": "O Google não aceitou o post. {reason}"
     }
   },
-  "proposal": {
-    "kicker": "Proposta",
-    "preparedBy": "Preparada por {brand} em {date}",
-    "intro": "Isto é o que o Perfil da Empresa no Google mostra hoje e o trabalho que vai trazer mais ligações e visitas.",
-    "healthTitle": "Como o perfil está",
-    "healthScore": "Saúde {score}/100",
-    "healthNone": "A saúde do perfil não foi lida.",
-    "gapLine": "{item}: {state} ({points} pontos)",
-    "items": {
-      "reivindicado": "Reivindicado",
-      "categoria": "Categoria principal",
-      "descricao": "Descrição",
-      "telefone": "Telefone",
-      "site": "Site",
-      "horario": "Horário",
-      "endereco": "Endereço",
-      "capa": "Foto de capa",
-      "fotos": "Fotos",
-      "servicos": "Serviços",
-      "atributos": "Atributos"
-    },
-    "states": {
-      "falta": "falta",
-      "parcial": "incompleto"
-    },
-    "gridTitle": "Posição no mapa",
-    "gridLine": "{keyword}: posição média {arp}, top 3 em {solv}% da área",
-    "reviewsTitle": "Avaliações contra os concorrentes",
-    "youLine": "Este perfil: {rating} com {count} avaliações",
-    "youNoRating": "Este perfil ainda não tem nota",
-    "answered": "{pct}% das avaliações recentes têm resposta",
-    "rivalLine": "{name}: {rating} com {count} avaliações",
-    "rivalRating": "{name}: {rating}",
-    "rivalNoRating": "{name}: sem nota",
-    "stepsTitle": "O que vamos fazer primeiro",
-    "steps": {
-      "fix": {
-        "reivindicado": "Reivindicar o perfil e confirmar o dono",
-        "categoria": "Escolher a categoria principal que combina com as buscas",
-        "descricao": "Escrever uma descrição de até 750 caracteres",
-        "telefone": "Adicionar o telefone",
-        "site": "Adicionar o site",
-        "horario": "Preencher o horário de todos os dias",
-        "endereco": "Completar o endereço",
-        "capa": "Adicionar uma foto de capa",
-        "fotos": "Adicionar fotos do lugar, da equipe e do trabalho",
-        "servicos": "Listar os serviços",
-        "atributos": "Preencher os atributos"
-      },
-      "reply": "Responder todas as avaliações, começando pelas sem resposta (hoje {pct}% têm resposta)",
-      "grid": "Subir a posição para {keyword}, hoje no top 3 em {solv}% da área",
-      "reviews": "Pedir avaliações aos clientes satisfeitos para passar {name}",
-      "posts": "Publicar um post no Google toda semana"
-    },
-    "offerTitle": "Plano e preço",
-    "priceLine": "Preço: {price}",
-    "validUntil": "Válida até {date}",
-    "offerEmpty": "Preço a combinar.",
-    "dataNote": "Dados lidos em {date}.",
-    "madeWith": "Feito com Open Map SEO",
-    "downloadPdf": "Baixar PDF",
-    "pageTitle": "Proposta para {name}",
-    "itemsHidden": "Há itens a melhorar. Os detalhes fazem parte do plano de trabalho."
-  },
   "present": {
     "pageTitle": "{name} · apresentação",
     "previous": "Slide anterior",
@@ -6381,6 +6317,44 @@
     "goal": "{n, plural, one {nova avaliação de cinco estrelas} other {novas avaliações de cinco estrelas}} para chegar a {target} ★",
     "goalReached": "Sua nota já iguala ou passa a dos concorrentes. Mantenha as avaliações novas chegando.",
     "actionsTitle": "As 5 primeiras ações",
-    "healthHidden": "Há itens a melhorar. Os detalhes fazem parte do plano de trabalho."
+    "healthHidden": "Há itens a melhorar. Os detalhes fazem parte do plano de trabalho.",
+    "items": {
+      "reivindicado": "Reivindicado",
+      "categoria": "Categoria principal",
+      "descricao": "Descrição",
+      "telefone": "Telefone",
+      "site": "Site",
+      "horario": "Horário",
+      "endereco": "Endereço",
+      "capa": "Foto de capa",
+      "fotos": "Fotos",
+      "servicos": "Serviços",
+      "atributos": "Atributos"
+    },
+    "states": {
+      "falta": "falta",
+      "parcial": "incompleto"
+    },
+    "steps": {
+      "fix": {
+        "reivindicado": "Reivindicar o perfil e confirmar o dono",
+        "categoria": "Escolher a categoria principal que combina com as buscas",
+        "descricao": "Escrever uma descrição de até 750 caracteres",
+        "telefone": "Adicionar o telefone",
+        "site": "Adicionar o site",
+        "horario": "Preencher o horário de todos os dias",
+        "endereco": "Completar o endereço",
+        "capa": "Adicionar uma foto de capa",
+        "fotos": "Adicionar fotos do lugar, da equipe e do trabalho",
+        "servicos": "Listar os serviços",
+        "atributos": "Preencher os atributos"
+      },
+      "reply": "Responder todas as avaliações, começando pelas sem resposta (hoje {pct}% têm resposta)",
+      "grid": "Subir a posição para {keyword}, hoje no top 3 em {solv}% da área",
+      "reviews": "Pedir avaliações aos clientes satisfeitos para passar {name}",
+      "posts": "Publicar um post no Google toda semana"
+    },
+    "gridLine": "{keyword}: posição média {arp}, top 3 em {solv}% da área",
+    "madeWith": "Feito com Open Map SEO"
   }
 }

@@ -1,5 +1,6 @@
-import { firstSteps, type Gap, type PlanLine, type ProposalFindings } from "@/features/proposals/model";
 import { compareWithCompetitors, reviewGoal, TARGET_DEFAULT, RATING_MAX, type RivalGap } from "@/features/review-goal/goal";
+
+import { firstSteps, type Gap, type PlanLine, type Findings } from "./findings";
 
 export { presentHref, readPresentSource, type PresentSource } from "./link";
 
@@ -25,11 +26,11 @@ export type Slide =
   | { kind: "cover"; name: string; category: string | null; city: string | null }
   | { kind: "rivals"; rows: Array<{ name: string; you: boolean; rating: number | null; reviewCount: number | null }> }
   | { kind: "health"; score: number; issues: Gap[]; hidden: boolean }
-  | { kind: "grid"; snapshot: { keyword: string; size: number; cells: GridBand[] } | null; grids: ProposalFindings["grids"] }
+  | { kind: "grid"; snapshot: { keyword: string; size: number; cells: GridBand[] } | null; grids: Findings["grids"] }
   | { kind: "reviews"; rating: number | null; count: number | null; answeredPct: number | null; target: number | null; needed: number | null; rivals: RivalGap[] }
   | { kind: "actions"; actions: Array<{ title: string; detail: string }>; steps: PlanLine[] };
 
-export function buildDeck(input: { findings: ProposalFindings; grid: GridSnapshot | null }): Slide[] {
+export function buildDeck(input: { findings: Findings; grid: GridSnapshot | null }): Slide[] {
   const f = input.findings;
   const deck: Slide[] = [{ kind: "cover", name: f.business.name, category: f.business.category, city: f.business.city }];
   const rivals = f.competitors.slice(0, RIVALS_MAX);
