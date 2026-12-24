@@ -76,8 +76,9 @@ export type MapReading = { id: string; readAt: Date; pins: MapPin[]; top3Percent
 export type KeywordMap = { keyword: string; size: number; spacing: SpacingMeters; center: Center | null; business: Center | null; readings: [MapReading, ...MapReading[]] };
 
 export const keywordKey = (keyword: string) => keyword.trim().toLowerCase();
-const centerKey = ({ center, business }: StoredGrid) => (center && center !== business ? `${center.latitude},${center.longitude}` : "business");
-const comparableKey = (grid: StoredGrid) => [keywordKey(grid.keyword), grid.shape, grid.level, centerKey(grid)].join("|");
+type ComparedGrid = Pick<StoredGrid, "keyword" | "shape" | "level" | "center" | "business">;
+const centerKey = ({ center, business }: ComparedGrid) => (center && center !== business ? `${center.latitude},${center.longitude}` : "business");
+export const comparableKey = (grid: ComparedGrid) => [keywordKey(grid.keyword), grid.shape, grid.level, centerKey(grid)].join("|");
 
 function mapReading(grid: StoredGrid): MapReading {
   const pins = grid.points.map(({ row, column, rank }) => ({ row, column, rank, band: rankBand(rank) }));

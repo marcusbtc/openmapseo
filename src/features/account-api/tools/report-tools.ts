@@ -162,7 +162,7 @@ const listAlertsAction = defineAction({
         title: z.string(),
         detail: z.record(z.string(), z.unknown()).describe("What changed. The fields depend on kind: before and after for suspension, recovered and listing; author, rating and text for reviews; keyword, before and now for rank."),
         sentVia: z.array(z.string()).describe("Channels the alert went out on: email."),
-        sendError: z.string().nullable(),
+        sendError: z.string().nullable().describe("no_credits: the balance did not cover an email."),
         read: z.boolean(),
         createdAt: isoDate,
       }),
