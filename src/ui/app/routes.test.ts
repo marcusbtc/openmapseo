@@ -19,6 +19,14 @@ describe("top bar routes", () => {
     for (const screen of screens) assert.equal(routeFor(screen).prefix, screen);
   });
 
+  it("shows each screen under the same group as the menu", () => {
+    const menu = readFileSync(new URL("src/ui/app/sidebar.tsx", root), "utf8");
+    const groups = [...menu.matchAll(/label: (?:null|t\("(group\w+)"\)),\s*items: \[([\s\S]*?)\],\n/g)];
+    const items = groups.flatMap(([, group, block]) => [...block.matchAll(/href: "([^"]+)"/g)].map(([, href]) => ({ href, group: group ? `nav.${group}` : undefined })));
+    assert.equal(items.length, [...menu.matchAll(/\{ href: "/g)].length);
+    for (const { href, group } of items) assert.equal(routeFor(href).groupKey, group, href);
+  });
+
   it("keeps the name of the section on inner screens", () => {
     assert.equal(routeFor("/app/profile-protection/history").labelKey, "nav.protection");
     assert.equal(routeFor("/app/posts/analyze").labelKey, "nav.posts");
