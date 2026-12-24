@@ -4229,14 +4229,11 @@
       "aiImage": {
         "open": "Gerar imagem com IA",
         "title": "Gerar uma imagem com IA",
-        "promptLabel": "Descreva a imagem",
-        "promptHint": "Preenchido a partir do post e da sua empresa. Edite como quiser. Descreva uma cena: sem texto, sem logotipos e sem pessoas reais.",
         "generate": "{credits, plural, =0 {Gerar imagem} one {Gerar imagem · # crédito} other {Gerar imagem · # créditos}}",
         "generating": "Gerando imagem…",
         "each": "{credits, plural, =0 {Grátis neste servidor.} one {Cada tentativa custa # crédito, também quando você tenta de novo. Uma tentativa que falha não é cobrada.} other {Cada tentativa custa # créditos, também quando você tenta de novo. Uma tentativa que falha não é cobrada.}}",
         "use": "Usar esta imagem",
         "retry": "{credits, plural, =0 {Tentar de novo} one {Tentar de novo · # crédito} other {Tentar de novo · # créditos}}",
-        "resultLabel": "Imagem gerada",
         "resultAlt": "Imagem gerada por IA para o post",
         "charged": "{credits, plural, =0 {Imagem pronta.} one {Imagem pronta. # crédito gasto.} other {Imagem pronta. # créditos gastos.}}",
         "used": "A imagem está no post. Salve o post para mantê-la.",
@@ -4255,14 +4252,42 @@
           "off": "Imagens com IA não estão configuradas neste servidor.",
           "store": "Não foi possível salvar a imagem. Nenhum crédito foi gasto.",
           "noAccess": "Sem acesso ao Open Map SEO",
-          "input": "Confira a descrição e tente de novo"
+          "input": "Confira a descrição e tente de novo",
+          "reference": "Escolha uma foto que o app consiga ler ou adicione uma do seu aparelho. Nenhum crédito foi gasto.",
+          "logo": "Este negócio não tem logo salvo. Nenhum crédito foi gasto."
         },
         "prompt": {
           "lead": "Uma foto realista para um post do Perfil da Empresa no Google de {business}{category, select, none {} other {, {category}}}{city, select, none {} other {, em {city}}}.",
           "scene": "Cena",
           "colors": "Detalhes em cores próximas de {colors}.",
           "style": "Luz natural, fiel à realidade, formato 4:3. Sem texto, letras, logotipos ou marcas na imagem, e sem rostos de pessoas reais identificáveis."
-        }
+        },
+        "recipeLabel": "Tipo de imagem",
+        "recipe": {
+          "auto": "Automático",
+          "work": "Serviço sendo feito",
+          "place": "O local",
+          "product": "Produto",
+          "offer": "Oferta",
+          "photo": "Melhorar minha foto"
+        },
+        "subjectLabel": "O que a imagem deve mostrar?",
+        "subjectPlaceholder": "Exemplo: pães frescos no balcão pela manhã",
+        "wishLabel": "O que deve mudar? (opcional)",
+        "wishPlaceholder": "Exemplo: mais luz e o balcão limpo",
+        "photos": "Fotos para seguir",
+        "photosHint": "A imagem usa o local, os produtos e a luz delas. O Google pede fotos que mostrem o negócio real.",
+        "photoToImprove": "Foto para melhorar",
+        "photoToImproveHint": "A IA ajusta luz, cor e enquadramento e mantém o resto como está.",
+        "photoN": "Foto {n}",
+        "addPhoto": "Adicionar foto",
+        "addingPhoto": "Adicionando…",
+        "brandLink": "Logo, cores e fotos deste negócio",
+        "logo": "Colocar o logo no canto",
+        "library": "Imagens já criadas para este negócio",
+        "libraryN": "Imagem {n}",
+        "libraryHint": "Usar de novo é grátis.",
+        "inUse": "No post"
       },
       "dash": {
         "weeksLabel": "As próximas quatro semanas",
@@ -4301,13 +4326,18 @@
             "title": "Um post",
             "text": "Dê um tema e receba o texto pronto para editar."
           },
+          "image": {
+            "title": "Um post com imagem",
+            "text": "A IA escreve o texto e cria a imagem com o logo e as fotos do negócio."
+          },
           "month": {
             "title": "Várias semanas",
             "text": "Até 8 rascunhos nos dias da semana que você escolher."
           }
         },
         "price": "{credits, plural, =0 {Grátis neste servidor} one {# crédito por rascunho} other {# créditos por rascunho}}",
-        "createOff": "A escrita com IA não está configurada neste servidor. Você ainda pode escrever cada post."
+        "createOff": "A escrita com IA não está configurada neste servidor. Você ainda pode escrever cada post.",
+        "imagePrice": "{credits, plural, =0 {Grátis neste servidor} one {# crédito por texto e imagem} other {# créditos por texto e imagem}}"
       }
     },
     "categoriasExemplo": {

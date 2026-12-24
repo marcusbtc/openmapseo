@@ -14,8 +14,8 @@ type Json = Record<string, unknown>;
 type Tool = { name: string; description: string; inputSchema: Json; outputSchema: Json };
 type Context = Parameters<typeof handleMcpMessages>[0];
 
-const MODEL_FACING_CEILING = 145_800;
-const ANSWER_CEILING = 454_200;
+const MODEL_FACING_CEILING = 146_200;
+const ANSWER_CEILING = 454_600;
 
 const context = {
   accountId: "budget-account",

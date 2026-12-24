@@ -81,7 +81,7 @@ export const CURRENT_PRICE: Record<PriceItem, Credits> = {
   posicaoOrganica: credits(3),
   competitorReviewThemes: credits(6),
   businessSearch: credits(1),
-  postImage: credits(11),
+  postImage: credits(19),
   aiAnswerClaude: credits(8),
   aiAnswerPerplexity: credits(3),
   moreKeywords: credits(150),

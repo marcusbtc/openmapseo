@@ -58,8 +58,8 @@ describe("current prices", () => {
     assert.equal(CURRENT_PRICE.businessSearch, 1);
   });
 
-  it("prices one AI post image at 11 credits, after the older items so they keep their order", () => {
-    assert.equal(CURRENT_PRICE.postImage, 11);
+  it("prices one AI post image at 19 credits, after the older items so they keep their order", () => {
+    assert.equal(CURRENT_PRICE.postImage, 19);
     assert.equal(PRICE_ITEMS.indexOf("postImage"), 34);
     assert.equal(unitsPerPrice("postImage"), 1);
   });

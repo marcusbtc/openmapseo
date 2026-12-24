@@ -25,8 +25,10 @@ import {
   type TopicProblem,
   type WritingLanguage,
 } from "./ai-writer";
-import { chargeImages, defaultImagePrompt, imageFacts, makeImage, POST_IMAGE_ITEM, realImageDeps, referenceImages, refundImages, type ImageDeps } from "./ai-image";
+import { chargeImages, defaultImagePrompt, imageFacts, makeImage, POST_IMAGE_ITEM, realImageDeps, refundImages, type ImageDeps } from "./ai-image";
+import { saveToLibrary } from "./image-library";
 import { checkImagePrompt } from "./image-prompt";
+import { referenceImages } from "./image-sources";
 import { apply, type Agenda, type Post, type PostKind } from "./model";
 import { postHomes } from "./post-business";
 import { agendaOfBusiness } from "./post-scope";
@@ -140,11 +142,12 @@ function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; 
 }
 
 async function addImages(accountId: string, profileId: string | null, posts: Post[], language: WritingLanguage, deps: ImageDeps & { config: NonNullable<ImageDeps["config"]> }): Promise<Agenda | null> {
-  const [facts, references] = await Promise.all([imageFacts(accountId, profileId), referenceImages(accountId, profileId)]);
+  const [facts, references] = await Promise.all([imageFacts(accountId, profileId), referenceImages(accountId, profileId, null)]);
   const made = await inPool(posts, PARALLEL, async (post) => {
     const checked = checkImagePrompt(await defaultImagePrompt(accountId, profileId, language, post, facts), facts.name);
     if (!checked.ok) return null;
-    const image = await makeImage(deps, checked.prompt, references);
+    const image = await makeImage(deps, { prompt: checked.prompt, recipe: "auto", category: facts.category, references, logo: null });
+    if (image.ok) await saveToLibrary(accountId, profileId, image.url, "auto").catch(() => undefined);
     return image.ok ? { id: post.id, url: image.url } : null;
   });
   const images = made.filter((item): item is { id: string; url: string } => item !== null);
