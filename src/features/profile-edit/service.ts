@@ -335,7 +335,7 @@ export async function readOwnCategories(accountId: string, profileId: string, lo
       return {
         list: [...(primary ? [entry(primary, "primary")] : []), ...additional.map((c) => entry(c, "additional"))],
         allLanguages: read.every(([, names]) => ids.every((id) => names.has(id))),
-        additionalRead: true,
+        complete: true,
       };
     });
     return { ok: true, own };

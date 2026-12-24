@@ -5,7 +5,7 @@ import { analysisRows, compareCategories, sameName, storedCategories, type GridS
 
 const OWN: OwnCategories = {
   allLanguages: true,
-  additionalRead: true,
+  complete: true,
   list: [
     { label: "Clínica médica", names: ["Medical clinic", "Clínica médica"], role: "primary" },
     { label: "Obstetra", names: ["Obstetrician", "Obstetra"], role: "additional" },
@@ -29,24 +29,25 @@ describe("categories: comparison with the businesses in the top 3", () => {
   });
 
   it("takes the saved categories when Google does not answer, in the one language they were saved in", () => {
-    assert.deepEqual(storedCategories(null, false), { list: [], allLanguages: false, additionalRead: true });
-    assert.deepEqual(storedCategories({ principal: "Bakery", extras: ["Cake shop"] }, true), {
+    assert.deepEqual(storedCategories(null, false), { list: [], allLanguages: false, complete: true });
+    assert.deepEqual(storedCategories({ principal: "Bakery", extras: ["Cake shop"] }, false), {
       list: [
         { label: "Bakery", names: ["Bakery"], role: "primary" },
         { label: "Cake shop", names: ["Cake shop"], role: "additional" },
       ],
       allLanguages: false,
-      additionalRead: true,
+      complete: true,
     });
   });
 
-  it("does not call a category missing when the additional ones of a Google profile were never read", () => {
+  it("does not call a category missing when the list of a Google profile was not read just now", () => {
     const source = grid([null, null], ["Corner cakes", "Cake shop", [1, 1]], ["Old bakery", "Bakery", [2, 2]]);
-    const saved = { principal: "Bakery", extras: [] };
-    const states = (managed: boolean) => compareCategories(source, storedCategories(saved, managed)).rows.map((row) => [row.category, row.state]);
-    assert.deepEqual(states(true), [["Bakery", "primary"], ["Cake shop", "unknown"]]);
-    assert.deepEqual(states(false), [["Bakery", "primary"], ["Cake shop", "missing"]]);
-    assert.equal(compareCategories(source, storedCategories(saved, true)).verdict.kind, "unclear");
+    const states = (managed: boolean, extras: string[]) => compareCategories(source, storedCategories({ principal: "Bakery", extras }, managed)).rows.map((row) => [row.category, row.state]);
+    for (const extras of [[], ["Confeitaria"]]) {
+      assert.deepEqual(states(true, extras), [["Bakery", "primary"], ["Cake shop", "unknown"]]);
+      assert.deepEqual(states(false, extras), [["Bakery", "primary"], ["Cake shop", "missing"]]);
+      assert.equal(compareCategories(source, storedCategories({ principal: "Bakery", extras }, true)).verdict.kind, "unclear");
+    }
   });
 
   it("suggests the category of the leader when the profile does not have it", () => {
@@ -84,7 +85,7 @@ describe("categories: comparison with the businesses in the top 3", () => {
   });
 
   it("calls a category missing only when the names are comparable", () => {
-    const portuguese: OwnCategories = { allLanguages: false, additionalRead: true, list: [{ label: "Clínica médica", names: ["Clínica médica"], role: "primary" }] };
+    const portuguese: OwnCategories = { allLanguages: false, complete: true, list: [{ label: "Clínica médica", names: ["Clínica médica"], role: "primary" }] };
     const english = compareCategories(grid([9], ["Lab One", "Medical clinic", [1]]), portuguese);
     assert.deepEqual([english.rows[0]!.state, english.verdict.kind], ["unknown", "unclear"]);
     const sameLanguage = compareCategories(grid([9, 9], ["Lab One", "Centro de diagnósticos", [1, 1]], ["Clinic Two", "Clínica médica", [2, 9]]), portuguese);

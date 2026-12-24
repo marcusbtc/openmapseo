@@ -27,6 +27,7 @@ table.oml-t.pc-table thead th { font-size: var(--text-xs); letter-spacing: 0; te
 .pc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3-5); font-size: var(--text-sm); color: var(--oml-t3); }
 .pc-foot a { color: var(--oml-t2); text-decoration: underline; text-underline-offset: 3px; }
 .pc-more { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.pc-more:has(.cx-engine-confirm) { flex-basis: 100%; }
 .pc-others { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding-top: var(--space-4); border-top: 1px solid var(--oml-line); }
 
 @media (max-width: 640px) {
@@ -37,4 +38,6 @@ table.oml-t.pc-table thead th { font-size: var(--text-xs); letter-spacing: 0; te
   .pc-own { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
   .pc-own dd { margin-bottom: var(--space-2); }
   .pc-wide { display: none; }
+  table.oml-t.pc-table :is(th, td) { padding-inline: var(--space-1-5); }
+  table.oml-t.pc-table :is(th:first-child, th:last-child, td:last-child) { white-space: normal; }
 }

@@ -28,7 +28,7 @@ export type CategoriesCardProps = {
   profileId: string;
   businessName: string;
   own: OwnChip[];
-  additionalRead: boolean;
+  complete: boolean;
   stale: boolean;
   canEdit: boolean;
   canRun: boolean;
@@ -36,7 +36,7 @@ export type CategoriesCardProps = {
   firstGrid: { size: number; cost: number };
 };
 
-export function CategoriesCard({ profileId, businessName, own, additionalRead, stale, canEdit, canRun, keywords, firstGrid }: CategoriesCardProps) {
+export function CategoriesCard({ profileId, businessName, own, complete, stale, canEdit, canRun, keywords, firstGrid }: CategoriesCardProps) {
   const t = useTranslations("app.profileCategories");
   const { edit, open, add, opening, adding } = useCategoriesEdit(profileId);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export function CategoriesCard({ profileId, businessName, own, additionalRead, s
   return (
     <CategoriesFrame
       own={own}
-      additionalRead={additionalRead}
+      complete={complete}
       action={
         canEdit ? (
           <button type="button" className="oml-btn2 oml-sm" onClick={open} disabled={edit.pending} aria-busy={opening && !adding} data-categories-edit="">
@@ -79,7 +79,7 @@ export function CategoriesCard({ profileId, businessName, own, additionalRead, s
   );
 }
 
-export function CategoriesFrame({ own, additionalRead = true, action, busy = false, children }: { own: OwnChip[]; additionalRead?: boolean; action?: ReactNode; busy?: boolean; children?: ReactNode }) {
+export function CategoriesFrame({ own, complete = true, action, busy = false, children }: { own: OwnChip[]; complete?: boolean; action?: ReactNode; busy?: boolean; children?: ReactNode }) {
   const t = useTranslations("app.profileCategories");
   const nav = useTranslations("app.nav");
   const primary = own.find((c) => c.role === "primary");
@@ -107,7 +107,7 @@ export function CategoriesFrame({ own, additionalRead = true, action, busy = fal
               </span>
             ))
           ) : (
-            <span className="oml-s pc-none">{t(busy ? "loading" : additionalRead ? "none" : "notRead")}</span>
+            <span className="oml-s pc-none">{t(busy ? "loading" : complete ? "none" : "notRead")}</span>
           )}
         </dd>
       </dl>

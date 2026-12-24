@@ -58,7 +58,7 @@ export async function CategoriesSection({ accountId, profileId, businessName, sa
       profileId={profileId}
       businessName={businessName}
       own={own.list.map(({ label, role }) => ({ label, role }))}
-      additionalRead={own.additionalRead}
+      complete={own.complete}
       stale={managed && !google.ok}
       canEdit={canEdit && connected}
       canRun={canEdit}

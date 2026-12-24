@@ -5,7 +5,7 @@ export type CategoryRole = "primary" | "additional";
 
 export type OwnCategory = { label: string; names: string[]; role: CategoryRole };
 
-export type OwnCategories = { list: OwnCategory[]; allLanguages: boolean; additionalRead: boolean };
+export type OwnCategories = { list: OwnCategory[]; allLanguages: boolean; complete: boolean };
 
 export type SavedCategories = { principal: string; extras: readonly string[] } | null;
 
@@ -40,7 +40,7 @@ export function sameName(value: string): string {
 
 export function storedCategories(saved: SavedCategories, managed: boolean): OwnCategories {
   const entry = (label: string, role: CategoryRole): OwnCategory => ({ label, names: [label], role });
-  return { list: saved ? [entry(saved.principal, "primary"), ...saved.extras.map((label) => entry(label, "additional"))] : [], allLanguages: false, additionalRead: !managed || Boolean(saved?.extras.length) };
+  return { list: saved ? [entry(saved.principal, "primary"), ...saved.extras.map((label) => entry(label, "additional"))] : [], allLanguages: false, complete: !managed };
 }
 
 function ownMatch(own: OwnCategories, name: string): OwnCategory | null {
@@ -49,7 +49,7 @@ function ownMatch(own: OwnCategories, name: string): OwnCategory | null {
 }
 
 function stateReader(own: OwnCategories, namesRead: readonly string[]): (name: string) => { label: string; state: RowState } {
-  const comparable = own.additionalRead && (own.allLanguages || namesRead.some((name) => ownMatch(own, name)));
+  const comparable = own.complete && (own.allLanguages || namesRead.some((name) => ownMatch(own, name)));
   return (name) => {
     const match = ownMatch(own, name);
     if (match) return { label: match.label, state: match.role };
