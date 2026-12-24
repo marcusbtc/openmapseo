@@ -1,12 +1,16 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
 import { ORIGINS, partes100, variation, type Origin, type Totals } from "@/platform/google-business/performance-api";
-import type { InsightsState } from "@/platform/google-business/performance";
-import type { InsightsWithHistory } from "@/features/insights/history-store";
+import type { StoredInsights } from "@/features/insights/history-store";
 import Link from "@/ui/app/link";
+import { LocalTime } from "@/ui/app/local-time";
 
+import { FoldedList } from "./folded-list";
 import type { Meta } from "./insights-filters";
 import type { InsightsT, InsightsView } from "./insights-view";
+import type { StoredInsightsState } from "./stored-state";
+import { TrendChart, type ChartTone } from "./trend-chart";
 import { Trends } from "./trends";
 import { Variation } from "./variation";
 import { ViewsSection } from "./views-section";
@@ -21,6 +25,11 @@ const ORIGIN_LABEL: Record<Origin, "searchMobile" | "searchDesktop" | "mapsMobil
 };
 
 const ORIGIN_ATTR: Record<Origin, string> = { buscaCelular: "search-mobile", buscaComputador: "search-desktop", mapsCelular: "maps-mobile", mapsComputador: "maps-desktop" };
+
+const ORIGIN_TONE: Record<Origin, ChartTone> = { mapsCelular: "maps", mapsComputador: "maps-desktop", buscaCelular: "search", buscaComputador: "search-desktop" };
+const CHARTED: readonly Origin[] = ["mapsCelular", "buscaCelular", "buscaComputador", "mapsComputador"];
+
+const TERMS_OPEN = 8;
 
 const ACTIONS: Array<{ k: keyof Totals; r: "calls" | "directions" | "website" | "messages" | "bookings" }> = [
   { k: "ligacoes", r: "calls" },
@@ -62,38 +71,38 @@ function ActionsSection({ view }: { view: InsightsView }) {
 
 function OriginsSection({ view }: { view: InsightsView }) {
   const { t, i, idioma, n, compare } = view;
-  const pct = partes100(ORIGINS.map((o) => i.atual[o]));
-  const [search, maps] = partes100([i.atual.busca, i.atual.maps]);
-  const [cel, pc] = partes100([i.atual.celular, i.atual.computador]);
+  const share = partes100(ORIGINS.map((origin) => i.atual[origin]));
+  const shareOf = (origin: Origin) => share[ORIGINS.indexOf(origin)];
+  const summary = CHARTED.map((origin) => `${t(ORIGIN_LABEL[origin])}: ${n(i.atual[origin])}`).join(", ");
   return (
     <section className="oml-card" aria-labelledby="ins-origens">
       <h2 id="ins-origens" className="oml-h2">
         {t("origins")}
       </h2>
-      <table className="oml-t ins-table">
-        <thead>
-          <tr>
-            <th scope="col">{t("colSource")}</th>
-            <th scope="col">{t("colViews")}</th>
-            <th scope="col">{t("colShare")}</th>
-            <th scope="col">{t("colChange")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ORIGINS.map((o, ix) => (
-            <tr key={o} data-origin={ORIGIN_ATTR[o]}>
-              <th scope="row">{t(ORIGIN_LABEL[o])}</th>
-              <td>{n(i.atual[o])}</td>
-              <td>{pct[ix]}%</td>
-              <td>{compare ? <Variation atual={i.atual[o]} anterior={i.anterior[o]} t={t} idioma={idioma} shape="texto" /> : "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="oml-s ins-sums">
-        <span>{t("platformSplit", { a: search, b: maps })}</span>
-        <span>{t("deviceSplit", { a: cel, b: pc })}</span>
-      </p>
+      <TrendChart
+        days={i.serie.map((point) => point.inicio)}
+        label={t("originsAria", { summary })}
+        series={CHARTED.map((origin) => ({ tone: ORIGIN_TONE[origin], label: t(ORIGIN_LABEL[origin]), values: i.serie.map((point) => point.origins[origin]) }))}
+      />
+      <ul className="ins-legend">
+        {CHARTED.map((origin) => (
+          <li key={origin} className="oml-soft oml-compact ins-legend-item" data-origin={ORIGIN_ATTR[origin]}>
+            <span className="ins-legend-name">
+              <i className="ins-key" data-tone={ORIGIN_TONE[origin]} aria-hidden="true" />
+              {t(ORIGIN_LABEL[origin])}
+            </span>
+            <span className="ins-number-line">
+              <span className="oml-num oml-num-s">{shareOf(origin)}%</span>
+              <span className="oml-s">{t("viewsCount", { n: i.atual[origin] })}</span>
+              {compare ? (
+                <span className="oml-s">
+                  <Variation atual={i.atual[origin]} anterior={i.anterior[origin]} t={t} idioma={idioma} shape="texto" />
+                </span>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
       <p className="oml-s">{t("originsHint")}</p>
     </section>
   );
@@ -102,6 +111,16 @@ function OriginsSection({ view }: { view: InsightsView }) {
 function TermsSection({ view, fmtMes }: { view: InsightsView; fmtMes: (am: string) => string }) {
   const { t, i, n } = view;
   const months = i.termMonths.de === i.termMonths.ate ? fmtMes(i.termMonths.de) : `${fmtMes(i.termMonths.de)} – ${fmtMes(i.termMonths.ate)}`;
+  const top = Math.max(1, ...i.termos.map((k) => k.valor ?? k.below ?? 0));
+  const row = (k: StoredInsights["termos"][number]) => (
+    <li key={k.termo} className="ins-term-row">
+      <span className="ins-term">{k.termo}</span>
+      <span className="ins-term-value">{k.valor !== null ? n(k.valor) : t("below", { n: n(k.below ?? 0) })}</span>
+      <span className="ins-term-bar" aria-hidden="true">
+        {k.valor === null ? null : <i style={{ width: `${(k.valor / top) * 100}%` }} />}
+      </span>
+    </li>
+  );
   return (
     <section className="oml-card" aria-labelledby="ins-termos">
       <div className="oml-sp ins-head">
@@ -111,41 +130,48 @@ function TermsSection({ view, fmtMes }: { view: InsightsView; fmtMes: (am: strin
         <p className="oml-s">{t("termsCount", { n: i.termos.length, months: months })}</p>
       </div>
       {i.termos.length ? (
-        <ol className="ins-terms">
-          {i.termos.map((k) => (
-            <li key={k.termo} className="oml-li">
-              <span className="ins-term">{k.termo}</span>
-              <span className="ins-term-value">{k.valor !== null ? n(k.valor) : t("below", { n: n(k.below ?? 0) })}</span>
-            </li>
-          ))}
-        </ol>
+        <FoldedList shown={TERMS_OPEN} more={t("showMore", { n: i.termos.length - TERMS_OPEN })} less={t("showLess")} items={i.termos.map(row)} />
       ) : (
         <p className="oml-s">{t("noTerms")}</p>
       )}
+      {i.otherBusinessTerms.length ? (
+        <details className="oml-s ins-left-out">
+          <summary>{t("otherBusinessTerms", { n: i.otherBusinessTerms.length })}</summary>
+          <p>{i.otherBusinessTerms.map((k) => k.termo).join(", ")}</p>
+        </details>
+      ) : null}
       <p className="oml-s">{t("termsHint")}</p>
     </section>
   );
 }
 
-function Connected({ local, i, meta, t, idioma }: { local: string; i: InsightsWithHistory; meta: Meta; t: InsightsT; idioma: string }) {
+function Ready({ state, meta, t, idioma }: { state: Extract<StoredInsightsState, { state: "ready" }>; meta: Meta; t: InsightsT; idioma: string }) {
+  const { insights: i } = state;
   const nf = new Intl.NumberFormat(idioma);
   const n = (x: number) => nf.format(x);
   const mf = new Intl.DateTimeFormat(idioma, { month: "short", year: "numeric", timeZone: "UTC" });
   const fmtMes = (am: string) => mf.format(new Date(`${am}-01T00:00:00Z`));
-
   const compare = i.history.previousComplete;
   const day = new Intl.DateTimeFormat(idioma, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const fmtDay = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`));
   const view: InsightsView = { t, i, idioma, n, compare };
 
   return (
-    <div className="ins" data-insights="connected">
-      <p className="oml-s">
-        {t("profile", { local })} · {t("range", { from: fmtDay(i.inicio), to: fmtDay(i.fim) })}
+    <div className="ins" data-insights="ready">
+      <p className="oml-s ins-status">
+        <span>
+          {t("profile", { local: state.business })} · {t("range", { from: fmtDay(i.inicio), to: fmtDay(i.fim) })}
+        </span>
+        <span data-insights="updated">
+          {t("updated")} <LocalTime iso={i.updatedAt} />
+        </span>
       </p>
-      <p className="oml-s" data-insights="history">
-        {i.history.since ? t("historySince", { date: fmtDay(i.history.since) }) : t("historyNone")} {t("historyKeep")}
-      </p>
+      {state.connected ? null : (
+        <div className="oml-notice ins-dropped" data-tone="warn" role="note">
+          <span>{t("dropped")}</span>
+          <ConnectLink oauth={state.oauth} t={t} />
+        </div>
+      )}
       {i.history.complete ? null : (
         <p className="oml-notice" data-tone="warn" role="note">
           {t("historyShort", { date: fmtDay(i.history.from) })}
@@ -165,27 +191,33 @@ function Connected({ local, i, meta, t, idioma }: { local: string; i: InsightsWi
       ) : (
         <>
           <ViewsSection view={view} meta={meta} />
-
           <ActionsSection view={view} />
-
-          <div className="oml-g2 oml-g-stack ins-two">
-            <OriginsSection view={view} />
-
-            <TermsSection view={view} fmtMes={fmtMes} />
-          </div>
+          <OriginsSection view={view} />
         </>
       )}
+      <div className="oml-g2 oml-g-stack ins-two">
+        {i.vazio ? null : <TermsSection view={view} fmtMes={fmtMes} />}
+        <Trends i={i} t={t} n={n} idioma={idioma} fmtMes={fmtMes} />
+      </div>
 
-      <Trends i={i} t={t} n={n} idioma={idioma} fmtMes={fmtMes} />
-
-      <p className="oml-s">{t("source")}</p>
+      <p className="oml-s" data-insights="history">
+        {t("source")} {i.history.since ? t("historySince", { date: fmtDay(i.history.since) }) : t("historyNone")} {t("historyKeep")}
+      </p>
     </div>
+  );
+}
+
+function ConnectLink({ oauth, t }: { oauth: boolean; t: InsightsT }) {
+  return (
+    <a className="oml-btn" href={oauth ? CONNECT : "/app/connections"} data-connect-google="">
+      {t("connect")}
+    </a>
   );
 }
 
 function NotLinked({ name, t }: { name: string; t: InsightsT }) {
   return (
-    <section className="oml-empty" data-insights="not-linked">
+    <section className="oml-empty" data-insights="unlinked">
       <p className="oml-p">{name ? t("notLinked", { name }) : t("noBusiness")}</p>
       <Link prefetch={false} className="oml-btn2" href="/app/connections" data-connect-google="">
         {t("linkInConnections")}
@@ -194,29 +226,24 @@ function NotLinked({ name, t }: { name: string; t: InsightsT }) {
   );
 }
 
-export async function ProfileInsights({ estado, meta = "calls" }: { estado: InsightsState; meta?: Meta }) {
+export async function ProfileInsights({ state, meta = "calls", refresh }: { state: StoredInsightsState; meta?: Meta; refresh: ReactNode }) {
   const [t, language] = await Promise.all([getTranslations("app.insightsPerfil"), getLocale()]);
-  if (estado.tipo === "conectado") return <Connected local={estado.local} i={estado.insights} meta={meta} t={t} idioma={language} />;
-  if (estado.tipo === "sem_vinculo") return <NotLinked name={estado.local} t={t} />;
-  const retry = estado.tipo === "erro" && ["api_desligada", "limite", "indisponivel", "recusado"].includes(estado.codigo);
-  const title = estado.tipo === "desconectado" ? null : estado.tipo === "caiu" ? t("droppedTitle") : t(["api_desligada", "permissao", "recusado"].includes(estado.codigo) ? "refusedTitle" : "failedTitle");
-  const lede = estado.tipo === "desconectado" ? t("connectLede") : estado.tipo === "caiu" ? t("dropped") : t(`errors.${estado.codigo}` as "errors.indisponivel");
-  const card = (
-    <section className="oml-empty" data-insights={estado.tipo}>
-      {title ? <h2 className="oml-h3">{title}</h2> : null}
-      <p className="oml-p">{lede}</p>
-      {estado.tipo !== "desconectado" ? <p className="oml-s">{t("profile", { local: estado.local })}</p> : null}
-      {retry ? <p className="oml-s">{t(estado.codigo === "api_desligada" ? "apiHint" : "retryHint")}</p> : null}
-      {retry ? (
-        <Link prefetch={false} className="oml-btn2" href="/app/insights" data-insights-retry="">
-          {t("retry")}
-        </Link>
-      ) : (
-        <a className="oml-btn" href={estado.oauth ? CONNECT : "/app/connections"} data-connect-google="">
-          {t("connect")}
-        </a>
-      )}
+  if (state.state === "ready") return <Ready state={state} meta={meta} t={t} idioma={language} />;
+  if (state.state === "unlinked") return <NotLinked name={state.business} t={t} />;
+  if (state.state === "unread")
+    return (
+      <section className="oml-empty" data-insights="unread">
+        <h2 className="oml-h3">{t("unreadTitle")}</h2>
+        <p className="oml-p">{refresh ? t("unread", { name: state.business }) : t("unreadReader")}</p>
+        {refresh}
+      </section>
+    );
+  return (
+    <section className="oml-empty" data-insights={state.state}>
+      {state.state === "dropped" ? <h2 className="oml-h3">{t("droppedTitle")}</h2> : null}
+      <p className="oml-p">{t(state.state === "dropped" ? "dropped" : "connectLede")}</p>
+      {state.state === "dropped" ? <p className="oml-s">{t("profile", { local: state.business })}</p> : null}
+      <ConnectLink oauth={state.oauth} t={t} />
     </section>
   );
-  return card;
 }

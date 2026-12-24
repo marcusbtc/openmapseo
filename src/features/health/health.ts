@@ -260,6 +260,7 @@ export type Origin = "leitura" | "exemplo";
 
 export type HealthScreen = {
   nome: string;
+  profile: PublicProfile;
   nota: number;
   creditos: number;
   notaGoogle: number | null;
@@ -289,6 +290,7 @@ export function buildScreen(profile: PublicProfile, progress: readonly ProgressP
   const items = sortItems(audit.items);
   return {
     nome: profile.name,
+    profile,
     nota: audit.nota,
     creditos: healthCredits(),
     notaGoogle: profile.googleRating,

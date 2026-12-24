@@ -3,7 +3,8 @@ import Link from "@/ui/app/link";
 
 import type { Comparison } from "./history-model";
 import { CheckWord, checkNames } from "./history-view";
-import { dateTime } from "./screen";
+import { signed, toneOf } from "./change";
+import { dateTime } from "./dates";
 import type { Translate } from "./types";
 
 function ChangeTable({ comparison, t, ts, locale, rows, label }: { comparison: Comparison; t: Translate; ts: Translate; locale: string; rows: Comparison["changed"]; label: string }) {
@@ -39,7 +40,7 @@ export function ComparisonCard({ comparison, t, ts, locale, latestHref }: { comp
   const { from, to, delta } = comparison;
   const unchanged = comparison.unchanged.map((id) => ({ id, before: from.checks[id]!, after: to.checks[id]! }));
   return (
-    <section className="oml-card health-panel health-compare" aria-labelledby="saude-comparar-titulo" data-health="comparison">
+    <section className="oml-card health-compare" aria-labelledby="saude-comparar-titulo" data-health="comparison">
       <h2 className="oml-h2 oml-section-title" id="saude-comparar-titulo">
         <span className="oml-section-icon" aria-hidden="true">
           <GitCompare size={15} strokeWidth={1.8} />
@@ -48,8 +49,8 @@ export function ComparisonCard({ comparison, t, ts, locale, latestHref }: { comp
       </h2>
       <p className="health-compare-score">
         <strong>{t("history.scoreChange", { from: from.score, to: to.score })}</strong>
-        <span className="health-delta" data-tone={delta > 0 ? "up" : delta < 0 ? "down" : undefined}>
-          {delta === 0 ? t("history.sameScore") : t("history.delta", { delta: `${delta > 0 ? "+" : "−"}${Math.abs(delta)}` })}
+        <span className="health-delta" data-tone={toneOf(delta)}>
+          {delta === 0 ? t("history.sameScore") : t("history.delta", { delta: signed(delta) })}
         </span>
       </p>
       {comparison.gained !== null && comparison.lost !== null ? (

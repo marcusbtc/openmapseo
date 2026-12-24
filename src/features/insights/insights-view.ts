@@ -1,7 +1,7 @@
 import type { getTranslations } from "next-intl/server";
 
-import type { InsightsWithHistory } from "@/features/insights/history-store";
+import type { StoredInsights } from "@/features/insights/history-store";
 
 export type InsightsT = Awaited<ReturnType<typeof getTranslations<"app.insightsPerfil">>>;
 
-export type InsightsView = { t: InsightsT; i: InsightsWithHistory; idioma: string; n: (x: number) => string; compare: boolean };
+export type InsightsView = { t: InsightsT; i: StoredInsights; idioma: string; n: (x: number) => string; compare: boolean };

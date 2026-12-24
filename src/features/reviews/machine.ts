@@ -43,6 +43,7 @@ export type Filter = {
   fase: PhaseKind | null;
   changeOnly: boolean;
   onlyUnansweredGoogle: boolean;
+  onlyAnsweredGoogle?: boolean;
 };
 
 type FlowError = "nao_encontrada" | "fase_errada";
@@ -92,6 +93,7 @@ export function filter(list: readonly Review[], activeFilter: Filter): Review[] 
     if (activeFilter.fase && a.fase.tipo !== activeFilter.fase) return false;
     if (activeFilter.changeOnly && a.sinal === "visto") return false;
     if (activeFilter.onlyUnansweredGoogle && a.respostaGoogle) return false;
+    if (activeFilter.onlyAnsweredGoogle && !a.respostaGoogle) return false;
     return true;
   });
 }
