@@ -62,6 +62,12 @@ export async function savePostPhoto(jpg: Buffer, prefix: "photo" | "ai" = "photo
   return buildUploadPublicUrl(storagePath);
 }
 
+export async function readUploadedImage(url: string): Promise<{ mimeType: string; bytes: Uint8Array } | null> {
+  const storagePath = storagePathFromUrl(url);
+  const file = storagePath ? await prisma.storedFile.findUnique({ where: { path: storagePath }, select: { type: true, data: true } }) : null;
+  return file ? { mimeType: file.type, bytes: new Uint8Array(file.data) } : null;
+}
+
 export async function removeUploadedImage(url: string | null | undefined) {
   const storagePath = storagePathFromUrl(url);
   if (storagePath) await prisma.storedFile.deleteMany({ where: { path: storagePath } });
