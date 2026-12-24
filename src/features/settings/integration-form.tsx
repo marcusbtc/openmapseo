@@ -9,11 +9,14 @@ import type { Field, GroupId, Provider } from "@/features/settings/integration-c
 import type { FieldSummary } from "@/platform/config";
 import { protectedAddress } from "@/features/site/protected-email";
 
-function SaveButton({ pending }: { pending: boolean }) {
+function SaveButton({ pending, tested }: { pending: boolean; tested: boolean }) {
   const t = useTranslations("app.telas.integrations");
+  const ts = useTranslations("app.telas.settings");
+  const label = tested ? t("saveTest") : ts("save");
+  const busy = tested ? t("testing") : ts("saving");
   return (
-    <button type="submit" className="oml-btn2" disabled={pending} aria-busy={pending}>
-      {pending ? t("testing") : t("saveTest")}
+    <button type="submit" className="oml-btn" disabled={pending} aria-busy={pending}>
+      {pending ? busy : label}
     </button>
   );
 }
@@ -68,7 +71,7 @@ export function IntegrationForm({ group, provider, summary }: { group: GroupId; 
         );
       })}
       <div className="st-form-actions">
-        <SaveButton pending={pending} />
+        <SaveButton pending={pending} tested={group === "ai"} />
         {result && !pending ? (
           <p role={result.ok ? "status" : "alert"} className={`oml-s ${result.ok ? "oml-ok" : "oml-bad"}`}>
             {result.message}

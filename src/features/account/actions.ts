@@ -35,7 +35,7 @@ export async function saveProfile(form: FormData): Promise<AccountResult> {
     const i = d.error.issues[0];
     return { ok: false, mensagem: i?.message ?? t("confiraCampos"), campo: String(i?.path[0] ?? "") };
   }
-  await prisma.user.update({ where: { id: u.id }, data: { name: d.data.nome } });
+  await prisma.user.update({ where: { id: u.id }, data: { name: d.data.nome, lastName: null } });
   revalidatePath("/app", "layout");
   return { ok: true, mensagem: t("dadosSalvos") };
 }

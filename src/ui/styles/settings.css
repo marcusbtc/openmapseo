@@ -1,39 +1,8 @@
-.st-row { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3-5) 0; border-top: 1px solid var(--mist-500); font-size: var(--text-base); }
-.st-row:first-of-type { border-top: 0; }
-.st-row > :first-child { color: var(--navy-600); font-size: var(--text-sm); }
-@media (max-width: 640px) {
-  .st-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .st-row > :first-child { grid-column: 1 / -1; }
-}
-
-.st-expand { border-top: 1px solid var(--mist-500); }
-.st-expand:first-of-type { border-top: 0; }
-.st-expand > summary { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3-5) 0; list-style: none; cursor: pointer; font-size: var(--text-base); }
-.st-expand > summary::-webkit-details-marker { display: none; }
-.st-expand > summary > :first-child { color: var(--navy-600); font-size: var(--text-sm); }
-.st-expand > summary .st-expand-summary { min-width: 0; overflow-wrap: anywhere; }
-.st-expand > summary .st-expand-action { justify-self: end; }
-.st-expand[open] > summary .st-expand-action { display: none; }
-.st-expand > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
-.st-expand-body { padding: var(--space-1) 0 18px; display: flex; flex-direction: column; gap: var(--space-3-5); }
-@media (max-width: 640px) {
-  .st-expand > summary { grid-template-columns: minmax(0, 1fr) auto; }
-  .st-expand > summary > :first-child { grid-column: 1 / -1; }
-}
-
 .st-form { display: flex; flex-direction: column; gap: var(--space-4); }
 .st-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); align-items: start; }
 .st-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 
-.st-profile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--mist-500); }
-.st-profile-who { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; flex: 1 1 200px; }
-.st-profile-who strong { font-weight: 500; font-size: var(--text-lg); overflow: hidden; text-overflow: ellipsis; }
-.st-account { align-items: start; }
-.st-account-side { gap: var(--space-4); }
 
-.st-person { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.st-person-who { display: flex; flex-direction: column; gap: 0; flex: 1 1 200px; min-width: 0; }
-.st-person-who span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .st-danger { color: var(--color-error); }
 
 .oml-settings .cx-connections-section-header { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; }
@@ -41,19 +10,7 @@
 .oml-settings .cx-connections-section-support { margin: 0; font-size: var(--text-sm); color: var(--navy-600); }
 .oml-settings .cx-network-logo { width: 40px; height: 40px; border-radius: var(--radius-control); background: var(--mist-200); flex: none; }
 .st-notice { display: inline-flex; align-items: center; gap: var(--space-1-5); }
-.st-profile-actions { gap: var(--space-1); }
-.st-profile > .st-notice { flex-basis: 100%; }
-.st-profile .cx-avatar { flex: none; }
-.st-option { display: inline-flex; align-items: flex-start; gap: var(--space-3); font-size: var(--text-base); line-height: 1.5; color: var(--color-navy); cursor: pointer; }
-.st-option input { width: 16px; height: 16px; margin: var(--space-0-5) 0 0; accent-color: var(--color-navy); flex: none; }
 .st-list { list-style: none; margin: 0; padding: 0; }
-.st-who { gap: var(--space-0-5); }
-.st-title { gap: var(--space-1); }
-.st-row--fixed { grid-template-columns: 160px minmax(0, 1fr); border-top: 1px solid var(--mist-500); }
-@media (max-width: 640px) {
-  .st-row--fixed { grid-template-columns: minmax(0, 1fr); }
-}
-.oml-soft .st-form-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 
 .oml-settings .cx-api-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--mist-200); color: var(--color-navy); }
 .oml-settings .cx-api-name { font-weight: 500; }

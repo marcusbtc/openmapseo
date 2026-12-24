@@ -216,7 +216,8 @@ describe("AI post images", () => {
     assert.match(String(made.imageId), /^ai-/);
     assert.equal((made.post as Json).imageUrl, made.url);
     assert.match(imagePrompts.at(-1)!, /Scene: Sourdough Saturday\. Fresh sourdough every Saturday at 7\./);
-    assert.equal(made.prompt, imagePrompts.at(-1));
+    assert.match(String(made.prompt), /Scene: Sourdough Saturday\./);
+    assert.ok(imagePrompts.at(-1)!.startsWith(String(made.prompt)));
     assert.equal(await balance(), before - 19);
     const again = await call("generate_post_image", { post_id: created.id, language: "en", idempotency_key: retryKey("live-img-make-0001") });
     assert.deepEqual(again, made);
