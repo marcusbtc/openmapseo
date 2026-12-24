@@ -88,6 +88,7 @@ describe("Google sign-in screens", () => {
     for (const page of ["app/login/page.tsx", "app/signup/page.tsx"]) {
       assert.match(read(page), /<EmailSection locale=/, page);
       assert.match(read(page), /legal=\{<TermsLine locale=/, page);
+      assert.doesNotMatch(read(page), /\bsub=|signupPaywall|entryPrice/, page);
     }
     const terms = read("features/access/terms-line.tsx");
     for (const name of ["en", "pt-BR", "es"]) {

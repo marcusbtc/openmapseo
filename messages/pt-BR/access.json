@@ -37,7 +37,6 @@
       "noAccount": "Ainda não existe conta com esse e-mail do Google. Peça um convite ao dono da conta.",
       "inviteMismatch": "Este convite é para outro e-mail. Continue com a conta Google do e-mail convidado."
     },
-    "signupPaywall": "Criar a conta é grátis. O uso começa com um plano mensal ou um pagamento, a partir de {price}.",
     "signupChosenPlan": "Seu plano: {credits, number} créditos por {price} por mês, já com a taxa de processamento. Você paga depois de criar a conta.",
     "signupChosenPayg": "Sua escolha: pague pelo uso, a partir de {price} com a taxa de processamento. Você paga depois de criar a conta.",
     "loginTerms": "Ao continuar, você aceita os <terms>Termos de uso</terms> e a <privacy>Política de privacidade</privacy>.",
