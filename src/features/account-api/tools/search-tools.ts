@@ -8,12 +8,12 @@ import { AI_ENGINES, ENGINE_PRICE_ITEM, clearSearches } from "@/features/ai-over
 import { readAiOverviewState, verifyAccount } from "@/features/ai-overview/store";
 import { quote } from "@/features/gbp/prices";
 import { readGridState } from "@/features/grid/store";
-import { researchKeywords } from "@/features/keywords/store";
+import { researchKeywords, researchRelated } from "@/features/keywords/store";
 
 import { AccountApiError, failure } from "@/features/account-api/failures";
 import { SEARCH_INTENTS } from "@/features/keywords/intent";
 import { onlineMarket } from "@/features/keywords/online";
-import { cityOf, SEARCH_MARKETS, type KeywordRequest, type SearchTerm } from "@/features/keywords/types";
+import { cityOf, isOnline, SEARCH_MARKETS, type KeywordRequest, type SearchTerm } from "@/features/keywords/types";
 import { addressNeighborhood, commaSeparatedList, MAX_NEIGHBORHOODS } from "@/features/keywords/variations";
 import { clearKeywords, DEVICES } from "@/features/organic-rank/read";
 import { readRankState, trackAccount } from "@/features/organic-rank/store";
@@ -23,7 +23,7 @@ import { keywordSchedules } from "@/features/campaigns/store";
 import { GRID_LEVELS, top3Percent, type GridLevel } from "@/features/grid/model";
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
-import { accountProfile, charge, country, fail, idempotencyKey, iso, isoDate, keyOf, profileId, profileOrMain, profileRef, unwrap, upper } from "@/features/account-api/shared";
+import { accountProfile, charge, country, fail, idempotencyKey, iso, isoDate, keyOf, pageOffset, profileId, profileOrMain, profileRef, unwrap, upper } from "@/features/account-api/shared";
 
 const listKeywords = defineAction({
   name: "list_keywords",
@@ -66,7 +66,7 @@ const listKeywords = defineAction({
   },
 });
 
-const TERM_ORIGIN = { variacao: "variation", ideia_google: "google_idea" } as const;
+const TERM_ORIGIN = { variacao: "variation", ideia_google: "google_idea", related: "related" } as const;
 const TREND_DIRECTION = { sobe: "up", cai: "down", estavel: "stable" } as const;
 const AD_COMPETITION = { baixa: "low", media: "medium", alta: "high", sem_dado: "no_data" } as const;
 
@@ -104,9 +104,22 @@ async function localRequest(accountId: string, args: Record<string, unknown>): P
   return { service: String(args.service), perfil: { cidade: city, neighborhoods }, synonyms: (args.synonyms as string[]).map(String) };
 }
 
+const RELATED_PAGE = 100;
+const LEVEL = { pais: "country", cidade: "city" } as const;
+
+async function relatedPage(accountId: string, request: KeywordRequest, offset: number) {
+  const result = await researchRelated(accountId, request);
+  if (!result.ok && result.code === "balance") throw failure({ ok: false, codigo: "saldo", saldo: result.balance });
+  if (!result.ok) return fail(RELATED_FAILURE[result.code]);
+  const { research, level, related, charged } = result;
+  return { city: research.cidade, service: research.service, creditsCharged: charged, volumeLevel: LEVEL[level], relatedTotal: related.terms.length, terms: related.terms.slice(offset, offset + RELATED_PAGE).map(termView) };
+}
+
+const RELATED_FAILURE = { base: "kw_base", provider: "kw_provedor", place: "kw_local" } as const;
+
 const researchKeywordsAction = defineAction({
   name: "research_keywords",
-  description: "Research keywords for a service or product: monthly searches, 12-month trend, cost per click and ad competition. market local searches the city of a profile; market online searches a whole country, for an online store, and needs country but no profile. When unsure which one fits, ask the user before the call. Costs the localKeywords price in get_credits. The same research on the same day is not charged again; a failed or empty one is refunded. Daily limit per account.",
+  description: "Research keywords for a service or product: monthly searches, 12-month trend, cost per click and ad competition. market local searches the city of a profile; market online searches a whole country, for an online store, and needs country but no profile. When unsure which one fits, ask the user before the call. Costs the localKeywords price in get_credits. Repeating it the same day is free; a failed or empty one is refunded. Daily limit per account. more finds up to 400 related keywords and is expensive (moreKeywords price): offer it with the price, and use it only when the user agrees.",
   scope: "run",
   method: "POST",
   path: "/keywords/research",
@@ -116,6 +129,8 @@ const researchKeywordsAction = defineAction({
     country: country.optional().describe("Two-letter code, for example BR. Only with market online, and required there."),
     synonyms: z.array(z.string().min(1).max(80)).max(20).default([]).describe("Other names customers use for it."),
     neighborhoods: z.array(z.string().min(1).max(80)).max(MAX_NEIGHBORHOODS).optional().describe("Only with market local. Omit to use the one in the profile's address."),
+    more: z.boolean().default(false).describe("After the same research ran without it. Fewer than 20 new keywords are refunded."),
+    offset: pageOffset.describe("Only with more: terms to skip, 100 per answer. Later pages are free."),
     profile_id: profileId,
   }),
   output: z.object({
@@ -125,10 +140,11 @@ const researchKeywordsAction = defineAction({
     service: z.string(),
     creditsCharged: z.number().describe("Credits taken by this call. 0 when the same research already ran today."),
     volumeLevel: z.enum(["country", "city"]).describe("Whether the volumes are for the whole country or for the city."),
+    relatedTotal: z.number().nullable().describe("Keywords found by more, of which terms has one page. null without more."),
     terms: z.array(
       z.object({
         text: z.string(),
-        origin: z.enum(["variation", "google_idea"]),
+        origin: z.enum(["variation", "google_idea", "related"]),
         localIntent: z.boolean(),
         monthlySearches: z.number().nullable().describe("null when the term has too few searches to measure."),
         trend: z
@@ -143,17 +159,19 @@ const researchKeywordsAction = defineAction({
   }),
   async run({ accountId }, args) {
     const request = args.market === "online" ? await onlineRequest(accountId, args) : await localRequest(accountId, args);
+    const about = { market: isOnline(request) ? ("online" as const) : ("local" as const), country: isOnline(request) ? request.country : null };
+    if (args.more) return { ...about, ...(await relatedPage(accountId, request, Number(args.offset))) };
     const result = await researchKeywords(accountId, request);
     if (result.tipo === "falha" && result.motivo === "saldo") throw failure({ ok: false, codigo: "saldo", saldo: result.balance });
     if (result.tipo === "falha") return fail(`kw_${result.motivo}`);
     if (result.tipo === "vazio") return fail("invalido");
     return {
-      market: "product" in request ? ("online" as const) : ("local" as const),
+      ...about,
       city: result.research.cidade,
-      country: "product" in request ? request.country : null,
       service: result.research.service,
       creditsCharged: result.charged,
-      volumeLevel: result.nivel === "pais" ? ("country" as const) : ("city" as const),
+      volumeLevel: LEVEL[result.nivel],
+      relatedTotal: null,
       terms: result.research.termos.map(termView),
     };
   },

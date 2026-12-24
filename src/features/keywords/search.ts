@@ -14,11 +14,11 @@ function measures(metric: GoogleAdsMetric | undefined): Measures {
   return { volume: metric.volume, tendencia: metric.tendencia, concorrencia: metric.concorrencia, cpc: metric.cpc };
 }
 
-function withBadge(term: Omit<SearchTerm, "boaParaGrade">): SearchTerm {
+export function withBadge(term: Omit<SearchTerm, "boaParaGrade">): SearchTerm {
   return { ...term, boaParaGrade: term.volume.tipo === "numero" && term.localIntent };
 }
 
-function ideaIntent(text: string, profile: LocalProfile): boolean {
+export function ideaIntent(text: string, profile: LocalProfile): boolean {
   if (containsPhrase(text, profile.cidade)) return true;
   for (const neighborhood of profile.neighborhoods) {
     if (containsPhrase(text, neighborhood)) return true;

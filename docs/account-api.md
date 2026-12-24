@@ -1005,6 +1005,7 @@ Returns:
 | `prices.postImage` | number |  |
 | `prices.aiAnswerClaude` | number |  |
 | `prices.aiAnswerPerplexity` | number |  |
+| `prices.moreKeywords` | number |  |
 | `regularPrices` | object | Credits per unit of every priced item without a discount. Equal to prices when no discount is running. |
 | `regularPrices.connectProfile` | number |  |
 | `regularPrices.health` | number |  |
@@ -1043,6 +1044,7 @@ Returns:
 | `regularPrices.postImage` | number |  |
 | `regularPrices.aiAnswerClaude` | number |  |
 | `regularPrices.aiAnswerPerplexity` | number |  |
+| `regularPrices.moreKeywords` | number |  |
 | `discount` | object \| null | null when no discount is running. |
 | `discount.percent` | number | Percent taken off the credits of every paid read. |
 | `discount.until` | string | Last day of the discount as YYYY-MM-DD. |
@@ -1084,6 +1086,7 @@ Returns:
 | `priceUnits.postImage` | number |  |
 | `priceUnits.aiAnswerClaude` | number |  |
 | `priceUnits.aiAnswerPerplexity` | number |  |
+| `priceUnits.moreKeywords` | number |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credits"
@@ -2296,7 +2299,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `research_keywords`
 
-Research keywords for a service or product: monthly searches, 12-month trend, cost per click and ad competition. market local searches the city of a profile; market online searches a whole country, for an online store, and needs country but no profile. When unsure which one fits, ask the user before the call. Costs the localKeywords price in get_credits. The same research on the same day is not charged again; a failed or empty one is refunded. Daily limit per account.
+Research keywords for a service or product: monthly searches, 12-month trend, cost per click and ad competition. market local searches the city of a profile; market online searches a whole country, for an online store, and needs country but no profile. When unsure which one fits, ask the user before the call. Costs the localKeywords price in get_credits. Repeating it the same day is free; a failed or empty one is refunded. Daily limit per account. more finds up to 400 related keywords and is expensive (moreKeywords price): offer it with the price, and use it only when the user agrees.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keywords/research`
@@ -2310,6 +2313,8 @@ Input:
 | `country` | string | no | Two-letter code, for example BR. Only with market online, and required there. |
 | `synonyms` | string[] | no | Other names customers use for it. Default []. |
 | `neighborhoods` | string[] | no | Only with market local. Omit to use the one in the profile's address. |
+| `more` | boolean | no | After the same research ran without it. Fewer than 20 new keywords are refunded. Default false. |
+| `offset` | integer | no | Only with more: terms to skip, 100 per answer. Later pages are free. Default 0. |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
 
 Returns:
@@ -2322,9 +2327,10 @@ Returns:
 | `service` | string |  |
 | `creditsCharged` | number | Credits taken by this call. 0 when the same research already ran today. |
 | `volumeLevel` | country \| city | Whether the volumes are for the whole country or for the city. |
+| `relatedTotal` | number \| null | Keywords found by more, of which terms has one page. null without more. |
 | `terms` | object[] |  |
 | `terms[].text` | string |  |
-| `terms[].origin` | variation \| google_idea |  |
+| `terms[].origin` | variation \| google_idea \| related |  |
 | `terms[].localIntent` | boolean |  |
 | `terms[].monthlySearches` | number \| null | null when the term has too few searches to measure. |
 | `terms[].trend` | object \| null |  |

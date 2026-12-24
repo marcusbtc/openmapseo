@@ -1571,7 +1571,19 @@
       "noteOnline": "Volume counts everyone who searched in the country, not visits to your store",
       "noteIntent": "Ready to buy, comparing and learning come from the words in the phrase. Broad means the phrase gives no clue.",
       "starterTitle": "From your business",
-      "starterHint": "Pick one to fill in the search"
+      "starterHint": "Pick one to fill in the search",
+      "filterRelated": "New",
+      "showMore": "Show {n} more ({left} left)",
+      "moreTitle": "Want more keywords?",
+      "moreText": "A deeper search of Google Ads finds up to 400 related keywords starting from these, each with volume, trend and cost per click.",
+      "moreCost": "It costs more than a normal search because it makes several reads. With fewer than 20 new keywords, the credits come back.",
+      "moreOwnKey": "It makes up to 3 paid reads on the DataForSEO account of this server.",
+      "moreButton": "Find more keywords · {credits} credits",
+      "moreButtonFree": "Find more keywords",
+      "moreSearching": "Searching… it can take a minute",
+      "moreDone": "{n} related keywords were added to this list. Use the New filter to see only them.",
+      "moreFew": "New keywords found: {n}. Google Ads has no others with searches for this.",
+      "moreRefunded": "The credits came back."
     },
     "tracking": {
       "title": "Run automatically",
@@ -4589,6 +4601,7 @@
         "localKeywords": "Keywords",
         "localKeywordsLive": "Local keywords, live",
         "keywordVolume": "Keyword volume",
+        "moreKeywords": "More related keywords",
         "monitoringMonth": "Profile protection, monthly",
         "protectionMonth": "Profile protection with restore, monthly",
         "reviewDraft": "AI reply draft",

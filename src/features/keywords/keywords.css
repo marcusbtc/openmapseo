@@ -41,6 +41,11 @@
 .keywords-top { display: flex; flex-direction: column; gap: var(--space-2); }
 .keywords-stat-note { overflow-wrap: anywhere; }
 
+.pk .keywords-more { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.keywords-more-text { display: flex; flex: 1 1 320px; flex-direction: column; gap: var(--space-1); max-width: 78ch; }
+.keywords-more-failure { flex: 1 1 100%; }
+.keywords-show-more { align-self: center; }
+
 .keywords-controls { display: flex; flex-flow: row wrap; align-items: flex-end; gap: var(--space-3); }
 .keywords-seg-count { margin-left: var(--space-1-5); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--oml-t3); }
 .keywords-filters { flex: 1 1 100%; }
@@ -74,7 +79,7 @@
   .pk-country { flex: 1 1 100%; }
   .pk-link { position: relative; }
   .pk-link::after { content: ""; position: absolute; inset: -15px 0; }
-  .pk-line .pk-submit { width: 100%; }
+  .pk-line .pk-submit, .keywords-more .pk-submit { width: 100%; }
   .keywords-choice { flex: 1 1 160px; }
   .keywords-c-phrase, .keywords-c-action { grid-column: 1 / -1; width: auto; }
   .pk .keywords-table td[data-label]:nth-of-type(2) { grid-column: 1 / -1; }

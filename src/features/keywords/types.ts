@@ -44,7 +44,7 @@ export type YearTrend =
     }
   | { readonly tipo: "sem_tendencia" };
 
-type TermOrigin = "variacao" | "ideia_google";
+type TermOrigin = "variacao" | "ideia_google" | "related";
 
 export type SearchTerm = {
   readonly texto: string;
@@ -80,6 +80,10 @@ export type OnlineRequest = {
 
 export type KeywordRequest = ResearchRequest | OnlineRequest;
 
+export function isOnline(request: KeywordRequest): request is OnlineRequest {
+  return "product" in request;
+}
+
 export type ResearchReady = {
   readonly ok: true;
   readonly service: string;
@@ -93,6 +97,11 @@ type ResearchRejected = {
 };
 
 export type KeywordResearch = ResearchReady | ResearchRejected;
+
+export type RelatedKeywords = {
+  readonly terms: readonly SearchTerm[];
+  readonly refunded: boolean;
+};
 
 export type GoogleAdsSource = {
   volume(input: { readonly palavras: readonly string[]; readonly cidade: City; readonly neighborhoods?: readonly string[] }): unknown | Promise<unknown>;

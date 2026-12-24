@@ -9,15 +9,16 @@ import Link from "@/ui/app/link";
 
 import { fill, type KeywordTexts } from "./copy";
 
-type Filter = "todas" | "grade" | "volume" | "buy" | "compare" | "learn";
+type Filter = "todas" | "related" | "grade" | "volume" | "buy" | "compare" | "learn";
 type Order = "volume" | "rising" | "cpc" | "az";
 
 const FILTERS: Record<SearchMarket, readonly Filter[]> = {
   local: ["todas", "grade", "volume"],
   online: ["todas", "buy", "compare", "learn", "volume"],
 };
-const FILTER_ATTR: Record<Filter, string> = { todas: "all", grade: "grid", volume: "volume", buy: "buy", compare: "compare", learn: "learn" };
-const KEY_FILTER: Record<Filter, string> = { todas: "filterAll", grade: "filterGrid", volume: "filterVolume", buy: "intentBuy", compare: "intentCompare", learn: "intentLearn" };
+const PAGE_ROWS = 100;
+const FILTER_ATTR: Record<Filter, string> = { todas: "all", related: "related", grade: "grid", volume: "volume", buy: "buy", compare: "compare", learn: "learn" };
+const KEY_FILTER: Record<Filter, string> = { todas: "filterAll", related: "filterRelated", grade: "filterGrid", volume: "filterVolume", buy: "intentBuy", compare: "intentCompare", learn: "intentLearn" };
 const ORDERS: readonly Order[] = ["volume", "rising", "cpc", "az"];
 const KEY_ORDER: Record<Order, string> = { volume: "sortVolume", rising: "sortRising", cpc: "sortCpc", az: "sortAz" };
 const KEY_LENGTH: Record<AdCompetition, string> = { baixa: "compLow", media: "compMedium", alta: "compHigh", sem_dado: "compNone" };
@@ -64,6 +65,7 @@ const rises = (term: SearchTerm) => term.tendencia.tipo === "serie" && term.tend
 
 function matches(term: SearchTerm, filter: Filter): boolean {
   if (filter === "todas") return true;
+  if (filter === "related") return term.origem === "related";
   if (filter === "grade") return term.boaParaGrade;
   if (filter === "volume") return volumeOf(term) !== null;
   return term.intent === filter;
@@ -161,6 +163,7 @@ export function KeywordList({
   canTrack,
   t,
   locale,
+  more,
   save,
 }: {
   termos: readonly SearchTerm[];
@@ -171,11 +174,14 @@ export function KeywordList({
   canTrack: boolean;
   t: KeywordTexts;
   locale: string;
+  more?: ReactNode;
   save?: ReactNode;
 }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("todas");
   const [order, setOrder] = useState<Order>("volume");
+  const [rows, setRows] = useState(PAGE_ROWS);
+  const filters = FILTERS[market].flatMap((option) => (option === "todas" && termos.some((term) => term.origem === "related") ? [option, "related" as const] : [option]));
   const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }), [locale]);
   const highest = Math.max(1, ...termos.map((term) => volumeOf(term) ?? 0));
@@ -186,9 +192,11 @@ export function KeywordList({
     return ordered(found, order, locale);
   }, [termos, search, filter, order, locale]);
   const filtering = search.trim() !== "" || filter !== "todas";
-  const clear = () => {
-    setSearch("");
-    setFilter("todas");
+  const left = visible.length - rows;
+  const show = (nextFilter: Filter, nextSearch: string) => {
+    setFilter(nextFilter);
+    setSearch(nextSearch);
+    setRows(PAGE_ROWS);
   };
 
   return (
@@ -198,12 +206,13 @@ export function KeywordList({
         <p className="oml-s pk-width">{source}</p>
       </div>
       <Summary termos={termos} market={market} t={t} nf={nf} />
+      {more}
 
       <div className="keywords-controls" role="search" aria-label={t.filterLabel}>
         <div className="keywords-filters">
           <div className="oml-seg" role="group" aria-label={t.filterLabel}>
-            {FILTERS[market].map((option) => (
-              <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)} data-keywords-filter={FILTER_ATTR[option]}>
+            {filters.map((option) => (
+              <button key={option} type="button" aria-pressed={filter === option} onClick={() => show(option, search)} data-keywords-filter={FILTER_ATTR[option]}>
                 {t[KEY_FILTER[option]]}
                 <span className="keywords-seg-count">{termos.filter((term) => matches(term, option)).length}</span>
               </button>
@@ -212,7 +221,7 @@ export function KeywordList({
         </div>
         <label className="oml-lb keywords-search">
           {t.filterPlaceholder}
-          <input className="oml-in" type="search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" data-keywords-search="" />
+          <input className="oml-in" type="search" value={search} onChange={(e) => show(filter, e.target.value)} autoComplete="off" data-keywords-search="" />
         </label>
         <label className="oml-lb keywords-choice">
           {t.sortLabel}
@@ -230,7 +239,7 @@ export function KeywordList({
         <p className="oml-s keywords-count" role="status" data-keywords-count="">
           {fill(t.showing, { n: visible.length, total: termos.length })}
           {" · "}
-          <button type="button" className="pk-link" onClick={clear}>
+          <button type="button" className="pk-link" onClick={() => show("todas", "")}>
             {t.clearFilter}
           </button>
         </p>
@@ -254,12 +263,17 @@ export function KeywordList({
                 </tr>
               </thead>
               <tbody>
-                {visible.map((term) => (
+                {visible.slice(0, rows).map((term) => (
                   <KeywordRow key={term.texto} term={term} market={market} canTrack={canTrack} highest={highest} t={t} locale={locale} nf={nf} money={money} />
                 ))}
               </tbody>
             </table>
           </div>
+          {left > 0 ? (
+            <button type="button" className="oml-btn2 keywords-show-more" onClick={() => setRows(rows + PAGE_ROWS)} data-keywords-show-more="">
+              {fill(t.showMore, { n: Math.min(left, PAGE_ROWS), left })}
+            </button>
+          ) : null}
         </section>
       )}
       {save}

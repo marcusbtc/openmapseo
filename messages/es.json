@@ -1571,7 +1571,19 @@
       "noteOnline": "El volumen cuenta a todos los que buscaron en el país, no las visitas a tu tienda",
       "noteIntent": "Listo para comprar, comparando e informándose salen de las palabras de la frase. Amplia significa que la frase no da pistas.",
       "starterTitle": "De tu negocio",
-      "starterHint": "Elige una para completar la búsqueda"
+      "starterHint": "Elige una para completar la búsqueda",
+      "filterRelated": "Nuevas",
+      "showMore": "Mostrar {n} más (quedan {left})",
+      "moreTitle": "¿Quieres más palabras?",
+      "moreText": "Una búsqueda más profunda en Google Ads encuentra hasta 400 palabras relacionadas a partir de estas, cada una con volumen, tendencia y costo por clic.",
+      "moreCost": "Cuesta más que una búsqueda normal porque hace varias consultas. Si llegan menos de 20 palabras nuevas, los créditos vuelven.",
+      "moreOwnKey": "Hace hasta 3 consultas pagas en la cuenta de DataForSEO de este servidor.",
+      "moreButton": "Buscar más palabras · {credits} créditos",
+      "moreButtonFree": "Buscar más palabras",
+      "moreSearching": "Buscando… puede tardar un minuto",
+      "moreDone": "{n} palabras relacionadas entraron en esta lista. Usa el filtro Nuevas para ver solo esas.",
+      "moreFew": "Palabras nuevas encontradas: {n}. Google Ads no tiene otras con búsquedas para este tema.",
+      "moreRefunded": "Los créditos volvieron."
     },
     "tracking": {
       "title": "Ejecutar automáticamente",
@@ -4589,6 +4601,7 @@
         "localKeywords": "Palabras clave",
         "localKeywordsLive": "Palabras clave locales, en vivo",
         "keywordVolume": "Volumen de palabras clave",
+        "moreKeywords": "Más palabras relacionadas",
         "monitoringMonth": "Protección del perfil, mensual",
         "protectionMonth": "Protección del perfil con restauración, mensual",
         "reviewDraft": "Borrador de respuesta con IA",

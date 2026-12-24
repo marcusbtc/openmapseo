@@ -10,7 +10,7 @@ import { can } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 
 import { isOnlineSearch, keywordForm } from "./request";
-import { researchKeywords } from "./store";
+import { researchKeywords, researchRelated } from "./store";
 
 const FIELD_LIMIT = 400;
 
@@ -28,7 +28,7 @@ async function searchOwner(businessId: string, market: string): Promise<{ accoun
   return { accountId, businessId: business.id };
 }
 
-export async function runKeywordResearchAction(form: FormData): Promise<void> {
+async function preparedSearch(form: FormData) {
   const fields = { market: field(form, "market"), country: field(form, "country"), service: field(form, "service"), synonyms: field(form, "synonyms"), neighborhoods: field(form, "neighborhoods") };
   const { accountId, businessId } = await searchOwner(field(form, BUSINESS_PARAM), fields.market);
   const prepared = await keywordForm(accountId, businessId, fields, await getLocale());
@@ -36,10 +36,24 @@ export async function runKeywordResearchAction(form: FormData): Promise<void> {
   if (prepared.market === "online") query.set("country", prepared.country);
   else query.set("neighborhoods", fields.neighborhoods);
   if (businessId) query.set(BUSINESS_PARAM, businessId);
-  if (prepared.request) {
-    const result = await researchKeywords(accountId, prepared.request);
+  return { accountId, request: prepared.request, query };
+}
+
+export async function runKeywordResearchAction(form: FormData): Promise<void> {
+  const { accountId, request, query } = await preparedSearch(form);
+  if (request) {
+    const result = await researchKeywords(accountId, request);
     if (result.tipo === "falha") query.set("failed", result.motivo);
     if (result.tipo === "vazio") query.set("failed", "vazio");
+  }
+  redirect(`/app/keywords?${query.toString()}`);
+}
+
+export async function runRelatedKeywordsAction(form: FormData): Promise<void> {
+  const { accountId, request, query } = await preparedSearch(form);
+  if (request) {
+    const result = await researchRelated(accountId, request);
+    if (!result.ok && result.code !== "base") query.set("more", result.code);
   }
   redirect(`/app/keywords?${query.toString()}`);
 }

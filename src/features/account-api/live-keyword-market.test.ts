@@ -54,6 +54,28 @@ describe("keyword market over MCP and REST", () => {
     assert.equal(again.creditsCharged, 0);
   });
 
+  it("research_keywords with more needs the same research first, then answers related keywords in pages charged once", async () => {
+    const args = { service: "camping stoves", market: "online", country: "US" };
+    assert.equal((await failureOf(call("research_keywords", { ...args, more: true }))).code, "research_first");
+    const base = await call("research_keywords", args);
+    assert.equal(base.relatedTotal, null);
+    const answerAsGiven = globalThis.fetch;
+    globalThis.fetch = async () => {
+      const result = Array.from({ length: 120 }, (_, i) => ({ keyword: `camping stoves kit ${i}`, search_volume: 900 - i, competition: "LOW", cpc: 1, monthly_searches: null }));
+      return Response.json({ status_code: 20000, cost: 0, tasks: [{ id: "task", status_code: 20000, cost: 0, result }] });
+    };
+    try {
+      const prices = (await call("get_credits")).prices as Record<string, number>;
+      const first = await call("research_keywords", { ...args, more: true });
+      assert.deepEqual([first.creditsCharged, first.relatedTotal, (first.terms as Term[]).length], [prices.moreKeywords, 120, 100]);
+      assert.equal((first.terms as Array<{ origin: string }>).every((term) => term.origin === "related"), true);
+      const second = await call("research_keywords", { ...args, more: true, offset: 100 });
+      assert.deepEqual([second.creditsCharged, (second.terms as Term[]).length], [0, 20]);
+    } finally {
+      globalThis.fetch = answerAsGiven;
+    }
+  });
+
   it("asks for the country before it charges, and refuses one that does not fit", async () => {
     asked.length = 0;
     for (const args of [{ market: "online" }, { market: "online", country: "ZZ" }, { market: "local", country: "US" }]) {

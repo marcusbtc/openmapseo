@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
-import type { SearchMarket, SearchTerm } from "@/features/keywords/types";
+import type { RelatedKeywords, SearchMarket, SearchTerm } from "@/features/keywords/types";
 
 import { fill, type KeywordTexts } from "./copy";
 import { KeywordList } from "./list";
+import { MoreKeywords, type MoreFailure } from "./more-form";
 import { SearchForm, type CountryChoice } from "./search-form";
 
 const ORIGIN_ATTR: Record<"cidade" | "pais", string> = { cidade: "city", pais: "country" };
@@ -14,6 +15,8 @@ const NOTES: Record<SearchMarket, readonly string[]> = {
 
 type Failure = "limite" | "provedor" | "local" | "saldo" | "vazio";
 const FAILURE_TEXT: Record<Failure, string> = { limite: "errorLimit", provedor: "errorProvider", local: "errorCountry", saldo: "errorBalance", vazio: "errorEmpty" };
+
+export type MoreOffer = { related: RelatedKeywords | null; failure: MoreFailure | null; credits: number; action: (form: FormData) => Promise<void> };
 
 export function KeywordsScreen({
   market = "local",
@@ -33,6 +36,7 @@ export function KeywordsScreen({
   balance = 0,
   waiting = false,
   action,
+  more,
   save,
   businessId,
 }: {
@@ -53,6 +57,7 @@ export function KeywordsScreen({
   balance?: number;
   waiting?: boolean;
   action?: (form: FormData) => Promise<void>;
+  more?: MoreOffer;
   save?: ReactNode;
   businessId: string | null;
 }) {
@@ -76,7 +81,7 @@ export function KeywordsScreen({
         </p>
       ) : termos ? (
         <div className="keywords-result" data-keywords="result" data-origin={ORIGIN_ATTR[origem]}>
-          <KeywordList termos={termos} market={market} title={fill(t.resultTitle, { service: service.trim(), place })} place={place} source={source} canTrack={businessId !== null} t={t} locale={locale} save={save} />
+          <KeywordList termos={termos} market={market} title={fill(t.resultTitle, { service: service.trim(), place })} place={place} source={source} canTrack={businessId !== null} t={t} locale={locale} more={more ? <MoreKeywords {...more} values={values} balance={balance} texts={t} locale={locale} businessId={businessId} /> : null} save={save} />
           <details className="oml-fold">
             <summary>{t.notesTitle}</summary>
             <ul className="oml-s pk-notes">
