@@ -79,6 +79,14 @@ export async function keywordSuggestions(accountId: string, profileId: string, e
   return { profile: { id: profile.id, name: profile.name, city: profile.city }, suggestions: pickSuggestions(input) };
 }
 
+const STARTER_SOURCES: readonly Suggestion["source"][] = ["category", "service", "product"];
+const STARTERS_MAX = 6;
+
+export async function starterKeywords(accountId: string, profileId: string | null): Promise<string[]> {
+  const view = profileId ? await keywordSuggestions(accountId, profileId) : null;
+  return (view?.suggestions ?? []).flatMap((item) => (STARTER_SOURCES.includes(item.source) ? [item.keyword] : [])).slice(0, STARTERS_MAX);
+}
+
 export function keywordIdeasCredits(): number {
   return quote(AI_DRAFT_ITEM);
 }

@@ -211,6 +211,7 @@ const NOT_NAMED_AFTER_A_TOOL = new Set([
   "app.credits.item.connectProfile",
   "app.credits.item.categoriesCompletion",
   "app.credits.item.keywordVolume",
+  "app.credits.item.moreKeywords",
   "app.credits.item.reviewDraft",
   "app.credits.item.reviewDraftOwnAiKey",
   "app.credits.item.trendStandard",
