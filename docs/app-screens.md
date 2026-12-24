@@ -38,12 +38,12 @@ Coverage:
 | `/app/pre-analysis` | What can I show this prospect? | Saved DataForSEO reading | Any business |
 | `/app/leads` | Which businesses near here need my service? | Saved DataForSEO search | Any business |
 | `/app/grid` | Where on the map do I show up, and where do I not? | Saved DataForSEO grid | Open business |
-| `/app/campaigns` | Which grids run by themselves, when, and at what cost? | The campaigns you set | Open business |
-| `/app/campaigns/new` | What should this campaign measure, and what will it cost? | The price list and your choices | The business you pick |
-| `/app/campaigns/[id]` | What does this campaign measure, and what does it cost? | The saved campaign and the price list | The business of the campaign |
+| `/app/grid/scheduled` | Which grids run by themselves, and am I moving up? | The schedules you set and the last two runs of each | Open business |
+| `/app/grid/scheduled/new` | What should this schedule measure, and what will it cost? | The price list and your choices | The business you pick |
+| `/app/grid/scheduled/[id]` | What does this schedule measure, and what does it cost? | The saved schedule and the price list | The business of the schedule |
 | `/app/competitors` | Who is ahead of me, and why? | Saved DataForSEO search | Open business |
 | `/app/health` | What is wrong with my profile, and what do I fix first? | Saved profile reading | Open business |
-| `/app/alerts` | Did someone change my profile, or did something drop? | Checks every 2 hours against Google, plus failures of campaigns and posts | All businesses |
+| `/app/alerts` | Did someone change my profile, or did something drop? | Checks every 2 hours against Google, plus failures of scheduled grids and posts | All businesses |
 | `/app/alerts/webhooks` | Are my alerts reaching my other tool? | The delivery log | Account |
 
 ## Reviews
