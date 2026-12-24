@@ -10,7 +10,7 @@ function withoutMarkdown(text: string): string {
   return text.replace(/\*\*|__|`/g, "");
 }
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label, iconOnly = false }: { text: string; label: string; iconOnly?: boolean }) {
   const t = useTranslations("app.nav");
   const [copied, setCopied] = useState(false);
 
@@ -24,10 +24,11 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
     }
   }
 
+  const caption = copied ? t("copied") : label;
   return (
-    <button type="button" className="oml-btn2 oml-sm cx-copy" onClick={copy} aria-live="polite">
+    <button type="button" className={`${iconOnly ? "oml-btn3" : "oml-btn2"} oml-sm cx-copy`} onClick={copy} aria-live="polite" title={iconOnly ? label : undefined}>
       {copied ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : <Copy size={16} strokeWidth={1.8} aria-hidden="true" />}
-      {copied ? t("copied") : label}
+      {iconOnly ? <span className="cx-only-reader">{caption}</span> : caption}
     </button>
   );
 }

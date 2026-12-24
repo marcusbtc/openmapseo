@@ -207,6 +207,14 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - "Where to start" lists at most three keywords: the ones closest to the first page, the biggest drop and the ones Google does not show.
 - A screen shows one country and device at a time. With more than one, a switch sits above the card.
 
+## Citations
+
+`/app/citations` answers one question: which directories show the same name, address and phone as the Google profile. `src/features/citations/citations.css` holds its layout.
+
+- The navy card holds one number, how many directories match, with one block per directory under it. Beside it, the white card shows what every directory should say, and each directory sits on the lane of its state: all correct, to confirm, different and not found.
+- The only pear button runs the check. Before the first check the same card lists the directories it looks at.
+- "What to fix" says in words what is wrong in each listing, different details first.
+
 ## AI overview
 
 `/app/ai-overview` answers one question: which AIs name the business. `src/features/ai-overview/ai-overview.css` holds its layout and `visibility.ts` the numbers.

@@ -1001,8 +1001,7 @@
       "credits": "Credit history",
       "keywordLists": "Keyword lists",
       "aiGrid": "AI grid",
-      "aiPrompts": "Questions people ask AI",
-      "citationBuilding": "Citation building"
+      "aiPrompts": "Questions people ask AI"
     },
     "telas": {
       "connections": {
@@ -2374,9 +2373,9 @@
     },
     "citations": {
       "title": "Citations",
-      "lede": "Where your business shows up in directories, and whether the name, address and phone match the Google profile",
-      "napTitle": "Profile name, address and phone",
-      "copyNap": "Copy",
+      "lede": "Which directories list your business, and whether they show the same name, address and phone as your Google profile",
+      "napTitle": "What every directory should show",
+      "copyNap": "Copy name, address and phone",
       "name": "Name",
       "address": "Address",
       "phone": "Phone",
@@ -2401,36 +2400,55 @@
       "noProfileTitle": "No Google profile yet",
       "noProfileText": "Connect or add a Google profile first. Listings are compared with it.",
       "openProfile": "Open Business profile",
-      "noCheckText": "No directory check yet",
-      "foundLabel": "Listings found",
-      "foundNote": "of {total} directories checked",
-      "consistencyLabel": "Consistency",
-      "consistencyNote": "listings that match the profile",
-      "divergentLabel": "With different details",
-      "divergentNote": "fix these first",
-      "listingsTitle": "Listings found",
-      "listingsEmpty": "No directory listing showed up in the searches. Start with the directories below.",
-      "colDirectory": "Directory",
-      "colState": "Status",
-      "matches": "matches",
-      "differs": "different",
-      "notConfirmed": "not confirmed",
-      "state": {
-        "consistente": "Consistent",
-        "divergente": "Mismatch",
-        "incompleta": "Incomplete"
-      },
-      "sourcePage": "checked on the page",
-      "sourceSnippet": "checked on the Google snippet",
-      "missingTitle": "Directories with no listing",
-      "missingCount": "{n} directories",
-      "missingText": "Open a directory to sign up with the name, address and phone above. A new listing can take weeks to show up on Google.",
+      "listingsEmpty": "No directory listing showed up in the search. Start with the directories on this page.",
       "openSignup": "Open the {name} sign-up",
       "historyTitle": "History",
       "historyLine": "{found} of {total} directories · consistency {consistency}%",
       "readTitle": "How to read",
-      "readText": "Google trusts a business more when its name, address and phone are the same everywhere. Mismatch means the listing shows another phone or another name: fix it in the directory. Incomplete means the listing is yours, but the search couldn't see the address or the phone; open the link and check. There is no directory API: the search finds what Google shows, so a listing can exist without showing up here.",
-      "lastCheck": "last check {when}"
+      "readText": "Google trusts a business more when its name, address and phone are the same everywhere. Different means the listing shows another phone or another name: fix it in the directory. To confirm means the listing is yours, but the search could not see the address or the phone. There is no directory API: the search finds what Google shows, so a listing can exist without showing up here. A new listing can take weeks to show up.",
+      "lastCheck": "Last check on {when}",
+      "scoreOf": "of {total}",
+      "scoreText": "{n, plural, one {directory shows} other {directories show}} the same details as your Google profile",
+      "change": {
+        "up": "{n} more than in the previous check",
+        "down": "{n} fewer than in the previous check",
+        "same": "Same as in the previous check"
+      },
+      "startTitle": "See who has your details right",
+      "startText": "One check looks for your business in {total} directories and compares each listing with your Google profile.",
+      "startDirectories": "Directories the check looks at",
+      "lanes": {
+        "match": {
+          "name": "All correct",
+          "hint": "Same as your profile"
+        },
+        "confirm": {
+          "name": "To confirm",
+          "hint": "Some details not seen"
+        },
+        "different": {
+          "name": "Different",
+          "hint": "Another phone or name"
+        },
+        "missing": {
+          "name": "Not found",
+          "hint": "No listing in the search"
+        }
+      },
+      "laneNone": "None",
+      "fixTitle": "What to fix",
+      "fixMore": "Show {n} more",
+      "fixNone": "Nothing to fix. Every listing found shows the details of your profile.",
+      "openListing": "Open listing",
+      "openListingOf": "Open the listing on {name}",
+      "reasons": {
+        "otherPhoneShown": "Shows {theirs}. Your profile has {ours}.",
+        "otherPhone": "Shows another phone. Your profile has {ours}.",
+        "otherName": "The business name is different from your profile.",
+        "phoneAndAddressUnseen": "The search could not see the phone or the address. Open it and check.",
+        "phoneUnseen": "The search could not see the phone. Open it and check.",
+        "addressUnseen": "The search could not see the address. Open it and check."
+      }
     },
     "domain": {
       "title": "Domain & backlinks",
@@ -5186,7 +5204,7 @@
         "trendLive": "Keyword trend, live",
         "hotelReviewsAnalysis": "Hotel reviews analysis",
         "aiOverviewCheck": "AI overview check",
-        "citations": "Citation check",
+        "citations": "Citations",
         "domainOverview": "Domain & backlinks, overview",
         "domainBacklinks": "Domain & backlinks, backlink list",
         "rankingKeyword": "Google rankings",
@@ -5633,91 +5651,6 @@
         "home_error": "The home page answered with an error.",
         "interrupted": "The crawl stopped before the end. Run it again."
       }
-    },
-    "citationTracker": {
-      "title": "Citation building",
-      "lede": "Add the business to each directory yourself, with the same details everywhere, and track each one here. Open Map SEO does not submit listings for you.",
-      "tabCheck": "Citation check",
-      "tabBuild": "Citation building",
-      "tabsLabel": "Citations",
-      "kitTitle": "Details to copy",
-      "kitText": "Use exactly these details in every directory. Copy one field or all of them.",
-      "copyAll": "Copy all",
-      "copy": "Copy",
-      "name": "Name",
-      "address": "Address",
-      "phone": "Phone",
-      "website": "Website",
-      "categories": "Categories",
-      "hours": "Hours",
-      "description": "Description",
-      "missing": "Not on the profile",
-      "fromGoogle": "Description and hours come from Google when it is connected.",
-      "progressTitle": "Progress",
-      "progressLine": "{live} of {total} directories live · {submitted} submitted · {fix} need a fix",
-      "progressLabel": "{percent}% of the directories are live",
-      "directoriesTitle": "Directories",
-      "csv": "Download CSV",
-      "status": {
-        "todo": "To do",
-        "submitted": "Submitted",
-        "live": "Live",
-        "needs_fix": "Needs fix"
-      },
-      "statusFor": "Status for {name}",
-      "addListing": "Add listing",
-      "addListingFor": "Add the listing on {name} (opens the directory)",
-      "details": "Link, notes and check",
-      "listingUrl": "Listing link",
-      "listingUrlHint": "Paste the link of the listing once it is published.",
-      "notes": "Notes",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Saved.",
-      "check": "Check the listing (free)",
-      "checking": "Checking…",
-      "remove": "Remove",
-      "removeConfirm": "Remove {name} and its notes from the tracker?",
-      "custom": "Added by you",
-      "foundByCheck": "Citation check: {state}",
-      "napState": {
-        "consistent": "consistent",
-        "divergent": "mismatch",
-        "incomplete": "incomplete"
-      },
-      "recheck": {
-        "consistent": "Name, address and phone match the profile.",
-        "divergent": "The phone or the name differs from the profile.",
-        "incomplete": "The name matches, but the address or phone was not found.",
-        "not_found": "The business name was not found on that page.",
-        "unreadable": "The directory did not let us read the page. Check it by hand."
-      },
-      "checkedOn": "Checked on {date}",
-      "addTitle": "Add another directory",
-      "addName": "Directory name",
-      "addUrl": "Page to add a listing",
-      "addButton": "Add directory",
-      "napLink": "Run the citation check to see where the business is already listed.",
-      "errors": {
-        "role": "Your team role cannot change the tracker.",
-        "url": "The link is not a web address.",
-        "name": "Write a name of 2 to 60 characters.",
-        "notes": "The notes are too long.",
-        "too_many": "You added the most directories allowed. Remove one first.",
-        "no_url": "Save the listing link first.",
-        "rate_limited": "Too many checks this hour. Try again later.",
-        "failed": "That did not work. Try again."
-      },
-      "noProfileTitle": "No business yet",
-      "noProfileText": "Add the business profile first.",
-      "openProfile": "Open Business profile",
-      "colDirectory": "Directory",
-      "colStatus": "Status",
-      "colListing": "Listing",
-      "colAdd": "Add listing",
-      "colCheck": "Last check",
-      "colChecked": "Checked on",
-      "colNotes": "Notes"
     },
     "dataFeed": {
       "title": "Spreadsheet and Looker Studio feed",
