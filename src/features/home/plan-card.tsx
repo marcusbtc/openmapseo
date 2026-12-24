@@ -6,7 +6,7 @@ import { dismissPlanAction, markToolDoneAction } from "@/features/onboarding/act
 import type { QuizTranslate } from "@/features/onboarding/copy";
 import type { OpenPlan } from "@/features/onboarding/open-plan";
 
-export async function PlanCard({ plan, lead = false }: { plan: OpenPlan; lead?: boolean }) {
+export async function PlanCard({ plan }: { plan: OpenPlan }) {
   const t = (await getTranslations("onboarding")) as unknown as QuizTranslate;
   const next = plan.steps.findIndex((step) => !step.done);
   return (
@@ -51,7 +51,7 @@ export async function PlanCard({ plan, lead = false }: { plan: OpenPlan; lead?: 
                       </button>
                     </form>
                   )}
-                  <Link className={lead && i === next ? "oml-btn oml-sm" : "oml-btn2 oml-sm"} href={step.href} aria-label={`${t("open")}: ${title}`}>
+                  <Link className="oml-btn2 oml-sm" href={step.href} aria-label={`${t("open")}: ${title}`}>
                     {t("open")}
                   </Link>
                 </span>

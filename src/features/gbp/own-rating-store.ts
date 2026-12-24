@@ -30,3 +30,8 @@ export async function latestReadRating(accountId: string, profileId: string, bef
 export async function knownOwnRating(accountId: string, profile: StoredRating & { id: string }, before?: Date): Promise<OwnRating> {
   return ownRating(profile, await latestReadRating(accountId, profile.id, before));
 }
+
+export async function knownRatingOf(accountId: string, profileId: string): Promise<OwnRating> {
+  const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { id: true, ratingHundredths: true, reviewCount: true, updatedAt: true } });
+  return profile ? knownOwnRating(accountId, profile) : { rating: null, reviewCount: null };
+}

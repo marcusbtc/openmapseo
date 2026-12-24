@@ -1,3 +1,6 @@
+import type { TwoBusinesses } from "@/features/businesses/action-test/fixtures";
+import { linkToGoogle, locationOf } from "@/features/reviews/business-world";
+import { db } from "@/platform/db/db";
 import { isoDay, PERF } from "@/platform/google-business/performance-api";
 
 const LOCATION = /\/locations\/([^/:]+)/;
@@ -21,4 +24,15 @@ export function insightsPerLocation(asked: string[] = []): typeof fetch {
         : { multiDailyMetricTimeSeries: [{ dailyMetricTimeSeries: [{ dailyMetric: "CALL_CLICKS", timeSeries: { datedValues: daysUntilToday() } }] }] },
     );
   };
+}
+
+export async function insightsOfBoth(world: Pick<TwoBusinesses, "accountId" | "main" | "second">): Promise<void> {
+  await linkToGoogle(world);
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  for (const id of [world.main, world.second]) {
+    const key = { accountId: world.accountId, location: locationOf(id) };
+    await db.insightsDay.create({ data: { ...key, day: yesterday, mapsMobile: 10, calls: 1 } });
+    await db.insightsMonth.create({ data: { ...key, month: yesterday.slice(0, 7), terms: 1, fetchedAt: new Date() } });
+    await db.searchTermMonth.create({ data: { ...key, month: yesterday.slice(0, 7), term: `search term of ${id}`, impressions: 120 } });
+  }
 }

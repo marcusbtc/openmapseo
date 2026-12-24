@@ -1,30 +1,19 @@
-import { Activity, ListChecks, TrendingUp } from "lucide-react";
-import Link from "@/ui/app/link";
-import type { CSSProperties, ReactNode } from "react";
+import { TrendingUp } from "lucide-react";
+import type { ReactNode } from "react";
 
+import Link from "@/ui/app/link";
 import { StateIcon, More, Summary } from "@/ui/state/state-view";
 import { count, STATE_ATTR, type VisualState } from "@/ui/state/state";
-import { type IdItem, type Origin, type ProgressPoint, type HealthScreen } from "@/features/health/health";
 
+import { signed, toneOf } from "./change";
+import { dateTime, day } from "./dates";
+import { FixList } from "./fix-list";
+import { ITEM_ATTR, openFixes } from "./fixes";
+import type { HealthScreen, IdItem, Origin, ProgressPoint } from "./health";
 import { ScoreLine, ScoreTable, type ChartPoint } from "./history-chart";
+import { ListingPreview } from "./listing";
 import { ChecklistManual } from "./manual-checklist";
 import type { Translate } from "./types";
-import { dateFormatter } from "@/platform/i18n/dates";
-
-export function day(iso: string, locale: string): string {
-  const [year, mes, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(year, mes - 1, d, 12)));
-}
-
-export function dateTime(data: Date, locale: string): string {
-  return dateFormatter(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(data);
-}
-
-export function readingDay(data: Date): string {
-  const parts = dateFormatter("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(data);
-  const value = (kind: string) => parts.find((p) => p.type === kind)?.value ?? "";
-  return `${value("year")}-${value("month")}-${value("day")}`;
-}
 
 function samplePoints(pontos: readonly ProgressPoint[], locale: string): ChartPoint[] {
   return pontos.slice(-24).map((p, i, all) => ({ key: p.em, at: Date.parse(`${p.em}T12:00:00Z`), score: p.nota, label: day(p.em, locale), title: day(p.em, locale), current: i === all.length - 1 }));
@@ -35,17 +24,17 @@ function Progress({ pontos, origem, locale, t }: { pontos: readonly ChartPoint[]
   const last = pontos[pontos.length - 1];
   const delta = last.score - first.score;
   return (
-    <section className="health-panel" aria-labelledby="saude-evolucao-titulo" data-health="history">
+    <section className="oml-card" aria-labelledby="saude-evolucao-titulo" data-health="history">
       <div className="oml-sp health-head">
-        <h2 className="oml-section-title health-section" id="saude-evolucao-titulo">
+        <h2 className="oml-h2 oml-section-title" id="saude-evolucao-titulo">
           <span className="oml-section-icon" aria-hidden="true">
             <TrendingUp size={15} strokeWidth={1.8} />
           </span>
           {t("historyTitle")}
         </h2>
         {origem !== "exemplo" ? (
-          <p className="health-delta" data-tone={delta > 0 ? "up" : delta < 0 ? "down" : undefined}>
-            {delta === 0 ? t("historyChangeNone", { date: first.label }) : t("historyChange", { delta: `${delta > 0 ? "+" : "−"}${Math.abs(delta)}`, date: first.label })}
+          <p className="health-delta" data-tone={toneOf(delta)}>
+            {delta === 0 ? t("historyChangeNone", { date: first.label }) : t("historyChange", { delta: signed(delta), date: first.label })}
           </p>
         ) : null}
       </div>
@@ -56,12 +45,11 @@ function Progress({ pontos, origem, locale, t }: { pontos: readonly ChartPoint[]
   );
 }
 
-const ITEM_ATTR: Record<IdItem, string> = { reivindicado: "claimed", categoria: "category", descricao: "description", telefone: "phone", site: "website", horario: "hours", endereco: "address", capa: "cover", fotos: "photos", servicos: "services", atributos: "attributes" };
 const ORIGIN_ATTR: Record<Origin, string> = { leitura: "reading", exemplo: "sample" };
 
 const KEYWORD: Record<VisualState, string> = { ok: "ok", parcial: "partial", falta: "missing", desconhecido: "unknown" };
 
-function HealthRow({ estado, rotulo, detalhe, extra, ts, item }: { estado: VisualState | "manual"; rotulo: ReactNode; detalhe?: ReactNode; extra?: ReactNode; ts: Translate; item?: IdItem }) {
+function HealthRow({ estado, rotulo, detalhe, ts, item }: { estado: VisualState | "manual"; rotulo: ReactNode; detalhe?: ReactNode; ts: Translate; item?: IdItem }) {
   return (
     <li className="state-line" data-state={estado === "manual" ? estado : STATE_ATTR[estado]} data-item={item ? ITEM_ATTR[item] : undefined}>
       <span className="health-state">
@@ -76,49 +64,18 @@ function HealthRow({ estado, rotulo, detalhe, extra, ts, item }: { estado: Visua
         <span className="state-label">{rotulo}</span>
         {detalhe ? <span className="state-detail">{detalhe}</span> : null}
       </span>
-      {extra ? <span className="state-extra">{extra}</span> : null}
     </li>
   );
 }
 
-function ScoreRing({ nota, t }: { nota: number; t: Translate }) {
-  const ringRadius = 45;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const clampedScore = Math.max(0, Math.min(100, nota));
-  const ringOffset = ringCircumference * (1 - clampedScore / 100);
-  const scoreTone = nota >= 80 ? "ok" : nota >= 50 ? "warn" : "bad";
-  const ringStroke = scoreTone === "ok" ? "var(--color-success)" : scoreTone === "warn" ? "var(--color-notice)" : "var(--color-error)";
-  const ringStyle = {
-    "--ring-circ": ringCircumference.toFixed(1),
-    "--ring-offset": ringOffset.toFixed(1),
-  } as CSSProperties;
-  return (
-    <div className="health-ring-wrap">
-      <svg width={108} height={108} viewBox="0 0 108 108" className="health-ring-svg" aria-hidden="true">
-        <circle cx="54" cy="54" r={ringRadius} fill="none" stroke="var(--oml-line)" strokeWidth="8" />
-        {clampedScore > 0 ? (
-          <circle
-            className="health-ring-progress"
-            cx="54"
-            cy="54"
-            r={ringRadius}
-            fill="none"
-            stroke={ringStroke}
-            strokeWidth="8"
-            strokeLinecap="round"
-            strokeDasharray={ringCircumference.toFixed(1)}
-            strokeDashoffset={ringOffset.toFixed(1)}
-            style={ringStyle}
-            transform="rotate(-90 54 54)"
-          />
-        ) : null}
-      </svg>
-      <p className="health-score">
-        <strong>{nota}</strong>
-        <span>{t("outOf")}</span>
-      </p>
-    </div>
-  );
+function changeOf(chart: readonly ChartPoint[], t: Translate): { text: string; tone: "up" | "down" | undefined } | null {
+  if (chart.length < 2) return null;
+  const now = chart.findIndex((point) => point.current);
+  const at = now < 0 ? chart.length - 1 : now;
+  if (at === 0) return null;
+  const delta = chart[at].score - chart[at - 1].score;
+  const date = chart[at - 1].label;
+  return { text: delta === 0 ? t("historyChangeNone", { date }) : t("historyChange", { delta: signed(delta), date }), tone: toneOf(delta) };
 }
 
 export function HealthScreenContent({
@@ -133,6 +90,8 @@ export function HealthScreenContent({
   pontos,
   aviso,
   historico,
+  suggestions,
+  past = false,
 }: {
   tela: HealthScreen;
   t: Translate;
@@ -145,14 +104,17 @@ export function HealthScreenContent({
   pontos?: readonly ChartPoint[];
   aviso?: ReactNode;
   historico?: ReactNode;
+  suggestions?: ReactNode;
+  past?: boolean;
 }) {
   const chart = pontos ?? samplePoints(tela.evolucao, locale);
   const real = tela.origem === "leitura";
   const tally = count([...tela.items.map((i): VisualState => i.estado), ...tela.unknown.map((): VisualState => "desconhecido")]);
   const googleValue = tela.notaGoogle === null ? "" : tela.notaGoogle.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const act = tela.items.filter((i) => i.estado === "falta" || i.estado === "parcial").sort((a, b) => (a.estado === b.estado ? 0 : a.estado === "falta" ? -1 : 1));
+  const fixes = openFixes(tela.items);
   const upToDate = tela.items.filter((i) => i.estado === "ok");
   const closedItems = upToDate.length + tela.unknown.length;
+  const change = changeOf(chart, t);
   return (
     <div className="health" data-health="screen" data-origin={ORIGIN_ATTR[tela.origem]}>
       {!real ? (
@@ -163,52 +125,43 @@ export function HealthScreenContent({
       ) : null}
       {aviso}
 
-      <div className="oml-card health-top" data-columns={chart.length > 1 ? 2 : 1}>
-        <section className="health-panel health-score-panel" aria-labelledby="saude-nota-titulo">
-          <h2 className="oml-section-title health-section" id="saude-nota-titulo">
-            <span className="oml-section-icon" aria-hidden="true">
-              <Activity size={15} strokeWidth={1.8} />
-            </span>
+      <section className="health-hero" aria-labelledby="saude-nota-titulo" data-health="summary">
+        <div className="health-hero-text">
+          <h2 className="health-hero-label" id="saude-nota-titulo">
             {t("scoreLabel")}
           </h2>
-          <ScoreRing nota={tela.nota} t={t} />
-          <p className="oml-s health-support">
-            {tela.notaGoogle === null ? t("noGoogleRating") : t("googleRating", { value: googleValue, total: tela.totalAvaliacoes })}
-            {lidaEm ? <span className="health-read-at"> · {t("readAt", { date: dateTime(lidaEm, locale) })}</span> : null}
+          <p className="health-hero-score">
+            <strong>{tela.nota}</strong> <span>{t("outOf")}</span>
           </p>
-          {leitura}
-        </section>
-        {chart.length > 1 ? <Progress pontos={chart} origem={tela.origem} locale={locale} t={t} /> : null}
-      </div>
-      {historico}
-
-      <section className="oml-card oml-compact health-items" aria-labelledby="saude-itens-titulo" data-health="summary">
-        <div className="oml-sp health-head">
-          <h2 className="oml-h2 oml-section-title" id="saude-itens-titulo">
-            <span className="oml-section-icon" aria-hidden="true">
-              <ListChecks size={15} strokeWidth={1.8} />
-            </span>
-            {t("itemsTitle")}
-          </h2>
+          <p className="health-hero-verdict">{fixes.length === 0 ? t("verdictDone", { n: tela.items.length }) : t("verdict", { n: fixes.length })}</p>
+          {change ? (
+            <p className="health-hero-change" data-tone={change.tone}>
+              {change.text}
+            </p>
+          ) : null}
           <Summary count={tally} ts={ts} />
+          <div className="health-hero-foot">
+            {lidaEm ? <p className="health-read-at">{t("readAt", { date: dateTime(lidaEm, locale) })}</p> : null}
+            {leitura}
+          </div>
         </div>
-        {act.length > 0 ? (
-          <ul className="state-list" data-health="act">
-            {act.map((item) => (
-              <HealthRow
-                key={item.id}
-                estado={item.estado}
-                ts={ts}
-                rotulo={t(`item.${item.id}`)}
-                detalhe={t(`detail.${item.detalhe.chave}`, item.detalhe.valores)}
-                extra={item.pointsLost > 0 ? `−${t("points", { n: item.pointsLost })}` : null}
-                item={item.id}
-              />
-            ))}
-          </ul>
-        ) : tela.unknown.length === 0 ? (
-          <p className="oml-s health-support">{ts("nothingToFix")}</p>
-        ) : null}
+        <div className="health-stage">
+          <ListingPreview
+            name={tela.nome}
+            profile={tela.profile}
+            items={tela.items}
+            rating={tela.notaGoogle === null ? t("noGoogleRating") : t("googleRating", { value: googleValue, total: tela.totalAvaliacoes })}
+            linked={fixes.length > 0}
+            t={t}
+          />
+        </div>
+      </section>
+
+      <section className="oml-card" aria-labelledby="saude-itens-titulo" data-health="fixes">
+        <h2 className="oml-h2" id="saude-itens-titulo">
+          {fixes.length > 0 ? t(past ? "fixTitlePast" : "fixTitle") : ts("nothingToFix")}
+        </h2>
+        {fixes.length > 0 ? <FixList fixes={fixes} actions={!past} t={t} ts={ts} /> : null}
         {closedItems > 0 ? (
           <More resumo={tela.unknown.length > 0 ? ts("showDoneUnknown", { n: closedItems }) : ts("showDone", { n: closedItems })}>
             <ul className="state-list" data-health="closed">
@@ -223,7 +176,15 @@ export function HealthScreenContent({
         ) : null}
       </section>
 
-      <div className="oml-folds health-folds" data-health="more">
+      <div className="health-past-row" data-columns={(chart.length > 1 || suggestions) && historico ? 2 : 1}>
+        <div className="health-past-main">
+          {chart.length > 1 ? <Progress pontos={chart} origem={tela.origem} locale={locale} t={t} /> : null}
+          {suggestions}
+        </div>
+        {historico}
+      </div>
+
+      <div className="oml-folds" data-health="more">
         <details className="oml-fold oml-fold-box">
           <summary>{t("askTitle")}</summary>
           <ul className="state-list">
@@ -249,7 +210,7 @@ export function HealthScreenContent({
 
 export function NoProfile({ t }: { t: Translate }) {
   return (
-    <section className="oml-empty health-empty" data-health="no-profile">
+    <section className="oml-empty" data-health="no-profile">
       <p className="oml-p">{t("noProfile")}</p>
       <Link className="oml-btn" href="/app/profile">
         {t("openProfile")}
@@ -260,9 +221,17 @@ export function NoProfile({ t }: { t: Translate }) {
 
 export function NoReading({ nome: name, t, leitura }: { nome: string; t: Translate; leitura: ReactNode }) {
   return (
-    <section className="oml-empty health-empty" data-health="no-reading">
-      <p className="oml-p">{t("noReading", { name })}</p>
-      {leitura}
+    <section className="health-hero" aria-labelledby="saude-primeira-titulo" data-health="no-reading">
+      <div className="health-hero-text">
+        <h2 className="health-hero-pitch" id="saude-primeira-titulo">
+          {t("firstTitle")}
+        </h2>
+        <p className="health-hero-verdict">{t("noReading", { name })}</p>
+        <div className="health-hero-foot">{leitura}</div>
+      </div>
+      <div className="health-stage">
+        <ListingPreview name={name} profile={null} items={[]} linked={false} t={t} />
+      </div>
     </section>
   );
 }

@@ -24,7 +24,7 @@ const { citationsOfBoth } = await import("@/features/citations/business-world");
 const { competitorsOfBoth } = await import("@/features/competitors/business-world");
 const { domainsOfBoth } = await import("@/features/domain/business-world");
 const { gridsOfBoth } = await import("@/features/grid/business-world");
-const { insightsPerLocation } = await import("@/features/insights/business-world");
+const { insightsOfBoth } = await import("@/features/insights/business-world");
 const { rankingsOfBoth } = await import("@/features/organic-rank/business-world");
 const { linkToGoogle, reviewsInEveryStage } = await import("@/features/reviews/business-world");
 const { auditsOfBoth } = await import("@/features/site-audit/business-world");
@@ -35,8 +35,8 @@ const SCREENS = {
   "/app/ai-overview": () => import("@/app/app/ai-overview/page"),
   "/app/ai-overview/grid": () => import("@/app/app/ai-overview/grid/page"),
   "/app/ai-overview/prompts": () => import("@/app/app/ai-overview/prompts/page"),
-  "/app/campaigns": () => import("@/app/app/campaigns/page"),
-  "/app/campaigns/new": () => import("@/app/app/campaigns/new/page"),
+  "/app/grid/scheduled": () => import("@/app/app/grid/scheduled/page"),
+  "/app/grid/scheduled/new": () => import("@/app/app/grid/scheduled/new/page"),
   "/app/citations": () => import("@/app/app/citations/page"),
   "/app/citations/build": () => import("@/app/app/citations/build/page"),
   "/app/competitors": () => import("@/app/app/competitors/page"),
@@ -64,7 +64,7 @@ const SHOWS: Partial<Record<keyof typeof SCREENS, string[]>> = {
   "/app/ai-overview": ["Tracked question of"],
   "/app/ai-overview/grid": ["Grid prompt of"],
   "/app/ai-overview/prompts": ["Saved prompt of"],
-  "/app/campaigns": ["campaign keyword of"],
+  "/app/grid/scheduled": ["campaign keyword of"],
   "/app/citations": ["Street of", "Listing of"],
   "/app/citations/build": ["Street of", "Own directory of", "Listing note of"],
   "/app/competitors": ["Rival of", "gap keyword of"],
@@ -84,16 +84,13 @@ const PREPARE: Partial<Record<keyof typeof SCREENS, (world: World) => Promise<vo
   "/app/ai-overview": aiChecksOfBoth,
   "/app/ai-overview/grid": aiGridsOfBoth,
   "/app/ai-overview/prompts": aiGridsOfBoth,
-  "/app/campaigns": async (world) => void (await gridsOfBoth(world)),
+  "/app/grid/scheduled": async (world) => void (await gridsOfBoth(world)),
   "/app/citations": citationsOfBoth,
   "/app/citations/build": citationsOfBoth,
   "/app/competitors": competitorsOfBoth,
   "/app/domain": domainsOfBoth,
   "/app/grid": async (world) => void (await gridsOfBoth(world)),
-  "/app/insights": async (world) => {
-    await linkToGoogle(world);
-    globalThis.fetch = insightsPerLocation();
-  },
+  "/app/insights": insightsOfBoth,
   "/app/keywords": async ({ main, second }) => {
     for (const id of [main, second]) await db.googleProfile.update({ where: { id }, data: { city: `Trade city of ${id}` } });
   },

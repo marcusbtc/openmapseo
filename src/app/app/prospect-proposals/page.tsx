@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { screenTitle } from "@/demo/health";
 import { startingScreen } from "@/features/businesses/business-screen";
 import { MAIN_FIRST } from "@/features/businesses/main-id";
+import { CLIENT_VIEW, VIEW_PARAM } from "@/features/pre-analysis/address";
 import { presentHref } from "@/features/present/link";
 import { ProposalForm } from "@/features/proposals/create-form";
 import { RevokeProposalLink } from "@/features/proposals/revoke-button";
@@ -52,7 +53,7 @@ export default async function ProposalsPage({ searchParams }: { searchParams: Pr
           </h2>
           <p className="oml-s">{t("newLede")}</p>
         </div>
-        <ProposalForm key={initial} sources={sources} initialSource={initial} language={locale} canEdit={canEdit} />
+        <ProposalForm key={initial} sources={sources} initialSource={initial} language={locale} canEdit={canEdit} hideItems={sp[VIEW_PARAM] === CLIENT_VIEW} />
       </section>
       {sources.profiles.length || sources.preAnalyses.length ? (
         <section className="oml-card" aria-labelledby="proposal-present">

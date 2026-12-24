@@ -4,7 +4,7 @@ import { WhenBilling } from "@/features/billing/when-billing";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
-import type { CampaignView } from "./store";
+import type { CampaignView, CampaignWithResults, KeywordResult } from "./store";
 import { CampaignRowActions } from "./row-actions";
 
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -43,24 +43,105 @@ function lastResult(t: Translate, campaign: CampaignView, locale: string): strin
   return t("lastResult", { average, top3: s.top3Percent ?? 0 });
 }
 
-export function CampaignsScreen({ t, picker, campaigns, locale, canEdit, balance }: { t: Translate; picker?: ReactNode; campaigns: readonly CampaignView[]; locale: string; canEdit: boolean; balance: string }) {
+function ResultRow({ t, result, number }: { t: Translate; result: KeywordResult; number: Intl.NumberFormat }) {
+  const { keyword, gridId, top3, change } = result;
+  return (
+    <li className="cp-result" data-campaign="result">
+      {gridId ? (
+        <Link className="cp-result-name" href={`/app/grid?leitura=${encodeURIComponent(gridId)}`}>
+          {keyword}
+        </Link>
+      ) : (
+        <span className="cp-result-name">{keyword}</span>
+      )}
+      {top3 === null ? (
+        <span className="oml-s cp-result-none">{t("lastNone")}</span>
+      ) : (
+        <>
+          <span className="oml-bar cp-result-bar" aria-hidden="true">
+            <i style={{ width: `${top3}%` }} />
+          </span>
+          <span className="oml-mono cp-result-value">{top3}%</span>
+          <span className="oml-s cp-result-change" data-direction={change ? (change > 0 ? "up" : "down") : undefined}>
+            {change ? t(change > 0 ? "changeUp" : "changeDown", { n: number.format(Math.abs(change)) }) : change === 0 ? t("changeNone") : null}
+          </span>
+        </>
+      )}
+    </li>
+  );
+}
+
+function ScheduleCard({ t, campaign: c, locale, canEdit, elsewhere, number }: { t: Translate; campaign: CampaignWithResults; locale: string; canEdit: boolean; elsewhere: boolean; number: Intl.NumberFormat }) {
+  const actionTexts = { edit: t("edit"), pause: t("pause"), resume: t("resume"), remove: t("delete"), confirmRemove: t("confirmDelete"), keep: t("keep"), failed: t("actionFailed"), actionsLabel: t("colActions") };
+  const titleId = `cp-${c.id}`;
+  return (
+    <li className="oml-card cp-card" aria-labelledby={titleId} data-campaign-id={c.id} data-active={c.active ? "true" : "false"}>
+      <div className="cp-card-head">
+        <div className="cp-card-title">
+          <h2 id={titleId} className="oml-h3">
+            {scheduleText(t, c, locale)}
+          </h2>
+          <span className="oml-tag" data-tone={c.active ? "ok" : undefined}>
+            {c.active ? t("statusActive") : t("statusPaused")}
+          </span>
+          {elsewhere ? <span className="oml-s">{c.profileName}</span> : null}
+        </div>
+        {canEdit ? <CampaignRowActions id={c.id} active={c.active} t={actionTexts} label={`${c.profileName}: ${c.keywords.join(", ")}`} /> : null}
+      </div>
+      <div className="cp-results">
+        <p className="oml-s">{t("resultsTitle")}</p>
+        <ul className="cp-result-list">
+          {c.results.map((result) => (
+            <ResultRow key={result.keyword} t={t} result={result} number={number} />
+          ))}
+        </ul>
+      </div>
+      <dl className="cp-facts">
+        <div>
+          <dt>{t("colNext")}</dt>
+          <dd>{c.active ? dateTime(c.nextAt, locale, c.schedule.timeZone) : t("nextPaused")}</dd>
+        </div>
+        <div>
+          <dt>{t("colLast")}</dt>
+          <dd data-campaign="last">{lastResult(t, c, locale)}</dd>
+        </div>
+        <div>
+          <dt>{t("colShape")}</dt>
+          <dd>
+            {shapeText(t, c, locale)} · {t(`level.${c.shape.level}`)}
+          </dd>
+        </div>
+        <WhenBilling>
+          <div>
+            <dt>{t("colCredits")}</dt>
+            <dd data-campaign="credits">{t("creditsPerRun", { credits: number.format(c.cost.perRun) })}</dd>
+          </div>
+        </WhenBilling>
+      </dl>
+    </li>
+  );
+}
+
+type ScreenProps = { t: Translate; picker?: ReactNode; tabs?: ReactNode; campaigns: readonly CampaignWithResults[]; openBusiness?: string | null; locale: string; canEdit: boolean; balance: string };
+
+export function CampaignsScreen({ t, picker, tabs, campaigns, openBusiness = null, locale, canEdit, balance }: ScreenProps) {
   const active = campaigns.filter((c) => c.active);
   const monthly = active.reduce((sum, c) => sum + c.cost.perMonth, 0);
   const grids = active.reduce((sum, c) => sum + c.keywords.length, 0);
   const number = new Intl.NumberFormat(locale);
-  const actionTexts = { edit: t("edit"), pause: t("pause"), resume: t("resume"), remove: t("delete"), confirmRemove: t("confirmDelete"), keep: t("keep"), failed: t("actionFailed"), actionsLabel: t("colActions") };
   const create = canEdit ? (
-    <Link className="oml-btn oml-sm" href="/app/campaigns/new" data-campaign="new">
+    <Link className="oml-btn oml-sm" href="/app/grid/scheduled/new" data-campaign="new">
       {t("new")}
     </Link>
   ) : null;
 
   return (
-    <div className="oml-page cp" data-campaigns="list">
+    <div className="oml-page gr cp" data-campaigns="list">
       <PageHeader title={t("title")} lede={t("lede")}>
         {picker}
         {campaigns.length ? create : null}
       </PageHeader>
+      {tabs}
       {campaigns.length === 0 ? (
         <section className="oml-empty" data-campaigns="empty">
           <p className="oml-p">{canEdit ? t("empty") : t("emptyReadOnly")}</p>
@@ -68,87 +149,18 @@ export function CampaignsScreen({ t, picker, campaigns, locale, canEdit, balance
         </section>
       ) : (
         <>
-          <section className="cp-stats" aria-label={t("summaryLabel")}>
-            <div className="oml-tile">
-              <p className="oml-s">{t("kpiActive")}</p>
-              <p className="oml-num">{number.format(active.length)}</p>
-              <p className="oml-s">{t("kpiActiveNote", { paused: campaigns.length - active.length })}</p>
-            </div>
-            <div className="oml-tile">
-              <p className="oml-s">{t("kpiGrids")}</p>
-              <p className="oml-num">{number.format(grids)}</p>
-              <p className="oml-s">{t("kpiGridsNote")}</p>
-            </div>
+          <p className="oml-s cp-summary" data-campaigns="summary">
+            <span>{t("summaryGrids", { active: active.length, grids })}</span>
             <WhenBilling>
-              <div className="oml-tile">
-                <p className="oml-s">{t("kpiMonthly")}</p>
-                <p className="oml-num" data-campaigns="monthly">
-                  {number.format(monthly)}
-                </p>
-                <p className="oml-s">{balance}</p>
-              </div>
+              <span data-campaigns="monthly">{t("costPerMonth", { credits: number.format(monthly) })}</span>
+              <span>{balance}</span>
             </WhenBilling>
-          </section>
-          <section className="oml-card cp-card" aria-labelledby="cp-table">
-            <h2 id="cp-table" className="oml-h3">
-              {t("tableTitle")}
-            </h2>
-            <div className="oml-t-scroll" tabIndex={0} role="region" aria-labelledby="cp-table">
-              <table className="oml-t cp-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t("colBusiness")}</th>
-                    <th scope="col">{t("colKeywords")}</th>
-                    <th scope="col">{t("colShape")}</th>
-                    <th scope="col">{t("colLevel")}</th>
-                    <th scope="col">{t("colFrequency")}</th>
-                    <th scope="col">{t("colNext")}</th>
-                    <th scope="col">{t("colLast")}</th>
-                    <WhenBilling>
-                      <th scope="col">{t("colCredits")}</th>
-                    </WhenBilling>
-                    <th scope="col">{t("colStatus")}</th>
-                    {canEdit ? <th scope="col">{t("colActions")}</th> : null}
-                  </tr>
-                </thead>
-                <tbody>
-                  {campaigns.map((c) => (
-                    <tr key={c.id} data-campaign-id={c.id} data-active={c.active ? "true" : "false"}>
-                      <td>{c.profileName}</td>
-                      <td>
-                        <strong className="cp-count">{c.keywords.length}</strong>
-                        <span className="oml-s cp-keyword-list" title={c.keywords.join(", ")}>
-                          {c.keywords.slice(0, 2).join(", ")}
-                          {c.keywords.length > 2 ? ` ${t("more", { n: c.keywords.length - 2 })}` : ""}
-                        </span>
-                      </td>
-                      <td>{shapeText(t, c, locale)}</td>
-                      <td>{t(`level.${c.shape.level}`)}</td>
-                      <td>{scheduleText(t, c, locale)}</td>
-                      <td className="cp-nowrap">{c.active ? dateTime(c.nextAt, locale, c.schedule.timeZone) : t("nextPaused")}</td>
-                      <td data-campaign="last">{lastResult(t, c, locale)}</td>
-                      <WhenBilling>
-                        <td className="cp-nowrap" data-campaign="credits">
-                          {t("creditsPerRun", { credits: number.format(c.cost.perRun) })}
-                        </td>
-                      </WhenBilling>
-                      <td>
-                        <span className="oml-tag" data-tone={c.active ? "ok" : undefined}>
-                          {c.active ? t("statusActive") : t("statusPaused")}
-                        </span>
-                      </td>
-                      {canEdit ? (
-                        <td>
-                          <CampaignRowActions id={c.id} active={c.active} t={actionTexts} label={`${c.profileName}: ${c.keywords.join(", ")}`} />
-                        </td>
-                      ) : null}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="oml-s">{t("historyNote")}</p>
-          </section>
+          </p>
+          <ul className="cp-cards">
+            {campaigns.map((c) => (
+              <ScheduleCard key={c.id} t={t} campaign={c} locale={locale} canEdit={canEdit} elsewhere={openBusiness !== null && c.profileId !== openBusiness} number={number} />
+            ))}
+          </ul>
         </>
       )}
     </div>

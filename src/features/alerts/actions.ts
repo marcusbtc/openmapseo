@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import { writerAccount } from "@/platform/auth/app-session";
-import { formPreferences } from "@/features/alerts/preferences";
+import { NO_CREDITS } from "@/features/alerts/email-charge";
+import { withEmailForm, withTriggersForm, type Preferences } from "@/features/alerts/preferences";
 import { checkAlertsNow, testAlertsNow } from "@/features/alerts/run-now";
-import { saveAccountPreferences, markRead, ALERTS_ROUTE } from "@/features/alerts/service";
+import { readAccountPreferences, saveAccountPreferences, markRead, ALERTS_ROUTE } from "@/features/alerts/service";
 import { requirePermission } from "@/features/team/scope";
 
 import type { SettingsResult } from "@/features/settings/actions";
@@ -22,13 +23,27 @@ async function list(items: string[]): Promise<string> {
   return new Intl.ListFormat(await currentLanguage(), { type: "conjunction" }).format(items);
 }
 
+async function saved(accountId: string, change: (current: Preferences) => Preferences): Promise<SettingsResult> {
+  await saveAccountPreferences(accountId, change(await readAccountPreferences(accountId)));
+  revalidatePath(ALERTS_ROUTE);
+  return { ok: true, message: (await texts())("salvo") };
+}
+
 export async function saveAlertsAction(_: SettingsResult, f: FormData): Promise<SettingsResult> {
   try {
     await requirePermission("gerirConta");
     const { accountId } = await writerAccount();
-    await saveAccountPreferences(accountId, formPreferences(f));
-    revalidatePath(ALERTS_ROUTE);
-    return { ok: true, message: (await texts())("salvo") };
+    return await saved(accountId, (current) => withTriggersForm(current, f));
+  } catch (e) {
+    return await failed(e);
+  }
+}
+
+export async function saveEmailAction(_: SettingsResult, f: FormData): Promise<SettingsResult> {
+  try {
+    await requirePermission("gerirConta");
+    const { accountId } = await writerAccount();
+    return await saved(accountId, (current) => withEmailForm(current, f));
   } catch (e) {
     return await failed(e);
   }
@@ -48,8 +63,9 @@ export async function checkNowAction(_: SettingsResult, _f: FormData): Promise<S
     const queue = r.perfis > r.tentados ? ` ${t("fila", { n: r.perfis - r.tentados })}` : "";
     const base = `${t("conferido", { checked: r.lidos, attempted: r.tentados, added: r.novos })}${queue}`;
     const delivery = r.sent.length ? ` ${t("enviadoPor", { channels: await list(r.sent) })}` : "";
-    const notice = r.errors.length ? ` ${t("atencao", { error: r.errors[0] })}` : "";
-    return { ok: true, message: `${base}${delivery}${notice}` };
+    const spent = r.charged ? ` ${t("creditsUsed", { n: r.charged })}` : "";
+    const notice = r.errors.length ? ` ${r.errors[0] === NO_CREDITS ? t("semSaldo") : t("atencao", { error: r.errors[0] })}` : "";
+    return { ok: true, message: `${base}${delivery}${spent}${notice}` };
   } catch (e) {
     return await failed(e);
   }
@@ -63,9 +79,11 @@ export async function testAlertsAction(_: SettingsResult, _f: FormData): Promise
     const tested = await testAlertsNow(accountId);
     if (!tested.ok) return { ok: false, message: t("acabouTestar") };
     const r = tested.sent;
-    if (!r.channels.length && !r.errors.length) return { ok: false, message: t("semCanal") };
+    revalidatePath(ALERTS_ROUTE);
+    if (!r.to) return { ok: false, message: t("semCanal") };
+    if (r.errors.includes(NO_CREDITS)) return { ok: false, message: t("semSaldo") };
     if (!r.channels.length) return { ok: false, message: r.errors.join(" ") };
-    return { ok: true, message: `${t("testeEnviado", { channels: await list(r.channels) })}${r.errors.length ? ` ${r.errors.join(" ")}` : ""}` };
+    return { ok: true, message: `${t("testeEnviado", { to: r.to })}${r.charged ? ` ${t("creditsUsed", { n: r.charged })}` : ""}` };
   } catch (e) {
     return await failed(e);
   }

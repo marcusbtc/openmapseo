@@ -2,7 +2,7 @@ import { screenTitle } from "@/demo/health";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { GridTracking } from "@/features/tracking/blocks";
+import { GridOverTime, GridRepeat, readGridTracking } from "@/features/tracking/blocks";
 import { suggestConfig } from "@/features/keyword-suggestions/config";
 import { readKeywordList } from "@/features/keyword-lists/store";
 import "@/features/keyword-suggestions/suggestions.css";
@@ -18,6 +18,7 @@ import { previewPlace, readGridState } from "@/features/grid/store";
 import { gridLinks, ownerPdfPath } from "@/features/grid/share-links";
 import { GridSharePanel } from "@/features/grid/share-panel";
 import { gridAccess } from "@/features/grid/share-store";
+import { GridTabs } from "@/features/grid/tabs";
 import { publicUrl } from "@/platform/config";
 import { DEFAULT_SIZE, DEFAULT_SPACING, oddSize, oddSizes, readKeyword, readSize } from "@/features/grid/model";
 
@@ -74,7 +75,6 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
     savedList ? { initial: savedList.items.slice(0, LIST_CHIPS).map((i) => ({ keyword: i.keyword, source: "list" as const, searches: null, below: null })), fixed: true, titleKey: "listTitle" } : {},
   );
   const requestedSize = oddSize(readSize(rawSize, leitura?.tamanho ?? DEFAULT_SIZE));
-  const tracking = requestedKeyword ? <GridTracking accountId={accountId} profileId={profile.id} palavra={requestedKeyword} tamanho={requestedSize} /> : null;
   const run: RunGridProps = {
     profileId: profile.id,
     t: runTexts,
@@ -92,6 +92,7 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
   const planTexts = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, texts[key]])) as PlanTexts;
 
   const business = <BusinessSelect />;
+  const tabs = <GridTabs current="map" />;
   const place = await previewPlace(accountId, profile.id);
 
   const plan = { texts, planTexts, lang, name: profile.name, place, run, formKey };
@@ -102,11 +103,13 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
     </p>
   );
 
-  if (!leitura) return <GridEmpty lang={lang} texts={texts} business={business} aviso={readOnly ?? <FirstScan {...plan} />} />;
+  if (!leitura) return <GridEmpty lang={lang} texts={texts} tabs={tabs} business={business} aviso={readOnly ?? <FirstScan {...plan} />} />;
 
   const list = previous.length > 1 ? <PreviousScans texts={texts} lang={lang} kilometers={kilometers} previous={previous} currentId={leitura.id} /> : null;
 
-  const [access, base] = await Promise.all([gridAccess(accountId, leitura.id), publicUrl()]);
+  const [access, base, tracked] = await Promise.all([gridAccess(accountId, leitura.id), publicUrl(), requestedKeyword ? readGridTracking(accountId, profile.id, requestedKeyword) : null]);
+  const repeat = tracked ? <GridRepeat tracking={tracked} size={requestedSize} /> : null;
+  const tracking = tracked ? <GridOverTime tracking={tracked} /> : null;
   const share = <GridSharePanel key={leitura.id} gridId={leitura.id} initialUrl={access?.token ? gridLinks(base, access.token).page : null} pdfHref={ownerPdfPath(leitura.id)} />;
 
   const next = readOnly ?? <NextScan {...plan} leitura={leitura} />;
@@ -116,5 +119,5 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
     </a>
   );
 
-  return <GridScreen lang={lang} texts={texts} vista={readingView({ nome: profile.name, leitura })} form={jump} previous={list} tracking={tracking} share={share} business={business} next={next} />;
+  return <GridScreen lang={lang} texts={texts} vista={readingView({ nome: profile.name, leitura })} form={jump} previous={list} tabs={tabs} repeat={repeat} tracking={tracking} share={share} business={business} next={next} />;
 }

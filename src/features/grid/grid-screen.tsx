@@ -25,15 +25,18 @@ export function GridEmpty({
   lang = "en",
   aviso,
   business,
+  tabs,
 }: {
   texts?: GridTexts;
   lang?: string;
   aviso: ReactNode;
   business?: ReactNode;
+  tabs?: ReactNode;
 }) {
   return (
     <div className="oml-page gr" lang={lang}>
       <PageHeader title={texts.title} />
+      {tabs}
       {business}
       {aviso}
     </div>
@@ -104,9 +107,11 @@ export function GridScreen({
   aviso,
   previous,
   tracking,
+  repeat,
   share,
   business,
   next,
+  tabs,
 }: {
   vista: VistaGrade;
   texts?: GridTexts;
@@ -115,9 +120,11 @@ export function GridScreen({
   aviso?: ReactNode;
   previous?: ReactNode;
   tracking?: ReactNode;
+  repeat?: ReactNode;
   share?: ReactNode;
   business?: ReactNode;
   next?: ReactNode;
+  tabs?: ReactNode;
 }) {
   const total = vista.resumo.total;
   const step1 = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
@@ -183,6 +190,7 @@ export function GridScreen({
         )}
       </PageHeader>
 
+      {tabs}
       {business}
       {aviso}
 
@@ -191,6 +199,7 @@ export function GridScreen({
 
         <aside className="gr-side">
           <GridNumbers vista={vista} texts={texts} lang={lang} />
+          {repeat}
           {share}
           {previous}
         </aside>
@@ -198,8 +207,8 @@ export function GridScreen({
 
       <WhoSection vista={vista} texts={texts} lang={lang} />
 
-      {next}
       {tracking}
+      {next}
     </div>
   );
 }

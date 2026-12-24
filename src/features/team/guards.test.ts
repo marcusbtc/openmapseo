@@ -13,8 +13,8 @@ const FROM_ADDRESS: Record<string, string> = {
   "/app/ai-overview": "src/app/app/ai-overview/page.tsx",
   "/app/ai-overview/grid": "src/app/app/ai-overview/grid/page.tsx",
   "/app/ai-overview/prompts": "src/app/app/ai-overview/prompts/page.tsx",
-  "/app/campaigns": "src/app/app/campaigns/page.tsx",
-  "/app/campaigns/new": "src/app/app/campaigns/new/page.tsx",
+  "/app/grid/scheduled": "src/app/app/grid/scheduled/page.tsx",
+  "/app/grid/scheduled/new": "src/app/app/grid/scheduled/new/page.tsx",
   "/app/citations": "src/app/app/citations/page.tsx",
   "/app/citations/build": "src/app/app/citations/build/page.tsx",
   "/app/competitors": "src/app/app/competitors/page.tsx",
@@ -73,7 +73,8 @@ describe("team guards on the pages", () => {
     const profile = read("src/app/app/profile/page.tsx");
     assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} business=\{screen\.business\} podeEditar=\{canWrite\} \/>/);
     assert.match(profile, /\{canAdd \? <ProfileFormFields/);
-    assert.match(read("src/features/tracking/blocks.tsx"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
+    assert.match(read("src/features/tracking/blocks.tsx"), /canSchedule\(\)/);
+    assert.match(read("src/features/tracking/schedule-right.ts"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
     assert.match(read("src/features/reviews/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
     assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.papel, "escrever"\) : false\}/);
     assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton key=\{profile\.id\}/);
@@ -112,7 +113,7 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/team/actions.ts"), /requirePermission\("gerirEquipe"\)/);
     assert.match(read("src/features/agency/brand-actions.ts"), /requirePermission\("gerirConta"\)/);
     assert.match(read("src/features/clients/actions.ts"), /hasPermission\("gerirConta"\)/);
-    assert.equal(read("src/features/alerts/actions.ts").match(/await requirePermission\("gerirConta"\);\s*const \{ accountId \} = await writerAccount\(\);/g)?.length, 4);
+    assert.equal(read("src/features/alerts/actions.ts").match(/await requirePermission\("gerirConta"\);\s*const \{ accountId \} = await writerAccount\(\);/g)?.length, 5);
     assert.match(read("src/platform/auth/app-session.ts"), /requirePermission\("escrever"\);/);
     assert.match(read("src/features/connections/connect-route.ts"), /hasPermission\("gerirConta"\)/);
     assert.match(read("src/features/businesses/actions.ts"), /hasPermission\("gerirConta"\)\) \|\| !\(await canViewProfile/);
