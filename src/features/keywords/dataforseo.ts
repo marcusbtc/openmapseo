@@ -91,7 +91,11 @@ export type DataForSeoSourceDeps = {
   readonly onResolveLocation?: (local: LocalAds) => void;
 };
 
-export function dataForSeoSource(deps: DataForSeoSourceDeps): GoogleAdsSource {
+export type CitySource = GoogleAdsSource & {
+  related(keywords: readonly string[], city: City): Promise<unknown[]>;
+};
+
+export function dataForSeoSource(deps: DataForSeoSourceDeps): CitySource {
   const locations = new Map<string, Promise<LocalAds>>();
 
   async function countryList(): Promise<readonly unknown[]> {
@@ -136,6 +140,9 @@ export function dataForSeoSource(deps: DataForSeoSourceDeps): GoogleAdsSource {
         sort_by: "search_volume",
       });
       return ideas.slice(0, MAX_IDEAS);
+    },
+    async related(keywords, city) {
+      return ask(IDEAS_ENDPOINT, acceptedKeywords(keywords), city, { sort_by: "search_volume" });
     },
   };
 }
