@@ -23,7 +23,7 @@ One pull request does one thing. When a pull request needs another one first, us
 
 ### Labels and tags
 
-The release notes and the next version number come from the labels, so a pull request without them is missing from its section.
+The release notes and the next version number come from the labels, so a pull request without them is missing from its section. While the version starts with 0, only a very large change moves the middle number; everything else moves the last one.
 
 - `type:` comes from the title, exactly one. Pick the title type by what a user sees: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci` or `chore`.
 - `area:` comes from the changed files, one or more.

@@ -24,6 +24,14 @@ The script reads GitHub through `gh`, so it reports what is on the public reposi
 
 Titles before #14 stay as they are, because their merge commits already quote them.
 
+## Version numbers
+
+The project is in beta, so versions start with 0.
+
+- The middle number goes up only for a very large change: one with the `breaking` label, or one the owner calls large. `v0.2.4` becomes `v0.3.0`.
+- Everything else, new features included, moves the last number. `v0.2.0` becomes `v0.2.1`.
+- `v1.0.0` ends the beta. Only the owner decides that.
+
 ## Prepare a release
 
 1. Run `node scripts/repository-standards.mjs audit`. Fix each `FAIL` first.
