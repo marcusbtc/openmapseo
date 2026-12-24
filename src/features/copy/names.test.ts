@@ -196,7 +196,7 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
   "app.nav.alerts": ["app.webhooks.back", "app.credits.item.alertEmail"],
   "app.nav.keywords": ["app.credits.item.localKeywords", "app.credits.item.localKeywordsLive", "app.recommendations.screens.keywords", "app.aiOverview.tips.words.action"],
   "app.nav.rankings": ["app.credits.item.rankingKeyword"],
-  "app.nav.siteAudit": ["app.recommendations.screens.siteAudit", "app.searchConsole.pagesLink"],
+  "app.nav.siteAudit": ["app.recommendations.screens.siteAudit", "app.searchConsole.openSiteAudit"],
   "app.nav.citations": ["app.recommendations.screens.citations"],
   "app.citationTracker.tabCheck": ["app.credits.item.citations", "app.citationTracker.napLink"],
   "app.nav.domain": ["app.credits.item.domainOverview", "app.credits.item.domainBacklinks"],

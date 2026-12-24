@@ -2471,66 +2471,122 @@
     },
     "searchConsole": {
       "title": "Search Console",
-      "lede": "Como as pessoas encontram o site no Google: cliques, as buscas por trás deles e as páginas em que chegam",
+      "lede": "Quem encontra o site na busca do Google e o que melhorar primeiro",
+      "clicksText": "{n, plural, =0 {cliques} one {clique} other {cliques}} da busca do Google para o site nos últimos 28 dias",
+      "moreThanBefore": "{percent}% a mais que nos 28 dias anteriores",
+      "lessThanBefore": "{percent}% a menos que nos 28 dias anteriores",
+      "sameAsBefore": "Igual aos 28 dias anteriores",
+      "shownLabel": "Vezes que apareceu",
+      "rateLabel": "Taxa de cliques",
+      "positionLabel": "Posição média",
+      "placesUp": "subiu {n}",
+      "placesDown": "caiu {n}",
+      "atPosition": "posição {position}",
+      "openInGoogle": "Ver tudo no Google",
+      "chart": {
+        "clicks": "Cliques por semana",
+        "impressions": "Vezes que apareceu por semana"
+      },
+      "periods": {
+        "older": "Antes disso",
+        "before": "28 dias anteriores",
+        "now": "Últimos 28 dias"
+      },
+      "days": "{start} a {end}",
+      "weekOf": {
+        "clicks": "Semana de {date}: {n, plural, one {# clique} other {# cliques}}",
+        "impressions": "Semana de {date}: apareceu {n, plural, one {# vez} other {# vezes}}"
+      },
+      "focusTitle": "Por onde começar",
+      "focusNone": "Nada urgente: nenhuma busca caiu, e as que mais aparecem estão recebendo cliques.",
+      "focus": {
+        "fewClicks": "Apareceu {shown, plural, one {# vez} other {# vezes}} na posição {position}, com {clicks, plural, =0 {nenhum clique} one {só # clique} other {só # cliques}}.",
+        "nearFirstPage": "Está na posição {position}, logo depois da primeira página. Apareceu {shown, plural, one {# vez} other {# vezes}}.",
+        "lostPlaces": "Caiu da posição {before} para a {position}."
+      },
+      "focusStep": {
+        "fewClicks": "Escreva um título e uma descrição que respondam a essa busca.",
+        "nearFirstPage": "Coloque mais detalhes, preços e fotos na página.",
+        "lostPlaces": "Veja se a página mudou e atualize o conteúdo."
+      },
+      "openPage": "Abrir {page}",
+      "openHome": "Abrir a página inicial",
+      "homePage": "Página inicial",
+      "searchesTitle": "O que as pessoas buscaram",
+      "searchesEmpty": "O Google não mostrou buscas nesse período",
+      "pagesTitle": {
+        "clicks": "Em que páginas chegaram",
+        "impressions": "Páginas que apareceram"
+      },
+      "pagesEmpty": "Nenhuma página apareceu nesse período",
+      "unit": {
+        "clicks": "cliques",
+        "impressions": "vezes que apareceu"
+      },
+      "showMore": "Mostrar mais {n}",
+      "showLess": "Mostrar menos",
+      "readTitle": "Como ler",
+      "readPosition": "A posição é o lugar médio do site nos resultados. 1 é o topo, e a primeira página vai até a 10.",
+      "readDelay": "O Google leva cerca de 3 dias para fechar os números, por isso o período termina alguns dias atrás.",
+      "readHidden": "O Google esconde buscas que poucas pessoas fizeram, então a lista pode somar menos que o total.",
       "property": "Propriedade do Search Console:",
-      "period": "{start} a {end}, comparado aos 28 dias anteriores",
-      "noSite": "Seu perfil do Google ainda não tem site",
-      "connectTitle": "Conecte o Perfil da Empresa no Google",
-      "connectText": "O Search Console é lido pela mesma conexão do Perfil da Empresa. Deixe a caixa do Search Console marcada na tela do Google.",
+      "previewTitle": "O que aparece aqui",
+      "preview": {
+        "arrive": {
+          "title": "Quantas pessoas chegam",
+          "text": "Cliques da busca do Google para o site, semana a semana"
+        },
+        "search": {
+          "title": "O que elas buscaram",
+          "text": "As buscas por trás dos cliques e a sua posição em cada uma"
+        },
+        "improve": {
+          "title": "O que melhorar primeiro",
+          "text": "Até três buscas que valem o seu tempo, cada uma com a página"
+        }
+      },
+      "noSite": "O perfil do Google ainda não tem site",
+      "noSiteText": "Adicione o site ao perfil e os números da busca do Google aparecem aqui.",
+      "openProfile": "Abrir Perfil da empresa",
+      "connectTitle": "Veja quem encontra o site no Google",
+      "connectText": "Conecte o Perfil da Empresa no Google e deixe a caixa do Search Console marcada na tela do Google.",
       "connect": "Conectar com Google",
       "openConnections": "Abrir Conexões",
       "droppedTitle": "A conexão do Google caiu",
       "droppedText": "A autorização de {local} venceu ou foi retirada. Conecte de novo para ler o Search Console.",
       "scopeTitle": "Falta a permissão do Search Console",
       "scopeText": "A conexão de {local} lê o Perfil da Empresa, mas não o Search Console. Conecte o Google de novo e deixe marcada a caixa \"Ver os dados do Search Console\".",
-      "noPropertyTitle": "Nenhuma propriedade do Search Console cobre {site}",
-      "noPropertyText": "A conta Google conectada não tem esse site verificado no Search Console. Adicione o site no Search Console com essa mesma conta, ou peça acesso a quem já é dono.",
-      "noPropertyList": "Propriedades que essa conta vê:",
+      "noPropertyTitle": "{site} ainda não está no seu Search Console",
+      "noPropertyText": "A conta Google conectada não tem esse site verificado. É grátis e você faz uma vez só.",
       "openSearchConsole": "Abrir o Search Console",
+      "propertyStepsTitle": "Como adicionar",
+      "propertySteps": {
+        "open": {
+          "title": "Entre no Search Console",
+          "text": "Use a mesma conta Google conectada aqui: {account}"
+        },
+        "add": {
+          "title": "Adicione {site}",
+          "text": "O Google pede uma prova de que o site é seu. Se outra pessoa já é dona dele lá, peça acesso a ela."
+        },
+        "back": {
+          "title": "Volte aqui",
+          "text": "O site pode levar até 10 minutos para aparecer. Uma propriedade nova leva alguns dias para ter números."
+        }
+      },
+      "propertyList": "Essa conta já vê:",
+      "propertyMore": "e mais {n}",
+      "notShownTitle": "O Google ainda não mostrou {site}",
+      "notShownText": "Nenhuma busca mostrou o site nas últimas 12 semanas. Um site novo leva algumas semanas. Enquanto isso, confira se nada impede o Google de entrar.",
+      "openSiteAudit": "Conferir na Auditoria do site",
       "errorTitle": "Não deu para ler o Search Console",
+      "tryAgain": "Tentar de novo",
       "error": {
         "api_desligada": "A Google Search Console API não está ativada no projeto do Google Cloud do app. Ative e tente de novo.",
         "limite": "A cota do Search Console acabou por agora. Tente mais tarde.",
         "indisponivel": "O Google está instável agora. Tente de novo em instantes.",
         "outro": "O Google recusou a leitura. Tente de novo em instantes."
-      },
-      "clicksLabel": "Cliques do Google",
-      "clicksNote": "da Pesquisa Google, 28 dias",
-      "shownLabel": "Vezes exibido",
-      "shownNote": "nos resultados do Google",
-      "ctrLabel": "Taxa de cliques",
-      "ctrNote": "das vezes exibido",
-      "positionLabel": "Posição média",
-      "positionNote": "1 é o topo",
-      "change": "{v} vs. anterior",
-      "noChange": "sem mudança",
-      "chartTitle": "Cliques por semana",
-      "chartRange": "últimas 12 semanas",
-      "chartLabel": "Cliques por semana nas últimas 12 semanas",
-      "weekOf": "Semana de {date}: {n} cliques",
-      "queriesTitle": "Buscas que trazem pessoas",
-      "queriesLink": "Comparar em Palavras-chave",
-      "queriesEmpty": "Nenhuma busca com exibição no período",
-      "pagesTitle": "Páginas em que as pessoas chegam",
-      "pagesLink": "Problemas na Auditoria do site",
-      "pagesEmpty": "Nenhuma página com exibição no período",
-      "colSearch": "Busca",
-      "colClicks": "Cliques",
-      "colShown": "Exibições",
-      "colSpot": "Posição",
-      "colChange": "Variação",
-      "colPage": "Página",
-      "spotUp": "subiu {n}",
-      "spotDown": "caiu {n}",
-      "spotNew": "nova",
-      "worthTitle": "Vale olhar",
-      "worthEmpty": "Nada fora do comum: nenhuma busca muito exibida com poucos cliques e nenhuma que caiu 3 posições ou mais",
-      "worth": {
-        "pouco_clique": "\"{search}\" apareceu {n} vezes na posição {pos}, mas só {ctr} clicaram. Melhore o título e a descrição da página que aparece.",
-        "perdeu_posicao": "\"{search}\" caiu da posição {before} para {pos}"
-      },
-      "noSiteText": "Adicione o site ao perfil do Google e os números do Search Console aparecem aqui",
-      "openProfile": "Abrir Perfil da empresa"
+      }
     },
     "aiOverview": {
       "title": "Visão geral de IA",
