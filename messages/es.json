@@ -64,7 +64,7 @@
       "reportBug": "Informar un error",
       "alerts": "Alertas del perfil",
       "team": "Equipo",
-      "agencyBrand": "Marca de la agencia",
+      "agencyBrand": "Marcas",
       "locations": "Locales",
       "rankings": "Posición en Google",
       "businesses": "Negocios",
@@ -988,7 +988,8 @@
       "services": "Servicios",
       "alerts": "Alertas del perfil",
       "team": "Equipo",
-      "brand": "Marca de la agencia",
+      "brand": "Marcas",
+      "profileBrand": "Marca del cliente",
       "locations": "Locales",
       "rankings": "Posición en Google",
       "purchase": "Compra",
@@ -1015,12 +1016,55 @@
       },
       "account": {
         "title": "Mi cuenta",
-        "lede": "Tu nombre, correo de Google y foto",
+        "lede": "Tus datos, tus preferencias y lo que usa esta cuenta",
         "since": "En Open Map SEO desde {when}",
         "settings": "Ajustes",
         "extension": "Extensión",
         "aria": "Cuenta",
-        "delete": "Eliminar cuenta"
+        "delete": "Eliminar cuenta",
+        "credits": {
+          "available": "Créditos disponibles",
+          "history": "Ver historial",
+          "used": "Usados en los últimos 30 días",
+          "none": "Ningún crédito usado en los últimos 30 días. Después de la próxima lectura de pago, el gasto de cada día aparece aquí.",
+          "chart": "{n, plural, one {# crédito usado} other {# créditos usados}} en 30 días, {peak} en el día de mayor uso",
+          "day": "{day}: {n, plural, one {# crédito} other {# créditos}}",
+          "today": "Hoy",
+          "where": "Dónde se usaron",
+          "other": "Otros"
+        },
+        "access": {
+          "title": "Tu acceso",
+          "unlimited": "Este servidor no tiene límite de créditos",
+          "write": "Hacer lecturas y editar perfiles",
+          "clients": "Ver todos los clientes",
+          "manage": "Conexiones, marca y alertas",
+          "team": "Invitar y quitar personas",
+          "notAllowed": "Sin permiso:"
+        },
+        "preferences": "Preferencias",
+        "language": "Idioma",
+        "languageHint": "En este navegador",
+        "email": "Alertas del perfil por correo",
+        "emailRoute": {
+          "own": "Se envían a tu correo de acceso",
+          "listed": "Hoy van a las direcciones elegidas en Alertas del perfil",
+          "off": "Los correos están apagados en Alertas del perfil",
+          "serverOff": "Este servidor aún no envía correos"
+        },
+        "emailError": "No se pudo guardar. Inténtalo de nuevo.",
+        "here": "En esta cuenta",
+        "profiles": "Perfiles",
+        "profilesCount": "{n, plural, =0 {Ningún perfil todavía} one {# perfil} other {# perfiles}}",
+        "googleName": "Conexión con Google",
+        "google": {
+          "expired": "Venció. Conecta de nuevo.",
+          "none": "Aún no conectado"
+        },
+        "team": "Equipo",
+        "people": "{n, plural, one {Solo tú} other {# personas}}",
+        "invites": "{n, plural, one {# invitación abierta} other {# invitaciones abiertas}}",
+        "emailPrice": "{n, plural, one {# crédito} other {# créditos}} por correo"
       },
       "settings": {
         "title": "Ajustes",
@@ -1099,18 +1143,14 @@
         }
       },
       "accountForms": {
-        "photoHint": "JPG, PNG o WebP, hasta 5 MB",
         "photoUpdated": "Foto actualizada",
         "photoRemoved": "Foto eliminada",
         "changePhoto": "Cambiar foto",
         "sending": "Enviando…",
         "uploadPhoto": "Subir foto",
         "removing": "Quitando…",
-        "remove": "Quitar",
         "yourData": "Sus datos",
         "saveData": "Guardar datos",
-        "emailNotices": "Avisos por correo",
-        "emailNoticesBody": "Recibir las alertas del perfil cuando las alertas no tengan otra dirección",
         "deleteBody": "Borra la cuenta, el equipo, los perfiles, las lecturas, el saldo y la conexión con Google. No se puede deshacer. Los pagos quedan en Stripe por el plazo que exige la ley.",
         "deletePlanEnds": "También termina tu plan mensual ahora. El plan no se cobra de nuevo.",
         "deleteOwnerOnly": "Solo el dueño de la cuenta puede eliminarla",
@@ -1125,7 +1165,9 @@
           "tamanho": "La imagen debe tener como máximo 5 MB",
           "generico": "No se pudo actualizar tu foto. Inténtalo de nuevo."
         },
-        "signInEmailHint": "Entras con este correo"
+        "signInEmailHint": "Entras con este correo",
+        "editName": "Editar nombre",
+        "removePhoto": "Quitar foto"
       },
       "connectionsPanel": {
         "hubLabel": "Conexión con Google",
@@ -3538,41 +3580,82 @@
       "mapMoreClients": "+{n, plural, one {# cliente} other {# clientes}}",
       "inviteShort": "Invitar"
     },
-    "marca": {
-      "title": "Marca de la agencia",
-      "lede": "El nombre, el logo y el color en los informes que reciben tus clientes, en el PDF y el correo mensual",
-      "errRole": "Solo el dueño o un gerente del equipo cambia la marca",
-      "err": {
-        "nome": "Escribe el nombre de la agencia (2 letras o más)",
-        "cor": "Usa un color en formato #RRGGBB",
-        "site": "Ese sitio no parece una dirección válida",
-        "email": "Correo inválido"
-      },
-      "errLogo": "No se pudo guardar el logo",
-      "saved": "Marca guardada",
+    "brand": {
+      "title": "Marcas",
+      "lede": "El logo y los colores que ven tus clientes",
+      "notAllowed": "Solo el dueño o un gerente del equipo cambia la marca",
+      "failed": "No funcionó. Inténtalo de nuevo.",
+      "saved": "Guardado",
       "saving": "Guardando…",
-      "save": "Guardar marca",
-      "name": "Nombre de la agencia",
-      "nameHint": "Aparece cuando no hay logo y en el pie",
+      "save": "Guardar",
       "logo": "Logo",
-      "logoHint": "PNG, JPG, WebP o GIF de hasta 5 MB, mejor con fondo transparente",
+      "pickLogo": "Elegir logo",
+      "changeLogo": "Cambiar",
       "removeLogo": "Quitar el logo",
-      "color": "Color de acento",
-      "colorAdjusted": "Sobre blanco, los títulos usan {color} para que se lean bien",
-      "site": "Sitio web",
-      "email": "Correo de contacto",
-      "phone": "Teléfono",
-      "footer": "Pie",
-      "footerPlaceholder": "Ej.: Agencia Pin · RUC 00000000-0",
-      "footerHint": "Vacío: nombre, sitio, correo y teléfono",
-      "hidePowered": "Ocultar \"Hecho con Open Map SEO\"",
-      "previewLabel": "Vista previa del informe",
       "logoAlt": "Logo de {name}",
-      "previewMonth": "Informe de noviembre",
-      "previewTitle": "Cómo le fue a tu perfil de Google este mes",
-      "poweredBy": "Hecho con Open Map SEO",
-      "more": "Contacto y pie de página",
-      "hidePoweredHint": "Se aplica al informe del cliente, la cuadrícula compartida, sus PDF, el PDF del preanálisis y el correo del informe"
+      "logoType": "Usa una imagen PNG, JPG, WebP o GIF",
+      "logoSize": "Este archivo supera los 5 MB. Elige uno más pequeño.",
+      "logoFailed": "No se pudo guardar el logo",
+      "color": "Color principal",
+      "agency": {
+        "title": "Tu agencia",
+        "name": "Nombre de la agencia",
+        "more": "Nombre, contacto y pie",
+        "site": "Sitio web",
+        "email": "Correo de contacto",
+        "phone": "Teléfono",
+        "footer": "Pie",
+        "footerPlaceholder": "Ej.: Agencia Pin · RUC 00000000-0",
+        "footerHint": "Vacío: nombre, sitio, correo y teléfono",
+        "hidePowered": "Ocultar \"Hecho con Open Map SEO\"",
+        "hidePoweredHint": "En los informes, las páginas compartidas, los PDF y el correo del informe",
+        "errors": {
+          "nome": "Escribe el nombre de la agencia (2 letras o más)",
+          "cor": "Usa un color en formato #RRGGBB",
+          "site": "Ese sitio no parece una dirección válida",
+          "email": "Correo inválido"
+        }
+      },
+      "preview": {
+        "label": "Vista previa del informe mensual",
+        "sample": "Vista previa con números de ejemplo",
+        "client": "Tu cliente",
+        "logoAlt": "Logo de {name}",
+        "month": "Informe de noviembre",
+        "map": "del mapa en el top 3",
+        "poweredBy": "Hecho con Open Map SEO"
+      },
+      "clients": {
+        "title": "Clientes",
+        "add": "Agregar marca",
+        "search": "Buscar cliente",
+        "noMatch": "Ningún cliente con ese nombre",
+        "none": "Trae un negocio de Google para guardar su marca aquí",
+        "showAll": "Mostrar los {count}"
+      },
+      "profile": {
+        "title": "Marca del cliente",
+        "back": "Todas las marcas",
+        "noBusiness": "Trae un negocio de Google para guardar su marca",
+        "connect": "Elegir negocios",
+        "accent": "Segundo color",
+        "colorError": "Usa un color en formato #RRGGBB",
+        "onReports": "Usar esta marca en el informe mensual",
+        "references": "Fotos de referencia",
+        "addReference": "Agregar fotos",
+        "addingReference": "Subiendo…",
+        "removeReference": "Quitar la foto {n}",
+        "referenceAlt": "Foto de referencia {n}",
+        "referencesFull": "Ya tienes {max} fotos. Quita una para agregar otra.",
+        "referenceFailed": "No se pudo guardar esta foto. Prueba con otra.",
+        "referenceSmall": "Esta foto es muy pequeña. Usa una de al menos 250 píxeles por lado.",
+        "style": "Estilo",
+        "stylePlaceholder": "Ej.: luz natural, comida de cerca, mesa de madera",
+        "styleError": "Describe el estilo sin otras marcas, personas conocidas ni texto escrito",
+        "nextReports": "Vale para los próximos informes",
+        "images": "Imágenes de las publicaciones"
+      },
+      "useLogoColor": "Usar el color del logo"
     },
     "locais": {
       "title": "Locales",
@@ -3902,6 +3985,7 @@
         "prompt": {
           "lead": "Una foto realista para una publicación del Perfil de Empresa en Google de {business}{category, select, none {} other {, {category}}}{city, select, none {} other {, en {city}}}.",
           "scene": "Escena",
+          "colors": "Detalles en colores cercanos a {colors}.",
           "style": "Luz natural, fiel a la realidad, formato 4:3. Sin texto, letras, logotipos ni marcas en la imagen, y sin rostros de personas reales identificables."
         }
       },

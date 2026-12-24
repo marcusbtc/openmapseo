@@ -155,7 +155,7 @@ Entry: `/`, which only redirects. `/pt` and `/es` prefix `/`, `/login` and `/sig
 
 Account pages: `/setup`, `/login`, `/signup`, `/invite/[token]`, all with "Continue with Google"; `/login` and `/signup` also take an email and then the six-digit code sent to it; and `/signed-in`, where every sign-in lands before it sends the person on.
 
-Signed-in pages under `/app`: `profile`, `health`, `reviews`, `reviews/analyze`, `review-card`, `posts`, `posts/analyze`, `grid`, `competitors`, `keywords`, `categories`, `rankings`, `citations`, `site-audit`, `domain`, `search-console`, `ai-overview`, `insights`, `alerts`, `leads`, `pre-analysis`, `reports`, `locations`, `products`, `services`, `connections`, `connections/businesses`, `extension`, `team`, `brand`, `account`, `settings`, `purchase`, `report-bug`.
+Signed-in pages under `/app`: `profile`, `health`, `reviews`, `reviews/analyze`, `review-card`, `posts`, `posts/analyze`, `grid`, `competitors`, `keywords`, `categories`, `rankings`, `citations`, `site-audit`, `domain`, `search-console`, `ai-overview`, `insights`, `alerts`, `leads`, `pre-analysis`, `reports`, `locations`, `products`, `services`, `connections`, `connections/businesses`, `extension`, `team`, `brand`, `brand/profile`, `account`, `settings`, `purchase`, `report-bug`.
 
 Public client report: `/report/[token]` and `/report/[token]/pdf`. A report with a password asks for it first. Public rank grid: `/grid/[token]` and `/grid/[token]/pdf`, while the grid has a share link; the owner downloads the same PDF at `/app/grid/[id]/pdf`. All of them are `noindex`, and an unknown or revoked token answers 404.
 

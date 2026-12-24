@@ -64,7 +64,7 @@
       "reportBug": "Report a bug",
       "alerts": "Profile alerts",
       "team": "Team",
-      "agencyBrand": "Agency brand",
+      "agencyBrand": "Brands",
       "locations": "Locations",
       "rankings": "Google rankings",
       "businesses": "Businesses",
@@ -988,7 +988,8 @@
       "services": "Services",
       "alerts": "Profile alerts",
       "team": "Team",
-      "brand": "Agency brand",
+      "brand": "Brands",
+      "profileBrand": "Client brand",
       "locations": "Locations",
       "rankings": "Google rankings",
       "purchase": "Purchase",
@@ -1015,12 +1016,55 @@
       },
       "account": {
         "title": "My account",
-        "lede": "Your name, Google email and photo",
+        "lede": "Your details, your preferences and what this account uses",
         "since": "On Open Map SEO since {when}",
         "settings": "Settings",
         "extension": "Extension",
         "aria": "Account",
-        "delete": "Delete account"
+        "delete": "Delete account",
+        "credits": {
+          "available": "Credits available",
+          "history": "See history",
+          "used": "Used in the last 30 days",
+          "none": "No credits used in the last 30 days. After your next paid read, the spending of each day shows here.",
+          "chart": "{n, plural, one {# credit} other {# credits}} used in 30 days, {peak} on the busiest day",
+          "day": "{day}: {n, plural, one {# credit} other {# credits}}",
+          "today": "Today",
+          "where": "Where they were used",
+          "other": "Other"
+        },
+        "access": {
+          "title": "Your access",
+          "unlimited": "This server has no credit limit",
+          "write": "Run reads and edit profiles",
+          "clients": "See every client",
+          "manage": "Connections, brand and alerts",
+          "team": "Invite and remove people",
+          "notAllowed": "Not allowed:"
+        },
+        "preferences": "Preferences",
+        "language": "Language",
+        "languageHint": "In this browser",
+        "email": "Profile alerts by email",
+        "emailRoute": {
+          "own": "Sent to your sign-in email",
+          "listed": "Today they go to the addresses chosen in Profile alerts",
+          "off": "Alert emails are off in Profile alerts",
+          "serverOff": "This server does not send email yet"
+        },
+        "emailError": "Couldn't save. Try again.",
+        "here": "In this account",
+        "profiles": "Profiles",
+        "profilesCount": "{n, plural, =0 {No profile yet} one {# profile} other {# profiles}}",
+        "googleName": "Google connection",
+        "google": {
+          "expired": "Expired. Connect again.",
+          "none": "Not connected yet"
+        },
+        "team": "Team",
+        "people": "{n, plural, one {Only you} other {# people}}",
+        "invites": "{n, plural, one {# open invitation} other {# open invitations}}",
+        "emailPrice": "{n, plural, one {# credit} other {# credits}} per email"
       },
       "settings": {
         "title": "Settings",
@@ -1099,18 +1143,14 @@
         }
       },
       "accountForms": {
-        "photoHint": "JPG, PNG or WebP, up to 5 MB",
         "photoUpdated": "Photo updated",
         "photoRemoved": "Photo removed",
         "changePhoto": "Change photo",
         "sending": "Sending…",
         "uploadPhoto": "Upload photo",
         "removing": "Removing…",
-        "remove": "Remove",
         "yourData": "Your details",
         "saveData": "Save details",
-        "emailNotices": "Email notices",
-        "emailNoticesBody": "Send me the profile alerts when the alert settings list no other address",
         "deleteBody": "Deletes the account, the team, the profiles, the reads, the balance and the Google connection. This cannot be undone. Payments stay with Stripe for the period the law requires.",
         "deletePlanEnds": "It also ends your monthly plan now. The plan is not charged again.",
         "deleteOwnerOnly": "Only the account owner can delete it",
@@ -1125,7 +1165,9 @@
           "tamanho": "The image must be 5 MB at most",
           "generico": "Couldn't update your photo. Try again."
         },
-        "signInEmailHint": "You sign in with this email"
+        "signInEmailHint": "You sign in with this email",
+        "editName": "Edit name",
+        "removePhoto": "Remove photo"
       },
       "connectionsPanel": {
         "hubLabel": "Google connection",
@@ -3538,41 +3580,82 @@
       "mapMoreClients": "+{n, plural, one {# client} other {# clients}}",
       "inviteShort": "Invite"
     },
-    "marca": {
-      "title": "Agency brand",
-      "lede": "The name, logo and color on the reports your clients receive, in the PDF and the monthly email",
-      "errRole": "Only the owner or a manager can change the brand",
-      "err": {
-        "nome": "Enter the agency name (2 letters or more)",
-        "cor": "Use a color in #RRGGBB format",
-        "site": "That website doesn't look like a valid address",
-        "email": "Invalid email"
-      },
-      "errLogo": "Could not store the logo",
-      "saved": "Brand saved",
+    "brand": {
+      "title": "Brands",
+      "lede": "The logo and colors your clients see",
+      "notAllowed": "Only the owner or a manager can change the brand",
+      "failed": "That did not go through. Try again.",
+      "saved": "Saved",
       "saving": "Saving…",
-      "save": "Save brand",
-      "name": "Agency name",
-      "nameHint": "Shown when there is no logo, and in the footer",
+      "save": "Save",
       "logo": "Logo",
-      "logoHint": "PNG, JPG, WebP or GIF up to 5 MB, best on a transparent background",
+      "pickLogo": "Choose logo",
+      "changeLogo": "Change",
       "removeLogo": "Remove the logo",
-      "color": "Accent color",
-      "colorAdjusted": "On white, headings use {color} so they stay readable",
-      "site": "Website",
-      "email": "Contact email",
-      "phone": "Phone",
-      "footer": "Footer",
-      "footerPlaceholder": "E.g. Pin Agency · Company ID 00-0000000",
-      "footerHint": "Empty: name, website, email and phone",
-      "hidePowered": "Hide \"Made with Open Map SEO\"",
-      "previewLabel": "Report preview",
       "logoAlt": "{name} logo",
-      "previewMonth": "November report",
-      "previewTitle": "How your Google profile did this month",
-      "poweredBy": "Made with Open Map SEO",
-      "more": "Contact details and footer",
-      "hidePoweredHint": "Applies to the client report, the shared grid, their PDFs, the pre-analysis PDF and the report email"
+      "logoType": "Use a PNG, JPG, WebP or GIF image",
+      "logoSize": "This file is over 5 MB. Choose a smaller one.",
+      "logoFailed": "Could not store the logo",
+      "color": "Main color",
+      "agency": {
+        "title": "Your agency",
+        "name": "Agency name",
+        "more": "Name, contact and footer",
+        "site": "Website",
+        "email": "Contact email",
+        "phone": "Phone",
+        "footer": "Footer",
+        "footerPlaceholder": "E.g. Pin Agency · Company ID 00-0000000",
+        "footerHint": "Empty: name, website, email and phone",
+        "hidePowered": "Hide \"Made with Open Map SEO\"",
+        "hidePoweredHint": "On reports, shared pages, PDFs and the report email",
+        "errors": {
+          "nome": "Enter the agency name (2 letters or more)",
+          "cor": "Use a color in #RRGGBB format",
+          "site": "That website doesn't look like a valid address",
+          "email": "Invalid email"
+        }
+      },
+      "preview": {
+        "label": "Monthly report preview",
+        "sample": "Preview with sample numbers",
+        "client": "Your client",
+        "logoAlt": "{name} logo",
+        "month": "November report",
+        "map": "of the map in the top 3",
+        "poweredBy": "Made with Open Map SEO"
+      },
+      "clients": {
+        "title": "Clients",
+        "add": "Add brand",
+        "search": "Find a client",
+        "noMatch": "No client with that name",
+        "none": "Bring in a Google business to save its brand here",
+        "showAll": "Show all {count}"
+      },
+      "profile": {
+        "title": "Client brand",
+        "back": "All brands",
+        "noBusiness": "Bring in a Google business to save its brand",
+        "connect": "Choose businesses",
+        "accent": "Second color",
+        "colorError": "Use a color in #RRGGBB format",
+        "onReports": "Use this brand on the monthly report",
+        "references": "Reference photos",
+        "addReference": "Add photos",
+        "addingReference": "Uploading…",
+        "removeReference": "Remove photo {n}",
+        "referenceAlt": "Reference photo {n}",
+        "referencesFull": "You already have {max} photos. Remove one to add another.",
+        "referenceFailed": "Could not store this photo. Try another one.",
+        "referenceSmall": "This photo is too small. Use one with at least 250 pixels on each side.",
+        "style": "Style",
+        "stylePlaceholder": "E.g. natural light, close shots of the food, wooden table",
+        "styleError": "Describe the style without other brands, known people or written text",
+        "nextReports": "Applies to the next reports",
+        "images": "Post images"
+      },
+      "useLogoColor": "Use the logo color"
     },
     "locais": {
       "title": "Locations",
@@ -3902,6 +3985,7 @@
         "prompt": {
           "lead": "A photo-realistic picture for a Google Business Profile post by {business}{category, select, none {} other {, {category}}}{city, select, none {} other {, in {city}}}.",
           "scene": "Scene",
+          "colors": "Color accents close to {colors}.",
           "style": "Natural light, true to life, 4:3 frame. No text, letters, logos or brand marks in the image, and no faces of real, identifiable people."
         }
       },

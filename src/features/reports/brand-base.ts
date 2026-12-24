@@ -5,6 +5,7 @@ export type ReportBrand = {
   color: string;
   logoUrl: string | null;
   footer: string | null;
+  logoName?: string;
 };
 
 export type ClientBrand = ReportBrand & { showProduct: boolean };
@@ -25,7 +26,8 @@ export function normalizeBrand(m: Partial<ReportBrand> & { name?: string | null 
   const color = m.color && hexParaRgb(m.color) && /^#[0-9a-f]{6}$/i.test(m.color) ? m.color.toUpperCase() : DEFAULT_COLOR;
   const logoUrl = typeof m.logoUrl === "string" && /^https:\/\/\S+$/i.test(m.logoUrl) ? m.logoUrl : null;
   const footer = m.footer?.trim() || null;
-  return { name: name.slice(0, 80), color, logoUrl, footer: footer ? footer.slice(0, 200) : null };
+  const logoName = logoUrl ? m.logoName?.trim().slice(0, 120) : undefined;
+  return { name: name.slice(0, 80), color, logoUrl, footer: footer ? footer.slice(0, 200) : null, ...(logoName ? { logoName } : {}) };
 }
 
 export function textColor(background: string): string {

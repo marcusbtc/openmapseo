@@ -225,6 +225,15 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
 - A past reading shows the same screen without the fix buttons.
 
+## My account
+
+`/app/account` opens on a navy card (`ma-hero`, `src/features/account/my-account.css`): who is signed in on the left, and what the account uses on the right.
+
+- With billing on, owners and managers see the credit balance, the credits spent per day in the last 30 days and the three reads that spent the most. A refund comes off the day of its charge. Everyone else, and every install without billing, sees what their role can do.
+- The name turns into a field in place. Save is the only pear button, and it shows only while the name is being edited. Without a photo, the initials sit on the pear.
+- The language and the email switch save on the click.
+- "In this account" lists only the screens the role can open, each with its state.
+
 ## Posts
 
 `/app/posts` answers one question: is there a post for each of the next four weeks. `src/features/posts/dashboard.css` holds its layout and `src/features/posts/overview.ts` its numbers.
