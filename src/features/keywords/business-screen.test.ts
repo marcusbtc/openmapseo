@@ -10,8 +10,9 @@ import type { PageModule } from "@/features/businesses/page-test/render";
 const { db } = await import("@/platform/db/db");
 const { refused, twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
 const { openedOrSent } = await import("@/features/businesses/page-test/render");
-const { runKeywordResearchAction } = await import("./actions");
+const { runKeywordResearchAction, runRelatedKeywordsAction } = await import("./actions");
 const { citiesOfBoth, SECOND_CITY, volumesPerCity } = await import("./business-world");
+const { moreKeywordsCredits } = await import("./store");
 const page = (await import("@/app/app/keywords/page")) as unknown as PageModule;
 
 const realFetch = globalThis.fetch;
@@ -84,5 +85,61 @@ describe("a keyword search of one business", () => {
     assert.deepEqual(cities, []);
     assert.equal((await db.creditBalance.findUniqueOrThrow({ where: { accountId: world.accountId } })).balance, 1000);
     assert.match(await sentTo(() => runKeywordResearchAction(form({ service: "corn bread", synonyms: "", neighborhoods: "", business: world.second }))), new RegExp(`business=${world.second}`));
+  });
+
+  it("searches the whole country for an online store, with the business still open", async () => {
+    const world = await twoBusinesses();
+    await readyToSearch(world);
+    const places: number[] = [];
+    globalThis.fetch = volumesPerCity(places);
+    const address = await sentTo(() => runKeywordResearchAction(form({ market: "online", country: "US", service: "running shoes", synonyms: "", business: world.second })));
+    assert.deepEqual([...new Set(places)], [2840]);
+    const html = await opened(world, address);
+    assert.match(html, /data-keyword="cheap running shoes"/);
+    assert.match(html, new RegExp(`href="/app/rankings\\?q=running\\+shoes&amp;business=${world.second}"`));
+  });
+
+  it("lets an account without any business search as an online store, and only that way", async () => {
+    const world = await twoBusinesses();
+    await readyToSearch(world);
+    globalThis.fetch = volumesPerCity([]);
+    const online = { market: "online", country: "US", service: "trail shoes", synonyms: "", business: "" };
+    await assert.rejects(runKeywordResearchAction(form(online)), refused("clienteFora"));
+    await db.googleProfile.updateMany({ where: { accountId: world.accountId }, data: { active: false } });
+    const address = await sentTo(() => runKeywordResearchAction(form(online)));
+    assert.equal(new URL(address, "https://example.com").searchParams.has("business"), false);
+    assert.doesNotMatch(address, /failed/);
+    await assert.rejects(runKeywordResearchAction(form({ ...online, market: "local" })), refused("clienteFora"));
+  });
+
+  it("offers more keywords with the price on the button, adds them to the same result and keeps it when credits run out", async () => {
+    const world = await twoBusinesses();
+    await readyToSearch(world);
+    const places: number[] = [];
+    globalThis.fetch = volumesPerCity(places);
+    const fields = { market: "online", country: "US", service: "hiking boots", synonyms: "", neighborhoods: "", business: world.second };
+    const address = await sentTo(() => runKeywordResearchAction(form(fields)));
+    const offer = await opened(world, address);
+    assert.match(offer, new RegExp(`data-keywords-more="offer".*${moreKeywordsCredits()} `, "s"));
+    await db.creditBalance.update({ where: { accountId: world.accountId }, data: { balance: 1 } });
+    const refusedAddress = await sentTo(() => runRelatedKeywordsAction(form(fields)));
+    assert.equal(new URL(refusedAddress, "https://example.com").searchParams.get("more"), "balance");
+    const kept = await opened(world, refusedAddress);
+    assert.match(kept, /role="alert"/);
+    assert.match(kept, /data-keyword="cheap hiking boots"/);
+
+    await db.creditBalance.update({ where: { accountId: world.accountId }, data: { balance: 1000 } });
+    const answer = volumesPerCity(places);
+    globalThis.fetch = async (url, init) => {
+      if (!String(url).includes("keywords_for_keywords")) return answer(url, init);
+      const result = Array.from({ length: 130 }, (_, i) => ({ keyword: `hiking boots style ${i}`, search_volume: 200 - i, competition: "LOW", monthly_searches: null }));
+      return Response.json({ status_code: 20000, cost: 0, tasks: [{ id: "task", status_code: 20000, cost: 0, result }] });
+    };
+    const html = await opened(world, await sentTo(() => runRelatedKeywordsAction(form(fields))));
+    assert.match(html, /data-keywords-more="done"/);
+    assert.match(html, /data-keywords-filter="related"/);
+    assert.match(html, /data-keywords-show-more/);
+    assert.equal([...html.matchAll(/<tr data-keyword="/g)].length, 100);
+    assert.equal((await db.creditBalance.findUniqueOrThrow({ where: { accountId: world.accountId } })).balance, 1000 - moreKeywordsCredits());
   });
 });

@@ -64,10 +64,17 @@ describe("current prices", () => {
     assert.equal(unitsPerPrice("postImage"), 1);
   });
 
+  it("prices more related keywords at 150 credits, about twice a keyword search and more than its three provider reads", () => {
+    assert.equal(CURRENT_PRICE.moreKeywords, 150);
+    assert.ok(CURRENT_PRICE.moreKeywords > 2 * CURRENT_PRICE.palavrasLocal);
+    assert.ok(CURRENT_PRICE.moreKeywords > 3 * CURRENT_PRICE.palavrasVolume);
+    assert.ok(PRICE_ITEMS.indexOf("moreKeywords") > PRICE_ITEMS.indexOf("aiAnswerPerplexity"));
+  });
+
   it("prices a Claude answer at 8 credits and a Perplexity answer at 3, listed after every older item", () => {
     assert.equal(CURRENT_PRICE.aiAnswerClaude, 8);
     assert.equal(CURRENT_PRICE.aiAnswerPerplexity, 3);
-    assert.deepEqual(PRICE_ITEMS.slice(-2), ["aiAnswerClaude", "aiAnswerPerplexity"]);
+    assert.deepEqual(PRICE_ITEMS.slice(35, 37), ["aiAnswerClaude", "aiAnswerPerplexity"]);
   });
 });
 
