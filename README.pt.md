@@ -155,7 +155,6 @@ Todas as variáveis estão explicadas no [`.env.example`](.env.example). As que 
 | `APP_URL` | Endereço público, usado nos retornos de OAuth e nos links canônicos |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Dados reais, cobrados por chamada do seu saldo na DataForSEO. Cada chamada registra o custo. |
 | `BILLING` | `off` deixa toda leitura de graça; o app mostra "leituras ilimitadas" em vez do saldo. O Docker usa `off` se você não definir. |
-| `CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL` | Desconto por tempo limitado nos créditos de toda leitura paga: um percentual inteiro de 1 a 90 e o último dia como `YYYY-MM-DD`. Sem os dois não há desconto. |
 | `OPENMAPSEO_ADMINS` | E-mails dos admins, separados por vírgula. Eles veem as telas de admin e recebem os relatos de bug. |
 | `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Opcional. Para onde vai o "Relatar um bug": e-mails separados por vírgula (vazio: `OPENMAPSEO_ADMINS`) e um grupo do Telegram. O bot precisa estar no grupo, e o id do grupo começa com `-`. |
 | `CRON_SECRET` | Protege as rotas agendadas abaixo |

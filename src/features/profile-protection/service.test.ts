@@ -22,7 +22,7 @@ const BASE = "http://127.0.0.1:3999/v1";
 process.env.DATABASE_URL = `file:${path.join(directory, "protection.db")}`;
 process.env.GOOGLE_BUSINESS_INFO_API_URL = BASE;
 process.env.APP_SECRET = "s".repeat(40);
-for (const name of ["BILLING", "CREDIT_DISCOUNT_PERCENT", "CREDIT_DISCOUNT_UNTIL"]) delete process.env[name];
+delete process.env.BILLING;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 type Json = Record<string, unknown>;

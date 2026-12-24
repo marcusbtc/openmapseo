@@ -74,7 +74,7 @@ const campaign = z.object({
   timeZone: z.string(),
   active: z.boolean().describe("false while paused."),
   nextAt: isoDate.describe("When the next run is due."),
-  creditsPerRun: z.number().describe("Sum over the keywords of the grid price for this shape and level, with any running discount."),
+  creditsPerRun: z.number().describe("Sum over the keywords of the grid price in force for this shape and level."),
   creditsPerMonth: z.number().describe("Estimated credits a month at this frequency."),
   lastRun,
 });

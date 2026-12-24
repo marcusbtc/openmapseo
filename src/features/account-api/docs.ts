@@ -233,7 +233,7 @@ Every action that spends credits or creates something accepts \`idempotency_key\
 
 ## Prices
 
-The costs written in the action descriptions, here and in MCP \`tools/list\`, are regular prices. A launch discount may lower them for a while. \`get_credits\` is the source of the price in force: \`prices\` has it, \`regularPrices\` has the regular price and \`discount\` the percent and the last day, or \`null\` when no discount runs. An action that charges says what it took in \`creditsCharged\`.
+The costs written in the action descriptions, here and in MCP \`tools/list\`, are regular prices. \`get_credits\` is the source of the price in force: \`prices\` has it, \`regularPrices\` has the regular price and \`discount\` the percent and the last day, or \`null\` when no discount runs. An action that charges says what it took in \`creditsCharged\`.
 
 ## Rank grid metrics
 

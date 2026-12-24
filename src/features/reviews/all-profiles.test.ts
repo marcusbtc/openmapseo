@@ -19,7 +19,6 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "all-profiles-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "reviews.db")}`;
 delete process.env.BILLING;
-delete process.env.CREDIT_DISCOUNT_PERCENT;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 process.chdir(directory);
 
