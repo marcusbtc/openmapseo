@@ -18,13 +18,17 @@ export function proposalDate(date: Date, language: ProposalLanguage): string {
 
 export type ProposalSection = { id: "health" | "grid" | "reviews" | "steps" | "offer"; title: string; lines: string[]; lead?: string };
 
+function stepLines(f: ProposalFindings, t: Translate): string[] {
+  return f.actions.length ? f.actions.map((a) => `${a.title}: ${a.detail}`) : firstSteps(f).map((s) => t(`steps.${s.key}`, s.values));
+}
+
 export function proposalSections(p: ProposalDocument, t: Translate, language: ProposalLanguage): ProposalSection[] {
   const num = (n: number, digits = 1) => n.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const f = p.findings;
   const out: ProposalSection[] = [];
   out.push(
     f.health
-      ? { id: "health", title: t("healthTitle"), lead: t("healthScore", { score: f.health.score }), lines: f.health.gaps.map((g) => t("gapLine", { item: t(`items.${g.item}`), state: t(`states.${g.state}`), points: g.pointsLost })) }
+      ? { id: "health", title: t("healthTitle"), lead: t("healthScore", { score: f.health.score }), lines: f.hidden?.openItems ? [t("itemsHidden")] : f.health.gaps.map((g) => t("gapLine", { item: t(`items.${g.item}`), state: t(`states.${g.state}`), points: g.pointsLost })) }
       : { id: "health", title: t("healthTitle"), lines: [t("healthNone")] },
   );
   if (f.grids.length) {
@@ -39,8 +43,7 @@ export function proposalSections(p: ProposalDocument, t: Translate, language: Pr
     reviews.push(c.rating === null ? t("rivalNoRating", { name: c.name }) : c.reviewCount === null ? t("rivalRating", { name: c.name, rating: num(c.rating) }) : t("rivalLine", { name: c.name, rating: num(c.rating), count: c.reviewCount }));
   }
   if (reviews.length) out.push({ id: "reviews", title: t("reviewsTitle"), lines: reviews });
-  const steps = f.actions.length ? f.actions.map((a) => `${a.title}: ${a.detail}`) : firstSteps(f).map((s) => t(`steps.${s.key}`, s.values));
-  out.push({ id: "steps", title: t("stepsTitle"), lines: steps });
+  if (!f.hidden) out.push({ id: "steps", title: t("stepsTitle"), lines: stepLines(f, t) });
   const o = p.offer;
   const offer: string[] = [];
   const price = [o.price, o.period].filter(Boolean).join(" ");

@@ -1,10 +1,16 @@
+import type { Level } from "@/features/pre-analysis/types";
 import type { Vista } from "@/features/pre-analysis/view";
 
 const LEVELS = ["weak", "fair", "good"] as const;
 const RADIUS = 46;
 const AROUND = 2 * Math.PI * RADIUS;
+const TONES = { weak: "bad", fair: "warn", good: "ok" } as const satisfies Record<Level, string>;
 
-export function ScoreBlock({ score, label }: { score: Vista["score"]; label: string }) {
+export function levelTone(level: Level): (typeof TONES)[Level] {
+  return TONES[level];
+}
+
+export function ScoreBlock({ score, label, clientView }: { score: Vista["score"]; label: string; clientView: boolean }) {
   return (
     <div className="cx-pre-score" data-level={score.level}>
       <div className="cx-pre-score-ring" aria-hidden="true">
@@ -26,29 +32,68 @@ export function ScoreBlock({ score, label }: { score: Vista["score"]; label: str
       <div className="cx-pre-score-words">
         <span className="oml-s">{label}</span>
         <span className="cx-pre-score-text">{score.text}</span>
-        <span className="oml-s">{score.counts}</span>
+        {clientView ? null : (
+          <>
+            <span className="cx-pre-score-split" aria-hidden="true">
+              {LEVELS.map((level) => (score.levels[level] > 0 ? <i key={level} data-level={level} style={{ flexGrow: score.levels[level] }} /> : null))}
+            </span>
+            <span className="oml-s">{score.counts}</span>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-export function ScaleItem({ item, outside }: { item: Vista["checklist"][number]; outside: string }) {
+export function FactStrip({ facts }: { facts: Vista["facts"] }) {
   return (
-    <li className="oml-li oml-compact cx-pre-analysis-row" data-state={item.estado} data-level={item.level} data-outside={item.noPdf ? "yes" : "no"}>
-      <div className="cx-pre-analysis-item">
-        <strong>{item.rotulo}</strong>
-        <span>{item.detalhe}</span>
-        <span className="oml-s">{item.why}</span>
-      </div>
-      {item.noPdf ? <span className="oml-tag">{outside}</span> : null}
-      <div className="cx-pre-scale">
-        <span className="cx-pre-scale-text">{item.levelText}</span>
-        <span className="cx-pre-scale-bar" aria-hidden="true">
-          {LEVELS.map((level, index) => (
-            <i key={level} data-on={index <= LEVELS.indexOf(item.level) ? "true" : undefined} />
-          ))}
-        </span>
-      </div>
-    </li>
+    <dl className="cx-pre-facts">
+      {facts.map((fact) => (
+        <div key={fact.id} className="cx-pre-fact">
+          <dt className="oml-s">{fact.label}</dt>
+          <dd className="cx-pre-fact-value" data-level={fact.level ?? undefined}>
+            {fact.value}
+          </dd>
+          {fact.note ? <dd className="oml-s">{fact.note}</dd> : null}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function LevelItems({ title, level, items }: { title: string; level: Level; items: Vista["checklist"] }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="cx-pre-level" data-level={level}>
+      <h4 className="cx-pre-level-title">{title}</h4>
+      <ul className="cx-pre-items">
+        {items.map((item) => (
+          <li key={item.rotulo} className="cx-pre-item">
+            <strong className="cx-pre-item-name">{item.rotulo}</strong>
+            <div className="cx-pre-item-text">
+              <span>{item.detalhe}</span>
+              <span className="oml-s">{item.why}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function GoodItems({ title, items }: { title: string; items: Vista["checklist"] }) {
+  if (items.length === 0) return null;
+  return (
+    <details className="oml-fold oml-fold-line">
+      <summary>{title}</summary>
+      <ul className="cx-pre-items">
+        {items.map((item) => (
+          <li key={item.rotulo} className="cx-pre-item">
+            <strong className="cx-pre-item-name">{item.rotulo}</strong>
+            <span className="cx-pre-item-text">{item.detalhe}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
