@@ -76,7 +76,7 @@ const SCREENS: Record<string, Screen> = {
   "/app/posts/analyze": { h1: "app.alvo.postsTitle", sources: ["src/app/app/posts/analyze/page.tsx"], mustContain: ['"app.alvo"', 't("postsTitle")'] },
   "/app/ai-overview": { h1: "app.aiOverview.title", sources: ["src/app/app/ai-overview/page.tsx"], mustContain: ['"app.aiOverview"', 't("title")'] },
   "/app/connections": { h1: "app.telas.connections.title", sources: ["src/app/app/connections/page.tsx"], mustContain: ['"app.telas.connections"', 't("title")'] },
-  "/app/team": { h1: "app.equipe.title", sources: ["src/app/app/team/page.tsx"], mustContain: ['"app.equipe"', 't("title")'] },
+  "/app/team": { h1: "app.equipe.title", sources: ["src/features/team/screen.tsx"], mustContain: ['"app.equipe"', 't("title")'] },
   "/app/brand": { h1: "app.marca.title", sources: ["src/app/app/brand/page.tsx"], mustContain: ['"app.marca"', 't("title")'] },
   "/app/account": { h1: "app.telas.account.title", sources: ["src/app/app/account/page.tsx"], mustContain: ['"app.telas.account"', 't("title")'] },
   "/app/report-bug": { h1: "app.reportBug.title", sources: ["src/app/app/report-bug/page.tsx"], mustContain: ['"app.reportBug"', 't("title")'] },
