@@ -77,7 +77,7 @@ function HealthSlide({ slide, text }: SlideProps<"health">) {
           ))}
         </ol>
       ) : (
-        <p className="pr-lead">{t("healthClean")}</p>
+        <p className="pr-lead">{slide.hidden ? t("healthHidden") : t("healthClean")}</p>
       )}
     </div>
   );

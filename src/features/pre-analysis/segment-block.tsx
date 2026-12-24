@@ -68,23 +68,27 @@ export function SegmentBlock({ segment, googleMap, t }: { segment: SegmentVista;
   return (
     <div className="cx-pre-segment">
       <div className="cx-pre-segment-head">
-        <h3 className="oml-h3">{t("report.segment.title")}</h3>
+        <h3 className="oml-h2">{t("report.segment.title")}</h3>
         <p className="oml-s">{segment.summary}</p>
       </div>
-      {segment.map ? <SegmentMap map={segment.map} googleMap={googleMap} t={t} /> : null}
-      <h4 className="oml-h3">{t("report.segment.topTitle")}</h4>
-      <ol className="cx-pre-top">
-        {segment.top.map((place) => (
-          <li key={place.position} data-own={place.own ? "true" : undefined}>
-            <span className="oml-s">{place.position}</span>
-            <span className="cx-pre-top-name" title={place.name}>{place.name}</span>
-            <span className="oml-s">{place.reviews}</span>
-            <span className="cx-pre-top-rail" aria-hidden="true">
-              <i style={{ width: `${place.share}%` }} />
-            </span>
-          </li>
-        ))}
-      </ol>
+      <div className="cx-pre-region" data-map={segment.map ? "" : undefined}>
+        {segment.map ? <SegmentMap map={segment.map} googleMap={googleMap} t={t} /> : null}
+        <div className="cx-pre-ranking">
+          <h4 className="oml-h3">{t("report.segment.topTitle")}</h4>
+          <ol className="cx-pre-top">
+            {segment.top.map((place) => (
+              <li key={place.position} data-own={place.own ? "true" : undefined}>
+                <span className="oml-s">{place.position}</span>
+                <span className="cx-pre-top-name" title={place.name}>{place.name}</span>
+                <span className="oml-s">{place.reviews}</span>
+                <span className="cx-pre-top-rail" aria-hidden="true">
+                  <i style={{ width: `${place.share}%` }} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
       <div className="cx-pre-segment-head">
         <h4 className="oml-h3">{t("report.segment.barsTitle")}</h4>
         <p className="oml-s">

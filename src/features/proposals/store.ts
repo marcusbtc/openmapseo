@@ -18,6 +18,7 @@ import {
   readSnapshot,
   snapshotFromPreAnalysis,
   storedOffer,
+  withoutOpenItems,
   type OfferError,
   type ProposalFindings,
   type ProposalLanguage,
@@ -70,7 +71,7 @@ export async function listPreAnalysisSnapshots(accountId: string, limit = 20): P
   return db.preAnalysisSnapshot.findMany({ where: { accountId }, orderBy: { createdAt: "desc" }, take: limit, select: { id: true, name: true, depth: true, createdAt: true } });
 }
 
-export type CreateInput = { profileId?: string | null; preAnalysisId?: string | null; prospectName?: unknown; language: unknown; offer: unknown };
+export type CreateInput = { profileId?: string | null; preAnalysisId?: string | null; prospectName?: unknown; language: unknown; offer: unknown; hideOpenItems?: boolean };
 
 export type CreateFailure = "no_source" | "no_profile" | "no_pre_analysis" | "prospect_name" | "language" | `offer_${OfferError}`;
 
@@ -103,7 +104,7 @@ export async function createProposal(accountId: string, input: CreateInput): Pro
       preAnalysisId: input.preAnalysisId ?? null,
       prospectName: name.name,
       language,
-      findingsJson: JSON.stringify(found.findings),
+      findingsJson: JSON.stringify(input.hideOpenItems ? withoutOpenItems(found.findings) : found.findings),
       offerJson: JSON.stringify(offer.offer),
       brandJson: JSON.stringify(await reportBrand(accountId)),
       shareToken: newShareToken(),
