@@ -205,9 +205,8 @@ describe("design system: shared pieces stay shared", () => {
   });
 
   it("every app table sits in oml-t-scroll, so a wide table scrolls instead of widening the page", () => {
-    const stacksOnPhones = ["src/features/insights/profile-insights.tsx"];
     const problems: string[] = [];
-    for (const { file, text } of code.filter((entry) => entry.file.endsWith(".tsx") && !stacksOnPhones.includes(entry.file))) {
+    for (const { file, text } of code.filter((entry) => entry.file.endsWith(".tsx"))) {
       const lines = text.split("\n");
       lines.forEach((line, index) => {
         if (line.includes('<table className="oml-t') && !lines.slice(Math.max(0, index - 3), index).some((before) => before.includes("oml-t-scroll"))) problems.push(`${file}:${index + 1}`);
