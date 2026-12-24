@@ -1,28 +1,35 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { withBusiness } from "@/features/businesses/address";
 
-import { deleteKeywordListAction, updateKeywordListAction, type ListAnswer } from "./actions";
-import { fill, type ListEditorSetup } from "./list-editor-setup";
+import { clusterKeywordListAction, deleteKeywordListAction, keywordListVolumeAction, updateKeywordListAction, type ListAnswer } from "./actions";
 
 export type ListEditorState = ReturnType<typeof useListEditor>;
 
-export function useListEditor({ list, businessId, freeClusters, t }: ListEditorSetup) {
+export type ListPanel = "add" | "new" | "options";
+
+type Done = Extract<ListAnswer, { ok: true }>;
+
+const newKey = () => `k${crypto.randomUUID().replace(/-/g, "")}`;
+
+export function useListErrors() {
+  const t = useTranslations("app.keywordLists.errors");
+  return (code: string) => (t.has(code as "failed") ? t(code as "failed") : t("failed"));
+}
+
+export function useListEditor(list: { id: string; name: string }, businessId: string | null) {
+  const t = useTranslations("app.keywordLists");
+  const errorText = useListErrors();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [name, setName] = useState(list.name);
-  const [profileId, setProfileId] = useState(list.profileId ?? "");
-  const [paste, setPaste] = useState("");
-  const [view, setView] = useState<"free" | "ai">(list.aiClusters ? "ai" : "free");
+  const [panel, setPanel] = useState<ListPanel | null>(null);
   const [status, setStatus] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
-  const clusters = view === "ai" && list.aiClusters ? list.aiClusters.clusters : freeClusters;
-  const keywords = list.items.map((i) => i.keyword);
-  const errorText = (code: string) => t.errors[code] ?? t.errors.failed!;
 
-  function run(task: () => Promise<ListAnswer>, done: (answer: Extract<ListAnswer, { ok: true }>) => string) {
+  function run(task: () => Promise<ListAnswer>, done: (answer: Done) => string | null) {
     setStatus(null);
     start(async () => {
       const answer = await task().catch((): ListAnswer => ({ ok: false, code: "failed" }));
@@ -30,44 +37,41 @@ export function useListEditor({ list, businessId, freeClusters, t }: ListEditorS
         setStatus({ tone: "bad", text: errorText(answer.code) });
         return;
       }
-      setStatus({ tone: "ok", text: done(answer) });
+      const text = done(answer);
+      if (text) setStatus({ tone: "ok", text });
       router.refresh();
     });
   }
 
-  const addOne = (keyword: string) =>
-    keywords.some((k) => k.toLocaleLowerCase() === keyword.toLocaleLowerCase())
-      ? run(() => updateKeywordListAction(list.id, { remove: [keyword] }), () => fill(t.removed, { keyword }))
-      : run(() => updateKeywordListAction(list.id, { items: [{ keyword, volume: null, cpc: null }] }), (a) => fill(t.added, { added: a.added, skipped: a.skipped }));
+  const remove = (keyword: string) => run(() => updateKeywordListAction(list.id, { remove: [keyword] }), () => t("removed", { keyword }));
+
+  const add = (paste: string) =>
+    run(
+      () => updateKeywordListAction(list.id, { paste }),
+      ({ added, skipped }) => {
+        setPanel(null);
+        return skipped ? t("added", { added, skipped }) : t("addedAll", { added });
+      },
+    );
+
+  const save = (name: string, profileId: string | null) => run(() => updateKeywordListAction(list.id, { name, profileId }), () => t("saved"));
+
+  const readVolume = () => run(() => keywordListVolumeAction(list.id, businessId, newKey()), ({ charged }) => t("volumeAdded", { credits: charged ?? 0 }));
+
+  const groupWithAi = () => run(() => clusterKeywordListAction(list.id, businessId, newKey()), ({ charged }) => t("groupedAi", { credits: charged ?? 0 }));
 
   function deleteList() {
-    if (!window.confirm(fill(t.deleteConfirm, { name: list.name }))) return;
-    start(async () => {
-      const answer = await deleteKeywordListAction(list.id).catch((): ListAnswer => ({ ok: false, code: "failed" }));
-      if (!answer.ok) {
-        setStatus({ tone: "bad", text: errorText(answer.code) });
-        return;
-      }
-      router.push(withBusiness("/app/keyword-lists", businessId));
-      router.refresh();
-    });
+    if (!window.confirm(t("deleteConfirm", { name: list.name }))) return;
+    run(
+      () => deleteKeywordListAction(list.id),
+      () => {
+        router.push(withBusiness("/app/keyword-lists", businessId));
+        return null;
+      },
+    );
   }
 
-  return {
-    pending,
-    name,
-    setName,
-    profileId,
-    setProfileId,
-    paste,
-    setPaste,
-    view,
-    setView,
-    status,
-    clusters,
-    keywords,
-    run,
-    addOne,
-    deleteList,
-  };
+  const togglePanel = (wanted: ListPanel) => setPanel((open) => (open === wanted ? null : wanted));
+
+  return { pending, panel, setPanel, togglePanel, status, remove, add, save, readVolume, groupWithAi, deleteList };
 }

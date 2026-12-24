@@ -27,8 +27,8 @@ export async function suggestTexts(aiCredits: number, volumeCredits: number): Pr
     moreBusy: t("moreBusy"),
     addVolume: t("addVolume", { n: volumeCredits }),
     addVolumeBusy: t("addVolumeBusy"),
-    volumeDone: raw("volumeDone"),
-    ideasDone: raw("ideasDone"),
+    volumeDone: { free: t("volumeDone", { credits: 0 }), charged: t("volumeDone", { credits: volumeCredits }) },
+    ideasDone: { free: t("ideasDone", { n: "{n}", credits: 0 }), charged: t("ideasDone", { n: "{n}", credits: aiCredits }) },
     errors: Object.fromEntries(ERRORS.map((code) => [code, t(`errors.${code}`)])),
   };
 }

@@ -216,6 +216,16 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The screen shows no second score. The score of the page reading stays in the API.
 - The table of pages, the number of pages to read, the earlier readings and the explanation of the score stay closed under the cards.
 
+## Posts
+
+`/app/posts` answers one question: is there a post for each of the next four weeks. `src/features/posts/dashboard.css` holds its layout and `src/features/posts/overview.ts` its numbers.
+
+- The navy card holds one number, how many of the four weeks have a post published or scheduled, and one column for each week. A draft shows in its week but does not count. An empty week is a dashed slot that opens the writer on that week.
+- The only pear button is the next step, in this order: write the first post, connect Google, see what stopped, review the next draft, fill the empty weeks, write another.
+- "Create with AI" holds one tile for each way to create. The tiles share the row, so a new way is one more tile.
+- In the calendar the color is the status of the post: dashed for a draft, navy for scheduled, green for published, red for failed. The icon and tint of a picture without a photo are the type of the post.
+- The month, the week, the day and the list are views of the same calendar, never shown twice. On phones the month shows a bar for each post and the list below it.
+
 ## New screens (Open Map SEO, December 2026)
 
 The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
