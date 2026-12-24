@@ -18,6 +18,8 @@ export class LocalPostsError extends Error {
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 const TIMEOUT_MS = 15_000;
+const POSTS_PER_PAGE = 20;
+export const MAX_POSTS_PER_PAGE = 100;
 
 export function codeOf(status: number, body: unknown): GoogleErrorCode {
   const t = JSON.stringify(body ?? "");
@@ -104,8 +106,8 @@ export function localPostsClient({ token, local, idioma = "pt-BR", fetch: f = fe
   };
 
   return {
-    async list(): Promise<GooglePost[]> {
-      const j = (await ask("GET", `${base}/${local}/localPosts?pageSize=20`)) as { localPosts?: unknown[] } | null;
+    async list(howMany: number = POSTS_PER_PAGE): Promise<GooglePost[]> {
+      const j = (await ask("GET", `${base}/${local}/localPosts?pageSize=${howMany}`)) as { localPosts?: unknown[] } | null;
       return (j?.localPosts ?? []).map(readLocalPost).filter((p): p is GooglePost => p !== null);
     },
     async criar(r: Draft): Promise<GooglePost> {
