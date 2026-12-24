@@ -28,7 +28,10 @@ describe("top bar routes", () => {
 
   it("sends the addresses of the old campaigns screens to the scheduled grids", async () => {
     const { default: config } = await import("../../../next.config");
-    assert.deepEqual(await config.redirects?.(), [{ source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true }]);
+    assert.deepEqual(await config.redirects?.(), [
+      { source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true },
+      { source: "/app/prospect-proposals/:path*", destination: "/app/pre-analysis", permanent: true },
+    ]);
   });
 
   it("has a text for every name and group in the three languages", () => {

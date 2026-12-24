@@ -70,7 +70,6 @@ const SCREENS: Record<string, Screen> = {
   "/app/search-console": { h1: "app.searchConsole.title", sources: ["src/app/app/search-console/page.tsx"], mustContain: ['"app.searchConsole"', 't("title")'] },
   "/app/reports": { h1: "app.clientReports.title", sources: ["src/app/app/reports/page.tsx"], mustContain: ['"app.clientReports"', 't("title")'] },
   "/app/keyword-lists": { h1: "app.keywordLists.title", sources: ["src/app/app/keyword-lists/page.tsx"], mustContain: ['"app.keywordLists"', 't("title")'] },
-  "/app/prospect-proposals": { h1: "app.proposals.title", sources: ["src/app/app/prospect-proposals/page.tsx"], mustContain: ['"app.proposals"', 't("title")'] },
   "/app/clients": { h1: "app.clients.title", sources: ["src/app/app/clients/page.tsx", "src/features/clients/clients-screen.tsx"], mustContain: ['"app.clients"', 't("title")'] },
   "/app/posts": { h1: "app.calendario.title", sources: ["src/app/app/posts/page.tsx", "src/features/posts/calendar.tsx"], mustContain: ["PostCalendar", '"app.calendario"', 't("title")'] },
   "/app/posts/analyze": { h1: "app.alvo.postsTitle", sources: ["src/app/app/posts/analyze/page.tsx"], mustContain: ['"app.alvo"', 't("postsTitle")'] },

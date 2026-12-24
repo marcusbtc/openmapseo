@@ -4,8 +4,7 @@ import { withBusiness } from "@/features/businesses/address";
 import { businessPlace } from "@/features/businesses/region-store";
 import { storedRanks } from "@/features/grid/store";
 import { forView, savedHref } from "@/features/pre-analysis/address";
-import { findingsFromPreAnalysis, findingsFromReadings, isProposalLanguage, readSnapshot, storedOffer, withoutOpenItems, type ProposalFindings, type ProposalLanguage, type ProposalOffer } from "@/features/proposals/model";
-import { ownProposal } from "@/features/proposals/store";
+import { findingsFromPreAnalysis, findingsFromReadings, readSnapshot, withoutOpenItems, type ProposalFindings, type ProposalLanguage } from "@/features/proposals/model";
 import { readProfileReadings } from "@/features/recommendations/readings";
 import { storedRecommendations } from "@/features/recommendations/service";
 import { clientBrand } from "@/features/reports/brand";
@@ -26,46 +25,31 @@ async function gridSnapshot(accountId: string, profileId: string | null): Promis
   return { keyword: row.keyword, size: row.size, ranks: ordered.map((p) => p.rank) };
 }
 
-async function latestOffer(accountId: string, where: { profileId?: string; preAnalysisId?: string }): Promise<{ offer: ProposalOffer; language: ProposalLanguage } | null> {
-  const row = await db.proposal.findFirst({ where: { accountId, ...where }, orderBy: { createdAt: "desc" }, select: { offerJson: true, language: true } });
-  return row ? { offer: storedOffer(row.offerJson), language: isProposalLanguage(row.language) ? row.language : "en" } : null;
-}
-
-type Loaded = { findings: ProposalFindings; offer: ProposalOffer | null; language: ProposalLanguage; profileId: string | null; backHref: string };
-
-async function fromProposal(accountId: string, id: string, perfis: readonly string[] | null): Promise<Loaded | null> {
-  const found = await ownProposal(accountId, id);
-  if (!found) return null;
-  if (found.row.profileId && !sees(perfis ? [...perfis] : null, found.row.profileId)) return null;
-  return { findings: found.findings, offer: found.offer, language: found.language, profileId: found.row.profileId, backHref: "/app/prospect-proposals" };
-}
+type Loaded = { findings: ProposalFindings; language: ProposalLanguage; profileId: string | null; backHref: string };
 
 async function fromPreAnalysis(accountId: string, id: string, language: ProposalLanguage): Promise<Loaded | null> {
   const snap = await db.preAnalysisSnapshot.findFirst({ where: { id, accountId } });
   const data = snap ? readSnapshot(snap.dataJson) : null;
   if (!snap || !data) return null;
-  const offer = await latestOffer(accountId, { preAnalysisId: snap.id });
-  return { findings: findingsFromPreAnalysis(data, snap.placeId, snap.createdAt), offer: offer?.offer ?? null, language: offer?.language ?? language, profileId: null, backHref: savedHref(snap.id) };
+  return { findings: findingsFromPreAnalysis(data, snap.placeId, snap.createdAt), language, profileId: null, backHref: savedHref(snap.id) };
 }
 
 async function fromProfile(accountId: string, id: string, perfis: readonly string[] | null, language: ProposalLanguage): Promise<Loaded | null> {
   if (!sees(perfis ? [...perfis] : null, id)) return null;
-  const offer = await latestOffer(accountId, { profileId: id });
-  const deckLanguage = offer?.language ?? language;
   const [readings, recommended] = await Promise.all([readProfileReadings(accountId, id), storedRecommendations(accountId, id)]);
   if (!readings) return null;
-  const actions = recommended && recommended.language === deckLanguage ? recommended.actions : [];
-  return { findings: findingsFromReadings(readings, actions), offer: offer?.offer ?? null, language: deckLanguage, profileId: id, backHref: "/app/prospect-proposals" };
+  const actions = recommended && recommended.language === language ? recommended.actions : [];
+  return { findings: findingsFromReadings(readings, actions), language, profileId: id, backHref: "/app" };
 }
 
 export async function loadDeck(accountId: string, perfis: readonly string[] | null, source: PresentSource, language: ProposalLanguage, clientView = false): Promise<LoadedDeck | null> {
-  const loaded = source.kind === "proposal" ? await fromProposal(accountId, source.id, perfis) : source.kind === "pre" ? await fromPreAnalysis(accountId, source.id, language) : await fromProfile(accountId, source.id, perfis, language);
+  const loaded = source.kind === "pre" ? await fromPreAnalysis(accountId, source.id, language) : await fromProfile(accountId, source.id, perfis, language);
   if (!loaded) return null;
   const [grid, brand, presented] = await Promise.all([gridSnapshot(accountId, loaded.profileId), clientBrand(accountId), businessPlace(accountId, loaded.profileId)]);
   return {
     source,
     language: loaded.language,
-    slides: buildDeck({ findings: clientView ? withoutOpenItems(loaded.findings) : loaded.findings, offer: loaded.offer, grid }),
+    slides: buildDeck({ findings: clientView ? withoutOpenItems(loaded.findings) : loaded.findings, grid }),
     brand,
     readAt: loaded.findings.readAt,
     backHref: withBusiness(source.kind === "pre" ? forView(loaded.backHref, clientView) : loaded.backHref, presented ? loaded.profileId : null),

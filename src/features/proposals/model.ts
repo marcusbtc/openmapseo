@@ -2,15 +2,15 @@ import { auditProfile, parseProfile } from "@/features/health/health";
 import type { Readings } from "@/features/pre-analysis/types";
 import type { ProfileReadings, Recommendation } from "@/features/recommendations/model";
 
-export const PROPOSAL_LANGUAGES = ["en", "pt-BR", "es"] as const;
+const PROPOSAL_LANGUAGES = ["en", "pt-BR", "es"] as const;
 export type ProposalLanguage = (typeof PROPOSAL_LANGUAGES)[number];
 
 export function isProposalLanguage(value: unknown): value is ProposalLanguage {
   return typeof value === "string" && (PROPOSAL_LANGUAGES as readonly string[]).includes(value);
 }
 
-export const OFFER_LIMITS = { planName: 80, price: 40, period: 40, includes: 140, notes: 600, validUntil: 40, prospectName: 120 } as const;
-export const INCLUDES_MAX = 12;
+const OFFER_LIMITS = { planName: 80, price: 40, period: 40, includes: 140, notes: 600, validUntil: 40 } as const;
+const INCLUDES_MAX = 12;
 const GAPS_MAX = 6;
 const ACTIONS_MAX = 5;
 const RIVALS_MAX = 3;
@@ -40,7 +40,7 @@ export type PreAnalysisData = {
   competitors: Array<{ name: string; rank: number; rating: number | null }>;
 };
 
-export type OfferError = keyof typeof OFFER_LIMITS | "includes_many";
+type OfferError = keyof typeof OFFER_LIMITS | "includes_many";
 
 const line = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
@@ -56,11 +56,6 @@ export function readOffer(raw: unknown): { ok: true; offer: ProposalOffer } | { 
   if (includes.length > INCLUDES_MAX) return { ok: false, error: "includes_many" };
   if (includes.some((item) => [...item].length > OFFER_LIMITS.includes)) return { ok: false, error: "includes" };
   return { ok: true, offer };
-}
-
-export function readProspectName(raw: unknown, fallback: string): { ok: true; name: string } | { ok: false } {
-  const name = line(raw) || fallback;
-  return name && [...name].length <= OFFER_LIMITS.prospectName ? { ok: true, name } : { ok: false };
 }
 
 function gapsOf(items: ReadonlyArray<{ id?: string; item?: string; estado?: string; state?: string; pointsLost: number }>): Gap[] {

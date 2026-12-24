@@ -92,7 +92,6 @@ function navGroups(t: NavTranslator): NavGroup[] {
       items: [
         { href: "/app/reports", label: t("clientReports"), icon: "file" },
         { href: "/app/clients", label: t("clients"), icon: "users" },
-        { href: "/app/prospect-proposals", label: t("proposals"), icon: "proposal" },
       ],
     },
     {

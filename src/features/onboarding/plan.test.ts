@@ -36,7 +36,7 @@ describe("the starter plan", () => {
 
   it("starts with the business when the account has none and the steps need it", () => {
     assert.deepEqual(tools(plan({ audience: "own", businessType: "food", goal: "rank" }, { hasBusiness: false })), ["connect", "grid", "posts"]);
-    assert.deepEqual(tools(plan({ audience: "agency", businessType: "dent", goal: "lead" }, { hasBusiness: false })), ["leads", "preAnalysis", "proposals"]);
+    assert.deepEqual(tools(plan({ audience: "agency", businessType: "dent", goal: "lead" }, { hasBusiness: false })), ["leads", "preAnalysis", "rivalSite"]);
   });
 
   it("still gives a plan when every question was skipped", () => {

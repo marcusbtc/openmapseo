@@ -169,32 +169,6 @@ function ActionsSlide({ slide, text }: SlideProps<"actions">) {
   );
 }
 
-function OfferSlide({ slide, text }: SlideProps<"offer">) {
-  const { t, tp } = text;
-  const o = slide.offer;
-  const price = [o.price, o.period].filter(Boolean).join(" ");
-  return (
-    <div className="pr-body pr-split" data-kind="offer">
-      <div>
-        <Title>{t("offerTitle")}</Title>
-        {o.planName ? <p className="pr-cover-name">{o.planName}</p> : null}
-        {price ? <p className="pr-price">{price}</p> : null}
-        {o.validUntil ? <p className="pr-muted">{tp("validUntil", { date: o.validUntil })}</p> : null}
-      </div>
-      <div>
-        {o.includes.length ? (
-          <ul className="pr-list pr-checks">
-            {o.includes.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        ) : null}
-        {o.notes ? <p className="pr-lead pr-notes">{o.notes}</p> : null}
-      </div>
-    </div>
-  );
-}
-
 export function slideNodes(slides: readonly Slide[], input: SlideInput): ReactNode[] {
   const { t, tp, language, brandName, date } = input;
   const one = (n: number) => n.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -214,8 +188,6 @@ export function slideNodes(slides: readonly Slide[], input: SlideInput): ReactNo
         return <ReviewsSlide slide={slide} text={text} />;
       case "actions":
         return <ActionsSlide slide={slide} text={text} />;
-      case "offer":
-        return <OfferSlide slide={slide} text={text} />;
     }
   });
 }

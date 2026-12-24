@@ -26,6 +26,7 @@ process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
 const store = await import("./store");
+const { findingsFromPreAnalysis, snapshotFromPreAnalysis } = await import("./model");
 const { actionByName } = await import("@/features/account-api/tools");
 const { runAccountAction } = await import("@/features/account-api/run");
 const { AccountApiError } = await import("@/features/account-api/failures");
@@ -112,52 +113,25 @@ async function failure(run: Promise<unknown>): Promise<string> {
   return "ok";
 }
 
-describe("proposals", () => {
-  it("builds one from a stored pre-analysis and one from a profile, shares both and turns a link off", async () => {
+describe("proposals sent before the feature was removed", () => {
+  it("still open from their link, and a link that was turned off stays closed", async () => {
     const ctx = await account();
     const snapshotId = await store.savePreAnalysisSnapshot(ctx.accountId, "ChIJ-example-ouro", "rapida", PRE);
-    const fromPre = await store.createProposal(ctx.accountId, { preAnalysisId: snapshotId, language: "pt-BR", offer: { planName: "Plano Local", price: "R$ 890", includes: "Posts\nRespostas" } });
-    assert.ok(fromPre.ok);
-    assert.equal(fromPre.proposal.prospectName, "Pão de Ouro");
-    assert.equal(fromPre.proposal.source, "pre_analysis");
-    assert.match(fromPre.proposal.pdfPath ?? "", /^\/proposal\/[\w-]{20,}\/pdf$/);
-
-    const fromProfile = await store.createProposal(ctx.accountId, { profileId: ctx.profileId, prospectName: "Largo Bakery", language: "en", offer: {} });
-    assert.ok(fromProfile.ok);
-    const shared = await store.proposalByToken(fromProfile.proposal.pagePath!.split("/")[2]!);
-    assert.ok(shared);
-    assert.deepEqual(shared.findings.competitors.map((c) => c.name), ["Pão Bom", "Casa do Pão"]);
-    assert.equal(shared.findings.reviews?.rating, 4.3);
-
-    const token = fromPre.proposal.pagePath!.split("/")[2]!;
-    const revoked = await store.revokeProposalLink(ctx.accountId, fromPre.proposal.id);
-    assert.equal(revoked?.pagePath, null);
-    assert.ok(revoked?.revokedAt);
-    assert.equal(await store.proposalByToken(token), null);
-    assert.ok(await store.ownProposal(ctx.accountId, fromPre.proposal.id));
-    assert.deepEqual((await store.listProposals(ctx.accountId)).map((p) => p.prospectName), ["Largo Bakery", "Pão de Ouro"]);
-
-    const other = await account();
-    assert.equal(await store.ownProposal(other.accountId, fromPre.proposal.id), null);
-    assert.equal(await store.revokeProposalLink(other.accountId, fromProfile.proposal.id), null);
-    assert.deepEqual(await store.createProposal(other.accountId, { preAnalysisId: snapshotId, language: "en", offer: {} }), { ok: false, code: "no_pre_analysis" });
-    assert.deepEqual(await store.createProposal(ctx.accountId, { profileId: ctx.profileId, language: "en", offer: { price: "x".repeat(50) } }), { ok: false, code: "offer_price" });
+    const findings = findingsFromPreAnalysis(snapshotFromPreAnalysis(PRE), "ChIJ-example-ouro", new Date("2026-12-15T10:00:00Z"));
+    const sent = { accountId: ctx.accountId, preAnalysisId: snapshotId, prospectName: "Pão de Ouro", language: "pt-BR", findingsJson: JSON.stringify(findings), offerJson: JSON.stringify({ planName: "Plano Local", price: "R$ 890" }), brandJson: "{}" };
+    const token = "t".repeat(32);
+    await db.proposal.create({ data: { ...sent, shareToken: token } });
+    await db.proposal.create({ data: { ...sent, shareToken: null, revokedAt: new Date() } });
+    const shared = await store.proposalByToken(token);
+    assert.equal(shared?.row.prospectName, "Pão de Ouro");
+    assert.equal(shared?.offer.price, "R$ 890");
+    assert.equal(shared?.language, "pt-BR");
+    assert.equal(await store.proposalByToken("u".repeat(32)), null);
+    assert.equal(await store.proposalByToken(""), null);
   });
+});
 
-  it("creates, lists and revokes through the account API with absolute links", async () => {
-    const ctx = await account();
-    const made = await call(ctx, "create_proposal", { profile_id: ctx.profileId, language: "es", plan_name: "Plan local", price: "$ 490", includes: ["Publicaciones"], idempotency_key: "proposal-001" });
-    assert.match(String(made.pdfUrl), /^https:\/\/maps\.example\/proposal\/[\w-]+\/pdf$/);
-    assert.equal(made.shared, true);
-    const listed = (await call(ctx, "list_proposals")).proposals as Json[];
-    assert.deepEqual(listed.map((p) => p.id), [made.id]);
-    const off = await call(ctx, "revoke_proposal_link", { id: made.id });
-    assert.equal(off.shared, false);
-    assert.equal(off.pageUrl, null);
-    assert.equal(await failure(call(ctx, "revoke_proposal_link", { id: "missing" })), "404 not_found");
-    assert.equal(await failure(call(ctx, "create_proposal", { pre_analysis_id: "missing", idempotency_key: "proposal-002" })), "404 not_found");
-  });
-
+describe("the review goal over the account API", () => {
   it("calculates the review goal from the stored rating and compares with stored competitors", async () => {
     const ctx = await account();
     const goal = await call(ctx, "calculate_review_goal", { profile_id: ctx.profileId, target_rating: 4.7 });
