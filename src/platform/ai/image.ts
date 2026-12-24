@@ -3,9 +3,12 @@ export const IMAGE_ASPECT_RATIO = "4:3";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 const TIMEOUT_MS = 60_000;
+const REFERENCE_NOTE = "The attached photos show the real place, products and light. Take the look from them and create a new scene instead of copying one.";
 const BLOCK_REASONS = new Set(["SAFETY", "IMAGE_SAFETY", "PROHIBITED_CONTENT", "IMAGE_PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_RECITATION"]);
 
 export type GeminiImageConfig = { apiKey: string; model: string };
+
+export type ReferenceImage = { mimeType: string; bytes: Uint8Array };
 
 export type ImageFailure = "blocked" | "rejected" | "unavailable" | "timeout";
 
@@ -66,13 +69,18 @@ function failureOf(status: number): ImageFailure {
   return status === 429 || status >= 500 ? "unavailable" : "rejected";
 }
 
-export async function generateImage(config: GeminiImageConfig, prompt: string, fetcher: typeof fetch = fetch, timeoutMs = TIMEOUT_MS): Promise<GeminiImageAnswer> {
+function promptParts(prompt: string, references: readonly ReferenceImage[]) {
+  if (!references.length) return [{ text: prompt }];
+  return [{ text: prompt }, { text: REFERENCE_NOTE }, ...references.map(({ mimeType, bytes }) => ({ inlineData: { mimeType, data: Buffer.from(bytes).toString("base64") } }))];
+}
+
+export async function generateImage(config: GeminiImageConfig, prompt: string, fetcher: typeof fetch = fetch, timeoutMs = TIMEOUT_MS, references: readonly ReferenceImage[] = []): Promise<GeminiImageAnswer> {
   const signal = AbortSignal.timeout(timeoutMs);
   try {
     const response = await fetcher(`${ENDPOINT}/${encodeURIComponent(config.model)}:generateContent`, {
       method: "POST",
       headers: { "x-goog-api-key": config.apiKey, "content-type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: IMAGE_ASPECT_RATIO } } }),
+      body: JSON.stringify({ contents: [{ parts: promptParts(prompt, references) }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: IMAGE_ASPECT_RATIO } } }),
       signal,
     });
     if (!response.ok) return { ok: false, failure: failureOf(response.status), detail: `http ${response.status}` };

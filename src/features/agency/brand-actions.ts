@@ -8,36 +8,36 @@ import { errorText } from "@/platform/i18n/server";
 import { saveBrand, type LogoChange } from "@/features/agency/brand-save";
 import { requirePermission } from "@/features/team/scope";
 
-export type BrandResult = { ok: boolean; mensagem: string } | null;
+export type BrandResult = { ok: boolean; message: string };
 
-function logoChange(f: FormData): LogoChange {
-  const file = f.get("logo");
+function logoChange(form: FormData): LogoChange {
+  const file = form.get("logo");
   if (file instanceof File && file.size > 0) return { kind: "file", file };
-  return f.get("tirarLogo") === "on" ? { kind: "remove" } : { kind: "keep" };
+  return form.get("removeLogo") === "on" ? { kind: "remove" } : { kind: "keep" };
 }
 
-export async function saveBrandAction(_: BrandResult, f: FormData): Promise<BrandResult> {
-  const t = await getTranslations("app.marca");
+export async function saveBrandAction(form: FormData): Promise<BrandResult> {
+  const t = await getTranslations("app.brand");
   let accountId: string;
   try {
     ({ accountId } = await requirePermission("gerirConta"));
   } catch {
-    return { ok: false, mensagem: t("errRole") };
+    return { ok: false, message: t("notAllowed") };
   }
   const saved = await saveBrand(
     accountId,
     {
-      nome: f.get("nome"),
-      cor: f.get("cor"),
-      site: f.get("site"),
-      email: f.get("email"),
-      telefone: f.get("telefone"),
-      rodape: f.get("rodape"),
-      ocultarOpenMap: f.get("ocultarOpenMap"),
+      nome: form.get("nome"),
+      cor: form.get("cor"),
+      site: form.get("site"),
+      email: form.get("email"),
+      telefone: form.get("telefone"),
+      rodape: form.get("rodape"),
+      ocultarOpenMap: form.get("ocultarOpenMap"),
     },
-    logoChange(f),
+    logoChange(form),
   );
-  if (!saved.ok) return { ok: false, mensagem: "campo" in saved ? t(`err.${saved.campo}`) : ((await errorText(saved.logo)) ?? t("errLogo")) };
-  revalidatePath("/app/brand");
-  return { ok: true, mensagem: t("saved") };
+  if (!saved.ok) return { ok: false, message: "campo" in saved ? t(`agency.errors.${saved.campo}`) : ((await errorText(saved.logo)) ?? t("logoFailed")) };
+  revalidatePath("/app/brand", "layout");
+  return { ok: true, message: t("saved") };
 }

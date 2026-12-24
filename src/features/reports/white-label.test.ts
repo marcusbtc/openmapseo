@@ -99,8 +99,8 @@ describe("white label on the monthly report PDF and email", () => {
     for (const messages of [en, ptBR, es]) {
       assert.match(messages.clientReport.madeWith, /Open Map SEO/);
       assert.match(messages.app.gridShare.madeWith, /Open Map SEO/);
-      assert.match(messages.app.marca.hidePowered, /Open Map SEO/);
-      assert.ok(messages.app.marca.hidePoweredHint);
+      assert.match(messages.app.brand.agency.hidePowered, /Open Map SEO/);
+      assert.ok(messages.app.brand.agency.hidePoweredHint);
     }
   });
 });
