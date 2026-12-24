@@ -52,7 +52,7 @@ Every action that spends credits or creates something accepts `idempotency_key` 
 
 ## Prices
 
-The costs written in the action descriptions, here and in MCP `tools/list`, are regular prices. A launch discount may lower them for a while. `get_credits` is the source of the price in force: `prices` has it, `regularPrices` has the regular price and `discount` the percent and the last day, or `null` when no discount runs. An action that charges says what it took in `creditsCharged`.
+The costs written in the action descriptions, here and in MCP `tools/list`, are regular prices. `get_credits` is the source of the price in force: `prices` has it, `regularPrices` has the regular price and `discount` the percent and the last day, or `null` when no discount runs. An action that charges says what it took in `creditsCharged`.
 
 ## Rank grid metrics
 
@@ -946,7 +946,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `get_credits`
 
-The balance, the last 20 credit movements, and the full price list: what every priced item costs in credits and how many units that price pays for. While a discount is running, prices has the price in force, regularPrices the price without it, and discount says the percent and the last day. A discount applies to the total of a read and rounds up, so a read of several units can cost less than the units times the unit price. Costs written in the action descriptions are regular prices, so during a launch discount this answer is the price in force.
+The balance, the last 20 credit movements, and the full price list: what every priced item costs in credits and how many units that price pays for. While a discount is running, prices has the price in force, regularPrices the price without it, and discount says the percent and the last day. A discount applies to the total of a read and rounds up, so a read of several units can cost less than the units times the unit price. Costs written in the action descriptions are regular prices; this answer has the price in force.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/credits`
@@ -966,7 +966,7 @@ Returns:
 | `movements[].item` | string | A key of prices, a monthly plan id, payg for pay as you go, the pack id of an older purchase, adjustment, stripe_refund, stripe_dispute or stripe_dispute_won for a refunded or disputed payment, or other. |
 | `movements[].balanceAfter` | number |  |
 | `movements[].at` | string | ISO 8601 date and time, UTC. |
-| `prices` | object | Credits that every priced item costs for the number of units in priceUnits, with any running discount applied. |
+| `prices` | object | Credits that every priced item costs for the number of units in priceUnits, at the price in force. |
 | `prices.connectProfile` | number |  |
 | `prices.health` | number |  |
 | `prices.gridPoint` | number |  |
@@ -1444,7 +1444,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_grid`
 
-Run a rank grid for a keyword. First tell the person the cost in credits and wait for a yes. A grid has size x size pins, or only the pins you list in pins. A 7 km radius is size 15 with spacing_km 1: 225 pins, 75 credits at the standard level. Standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 costs 17); premium costs 2 credits per pin and ultra 4. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Standard takes from 20 seconds to a few minutes; premium and ultra take seconds. Returns the grid id; read it with get_grid.
+Run a rank grid for a keyword. First tell the person the cost in credits and wait for a yes. A grid has size x size pins, or only the pins you list in pins. A 7 km radius is size 15 with spacing_km 1: 225 pins, 75 credits at the standard level. Standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 costs 17); premium costs 2 credits per pin and ultra 4. These are regular prices; get_credits has the price in force. Standard takes from 20 seconds to a few minutes; premium and ultra take seconds. Returns the grid id; read it with get_grid.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/grids`
@@ -1523,7 +1523,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_health`
 
-Read the profile's health now. Costs 3 credits. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Returns the score; read the detail with get_health.
+Read the profile's health now. Costs 3 credits. These are regular prices; get_credits has the price in force. Returns the score; read the detail with get_health.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/health`
@@ -1599,7 +1599,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_competitors`
 
-Search a profile's competitors now. Costs 15 credits. These are regular prices; a launch discount may lower them, and get_credits has the price in force.
+Search a profile's competitors now. Costs 15 credits. These are regular prices; get_credits has the price in force.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/competitors`
@@ -1703,7 +1703,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_citations`
 
-Check a profile's citations now. Costs 8 credits. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Read the result with get_citations.
+Check a profile's citations now. Costs 8 credits. These are regular prices; get_credits has the price in force. Read the result with get_citations.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/citations`
@@ -1795,7 +1795,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_lead_search`
 
-Search businesses by term and city on Google Maps. Costs 25 credits; part comes back when few are found. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A repeated idempotency_key returns the stored search at no cost.
+Search businesses by term and city on Google Maps. Costs 25 credits; part comes back when few are found. These are regular prices; get_credits has the price in force. A repeated idempotency_key returns the stored search at no cost.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/lead-searches`
@@ -1907,7 +1907,7 @@ Returns:
 | `campaigns[].timeZone` | string |  |
 | `campaigns[].active` | boolean | false while paused. |
 | `campaigns[].nextAt` | string | When the next run is due. |
-| `campaigns[].creditsPerRun` | number | Sum over the keywords of the grid price for this shape and level, with any running discount. |
+| `campaigns[].creditsPerRun` | number | Sum over the keywords of the grid price in force for this shape and level. |
 | `campaigns[].creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `campaigns[].lastRun` | object \| null | null before the first run. |
 | `campaigns[].lastRun.at` | string \| null | When the last grid of that run finished. |
@@ -1928,7 +1928,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `create_campaign`
 
-Schedule rank grids for 1 to 20 keywords of a profile, with the same shape, level and spacing as run_grid. Each run makes and charges one rank grid per keyword: standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 is 17), premium 2 and ultra 4 credits per pin. These are regular prices; a launch discount may lower them, and get_credits has the price in force. creditsPerRun is the sum for all keywords. A run is skipped, with an alert, when the balance does not cover all its grids. first_run now queues the first run right away.
+Schedule rank grids for 1 to 20 keywords of a profile, with the same shape, level and spacing as run_grid. Each run makes and charges one rank grid per keyword: standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 is 17), premium 2 and ultra 4 credits per pin. These are regular prices; get_credits has the price in force. creditsPerRun is the sum for all keywords. A run is skipped, with an alert, when the balance does not cover all its grids. first_run now queues the first run right away.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/campaigns`
@@ -1975,7 +1975,7 @@ Returns:
 | `timeZone` | string |  |
 | `active` | boolean | false while paused. |
 | `nextAt` | string | When the next run is due. |
-| `creditsPerRun` | number | Sum over the keywords of the grid price for this shape and level, with any running discount. |
+| `creditsPerRun` | number | Sum over the keywords of the grid price in force for this shape and level. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `lastRun` | object \| null | null before the first run. |
 | `lastRun.at` | string \| null | When the last grid of that run finished. |
@@ -2041,7 +2041,7 @@ Returns:
 | `timeZone` | string |  |
 | `active` | boolean | false while paused. |
 | `nextAt` | string | When the next run is due. |
-| `creditsPerRun` | number | Sum over the keywords of the grid price for this shape and level, with any running discount. |
+| `creditsPerRun` | number | Sum over the keywords of the grid price in force for this shape and level. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `lastRun` | object \| null | null before the first run. |
 | `lastRun.at` | string \| null | When the last grid of that run finished. |
@@ -2095,7 +2095,7 @@ Returns:
 | `timeZone` | string |  |
 | `active` | boolean | false while paused. |
 | `nextAt` | string | When the next run is due. |
-| `creditsPerRun` | number | Sum over the keywords of the grid price for this shape and level, with any running discount. |
+| `creditsPerRun` | number | Sum over the keywords of the grid price in force for this shape and level. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `lastRun` | object \| null | null before the first run. |
 | `lastRun.at` | string \| null | When the last grid of that run finished. |
@@ -2149,7 +2149,7 @@ Returns:
 | `timeZone` | string |  |
 | `active` | boolean | false while paused. |
 | `nextAt` | string | When the next run is due. |
-| `creditsPerRun` | number | Sum over the keywords of the grid price for this shape and level, with any running discount. |
+| `creditsPerRun` | number | Sum over the keywords of the grid price in force for this shape and level. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `lastRun` | object \| null | null before the first run. |
 | `lastRun.at` | string \| null | When the last grid of that run finished. |
@@ -2194,7 +2194,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_campaign_now`
 
-Run every keyword of a campaign now, outside its schedule. Each run makes and charges one rank grid per keyword: standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 is 17), premium 2 and ultra 4 credits per pin. These are regular prices; a launch discount may lower them, and get_credits has the price in force. creditsPerRun is the sum for all keywords. Refused with insufficient_credits when the balance does not cover the whole run. Grids that do not finish within this call keep running at the next scheduler call. Send idempotency_key so a retry cannot run it twice.
+Run every keyword of a campaign now, outside its schedule. Each run makes and charges one rank grid per keyword: standard costs 1 credit for every 3 pins, rounded up once per grid (7 x 7 is 17), premium 2 and ultra 4 credits per pin. These are regular prices; get_credits has the price in force. creditsPerRun is the sum for all keywords. Refused with insufficient_credits when the balance does not cover the whole run. Grids that do not finish within this call keep running at the next scheduler call. Send idempotency_key so a retry cannot run it twice.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/campaigns/{id}/run`
@@ -2230,7 +2230,7 @@ Returns:
 | `campaign.timeZone` | string |  |
 | `campaign.active` | boolean | false while paused. |
 | `campaign.nextAt` | string | When the next run is due. |
-| `campaign.creditsPerRun` | number | Sum over the keywords of the grid price for this shape and level, with any running discount. |
+| `campaign.creditsPerRun` | number | Sum over the keywords of the grid price in force for this shape and level. |
 | `campaign.creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `campaign.lastRun` | object \| null | null before the first run. |
 | `campaign.lastRun.at` | string \| null | When the last grid of that run finished. |
@@ -2405,7 +2405,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_rankings`
 
-Read the organic Google rank of a profile's website for up to 10 keywords. Costs 3 credits per keyword; keywords that fail are returned. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Read the result with get_rankings.
+Read the organic Google rank of a profile's website for up to 10 keywords. Costs 3 credits per keyword; keywords that fail are returned. These are regular prices; get_credits has the price in force. Read the result with get_rankings.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/rankings`
@@ -2457,7 +2457,7 @@ Returns:
 | `profile.name` | string |  |
 | `configured` | boolean | false when this server cannot run new checks. |
 | `creditsPerCheck` | number | Price of one search on Google's AI answer, AI Mode, ChatGPT or Gemini. |
-| `creditsPerEngine` | map | Price of one search on each engine, with any running discount. |
+| `creditsPerEngine` | map | Price of one search on each engine, at the price in force. |
 | `latest` | object | Input of the latest run. |
 | `latest.searches` | string[] |  |
 | `latest.engines` | string[] |  |
@@ -2494,7 +2494,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_ai_overview`
 
-Check whether AI answers cite a profile for up to 5 searches on the chosen engines. Costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini; Claude takes 8 credits and Perplexity 3 credits per search. Checks that fail are returned. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Read the result with get_ai_overview.
+Check whether AI answers cite a profile for up to 5 searches on the chosen engines. Costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini; Claude takes 8 credits and Perplexity 3 credits per search. Checks that fail are returned. These are regular prices; get_credits has the price in force. Read the result with get_ai_overview.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/ai-overview`
@@ -2599,7 +2599,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_domain_analysis`
 
-Analyse any domain: organic overview (7 credits) and backlinks (15 credits). These are regular prices; a launch discount may lower them, and get_credits has the price in force. A part that cannot be read is not charged: overviewRead and backlinksRead say which parts were read. The analysis is stored under the profile; read it with get_domain.
+Analyse any domain: organic overview (7 credits) and backlinks (15 credits). These are regular prices; get_credits has the price in force. A part that cannot be read is not charged: overviewRead and backlinksRead say which parts were read. The analysis is stored under the profile; read it with get_domain.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/domain`
@@ -2675,7 +2675,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_keyword_gap`
 
-Compare a profile's website with one competitor's website and list the keywords the competitor ranks for. Costs 5 credits. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Run run_competitors first; get_keyword_gap lists the competitors.
+Compare a profile's website with one competitor's website and list the keywords the competitor ranks for. Costs 5 credits. These are regular prices; get_credits has the price in force. Run run_competitors first; get_keyword_gap lists the competitors.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keyword-gap`
@@ -2745,7 +2745,7 @@ Returns:
 | `schedules[].nextAt` | string | When the next run is due. |
 | `schedules[].lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `schedules[].lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `schedules[].creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
+| `schedules[].creditsPerRun` | number | Price in force of one run, the AI grid included. |
 | `schedules[].creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `schedules[].grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
 | `schedules[].grid.prompt` | string |  |
@@ -2765,7 +2765,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `save_ai_visibility_schedule`
 
-Create or change the AI visibility schedule of a profile: up to 5 searches asked weekly or monthly on the chosen engines. One schedule per profile. Each run asks every search on every engine and costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini, 8 credits on Claude and 3 credits on Perplexity, the same as run_ai_overview. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A run the balance does not cover is skipped. Changing the day, hour or frequency moves the next run.
+Create or change the AI visibility schedule of a profile: up to 5 searches asked weekly or monthly on the chosen engines. One schedule per profile. Each run asks every search on every engine and costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini, 8 credits on Claude and 3 credits on Perplexity, the same as run_ai_overview. These are regular prices; get_credits has the price in force. A run the balance does not cover is skipped. Changing the day, hour or frequency moves the next run.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/ai-overview/schedules`
@@ -2805,7 +2805,7 @@ Returns:
 | `nextAt` | string | When the next run is due. |
 | `lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
+| `creditsPerRun` | number | Price in force of one run, the AI grid included. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
 | `grid.prompt` | string |  |
@@ -2855,7 +2855,7 @@ Returns:
 | `nextAt` | string | When the next run is due. |
 | `lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
+| `creditsPerRun` | number | Price in force of one run, the AI grid included. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
 | `grid.prompt` | string |  |
@@ -2905,7 +2905,7 @@ Returns:
 | `nextAt` | string | When the next run is due. |
 | `lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
+| `creditsPerRun` | number | Price in force of one run, the AI grid included. |
 | `creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
 | `grid.prompt` | string |  |
@@ -2925,7 +2925,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_ai_visibility_schedule_now`
 
-Run the AI visibility schedule of a profile now, outside its timing; the next scheduled run stays. Each run asks every search on every engine and costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini, 8 credits on Claude and 3 credits on Perplexity, the same as run_ai_overview. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Refused with insufficient_credits when the balance does not cover the run. Send idempotency_key so a retry cannot run it twice.
+Run the AI visibility schedule of a profile now, outside its timing; the next scheduled run stays. Each run asks every search on every engine and costs 2 credits per search on Google's AI answer, AI Mode, ChatGPT and Gemini, 8 credits on Claude and 3 credits on Perplexity, the same as run_ai_overview. These are regular prices; get_credits has the price in force. Refused with insufficient_credits when the balance does not cover the run. Send idempotency_key so a retry cannot run it twice.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/ai-overview/schedules/run`
@@ -2958,7 +2958,7 @@ Returns:
 | `schedule.nextAt` | string | When the next run is due. |
 | `schedule.lastAt` | string \| null | ISO 8601 date and time, UTC. |
 | `schedule.lastStatus` | ok \| partial \| balance \| failed \| no_profile \| null | ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged. |
-| `schedule.creditsPerRun` | number | Price of one run with any running discount, the AI grid included. |
+| `schedule.creditsPerRun` | number | Price in force of one run, the AI grid included. |
 | `schedule.creditsPerMonth` | number | Estimated credits a month at this frequency. |
 | `schedule.grid` | object \| null | AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true. |
 | `schedule.grid.prompt` | string |  |
@@ -3006,7 +3006,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_ai_grid`
 
-Ask one question from every point of a 3x3 or 5x5 grid around the business (or around center) on Google's AI answer and Google AI Mode, which take a map point, and store the share of AI voice, the position among the businesses named, the tone of the sentence that names the business and the other businesses named. Costs 2 credits per point and engine; lookups that fail are refunded. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Read the result with get_ai_grid.
+Ask one question from every point of a 3x3 or 5x5 grid around the business (or around center) on Google's AI answer and Google AI Mode, which take a map point, and store the share of AI voice, the position among the businesses named, the tone of the sentence that names the business and the other businesses named. Costs 2 credits per point and engine; lookups that fail are refunded. These are regular prices; get_credits has the price in force. Read the result with get_ai_grid.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/ai-grid`
@@ -3060,7 +3060,7 @@ Returns:
 | `profile` | object \| null | The profile the answer is about. null when the account has no profile. |
 | `profile.id` | string |  |
 | `profile.name` | string |  |
-| `creditsPerPoint` | number | Price per point and engine, with any running discount. |
+| `creditsPerPoint` | number | Price per point and engine, at the price in force. |
 | `grids` | object[] |  |
 | `grids[].id` | string |  |
 | `grids[].prompt` | string |  |
@@ -3216,7 +3216,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `research_ai_prompts`
 
-Write about 20 questions people ask AI assistants for this business, from its categories, services, city and tracked keywords, in the chosen language, and save them as the profile's list (replacing it). Costs 1 credit, the price of one AI draft; refunded when the model fails. These are regular prices; a launch discount may lower them, and get_credits has the price in force.
+Write about 20 questions people ask AI assistants for this business, from its categories, services, city and tracked keywords, in the chosen language, and save them as the profile's list (replacing it). Costs 1 credit, the price of one AI draft; refunded when the model fails. These are regular prices; get_credits has the price in force.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/ai-prompts/research`
@@ -3371,7 +3371,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_analysis`
 
-Analyse any business from its Google Maps link. reviews reads up to limit reviews (2 credits per 100); posts reads its Google posts (5 credits); categories_profile compares its categories with the businesses around it and categories_keyword does it for a keyword (5 credits); hotel reads hotel reviews (3 credits). These are regular prices; a launch discount may lower them, and get_credits has the price in force. A result newer than 7 days is reused at no cost. Returns an id; read it with get_analysis.
+Analyse any business from its Google Maps link. reviews reads up to limit reviews (2 credits per 100); posts reads its Google posts (5 credits); categories_profile compares its categories with the businesses around it and categories_keyword does it for a keyword (5 credits); hotel reads hotel reviews (3 credits). These are regular prices; get_credits has the price in force. A result newer than 7 days is reused at no cost. Returns an id; read it with get_analysis.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/analyses`
@@ -3402,7 +3402,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_pre_analysis`
 
-Read any business and return a pre-sale score with each profile item rated weak, fair or good. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs 2 credits and reads the listing; full costs 5 credits and adds posts, reviews and a comparison with the businesses around it. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Set include_pdf to get the PDF as base64.
+Read any business and return a pre-sale score with each profile item rated weak, fair or good. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs 2 credits and reads the listing; full costs 5 credits and adds posts, reviews and a comparison with the businesses around it. These are regular prices; get_credits has the price in force. Set include_pdf to get the PDF as base64.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/pre-analyses`
@@ -3448,7 +3448,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `find_business`
 
-Find a business on Google Maps by name and city, to pick the one to pass to run_pre_analysis as place. Returns up to 5 matches. Costs 1 credit when it finds at least one match; an empty search is free. These are regular prices; a launch discount may lower them, and get_credits has the price in force.
+Find a business on Google Maps by name and city, to pick the one to pass to run_pre_analysis as place. Returns up to 5 matches. Costs 1 credit when it finds at least one match; an empty search is free. These are regular prices; get_credits has the price in force.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/businesses/find`
@@ -3522,6 +3522,14 @@ Returns:
 | `audit.speed.ms` | number | When source is load_time. |
 | `audit.indexedPages` | number \| null | Pages with impressions in Search Console. null when Search Console is not connected. |
 | `audit.toFix` | number | Checks and page problems left to fix. |
+| `audit.onlineStore` | object \| null | The site as an online store. null when no product was found. |
+| `audit.onlineStore.score` | number |  |
+| `audit.onlineStore.products` | number |  |
+| `audit.onlineStore.checks` | object[] |  |
+| `audit.onlineStore.checks[].id` | string |  |
+| `audit.onlineStore.checks[].state` | string |  |
+| `audit.onlineStore.checks[].code` | string |  |
+| `audit.onlineStore.checks[].values` | map | Optional. |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/site-audit"
@@ -3529,7 +3537,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_site_audit`
 
-Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Free. Once every two minutes.
+Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Also checks product pages when the site sells online. Free. Once every two minutes.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/site-audit`
@@ -3562,6 +3570,14 @@ Returns:
 | `speed.ms` | number | When source is load_time. |
 | `indexedPages` | number \| null | Pages with impressions in Search Console. null when Search Console is not connected. |
 | `toFix` | number | Checks and page problems left to fix. |
+| `onlineStore` | object \| null | The site as an online store. null when no product was found. |
+| `onlineStore.score` | number |  |
+| `onlineStore.products` | number |  |
+| `onlineStore.checks` | object[] |  |
+| `onlineStore.checks[].id` | string |  |
+| `onlineStore.checks[].state` | string |  |
+| `onlineStore.checks[].code` | string |  |
+| `onlineStore.checks[].values` | map | Optional. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/site-audit"
@@ -3569,7 +3585,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_site_crawl`
 
-Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, and home page speed). Free. 10 crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.
+Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, product data on product pages, and home page speed). Free. 10 crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/site-crawls`
@@ -3657,7 +3673,7 @@ Returns:
 | `startedAt` | string | ISO 8601 date and time, UTC. |
 | `finishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `issues` | object[] |  |
-| `issues[].code` | broken_page \| missing_title \| duplicate_title \| long_title \| missing_description \| duplicate_description \| missing_h1 \| multiple_h1 \| noindex \| canonical_offsite \| canonical_elsewhere \| hreflang_invalid \| mixed_content \| images_without_alt \| schema_invalid \| schema_missing \| schema_incomplete \| schema_name_mismatch \| schema_phone_mismatch \| schema_address_mismatch \| schema_geo_far \| schema_hours_mismatch \| nap_name_missing \| nap_phone_missing \| nap_address_missing \| nap_phone_other \| no_click_to_call \| no_map \| service_page_missing \| city_page_missing \| slow_home |  |
+| `issues[].code` | broken_page \| missing_title \| duplicate_title \| long_title \| missing_description \| duplicate_description \| missing_h1 \| multiple_h1 \| noindex \| canonical_offsite \| canonical_elsewhere \| hreflang_invalid \| mixed_content \| images_without_alt \| schema_invalid \| schema_missing \| schema_incomplete \| schema_name_mismatch \| schema_phone_mismatch \| schema_address_mismatch \| schema_geo_far \| schema_hours_mismatch \| nap_name_missing \| nap_phone_missing \| nap_address_missing \| nap_phone_other \| no_click_to_call \| no_map \| service_page_missing \| city_page_missing \| slow_home \| product_data_missing \| product_data_incomplete |  |
 | `issues[].name` | string | The issue in plain words. |
 | `issues[].severity` | high \| medium \| low |  |
 | `issues[].page` | string \| null | Page the issue is on. null for the whole site. |
@@ -4165,7 +4181,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `draft_review_reply`
 
-Write a reply draft for a review. Costs 1 credit when the server writes it with AI; a template reply is free when AI is not configured. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A review that already has a draft returns it at no cost. The draft waits for approve_review_reply.
+Write a reply draft for a review. Costs 1 credit when the server writes it with AI; a template reply is free when AI is not configured. These are regular prices; get_credits has the price in force. A review that already has a draft returns it at no cost. The draft waits for approve_review_reply.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/reviews/draft`
@@ -4309,7 +4325,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `draft_review_replies_bulk`
 
-Write AI reply drafts for many reviews of the all-profiles list in one call. Send ids, or unreplied_min_stars to draft the newest reviews without a reply at or above that rating. Costs 1 credit per draft (reviewDraft in get_credits); each draft is charged on its own and a draft that fails is refunded. These are regular prices; a launch discount may lower them, and get_credits has the price in force. At most 50 per call. Drafts wait for approve_review_replies_bulk.
+Write AI reply drafts for many reviews of the all-profiles list in one call. Send ids, or unreplied_min_stars to draft the newest reviews without a reply at or above that rating. Costs 1 credit per draft (reviewDraft in get_credits); each draft is charged on its own and a draft that fails is refunded. These are regular prices; get_credits has the price in force. At most 50 per call. Drafts wait for approve_review_replies_bulk.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/reviews/draft-bulk`
@@ -4440,7 +4456,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `set_review_auto_reply`
 
-Turn automatic review replies on or off for one profile. When on, AI answers each new Google review of 3 stars or more and publishes with no approval. Price: 1 credit per reply (reviewDraft in get_credits), at most 10 replies per hour. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Tell the person this before you send confirm true. Reviews from before turn-on or over 7 days old, with fewer stars, or with a reply or draft, are left alone. off stops every reply not sent yet. Changes what the public sees on Google.
+Turn automatic review replies on or off for one profile. When on, AI answers each new Google review of 3 stars or more and publishes with no approval. Price: 1 credit per reply (reviewDraft in get_credits), at most 10 replies per hour. These are regular prices; get_credits has the price in force. Tell the person this before you send confirm true. Reviews from before turn-on or over 7 days old, with fewer stars, or with a reply or draft, are left alone. off stops every reply not sent yet. Changes what the public sees on Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/reviews/auto-reply`
@@ -4542,7 +4558,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_review_themes`
 
-Group a profile's stored reviews into themes (service, staff, price, wait_time, cleanliness, quality, atmosphere, location) with the AI model, each marked positive or negative. Reads up to 150 of the newest reviews with text. Costs 1 credit for every 15 reviews, rounded up (reviewDraft in get_credits); get_review_themes has nextRun.credits. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed analysis is refunded.
+Group a profile's stored reviews into themes (service, staff, price, wait_time, cleanliness, quality, atmosphere, location) with the AI model, each marked positive or negative. Reads up to 150 of the newest reviews with text. Costs 1 credit for every 15 reviews, rounded up (reviewDraft in get_credits); get_review_themes has nextRun.credits. These are regular prices; get_credits has the price in force. A failed analysis is refunded.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/review-themes`
@@ -4586,7 +4602,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_competitor_review_themes`
 
-Compare review themes with up to 3 competitors from the latest get_competitors read: reads each competitor's 100 newest reviews and analyses up to 60 with text. Costs 6 credits per competitor (competitorReviewThemes in get_credits). These are regular prices; a launch discount may lower them, and get_credits has the price in force. A read or analysis that fails is refunded. Reading takes a few minutes; poll get_review_themes.
+Compare review themes with up to 3 competitors from the latest get_competitors read: reads each competitor's 100 newest reviews and analyses up to 60 with text. Costs 6 credits per competitor (competitorReviewThemes in get_credits). These are regular prices; get_credits has the price in force. A read or analysis that fails is refunded. Reading takes a few minutes; poll get_review_themes.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/review-themes/competitors`
@@ -4783,7 +4799,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `write_post_draft`
 
-Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs 1 credit (reviewDraft in get_credits). with_image also generates an image for the draft, 11 credits more (postImage in get_credits), charged only when the image is made. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A refused or failed draft is not charged. Nothing is sent to Google.
+Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs 1 credit (reviewDraft in get_credits). with_image also generates an image for the draft, 19 credits more (postImage in get_credits), charged only when the image is made. These are regular prices; get_credits has the price in force. A refused or failed draft is not charged. Nothing is sent to Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/write`
@@ -4840,7 +4856,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `fill_post_month`
 
-Write 1 to 8 post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs 1 credit per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, 11 credits more per image (postImage in get_credits); images that fail are not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Nothing is sent to Google.
+Write 1 to 8 post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs 1 credit per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, 19 credits more per image (postImage in get_credits); images that fail are not charged. These are regular prices; get_credits has the price in force. Nothing is sent to Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/fill-month`
@@ -4900,7 +4916,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `generate_post_image`
 
-Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 11 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Needs a Gemini key on the server.
+Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 19 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; get_credits has the price in force. Needs a Gemini key on the server.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/images`
@@ -4914,6 +4930,9 @@ Input:
 | `post_id` | string | no | Calendar post to draw from and attach the image to. |
 | `text` | string | no | Post text to draw from when there is no post_id. |
 | `language` | en \| pt-BR \| es | no | Language of the prompt the app writes from post_id or text. Default "en". |
+| `style` | auto \| work \| place \| product \| offer \| photo | no | photo improves the photo in reference_urls. Default "auto". |
+| `reference_urls` | string[] | no | Photos to follow, from upload_post_photo or list_profile_photos. Omit for the saved ones. |
+| `use_logo` | boolean \| true \| false | no | true to add the saved logo. |
 | `attach` | boolean \| true \| false | no | false to only return the image without attaching it to post_id. Default true. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
@@ -6571,7 +6590,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_protection`
 
-Profile protection of every profile the account's Google connection manages: status, automatic restore, last hourly check, open differences and credits a month. The monthly price is 10 credits per profile, or 12 with automatic restore. These are regular prices; a launch discount may lower them, and get_credits has the price in force. The prices field of the answer has the price in force.
+Profile protection of every profile the account's Google connection manages: status, automatic restore, last hourly check, open differences and credits a month. The monthly price is 10 credits per profile, or 12 with automatic restore. These are regular prices; get_credits has the price in force. The prices field of the answer has the price in force.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/protection`
@@ -6610,7 +6629,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `enable_protection`
 
-Turn profile protection on for a profile: saves the profile as it is now on Google as the approved version and checks it every hour. Costs 10 credits a month per profile, or 12 credits a month with auto_restore, charged when protection is turned on and every 30 days while it stays on. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Calling it on a protected profile only changes auto_restore; turning auto_restore on mid-period charges the difference.
+Turn profile protection on for a profile: saves the profile as it is now on Google as the approved version and checks it every hour. Costs 10 credits a month per profile, or 12 credits a month with auto_restore, charged when protection is turned on and every 30 days while it stays on. These are regular prices; get_credits has the price in force. Calling it on a protected profile only changes auto_restore; turning auto_restore on mid-period charges the difference.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/protection/enable`
@@ -6845,7 +6864,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `write_business_description`
 
-Write a profile's Google description. Without text, AI writes 3 options from name, categories, services, products and city in the profile's language, under Google's rules (750 characters, no links, phones, prices or promotions); costs 1 credit (reviewDraft in get_credits), refunded on failure, nothing written. These are regular prices; a launch discount may lower them, and get_credits has the price in force. With text: dry_run true compares with Google, confirm true writes it, both free; the edit is logged and protection approves it.
+Write a profile's Google description. Without text, AI writes 3 options from name, categories, services, products and city in the profile's language, under Google's rules (750 characters, no links, phones, prices or promotions); costs 1 credit (reviewDraft in get_credits), refunded on failure, nothing written. These are regular prices; get_credits has the price in force. With text: dry_run true compares with Google, confirm true writes it, both free; the edit is logged and protection approves it.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/profile/description`
@@ -7053,7 +7072,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_profile_recommendations`
 
-Build the What to do next list of a profile with AI from its latest stored readings. Makes no new paid read. Costs 1 credit (reviewDraft in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. The list is kept per profile: while no new reading arrives, running again in the same language answers the kept list for free. A failed run is not charged. The monthly report shows the list when its language matches.
+Build the What to do next list of a profile with AI from its latest stored readings. Makes no new paid read. Costs 1 credit (reviewDraft in get_credits); These are regular prices; get_credits has the price in force. The list is kept per profile: while no new reading arrives, running again in the same language answers the kept list for free. A failed run is not charged. The monthly report shows the list when its language matches.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/profile/recommendations`
@@ -7161,7 +7180,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `suggest_keywords_ai`
 
-Up to 12 more keyword ideas for a profile, written by AI from its name, category, city and services, leaving out the ones suggest_keywords already gives. Costs 1 credit (reviewDraft in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed call is refunded.
+Up to 12 more keyword ideas for a profile, written by AI from its name, category, city and services, leaving out the ones suggest_keywords already gives. Costs 1 credit (reviewDraft in get_credits); These are regular prices; get_credits has the price in force. A failed call is refunded.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keywords/suggestions/ai`
@@ -7191,7 +7210,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `get_keyword_volume`
 
-Monthly Google Ads search volume and CPC for up to 100 keywords, in the city of a profile when Google Ads has it, otherwise the country. Send country, without a profile, to measure a whole country for an online store. One read costs 18 credits (keywordVolume in get_credits) whatever the number of keywords; These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded and the reads count in the daily keyword limit.
+Monthly Google Ads search volume and CPC for up to 100 keywords, in the city of a profile when Google Ads has it, otherwise the country. Send country, without a profile, to measure a whole country for an online store. One read costs 18 credits (keywordVolume in get_credits) whatever the number of keywords; These are regular prices; get_credits has the price in force. A failed read is refunded and the reads count in the daily keyword limit.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keywords/volume`
@@ -7431,7 +7450,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `cluster_keyword_list`
 
-Group a keyword list into search-intent clusters. method free (default) groups by shared words, the city and near me, the same way every time, at no cost. method ai has the AI name the groups and costs 1 credit per 100 keywords (reviewDraft in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. The AI groups are kept until the keywords change, so asking again in the same language is free; a failed call is refunded.
+Group a keyword list into search-intent clusters. method free (default) groups by shared words, the city and near me, the same way every time, at no cost. method ai has the AI name the groups and costs 1 credit per 100 keywords (reviewDraft in get_credits); These are regular prices; get_credits has the price in force. The AI groups are kept until the keywords change, so asking again in the same language is free; a failed call is refunded.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keyword-lists/{id}/clusters`
@@ -7466,7 +7485,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `add_keyword_list_volume`
 
-Read the monthly Google Ads search volume and CPC of every keyword in a list (up to 500) and store them on the list, in the list's country when it has one, otherwise in the city of its profile or, when Google Ads lacks that city, its country. One read costs 18 credits (keywordVolume in get_credits); These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded.
+Read the monthly Google Ads search volume and CPC of every keyword in a list (up to 500) and store them on the list, in the list's country when it has one, otherwise in the city of its profile or, when Google Ads lacks that city, its country. One read costs 18 credits (keywordVolume in get_credits); These are regular prices; get_credits has the price in force. A failed read is refunded.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keyword-lists/{id}/volume`

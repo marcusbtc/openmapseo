@@ -23,7 +23,7 @@ import { MOVEMENT_TYPE_LIST, movementItemName, movementTypeName, PRICE_NAME_LIST
 import { idempotencyKey, isoDate, pageOffset } from "@/features/account-api/shared";
 
 const priceFields = () => z.object(Object.fromEntries(PRICE_NAME_LIST.map((name) => [name, z.number()])) as Record<(typeof PRICE_NAME_LIST)[number], z.ZodNumber>);
-const pricesOutput = priceFields().describe("Credits that every priced item costs for the number of units in priceUnits, with any running discount applied.");
+const pricesOutput = priceFields().describe("Credits that every priced item costs for the number of units in priceUnits, at the price in force.");
 const priceUnitsOutput = priceFields().describe("Units that the price of each item pays for. It is 1 except for gridPoint, which is 3: a standard grid costs 1 credit for every 3 pins, rounded up once per grid.");
 const regularPricesOutput = priceFields().describe("Credits per unit of every priced item without a discount. Equal to prices when no discount is running.");
 
@@ -33,7 +33,7 @@ function regularQuote(item: PriceItem): number {
 
 const getCredits = defineAction({
   name: "get_credits",
-  description: "The balance, the last 20 credit movements, and the full price list: what every priced item costs in credits and how many units that price pays for. While a discount is running, prices has the price in force, regularPrices the price without it, and discount says the percent and the last day. A discount applies to the total of a read and rounds up, so a read of several units can cost less than the units times the unit price. Costs written in the action descriptions are regular prices, so during a launch discount this answer is the price in force.",
+  description: "The balance, the last 20 credit movements, and the full price list: what every priced item costs in credits and how many units that price pays for. While a discount is running, prices has the price in force, regularPrices the price without it, and discount says the percent and the last day. A discount applies to the total of a read and rounds up, so a read of several units can cost less than the units times the unit price. Costs written in the action descriptions are regular prices; this answer has the price in force.",
   scope: "read",
   method: "GET",
   path: "/credits",

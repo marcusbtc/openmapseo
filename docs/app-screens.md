@@ -69,7 +69,7 @@ Coverage:
 | `/app/keywords` | What do people type to find a business like mine? | Saved DataForSEO search volumes | The city and service you type |
 | `/app/keyword-lists` | Which keywords do I follow for this client? | The lists you save, with volumes from DataForSEO | Open business |
 | `/app/rankings` | Where does my website rank in Google's organic results? | Saved DataForSEO results | Open business |
-| `/app/site-audit` | What is broken on my website? | Pages the server reads, and PageSpeed. The audit score covers the audited checks and the crawl score covers the full crawl | Open business |
+| `/app/site-audit` | What is broken on my website? | Pages the server reads, and PageSpeed. The score covers the six checks against the Google profile, and a second score covers the product pages of an online store. The pages of the site are counted apart, by the worst problem of each one | Open business |
 | `/app/citations` | Are my name, address and phone the same everywhere? | Saved DataForSEO check | Open business |
 | `/app/domain` | How strong is this website, and who links to it? | Saved DataForSEO analysis | Any website |
 | `/app/search-console` | Which searches bring people to my website? | Live Google Search Console | Open business |

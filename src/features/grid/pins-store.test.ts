@@ -79,9 +79,8 @@ after(async () => {
 
 describe("a custom pin set through the real store and ledger", () => {
   it("charges the quote for the active pins, ignores a client cost, and stores the pins and the spacing", async () => {
-    const saved = { billing: process.env.BILLING, percent: process.env.CREDIT_DISCOUNT_PERCENT };
+    const saved = { billing: process.env.BILLING };
     delete process.env.BILLING;
-    delete process.env.CREDIT_DISCOUNT_PERCENT;
     try {
       const { accountId, profile } = await account(100);
       const run = deps(accountId);
@@ -111,7 +110,6 @@ describe("a custom pin set through the real store and ledger", () => {
     } finally {
       if (saved.billing === undefined) delete process.env.BILLING;
       else process.env.BILLING = saved.billing;
-      if (saved.percent !== undefined) process.env.CREDIT_DISCOUNT_PERCENT = saved.percent;
     }
   });
 

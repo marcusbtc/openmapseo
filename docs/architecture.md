@@ -1,6 +1,6 @@
 # Architecture
 
-This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file, which apply the discount from `src/features/billing/discount.ts` (`CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL`) to the total of a read. With `BILLING=off` every price is 0.
+This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file. `activeDiscount` in `src/features/billing/discount.ts` answers `null` here: only the hosted service sells credits at a discount, and it replaces that file. With `BILLING=off` every price is 0.
 
 ## Overview
 
@@ -57,7 +57,7 @@ Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. W
 
 AI texts (post drafts, review replies, descriptions, recommendations, keyword ideas and groups, review themes, AI prompts) go through `askAi` in `src/platform/ai/text.ts`, which speaks to Anthropic, OpenAI and Gemini. `textAi` in `src/platform/ai/saved.ts` picks the key: the one an admin saved in Settings, AI, or `ANTHROPIC_API_KEY` with `ANTHROPIC_MODEL` when none is saved. A key is tested with one short request before it is saved, and it is stored encrypted in the `Config` table under `integration.ai.<provider>`; `active.ai` names the provider in use. The keys belong to the whole install, not to one account.
 
-AI post images call Google's Gemini image model through `generateImage` in `src/platform/ai/image.ts` (`POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`, 4:3 frame, 60-second timeout) with the Gemini key saved in Settings, or `GEMINI_API_KEY`, and `GEMINI_IMAGE_MODEL` (default `gemini-2.5-flash-image`). Without a key the action is hidden. `generatePostImage` in `src/features/posts/ai-image.ts` checks the prompt, charges `postImage`, stores the image like an uploaded post photo and refunds a blocked, failed or timed-out image.
+AI post images call Google's Gemini image model through `generateImage` in `src/platform/ai/image.ts` (`POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`, 4:3 frame, 60-second timeout) with the Gemini key saved in Settings, or `GEMINI_API_KEY`, and `GEMINI_IMAGE_MODEL` (default `gemini-3.1-flash-image`). Without a key the action is hidden. `generatePostImage` in `src/features/posts/ai-image.ts` checks the prompt, charges `postImage`, stores the image like an uploaded post photo and refunds a blocked, failed or timed-out image.
 
 ## Credits
 
@@ -81,7 +81,7 @@ AI post images call Google's Gemini image model through `generateImage` in `src/
 | Domain backlinks | `dominioBacklinks` | 15 |
 | AI overview | `visaoIaBusca` | 2, times the quantity read |
 | Review reply draft with the install's AI key | `rascunhoIaNossa` | 1 |
-| AI post image, charged only when the image is made | `postImage` | 11 |
+| AI post image, charged only when the image is made | `postImage` | 19 |
 | Lead search | `leads` | 25 |
 
 `CURRENT_PRICE` has more rows than this table. The table lists the items that a `spendCredits` call debits today. `PENDING_INCREASES` stores proposed prices that are not charged.

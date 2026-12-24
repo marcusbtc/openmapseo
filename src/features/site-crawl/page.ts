@@ -1,4 +1,5 @@
 import { visibleText } from "@/features/site-audit/analyze";
+import { readProductPage, type ProductPage } from "@/features/site-audit/product-page";
 
 export type SchemaPlace = {
   types: string[];
@@ -32,6 +33,7 @@ export type PageFacts = {
   schemaTypes: string[];
   schemaInvalid: number;
   places: SchemaPlace[];
+  product: ProductPage | null;
   text: string;
 };
 
@@ -180,7 +182,7 @@ function mixedContent(html: string, pageUrl: string): string[] {
 
 export function readPage({ url, status, ms, contentType, body }: { url: string; status: number; ms: number; contentType: string; body: string }): PageFacts {
   const html = /html|xml/i.test(contentType) || (!contentType && /<html|<body|<head/i.test(body));
-  const empty: PageFacts = { url, status, ms, html: false, title: null, description: null, h1: [], canonical: null, hreflang: [], noindex: false, links: [], images: 0, imagesWithoutAlt: [], mixed: [], phones: [], map: false, schemaTypes: [], schemaInvalid: 0, places: [], text: "" };
+  const empty: PageFacts = { url, status, ms, html: false, title: null, description: null, h1: [], canonical: null, hreflang: [], noindex: false, links: [], images: 0, imagesWithoutAlt: [], mixed: [], phones: [], map: false, schemaTypes: [], schemaInvalid: 0, places: [], product: null, text: "" };
   if (!html || !body) return empty;
   const head = body.match(/<head\b[\s\S]*?<\/head>/i)?.[0] ?? body;
   const title = body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
@@ -222,6 +224,7 @@ export function readPage({ url, status, ms, contentType, body }: { url: string; 
     schemaTypes: schema.types,
     schemaInvalid: schema.invalid,
     places: schema.places,
+    product: status < 400 ? readProductPage(body, url) : null,
     text: visibleText(body).slice(0, 60_000),
   };
 }

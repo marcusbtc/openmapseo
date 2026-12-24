@@ -22,7 +22,7 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "listing-saved-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "saved.db")}`;
 process.env.APP_SECRET = "s".repeat(40);
-for (const name of ["BILLING", "CREDIT_DISCOUNT_PERCENT", "CREDIT_DISCOUNT_UNTIL", "GOOGLE_BUSINESS_INFO_API_URL"]) delete process.env[name];
+for (const name of ["BILLING", "GOOGLE_BUSINESS_INFO_API_URL"]) delete process.env[name];
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 let google = fakeGoogle({});

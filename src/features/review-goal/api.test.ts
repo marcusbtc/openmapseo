@@ -20,7 +20,7 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "review-goal-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "review-goal.db")}`;
 process.env.APP_URL = "https://maps.example";
-for (const name of ["BILLING", "CREDIT_DISCOUNT_PERCENT", "CREDIT_DISCOUNT_UNTIL"]) delete process.env[name];
+delete process.env.BILLING;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 process.chdir(directory);
 

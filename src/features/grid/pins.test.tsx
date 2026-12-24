@@ -65,8 +65,7 @@ function withEnv(values: Record<string, string | undefined>, run: () => void | P
 }
 
 const GRID_LEVEL_NAMES: GridLevel[] = ["standard", "premium", "ultra"];
-const BILLING_ON = { BILLING: undefined, CREDIT_DISCOUNT_PERCENT: undefined, CREDIT_DISCOUNT_UNTIL: undefined };
-const HALF_OFF = { BILLING: undefined, CREDIT_DISCOUNT_PERCENT: "50", CREDIT_DISCOUNT_UNTIL: "2999-12-31" };
+const BILLING_ON = { BILLING: undefined };
 
 describe("pin offsets", () => {
   it("accept unique integer offsets inside the 15 × 15 lattice that include the centre, sorted row by row", () => {
@@ -265,29 +264,17 @@ describe("running a shaped grid", () => {
     });
   });
 
-  it("rounds the standard level once per grid and applies a running discount through the same quote", async () => {
+  it("rounds the standard level once per grid", async () => {
     await withEnv(BILLING_ON, () => {
       assert.deepEqual([1, 2, 3, 4, 10, 37, 49, 225].map((n) => gridCost("standard", n)), [1, 1, 1, 2, 4, 13, 17, 75]);
       assert.deepEqual([1, 10, 37].map((n) => gridCost("premium", n)), [2, 20, 74]);
       assert.deepEqual([1, 10, 37].map((n) => gridCost("ultra", n)), [4, 40, 148]);
-    });
-    await withEnv(HALF_OFF, async () => {
-      assert.deepEqual([1, 10, 37].map((n) => gridCost("standard", n)), [1, 2, 7]);
-      assert.deepEqual([10, 37].map((n) => gridCost("premium", n)), [10, 37]);
-      assert.deepEqual([10, 37].map((n) => gridCost("ultra", n)), [20, 74]);
-      const { deps } = stubDeps();
-      assert.equal(((await runGrid({ ...REQUEST, level: "premium", pins: TEN }, deps)) as { charged: number }).charged, 10);
     });
   });
 
   it("the level options quote the per-point rate in force, the same one the cost line charges", async () => {
     await withEnv(BILLING_ON, () => {
       assert.deepEqual(GRID_LEVEL_NAMES.map((level) => listLevelRate(level)), [{ credits: 1, points: 3 }, { credits: 2, points: 1 }, { credits: 4, points: 1 }]);
-    });
-    await withEnv(HALF_OFF, () => {
-      assert.deepEqual(GRID_LEVEL_NAMES.map((level) => listLevelRate(level)), [{ credits: 1, points: 3 }, { credits: 1, points: 1 }, { credits: 2, points: 1 }]);
-      assert.equal(gridCost("premium", 9), 9 * listLevelRate("premium").credits);
-      assert.equal(gridCost("ultra", 9), 9 * listLevelRate("ultra").credits);
     });
   });
 
