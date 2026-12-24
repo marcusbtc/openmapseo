@@ -1,9 +1,9 @@
 import "server-only";
 
 import { storedGridCenter, withinReach } from "@/features/grid/grid-center";
-import { gridSize, DEFAULT_SIZE, DEFAULT_SPACING, DEFAULT_LEVEL, LEVEL_DEPTH, spacingKm, storedLevel, type Center, type PinOffset } from "@/features/grid/model";
+import { gridSize, DEFAULT_SIZE, DEFAULT_SPACING, DEFAULT_LEVEL, LEVEL_DEPTH, spacingKm, storedLevel, top3Percent, type Center, type PinOffset } from "@/features/grid/model";
 import { gridMetrics } from "@/features/grid/metrics";
-import { knownBusinessPosition, storedRanks } from "@/features/grid/store";
+import { knownBusinessPosition, readingShapeKey, storedRanks } from "@/features/grid/store";
 import { db } from "@/platform/db/db";
 
 import {
@@ -318,12 +318,46 @@ export async function slotRuns(campaignId: string, slotAt: Date): Promise<Campai
   return rows.map((row) => ({ id: row.id, keyword: row.keyword, status: row.status, gridId: row.gridReadingId, credits: row.credits, error: row.error }));
 }
 
-export type KeywordSchedule = { campaignId: string; keyword: string; frequency: CampaignFrequency; size: number; spacingKm: number; pins: PinOffset[] | null; active: boolean; nextAt: Date; lastAt: Date | null; status: CampaignStatus };
+export type KeywordResult = { keyword: string; gridId: string | null; top3: number | null; change: number | null };
+
+export type CampaignWithResults = CampaignView & { results: KeywordResult[] };
+
+async function lastGrids(accountId: string, campaign: CampaignView) {
+  const runs = await db.gridCampaignRun.findMany({
+    where: { campaignId: campaign.id, accountId, status: "done", gridReadingId: { not: null } },
+    orderBy: { slotAt: "desc" },
+    take: campaign.keywords.length * 2,
+    select: { keyword: true, gridReadingId: true },
+  });
+  const ids = runs.flatMap((run) => run.gridReadingId ?? []);
+  const grids = ids.length ? await db.gridReading.findMany({ where: { id: { in: ids }, accountId }, select: { id: true, size: true, pinsJson: true, spacingMeters: true, inTop3: true, total: true } }) : [];
+  const byId = new Map(grids.map((grid) => [grid.id, grid]));
+  return runs.flatMap((run) => {
+    const grid = byId.get(run.gridReadingId ?? "");
+    return grid ? [{ keyword: run.keyword, id: grid.id, shape: readingShapeKey(grid), top3: top3Percent(grid.inTop3, grid.total) }] : [];
+  });
+}
+
+export async function withLastResults(accountId: string, campaigns: readonly CampaignView[]): Promise<CampaignWithResults[]> {
+  return Promise.all(
+    campaigns.map(async (campaign) => {
+      const grids = await lastGrids(accountId, campaign);
+      const results = campaign.keywords.map((keyword): KeywordResult => {
+        const [latest, before] = grids.filter((grid) => grid.keyword === keyword);
+        if (!latest) return { keyword, gridId: null, top3: null, change: null };
+        return { keyword, gridId: latest.id, top3: latest.top3, change: before?.shape === latest.shape ? latest.top3 - before.top3 : null };
+      });
+      return { ...campaign, results };
+    }),
+  );
+}
+
+export type KeywordSchedule = { campaignId: string; keyword: string; frequency: CampaignFrequency; size: number; spacingKm: number; pins: PinOffset[] | null; active: boolean; nextAt: Date; timeZone: string; lastAt: Date | null; status: CampaignStatus };
 
 export async function keywordSchedules(accountId: string, profileId: string): Promise<KeywordSchedule[]> {
   const campaigns = await listCampaigns(accountId, [profileId]);
   return campaigns.flatMap((c) =>
-    c.keywords.map((keyword) => ({ campaignId: c.id, keyword, frequency: c.schedule.frequency, size: c.shape.size, spacingKm: spacingKm(c.shape.spacing), pins: c.shape.pins, active: c.active, nextAt: c.nextAt, lastAt: c.lastAt, status: c.status })),
+    c.keywords.map((keyword) => ({ campaignId: c.id, keyword, frequency: c.schedule.frequency, size: c.shape.size, spacingKm: spacingKm(c.shape.spacing), pins: c.shape.pins, active: c.active, nextAt: c.nextAt, timeZone: c.schedule.timeZone, lastAt: c.lastAt, status: c.status })),
   );
 }
 

@@ -40,7 +40,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
   const title = id ? t("editTitle") : t("newTitle");
   const picker = id ? null : <BusinessSelect />;
   const back = (
-    <Link className="oml-btn2" href="/app/campaigns">
+    <Link className="oml-btn2" href="/app/grid/scheduled">
       {t("back")}
     </Link>
   );
