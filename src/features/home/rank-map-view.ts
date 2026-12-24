@@ -3,18 +3,12 @@ import type { getTranslations } from "next-intl/server";
 import { formatDate } from "@/platform/i18n/dates";
 
 import { mapChange, type KeywordMap } from "./dashboard-model";
-import type { StageView } from "./map-stage";
 import type { RankMapView } from "./rank-map";
-import { stepsFrom, streetMap } from "./street-map";
+import { stageOf } from "./street-map";
 
 export type DashboardT = Awaited<ReturnType<typeof getTranslations<"app.dashboard">>>;
 
 export const shortDay = (locale: string) => (date: Date) => formatDate(date, locale, { day: "numeric", month: "short" }).replace(/ de |\.$/g, (match) => (match === "." ? "" : " "));
-
-export function stageOf({ center, business, spacing, size }: Pick<KeywordMap, "center" | "business" | "spacing" | "size">): StageView {
-  if (!center) return { size, street: null, home: { x: 0, y: 0 } };
-  return { size, street: streetMap(center, spacing, size), home: business ? stepsFrom(center, business, spacing) : { x: 0, y: 0 } };
-}
 
 export function rankMapView(map: KeywordMap, t: DashboardT, day: (date: Date) => string, next: RankMapView["next"]): RankMapView {
   const change = mapChange(map);

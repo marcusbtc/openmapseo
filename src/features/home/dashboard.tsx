@@ -11,9 +11,10 @@ import { MapStage } from "./map-stage";
 import type { HomeProfile } from "./model";
 import { NextSteps } from "./next-steps";
 import { RankMap, type RankMapView } from "./rank-map";
-import { rankMapView, shortDay, stageOf, type DashboardT } from "./rank-map-view";
+import { rankMapView, shortDay, type DashboardT } from "./rank-map-view";
 import { relativeTime } from "./relative-time";
 import { StatCards } from "./stat-cards";
+import { stageOf } from "./street-map";
 
 type Rights = { write: boolean; schedule: boolean };
 
