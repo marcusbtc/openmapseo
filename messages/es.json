@@ -317,20 +317,14 @@
       "full": "Completo",
       "fullText": "El perfil, las reseñas, las publicaciones y un mapa y ranking de los negocios alrededor",
       "credits": "{n, plural, one {# crédito} other {# créditos}}",
-      "hide": "Ocultar ítems abiertos en el PDF",
-      "hideHint": "Esta pantalla sigue listándolos",
       "generating": "Leyendo Google… Una lectura completa puede tardar hasta un minuto",
-      "generate": "Generar el PDF",
+      "generate": "Hacer preanálisis",
       "download": "Descargar PDF",
       "quickResult": "Preanálisis rápido",
       "fullResult": "Preanálisis completo",
       "charged": "Cobrado: {n}",
       "posts": "Publicaciones",
       "reviews": "Reseñas",
-      "competitors": "Locales cercanos",
-      "ask": "Todos los ítems, del más débil al mejor",
-      "outPdf": "Fuera del PDF",
-      "options": "Opciones del PDF",
       "report": {
         "noCategory": "Sin categoría",
         "noAddress": "Dirección no informada",
@@ -534,6 +528,20 @@
           "barsLabel": "{name} es el número {position} de {total} en cantidad de reseñas",
           "reviews": "{n, plural, one {# reseña} other {# reseñas}}",
           "pdfRow": "{position}. {name}"
+        },
+        "facts": {
+          "rating": "Calificación en Google",
+          "ratingNote": "De 5",
+          "reviews": "Reseñas",
+          "photos": "Fotos",
+          "replies": "Reseñas respondidas",
+          "repliesNote": "{answered} de las últimas {read}",
+          "post": "Última publicación",
+          "postValue": "{days, plural, =-1 {Ninguna} =0 {Hoy} one {Hace # día} other {Hace # días}}",
+          "postNote": "Recomendado: cada {max} días",
+          "region": "Posición en la región",
+          "regionValue": "{position} de {total}",
+          "regionNote": "Por número de reseñas"
         }
       },
       "errors": {
@@ -578,7 +586,40 @@
       "previewBody": "Genera un diagnóstico claro y compartible antes de una reunión o de iniciar la optimización.",
       "previewItem1": "Un puntaje de 0 a 100, con cada ítem calificado como débil, regular o bueno",
       "previewItem2": "En el completo, también reseñas, publicaciones y la comparación con hasta 100 negocios alrededor",
-      "previewItem3": "PDF de marca blanca listo para descargar o enviar"
+      "previewItem3": "PDF de marca blanca listo para descargar o enviar",
+      "back": "Nuevo preanálisis",
+      "improve": {
+        "title": "Qué mejorar",
+        "none": "Nada que mejorar. Todos los ítems están bien.",
+        "weak": "Débil · {n}",
+        "fair": "Regular · {n}",
+        "good": "{n, plural, one {# ítem está bien} other {# ítems están bien}}",
+        "hidden": "{n, plural, one {# ítem por mejorar} other {# ítems por mejorar}}",
+        "hiddenNote": "Los detalles forman parte del plan de trabajo."
+      },
+      "history": {
+        "title": "Preanálisis anteriores",
+        "lede": "Abre cualquiera de nuevo sin hacer otra lectura.",
+        "more": "Ver {n} más",
+        "less": "Ver menos",
+        "profileOnly": "solo el perfil",
+        "profileOnlyNotice": "Cuando se hizo este preanálisis, solo se guardaron los ítems del perfil. El puntaje cuenta únicamente esos ítems. Hazlo de nuevo para ver reseñas, publicaciones y la región.",
+        "missing": "Este preanálisis no se encontró en tu cuenta.",
+        "change": {
+          "up": "{n, plural, one {subió # punto} other {subió # puntos}}",
+          "down": "{n, plural, one {bajó # punto} other {bajó # puntos}}",
+          "same": "sin cambios"
+        }
+      },
+      "ask": "Todos los ítems, del más débil al mejor",
+      "competitors": "Locales cercanos",
+      "view": {
+        "label": "Lo que ve el cliente",
+        "all": "Mostrar todo",
+        "client": "Ocultar qué hacer",
+        "allHint": "Aparecen todos los ítems, con lo que se encontró y qué hacer.",
+        "clientHint": "El cliente ve el puntaje, los ítems buenos y cuántos hay para mejorar, pero no cuáles son. El PDF, la presentación y la propuesta siguen esta elección."
+      }
     },
     "leads": {
       "title": "Búsqueda de leads",
@@ -4806,7 +4847,9 @@
       },
       "present": "Presentar",
       "presentTitle": "Presentar en una reunión",
-      "presentLede": "Abre a pantalla completa una presentación de un perfil o de un preanálisis, con tu marca y, si hay una propuesta, su oferta. Las flechas del teclado o un presentador cambian las diapositivas."
+      "presentLede": "Abre a pantalla completa una presentación de un perfil o de un preanálisis, con tu marca y, si hay una propuesta, su oferta. Las flechas del teclado o un presentador cambian las diapositivas.",
+      "hideItems": "Ocultar qué hacer",
+      "hideItemsHint": "La propuesta muestra el puntaje, pero no los ítems por mejorar ni los primeros pasos."
     },
     "suggestions": {
       "title": "Sugerencias",
@@ -6363,7 +6406,8 @@
     "dataNote": "Datos leídos el {date}.",
     "madeWith": "Hecho con Open Map SEO",
     "downloadPdf": "Descargar PDF",
-    "pageTitle": "Propuesta para {name}"
+    "pageTitle": "Propuesta para {name}",
+    "itemsHidden": "Hay ítems por mejorar. Los detalles forman parte del plan de trabajo."
   },
   "present": {
     "pageTitle": "{name} · presentación",
@@ -6404,6 +6448,7 @@
     "goal": "{n, plural, one {nueva reseña de cinco estrellas} other {nuevas reseñas de cinco estrellas}} para llegar a {target} ★",
     "goalReached": "Tu nota ya iguala o supera la de los competidores. Sigue sumando reseñas nuevas.",
     "actionsTitle": "Las 5 primeras acciones",
-    "offerTitle": "Nuestra propuesta"
+    "offerTitle": "Nuestra propuesta",
+    "healthHidden": "Hay ítems por mejorar. Los detalles forman parte del plan de trabajo."
   }
 }

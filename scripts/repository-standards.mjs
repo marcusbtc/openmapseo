@@ -50,7 +50,6 @@ export const BODY_SECTIONS = ["Why", "What changed", "Verification"];
 export const TITLE_MAX = 80;
 export const AREA_SHARE = 0.2;
 export const FIRST_ENFORCED_PULL_REQUEST = 14;
-export const FIRST_ENFORCED_RELEASE = [2, 0, 0];
 
 const TYPE_NAMES = Object.keys(TYPES).join("|");
 const TITLE = new RegExp(`^(${TYPE_NAMES})(\\([a-z0-9-]+\\))?(!)?: \\S.*[^.\\s]$`);
@@ -126,7 +125,9 @@ export function compareVersions(a, b) {
 
 export function nextVersion(tag, pullRequests) {
   const [major, minor, patch] = parseVersion(tag);
-  if (pullRequests.some((pullRequest) => pullRequest.labels.includes(BREAKING_LABEL))) return `v${major + 1}.0.0`;
+  const breaking = pullRequests.some((pullRequest) => pullRequest.labels.includes(BREAKING_LABEL));
+  if (major === 0) return breaking ? `v0.${minor + 1}.0` : `v0.${minor}.${patch + 1}`;
+  if (breaking) return `v${major + 1}.0.0`;
   if (pullRequests.some((pullRequest) => pullRequest.labels.includes(TYPES.feat))) return `v${major}.${minor + 1}.0`;
   return `v${major}.${minor}.${patch + 1}`;
 }
@@ -136,9 +137,7 @@ export function releaseProblems(release) {
   if (!version) return ["tag is not vMAJOR.MINOR.PATCH"];
   const problems = [];
   if (!release.onMain) problems.push("tag points to a commit outside main");
-  if (compareVersions(version, FIRST_ENFORCED_RELEASE) >= 0 && `v${release.packageVersion}` !== release.tag) {
-    problems.push(`package.json says ${release.packageVersion} at this tag`);
-  }
+  if (`v${release.packageVersion}` !== release.tag) problems.push(`package.json says ${release.packageVersion} at this tag`);
   return problems;
 }
 

@@ -46,7 +46,7 @@ describe("pull request standards", () => {
   });
 
   it("accepts a release branch", () => {
-    assert.deepEqual(pullRequestProblems(pullRequest({ branch: "chore/release-v2.0.0" })), []);
+    assert.deepEqual(pullRequestProblems(pullRequest({ branch: "chore/release-v0.2.0" })), []);
   });
 
   it("names each missing description section", () => {
@@ -100,7 +100,12 @@ describe("labels", () => {
 describe("releases", () => {
   const labels = (...names: string[]) => ({ labels: names });
 
-  it("takes the largest change as the version step", () => {
+  it("moves the middle number of a beta version only for a breaking change", () => {
+    assert.equal(nextVersion("v0.2.0", [labels("type: fix"), labels("type: feature")]), "v0.2.1");
+    assert.equal(nextVersion("v0.2.4", [labels("type: feature"), labels("type: refactor", "breaking")]), "v0.3.0");
+  });
+
+  it("takes the largest change as the version step after 1.0.0", () => {
     assert.equal(nextVersion("v1.2.0", [labels("type: fix")]), "v1.2.1");
     assert.equal(nextVersion("v1.2.3", [labels("type: fix"), labels("type: feature")]), "v1.3.0");
     assert.equal(nextVersion("v1.2.3", [labels("type: feature"), labels("type: refactor", "breaking")]), "v2.0.0");
@@ -113,9 +118,5 @@ describe("releases", () => {
       "package.json says 2.0.0 at this tag",
     ]);
     assert.equal(releaseProblems({ tag: "2.1", onMain: true, packageVersion: "2.1.0" }).length, 1);
-  });
-
-  it("accepts the releases cut before package.json followed the tag", () => {
-    assert.deepEqual(releaseProblems({ tag: "v1.1.0", onMain: true, packageVersion: "1.0.0" }), []);
   });
 });

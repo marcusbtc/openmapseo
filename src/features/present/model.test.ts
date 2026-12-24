@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { ProposalFindings, ProposalOffer } from "@/features/proposals/model";
+import { withoutOpenItems, type ProposalFindings, type ProposalOffer } from "@/features/proposals/model";
 
 import { buildDeck, gridCells, readPresentSource, presentHref, reviewTarget } from "./model";
 
@@ -71,6 +71,13 @@ describe("the deck", () => {
       deck.map((s) => s.kind),
       ["cover", "rivals", "health", "grid", "reviews", "actions", "offer"],
     );
+  });
+
+  it("leaves out the slides and issues that say what to fix when they are hidden", () => {
+    const deck = buildDeck({ findings: withoutOpenItems(findings), offer, grid: null });
+    assert.ok(!deck.some((s) => s.kind === "actions" || s.kind === "reviews"));
+    const health = deck.find((s) => s.kind === "health");
+    assert.deepEqual(health, { kind: "health", score: 64, issues: [], hidden: true });
   });
 
   it("puts the business first among its top 3 competitors", () => {
