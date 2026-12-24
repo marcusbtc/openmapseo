@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export type EmailMessage = { from: string; to: string; subject: string; html: string; text: string };
+export type EmailAttachment = { filename: string; content: string };
+
+export type EmailMessage = { from: string; to: string; subject: string; html: string; text: string; replyTo?: string; attachments?: EmailAttachment[] };
 
 export type EmailTransport = "resend" | "outbox";
 
@@ -41,7 +43,15 @@ export async function sendWithResend(message: EmailMessage, apiKey: string, requ
   const response = await request(RESEND_ENDPOINT, {
     method: "POST",
     headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: message.from, to: [message.to], subject: message.subject, html: message.html, text: message.text }),
+    body: JSON.stringify({
+      from: message.from,
+      to: [message.to],
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+      reply_to: message.replyTo,
+      attachments: message.attachments,
+    }),
     signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`Resend answered ${response.status}: ${(await response.text()).slice(0, 200)}`);

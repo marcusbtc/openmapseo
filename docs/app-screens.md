@@ -104,7 +104,7 @@ Coverage:
 | `/app/extension` | How do I install and use the browser extension? | Nothing | You |
 | `/app/purchase` | How do I get more credits? | The credit balance and the price list. With `BILLING=off` it says nothing is charged | Account |
 | `/app/credits` | Where did my credits go? | The credit ledger | Account |
-| `/app/report-bug` | How do I tell someone this broke? | Nothing | You |
+| `/app/report-bug` | How do I tell someone this broke? | Nothing. The menu link carries the screen you were on | You |
 
 ## Server and helpers
 

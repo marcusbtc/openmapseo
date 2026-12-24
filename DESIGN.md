@@ -184,6 +184,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The four cards show a number, its change and a small line. Without data a card says what fills it, never a zero.
 - "After that" lists at most four things that wait, with a light button each.
 
+## Report a bug
+
+`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
+
+- The menu and the command palette open it with `?from=<screen>`, so the screen is already chosen. Without it the person picks one.
+- The navy card shows the report as the team gets it, updated while the person types. The technical details are in that preview, not in a paragraph.
+- The pear button sends. After that, the pear button goes back to the screen the person came from.
+- What was expected and the steps stay folded.
+
 ## Admin account
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
