@@ -40,6 +40,8 @@ export const PRICE_NAMES = {
   postImage: "postImage",
   aiAnswerClaude: "aiAnswerClaude",
   aiAnswerPerplexity: "aiAnswerPerplexity",
+  moreKeywords: "moreKeywords",
+  alertEmail: "alertEmail",
 } as const satisfies Record<PriceItem, string>;
 
 export type PriceName = (typeof PRICE_NAMES)[PriceItem];
