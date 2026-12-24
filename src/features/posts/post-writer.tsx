@@ -7,6 +7,7 @@ import { shortDay } from "./calendar-views";
 import type { Post } from "./model";
 import { fieldsFromAi } from "./post-fields";
 import { PostForm } from "./post-form";
+import { PostThumb } from "./post-thumb";
 import { SchedulePanel } from "./schedule-panel";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
 import { ownBusiness, type PostScheduling } from "./use-post-scheduling";
@@ -64,11 +65,16 @@ function PostPreview({ business, calendar }: { business: string; calendar: PostC
     <aside className="oml-col ap-preview" aria-label={t("preview")}>
       <p className="oml-k">{t("preview")}</p>
       <article className="oml-card ap-preview-card">
-        <span className="oml-s">{[business, texts.tipo[fields.tipo], fields.dia ? shortDay(fields.dia, locale) : null].filter(Boolean).join(" · ")}</span>
-        {fields.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="ap-preview-img" src={fields.imageUrl} alt="" referrerPolicy="no-referrer" />
-        ) : null}
+        <span className="ap-preview-head">
+          <span className="oml-av" aria-hidden="true">
+            {business.trim().charAt(0).toUpperCase()}
+          </span>
+          <span>
+            <strong>{business}</strong>
+            <span className="oml-s">{[texts.tipo[fields.tipo], fields.dia ? shortDay(fields.dia, locale) : null].filter(Boolean).join(" · ")}</span>
+          </span>
+        </span>
+        <PostThumb post={{ tipo: fields.tipo, imageUrl: fields.imageUrl ?? undefined }} size={40} />
         <span className="oml-h3">{fields.titulo || t("previewTitle")}</span>
         <p className="oml-p ap-preview-text">{fields.texto || t("previewText")}</p>
         {fields.ctaType !== "nenhum" ? <span className="ap-preview-cta">{texts.cta[fields.ctaType]}</span> : null}

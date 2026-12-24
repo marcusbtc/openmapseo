@@ -139,6 +139,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/site-crawl/actions#startCrawlAction": ["run_site_crawl", "get_site_crawl"],
   "features/site-crawl/actions#crawlStatusAction": ["get_site_crawl", "list_site_crawls"],
   "features/team/actions#inviteAction": ["invite_team_member"],
+  "features/team/actions#resendInviteAction": ["invite_team_member"],
   "features/team/actions#revokeInviteAction": ["revoke_team_invite"],
   "features/team/actions#updateMemberAction": ["update_team_member"],
   "features/team/actions#removeMemberAction": ["remove_team_member"],

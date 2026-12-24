@@ -20,6 +20,7 @@ import { readView } from "@/features/posts/calendar-views";
 import "@/ui/app/reviews-posts.css";
 import "@/features/posts/posts.css";
 import "@/features/posts/posts-page.css";
+import "@/features/posts/dashboard.css";
 import { currentScope } from "@/features/team/scope";
 import { postTargets } from "@/features/posts/multi-profile";
 import { agendaOfBusiness, onlyPosts, visibleAgenda } from "@/features/posts/post-scope";
@@ -46,7 +47,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   if (!todayKey) return null;
   const calendarView = readView(sp.view);
   const focusDay = typeof sp.day === "string" && dayOf(sp.day) ? sp.day : today;
-  const mes = calendarView !== "month" ? focusDay.slice(0, 7) : typeof sp.mes === "string" && gradeDoMes(sp.mes) ? sp.mes : today.slice(0, 7);
+  const mes = typeof sp.day === "string" ? focusDay.slice(0, 7) : typeof sp.mes === "string" && gradeDoMes(sp.mes) ? sp.mes : today.slice(0, 7);
   const t = await getTranslations("app.calendario");
   const [schedules, publications, connected, owner, locale, profiles, place] = await Promise.all([
     readSchedules(accountId, agenda.posts.map((post) => post.id)),

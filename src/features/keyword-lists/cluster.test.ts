@@ -65,6 +65,12 @@ describe("free clustering", () => {
     assert.equal(first[1]!.name, "");
   });
 
+  it("never names a group after a question word", () => {
+    const clusters = clusterKeywords([item("how long does a root canal take"), item("how much does teeth whitening cost"), item("teeth whitening")], { city: null });
+    assert.deepEqual(clusters.map((c) => c.name).includes("does"), false);
+    assert.deepEqual(clusters[0]!.keywords, ["how much does teeth whitening cost", "teeth whitening"]);
+  });
+
   it("splits a large head-term group by the second term its keywords share", () => {
     const clusters = clusterKeywords(
       [
