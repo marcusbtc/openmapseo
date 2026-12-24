@@ -1,6 +1,4 @@
 .cx-reviews { gap: var(--space-4); }
-.cx-reviews > .cx-result-header h2 { color: var(--oml-ink, var(--color-ink)); }
-.cx-reviews > .cx-result-header .cx-result-meta { color: var(--oml-t3, var(--cx-ink-3)); }
 
 .cx-reviews-header { flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .cx-reviews-header-text { gap: var(--space-1); flex: 1 1 240px; }
