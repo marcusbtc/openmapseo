@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import { readStylesheet } from "./read-stylesheet";
+
 const root = new URL("../../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), "utf8");
-const oml = read("src/ui/styles/oml.css");
+const oml = readStylesheet(new URL("src/ui/styles/oml.css", root));
 const app = read("src/ui/styles/app.css");
 const settings = read("src/ui/styles/settings.css");
 

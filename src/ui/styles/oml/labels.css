@@ -1,0 +1,86 @@
+.oml-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--oml-washed);
+  font-size: var(--text-xs);
+  color: var(--oml-t2);
+  white-space: nowrap;
+}
+.oml-chip[data-tone="ok"] { background: var(--oml-ok-soft); color: var(--oml-ok); }
+.oml-chip[data-tone="warn"] { background: var(--oml-notice-soft); color: var(--oml-notice); }
+.oml-chip[data-tone="bad"] { background: var(--oml-bad-soft); color: var(--oml-bad); }
+.oml-chip[data-tone] { font-weight: 500; }
+.oml-chip.oml-chip-m { font-size: var(--text-sm); }
+.oml-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--oml-line);
+  font-size: var(--text-xs);
+  color: var(--oml-t2);
+  white-space: nowrap;
+}
+.oml-tag[data-tone="ok"] { color: var(--oml-ok); }
+.oml-tag[data-tone="warn"] { border-color: var(--oml-notice); color: var(--oml-notice); }
+.oml-ok { color: var(--oml-ok); }
+.oml-warn { color: var(--oml-notice); }
+.oml-bad { color: var(--oml-bad); }
+.oml-chip.oml-ok { background: var(--oml-ok-soft); color: var(--oml-ok); font-weight: 500; }
+.oml-chip.oml-warn { background: var(--oml-notice-soft); color: var(--oml-notice); font-weight: 500; }
+.oml-chip.oml-bad { background: var(--oml-bad-soft); color: var(--oml-bad); font-weight: 500; }
+
+.oml-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--oml-line);
+  border-radius: var(--radius-tile);
+  background: var(--oml-washed);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--oml-ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.oml-notice[data-tone="ok"] { border-color: color-mix(in srgb, var(--oml-ok) 24%, transparent); background: var(--oml-ok-soft); color: var(--oml-ok); }
+.oml-notice[data-tone="warn"] { border-color: color-mix(in srgb, var(--oml-notice) 24%, transparent); background: var(--oml-notice-soft); color: var(--oml-notice); }
+.oml-notice[data-tone="bad"] { border-color: color-mix(in srgb, var(--oml-bad) 24%, transparent); background: var(--oml-bad-soft); color: var(--oml-bad); }
+.oml-notice[data-tone] { font-weight: 500; }
+.oml-notice.oml-inline { padding: 0; border: 0; border-radius: 0; background: none; }
+.oml-notice > svg { flex: none; margin-top: 3px; }
+.oml-notice a:not(.oml-btn, .oml-btn2, .oml-btn3) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+.oml-seg { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--oml-line); border-radius: var(--radius-tile); background: var(--oml-washed); }
+.oml-seg :is(a, button),
+.oml-page .oml-seg :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-small);
+  padding: 0 var(--space-3-5);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--oml-t2);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--duration-short) var(--curve), color var(--duration-short) var(--curve);
+}
+.oml-seg :is(a, button):hover,
+.oml-page .oml-seg :is(a, button):hover { color: var(--oml-ink); }
+.oml-seg :is([aria-current], [aria-selected="true"], [aria-pressed="true"]),
+.oml-page .oml-seg :is([aria-current], [aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--oml-card);
+  color: var(--color-navy);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--oml-line);
+}

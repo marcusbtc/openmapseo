@@ -8,6 +8,7 @@ import { PROTECTED_FIELDS } from "@/platform/google-business/location-fields";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const owner = "src/ui/styles/oml.css";
+const isOwner = (file: string) => file === owner || file.startsWith("src/ui/styles/oml/");
 
 function walk(dir: string, keep: (name: string) => boolean): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -127,7 +128,7 @@ describe("design system: shared pieces stay shared", () => {
 
   it("no stylesheet but oml.css restyles an oml-* class; add a modifier to oml.css instead", () => {
     const problems: string[] = [];
-    for (const file of cssFiles.filter((f) => f !== owner)) {
+    for (const file of cssFiles.filter((f) => !isOwner(f))) {
       for (const rule of rules(read(file))) {
         for (const selector of splitSelectors(rule.selector)) {
           const shared = classNames(lastCompound(selector)).filter((name) => name.startsWith("oml-"));
@@ -142,15 +143,15 @@ describe("design system: shared pieces stay shared", () => {
     const pear = /background(-color)?:\s*var\(--(color-accent|oml-accent)\)/;
     const height = /min-height:\s*var\(--control-height\)/;
     const problems = cssFiles
-      .filter((file) => file !== owner)
+      .filter((file) => !isOwner(file))
       .flatMap((file) => rules(read(file)).filter((rule) => pear.test(rule.body) && height.test(rule.body)).map((rule) => `${file}:${rule.line} ${rule.selector}`));
     assert.deepEqual(problems, []);
   });
 
   it("no app stylesheet builds a look-alike of a shared piece; use the oml-* piece or add a modifier to oml.css", () => {
-    const outsideApp = new Set([owner, "src/features/access/access.css", "src/features/reports/shared-report.css", "src/features/grid/share.css"]);
+    const outsideApp = new Set(["src/features/access/access.css", "src/features/reports/shared-report.css", "src/features/grid/share.css"]);
     const own = new Map<string, { where: string; body: string }[]>();
-    for (const file of cssFiles.filter((f) => !outsideApp.has(f))) {
+    for (const file of cssFiles.filter((f) => !isOwner(f) && !outsideApp.has(f))) {
       for (const rule of rules(read(file))) {
         for (const selector of splitSelectors(rule.selector)) {
           const subject = lastCompound(selector.replace(/:(not|is|where|has)\([^)]*\)/g, ""));
