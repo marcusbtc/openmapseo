@@ -30,13 +30,19 @@ Coverage:
 | `/app/services` | Which services do I offer, and are they on Google? | The list you type here, and Google when connected | Open business |
 | `/app/categories` | Which categories do the businesses that rank use, and which ones is this profile missing? | Saved DataForSEO analysis | A search you type, or any business you pick |
 
+## Prospecting
+
+| Screen | Question it answers | Numbers come from | Covers |
+| --- | --- | --- | --- |
+| `/app/leads` | Which businesses near here need my service? | Saved DataForSEO search | Any business |
+| `/app/pre-analysis` | What can I show this prospect? | Saved DataForSEO reading | Any business |
+| `/app/prospect-proposals` | Which proposals did I make, and is each link still on? | Saved proposals. Opens are not tracked | Account |
+
 ## Local visibility
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
 | `/app/insights` | How many people saw my profile, and what did they do? | Live Google Business Profile performance, up to the last day Google reported | Open business |
-| `/app/pre-analysis` | What can I show this prospect? | Saved DataForSEO reading | Any business |
-| `/app/leads` | Which businesses near here need my service? | Saved DataForSEO search | Any business |
 | `/app/grid` | Where on the map do I show up, and where do I not? | Saved DataForSEO grid | Open business |
 | `/app/campaigns` | Which grids run by themselves, when, and at what cost? | The campaigns you set | Open business |
 | `/app/campaigns/new` | What should this campaign measure, and what will it cost? | The price list and your choices | The business you pick |
@@ -76,7 +82,6 @@ Coverage:
 | --- | --- | --- | --- |
 | `/app/reports` | Is this month's report ready, sent and opened? | Saved reports and schedules | All businesses |
 | `/app/clients` | Which clients have a panel, and what is its link? | The panels you create | Account |
-| `/app/prospect-proposals` | Which proposals did I make, and is each link still on? | Saved proposals. Opens are not tracked | Account |
 
 ## Content
 

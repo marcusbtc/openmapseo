@@ -63,11 +63,17 @@ function navGroups(t: NavTranslator): NavGroup[] {
       ],
     },
     {
+      label: t("groupProspecting"),
+      items: [
+        { href: "/app/leads", label: t("leads"), icon: "leads" },
+        { href: "/app/pre-analysis", label: t("pre"), icon: "preAnalysis" },
+        { href: "/app/prospect-proposals", label: t("proposals"), icon: "proposal" },
+      ],
+    },
+    {
       label: t("groupAnalysis"),
       items: [
         { href: "/app/insights", label: t("profileInsights"), icon: "insights" },
-        { href: "/app/pre-analysis", label: t("pre"), icon: "preAnalysis" },
-        { href: "/app/leads", label: t("leads"), icon: "leads" },
         { href: "/app/grid", label: t("grid"), icon: "grid" },
         { href: "/app/campaigns", label: t("campaigns"), icon: "repeat" },
         { href: "/app/competitors", label: t("competitors"), icon: "store" },
@@ -93,7 +99,6 @@ function navGroups(t: NavTranslator): NavGroup[] {
       items: [
         { href: "/app/reports", label: t("clientReports"), icon: "file" },
         { href: "/app/clients", label: t("clients"), icon: "users" },
-        { href: "/app/prospect-proposals", label: t("proposals"), icon: "proposal" },
       ],
     },
     {

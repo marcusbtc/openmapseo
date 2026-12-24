@@ -79,6 +79,7 @@
       "businessCount": "{n, plural, one {# empresa} other {# empresas}}",
       "copied": "Copiado",
       "groupInfo": "Informações",
+      "groupProspecting": "Prospecção",
       "groupAnalysis": "Análises",
       "groupResearch": "Pesquisa",
       "groupContent": "Conteúdo",
