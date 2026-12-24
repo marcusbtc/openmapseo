@@ -1019,12 +1019,55 @@
       },
       "account": {
         "title": "Minha conta",
-        "lede": "Seu nome, e-mail do Google e foto",
+        "lede": "Seus dados, suas preferências e o que esta conta usa",
         "since": "No Open Map SEO desde {when}",
         "settings": "Configurações",
         "extension": "Extensão",
         "aria": "Conta",
-        "delete": "Excluir conta"
+        "delete": "Excluir conta",
+        "credits": {
+          "available": "Créditos disponíveis",
+          "history": "Ver histórico",
+          "used": "Usados nos últimos 30 dias",
+          "none": "Nenhum crédito usado nos últimos 30 dias. Depois da próxima leitura paga, o gasto de cada dia aparece aqui.",
+          "chart": "{n, plural, one {# crédito usado} other {# créditos usados}} em 30 dias, {peak} no dia de maior uso",
+          "day": "{day}: {n, plural, one {# crédito} other {# créditos}}",
+          "today": "Hoje",
+          "where": "Onde foram usados",
+          "other": "Outros"
+        },
+        "access": {
+          "title": "Seu acesso",
+          "unlimited": "Este servidor não tem limite de créditos",
+          "write": "Fazer leituras e editar perfis",
+          "clients": "Ver todos os clientes",
+          "manage": "Conexões, marca e alertas",
+          "team": "Convidar e remover pessoas",
+          "notAllowed": "Sem permissão:"
+        },
+        "preferences": "Preferências",
+        "language": "Idioma",
+        "languageHint": "Neste navegador",
+        "email": "Alertas do perfil por e-mail",
+        "emailRoute": {
+          "own": "Enviados para o seu e-mail de entrada",
+          "listed": "Hoje vão para os endereços escolhidos em Alertas do perfil",
+          "off": "Os e-mails estão desligados em Alertas do perfil",
+          "serverOff": "Este servidor ainda não envia e-mails"
+        },
+        "emailError": "Não foi possível salvar. Tente de novo.",
+        "here": "Nesta conta",
+        "profiles": "Perfis",
+        "profilesCount": "{n, plural, =0 {Nenhum perfil ainda} one {# perfil} other {# perfis}}",
+        "googleName": "Conexão com o Google",
+        "google": {
+          "expired": "Expirou. Conecte de novo.",
+          "none": "Ainda não conectado"
+        },
+        "team": "Equipe",
+        "people": "{n, plural, one {Só você} other {# pessoas}}",
+        "invites": "{n, plural, one {# convite aberto} other {# convites abertos}}",
+        "emailPrice": "{n, plural, one {# crédito} other {# créditos}} por e-mail"
       },
       "settings": {
         "title": "Configurações",
@@ -1103,18 +1146,14 @@
         }
       },
       "accountForms": {
-        "photoHint": "JPG, PNG ou WebP, até 5 MB",
         "photoUpdated": "Foto atualizada",
         "photoRemoved": "Foto removida",
         "changePhoto": "Trocar foto",
         "sending": "Enviando…",
         "uploadPhoto": "Enviar foto",
         "removing": "Removendo…",
-        "remove": "Remover",
         "yourData": "Seus dados",
         "saveData": "Salvar dados",
-        "emailNotices": "Avisos por e-mail",
-        "emailNoticesBody": "Receber os alertas do perfil quando os alertas não tiverem outro endereço",
         "deleteBody": "Apaga a conta, a equipe, os perfis, as leituras, o saldo e a conexão com o Google. Não tem volta. Os pagamentos continuam no Stripe pelo prazo que a lei pede.",
         "deletePlanEnds": "Também encerra seu plano mensal agora. O plano não é cobrado de novo.",
         "deleteOwnerOnly": "Só o dono da conta pode excluí-la",
@@ -1129,7 +1168,9 @@
           "tamanho": "A imagem deve ter no máximo 5 MB",
           "generico": "Não foi possível atualizar sua foto. Tente novamente."
         },
-        "signInEmailHint": "Você entra com este e-mail"
+        "signInEmailHint": "Você entra com este e-mail",
+        "editName": "Editar nome",
+        "removePhoto": "Remover foto"
       },
       "connectionsPanel": {
         "networks": "Redes",
