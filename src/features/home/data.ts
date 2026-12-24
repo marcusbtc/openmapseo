@@ -25,6 +25,10 @@ function readJson(text: string): unknown {
   }
 }
 
+export async function countHomeProfiles(accountId: string | null): Promise<number> {
+  return accountId ? prisma.googleProfile.count({ where: { accountId, active: true, ...(await profilesFilter()) } }) : 0;
+}
+
 export async function readHome(accountId: string | null): Promise<HomeData> {
   if (!accountId) return { perfis: [], comGoogle: false, saldo: 0, agora: new Date() };
   return readAccountHome(accountId, await profilesFilter());
