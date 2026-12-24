@@ -1004,8 +1004,7 @@
       "proposals": "Propuestas",
       "keywordLists": "Listas de palabras",
       "aiGrid": "Cuadrícula de IA",
-      "aiPrompts": "Preguntas que la gente le hace a la IA",
-      "citationBuilding": "Alta en directorios"
+      "aiPrompts": "Preguntas que la gente le hace a la IA"
     },
     "telas": {
       "connections": {
@@ -2358,10 +2357,7 @@
         "phoneAndAddressUnseen": "La búsqueda no pudo ver el teléfono ni la dirección. Ábrela y revisa.",
         "phoneUnseen": "La búsqueda no pudo ver el teléfono. Ábrela y revisa.",
         "addressUnseen": "La búsqueda no pudo ver la dirección. Ábrela y revisa."
-      },
-      "nextTitle": "Dónde dar de alta ahora",
-      "nextAll": "Ver la lista completa",
-      "nextSubmitted": "{n, plural, one {# alta enviada, todavía fuera de Google} other {# altas enviadas, todavía fuera de Google}}"
+      }
     },
     "domain": {
       "title": "Dominio y backlinks",
@@ -4806,7 +4802,7 @@
         "trendLive": "Tendencia de palabra clave, en vivo",
         "hotelReviewsAnalysis": "Análisis de reseñas de hotel",
         "aiOverviewCheck": "Revisión del Resumen de IA",
-        "citations": "Revisión de citas",
+        "citations": "Citas",
         "domainOverview": "Dominio y backlinks, resumen",
         "domainBacklinks": "Dominio y backlinks, lista de backlinks",
         "rankingKeyword": "Posición en Google",
@@ -5319,100 +5315,6 @@
         "unreachable": "El sitio no respondió.",
         "home_error": "La página de inicio respondió con error.",
         "interrupted": "El rastreo se detuvo antes del final. Ejecútalo otra vez."
-      }
-    },
-    "citationTracker": {
-      "title": "Alta en directorios",
-      "lede": "Da de alta el negocio en cada directorio tú mismo, con los mismos datos en todos. Open Map SEO no hace el alta por ti.",
-      "tabCheck": "Revisión de citas",
-      "tabBuild": "Alta en directorios",
-      "tabsLabel": "Citas",
-      "kitTitle": "Datos para copiar",
-      "copyAll": "Copiar todo",
-      "name": "Nombre",
-      "address": "Dirección",
-      "phone": "Teléfono",
-      "website": "Sitio web",
-      "categories": "Categorías",
-      "hours": "Horario",
-      "description": "Descripción",
-      "missing": "No está en el perfil",
-      "fromGoogle": "La descripción y el horario vienen de Google cuando está conectado.",
-      "progressLabel": "{percent}% de los directorios están publicados",
-      "directoriesTitle": "Directorios",
-      "csv": "Descargar CSV",
-      "status": {
-        "todo": "Por hacer",
-        "submitted": "Enviado",
-        "live": "Publicado",
-        "needs_fix": "Por arreglar"
-      },
-      "statusFor": "Estado de {name}",
-      "addListing": "Dar de alta",
-      "addListingFor": "Dar de alta en {name} (abre el directorio)",
-      "listingUrl": "Enlace del alta",
-      "listingUrlHint": "Pega el enlace del alta cuando esté publicada.",
-      "notes": "Notas",
-      "save": "Guardar",
-      "saving": "Guardando…",
-      "saved": "Guardado.",
-      "check": "Revisar el alta (gratis)",
-      "checking": "Revisando…",
-      "remove": "Quitar",
-      "removeConfirm": "¿Quitar {name} y sus notas del seguimiento?",
-      "custom": "Agregado por ti",
-      "foundByCheck": "Revisión de citas: {state}",
-      "napState": {
-        "consistent": "igual que el perfil",
-        "divergent": "dato diferente",
-        "incomplete": "por confirmar"
-      },
-      "recheck": {
-        "consistent": "Nombre, dirección y teléfono coinciden con el perfil.",
-        "divergent": "El teléfono o el nombre es distinto al del perfil.",
-        "incomplete": "El nombre coincide, pero no se encontró la dirección o el teléfono.",
-        "not_found": "No se encontró el nombre del negocio en esa página.",
-        "unreadable": "El directorio no dejó leer la página. Revísala a mano."
-      },
-      "checkedOn": "Revisado el {date}",
-      "addTitle": "Agregar otro directorio",
-      "addName": "Nombre del directorio",
-      "addUrl": "Página para dar de alta",
-      "addButton": "Agregar directorio",
-      "napLink": "Ejecuta la revisión de citas para ver dónde ya aparece el negocio.",
-      "errors": {
-        "role": "Tu rol en el equipo no puede cambiar el seguimiento.",
-        "url": "El enlace no es una dirección web.",
-        "name": "Escribe un nombre de 2 a 60 caracteres.",
-        "notes": "Las notas son demasiado largas.",
-        "too_many": "Agregaste el máximo de directorios. Quita uno antes.",
-        "no_url": "Guarda primero el enlace del alta.",
-        "rate_limited": "Demasiadas revisiones en esta hora. Prueba más tarde.",
-        "failed": "No funcionó. Prueba otra vez."
-      },
-      "noProfileTitle": "Todavía no hay negocio",
-      "noProfileText": "Agrega primero el perfil del negocio.",
-      "openProfile": "Abrir Perfil del negocio",
-      "colDirectory": "Directorio",
-      "colStatus": "Estado",
-      "colListing": "Alta",
-      "colAdd": "Dar de alta",
-      "colCheck": "Última revisión",
-      "colChecked": "Revisado el",
-      "colNotes": "Notas",
-      "scoreText": "directorios publicados",
-      "scoreOf": "de {total}",
-      "addNext": "Dar de alta en {name}",
-      "openListing": "Abrir ficha",
-      "openListingOf": "Abrir la ficha en {name}",
-      "detailsFor": "Enlace, notas y revisión de {name}",
-      "copyField": "Copiar {field}",
-      "moved": "{name}: {status}. Guardado.",
-      "legend": {
-        "live": "Publicados",
-        "submitted": "Enviados",
-        "needs_fix": "Por arreglar",
-        "todo": "Por hacer"
       }
     },
     "dataFeed": {

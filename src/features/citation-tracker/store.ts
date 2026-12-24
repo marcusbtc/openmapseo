@@ -94,8 +94,6 @@ function readRecheck(json: string | null): Recheck | null {
 
 const NAP_STATE = { consistente: "consistent", divergente: "divergent", incompleta: "incomplete" } as const;
 
-const unmarkedStatus = (found: Pick<Citation, "state"> | undefined): ListingStatus => (!found ? "todo" : found.state === "divergente" ? "needs_fix" : "live");
-
 async function latestNapCheck(accountId: string, profileId: string): Promise<{ at: Date; citations: Citation[] } | null> {
   const row = await db.citationCheck.findFirst({ where: { accountId, profileId }, orderBy: { doneAt: "desc" } });
   if (!row) return null;
@@ -123,7 +121,7 @@ export async function trackerState(accountId: string, profileId: string | null, 
       name: d.name,
       signupUrl: d.signupUrl,
       custom: d.custom,
-      status: l && isStatus(l.status) ? l.status : unmarkedStatus(found),
+      status: l && isStatus(l.status) ? l.status : "todo",
       listingUrl: l?.listingUrl ?? null,
       notes: l?.notes ?? "",
       updatedAt: l?.updatedAt ?? null,
@@ -132,11 +130,6 @@ export async function trackerState(accountId: string, profileId: string | null, 
     };
   });
   return { profile: { id: p.id, name: p.name }, kit, rows, progress: progressOf(rows.map((r) => r.status)), lastNapCheck: nap?.at ?? null };
-}
-
-export async function markedDirectories(accountId: string, profileId: string): Promise<Map<string, ListingStatus>> {
-  const rows = await db.citationListing.findMany({ where: { accountId, profileId, status: { not: "todo" } }, select: { directory: true, status: true } });
-  return new Map(rows.flatMap((row) => (isStatus(row.status) ? [[row.directory, row.status] as const] : [])));
 }
 
 export type UpdateResult = { ok: true; row: TrackerRow } | { ok: false; code: UpdateError | "no_profile" | "unknown_directory" };
@@ -152,10 +145,9 @@ export async function updateListing(accountId: string, profileId: string, direct
   const read = readUpdate(raw);
   if (!read.ok) return { ok: false, code: read.error };
   if (!(await knownDirectory(accountId, p.id, directory))) return { ok: false, code: "unknown_directory" };
-  const found = (await latestNapCheck(accountId, p.id))?.citations.find((c) => c.directory === directory);
   await db.citationListing.upsert({
     where: { accountId_profileId_directory: { accountId, profileId: p.id, directory } },
-    create: { accountId, profileId: p.id, directory, status: read.update.status ?? unmarkedStatus(found), listingUrl: read.update.listingUrl ?? null, notes: read.update.notes ?? "" },
+    create: { accountId, profileId: p.id, directory, status: read.update.status ?? "todo", listingUrl: read.update.listingUrl ?? null, notes: read.update.notes ?? "" },
     update: { ...read.update },
   });
   const state = await trackerState(accountId, p.id, { google: async () => null });

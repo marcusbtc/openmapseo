@@ -26,9 +26,12 @@ describe("top bar routes", () => {
     assert.equal(routeFor("/app").labelKey, "nav.home");
   });
 
-  it("sends the addresses of the old campaigns screens to the scheduled grids", async () => {
+  it("sends the addresses of the removed screens to the ones that took their place", async () => {
     const { default: config } = await import("../../../next.config");
-    assert.deepEqual(await config.redirects?.(), [{ source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true }]);
+    assert.deepEqual(await config.redirects?.(), [
+      { source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true },
+      { source: "/app/citations/build/:path*", destination: "/app/citations", permanent: false },
+    ]);
   });
 
   it("has a text for every name and group in the three languages", () => {

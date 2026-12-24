@@ -2,12 +2,9 @@ import { ArrowUpRight, CircleAlert, CircleCheck, CircleHelp } from "lucide-react
 
 import type { CheckOutcome } from "@/features/citations/check";
 import type { CitationTexts } from "@/features/citations/hero";
-import { Monogram } from "@/features/citations/monogram";
-import { fixesOf, type Fix, type LaneItem } from "@/features/citations/standing";
-import Link from "@/ui/app/link";
+import { fixesOf, type Fix } from "@/features/citations/standing";
 
 const FIXES_SHOWN = 5;
-const NEXT_SHOWN = 4;
 
 function FixRow({ fix, phone, t }: { fix: Fix; phone: string; t: CitationTexts }) {
   const { citation, lane, reasons } = fix;
@@ -53,34 +50,6 @@ export function FixList({ result, t }: { result: CheckOutcome; t: CitationTexts 
           {result.citations.length ? t("fixNone") : t("listingsEmpty")}
         </p>
       )}
-    </section>
-  );
-}
-
-export function NextDirectories({ missing, submitted, t }: { missing: LaneItem[]; submitted: number; t: CitationTexts }) {
-  if (!missing.length && !submitted) return null;
-  return (
-    <section className="oml-card" aria-labelledby="cit-next">
-      <h2 className="oml-h2" id="cit-next">
-        {t("nextTitle")}
-      </h2>
-      {missing.length ? (
-        <ul className="cit-next">
-          {missing.slice(0, NEXT_SHOWN).map((item) => (
-            <li key={item.id}>
-              <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" aria-label={t("openSignup", { name: item.name })}>
-                <Monogram name={item.name} />
-                <span>{item.name}</span>
-                <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {submitted ? <p className="oml-s">{t("nextSubmitted", { n: submitted })}</p> : null}
-      <Link href="/app/citations/build" className="oml-btn2 oml-sm cit-next-all">
-        {t("nextAll")}
-      </Link>
     </section>
   );
 }

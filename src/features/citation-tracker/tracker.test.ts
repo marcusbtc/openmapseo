@@ -131,27 +131,6 @@ describe("citation tracker: store", () => {
     const state = await store.trackerState(accountId, profileId, noGoogle);
     assert.deepEqual(state?.rows.find((r) => r.id === "apontador")?.napCheck, { state: "consistent", url: "https://www.apontador.com.br/bella" });
   });
-
-  it("takes the status of a directory nobody marked from the last citation check, and keeps a status the person chose", async () => {
-    const { accountId, profileId } = await account();
-    const citation = (directory: string, state: string) => ({ directory, state, url: `https://${directory}.example/bella` });
-    await db.citationCheck.create({
-      data: { accountId, profileId, reference: `s-${profileId}`, found: 3, mismatched: 1, consistency: 50, resultJson: JSON.stringify({ citations: [citation("apontador", "consistente"), citation("facebook", "divergente"), citation("guiamais", "incompleta")], missing: [] }) },
-    });
-    const statusOf = async (directory: string) => (await store.trackerState(accountId, profileId, noGoogle))?.rows.find((r) => r.id === directory)?.status;
-    assert.deepEqual([await statusOf("apontador"), await statusOf("guiamais"), await statusOf("facebook"), await statusOf("bing")], ["live", "live", "needs_fix", "todo"]);
-    await store.updateListing(accountId, profileId, "facebook", { notes: "Asked for the change" });
-    assert.equal(await statusOf("facebook"), "needs_fix");
-    await store.updateListing(accountId, profileId, "apontador", { status: "todo" });
-    assert.equal(await statusOf("apontador"), "todo");
-  });
-
-  it("names only the directories the person marked", async () => {
-    const { accountId, profileId } = await account();
-    await store.updateListing(accountId, profileId, "bing", { status: "submitted" });
-    await store.updateListing(accountId, profileId, "waze", { notes: "Later" });
-    assert.deepEqual([...(await store.markedDirectories(accountId, profileId))], [["bing", "submitted"]]);
-  });
 });
 
 describe("citation tracker: account API", () => {

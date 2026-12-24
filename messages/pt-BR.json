@@ -1004,8 +1004,7 @@
       "proposals": "Propostas",
       "keywordLists": "Listas de palavras",
       "aiGrid": "Grade de IA",
-      "aiPrompts": "Perguntas que as pessoas fazem à IA",
-      "citationBuilding": "Cadastro em diretórios"
+      "aiPrompts": "Perguntas que as pessoas fazem à IA"
     },
     "telas": {
       "connections": {
@@ -2358,10 +2357,7 @@
         "phoneAndAddressUnseen": "A busca não conseguiu ver o telefone nem o endereço. Abra e confira.",
         "phoneUnseen": "A busca não conseguiu ver o telefone. Abra e confira.",
         "addressUnseen": "A busca não conseguiu ver o endereço. Abra e confira."
-      },
-      "nextTitle": "Onde cadastrar agora",
-      "nextAll": "Ver a lista completa",
-      "nextSubmitted": "{n, plural, one {# cadastro enviado, ainda fora do Google} other {# cadastros enviados, ainda fora do Google}}"
+      }
     },
     "domain": {
       "title": "Domínio e backlinks",
@@ -4806,7 +4802,7 @@
         "trendLive": "Tendência de palavra-chave, ao vivo",
         "hotelReviewsAnalysis": "Análise de avaliações de hotel",
         "aiOverviewCheck": "Verificação da Visão geral de IA",
-        "citations": "Verificação de citações",
+        "citations": "Citações",
         "domainOverview": "Domínio e backlinks, visão geral",
         "domainBacklinks": "Domínio e backlinks, lista de backlinks",
         "rankingKeyword": "Posição no Google",
@@ -5319,100 +5315,6 @@
         "unreachable": "O site não respondeu.",
         "home_error": "A página inicial respondeu com erro.",
         "interrupted": "A varredura parou antes do fim. Rode de novo."
-      }
-    },
-    "citationTracker": {
-      "title": "Cadastro em diretórios",
-      "lede": "Cadastre a empresa em cada diretório você mesmo, com os mesmos dados em todos. O Open Map SEO não faz o cadastro por você.",
-      "tabCheck": "Verificação de citações",
-      "tabBuild": "Cadastro em diretórios",
-      "tabsLabel": "Citações",
-      "kitTitle": "Dados para copiar",
-      "copyAll": "Copiar tudo",
-      "name": "Nome",
-      "address": "Endereço",
-      "phone": "Telefone",
-      "website": "Site",
-      "categories": "Categorias",
-      "hours": "Horário",
-      "description": "Descrição",
-      "missing": "Não está no perfil",
-      "fromGoogle": "Descrição e horário vêm do Google quando ele está conectado.",
-      "progressLabel": "{percent}% dos diretórios estão no ar",
-      "directoriesTitle": "Diretórios",
-      "csv": "Baixar CSV",
-      "status": {
-        "todo": "A fazer",
-        "submitted": "Enviado",
-        "live": "No ar",
-        "needs_fix": "Para ajustar"
-      },
-      "statusFor": "Status de {name}",
-      "addListing": "Cadastrar",
-      "addListingFor": "Cadastrar em {name} (abre o diretório)",
-      "listingUrl": "Link do cadastro",
-      "listingUrlHint": "Cole o link do cadastro quando ele estiver no ar.",
-      "notes": "Notas",
-      "save": "Salvar",
-      "saving": "Salvando…",
-      "saved": "Salvo.",
-      "check": "Conferir o cadastro (grátis)",
-      "checking": "Conferindo…",
-      "remove": "Remover",
-      "removeConfirm": "Remover {name} e as notas dele do acompanhamento?",
-      "custom": "Adicionado por você",
-      "foundByCheck": "Verificação de citações: {state}",
-      "napState": {
-        "consistent": "igual ao perfil",
-        "divergent": "dado diferente",
-        "incomplete": "falta confirmar"
-      },
-      "recheck": {
-        "consistent": "Nome, endereço e telefone batem com o perfil.",
-        "divergent": "O telefone ou o nome está diferente do perfil.",
-        "incomplete": "O nome bate, mas o endereço ou telefone não foi achado.",
-        "not_found": "O nome do negócio não foi achado nessa página.",
-        "unreadable": "O diretório não deixou ler a página. Confira à mão."
-      },
-      "checkedOn": "Conferido em {date}",
-      "addTitle": "Adicionar outro diretório",
-      "addName": "Nome do diretório",
-      "addUrl": "Página para cadastrar",
-      "addButton": "Adicionar diretório",
-      "napLink": "Rode a verificação de citações para ver onde o negócio já aparece.",
-      "errors": {
-        "role": "Seu papel na equipe não pode mudar o acompanhamento.",
-        "url": "O link não é um endereço da web.",
-        "name": "Escreva um nome de 2 a 60 caracteres.",
-        "notes": "As notas estão longas demais.",
-        "too_many": "Você adicionou o máximo de diretórios. Remova um antes.",
-        "no_url": "Salve o link do cadastro antes.",
-        "rate_limited": "Conferências demais nesta hora. Tente mais tarde.",
-        "failed": "Não deu certo. Tente de novo."
-      },
-      "noProfileTitle": "Nenhum negócio ainda",
-      "noProfileText": "Adicione o perfil do negócio primeiro.",
-      "openProfile": "Abrir Perfil da empresa",
-      "colDirectory": "Diretório",
-      "colStatus": "Situação",
-      "colListing": "Cadastro",
-      "colAdd": "Cadastrar",
-      "colCheck": "Última verificação",
-      "colChecked": "Conferido em",
-      "colNotes": "Notas",
-      "scoreText": "diretórios no ar",
-      "scoreOf": "de {total}",
-      "addNext": "Cadastrar em {name}",
-      "openListing": "Abrir ficha",
-      "openListingOf": "Abrir a ficha em {name}",
-      "detailsFor": "Link, notas e verificação de {name}",
-      "copyField": "Copiar {field}",
-      "moved": "{name}: {status}. Salvo.",
-      "legend": {
-        "live": "No ar",
-        "submitted": "Enviados",
-        "needs_fix": "Para ajustar",
-        "todo": "A fazer"
       }
     },
     "dataFeed": {

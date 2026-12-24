@@ -86,7 +86,6 @@ const OFF_MENU_SCREENS: Record<string, Screen> = {
   "/app/grid/scheduled": { h1: "app.campaigns.title", sources: ["src/app/app/grid/scheduled/page.tsx", "src/features/campaigns/campaigns-screen.tsx"], mustContain: ['"app.campaigns"', 't("title")'] },
   "/app/ai-overview/grid": { h1: "app.aiGrid.title", sources: ["src/app/app/ai-overview/grid/page.tsx"], mustContain: ['"app.aiGrid"', 't("title")'] },
   "/app/ai-overview/prompts": { h1: "app.aiPrompts.title", sources: ["src/app/app/ai-overview/prompts/page.tsx"], mustContain: ['"app.aiPrompts"', 't("title")'] },
-  "/app/citations/build": { h1: "app.citationTracker.title", sources: ["src/app/app/citations/build/page.tsx"], mustContain: ['"app.citationTracker"', 't("title")'] },
   "/app/reviews/analyze": { h1: "app.alvo.reviewsTitle", sources: ["src/app/app/reviews/analyze/page.tsx"], mustContain: ['"app.alvo"', 't("reviewsTitle")'] },
   "/app/review-card": { h1: "app.alvo.cardTitle", sources: ["src/app/app/review-card/page.tsx"], mustContain: ['"app.alvo"', 't("cardTitle")'] },
 };
@@ -158,7 +157,6 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
   "app.nav.profile": [
     "app.recommendations.screens.profile",
     "app.competitors.missingAction",
-    "app.citationTracker.openProfile",
     "app.citations.openProfile",
     "app.siteAudit.openProfile",
     "app.searchConsole.openProfile",
@@ -197,8 +195,7 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
   "app.nav.keywords": ["app.credits.item.localKeywords", "app.credits.item.localKeywordsLive", "app.recommendations.screens.keywords", "app.aiOverview.tips.words.action"],
   "app.nav.rankings": ["app.credits.item.rankingKeyword"],
   "app.nav.siteAudit": ["app.recommendations.screens.siteAudit", "app.searchConsole.pagesLink"],
-  "app.nav.citations": ["app.recommendations.screens.citations"],
-  "app.citationTracker.tabCheck": ["app.credits.item.citations", "app.citationTracker.napLink"],
+  "app.nav.citations": ["app.credits.item.citations", "app.recommendations.screens.citations"],
   "app.nav.domain": ["app.credits.item.domainOverview", "app.credits.item.domainBacklinks"],
   "app.nav.calendar": ["app.recommendations.screens.posts", "app.aiOverview.tips.posts.action"],
   "app.nav.posts": ["app.credits.item.postsAnalysis"],

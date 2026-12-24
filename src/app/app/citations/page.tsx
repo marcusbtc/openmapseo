@@ -5,8 +5,6 @@ import { screenTitle } from "@/demo/health";
 import type { PageQuery } from "@/features/businesses/address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
-import { markedDirectories } from "@/features/citation-tracker/store";
-import { CitationTabs } from "@/features/citation-tracker/tabs";
 import { CHECK_TTL_MIN } from "@/features/citations/check";
 import { VerifyNow } from "@/features/citations/check-now";
 import { countryDirectories } from "@/features/citations/directories";
@@ -14,7 +12,7 @@ import { CitationHero } from "@/features/citations/hero";
 import { businessCountry } from "@/features/citations/nap";
 import { laneItems, standingOf } from "@/features/citations/standing";
 import { readCitationsState } from "@/features/citations/store";
-import { CheckHistory, FixList, NextDirectories } from "@/features/citations/work";
+import { CheckHistory, FixList } from "@/features/citations/work";
 import { quote } from "@/features/gbp/prices";
 import { EmptyCard } from "@/features/reports/parts";
 import { currentScope } from "@/features/team/scope";
@@ -40,7 +38,6 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
   const state = await readCitationsState(scope.accountId, screen.business?.id ?? null);
   const header = (
     <PageHeader title={t("title")} lede={t("lede")}>
-      <CitationTabs current="check" />
       <BusinessSelect />
     </PageHeader>
   );
@@ -55,7 +52,6 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
 
   const { perfil, nap, saldo, checks } = state;
   const [latest, previous] = checks;
-  const marked = await markedDirectories(scope.accountId, perfil.id);
   const dateTime = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
   const day = dateFormatter(locale, { day: "numeric", month: "short", year: "numeric" });
   const lanes = latest ? laneItems(latest.result) : null;
@@ -69,10 +65,7 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
       </CitationHero>
       {latest && lanes ? (
         <>
-          <div className="cit-pair">
-            <FixList result={latest.result} t={t} />
-            <NextDirectories missing={lanes.missing.filter((item) => !marked.has(item.id))} submitted={lanes.missing.filter((item) => marked.get(item.id) === "submitted").length} t={t} />
-          </div>
+          <FixList result={latest.result} t={t} />
           <CheckHistory checks={checks} t={t} format={(date) => dateTime.format(date)} />
         </>
       ) : null}

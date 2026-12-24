@@ -9,7 +9,6 @@ export const BUSINESS_SCREENS = [
   "/app/ai-overview/grid",
   "/app/ai-overview/prompts",
   "/app/citations",
-  "/app/citations/build",
   "/app/competitors",
   "/app/domain",
   "/app/grid",

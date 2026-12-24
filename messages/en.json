@@ -1004,8 +1004,7 @@
       "proposals": "Proposals",
       "keywordLists": "Keyword lists",
       "aiGrid": "AI grid",
-      "aiPrompts": "Questions people ask AI",
-      "citationBuilding": "Citation building"
+      "aiPrompts": "Questions people ask AI"
     },
     "telas": {
       "connections": {
@@ -2358,10 +2357,7 @@
         "phoneAndAddressUnseen": "The search could not see the phone or the address. Open it and check.",
         "phoneUnseen": "The search could not see the phone. Open it and check.",
         "addressUnseen": "The search could not see the address. Open it and check."
-      },
-      "nextTitle": "Where to add next",
-      "nextAll": "See the full list",
-      "nextSubmitted": "{n, plural, one {# listing sent, not on Google yet} other {# listings sent, not on Google yet}}"
+      }
     },
     "domain": {
       "title": "Domain & backlinks",
@@ -4806,7 +4802,7 @@
         "trendLive": "Keyword trend, live",
         "hotelReviewsAnalysis": "Hotel reviews analysis",
         "aiOverviewCheck": "AI overview check",
-        "citations": "Citation check",
+        "citations": "Citations",
         "domainOverview": "Domain & backlinks, overview",
         "domainBacklinks": "Domain & backlinks, backlink list",
         "rankingKeyword": "Google rankings",
@@ -5319,100 +5315,6 @@
         "unreachable": "The site did not answer.",
         "home_error": "The home page answered with an error.",
         "interrupted": "The crawl stopped before the end. Run it again."
-      }
-    },
-    "citationTracker": {
-      "title": "Citation building",
-      "lede": "Add the business to each directory yourself, with the same details everywhere. Open Map SEO does not submit listings for you.",
-      "tabCheck": "Citation check",
-      "tabBuild": "Citation building",
-      "tabsLabel": "Citations",
-      "kitTitle": "Details to copy",
-      "copyAll": "Copy all",
-      "name": "Name",
-      "address": "Address",
-      "phone": "Phone",
-      "website": "Website",
-      "categories": "Categories",
-      "hours": "Hours",
-      "description": "Description",
-      "missing": "Not on the profile",
-      "fromGoogle": "Description and hours come from Google when it is connected.",
-      "progressLabel": "{percent}% of the directories are live",
-      "directoriesTitle": "Directories",
-      "csv": "Download CSV",
-      "status": {
-        "todo": "To do",
-        "submitted": "Submitted",
-        "live": "Live",
-        "needs_fix": "Needs fix"
-      },
-      "statusFor": "Status for {name}",
-      "addListing": "Add listing",
-      "addListingFor": "Add the listing on {name} (opens the directory)",
-      "listingUrl": "Listing link",
-      "listingUrlHint": "Paste the link of the listing once it is published.",
-      "notes": "Notes",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Saved.",
-      "check": "Check the listing (free)",
-      "checking": "Checking…",
-      "remove": "Remove",
-      "removeConfirm": "Remove {name} and its notes from the tracker?",
-      "custom": "Added by you",
-      "foundByCheck": "Citation check: {state}",
-      "napState": {
-        "consistent": "same as the profile",
-        "divergent": "different details",
-        "incomplete": "to confirm"
-      },
-      "recheck": {
-        "consistent": "Name, address and phone match the profile.",
-        "divergent": "The phone or the name differs from the profile.",
-        "incomplete": "The name matches, but the address or phone was not found.",
-        "not_found": "The business name was not found on that page.",
-        "unreadable": "The directory did not let us read the page. Check it by hand."
-      },
-      "checkedOn": "Checked on {date}",
-      "addTitle": "Add another directory",
-      "addName": "Directory name",
-      "addUrl": "Page to add a listing",
-      "addButton": "Add directory",
-      "napLink": "Run the citation check to see where the business is already listed.",
-      "errors": {
-        "role": "Your team role cannot change the tracker.",
-        "url": "The link is not a web address.",
-        "name": "Write a name of 2 to 60 characters.",
-        "notes": "The notes are too long.",
-        "too_many": "You added the most directories allowed. Remove one first.",
-        "no_url": "Save the listing link first.",
-        "rate_limited": "Too many checks this hour. Try again later.",
-        "failed": "That did not work. Try again."
-      },
-      "noProfileTitle": "No business yet",
-      "noProfileText": "Add the business profile first.",
-      "openProfile": "Open Business profile",
-      "colDirectory": "Directory",
-      "colStatus": "Status",
-      "colListing": "Listing",
-      "colAdd": "Add listing",
-      "colCheck": "Last check",
-      "colChecked": "Checked on",
-      "colNotes": "Notes",
-      "scoreText": "directories live",
-      "scoreOf": "of {total}",
-      "addNext": "Add to {name}",
-      "openListing": "Open listing",
-      "openListingOf": "Open the listing on {name}",
-      "detailsFor": "Link, notes and check of {name}",
-      "copyField": "Copy {field}",
-      "moved": "{name}: {status}. Saved.",
-      "legend": {
-        "live": "Live",
-        "submitted": "Submitted",
-        "needs_fix": "Needs fix",
-        "todo": "To do"
       }
     },
     "dataFeed": {
