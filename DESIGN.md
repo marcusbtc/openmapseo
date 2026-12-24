@@ -184,6 +184,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The four cards show a number, its change and a small line. Without data a card says what fills it, never a zero.
 - "After that" lists at most four things that wait, with a light button each.
 
+## Account menu
+
+The person's name at the foot of the navy menu opens it. `src/ui/app/account-menu.tsx` holds it.
+
+- The button shows the photo or initials and the name. The email shows once, inside the open menu.
+- The menu has one row per action: my account, settings (admins only), language and sign out.
+- The language row shows the current language and opens the list in the same panel.
+- Opened with the pointer, no row is marked. Opened with the keyboard, the first row takes the focus ring.
+
 ## Admin account
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
