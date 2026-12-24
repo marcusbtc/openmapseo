@@ -25,7 +25,6 @@ export const BUSINESS_SCREENS = [
   "/app/pre-analysis",
   "/app/products",
   "/app/profile",
-  "/app/prospect-proposals",
   "/app/rankings",
   "/app/review-card",
   "/app/reviews",

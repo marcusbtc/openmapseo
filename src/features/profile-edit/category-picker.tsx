@@ -6,10 +6,9 @@ import { useEffect, useState, useTransition } from "react";
 import type { GoogleCategory } from "@/platform/google-business/location-fields-api";
 
 import { searchProfileCategoriesAction, type LoadedFields } from "./actions";
-import { ADDITIONAL_CATEGORIES_MAX, type CategoryRef } from "./model";
+import { categoryLabel } from "./live-categories";
+import { ADDITIONAL_CATEGORIES_MAX } from "./model";
 import type { Form } from "./profile-form";
-
-const label = (c: CategoryRef) => c.displayName ?? c.name.replace(/^categories\/gcid:/, "").replace(/_/g, " ");
 
 export function CategoryPicker({
   id,
@@ -17,6 +16,7 @@ export function CategoryPicker({
   loaded,
   locale,
   profileId,
+  firstTerm,
   change,
 }: {
   id: string;
@@ -24,10 +24,11 @@ export function CategoryPicker({
   loaded: LoadedFields;
   locale: string;
   profileId: string;
+  firstTerm: string;
   change: (form: Form) => void;
 }) {
   const t = useTranslations("app.profileEdit");
-  const [term, setTerm] = useState("");
+  const [term, setTerm] = useState(firstTerm);
   const [found, setFound] = useState<GoogleCategory[] | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searching, startSearch] = useTransition();
@@ -71,7 +72,7 @@ export function CategoryPicker({
       {form.primary ? (
         <ul className="profile-chips">
           <li className="oml-chip profile-chip" data-tone="ok">
-            {label(form.primary)}
+            {categoryLabel(form.primary)}
           </li>
         </ul>
       ) : (
@@ -82,8 +83,8 @@ export function CategoryPicker({
         <ul className="profile-chips">
           {form.additional.map((c) => (
             <li key={c.name} className="oml-chip profile-chip">
-              {label(c)}
-              <button type="button" className="oml-btn3 oml-sm" aria-label={t("removeCategory", { name: label(c) })} onClick={() => change({ ...form, additional: form.additional.filter((x) => x.name !== c.name) })}>
+              {categoryLabel(c)}
+              <button type="button" className="oml-btn3 oml-sm" aria-label={t("removeCategory", { name: categoryLabel(c) })} onClick={() => change({ ...form, additional: form.additional.filter((x) => x.name !== c.name) })}>
                 ×
               </button>
             </li>

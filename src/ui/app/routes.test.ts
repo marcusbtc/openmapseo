@@ -31,6 +31,7 @@ describe("top bar routes", () => {
     assert.deepEqual(await config.redirects?.(), [
       { source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true },
       { source: "/app/citations/build/:path*", destination: "/app/citations", permanent: false },
+      { source: "/app/prospect-proposals/:path*", destination: "/app/pre-analysis", permanent: true },
     ]);
   });
 

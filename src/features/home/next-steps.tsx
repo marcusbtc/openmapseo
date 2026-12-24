@@ -9,7 +9,7 @@ import type { Step } from "./dashboard-model";
 
 const FIXES = {
   reivindicado: { text: "claim", action: "open", href: "/app/health" },
-  categoria: { text: "categories", action: "review", href: "/app/categories" },
+  categoria: { text: "categories", action: "review", href: "/app/profile#categories" },
   descricao: { text: "description", action: "write", href: "/app/profile" },
   telefone: { text: "phone", action: "add", href: "/app/profile" },
   site: { text: "website", action: "add", href: "/app/profile" },
