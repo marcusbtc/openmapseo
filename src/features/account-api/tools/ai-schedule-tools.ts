@@ -58,7 +58,7 @@ const schedule = z.object({
   nextAt: isoDate.describe("When the next run is due."),
   lastAt: isoDate.nullable(),
   lastStatus: z.enum(["ok", "partial", "balance", "failed", "no_profile"]).nullable().describe("ok: every answer read. partial: some lookups failed and were not charged. balance: skipped, the balance did not cover the run. failed: nothing was charged."),
-  creditsPerRun: z.number().describe("Price of one run with any running discount, the AI grid included."),
+  creditsPerRun: z.number().describe("Price in force of one run, the AI grid included."),
   creditsPerMonth: z.number().describe("Estimated credits a month at this frequency."),
   grid: scheduleGrid.nullable().describe("AI grid each run also reads; null when none. Its runs show in list_ai_grids with scheduled true."),
   history: z.array(historyRun).describe("Scheduled and run-now runs, newest first, up to 24."),

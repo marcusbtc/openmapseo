@@ -124,7 +124,7 @@ describe("account action prices in descriptions", () => {
 
   it("every description that states a cost says it is the regular price and points to get_credits for the price in force", async () => {
     const { PRICE_NOTE } = await import("./price-text");
-    assert.match(PRICE_NOTE, /regular prices; a launch discount may lower them, and get_credits has the price in force/);
+    assert.match(PRICE_NOTE, /regular prices; get_credits has the price in force/);
     for (const action of ACCOUNT_ACTIONS) {
       if (action.name === "get_credits" || action.name === "list_credit_packs") continue;
       if (/\b\d+ credits?\b/.test(action.description)) assert.ok(action.description.includes(PRICE_NOTE), action.name);
@@ -422,7 +422,7 @@ describe("account API docs", () => {
     const docs = readFileSync(DOCS, "utf8");
     assert.match(docs, /`tools\/list` lists only the tools the key's scopes allow/);
     for (const header of ["X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset"]) assert.ok(docs.includes(`\`${header}\``), header);
-    assert.match(docs, /## Prices\n\nThe costs written in the action descriptions, here and in MCP `tools\/list`, are regular prices\. A launch discount may lower them/);
+    assert.match(docs, /## Prices\n\nThe costs written in the action descriptions, here and in MCP `tools\/list`, are regular prices\. `get_credits` is the source of the price in force/);
     assert.match(docs, /`keyword is required and must be a string\.`/);
   });
 
