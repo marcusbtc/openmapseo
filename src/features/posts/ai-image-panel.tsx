@@ -1,88 +1,142 @@
 "use client";
 
+import { Hammer, Package, Sparkles, Store, Tag, Wand2, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
 import { generatePostImageAction } from "./actions";
-import { IMAGE_PROMPT_MAX } from "./image-prompt";
+import type { WritingLanguage } from "./ai-writer";
+import { FollowedPhotos } from "./followed-photos";
+import { IMAGE_RECIPES, IMAGE_REFERENCES_MAX, IMAGE_SUBJECT_MAX, isRealPhoto, PHOTO_RECIPE, type ImageRecipe } from "./image-recipes";
+import type { ImageStudioSetup } from "./use-post-calendar";
 
-type Result = { url: string; charged: number };
+export type AiImageSetup = ImageStudioSetup & { subject: string; language: WritingLanguage; startOpen: boolean };
+
 type Message = { tone: "ok" | "bad"; text: string };
 
-export function AiImagePanel({ profileId, price, initialPrompt, disabled, onUse, onClose }: { profileId: string | null; price: number; initialPrompt: string; disabled: boolean; onUse: (url: string) => void; onClose: () => void }) {
+const ICONS: Record<ImageRecipe, LucideIcon> = { auto: Sparkles, work: Hammer, place: Store, product: Package, offer: Tag, photo: Wand2 };
+
+export function AiImagePanel({ profileId, setup, current, disabled, errorText, onUse, onClose }: { profileId: string | null; setup: AiImageSetup; current: string | null; disabled: boolean; errorText: (code: string) => string; onUse: (url: string) => void; onClose: () => void }) {
+  const { price, logoUrl, references, library, subject: suggested, language } = setup;
   const t = useTranslations("app.calendario.aiImage");
   const id = useId();
-  const [prompt, setPrompt] = useState(initialPrompt);
-  const [result, setResult] = useState<Result | null>(null);
+  const [recipe, setRecipe] = useState<ImageRecipe>("auto");
+  const [typed, setTyped] = useState<string | null>(null);
+  const [wish, setWish] = useState("");
+  const [added, setAdded] = useState<string[]>([]);
+  const [followed, setFollowed] = useState(references);
+  const [improved, setImproved] = useState<string | null>(null);
+  const [logo, setLogo] = useState(logoUrl !== null);
+  const [made, setMade] = useState<string[]>([]);
+  const [shown, setShown] = useState<string | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [pending, start] = useTransition();
+
+  const improving = recipe === PHOTO_RECIPE;
+  const photos = [...new Set([...(current && isRealPhoto(current) ? [current] : []), ...added, ...references])];
+  const chosen = improving ? [improved ?? photos[0]].filter(Boolean) : followed.filter((url) => photos.includes(url));
+  const subject = improving ? wish : (typed ?? suggested);
+  const images = [...new Set([...made, ...library.map((image) => image.url)])];
+  const blocked = disabled || pending;
+  const ready = improving ? chosen.length > 0 : subject.trim().length > 0;
+
+  function toggle(url: string) {
+    if (improving) return setImproved(url);
+    setFollowed(chosen.includes(url) ? chosen.filter((item) => item !== url) : [...chosen, url]);
+  }
+
+  function add(url: string) {
+    setAdded((now) => [url, ...now]);
+    setImproved(url);
+    if (!improving) setFollowed([...chosen, url]);
+  }
 
   function generate() {
     setMessage(null);
     start(async () => {
-      const answer = await generatePostImageAction({ profileId, prompt });
-      if (!answer.ok) {
-        setMessage({ tone: "bad", text: answer.erro });
-        return;
-      }
-      setResult({ url: answer.url, charged: answer.charged });
+      const answer = await generatePostImageAction({ profileId, subject, language, recipe, references: chosen, logo: logo && logoUrl !== null });
+      if (!answer.ok) return setMessage({ tone: "bad", text: answer.erro });
+      setMade((now) => [answer.url, ...now]);
+      setShown(answer.url);
       setMessage({ tone: "ok", text: t("charged", { credits: answer.charged }) });
     });
   }
 
   function use(url: string) {
     onUse(url);
-    setResult(null);
     setMessage({ tone: "ok", text: t("used") });
   }
 
   return (
-    <section className="oml-col ap-ai-image" aria-labelledby={`${id}-title`} data-ai-image="">
+    <section className="pi-studio" aria-labelledby={`${id}-title`} data-ai-image="">
       <div className="oml-row oml-sp">
-        <h4 id={`${id}-title`} className="oml-lb">
+        <h4 id={`${id}-title`} className="oml-h3">
           {t("title")}
         </h4>
         <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={onClose}>
           {t("close")}
         </button>
       </div>
-      <label className="oml-lb" htmlFor={`${id}-prompt`}>
-        {t("promptLabel")}
+      <div className="pi-recipes" role="group" aria-label={t("recipeLabel")}>
+        {IMAGE_RECIPES.map((key) => {
+          const Icon = ICONS[key];
+          return (
+            <button key={key} type="button" className="pi-recipe" aria-pressed={recipe === key} disabled={blocked} onClick={() => setRecipe(key)} data-recipe={key}>
+              <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+              {t(`recipe.${key}`)}
+            </button>
+          );
+        })}
+      </div>
+      <label className="oml-lb">
+        {t(improving ? "wishLabel" : "subjectLabel")}
+        <textarea className="oml-in" rows={3} maxLength={IMAGE_SUBJECT_MAX} value={subject} placeholder={t(improving ? "wishPlaceholder" : "subjectPlaceholder")} disabled={blocked} onChange={(event) => (improving ? setWish : setTyped)(event.target.value)} />
       </label>
-      <textarea
-        id={`${id}-prompt`}
-        className="oml-in"
-        rows={4}
-        maxLength={IMAGE_PROMPT_MAX}
-        value={prompt}
-        disabled={disabled || pending}
-        aria-describedby={`${id}-hint`}
-        onChange={(event) => setPrompt(event.target.value)}
-      />
-      <p id={`${id}-hint`} className="oml-hint">
-        {t("promptHint")}
-      </p>
+      <FollowedPhotos photos={photos} chosen={chosen} max={IMAGE_REFERENCES_MAX} single={improving} disabled={blocked} errorText={errorText} onToggle={toggle} onAdd={add} />
+      {logoUrl ? (
+        <label className="pi-logo">
+          <input type="checkbox" checked={logo} disabled={blocked} onChange={(event) => setLogo(event.target.checked)} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- stored upload */}
+          <img src={logoUrl} alt="" />
+          <span>{t("logo")}</span>
+        </label>
+      ) : null}
       <div className="oml-row ap-ai-actions">
-        <button type="button" className="oml-btn2" disabled={disabled || pending || !prompt.trim()} onClick={generate} data-ai-image-generate="">
-          {pending ? t("generating") : result ? t("retry", { credits: price }) : t("generate", { credits: price })}
+        <button type="button" className="oml-btn2" disabled={blocked || !ready} aria-busy={pending} onClick={generate} data-ai-image-generate="">
+          {pending ? t("generating") : t(made.length ? "retry" : "generate", { credits: price })}
         </button>
         <span className="oml-hint">{t("each", { credits: price })}</span>
       </div>
-      {result ? (
-        <figure className="oml-col ap-ai-image-result">
+      <p className={message ? "oml-notice" : "cx-only-reader"} data-tone={message?.tone} role={message?.tone === "bad" ? "alert" : "status"} aria-live="polite">
+        {message?.text ?? ""}
+      </p>
+      {shown ? (
+        <figure className="pi-result">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={result.url} alt={t("resultAlt")} referrerPolicy="no-referrer" />
-          <figcaption className="oml-row ap-ai-actions">
-            <span className="oml-s">{t("resultLabel")}</span>
-            <button type="button" className="oml-btn2 oml-sm" disabled={disabled || pending} onClick={() => use(result.url)} data-ai-image-use="">
-              {t("use")}
+          <img src={shown} alt={t("resultAlt")} referrerPolicy="no-referrer" />
+          <figcaption>
+            <button type="button" className="oml-btn2 oml-sm" disabled={blocked || current === shown} onClick={() => use(shown)} data-ai-image-use="">
+              {t(current === shown ? "inUse" : "use")}
             </button>
           </figcaption>
         </figure>
       ) : null}
-      <p className={message ? "oml-notice" : "cx-only-reader"} data-tone={message?.tone} role={message?.tone === "bad" ? "alert" : "status"} aria-live="polite">
-        {message?.text ?? ""}
-      </p>
+      {images.length ? (
+        <div className="oml-lb" role="group" aria-label={t("library")}>
+          <span>{t("library")}</span>
+          <ul className="pi-photos">
+            {images.map((url, index) => (
+              <li key={url}>
+                <button type="button" className="pi-photo" aria-pressed={shown === url} aria-label={t("libraryN", { n: index + 1 })} disabled={blocked} onClick={() => setShown(url)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <span className="oml-hint">{t("libraryHint")}</span>
+        </div>
+      ) : null}
     </section>
   );
 }

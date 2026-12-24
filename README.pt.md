@@ -163,7 +163,7 @@ Todas as variáveis estão explicadas no [`.env.example`](.env.example). As que 
 | `SOURCE_CODE_URL` | Link para o seu código-fonte no rodapé do site (seção 13 da AGPL) |
 | `GOOGLE_MAPS_BROWSER_KEY` | Opcional. Chave da Google Maps JavaScript API para o mapa da pré-análise completa. O navegador vê essa chave, então restrinja-a ao seu endereço e a essa API. Vazia, ou recusada pelo Google: o mapa usa o OpenStreetMap. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Opcional. Textos com IA: rascunhos de posts, respostas a avaliações, descrições e ideias. Você também pode salvar uma chave do Claude, da OpenAI ou do Gemini em **Configurações → IA**; a chave salva tem prioridade. Modelo padrão: `claude-haiku-5-5`. |
-| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Opcional. Imagens de post com IA: "Gerar imagem com IA" no editor de posts e em "Preencher o mês". Uma chave do Gemini salva em Configurações também liga as imagens e tem prioridade. Sem chave, a ação fica escondida. Modelo padrão: `gemini-2.5-flash-image`. |
+| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Opcional. Imagens de post com IA: "Gerar imagem com IA" no editor de posts e em "Preencher o mês". Uma chave do Gemini salva em Configurações também liga as imagens e tem prioridade. Sem chave, a ação fica escondida. Modelo padrão: `gemini-3.1-flash-image`. |
 
 ### Em produção
 

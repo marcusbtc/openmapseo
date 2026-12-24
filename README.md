@@ -163,7 +163,7 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 | `SOURCE_CODE_URL` | Link to your source code in the site footer (AGPL section 13) |
 | `GOOGLE_MAPS_BROWSER_KEY` | Optional. Google Maps JavaScript API key for the map in the full pre-analysis. The browser sees it, so restrict it to your address and to that API. Empty, or refused by Google: the map uses OpenStreetMap. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional. AI texts: post drafts, review replies, descriptions and ideas. You can instead save a Claude, OpenAI or Gemini key in **Settings → AI**; the saved key wins. Model default: `claude-haiku-5-5`. |
-| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Optional. AI post images: "Generate image with AI" in the post editor and for "Fill the month". A Gemini key saved in Settings also turns them on and wins. Without a key the action is hidden. Model default: `gemini-2.5-flash-image`. |
+| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Optional. AI post images: "Generate image with AI" in the post editor and for "Fill the month". A Gemini key saved in Settings also turns them on and wins. Without a key the action is hidden. Model default: `gemini-3.1-flash-image`. |
 
 ### Running in production
 
