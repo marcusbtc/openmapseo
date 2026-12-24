@@ -204,6 +204,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - A field nobody read says so and is never called missing. When nothing was read, one line in the place card says it and the cards below stay out.
 - What another screen owns stays there: the score in Profile health, the edit history in Profile protection, the credits in the top bar.
 
+## Account menu
+
+The person's name at the foot of the navy menu opens it. `src/ui/app/account-menu.tsx` holds it.
+
+- The button shows the photo or initials and the name. The email shows once, inside the open menu.
+- The menu has one row per action: my account, settings (admins only), language and sign out.
+- The language row shows the current language and opens the list in the same panel.
+- Opened with the pointer, no row is marked. Opened with the keyboard, the first row takes the focus ring.
+
 ## Report a bug
 
 `/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.

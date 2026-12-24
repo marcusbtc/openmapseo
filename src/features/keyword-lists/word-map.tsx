@@ -93,7 +93,7 @@ function MeasuredWord({ item, position, setup }: { item: KeywordItem; position: 
         <p className="db-next">{dashboard(offerSchedule ? "nextSchedule" : "nextGrid")}</p>
         {offerSchedule ? (
           <>
-            <Link className="oml-btn" href={`/app/grid/scheduled/new?list=${encodeURIComponent(list.id)}`}>
+            <Link className="oml-btn" href={`/app/grid/scheduled/new?list=${encodeURIComponent(list.id)}&q=${encodeURIComponent(item.keyword)}`}>
               {t("scheduleAction")}
             </Link>
             <Link className="db-panel-link" href={gridHref}>

@@ -36,7 +36,7 @@ const { liveDeps } = await import("@/features/profile-protection/deps");
 const { applyProfileEdit, liveEditDeps } = await import("@/features/profile-edit/service");
 const { watchAccount } = await import("./service");
 
-type Notice = Parameters<ReturnType<typeof liveDeps>["notify"]>[1];
+type Notice = Parameters<ReturnType<typeof liveDeps>["notify"]>[1][number];
 
 after(async () => {
   await db.$disconnect();
@@ -54,8 +54,8 @@ async function world() {
   return { accountId: account.id, profileId: profile.id };
 }
 
-const deps = (notices: Notice[]) => ({ ...liveDeps(), async notify(_accountId: string, notice: Notice) {
-  notices.push(notice);
+const deps = (notices: Notice[]) => ({ ...liveDeps(), async notify(_accountId: string, found: Notice[]) {
+  notices.push(...found);
 } });
 
 async function protect(accountId: string, profileId: string, notices: Notice[]) {

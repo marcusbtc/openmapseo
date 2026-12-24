@@ -6534,6 +6534,7 @@
       "firstReading": "Primeira leitura",
       "samePlace": "Igual a antes",
       "placeBefore": "era {n}%",
+      "averageBefore": "posição média {now, number}, antes era {n, number}",
       "leadContacts": "O Google trouxe {n, plural, =0 {nenhum contato} one {# contato} other {# contatos}} para {client} em {month}.",
       "leadContactsSoFar": "O Google já trouxe {n, plural, =0 {nenhum contato} one {# contato} other {# contatos}} para {client} em {month}.",
       "leadMore": "{n}% a mais que nos mesmos dias do mês anterior.",

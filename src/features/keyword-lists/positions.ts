@@ -1,5 +1,6 @@
 import "server-only";
 
+import { KEYWORDS_MAX } from "@/features/campaigns/keywords";
 import { keywordSchedules } from "@/features/campaigns/store";
 import { storedGridCenter } from "@/features/grid/grid-center";
 import { rankBand, storedSpacing, top3Percent } from "@/features/grid/model";
@@ -94,4 +95,11 @@ export async function scheduledWords(accountId: string, businessId: string, item
   const wanted = new Set(items.map((item) => foldKey(item.keyword)));
   const schedules = await keywordSchedules(accountId, businessId);
   return schedules.filter((schedule) => schedule.active).map((schedule) => foldKey(schedule.keyword)).filter((key) => wanted.has(key));
+}
+
+export async function wordsToSchedule(accountId: string, businessId: string | null, items: readonly KeywordItem[], first: string): Promise<string[]> {
+  const scheduled = new Set(businessId ? await scheduledWords(accountId, businessId, items) : []);
+  const waiting = items.map((item) => item.keyword).filter((keyword) => !scheduled.has(foldKey(keyword)));
+  const opened = waiting.filter((keyword) => foldKey(keyword) === foldKey(first));
+  return [...new Set([...opened, ...waiting])].slice(0, KEYWORDS_MAX);
 }

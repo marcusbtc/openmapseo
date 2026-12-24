@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Settings, UserRound } from "lucide-react";
+import { ChevronRight, ChevronsUpDown, Globe, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { signOut } from "@/features/access/actions";
@@ -8,7 +8,7 @@ import { roleLinks } from "@/features/admin/admin";
 import { ProtectedEmailText } from "@/features/site/protected-email";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
-import { LanguageItems } from "./language-items";
+import { LANGUAGE_NAMES, LanguageItems, clickedByKeyboard } from "./language-items";
 import { useLanguageChoice } from "./language-switch";
 
 export type MenuUser = { name: string; email: string; photo: string | null };
@@ -34,21 +34,39 @@ const MENU_ITEMS = [
   { href: "/app/settings", labelKey: "preferences", icon: Settings },
 ] as const;
 
+type MenuView = "closed" | "main" | "language";
+
+const FIRST_ITEM = "[role^=menuitem]";
+const LANGUAGE_ROW = "[data-language-row]";
+const CHECKED_LANGUAGE = '[aria-checked="true"]';
+
 export function AccountMenu({ user, admin = false }: { user: MenuUser; admin?: boolean }) {
-  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<MenuView>("closed");
   const [signingOut, setSigningOut] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const focusOnShow = useRef<string | null>(null);
   const id = useId();
   const t = useTranslations("app.nav");
   const language = useLanguageChoice(useLocale());
+  const open = view !== "closed";
+
+  function show(next: MenuView, focus: string | null = null) {
+    focusOnShow.current = focus;
+    setView(next);
+  }
+
+  useEffect(() => {
+    if (view === "closed") return;
+    const target = focusOnShow.current ? menu.current?.querySelector<HTMLElement>(focusOnShow.current) : null;
+    (target ?? menu.current)?.focus();
+  }, [view]);
 
   useEffect(() => {
     if (!open) return;
-    menu.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
     function closeOnOutsidePointer(e: PointerEvent) {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      if (!root.current?.contains(e.target as Node)) setView("closed");
     }
     document.addEventListener("pointerdown", closeOnOutsidePointer);
     return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
@@ -57,16 +75,22 @@ export function AccountMenu({ user, admin = false }: { user: MenuUser; admin?: b
   function moveFocus(e: KeyboardEvent<HTMLDivElement>) {
     const items = [...(menu.current?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? [])];
     const i = items.indexOf(document.activeElement as HTMLElement);
-    if (e.key === "Escape") {
+    if (e.key === "Escape" && view === "main") {
       e.preventDefault();
-      setOpen(false);
+      setView("closed");
       button.current?.focus();
+    } else if (view === "language" && (e.key === "Escape" || e.key === "ArrowLeft")) {
+      e.preventDefault();
+      show("main", LANGUAGE_ROW);
+    } else if (e.key === "ArrowRight" && items[i]?.matches(LANGUAGE_ROW)) {
+      e.preventDefault();
+      show("language", CHECKED_LANGUAGE);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       items[(i + 1) % items.length]?.focus();
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      items[(i - 1 + items.length) % items.length]?.focus();
+      items[i <= 0 ? items.length - 1 : i - 1]?.focus();
     } else if (e.key === "Home") {
       e.preventDefault();
       items[0]?.focus();
@@ -74,42 +98,56 @@ export function AccountMenu({ user, admin = false }: { user: MenuUser; admin?: b
       e.preventDefault();
       items[items.length - 1]?.focus();
     } else if (e.key === "Tab") {
-      setOpen(false);
+      setView("closed");
     }
   }
 
   return (
     <div className="cx-account" ref={root}>
       {open ? (
-        <div className="cx-account-menu" role="menu" id={id} aria-label={t("accountMenuLabel")} ref={menu} onKeyDown={moveFocus}>
-          <div className="cx-account-menu-top" role="presentation">
-            <Avatar u={user} size={40} />
-            <span className="cx-account-menu-who">
-              <span className="cx-account-name">{user.name}</span>
+        <div className="cx-account-menu" role="menu" id={id} tabIndex={-1} aria-label={view === "language" ? t("language") : t("accountMenuLabel")} ref={menu} onKeyDown={moveFocus}>
+          {view === "language" ? (
+            <LanguageItems
+              selected={language.selected}
+              label={t("language")}
+              onBack={(byKeyboard) => show("main", byKeyboard ? LANGUAGE_ROW : null)}
+              onChoose={(locale) => {
+                setView("closed");
+                button.current?.focus();
+                language.choose(locale);
+              }}
+            />
+          ) : (
+            <>
               <ProtectedEmailText className="cx-account-email" address={user.email} />
-            </span>
-          </div>
-          {roleLinks(MENU_ITEMS, admin).map(({ href, labelKey, icon: I }) => (
-            <Link key={href} href={href} role="menuitem" className="cx-account-item" onClick={() => setOpen(false)}>
-              <I size={18} strokeWidth={1.9} aria-hidden="true" />
-              {t(labelKey)}
-            </Link>
-          ))}
-          <LanguageItems
-            selected={language.selected}
-            label={t("language")}
-            onChoose={(locale) => {
-              setOpen(false);
-              language.choose(locale);
-            }}
-          />
-          <span className="cx-account-sep" role="separator" />
-          <form action={signOut} onSubmit={() => setSigningOut(true)}>
-            <button type="submit" role="menuitem" className="cx-account-item cx-account-item--logout" aria-disabled={signingOut}>
-              <LogOut size={18} strokeWidth={1.9} aria-hidden="true" />
-              {signingOut ? t("signingOut") : t("signOut")}
-            </button>
-          </form>
+              {roleLinks(MENU_ITEMS, admin).map(({ href, labelKey, icon: I }) => (
+                <Link key={href} href={href} role="menuitem" className="cx-account-item" onClick={() => setView("closed")}>
+                  <I size={16} aria-hidden="true" />
+                  {t(labelKey)}
+                </Link>
+              ))}
+              <button
+                type="button"
+                role="menuitem"
+                aria-haspopup="menu"
+                data-language-row=""
+                className="cx-account-item"
+                onClick={(e) => show("language", clickedByKeyboard(e) ? CHECKED_LANGUAGE : null)}
+              >
+                <Globe size={16} aria-hidden="true" />
+                {t("language")}
+                <span className="cx-account-value">{LANGUAGE_NAMES[language.selected]}</span>
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+              <span className="cx-account-sep" role="separator" />
+              <form action={signOut} onSubmit={() => setSigningOut(true)}>
+                <button type="submit" role="menuitem" className="cx-account-item" aria-disabled={signingOut}>
+                  <LogOut size={16} aria-hidden="true" />
+                  {signingOut ? t("signingOut") : t("signOut")}
+                </button>
+              </form>
+            </>
+          )}
         </div>
       ) : null}
       <button
@@ -119,20 +157,17 @@ export function AccountMenu({ user, admin = false }: { user: MenuUser; admin?: b
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        onClick={() => setOpen((a) => !a)}
+        onClick={(e) => (open ? setView("closed") : show("main", clickedByKeyboard(e) ? FIRST_ITEM : null))}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp" || e.key === "ArrowDown") {
             e.preventDefault();
-            setOpen(true);
+            show("main", FIRST_ITEM);
           }
         }}
       >
-        <Avatar u={user} />
-        <span className="cx-account-who">
-          <span className="cx-account-name">{user.name}</span>
-          <ProtectedEmailText className="cx-account-email" address={user.email} />
-        </span>
-        <ChevronsUpDown size={16} strokeWidth={2} aria-hidden="true" className="cx-account-arrow" />
+        <Avatar u={user} size={32} />
+        <span className="cx-account-name">{user.name}</span>
+        <ChevronsUpDown size={16} aria-hidden="true" className="cx-account-arrow" />
         <span className="cx-only-reader">{t("accountMenuOpen")}</span>
       </button>
     </div>

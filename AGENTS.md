@@ -58,7 +58,7 @@ The `repository-standards` skill in `.agents/skills/repository-standards/SKILL.m
 3. Run `npm run typecheck`, `npm run lint`, `npm test` and `npx next build`. GitHub does not run them on a pull request into `dev`, so your run is the only one until the batch.
 4. Open the pull request into `dev`, ready for review, never as a draft. The title is `type(scope): summary`, at most 80 characters. The body uses the headings of `.github/pull_request_template.md`, even when a tool or a skill suggests another format.
 5. Run `node scripts/repository-standards.mjs label <n>`, then `check <n>`, until it prints `ok`. Run both again after a push or a new title.
-6. It goes into `dev` with a merge commit, after the owner's approval.
+6. When `check` prints `ok` and there is no conflict, merge it into `dev` with a merge commit. That needs no approval. A merge into `main`, and a pull request from a fork, wait for the owner.
 
 One pull request does one thing. When it needs another one first, use that branch as its base and say so under `## Scope`. No force-push and no direct push to `main`. Write "fixes #N" only for an issue that the merge finishes.
 
@@ -69,7 +69,7 @@ Every merge to `main` runs the checks on GitHub and deploys openmapseo.com. So w
 - Never open a pull request into `main`, except the batch and an urgent fix that the owner asked to publish alone. The urgent one has the label `urgent`.
 - `node scripts/repository-standards.mjs batch` prints how many pull requests wait in `dev`. At 20, or when the owner asks, open the batch: from `dev` into `main`, with the description that the command prints.
 - Do not merge into `dev` while a batch is open, because each push runs the checks again.
-- After the batch or an urgent fix is merged, bring `main` back into `dev`: `gh api -X POST repos/{owner}/{repo}/merges -f base=dev -f head=main`.
+- After the batch or an urgent fix is merged, bring `main` back into `dev`: `git fetch origin main dev && git switch --detach origin/dev && git merge --no-edit origin/main && git push origin HEAD:dev`.
 - Never delete `dev`.
 
 ### When several people work at once

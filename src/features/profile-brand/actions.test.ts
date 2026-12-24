@@ -72,6 +72,16 @@ describe("the brand of a business is saved on the business the page shows", () =
     assert.equal(await files("marca/"), before - 1);
     assert.equal((await saveProfileBrandAction(ids.second, form({ color: "blue" }))).ok, false);
   });
+
+  it("keeps a logo that a report already sent still shows", async () => {
+    const ids = await twoBusinesses();
+    await saveProfileBrandAction(ids.second, form({ logo: image(), onReports: "on" }));
+    const brandJson = JSON.stringify(await reportBrand(ids.accountId, ids.second));
+    await db.clientReport.create({ data: { accountId: ids.accountId, profileId: ids.second, period: "2026-11", token: "report-token-logo-abcdefghijk", dataJson: "{}", brandJson } });
+    const path = (await readProfileBrand(ids.accountId, ids.second))!.logoUrl!.replace("/api/uploads/", "");
+    await saveProfileBrandAction(ids.second, form({ logo: image() }));
+    assert.equal(await db.storedFile.count({ where: { path } }), 1);
+  });
 });
 
 describe("reference photos", () => {

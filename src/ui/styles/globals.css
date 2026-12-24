@@ -53,8 +53,6 @@ button, input, select, textarea { font: inherit; }
   box-shadow: none !important;
 }
 
-.cx-account-menu { border: 1px solid var(--navy-200); }
-
 .cx { transition: grid-template-columns 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .cx-side { overflow-x: visible; z-index: 30; }
 .cx-handle {
@@ -93,8 +91,7 @@ button, input, select, textarea { font: inherit; }
 }
 
 .app .cx-account-button { background: transparent !important; box-shadow: none !important; transform: none !important; color: var(--color-ghost) !important; }
-.app .cx-account-button:hover { background: var(--color-wash-on-navy) !important; }
-.app .cx-account-button .cx-account-email,
+.app .cx-account-button:is(:hover, [aria-expanded="true"]) { background: var(--color-wash-on-navy) !important; }
 .app .cx-account-button .cx-account-arrow { color: var(--navy-300); }
 .cx-side :is(.cx-business-menu, .cx-account-menu) { --focus-ring: var(--color-navy); color: var(--color-navy); }
 .hang-quote { hanging-punctuation: first; }
