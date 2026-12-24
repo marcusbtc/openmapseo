@@ -69,7 +69,6 @@ function navGroups(t: NavTranslator): NavGroup[] {
         { href: "/app/pre-analysis", label: t("pre"), icon: "preAnalysis" },
         { href: "/app/leads", label: t("leads"), icon: "leads" },
         { href: "/app/grid", label: t("grid"), icon: "grid" },
-        { href: "/app/campaigns", label: t("campaigns"), icon: "repeat" },
         { href: "/app/competitors", label: t("competitors"), icon: "store" },
         { href: "/app/reviews", label: t("reviews"), icon: "star" },
         { href: "/app/health", label: t("health"), icon: "activity" },
@@ -194,7 +193,6 @@ export function Sidebar({
       <div className="cx-side-top">
         <Link href="/app" className="cx-logo" aria-label={t("homeLabel")}>
           <Logo size={28} />
-          <span className="cx-logo-sub">{t("brand")}</span>
         </Link>
         <div className="cx-side-top-actions">
           <button

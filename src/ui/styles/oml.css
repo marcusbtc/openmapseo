@@ -106,6 +106,7 @@
   min-width: 0;
 }
 .oml-head.oml-head-top { align-items: flex-start; }
+.oml-head.oml-head-plain { padding-bottom: 0; border-bottom: 0; }
 .oml-head-text { display: flex; flex-direction: column; gap: 3px; flex: 1 1 320px; min-width: 0; }
 .oml-head-text > .oml-p { max-width: 68ch; }
 .oml-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; }
@@ -271,6 +272,11 @@ fieldset.oml-lb { margin: 0; padding: 0; border: 0; }
 .oml-in:hover:not(:disabled):not(:focus-visible) { border-color: var(--oml-line-3); background: var(--oml-card); }
 textarea.oml-in { padding: var(--space-3) var(--space-3-5); line-height: 1.5; resize: vertical; }
 .oml-in:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 1px; border-color: var(--color-navy); background: var(--oml-card); }
+.oml-in.oml-in-navy { padding-right: 40px; border-color: var(--color-line-on-navy-2); background-color: var(--color-wash-on-navy); color: var(--color-ghost); font-weight: 500; }
+.oml-in.oml-in-navy:hover:not(:disabled):not(:focus-visible) { border-color: var(--color-line-on-navy-3); background-color: var(--color-line-on-navy); }
+.oml-in.oml-in-navy:focus-visible { border-color: var(--color-ghost); background-color: var(--color-wash-on-navy); }
+select.oml-in.oml-in-navy { appearance: none; text-overflow: ellipsis; }
+.oml-in.oml-in-navy option { color: var(--color-navy); }
 .oml-in[aria-invalid="true"] { border-color: var(--oml-bad); }
 input.oml-in[type="email"][readonly] { background: var(--oml-washed); color: var(--oml-t2); cursor: default; }
 .oml-in.oml-code { display: block; max-width: 100%; padding: var(--space-3) var(--space-3-5); border-color: var(--oml-line); background: var(--oml-washed); font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: var(--text-sm); line-height: 1.55; overflow-wrap: anywhere; }

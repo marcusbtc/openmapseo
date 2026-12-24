@@ -47,7 +47,7 @@ function withoutPlaceholders(value: string): string {
 type Screen = { h1: string; sources: string[]; mustContain: string[] };
 
 const SCREENS: Record<string, Screen> = {
-  "/app": { h1: "app.home.newTitle", sources: ["src/app/app/page.tsx", "src/features/home/get-started.tsx"], mustContain: ['t("newTitle")'] },
+  "/app": { h1: "app.titles.home", sources: ["src/app/app/page.tsx"], mustContain: ['screenTitle(t("home"))', "title={greeting}"] },
   "/app/locations": { h1: "app.locais.title", sources: ["src/app/app/locations/page.tsx"], mustContain: ['"app.locais"', 't("title")'] },
   "/app/profile": { h1: "app.profile.title", sources: ["src/app/app/profile/page.tsx"], mustContain: ['"app.profile"', 't("title")'] },
   "/app/profile-protection": { h1: "app.protection.title", sources: ["src/app/app/profile-protection/page.tsx", "src/features/profile-protection/screen.tsx"], mustContain: ['"app.protection"', 't("title")'] },
@@ -58,7 +58,6 @@ const SCREENS: Record<string, Screen> = {
   "/app/pre-analysis": { h1: "app.pre.title", sources: ["src/app/app/pre-analysis/page.tsx"], mustContain: ['"app.pre"', 't("title")'] },
   "/app/leads": { h1: "app.leads.title", sources: ["src/app/app/leads/page.tsx"], mustContain: ['"app.leads"', 't("title")'] },
   "/app/grid": { h1: "app.grid.title", sources: ["src/app/app/grid/page.tsx", "src/features/grid/grid-screen.tsx"], mustContain: ['"app.grid"', "texts.title"] },
-  "/app/campaigns": { h1: "app.campaigns.title", sources: ["src/app/app/campaigns/page.tsx", "src/features/campaigns/campaigns-screen.tsx"], mustContain: ['"app.campaigns"', 't("title")'] },
   "/app/competitors": { h1: "app.competitors.title", sources: ["src/app/app/competitors/page.tsx"], mustContain: ['"app.competitors"', 't("title")'] },
   "/app/reviews": { h1: "app.reviews.title", sources: ["src/app/app/reviews/page.tsx"], mustContain: ['"app.reviews"', 't("title")'] },
   "/app/health": { h1: "app.health.title", sources: ["src/app/app/health/page.tsx"], mustContain: ['"app.health"', 't("title")'] },
@@ -84,6 +83,7 @@ const SCREENS: Record<string, Screen> = {
 };
 
 const OFF_MENU_SCREENS: Record<string, Screen> = {
+  "/app/grid/scheduled": { h1: "app.campaigns.title", sources: ["src/app/app/grid/scheduled/page.tsx", "src/features/campaigns/campaigns-screen.tsx"], mustContain: ['"app.campaigns"', 't("title")'] },
   "/app/ai-overview/grid": { h1: "app.aiGrid.title", sources: ["src/app/app/ai-overview/grid/page.tsx"], mustContain: ['"app.aiGrid"', 't("title")'] },
   "/app/ai-overview/prompts": { h1: "app.aiPrompts.title", sources: ["src/app/app/ai-overview/prompts/page.tsx"], mustContain: ['"app.aiPrompts"', 't("title")'] },
   "/app/citations/build": { h1: "app.citationTracker.title", sources: ["src/app/app/citations/build/page.tsx"], mustContain: ['"app.citationTracker"', 't("title")'] },
@@ -184,7 +184,7 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
     "app.purchase.grid",
     "app.rankings.gridLink",
   ],
-  "app.nav.campaigns": ["app.recommendations.screens.campaigns", "app.campaigns.back"],
+  "app.campaigns.title": ["app.recommendations.screens.campaigns", "app.campaigns.back"],
   "app.nav.competitors": ["app.credits.item.competitors", "app.recommendations.screens.competitors", "app.reviewThemes.openCompetitors"],
   "app.competitors.gapTitle": ["app.credits.item.keywordGap"],
   "app.nav.reviews": ["app.recommendations.screens.reviews", "app.aiOverview.tips.reviews.action"],
@@ -325,7 +325,7 @@ const SAME_IN_EVERY_LANGUAGE = new Set([
   "Forno da Vila", "Foursquare", "Gemini", "GitHub", "Google", "Google Maps", "Info", "Júlia P.", "Legal", "Logo", "Maps", "No", "Ok", "Open Map SEO",
   "PDF", "Padaria do Largo", "Paraguay", "Perplexity", "Pin", "Place ID", "Popup", "Portugal", "Português", "Postgres.", "Posts", "Premium, top 20",
   "Pix", "Pão da Praça", "Search Console", "Selector", "Slack", "Ultra, top 100", "Uruguay", "Vale Verde", "Webhook", "Wi-Fi", "{km} km", "{n} km", "{n} pts",
-  "−6 pts", "−8 pts", "ARP", "ATRP", "SoLV", "ARP {arp} · ATRP {atrp} · SoLV {solv}%",
+  "−6 pts", "−8 pts", "+{n} pts", "−{n} pts", "ARP", "ATRP", "SoLV", "ARP {arp} · ATRP {atrp} · SoLV {solv}%",
   "“{keyword}”: ARP {arp} · ATRP {atrp} · SoLV {solv}%.",
   "CPC", "–", "Local", "General", "{n} / {total}", "{rating} ★",
   "sushi", "manicure", "perfume", "shampoo", "skincare",

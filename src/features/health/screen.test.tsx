@@ -57,10 +57,13 @@ describe("health messages", () => {
   it("every detail the audit can produce exists in the three languages", () => {
     const source = readFileSync(new URL("./health.ts", import.meta.url), "utf8");
     const keys = [...source.matchAll(/chave: "([A-Za-z]+)"/g)].map((m) => m[1]);
+    const gaps = keys.filter((key) => /(Falta|Parcial)$/.test(key));
     assert.ok(keys.length >= 24, `só ${keys.length} chaves`);
     for (const loc of Object.keys(MSG) as (keyof typeof MSG)[]) {
       const details = MSG[loc].app.health.detail as Record<string, string>;
       for (const key of keys) assert.ok(details[key], `${loc} detail.${key}`);
+      const fixes = MSG[loc].app.health.fix as Record<string, string>;
+      assert.deepEqual(Object.keys(fixes).sort(), [...new Set(gaps)].sort(), `${loc} fix`);
     }
   });
 
@@ -85,22 +88,35 @@ describe("visual health status", () => {
     assert.equal((html.match(/data-state-summary/g) ?? []).length, 1);
   });
 
-  it("only what needs action stays visible (missing, then partial); the rest stays closed", () => {
+  it("what needs action is a list with the biggest gain first; the rest stays closed", () => {
     const html = screen("pt-BR");
-    const act = html.slice(html.indexOf('data-health="act"'), html.indexOf("</ul>", html.indexOf('data-health="act"')));
-    const states = [...act.matchAll(/<li class="state-line" data-state="([a-z]+)"/g)].map((m) => m[1]);
-    assert.ok(states.length >= 2 && states.length <= 6, `${states.length} linhas à vista`);
-    assert.ok(states.every((e) => e === "missing" || e === "partial"));
-    assert.deepEqual([...states].sort((a, b) => (a === b ? 0 : a === "missing" ? -1 : 1)), states);
-    for (const m of act.matchAll(/<li class="state-line" data-state="(partial|missing)"[^>]*>(.*?)<\/li>/g)) {
-      assert.match(m[2], /<svg/);
-      assert.match(m[2], m[1] === "partial" ? /state-word">Parcial</ : /state-word">Faltando</);
+    const act = html.slice(html.indexOf('data-health="act"'), html.indexOf("</ol>", html.indexOf('data-health="act"')));
+    const rows = [...act.matchAll(/<li id="fix-([a-z]+)" class="health-fix" data-state="(partial|missing)" data-item="([a-z]+)">(.*?)<\/li>/g)];
+    assert.deepEqual(rows.map((m) => m[1]), ["services", "attributes", "description", "photos"]);
+    for (const m of rows) {
+      assert.equal(m[1], m[3]);
+      assert.match(m[4], m[2] === "partial" ? /<b>Parcial<\/b>/ : /<b>Faltando<\/b>/);
     }
+    const gains = [...act.matchAll(/>\+(\d+) pts</g)].map((m) => Number(m[1]));
+    assert.deepEqual([...gains].sort((a, b) => b - a), gains);
+    assert.equal(gains.length, rows.length);
     assert.match(html, /<details class="state-more"><summary>Ver itens em dia \(\d+\)<\/summary>/);
-    assert.doesNotMatch(html.slice(html.indexOf('data-health="summary"'), html.indexOf('data-health="more"')), /<details[^>]*open/);
-    assert.doesNotMatch(html, /O que está em dia|O que falta|O que está parcial|data-group/);
+    assert.doesNotMatch(html.slice(html.indexOf('data-health="fixes"'), html.indexOf('data-health="more"')), /<details[^>]*open/);
     const closedItems = html.slice(html.indexOf('data-health="closed"'));
     assert.doesNotMatch(closedItems.slice(0, closedItems.indexOf("</ul>")), /data-state="(missing|partial)"/);
+  });
+
+  it("each fix says where to do it, and only the first one is the main button", () => {
+    const html = screen("pt-BR");
+    assert.match(html, /<a class="oml-btn" aria-label="Editar serviços: Liste os seus serviços" href="\/app\/services">/);
+    assert.match(html, /<a class="oml-btn2" href="https:\/\/business\.google\.com\/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o Google: Coloque mais fotos">/);
+    assert.equal((html.match(/class="oml-btn"/g) ?? []).length, 1);
+  });
+
+  it("a past reading lists what was missing without buttons to fix it", () => {
+    const html = renderToStaticMarkup(<HealthScreenContent tela={buildScreen(profile(), [], "leitura")} t={translator("en")} ts={statusTranslator("en")} locale="en" lidaEm={null} leitura={null} storage="x" past />);
+    assert.match(html, /What was missing in this reading/);
+    assert.doesNotMatch(html, /class="oml-btn2?"/);
   });
 
   it("data the reading did not bring is unknown (gray), not missing, and goes into the closed block", () => {
@@ -112,13 +128,14 @@ describe("visual health status", () => {
     assert.doesNotMatch(row[1], /Faltando/);
     assert.match(row[1], /state-word">Desconhecido</);
     assert.doesNotMatch(row[1], /state-detail/);
-    const aVista = html.slice(html.indexOf('data-health="act"'), html.indexOf('data-health="closed"'));
-    assert.doesNotMatch(aVista, /data-item="claimed"/);
+    const inView = html.slice(html.indexOf('data-health="act"'), html.indexOf('data-health="closed"'));
+    assert.doesNotMatch(inView, /data-item="claimed"/);
+    assert.match(html, /data-state="unknown" data-slot="claimed">.*?Perfil reivindicado: Não veio nesta leitura/);
   });
 
   it("the state label comes from the right language", () => {
-    assert.match(screen("en"), /state-word">Missing</);
-    assert.match(screen("es"), /state-word">Falta</);
+    assert.match(screen("en"), /<b>Missing<\/b>/);
+    assert.match(screen("es"), /<b>Falta<\/b>/);
     assert.match(screen("en"), /Show items that are fine \(\d+\)/);
     assert.match(screen("es"), /Ver elementos al día \(\d+\)/);
   });
@@ -126,6 +143,20 @@ describe("visual health status", () => {
   it("no repetition: no group subtitles, no biggest gains panel and no points list", () => {
     const html = screen("pt-BR");
     assert.doesNotMatch(html, /Onde mais falta|saude-ganhos|saude-pontos|A leitura não trouxe este dado/);
+  });
+});
+
+describe("the profile preview", () => {
+  it("shows what the reading found and links each gap to its fix", () => {
+    const html = screen("en", { profile: { site: "https://www.shop.example/menu?utm=1", services: ["Bath", "Grooming", "Hotel", "Taxi"] } });
+    const preview = html.slice(html.indexOf('data-health="listing"'), html.indexOf('data-health="fixes"'));
+    assert.match(preview, />shop\.example</);
+    assert.match(preview, /<span>Hotel<\/span><span>\+1<\/span>/);
+    assert.match(preview, /7 days a week/);
+    assert.equal((preview.match(/<i data-on="">/g) ?? []).length, 4 + 7);
+    const links = [...preview.matchAll(/data-slot="([a-z]+)" href="#fix-([a-z]+)"/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(links, [["photos", "photos"], ["description", "description"], ["attributes", "attributes"]]);
+    for (const [, target] of links) assert.ok(html.includes(`id="fix-${target}"`));
   });
 });
 
@@ -141,12 +172,11 @@ describe("health screen", () => {
     const order = [...html.matchAll(/data-item="([a-z]+)"/g)].map((m) => m[1]);
     assert.deepEqual(order.slice(0, 4), ["services", "attributes", "description", "photos"]);
     assert.match(html, /Sem serviços listados</);
-    assert.match(html, /−8 pts/);
+    assert.match(html, /\+8 pts/);
   });
 
   it("a single reading shows the score alone: no chart that could only hold one dot", () => {
     const html = screen("pt-BR");
-    assert.match(html, /data-columns="1"/);
     assert.doesNotMatch(html, /data-health="history/);
     assert.doesNotMatch(html, /<polyline|<svg class="health-chart/);
     assert.doesNotMatch(html, /pontos desde/);
@@ -154,7 +184,6 @@ describe("health screen", () => {
 
   it("several points draw the line and state the change", () => {
     const html = screen("pt-BR", { evolucao: dailyProgress([{ em: "2026-11-10T12:00:00Z", nota: 60 }, { em: "2026-12-02T12:00:00Z", nota: 74 }]) });
-    assert.match(html, /data-columns="2"/);
     assert.match(html, /data-health="history"/);
     assert.match(html, /<polyline/);
     assert.match(html, /\+14 pontos desde 10 de nov\./);
@@ -172,6 +201,7 @@ describe("health screen", () => {
     const html = screen("pt-BR", { profile: { description: "A".repeat(90), photoCount: 12, attributes: ["a"], services: ["a", "b", "c"] } });
     assert.doesNotMatch(html, /data-health="act"/);
     assert.match(html, /Nada a ajustar</);
+    assert.match(html, /Os 11 itens conferidos estão completos/);
   });
 
   it("EN and ES leave no stray Portuguese", () => {
@@ -200,7 +230,8 @@ describe("health screen", () => {
     const withoutReading = renderToStaticMarkup(<NoReading nome="Pet Shop Exemplo" t={translator("es")} leitura={<p>botão</p>} />);
     assert.match(withoutReading, /data-health="no-reading"/);
     assert.match(withoutReading, /La lectura consulta Pet Shop Exemplo en Google/);
-    assert.equal((withoutReading.match(/class="oml-p"/g) ?? []).length, 1);
+    assert.equal((withoutReading.match(/health-slot-blank/g) ?? []).length, 8);
+    assert.doesNotMatch(withoutReading, /Perfil reclamado|health-gain/);
   });
 
   it("the manual check lists all seven, folded until asked for, and brings no server state", () => {

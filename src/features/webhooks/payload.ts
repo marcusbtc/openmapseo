@@ -27,7 +27,7 @@ export function runFinishedContent(input: RunFinishedInput, t: Translate): Event
   return {
     title,
     lines,
-    link: input.base ? `${input.base}/app/campaigns` : null,
+    link: input.base ? `${input.base}/app/grid/scheduled` : null,
     profileId: input.profileId,
     data: { campaignId: input.campaignId, slotAt: input.slotAt.toISOString(), summary },
   };

@@ -82,7 +82,7 @@ export function CampaignForm(setup: CampaignSetup) {
           <button className="oml-btn" type="submit" disabled={pending} data-campaign="save">
             {pending ? t.saving : t.save}
           </button>
-          <Link className="oml-btn3" href="/app/campaigns">
+          <Link className="oml-btn3" href="/app/grid/scheduled">
             {t.cancel}
           </Link>
         </div>

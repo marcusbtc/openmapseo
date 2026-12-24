@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewCampaignPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
   const sp = await searchParams;
-  const screen = await businessScreen("/app/campaigns/new", sp);
+  const screen = await businessScreen("/app/grid/scheduled/new", sp);
   if (screen.notice) return screen.notice;
   const keyword = typeof sp.q === "string" ? cleanKeyword(sp.q) : "";
   const size = typeof sp.n === "string" ? gridSize(Number(sp.n)) : null;
