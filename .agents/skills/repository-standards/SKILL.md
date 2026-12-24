@@ -1,26 +1,64 @@
 ---
 name: repository-standards
-description: Naming, labels and releases for the Open Map SEO repository. Use when you name a branch, open or label a pull request, audit the repository, or prepare or publish a release.
+description: How to name and how to finish work in the Open Map SEO repository. Use when you name a branch, open, label or merge a pull request, write or close an issue, hand work over, audit the repository, or prepare or publish a release.
 ---
 
 # Repository standards
 
-`scripts/repository-standards.mjs` owns every rule a machine can check: types, areas, labels, title and branch patterns, required description sections. Read the constants at its top for the current values. Change a rule there, not here.
+`scripts/repository-standards.mjs` owns every rule a machine can check: types, areas, labels, title and branch patterns, required sections and comments. Read the constants at its top for the current values. Change a rule there, not here.
 
-The script reads GitHub through `gh`, so it reports what is on the public repository and not what is in your checkout.
+The script reads GitHub through `gh`, so it reports what is on the public repository and not what is in your checkout. The `standards` workflow runs `label` and `check` on every pull request, and again when the title or the description changes. A result there does not block the merge, but the owner merges only an `ok`.
 
 ## Name a branch and a pull request
 
-- Branch: `type/kebab-case-name`, such as `fix/cron-throughput`.
+- Branch: `type/kebab-case-name`, such as `fix/cron-throughput`. A Claude cloud session cannot choose its branch, so `claude/...` is accepted, and the type comes from the title.
 - Title: `type(scope): summary`. The scope is the feature or platform folder, such as `grid` or `dataforseo`. The summary starts with a lowercase imperative verb and says what changes for the reader.
 - Pick the type by what a user sees. Moved code is `refactor` even in a large diff. A correction is `fix` even when it adds a function.
 - Add `!` before the colon when a self-hoster or an API client must act on upgrade. These count: a removed or renamed API tool or field, a renamed environment variable, a higher minimum Node.js version, stored data in a new place.
 
-## Open a pull request
+## A pull request is ready when
 
-1. Fill in every section of `.github/pull_request_template.md`. Delete an optional section that has nothing to say. Under `## Verification`, write the commands you ran and their results.
-2. Run `node scripts/repository-standards.mjs label <n>`. It sets the type label from the title and the area labels from the changed lines.
-3. Run `node scripts/repository-standards.mjs check <n>`. The pull request is ready when this prints `ok`.
+1. It does one thing and starts from `origin/main`. When it needs another open pull request, it uses that branch as its base, and `## Scope` says so.
+2. The sections of `.github/pull_request_template.md` are filled in. `## Why`, `## What changed` and `## Verification` stay. Delete another section that has nothing to say.
+3. `## Verification` has the commands you ran and their results. For a change that people see, it also has a screenshot or the text that proves it. Write what you did not check.
+4. A change in behavior has a test, and a new text is in the three files of `messages/`.
+5. The `check` job is green.
+6. `node scripts/repository-standards.mjs label <n>` ran, and `node scripts/repository-standards.mjs check <n>` prints `ok`.
+
+Open it ready for review, never as a draft. Then stop and ask the owner. An approval covers the pull requests that it names and nothing else.
+
+Merge with a merge commit. Stacked pull requests go in from the bottom up, one at a time.
+
+## A merged pull request is finished when
+
+1. The `ci` run of the merge on `main` passed. When it fails, fixing it comes before any other work.
+2. Each issue it closes is finished, as described below.
+3. What was left over is a new issue, linked from the pull request.
+4. The branch is deleted, after the owner's approval.
+
+## An issue can start when
+
+It uses a form of `.github/ISSUE_TEMPLATE/`, or the same headings when you create it with `gh`. The title says the problem or the result in one plain sentence, without a type in front. It has one `type:` label and a checklist under `### Done when`. Each line of the checklist is a result that a person can check on a screen, in a test or in a log. `node scripts/repository-standards.mjs check-issue <n>` prints `ok`.
+
+A person who reports a bug does not have to write the checklist. A maintainer adds it before the work starts.
+
+This repository is public. Never put keys, customer data or details of a server in an issue. A security problem follows `SECURITY.md`.
+
+## An issue is finished when
+
+1. Every line under `### Done when` is ticked, and each one was checked on `main` after the merge.
+2. A comment starts with the line `## Outcome` and links the pull request and the proof.
+3. It is closed as completed, and `check-issue <n>` prints `ok`.
+
+An issue that will not be done is closed as not planned. Its `## Outcome` comment gives the reason. Lines of the checklist that nobody did stay open. A part that is left over becomes a new issue, linked from the comment.
+
+## Words that close
+
+GitHub closes every issue and every pull request whose number comes after "close", "fix" or "resolve" in a merged description. A list such as "the open fixes #27 and #28" has closed pull requests that nobody finished.
+
+- Write "fixes #N" only when the merge finishes every line of that issue.
+- Write "part of #N" when it does one part.
+- Name another pull request by its number alone.
 
 Titles before #14 stay as they are, because their merge commits already quote them.
 
