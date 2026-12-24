@@ -1,4 +1,5 @@
 import { codeOf } from "./local-posts-api";
+import { mostShownPages, searchFocus, type SearchFocus } from "./search-focus";
 
 export const SC = "https://www.googleapis.com/webmasters/v3";
 export { SEARCH_CONSOLE_SCOPE } from "@/features/connections/oauth-targets";
@@ -166,23 +167,28 @@ export type ScData = {
   paginas: Array<{ pagina: string; cliques: number; impressions: number; posicao: number }>;
   pagesWithImpressions: number;
   highlights: Highlight[];
+  focus: SearchFocus[];
 };
 
 const PAGES_LIMIT = 1000;
+const SEARCH_PAGES_LIMIT = 1000;
+
+const mostClickedFirst = (a: ScRow, b: ScRow) => b.cliques - a.cliques || b.impressions - a.impressions;
 
 export async function readSearchConsole(c: SearchConsoleClient, property: string, today = new Date()): Promise<ScData> {
   const j = scWindows(today);
   const current = { startDate: j.inicio, endDate: j.fim };
   const before = { startDate: j.previousStart, endDate: j.previousEnd };
-  const [tot, totalBefore, days, searches, searchesBefore, pages] = await Promise.all([
+  const [tot, totalBefore, days, searches, searchesBefore, pages, searchPages] = await Promise.all([
     c.query(property, current),
     c.query(property, before),
     c.query(property, { startDate: j.weeksStart, endDate: j.fim, dimensions: ["date"], rowLimit: 200 }),
     c.query(property, { ...current, dimensions: ["query"], rowLimit: 250 }),
     c.query(property, { ...before, dimensions: ["query"], rowLimit: 500 }),
     c.query(property, { ...current, dimensions: ["page"], rowLimit: PAGES_LIMIT }),
+    c.query(property, { ...current, dimensions: ["query", "page"], rowLimit: SEARCH_PAGES_LIMIT }),
   ]);
-  const merged = mergeSearches(searches, searchesBefore);
+  const merged = mergeSearches([...searches].sort(mostClickedFirst), searchesBefore);
   return {
     property,
     periodo: { inicio: j.inicio, fim: j.fim },
@@ -190,8 +196,9 @@ export async function readSearchConsole(c: SearchConsoleClient, property: string
     anterior: totalsOf(totalBefore),
     weeks: weeks(days, j.weeksStart),
     buscas: merged.slice(0, 15),
-    paginas: pages.slice(0, 15).map((l) => ({ pagina: l.keys[0], cliques: l.cliques, impressions: l.impressions, posicao: l.posicao })),
+    paginas: [...pages].sort(mostClickedFirst).slice(0, 15).map((l) => ({ pagina: l.keys[0], cliques: l.cliques, impressions: l.impressions, posicao: l.posicao })),
     pagesWithImpressions: pages.filter((l) => l.impressions > 0).length,
     highlights: highlights(merged),
+    focus: searchFocus(merged, mostShownPages(searchPages)),
   };
 }

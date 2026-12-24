@@ -55,11 +55,9 @@ describe("the protection of one business", () => {
 describe("a screen of the account that starts from a business", () => {
   const LEADS = () => import("@/app/app/leads/page");
   const PRE_ANALYSIS = () => import("@/app/app/pre-analysis/page");
-  const PROPOSALS = () => import("@/app/app/prospect-proposals/page");
   const SCREENS = [
     ["/app/leads", LEADS],
     ["/app/pre-analysis", PRE_ANALYSIS],
-    ["/app/prospect-proposals", PROPOSALS],
   ] as const;
 
   async function twoCities(...given: Parameters<typeof twoBusinesses>) {
@@ -89,9 +87,6 @@ describe("a screen of the account that starts from a business", () => {
     const preAnalysis = await open(PRE_ANALYSIS(), `/app/pre-analysis?business=${world.second}`, menu);
     assert.match(preAnalysis, /value="place-second"/);
     assert.doesNotMatch(preAnalysis, /place-main|Main city/);
-    const proposals = await open(PROPOSALS(), `/app/prospect-proposals?business=${world.second}`, menu);
-    assert.equal([...proposals.matchAll(new RegExp(`<option value="profile:${world.second}" selected="">`, "g"))].length, 2);
-    assert.doesNotMatch(proposals, new RegExp(`<option value="profile:${world.main}" selected`));
   });
 
   it("refuses a business the person may not see", async () => {
@@ -114,7 +109,7 @@ describe("a screen of the account that starts from a business", () => {
     await addBusinessRows(world.accountId, [world.main, world.second], world.userId);
     const { loadDeck } = await import("@/features/present/store");
     const deck = await loadDeck(world.accountId, null, { kind: "profile", id: world.second }, "en");
-    assert.equal(deck?.backHref, `/app/prospect-proposals?business=${world.second}`);
+    assert.equal(deck?.backHref, `/app?business=${world.second}`);
   });
 });
 

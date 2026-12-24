@@ -36,7 +36,6 @@ export const APP_ROUTES: readonly RouteMeta[] = [
   { prefix: "/app/search-console", labelKey: "nav.searchConsole", icon: "compass", groupKey: "nav.groupResearch" },
   { prefix: "/app/reports", labelKey: "nav.clientReports", icon: "file", groupKey: "nav.groupReports" },
   { prefix: "/app/clients", labelKey: "nav.clients", icon: "users", groupKey: "nav.groupReports" },
-  { prefix: "/app/prospect-proposals", labelKey: "nav.proposals", icon: "proposal", groupKey: "nav.groupReports" },
   { prefix: "/app/ai-overview", labelKey: "nav.aiOverview", icon: "sparkles", groupKey: "nav.groupAI" },
   { prefix: "/app/team", labelKey: "nav.team", icon: "users", groupKey: "nav.groupSettings" },
   { prefix: "/app/brand", labelKey: "nav.agencyBrand", icon: "palette", groupKey: "nav.groupSettings" },

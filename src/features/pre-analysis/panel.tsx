@@ -322,7 +322,6 @@ export function PreAnalysisPanel({
           pdf={pdfOf(shown)}
           clientView={clientView}
           setClientView={keepView}
-          proposalHref={shown.id ? `/app/prospect-proposals?from=${encodeURIComponent(shown.id)}` : null}
           presentHref={shown.id ? presentHref({ kind: "pre", id: shown.id }) : null}
         />
       ) : (

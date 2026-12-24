@@ -1,14 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 
 import { BusinessSelect } from "@/features/businesses/business-select";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { CalendarCard } from "./calendar-card";
+import { CreateCard } from "./create-card";
 import { FillMonth } from "./fill-month";
+import { postsOverview } from "./overview";
 import { PostWriter } from "./post-writer";
+import { PostsHero } from "./posts-hero";
 import { usePostCalendar, type CalendarSetup } from "./use-post-calendar";
 import { usePostScheduling } from "./use-post-scheduling";
 
@@ -16,12 +20,15 @@ type Defaulted = "imageAi" | "profiles" | "calendarView";
 
 export function PostCalendar({ imageAi = null, profiles = [], calendarView = "month", ...page }: Omit<CalendarSetup, Defaulted> & Partial<Pick<CalendarSetup, Defaulted>>) {
   const setup: CalendarSetup = { ...page, imageAi, profiles, calendarView };
-  const { canStore, aviso, aiOn, aiPrice, defaultLanguage, businessId } = setup;
+  const { canStore, aviso, aiOn, aiPrice, defaultLanguage, businessId, connected, hoje } = setup;
   const t = useTranslations("app.calendario");
   const calendar = usePostCalendar(setup);
   const scheduling = usePostScheduling(setup, calendar);
-  const { vista, post, empty, savedZone, error, notice, irPara } = calendar;
+  const fill = useRef<HTMLDialogElement>(null);
+  const { vista, agenda, post, empty, savedZone, statusFor, error, notice, setNotice, irPara } = calendar;
   const writing = vista === "escrever";
+  const overview = postsOverview({ posts: agenda.posts, statusFor, today: hoje, connected });
+  const openFill = () => fill.current?.showModal();
 
   return (
     <>
@@ -33,10 +40,10 @@ export function PostCalendar({ imageAi = null, profiles = [], calendarView = "mo
           </button>
         ) : (
           <>
-            <Link className="oml-btn2" href="/app/posts/analyze">
+            <Link className="oml-btn3" href="/app/posts/analyze">
               {t("analyze")}
             </Link>
-            <button type="button" className={empty ? "oml-btn2" : "oml-btn"} onClick={() => irPara("escrever", null)}>
+            <button type="button" className="oml-btn2" onClick={() => irPara("escrever", null)}>
               {t("newPost")}
             </button>
           </>
@@ -57,17 +64,14 @@ export function PostCalendar({ imageAi = null, profiles = [], calendarView = "mo
           {notice}
         </p>
       ) : null}
-      {!writing && empty && canStore ? (
-        <div className="oml-empty" data-posts-empty="">
-          <p className="oml-p">{t("emptyLede")}</p>
-          <button type="button" className="oml-btn" onClick={() => irPara("escrever", null, true)}>
-            {t("writeWithAi")}
-          </button>
-        </div>
+      {!writing && canStore ? (
+        <>
+          <PostsHero setup={setup} calendar={calendar} overview={overview} onFill={openFill} />
+          <CreateCard setup={setup} calendar={calendar} onFill={openFill} />
+          {aiOn ? <FillMonth dialog={fill} onDone={setNotice} profileId={businessId} price={aiPrice} imagePrice={imageAi?.price ?? null} defaultLanguage={defaultLanguage} timeZone={savedZone ?? "UTC"} /> : null}
+        </>
       ) : null}
-      {!writing && canStore ? <FillMonth profileId={businessId} aiOn={aiOn} price={aiPrice} imagePrice={imageAi?.price ?? null} defaultLanguage={defaultLanguage} timeZone={savedZone ?? "UTC"} /> : null}
-
-      {!writing ? <CalendarCard setup={setup} calendar={calendar} scheduling={scheduling} /> : <PostWriter setup={setup} calendar={calendar} scheduling={scheduling} />}
+      {writing ? <PostWriter setup={setup} calendar={calendar} scheduling={scheduling} /> : empty && canStore ? null : <CalendarCard setup={setup} calendar={calendar} scheduling={scheduling} />}
     </>
   );
 }
