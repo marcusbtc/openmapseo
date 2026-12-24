@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { builtProviderMismatch, databaseUrl, providerOf } from "../src/platform/db/database-url.mjs";
+import { readBaseSchema } from "./prisma-schema.mjs";
 import { migrateStoredJson, STORED_JSON_SIGNATURE } from "./stored-json.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
@@ -25,7 +26,7 @@ if (provider === "sqlite" && process.env.VERCEL) {
 if (provider === "sqlite") mkdirSync(path.join(root, "dados"), { recursive: true });
 
 const hasFlag = (flag) => process.argv.includes(flag);
-const base = readFileSync("prisma/schema.base.prisma", "utf8");
+const base = readBaseSchema(root);
 let schema = base.replace(`provider = "__PROVIDER__"`, `provider = "${provider}"`);
 if (provider === "sqlite") schema = schema.replace(/ @db\.\w+(\(\d+\))?/g, "");
 const previousSchema = existsSync("prisma/schema.prisma") ? readFileSync("prisma/schema.prisma", "utf8") : "";
