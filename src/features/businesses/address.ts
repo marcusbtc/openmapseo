@@ -1,3 +1,5 @@
+import { HOSTED_BUSINESS_SCREENS } from "@/platform/public-site/pages";
+
 export const BUSINESS_PARAM = "business";
 
 export type AddressQuery = { get(name: string): string | null };
@@ -36,7 +38,7 @@ export const BUSINESS_SCREENS = [
   "/app/site-audit",
 ] as const;
 
-const EXACT: ReadonlySet<string> = new Set(BUSINESS_SCREENS);
+const EXACT: ReadonlySet<string> = new Set([...BUSINESS_SCREENS, ...HOSTED_BUSINESS_SCREENS]);
 const SCHEDULED_GRID = /^\/app\/grid\/scheduled\/(?!new$)[^/]+$/;
 const PROTECTION = /^\/app\/profile-protection\/([^/]+)$/;
 const KEPT: Readonly<Record<string, readonly string[]>> = { "/app/insights": ["p", "meta"], "/app/leads": ["list", "term"], "/app/pre-analysis": ["placeId", "depth"] };

@@ -9,6 +9,7 @@ import { CHECK_TTL_MIN } from "@/features/citations/check";
 import { VerifyNow } from "@/features/citations/check-now";
 import { countryDirectories } from "@/features/citations/directories";
 import { CitationHero } from "@/features/citations/hero";
+import { HostedOffer } from "@/features/citations/hosted-offer";
 import { businessCountry } from "@/features/citations/nap";
 import { laneItems, standingOf } from "@/features/citations/standing";
 import { readCitationsState } from "@/features/citations/store";
@@ -69,6 +70,7 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
           <CheckHistory checks={checks} t={t} format={(date) => dateTime.format(date)} />
         </>
       ) : null}
+      <HostedOffer accountId={scope.accountId} profileId={perfil.id} />
       <details className="oml-fold oml-fold-box">
         <summary>{t("readTitle")}</summary>
         <p className="oml-s">{t("readText")}</p>
