@@ -121,11 +121,11 @@ export function DescriptionWriter({ profileId, businessName, price, open, close,
               <legend className="oml-lb">{t("pick")}</legend>
               {phase.options.map((option, index) => (
                 <label key={index} className="oml-soft dw-option" data-chosen={phase.chosen === index ? "true" : undefined}>
-                  <input type="radio" name={`${id}-option`} checked={phase.chosen === index} onChange={() => setPhase({ ...phase, chosen: index, text: option, error: undefined })} />
-                  <span className="oml-col">
+                  <span className="oml-row">
+                    <input type="radio" name={`${id}-option`} checked={phase.chosen === index} onChange={() => setPhase({ ...phase, chosen: index, text: option, error: undefined })} />
                     <span className="oml-k">{t("option", { n: index + 1 })}</span>
-                    <span className="oml-p dw-text">{option}</span>
                   </span>
+                  <span className="oml-p dw-text">{option}</span>
                 </label>
               ))}
             </fieldset>
