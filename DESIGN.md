@@ -206,6 +206,16 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
 - A past reading shows the same screen without the fix buttons.
 
+## Posts analysis
+
+`/app/posts/analyze` answers one question: how many days since the last post. `src/features/post-analysis/post-analysis.css` holds its layout.
+
+- With Google connected the screen reads the posts by itself. Without it, or for another business, the only pear button runs the reading. After a reading the pear button opens the writer in Posts.
+- The navy card shows the last 26 weeks. A week is seven days and the last one ends today. A full dot is a post with a photo, a ring is one without, a dash is an empty week, and the dashed pear line is the goal of one post a week.
+- Weeks older than a cut reading are left out, never drawn as empty.
+- "What to do next" lists at most three steps. A post that Google refused comes first.
+- The comparison uses the competitors of the last search in Competitors, and counts the posts of the last 30 days.
+
 ## New screens (Open Map SEO, December 2026)
 
 The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.

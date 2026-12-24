@@ -1247,7 +1247,7 @@
       "hotelTab": "Avaliações de hotel",
       "analysisKind": "Tipo de análise",
       "postsTitle": "Análise de posts",
-      "postsLede": "Os últimos posts do Google de um perfil, por mês e botão de ação",
+      "postsLede": "Com que frequência esta empresa posta no Google e o que fazer agora",
       "cardTitle": "Card de avaliação",
       "cardLede": "Um QR que abre o formulário de avaliação do Google deste negócio. Imprima ou salve.",
       "cardNeedsPlace": "Abra este card pela extensão, em um perfil do Google Maps",
@@ -1293,19 +1293,10 @@
       "rLocalGuides": "De Local Guides",
       "rWithPhotos": "Com fotos",
       "rTerms": "Palavras mais usadas",
-      "pSummary": "{total} posts lidos",
-      "pPerMonth": "Posts por mês",
-      "pCtas": "Botão de ação",
-      "pWithImage": "Com imagem",
-      "pSinceLast": "Dias desde o último post",
-      "pInterval": "Intervalo médio entre posts",
-      "pLatest": "Últimos posts",
       "pNoImage": "Post sem imagem",
       "pImageBroken": "Imagem indisponível",
       "pImageAlt": "Imagem do post de {date}",
       "pOpen": "Ver no Google",
-      "pNoCta": "Sem botão",
-      "pEmpty": "Este perfil não tem posts no Google",
       "hSummary": "{n} avaliações",
       "hStars": "Hotel {n} estrelas",
       "hDist": "Distribuição das notas",
@@ -1327,25 +1318,18 @@
       "rRead": "avaliações lidas",
       "avgRating": "nota média no Google",
       "ofTotal": "{part} de {whole}",
-      "pFocus": "dias sem postar no Google",
-      "pLastOn": "Último post em {date}",
-      "pRead": "Posts lidos",
       "hReviews": "avaliações",
       "hVotes": "{n} votos",
       "hAspectLine": "{pct}% positivas · {neg} negativas",
       "cFocus": "categorias comuns que faltam no seu perfil",
       "cMainLabel": "Categoria principal",
-      "cExtraLabel": "Categorias adicionais",
-      "pWithCta": "Com botão de ação"
+      "cExtraLabel": "Categorias adicionais"
     },
     "postagensGoogle": {
-      "title": "Editar no Google",
-      "connectLede": "Conecte o perfil do Google para editar e publicar posts por aqui, sempre depois de uma prévia",
       "connect": "Conectar com Google",
       "openConnections": "Conectar em Conexões",
       "dropped": "A conexão com o Google parou de funcionar. Conecte de novo para editar.",
-      "profile": "Perfil: {local}",
-      "new": "Novo post",
+      "new": "Publicar agora",
       "edit": "Editar",
       "notEditable": "Eventos e ofertas são editados no Google",
       "empty": "Este perfil ainda não tem posts",
@@ -1376,7 +1360,7 @@
       "states": {
         "LIVE": "No ar",
         "PROCESSING": "Em análise",
-        "REJECTED": "Recusada pelo Google"
+        "REJECTED": "Recusado pelo Google"
       },
       "errors": {
         "texto_vazio": "Escreva o texto do post",
@@ -1417,8 +1401,107 @@
       "replaceImage": "Trocar imagem",
       "dropHint": "ou arraste para cá",
       "removeImage": "Remover imagem",
-      "uploading": "Enviando…",
-      "notLinked": "{name} ainda não está ligada ao Google. Faça a ligação em Conexões para editar os posts dela aqui."
+      "uploading": "Enviando…"
+    },
+    "postAnalysis": {
+      "days": "{n, plural, one {# dia} other {# dias}}",
+      "partOf": "{part} de {of}",
+      "scoreDays": "{n, plural, one {dia desde o último post} other {dias desde o último post}}",
+      "scoreToday": "Hoje",
+      "scoreTodayText": "é o dia do último post",
+      "scorePosts": "{n, plural, =0 {posts no Google até agora} one {post no Google} other {posts no Google}}",
+      "pace": {
+        "onPace": "No ritmo de um post por semana",
+        "late": "Mais de uma semana sem post",
+        "quiet": "Mais de um mês sem post"
+      },
+      "factRecent": "Nos últimos 30 dias",
+      "factGap": "Intervalo médio",
+      "factPhotos": "Com foto",
+      "factButtons": "Com botão",
+      "factNext": "Próximo agendado",
+      "write": "Criar um post",
+      "live": "Lido do Google agora",
+      "weeksTitle": "{total, plural, one {Posts da última semana} other {{active} das últimas {total} semanas tiveram post}}",
+      "weekRange": "{from} a {to}",
+      "weekCount": "{n, plural, =0 {Nenhum post} one {# post} other {# posts}}",
+      "goal": "Meta: um por semana",
+      "silence": "{n} semanas sem post",
+      "withPhoto": "Com foto",
+      "withoutPhoto": "Sem foto",
+      "unreadTitle": "Veja com que frequência você posta",
+      "unreadText": "Uma leitura busca os últimos posts do perfil e mostra quais semanas ficaram vazias.",
+      "noPlaceText": "Esta empresa ainda não tem um lugar no Google Maps. Conecte o Google para ler os posts dela.",
+      "ghostTitle": "Os posts, semana a semana",
+      "ghostText": "Cada bolinha será um post. A semana vazia aparece na hora.",
+      "connectHint": "Com o Google conectado, esta tela se atualiza sozinha e você edita os posts aqui.",
+      "connectAction": "Conectar o Google",
+      "otherBusiness": "Outra empresa",
+      "backTo": "Voltar para {name}",
+      "rivalUnreadTitle": "Veja com que frequência eles postam",
+      "rivalUnreadText": "A leitura busca os últimos posts públicos desta empresa e coloca ela na sua comparação.",
+      "stepsTitle": "O que fazer agora",
+      "stepsNone": "Nada pendente. O ritmo está bom e o próximo post está agendado.",
+      "steps": {
+        "rejected": {
+          "title": "{n, plural, one {O Google recusou # post} other {O Google recusou # posts}}",
+          "text": "Ninguém vê um post recusado. Telefone no texto é um motivo comum.",
+          "action": "Ver o post"
+        },
+        "first": {
+          "title": "Publique o primeiro post",
+          "text": "Uma foto e duas frases sobre uma novidade já bastam.",
+          "action": "Criar um post"
+        },
+        "late": {
+          "title": "Poste nesta semana",
+          "text": "{n, plural, one {Faz # dia desde o último post} other {Faz # dias desde o último post}} e não há nenhum agendado.",
+          "action": "Criar um post"
+        },
+        "schedule": {
+          "title": "Deixe o próximo post pronto",
+          "text": "O ritmo está bom, mas não há nada agendado para as próximas semanas.",
+          "action": "Abrir o calendário"
+        },
+        "photos": {
+          "title": "{n, plural, one {# post recente está sem foto} other {# posts recentes estão sem foto}}",
+          "text": "Contando os últimos {of}. A foto é a primeira coisa que a pessoa vê no post.",
+          "action": "Ver os posts"
+        },
+        "buttons": {
+          "title": "{n, plural, one {# post recente está sem botão} other {# posts recentes estão sem botão}}",
+          "text": "Contando os últimos {of}. O botão leva a pessoa para o site, a reserva ou a ligação.",
+          "action": "Ver os posts"
+        },
+        "connect": {
+          "title": "Ligue esta empresa ao Google",
+          "text": "A tela se atualiza sozinha, e você edita os posts aqui.",
+          "action": "Abrir Conexões"
+        }
+      },
+      "rivalsTitle": "Você e os concorrentes",
+      "rivalsPeriod": "Posts dos últimos 30 dias, até a última leitura de cada um.",
+      "rivalsLede": "Leia um concorrente para ver quem posta mais.",
+      "rivalsNone": "Busque seus concorrentes primeiro, e eles aparecem aqui.",
+      "findRivals": "Buscar concorrentes",
+      "standing": {
+        "ahead": "{n, plural, one {Você posta mais que este concorrente.} other {Você posta mais que a maioria deles.}}",
+        "behind": "{n, plural, one {Este concorrente posta mais que você.} other {A maioria deles posta mais que você.}}",
+        "level": "{n, plural, one {Você está empatado com este concorrente.} other {Você está empatado com eles.}}"
+      },
+      "you": "{name} (você)",
+      "lastPost": "Último post em {date}",
+      "neverPosted": "Nunca postou",
+      "postsCount": "{n, plural, =0 {Nenhum post} one {# post} other {# posts}}",
+      "readRival": "Ler posts",
+      "readRivalOf": "Ler os posts de {name}",
+      "linkTitle": "Ver outra empresa",
+      "linkLabel": "Link do Google Maps",
+      "linkOpen": "Abrir",
+      "linkHint": "Cole o link completo da barra de endereço. Links curtos maps.app.goo.gl não trazem o lugar.",
+      "linkInvalid": "Este link não tem um lugar. Abra a empresa no Google Maps e copie o link completo.",
+      "postsTitle": "Últimos posts",
+      "showAll": "Mostrar todos ({n})"
     },
     "insightsPerfil": {
       "title": "Desempenho do perfil",

@@ -83,7 +83,7 @@ Coverage:
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
 | `/app/posts` | What goes out this month? | The calendar you fill, and the publishing log | Open business |
-| `/app/posts/analyze` | How often does this business post, and what about? | Saved DataForSEO analysis | Open business, or any business you pick |
+| `/app/posts/analyze` | How often does this business post, and what comes next? | Posts of the connected Google profile, read live. Without a connection, and for other businesses, the saved DataForSEO analysis | Open business, or any business you pick |
 
 ## AI answers
 

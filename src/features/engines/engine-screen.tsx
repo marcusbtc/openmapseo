@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { ExtensionTarget } from "@/features/extension/target-panel";
 import { targetParams, type Target } from "@/features/extension/target";
-import type { ReviewsResult, CategoriesResult, HotelResult, PostsResult } from "@/features/engines/analyses";
+import type { ReviewsResult, CategoriesResult, HotelResult } from "@/features/engines/analyses";
 import { balanceOf, latestForTarget } from "@/features/engines/store";
 import { CACHE_TTL_DAYS } from "@/features/engines/flow";
 import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "@/features/engines/prices";
@@ -11,8 +11,9 @@ import { BUSINESS_PARAM } from "@/features/businesses/address";
 import { requireUser } from "@/platform/auth/session";
 
 import { EnginePanel } from "./engine-panel";
+import { enginePanelTexts } from "./panel-texts";
 import { SavedAt } from "./saved-at";
-import { ReviewsResultView, CategoriesResultView, HotelResultView, PostsResultView } from "./results";
+import { ReviewsResultView, CategoriesResultView, HotelResultView } from "./results";
 
 import "./engine.css";
 
@@ -50,7 +51,6 @@ async function TargetForm({ motor, alvo, businessId, other = false }: { motor: M
 
 function Result({ motor, result }: { motor: Motor; result: unknown }) {
   if (motor === "avaliacoes") return <ReviewsResultView r={result as ReviewsResult} />;
-  if (motor === "postagens") return <PostsResultView r={result as PostsResult} />;
   if (motor === "hotel") return <HotelResultView r={result as HotelResult} />;
   return <CategoriesResultView r={result as CategoriesResult} />;
 }
@@ -112,21 +112,7 @@ export async function EngineScreen({ motor, alvo, doLink = false, businessId = n
                 custo={cost}
                 saldo={balance}
                 rodando={entry?.status === "rodando" ? entry.id : null}
-                texts={{
-                  run: t("run", { n: cost }),
-                  confirmTitle: t("confirmTitle", { n: cost }),
-                  confirmText: t.raw(cost > 0 ? "confirmText" : "confirmTextFree") as string,
-                  confirm: t("confirm", { n: cost }),
-                  cancel: t("cancel"),
-                  running: t("running"),
-                  failed: t.raw(cost > 0 ? "failed" : "failedFree") as string,
-                  noCredits: t.raw("noCredits") as string,
-                  notConfigured: t("notConfigured"),
-                  badTarget: t("badTarget"),
-                  priceChanged: t("priceChanged"),
-                  retry: t("retry"),
-                  balance: t("balance", { balance }),
-                }}
+                texts={await enginePanelTexts(cost, balance)}
               />
           )}
         </div>

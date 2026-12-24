@@ -7,6 +7,7 @@ export const CACHE_TTL_DAYS = 7;
 const TASK_TIMEOUT_MS = 3 * 60 * 60 * 1000;
 
 const NO_RESULTS = 40102;
+export const POSTS_READ = 40;
 
 export function livePostsCostMicro(returned: number): number {
   return 1500 + 750 * Math.max(1, Math.ceil(Math.max(0, returned) / 10));
@@ -119,7 +120,7 @@ function taskBody(motor: Motor, target: Target) {
     return { endpoint: ENDPOINTS.reviewsPost, leitura: ENDPOINTS.reviewsGet, corpo: [{ ...place(target), location_coordinate: radius(target), language_code: "en", depth: reviewsLimit(target), sort_by: "newest" }] };
   }
   if (motor === "postagens") {
-    return { endpoint: ENDPOINTS.updatesPost, leitura: ENDPOINTS.updatesGet, corpo: [{ keyword: placeKeyword(target), location_coordinate: radius(target), language_code: "en", depth: 40 }] };
+    return { endpoint: ENDPOINTS.updatesPost, leitura: ENDPOINTS.updatesGet, corpo: [{ keyword: placeKeyword(target), location_coordinate: radius(target), language_code: "en", depth: POSTS_READ }] };
   }
   return null;
 }

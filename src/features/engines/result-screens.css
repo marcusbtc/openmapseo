@@ -15,15 +15,8 @@
 .cx-reviews-card { gap: var(--space-4); }
 .cx-reviews-card--wide { grid-column: 1 / -1; }
 
-.cx-reviews-focus-row { display: grid; grid-template-columns: minmax(220px, 4fr) 8fr; gap: var(--space-3); align-items: stretch; }
-.cx-reviews-focus { gap: var(--space-2); justify-content: center; }
-.cx-reviews-number--large { font-size: 64px; letter-spacing: -0.03em; line-height: 1; }
-.cx-reviews-focus-row .cx-reviews-tiles { align-content: stretch; }
-
 @media (max-width: 640px) {
   .cx-reviews-grid { grid-template-columns: minmax(0, 1fr); }
   .cx-reviews-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cx-reviews-focus-row { grid-template-columns: 1fr; }
   .cx-reviews-header-number { align-items: flex-start; text-align: left; }
-  .cx-reviews-number--large { font-size: 52px; }
 }
