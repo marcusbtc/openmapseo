@@ -71,17 +71,20 @@ export function DataFeedPanel({ canEdit, base, tables, active, dates }: FeedPane
         </div>
       ) : null}
       {active || token ? (
-        <ul className="oml-col df-urls">
-          {tables.map((table) => (
-            <li key={table} className="oml-row oml-sp df-url">
-              <span className="oml-col df-url-text">
-                <span className="oml-lb">{t(`table.${table}`)}</span>
-                <code className="oml-mono df-code">{url(table)}</code>
-              </span>
-              {token ? <CopyButton text={`=IMPORTDATA("${url(table)}")`} label={t("copyFormula")} /> : null}
-            </li>
-          ))}
-        </ul>
+        <details key={token ?? "saved"} className="oml-fold oml-fold-line" open={token !== null}>
+          <summary>{t("links", { n: tables.length })}</summary>
+          <ul className="oml-col df-urls">
+            {tables.map((table) => (
+              <li key={table} className="oml-row oml-sp df-url">
+                <span className="oml-col df-url-text">
+                  <span className="oml-lb">{t(`table.${table}`)}</span>
+                  <code className="oml-mono df-code">{url(table)}</code>
+                </span>
+                {token ? <CopyButton text={`=IMPORTDATA("${url(table)}")`} label={t("copyFormula")} /> : null}
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
       {error ? (
         <p className="oml-s oml-bad" role="alert">

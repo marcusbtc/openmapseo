@@ -1006,8 +1006,8 @@
     "telas": {
       "connections": {
         "title": "Conexiones",
-        "lede": "Tu Perfil de Empresa en Google. Open Map SEO lee los datos y no publica nada sin tu aprobación, salvo respuestas a reseñas si activas la respuesta automática.",
-        "ledeApi": "Conecte su agente a Open Map SEO: una clave por herramienta, solo con lo que esa herramienta necesita",
+        "lede": "Lo que está conectado a Open Map SEO y a dónde van tus datos",
+        "ledeApi": "Conecta tu agente de IA, tus hojas de cálculo y otros sistemas",
         "tabApi": "API y MCP",
         "aria": "Conexiones",
         "emptyBody": "Las conexiones pertenecen a una cuenta de empresa, y este acceso no tiene ninguna",
@@ -1128,40 +1128,76 @@
         "signInEmailHint": "Entras con este correo"
       },
       "connectionsPanel": {
-        "networks": "Redes",
-        "inUse": "En uso",
-        "testing": "Probando…",
-        "test": "Probar",
-        "use": "Usar",
-        "change": "Cambiar",
-        "confirm": "Confirmar",
-        "connect": "Conectar",
-        "close": "Cerrar",
-        "apiKey": "Clave de API",
-        "model": "Modelo",
-        "other": "Otro",
-        "saved": "Guardado",
-        "connectedNetwork": "Conectada",
-        "tokenDropped": "Token caducó",
-        "notConnectedNetwork": "No conectada",
-        "testPrefix": "probado {when}",
-        "reconnect": "Reconectar",
-        "connectWith": "Conectar con {name}",
+        "hubLabel": "Conexión con Google",
+        "inUse": "de {total} negocios en uso",
+        "emailUnknown": "Vuelve a conectar para ver el correo de esta cuenta",
+        "offTitle": "Conecta Google para ver tus negocios aquí",
+        "offBody": "Open Map SEO lee tus datos y no publica nada sin tu aprobación, salvo respuestas a reseñas si activas la respuesta automática.",
+        "expiredTitle": "El acceso a Google venció",
+        "expiredBody": "Tus negocios siguen guardados. Vuelve a conectar para leer y publicar de nuevo.",
+        "emptyTitle": "Este login de Google no tiene negocios",
+        "emptyBody": "Actualiza la lista o cambia al login que administra el perfil.",
+        "accountsLabel": "Cuentas de Google en este login",
+        "unlockLabel": "Lo que abre la conexión",
+        "groupUse": "{used} de {total} en uso",
+        "noneInUse": "Ningún negocio en uso",
+        "accountUnread": "No se pudo leer esta cuenta",
+        "moreAccounts": "{n, plural, one {# cuenta más} other {# cuentas más}}",
+        "unlock": {
+          "reviews": {
+            "title": "Reseñas",
+            "body": "Lee, responde y sigue tu calificación"
+          },
+          "posts": {
+            "title": "Posts",
+            "body": "Programa y publica en el perfil"
+          },
+          "insights": {
+            "title": "Rendimiento del perfil",
+            "body": "Llamadas, rutas y clics en el sitio"
+          },
+          "profile": {
+            "title": "Perfil del negocio",
+            "body": "Edita horario, servicios y descripción"
+          }
+        },
+        "connect": "Conectar Google",
+        "reconnect": "Volver a conectar Google",
+        "chooseBusinesses": "Elegir negocios",
+        "seeBusinesses": "Ver negocios",
+        "issuesTitle": "Requiere atención",
+        "othersTitle": "Otras conexiones",
+        "tool": {
+          "agents": {
+            "title": "Agentes de IA y API",
+            "body": "Claude, ChatGPT, Cursor y automatizaciones"
+          },
+          "sheets": {
+            "title": "Hojas de cálculo y Looker Studio",
+            "body": "Tus números al día en la hoja"
+          },
+          "alerts": {
+            "title": "Slack, Discord y webhooks",
+            "body": "Avisos del perfil en el canal del equipo"
+          }
+        },
+        "notConnectedYet": "Sin conectar",
+        "agentCount": "{n, plural, one {# agente} other {# agentes}}",
+        "keyCount": "{n, plural, one {# clave} other {# claves}}",
+        "channelCount": "{n, plural, one {# canal activo} other {# canales activos}}",
+        "sheetsOn": "Conectado",
+        "lastUse": "último uso {when}",
+        "optionsTitle": "Opciones de la cuenta de Google",
         "switchAccount": "Cambiar cuenta",
-        "renew": "Renovar",
-        "switchToken": "Cambiar token",
-        "disconnectAria": "Desconectar {name}",
-        "howToGetToken": "Cómo obtener el token",
+        "switchBody": "Entra con otro login de Google o con una Cuenta de marca",
+        "pasteToken": "Pegar token",
+        "pasteBody": "Para quien usa su propia app de Google Cloud",
+        "disconnect": "Desconectar",
+        "disconnectBody": "Los negocios de Google dejan de usarse hasta que vuelvas a conectar",
+        "disconnectNow": "Desconectar ahora",
+        "cancel": "Cancelar",
         "ownerOnlyNetworks": "Solo el dueño de la cuenta conecta o cambia la cuenta de Google",
-        "timeNow": "ahora",
-        "timeMinAgo": "hace {min} min",
-        "timeHoursAgo": "hace {h} h",
-        "timeYesterday": "ayer",
-        "timeDaysAgo": "hace {d} días",
-        "manageBusinesses": "Gestionar negocios",
-        "businessesInUse": "{used} de {total} negocios en uso",
-        "endsWith": "termina en {lastDigits}",
-        "pasteToken": "Pegar token"
+        "expiredStatus": "Hay que volver a conectar"
       },
       "apiPanel": {
         "neverUsed": "Nunca usada",
@@ -1189,21 +1225,14 @@
         "whatItCanDo": "Qué puede hacer",
         "creating": "Creando…",
         "createKey": "Crear clave",
-        "savedOff": "Apagado. El historial se mantiene.",
         "ownerOnly": "Solo el dueño de la cuenta crea y revoca claves.",
         "tools": "Herramientas",
         "toolsLede": "Las mismas en MCP y API REST. La clave solo ve las de su ámbito.",
         "toolsLanguage": "Las descripciones de las herramientas quedan en inglés porque las leen agentes de IA. Los costos en ellas son precios normales; get_credits muestra el precio vigente.",
         "anyKey": "cualquier clave",
-        "connectMcp": "Conectar MCP",
-        "mcpLedeNew": "Su agente usa Open Map SEO con las mismas herramientas de esta pantalla. La clave nueva ya está en los ejemplos.",
-        "mcpLedeReplace": "Su agente usa Open Map SEO con las mismas herramientas de esta pantalla. Cambie SU_CLAVE por la clave creada al lado.",
-        "serverUrl": "Dirección del servidor (HTTP)",
-        "claudeCode": "Claude Code",
+        "connectMcp": "Conecta tu agente",
         "copyCommand": "Copiar comando",
-        "cursorJson": "Cursor, .mcp.json y otros clientes",
         "copyJson": "Copiar JSON",
-        "restApi": "API REST",
         "exampleKey": "SU_CLAVE",
         "scopeRead": "Leer",
         "scopeReadHint": "Perfiles del negocio y los datos leídos de cada uno",
@@ -1213,10 +1242,19 @@
         "scopeRunHint": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
         "scopeBilling": "Cobro",
         "scopeBillingHint": "Crear enlaces de pago y administrar el plan mensual",
-        "automationTitle": "Automatizaciones y agentes",
         "automationLede": "Manda eventos a Zapier, Make o n8n, o dale a tu agente la skill que explica estas herramientas.",
         "automationLink": "Usar con Zapier, Make o n8n",
-        "agentSkill": "Descargar la skill para agentes"
+        "agentSkill": "Descargar la skill para agentes",
+        "waysLabel": "Dónde quieres usarlo",
+        "way": {
+          "signIn": "Claude, ChatGPT y otros",
+          "claudeCode": "Claude Code",
+          "cursor": "Cursor",
+          "rest": "API REST"
+        },
+        "signInHint": "Pega esta dirección en tu agente y entra con tu cuenta. No necesitas clave.",
+        "keyHint": "Cambia {placeholder} por una de tus claves.",
+        "keyHintNew": "Tu clave nueva ya está en el ejemplo."
       }
     },
     "alvo": {
@@ -2093,7 +2131,7 @@
       "refreshed": "{total, plural, =0 {Lista actualizada: ningún negocio.} one {Lista actualizada: # negocio.} other {Lista actualizada: # negocios.}}",
       "refreshWait": "Google limita esta lectura a una por minuto. Prueba de nuevo en un momento.",
       "refreshFailed": "No se pudo leer la lista ahora. Prueba de nuevo en un momento.",
-      "firstTime": "El Perfil de Empresa de Google está conectado. Marca los negocios que quieres usar.",
+      "firstTime": "Márcalos abajo y guarda. Puedes cambiarlo cuando quieras.",
       "noneTitle": "No se encontró ningún negocio",
       "noneBody": "Este acceso de Google no tiene negocios en el Perfil de Empresa. Cambia de cuenta en Conexiones.",
       "notConnectedTitle": "El Perfil de Empresa de Google no está conectado",
@@ -2122,7 +2160,6 @@
       "accountShared": "{n, plural, one {# ya aparece en otra cuenta} other {# ya aparecen en otra cuenta}}",
       "accountLastRead": "leída el {date}",
       "accountNeverRead": "nunca leída",
-      "invitationKind": "Invitación recibida",
       "invitationPending": "Falta que la aceptes en Google",
       "invitationAccept": "Aceptar en Google",
       "listNeverRead": "La lista aún no se leyó.",
@@ -2133,15 +2170,17 @@
       "reasonInvitation": "Alguien compartió el negocio contigo y la invitación sigue pendiente. Acéptala en Google y luego actualiza la lista.",
       "reasonExpired": "El acceso a Google venció. Vuelve a conectar Google.",
       "reasonNew": "Se creó o se compartió hace poco. Actualiza la lista.",
-      "allFailed": "Google no respondió para ninguna cuenta: {names}. No cambió nada. Inténtalo de nuevo en un momento.",
-      "someFailed": "Google no respondió para {names}. Los negocios de esas cuentas quedaron como estaban.",
-      "listFailed": "La última lectura falló: {reason}.",
       "expiredTitle": "El acceso a Google venció",
       "expiredBody": "Google ya no acepta el acceso guardado. Vuelve a conectar Google para leer la lista de nuevo.",
       "reconnect": "Volver a conectar Google",
       "refreshExpired": "El acceso a Google venció. Vuelve a conectar Google para leer la lista.",
       "notInUse": "Google devolvió {total, plural, one {# negocio} other {# negocios}}. {notInUse, plural, one {# negocio no está en uso.} other {# negocios no están en uso.}}",
-      "chooseToUse": "Elige cuáles usar"
+      "chooseToUse": "Elige cuáles usar",
+      "listFailedTitle": "La última lectura de la lista falló",
+      "accountFailed": "No se pudo leer {name}",
+      "accountKept": "Sus negocios quedaron como estaban.",
+      "invitationTitle": "Invitación para {name}",
+      "firstTitle": "Google conectado. ¿Qué negocios quieres usar?"
     },
     "siteAudit": {
       "title": "Auditoría del sitio",
@@ -5567,7 +5606,7 @@
     },
     "dataFeed": {
       "title": "Feed para hojas de cálculo y Looker Studio",
-      "lede": "Un token de solo lectura por cuenta. Sus enlaces devuelven cuadrículas, ejecuciones de cuadrículas programadas, reseñas por día, insights por día, notas de salud y créditos en CSV o JSON, para IMPORTDATA de Google Sheets y Looker Studio.",
+      "lede": "Lleva cuadrículas, reseñas, rendimiento, notas de salud y créditos a Google Sheets o Looker Studio. El token solo lee.",
       "docs": "Cómo usarlo",
       "none": "Todavía no hay token de feed.",
       "active": "Token {prefix}… creado el {created}. Último uso: {used}.",
@@ -5591,7 +5630,8 @@
         "insights-daily": "Insights por día",
         "health": "Notas de salud",
         "credits": "Créditos"
-      }
+      },
+      "links": "{n, plural, one {Ver # enlace} other {Ver los # enlaces}}"
     },
     "offers": {
       "pricePlaceholder": "0,00"

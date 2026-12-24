@@ -320,7 +320,7 @@ describe("copy: rules from the unslop pass", () => {
 
 const SAME_IN_EVERY_LANGUAGE = new Set([
   "Agenda", "Ana R.", "Apontador", "Argentina", "Backlinks", "Beta", "Blog", "CID", "Café Central", "Café do Largo", "Caio M.", "ChIJ-example-largo", "ChatGPT", "Chile",
-  "Chrome Web Store", "Claude", "Claude Code", "Client secret", "Colombia", "Demo", "Discord", "Docs", "English", "Español", "Facebook", "Feature ID",
+  "Chrome Web Store", "Claude", "Claude Code", "Client secret", "Colombia", "Cursor", "Demo", "Discord", "Docs", "English", "Español", "Facebook", "Feature ID",
   "Forno da Vila", "Foursquare", "Gemini", "GitHub", "Google", "Google Maps", "Info", "Júlia P.", "Legal", "Logo", "Maps", "No", "Ok", "Open Map SEO",
   "PDF", "Padaria do Largo", "Paraguay", "Perplexity", "Pin", "Place ID", "Popup", "Portugal", "Português", "Postgres.", "Posts", "Premium, top 20",
   "Pix", "Pão da Praça", "Search Console", "Selector", "Slack", "Ultra, top 100", "Uruguay", "Vale Verde", "Webhook", "Wi-Fi", "{km} km", "{n} km", "{n} pts",

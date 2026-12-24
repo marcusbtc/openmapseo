@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { AccountApiPanel } from "@/features/account-api/panel";
 import { ACCOUNT_ACTIONS } from "@/features/account-api/tools";
 import { scopesOf } from "@/features/account-api/scopes";
@@ -34,7 +36,7 @@ export async function ActivationApiContent({ accountId, canEdit, now }: { accoun
   return <AccountApiPanel accountKeys={keys.map(keySummary)} tools={ACTIVATION_TOOLS} base={base} canEdit={canEdit} now={now} actions={ACTIVATION_ACTIONS} createButton="oml-btn2" />;
 }
 
-export async function AccountApiContent({ accountId }: { accountId: string | null }) {
+export async function AccountApiContent({ accountId, children }: { accountId: string | null; children?: ReactNode }) {
   const [keys, session, base] = await Promise.all([activeKeys(accountId), auth(), publicUrl()]);
   const role = session?.user?.role;
   return (
@@ -45,6 +47,8 @@ export async function AccountApiContent({ accountId }: { accountId: string | nul
       canEdit={Boolean(accountId) && (role === "CLIENT_ADMIN" || role === "SUPER_ADMIN")}
       now={nowMs()}
       actions={ACTIONS}
-    />
+    >
+      {children}
+    </AccountApiPanel>
   );
 }
