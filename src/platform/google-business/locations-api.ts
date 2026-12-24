@@ -5,7 +5,7 @@ export const ACCOUNTS_PAGE = 20;
 export const LOCATIONS_PAGE = 100;
 export const MAX_PAGES = 100;
 
-const READ_LOCATIONS = ["name", "title", "storefrontAddress", "phoneNumbers", "websiteUri", "categories.primaryCategory", "metadata", "openInfo"].join(",");
+const READ_LOCATIONS = ["name", "title", "storefrontAddress", "phoneNumbers", "websiteUri", "categories", "metadata", "openInfo"].join(",");
 
 type AccountKind = "PERSONAL" | "LOCATION_GROUP" | "ORGANIZATION" | "USER_GROUP" | "OUTRO";
 
@@ -21,6 +21,7 @@ export type BusinessLocation = {
   phone: string | null;
   site: string | null;
   category: string | null;
+  additionalCategories: string[];
   placeId: string | null;
   mapsLink: string | null;
   verified: boolean | null;
@@ -75,6 +76,7 @@ export function readLocation(raw: unknown, account: string): BusinessLocation | 
     phone: text(field(raw, "phoneNumbers", "primaryPhone")),
     site: text(field(raw, "websiteUri")),
     category: text(field(raw, "categories", "primaryCategory", "displayName")),
+    additionalCategories: [...new Set(list(field(raw, "categories", "additionalCategories")).map((c) => text(field(c, "displayName"))).filter((c) => c !== null))],
     placeId: text(field(raw, "metadata", "placeId")),
     mapsLink: text(field(raw, "metadata", "mapsUri")),
     verified: typeof voice === "boolean" ? voice : null,
