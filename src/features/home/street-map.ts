@@ -9,6 +9,8 @@ const REACH_PX = { left: 830, right: 490, vertical: 265 } as const;
 
 export type StreetTile = { url: string; left: number; top: number };
 export type StreetMap = { side: number; tiles: StreetTile[] };
+export type StageView = { size: number; street: StreetMap | null; home: { x: number; y: number } };
+export type StageArea = { size: number; spacing: SpacingMeters; center: Center | null; business: Center | null };
 
 export function pinStep(size: number): number {
   return Math.min(PIN_STEP_PX, PIN_SPAN_PX / Math.max(1, size - 1));
@@ -44,4 +46,9 @@ export function stepsFrom(center: Center, place: Center, spacing: SpacingMeters)
   const from = world(center, zoom);
   const to = world(place, zoom);
   return { x: (to.x - from.x) / step, y: (to.y - from.y) / step };
+}
+
+export function stageOf({ center, business, spacing, size }: StageArea): StageView {
+  if (!center) return { size, street: null, home: { x: 0, y: 0 } };
+  return { size, street: streetMap(center, spacing, size), home: business ? stepsFrom(center, business, spacing) : { x: 0, y: 0 } };
 }
