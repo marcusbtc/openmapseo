@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { inflateSync } from "node:zlib";
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
 import { snapshotFromPreAnalysis } from "@/features/proposals/model";
 
 import { preAnalysisCopy } from "./copy";
@@ -9,6 +12,7 @@ import { FIXTURE, SAMPLE_PLACE_ID } from "./fixtures";
 import { historyOf, openedPreAnalysis, savedPdf, type SavedRow } from "./history";
 import { generateFromReadings } from "./report";
 import { requestOf } from "./request";
+import { PreAnalysisResult } from "./result";
 import type { Depth, Readings } from "./types";
 
 const COPY = preAnalysisCopy("en");
@@ -91,4 +95,40 @@ test("the PDF of a saved pre-analysis does not say it was charged and can leave 
   assert.doesNotMatch(pdfText(whole.pdf), /Charged for this/);
   assert.match(pdfText(whole.pdf), /No FAQ on the site/);
   assert.doesNotMatch(pdfText(hidden.pdf), /No FAQ on the site/);
+});
+
+function screen(clientView: boolean): string {
+  const opened = openedPreAnalysis(row(), COPY);
+  assert.ok(opened);
+  const actions = { pdf: { href: "/pdf" }, proposalHref: "/app/prospect-proposals?from=s1", presentHref: "/present?from=pre%3As1" };
+  return renderToStaticMarkup(createElement(PreAnalysisResult, { vista: opened.vista, t: COPY.t, titleIdValue: "title", charged: false, clientView, setClientView: () => {}, ...actions }));
+}
+
+test("hiding what to fix keeps the score and the good items and drops every open item from the screen", () => {
+  const open = ["FAQ on the site", "Attributes", "Reviews without a reply", "Reviews answered"];
+  const [everything, client] = [screen(false), screen(true)];
+  for (const text of open) {
+    assert.ok(everything.includes(text), text);
+    assert.ok(!client.includes(text), text);
+  }
+  assert.match(client, /items to improve/);
+  assert.match(client, /Claimed profile/);
+  assert.ok(client.includes("out of 100"));
+});
+
+test("the PDF, the proposal and the presentation follow the choice", () => {
+  const client = screen(true);
+  assert.equal(client.match(/view=client/g)?.length, 4);
+  assert.doesNotMatch(screen(false), /view=client/);
+});
+
+test("the PDF that hides what to fix says how many items there are and gives none of them away", () => {
+  const whole = pdfText(savedPdf(row(), false, BRAND, COPY)!.pdf);
+  const client = pdfText(savedPdf(row(), true, BRAND, COPY)!.pdf);
+  assert.match(whole, /Every item, from weakest to best/);
+  assert.match(whole, /Nearby shops/);
+  assert.match(whole, /No reply/);
+  assert.match(client, /items to improve/);
+  for (const text of [/No reply/, /Horário/, /No FAQ/, /weakest/, /weak,/]) assert.doesNotMatch(client, text);
+  for (const text of [whole, client]) assert.doesNotMatch(text, /app\.pre|improve\.|undefined/);
 });

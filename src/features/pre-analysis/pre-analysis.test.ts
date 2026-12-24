@@ -175,7 +175,7 @@ test("the sample reading result comes with the notice", () => {
   const t = createTranslator({ locale: "en", messages, namespace: "app.pre" }) as unknown as (key: string, values?: Record<string, string | number>) => string;
   for (const depth of ["rapida", "completa"] as const) {
     const { vista } = gerar(request(depth, false));
-    const html = renderToStaticMarkup(createElement(PreAnalysisResult, { vista, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} } }));
+    const html = renderToStaticMarkup(createElement(PreAnalysisResult, { vista, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
     assert.ok(html.includes(vista.sampleNotice ?? "sem aviso"));
     assert.ok(html.includes(vista.nome));
   }
@@ -186,7 +186,7 @@ test("the sample reading does not say it charged; the receipt only comes with a 
   const t = createTranslator({ locale: "en", messages, namespace: "app.pre" }) as unknown as (key: string, values?: Record<string, string | number>) => string;
   for (const depth of ["rapida", "completa"] as const) {
     const { vista } = gerar(request(depth, false));
-    const screen = (v: typeof vista) => renderToStaticMarkup(createElement(PreAnalysisResult, { vista: v, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} } }));
+    const screen = (v: typeof vista) => renderToStaticMarkup(createElement(PreAnalysisResult, { vista: v, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
     assert.ok(vista.sampleNotice, "o Place ID de exemplo usa o stub");
     assert.doesNotMatch(screen(vista), /Charged/);
     assert.doesNotMatch(screen(vista), /cx-pre-analysis-receipt/);

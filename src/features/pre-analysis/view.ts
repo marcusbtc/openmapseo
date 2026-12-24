@@ -22,6 +22,7 @@ export type Vista = {
   endereco: string;
   nota: string;
   reivindicado: string;
+  claimed: boolean;
   cobranca: string;
   priceNotice: string | null;
   sampleNotice: string | null;
@@ -89,6 +90,7 @@ export function vistaDe(report: Report, copy: PreAnalysisCopy = preAnalysisCopy(
     endereco: ficha.endereco ?? copy.t("report.noAddress"),
     nota: screenRating(ficha.nota, copy),
     reivindicado: ficha.reivindicado ? copy.t("report.claimed") : copy.t("report.notClaimed"),
+    claimed: ficha.reivindicado,
     cobranca: copy.t("credits", { n: report.cobranca.creditos }),
     priceNotice: null,
     sampleNotice: report.origem === "exemplo" ? copy.t("report.sampleNotice") : null,

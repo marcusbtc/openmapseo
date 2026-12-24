@@ -317,7 +317,6 @@
       "full": "Full",
       "fullText": "The profile, reviews, posts, and a map and ranking of the businesses around it",
       "credits": "{n, plural, one {# credit} other {# credits}}",
-      "hide": "Leave open items out of the PDF",
       "generating": "Reading Google… A full read can take up to a minute",
       "generate": "Run the pre-analysis",
       "download": "Download PDF",
@@ -326,7 +325,6 @@
       "charged": "Charged: {n}",
       "posts": "Posts",
       "reviews": "Reviews",
-      "outPdf": "Out of the PDF",
       "report": {
         "noCategory": "No category",
         "noAddress": "Address not provided",
@@ -595,7 +593,9 @@
         "none": "Nothing to improve. Every item is good.",
         "weak": "Weak · {n}",
         "fair": "Fair · {n}",
-        "good": "{n, plural, one {# item is good} other {# items are good}}"
+        "good": "{n, plural, one {# item is good} other {# items are good}}",
+        "hidden": "{n, plural, one {# item to improve} other {# items to improve}}",
+        "hiddenNote": "The details are part of the work plan."
       },
       "history": {
         "title": "Previous pre-analyses",
@@ -610,6 +610,15 @@
           "down": "{n, plural, one {# point down} other {# points down}}",
           "same": "no change"
         }
+      },
+      "ask": "Every item, from weakest to best",
+      "competitors": "Nearby shops",
+      "view": {
+        "label": "What the client sees",
+        "all": "Show everything",
+        "client": "Hide what to fix",
+        "allHint": "Every item appears, with what was found and what to do.",
+        "clientHint": "The client sees the score, the good items and how many there are to improve, but not which ones. The PDF, the presentation and the proposal follow this choice."
       }
     },
     "leads": {
@@ -4778,7 +4787,9 @@
       },
       "present": "Present",
       "presentTitle": "Present on a call",
-      "presentLede": "Open a full-screen slide view of a profile or a pre-analysis, with your brand and, when a proposal exists, its offer. Arrow keys or a clicker move the slides."
+      "presentLede": "Open a full-screen slide view of a profile or a pre-analysis, with your brand and, when a proposal exists, its offer. Arrow keys or a clicker move the slides.",
+      "hideItems": "Hide what to fix",
+      "hideItemsHint": "The proposal shows the score, but not the items to improve or the first steps."
     },
     "suggestions": {
       "title": "Suggestions",
@@ -6300,7 +6311,8 @@
     "dataNote": "Data read on {date}.",
     "madeWith": "Made with Open Map SEO",
     "downloadPdf": "Download PDF",
-    "pageTitle": "Proposal for {name}"
+    "pageTitle": "Proposal for {name}",
+    "itemsHidden": "There are items to improve. The details are part of the work plan."
   },
   "present": {
     "pageTitle": "{name} · presentation",
@@ -6341,6 +6353,7 @@
     "goal": "new {n, plural, one {five-star review} other {five-star reviews}} to reach {target} ★",
     "goalReached": "Your rating already matches or beats the competitors. Keep new reviews coming.",
     "actionsTitle": "The first 5 actions",
-    "offerTitle": "Our proposal"
+    "offerTitle": "Our proposal",
+    "healthHidden": "There are items to improve. The details are part of the work plan."
   }
 }

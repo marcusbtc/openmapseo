@@ -10,7 +10,7 @@ export function levelTone(level: Level): (typeof TONES)[Level] {
   return TONES[level];
 }
 
-export function ScoreBlock({ score, label }: { score: Vista["score"]; label: string }) {
+export function ScoreBlock({ score, label, clientView }: { score: Vista["score"]; label: string; clientView: boolean }) {
   return (
     <div className="cx-pre-score" data-level={score.level}>
       <div className="cx-pre-score-ring" aria-hidden="true">
@@ -32,10 +32,14 @@ export function ScoreBlock({ score, label }: { score: Vista["score"]; label: str
       <div className="cx-pre-score-words">
         <span className="oml-s">{label}</span>
         <span className="cx-pre-score-text">{score.text}</span>
-        <span className="cx-pre-score-split" aria-hidden="true">
-          {LEVELS.map((level) => (score.levels[level] > 0 ? <i key={level} data-level={level} style={{ flexGrow: score.levels[level] }} /> : null))}
-        </span>
-        <span className="oml-s">{score.counts}</span>
+        {clientView ? null : (
+          <>
+            <span className="cx-pre-score-split" aria-hidden="true">
+              {LEVELS.map((level) => (score.levels[level] > 0 ? <i key={level} data-level={level} style={{ flexGrow: score.levels[level] }} /> : null))}
+            </span>
+            <span className="oml-s">{score.counts}</span>
+          </>
+        )}
       </div>
     </div>
   );
@@ -57,7 +61,7 @@ export function FactStrip({ facts }: { facts: Vista["facts"] }) {
   );
 }
 
-export function LevelItems({ title, level, items, outside }: { title: string; level: Level; items: Vista["checklist"]; outside: string | null }) {
+export function LevelItems({ title, level, items }: { title: string; level: Level; items: Vista["checklist"] }) {
   if (items.length === 0) return null;
   return (
     <div className="cx-pre-level" data-level={level}>
@@ -65,10 +69,7 @@ export function LevelItems({ title, level, items, outside }: { title: string; le
       <ul className="cx-pre-items">
         {items.map((item) => (
           <li key={item.rotulo} className="cx-pre-item">
-            <div className="cx-pre-item-name">
-              <strong>{item.rotulo}</strong>
-              {outside ? <span className="oml-tag">{outside}</span> : null}
-            </div>
+            <strong className="cx-pre-item-name">{item.rotulo}</strong>
             <div className="cx-pre-item-text">
               <span>{item.detalhe}</span>
               <span className="oml-s">{item.why}</span>

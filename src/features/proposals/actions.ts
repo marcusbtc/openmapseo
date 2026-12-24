@@ -26,6 +26,7 @@ export async function createProposalAction(input: unknown): Promise<ProposalAnsw
     preAnalysisId,
     prospectName: text(raw, "prospectName"),
     language: text(raw, "language"),
+    hideOpenItems: raw.hideItems === "on",
     offer: { planName: text(raw, "planName"), price: text(raw, "price"), period: text(raw, "period"), includes: text(raw, "includes"), notes: text(raw, "notes"), validUntil: text(raw, "validUntil") },
   });
   if (done.ok) revalidatePath("/app/prospect-proposals");

@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 
 import { BUSINESS_PARAM, withBusiness } from "@/features/businesses/address";
 import { useStart } from "@/features/businesses/use-start";
-import { savedHref, savedPdfHref } from "@/features/pre-analysis/address";
+import { CLIENT_VIEW, forView, savedHref, savedPdfHref, VIEW_PARAM } from "@/features/pre-analysis/address";
 import { placeOfAddress, type Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
@@ -55,7 +55,7 @@ function downloadPdf(base64: string, name: string) {
 }
 
 function pdfOf({ id, vista, pdfBase64 }: Shown): ResultPdf {
-  if (id) return { href: (hideOpenItems) => savedPdfHref(id, hideOpenItems) };
+  if (id) return { href: savedPdfHref(id) };
   return { download: () => downloadPdf(pdfBase64 ?? "", vista.fileName) };
 }
 
@@ -188,6 +188,13 @@ function forgetStart() {
   window.history.replaceState(null, "", address);
 }
 
+function keepView(clientView: boolean) {
+  const address = new URL(window.location.href);
+  if (clientView) address.searchParams.set(VIEW_PARAM, CLIENT_VIEW);
+  else address.searchParams.delete(VIEW_PARAM);
+  window.history.replaceState(null, "", address);
+}
+
 function useFocusOnChange(target: RefObject<HTMLElement | null>, vista: Vista | null) {
   const focused = useRef(vista);
   useEffect(() => {
@@ -227,6 +234,7 @@ export function PreAnalysisPanel({
   const started = useRef(false);
   const router = useRouter();
   const parameters = useSearchParams();
+  const clientView = parameters.get(VIEW_PARAM) === CLIENT_VIEW;
   const [mode, setMode] = useState<Mode>("link");
   const [place, setPlace] = useStart(saved?.placeId ?? placeOfAddress(parameters.get("placeId")) ?? defaultPlaceId ?? "");
   const [depth, setDepth] = useStart<Depth>(saved?.depth ?? (parameters.get("depth") === "full" ? "completa" : "rapida"));
@@ -252,7 +260,7 @@ export function PreAnalysisPanel({
       const id = result.snapshotId ?? null;
       start(() => {
         setFresh({ vista: result.vista, pdfBase64: result.pdfBase64, id, over: saved?.id ?? null });
-        if (id) router.replace(withBusiness(savedHref(id), parameters.get(BUSINESS_PARAM)));
+        if (id) router.replace(withBusiness(forView(savedHref(id), clientView), parameters.get(BUSINESS_PARAM)));
         router.refresh();
       });
     });
@@ -267,7 +275,7 @@ export function PreAnalysisPanel({
   useEffect(() => startOnce(), []);
 
   const hasResult = shown !== null;
-  const historyList = history.length ? <PreAnalysisHistory entries={history} openId={shown?.id ?? null} /> : null;
+  const historyList = history.length ? <PreAnalysisHistory entries={history} openId={shown?.id ?? null} clientView={clientView} /> : null;
 
   return (
     <div className="cx-pre-analysis" data-result={hasResult ? "" : undefined} data-history={history.length ? "" : undefined}>
@@ -312,6 +320,8 @@ export function PreAnalysisPanel({
           googleMap={googleMap}
           charged={shown.pdfBase64 !== null}
           pdf={pdfOf(shown)}
+          clientView={clientView}
+          setClientView={keepView}
           proposalHref={shown.id ? `/app/prospect-proposals?from=${encodeURIComponent(shown.id)}` : null}
           presentHref={shown.id ? presentHref({ kind: "pre", id: shown.id }) : null}
         />

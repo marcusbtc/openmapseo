@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { savedHref } from "@/features/pre-analysis/address";
+import { forView, savedHref } from "@/features/pre-analysis/address";
 import type { HistoryEntry } from "@/features/pre-analysis/history";
 import { levelTone } from "@/features/pre-analysis/scale-parts";
 import Link from "@/ui/app/link";
@@ -20,7 +20,7 @@ function Change({ points }: { points: number }) {
   );
 }
 
-export function PreAnalysisHistory({ entries, openId }: { entries: HistoryEntry[]; openId: string | null }) {
+export function PreAnalysisHistory({ entries, openId, clientView }: { entries: HistoryEntry[]; openId: string | null; clientView: boolean }) {
   const t = useTranslations("app.pre");
   const [all, setAll] = useState(() => entries.findIndex((entry) => entry.id === openId) >= FIRST_SHOWN);
   const shown = all ? entries : entries.slice(0, FIRST_SHOWN);
@@ -35,7 +35,7 @@ export function PreAnalysisHistory({ entries, openId }: { entries: HistoryEntry[
       <ul className="cx-pre-history-list">
         {shown.map((entry) => (
           <li key={entry.id}>
-            <Link className="cx-pre-history-entry" href={savedHref(entry.id)} aria-current={entry.id === openId ? "true" : undefined} prefetch={false}>
+            <Link className="cx-pre-history-entry" href={forView(savedHref(entry.id), clientView)} aria-current={entry.id === openId ? "true" : undefined} prefetch={false}>
               <span className="oml-chip cx-pre-history-score" data-tone={levelTone(entry.level)} aria-label={t("report.scoreOf", { score: entry.score })}>
                 {entry.score}
               </span>
