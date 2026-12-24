@@ -100,7 +100,7 @@ describe("top 3 share", () => {
       for (const key of SHARE_TEXT_KEYS) assert.ok((messages.app.gridShare as Record<string, string>)[key], key);
       assert.ok(messages.app.grid.top3Share);
       assert.match(messages.app.grid.top3Count, /\{top3\}.*\{total\}/);
-      assert.match(messages.clientReport.gridWord, /\{top3\}.*\{total\}.*\{pct\}%/);
+      assert.match(messages.clientReport.story.leadPlace, /\{pct\}%/);
     }
   });
 });

@@ -621,7 +621,6 @@ table.oml-t.oml-t-open tbody tr:last-child > * { border-bottom: 0; }
 
 @media (max-width: 640px) {
   .oml-h1 { font-size: var(--text-title-small); }
-  .oml-num.oml-num-phone-m { font-size: var(--text-2xl); }
   .oml-tile.oml-action-bar.oml-sticky { bottom: calc(74px + env(safe-area-inset-bottom)); }
   .oml-tile.oml-phone-compact { padding: var(--space-4); }
   .oml-card,

@@ -109,6 +109,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/profile/google-listing-actions#readGoogleServices": ["import_google_services"],
   "features/recommendations/actions#runRecommendationsAction": ["run_profile_recommendations", "get_profile_recommendations"],
   "features/reports/actions#saveSchedule": ["get_report_schedule", "save_report_schedule"],
+  "features/reports/actions#saveClientView": ["get_report_schedule", "save_report_schedule"],
   "features/reports/actions#buildNow": ["build_report"],
   "features/reports/actions#buildAllNow": ["build_all_reports"],
   "features/reports/actions#sendNow": ["send_report"],

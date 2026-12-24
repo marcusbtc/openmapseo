@@ -293,8 +293,12 @@ describe("reports and alerts", () => {
   it("saves and reads the monthly schedule and refuses a bad address", async () => {
     assert.equal((await call("get_report_schedule")).schedule, null);
     const saved = await call("save_report_schedule", { active: true, emails: ["client@example.com"], day: 5, language: "pt-BR" });
-    assert.deepEqual({ ...(saved.schedule as Json), nextAt: undefined }, { active: true, emails: ["client@example.com"], day: 5, language: "pt-BR", nextAt: undefined });
+    assert.deepEqual({ ...(saved.schedule as Json), nextAt: undefined }, { active: true, emails: ["client@example.com"], day: 5, language: "pt-BR", nextAt: undefined, hideNextSteps: false });
     assert.deepEqual(((await call("get_report_schedule", { profile_id: mainId })) as { schedule: Json }).schedule.emails, ["client@example.com"]);
+    const hidden = await call("save_report_schedule", { active: true, emails: ["client@example.com"], day: 5, language: "pt-BR", hide_next_steps: true });
+    assert.equal((hidden.schedule as Json).hideNextSteps, true);
+    const kept = await call("save_report_schedule", { active: true, emails: ["client@example.com"], day: 6, language: "pt-BR" });
+    assert.equal((kept.schedule as Json).hideNextSteps, true);
     assert.deepEqual(await failure(call("save_report_schedule", { active: true, emails: ["not-an-email"] })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("save_report_schedule", { active: true, emails: [] })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("save_report_schedule", { active: false, profile_id: "nope" })), [404, "no_profile"]);
