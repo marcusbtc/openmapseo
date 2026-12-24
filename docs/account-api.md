@@ -8235,7 +8235,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `get_profile_brand`
 
-Brand of one business: logo, two colours, the style and reference photos for AI post images, and whether its monthly report shows this brand or the agency's from get_brand. Read only.
+Brand of one business: logo, colours, and the style and reference photos for AI post images. Read only.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/profile-brand`
@@ -8265,7 +8265,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `save_profile_brand`
 
-Change the brand of one business. Only the fields sent change. Set use_on_reports to true to show this logo and colour on its monthly report; the agency stays in the footer. A report already built changes when it is built again. Free. Owner or manager key only.
+Change the brand of one business. Only the fields sent change. use_on_reports puts this logo and colour on its next monthly reports in place of the agency's. Free. Owner or manager key only.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/profile-brand`
@@ -8275,14 +8275,14 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
-| `color` | string | no | Main hex colour, for example #1F6FEB. Send an empty string to clear it. |
-| `accent` | string | no | Second hex colour. Send an empty string to clear it. |
-| `image_style` | string | no | What AI post images should look like, for example: natural light, close shots of the food. Send an empty string to clear it. |
+| `color` | string | no | Main hex colour. An empty string clears it. |
+| `accent` | string | no | Second hex colour. An empty string clears it. |
+| `image_style` | string | no | What AI post images should look like. An empty string clears it. |
 | `use_on_reports` | boolean | no |  |
 | `logo_base64` | string | no | Logo image (JPEG, PNG, WebP or GIF) as base64, at most 5 MB before encoding. A data: URL prefix is accepted. |
 | `remove_logo` | boolean | no |  |
-| `add_reference_base64` | string | no | A reference photo to add, up to 3 per business as base64, at most 5 MB before encoding. A data: URL prefix is accepted. |
-| `remove_reference` | string | no | Address of a photo in referencePhotos to remove. |
+| `add_reference_base64` | string | no | Reference photo to add, up to 3 as base64, at most 5 MB before encoding. A data: URL prefix is accepted. |
+| `remove_reference` | string | no | Address from referencePhotos. |
 
 Returns:
 
