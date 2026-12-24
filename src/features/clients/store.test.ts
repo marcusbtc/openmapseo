@@ -19,7 +19,8 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 
 const { db } = await import("@/platform/db/db");
-const { createClient, listClients, updateClient, deleteClient, shareClient, revokeClient, clientPanel } = await import("./store");
+const { clientCards, createClient, listClients, sharedClientName, updateClient, deleteClient, shareClient, revokeClient, clientPanel } = await import("./store");
+const { summaryOf } = await import("./model");
 
 let serial = 0;
 
@@ -86,6 +87,7 @@ describe("client panel link", () => {
     assert.ok(await clientPanel(token));
     assert.equal(await revokeClient(mine.accountId, saved.client.id), true);
     assert.equal(await clientPanel(token), null);
+    assert.equal(await sharedClientName(token), null);
     const fresh = await shareClient(mine.accountId, saved.client.id);
     assert.ok(fresh && fresh !== token);
     assert.equal(await clientPanel(token), null);
@@ -137,11 +139,16 @@ describe("client panel link", () => {
     const bakery = panel.locations.find((l) => l.id === mine.one)!;
     assert.equal(bakery.rating, 4.7);
     assert.equal(bakery.reviews, 120);
-    assert.equal(bakery.grids.length, 1);
-    assert.deepEqual({ keyword: bakery.grids[0].keyword, arp: bakery.grids[0].arp, atrp: bakery.grids[0].atrp, solv: bakery.grids[0].solv }, { keyword: "bakery", arp: 2.43, atrp: 6.56, solv: 56 });
-    assert.deepEqual(bakery.report, { token: "report-token-nov-abcdefghijkl", period: "2026-11" });
+    assert.deepEqual(bakery.map, { keyword: "bakery", percent: 56, readAt: new Date("2026-12-10T10:00:00Z") });
+    assert.equal(panel.open?.location.id, mine.one);
+    assert.deepEqual(panel.open.maps.map((map) => [map.keyword, map.readings.map((reading) => reading.top3Percent)]), [["bakery", [56, 0]]]);
+    assert.deepEqual(panel.open.report, { token: "report-token-nov-abcdefghijkl", period: "2026-11" });
     const cafe = panel.locations.find((l) => l.id === mine.two)!;
-    assert.deepEqual([cafe.grids, cafe.report, cafe.health], [[], null, null]);
+    assert.deepEqual([cafe.map, cafe.health], [null, null]);
+    const chosen = await clientPanel(token, mine.two);
+    assert.deepEqual([chosen?.open?.location.id, chosen?.open?.maps, chosen?.open?.report], [mine.two, [], null]);
+    const foreign = await clientPanel(token, other.one);
+    assert.equal(foreign?.open?.location.id, mine.one);
   });
 
   it("drops a location whose profile was removed from the account", async () => {
@@ -152,5 +159,42 @@ describe("client panel link", () => {
     const token = await shareClient(mine.accountId, saved.client.id);
     const panel = await clientPanel(token!);
     assert.deepEqual(panel?.locations.map((l) => l.id), [mine.one]);
+  });
+});
+
+describe("client panel contacts", () => {
+  it("counts the Google contacts of the open location only", async () => {
+    const mine = await account();
+    await db.googleProfile.update({ where: { id: mine.one }, data: { googleLocation: "accounts/1/locations/one" } });
+    await db.googleProfile.update({ where: { id: mine.two }, data: { googleLocation: "accounts/1/locations/two" } });
+    await db.insightsDay.create({ data: { accountId: mine.accountId, location: "accounts/1/locations/one", day: "2026-12-20", calls: 3, directions: 2 } });
+    await db.insightsDay.create({ data: { accountId: mine.accountId, location: "accounts/1/locations/two", day: "2026-12-20", calls: 40 } });
+    const saved = await createClient(mine.accountId, { name: "Smith", profileIds: [mine.one, mine.two] });
+    assert.ok(saved.ok);
+    const token = await shareClient(mine.accountId, saved.client.id);
+    assert.equal((await clientPanel(token, mine.one))?.open?.performance?.contacts.total, 5);
+    assert.equal((await clientPanel(token, mine.two))?.open?.performance?.contacts.total, 40);
+  });
+});
+
+describe("client cards", () => {
+  it("shows the newest map and the average scores of each client, without readings of another account", async () => {
+    const mine = await account();
+    const other = await account();
+    const reading = (accountId: string, profileId: string, reference: string, keyword: string, ranks: number[], day: string) =>
+      db.gridReading.create({ data: { accountId, profileId, reference, keyword, size: 3, source: "real", pointsJson: points(ranks), average: 1, nearAverage: 1, inTop3: 1, inTop20: 9, total: 9, readAt: new Date(`${day}T10:00:00Z`) } });
+    await reading(mine.accountId, mine.one, "c1", "bakery", [1, 1, 1, 9, 9, 9, 9, 9, 9], "2026-12-01");
+    await reading(mine.accountId, mine.two, "c2", "cafe", [1, 1, 1, 1, 1, 1, 1, 1, 1], "2026-12-05");
+    await reading(other.accountId, other.one, "c3", "secret", [1, 1, 1, 1, 1, 1, 1, 1, 1], "2026-12-09");
+    const both = await createClient(mine.accountId, { name: "Both", profileIds: [mine.one, mine.two] });
+    const single = await createClient(mine.accountId, { name: "Single", profileIds: [mine.one] });
+    assert.ok(both.ok && single.ok);
+    const cards = await clientCards(mine.accountId);
+    assert.deepEqual(cards.map(({ client, summary, map }) => [client.name, summary.rating, summary.reviews, map?.keyword, map?.readings[0].top3Percent]), [["Both", 4.7, 120, "cafe", 100], ["Single", 4.7, 120, "bakery", 33]]);
+  });
+
+  it("weighs the rating by the number of reviews and leaves out what was not read", () => {
+    assert.deepEqual(summaryOf([{ health: 80, rating: 5, reviews: 10 }, { health: 91, rating: 4, reviews: 90 }, { health: null, rating: null, reviews: null }]), { health: 86, rating: 4.1, reviews: 100 });
+    assert.deepEqual(summaryOf([]), { health: null, rating: null, reviews: 0 });
   });
 });
