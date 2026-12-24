@@ -16,9 +16,10 @@ function schedule(day: string, time: string, state: ScheduleView["state"] = "sch
 }
 
 describe("calendar views", () => {
-  it("reads only month, week and day", () => {
+  it("reads only month, week, day and list", () => {
     assert.equal(readView("week"), "week");
     assert.equal(readView("day"), "day");
+    assert.equal(readView("list"), "list");
     assert.equal(readView("year"), "month");
     assert.equal(readView(undefined), "month");
     assert.ok(isCalendarView("month"));
