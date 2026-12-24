@@ -20,7 +20,7 @@
   <a href="#alójalo-tú-mismo">Alojarlo tú mismo</a>
 </p>
 
-<p align="center"><img src="docs/demo.gif" alt="Demostración de Open Map SEO: salud del perfil, cuadrícula de posiciones y respuestas a reseñas" width="820"></p>
+<p align="center"><img src="docs/screenshots/rank-grid.webp" alt="Cuadrícula de posiciones de un dentista de ejemplo en Austin: 49 puntos en el mapa, verdes donde la empresa está en el top 3" width="900"></p>
 
 <p align="center"><a href="README.md">English</a> · <a href="README.pt.md">Português</a> · <b>Español</b></p>
 
@@ -56,6 +56,21 @@ Open Map SEO no tiene relación, respaldo ni afiliación con Google, GBP Check, 
 | **Agencias** | Ubicaciones, roles en el equipo, marca propia e informes mensuales para el cliente. |
 | **Extensión de Chrome** | Análisis rápido o completo de un negocio, con un clic en la Búsqueda de Google o en Google Maps. |
 | **MCP y API** | Llama a las mismas herramientas desde Claude, otro agente o tu propio código. |
+
+### Pantallas
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/profile-health.webp"><img src="docs/screenshots/profile-health.webp" alt="Salud del perfil"></a><br><b>Salud del perfil</b><br>Una nota de 0 a 100, lo que falta y cómo cambió.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/posts.webp"><img src="docs/screenshots/posts.webp" alt="Calendario de publicaciones"></a><br><b>Calendario de publicaciones</b><br>El mes de publicaciones de Google, del borrador a lo publicado.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/ai-overview.webp"><img src="docs/screenshots/ai-overview.webp" alt="Resumen de IA"></a><br><b>Resumen de IA</b><br>Si las respuestas de IA nombran la empresa y a quién más nombran.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/client-report.webp"><img src="docs/screenshots/client-report.webp" alt="Informe del cliente"></a><br><b>Informe del cliente</b><br>Una página mensual y un PDF con el nombre de tu agencia, listos para compartir.</td>
+  </tr>
+</table>
+
+<p align="center"><sub>La app en inglés, con datos de ejemplo. Mapa © colaboradores de OpenStreetMap.</sub></p>
 
 Un recorrido con datos de ejemplo corre en [openmapseo.com/es/demo](https://openmapseo.com/es/demo). La lista completa está en [openmapseo.com/es/features](https://openmapseo.com/es/features).
 

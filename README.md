@@ -20,7 +20,7 @@
   <a href="#self-hosting">Self-host</a>
 </p>
 
-<p align="center"><img src="docs/demo.gif" alt="Open Map SEO demo: profile health, ranking grid and review replies" width="820"></p>
+<p align="center"><img src="docs/screenshots/rank-grid.webp" alt="Rank grid of a sample dentist in Austin: 49 points on the map, green where the business is in the top 3" width="900"></p>
 
 <p align="center"><b>English</b> · <a href="README.pt.md">Português</a> · <a href="README.es.md">Español</a></p>
 
@@ -56,6 +56,21 @@ Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Ch
 | **Agencies** | Locations, team roles, white-label brand and monthly client reports. |
 | **Chrome extension** | Quick or full analysis of a business, in one click from Google Search or Google Maps. |
 | **MCP and API** | Call the same tools from Claude, another agent or your own code. |
+
+### Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/profile-health.webp"><img src="docs/screenshots/profile-health.webp" alt="Profile health"></a><br><b>Profile health</b><br>A score out of 100, what is missing and how it changed.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/posts.webp"><img src="docs/screenshots/posts.webp" alt="Post calendar"></a><br><b>Post calendar</b><br>The month of Google posts, from draft to published.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/ai-overview.webp"><img src="docs/screenshots/ai-overview.webp" alt="AI overview"></a><br><b>AI overview</b><br>Whether AI answers name the business, and who else they name.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/client-report.webp"><img src="docs/screenshots/client-report.webp" alt="Client report"></a><br><b>Client report</b><br>A monthly page and PDF with your agency's name, ready to share.</td>
+  </tr>
+</table>
+
+<p align="center"><sub>The app with sample data. Map © OpenStreetMap contributors.</sub></p>
 
 A tour with sample data runs at [openmapseo.com/demo](https://openmapseo.com/demo). The full list is at [openmapseo.com/features](https://openmapseo.com/features).
 
