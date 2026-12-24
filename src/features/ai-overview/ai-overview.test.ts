@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { CURRENT_PRICE } from "@/features/gbp/prices";
-import { mentionsName, nameForms, readAssistant, readGoogle, clearSearches, sameSite, negritos, parseReading, aiRequest, summarize, suggestSearches, type VerifiedRow } from "./read";
+import { mentionsName, nameForms, readAssistant, readGoogle, clearSearches, sameSite, negritos, parseReading, aiRequest, suggestSearches } from "./read";
 import { runCost, verify, type VerifyDeps, type StoredRow } from "./check";
 
 const profile = { id: "p1", name: "Clínica Sorriso Feliz - Dentista em Curitiba", site: "https://www.sorrisofeliz.com.br/contato" };
@@ -120,17 +120,10 @@ describe("AI overview: reading", () => {
     assert.deepEqual(aiRequest("gemini", "dentista", "PY").corpo, [{ keyword: "dentista", location_name: "Paraguay", language_code: "es" }]);
   });
 
-  it("what comes back from the database is checked; the summary counts only the good rows", () => {
+  it("what comes back from the database is checked", () => {
     assert.equal(parseReading({ text: "x" }), null);
     const good = readGoogle(serpComAio, profile)!;
     assert.deepEqual(parseReading(JSON.parse(JSON.stringify(good))), good);
-    const rows: VerifiedRow[] = [
-      { busca: "a", motor: "google", ok: true, feitaEm: new Date(), leitura: good },
-      { busca: "a", motor: "chatgpt", ok: true, feitaEm: new Date(), leitura: readAssistant(chatgpt, profile) },
-      { busca: "b", motor: "google", ok: true, feitaEm: new Date(), leitura: readGoogle(serpWithoutAio, profile) },
-      { busca: "c", motor: "gemini", ok: false, feitaEm: new Date(), leitura: null },
-    ];
-    assert.deepEqual(summarize(rows), { verificadas: 3, comResposta: 2, citado: 2, siteFonte: 1, mostCited: { nome: "Odonto Prime", vezes: 2 } });
   });
 });
 

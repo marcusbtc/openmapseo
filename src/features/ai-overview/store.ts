@@ -11,7 +11,7 @@ import { debitAiCredits, refundAiCredits } from "./credit-store";
 
 type AiOverviewProfile = { id: string; name: string; city: string | null; site: string | null; category: string | null };
 
-export type Run = { run: string; feitaEm: Date; verificadas: number; citado: number };
+export type Run = { run: string; feitaEm: Date; verificadas: number; answered: number; citado: number };
 
 export type AiOverviewState = {
   profile: AiOverviewProfile | null;
@@ -36,20 +36,24 @@ export async function readAiOverviewState(accountId: string, profileId: string |
   const rawItems = await db.aiOverviewCheck.findMany({ where: { accountId, profileId: profile.id }, orderBy: { doneAt: "desc" }, take: MAX_ROWS });
   if (!rawItems.length) return empty;
 
-  const views = new Set<string>();
-  const rows: VerifiedRow[] = [];
+  const latestOf = new Map<string, VerifiedRow>();
   const perRun = new Map<string, Run>();
   for (const b of rawItems) {
     if (!ehMotorIa(b.engine)) continue;
-    const r = perRun.get(b.round) ?? { run: b.round, feitaEm: b.doneAt, verificadas: 0, citado: 0 };
+    const r = perRun.get(b.round) ?? { run: b.round, feitaEm: b.doneAt, verificadas: 0, answered: 0, citado: 0 };
     if (b.status === "ok") {
       r.verificadas += 1;
+      if (b.hasAnswer) r.answered += 1;
       if (b.cited) r.citado += 1;
     }
     perRun.set(b.round, r);
     if (b.status !== "ok") continue;
     const key = `${b.engine}|${b.query.toLowerCase()}`;
-    if (views.has(key)) continue;
+    const newer = latestOf.get(key);
+    if (newer) {
+      newer.citedBefore ??= b.cited;
+      continue;
+    }
     let raw: unknown = null;
     try {
       raw = b.resultJson ? JSON.parse(b.resultJson) : null;
@@ -58,8 +62,7 @@ export async function readAiOverviewState(accountId: string, profileId: string |
     }
     const reading = parseReading(raw);
     if (!reading) continue;
-    views.add(key);
-    rows.push({ busca: b.query, motor: b.engine, ok: true, feitaEm: b.doneAt, leitura: reading });
+    latestOf.set(key, { busca: b.query, motor: b.engine, ok: true, feitaEm: b.doneAt, leitura: reading });
   }
 
   const latest = rawItems[0];
@@ -67,7 +70,7 @@ export async function readAiOverviewState(accountId: string, profileId: string |
   return {
     profile,
     balance: balance?.balance ?? 0,
-    linhas: rows,
+    linhas: [...latestOf.values()],
     runs: [...perRun.values()].filter((r) => r.verificadas > 0).slice(0, 12).reverse(),
     ultimas: {
       buscas: [...new Set(fromLatest.map((b) => b.query))],

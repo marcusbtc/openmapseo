@@ -206,6 +206,16 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The only pear button runs the check. Before the first check the same card lists the directories it looks at.
 - "What to fix" says in words what is wrong in each listing, different details first.
 
+## AI overview
+
+`/app/ai-overview` answers one question: which AIs name the business. `src/features/ai-overview/ai-overview.css` holds its layout and `visibility.ts` the numbers.
+
+- The navy card holds one number, how many AI answers name the business, and a board with a line per question and a column per AI. A green circle holds the place of the business in the answer, amber past the third place, an empty circle means the answer does not name it, and a dash means there was no AI answer.
+- A circle opens the answer in a dialog, where the paragraph about the business is marked and the other AIs are one click away. The full text never sits on the screen.
+- The only pear button checks again. The form and the schedule open in dialogs. Before the first check the form sits beside an empty board that follows what is typed.
+- "Where to start" lists three steps: at most two from the answers (a question the business left, a question nobody names it for, a website no answer used), then general tips.
+- The change compares each question and AI with its own previous answer.
+
 ## Profile health
 
 `/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
