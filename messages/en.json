@@ -1016,12 +1016,55 @@
       },
       "account": {
         "title": "My account",
-        "lede": "Your name, Google email and photo",
+        "lede": "Your details, your preferences and what this account uses",
         "since": "On Open Map SEO since {when}",
         "settings": "Settings",
         "extension": "Extension",
         "aria": "Account",
-        "delete": "Delete account"
+        "delete": "Delete account",
+        "credits": {
+          "available": "Credits available",
+          "history": "See history",
+          "used": "Used in the last 30 days",
+          "none": "No credits used in the last 30 days. After your next paid read, the spending of each day shows here.",
+          "chart": "{n, plural, one {# credit} other {# credits}} used in 30 days, {peak} on the busiest day",
+          "day": "{day}: {n, plural, one {# credit} other {# credits}}",
+          "today": "Today",
+          "where": "Where they were used",
+          "other": "Other"
+        },
+        "access": {
+          "title": "Your access",
+          "unlimited": "This server has no credit limit",
+          "write": "Run reads and edit profiles",
+          "clients": "See every client",
+          "manage": "Connections, brand and alerts",
+          "team": "Invite and remove people",
+          "notAllowed": "Not allowed:"
+        },
+        "preferences": "Preferences",
+        "language": "Language",
+        "languageHint": "In this browser",
+        "email": "Profile alerts by email",
+        "emailRoute": {
+          "own": "Sent to your sign-in email",
+          "listed": "Today they go to the addresses chosen in Profile alerts",
+          "off": "Alert emails are off in Profile alerts",
+          "serverOff": "This server does not send email yet"
+        },
+        "emailError": "Couldn't save. Try again.",
+        "here": "In this account",
+        "profiles": "Profiles",
+        "profilesCount": "{n, plural, =0 {No profile yet} one {# profile} other {# profiles}}",
+        "googleName": "Google connection",
+        "google": {
+          "expired": "Expired. Connect again.",
+          "none": "Not connected yet"
+        },
+        "team": "Team",
+        "people": "{n, plural, one {Only you} other {# people}}",
+        "invites": "{n, plural, one {# open invitation} other {# open invitations}}",
+        "emailPrice": "{n, plural, one {# credit} other {# credits}} per email"
       },
       "settings": {
         "title": "Settings",
@@ -1100,18 +1143,14 @@
         }
       },
       "accountForms": {
-        "photoHint": "JPG, PNG or WebP, up to 5 MB",
         "photoUpdated": "Photo updated",
         "photoRemoved": "Photo removed",
         "changePhoto": "Change photo",
         "sending": "Sending…",
         "uploadPhoto": "Upload photo",
         "removing": "Removing…",
-        "remove": "Remove",
         "yourData": "Your details",
         "saveData": "Save details",
-        "emailNotices": "Email notices",
-        "emailNoticesBody": "Send me the profile alerts when the alert settings list no other address",
         "deleteBody": "Deletes the account, the team, the profiles, the reads, the balance and the Google connection. This cannot be undone. Payments stay with Stripe for the period the law requires.",
         "deletePlanEnds": "It also ends your monthly plan now. The plan is not charged again.",
         "deleteOwnerOnly": "Only the account owner can delete it",
@@ -1126,7 +1165,9 @@
           "tamanho": "The image must be 5 MB at most",
           "generico": "Couldn't update your photo. Try again."
         },
-        "signInEmailHint": "You sign in with this email"
+        "signInEmailHint": "You sign in with this email",
+        "editName": "Edit name",
+        "removePhoto": "Remove photo"
       },
       "connectionsPanel": {
         "hubLabel": "Google connection",
