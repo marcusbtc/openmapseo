@@ -1771,11 +1771,6 @@
       "ratingLabel": "Nota",
       "allRatings": "Todas as notas",
       "stars": "{n, plural, one {# estrela} other {# estrelas}}",
-      "outOfFive": "{n} de 5",
-      "stageLabel": "Etapa",
-      "allStages": "Todas as etapas",
-      "withChange": "Com mudança",
-      "noGoogleReply": "Sem resposta no Google",
       "creditsSpent": "{n, plural, one {# crédito gasto em rascunhos} other {# créditos gastos em rascunhos}}",
       "listLabel": "Avaliações",
       "signalNew": "Nova",
@@ -1784,22 +1779,10 @@
       "approvedReply": "Resposta aprovada",
       "publishedReply": "Resposta publicada no Google",
       "googleReply": "Resposta que já está no Google",
-      "draftButton": "{credits, plural, =0 {Rascunho} one {Rascunho · # crédito} other {Rascunho · # créditos}}",
+      "draftButton": "{credits, plural, =0 {Criar rascunho} one {Criar rascunho · # crédito} other {Criar rascunho · # créditos}}",
       "approve": "Aprovar",
       "decline": "Recusar",
       "publishGoogle": "Publicar no Google",
-      "stageShort": {
-        "sem_rascunho": "Sem rascunho",
-        "aguardando": "Aguardando",
-        "aprovada": "Aprovada",
-        "publicada": "No Google"
-      },
-      "stageLong": {
-        "sem_rascunho": "Sem rascunho",
-        "aguardando": "Aguardando aprovação",
-        "aprovada": "Aprovada",
-        "publicada": "Publicada no Google"
-      },
       "errors": {
         "fase": "Essa etapa não vale para esta avaliação",
         "saldo": "Créditos insuficientes para um rascunho. Adicione créditos na página de preços.",
@@ -1814,7 +1797,64 @@
         "g_nao_encontrado": "O Google não encontrou esta avaliação. Busque as avaliações de novo.",
         "g_indisponivel": "O Google não respondeu. Tente de novo."
       },
-      "noText": "Só a nota, sem texto"
+      "noText": "Só a nota, sem texto",
+      "sortLabel": "Ordem",
+      "sort": {
+        "newest": "Mais novas",
+        "oldest": "Mais antigas",
+        "lowest": "Notas mais baixas"
+      },
+      "lowRatings": "3 estrelas ou menos",
+      "viewsLabel": "Mostrar",
+      "views": {
+        "all": "Todas",
+        "waiting": "Sem resposta",
+        "drafts": "Rascunhos",
+        "approved": "Para publicar",
+        "answered": "Respondidas",
+        "changed": "Novidades"
+      },
+      "status": {
+        "waiting": "Sem resposta",
+        "draft": "Rascunho para aprovar",
+        "approved": "Pronta para publicar",
+        "answered": "Respondida"
+      },
+      "shown": "{shown} de {total, plural, one {# avaliação} other {# avaliações}}",
+      "showMore": "Mostrar mais {n}",
+      "overview": {
+        "ratingTitle": "Nota",
+        "ratingAria": "{rating} de 5 estrelas",
+        "onGoogle": "{n, plural, one {# avaliação no Google} other {# avaliações no Google}}",
+        "fetchedHere": "Média de {n, plural, one {# avaliação buscada} other {# avaliações buscadas}}",
+        "ratingsLabel": "Avaliações por nota",
+        "ratingRow": "{stars, plural, one {# estrela} other {# estrelas}}: {n, plural, one {# avaliação} other {# avaliações}}, {percent}%",
+        "partial": "As barras e os meses contam {n, plural, one {a # avaliação buscada aqui} other {as # avaliações buscadas aqui}}",
+        "goal": "Com cerca de {n, plural, one {# avaliação nova} other {# avaliações novas}} de 5 estrelas, a sua nota chega a {target}",
+        "monthsTitle": "Avaliações por mês",
+        "last30": "nos últimos 30 dias, {before} nos 30 dias anteriores",
+        "monthLabel": "{month}: {good} com 4 ou 5 estrelas, {low} com 3 ou menos",
+        "tipGood": "{n} com 4 ou 5 estrelas",
+        "tipLow": "{n} com 3 ou menos",
+        "good": "4 e 5 estrelas",
+        "low": "3 estrelas ou menos",
+        "repliesTitle": "Respostas",
+        "waiting": "{n, plural, =0 {sem resposta. Todas foram respondidas.} one {avaliação espera resposta} other {avaliações esperam resposta}}",
+        "answered": "{percent}% respondidas, {answered} de {total}",
+        "lines": {
+          "waitingLow": "{n} com 3 estrelas ou menos",
+          "drafts": "{n, plural, one {# rascunho para aprovar} other {# rascunhos para aprovar}}",
+          "approved": "{n, plural, one {# resposta pronta para publicar} other {# respostas prontas para publicar}}"
+        },
+        "reply": "Responder agora",
+        "themesTitle": "Do que os clientes falam",
+        "themesOpen": "Abrir temas",
+        "praised": "Elogiam",
+        "criticized": "Reclamam de",
+        "praise": "{n, plural, one {# elogio} other {# elogios}}",
+        "criticism": "{n, plural, one {# crítica} other {# críticas}}"
+      },
+      "noGoogleReply": "Sem resposta no Google"
     },
     "status": {
       "ok": "Ok",
@@ -3868,6 +3908,10 @@
           "too_late": "a avaliação tinha mais de 7 dias",
           "low_rating": "ela tem 1 ou 2 estrelas"
         }
+      },
+      "automation": {
+        "title": "Automação",
+        "state": "busca {fetch, select, off {desligada} every_6_hours {a cada 6 horas} other {uma vez por dia}}, resposta automática {n, plural, =0 {desligada} one {ligada em # perfil} other {ligada em # perfis}}"
       }
     },
     "protection": {

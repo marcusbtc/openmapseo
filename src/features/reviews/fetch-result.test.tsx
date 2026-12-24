@@ -26,7 +26,7 @@ describe("Fetch reviews feedback", () => {
   });
 
   it("the profile reviews screen uses the busy button and shows the result in a status message", () => {
-    assert.match(page, /<PendingButton className="oml-btn" pendingLabel=\{t\("fetching"\)\}>\s*\{t\("fetchGoogle"\)\}/);
+    assert.match(page, /<PendingButton className=\{fetchLook\} pendingLabel=\{t\("fetching"\)\}>\s*\{t\("fetchGoogle"\)\}/);
     assert.match(page, /role="status"[^>]*>\s*\{t\("fetchDone", \{ n: fetched \}\)\}/);
   });
 });
