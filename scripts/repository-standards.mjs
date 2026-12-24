@@ -54,6 +54,7 @@ export const FIRST_ENFORCED_PULL_REQUEST = 14;
 export const DEV_BRANCH = "dev";
 export const URGENT_LABEL = "urgent";
 export const BATCH_SIZE = 20;
+const BATCH_BRANCH = /^release\/\d{4}-\d{2}-\d{2}(-\d+)?$/;
 export const OUTCOME_HEADING = "## Outcome";
 
 const TYPE_NAMES = Object.keys(TYPES).join("|");
@@ -89,7 +90,7 @@ export function expectedLabels(pullRequest) {
     ...(type ? [TYPES[type]] : []),
     ...areaLabels(pullRequest.files),
     ...(title?.breaking || pullRequest.labels.includes(BREAKING_LABEL) ? [BREAKING_LABEL] : []),
-    ...(pullRequest.branch === DEV_BRANCH ? [SKIP_NOTES_LABEL] : []),
+    ...(pullRequest.branch === DEV_BRANCH || BATCH_BRANCH.test(pullRequest.branch) ? [SKIP_NOTES_LABEL] : []),
   ];
 }
 
@@ -118,7 +119,8 @@ export function sectionText(body, heading) {
 }
 
 function baseProblem({ base, branch, labels, merged }) {
-  if (merged || base !== "main" || branch === DEV_BRANCH || labels.includes(URGENT_LABEL)) return [];
+  if (merged || base !== "main" || BATCH_BRANCH.test(branch) || labels.includes(URGENT_LABEL)) return [];
+  if (branch === DEV_BRANCH) return [`branch is ${DEV_BRANCH}; GitHub deletes the branch of a merged pull request, so open the batch from a copy named release/YYYY-MM-DD`];
   return [`base is main; change it to ${DEV_BRANCH}, or add the label "${URGENT_LABEL}" when the owner asked to publish this one alone`];
 }
 
@@ -143,7 +145,7 @@ export function pullRequestProblems(pullRequest) {
   if (!title) problems.push(`title is not "type(scope): summary" with a type in ${TYPE_NAMES}, or it ends with a period`);
   if (pullRequest.title.length > TITLE_MAX) problems.push(`title has ${pullRequest.title.length} characters, the limit is ${TITLE_MAX}`);
   if (title && !title.breaking && pullRequest.labels.includes(BREAKING_LABEL)) problems.push(`label "${BREAKING_LABEL}" needs "!" before the colon in the title`);
-  const branchIsNamed = pullRequest.fork || pullRequest.branch === DEV_BRANCH || BRANCH.test(pullRequest.branch) || SESSION_BRANCH.test(pullRequest.branch);
+  const branchIsNamed = pullRequest.fork || pullRequest.branch === DEV_BRANCH || BATCH_BRANCH.test(pullRequest.branch) || BRANCH.test(pullRequest.branch) || SESSION_BRANCH.test(pullRequest.branch);
   if (!branchIsNamed) problems.push(`branch "${pullRequest.branch}" is not "type/kebab-case-name"`);
   problems.push(...baseProblem(pullRequest));
   for (const section of BODY_SECTIONS) {

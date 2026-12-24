@@ -37,11 +37,11 @@ Each merge to `main` runs the checks and deploys openmapseo.com, so pull request
 
 1. `node scripts/repository-standards.mjs batch` counts 20 pull requests, or the owner asks for it earlier.
 2. The four commands above passed on `dev`.
-3. The pull request goes from `dev` into `main`, with the title `chore(release): publish N pull requests from dev` and the description that `batch` prints. Fill in `## Verification`. GitHub closes an issue only from a description that is merged into `main`, so keep the `fixes` lines there.
-4. `label <n>` and `check <n>` ran, and the `check` job is green. When it fails, fix it with one push to `dev`, because each push runs it again.
+3. Copy `dev` to a branch with `git fetch origin dev && git push origin origin/dev:refs/heads/release/$(date +%F)`. The pull request goes from that branch into `main`, with the title `chore(release): publish N pull requests from dev` and the description that `batch` prints. Fill in `## Verification`. GitHub closes an issue only from a description that is merged into `main`, so keep the `fixes` lines there.
+4. `label <n>` and `check <n>` ran, and the `check` job is green. When it fails, fix it in `dev` and then push `dev` to the `release/` branch once, because each push runs it again.
 5. The owner approved it.
 
-Merge nothing into `dev` while the batch is open. Merge it with a merge commit, never with squash, because the release notes read the merge commits inside. Then run `git fetch origin main dev && git switch --detach origin/dev && git merge --no-edit origin/main && git push origin HEAD:dev`.
+Never open the batch from `dev` itself: GitHub deletes the branch of a merged pull request. Merge the batch with a merge commit, never with squash, because the release notes read the merge commits inside. Then run `git fetch origin main dev && git switch --detach origin/dev && git merge --no-edit origin/main && git push origin HEAD:dev`.
 
 An urgent fix goes alone only when the owner asks. It starts from `origin/main`, goes into `main` and has the label `urgent`. Bring `main` into `dev` with the same command after it.
 
