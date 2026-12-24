@@ -17,15 +17,14 @@ registerHooks({
 });
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const directory = mkdtempSync(path.join(tmpdir(), "proposals-"));
-process.env.DATABASE_URL = `file:${path.join(directory, "proposals.db")}`;
+const directory = mkdtempSync(path.join(tmpdir(), "review-goal-"));
+process.env.DATABASE_URL = `file:${path.join(directory, "review-goal.db")}`;
 process.env.APP_URL = "https://maps.example";
 for (const name of ["BILLING", "CREDIT_DISCOUNT_PERCENT", "CREDIT_DISCOUNT_UNTIL"]) delete process.env[name];
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
-const store = await import("./store");
 const { actionByName } = await import("@/features/account-api/tools");
 const { runAccountAction } = await import("@/features/account-api/run");
 const { AccountApiError } = await import("@/features/account-api/failures");
@@ -37,28 +36,6 @@ after(async () => {
   process.chdir(root);
   rmSync(directory, { recursive: true, force: true });
 });
-
-const PRE = {
-  ficha: {
-    nome: "Pão de Ouro",
-    endereco: "Rua B, 20, Centro, Campinas - SP",
-    telefone: null,
-    site: null,
-    categoria: "Bakery",
-    reivindicado: false,
-    descricao: null,
-    servicos: [],
-    atributos: [],
-    horario: null,
-    faqNoSite: false,
-    nota: 3.9,
-    totalAvaliacoes: 12,
-    totalFotos: 0,
-  },
-  posts: null,
-  avaliacoes: null,
-  concorrentes: [{ posicao: 1, nome: "Pão Bom", categoria: "Bakery", nota: 4.7 }],
-};
 
 let serial = 0;
 
@@ -112,52 +89,7 @@ async function failure(run: Promise<unknown>): Promise<string> {
   return "ok";
 }
 
-describe("proposals", () => {
-  it("builds one from a stored pre-analysis and one from a profile, shares both and turns a link off", async () => {
-    const ctx = await account();
-    const snapshotId = await store.savePreAnalysisSnapshot(ctx.accountId, "ChIJ-example-ouro", "rapida", PRE);
-    const fromPre = await store.createProposal(ctx.accountId, { preAnalysisId: snapshotId, language: "pt-BR", offer: { planName: "Plano Local", price: "R$ 890", includes: "Posts\nRespostas" } });
-    assert.ok(fromPre.ok);
-    assert.equal(fromPre.proposal.prospectName, "Pão de Ouro");
-    assert.equal(fromPre.proposal.source, "pre_analysis");
-    assert.match(fromPre.proposal.pdfPath ?? "", /^\/proposal\/[\w-]{20,}\/pdf$/);
-
-    const fromProfile = await store.createProposal(ctx.accountId, { profileId: ctx.profileId, prospectName: "Largo Bakery", language: "en", offer: {} });
-    assert.ok(fromProfile.ok);
-    const shared = await store.proposalByToken(fromProfile.proposal.pagePath!.split("/")[2]!);
-    assert.ok(shared);
-    assert.deepEqual(shared.findings.competitors.map((c) => c.name), ["Pão Bom", "Casa do Pão"]);
-    assert.equal(shared.findings.reviews?.rating, 4.3);
-
-    const token = fromPre.proposal.pagePath!.split("/")[2]!;
-    const revoked = await store.revokeProposalLink(ctx.accountId, fromPre.proposal.id);
-    assert.equal(revoked?.pagePath, null);
-    assert.ok(revoked?.revokedAt);
-    assert.equal(await store.proposalByToken(token), null);
-    assert.ok(await store.ownProposal(ctx.accountId, fromPre.proposal.id));
-    assert.deepEqual((await store.listProposals(ctx.accountId)).map((p) => p.prospectName), ["Largo Bakery", "Pão de Ouro"]);
-
-    const other = await account();
-    assert.equal(await store.ownProposal(other.accountId, fromPre.proposal.id), null);
-    assert.equal(await store.revokeProposalLink(other.accountId, fromProfile.proposal.id), null);
-    assert.deepEqual(await store.createProposal(other.accountId, { preAnalysisId: snapshotId, language: "en", offer: {} }), { ok: false, code: "no_pre_analysis" });
-    assert.deepEqual(await store.createProposal(ctx.accountId, { profileId: ctx.profileId, language: "en", offer: { price: "x".repeat(50) } }), { ok: false, code: "offer_price" });
-  });
-
-  it("creates, lists and revokes through the account API with absolute links", async () => {
-    const ctx = await account();
-    const made = await call(ctx, "create_proposal", { profile_id: ctx.profileId, language: "es", plan_name: "Plan local", price: "$ 490", includes: ["Publicaciones"], idempotency_key: "proposal-001" });
-    assert.match(String(made.pdfUrl), /^https:\/\/maps\.example\/proposal\/[\w-]+\/pdf$/);
-    assert.equal(made.shared, true);
-    const listed = (await call(ctx, "list_proposals")).proposals as Json[];
-    assert.deepEqual(listed.map((p) => p.id), [made.id]);
-    const off = await call(ctx, "revoke_proposal_link", { id: made.id });
-    assert.equal(off.shared, false);
-    assert.equal(off.pageUrl, null);
-    assert.equal(await failure(call(ctx, "revoke_proposal_link", { id: "missing" })), "404 not_found");
-    assert.equal(await failure(call(ctx, "create_proposal", { pre_analysis_id: "missing", idempotency_key: "proposal-002" })), "404 not_found");
-  });
-
+describe("the review goal over the account API", () => {
   it("calculates the review goal from the stored rating and compares with stored competitors", async () => {
     const ctx = await account();
     const goal = await call(ctx, "calculate_review_goal", { profile_id: ctx.profileId, target_rating: 4.7 });

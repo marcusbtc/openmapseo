@@ -6,6 +6,14 @@ export type PullRequest = {
   fork: boolean;
   labels: string[];
   files: { path: string; changes: number }[];
+  closesPullRequests: number[];
+};
+export type Issue = {
+  body: string;
+  labels: string[];
+  closed: boolean;
+  completed: boolean;
+  comments: string[];
 };
 export const LABELS: { name: string; color: string; description: string }[];
 export const TYPES: Record<string, string>;
@@ -15,5 +23,8 @@ export const BODY_SECTIONS: string[];
 export function areaLabels(files: PullRequest["files"]): string[];
 export function labelChanges(pullRequest: PullRequest): { add: string[]; remove: string[] };
 export function pullRequestProblems(pullRequest: PullRequest): string[];
+export function closingNumbers(text: string): number[];
+export function sectionText(body: string, heading: string): string | null;
+export function issueProblems(issue: Issue): string[];
 export function nextVersion(tag: string, pullRequests: Pick<PullRequest, "labels">[]): string;
 export function releaseProblems(release: { tag: string; onMain: boolean; packageVersion: string }): string[];
