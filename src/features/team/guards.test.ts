@@ -46,7 +46,7 @@ const BUSINESS_ACTIONS = [
   "health/actions.ts",
   "organic-rank/actions.ts",
   "reviews/actions.ts",
-  "reviews/inbox-actions.ts",
+  "reviews/inbox/inbox-actions.ts",
   "site-audit/actions.ts",
   "site-crawl/actions.ts",
   "tracking/actions.ts",
