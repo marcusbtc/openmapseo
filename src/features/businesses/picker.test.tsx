@@ -56,8 +56,8 @@ describe("business selection (screen)", () => {
     assert.equal((h.match(/type="checkbox"/g) ?? []).length, 4);
     assert.equal((h.match(/checked=""/g) ?? []).length, 1);
     assert.ok(h.indexOf("Alfa Pet") < h.indexOf("Beta Pet"), "ordem alfabética dentro da conta");
-    assert.match(h, /Ana Exemplo · Conta pessoal<\/h2><span class="oml-s oml-mono">1 de 2</);
-    assert.match(h, /Grupo Foz · Grupo de empresas<\/h2><span class="oml-s oml-mono">0 de 2</);
+    assert.match(h, /Ana Exemplo · Conta pessoal<\/h2><span class="oml-s biz-oml-group-count">1 de 2</);
+    assert.match(h, /Grupo Foz · Grupo de empresas<\/h2><span class="oml-s biz-oml-group-count">0 de 2</);
   });
 
   it("shows search, summary and save; save starts disabled (nothing changed)", () => {
@@ -85,7 +85,7 @@ describe("business selection (screen)", () => {
   });
 
   it("first time: asks to pick", () => {
-    assert.match(html("pt-BR", { primeiraVez: true }), /Perfil da Empresa no Google conectado\. Marque as empresas/);
+    assert.match(html("pt-BR", { primeiraVez: true }), /Google conectado\. Quais empresas você quer usar\?/);
     assert.doesNotMatch(html("pt-BR"), /data-businesses="first-time"/);
   });
 
@@ -95,8 +95,8 @@ describe("business selection (screen)", () => {
       const h = html(loc, { primeiraVez: true }).replace(/Rua Exemplo|Foz do Iguaçu|Alfa Pet|Beta Pet|Gama Vet|Delta Antiga|Ana Exemplo|Grupo Foz|Pet store|<[^>]*>/g, " ");
       assert.doesNotMatch(h, pt, loc);
     }
-    assert.match(html("en"), /Personal account<\/h2><span class="oml-s oml-mono">1 of 2</);
-    assert.match(html("es"), /Cuenta personal<\/h2><span class="oml-s oml-mono">1 de 2</);
+    assert.match(html("en"), /Personal account<\/h2><span class="oml-s biz-oml-group-count">1 of 2</);
+    assert.match(html("es"), /Cuenta personal<\/h2><span class="oml-s biz-oml-group-count">1 de 2</);
     assert.match(html("en"), /Save selection/);
     assert.match(html("es"), /Guardar selección/);
   });
@@ -118,9 +118,9 @@ describe("business selection (screen)", () => {
 describe("business selection (style)", () => {
   const readFrom = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const css = readFrom("./picker.css") + readFrom("./businesses.css");
-  it("no gradient, shadow or glow; rows only with a thin rule", () => {
+  it("no gradient, shadow or glow; each business is the shared choice tile", () => {
     assert.doesNotMatch(css, /gradient|box-shadow|text-shadow|filter:/);
-    assert.match(css, /\.biz-oml-list li \+ li \{[^}]*border-top: 1px solid var\(--oml-line\)/);
+    assert.equal((html("en").match(/<label class="oml-tile oml-choice oml-choice-row biz-oml-line">/g) ?? []).length, 4);
     assert.doesNotMatch(css, /\.biz-oml-line \{[^}]*background/);
   });
 });

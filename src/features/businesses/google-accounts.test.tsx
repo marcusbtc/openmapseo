@@ -6,7 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { translator } from "@/platform/i18n/translator";
 
-import { GOOGLE_INVITATIONS_URL, GoogleAccountsCard, refreshNotice, type AccountsCardData } from "./google-accounts";
+import { GOOGLE_INVITATIONS_URL, GoogleAccountsCard, type AccountsCardData } from "./google-accounts";
+import { refreshNotice } from "./use-list-refresh";
 
 const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Messages;
 const MSG = { "pt-BR": read("pt-BR"), en: read("en"), es: read("es") };
@@ -29,11 +30,11 @@ const FULL: AccountsCardData = {
   invitations: [{ name: "accounts/1/invitations/a", targetName: "Lakeside Dental", address: "1 Lake Rd" }],
 };
 
-function html(data: AccountsCardData, extra: { canEdit?: boolean; expired?: boolean; showNotInUse?: boolean; loc?: Loc } = {}) {
+function html(data: AccountsCardData, extra: { canEdit?: boolean; expired?: boolean; loc?: Loc } = {}) {
   const loc = extra.loc ?? "en";
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={loc} messages={MSG[loc]} timeZone="America/Sao_Paulo">
-      <GoogleAccountsCard data={data} canEdit={extra.canEdit ?? true} expired={extra.expired ?? false} reconnectHref="/api/app/connect/google-empresa" listHref="#biz-list" showNotInUse={extra.showNotInUse ?? true} stale={false} refresh={action} refreshStale={action} />
+      <GoogleAccountsCard data={data} canEdit={extra.canEdit ?? true} expired={extra.expired ?? false} reconnectHref="/api/app/connect/google-empresa" listHref="#biz-list" stale={false} refresh={action} refreshStale={action} />
     </NextIntlClientProvider>,
   );
 }
@@ -44,46 +45,44 @@ describe("Google accounts on the businesses page", () => {
     assert.match(h, /Connected as ana@example\.com/);
     assert.match(h, /List read on 23 Dec, 09:00/);
     assert.equal((h.match(/data-google-account="/g) ?? []).length, 4);
-    assert.match(h, /Ana Personal<\/strong><small class="oml-s">Personal account<\/small><\/span><span class="oml-tag biz-acc-state">No businesses</);
+    assert.match(h, /Ana Personal<\/strong><small class="oml-s">Personal account<\/small><\/span><span class="oml-s">No businesses</);
     assert.match(h, /6 in use, 16 not in use/);
-    assert.match(h, /Team<\/strong><small class="oml-s">User group · 2 already listed in another account<\/small><\/span><span class="oml-tag biz-acc-state">1 in use, 0 not in use</);
+    assert.match(h, /Team<\/strong><small class="oml-s">User group · 2 already listed in another account<\/small><\/span><span class="oml-s">1 in use, 0 not in use</);
     assert.match(h, /User group · 2 already listed in another account/);
     assert.match(h, /Google refused access to this account \(code 403\) · never read/);
   });
 
   it("starts the reason of a failed account with a capital letter in every language", () => {
-    for (const loc of ["pt-BR", "en", "es"] as const) assert.match(html(FULL, { loc }), /<span class="oml-tag biz-acc-state oml-bad">\p{Lu}/u);
+    for (const loc of ["pt-BR", "en", "es"] as const) assert.match(html(FULL, { loc }), /<span class="oml-s oml-bad">\p{Lu}/u);
   });
 
-  it("first says how many businesses Google returned and how many are not in use, with a link to the list", () => {
+  it("explains a missing business with the ones not in use first, and keeps the account list with the reasons", () => {
     const h = html(FULL);
-    assert.match(h, /Google returned 23 businesses\. 16 businesses are not in use\. <a href="#biz-list">Choose which ones to use<\/a>/);
-    const notice = h.indexOf('data-businesses="not-in-use"');
-    assert.ok(notice > 0 && notice < h.indexOf('data-businesses="accounts-summary"') && notice < h.indexOf("data-google-account="));
     const reasons = h.slice(h.indexOf('data-businesses="reasons"'));
-    assert.match(reasons, /<ul><li data-businesses="reason-not-in-use">Google returned it, but it is not in use\. 16 businesses are not in use\. <a href="#biz-list">Choose which ones to use<\/a><\/li><li>It is in another Google login/);
+    assert.match(reasons, /<li data-businesses="reason-not-in-use">Google returned it, but it is not in use\. 16 businesses are not in use\. <a href="#biz-list">Choose which ones to use<\/a><\/li><li>It is in another Google login/);
+    assert.equal((reasons.match(/data-google-account="/g) ?? []).length, 4);
+    assert.doesNotMatch(html({ ...FULL, totals: { listed: 7, inUse: 7 } }), /reason-not-in-use/);
   });
 
-  it("says nothing about unused businesses when every business is in use", () => {
-    const h = html({ ...FULL, totals: { listed: 7, inUse: 7 } });
-    assert.doesNotMatch(h, /not-in-use|not in use\. /);
-    assert.doesNotMatch(html(FULL, { showNotInUse: false }), /data-businesses="not-in-use"/);
+  it("shows outside the folded reasons only what needs attention: refused accounts and invitations", () => {
+    const h = html(FULL);
+    const open = h.slice(0, h.indexOf('data-businesses="reasons"'));
+    assert.match(open, /Could not read Holding<\/strong><small class="oml-s">Google refused access to this account \(code 403\) · never read\. Its businesses were left as they were\./);
+    assert.match(open, /Invitation to Lakeside Dental/);
+    assert.doesNotMatch(open, /Shops Group/);
+    assert.doesNotMatch(html({ ...FULL, accounts: FULL.accounts.slice(0, 3), invitations: [] }), /data-businesses="issues"/);
   });
 
-  it("names the accounts that did not answer", () => {
-    assert.match(html(FULL), /Google did not answer for Holding: Google refused access to this account \(code 403\)\. Their businesses were left as they were\./);
-  });
-
-  it("says Google did not answer when every account failed, never that there are no businesses", () => {
+  it("names every account that failed, never says that there are no businesses", () => {
     const data = { ...FULL, accounts: [account("accounts/4", "Holding", "ORGANIZATION", { error: { code: "unavailable", status: 500 } }), account("accounts/5", "Busy", "LOCATION_GROUP", { error: { code: "rateLimited", status: 429 } })] };
     const h = html(data);
-    assert.match(h, /Google did not answer for any account: Holding: Google did not answer \(code 500\); Busy: Google asked to wait after too many reads \(code 429\)/);
+    assert.match(h, /Could not read Holding.*Google did not answer \(code 500\).*Could not read Busy.*Google asked to wait after too many reads \(code 429\)/s);
     assert.doesNotMatch(h, /no businesses/i);
   });
 
   it("lists a pending invitation with a link to accept it on Google", () => {
     const h = html(FULL);
-    assert.match(h, /Lakeside Dental<\/strong><small class="oml-s">Invitation received · 1 Lake Rd/);
+    assert.match(h, /Invitation to Lakeside Dental<\/strong><small class="oml-s">1 Lake Rd · /);
     assert.match(h, new RegExp(`href="${GOOGLE_INVITATIONS_URL}" target="_blank" rel="noopener noreferrer">Accept on Google`));
   });
 
@@ -99,7 +98,7 @@ describe("Google accounts on the businesses page", () => {
   });
 
   it("shows the last list error in plain words and code", () => {
-    assert.match(html({ ...FULL, listError: { code: "unavailable", status: 503 } }), /The last read failed: Google did not answer \(code 503\)\./);
+    assert.match(html({ ...FULL, listError: { code: "unavailable", status: 503 } }), /The last read of the list failed<\/strong><small class="oml-s">Google did not answer \(code 503\)/);
   });
 
   it("hides Refresh list from people who cannot change the connection and when access expired", () => {
@@ -121,7 +120,7 @@ describe("Google accounts on the businesses page", () => {
   });
 
   it("speaks Portuguese and Spanish", () => {
-    assert.match(html(FULL, { loc: "pt-BR" }), /Conectado como ana@example\.com.*O Google devolveu 23 empresas\. 16 empresas não estão em uso\. <a href="#biz-list">Escolha quais usar.*Contas do Google neste login.*6 em uso, 16 sem uso.*Convite recebido.*Falta uma empresa\?/s);
-    assert.match(html(FULL, { loc: "es" }), /Conectado como ana@example\.com.*Google devolvió 23 negocios\. 16 negocios no están en uso\. <a href="#biz-list">Elige cuáles usar.*Cuentas de Google en este login.*6 en uso, 16 sin usar.*Invitación recibida.*¿Falta un negocio\?/s);
+    assert.match(html(FULL, { loc: "pt-BR" }), /Conectado como ana@example\.com.*Não foi possível ler Holding.*Convite para Lakeside Dental.*Falta uma empresa\?.*Contas do Google neste login.*6 em uso, 16 sem uso/s);
+    assert.match(html(FULL, { loc: "es" }), /Conectado como ana@example\.com.*No se pudo leer Holding.*Invitación para Lakeside Dental.*¿Falta un negocio\?.*Cuentas de Google en este login.*6 en uso, 16 sin usar/s);
   });
 });
