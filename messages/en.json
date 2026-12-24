@@ -3364,7 +3364,7 @@
     },
     "equipe": {
       "title": "Team",
-      "lede": "The people who sign in and the clients each one can open",
+      "lede": "Who signs in and which clients each person sees",
       "guardTitle": "Your role can't open this screen",
       "guardText": "The account owner looks after the team, the brand and the connections (managers can also change the brand and connections). Ask them if you need something here.",
       "guardBack": "Back to Home",
@@ -3385,10 +3385,10 @@
         "leitor": "Viewer"
       },
       "roleHint": {
-        "dono": "Everything, including the team, brand, connections and credits. Sees every client.",
-        "gerente": "Everything except the team. Sees every client.",
-        "analista": "Works only on assigned clients. Can't change connections, credits, brand or team.",
-        "leitor": "Only views assigned clients. Can't save anything."
+        "dono": "Does everything, including the team. Sees every client.",
+        "gerente": "Does everything except change the team. Sees every client.",
+        "analista": "Works on the clients you pick. Can't change connections, credits or brand.",
+        "leitor": "Only views the clients you pick. Can't change anything."
       },
       "invitedMail": "Invitation sent to {email}. The link is valid for 7 days.",
       "invitedLink": "Invitation created for {email}, but the email didn't go out (set up sending in Settings). Send this link to them:",
@@ -3406,32 +3406,53 @@
       "copy": "Copy",
       "roleLabel": "Role",
       "clientsLabel": "Assigned clients",
-      "clientsNone": "The account has no clients yet. Choose businesses under Connections.",
+      "clientsNone": "The account has no clients yet.",
       "clientsSearch": "Search clients",
-      "clientsAll": "Owners and managers see every client",
       "emailLabel": "Email",
       "emailPlaceholder": "name@agency.com",
       "invite": "Send invitation",
       "clientsZero": "No clients",
       "clientsMany": "{a} and {n, plural, one {# more client} other {# more clients}}",
-      "membersTitle": "Who signs in",
-      "membersCount": "{n, plural, one {# person} other {# people}}",
+      "membersTitle": "People",
       "you": "you",
       "clientsAllShort": "All clients",
       "edit": "Edit",
       "inviteTitle": "Invite someone",
-      "inviteHint": "They get a link by email, continue with the Google account of that email and sign in with the role you choose",
-      "rolesTitle": "What each role can do",
-      "pendingTitle": "Open invitations",
-      "colEmail": "Email",
-      "colRole": "Role",
-      "colClients": "Clients",
-      "colStatus": "Status",
-      "colActions": "Actions",
-      "expired": "Expired",
-      "expires": "Valid until {when}",
+      "inviteHint": "They get a link by email and sign in with the Google account of that email.",
+      "expired": "Invitation expired",
+      "expires": "Invited, valid until {when}",
       "revoke": "Cancel",
-      "errEmailInUse": "That email can't be invited. Use another address."
+      "errEmailInUse": "That email can't be invited. Use another address.",
+      "heroLabel": "Who signs in to this account",
+      "heroPeople": "<b>{n}</b> {n, plural, one {person} other {people}}",
+      "heroClients": "look after {n, plural, one {# client} other {# clients}}",
+      "roleCount": "<b>{n}</b> {role, select, dono {{n, plural, one {owner} other {owners}}} gerente {{n, plural, one {manager} other {managers}}} analista {{n, plural, one {analyst} other {analysts}}} other {{n, plural, one {viewer} other {viewers}}}}",
+      "soloTitle": "Just you, for now",
+      "soloText": "Bring in the people who look after clients with you. Analysts and viewers see only the clients you pick.",
+      "stepNoClients": "{name} doesn't see any client yet",
+      "stepExpired": "The invitation to {email} expired",
+      "stepWaiting": "{n, plural, one {# invitation is} other {# invitations are}} waiting for an answer",
+      "pickClients": "Pick clients",
+      "resend": "Send again",
+      "resendEmail": "Send the invitation to {email} again",
+      "sending": "Sending…",
+      "revokeEmail": "Cancel the invitation to {email}",
+      "editName": "Edit {name}",
+      "close": "Close",
+      "errInviteGone": "That invitation is no longer open",
+      "clientsCount": "{n, plural, =0 {No clients} one {# client} other {# clients}}",
+      "clientsPicked": "{n} of {total} picked",
+      "clientsPickAll": "Pick all",
+      "clientsClear": "Clear",
+      "clientsNotFound": "No client with that name",
+      "openConnections": "Choose businesses",
+      "mapPeople": "People",
+      "mapClients": "Clients",
+      "mapSeesAllMany": "{n} people",
+      "mapSeenBy": "Assigned to {names}",
+      "mapMorePeople": "+{n, plural, one {# person} other {# people}} in the list below",
+      "mapMoreClients": "+{n, plural, one {# client} other {# clients}}",
+      "inviteShort": "Invite"
     },
     "marca": {
       "title": "Agency brand",
@@ -3539,15 +3560,13 @@
     "calendario": {
       "title": "Posts",
       "titleCalendar": "Calendar",
-      "subCalendar": "Draft a post, approve it, then schedule it for Google.",
+      "subCalendar": "What goes out on your Google profile, week by week",
       "back": "Back to calendar",
       "newPost": "New post",
       "analyze": "Analyze posts",
       "prevMonth": "Previous month",
       "nextMonth": "Next month",
       "today": "Today",
-      "postsThisMonth": "{count, plural, one {# post this month} other {# posts this month}}",
-      "legend": "Legend",
       "dragHint": "Drag a draft to another day. Approved, scheduled and published posts stay on their day.",
       "editPost": "Edit post",
       "approvedTag": "Approved",
@@ -3615,8 +3634,6 @@
       "statusLegend": "Status",
       "monthList": "Posts this month",
       "monthListEmpty": "No posts this month yet.",
-      "emptyLede": "No posts yet. Write the first one with AI from a short topic, or fill the next weeks at once.",
-      "writeWithAi": "Write with AI",
       "ai": {
         "title": "Write with AI",
         "lede": "The AI writes a draft from the business profile and your topic. You edit it before saving.",
@@ -3656,7 +3673,7 @@
         }
       },
       "fill": {
-        "title": "Fill the month",
+        "title": "Fill the next weeks",
         "lede": "The AI writes up to 8 drafts for the next weeks on the weekdays you pick. They stay drafts until you approve and schedule them.",
         "countLabel": "Number of drafts",
         "weekdaysLabel": "Weekdays",
@@ -3751,7 +3768,8 @@
         "emptyDay": "No posts on this day",
         "dragHint": "Drag a draft to another day, or a scheduled post to another day and hour. With the keyboard, focus a post and press Alt with an arrow key.",
         "moved": "“{title}” moved to {day}",
-        "rescheduled": "“{title}” now goes out on {day} at {time}"
+        "rescheduled": "“{title}” now goes out on {day} at {time}",
+        "list": "List"
       },
       "image": {
         "label": "Image",
@@ -3802,6 +3820,51 @@
           "scene": "Scene",
           "style": "Natural light, true to life, 4:3 frame. No text, letters, logos or brand marks in the image, and no faces of real, identifiable people."
         }
+      },
+      "dash": {
+        "weeksLabel": "The next four weeks",
+        "thisWeek": "This week",
+        "nextWeek": "Next week",
+        "inWeeks": "In {n} weeks",
+        "gap": "Nothing planned",
+        "more": "{n, plural, one {and # more} other {and # more}}",
+        "writeForWeek": "Write a post for the week of {week}",
+        "writeForDay": "Write a post for {day}",
+        "scoreOf": "of {total}",
+        "scoreText": "weeks with a post out or scheduled",
+        "lastOut": "Last post on Google",
+        "streakLabel": "Weeks in a row",
+        "google": "Google",
+        "notConnected": "Not connected",
+        "step": {
+          "fix": "See what stopped",
+          "first": "Write the first post",
+          "connect": "Connect Google",
+          "review": "Review the next post",
+          "fill": "Fill the empty weeks",
+          "write": "Write another post"
+        },
+        "why": {
+          "fix": "{n, plural, one {# post did not go out.} other {# posts did not go out.}}",
+          "first": "One post a week is a good start.",
+          "connect": "Posts only go out with your Google profile connected.",
+          "review": "{n, plural, one {# post is ready for you to review and schedule.} other {# posts are ready for you to review and schedule.}}",
+          "fill": "{n, plural, one {# week has nothing planned.} other {# weeks have nothing planned.}}",
+          "write": "The next four weeks are taken care of."
+        },
+        "createTitle": "Create with AI",
+        "create": {
+          "one": {
+            "title": "One post",
+            "text": "Give a topic and get the text ready to edit."
+          },
+          "month": {
+            "title": "Several weeks",
+            "text": "Up to 8 drafts on the weekdays you choose."
+          }
+        },
+        "price": "{credits, plural, =0 {Free on this server} one {# credit per draft} other {# credits per draft}}",
+        "createOff": "Writing with AI is not set up on this server. You can still write every post yourself."
       }
     },
     "categoriasExemplo": {
@@ -5494,10 +5557,6 @@
         "health": "Health scores",
         "credits": "Credits"
       }
-    },
-    "posts": {
-      "viewCalendar": "Calendar",
-      "viewAgenda": "Agenda"
     },
     "offers": {
       "pricePlaceholder": "0.00"
