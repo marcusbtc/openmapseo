@@ -1,14 +1,17 @@
 import { readGoogleAdsResult, type GoogleAdsMetric } from "./google-ads";
-import { foldKey, termKey, containsPhrase, spaces, type GoogleAdsSource, type ResearchRequest, type LocalSearch, type LocalProfile, type SearchTerm } from "./types";
+import { searchIntent } from "./intent";
+import { foldKey, termKey, containsPhrase, spaces, type GoogleAdsSource, type ResearchRequest, type KeywordResearch, type LocalProfile, type SearchTerm } from "./types";
 import { buildVariants } from "./variations";
 
 const LOCAL_BRANDS = ["perto de mim", "aberto agora", "24 horas"] as const;
 
-type Candidate = Pick<SearchTerm, "texto" | "origem" | "localIntent">;
+export type Candidate = Pick<SearchTerm, "texto" | "origem" | "localIntent">;
 
-function fields(metric: GoogleAdsMetric | undefined): Pick<SearchTerm, "volume" | "tendencia" | "concorrencia"> {
-  if (!metric) return { volume: { tipo: "pouca_busca" }, tendencia: { tipo: "sem_tendencia" }, concorrencia: "sem_dado" };
-  return { volume: metric.volume, tendencia: metric.tendencia, concorrencia: metric.concorrencia };
+type Measures = Pick<SearchTerm, "volume" | "tendencia" | "concorrencia" | "cpc">;
+
+function measures(metric: GoogleAdsMetric | undefined): Measures {
+  if (!metric) return { volume: { tipo: "pouca_busca" }, tendencia: { tipo: "sem_tendencia" }, concorrencia: "sem_dado", cpc: null };
+  return { volume: metric.volume, tendencia: metric.tendencia, concorrencia: metric.concorrencia, cpc: metric.cpc };
 }
 
 function withBadge(term: Omit<SearchTerm, "boaParaGrade">): SearchTerm {
@@ -29,13 +32,17 @@ function strongest(metrics: readonly GoogleAdsMetric[]): GoogleAdsMetric | undef
   return metrics.reduce<GoogleAdsMetric | undefined>((best, metric) => (!best || metricVolume(metric) > metricVolume(best) ? metric : best), undefined);
 }
 
-function byFold(metrics: readonly GoogleAdsMetric[]): Map<string, GoogleAdsMetric[]> {
+export function volumesByFold(metrics: readonly GoogleAdsMetric[]): Map<string, GoogleAdsMetric[]> {
   const map = new Map<string, GoogleAdsMetric[]>();
   for (const metric of metrics) {
     const key = foldKey(metric.keyword);
     map.set(key, [...(map.get(key) ?? []), metric]);
   }
   return map;
+}
+
+export function termFields(text: string, volumes: ReadonlyMap<string, readonly GoogleAdsMetric[]>): Measures & Pick<SearchTerm, "intent"> {
+  return { ...measures(strongest(volumes.get(foldKey(text)) ?? [])), intent: searchIntent(text) };
 }
 
 function marks(text: string): number {
@@ -90,7 +97,7 @@ export function sort(terms: readonly SearchTerm[]): SearchTerm[] {
   );
 }
 
-export async function runResearch(request: ResearchRequest, source: GoogleAdsSource): Promise<LocalSearch> {
+export async function runResearch(request: ResearchRequest, source: GoogleAdsSource): Promise<KeywordResearch> {
   const service = spaces(request.service);
   if (!service) return { ok: false, motivo: "servico_vazio" };
 
@@ -102,12 +109,10 @@ export async function runResearch(request: ResearchRequest, source: GoogleAdsSou
     ...ideas.map((idea): Candidate => ({ texto: spaces(idea.keyword), origem: "ideia_google", localIntent: ideaIntent(idea.keyword, profile) })),
   ]);
   const lookups = volumeLookups([...variations.map((variation) => variation.texto), ...ideas.map((idea) => idea.keyword)]);
-  const volumes = byFold(readGoogleAdsResult(await source.volume({ palavras: lookups, cidade: profile.cidade, neighborhoods: profile.neighborhoods })));
+  const volumes = volumesByFold(readGoogleAdsResult(await source.volume({ palavras: lookups, cidade: profile.cidade, neighborhoods: profile.neighborhoods })));
 
   const terms = sort(
-    phrases.map((phrase) => {
-      return withBadge({ ...phrase, ...fields(strongest(volumes.get(foldKey(phrase.texto)) ?? [])) });
-    }),
+    phrases.map((phrase) => withBadge({ ...phrase, ...termFields(phrase.texto, volumes) })),
   );
 
   return { ok: true, service, cidade: profile.cidade, termos: terms };

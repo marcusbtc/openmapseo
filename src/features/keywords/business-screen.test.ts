@@ -85,4 +85,29 @@ describe("a keyword search of one business", () => {
     assert.equal((await db.creditBalance.findUniqueOrThrow({ where: { accountId: world.accountId } })).balance, 1000);
     assert.match(await sentTo(() => runKeywordResearchAction(form({ service: "corn bread", synonyms: "", neighborhoods: "", business: world.second }))), new RegExp(`business=${world.second}`));
   });
+
+  it("searches the whole country for an online store, with the business still open", async () => {
+    const world = await twoBusinesses();
+    await readyToSearch(world);
+    const places: number[] = [];
+    globalThis.fetch = volumesPerCity(places);
+    const address = await sentTo(() => runKeywordResearchAction(form({ market: "online", country: "US", service: "running shoes", synonyms: "", business: world.second })));
+    assert.deepEqual([...new Set(places)], [2840]);
+    const html = await opened(world, address);
+    assert.match(html, /data-keyword="cheap running shoes"/);
+    assert.match(html, new RegExp(`href="/app/rankings\\?q=running\\+shoes&amp;business=${world.second}"`));
+  });
+
+  it("lets an account without any business search as an online store, and only that way", async () => {
+    const world = await twoBusinesses();
+    await readyToSearch(world);
+    globalThis.fetch = volumesPerCity([]);
+    const online = { market: "online", country: "US", service: "trail shoes", synonyms: "", business: "" };
+    await assert.rejects(runKeywordResearchAction(form(online)), refused("clienteFora"));
+    await db.googleProfile.updateMany({ where: { accountId: world.accountId }, data: { active: false } });
+    const address = await sentTo(() => runKeywordResearchAction(form(online)));
+    assert.equal(new URL(address, "https://example.com").searchParams.has("business"), false);
+    assert.doesNotMatch(address, /failed/);
+    await assert.rejects(runKeywordResearchAction(form({ ...online, market: "local" })), refused("clienteFora"));
+  });
 });

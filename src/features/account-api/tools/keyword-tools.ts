@@ -6,8 +6,8 @@ import { mainBusinessId } from "@/features/businesses/main-id";
 import { INTENTS, type Cluster } from "@/features/keyword-lists/cluster";
 import { ITEMS_MAX, LIST_NAME_MAX, keywordListCsv, readCpc, readVolume, type KeywordItem } from "@/features/keyword-lists/model";
 import { addListVolumes, clusterListWithAi, createKeywordList, deleteKeywordList, freeClusters, listKeywordLists, readKeywordList, updateKeywordList, type ListDetail, type ListSummary } from "@/features/keyword-lists/store";
-import { SUGGESTION_SOURCES, VOLUME_KEYWORDS_MAX } from "@/features/keyword-suggestions/model";
-import { keywordIdeas, keywordSuggestions, suggestionVolumes } from "@/features/keyword-suggestions/store";
+import { SUGGESTION_SOURCES } from "@/features/keyword-suggestions/model";
+import { keywordIdeas, keywordSuggestions } from "@/features/keyword-suggestions/store";
 import { VOLUME_ITEM, VOLUME_READ_MAX } from "@/features/keywords/store";
 import { AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
 import { presentHref } from "@/features/present/link";
@@ -16,13 +16,14 @@ import { publicUrl } from "@/platform/config";
 import { englishTranslator } from "@/platform/i18n/translator";
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
-import { AccountApiError, failure } from "@/features/account-api/failures";
+import { AccountApiError } from "@/features/account-api/failures";
 import { keyOwner, requireKeyWriter } from "@/features/account-api/owner";
 import { priceOf, PRICE_NOTE } from "@/features/account-api/price-text";
 import { accountProfile, fail, idempotencyKey, isoDate, keyOf, profileId, profileRef } from "@/features/account-api/shared";
 
+import { getKeywordVolume, keywordText, volumeFailure } from "./keyword-volume-tool";
+
 const LANGUAGES = ["en", "pt-BR", "es"] as const;
-const keywordText = z.string().min(1).max(80);
 const listId = z.string().min(1).max(64).describe("List id from list_keyword_lists.");
 
 const keywordInput = z.union([
@@ -86,40 +87,6 @@ const suggestKeywordsAi = defineAction({
       throw IDEA_ERRORS[done.error] ?? IDEA_ERRORS.ai!;
     }
     return { profile: { id: profile.id, name: profile.name }, ideas: done.ideas.map((i) => i.keyword), creditsCharged: done.charged };
-  },
-});
-
-const VOLUME_ERRORS: Record<string, AccountApiError> = {
-  off: new AccountApiError(503, "not_configured", "This server has no data provider configured for this read. Nothing was charged."),
-  empty: new AccountApiError(400, "invalid_params", "None of the keywords can be measured: use letters, digits and spaces, up to 80 characters and 10 words."),
-  repeat: new AccountApiError(409, "already_charged", "This idempotency_key was already charged. Send a new one to read again."),
-  provider: new AccountApiError(502, "provider_failed", "Google Ads did not answer. The credits were returned. Try again."),
-  not_found: new AccountApiError(404, "not_found", "Not found."),
-};
-
-function volumeFailure(code: string, balance?: number): never {
-  if (code === "balance") throw failure({ ok: false, codigo: "saldo", saldo: balance });
-  if (code === "limit" || code === "local" || code === "no_city") return fail(code === "no_city" ? "sem_cidade" : `kw_${code === "limit" ? "limite" : "local"}`);
-  throw VOLUME_ERRORS[code] ?? VOLUME_ERRORS.provider!;
-}
-
-const volumeRow = z.object({ keyword: z.string(), monthlySearches: z.number().nullable().describe("null when Google Ads has too few searches to show."), cpc: z.number().nullable().describe("Average cost per click in the Google Ads account currency. null when unknown.") });
-
-const getKeywordVolume = defineAction({
-  name: "get_keyword_volume",
-  description: `Monthly Google Ads search volume and CPC for up to ${VOLUME_KEYWORDS_MAX} keywords, in the city of a profile when Google Ads has it, otherwise the country. One read costs ${priceOf(VOLUME_ITEM)} (keywordVolume in get_credits) whatever the number of keywords; ${PRICE_NOTE} A failed read is refunded and the reads count in the daily keyword limit.`,
-  scope: "run",
-  method: "POST",
-  path: "/keywords/volume",
-  idempotency: "replay",
-  input: z.object({ keywords: z.array(keywordText).min(1).max(VOLUME_KEYWORDS_MAX), profile_id: profileId, idempotency_key: idempotencyKey }),
-  output: z.object({ volumeLevel: z.enum(["city", "country"]), keywords: z.array(volumeRow), creditsCharged: z.number() }),
-  async run(context, args) {
-    const profile = await accountProfile(context.accountId, args.profile_id);
-    await requireKeyWriter(context, profile.id);
-    const done = await suggestionVolumes(context.accountId, profile.id, (args.keywords as string[]).map(String), keyOf(args));
-    if (!done.ok) return volumeFailure(done.code, "balance" in done ? done.balance : undefined);
-    return { volumeLevel: done.level, keywords: done.rows.map((r) => ({ keyword: r.keyword, monthlySearches: r.volume, cpc: r.cpc })), creditsCharged: done.charged };
   },
 });
 

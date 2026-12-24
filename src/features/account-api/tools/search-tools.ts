@@ -10,8 +10,10 @@ import { quote } from "@/features/gbp/prices";
 import { readGridState } from "@/features/grid/store";
 import { researchKeywords } from "@/features/keywords/store";
 
-import { failure } from "@/features/account-api/failures";
-import { cityOf, type SearchTerm } from "@/features/keywords/types";
+import { AccountApiError, failure } from "@/features/account-api/failures";
+import { SEARCH_INTENTS } from "@/features/keywords/intent";
+import { onlineMarket } from "@/features/keywords/online";
+import { cityOf, SEARCH_MARKETS, type KeywordRequest, type SearchTerm } from "@/features/keywords/types";
 import { addressNeighborhood, commaSeparatedList, MAX_NEIGHBORHOODS } from "@/features/keywords/variations";
 import { clearKeywords, DEVICES } from "@/features/organic-rank/read";
 import { readRankState, trackAccount } from "@/features/organic-rank/store";
@@ -76,24 +78,50 @@ function termView(term: SearchTerm) {
     monthlySearches: term.volume.tipo === "numero" ? term.volume.valor : null,
     trend: term.tendencia.tipo === "serie" ? { months: [...term.tendencia.meses], direction: TREND_DIRECTION[term.tendencia.heading], changePercent: term.tendencia.variationPct, peakMonth: term.tendencia.peakMonth } : null,
     adCompetition: AD_COMPETITION[term.concorrencia],
+    cpc: term.cpc,
+    intent: term.intent,
     goodForGrid: term.boaParaGrade,
   };
 }
 
+const COUNTRY_NEEDED = new AccountApiError(400, "invalid_params", "market online needs country, a two-letter code such as BR or US.");
+const COUNTRY_ONLINE_ONLY = new AccountApiError(400, "invalid_params", "country works only with market online. A local research uses the city of the profile.");
+
+async function onlineRequest(accountId: string, args: Record<string, unknown>): Promise<KeywordRequest> {
+  if (typeof args.country !== "string") throw COUNTRY_NEEDED;
+  const code = upper(args.country);
+  if (!onlineMarket(code)) return fail("pais_invalido");
+  if (typeof args.profile_id === "string") await accountProfile(accountId, args.profile_id);
+  return { product: String(args.service), country: code, synonyms: (args.synonyms as string[]).map(String) };
+}
+
+async function localRequest(accountId: string, args: Record<string, unknown>): Promise<KeywordRequest> {
+  if (args.country !== undefined) throw COUNTRY_ONLINE_ONLY;
+  const profile = await accountProfile(accountId, args.profile_id);
+  const city = cityOf(profile.city ?? "");
+  if (!city) return fail("sem_cidade");
+  const neighborhoods = Array.isArray(args.neighborhoods) ? args.neighborhoods.map(String) : commaSeparatedList(addressNeighborhood(profile.address, city) ?? "", MAX_NEIGHBORHOODS);
+  return { service: String(args.service), perfil: { cidade: city, neighborhoods }, synonyms: (args.synonyms as string[]).map(String) };
+}
+
 const researchKeywordsAction = defineAction({
   name: "research_keywords",
-  description: "Research local keywords for a service in a profile's city: monthly search volume, 12-month trend and ad competition for each variation. Costs the localKeywords price in get_credits. The same research on the same day is not charged again, and a research that fails or finds nothing is refunded. There is also a daily limit per account.",
+  description: "Research keywords for a service or product: monthly searches, 12-month trend, cost per click and ad competition. market local searches the city of a profile; market online searches a whole country, for an online store, and needs country but no profile. When unsure which one fits, ask the user before the call. Costs the localKeywords price in get_credits. The same research on the same day is not charged again; a failed or empty one is refunded. Daily limit per account.",
   scope: "run",
   method: "POST",
   path: "/keywords/research",
   input: z.object({
-    service: z.string().min(1).max(80).describe("What the business sells, for example dog grooming."),
-    synonyms: z.array(z.string().min(1).max(80)).max(20).default([]).describe("Other names customers use for the service."),
-    neighborhoods: z.array(z.string().min(1).max(80)).max(MAX_NEIGHBORHOODS).optional().describe("Neighborhoods to combine with the service. Omit to use the one in the profile's address."),
+    service: z.string().min(1).max(80).describe("What the business sells, for example dog grooming or running shoes."),
+    market: z.enum(SEARCH_MARKETS).default("local"),
+    country: country.optional().describe("Two-letter code, for example BR. Only with market online, and required there."),
+    synonyms: z.array(z.string().min(1).max(80)).max(20).default([]).describe("Other names customers use for it."),
+    neighborhoods: z.array(z.string().min(1).max(80)).max(MAX_NEIGHBORHOODS).optional().describe("Only with market local. Omit to use the one in the profile's address."),
     profile_id: profileId,
   }),
   output: z.object({
-    city: z.string(),
+    market: z.enum(SEARCH_MARKETS),
+    city: z.string().nullable().describe("null with market online."),
+    country: z.string().nullable().describe("null with market local."),
     service: z.string(),
     creditsCharged: z.number().describe("Credits taken by this call. 0 when the same research already ran today."),
     volumeLevel: z.enum(["country", "city"]).describe("Whether the volumes are for the whole country or for the city."),
@@ -107,20 +135,27 @@ const researchKeywordsAction = defineAction({
           .object({ months: z.array(z.number()).describe("Searches of the last 12 months, oldest first."), direction: z.enum(["up", "down", "stable"]), changePercent: z.number().nullable(), peakMonth: z.number().describe("Month of the year with the most searches, 1 to 12.") })
           .nullable(),
         adCompetition: z.enum(["low", "medium", "high", "no_data"]),
+        cpc: z.number().nullable().describe("Average cost per click in US dollars."),
+        intent: z.enum(SEARCH_INTENTS).describe("What the words say about the searcher; broad when they give no clue."),
         goodForGrid: z.boolean().describe("true when the term suits a rank grid."),
       }),
     ),
   }),
   async run({ accountId }, args) {
-    const profile = await accountProfile(accountId, args.profile_id);
-    const city = cityOf(profile.city ?? "");
-    if (!city) return fail("sem_cidade");
-    const neighborhoods = Array.isArray(args.neighborhoods) ? args.neighborhoods.map(String) : commaSeparatedList(addressNeighborhood(profile.address, city) ?? "", MAX_NEIGHBORHOODS);
-    const result = await researchKeywords(accountId, { service: String(args.service), perfil: { cidade: city, neighborhoods }, synonyms: (args.synonyms as string[]).map(String) });
+    const request = args.market === "online" ? await onlineRequest(accountId, args) : await localRequest(accountId, args);
+    const result = await researchKeywords(accountId, request);
     if (result.tipo === "falha" && result.motivo === "saldo") throw failure({ ok: false, codigo: "saldo", saldo: result.balance });
     if (result.tipo === "falha") return fail(`kw_${result.motivo}`);
     if (result.tipo === "vazio") return fail("invalido");
-    return { city: result.research.cidade, service: result.research.service, creditsCharged: result.charged, volumeLevel: result.nivel === "pais" ? ("country" as const) : ("city" as const), terms: result.research.termos.map(termView) };
+    return {
+      market: "product" in request ? ("online" as const) : ("local" as const),
+      city: result.research.cidade,
+      country: "product" in request ? request.country : null,
+      service: result.research.service,
+      creditsCharged: result.charged,
+      volumeLevel: result.nivel === "pais" ? ("country" as const) : ("city" as const),
+      terms: result.research.termos.map(termView),
+    };
   },
 });
 

@@ -1,3 +1,5 @@
+import type { SearchIntent } from "./intent";
+
 export type City = string & { readonly __brand: "Cidade" };
 
 function isCity(value: string): value is City {
@@ -51,6 +53,8 @@ export type SearchTerm = {
   readonly volume: MonthlyVolume;
   readonly tendencia: YearTrend;
   readonly concorrencia: AdCompetition;
+  readonly cpc: number | null;
+  readonly intent: SearchIntent;
   readonly boaParaGrade: boolean;
 };
 
@@ -65,10 +69,21 @@ export type ResearchRequest = {
   readonly synonyms: readonly string[];
 };
 
+export const SEARCH_MARKETS = ["local", "online"] as const;
+export type SearchMarket = (typeof SEARCH_MARKETS)[number];
+
+export type OnlineRequest = {
+  readonly product: string;
+  readonly country: string;
+  readonly synonyms: readonly string[];
+};
+
+export type KeywordRequest = ResearchRequest | OnlineRequest;
+
 export type ResearchReady = {
   readonly ok: true;
   readonly service: string;
-  readonly cidade: City;
+  readonly cidade: City | null;
   readonly termos: readonly SearchTerm[];
 };
 
@@ -77,7 +92,7 @@ type ResearchRejected = {
   readonly motivo: "servico_vazio";
 };
 
-export type LocalSearch = ResearchReady | ResearchRejected;
+export type KeywordResearch = ResearchReady | ResearchRejected;
 
 export type GoogleAdsSource = {
   volume(input: { readonly palavras: readonly string[]; readonly cidade: City; readonly neighborhoods?: readonly string[] }): unknown | Promise<unknown>;

@@ -10,7 +10,7 @@ const save = await import("./save-research");
 const { SaveToList } = save;
 
 const TEXTS = { label: "List", newList: "New list: {name}", save: "Save {n}", saving: "Saving", saved: "Saved {n} to {name}", open: "Open", errors: { failed: "Failed" } };
-const ITEMS = [{ keyword: "bakery near me", volume: 90 }];
+const ITEMS = [{ keyword: "bakery near me", volume: 90, cpc: 1.4 }];
 
 function options(html: string): Array<[string, boolean]> {
   return [...html.matchAll(/<option([^>]*)value="([^"]+)"([^>]*)>/g)].map((m) => [m[2]!, `${m[1]}${m[3]}`.includes("selected")]);

@@ -2,19 +2,27 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 
-import { startGridHref } from "@/features/keywords/grid";
-import { termKey, type AdCompetition, type TrendDirection, type YearTrend, type SearchTerm } from "@/features/keywords/types";
+import { startGridHref, trackRankHref } from "@/features/keywords/grid";
+import type { SearchIntent } from "@/features/keywords/intent";
+import { termKey, type AdCompetition, type SearchMarket, type TrendDirection, type YearTrend, type SearchTerm } from "@/features/keywords/types";
 import Link from "@/ui/app/link";
 
 import { fill, type KeywordTexts } from "./copy";
 
-type Filter = "todas" | "grade" | "volume";
-type Order = "volume" | "az";
+type Filter = "todas" | "grade" | "volume" | "buy" | "compare" | "learn";
+type Order = "volume" | "rising" | "cpc" | "az";
 
-const FILTERS: readonly Filter[] = ["todas", "grade", "volume"];
-const FILTER_ATTR: Record<Filter, string> = { todas: "all", grade: "grid", volume: "volume" };
-const KEY_FILTER: Record<Filter, string> = { todas: "filterAll", grade: "filterGrid", volume: "filterVolume" };
+const FILTERS: Record<SearchMarket, readonly Filter[]> = {
+  local: ["todas", "grade", "volume"],
+  online: ["todas", "buy", "compare", "learn", "volume"],
+};
+const FILTER_ATTR: Record<Filter, string> = { todas: "all", grade: "grid", volume: "volume", buy: "buy", compare: "compare", learn: "learn" };
+const KEY_FILTER: Record<Filter, string> = { todas: "filterAll", grade: "filterGrid", volume: "filterVolume", buy: "intentBuy", compare: "intentCompare", learn: "intentLearn" };
+const ORDERS: readonly Order[] = ["volume", "rising", "cpc", "az"];
+const KEY_ORDER: Record<Order, string> = { volume: "sortVolume", rising: "sortRising", cpc: "sortCpc", az: "sortAz" };
 const KEY_LENGTH: Record<AdCompetition, string> = { baixa: "compLow", media: "compMedium", alta: "compHigh", sem_dado: "compNone" };
+const COMPETITION_TONE: Record<AdCompetition, string | undefined> = { baixa: "ok", media: "warn", alta: "bad", sem_dado: undefined };
+const KEY_INTENT: Record<SearchIntent, string> = { buy: "intentBuy", compare: "intentCompare", learn: "intentLearn", broad: "intentBroad" };
 const TREND_KEY: Record<TrendDirection, string> = { sobe: "trendUp", cai: "trendDown", estavel: "trendFlat" };
 
 function lineCoords(months: readonly number[]): Array<[number, number]> {
@@ -50,33 +58,132 @@ function Trend({ tendencia, t, locale, nf }: { tendencia: YearTrend; t: KeywordT
   );
 }
 
+const volumeOf = (term: SearchTerm) => (term.volume.tipo === "numero" ? term.volume.valor : null);
+const growthOf = (term: SearchTerm) => (term.tendencia.tipo === "serie" ? (term.tendencia.variationPct ?? 0) : Number.NEGATIVE_INFINITY);
+const rises = (term: SearchTerm) => term.tendencia.tipo === "serie" && term.tendencia.heading === "sobe";
+
+function matches(term: SearchTerm, filter: Filter): boolean {
+  if (filter === "todas") return true;
+  if (filter === "grade") return term.boaParaGrade;
+  if (filter === "volume") return volumeOf(term) !== null;
+  return term.intent === filter;
+}
+
+function ordered(terms: readonly SearchTerm[], order: Order, locale: string): readonly SearchTerm[] {
+  if (order === "az") return [...terms].sort((a, b) => a.texto.localeCompare(b.texto, locale));
+  if (order === "rising") return [...terms].sort((a, b) => growthOf(b) - growthOf(a) || (volumeOf(b) ?? -1) - (volumeOf(a) ?? -1));
+  if (order === "cpc") return [...terms].sort((a, b) => (b.cpc ?? -1) - (a.cpc ?? -1));
+  return terms;
+}
+
+function Summary({ termos, market, t, nf }: { termos: readonly SearchTerm[]; market: SearchMarket; t: KeywordTexts; nf: Intl.NumberFormat }) {
+  const top = termos.find((term) => volumeOf(term) !== null);
+  const count = (filter: Filter) => termos.filter((term) => matches(term, filter)).length;
+  const online = market === "online";
+  const tiles = [
+    { label: t.statTop, value: top ? nf.format(volumeOf(top) ?? 0) : "0", note: top ? top.texto : t.volumeLow },
+    { label: t.statVolume, value: nf.format(count("volume")), note: fill(t.statVolumeNote, { total: termos.length }) },
+    online ? { label: t.intentBuy, value: nf.format(count("buy")), note: t.statBuyNote } : { label: t.filterGrid, value: nf.format(count("grade")), note: t.statGridNote },
+    { label: t.statRising, value: nf.format(termos.filter(rises).length), note: t.statRisingNote },
+  ];
+  return (
+    <div className="oml-g4 keywords-stats" data-keywords-summary="">
+      {tiles.map((tile) => (
+        <div className="oml-tile" key={tile.label}>
+          <span className="oml-s">{tile.label}</span>
+          <span className="oml-num">{tile.value}</span>
+          <span className="oml-s keywords-stat-note">{tile.note}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RowAction({ term, market, canTrack, t }: { term: SearchTerm; market: SearchMarket; canTrack: boolean; t: KeywordTexts }) {
+  if (market === "online" && !canTrack) return null;
+  const online = market === "online";
+  return (
+    <td className="keywords-c-action">
+      <Link className="pk-link keywords-grid-link" href={online ? trackRankHref({ keyword: term.texto }) : startGridHref({ palavra: term.texto })} data-keywords-grid={online ? undefined : ""} data-keywords-rank={online ? "" : undefined}>
+        {online ? t.rankLink : t.gridLink}
+        <span className="keywords-sr">: {term.texto}</span>
+      </Link>
+    </td>
+  );
+}
+
+function KeywordRow({ term, market, canTrack, highest, t, locale, nf, money }: { term: SearchTerm; market: SearchMarket; canTrack: boolean; highest: number; t: KeywordTexts; locale: string; nf: Intl.NumberFormat; money: Intl.NumberFormat }) {
+  const value = volumeOf(term);
+  return (
+    <tr data-keyword={term.texto}>
+      <th scope="row" className="keywords-c-phrase">
+        <span className="keywords-phrase">{term.texto}</span>
+        {market === "online" ? (
+          <span className={term.intent === "buy" ? "oml-chip keywords-phrase-mark keywords-badge" : "oml-chip keywords-phrase-mark"} data-intent={term.intent}>
+            {t[KEY_INTENT[term.intent]]}
+          </span>
+        ) : term.boaParaGrade ? (
+          <span className="oml-chip keywords-phrase-mark keywords-badge">{t.badgeGrid}</span>
+        ) : null}
+      </th>
+      <td data-label={t.colVolume}>
+        {value === null ? (
+          <span className="keywords-muted">{t.volumeLow}</span>
+        ) : (
+          <span className="keywords-volume">
+            <span className="oml-mono">{nf.format(value)}</span>
+            <span className="oml-bar" aria-hidden="true">
+              <i style={{ width: `${Math.max(2, Math.round((value / highest) * 100))}%` }} />
+            </span>
+          </span>
+        )}
+      </td>
+      <td data-label={t.colTrend}>
+        <Trend tendencia={term.tendencia} t={t} locale={locale} nf={nf} />
+      </td>
+      <td data-label={t.colCpc}>{term.cpc === null ? <span className="keywords-muted">{t.compNone}</span> : <span className="oml-mono">{money.format(term.cpc)}</span>}</td>
+      <td data-label={t.colCompetition}>
+        <span className="oml-chip" data-tone={COMPETITION_TONE[term.concorrencia]}>
+          {t[KEY_LENGTH[term.concorrencia]]}
+        </span>
+      </td>
+      <RowAction term={term} market={market} canTrack={canTrack} t={t} />
+    </tr>
+  );
+}
+
 export function KeywordList({
   termos,
-  cidade,
+  market,
+  title,
+  place,
+  source,
+  canTrack,
   t,
   locale,
-  sampleText,
   save,
 }: {
   termos: readonly SearchTerm[];
-  cidade: string;
+  market: SearchMarket;
+  title: string;
+  place: string;
+  source: string;
+  canTrack: boolean;
   t: KeywordTexts;
   locale: string;
-  sampleText?: ReactNode;
   save?: ReactNode;
 }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("todas");
   const [order, setOrder] = useState<Order>("volume");
   const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-
-  const comVolume = termos.filter((x) => x.volume.tipo === "numero").length;
-  const goodOnes = termos.filter((x) => x.boaParaGrade).length;
+  const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }), [locale]);
+  const highest = Math.max(1, ...termos.map((term) => volumeOf(term) ?? 0));
 
   const visible = useMemo(() => {
     const q = termKey(search);
-    const list = termos.filter((x) => (!q || termKey(x.texto).includes(q)) && (filter === "todas" || (filter === "grade" ? x.boaParaGrade : x.volume.tipo === "numero")));
-    return order === "az" ? [...list].sort((a, b) => a.texto.localeCompare(b.texto, locale)) : list;
+    const found = termos.filter((term) => (!q || termKey(term.texto).includes(q)) && matches(term, filter));
+    return ordered(found, order, locale);
   }, [termos, search, filter, order, locale]);
   const filtering = search.trim() !== "" || filter !== "todas";
   const clear = () => {
@@ -87,34 +194,34 @@ export function KeywordList({
   return (
     <div className="keywords-list" data-keywords-list="">
       <div className="keywords-top">
-        <ul className="keywords-summary" aria-label={t.title}>
-          <li>{fill(termos.length === 1 ? t.summaryTerm : t.summaryTerms, { n: termos.length })}</li>
-          <li>{fill(t.summaryVolume, { n: comVolume })}</li>
-          <li>{fill(t.summaryGrid, { n: goodOnes })}</li>
-        </ul>
-        {sampleText}
+        <h2 className="oml-h2 oml-h2-lg">{title}</h2>
+        <p className="oml-s pk-width">{source}</p>
       </div>
+      <Summary termos={termos} market={market} t={t} nf={nf} />
 
-      <div className="oml-card keywords-controls" role="search" aria-label={t.filterLabel}>
+      <div className="keywords-controls" role="search" aria-label={t.filterLabel}>
+        <div className="keywords-filters">
+          <div className="oml-seg" role="group" aria-label={t.filterLabel}>
+            {FILTERS[market].map((option) => (
+              <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)} data-keywords-filter={FILTER_ATTR[option]}>
+                {t[KEY_FILTER[option]]}
+                <span className="keywords-seg-count">{termos.filter((term) => matches(term, option)).length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <label className="oml-lb keywords-search">
           {t.filterPlaceholder}
           <input className="oml-in" type="search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" data-keywords-search="" />
         </label>
         <label className="oml-lb keywords-choice">
-          {t.filterShow}
-          <select className="oml-in" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
-            {FILTERS.map((f) => (
-              <option key={f} value={f} data-keywords-filter={FILTER_ATTR[f]}>
-                {t[KEY_FILTER[f]]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="oml-lb keywords-choice">
           {t.sortLabel}
           <select className="oml-in" value={order} onChange={(e) => setOrder(e.target.value as Order)}>
-            <option value="volume">{t.sortVolume}</option>
-            <option value="az">{t.sortAz}</option>
+            {ORDERS.map((option) => (
+              <option key={option} value={option}>
+                {t[KEY_ORDER[option]]}
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -129,54 +236,33 @@ export function KeywordList({
         </p>
       ) : null}
 
-      {save}
-
       {visible.length === 0 ? (
         <p className="oml-p">{fill(t.noMatch, { total: termos.length })}</p>
       ) : (
         <section className="oml-card">
           <div className="oml-t-scroll">
             <table className="oml-t oml-t-tabular oml-t-rowhead oml-t-open oml-t-stack keywords-table">
-              <caption className="keywords-sr">{fill(t.caption, { city: cidade })}</caption>
+              <caption className="keywords-sr">{fill(t.caption, { city: place })}</caption>
               <thead>
                 <tr>
                   <th scope="col">{t.colKeyword}</th>
                   <th scope="col">{t.colVolume}</th>
                   <th scope="col">{t.colTrend}</th>
+                  <th scope="col">{t.colCpc}</th>
                   <th scope="col">{t.colCompetition}</th>
-                  <th scope="col">{t.colGrid}</th>
+                  {market === "online" && !canTrack ? null : <th scope="col">{market === "online" ? t.colRank : t.colGrid}</th>}
                 </tr>
               </thead>
               <tbody>
-                {visible.map((x) => {
-                  const value = x.volume.tipo === "numero" ? x.volume.valor : null;
-                  return (
-                    <tr key={x.texto} data-keyword={x.texto}>
-                      <th scope="row" className="keywords-c-phrase">
-                        <span className="keywords-phrase">{x.texto}</span>
-                        {x.boaParaGrade ? <span className="oml-chip keywords-badge">{t.badgeGrid}</span> : null}
-                      </th>
-                      <td data-label={t.colVolume}>
-                        {value === null ? <span className="keywords-muted">{t.volumeLow}</span> : <span className="oml-mono">{nf.format(value)}</span>}
-                      </td>
-                      <td data-label={t.colTrend}>
-                        <Trend tendencia={x.tendencia} t={t} locale={locale} nf={nf} />
-                      </td>
-                      <td data-label={t.colCompetition}>{t[KEY_LENGTH[x.concorrencia]]}</td>
-                      <td className="keywords-c-action">
-                        <Link className="pk-link keywords-grid-link" href={startGridHref({ palavra: x.texto })} data-keywords-grid="">
-                          {t.gridLink}
-                          <span className="keywords-sr">: {x.texto}</span>
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {visible.map((term) => (
+                  <KeywordRow key={term.texto} term={term} market={market} canTrack={canTrack} highest={highest} t={t} locale={locale} nf={nf} money={money} />
+                ))}
               </tbody>
             </table>
           </div>
         </section>
       )}
+      {save}
     </div>
   );
 }

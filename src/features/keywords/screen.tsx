@@ -1,19 +1,26 @@
 import type { ReactNode } from "react";
 
-import { BUSINESS_PARAM } from "@/features/businesses/address";
-import type { SearchTerm } from "@/features/keywords/types";
-import Link from "@/ui/app/link";
+import type { SearchMarket, SearchTerm } from "@/features/keywords/types";
 
+import { fill, type KeywordTexts } from "./copy";
 import { KeywordList } from "./list";
-import { type KeywordTexts } from "./copy";
-import { SearchButton } from "./submit";
+import { SearchForm, type CountryChoice } from "./search-form";
 
 const ORIGIN_ATTR: Record<"cidade" | "pais", string> = { cidade: "city", pais: "country" };
-const PROFILE = "/app/profile";
-const RATINGS = ["note1", "note2", "note3", "note4", "note5"] as const;
+const NOTES: Record<SearchMarket, readonly string[]> = {
+  local: ["note1", "note2", "note3", "note4", "note5", "note6"],
+  online: ["note1", "noteOnline", "noteIntent", "note4", "note5", "note6"],
+};
+
+type Failure = "limite" | "provedor" | "local" | "saldo" | "vazio";
+const FAILURE_TEXT: Record<Failure, string> = { limite: "errorLimit", provedor: "errorProvider", local: "errorCountry", saldo: "errorBalance", vazio: "errorEmpty" };
 
 export function KeywordsScreen({
+  market = "local",
   cidade,
+  country = "BR",
+  countries = [],
+  starters = [],
   service,
   synonyms,
   neighborhoods,
@@ -29,7 +36,11 @@ export function KeywordsScreen({
   save,
   businessId,
 }: {
+  market?: SearchMarket;
   cidade: string | null;
+  country?: string;
+  countries?: readonly CountryChoice[];
+  starters?: readonly string[];
   service: string;
   synonyms: string;
   neighborhoods: string;
@@ -37,7 +48,7 @@ export function KeywordsScreen({
   texts: KeywordTexts;
   locale: string;
   origem?: "cidade" | "pais";
-  falha?: "limite" | "provedor" | "local" | "saldo" | "vazio" | null;
+  falha?: Failure | null;
   credits?: number;
   balance?: number;
   waiting?: boolean;
@@ -45,57 +56,14 @@ export function KeywordsScreen({
   save?: ReactNode;
   businessId: string | null;
 }) {
-  if (!cidade) {
-    return (
-      <div className="keywords">
-        <section className="oml-empty" data-keywords="no-city">
-          <p className="oml-p">{t.noCity}</p>
-          <Link className="oml-btn" href={PROFILE}>
-            {t.openProfile}
-          </Link>
-        </section>
-      </div>
-    );
-  }
+  const online = market === "online";
+  const place = (online ? countries.find((choice) => choice.id === country)?.name : cidade) ?? country;
+  const source = online ? fill(t.realOnline, { country: place }) : origem === "pais" ? t.realCountry : t.realCity;
+  const values = { market, cidade, country, service, synonyms, neighborhoods };
 
   return (
     <div className="keywords">
-      <form className="oml-card pk-form" {...(action ? { action } : { method: "get", action: "/app/keywords" })} aria-label={t.search}>
-        {businessId ? <input type="hidden" name={BUSINESS_PARAM} value={businessId} /> : null}
-        <div className="pk-line">
-          <label className="oml-lb pk-service">
-            {t.service}
-            <input className="oml-in" name="service" defaultValue={service} placeholder={t.servicePlaceholder} required autoComplete="off" />
-          </label>
-          <SearchButton label={t.search} busy={t.searching} />
-        </div>
-        {credits > 0 ? (
-          <p className="oml-s">
-            {t.cost.replace("{credits}", String(credits))} · {t.balance.replace("{balance}", new Intl.NumberFormat(locale).format(balance))}
-          </p>
-        ) : null}
-        <p className="oml-s pk-city">
-          {t.cityLabel}: <strong>{cidade}</strong> ·{" "}
-          <Link className="pk-link" href={PROFILE}>
-            {t.cityEdit}
-          </Link>
-        </p>
-        <details className="oml-fold" open={synonyms.trim() !== "" || undefined}>
-          <summary>{t.moreOptions}</summary>
-          <div className="oml-g2 pk-fields">
-            <label className="oml-lb">
-              {t.synonyms}
-              <input className="oml-in" name="synonyms" defaultValue={synonyms} placeholder={t.synonymsPlaceholder} autoComplete="off" />
-              <span className="oml-hint">{t.synonymsHint}</span>
-            </label>
-            <label className="oml-lb">
-              {t.neighborhoods}
-              <input className="oml-in" name="neighborhoods" defaultValue={neighborhoods} placeholder={t.neighborhoodsPlaceholder} autoComplete="off" />
-              <span className="oml-hint">{t.neighborhoodsHint}</span>
-            </label>
-          </div>
-        </details>
-      </form>
+      <SearchForm key={JSON.stringify(values)} values={values} countries={countries} starters={starters} credits={credits} balance={balance} texts={t} locale={locale} action={action} businessId={businessId} />
 
       {waiting ? (
         <p className="oml-notice" data-keywords="waiting" role="status">
@@ -104,15 +72,15 @@ export function KeywordsScreen({
       ) : null}
       {falha ? (
         <p className="oml-notice" data-tone="bad" data-keywords="failed" role="alert">
-          {falha === "limite" ? t.errorLimit : falha === "local" ? t.errorCountry : falha === "saldo" ? t.errorBalance : falha === "vazio" ? t.errorEmpty : t.errorProvider}
+          {t[FAILURE_TEXT[falha]]}
         </p>
       ) : termos ? (
         <div className="keywords-result" data-keywords="result" data-origin={ORIGIN_ATTR[origem]}>
-          <KeywordList termos={termos} cidade={cidade} t={t} locale={locale} save={save} sampleText={<p className="oml-s pk-width">{origem === "pais" ? t.realCountry : t.realCity}</p>} />
+          <KeywordList termos={termos} market={market} title={fill(t.resultTitle, { service: service.trim(), place })} place={place} source={source} canTrack={businessId !== null} t={t} locale={locale} save={save} />
           <details className="oml-fold">
             <summary>{t.notesTitle}</summary>
             <ul className="oml-s pk-notes">
-              {RATINGS.map((k) => (
+              {NOTES[market].map((k) => (
                 <li key={k}>{t[k]}</li>
               ))}
             </ul>

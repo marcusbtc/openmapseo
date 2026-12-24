@@ -2296,7 +2296,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `research_keywords`
 
-Research local keywords for a service in a profile's city: monthly search volume, 12-month trend and ad competition for each variation. Costs the localKeywords price in get_credits. The same research on the same day is not charged again, and a research that fails or finds nothing is refunded. There is also a daily limit per account.
+Research keywords for a service or product: monthly searches, 12-month trend, cost per click and ad competition. market local searches the city of a profile; market online searches a whole country, for an online store, and needs country but no profile. When unsure which one fits, ask the user before the call. Costs the localKeywords price in get_credits. The same research on the same day is not charged again; a failed or empty one is refunded. Daily limit per account.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keywords/research`
@@ -2305,16 +2305,20 @@ Input:
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `service` | string | yes | What the business sells, for example dog grooming. |
-| `synonyms` | string[] | no | Other names customers use for the service. Default []. |
-| `neighborhoods` | string[] | no | Neighborhoods to combine with the service. Omit to use the one in the profile's address. |
+| `service` | string | yes | What the business sells, for example dog grooming or running shoes. |
+| `market` | local \| online | no |  Default "local". |
+| `country` | string | no | Two-letter code, for example BR. Only with market online, and required there. |
+| `synonyms` | string[] | no | Other names customers use for it. Default []. |
+| `neighborhoods` | string[] | no | Only with market local. Omit to use the one in the profile's address. |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
 
 Returns:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `city` | string |  |
+| `market` | local \| online |  |
+| `city` | string \| null | null with market online. |
+| `country` | string \| null | null with market local. |
 | `service` | string |  |
 | `creditsCharged` | number | Credits taken by this call. 0 when the same research already ran today. |
 | `volumeLevel` | country \| city | Whether the volumes are for the whole country or for the city. |
@@ -2329,6 +2333,8 @@ Returns:
 | `terms[].trend.changePercent` | number \| null |  |
 | `terms[].trend.peakMonth` | number | Month of the year with the most searches, 1 to 12. |
 | `terms[].adCompetition` | low \| medium \| high \| no_data |  |
+| `terms[].cpc` | number \| null | Average cost per click in US dollars. |
+| `terms[].intent` | buy \| compare \| learn \| broad | What the words say about the searcher; broad when they give no clue. |
 | `terms[].goodForGrid` | boolean | true when the term suits a rank grid. |
 
 ```bash
@@ -7286,7 +7292,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `get_keyword_volume`
 
-Monthly Google Ads search volume and CPC for up to 100 keywords, in the city of a profile when Google Ads has it, otherwise the country. One read costs 18 credits (keywordVolume in get_credits) whatever the number of keywords; These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded and the reads count in the daily keyword limit.
+Monthly Google Ads search volume and CPC for up to 100 keywords, in the city of a profile when Google Ads has it, otherwise the country. Send country, without a profile, to measure a whole country for an online store. One read costs 18 credits (keywordVolume in get_credits) whatever the number of keywords; These are regular prices; a launch discount may lower them, and get_credits has the price in force. A failed read is refunded and the reads count in the daily keyword limit.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/keywords/volume`
@@ -7298,6 +7304,7 @@ Input:
 | --- | --- | --- | --- |
 | `keywords` | string[] | yes |  |
 | `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `country` | string | no | Two-letter code, for example BR. Omit to measure the profile's city. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:
@@ -7308,7 +7315,7 @@ Returns:
 | `keywords` | object[] |  |
 | `keywords[].keyword` | string |  |
 | `keywords[].monthlySearches` | number \| null | null when Google Ads has too few searches to show. |
-| `keywords[].cpc` | number \| null | Average cost per click in the Google Ads account currency. null when unknown. |
+| `keywords[].cpc` | number \| null | Average cost per click in US dollars. null when unknown. |
 | `creditsCharged` | number |  |
 
 ```bash

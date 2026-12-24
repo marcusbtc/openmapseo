@@ -203,7 +203,7 @@ const KNOWN: Record<string, Known> = {
   kw_provedor: NOT_CONFIGURED,
   sem_assinatura: { status: 503, code: "not_configured", message: "This server's data provider plan does not include this read. No credit was spent." },
   kw_limite: { status: 429, code: "daily_limit", message: "The daily limit of keyword research for this account was reached. Try again tomorrow.", retryAfter: secondsUntilTomorrow },
-  kw_local: { status: 422, code: "no_location", message: "The city of the profile was not found for keyword research." },
+  kw_local: { status: 422, code: "no_location", message: "The place was not found for keyword research." },
   espera: { status: 429, code: "too_soon", message: "This was run a moment ago. Wait two minutes and try again.", retryAfter: () => AUDIT_WAIT_SECONDS },
   sem_cobranca: { status: 503, code: "billing_off", message: "This server does not sell credits." },
   sem_permissao: { status: 403, code: "forbidden", message: "This account cannot run this read." },
