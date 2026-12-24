@@ -6,7 +6,7 @@ import { chartReadings, compareOptions, openView, readingHistory, shownReading, 
 import type { ChartPoint } from "./history-chart";
 import { healthHref, pageParam, type StoredReading } from "./history-model";
 import { ReadingHistory } from "./history-view";
-import { dateTime, day, readingDay } from "./screen";
+import { dateTime, day, readingDay } from "./dates";
 import type { Translate } from "./types";
 
 export type PastReadings = { view: OpenView; shown: StoredReading | null; latestId: string | null; points: ChartPoint[]; latestHref: string; history: ReactNode };

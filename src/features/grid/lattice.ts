@@ -231,7 +231,7 @@ export function distance(aLat: number, aLon: number, bLat: number, bLon: number)
   return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-function world(center: Center, zoom: number): { x: number; y: number } {
+export function world(center: Center, zoom: number): { x: number; y: number } {
   const n = 2 ** zoom * TILE;
   const lat = (center.latitude * Math.PI) / 180;
   return {

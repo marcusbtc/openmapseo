@@ -79,7 +79,7 @@ describe("comparing two readings", () => {
   });
 
   it("says what changed since the reading before", () => {
-    assert.deepEqual(historyChange(after, before), { delta: after.score - before.score, changed: 3 });
+    assert.deepEqual(historyChange(after, before), { delta: after.score - before.score, changed: ["telefone", "fotos", "servicos"] });
     assert.deepEqual(historyChange(after, null), { delta: null, changed: null });
     assert.deepEqual(historyChange(after, storedReading(row("x", "{", 10))), { delta: after.score - 10, changed: null });
   });

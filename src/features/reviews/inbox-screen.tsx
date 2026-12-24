@@ -14,6 +14,7 @@ import { canDraft, filterFromSearch, INBOX_PAGE, INBOX_STATES, pageOf, type Inbo
 import type { InboxAccess } from "./inbox-access";
 import { countDraftable, inboxProfiles, listInbox, queueRows, syncMarks } from "./inbox-store";
 import { countParam, inboxErrorKey, inboxHref, reasonKey } from "./inbox-view";
+import { ReviewHead } from "./review-head";
 import { ReviewTabs } from "./tabs";
 import { readAutoSync } from "./auto-sync";
 import { AutoSyncPanel } from "./auto-sync-panel";
@@ -26,10 +27,6 @@ import { SYNC_FRESH_MS, SYNC_LOCATIONS_PER_RUN, waitUntil } from "./throttle";
 import styles from "./inbox.module.css";
 import { dateFormatter } from "@/platform/i18n/dates";
 
-function initial(name: string): string {
-  return [...name.trim()][0]?.toUpperCase() ?? "?";
-}
-
 function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
@@ -37,32 +34,26 @@ function one(value: string | string[] | undefined): string | undefined {
 function Row({ row, t, now, locale, selectable }: { row: InboxRow; t: Translate; now: Date; locale: string; selectable: boolean }) {
   const text = originalReviewText(row.text);
   return (
-    <li className={`oml-card oml-col ${styles.row}`} data-review-row={row.state}>
-      <div className={`oml-row ${styles.top}`}>
-        {selectable ? (
-          <label className={styles.checkHit}>
-            <input className={styles.check} type="checkbox" name="id" value={row.id} aria-label={t("selectReview", { author: row.author })} />
-          </label>
-        ) : null}
-        <span className="oml-av" aria-hidden="true">
-          {initial(row.author)}
+    <li className={styles.row} data-review-row={row.state}>
+      <ReviewHead
+        author={row.author}
+        stars={row.stars}
+        starsLabel={t("stars", { n: row.stars })}
+        meta={`${whenLabel(row.reviewedAt, now, locale)} · ${row.profileName}`}
+        lead={
+          selectable ? (
+            <label className={styles.checkHit}>
+              <input className={styles.check} type="checkbox" name="id" value={row.id} aria-label={t("selectReview", { author: row.author })} />
+            </label>
+          ) : null
+        }
+      >
+        <AutoReplyTag auto={row.auto} t={t} />
+        <span className="oml-tag" data-tone={row.googleReply ? "ok" : row.state === "none" || row.state === "failed" ? "warn" : undefined}>
+          {row.state === "none" ? t(row.googleReply ? "filters.repliedYes" : "filters.unreplied") : t(`state.${row.state}`)}
         </span>
-        <div className={`oml-col ${styles.who}`}>
-          <h2 className="oml-h3">{row.author}</h2>
-          <span className="oml-s">
-            {row.profileName} · {whenLabel(row.reviewedAt, now, locale)}
-          </span>
-        </div>
-        <div className={`oml-row ${styles.tags}`}>
-          <span className={`oml-mono ${styles.stars} ${row.stars <= 2 ? "oml-bad" : row.stars === 3 ? "oml-warn" : ""}`}>
-            <span className={styles.sr}>{t("stars", { n: row.stars })}</span>
-            <span aria-hidden="true">{t("outOfFive", { n: row.stars })}</span>
-          </span>
-          <AutoReplyTag auto={row.auto} t={t} />
-          <span className="oml-tag">{t(`state.${row.state}`)}</span>
-        </div>
-      </div>
-      {text ? <p className={`${styles.text} hang-quote`}>“{text}”</p> : <p className={`oml-s ${styles.text}`}>{t("noText")}</p>}
+      </ReviewHead>
+      <p className={text ? styles.text : "oml-s"}>{text || t("noText")}</p>
       {row.googleReply ? (
         <div className="oml-soft">
           <span className="oml-s">{t("googleReply")}</span>
@@ -197,6 +188,8 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
   const now = new Date();
   const errorKey = inboxErrorKey(one(sp.erro));
   const savedReply = one(sp.reply);
+  const automationSaved = one(sp.auto) === "saved" || savedReply === "on" || savedReply === "off";
+  const repliesOn = autoReplies.settings.filter((setting) => setting.state.status !== "off").length;
   const drafted = countParam(sp, "drafted");
   const synced = countParam(sp, "synced");
   const anyFilter = Boolean(filter.profileId || filter.stars || filter.replied !== null || filter.states || filter.since || filter.until);
@@ -245,10 +238,19 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
         </section>
       ) : (
         <>
-          <AutoSyncPanel setting={autoSync} canEdit={access.canReply && access.allowed === null}back={back} saved={one(sp.auto) === "saved"} />
-          <AutoReplyPanel overview={autoReplies} canEdit={access.canReply} aiOn={aiOn} back={back} selected={filter.profileId} saved={savedReply === "on" || savedReply === "off" ? savedReply : null} />
+          <div className="oml-folds">
+            <details className="oml-fold oml-fold-box" open={automationSaved} data-automation="">
+              <summary>
+                <span className={styles.automation}>
+                  {t("automation.title")} <span className="oml-s">{t("automation.state", { fetch: autoSync.frequency, n: repliesOn })}</span>
+                </span>
+              </summary>
+              <AutoSyncPanel setting={autoSync} canEdit={access.canReply && access.allowed === null} back={back} saved={one(sp.auto) === "saved"} />
+              <AutoReplyPanel overview={autoReplies} canEdit={access.canReply} aiOn={aiOn} back={back} selected={filter.profileId} saved={savedReply === "on" || savedReply === "off" ? savedReply : null} />
+            </details>
+            <SyncStatus profiles={profiles} marks={marks} t={t} now={now} locale={locale} />
+          </div>
           <InboxFilters sp={sp} filter={filter} anyFilter={anyFilter} profiles={profiles} t={t} />
-          <SyncStatus profiles={profiles} marks={marks} t={t} now={now} locale={locale} />
           {access.canReply && goodBatch > 0 ? (
             <form action={bulkDraftAction} className={`oml-row ${styles.bar}`}>
               <input type="hidden" name="back" value={back} />
@@ -274,7 +276,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
           ) : (
             <BulkDraftForm action={bulkDraftAction} price={price} aiOn={aiOn} back={back} draftKey={randomUUID()} canDraft={access.canReply}>
               <p className="oml-s">{t("total", { n: inbox.total })}</p>
-              <ul className={styles.list} aria-label={t("listLabel")}>
+              <ul className={`oml-card oml-flush ${styles.list}`} aria-label={t("listLabel")}>
                 {inbox.rows.map((row) => (
                   <Row key={row.id} row={row} t={t} now={now} locale={locale} selectable={access.canReply && canDraft(row)} />
                 ))}
