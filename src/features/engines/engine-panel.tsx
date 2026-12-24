@@ -28,7 +28,7 @@ function newKey() {
   return crypto.randomUUID().replace(/-/g, "");
 }
 
-export function EnginePanel({ motor, params, custo, saldo, rodando, texts }: { motor: string; params: Record<string, string>; custo: number; saldo: number; rodando: string | null; texts: PanelTexts }) {
+export function EnginePanel({ motor, params, custo, saldo, rodando, texts, quiet = false }: { motor: string; params: Record<string, string>; custo: number; saldo: number; rodando: string | null; texts: PanelTexts; quiet?: boolean }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>(rodando ? { tipo: "rodando", id: rodando } : { tipo: "parado" });
   const [pending, begin] = useTransition();
@@ -109,7 +109,7 @@ export function EnginePanel({ motor, params, custo, saldo, rodando, texts }: { m
       <div className="cx-engine-buttons">
         <button
           type="button"
-          className="oml-btn"
+          className={quiet ? "cx-engine-quiet" : "oml-btn"}
           data-engine-run=""
           onClick={() => {
             keyRef.current = keyRef.current ?? newKey();
@@ -118,9 +118,11 @@ export function EnginePanel({ motor, params, custo, saldo, rodando, texts }: { m
         >
           {swap(texts.run)}
         </button>
-        <WhenBilling>
-          <p className="cx-engine-balance">{texts.balance}</p>
-        </WhenBilling>
+        {quiet ? null : (
+          <WhenBilling>
+            <p className="cx-engine-balance">{texts.balance}</p>
+          </WhenBilling>
+        )}
       </div>
     </>
   );

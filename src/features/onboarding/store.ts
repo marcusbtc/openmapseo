@@ -96,7 +96,6 @@ function sameBusiness(before: Answers, after: Answers): boolean {
 
 async function replaceBusiness(accountId: string, profileId: string, by: string): Promise<void> {
   if (profileId === by) return;
-  await copyOffers(accountId, profileId, by);
   const where = { accountId, profileId };
   const reads = await Promise.all([
     db.gridReading.count({ where }),
@@ -108,7 +107,9 @@ async function replaceBusiness(accountId: string, profileId: string, by: string)
     db.profileEdit.count({ where }),
     db.googleProfile.count({ where: { id: profileId, accountId, googleLocation: { not: null } } }),
   ]);
-  if (reads.every((count) => count === 0)) await db.googleProfile.updateMany({ where: { id: profileId, accountId }, data: { active: false, favorite: false } });
+  if (reads.some((count) => count > 0)) return;
+  await copyOffers(accountId, profileId, by);
+  await db.googleProfile.updateMany({ where: { id: profileId, accountId }, data: { active: false, favorite: false } });
 }
 
 type Connected = { ok: true; profileId: string; answers: Answers } | { ok: false; error: AnswerError };
@@ -219,7 +220,6 @@ export async function toolUsed(accountId: string, tool: PlanTool, ownDomain: str
   if (tool === "competitors") return some(db.competitorReading.count({ where }));
   if (tool === "leads") return some(db.leadSearch.count({ where }));
   if (tool === "preAnalysis") return some(db.preAnalysisSnapshot.count({ where }));
-  if (tool === "proposals") return some(db.proposal.count({ where }));
   if (tool === "rankings") return some(db.organicRank.count({ where }));
   if (tool === "siteAudit") return some(db.siteAudit.count({ where }));
   if (tool === "ai") return some(db.aiOverviewCheck.count({ where }));

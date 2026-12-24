@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { ExtensionTarget } from "@/features/extension/target-panel";
 import { targetParams, type Target } from "@/features/extension/target";
-import type { ReviewsResult, CategoriesResult, HotelResult, PostsResult } from "@/features/engines/analyses";
+import type { ReviewsResult, HotelResult, PostsResult } from "@/features/engines/analyses";
 import { balanceOf, latestForTarget } from "@/features/engines/store";
 import { CACHE_TTL_DAYS } from "@/features/engines/flow";
 import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "@/features/engines/prices";
@@ -11,26 +11,23 @@ import { BUSINESS_PARAM } from "@/features/businesses/address";
 import { requireUser } from "@/platform/auth/session";
 
 import { EnginePanel } from "./engine-panel";
+import { panelTexts } from "./panel-texts";
 import { SavedAt } from "./saved-at";
-import { ReviewsResultView, CategoriesResultView, HotelResultView, PostsResultView } from "./results";
+import { ReviewsResultView, HotelResultView, PostsResultView } from "./results";
 
 import "./engine.css";
 
 const DAY = 24 * 60 * 60 * 1000;
+type ScreenEngine = Exclude<Motor, "categorias-palavra" | "categorias-perfil">;
+
 const LIMITS = [100, 300, 500, 1000];
 
-async function TargetForm({ motor, alvo, businessId, other = false }: { motor: Motor; alvo: Target | null; businessId: string | null; other?: boolean }) {
+async function TargetForm({ motor, alvo, businessId, other = false }: { motor: ScreenEngine; alvo: Target | null; businessId: string | null; other?: boolean }) {
   const t = await getTranslations("app.motores");
-  const notice = motor === "hotel" ? t("missingHotel") : motor === "categorias-palavra" ? t("missingWord") : t("missing");
+  const notice = motor === "hotel" ? t("missingHotel") : t("missing");
   return (
     <form method="get" className="oml-card" data-engine-form="">
       <div className="cx-engine-fields">
-        {motor === "categorias-palavra" ? (
-          <label className="oml-lb">
-            <span>{t("keywordLabel")}</span>
-            <input className="oml-in" name="q" required maxLength={120} defaultValue={alvo?.keyword ?? ""} />
-          </label>
-        ) : null}
         <label className="oml-lb">
           <span>{t(other ? "otherLinkLabel" : "linkLabel")}</span>
           <input className="oml-in" name="link" type="url" required maxLength={2000} placeholder="https://www.google.com/maps/place/…" />
@@ -39,8 +36,6 @@ async function TargetForm({ motor, alvo, businessId, other = false }: { motor: M
       </div>
       {businessId ? <input type="hidden" name={BUSINESS_PARAM} value={businessId} /> : null}
       {motor === "hotel" ? <input type="hidden" name="hotel" value="1" /> : null}
-      {motor === "categorias-palavra" ? <input type="hidden" name="mode" value="keyword" /> : null}
-      {motor === "categorias-perfil" ? <input type="hidden" name="mode" value="profile" /> : null}
       <button type="submit" className="oml-btn cx-engine-open">
         {t("open")}
       </button>
@@ -48,14 +43,13 @@ async function TargetForm({ motor, alvo, businessId, other = false }: { motor: M
   );
 }
 
-function Result({ motor, result }: { motor: Motor; result: unknown }) {
+function Result({ motor, result }: { motor: ScreenEngine; result: unknown }) {
   if (motor === "avaliacoes") return <ReviewsResultView r={result as ReviewsResult} />;
   if (motor === "postagens") return <PostsResultView r={result as PostsResult} />;
-  if (motor === "hotel") return <HotelResultView r={result as HotelResult} />;
-  return <CategoriesResultView r={result as CategoriesResult} />;
+  return <HotelResultView r={result as HotelResult} />;
 }
 
-type Props = { motor: Motor; alvo: Target | null; doLink?: boolean; businessId?: string | null; own?: boolean; withoutResult?: ReactNode };
+type Props = { motor: ScreenEngine; alvo: Target | null; doLink?: boolean; businessId?: string | null; own?: boolean; withoutResult?: ReactNode };
 
 export async function EngineScreen({ motor, alvo, doLink = false, businessId = null, own = false, withoutResult: withoutResultData }: Props) {
   const user = await requireUser();
@@ -112,21 +106,7 @@ export async function EngineScreen({ motor, alvo, doLink = false, businessId = n
                 custo={cost}
                 saldo={balance}
                 rodando={entry?.status === "rodando" ? entry.id : null}
-                texts={{
-                  run: t("run", { n: cost }),
-                  confirmTitle: t("confirmTitle", { n: cost }),
-                  confirmText: t.raw(cost > 0 ? "confirmText" : "confirmTextFree") as string,
-                  confirm: t("confirm", { n: cost }),
-                  cancel: t("cancel"),
-                  running: t("running"),
-                  failed: t.raw(cost > 0 ? "failed" : "failedFree") as string,
-                  noCredits: t.raw("noCredits") as string,
-                  notConfigured: t("notConfigured"),
-                  badTarget: t("badTarget"),
-                  priceChanged: t("priceChanged"),
-                  retry: t("retry"),
-                  balance: t("balance", { balance }),
-                }}
+                texts={await panelTexts(cost, balance)}
               />
           )}
         </div>

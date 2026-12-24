@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
-import type { ProposalLanguage } from "@/features/proposals/model";
-
 import type { Translate } from "./copy";
+import type { PresentLanguage } from "./findings";
 import type { GridBand, Slide } from "./model";
 
 const BAND_ATTR: Record<GridBand, string> = { top: "top", mid: "mid", low: "low", out: "out" };
@@ -12,9 +11,9 @@ function Title({ children }: { children: ReactNode }) {
   return <h2 className="pr-title">{children}</h2>;
 }
 
-type SlideInput = { t: Translate; tp: Translate; language: ProposalLanguage; brandName: string; date: string };
+type SlideInput = { t: Translate; language: PresentLanguage; brandName: string; date: string };
 
-type SlideText = Pick<SlideInput, "t" | "tp" | "brandName" | "date"> & { one: (n: number) => string; whole: (n: number) => string };
+type SlideText = Pick<SlideInput, "t" | "brandName" | "date"> & { one: (n: number) => string; whole: (n: number) => string };
 
 type SlideProps<K extends Slide["kind"]> = { slide: Extract<Slide, { kind: K }>; text: SlideText };
 
@@ -56,7 +55,7 @@ function RivalsSlide({ slide, text }: SlideProps<"rivals">) {
 }
 
 function HealthSlide({ slide, text }: SlideProps<"health">) {
-  const { t, tp } = text;
+  const { t } = text;
   return (
     <div className="pr-body pr-split" data-kind="health">
       <div className="pr-score">
@@ -71,8 +70,8 @@ function HealthSlide({ slide, text }: SlideProps<"health">) {
         <ol className="pr-list">
           {slide.issues.map((g) => (
             <li key={g.item}>
-              <strong>{tp(`items.${g.item}`)}</strong>
-              <span className="pr-muted">{t("issueLine", { state: tp(`states.${g.state}`), points: g.pointsLost })}</span>
+              <strong>{t(`items.${g.item}`)}</strong>
+              <span className="pr-muted">{t("issueLine", { state: t(`states.${g.state}`), points: g.pointsLost })}</span>
             </li>
           ))}
         </ol>
@@ -84,7 +83,7 @@ function HealthSlide({ slide, text }: SlideProps<"health">) {
 }
 
 function GridSlide({ slide, text }: SlideProps<"grid">) {
-  const { t, tp, one } = text;
+  const { t, one } = text;
   return (
     <div className="pr-body pr-split" data-kind="grid">
       <div>
@@ -92,7 +91,7 @@ function GridSlide({ slide, text }: SlideProps<"grid">) {
         {slide.snapshot ? <p className="pr-lead">{t("gridKeyword", { keyword: slide.snapshot.keyword, n: slide.snapshot.size })}</p> : null}
         <ul className="pr-list pr-plain">
           {slide.grids.map((g) => (
-            <li key={g.keyword}>{tp("gridLine", { keyword: g.keyword, arp: g.arp === null ? "—" : one(g.arp), solv: g.solv })}</li>
+            <li key={g.keyword}>{t("gridLine", { keyword: g.keyword, arp: g.arp === null ? "—" : one(g.arp), solv: g.solv })}</li>
           ))}
         </ul>
         {slide.snapshot ? (
@@ -147,7 +146,7 @@ function ReviewsSlide({ slide, text }: SlideProps<"reviews">) {
 }
 
 function ActionsSlide({ slide, text }: SlideProps<"actions">) {
-  const { t, tp } = text;
+  const { t } = text;
   return (
     <div className="pr-body" data-kind="actions">
       <Title>{t("actionsTitle")}</Title>
@@ -161,7 +160,7 @@ function ActionsSlide({ slide, text }: SlideProps<"actions">) {
             ))
           : slide.steps.map((s) => (
               <li key={s.key}>
-                <strong>{tp(`steps.${s.key}`, s.values)}</strong>
+                <strong>{t(`steps.${s.key}`, s.values)}</strong>
               </li>
             ))}
       </ol>
@@ -169,37 +168,11 @@ function ActionsSlide({ slide, text }: SlideProps<"actions">) {
   );
 }
 
-function OfferSlide({ slide, text }: SlideProps<"offer">) {
-  const { t, tp } = text;
-  const o = slide.offer;
-  const price = [o.price, o.period].filter(Boolean).join(" ");
-  return (
-    <div className="pr-body pr-split" data-kind="offer">
-      <div>
-        <Title>{t("offerTitle")}</Title>
-        {o.planName ? <p className="pr-cover-name">{o.planName}</p> : null}
-        {price ? <p className="pr-price">{price}</p> : null}
-        {o.validUntil ? <p className="pr-muted">{tp("validUntil", { date: o.validUntil })}</p> : null}
-      </div>
-      <div>
-        {o.includes.length ? (
-          <ul className="pr-list pr-checks">
-            {o.includes.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        ) : null}
-        {o.notes ? <p className="pr-lead pr-notes">{o.notes}</p> : null}
-      </div>
-    </div>
-  );
-}
-
 export function slideNodes(slides: readonly Slide[], input: SlideInput): ReactNode[] {
-  const { t, tp, language, brandName, date } = input;
+  const { t, language, brandName, date } = input;
   const one = (n: number) => n.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const whole = (n: number) => n.toLocaleString(language);
-  const text: SlideText = { t, tp, brandName, date, one, whole };
+  const text: SlideText = { t, brandName, date, one, whole };
   return slides.map((slide) => {
     switch (slide.kind) {
       case "cover":
@@ -214,8 +187,6 @@ export function slideNodes(slides: readonly Slide[], input: SlideInput): ReactNo
         return <ReviewsSlide slide={slide} text={text} />;
       case "actions":
         return <ActionsSlide slide={slide} text={text} />;
-      case "offer":
-        return <OfferSlide slide={slide} text={text} />;
     }
   });
 }

@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 
 import Link from "@/ui/app/link";
 
+import "./ai-overview.css";
+
 export type AiTab = "checks" | "grid" | "prompts";
 
 const TABS: ReadonlyArray<{ id: AiTab; href: string }> = [
@@ -13,7 +15,7 @@ const TABS: ReadonlyArray<{ id: AiTab; href: string }> = [
 export async function AiTabs({ current }: { current: AiTab }) {
   const t = await getTranslations("app.aiOverview.tabs");
   return (
-    <nav className="oml-seg" aria-label={t("label")}>
+    <nav className="oml-seg ai-tabs" aria-label={t("label")}>
       {TABS.map((tab) => (
         <Link key={tab.id} href={tab.href} aria-current={current === tab.id ? "page" : undefined}>
           {t(tab.id)}

@@ -1,5 +1,6 @@
-import { firstSteps, type Gap, type PlanLine, type ProposalFindings, type ProposalOffer } from "@/features/proposals/model";
 import { compareWithCompetitors, reviewGoal, TARGET_DEFAULT, RATING_MAX, type RivalGap } from "@/features/review-goal/goal";
+
+import { firstSteps, type Gap, type PlanLine, type Findings } from "./findings";
 
 export { presentHref, readPresentSource, type PresentSource } from "./link";
 
@@ -25,16 +26,11 @@ export type Slide =
   | { kind: "cover"; name: string; category: string | null; city: string | null }
   | { kind: "rivals"; rows: Array<{ name: string; you: boolean; rating: number | null; reviewCount: number | null }> }
   | { kind: "health"; score: number; issues: Gap[]; hidden: boolean }
-  | { kind: "grid"; snapshot: { keyword: string; size: number; cells: GridBand[] } | null; grids: ProposalFindings["grids"] }
+  | { kind: "grid"; snapshot: { keyword: string; size: number; cells: GridBand[] } | null; grids: Findings["grids"] }
   | { kind: "reviews"; rating: number | null; count: number | null; answeredPct: number | null; target: number | null; needed: number | null; rivals: RivalGap[] }
-  | { kind: "actions"; actions: Array<{ title: string; detail: string }>; steps: PlanLine[] }
-  | { kind: "offer"; offer: ProposalOffer };
+  | { kind: "actions"; actions: Array<{ title: string; detail: string }>; steps: PlanLine[] };
 
-function hasOffer(offer: ProposalOffer | null): offer is ProposalOffer {
-  return Boolean(offer && (offer.planName || offer.price || offer.includes.length || offer.notes));
-}
-
-export function buildDeck(input: { findings: ProposalFindings; offer: ProposalOffer | null; grid: GridSnapshot | null }): Slide[] {
+export function buildDeck(input: { findings: Findings; grid: GridSnapshot | null }): Slide[] {
   const f = input.findings;
   const deck: Slide[] = [{ kind: "cover", name: f.business.name, category: f.business.category, city: f.business.city }];
   const rivals = f.competitors.slice(0, RIVALS_MAX);
@@ -64,6 +60,5 @@ export function buildDeck(input: { findings: ProposalFindings; offer: ProposalOf
   }
   const actions = f.actions.slice(0, ACTIONS_MAX);
   if (!f.hidden) deck.push({ kind: "actions", actions, steps: actions.length ? [] : firstSteps(f) });
-  if (hasOffer(input.offer)) deck.push({ kind: "offer", offer: input.offer });
   return deck;
 }
