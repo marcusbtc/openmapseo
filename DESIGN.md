@@ -115,7 +115,7 @@ Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. D
 | Card | `oml-card`; compact `oml-tile`; inset `oml-soft`. `oml-compact` tightens a card or an inset, `oml-phone-compact` a tile on phones; `oml-flush` drops the card or tile padding when its sections bring their own; `oml-roomy` with `data-align="center"` is a centred card with wide padding (the printable review card); `oml-tile oml-action-bar` is a row of actions, `oml-sticky` pins it to the bottom; `oml-tile oml-choice` is a selectable option (radio or checkbox before it or inside it), `oml-choice-row` puts the box beside the text |
 | Main button | `oml-btn` (small: `oml-sm`); a destructive confirm is `oml-btn oml-danger` |
 | Secondary button | `oml-btn2` outlined, `oml-btn3` text; `oml-btn3 oml-wrap` is a text button that wraps, left aligned, in ink |
-| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px); `oml-num-phone-m` drops to 20px on phones |
+| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px) |
 | Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
 | Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
 | Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/m/l/xl` (560, 640, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
@@ -188,6 +188,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
 
+## Settings
+
+`/app/settings` answers one question: which services this install runs on, and which one is missing. `src/features/settings/settings-screen.css` holds its layout.
+
+- The navy card (`set-hero`) counts the services that are on. A service that is on is a light card; one that is off is a dashed outline on the navy.
+- The pear button turns on the first missing service: Google, ranking data, AI, then email. With everything on there is no pear button.
+- Every form opens in a dialog. AI and email take their key there. Google and ranking data live in the server setup, so their dialog lists the steps and the lines to copy.
+- Name, photo and people are not here. They live in My account and Team, and the card on the right links to them.
+
 ## Google rankings
 
 `/app/rankings` answers one question: which page of Google the website is on. `src/features/organic-rank/rankings.css` holds its layout.
@@ -206,6 +215,16 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The only pear button runs the check. Before the first check the same card lists the directories it looks at.
 - "What to fix" says in words what is wrong in each listing, different details first.
 
+## AI overview
+
+`/app/ai-overview` answers one question: which AIs name the business. `src/features/ai-overview/ai-overview.css` holds its layout and `visibility.ts` the numbers.
+
+- The navy card holds one number, how many AI answers name the business, and a board with a line per question and a column per AI. A green circle holds the place of the business in the answer, amber past the third place, an empty circle means the answer does not name it, and a dash means there was no AI answer.
+- A circle opens the answer in a dialog, where the paragraph about the business is marked and the other AIs are one click away. The full text never sits on the screen.
+- The only pear button checks again. The form and the schedule open in dialogs. Before the first check the form sits beside an empty board that follows what is typed.
+- "Where to start" lists three steps: at most two from the answers (a question the business left, a question nobody names it for, a website no answer used), then general tips.
+- The change compares each question and AI with its own previous answer.
+
 ## Profile health
 
 `/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
@@ -213,6 +232,41 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The pear button is the first fix. With nothing to fix, or before the first reading, it is the read button.
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
 - A past reading shows the same screen without the fix buttons.
+
+## Client reports
+
+The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/report-list.css` (`rl-*`).
+
+- The navy card says how many reports are ready, how many the clients opened and the one next step, with the only pear button of the screen. Beside it is a small preview of the report the next step is about.
+- A row has two numbers, contacts and the share of the map in the top 3, then the state of the report and its link. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
+- Rows start with what needs the agency: a failed sending, a report not built, a report not shared.
+
+The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/story.css` (`cr-*`).
+
+- It opens with one sentence about the result, then the map, the numbers, how customers reached the business, what happened in the month and the next steps. The details stay in a fold at the end.
+- It uses words a business owner knows. ARP, ATRP and SoLV stay in the app.
+- A number compares with the same thing measured before. The map only shows "Before" when the earlier reading covers the same area.
+- A part without a reading is left out. The app tells the agency what is missing, the report does not.
+- **Hide what to fix** leaves the next steps out of the page, the PDF and the email, also in reports already sent.
+
+## Posts analysis
+
+`/app/posts/analyze` answers one question: how many days since the last post. `src/features/post-analysis/post-analysis.css` holds its layout.
+
+- With Google connected the screen reads the posts by itself. Without it, or for another business, the only pear button runs the reading. After a reading the pear button opens the writer in Posts.
+- The navy card shows the last 26 weeks. A week is seven days and the last one ends today. A full dot is a post with a photo, a ring is one without, a dash is an empty week, and the dashed pear line is the goal of one post a week.
+- Weeks older than a cut reading are left out, never drawn as empty.
+- "What to do next" lists at most three steps. A post that Google refused comes first.
+- The comparison uses the competitors of the last search in Competitors, and counts the posts of the last 30 days.
+
+## My account
+
+`/app/account` opens on a navy card (`ma-hero`, `src/features/account/my-account.css`): who is signed in on the left, and what the account uses on the right.
+
+- With billing on, owners and managers see the credit balance, the credits spent per day in the last 30 days and the three reads that spent the most. A refund comes off the day of its charge. Everyone else, and every install without billing, sees what their role can do.
+- The name turns into a field in place. Save is the only pear button, and it shows only while the name is being edited. Without a photo, the initials sit on the pear.
+- The language and the email switch save on the click.
+- "In this account" lists only the screens the role can open, each with its state.
 
 ## Posts
 

@@ -1,20 +1,30 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { PostTiles } from "@/features/post-analysis/post-tiles";
+import { googleTile } from "@/features/post-analysis/texts";
 import type { GooglePost } from "@/platform/google-business/local-posts";
 
 import { EMPTY, fieldsOf } from "./google-post-fields";
 import { GooglePostForm } from "./google-post-form";
 import { GooglePostPreview } from "./google-post-preview";
 import type { CardTexts } from "./post-card";
-import { PostImage } from "./post-image";
 import { useGooglePostEditor, type EditorTexts } from "./use-google-post-editor";
 
-export function EditorGoogle({ profileId, local, postagens, texts, cartao, idioma }: { profileId: string; local: string; postagens: GooglePost[]; texts: EditorTexts; cartao: CardTexts; idioma: string }) {
+export function EditorGoogle({ title, profileId, postagens, texts }: { title: ReactNode; profileId: string; postagens: GooglePost[]; texts: EditorTexts }) {
+  const t = useTranslations("app.motores");
+  const idioma = useLocale();
+  const cartao: CardTexts = { noImage: t("pNoImage"), imageBroken: t("pImageBroken"), imageAlt: t.raw("pImageAlt") as string, open: t("pOpen") };
   const editor = useGooglePostEditor(texts, profileId);
   const { phase, setPhase, close } = editor;
   const data = (iso: string | null) => (iso ? new Intl.DateTimeFormat(idioma, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso)) : null);
+  const postNamed = (name: string) => postagens.find((post) => post.name === name);
+  const edit = (name: string) => {
+    const post = postNamed(name);
+    if (post) setPhase({ tipo: "editando", alvo: post.name, campos: fieldsOf(post) });
+  };
   let window: ReactNode = null;
   let windowTitle = "";
 
@@ -29,14 +39,14 @@ export function EditorGoogle({ profileId, local, postagens, texts, cartao, idiom
   }
 
   return (
-    <div className="cx-post-manage" data-editor-google="connected" data-business={profileId}>
+    <div className="pa-posts-body" data-editor-google="connected" data-business={profileId}>
       {window ? (
         <Window titulo={windowTitle} close={close}>
           {window}
         </Window>
       ) : null}
-      <div className="cx-post-manage-header">
-        <p className="cx-post-hint">{texts.profile.replace("{local}", local)}</p>
+      <div className="pa-posts-head">
+        {title}
         <button type="button" className="oml-btn2" onClick={() => setPhase({ tipo: "editando", alvo: "novo", campos: EMPTY })} data-post-new="">
           {texts.new}
         </button>
@@ -47,20 +57,12 @@ export function EditorGoogle({ profileId, local, postagens, texts, cartao, idiom
         </p>
       ) : null}
       {postagens.length ? (
-        <ul className="oml-tile oml-flush cx-post-rows">
-          {postagens.map((p) => (
-            <PostRow
-              key={p.name}
-              p={p}
-              data={data(p.criadaEm)}
-              texts={texts}
-              cartao={cartao}
-              editar={() => setPhase({ tipo: "editando", alvo: p.name, campos: fieldsOf(p) })}
-            />
-          ))}
-        </ul>
+        <PostTiles
+          posts={postagens.map((post) => googleTile(post, texts.ctas, texts.states))}
+          edit={{ label: texts.edit, lockedHint: texts.notEditable, canEdit: (id) => Boolean(postNamed(id)?.editavel), open: edit }}
+        />
       ) : (
-        <p className="cx-post-hint">{texts.empty}</p>
+        <p className="oml-p">{texts.empty}</p>
       )}
     </div>
   );
@@ -90,46 +92,5 @@ function Window({ titulo, close: closePanel, children }: { titulo: string; close
     >
       {children}
     </dialog>
-  );
-}
-
-function PostRow({ p, data, texts, cartao, editar }: { p: GooglePost; data: string | null; texts: EditorTexts; cartao: CardTexts; editar: () => void }) {
-  const cta = p.cta ? texts.ctas[p.cta] : null;
-  return (
-    <li className="cx-post-row" data-post-item="">
-      <div className="cx-post-row-mini">
-        <PostImage src={p.imagem} alt={cartao.imageAlt.replace("{date}", data ?? "")} aviso={p.imagem ? cartao.imageBroken : cartao.noImage} />
-      </div>
-      <div className="cx-post-row-body">
-        <p className="cx-post-row-meta">
-          {p.criadaEm && data ? <time dateTime={p.criadaEm.slice(0, 10)}>{data}</time> : null}
-          {p.estado && p.estado !== "LIVE" ? <span className="cx-post-state">{texts.states[p.estado] ?? p.estado}</span> : null}
-        </p>
-        <p className="cx-post-row-text">{p.texto}</p>
-        {cta ? (
-          p.ctaUrl ? (
-            <a className="cx-post-cta" href={p.ctaUrl} target="_blank" rel="noopener noreferrer nofollow">
-              {cta}
-            </a>
-          ) : (
-            <span className="cx-post-cta">{cta}</span>
-          )
-        ) : null}
-      </div>
-      <div className="cx-post-row-actions">
-        {p.link ? (
-          <a className="cx-link cx-post-link" href={p.link} target="_blank" rel="noopener noreferrer nofollow">
-            {cartao.open}
-          </a>
-        ) : null}
-        {p.editavel ? (
-          <button type="button" className="oml-btn2 oml-sm cx-post-edit" onClick={editar} data-post-edit="">
-            {texts.edit}
-          </button>
-        ) : (
-          <span className="cx-post-hint">{texts.notEditable}</span>
-        )}
-      </div>
-    </li>
   );
 }

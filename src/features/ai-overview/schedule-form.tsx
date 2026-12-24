@@ -53,79 +53,84 @@ export function ScheduleForm({ schedule, setup, actions }: { schedule: ScheduleD
 
   const save = () => act(() => saveAiScheduleAction(profileId, { searches, engines, country, frequency, weekday, hour, timeZone }), t("saved"));
 
-  return (
-    <details className="oml-fold oml-fold-line" open={!schedule}>
-      <summary>{schedule ? t("edit") : t("setUp")}</summary>
-      <div className="oml-form">
+  const form = (
+    <div className="oml-form">
+      <label className="oml-lb">
+        {ta("searchesLabel")}
+        <textarea className="oml-in" rows={Math.min(MAX_SEARCHES, Math.max(3, searches.length + 1))} value={text} onChange={(e) => setText(e.target.value)} placeholder={ta("searchesPlaceholder")} />
+        <span className="oml-hint">{ta("formLede", { max: MAX_SEARCHES })}</span>
+      </label>
+      <fieldset className="oml-lb">
+        <legend>{ta("enginesLabel")}</legend>
+        <div className="cx-tool-marks">
+          {AI_ENGINES.map((m) => (
+            <label key={m} className="cx-report-mark">
+              <input type="checkbox" checked={engines.includes(m)} onChange={() => toggle(m)} />
+              <span>{ta(`engines.${m}`)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="oml-g3">
         <label className="oml-lb">
-          {ta("searchesLabel")}
-          <textarea className="oml-in" rows={Math.min(MAX_SEARCHES, Math.max(3, searches.length + 1))} value={text} onChange={(e) => setText(e.target.value)} placeholder={ta("searchesPlaceholder")} />
-          <span className="oml-hint">{ta("formLede", { max: MAX_SEARCHES })}</span>
-        </label>
-        <fieldset className="oml-lb">
-          <legend>{ta("enginesLabel")}</legend>
-          <div className="cx-tool-marks">
-            {AI_ENGINES.map((m) => (
-              <label key={m} className="cx-report-mark">
-                <input type="checkbox" checked={engines.includes(m)} onChange={() => toggle(m)} />
-                <span>{ta(`engines.${m}`)}</span>
-              </label>
+          {ta("countryLabel")}
+          <select className="oml-in" value={country} onChange={(e) => setCountry(e.target.value as AiCountry)}>
+            {(Object.keys(AI_COUNTRIES) as AiCountry[]).map((p) => (
+              <option key={p} value={p}>
+                {ta(`countries.${p}`)}
+              </option>
             ))}
-          </div>
-        </fieldset>
-        <div className="oml-g3">
-          <label className="oml-lb">
-            {ta("countryLabel")}
-            <select className="oml-in" value={country} onChange={(e) => setCountry(e.target.value as AiCountry)}>
-              {(Object.keys(AI_COUNTRIES) as AiCountry[]).map((p) => (
-                <option key={p} value={p}>
-                  {ta(`countries.${p}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="oml-lb">
-            {t("frequency")}
-            <select className="oml-in" value={frequency} onChange={(e) => setFrequency(e.target.value as AiFrequency)}>
-              {AI_FREQUENCIES.map((f) => (
-                <option key={f} value={f}>
-                  {t(`frequencies.${f}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="oml-lb">
-            {t("weekday")}
-            <select className="oml-in" value={weekday} onChange={(e) => setWeekday(Number(e.target.value))}>
-              {weekdays.map((name, index) => (
-                <option key={name} value={index}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="oml-lb">
-            {t("hour")}
-            <select className="oml-in" value={hour} onChange={(e) => setHour(Number(e.target.value))}>
-              {hours.map((label, index) => (
-                <option key={label} value={index}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <p className="oml-s" data-ai="schedule-price">
-          {t("estimate", { searches: searches.length, engines: engines.length, perRun, perMonth })}
-          <WhenBilling>{schedule?.grid ? ` ${t("estimateGrid")}` : null}</WhenBilling>
-        </p>
-        <p className="oml-hint">{t("timeZoneHint", { zone: timeZone })}</p>
-        <div className="oml-row">
-          <button type="button" className="oml-btn2" onClick={save} disabled={pending || !searches.length || !engines.length} aria-busy={pending}>
-            {schedule ? t("saveChanges") : t("save")}
-          </button>
-        </div>
+          </select>
+        </label>
+        <label className="oml-lb">
+          {t("frequency")}
+          <select className="oml-in" value={frequency} onChange={(e) => setFrequency(e.target.value as AiFrequency)}>
+            {AI_FREQUENCIES.map((f) => (
+              <option key={f} value={f}>
+                {t(`frequencies.${f}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="oml-lb">
+          {t("weekday")}
+          <select className="oml-in" value={weekday} onChange={(e) => setWeekday(Number(e.target.value))}>
+            {weekdays.map((name, index) => (
+              <option key={name} value={index}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="oml-lb">
+          {t("hour")}
+          <select className="oml-in" value={hour} onChange={(e) => setHour(Number(e.target.value))}>
+            {hours.map((label, index) => (
+              <option key={label} value={index}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+      <p className="oml-s" data-ai="schedule-price">
+        {t("estimate", { searches: searches.length, engines: engines.length, perRun, perMonth })}
+        <WhenBilling>{schedule?.grid ? ` ${t("estimateGrid")}` : null}</WhenBilling>
+      </p>
+      <p className="oml-hint">{t("timeZoneHint", { zone: timeZone })}</p>
+      <div className="oml-row">
+        <button type="button" className="oml-btn2" onClick={save} disabled={pending || !searches.length || !engines.length} aria-busy={pending}>
+          {schedule ? t("saveChanges") : t("save")}
+        </button>
+      </div>
+    </div>
+  );
+
+  if (!schedule) return form;
+  return (
+    <details className="oml-fold oml-fold-line">
+      <summary>{t("edit")}</summary>
+      {form}
     </details>
   );
 }

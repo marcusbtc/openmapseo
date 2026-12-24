@@ -7,7 +7,7 @@ description: How to name and how to finish work in the Open Map SEO repository. 
 
 `scripts/repository-standards.mjs` owns every rule a machine can check: types, areas, labels, title and branch patterns, required sections and comments. Read the constants at its top for the current values. Change a rule there, not here.
 
-The script reads GitHub through `gh`, so it reports what is on the public repository and not what is in your checkout. The `standards` workflow runs `label` and `check` on every pull request, and again when the title or the description changes. A result there does not block the merge, but the owner merges only an `ok`.
+The script reads GitHub through `gh`, so it reports what is on the public repository and not what is in your checkout. The `standards` workflow runs `label` and `check` on every pull request from a branch of this repository, and again when the title or the description changes. It skips a pull request from a fork, which has no permission to set labels, so a maintainer runs both commands there. A result there does not block the merge, but the owner merges only an `ok`.
 
 ## Name a branch and a pull request
 

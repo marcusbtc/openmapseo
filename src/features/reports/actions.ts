@@ -5,12 +5,14 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/platform/db/db";
 import { canViewProfile, hasPermission } from "@/features/team/scope";
 import { buildRequestedReport, setReportPassword } from "@/features/reports/monthly-store";
+import { saveHidesNext } from "@/features/reports/client-view";
 import { readPassword } from "@/features/reports/lock";
+import { isLanguage } from "@/features/reports/report-period";
 import { buildAllReports, saveReportSchedule, sendReportNow } from "@/features/reports/schedule-store";
 import { sessionUser } from "@/platform/auth/session";
 
 export type ReportResult =
-  | { ok: true; acao: "salvo" | "montado" | "builtAll" | "enviado" | "passwordSet" | "passwordCleared"; n?: number }
+  | { ok: true; acao: "salvo" | "montado" | "builtAll" | "enviado" | "passwordSet" | "passwordCleared" | "viewSaved"; n?: number }
   | { ok: false; codigo: "sessao" | "perfil" | "vazio" | "invalido" | "muitos" | "dia" | "idioma" | "semAgenda" | "semRelatorio" | "semEmail" | "falhou" | "limite" | "password" };
 
 type Session = { erro: "sessao" | "perfil" } | { user: { id: string }; accountId: string; perfilId: string };
@@ -47,7 +49,7 @@ export async function buildAllNow(_: ReportResult | null, f: FormData): Promise<
   const user = await sessionUser();
   if (!user?.accountId) return { ok: false, codigo: "sessao" };
   if (!(await hasPermission("escrever"))) return { ok: false, codigo: "perfil" };
-  const built = await buildAllReports(user.accountId, f.get("idioma"));
+  const built = await buildAllReports(user.accountId, f.get("idioma"), { onlyMissing: f.get("only") === "missing" });
   if (built.length === 0) return { ok: false, codigo: "perfil" };
   revalidatePath("/app/reports");
   return { ok: true, acao: "builtAll", n: built.length };
@@ -79,4 +81,14 @@ export async function clearReportPassword(_: ReportResult | null, f: FormData): 
   if (!saved) return { ok: false, codigo: "semRelatorio" };
   revalidatePath("/app/reports");
   return { ok: true, acao: "passwordCleared" };
+}
+
+export async function saveClientView(_: ReportResult | null, f: FormData): Promise<ReportResult> {
+  const s = await sessionProfile(f);
+  if ("erro" in s) return { ok: false, codigo: s.erro };
+  const language = f.get("idioma");
+  if (!isLanguage(language)) return { ok: false, codigo: "idioma" };
+  await saveHidesNext({ accountId: s.accountId, profileId: s.perfilId }, f.get("view") === "client", language);
+  revalidatePath("/app/reports");
+  return { ok: true, acao: "viewSaved" };
 }

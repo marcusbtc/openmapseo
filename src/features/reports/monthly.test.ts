@@ -15,12 +15,13 @@ import {
   summarizeMonthInsights,
   monthAiOverview,
   aiVisibilityOf,
+  firstMonthDay,
 } from "./monthly";
 import { readData, type ReportData, type ReportInput } from "./report-data";
 import { readDay, readEmails, nextSend } from "./schedule-inputs";
 import { periodBounds, monthName, previousPeriod, periodOf } from "./report-period";
 import { buildEmail } from "./report-email";
-import { sections } from "./report-sections";
+import { reportStory } from "./report-story";
 import { reportPdf } from "./monthly-pdf";
 import { reportTranslator } from "./copy";
 
@@ -62,6 +63,7 @@ const POSTS: PostsResult = {
     { data: "2026-11-02", texto: "", cta: "none", ctaUrl: null, imagem: null, link: null },
     { data: "2026-10-20", texto: "Outubro", cta: "none", ctaUrl: null, imagem: null, link: null },
   ],
+  history: [],
 };
 
 function input(extra: Partial<ReportInput> = {}): ReportInput {
@@ -211,6 +213,32 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
     assert.equal(otherSize?.keywords[0].previous, null);
   });
 
+  it("the grid keeps the map of the month and the earlier reading of the same map", () => {
+    const area = (ranks: Array<number | null>, latitude = -25.3) => ({ center: { latitude, longitude: -57.6 }, business: null, spacing: 1000 as const, pins: ranks.map((rank, column): [number, number, number | null] => [0, column, rank]) });
+    const read = (readAt: string, inTop3: number, pins: ReturnType<typeof area>) => ({ keyword: "pet shop", size: 3, nearAverage: 2, inTop3, total: 3, readAt: day(readAt), area: pins });
+    const now = area([1, 2, 9]);
+    const before = area([3, 8, null]);
+    const same = gradeDoMes([read("2026-11-20", 2, now), read("2026-10-20", 1, before)], NOV.inicio, NOV.ate)!.keywords[0]!;
+    assert.deepEqual(same.area, now);
+    assert.deepEqual(same.before, { inTop3: 1, total: 3, readAt: "2026-10-20T10:00:00.000Z", pins: before.pins });
+    const moved = gradeDoMes([read("2026-11-20", 2, now), read("2026-10-20", 1, area([3, 8, null], -25.9))], NOV.inicio, NOV.ate)!.keywords[0]!;
+    assert.equal(moved.before, undefined);
+    assert.equal(moved.previous, null);
+  });
+
+  it("Google Business brings the contacts of the last six months, from the first month with a contact", () => {
+    const j = monthWindows("2026-11", new Date("2026-12-13T00:00:00Z"))!;
+    const months = (calls: Record<string, number>) => summarizeMonthInsights(serie({ CALL_CLICKS: calls }), [], j).months;
+    assert.equal(firstMonthDay("2026-11"), "2026-06-01");
+    assert.deepEqual(months({ "2026-05-31": 9, "2026-09-02": 3, "2026-11-05": 4, "2026-11-30": 1 }), [
+      { month: "2026-09", contacts: 3 },
+      { month: "2026-10", contacts: 0 },
+      { month: "2026-11", contacts: 5 },
+    ]);
+    assert.equal(months({ "2026-11-05": 4 }), undefined);
+    assert.equal(months({}), undefined);
+  });
+
   it("the AI overview uses the month's last run and the last one before", () => {
     const l = (run: string, search: string, motor: string, cited: boolean, done: string) => ({ round: run, query: search, engine: motor, hasAnswer: true, cited, sourceSite: cited, doneAt: day(done) });
     const v = monthAiOverview(
@@ -265,10 +293,12 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
         { termo: "banho", valor: null, below: 15 },
         { termo: "tosa", valor: 10, below: null },
         { termo: "ração", valor: 5, below: null },
+        { termo: "gato", valor: 4, below: null },
+        { termo: "peixe", valor: 3, below: null },
       ],
       j,
     );
-    assert.deepEqual(r, { from: "2026-11-01", to: "2026-11-30", views: 120, search: 100, maps: 20, calls: 4, routes: 0, site: 3, actions: 7, previous: { views: 50, actions: 2 }, terms: ["pet shop", "banho", "tosa"] });
+    assert.deepEqual(r, { from: "2026-11-01", to: "2026-11-30", views: 120, search: 100, maps: 20, calls: 4, routes: 0, site: 3, actions: 7, previous: { views: 50, actions: 2 }, terms: ["pet shop", "banho", "tosa", "ração", "gato"], months: [{ month: "2026-10", contacts: 2 }, { month: "2026-11", contacts: 7 }] });
   });
 
   it("the plan points to what weighs most and is never empty", () => {
@@ -304,7 +334,9 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
     const { grid: grade, insights, aiOverview: visaoIa, plan: plano, ...antigo } = buildData(input());
     void [grade, insights, visaoIa, plano];
     const parsed = readData(JSON.stringify(antigo)) as ReportData;
-    assert.deepEqual(sections(parsed, reportTranslator("pt-BR"), "pt-BR").map((x) => x.id), ["saude", "avaliacoes", "postagens"]);
+    const story = reportStory(parsed, reportTranslator("en"), "en");
+    assert.deepEqual(story.figures.map((figure) => figure.id), ["rating", "health"]);
+    assert.deepEqual([story.maps, story.searches, story.contacts, story.next], [[], [], null, []]);
   });
 
   it("the new parts become text in the three languages, with every plan step translated", () => {
@@ -327,29 +359,25 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
       ],
     };
     for (const language of ["pt-BR", "en", "es"] as const) {
-      const s = sections(d, reportTranslator(language), language);
-      const text = JSON.stringify(s);
-      assert.doesNotMatch(text, /clientReport\.|\{[a-z]+\}/, language);
-      assert.equal(s.find((x) => x.id === "plano")?.linhas.length, 20);
-      assert.equal(s.find((x) => x.id === "plano")?.semNumero, true);
+      const t = reportTranslator(language);
+      assert.doesNotMatch(JSON.stringify(reportStory(d, t, language)), /clientReport\.|\{[a-z]+\}/, language);
+      for (const step of d.plan ?? []) assert.doesNotMatch(t(`plan.${step.key}`, step.values), /clientReport\.|\{[a-z]+\}/, step.key);
     }
-    const pt = sections(d, reportTranslator("pt-BR"), "pt-BR");
-    const byId = (id: string) => pt.find((x) => x.id === id)!;
-    assert.equal(byId("grade").destaque, "3,4º");
-    assert.match(byId("grade").linhas.join(" "), /“pet shop”: posição média 3,4, no top 3 em 20 de 49 pontos \(41%\)\. Subiu 1,7 posições \(antes: 5,1\)/);
-    assert.equal(byId("insights").destaque, "1.234");
-    assert.match(byId("insights").linhas.join(" "), /1 ligação, 5 pedidos de rota e 9 cliques no site\. Visualizações: \+23% .* Ações .*: -25%/);
-    assert.equal(byId("visaoIa").destaque, "2/6");
-    assert.match(byId("visaoIa").linhas[0], /Citado em 2 de 6 respostas verificadas \(Google AI Overview, ChatGPT\)/);
-    const empty = sections({ ...d, grid: null, insights: null, aiOverview: null }, reportTranslator("pt-BR"), "pt-BR");
-    for (const id of ["grade", "insights", "visaoIa"]) assert.equal(empty.find((x) => x.id === id)?.destaque, null);
+    const story = reportStory(d, reportTranslator("pt-BR"), "pt-BR");
+    const figure = (id: string) => story.figures.find((entry) => entry.id === id)!;
+    assert.equal(figure("contacts").value, "15");
+    assert.deepEqual(figure("contacts").change, { direction: "down", text: "25% no mês" });
+    assert.equal(figure("views").value, "1.234");
+    assert.deepEqual(figure("views").change, { direction: "up", text: "23% no mês" });
+    assert.deepEqual(story.contacts?.parts.map(({ id, value }) => [id, value]), [["calls", 1], ["directions", 5], ["website", 9]]);
+    assert.match(story.details.flatMap((group) => group.lines).join(" "), /2 de 6 respostas verificadas \(Google AI Overview, ChatGPT\)/);
     const pdf = Buffer.from(reportPdf(d, normalizeBrand({}, "X"), reportTranslator("pt-BR"), "pt-BR")).toString("latin1");
-    assert.match(pdf, /Plano do pr\\363ximo m\\352s/);
+    assert.match(pdf, /Pr\\363ximos passos em dezembro/);
   });
 });
 
 describe("monthly report: grid level", () => {
-  it("keeps the level of a premium or ultra grid and says it in the grid section", () => {
+  it("keeps the level of a premium or ultra grid", () => {
     const g = gradeDoMes(
       [
         { keyword: "pet shop", size: 7, level: "ultra", nearAverage: 4, inTop3: 20, total: 49, readAt: day("2026-11-20") },
@@ -360,37 +388,25 @@ describe("monthly report: grid level", () => {
       NOV.ate,
     );
     assert.deepEqual(g?.keywords.map((k) => k.level), ["ultra", "premium", undefined]);
-    const lines = (language: "en" | "pt-BR" | "es") =>
-      sections({ ...buildData(input()), grid: g }, reportTranslator(language), language)
-        .find((x) => x.id === "grade")!
-        .linhas.join(" ");
-    assert.match(lines("en"), /Read at the ultra level: top 100 businesses per point\..*Read at the premium level: top 20 businesses per point\./);
-    assert.match(lines("pt-BR"), /Lida no nível ultra/);
-    assert.match(lines("es"), /Leída en el nivel premium/);
-    assert.equal((lines("en").match(/Read at the/g) ?? []).length, 2);
   });
 });
 
 describe("monthly report: text, email and PDF", () => {
   const brand = normalizeBrand({ name: "Agência <Sol>", color: "#ffd400" }, "Open Map SEO");
 
-  it("builds the parts in each language, with no missing key", () => {
+  it("tells the month in each language, with no missing key, for a full and for an empty report", () => {
+    const empty = input({ readings: [], avaliacoes: null, postagens: null, perfil: { ...input().perfil, ratingHundredths: null, reviewCount: null } });
     for (const language of ["pt-BR", "en", "es"] as const) {
-      const t = reportTranslator(language);
-      for (const d of [buildData(input()), buildData(input({ readings: [], avaliacoes: null, postagens: null, perfil: { ...input().perfil, ratingHundredths: null, reviewCount: null } }))]) {
-        const s = sections(d, t, language);
-        assert.deepEqual(s.map((x) => x.id), ["saude", "grade", "insights", "avaliacoes", "postagens", "visaoIa", "plano"]);
-        const text = JSON.stringify(s);
-        assert.doesNotMatch(text, /clientReport\.|\{[a-z]+\}/, language);
+      for (const d of [buildData(input()), buildData(empty)]) {
+        const story = reportStory(d, reportTranslator(language), language);
+        assert.ok(story.headline.includes("Pet Teste"));
+        assert.doesNotMatch(JSON.stringify(story), /clientReport\.|\{[a-z]+\}/, language);
       }
     }
-    const pt = sections(buildData(input()), reportTranslator("pt-BR"), "pt-BR");
-    const part = (id: string) => pt.find((x) => x.id === id)!;
-    assert.equal(part("saude").destaque, "78/100");
-    assert.match(part("saude").linhas.join(" "), /Subiu 8 pontos \(antes: 70\)/);
-    assert.equal(part("avaliacoes").destaque, "4,7");
-    assert.match(part("avaliacoes").linhas.join(" "), /9 avaliações novas no mês, média 4,8/);
-    assert.match(part("postagens").linhas.join(" "), /3 posts no mês/);
+    const story = reportStory(buildData(input()), reportTranslator("pt-BR"), "pt-BR");
+    assert.deepEqual(story.figures.map(({ id, value }) => [id, value]), [["rating", "4,7"], ["health", "78"]]);
+    assert.deepEqual(story.figures[1]!.change, { direction: "up", text: "era 70" });
+    assert.match(story.done.join(" "), /3 posts.*9 avaliações novas, média 4,8/);
     assert.equal(monthName("2026-11", "pt-BR"), "Novembro de 2026");
     assert.equal(monthName("2026-11", "en"), "November 2026");
   });
@@ -444,24 +460,31 @@ describe("monthly report: text, email and PDF", () => {
 describe("monthly report: what to do next", () => {
   const nextSteps = { builtAt: "2026-11-20T10:00:00.000Z", actions: [{ title: "Write a description", detail: "The description is missing." }, { title: "Reply to reviews", detail: "Only 41% have a reply." }] };
 
-  it("adds the stored AI actions as their own section, before the plan, in the PDF too", () => {
+  it("shows the stored AI actions as the next steps, in the PDF too", () => {
     const d = buildData(input({ nextSteps }));
     assert.deepEqual(d.nextSteps, nextSteps);
-    for (const language of ["pt-BR", "en", "es"] as const) {
-      const s = sections(d, reportTranslator(language), language);
-      assert.deepEqual(s.map((x) => x.id).slice(-2), ["nextSteps", "plano"]);
-      const part = s.find((x) => x.id === "nextSteps")!;
-      assert.equal(part.semNumero, true);
-      assert.deepEqual(part.linhas, ["Write a description: The description is missing.", "Reply to reviews: Only 41% have a reply."]);
-      assert.doesNotMatch(part.titulo, /clientReport\./);
-    }
+    for (const language of ["pt-BR", "en", "es"] as const) assert.deepEqual(reportStory(d, reportTranslator(language), language).next, nextSteps.actions);
     const pdf = Buffer.from(reportPdf(d, normalizeBrand({}, "X"), reportTranslator("en"), "en")).toString("latin1");
-    assert.match(pdf, /Write a description: The description is missing\./);
+    assert.match(pdf, /Write a description/);
+    assert.match(pdf, /The description is missing\./);
   });
 
-  it("leaves the section out when the profile has no stored actions", () => {
-    const s = sections(buildData(input()), reportTranslator("en"), "en");
-    assert.equal(s.some((x) => x.id === "nextSteps"), false);
+  it("uses the plan of the month when the profile has no stored actions, without the steps only the agency can do", () => {
+    const d = buildData(input());
+    const next = reportStory({ ...d, plan: [{ key: "readHealth" }, ...(d.plan ?? [])] }, reportTranslator("en"), "en").next;
+    assert.equal(next.length, d.plan?.length);
+    assert.doesNotMatch(JSON.stringify(next), /health reading, so/);
+  });
+
+  it("leaves the next steps out of the page, the PDF and the email when the agency hides them", () => {
+    const d = buildData(input({ nextSteps }));
+    const t = reportTranslator("en");
+    const links = { pagina: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" };
+    const brand = normalizeBrand({}, "X");
+    assert.deepEqual(reportStory(d, t, "en", { hideNext: true }).next, []);
+    const pdf = Buffer.from(reportPdf(d, brand, t, "en", { hideNext: true })).toString("latin1");
+    assert.doesNotMatch(pdf, /Write a description|Next in December/);
+    assert.doesNotMatch(buildEmail(d, brand, links, t, "en", { hideNext: true }).html, /Write a description/);
   });
 });
 
@@ -483,16 +506,14 @@ describe("monthly report: share of AI voice", () => {
     assert.equal(buildData(input({ aiGrids: runs })).aiVisibility?.latest.saiv, 56);
   });
 
-  it("becomes a report section in the three languages, with the trend and the businesses named most", () => {
+  it("goes to the details in the three languages, with the trend and the businesses named most", () => {
     const d = buildData(input({ aiGrids: runs }));
     for (const language of ["pt-BR", "en", "es"] as const) {
-      const s = sections(d, reportTranslator(language), language).find((x) => x.id === "aiVisibility")!;
-      assert.equal(s.destaque, "56%");
-      assert.doesNotMatch(JSON.stringify(s), /clientReport\.|\{[a-z]+\}/, language);
-      assert.match(s.linhas.join(" "), /33% → 56%/);
-      assert.match(s.linhas.join(" "), /Pet Center \(67%\)/);
+      const lines = JSON.stringify(reportStory(d, reportTranslator(language), language).details);
+      assert.doesNotMatch(lines, /clientReport\.|\{[a-z]+\}/, language);
+      assert.match(lines, /33%, 56%/);
+      assert.match(lines, /Pet Center \(67%\)/);
     }
-    assert.equal(sections(buildData(input()), reportTranslator("en"), "en").some((x) => x.id === "aiVisibility"), false);
+    assert.doesNotMatch(JSON.stringify(reportStory(buildData(input()), reportTranslator("en"), "en").details), /AI/);
   });
 });
-

@@ -10,8 +10,11 @@ import { withConnection } from "@/features/connections/accounts";
 import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";
 import { isTokenFailure } from "@/features/connections/types";
 import { auditProfile, parseProfile } from "@/features/health/health";
-import { readingShapeKey, storedRanks } from "@/features/grid/store";
+import { storedGridCenter } from "@/features/grid/grid-center";
+import { storedSpacing } from "@/features/grid/lattice";
 import { LEVEL_DEPTH, storedLevel } from "@/features/grid/model";
+import { readingShapeKey, storedPoints, storedRanks, type GridRow } from "@/features/grid/store";
+import { otherBusinessesOf } from "@/features/insights/stored-state";
 import { storedKeywords } from "@/features/campaigns/model";
 import { knownOwnRating } from "@/features/gbp/own-rating-store";
 import { aiGridReportRuns } from "@/features/ai-grid/report-store";
@@ -20,8 +23,9 @@ import { reportJobError } from "@/platform/observability/jobs";
 import { forEachLimited } from "@/platform/cron/pool";
 
 import { clientBrand, reportBrand } from "./brand";
+import { hidesNext, withoutOtherBusinesses } from "./client-view";
 import { emailSignature, readBrand } from "./brand-base";
-import { monthWindows, buildData, summarizeMonthInsights } from "./monthly";
+import { monthWindows, buildData, firstMonthDay, summarizeMonthInsights } from "./monthly";
 import {
   isLanguage,
   periodBounds,
@@ -35,6 +39,7 @@ import {
   type HealthItemInput,
   type EngineReading,
   type CampaignRunInput,
+  type ReportArea,
 } from "./report-data";
 import { buildEmail } from "./report-email";
 import { nextSend } from "./schedule-inputs";
@@ -65,7 +70,17 @@ async function latestReading<T>(accountId: string, motor: "avaliacoes" | "postag
   return row && result ? { criadaEm: row.createdAt, result } : null;
 }
 
-const GRADE = { keyword: true, size: true, level: true, pinsJson: true, spacingMeters: true, nearAverage: true, inTop3: true, total: true, readAt: true } as const;
+const GRADE = { keyword: true, size: true, level: true, pinsJson: true, spacingMeters: true, nearAverage: true, inTop3: true, total: true, readAt: true, pointsJson: true, latitude: true, longitude: true, centerLatitude: true, centerLongitude: true } as const;
+
+function areaOf(row: Pick<GridRow, "pointsJson" | "spacingMeters" | "latitude" | "longitude" | "centerLatitude" | "centerLongitude">): ReportArea {
+  const business = row.latitude === null || row.longitude === null ? null : { latitude: row.latitude, longitude: row.longitude };
+  return {
+    center: storedGridCenter(row) ?? business,
+    business,
+    spacing: storedSpacing(row.spacingMeters),
+    pins: storedPoints(row.pointsJson).map(({ row: line, column, rank }) => [line, column, rank]),
+  };
+}
 
 async function reportGrids(accountId: string, profileId: string, start: Date, ate: Date) {
   const base = { accountId, profileId, source: "real" } satisfies Prisma.GridReadingWhereInput;
@@ -73,7 +88,11 @@ async function reportGrids(accountId: string, profileId: string, start: Date, at
     db.gridReading.findMany({ where: { ...base, readAt: { gte: start, lt: ate } }, orderBy: { readAt: "desc" }, take: 200, select: GRADE }),
     db.gridReading.findMany({ where: { ...base, readAt: { lt: start } }, orderBy: { readAt: "desc" }, distinct: ["keyword", "size", "pinsJson", "spacingMeters"], take: 100, select: GRADE }),
   ]);
-  return [...doMes, ...before].map(({ pinsJson, spacingMeters, ...row }) => ({ ...row, shape: readingShapeKey({ size: row.size, pinsJson, spacingMeters }) }));
+  return [...doMes, ...before].map((row) => {
+    const { keyword, size, level, nearAverage, inTop3, total, readAt } = row;
+    const area = areaOf(row);
+    return { keyword, size, level, nearAverage, inTop3, total, readAt, shape: readingShapeKey(row), ...(area.pins.length ? { area } : {}) };
+  });
 }
 
 const RANK_LOOKBACK_MS = 75 * 86_400_000;
@@ -114,7 +133,8 @@ async function healthItems(accountId: string, profileId: string, ate: Date): Pro
 const LOCAL_GOOGLE = /^accounts\/[\w-]+\/locations\/[\w-]+$/;
 const dropped = (e: unknown) => isTokenFailure(e) || (e instanceof PerformanceError && e.code === "token");
 
-async function insightsDoMes(accountId: string, localGoogle: string | null, period: string, now: Date): Promise<ReportData["insights"]> {
+async function insightsDoMes(accountId: string, profile: { id: string; name: string; googleLocation: string | null }, period: string, now: Date): Promise<ReportData["insights"]> {
+  const localGoogle = profile.googleLocation;
   if (!localGoogle || !LOCAL_GOOGLE.test(localGoogle)) return null;
   const windows = monthWindows(period, now);
   if (!windows) return null;
@@ -129,11 +149,12 @@ async function insightsDoMes(accountId: string, localGoogle: string | null, peri
     "GOOGLE_BUSINESS",
     async (c) => {
       const client = performanceClient({ token: c.token, local: localGoogle });
-      const [serie, terms] = await Promise.all([
-        client.daily(windows.fromPrevious, windows.ate),
+      const [serie, terms, namesOther] = await Promise.all([
+        client.daily(firstMonthDay(period), windows.ate),
         client.termos(windows.de, windows.ate).catch(() => []),
+        otherBusinessesOf(accountId, profile),
       ]);
-      return summarizeMonthInsights(serie, terms, windows);
+      return summarizeMonthInsights(serie, terms.filter((term) => !namesOther(term.termo)), windows);
     },
     dropped,
   ).catch((error: unknown) => {
@@ -162,11 +183,11 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
     db.healthReading.findMany({ where: { accountId, profileId: perfilId, readAt: { lt: ate } }, select: { readAt: true, score: true, missing: true, partial: true } }),
     latestReading<ReviewsResult>(accountId, "avaliacoes", profile, untilReading),
     latestReading<PostsResult>(accountId, "postagens", profile, untilReading),
-    reportBrand(accountId),
+    reportBrand(accountId, perfilId),
     reportGrids(accountId, perfilId, inicio, ate),
     reportChecks(accountId, perfilId, inicio, ate),
     healthItems(accountId, perfilId, ate),
-    insightsDoMes(accountId, profile.googleLocation, periodo, now),
+    insightsDoMes(accountId, profile, periodo, now),
     knownOwnRating(accountId, profile, ate),
     reportCampaigns(accountId, perfilId, ate),
     storedRecommendations(accountId, perfilId),
@@ -229,9 +250,10 @@ export async function sendReport(rel: SavedReport, emails: string[]): Promise<Se
   const data = readData(rel.dataJson);
   if (!data) return { ok: false, codigo: "dados" };
   const language: ReportLanguage = isLanguage(rel.language) ? rel.language : "en";
-  const brand = await clientBrand(rel.accountId, readBrand(rel.brandJson, data.client.name));
+  const brand = await clientBrand(rel.accountId, readBrand(rel.brandJson, data.client.name), rel.profileId);
   const links = reportLinks(await publicUrl(), rel.token);
-  const { subject, html } = buildEmail(data, brand, links, reportTranslator(language), language);
+  const [seen, hideNext] = await Promise.all([withoutOtherBusinesses(rel, data), hidesNext(rel)]);
+  const { subject, html } = buildEmail(seen, brand, links, reportTranslator(language), language, { hideNext });
 
   const deliveries = await Promise.allSettled(emails.map((para) => sendEmail(para, subject, html, { requireProvider: true, signature: emailSignature(brand), layout: "client" })));
   const sent = emails.filter((_, i) => deliveries[i].status === "fulfilled");

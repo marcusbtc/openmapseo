@@ -3,7 +3,6 @@
 .oml-page .cx-report-text { gap: var(--space-1); flex: 1 1 220px; }
 .oml-page .cx-report-list { margin: 0; padding: 0; list-style: none; }
 .oml-page .cx-report-state { flex: none; }
-.oml-page .cx-report-strong { font-weight: 500; color: var(--oml-ink); }
 
 .oml-page .cx-report-value[data-empty] { color: var(--oml-t3); }
 .oml-page .cx-report-value[data-text] { font-size: 17px; }
@@ -59,29 +58,9 @@
 .oml-page .cx-tool-marks .cx-engine-pill[data-checked="true"] svg { color: var(--color-navy); }
 .oml-page .cx-tool-marks .cx-engine-pill:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.oml-page .cx-report-clients { display: flex; flex-direction: column; gap: var(--space-3); }
-.oml-page .cx-report-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; margin: 0; overflow: hidden; }
-.oml-page .cx-report-stats > div { display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; padding: var(--space-4) var(--space-4-5); border-left: 1px solid var(--oml-line); }
-.oml-page .cx-report-stats > div > dt { font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--oml-t3); }
-.oml-page .cx-report-stats .cx-report-stat { color: var(--color-navy); }
-.oml-page .cx-report-stats > div:first-child { background: var(--oml-card); color: var(--color-navy); border-left: 0; }
-.oml-page .cx-report-stats > div[data-accent="true"] .cx-report-stat-icon { background: var(--color-accent-soft); }
-.oml-page .cx-report-stats dd { margin: 0; }
-.oml-page .cx-report-parts { display: flex; flex-direction: column; gap: var(--space-2); max-width: 90ch; margin: 0; padding-left: var(--space-4-5); list-style: disc; font-size: var(--text-base); color: var(--oml-t2); }
-.oml-page .cx-report-last { display: flex; flex-direction: column; gap: var(--space-2); }
-.oml-page .cx-report-schedule-form { display: flex; flex-direction: column; gap: var(--space-3); }
-
 @media (max-width: 640px) {
-  .oml-page .cx-report-stats { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
-  .oml-page .cx-report-stats > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-0-5) var(--space-3); padding: var(--space-3-5) var(--space-4); border-left: 0; border-top: 1px solid var(--oml-line); }
-  .oml-page .cx-report-stats > div:first-child { border-top: 0; }
-  .oml-page .cx-report-stats > div > dt { justify-content: flex-start; gap: var(--space-2); }
-  .oml-page .cx-report-stats .cx-report-stat-icon { width: 22px; height: 22px; border-radius: var(--radius-xs); }
-  .oml-page .cx-report-stats .cx-report-stat { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .oml-page .cx-report-option span { min-height: 44px; }
   .oml-page .cx-report-mark { padding: var(--space-3) 0; }
   .oml-page .cx-tool-marks .cx-engine-pill { min-height: 44px; padding: var(--space-2-5) var(--space-3-5); }
-  .oml-page .cx-report-parts { gap: 0; }
-  .oml-page .cx-report-parts a { display: inline-flex; align-items: center; min-height: 44px; }
   .oml-page a.cx-report-state { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc(-1 * var(--space-3)); }
 }

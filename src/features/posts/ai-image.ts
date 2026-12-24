@@ -3,11 +3,13 @@ import "server-only";
 import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { refundCredits } from "@/features/reviews/draft-charge";
-import { generateImage, type GeminiImageAnswer, type GeminiImageConfig } from "@/platform/ai/image";
+import { generateImage, type GeminiImageAnswer, type GeminiImageConfig, type ReferenceImage } from "@/platform/ai/image";
 import { imageAi } from "@/platform/ai/saved";
+import { readProfileBrand } from "@/features/profile-brand/store";
 import { db } from "@/platform/db/db";
 import { uploadPostPhoto, type PostPhotoUpload } from "@/platform/google-business/post-photo-upload";
 import { translator } from "@/platform/i18n/translator";
+import { readUploadedImage } from "@/platform/uploads";
 
 import type { WritingLanguage } from "./ai-writer";
 import { checkImagePrompt, composeImagePrompt, imagePromptParts, imageSubject, type ImageFacts, type ImagePromptParts, type ImagePromptProblem } from "./image-prompt";
@@ -17,11 +19,11 @@ const PROMPT_NAMESPACE = "app.calendario.aiImage.prompt";
 
 export type ImageDeps = {
   config: GeminiImageConfig | null;
-  generate: (config: GeminiImageConfig, prompt: string) => Promise<GeminiImageAnswer>;
+  generate: (config: GeminiImageConfig, prompt: string, references: readonly ReferenceImage[]) => Promise<GeminiImageAnswer>;
   store?: (bytes: Uint8Array) => Promise<PostPhotoUpload>;
 };
 
-export const realImageDeps = async (): Promise<ImageDeps> => ({ config: await imageAi(), generate: (config, prompt) => generateImage(config, prompt) });
+export const realImageDeps = async (): Promise<ImageDeps> => ({ config: await imageAi(), generate: (config, prompt, references) => generateImage(config, prompt, undefined, undefined, references) });
 
 const storeAiImage = (bytes: Uint8Array) => uploadPostPhoto(bytes, "ai");
 
@@ -34,11 +36,19 @@ export type ImageFailure = ImagePromptProblem | "blocked" | "ia" | "timeout" | "
 export type ImageOutcome = { ok: true; url: string; imageId: string; charged: number; prompt: string } | { ok: false; erro: ImageFailure };
 
 export async function imageFacts(accountId: string, profileId: string | null): Promise<ImageFacts> {
-  const [profile, account] = await Promise.all([
+  const [profile, account, brand] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { name: true, category: true, city: true } }) : null,
     db.account.findUnique({ where: { id: accountId }, select: { name: true } }),
+    profileId ? readProfileBrand(accountId, profileId) : null,
   ]);
-  return { name: profile?.name || account?.name || "", category: profile?.category ?? null, city: profile?.city ?? null };
+  const colors = [brand?.color, brand?.accent].filter((color): color is string => Boolean(color));
+  return { name: profile?.name || account?.name || "", category: profile?.category ?? null, city: profile?.city ?? null, colors, look: brand?.imageStyle ?? null };
+}
+
+export async function referenceImages(accountId: string, profileId: string | null): Promise<ReferenceImage[]> {
+  const brand = profileId ? await readProfileBrand(accountId, profileId) : null;
+  const images = await Promise.all((brand?.references ?? []).map(readUploadedImage));
+  return images.filter((image) => image !== null);
 }
 
 export function promptPartsFor(language: WritingLanguage, facts: ImageFacts): ImagePromptParts {
@@ -59,8 +69,8 @@ function failureOf(answer: Extract<GeminiImageAnswer, { ok: false }>): "blocked"
   return "ia";
 }
 
-export async function makeImage(deps: ImageDeps & { config: GeminiImageConfig }, prompt: string): Promise<{ ok: true; url: string; imageId: string } | { ok: false; erro: "blocked" | "ia" | "timeout" | "store" }> {
-  const answer = await deps.generate(deps.config, prompt);
+export async function makeImage(deps: ImageDeps & { config: GeminiImageConfig }, prompt: string, references: readonly ReferenceImage[] = []): Promise<{ ok: true; url: string; imageId: string } | { ok: false; erro: "blocked" | "ia" | "timeout" | "store" }> {
+  const answer = await deps.generate(deps.config, prompt, references);
   if (!answer.ok) return { ok: false, erro: failureOf(answer) };
   const stored = await (deps.store ?? storeAiImage)(answer.bytes);
   if (!stored.ok) return { ok: false, erro: "store" };
@@ -85,10 +95,11 @@ export async function generatePostImage(accountId: string, profileId: string | n
   const deps = given ?? (await realImageDeps());
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
+  const references = await referenceImages(accountId, profileId);
   const reference = `post-image:${key.slice(0, 80)}`;
   const paid = await chargeImages(accountId, 1, reference);
   if (!paid.ok) return paid;
-  const made = await makeImage({ ...deps, config }, checked.prompt);
+  const made = await makeImage({ ...deps, config }, checked.prompt, references);
   if (!made.ok) {
     await refundImages(accountId, paid.charged, reference);
     return { ok: false, erro: made.erro };

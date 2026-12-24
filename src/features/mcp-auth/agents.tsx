@@ -30,7 +30,7 @@ export async function ConnectedAgents({ accountId }: { accountId: string | null 
         <p className="cx-connections-section-support">{t("lede")}</p>
       </div>
       {agents.length === 0 ? (
-        <p className="oml-empty oml-inline">{t("empty")}</p>
+        <p className="oml-s">{t("empty")}</p>
       ) : (
         <ul className="cx-api-list">
           {agents.map((agent) => {

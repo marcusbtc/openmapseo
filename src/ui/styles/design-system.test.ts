@@ -92,10 +92,6 @@ const templateFamilies: Record<string, { prefix: string; file: string }> = {
   "oml-r2": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
   "oml-r3": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
   "oml-r4": { prefix: "oml-${", file: "src/features/organic-rank/rank-table.tsx" },
-  "rp-r1": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
-  "rp-r2": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
-  "rp-r3": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
-  "rp-r4": { prefix: "rp-${", file: "src/features/reports/shared-sections.tsx" },
 };
 
 const hooksWithoutRule = ["cx-pre-analysis-receipt", "payg", "primary"];
