@@ -2,7 +2,6 @@
 
 .oml-page .cx-report-text { gap: var(--space-1); flex: 1 1 220px; }
 .oml-page .cx-report-list { margin: 0; padding: 0; list-style: none; }
-.oml-page .cx-report-state { flex: none; }
 
 .oml-page .cx-report-value[data-empty] { color: var(--oml-t3); }
 .oml-page .cx-report-value[data-text] { font-size: 17px; }
@@ -26,26 +25,6 @@
 .oml-page .cx-report-error { font-weight: 500; }
 .oml-page .cx-report-reply { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.oml-page .cx-audit-run {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  align-items: center;
-}
-.oml-page .cx-audit-blocked { flex-direction: column; }
-.oml-page .cx-audit-blocked p { margin: 0; font-weight: 400; color: var(--oml-ink); }
-.oml-page .cx-audit-site {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.oml-page .cx-audit-site > svg { flex: none; color: var(--oml-t3); }
-.oml-page .cx-audit-state-icon { flex: none; align-self: center; }
-.oml-page .cx-audit-state-none { color: var(--oml-t3); }
-
 .oml-page .cx-tool-marks .cx-engine-pill { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-2) var(--space-3-5); border: 1px solid var(--oml-line-2); border-radius: var(--radius-sm); background: var(--oml-card); font-size: var(--text-sm); font-weight: 500; color: var(--oml-t2); cursor: pointer; user-select: none; transition: border-color var(--duration-short) var(--curve), background-color var(--duration-short) var(--curve), color var(--duration-short) var(--curve), box-shadow 160ms var(--oml-ease-out), transform 140ms var(--oml-ease-out); }
 .oml-page .cx-tool-marks .cx-engine-pill:hover { border-color: var(--color-navy); color: var(--oml-ink); transform: translateY(-1px); box-shadow: var(--oml-shadow-sm); }
 .oml-page .cx-tool-marks .cx-engine-pill:active { transform: scale(0.98); }
@@ -60,5 +39,4 @@
   .oml-page .cx-report-option span { min-height: 44px; }
   .oml-page .cx-report-mark { padding: var(--space-3) 0; }
   .oml-page .cx-tool-marks .cx-engine-pill { min-height: 44px; padding: var(--space-2-5) var(--space-3-5); }
-  .oml-page a.cx-report-state { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc(-1 * var(--space-3)); }
 }

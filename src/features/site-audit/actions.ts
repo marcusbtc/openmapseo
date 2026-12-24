@@ -4,8 +4,12 @@ import { revalidatePath } from "next/cache";
 
 import { businessForAction } from "@/features/businesses/scoped-business";
 import { runLimitedAudit, type AuditFailure } from "@/features/site-audit/run";
+import { CRAWL_DEFAULT_PAGES } from "@/features/site-crawl/crawl";
+import { startCrawl, type CrawlStart } from "@/features/site-crawl/store";
 
-export type RunState = { ok: boolean; erro: AuditFailure | "plano" | "espera" | "falhou" | null; em: number };
+export type UnreadPages = Exclude<CrawlStart, { ok: true }>["code"] | "failed";
+
+export type RunState = { ok: boolean; erro: AuditFailure | "plano" | "espera" | "falhou" | null; em: number; unreadPages?: UnreadPages };
 
 async function auditTarget(form: FormData) {
   try {
@@ -15,14 +19,25 @@ async function auditTarget(form: FormData) {
   }
 }
 
+async function readEveryPage(accountId: string, profileId: string): Promise<UnreadPages | undefined> {
+  try {
+    const started = await startCrawl(accountId, CRAWL_DEFAULT_PAGES, profileId);
+    return started.ok ? undefined : started.code;
+  } catch (e) {
+    console.error("[site-crawl]", e instanceof Error ? e.message : e);
+    return "failed";
+  }
+}
+
 export async function runAuditAction(_before: RunState | null, form: FormData): Promise<RunState> {
   const target = await auditTarget(form);
   if (!target) return { ok: false, erro: "plano", em: Date.now() };
   try {
     const r = await runLimitedAudit(target.accountId, target.business.id);
     if (!r.ok) return { ok: false, erro: r.erro, em: Date.now() };
+    const unreadPages = await readEveryPage(target.accountId, target.business.id);
     revalidatePath("/app/site-audit");
-    return { ok: true, erro: null, em: Date.now() };
+    return { ok: true, erro: null, em: Date.now(), unreadPages };
   } catch (e) {
     console.error("[site-audit]", e instanceof Error ? e.message : e);
     return { ok: false, erro: "falhou", em: Date.now() };

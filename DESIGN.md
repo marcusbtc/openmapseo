@@ -234,6 +234,18 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - "Where to start" lists three steps: at most two from the answers (a question the business left, a question nobody names it for, a website no answer used), then general tips.
 - The change compares each question and AI with its own previous answer.
 
+## Site audit
+
+`/app/site-audit` opens on a navy card (`site-hero`) with one score on the left and the website as Google reads it on the right (`src/features/site-audit/site-preview.tsx`). Each of the six checks is a part of that drawing: the address bar, the loading line, the services, the map, the contact line and the hidden data. A gap is tinted, shows the points it gives back and links to its row in the list of fixes.
+
+- The only pear button runs the six checks and then reads the pages of the site. Both are free.
+- The points of the fixes add up to what is missing from 100 (`pointsBack` in `src/features/site-audit/analyze.ts`).
+- "Pages of the site" draws one sheet per page, colored by its worst problem, and lists problems by kind, never by page. Five kinds show, and each one opens to say how to fix it and where. A problem that the list of fixes already names stays out.
+- The screen shows no second score. The score of the page reading stays in the API.
+- The switch above the card changes between "Local business" and "Online store" and shows the score of each. One check fills both. The store side reads at least three product pages when the site has them (`src/features/site-audit/shop.ts`) and draws one product: the path to it, its data for Google, its description, and shipping and returns. A business without an address opens on the store.
+- Each side lists only its own page problems (`issuesIn` in `src/features/site-crawl/overview.ts`).
+- The table of pages, the number of pages to read, the earlier readings and the explanation of the score stay closed under the cards.
+
 ## Profile health
 
 `/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.

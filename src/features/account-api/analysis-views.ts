@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { Motor } from "@/features/engines/prices";
-import type { AuditResult, CheckState, Problem } from "@/features/site-audit/analyze";
+import type { AuditResult, CheckId, CheckResult, CheckState, Problem } from "@/features/site-audit/analyze";
 
 type Obj = Record<string, unknown>;
 
@@ -173,16 +173,29 @@ export const auditFields = {
     .describe("pagespeed is a lab score; load_time is how long the home page took to answer."),
   indexedPages: z.number().nullable().describe("Pages with impressions in Search Console. null when Search Console is not connected."),
   toFix: z.number().describe("Checks and page problems left to fix."),
+  onlineStore: z
+    .object({
+      score: z.number(),
+      products: z.number(),
+      checks: z.array(z.object({ id: z.string(), state: z.string(), code: z.string(), values: z.record(z.string(), z.any()).optional() })),
+    })
+    .nullable()
+    .describe("The site as an online store. null when no product was found."),
 };
+
+function checkView<Id extends CheckId>(check: CheckResult<Id>) {
+  return { id: check.id, state: CHECK_STATE[check.state], code: snake(check.detail), ...(check.values ? { values: check.values } : {}) };
+}
 
 export function auditView(result: AuditResult) {
   return {
     site: result.site,
     score: result.score,
-    checks: result.checks.map((check) => ({ id: check.id, state: CHECK_STATE[check.state], code: snake(check.detail), ...(check.values ? { values: check.values } : {}) })),
+    checks: result.checks.map(checkView),
     pages: result.pages.map((page) => ({ url: page.url, problems: page.problems.map((problem) => PROBLEM[problem]) })),
     speed: result.speed === null ? null : result.speed.source === "psi" ? { source: "pagespeed" as const, score: result.speed.score, lcpMs: result.speed.lcpMs } : { source: "load_time" as const, ms: result.speed.ms },
     indexedPages: result.indexed,
     toFix: result.toFix,
+    onlineStore: result.shop ? { score: result.shop.score, products: result.shop.products, checks: result.shop.checks.map(checkView) } : null,
   };
 }

@@ -316,7 +316,7 @@ describe("design system: English state values", () => {
       ["src/ui/state/state.ts", "STATE_ATTR"],
       ["src/features/home/model.ts", "PRIORITY_ATTR"],
       ["src/features/posts/model.ts", "POST_KIND_ATTR"],
-      ["src/app/app/site-audit/page.tsx", "CHECK_STATE_ATTR"],
+      ["src/features/site-audit/fixes.ts", "CHECK_STATE_ATTR"],
       ["src/features/health/fixes.ts", "ITEM_ATTR"],
       ["src/features/health/screen.tsx", "ORIGIN_ATTR"],
       ["src/features/profile/card.tsx", "FIELD_ATTR"],

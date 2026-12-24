@@ -4,9 +4,9 @@ import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { profilesFilter } from "@/features/team/scope";
 import { prisma } from "@/platform/db/prisma";
 
-export type ProfileSummary = { id: string; name: string; city: string | null; site: string | null; phone: string | null };
+export type ProfileSummary = { id: string; name: string; city: string | null; site: string | null; phone: string | null; address: string | null };
 
-const FIELDS = { id: true, name: true, city: true, site: true, phone: true } as const;
+const FIELDS = { id: true, name: true, city: true, site: true, phone: true, address: true } as const;
 
 export async function businessSummary(accountId: string, profileId: string | null): Promise<ProfileSummary | null> {
   if (!profileId) return null;

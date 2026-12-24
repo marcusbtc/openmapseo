@@ -8,12 +8,15 @@ import { limitExceeded } from "@/platform/rate-limit";
 import { audit, homeUnread, resultOf, type AuditResult } from "./analyze";
 import { pageReader } from "./fetch-page";
 import { allowedUrl } from "./network";
-import { readSite, type UnreadReason } from "./read-site";
+import { readProducts, readSite, type UnreadReason } from "./read-site";
+import { auditShop } from "./shop";
 import { measureSpeed } from "./speed";
 
 const HISTORY = 12;
 
-export type LatestAudit = { em: Date; result: AuditResult; anterior: number | null };
+export type AuditPoint = { at: Date; score: number };
+
+export type LatestAudit = { em: Date; result: AuditResult; anterior: number | null; history: AuditPoint[]; shopHistory: AuditPoint[] };
 
 export async function latestAudit(accountId: string, profileId: string): Promise<LatestAudit | null> {
   const rows = await prisma.siteAudit.findMany({
@@ -27,7 +30,14 @@ export async function latestAudit(accountId: string, profileId: string): Promise
     return result && !homeUnread(result) ? [{ em: row.createdAt, result, score: row.score }] : [];
   });
   if (!usable[0]) return null;
-  return { em: usable[0].em, result: usable[0].result, anterior: usable[1]?.score ?? null };
+  const oldestFirst = [...usable].reverse();
+  return {
+    em: usable[0].em,
+    result: usable[0].result,
+    anterior: usable[1]?.score ?? null,
+    history: oldestFirst.map((row) => ({ at: row.em, score: row.score })),
+    shopHistory: oldestFirst.flatMap((row) => (row.result.shop ? [{ at: row.em, score: row.result.shop.score }] : [])),
+  };
 }
 
 const AUDIT_WAIT_MS = 2 * 60_000;
@@ -53,24 +63,29 @@ export async function runAudit(accountId: string, profileId: string): Promise<{ 
   const indexedPages = pagesWithImpressions(accountId, profile.site);
   const offersPage = readOffers(accountId, profile.id).catch(() => null);
 
-  const reading = await readSite(url.toString(), pageReader());
+  const read = pageReader();
+  const reading = await readSite(url.toString(), read);
   if (!reading.ok) {
     void Promise.allSettled([speedPage, indexedPages, offersPage]);
     return { ok: false, erro: reading.reason };
   }
   const { initial, pages } = reading;
 
-  const [psi, indexed, offers] = await Promise.all([speedPage, indexedPages, offersPage]);
+  const [psi, indexed, offers, products] = await Promise.all([speedPage, indexedPages, offersPage, readProducts(pages, read)]);
+  const speed = psi ?? { source: "tempo" as const, ms: initial.ms };
   const services = offers?.ok ? offers.offers.services.map((s) => s.name) : [];
 
-  const result = audit({
-    site: initial.url,
-    perfil: { nome: profile.name, telefone: profile.phone, endereco: profile.address, cidade: profile.city, placeId: profile.placeId, cid: profile.cid },
-    servicos: services,
-    paginas: pages.map(({ url: address, status, html, ms }) => ({ url: address, status, html, ms })),
-    velocidade: psi ?? { source: "tempo", ms: initial.ms },
-    indexadas: indexed,
-  });
+  const result: AuditResult = {
+    ...audit({
+      site: initial.url,
+      perfil: { nome: profile.name, telefone: profile.phone, endereco: profile.address, cidade: profile.city, placeId: profile.placeId, cid: profile.cid },
+      servicos: services,
+      paginas: pages.map(({ url: address, status, html, ms }) => ({ url: address, status, html, ms })),
+      velocidade: speed,
+      indexadas: indexed,
+    }),
+    shop: auditShop({ pages, products, speed }),
+  };
 
   await prisma.siteAudit.create({
     data: { accountId, profileId: profile.id, site: result.site, score: result.score, result: JSON.parse(JSON.stringify(result)) },
