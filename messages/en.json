@@ -1001,8 +1001,7 @@
       "credits": "Credit history",
       "keywordLists": "Keyword lists",
       "aiGrid": "AI grid",
-      "aiPrompts": "Questions people ask AI",
-      "citationBuilding": "Citation building"
+      "aiPrompts": "Questions people ask AI"
     },
     "telas": {
       "connections": {
@@ -1068,40 +1067,75 @@
       },
       "settings": {
         "title": "Settings",
-        "lede": "You, the business, the system connections, and who can open the panel",
-        "you": "You",
-        "nameEmail": "Name and email",
+        "lede": "What this install runs on",
         "save": "Save",
         "name": "Name",
-        "accessEmail": "Sign-in email",
         "change": "Change",
-        "company": "Business and system",
-        "nameAddress": "Name and address",
         "noName": "No name",
-        "discovered": "found on its own",
         "companyName": "Business name",
         "companyHint": "Reports and drafts use this name for the business",
         "publicAddress": "Public address",
         "publicHint": "Where Open Map SEO is live. It goes in email links and in the Google sign-in return address.",
         "database": "Database",
-        "sqlite": "Local SQLite file on this server.",
-        "postgres": "Postgres.",
-        "dbHint": "The database is changed in the server setup, not on this screen.",
-        "system": "System connections",
-        "systemHint": "The Google connection and your agent's API live in Connections",
+        "sqlite": "SQLite, in a file on this server",
         "on": "On",
         "edit": "Edit",
         "connect": "Connect",
-        "people": "Who can open the panel",
-        "youBadge": "you",
-        "addPerson": "Add a person",
-        "addHint": "They sign in with the Google account of this email and see everything",
-        "add": "Add",
         "saving": "Saving…",
         "remove": "Remove",
         "removeName": "Remove {name}",
         "cancel": "Cancel",
-        "signInEmailHint": "You sign in with this email"
+        "off": "Off",
+        "howTo": "How to turn on",
+        "onServer": "Set on the server",
+        "close": "Close",
+        "copy": "Copy",
+        "servicesOn": "Services on",
+        "ofTotal": "of {total}",
+        "allOnTitle": "Everything is on",
+        "allOnBody": "Nothing is waiting for you here.",
+        "service": {
+          "google": {
+            "name": "Google",
+            "powers": "Sign-in and Business Profile",
+            "offTitle": "Google is off",
+            "offBody": "Nobody can sign in with Google or connect a Business Profile.",
+            "turnOn": "Turn on Google",
+            "getKey": "In Google Cloud, create an OAuth client of the type web application."
+          },
+          "data": {
+            "name": "Ranking data",
+            "powers": "Rank grid, keywords and competitors",
+            "offTitle": "Ranking data is off",
+            "offBody": "Rank grids, keywords and competitors can't be read.",
+            "turnOn": "Turn on ranking data",
+            "getKey": "In DataForSEO, create an account, add funds and copy the API login and password."
+          },
+          "ai": {
+            "name": "AI",
+            "powers": "Posts, review replies and descriptions",
+            "offTitle": "AI is off",
+            "offBody": "Post drafts, descriptions and ideas need the key of an AI.",
+            "turnOn": "Connect an AI"
+          },
+          "email": {
+            "name": "Email",
+            "powers": "Sign-in codes, invitations, alerts and reports",
+            "offTitle": "Email is off",
+            "offBody": "Sign-in codes, invitations, alerts and reports don't go out.",
+            "turnOn": "Connect email"
+          }
+        },
+        "openProvider": "Open {name}",
+        "returnAddresses": "Allow these two return addresses in the client:",
+        "addToServer": "Fill in these two lines in the .env file of your server and restart it:",
+        "emailFromServer": "Email goes out with the key set in the server setup. A key saved here takes its place.",
+        "install": "This install",
+        "elsewhere": "On other screens",
+        "aboutAccount": "Your name, photo and email",
+        "aboutTeam": "{count, plural, one {# person signs in} other {# people sign in}}",
+        "aboutConnections": "Google accounts, API and AI agents",
+        "aboutBrand": "Logo and color of your reports"
       },
       "integrations": {
         "saveTest": "Save and test",
@@ -1109,8 +1143,6 @@
         "optional": "(optional)",
         "savedKeep": "{last} (saved; leave empty to keep it)",
         "email": {
-          "name": "Email",
-          "summary": "Sends team invitations, profile alerts and client reports.",
           "fields": {
             "apiKey": {
               "label": "API key"
@@ -1122,8 +1154,6 @@
           }
         },
         "ai": {
-          "name": "AI",
-          "summary": "Writes post drafts, review replies, descriptions and ideas with your own key.",
           "hint": "Use your own key from Claude, OpenAI or Gemini. The provider bills you for the use. The key is stored encrypted on this server.",
           "which": "AI provider",
           "inUse": "{name} writes the texts now.",
@@ -2432,9 +2462,9 @@
     },
     "citations": {
       "title": "Citations",
-      "lede": "Where your business shows up in directories, and whether the name, address and phone match the Google profile",
-      "napTitle": "Profile name, address and phone",
-      "copyNap": "Copy",
+      "lede": "Which directories list your business, and whether they show the same name, address and phone as your Google profile",
+      "napTitle": "What every directory should show",
+      "copyNap": "Copy name, address and phone",
       "name": "Name",
       "address": "Address",
       "phone": "Phone",
@@ -2459,36 +2489,55 @@
       "noProfileTitle": "No Google profile yet",
       "noProfileText": "Connect or add a Google profile first. Listings are compared with it.",
       "openProfile": "Open Business profile",
-      "noCheckText": "No directory check yet",
-      "foundLabel": "Listings found",
-      "foundNote": "of {total} directories checked",
-      "consistencyLabel": "Consistency",
-      "consistencyNote": "listings that match the profile",
-      "divergentLabel": "With different details",
-      "divergentNote": "fix these first",
-      "listingsTitle": "Listings found",
-      "listingsEmpty": "No directory listing showed up in the searches. Start with the directories below.",
-      "colDirectory": "Directory",
-      "colState": "Status",
-      "matches": "matches",
-      "differs": "different",
-      "notConfirmed": "not confirmed",
-      "state": {
-        "consistente": "Consistent",
-        "divergente": "Mismatch",
-        "incompleta": "Incomplete"
-      },
-      "sourcePage": "checked on the page",
-      "sourceSnippet": "checked on the Google snippet",
-      "missingTitle": "Directories with no listing",
-      "missingCount": "{n} directories",
-      "missingText": "Open a directory to sign up with the name, address and phone above. A new listing can take weeks to show up on Google.",
+      "listingsEmpty": "No directory listing showed up in the search. Start with the directories on this page.",
       "openSignup": "Open the {name} sign-up",
       "historyTitle": "History",
       "historyLine": "{found} of {total} directories · consistency {consistency}%",
       "readTitle": "How to read",
-      "readText": "Google trusts a business more when its name, address and phone are the same everywhere. Mismatch means the listing shows another phone or another name: fix it in the directory. Incomplete means the listing is yours, but the search couldn't see the address or the phone; open the link and check. There is no directory API: the search finds what Google shows, so a listing can exist without showing up here.",
-      "lastCheck": "last check {when}"
+      "readText": "Google trusts a business more when its name, address and phone are the same everywhere. Different means the listing shows another phone or another name: fix it in the directory. To confirm means the listing is yours, but the search could not see the address or the phone. There is no directory API: the search finds what Google shows, so a listing can exist without showing up here. A new listing can take weeks to show up.",
+      "lastCheck": "Last check on {when}",
+      "scoreOf": "of {total}",
+      "scoreText": "{n, plural, one {directory shows} other {directories show}} the same details as your Google profile",
+      "change": {
+        "up": "{n} more than in the previous check",
+        "down": "{n} fewer than in the previous check",
+        "same": "Same as in the previous check"
+      },
+      "startTitle": "See who has your details right",
+      "startText": "One check looks for your business in {total} directories and compares each listing with your Google profile.",
+      "startDirectories": "Directories the check looks at",
+      "lanes": {
+        "match": {
+          "name": "All correct",
+          "hint": "Same as your profile"
+        },
+        "confirm": {
+          "name": "To confirm",
+          "hint": "Some details not seen"
+        },
+        "different": {
+          "name": "Different",
+          "hint": "Another phone or name"
+        },
+        "missing": {
+          "name": "Not found",
+          "hint": "No listing in the search"
+        }
+      },
+      "laneNone": "None",
+      "fixTitle": "What to fix",
+      "fixMore": "Show {n} more",
+      "fixNone": "Nothing to fix. Every listing found shows the details of your profile.",
+      "openListing": "Open listing",
+      "openListingOf": "Open the listing on {name}",
+      "reasons": {
+        "otherPhoneShown": "Shows {theirs}. Your profile has {ours}.",
+        "otherPhone": "Shows another phone. Your profile has {ours}.",
+        "otherName": "The business name is different from your profile.",
+        "phoneAndAddressUnseen": "The search could not see the phone or the address. Open it and check.",
+        "phoneUnseen": "The search could not see the phone. Open it and check.",
+        "addressUnseen": "The search could not see the address. Open it and check."
+      }
     },
     "domain": {
       "title": "Domain & backlinks",
@@ -5244,7 +5293,7 @@
         "trendLive": "Keyword trend, live",
         "hotelReviewsAnalysis": "Hotel reviews analysis",
         "aiOverviewCheck": "AI overview check",
-        "citations": "Citation check",
+        "citations": "Citations",
         "domainOverview": "Domain & backlinks, overview",
         "domainBacklinks": "Domain & backlinks, backlink list",
         "rankingKeyword": "Google rankings",
@@ -5737,91 +5786,6 @@
         "price": "price",
         "availability": "stock"
       }
-    },
-    "citationTracker": {
-      "title": "Citation building",
-      "lede": "Add the business to each directory yourself, with the same details everywhere, and track each one here. Open Map SEO does not submit listings for you.",
-      "tabCheck": "Citation check",
-      "tabBuild": "Citation building",
-      "tabsLabel": "Citations",
-      "kitTitle": "Details to copy",
-      "kitText": "Use exactly these details in every directory. Copy one field or all of them.",
-      "copyAll": "Copy all",
-      "copy": "Copy",
-      "name": "Name",
-      "address": "Address",
-      "phone": "Phone",
-      "website": "Website",
-      "categories": "Categories",
-      "hours": "Hours",
-      "description": "Description",
-      "missing": "Not on the profile",
-      "fromGoogle": "Description and hours come from Google when it is connected.",
-      "progressTitle": "Progress",
-      "progressLine": "{live} of {total} directories live · {submitted} submitted · {fix} need a fix",
-      "progressLabel": "{percent}% of the directories are live",
-      "directoriesTitle": "Directories",
-      "csv": "Download CSV",
-      "status": {
-        "todo": "To do",
-        "submitted": "Submitted",
-        "live": "Live",
-        "needs_fix": "Needs fix"
-      },
-      "statusFor": "Status for {name}",
-      "addListing": "Add listing",
-      "addListingFor": "Add the listing on {name} (opens the directory)",
-      "details": "Link, notes and check",
-      "listingUrl": "Listing link",
-      "listingUrlHint": "Paste the link of the listing once it is published.",
-      "notes": "Notes",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Saved.",
-      "check": "Check the listing (free)",
-      "checking": "Checking…",
-      "remove": "Remove",
-      "removeConfirm": "Remove {name} and its notes from the tracker?",
-      "custom": "Added by you",
-      "foundByCheck": "Citation check: {state}",
-      "napState": {
-        "consistent": "consistent",
-        "divergent": "mismatch",
-        "incomplete": "incomplete"
-      },
-      "recheck": {
-        "consistent": "Name, address and phone match the profile.",
-        "divergent": "The phone or the name differs from the profile.",
-        "incomplete": "The name matches, but the address or phone was not found.",
-        "not_found": "The business name was not found on that page.",
-        "unreadable": "The directory did not let us read the page. Check it by hand."
-      },
-      "checkedOn": "Checked on {date}",
-      "addTitle": "Add another directory",
-      "addName": "Directory name",
-      "addUrl": "Page to add a listing",
-      "addButton": "Add directory",
-      "napLink": "Run the citation check to see where the business is already listed.",
-      "errors": {
-        "role": "Your team role cannot change the tracker.",
-        "url": "The link is not a web address.",
-        "name": "Write a name of 2 to 60 characters.",
-        "notes": "The notes are too long.",
-        "too_many": "You added the most directories allowed. Remove one first.",
-        "no_url": "Save the listing link first.",
-        "rate_limited": "Too many checks this hour. Try again later.",
-        "failed": "That did not work. Try again."
-      },
-      "noProfileTitle": "No business yet",
-      "noProfileText": "Add the business profile first.",
-      "openProfile": "Open Business profile",
-      "colDirectory": "Directory",
-      "colStatus": "Status",
-      "colListing": "Listing",
-      "colAdd": "Add listing",
-      "colCheck": "Last check",
-      "colChecked": "Checked on",
-      "colNotes": "Notes"
     },
     "dataFeed": {
       "title": "Spreadsheet and Looker Studio feed",
@@ -6653,7 +6617,6 @@
       "entreDeNovo": "Sign in again to continue.",
       "informeNome": "Enter your name.",
       "nomeLongo": "Name is too long.",
-      "emailInvalido": "Invalid email.",
       "confiraCampos": "Check the fields.",
       "dadosSalvos": "Details saved.",
       "preferenciasSalvas": "Preferences saved.",
@@ -6662,9 +6625,6 @@
       "digiteConfirmacao": "Type the confirmation word.",
       "planoNaoCancelado": "We could not cancel your monthly plan, so nothing was deleted. Try again in a few minutes.",
       "salvo": "Saved.",
-      "digaNome": "Enter the name.",
-      "emailJaEntra": "This email already signs in to the dashboard.",
-      "pessoaEntra": "{name} can now sign in with the Google account of this email.",
       "digaEmpresa": "Enter the company name.",
       "enderecoInvalido": "Invalid address. E.g.: https://openmapseo.yourdomain.com",
       "soAdmin": "Only the system administrator can change this."

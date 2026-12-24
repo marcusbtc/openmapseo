@@ -16,6 +16,7 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true },
+      { source: "/app/citations/build/:path*", destination: "/app/citations", permanent: false },
       { source: "/app/prospect-proposals/:path*", destination: "/app/pre-analysis", permanent: true },
     ];
   },
