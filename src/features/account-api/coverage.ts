@@ -65,6 +65,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/keyword-suggestions/actions#keywordIdeasAction": ["suggest_keywords_ai"],
   "features/keyword-suggestions/actions#keywordVolumeAction": ["get_keyword_volume"],
   "features/keywords/actions#runKeywordResearchAction": ["research_keywords"],
+  "features/keywords/actions#runRelatedKeywordsAction": ["research_keywords"],
   "features/leads/actions#searchLeadsAction": ["run_lead_search"],
   "features/leads/actions#openSearchAction": ["get_lead_search"],
   "features/mcp-auth/agents-actions#revokeAgentAction": ["list_connected_agents", "revoke_connected_agent"],
