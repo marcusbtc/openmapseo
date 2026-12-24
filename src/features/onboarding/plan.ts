@@ -99,20 +99,3 @@ export function buildPlan(answers: Answers, context: { hasBusiness: boolean; lis
   if (context.hasBusiness || tools.every((tool) => NEEDS_NO_BUSINESS.includes(tool))) return tools.map(step);
   return (["connect", ...tools.slice(0, 2)] as PlanTool[]).map(step);
 }
-
-const QUICK_ORDER: Record<Goal, PlanTool[]> = {
-  lead: ["leads", "grid"],
-  rank: ["grid", "competitors"],
-  reviews: ["reviews", "grid"],
-  ai: ["grid", "keywords"],
-  nearby: ["keywords", "leads"],
-  rivals: ["leads", "competitors"],
-  site: ["keywords", "competitors"],
-};
-
-export function sortForGoal<T extends { href: string }>(tools: readonly T[], goal: Goal | null): T[] {
-  if (!goal) return [...tools];
-  const first = QUICK_ORDER[goal].map((tool) => PLAN_TOOLS[tool] as string);
-  const place = (href: string) => (first.includes(href) ? first.indexOf(href) : first.length);
-  return [...tools].sort((a, b) => place(a.href) - place(b.href));
-}

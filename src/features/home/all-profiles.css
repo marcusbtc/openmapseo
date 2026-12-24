@@ -1,0 +1,18 @@
+.oml-page .ap-open { display: block; color: var(--oml-ink); text-decoration: none; }
+.oml-page .ap-open:hover .ap-name { text-decoration: underline; text-underline-offset: 3px; }
+.oml-page .ap-open:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: -4px; border-radius: 14px; }
+.ap-map .cl-map-keyword { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ap-title { display: flex; flex-direction: column; gap: var(--space-0-5); padding: var(--space-4) var(--space-4-5) 0; }
+.ap-chip { margin-block: calc(var(--space-0-5) * -1); }
+.ap-name { min-width: 0; font-size: var(--text-lg); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.ap-body { padding-top: 0; }
+.ap-step { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: auto; padding-top: var(--space-3-5); border-top: 1px solid var(--oml-line); }
+.ap-step-text { min-width: 0; font-size: var(--text-base); font-weight: 500; line-height: 1.4; text-wrap: pretty; }
+.ap-account { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.ap-account-text { display: flex; flex: 1 1 280px; flex-direction: column; gap: var(--space-0-5); margin: 0; }
+.ap-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); margin: 0; }
+
+@media (max-width: 640px) {
+  .ap-map { min-height: 128px; padding: var(--space-3-5) var(--space-4-5); }
+  .ap-map .cl-pins { width: 100px; height: 100px; }
+}

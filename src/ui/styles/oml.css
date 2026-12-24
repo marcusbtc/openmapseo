@@ -124,7 +124,6 @@
   min-width: 0;
 }
 .oml-card.cx-report-card-table { padding: var(--space-3-5) 18px var(--space-2); }
-.oml-card.in-profile { transition: box-shadow 180ms var(--oml-ease-out), transform 180ms var(--oml-ease-out); }
 .oml-tile {
   background: var(--oml-card);
   color: var(--oml-ink);

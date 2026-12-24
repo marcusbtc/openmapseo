@@ -184,6 +184,14 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The four cards show a number, its change and a small line. Without data a card says what fills it, never a zero.
 - "After that" lists at most four things that wait, with a light button each.
 
+"All profiles" (`src/features/home/all-profiles.tsx`) answers one question: which business to open first. `all-profiles.css` holds its layout, and the navy map of each card comes from `clients.css`.
+
+- One card per profile and nothing else: the share of the map in the top 3, the rating, the health and one next step. The map and the name open the business.
+- The next step is the first of these that applies: reply to reviews, run the first map reading, read the health, fix the field that costs the most points.
+- "Needs you" marks a profile with a review without a reply or a health score under 50. Those come first, then the ones with a reading missing, then the weakest health.
+- The only pear button is on the first card. A missing Google connection or an empty balance shows in one light row above the cards.
+- Twelve cards at most. The rest, with search and sorting, is in Locations.
+
 ## Report a bug
 
 `/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
