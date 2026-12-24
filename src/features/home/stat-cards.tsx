@@ -6,7 +6,6 @@ import Link from "@/ui/app/link";
 
 import { Stars } from "./charts";
 import type { HealthTrend, Performance, Trend } from "./dashboard-model";
-import type { HomeProfile } from "./model";
 
 const WIDTH = 170;
 const HEIGHT = 34;
@@ -68,14 +67,16 @@ const Missing = ({ children, link }: { children: string; link?: string }) => (
   </>
 );
 
-export async function StatCards({ profile, performance, health, connected, locale, day }: { profile: HomeProfile; performance: Performance | null; health: HealthTrend | null; connected: boolean; locale: string; day: (date: Date) => string }) {
+export type StatCardsProps = { rating: number | null; reviews: number | null; performance: Performance | null; health: HealthTrend | null; connected: boolean; shared?: boolean; locale: string; day: (date: Date) => string };
+
+export async function StatCards({ rating, reviews, performance, health, connected, shared = false, locale, day }: StatCardsProps) {
   const [t, home] = await Promise.all([getTranslations("app.dashboard"), getTranslations("app.home")]);
   const number = new Intl.NumberFormat(locale);
   const words = { up: t("up"), down: t("down") };
-  const rating = profile.nota?.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const stars = rating?.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   const traffic = (icon: LucideIcon, label: string, trend: Trend | undefined) => (
-    <Stat icon={icon} label={label} href={connected ? "/app/insights" : null} title={t("monthMeaning")}>
+    <Stat icon={icon} label={label} href={connected && !shared ? "/app/insights" : null} title={t("monthMeaning")}>
       {connected && trend ? (
         <>
           <span className="db-stat-number">{number.format(trend.total)}</span>
@@ -89,7 +90,7 @@ export async function StatCards({ profile, performance, health, connected, local
           <Sparkline values={trend.line} />
         </>
       ) : connected ? (
-        <Missing link={t("statFetch")}>{t("statNoNumbers")}</Missing>
+        <Missing link={shared ? undefined : t("statFetch")}>{t("statNoNumbers")}</Missing>
       ) : (
         <Missing>{t("statConnect")}</Missing>
       )}
@@ -100,20 +101,20 @@ export async function StatCards({ profile, performance, health, connected, local
     <div className="db-stats">
       {traffic(Users, t("statContacts"), performance?.contacts)}
       {traffic(Eye, t("statViews"), performance?.views)}
-      <Stat icon={Star} label={t("statRating")} href={connected ? "/app/reviews" : null}>
-        {rating ? (
+      <Stat icon={Star} label={t("statRating")} href={connected && !shared ? "/app/reviews" : null}>
+        {rating !== null && rating > 0 ? (
           <>
-            <span className="db-stat-number">{rating}</span>
-            <span className="db-stat-detail">{t("statReviews", { n: profile.avaliacoes ?? 0 })}</span>
+            <span className="db-stat-number">{stars}</span>
+            <span className="db-stat-detail">{t("statReviews", { n: reviews ?? 0 })}</span>
             <span className="db-stat-stars">
-              <Stars nota={profile.nota!} aria={home("stars", { rating })} />
+              <Stars nota={rating} aria={home("stars", { rating: stars ?? "" })} />
             </span>
           </>
         ) : (
           <Missing>{t("statNoRating")}</Missing>
         )}
       </Stat>
-      <Stat icon={Activity} label={home("healthTitle")} href="/app/health">
+      <Stat icon={Activity} label={home("healthTitle")} href={shared ? null : "/app/health"}>
         {health ? (
           <>
             <span className="db-stat-number">{health.score}</span>
@@ -127,7 +128,7 @@ export async function StatCards({ profile, performance, health, connected, local
             <Sparkline values={health.line} />
           </>
         ) : (
-          <Missing link={t("statReadHealth")}>{t("statNoReading")}</Missing>
+          <Missing link={shared ? undefined : t("statReadHealth")}>{t("statNoReading")}</Missing>
         )}
       </Stat>
     </div>

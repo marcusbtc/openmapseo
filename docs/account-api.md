@@ -80,7 +80,7 @@ Slack and Discord destinations take an incoming-webhook address and get a format
 
 ## Client panels
 
-A client groups locations of the account under one name. `create_client` with `share: true`, or `create_client_link`, makes a read-only page at `/panel/<token>`: a long random address that shows every location of that client with its latest rank grid metrics (ARP, ATRP, SoLV), health score, rating, review count and a link to its last monthly report, under the agency brand. It shows no prices and no edit buttons, is not indexed, and reads the data live each time it opens. `revoke_client_link` turns the address off for good; a new link gets a new address. Only an owner or a manager key may manage clients.
+A client groups locations of the account under one name. `create_client` with `share: true`, or `create_client_link`, makes a read-only page at `/panel/<token>`: a long random address that shows the locations of that client under the agency brand. The open location has its rank map with the share of points in the top 3, its Google contacts and views of the last 28 days, rating, health score and a link to its last monthly report. With more than one location, a list compares them all. It shows no prices and no edit buttons, is not indexed, and reads the data live each time it opens. `revoke_client_link` turns the address off for good; a new link gets a new address. Only an owner or a manager key may manage clients.
 
 ## Insights history and search term trends
 
@@ -5703,7 +5703,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_clients`
 
-Clients of the agency: each groups locations (profiles) and may have a read-only panel link that shows every location with its latest rank grid metrics, health score, rating and last report. Owner or manager key only.
+Clients of the agency: each groups locations (profiles) and may have a read-only panel link that shows the rank map, Google contacts, rating, health score and last report of each location. Owner or manager key only.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/clients`
