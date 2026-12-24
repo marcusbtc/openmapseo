@@ -1603,7 +1603,7 @@
     },
     "health": {
       "title": "Profile health",
-      "ledeReal": "What {name} is still missing on Google",
+      "ledeReal": "How {name} looks on Google and what to complete",
       "noProfile": "Connect your Google profile to see the score and what is missing",
       "openProfile": "Connect the profile",
       "exampleChip": "Example",
@@ -1637,7 +1637,50 @@
       "historyChange": "{delta} points since {date}",
       "historyChangeNone": "No change since {date}",
       "historyAria": "Score over time",
-      "itemsTitle": "Item by item",
+      "verdict": "{n, plural, one {# fix away from 100} other {# fixes away from 100}}",
+      "verdictDone": "{n, plural, one {The # item checked is complete} other {All # items checked are complete}}",
+      "firstTitle": "How complete is your profile?",
+      "fixTitle": "What to fix, biggest gain first",
+      "fixTitlePast": "What was missing in this reading",
+      "openProfileEditor": "Edit profile",
+      "openServices": "Edit services",
+      "openGoogle": "Open Google",
+      "fix": {
+        "reivindicadoFalta": "Claim the profile",
+        "categoriaFalta": "Choose a primary category",
+        "descricaoFalta": "Write a description",
+        "descricaoParcial": "Write a longer description",
+        "telefoneFalta": "Add a phone number",
+        "siteFalta": "Add your website",
+        "horarioFalta": "Add opening hours",
+        "horarioParcial": "Complete the opening hours",
+        "enderecoFalta": "Complete the address",
+        "capaFalta": "Choose a cover photo",
+        "fotosFalta": "Add photos",
+        "fotosParcial": "Add more photos",
+        "servicosFalta": "List your services",
+        "servicosParcial": "List more services",
+        "atributosFalta": "Fill in the attributes"
+      },
+      "why": {
+        "reivindicado": "Only the owner of a claimed profile can edit it and reply to reviews.",
+        "categoria": "It tells Google and customers what kind of business you are.",
+        "descricao": "It tells people what you do before they call or visit.",
+        "telefone": "Without a number, customers cannot call from the profile.",
+        "site": "Without a link, customers cannot get to your site from the profile.",
+        "horario": "People check whether you are open before they leave home.",
+        "endereco": "Customers need it to get directions to you.",
+        "capa": "It is the photo you choose to represent the business.",
+        "fotos": "They show the place, the team and the work before the first visit.",
+        "servicos": "People see whether you do what they need without having to ask.",
+        "atributos": "They answer common questions, such as accessibility and ways to pay."
+      },
+      "listing": {
+        "title": "Your profile on Google",
+        "unknown": "Not in this reading",
+        "days": "{n, plural, one {# day a week} other {# days a week}}",
+        "photos": "{n, plural, =0 {No photos} one {# photo} other {# photos}}"
+      },
       "askTitle": "Ready for Ask",
       "askManual": "Does not affect the score. Check it below.",
       "manualTitle": "Manual checklist",
@@ -1756,7 +1799,8 @@
         "tableSummary": "Show as a table",
         "tableDate": "Date",
         "tableScore": "Score",
-        "pointLabel": "Open the reading of {date}, score {score}"
+        "pointLabel": "Open the reading of {date}, score {score}",
+        "earlier": "{n, plural, one {Show # earlier reading} other {Show # earlier readings}}"
       }
     },
     "profile": {
@@ -1859,11 +1903,6 @@
       "ratingLabel": "Rating",
       "allRatings": "All ratings",
       "stars": "{n, plural, one {# star} other {# stars}}",
-      "outOfFive": "{n} of 5",
-      "stageLabel": "Stage",
-      "allStages": "All stages",
-      "withChange": "With a change",
-      "noGoogleReply": "No reply on Google",
       "creditsSpent": "{n, plural, one {# credit spent on drafts} other {# credits spent on drafts}}",
       "listLabel": "Reviews",
       "signalNew": "New",
@@ -1876,18 +1915,6 @@
       "approve": "Approve",
       "decline": "Decline",
       "publishGoogle": "Publish on Google",
-      "stageShort": {
-        "sem_rascunho": "No draft",
-        "aguardando": "Waiting",
-        "aprovada": "Approved",
-        "publicada": "On Google"
-      },
-      "stageLong": {
-        "sem_rascunho": "No draft",
-        "aguardando": "Waiting for approval",
-        "aprovada": "Approved",
-        "publicada": "Published on Google"
-      },
       "errors": {
         "fase": "That step does not apply to this review",
         "saldo": "Not enough credits for a draft. Add credits on the pricing page.",
@@ -1902,7 +1929,64 @@
         "g_nao_encontrado": "Google did not find this review. Fetch the reviews again.",
         "g_indisponivel": "Google did not answer. Try again."
       },
-      "noText": "Rating only, no text"
+      "noText": "Rating only, no text",
+      "sortLabel": "Sort",
+      "sort": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "lowest": "Lowest rating"
+      },
+      "lowRatings": "3 stars or fewer",
+      "viewsLabel": "Show",
+      "views": {
+        "all": "All",
+        "waiting": "No reply",
+        "drafts": "Drafts",
+        "approved": "To publish",
+        "answered": "Replied",
+        "changed": "Updates"
+      },
+      "status": {
+        "waiting": "Waiting for a reply",
+        "draft": "Draft to approve",
+        "approved": "Ready to publish",
+        "answered": "Replied"
+      },
+      "shown": "{shown} of {total, plural, one {# review} other {# reviews}}",
+      "showMore": "Show {n} more",
+      "overview": {
+        "ratingTitle": "Rating",
+        "ratingAria": "{rating} of 5 stars",
+        "onGoogle": "{n, plural, one {# review on Google} other {# reviews on Google}}",
+        "fetchedHere": "Average of {n, plural, one {# fetched review} other {# fetched reviews}}",
+        "ratingsLabel": "Reviews by rating",
+        "ratingRow": "{stars, plural, one {# star} other {# stars}}: {n, plural, one {# review} other {# reviews}}, {percent}%",
+        "partial": "Bars and months count the {n, plural, one {# review} other {# reviews}} fetched here",
+        "goal": "{n, plural, one {About # more 5-star review takes} other {About # more 5-star reviews take}} your rating to {target}",
+        "monthsTitle": "Reviews per month",
+        "last30": "in the last 30 days, {before} in the 30 days before",
+        "monthLabel": "{month}: {good} with 4 or 5 stars, {low} with 3 or fewer",
+        "tipGood": "{n} with 4 or 5 stars",
+        "tipLow": "{n} with 3 or fewer",
+        "good": "4 and 5 stars",
+        "low": "3 stars or fewer",
+        "repliesTitle": "Replies",
+        "waiting": "{n, plural, =0 {waiting. Every review has a reply.} one {review waits for a reply} other {reviews wait for a reply}}",
+        "answered": "{percent}% replied, {answered} of {total}",
+        "lines": {
+          "waitingLow": "{n} with 3 stars or fewer",
+          "drafts": "{n, plural, one {# draft to approve} other {# drafts to approve}}",
+          "approved": "{n, plural, one {# reply ready to publish} other {# replies ready to publish}}"
+        },
+        "reply": "Reply now",
+        "themesTitle": "What customers talk about",
+        "themesOpen": "Open themes",
+        "praised": "They praise",
+        "criticized": "They complain about",
+        "praise": "{n, plural, one {# compliment} other {# compliments}}",
+        "criticism": "{n, plural, one {# complaint} other {# complaints}}"
+      },
+      "noGoogleReply": "No reply on Google"
     },
     "status": {
       "ok": "Ok",
@@ -2493,37 +2577,25 @@
     },
     "rankings": {
       "title": "Google rankings",
-      "lede": "Where your website shows up in regular Google search for your keywords, check after check",
-      "profileLine": "Profile: {name}",
-      "lastCheck": "last check on {when}",
-      "keywordsTile": "Keywords tracked",
-      "keywordsTileNote": "{outside, plural, =0 {all in the top {max}} one {# outside the top {max}} other {# outside the top {max}}}",
+      "lede": "Which page of Google your website is on when someone searches for what you sell",
+      "lastCheck": "Last check on {when}",
       "averageLabel": "Average position",
-      "averageNote": "of the keywords where the site shows up",
-      "top3Label": "In the top 3",
-      "top10Note": "{n} on page one (top 10)",
-      "movedLabel": "Up / down",
-      "movedNote": "since the previous check",
-      "tableLabel": "Position of each keyword",
+      "tableLabel": "Keyword by keyword",
       "colKeyword": "Keyword",
       "colPosition": "Position",
-      "colChange": "Change",
-      "colBest": "Best",
-      "colPage": "Page",
-      "colAhead": "Ahead of you",
-      "colHistory": "History",
-      "tableEmpty": "No keyword checked yet",
+      "colChange": "Since the previous check",
+      "colPage": "Page of your website",
+      "colAhead": "Who is ahead",
+      "colHistory": "Path so far",
       "outside": "not in top {max}",
       "up": "up {n}",
       "down": "down {n}",
       "entered": "new",
       "left": "dropped out",
       "historyLabel": "History of {keyword}: {positions}",
-      "trendTitle": "Trend",
-      "trendRow": "{found} of {total} on Google",
-      "trendAverage": "average {average}",
+      "trendTitle": "Check by check",
       "readTitle": "How to read",
-      "readText": "The position counts organic results only, without ads or the map. Not in top {max} means the site did not show up in the first {max} positions. Rankings change with the country, the device and the day, so compare checks made the same way.",
+      "readText": "The position counts only the websites in the regular Google list, without ads or the map. Each page of Google has about 10 websites, so number 11 is already the second page. Positions change with the country, the device and the day, so compare checks made the same way.",
       "sourcePrefix": "Good keywords come from",
       "sourceLink": "Keywords",
       "gridLink": "Maps ranking (Rank grid)",
@@ -2551,9 +2623,9 @@
         "mobile": "Phone",
         "desktop": "Computer"
       },
-      "formTitle": "New check",
-      "formLede": "Up to {max}, one per line. Each one is searched in Google's top {depth} for {domain}.",
-      "keywordsLabel": "Keywords",
+      "formTitle": "Check positions",
+      "formLede": "Up to {max}, one per line. We look for {domain} in the first {depth} results of each search.",
+      "keywordsLabel": "What your customers search for",
       "keywordsPlaceholder": "dentist in Austin\nteeth whitening austin",
       "countryLabel": "Search country",
       "deviceLabel": "Device",
@@ -2575,7 +2647,79 @@
       "errorInvalid": "The request could not be read. Reload the page and try again.",
       "errorApi": "The check failed. Nothing was charged. Try again in a few minutes.",
       "sharedSiteTitle": "The profile's website is a page on another site",
-      "sharedSiteText": "The profile points to {site}. Google rankings can only be measured on the business's own domain. Change the profile's website to a domain you own and come back."
+      "sharedSiteText": "The profile points to {site}. Google rankings can only be measured on the business's own domain. Change the profile's website to a domain you own and come back.",
+      "scoreOf": "of {total}",
+      "scoreText": "{n, plural, one {keyword with your website on the first page of Google} other {keywords with your website on the first page of Google}}",
+      "gained": "{n} more than in the previous check",
+      "lost": "{n} fewer than in the previous check",
+      "gainedNone": "Same as the previous check",
+      "factRose": "Went up",
+      "factDropped": "Went down",
+      "factSame": "Stayed the same",
+      "checkAgain": "Check again",
+      "close": "Close",
+      "settingLabel": "Search country and device",
+      "ladderLabel": "Where {domain} shows up in Google results",
+      "zones": {
+        "top": {
+          "name": "1 to 3",
+          "place": "Top of page 1",
+          "meaning": "The first websites a person sees."
+        },
+        "first": {
+          "name": "4 to 10",
+          "place": "Rest of page 1",
+          "meaning": "Still on the first page, further down."
+        },
+        "second": {
+          "name": "11 to 20",
+          "place": "Page 2",
+          "meaning": "The person has to go to the second page."
+        },
+        "far": {
+          "name": "21 to {max}",
+          "place": "Pages 3 to 5",
+          "meaning": "Far away: few people get this far."
+        },
+        "missing": {
+          "name": "Not found",
+          "place": "Outside the first {max}",
+          "meaning": "Google did not show your website for that search."
+        }
+      },
+      "firstPageEnd": "End of the first page",
+      "zoneNone": "No keyword here",
+      "moreKeywords": "{n} more in the list below",
+      "guideTitle": "How you will read the result",
+      "startTitle": "Find out which page of Google you are on",
+      "startText": "Write what your customers search for. We look for your website in the results and show its position for each search.",
+      "focusTitle": "Where to start",
+      "focusNone": "Nothing urgent in this check. Check again in a week to see if the positions hold.",
+      "focus": {
+        "near": "It is at number {rank}, {places, plural, one {# position} other {# positions}} away from the first page.",
+        "dropped": "It went from number {before} to number {rank}.",
+        "left": "It was at number {before} and left the first {max}.",
+        "missing": "Your website is not in the first {max} positions."
+      },
+      "focusStep": {
+        "near": "Improve the page that already shows up with more details, prices and photos.",
+        "dropped": "See what the websites ahead show that your page does not.",
+        "left": "Open your website and check that the page about this still exists.",
+        "missing": "Create a page on your website just about this."
+      },
+      "openPage": "Open {page}",
+      "pageNumber": "Page {page}",
+      "same": "Same",
+      "firstCheck": "First check",
+      "was": "was {rank}",
+      "wasOutside": "was not found",
+      "best": "best: {rank}",
+      "historyLater": "Shows after the second check",
+      "historyNote": "In the path, the green band is the first page of Google. The higher the line, the better.",
+      "nobodyAhead": "Nobody, you are first",
+      "homePage": "Home page",
+      "noPage": "None",
+      "trendLede": "How many keywords were on the first page in each check"
     },
     "clientReports": {
       "title": "Client reports",
@@ -3982,6 +4126,10 @@
           "too_late": "the review was more than 7 days old",
           "low_rating": "it has 1 or 2 stars"
         }
+      },
+      "automation": {
+        "title": "Automation",
+        "state": "fetch {fetch, select, off {off} every_6_hours {every 6 hours} other {once a day}}, auto reply {n, plural, =0 {off} one {on for # profile} other {on for # profiles}}"
       }
     },
     "protection": {

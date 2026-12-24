@@ -188,6 +188,24 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
 
+## Google rankings
+
+`/app/rankings` answers one question: which page of Google the website is on. `src/features/organic-rank/rankings.css` holds its layout.
+
+- The navy card holds one number, how many keywords are on the first page, and a ladder of the Google results. Each keyword sits on the step of its position, and a dashed pear line marks where the first page ends.
+- The steps are 1 to 3, 4 to 10, 11 to 20, 21 to 50 and not found. They use the four rank colors, and every step also carries its name.
+- The only pear button checks again. The form opens in a dialog, and before the first check it sits beside a guide to the steps.
+- "Where to start" lists at most three keywords: the ones closest to the first page, the biggest drop and the ones Google does not show.
+- A screen shows one country and device at a time. With more than one, a switch sits above the card.
+
+## Profile health
+
+`/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
+
+- The pear button is the first fix. With nothing to fix, or before the first reading, it is the read button.
+- Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
+- A past reading shows the same screen without the fix buttons.
+
 ## New screens (Open Map SEO, December 2026)
 
 The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.

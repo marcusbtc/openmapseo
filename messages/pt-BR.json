@@ -1603,7 +1603,7 @@
     },
     "health": {
       "title": "Saúde do perfil",
-      "ledeReal": "O que {name} ainda não tem completo no Google",
+      "ledeReal": "Como {name} aparece no Google e o que completar",
       "noProfile": "Conecte o perfil do Google para ver a nota e o que falta",
       "openProfile": "Conectar o perfil",
       "exampleChip": "Exemplo",
@@ -1637,7 +1637,50 @@
       "historyChange": "{delta} pontos desde {date}",
       "historyChangeNone": "Sem mudança desde {date}",
       "historyAria": "Nota ao longo do tempo",
-      "itemsTitle": "Item por item",
+      "verdict": "{n, plural, one {Falta # ajuste para chegar a 100} other {Faltam # ajustes para chegar a 100}}",
+      "verdictDone": "{n, plural, one {O item conferido está completo} other {Os # itens conferidos estão completos}}",
+      "firstTitle": "Seu perfil está completo?",
+      "fixTitle": "O que ajustar, do maior ganho ao menor",
+      "fixTitlePast": "O que faltava nesta leitura",
+      "openProfileEditor": "Editar perfil",
+      "openServices": "Editar serviços",
+      "openGoogle": "Abrir o Google",
+      "fix": {
+        "reivindicadoFalta": "Reivindique o perfil",
+        "categoriaFalta": "Escolha a categoria principal",
+        "descricaoFalta": "Escreva uma descrição",
+        "descricaoParcial": "Escreva uma descrição mais completa",
+        "telefoneFalta": "Coloque um telefone",
+        "siteFalta": "Coloque o seu site",
+        "horarioFalta": "Coloque o horário de funcionamento",
+        "horarioParcial": "Complete o horário de funcionamento",
+        "enderecoFalta": "Complete o endereço",
+        "capaFalta": "Escolha uma foto de capa",
+        "fotosFalta": "Coloque fotos",
+        "fotosParcial": "Coloque mais fotos",
+        "servicosFalta": "Liste os seus serviços",
+        "servicosParcial": "Liste mais serviços",
+        "atributosFalta": "Preencha os atributos"
+      },
+      "why": {
+        "reivindicado": "Só quem reivindicou o perfil pode editar e responder avaliações.",
+        "categoria": "Ela diz ao Google e aos clientes que tipo de negócio é o seu.",
+        "descricao": "Ela conta o que você faz antes de a pessoa ligar ou visitar.",
+        "telefone": "Sem número, o cliente não consegue ligar pelo perfil.",
+        "site": "Sem o link, o cliente não chega ao seu site pelo perfil.",
+        "horario": "As pessoas conferem se está aberto antes de sair de casa.",
+        "endereco": "O cliente precisa dele para traçar a rota até você.",
+        "capa": "É a foto que você escolhe para representar o negócio.",
+        "fotos": "Elas mostram o lugar, a equipe e o trabalho antes da primeira visita.",
+        "servicos": "A pessoa vê se você faz o que ela precisa, sem ter que perguntar.",
+        "atributos": "Eles respondem dúvidas comuns, como acessibilidade e formas de pagamento."
+      },
+      "listing": {
+        "title": "Seu perfil no Google",
+        "unknown": "Não veio nesta leitura",
+        "days": "{n, plural, one {# dia por semana} other {# dias por semana}}",
+        "photos": "{n, plural, =0 {Sem fotos} one {# foto} other {# fotos}}"
+      },
       "askTitle": "Pronto para o Ask",
       "askManual": "Não entra na nota. Confira abaixo.",
       "manualTitle": "Conferência manual",
@@ -1756,7 +1799,8 @@
         "tableSummary": "Ver como tabela",
         "tableDate": "Data",
         "tableScore": "Nota",
-        "pointLabel": "Abrir a leitura de {date}, nota {score}"
+        "pointLabel": "Abrir a leitura de {date}, nota {score}",
+        "earlier": "{n, plural, one {Ver # leitura mais antiga} other {Ver # leituras mais antigas}}"
       }
     },
     "profile": {
@@ -1859,11 +1903,6 @@
       "ratingLabel": "Nota",
       "allRatings": "Todas as notas",
       "stars": "{n, plural, one {# estrela} other {# estrelas}}",
-      "outOfFive": "{n} de 5",
-      "stageLabel": "Etapa",
-      "allStages": "Todas as etapas",
-      "withChange": "Com mudança",
-      "noGoogleReply": "Sem resposta no Google",
       "creditsSpent": "{n, plural, one {# crédito gasto em rascunhos} other {# créditos gastos em rascunhos}}",
       "listLabel": "Avaliações",
       "signalNew": "Nova",
@@ -1872,22 +1911,10 @@
       "approvedReply": "Resposta aprovada",
       "publishedReply": "Resposta publicada no Google",
       "googleReply": "Resposta que já está no Google",
-      "draftButton": "{credits, plural, =0 {Rascunho} one {Rascunho · # crédito} other {Rascunho · # créditos}}",
+      "draftButton": "{credits, plural, =0 {Criar rascunho} one {Criar rascunho · # crédito} other {Criar rascunho · # créditos}}",
       "approve": "Aprovar",
       "decline": "Recusar",
       "publishGoogle": "Publicar no Google",
-      "stageShort": {
-        "sem_rascunho": "Sem rascunho",
-        "aguardando": "Aguardando",
-        "aprovada": "Aprovada",
-        "publicada": "No Google"
-      },
-      "stageLong": {
-        "sem_rascunho": "Sem rascunho",
-        "aguardando": "Aguardando aprovação",
-        "aprovada": "Aprovada",
-        "publicada": "Publicada no Google"
-      },
       "errors": {
         "fase": "Essa etapa não vale para esta avaliação",
         "saldo": "Créditos insuficientes para um rascunho. Adicione créditos na página de preços.",
@@ -1902,7 +1929,64 @@
         "g_nao_encontrado": "O Google não encontrou esta avaliação. Busque as avaliações de novo.",
         "g_indisponivel": "O Google não respondeu. Tente de novo."
       },
-      "noText": "Só a nota, sem texto"
+      "noText": "Só a nota, sem texto",
+      "sortLabel": "Ordem",
+      "sort": {
+        "newest": "Mais novas",
+        "oldest": "Mais antigas",
+        "lowest": "Notas mais baixas"
+      },
+      "lowRatings": "3 estrelas ou menos",
+      "viewsLabel": "Mostrar",
+      "views": {
+        "all": "Todas",
+        "waiting": "Sem resposta",
+        "drafts": "Rascunhos",
+        "approved": "Para publicar",
+        "answered": "Respondidas",
+        "changed": "Novidades"
+      },
+      "status": {
+        "waiting": "Sem resposta",
+        "draft": "Rascunho para aprovar",
+        "approved": "Pronta para publicar",
+        "answered": "Respondida"
+      },
+      "shown": "{shown} de {total, plural, one {# avaliação} other {# avaliações}}",
+      "showMore": "Mostrar mais {n}",
+      "overview": {
+        "ratingTitle": "Nota",
+        "ratingAria": "{rating} de 5 estrelas",
+        "onGoogle": "{n, plural, one {# avaliação no Google} other {# avaliações no Google}}",
+        "fetchedHere": "Média de {n, plural, one {# avaliação buscada} other {# avaliações buscadas}}",
+        "ratingsLabel": "Avaliações por nota",
+        "ratingRow": "{stars, plural, one {# estrela} other {# estrelas}}: {n, plural, one {# avaliação} other {# avaliações}}, {percent}%",
+        "partial": "As barras e os meses contam {n, plural, one {a # avaliação buscada aqui} other {as # avaliações buscadas aqui}}",
+        "goal": "Com cerca de {n, plural, one {# avaliação nova} other {# avaliações novas}} de 5 estrelas, a sua nota chega a {target}",
+        "monthsTitle": "Avaliações por mês",
+        "last30": "nos últimos 30 dias, {before} nos 30 dias anteriores",
+        "monthLabel": "{month}: {good} com 4 ou 5 estrelas, {low} com 3 ou menos",
+        "tipGood": "{n} com 4 ou 5 estrelas",
+        "tipLow": "{n} com 3 ou menos",
+        "good": "4 e 5 estrelas",
+        "low": "3 estrelas ou menos",
+        "repliesTitle": "Respostas",
+        "waiting": "{n, plural, =0 {sem resposta. Todas foram respondidas.} one {avaliação espera resposta} other {avaliações esperam resposta}}",
+        "answered": "{percent}% respondidas, {answered} de {total}",
+        "lines": {
+          "waitingLow": "{n} com 3 estrelas ou menos",
+          "drafts": "{n, plural, one {# rascunho para aprovar} other {# rascunhos para aprovar}}",
+          "approved": "{n, plural, one {# resposta pronta para publicar} other {# respostas prontas para publicar}}"
+        },
+        "reply": "Responder agora",
+        "themesTitle": "Do que os clientes falam",
+        "themesOpen": "Abrir temas",
+        "praised": "Elogiam",
+        "criticized": "Reclamam de",
+        "praise": "{n, plural, one {# elogio} other {# elogios}}",
+        "criticism": "{n, plural, one {# crítica} other {# críticas}}"
+      },
+      "noGoogleReply": "Sem resposta no Google"
     },
     "status": {
       "ok": "Ok",
@@ -2493,37 +2577,25 @@
     },
     "rankings": {
       "title": "Posição no Google",
-      "lede": "Onde o seu site aparece na busca comum do Google para as suas palavras, verificação após verificação",
-      "profileLine": "Perfil: {name}",
-      "lastCheck": "última leitura em {when}",
-      "keywordsTile": "Palavras acompanhadas",
-      "keywordsTileNote": "{outside, plural, =0 {todas nas {max} primeiras} one {# fora das {max} primeiras} other {# fora das {max} primeiras}}",
+      "lede": "Em que página do Google o seu site aparece quando alguém busca o que você vende",
+      "lastCheck": "Última leitura em {when}",
       "averageLabel": "Posição média",
-      "averageNote": "das palavras em que o site aparece",
-      "top3Label": "No top 3",
-      "top10Note": "{n} na primeira página (top 10)",
-      "movedLabel": "Subiram / caíram",
-      "movedNote": "desde a leitura anterior",
-      "tableLabel": "Posição de cada palavra",
+      "tableLabel": "Palavra por palavra",
       "colKeyword": "Palavra",
       "colPosition": "Posição",
-      "colChange": "Mudança",
-      "colBest": "Melhor",
-      "colPage": "Página",
-      "colAhead": "Na frente",
-      "colHistory": "Histórico",
-      "tableEmpty": "Nenhuma palavra verificada ainda",
+      "colChange": "Desde a leitura anterior",
+      "colPage": "Página do seu site",
+      "colAhead": "Quem está na frente",
+      "colHistory": "Caminho até aqui",
       "outside": "fora das {max}",
       "up": "subiu {n}",
       "down": "caiu {n}",
       "entered": "entrou",
       "left": "saiu",
       "historyLabel": "Histórico de {keyword}: {positions}",
-      "trendTitle": "Tendência",
-      "trendRow": "{found} de {total} no Google",
-      "trendAverage": "média {average}",
+      "trendTitle": "Leitura a leitura",
       "readTitle": "Como ler",
-      "readText": "A posição conta só os resultados orgânicos, sem anúncios e sem o mapa. Fora das {max} quer dizer que o site não apareceu nas {max} primeiras posições. A posição muda com o país, o aparelho e o dia, então compare leituras feitas do mesmo jeito.",
+      "readText": "A posição conta só os sites da lista normal do Google, sem anúncios e sem o mapa. Cada página do Google tem cerca de 10 sites, então o 11º lugar já é a segunda página. A posição muda com o país, o aparelho e o dia, por isso compare leituras feitas do mesmo jeito.",
       "sourcePrefix": "Boas palavras saem da",
       "sourceLink": "Palavras-chave",
       "gridLink": "Posição no Maps (Grade de posição)",
@@ -2551,9 +2623,9 @@
         "mobile": "Celular",
         "desktop": "Computador"
       },
-      "formTitle": "Nova verificação",
-      "formLede": "Até {max}, uma por linha. Cada uma é buscada no top {depth} do Google atrás de {domain}.",
-      "keywordsLabel": "Palavras",
+      "formTitle": "Conferir posições",
+      "formLede": "Até {max}, uma por linha. Procuramos {domain} nos {depth} primeiros resultados de cada busca.",
+      "keywordsLabel": "O que os seus clientes buscam",
       "keywordsPlaceholder": "dentista em Curitiba\nclareamento dental curitiba",
       "countryLabel": "País da busca",
       "deviceLabel": "Aparelho",
@@ -2575,7 +2647,79 @@
       "errorInvalid": "Não deu para ler o pedido. Recarregue a página e tente de novo.",
       "errorApi": "A consulta falhou. Nada foi cobrado. Tente de novo em alguns minutos.",
       "sharedSiteTitle": "O site do perfil é uma página de outro site",
-      "sharedSiteText": "O perfil aponta para {site}. A posição no Google só dá para medir num domínio da própria empresa. Troque o site do perfil por um domínio seu e volte aqui."
+      "sharedSiteText": "O perfil aponta para {site}. A posição no Google só dá para medir num domínio da própria empresa. Troque o site do perfil por um domínio seu e volte aqui.",
+      "scoreOf": "de {total}",
+      "scoreText": "{n, plural, one {palavra com o seu site na primeira página do Google} other {palavras com o seu site na primeira página do Google}}",
+      "gained": "{n} a mais que na leitura anterior",
+      "lost": "{n} a menos que na leitura anterior",
+      "gainedNone": "Igual à leitura anterior",
+      "factRose": "Subiram",
+      "factDropped": "Caíram",
+      "factSame": "Ficaram iguais",
+      "checkAgain": "Conferir de novo",
+      "close": "Fechar",
+      "settingLabel": "País e aparelho da busca",
+      "ladderLabel": "Onde {domain} aparece nos resultados do Google",
+      "zones": {
+        "top": {
+          "name": "1 a 3",
+          "place": "Topo da página 1",
+          "meaning": "Os primeiros sites que a pessoa vê."
+        },
+        "first": {
+          "name": "4 a 10",
+          "place": "Resto da página 1",
+          "meaning": "Ainda na primeira página, mais para baixo."
+        },
+        "second": {
+          "name": "11 a 20",
+          "place": "Página 2",
+          "meaning": "A pessoa precisa passar para a segunda página."
+        },
+        "far": {
+          "name": "21 a {max}",
+          "place": "Páginas 3 a 5",
+          "meaning": "Longe: poucas pessoas chegam até aqui."
+        },
+        "missing": {
+          "name": "Não aparece",
+          "place": "Fora das {max} primeiras",
+          "meaning": "O Google não mostrou o seu site para essa busca."
+        }
+      },
+      "firstPageEnd": "Fim da primeira página",
+      "zoneNone": "Nenhuma palavra aqui",
+      "moreKeywords": "mais {n} na lista abaixo",
+      "guideTitle": "Como você vai ler o resultado",
+      "startTitle": "Descubra em que página do Google você está",
+      "startText": "Escreva o que os seus clientes buscam. Procuramos o seu site nos resultados e mostramos a posição de cada busca.",
+      "focusTitle": "Por onde começar",
+      "focusNone": "Nada urgente nesta leitura. Confira de novo daqui a uma semana para ver se as posições se mantêm.",
+      "focus": {
+        "near": "Está em {rank}º, a {places, plural, one {# posição} other {# posições}} da primeira página.",
+        "dropped": "Caiu do {before}º para o {rank}º lugar.",
+        "left": "Estava em {before}º e saiu das {max} primeiras.",
+        "missing": "O seu site não aparece nas {max} primeiras posições."
+      },
+      "focusStep": {
+        "near": "Melhore a página que já aparece com mais detalhes, preços e fotos.",
+        "dropped": "Veja o que os sites da frente mostram que a sua página não mostra.",
+        "left": "Abra o site e confira se a página sobre isso ainda existe.",
+        "missing": "Crie uma página do site só sobre esse assunto."
+      },
+      "openPage": "Abrir {page}",
+      "pageNumber": "Página {page}",
+      "same": "Igual",
+      "firstCheck": "Primeira leitura",
+      "was": "era {rank}",
+      "wasOutside": "não aparecia",
+      "best": "melhor: {rank}",
+      "historyLater": "Aparece na segunda leitura",
+      "historyNote": "No caminho, a faixa verde é a primeira página do Google. Quanto mais alta a linha, melhor.",
+      "nobodyAhead": "Ninguém, você é o primeiro",
+      "homePage": "Página inicial",
+      "noPage": "Nenhuma",
+      "trendLede": "Quantas palavras estavam na primeira página em cada leitura"
     },
     "clientReports": {
       "title": "Relatórios de clientes",
@@ -3982,6 +4126,10 @@
           "too_late": "a avaliação tinha mais de 7 dias",
           "low_rating": "ela tem 1 ou 2 estrelas"
         }
+      },
+      "automation": {
+        "title": "Automação",
+        "state": "busca {fetch, select, off {desligada} every_6_hours {a cada 6 horas} other {uma vez por dia}}, resposta automática {n, plural, =0 {desligada} one {ligada em # perfil} other {ligada em # perfis}}"
       }
     },
     "protection": {

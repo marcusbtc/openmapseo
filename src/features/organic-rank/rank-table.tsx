@@ -1,93 +1,133 @@
-import type { getTranslations } from "next-intl/server";
-
 import { band, change, DEPTH, urlPath, type Point, type RankRow } from "@/features/organic-rank/read";
+import { pageOf } from "@/features/organic-rank/standing";
+import { rowAnchor, type RankTexts } from "@/features/organic-rank/texts";
 
-type RankTexts = Awaited<ReturnType<typeof getTranslations<"app.rankings">>>;
+import { MoveMark } from "./move";
 
-function History({ pontos, rotulo }: { pontos: Point[]; rotulo: string }) {
-  if (pontos.length < 2) return <span className="oml-s">—</span>;
-  const width = 96;
-  const height = 28;
-  const background = DEPTH + 1;
-  const step = width / (pontos.length - 1);
-  const y = (p: number | null) => 2 + ((Math.min(p ?? background, background) - 1) / (background - 1)) * (height - 4);
-  const path = pontos.map((p, i) => `${i ? "L" : "M"}${(i * step).toFixed(1)} ${y(p.posicao).toFixed(1)}`).join(" ");
-  const last = pontos[pontos.length - 1];
+const WIDTH = 132;
+const HEIGHT = 40;
+const EDGE = 4;
+
+const heightOf = (rank: number | null) => EDGE + (Math.log(rank ?? DEPTH + 1) / Math.log(DEPTH + 1)) * (HEIGHT - 2 * EDGE);
+const FIRST_PAGE_HEIGHT = heightOf(10.5);
+
+function History({ points, label, describe }: { points: Point[]; label: string; describe: (point: Point) => string }) {
+  const step = WIDTH / (points.length - 1);
+  const line = points.map((point, index) => `${index ? "L" : "M"}${(index * step).toFixed(1)} ${heightOf(point.posicao).toFixed(1)}`).join(" ");
+  const last = points[points.length - 1];
   return (
-    <svg className="cx-position-row" width={width} height={height} viewBox={`-2 0 ${width + 4} ${height}`} role="img" aria-label={rotulo}>
-      <path d={path} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={(pontos.length - 1) * step} cy={y(last.posicao)} r="2.5" fill="currentColor" />
+    <svg className="rk-history" width={WIDTH + 8} height={HEIGHT} viewBox={`-4 0 ${WIDTH + 8} ${HEIGHT}`} role="img" aria-label={label}>
+      <rect className="rk-history-page" x={-4} y={0} width={WIDTH + 8} height={FIRST_PAGE_HEIGHT} rx={4} />
+      <path d={line} />
+      <circle cx={WIDTH} cy={heightOf(last.posicao)} r={4} />
+      {points.map((point, index) => (
+        <rect key={index} className="rk-history-hit" x={index * step - step / 2} y={0} width={step} height={HEIGHT}>
+          <title>{describe(point)}</title>
+        </rect>
+      ))}
     </svg>
   );
 }
 
-export function RankTable({ rows, t, day }: { rows: RankRow[]; t: RankTexts; day: Intl.DateTimeFormat }) {
+function Moved({ row, t }: { row: RankRow; t: RankTexts }) {
+  if (row.anterior === undefined) return <span className="oml-s">{t("firstCheck")}</span>;
+  const move = change(row.atual.rank, row.anterior);
+  if (!move) return <span className="oml-s">{t("same")}</span>;
+  return (
+    <span className="rk-moved">
+      <MoveMark move={move} t={t} />
+      <span className="oml-s">{row.anterior === null ? t("wasOutside") : t("was", { rank: row.anterior })}</span>
+    </span>
+  );
+}
+
+export function RankTable({ rows, t, day, setting }: { rows: RankRow[]; t: RankTexts; day: Intl.DateTimeFormat; setting: string }) {
   const outside = t("outside", { max: DEPTH });
-  const rankText = (p: number | null) => (p === null ? outside : `${p}`);
+  const rankText = (rank: number | null) => (rank === null ? outside : `${rank}`);
+  const latest = day.format(Math.max(...rows.map((row) => row.feitaEm.getTime())));
 
   return (
-    <section className="oml-card cx-report-card-table">
+    <section className="oml-card cx-report-card-table" aria-labelledby="rk-table">
+      <div className="rk-title rk-words-head">
+        <h2 id="rk-table" className="oml-h2">
+          {t("tableLabel")}
+        </h2>
+        <p className="oml-s">
+          {setting} · {latest}
+        </p>
+      </div>
       <div className="oml-t-scroll" role="region" aria-label={t("tableLabel")} tabIndex={0}>
-        <table className="oml-t oml-t-min-xl">
+        <table className="oml-t oml-t-rowhead oml-t-open oml-t-min-xl oml-t-stack">
           <thead>
             <tr>
               <th scope="col">{t("colKeyword")}</th>
               <th scope="col">{t("colPosition")}</th>
               <th scope="col">{t("colChange")}</th>
-              <th scope="col">{t("colBest")}</th>
-              <th scope="col">{t("colPage")}</th>
-              <th scope="col">{t("colAhead")}</th>
               <th scope="col">{t("colHistory")}</th>
+              <th scope="col">{t("colAhead")}</th>
+              <th scope="col">{t("colPage")}</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((l) => {
-              const m = change(l.atual.rank, l.anterior);
-              const path = urlPath(l.atual.url);
+            {rows.map((row, index) => {
+              const { rank, url, title, ahead } = row.atual;
+              const path = urlPath(url);
+              const checkedOn = day.format(row.feitaEm);
               return (
-                <tr key={`${l.palavra}|${l.pais}|${l.dispositivo}`}>
-                  <td>
-                    <div className="oml-col cx-report-text">
-                      <span>{l.palavra}</span>
-                      <span className="oml-s">
-                        {t(`countries.${l.pais}`)} · {t(`devices.${l.dispositivo}`)} · {day.format(l.feitaEm)}
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    {l.atual.rank !== null ? (
-                      <span className={`oml-pin oml-${band(l.atual.rank)}`}>{l.atual.rank}</span>
+                <tr key={`${row.palavra}|${row.pais}|${row.dispositivo}`} id={rowAnchor(index)} className="rk-row">
+                  <th scope="row" className="rk-word">
+                    {row.palavra}
+                    {checkedOn === latest ? null : <span className="oml-s">{checkedOn}</span>}
+                  </th>
+                  <td data-label={t("colPosition")}>
+                    {rank === null ? (
+                      <span className="oml-s">{outside}</span>
                     ) : (
-                      <span className="oml-s cx-position-short">{outside}</span>
+                      <span className="rk-place">
+                        <span className={`oml-pin oml-${band(rank)}`}>{rank}</span>
+                        <span className="oml-s">{t("pageNumber", { page: pageOf(rank) })}</span>
+                      </span>
                     )}
                   </td>
-                  <td className={`cx-position-short${m ? (m.tipo === "subiu" || m.tipo === "entrou" ? " oml-ok" : " oml-bad") : ""}`}>
-                    {m === null
-                      ? "—"
-                      : m.tipo === "subiu"
-                        ? t("up", { n: m.houses })
-                        : m.tipo === "caiu"
-                          ? t("down", { n: m.houses })
-                          : m.tipo === "entrou"
-                            ? t("entered")
-                            : t("left")}
+                  <td data-label={t("colChange")}>
+                    <Moved row={row} t={t} />
                   </td>
-                  <td className="cx-position-short">{l.best ?? "—"}</td>
-                  <td className="cx-position-page">
-                    {l.atual.url && path ? (
-                      <a href={l.atual.url} target="_blank" rel="noopener noreferrer nofollow" title={l.atual.title ?? undefined}>
-                        {path}
+                  <td data-label={t("colHistory")}>
+                    {row.history.length < 2 ? (
+                      <span className="oml-s">{t("historyLater")}</span>
+                    ) : (
+                      <span className="rk-path">
+                        <History
+                          points={row.history}
+                          label={t("historyLabel", { keyword: row.palavra, positions: row.history.map((point) => rankText(point.posicao)).join(", ") })}
+                          describe={(point) => `${day.format(point.feitaEm)}: ${rankText(point.posicao)}`}
+                        />
+                        {row.best === null ? null : <span className="oml-s">{t("best", { rank: row.best })}</span>}
+                      </span>
+                    )}
+                  </td>
+                  <td data-label={t("colAhead")}>
+                    {ahead.length ? (
+                      <ol className="rk-ahead">
+                        {ahead.map((site) => (
+                          <li key={site.domain}>
+                            <span>{site.rank}</span>
+                            {site.domain}
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <span className="oml-s">{rank === 1 ? t("nobodyAhead") : "—"}</span>
+                    )}
+                  </td>
+                  <td className="rk-page" data-label={t("colPage")}>
+                    {url && path ? (
+                      <a href={url} target="_blank" rel="noopener noreferrer nofollow" title={title ?? undefined}>
+                        {path === "/" ? t("homePage") : path}
                       </a>
                     ) : (
-                      "—"
+                      <span className="oml-s">{t("noPage")}</span>
                     )}
-                  </td>
-                  <td>{l.atual.ahead.length ? l.atual.ahead.map((f) => f.domain).join(", ") : "—"}</td>
-                  <td>
-                    <History
-                      pontos={l.history}
-                      rotulo={t("historyLabel", { keyword: l.palavra, positions: l.history.map((p) => rankText(p.posicao)).join(", ") })}
-                    />
                   </td>
                 </tr>
               );
@@ -95,6 +135,7 @@ export function RankTable({ rows, t, day }: { rows: RankRow[]; t: RankTexts; day
           </tbody>
         </table>
       </div>
+      {rows.some((row) => row.history.length > 1) ? <p className="oml-s rk-words-key">{t("historyNote")}</p> : null}
     </section>
   );
 }
