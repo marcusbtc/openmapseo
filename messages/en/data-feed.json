@@ -1,0 +1,51 @@
+{
+  "app": {
+    "extension": {
+      "title": "Chrome extension",
+      "lede": "Two buttons on Google Search and Google Maps: quick analysis and full analysis of the business you are looking at.",
+      "installTitle": "Install the extension",
+      "installLede": "It is not in the Chrome Web Store, so load it by hand once per browser",
+      "download": "Download the extension (.zip)",
+      "step1": "Unzip the file into a folder you will keep",
+      "step2": "Open chrome://extensions and turn on Developer mode",
+      "step3": "Click Load unpacked and pick that folder",
+      "step4": "Reload the Google pages you already had open",
+      "lockedTitle": "The extension opens with your first purchase",
+      "lockedLede": "Choose a monthly plan or pay as you go, and this page shows the download",
+      "lockedButton": "See plans and prices",
+      "useTitle": "How to use it",
+      "use1": "Search for a business on Google, or open its profile on Google Maps",
+      "use2": "Click Quick analysis or Full analysis, and the result opens here",
+      "useNote": "Stay signed in to Open Map SEO in the same browser. There is no code to paste."
+    },
+    "dataFeed": {
+      "title": "Spreadsheet and Looker Studio feed",
+      "lede": "Bring grids, reviews, insights, health scores and credits to Google Sheets or Looker Studio. The token is read-only.",
+      "docs": "How to use it",
+      "none": "No feed token yet.",
+      "active": "Token {prefix}… created {created}. Last used: {used}.",
+      "never": "never",
+      "create": "Create feed token",
+      "rotate": "Rotate token",
+      "revoke": "Revoke",
+      "rotateConfirm": "Make a new token? The current one stops working at once, and sheets that use it stop updating.",
+      "revokeConfirm": "Revoke the feed token? Every link that uses it stops working.",
+      "shownOnce": "Copy the token now. It is shown only this once.",
+      "copyToken": "Copy token",
+      "copyFormula": "Copy IMPORTDATA",
+      "tokenPlaceholder": "YOUR_TOKEN",
+      "ownerOnly": "Only owners and managers of the account can create or revoke the feed token.",
+      "errorRole": "Only owners and managers can do this.",
+      "errorFailed": "That did not work. Try again.",
+      "table": {
+        "grids": "Grids: ARP, ATRP and SoLV per run and keyword",
+        "campaign-runs": "Scheduled grid runs",
+        "reviews-daily": "Reviews per day",
+        "insights-daily": "Insights per day",
+        "health": "Health scores",
+        "credits": "Credits"
+      },
+      "links": "{n, plural, one {See # link} other {See the # links}}"
+    }
+  }
+}

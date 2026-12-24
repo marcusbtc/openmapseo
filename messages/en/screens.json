@@ -1,0 +1,330 @@
+{
+  "app": {
+    "telas": {
+      "connections": {
+        "title": "Connections",
+        "lede": "What is connected to Open Map SEO and where your data goes",
+        "ledeApi": "Connect your AI agent, your spreadsheets and other systems",
+        "tabApi": "API and MCP",
+        "aria": "Connections",
+        "emptyBody": "Connections belong to a business account, and this sign-in has none",
+        "tabGoogle": "Google"
+      },
+      "account": {
+        "title": "My account",
+        "lede": "Your details, your preferences and what this account uses",
+        "since": "On Open Map SEO since {when}",
+        "settings": "Settings",
+        "extension": "Extension",
+        "aria": "Account",
+        "delete": "Delete account",
+        "credits": {
+          "available": "Credits available",
+          "history": "See history",
+          "used": "Used in the last 30 days",
+          "none": "No credits used in the last 30 days. After your next paid read, the spending of each day shows here.",
+          "chart": "{n, plural, one {# credit} other {# credits}} used in 30 days, {peak} on the busiest day",
+          "day": "{day}: {n, plural, one {# credit} other {# credits}}",
+          "today": "Today",
+          "where": "Where they were used",
+          "other": "Other"
+        },
+        "access": {
+          "title": "Your access",
+          "unlimited": "This server has no credit limit",
+          "write": "Run reads and edit profiles",
+          "clients": "See every client",
+          "manage": "Connections, brand and alerts",
+          "team": "Invite and remove people",
+          "notAllowed": "Not allowed:"
+        },
+        "preferences": "Preferences",
+        "language": "Language",
+        "languageHint": "In this browser",
+        "email": "Profile alerts by email",
+        "emailRoute": {
+          "own": "Sent to your sign-in email",
+          "listed": "Today they go to the addresses chosen in Profile alerts",
+          "off": "Alert emails are off in Profile alerts",
+          "serverOff": "This server does not send email yet"
+        },
+        "emailError": "Couldn't save. Try again.",
+        "here": "In this account",
+        "profiles": "Profiles",
+        "profilesCount": "{n, plural, =0 {No profile yet} one {# profile} other {# profiles}}",
+        "googleName": "Google connection",
+        "google": {
+          "expired": "Expired. Connect again.",
+          "none": "Not connected yet"
+        },
+        "team": "Team",
+        "people": "{n, plural, one {Only you} other {# people}}",
+        "invites": "{n, plural, one {# open invitation} other {# open invitations}}",
+        "emailPrice": "{n, plural, one {# credit} other {# credits}} per email"
+      },
+      "settings": {
+        "title": "Settings",
+        "lede": "What this install runs on",
+        "save": "Save",
+        "name": "Name",
+        "change": "Change",
+        "noName": "No name",
+        "companyName": "Business name",
+        "companyHint": "Reports and drafts use this name for the business",
+        "publicAddress": "Public address",
+        "publicHint": "Where Open Map SEO is live. It goes in email links and in the Google sign-in return address.",
+        "database": "Database",
+        "sqlite": "SQLite, in a file on this server",
+        "on": "On",
+        "edit": "Edit",
+        "connect": "Connect",
+        "saving": "Saving…",
+        "remove": "Remove",
+        "removeName": "Remove {name}",
+        "cancel": "Cancel",
+        "off": "Off",
+        "howTo": "How to turn on",
+        "onServer": "Set on the server",
+        "close": "Close",
+        "copy": "Copy",
+        "servicesOn": "Services on",
+        "ofTotal": "of {total}",
+        "allOnTitle": "Everything is on",
+        "allOnBody": "Nothing is waiting for you here.",
+        "service": {
+          "google": {
+            "name": "Google",
+            "powers": "Sign-in and Business Profile",
+            "offTitle": "Google is off",
+            "offBody": "Nobody can sign in with Google or connect a Business Profile.",
+            "turnOn": "Turn on Google",
+            "getKey": "In Google Cloud, create an OAuth client of the type web application."
+          },
+          "data": {
+            "name": "Ranking data",
+            "powers": "Rank grid, keywords and competitors",
+            "offTitle": "Ranking data is off",
+            "offBody": "Rank grids, keywords and competitors can't be read.",
+            "turnOn": "Turn on ranking data",
+            "getKey": "In DataForSEO, create an account, add funds and copy the API login and password."
+          },
+          "ai": {
+            "name": "AI",
+            "powers": "Posts, review replies and descriptions",
+            "offTitle": "AI is off",
+            "offBody": "Post drafts, descriptions and ideas need the key of an AI.",
+            "turnOn": "Connect an AI"
+          },
+          "email": {
+            "name": "Email",
+            "powers": "Sign-in codes, invitations, alerts and reports",
+            "offTitle": "Email is off",
+            "offBody": "Sign-in codes, invitations, alerts and reports don't go out.",
+            "turnOn": "Connect email"
+          }
+        },
+        "openProvider": "Open {name}",
+        "returnAddresses": "Allow these two return addresses in the client:",
+        "addToServer": "Fill in these two lines in the .env file of your server and restart it:",
+        "emailFromServer": "Email goes out with the key set in the server setup. A key saved here takes its place.",
+        "install": "This install",
+        "elsewhere": "On other screens",
+        "aboutAccount": "Your name, photo and email",
+        "aboutTeam": "{count, plural, one {# person signs in} other {# people sign in}}",
+        "aboutConnections": "Google accounts, API and AI agents",
+        "aboutBrand": "Logo and color of your reports"
+      },
+      "integrations": {
+        "saveTest": "Save and test",
+        "testing": "Testing…",
+        "optional": "(optional)",
+        "savedKeep": "{last} (saved; leave empty to keep it)",
+        "email": {
+          "fields": {
+            "apiKey": {
+              "label": "API key"
+            },
+            "sender": {
+              "label": "From",
+              "hint": "A domain verified in Resend. To test: <address>onboarding@resend.dev</address>"
+            }
+          }
+        },
+        "ai": {
+          "hint": "Use your own key from Claude, OpenAI or Gemini. The provider bills you for the use. The key is stored encrypted on this server.",
+          "which": "AI provider",
+          "inUse": "{name} writes the texts now.",
+          "inUseServer": "{name} writes the texts now, with the key set in the server setup. A key saved here takes its place.",
+          "kept": "The {name} key is saved but not in use. Save and test to write with {name}.",
+          "images": "A Gemini key also makes the images of the posts, even when another AI writes the texts.",
+          "removeKey": "Remove the {name} key",
+          "fields": {
+            "apiKey": {
+              "label": "API key"
+            },
+            "model": {
+              "label": "Model",
+              "hint": "Leave it empty to use the model shown in the field"
+            }
+          }
+        }
+      },
+      "accountForms": {
+        "photoUpdated": "Photo updated",
+        "photoRemoved": "Photo removed",
+        "changePhoto": "Change photo",
+        "sending": "Sending…",
+        "uploadPhoto": "Upload photo",
+        "removing": "Removing…",
+        "yourData": "Your details",
+        "saveData": "Save details",
+        "deleteBody": "Deletes the account, the team, the profiles, the reads, the balance and the Google connection. This cannot be undone. Payments stay with Stripe for the period the law requires.",
+        "deletePlanEnds": "It also ends your monthly plan now. The plan is not charged again.",
+        "deleteOwnerOnly": "Only the account owner can delete it",
+        "deleteConfirm": "Type {keyword} to confirm",
+        "deleteButton": "Delete account and data",
+        "deleting": "Deleting…",
+        "deleteWord": "DELETE",
+        "emailLabel": "Email",
+        "photoErr": {
+          "vazia": "Select a valid image",
+          "tipo": "Upload a JPG, PNG or WebP image",
+          "tamanho": "The image must be 5 MB at most",
+          "generico": "Couldn't update your photo. Try again."
+        },
+        "signInEmailHint": "You sign in with this email",
+        "editName": "Edit name",
+        "removePhoto": "Remove photo"
+      },
+      "connectionsPanel": {
+        "hubLabel": "Google connection",
+        "inUse": "of {total} businesses in use",
+        "emailUnknown": "Reconnect to see the email of this account",
+        "offTitle": "Connect Google to see your businesses here",
+        "offBody": "Open Map SEO reads your data and publishes nothing without your approval, except review replies if you turn on auto reply.",
+        "expiredTitle": "Access to Google expired",
+        "expiredBody": "Your businesses are still saved. Reconnect to read and publish again.",
+        "emptyTitle": "This Google login has no businesses",
+        "emptyBody": "Refresh the list or switch to the login that manages the profile.",
+        "accountsLabel": "Google accounts in this login",
+        "unlockLabel": "What the connection opens",
+        "groupUse": "{used} of {total} in use",
+        "noneInUse": "No businesses in use",
+        "accountUnread": "This account could not be read",
+        "moreAccounts": "{n, plural, one {# more account} other {# more accounts}}",
+        "unlock": {
+          "reviews": {
+            "title": "Reviews",
+            "body": "Read, reply and follow your rating"
+          },
+          "posts": {
+            "title": "Posts",
+            "body": "Schedule and publish to the profile"
+          },
+          "insights": {
+            "title": "Profile insights",
+            "body": "Calls, directions and website clicks"
+          },
+          "profile": {
+            "title": "Business profile",
+            "body": "Edit hours, services and description"
+          }
+        },
+        "connect": "Connect Google",
+        "reconnect": "Reconnect Google",
+        "chooseBusinesses": "Choose businesses",
+        "seeBusinesses": "See businesses",
+        "issuesTitle": "Needs attention",
+        "othersTitle": "Other connections",
+        "tool": {
+          "agents": {
+            "title": "AI agents and API",
+            "body": "Claude, ChatGPT, Cursor and automations"
+          },
+          "sheets": {
+            "title": "Sheets and Looker Studio",
+            "body": "Your numbers, up to date in a spreadsheet"
+          },
+          "alerts": {
+            "title": "Slack, Discord and webhooks",
+            "body": "Profile alerts in your team channel"
+          }
+        },
+        "notConnectedYet": "Not connected",
+        "agentCount": "{n, plural, one {# agent} other {# agents}}",
+        "keyCount": "{n, plural, one {# key} other {# keys}}",
+        "channelCount": "{n, plural, one {# channel on} other {# channels on}}",
+        "sheetsOn": "Connected",
+        "lastUse": "last used {when}",
+        "optionsTitle": "Google account options",
+        "switchAccount": "Switch account",
+        "switchBody": "Sign in with another Google login or a Brand Account",
+        "pasteToken": "Paste token",
+        "pasteBody": "For people who use their own Google Cloud app",
+        "disconnect": "Disconnect",
+        "disconnectBody": "Google businesses stop being used until you connect again",
+        "disconnectNow": "Disconnect now",
+        "cancel": "Cancel",
+        "ownerOnlyNetworks": "Only the account owner connects or switches the Google account",
+        "expiredStatus": "Needs to reconnect"
+      },
+      "apiPanel": {
+        "neverUsed": "Never used",
+        "usedNow": "Used just now",
+        "usedMinAgo": "Used {min} min ago",
+        "usedHoursAgo": "Used {h} h ago",
+        "usedOn": "Used on {date}",
+        "copied": "Copied",
+        "copy": "Copy",
+        "yourKeys": "Your keys",
+        "keysLede": "Each key only reaches this account. It appears once when created; here you only see the prefix.",
+        "copyNow": "Copy now: this key will not appear again.",
+        "copyKey": "Copy the key",
+        "savedKey": "I saved it",
+        "noActiveKeys": "No active keys",
+        "createdOn": "created on {date}",
+        "scopes": "Scopes",
+        "revoking": "Revoking…",
+        "revokeNow": "Revoke now",
+        "cancel": "Cancel",
+        "revoke": "Revoke",
+        "revokeError": "Could not revoke.",
+        "keyName": "Key name",
+        "keyNamePlaceholder": "E.g. Claude Code on the laptop",
+        "whatItCanDo": "What it can do",
+        "creating": "Creating…",
+        "createKey": "Create key",
+        "ownerOnly": "Only the account owner creates and revokes keys.",
+        "tools": "Tools",
+        "toolsLede": "The same in MCP and REST API. The key only sees scopes it has.",
+        "toolsLanguage": "Tool descriptions stay in English because AI agents read them. Costs in them are regular prices; get_credits has the price in force.",
+        "anyKey": "any key",
+        "connectMcp": "Connect your agent",
+        "copyCommand": "Copy command",
+        "copyJson": "Copy JSON",
+        "exampleKey": "YOUR_KEY",
+        "scopeRead": "Read",
+        "scopeReadHint": "Business profiles and the data read from each one",
+        "scopeWrite": "Write",
+        "scopeWriteHint": "Change what is stored in the account without spending credits: drafts, approvals, products, services, reports and alert settings. Alert emails you turned on still cost credits",
+        "scopeRun": "Run",
+        "scopeRunHint": "Start reads that spend credits, and publish replies and posts on Google",
+        "scopeBilling": "Billing",
+        "scopeBillingHint": "Create checkout links and manage the monthly plan",
+        "automationLede": "Send events to Zapier, Make or n8n, or give your agent the skill that explains these tools.",
+        "automationLink": "Use with Zapier, Make or n8n",
+        "agentSkill": "Download the agent skill",
+        "waysLabel": "Where you want to use it",
+        "way": {
+          "signIn": "Claude, ChatGPT and others",
+          "claudeCode": "Claude Code",
+          "cursor": "Cursor",
+          "rest": "REST API"
+        },
+        "signInHint": "Paste this address in your agent and sign in with your account. No key needed.",
+        "keyHint": "Replace {placeholder} with one of your keys.",
+        "keyHintNew": "Your new key is already in the example."
+      }
+    }
+  }
+}

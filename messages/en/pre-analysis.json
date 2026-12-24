@@ -1,0 +1,318 @@
+{
+  "app": {
+    "pre": {
+      "title": "Pre-analysis",
+      "lede": "Reads any Google profile, rates each item weak, fair or good, and gives you a score and a PDF",
+      "place": "Maps link, Place ID or CID",
+      "placeHint": "Paste the business link from Google Maps, short links too, or its Place ID or CID. It starts with the business you chose; opening a business from Lead search fills it in too.",
+      "type": "Pre-analysis type",
+      "quick": "Quick",
+      "quickText": "The profile, with a score and each item rated",
+      "full": "Full",
+      "fullText": "The profile, reviews, posts, and a map and ranking of the businesses around it",
+      "credits": "{n, plural, one {# credit} other {# credits}}",
+      "generating": "Reading Google… A full read can take up to a minute",
+      "generate": "Run the pre-analysis",
+      "download": "Download PDF",
+      "quickResult": "Quick pre-analysis",
+      "fullResult": "Full pre-analysis",
+      "charged": "Charged: {n}",
+      "posts": "Posts",
+      "reviews": "Reviews",
+      "report": {
+        "noCategory": "No category",
+        "noAddress": "Address not provided",
+        "noRating": "No rating",
+        "rating": "Rating {rating}",
+        "claimed": "Claimed",
+        "notClaimed": "Not claimed",
+        "sampleNotice": "Sample reading of a fixed profile. Nothing was charged.",
+        "postsSummary": "{n, plural, =0 {No recent posts} one {# post} other {# posts}}",
+        "reviewsNone": "No recent reviews",
+        "reviewsSummary": "Last {read} of {total, plural, one {# review} other {# reviews}}{unanswered, plural, =0 {} other {, # unanswered}}",
+        "competitorsNone": "No competitors on the map",
+        "competitorsSummary": "{n} on the map. First is {name}.",
+        "noAttributes": "No attributes on the profile.",
+        "noHours": "No hours on the profile.",
+        "faqYes": "The site has an FAQ.",
+        "faqNo": "No FAQ on the site.",
+        "hoursBand": "{opens}–{closes}",
+        "hoursDay": "{days} {hours}",
+        "dayRange": "{first}–{last}",
+        "openAllDay": "Open 24 hours",
+        "undated": "Undated",
+        "update": "Update",
+        "noText": "No text.",
+        "answered": "Answered.",
+        "noReply": "No reply.",
+        "notProvided": "not provided",
+        "pdfPlace": "{category}, {address}",
+        "pdfContact": "Phone {phone}. Website {site}.",
+        "pdfStats": "Rating {rating}. {reviews, plural, one {# review} other {# reviews}}. {photos, plural, one {# photo} other {# photos}}.",
+        "pdfClaimed": "Profile claimed.",
+        "pdfNotClaimed": "Profile not claimed.",
+        "pdfCharged": "Charged for this pre-analysis: {n, plural, one {# credit} other {# credits}}. Data read from Google.",
+        "pdfQuickNote": "Posts, reviews, and competitors are in the full pre-analysis.",
+        "pdfNoPosts": "No recent posts.",
+        "pdfPost": "{date}. {kind}. {text}",
+        "pdfNoReviews": "No recent reviews.",
+        "pdfReview": "{date}. Rating {rating}. {text} {reply}",
+        "pdfNoCompetitors": "No competitors in this set.",
+        "pdfCompetitor": "{position}. {name}. {category}.",
+        "attribute": {
+          "has_wheelchair_accessible_entrance": "Wheelchair accessible entrance",
+          "has_wheelchair_accessible_parking": "Wheelchair accessible parking",
+          "has_wheelchair_accessible_restroom": "Wheelchair accessible restroom",
+          "has_wheelchair_accessible_seating": "Wheelchair accessible seating",
+          "has_wheelchair_accessible_elevator": "Wheelchair accessible elevator",
+          "has_restroom": "Restroom",
+          "has_gender_neutral_restroom": "Gender-neutral restroom",
+          "has_wi_fi": "Wi-Fi",
+          "has_free_wi_fi": "Free Wi-Fi",
+          "pay_credit_card": "Credit cards",
+          "pay_debit_card": "Debit cards",
+          "pay_mobile_nfc": "NFC mobile payments",
+          "pay_cash_only": "Cash only",
+          "pay_check": "Checks",
+          "pay_pix": "Pix",
+          "accepts_reservations": "Takes reservations",
+          "requires_appointments": "Appointment required",
+          "offers_online_appointments": "Online appointments",
+          "has_online_appointments": "Online appointments",
+          "offers_onsite_services": "On-site services",
+          "has_onsite_services": "On-site services",
+          "has_delivery": "Delivery",
+          "has_takeout": "Takeout",
+          "serves_dine_in": "Dine-in",
+          "has_curbside_pickup": "Curbside pickup",
+          "has_in_store_pickup": "In-store pickup",
+          "has_seating_outdoors": "Outdoor seating",
+          "welcomes_children": "Good for kids",
+          "welcomes_dogs": "Dogs allowed",
+          "allows_dogs": "Dogs allowed",
+          "is_lgbtq_friendly": "LGBTQ+ friendly",
+          "is_transgender_safespace": "Transgender safe space",
+          "has_free_parking_lot": "Free parking lot",
+          "has_paid_parking_lot": "Paid parking lot",
+          "has_free_street_parking": "Free street parking",
+          "has_paid_street_parking": "Paid street parking",
+          "has_valet_parking": "Valet parking",
+          "has_parking_garage": "Parking garage",
+          "is_owned_by_women": "Women-owned",
+          "has_air_conditioning": "Air conditioning"
+        },
+        "level": {
+          "weak": "Weak",
+          "fair": "Fair",
+          "good": "Good"
+        },
+        "scoreLabel": "Score",
+        "scoreOf": "{score} out of 100",
+        "levelCounts": "{weak} weak, {fair} fair, {good} good",
+        "items": {
+          "rating": {
+            "label": "Average rating",
+            "why": "A good average gives the customer confidence before the first contact."
+          },
+          "review-count": {
+            "label": "Number of reviews",
+            "why": "A profile needs a minimum of reviews before people trust it."
+          },
+          "descricao": {
+            "label": "Description",
+            "why": "The description tells customers the story of the business and what makes it different."
+          },
+          "photos": {
+            "label": "Photos",
+            "why": "Photos show the business is real and active."
+          },
+          "cover": {
+            "label": "Cover photo",
+            "why": "The cover usually appears as the main picture of the profile."
+          },
+          "logo": {
+            "label": "Logo",
+            "why": "The logo helps customers recognise the business on Google."
+          },
+          "horario": {
+            "label": "Hours",
+            "why": "Customers check the hours before they call or visit."
+          },
+          "phone": {
+            "label": "Phone number",
+            "why": "The phone is one of the main ways to reach the business."
+          },
+          "website": {
+            "label": "Website",
+            "why": "A website adds credibility and one more way to get in touch."
+          },
+          "faq-no-site": {
+            "label": "FAQ on the site",
+            "why": "Answers on the site clear up doubts before the first contact."
+          },
+          "name": {
+            "label": "Business name",
+            "why": "The name should be the real one, as customers know it."
+          },
+          "servicos": {
+            "label": "Services",
+            "why": "Listed services help customers find the business and understand what it does."
+          },
+          "atributos": {
+            "label": "Attributes",
+            "why": "Attributes such as payment and accessibility answer common questions."
+          },
+          "claimed": {
+            "label": "Claimed profile",
+            "why": "Only a claimed profile can be edited and answer reviews."
+          },
+          "unanswered": {
+            "label": "Reviews without a reply",
+            "why": "A reply shows the business cares about what customers say."
+          },
+          "uncommented": {
+            "label": "Reviews without a comment",
+            "why": "People trust reviews with text more than stars alone."
+          },
+          "review-trend": {
+            "label": "Recent reviews",
+            "why": "Compares the latest reviews with the overall average."
+          },
+          "last-post": {
+            "label": "Latest post",
+            "why": "Regular posts show that the business is active on Google."
+          },
+          "segment-average": {
+            "label": "Reviews against the segment",
+            "why": "Compares the number of reviews with the businesses around it in the same category."
+          },
+          "segment-top": {
+            "label": "Top 10 most reviewed",
+            "why": "Shows if the business is among the 10 most reviewed of the segment."
+          }
+        },
+        "found": {
+          "rating": "{rating, plural, =0 {The profile has no rating yet.} other {The average is {text}. Recommended: 4 or more.}}",
+          "review-count": "{n, plural, =0 {No reviews yet.} one {# review.} other {# reviews.}} Recommended minimum: {min}.",
+          "descricao": "{n, plural, =0 {The profile has no description.} one {# character.} other {# characters.}} Recommended minimum: {min}.",
+          "photos": "{n, plural, =0 {No photos on the profile.} one {# photo.} other {# photos.}} Recommended minimum: {min}.",
+          "cover": "{level, select, good {The profile has a cover photo.} other {The profile has no cover photo.}}",
+          "logo": "{level, select, good {The profile has a logo.} other {The profile has no logo.}}",
+          "phone": "The profile has no phone number.",
+          "website": "The profile has no website.",
+          "name": "{n, plural, one {# character.} other {# characters.}} Recommended maximum: {max}.",
+          "claimed": "{level, select, good {The profile is claimed.} other {Nobody claimed this profile yet.}}",
+          "unanswered": "{n, plural, =0 {All of the latest {read} reviews have a reply.} one {# of the latest {read} reviews has no reply.} other {# of the latest {read} reviews have no reply.}}",
+          "uncommented": "{n, plural, =0 {All of the latest {read} reviews have a comment.} one {# of the latest {read} reviews has no comment.} other {# of the latest {read} reviews have no comment.}}",
+          "review-trend": "{level, select, good {The recent average is steady or rising} other {The recent average is falling}}: {recentText} in the latest {n} reviews, {overallText} overall.",
+          "last-post": "{days, plural, =-1 {The profile has no recent posts.} =0 {The latest post is from today.} one {The latest post is # day old.} other {The latest post is # days old.}} Recommended maximum: {max} days.",
+          "segment-average": "{n, plural, one {# review.} other {# reviews.}} The segment average is {average}. {analysed, plural, one {# business analysed.} other {# businesses analysed.}} Category: {category}.",
+          "segment-top": "Position {position} by number of reviews, among {total} businesses."
+        },
+        "segment": {
+          "title": "In the region",
+          "summary": "{analysed, plural, one {# business} other {# businesses}} on Google Maps for “{category}” around this address.",
+          "mapLabel": "Map of the businesses in the region",
+          "own": "This business",
+          "others": "Other businesses",
+          "mapCredit": "Map data ©",
+          "topTitle": "Most reviewed",
+          "barsTitle": "Reviews of every business analysed",
+          "average": "Segment average: {n}",
+          "barsLabel": "{name} is number {position} of {total} by number of reviews",
+          "reviews": "{n, plural, one {# review} other {# reviews}}",
+          "pdfRow": "{position}. {name}"
+        },
+        "facts": {
+          "rating": "Rating",
+          "ratingNote": "Out of 5",
+          "reviews": "Reviews",
+          "photos": "Photos",
+          "replies": "Reviews answered",
+          "repliesNote": "{answered} of the latest {read}",
+          "post": "Latest post",
+          "postValue": "{days, plural, =-1 {None} =0 {Today} one {# day ago} other {# days ago}}",
+          "postNote": "Recommended: every {max} days",
+          "region": "Position in the region",
+          "regionValue": "{position} of {total}",
+          "regionNote": "By number of reviews"
+        }
+      },
+      "errors": {
+        "placeId": "Paste a Google Maps link, a Place ID or a CID.",
+        "role": "Your team role cannot spend credits. Ask the account owner.",
+        "invalid": "Reload the page and try again.",
+        "repeated": "This click was already charged. Generate again to read the profile once more.",
+        "noAccess": "The Google lookup is not set up on this server. Nothing was charged.",
+        "notFound": "Google returned no profile for this business. Nothing was charged.",
+        "api": "The Google lookup failed. Nothing was charged. Try again in a minute.",
+        "slow": "Google took too long to send the reviews and posts. Nothing was charged. Try again in a minute.",
+        "balance": "Not enough credits. This pre-analysis costs {price} and the balance is {balance}.",
+        "shortLink": "The short link did not lead to a business. Open it in the browser and paste the full link. Nothing was charged.",
+        "noId": "This Maps link has no business id. Open the business itself on Maps and copy that link, or search by name and city. Nothing was charged."
+      },
+      "from": "Find the business by",
+      "fromLink": "Link or ID",
+      "fromName": "Name and city",
+      "search": {
+        "name": "Business name",
+        "city": "City",
+        "country": "Country",
+        "countryPlaceholder": "Type a country",
+        "countryNone": "No country with that name.",
+        "button": "Search{n, plural, =0 {} one { for # credit} other { for # credits}}",
+        "searching": "Searching Google Maps…",
+        "hint": "Shows up to 5 matches to pick from.{n, plural, =0 {} one { Costs # credit only when it finds a match; the pre-analysis is charged after you pick.} other { Costs # credits only when it finds a match; the pre-analysis is charged after you pick.}}",
+        "found": "{n, plural, one {# match} other {# matches}}.{charged, plural, =0 {} one { Charged: # credit.} other { Charged: # credits.}}",
+        "none": "No business with that name in this city and country. Nothing was charged.",
+        "pick": "Pick the business",
+        "rating": "Rating {rating} ({n, plural, one {# review} other {# reviews}})",
+        "errors": {
+          "invalid": "Type at least 2 letters of the name and the city.",
+          "balance": "Not enough credits. The search costs {price} and the balance is {balance}."
+        }
+      },
+      "present": "Present",
+      "balanceLabel": "Available balance: {n, number} credits",
+      "addCredits": "Add credits",
+      "previewTitle": "What your pre-analysis includes",
+      "previewBody": "Generate a clean, shareable diagnostic before you pitch or start an optimization sprint.",
+      "previewItem1": "A score from 0 to 100, with every item rated weak, fair or good",
+      "previewItem2": "In the full one, reviews, posts and a comparison with up to 100 businesses around",
+      "previewItem3": "White-label PDF ready to download or send",
+      "back": "New pre-analysis",
+      "improve": {
+        "title": "What to improve",
+        "none": "Nothing to improve. Every item is good.",
+        "weak": "Weak · {n}",
+        "fair": "Fair · {n}",
+        "good": "{n, plural, one {# item is good} other {# items are good}}",
+        "hidden": "{n, plural, one {# item to improve} other {# items to improve}}",
+        "hiddenNote": "The details are part of the work plan."
+      },
+      "history": {
+        "title": "Previous pre-analyses",
+        "lede": "Open any of them again without a new reading.",
+        "more": "Show {n} more",
+        "less": "Show fewer",
+        "profileOnly": "profile only",
+        "profileOnlyNotice": "When this pre-analysis ran, only the profile items were saved. The score counts just those items. Run it again to see reviews, posts and the region.",
+        "missing": "This pre-analysis was not found in your account.",
+        "change": {
+          "up": "{n, plural, one {# point up} other {# points up}}",
+          "down": "{n, plural, one {# point down} other {# points down}}",
+          "same": "no change"
+        }
+      },
+      "ask": "Every item, from weakest to best",
+      "competitors": "Nearby shops",
+      "view": {
+        "label": "What the client sees",
+        "all": "Show everything",
+        "client": "Hide what to fix",
+        "allHint": "Every item appears, with what was found and what to do.",
+        "clientHint": "The client sees the score, the good items and how many there are to improve, but not which ones. The PDF and the presentation follow this choice."
+      }
+    }
+  }
+}

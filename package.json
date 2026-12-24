@@ -18,7 +18,7 @@
     "backup": "node scripts/backup.mjs",
     "backup:verify": "node scripts/backup.mjs verify",
     "backup:restore": "node scripts/backup.mjs restore",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p extension/tsconfig.json",
+    "typecheck": "node scripts/messages.mjs && tsc --noEmit && tsc --noEmit -p extension/tsconfig.json",
     "lint": "eslint . && node scripts/check-comments.mjs",
     "test": "node scripts/test.mjs",
     "postinstall": "node scripts/db.mjs --generate || true"

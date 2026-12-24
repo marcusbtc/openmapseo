@@ -1,0 +1,81 @@
+{
+  "app": {
+    "brand": {
+      "title": "Marcas",
+      "lede": "O logo e as cores que seus clientes veem",
+      "notAllowed": "Só o dono ou um gerente da equipe muda a marca",
+      "failed": "Não deu certo. Tente de novo.",
+      "saved": "Salvo",
+      "saving": "Salvando…",
+      "save": "Salvar",
+      "logo": "Logo",
+      "pickLogo": "Escolher logo",
+      "changeLogo": "Trocar",
+      "removeLogo": "Tirar o logo",
+      "logoAlt": "Logo de {name}",
+      "logoType": "Use uma imagem PNG, JPG, WebP ou GIF",
+      "logoSize": "Este arquivo passa de 5 MB. Escolha um menor.",
+      "logoFailed": "Não deu para guardar o logo",
+      "color": "Cor principal",
+      "agency": {
+        "title": "Sua agência",
+        "name": "Nome da agência",
+        "more": "Nome, contato e rodapé",
+        "site": "Site",
+        "email": "E-mail de contato",
+        "phone": "Telefone",
+        "footer": "Rodapé",
+        "footerPlaceholder": "Ex.: Agência Pin · CNPJ 00.000.000/0001-00",
+        "footerHint": "Vazio: nome, site, e-mail e telefone",
+        "hidePowered": "Esconder \"Feito com Open Map SEO\"",
+        "hidePoweredHint": "Nos relatórios, nos PDFs, nas páginas compartilhadas e nos e-mails",
+        "errors": {
+          "nome": "Diga o nome da agência (2 letras ou mais)",
+          "cor": "Use uma cor no formato #RRGGBB",
+          "site": "Esse site não parece um endereço válido",
+          "email": "E-mail inválido"
+        }
+      },
+      "preview": {
+        "label": "Prévia do relatório mensal",
+        "sample": "Prévia com números de exemplo",
+        "client": "Seu cliente",
+        "logoAlt": "Logo de {name}",
+        "month": "Relatório de novembro",
+        "map": "do mapa no top 3",
+        "poweredBy": "Feito com Open Map SEO"
+      },
+      "clients": {
+        "title": "Clientes",
+        "add": "Adicionar marca",
+        "search": "Buscar cliente",
+        "noMatch": "Nenhum cliente com esse nome",
+        "none": "Traga uma empresa do Google para guardar a marca dela aqui",
+        "showAll": "Mostrar todos os {count}"
+      },
+      "profile": {
+        "title": "Marca do cliente",
+        "back": "Todas as marcas",
+        "noBusiness": "Traga uma empresa do Google para guardar a marca dela",
+        "connect": "Escolher empresas",
+        "accent": "Segunda cor",
+        "colorError": "Use uma cor no formato #RRGGBB",
+        "onReports": "Usar esta marca no relatório mensal",
+        "references": "Fotos de referência",
+        "addReference": "Adicionar fotos",
+        "addingReference": "Enviando…",
+        "removeReference": "Tirar a foto {n}",
+        "referenceAlt": "Foto de referência {n}",
+        "referencesFull": "Você já tem {max} fotos. Tire uma para adicionar outra.",
+        "referenceFailed": "Não deu para guardar esta foto. Tente outra.",
+        "referenceSmall": "Esta foto é muito pequena. Use uma com pelo menos 250 pixels de cada lado.",
+        "style": "Estilo",
+        "stylePlaceholder": "Ex.: luz natural, comida de perto, mesa de madeira",
+        "styleError": "Descreva o estilo sem outras marcas, pessoas conhecidas nem texto escrito",
+        "nextReports": "Vale para os próximos relatórios",
+        "images": "Imagens dos posts"
+      },
+      "useLogoColor": "Usar a cor do logo"
+    }
+  }
+}

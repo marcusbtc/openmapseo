@@ -75,7 +75,7 @@ Every merge to `main` runs the checks on GitHub and deploys openmapseo.com. So w
 ### When several people work at once
 
 - Merge `origin/dev` into your branch before you ask for a review. Do not rebase a branch that is already on GitHub.
-- `messages/*.json` changes in almost every pull request. Put a new key next to the keys of its feature, and never sort or reformat the file.
+- `messages/<locale>/` changes in almost every pull request. Put a new key next to the keys of its feature, and never sort or reformat a file.
 - When `docs/account-api.md` or `package-lock.json` has a conflict, take the version of `dev` and generate it again, with the command above or with `npm install`.
 - Both sides of a conflict are somebody's work. Keep both, then run the tests of the feature.
 
@@ -89,7 +89,7 @@ Everything in this repository is written in English. The only exception is user-
 - Documentation: every Markdown file, skill, script help text and config. `README.pt.md` and `README.es.md` are translations of `README.md` and are the only docs in another language.
 - Git and GitHub: branch names, commit messages, pull request titles and descriptions, and review comments.
 
-User-facing text never lives in code. Put it in `messages/en.json`, `messages/pt-BR.json` and `messages/es.json` and read it through the i18n helpers. English is the source; add the key to all three files in the same change.
+User-facing text never lives in code. Put it in the file of its subject in `messages/en/`, `messages/pt-BR/` and `messages/es/`, such as `messages/en/reviews.json`, and read it through the i18n helpers. English is the source; add the key to the three languages in the same change. `scripts/messages.mjs` joins the files of a language into `messages/<locale>.json`, which is generated and not in git: never edit it. The tests, the type check, the build and `npm run dev` generate it, and `npm run dev` does it again after each edit.
 
 Database table and column names that are already mapped with `@@map` or `@map` in `prisma/schema.base.prisma` and `prisma/models/` may keep their current names. Renaming them is a data migration and needs its own pull request. The Prisma model and field names in TypeScript must still be English.
 

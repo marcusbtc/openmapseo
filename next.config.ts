@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { buildMessages, watchMessages } from "./scripts/messages.mjs";
 import { SECURITY_HEADERS } from "./src/features/site/headers";
 import { SITE_HEADER_RULES, SITE_REWRITES } from "./src/platform/public-site/config";
+
+buildMessages(process.cwd());
+if (process.env.NODE_ENV === "development") watchMessages(process.cwd());
 
 const withNextIntl = createNextIntlPlugin("./src/platform/i18n/request.ts");
 

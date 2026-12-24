@@ -1,0 +1,123 @@
+{
+  "app": {
+    "searchConsole": {
+      "title": "Search Console",
+      "lede": "Quién encuentra el sitio en la búsqueda de Google y qué mejorar primero",
+      "clicksText": "{n, plural, one {clic} other {clics}} de la búsqueda de Google al sitio en los últimos 28 días",
+      "moreThanBefore": "{percent}% más que en los 28 días anteriores",
+      "lessThanBefore": "{percent}% menos que en los 28 días anteriores",
+      "sameAsBefore": "Igual que en los 28 días anteriores",
+      "shownLabel": "Veces que apareció",
+      "rateLabel": "Tasa de clics",
+      "positionLabel": "Posición media",
+      "placesUp": "subió {n}",
+      "placesDown": "bajó {n}",
+      "atPosition": "posición {position}",
+      "openInGoogle": "Ver todo en Google",
+      "chart": {
+        "clicks": "Clics por semana",
+        "impressions": "Veces que apareció por semana"
+      },
+      "periods": {
+        "older": "Antes de eso",
+        "before": "28 días anteriores",
+        "now": "Últimos 28 días"
+      },
+      "days": "{start} a {end}",
+      "weekOf": {
+        "clicks": "Semana del {date}: {n, plural, one {# clic} other {# clics}}",
+        "impressions": "Semana del {date}: apareció {n, plural, one {# vez} other {# veces}}"
+      },
+      "focusTitle": "Por dónde empezar",
+      "focusNone": "Nada urgente: ninguna búsqueda bajó, y las que más aparecen están recibiendo clics.",
+      "focus": {
+        "fewClicks": "Apareció {shown, plural, one {# vez} other {# veces}} en la posición {position}, con {clicks, plural, =0 {ningún clic} one {solo # clic} other {solo # clics}}.",
+        "nearFirstPage": "Está en la posición {position}, justo después de la primera página. Apareció {shown, plural, one {# vez} other {# veces}}.",
+        "lostPlaces": "Bajó de la posición {before} a la {position}."
+      },
+      "focusStep": {
+        "fewClicks": "Escribe un título y una descripción que respondan a esa búsqueda.",
+        "nearFirstPage": "Agrega más detalles, precios y fotos a la página.",
+        "lostPlaces": "Revisa si la página cambió y actualiza el contenido."
+      },
+      "openPage": "Abrir {page}",
+      "openHome": "Abrir la página de inicio",
+      "homePage": "Página de inicio",
+      "searchesTitle": "Qué buscó la gente",
+      "searchesEmpty": "Google no mostró búsquedas en ese período",
+      "pagesTitle": {
+        "clicks": "A qué páginas llegó",
+        "impressions": "Páginas que aparecieron"
+      },
+      "pagesEmpty": "Ninguna página apareció en ese período",
+      "unit": {
+        "clicks": "clics",
+        "impressions": "veces que apareció"
+      },
+      "showMore": "Mostrar {n} más",
+      "showLess": "Mostrar menos",
+      "readTitle": "Cómo leerlo",
+      "readPosition": "La posición es el lugar medio del sitio en los resultados. 1 es lo más alto, y la primera página llega hasta la 10.",
+      "readDelay": "Google tarda unos 3 días en cerrar los números, por eso el período termina hace algunos días.",
+      "readHidden": "Google oculta las búsquedas que hizo poca gente, así que la lista puede sumar menos que el total.",
+      "property": "Propiedad de Search Console:",
+      "previewTitle": "Qué aparece aquí",
+      "preview": {
+        "arrive": {
+          "title": "Cuánta gente llega",
+          "text": "Clics de la búsqueda de Google al sitio, semana a semana"
+        },
+        "search": {
+          "title": "Qué buscaron",
+          "text": "Las búsquedas detrás de los clics y tu posición en cada una"
+        },
+        "improve": {
+          "title": "Qué mejorar primero",
+          "text": "Hasta tres búsquedas que valen tu tiempo, cada una con su página"
+        }
+      },
+      "noSite": "El perfil de Google todavía no tiene sitio web",
+      "noSiteText": "Agrega el sitio al perfil y los números de la búsqueda de Google aparecen aquí.",
+      "openProfile": "Abrir Perfil del negocio",
+      "connectTitle": "Mira quién encuentra el sitio en Google",
+      "connectText": "Conecta el Perfil de Empresa de Google y deja marcada la casilla de Search Console en la pantalla de Google.",
+      "connect": "Conectar con Google",
+      "openConnections": "Abrir Conexiones",
+      "droppedTitle": "La conexión de Google se cayó",
+      "droppedText": "La autorización de {local} venció o fue retirada. Conecta de nuevo para leer Search Console.",
+      "scopeTitle": "Falta el permiso de Search Console",
+      "scopeText": "La conexión de {local} lee el Perfil de Empresa, pero no Search Console. Conecta Google de nuevo y deja marcada la casilla \"Ver los datos de Search Console\".",
+      "noPropertyTitle": "{site} todavía no está en tu Search Console",
+      "noPropertyText": "La cuenta de Google conectada no tiene ese sitio verificado. Es gratis y se hace una sola vez.",
+      "openSearchConsole": "Abrir Search Console",
+      "propertyStepsTitle": "Cómo agregarlo",
+      "propertySteps": {
+        "open": {
+          "title": "Entra en Search Console",
+          "text": "Usa la misma cuenta de Google conectada aquí: {account}"
+        },
+        "add": {
+          "title": "Agrega {site}",
+          "text": "Google pide una prueba de que el sitio es tuyo. Si otra persona ya es dueña allí, pídele acceso."
+        },
+        "back": {
+          "title": "Vuelve aquí",
+          "text": "El sitio puede tardar hasta 10 minutos en aparecer. Una propiedad nueva tarda unos días en tener números."
+        }
+      },
+      "propertyList": "Esta cuenta ya ve:",
+      "propertyMore": "y {n} más",
+      "notShownTitle": "Google todavía no mostró {site}",
+      "notShownText": "Ninguna búsqueda mostró el sitio en las últimas 12 semanas. Un sitio nuevo tarda algunas semanas. Mientras tanto, revisa que nada le cierre el paso a Google.",
+      "openSiteAudit": "Revisar en Auditoría del sitio",
+      "errorTitle": "No se pudo leer Search Console",
+      "tryAgain": "Intentar de nuevo",
+      "error": {
+        "api_desligada": "La Google Search Console API no está activada en el proyecto de Google Cloud de la app. Actívala e intenta de nuevo.",
+        "limite": "La cuota de Search Console se acabó por ahora. Intenta más tarde.",
+        "indisponivel": "Google está inestable ahora. Intenta de nuevo en un momento.",
+        "outro": "Google rechazó la lectura. Intenta de nuevo en un momento."
+      }
+    }
+  }
+}

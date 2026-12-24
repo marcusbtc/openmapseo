@@ -1,0 +1,51 @@
+{
+  "app": {
+    "extension": {
+      "title": "Extensão do Chrome",
+      "lede": "Dois botões na Pesquisa Google e no Google Maps: análise rápida e análise completa da empresa que você está vendo.",
+      "installTitle": "Instalar a extensão",
+      "installLede": "Ela não está na Chrome Web Store, então carregue à mão uma vez por navegador",
+      "download": "Baixar a extensão (.zip)",
+      "step1": "Descompacte o arquivo numa pasta que você vai manter",
+      "step2": "Abra chrome://extensions e ligue o Modo do desenvolvedor",
+      "step3": "Clique em Carregar sem compactação e escolha essa pasta",
+      "step4": "Recarregue as páginas do Google que já estavam abertas",
+      "lockedTitle": "A extensão abre com a sua primeira compra",
+      "lockedLede": "Escolha um plano mensal ou pague pelo uso, e esta página mostra o download",
+      "lockedButton": "Ver planos e preços",
+      "useTitle": "Como usar",
+      "use1": "Pesquise uma empresa no Google ou abra o perfil dela no Google Maps",
+      "use2": "Clique em Análise rápida ou Análise completa, e o resultado abre aqui",
+      "useNote": "Fique conectado ao Open Map SEO no mesmo navegador. Não há código para colar."
+    },
+    "dataFeed": {
+      "title": "Feed para planilhas e Looker Studio",
+      "lede": "Leve grades, avaliações, desempenho, notas de saúde e créditos para o Google Planilhas ou o Looker Studio. O token só lê.",
+      "docs": "Como usar",
+      "none": "Nenhum token de feed ainda.",
+      "active": "Token {prefix}… criado em {created}. Último uso: {used}.",
+      "never": "nunca",
+      "create": "Criar token do feed",
+      "rotate": "Trocar token",
+      "revoke": "Revogar",
+      "rotateConfirm": "Criar um token novo? O atual para de funcionar na hora, e as planilhas que usam ele param de atualizar.",
+      "revokeConfirm": "Revogar o token do feed? Todos os links que usam ele param de funcionar.",
+      "shownOnce": "Copie o token agora. Ele aparece só esta vez.",
+      "copyToken": "Copiar token",
+      "copyFormula": "Copiar IMPORTDATA",
+      "tokenPlaceholder": "SEU_TOKEN",
+      "ownerOnly": "Só donos e gerentes da conta podem criar ou revogar o token do feed.",
+      "errorRole": "Só donos e gerentes podem fazer isso.",
+      "errorFailed": "Não deu certo. Tente de novo.",
+      "table": {
+        "grids": "Grades: ARP, ATRP e SoLV por rodada e palavra-chave",
+        "campaign-runs": "Execuções das grades agendadas",
+        "reviews-daily": "Avaliações por dia",
+        "insights-daily": "Insights por dia",
+        "health": "Notas de saúde",
+        "credits": "Créditos"
+      },
+      "links": "{n, plural, one {Ver # link} other {Ver os # links}}"
+    }
+  }
+}

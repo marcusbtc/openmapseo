@@ -1,0 +1,369 @@
+{
+  "onboarding": {
+    "metaTitle": "Get started",
+    "progress": "{n} of {total}",
+    "back": "Back",
+    "skip": "Skip",
+    "next": "Continue",
+    "seePlan": "See my plan",
+    "findOnGoogle": "Find on Google",
+    "saving": "Saving…",
+    "finishLater": "Continue later",
+    "sideEmpty": "Your plan",
+    "sideEmptyText": "It builds here as you answer.",
+    "sidePlan": "Your plan so far",
+    "question": {
+      "who": "What do you want to grow?",
+      "type": "{lens, select, shop {What does your store sell?} prospect {What kind of business are you looking for?} agency {What does your first client do?} other {What is your line of business?}}",
+      "offer": "{lens, select, shop {Which products do you want to sell more?} other {What does this client want to sell more?}}",
+      "goal": "What matters most right now?",
+      "city": "In which city?",
+      "company": "{lens, select, shop {What is your store?} agency {Who is the first client?} many {Start with one location} other {What is your business?}}"
+    },
+    "sub": {
+      "who": "The next questions change with your answer.",
+      "type": "{lens, select, prospect {The map search starts with it.} other {The next question depends on it.}}",
+      "offer": "{options, select, yes {Pick up to 3. The first one goes into your plan.} other {Write it the way customers search on Google.}}",
+      "goal": "Your plan starts here. Everything else stays available.",
+      "city": "You see the cost before the search runs.",
+      "company": "{lens, select, shop {The city sets where to look at demand and competitors.} many {The others come later, in the same account. Connecting is free.} other {Use the name as it is on Google. Connecting is free.}}"
+    },
+    "audiences": {
+      "own": {
+        "title": "My business",
+        "sub": "One address"
+      },
+      "many": {
+        "title": "Several locations of my company",
+        "sub": "Branches or franchises"
+      },
+      "shop": {
+        "title": "My online store",
+        "sub": "I sell online, with or without a physical store"
+      },
+      "agency": {
+        "title": "My agency's clients",
+        "sub": "I look after other companies' profiles"
+      }
+    },
+    "types": {
+      "food": {
+        "name": "Restaurant or café",
+        "question": "What do people come to eat?",
+        "options": {
+          "o1": "pizza",
+          "o2": "burgers",
+          "o3": "lunch",
+          "o4": "breakfast",
+          "o5": "sushi",
+          "o6": "food delivery"
+        },
+        "step": "Post the dish of the week",
+        "reviews": "People read them before choosing where to eat",
+        "lead": "restaurants"
+      },
+      "dent": {
+        "name": "Dentist",
+        "question": "Which treatments do you want more patients for?",
+        "options": {
+          "o1": "dental implants",
+          "o2": "braces",
+          "o3": "teeth whitening",
+          "o4": "emergency dentist",
+          "o5": "teeth cleaning",
+          "o6": "veneers"
+        },
+        "step": "Add your treatments to the profile",
+        "reviews": "New patients read them before booking",
+        "lead": "dentists"
+      },
+      "health": {
+        "name": "Clinic or health",
+        "question": "Which appointments do you want more of?",
+        "options": {
+          "o1": "physical therapy",
+          "o2": "psychologist",
+          "o3": "nutritionist",
+          "o4": "dermatologist",
+          "o5": "pediatrician",
+          "o6": "lab tests"
+        },
+        "step": "Add your appointments to the profile",
+        "reviews": "New patients read them before booking",
+        "lead": "clinics"
+      },
+      "beauty": {
+        "name": "Beauty and care",
+        "question": "Which service do you want fully booked?",
+        "options": {
+          "o1": "hair salon",
+          "o2": "barber shop",
+          "o3": "manicure",
+          "o4": "hair removal",
+          "o5": "eyebrows",
+          "o6": "facial"
+        },
+        "step": "Post a photo of your work",
+        "reviews": "New clients read them before booking",
+        "lead": "hair salons"
+      },
+      "home": {
+        "name": "Service at the customer's home",
+        "question": "Which service do you want more calls for?",
+        "options": {
+          "o1": "electrician",
+          "o2": "plumber",
+          "o3": "locksmith",
+          "o4": "air conditioning repair",
+          "o5": "pest control",
+          "o6": "house cleaning"
+        },
+        "step": "Add your services to the profile",
+        "reviews": "People read them before opening the door",
+        "lead": "electricians"
+      },
+      "auto": {
+        "name": "Auto repair and cars",
+        "question": "What do you want more of at the shop?",
+        "options": {
+          "o1": "mechanic",
+          "o2": "oil change",
+          "o3": "body shop",
+          "o4": "brakes",
+          "o5": "tires",
+          "o6": "car wash"
+        },
+        "step": "Add your services to the profile",
+        "reviews": "People read them before leaving the car",
+        "lead": "auto repair shops"
+      },
+      "law": {
+        "name": "Lawyer or accountant",
+        "question": "Which kind of case do you want more of?",
+        "options": {
+          "o1": "employment lawyer",
+          "o2": "divorce lawyer",
+          "o3": "immigration lawyer",
+          "o4": "accountant",
+          "o5": "company formation",
+          "o6": "tax return"
+        },
+        "step": "Add your practice areas to the profile",
+        "reviews": "People looking for trust read them first",
+        "lead": "lawyers"
+      },
+      "retail": {
+        "name": "Physical store",
+        "question": "What do people come to buy?",
+        "options": {
+          "o1": "clothes",
+          "o2": "shoes",
+          "o3": "furniture",
+          "o4": "pharmacy",
+          "o5": "pet store",
+          "o6": "building supplies"
+        },
+        "step": "Add your products to the profile",
+        "reviews": "People read them before going to the store",
+        "lead": "stores"
+      },
+      "other": {
+        "name": "Other",
+        "question": "{lens, select, agency {What does this client do?} other {What do you do?}}",
+        "reviews": "New customers read them before choosing"
+      },
+      "fashion": {
+        "name": "Clothes and shoes",
+        "options": {
+          "o1": "party dress",
+          "o2": "running shoes",
+          "o3": "plus size clothing",
+          "o4": "handbags",
+          "o5": "kids clothing"
+        }
+      },
+      "decor": {
+        "name": "Home and decor",
+        "options": {
+          "o1": "sofa",
+          "o2": "rug",
+          "o3": "lamp",
+          "o4": "bedding set",
+          "o5": "custom furniture"
+        }
+      },
+      "cosmetics": {
+        "name": "Beauty and care",
+        "options": {
+          "o1": "perfume",
+          "o2": "makeup",
+          "o3": "sunscreen",
+          "o4": "shampoo",
+          "o5": "skincare"
+        }
+      },
+      "tech": {
+        "name": "Electronics",
+        "options": {
+          "o1": "cell phone",
+          "o2": "headphones",
+          "o3": "laptop",
+          "o4": "phone accessories",
+          "o5": "video games"
+        }
+      },
+      "grocery": {
+        "name": "Food and drinks",
+        "options": {
+          "o1": "wine",
+          "o2": "specialty coffee",
+          "o3": "supplements",
+          "o4": "gift basket",
+          "o5": "natural products"
+        }
+      },
+      "pet": {
+        "name": "Pets",
+        "options": {
+          "o1": "dog food",
+          "o2": "dog bed",
+          "o3": "cat toys",
+          "o4": "dog collar",
+          "o5": "dog treats"
+        }
+      },
+      "otherShop": {
+        "name": "Other"
+      }
+    },
+    "goals": {
+      "lead": {
+        "title": "Win clients for the agency",
+        "sub": "Find businesses that need help"
+      },
+      "rank": {
+        "title": "{hasKeyword, select, yes {Show up when people search \"{keyword}\"} other {Rank higher on Google Maps}}",
+        "sub": "{area, select, neighborhoods {See which neighborhoods show the profile and which do not} other {See which streets show the profile and which do not}}"
+      },
+      "reviews": {
+        "title": "Get more and better reviews",
+        "sub": "Reply to all of them and ask for new ones"
+      },
+      "ai": {
+        "title": "Show up in AI answers",
+        "sub": "{hasKeyword, select, yes {When people ask for a \"{keyword}\" recommendation} other {When people ask for a recommendation}}"
+      },
+      "nearby": {
+        "title": "{hasKeyword, select, yes {Know where people look for \"{keyword}\"} other {Know where people look for what I sell}}",
+        "sub": "What people search for in your city"
+      },
+      "rivals": {
+        "title": "Know my competitors",
+        "sub": "{hasKeyword, select, yes {Nearby stores and sites that sell \"{keyword}\"} other {Nearby stores and sites that sell the same}}"
+      },
+      "site": {
+        "title": "Show up more on Google",
+        "sub": "When someone searches for what you sell"
+      }
+    },
+    "plan": {
+      "connect": "Connect the business",
+      "grid": "See {area, select, neighborhoods {which neighborhoods} other {which streets}} show the profile{hasKeyword, select, yes { for \"{keyword}\"} other {}}",
+      "services": "Add your services to the profile",
+      "products": "Add your products to the profile",
+      "posts": "Post news on the profile",
+      "health": "Fill in what the profile is missing",
+      "competitors": "Compare with competitors",
+      "reviews": "Reply to the waiting reviews",
+      "reviewCard": "Make the card that asks for reviews",
+      "ai": "See if AI recommends the business{hasKeyword, select, yes { for \"{keyword}\"} other {}}",
+      "prospects": "Search for {hasTerm, select, yes {{term}} other {businesses}}{hasCity, select, yes { in {city}} other {}}",
+      "stores": "Find nearby stores with {hasTerm, select, yes {\"{term}\"} other {the same product}}",
+      "preAnalysis": "Run the pre-analysis of one of them",
+      "keywords": "See how people search for {hasKeyword, select, yes {\"{keyword}\"} other {your product}}{hasCity, select, yes { in {city}} other {}}",
+      "rivalSite": "Analyze a competitor's site",
+      "ownSite": "Compare it with your site",
+      "rankings": "See where your site ranks for {hasKeyword, select, yes {\"{keyword}\"} other {your product}}",
+      "siteAudit": "Find what to fix on the site"
+    },
+    "hintFilled": "Already filled in with your answers",
+    "hints": {
+      "connect": "Connecting is free",
+      "grid": "Shows the cost before it runs",
+      "services": "With the names customers search for",
+      "products": "With the names customers search for",
+      "posts": "A short text and a photo are enough",
+      "health": "Shows what is missing, point by point",
+      "competitors": "Who shows up in the same searches",
+      "reviews": "Start with the ones without a reply",
+      "reviewCard": "So customers can review from their phone",
+      "ai": "Shows the cost before it runs",
+      "leads": "Shows the cost before it runs",
+      "preAnalysis": "To show what can get better",
+      "keywords": "Shows the cost before it runs",
+      "rivalSite": "Shows the cost before it runs",
+      "ownSite": "Shows the cost before it runs",
+      "rankings": "Shows the cost before it runs",
+      "siteAudit": "Shows the cost before it runs"
+    },
+    "field": {
+      "otherKeyword": "Other",
+      "keywords": "Up to 3, separated by commas",
+      "name": "Business name",
+      "shopName": "Store name",
+      "city": "{area, select, served {City you serve} other {City}}",
+      "mainCity": "Main city",
+      "site": "Website (if you have one)",
+      "mapsLink": "Google Maps link",
+      "storefront": "Do customers visit an address of yours?",
+      "storefrontNo": "No, online only",
+      "storefrontYes": "Yes, I have a physical store"
+    },
+    "picked": "{state, select, empty {Nothing picked yet} full {{max} of {max}. Remove one to swap.} over {The limit is {max}. Remove {extra}.} other {{n} of {max}}}",
+    "useLink": "Paste the Maps link instead",
+    "useName": "Search by name instead",
+    "shopNote": "We show what people search for, not who they are.",
+    "errors": {
+      "choose": "Pick an option or choose Skip.",
+      "keywords": "Pick or write at least one.",
+      "tooMany": "The limit is 3. Remove one to continue.",
+      "name": "{kind, select, shop {Write the store name.} other {Write the business name or paste the Maps link.}}",
+      "city": "Write the city.",
+      "site": "Check the website address. Example: mystore.com",
+      "link": "This link does not open a business on Google Maps. Copy the link from the Share button.",
+      "balance": "The balance does not cover this search. Skip for now and come back later.",
+      "failed": "We could not save it. Check your connection and try again."
+    },
+    "planTitle": "Your plan is ready",
+    "planSub": "Three steps, in the order that helps your goal most.",
+    "start": "Start",
+    "open": "Open",
+    "goHome": "Go to Home",
+    "typedBusiness": "The Google details have not arrived yet. The business is saved with what you typed.",
+    "typedBusinessFix": "Paste the Maps link",
+    "answersTitle": "Your answers",
+    "answers": {
+      "who": "What to grow",
+      "type": "Line of business",
+      "offer": "What you sell",
+      "goal": "Goal",
+      "city": "City",
+      "company": "Business"
+    },
+    "unanswered": "No answer",
+    "change": "Change",
+    "answer": "Answer",
+    "changeAnswer": "Change: {answer}",
+    "giveAnswer": "Answer: {answer}",
+    "listName": "My searches",
+    "home": {
+      "title": "Your plan",
+      "progress": "{done} of {total} done",
+      "answers": "Review answers",
+      "markDone": "Already done",
+      "markDoneLabel": "Already done: {step}",
+      "done": "Done",
+      "hide": "Hide the plan"
+    }
+  }
+}

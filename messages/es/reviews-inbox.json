@@ -1,0 +1,196 @@
+{
+  "app": {
+    "reviewsInbox": {
+      "title": "Reseñas de todos los perfiles",
+      "lede": "Todos los perfiles conectados en una lista. Selecciona reseñas, escribe borradores con IA y apruébalos en la cola",
+      "tabs": {
+        "label": "Vista de reseñas",
+        "profile": "Un negocio",
+        "all": "Todos los perfiles",
+        "queue": "Cola de aprobación ({count})",
+        "themes": "Temas"
+      },
+      "fetch": "Buscar reseñas",
+      "fetching": "Buscando reseñas…",
+      "connectProfiles": "Elegir perfiles",
+      "emptyProfiles": "Conecta Google y elige los perfiles que administras para ver todas sus reseñas aquí",
+      "emptyReviews": "Aún no hay reseñas. Búscalas en Google.",
+      "emptyNeverFetched": "Las reseñas de estos perfiles aún no se han traído de Google. Tráelas para ver todas aquí.",
+      "emptyNeverFetchedReadOnly": "Las reseñas de estos perfiles aún no se han traído de Google. Pide a un dueño o gerente que las traiga.",
+      "emptyFilter": "Ninguna reseña coincide con estos filtros",
+      "filters": {
+        "label": "Filtros",
+        "profile": "Perfil",
+        "allProfiles": "Todos los perfiles",
+        "rating": "Calificación",
+        "allRatings": "Todas las calificaciones",
+        "goodRatings": "4 y 5 estrellas",
+        "replied": "Respuesta",
+        "any": "Cualquiera",
+        "unreplied": "Sin respuesta",
+        "repliedYes": "Respondida",
+        "stage": "Etapa",
+        "allStages": "Todas las etapas",
+        "from": "Desde",
+        "to": "Hasta",
+        "apply": "Filtrar",
+        "clear": "Quitar filtros"
+      },
+      "stars": "{n, plural, one {# estrella} other {# estrellas}}",
+      "outOfFive": "{n} de 5",
+      "state": {
+        "none": "Sin borrador",
+        "drafting": "Escribiendo borrador",
+        "awaiting": "Esperando aprobación",
+        "approved": "Aprobada",
+        "publishing": "Publicando",
+        "published": "Publicada en Google",
+        "failed": "Falló"
+      },
+      "googleReply": "Respuesta en Google",
+      "draftLabel": "Borrador de respuesta",
+      "noText": "Solo la calificación, sin texto",
+      "listLabel": "Reseñas de todos los perfiles",
+      "selectHint": "Selecciona reseñas sin respuesta para escribir borradores con IA",
+      "selectedCost": "{count, plural, one {# reseña seleccionada} other {# reseñas seleccionadas}}{credits, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "draftSelected": "{credits, plural, =0 {Escribir borradores} one {Escribir borradores · # crédito} other {Escribir borradores · # créditos}}",
+      "draftGood": "{count, plural, one {Borrador para # reseña de 4 o 5 estrellas sin respuesta} other {Borradores para # reseñas de 4 y 5 estrellas sin respuesta}}{credits, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "costNote": "Cada borrador con IA cuesta {price, plural, one {# crédito} other {# créditos}}. Un borrador que falla se devuelve.",
+      "selectReview": "Seleccionar la reseña de {author}",
+      "total": "{n, plural, one {# reseña} other {# reseñas}}",
+      "pagesLabel": "Páginas",
+      "pageInfo": "Página {page} de {pages}",
+      "prev": "Página anterior",
+      "next": "Página siguiente",
+      "queueLink": "Abrir la cola de aprobación",
+      "readOnly": "Tu rol puede leer reseñas, pero no responderlas",
+      "sync": {
+        "title": "Estado de la búsqueda por perfil",
+        "synced": "Buscado {when}, {reviews, plural, one {# reseña} other {# reseñas}}",
+        "never": "Aún no buscado",
+        "waiting": "próxima búsqueda después de las {time}",
+        "failed": "La última búsqueda falló: {reason}",
+        "note": "Cada perfil se busca como máximo cada {minutes} minutos, y como máximo {n} perfiles por vez, para respetar los límites de Google."
+      },
+      "done": {
+        "sync": "{synced, plural, one {# perfil buscado} other {# perfiles buscados}}. Esperando su turno: {waiting}.",
+        "drafts": "Borradores escritos: {drafted}. Fallaron: {failed}. Omitidos: {skipped}.{charged, plural, =0 {} other { Créditos cobrados: #.}}",
+        "publish": "Publicadas en Google: {published}. Fallaron: {failed}. Omitidas: {skipped}. Quedan para la próxima vez: {queued}.",
+        "discarded": "{n, plural, one {# borrador descartado} other {# borradores descartados}}"
+      },
+      "errors": {
+        "dono": "Solo los roles que pueden responder buscan, escriben borradores y aprueban",
+        "sem_perfil": "Ningún perfil conectado para buscar",
+        "vazio": "Selecciona al menos una reseña",
+        "muitos": "Selecciona como máximo {max} reseñas por vez",
+        "confirmar": "El costo cambió. Revisa la selección e inténtalo de nuevo.",
+        "other": "No funcionó. Inténtalo de nuevo.",
+        "g": {
+          "token": "La conexión con Google se cayó",
+          "permissao": "Este inicio de sesión de Google no administra este negocio",
+          "api_desligada": "La API del Perfil de Empresa está desactivada en tu proyecto de Google",
+          "limite": "Se alcanzó el límite de Google",
+          "recusado": "Google rechazó la respuesta",
+          "nao_encontrado": "Google no encontró esta reseña",
+          "indisponivel": "Google no respondió",
+          "interrompido": "La ejecución se detuvo antes de que Google respondiera",
+          "other": "Error desconocido"
+        }
+      },
+      "reasons": {
+        "token": "la conexión con Google se cayó",
+        "permissao": "este inicio de sesión de Google no administra este negocio",
+        "api_desligada": "la API del Perfil de Empresa está desactivada en tu proyecto de Google",
+        "limite": "se alcanzó el límite de Google",
+        "recusado": "Google rechazó la respuesta",
+        "nao_encontrado": "Google no encontró esta reseña",
+        "indisponivel": "Google no respondió",
+        "interrompido": "la ejecución se detuvo antes de que Google respondiera",
+        "other": "error desconocido"
+      },
+      "selectRow": "Seleccionar la respuesta a {author}",
+      "editLabel": "Respuesta a {author}",
+      "googleSaid": "Google dijo: {text}",
+      "failedReason": "La publicación falló: {reason}.",
+      "queue": {
+        "title": "Cola de aprobación",
+        "lede": "Edita los borradores y aprueba. Hasta {n} respuestas van a Google por vez; el resto espera la próxima",
+        "listLabel": "Borradores esperando aprobación",
+        "empty": "Ningún borrador espera aprobación",
+        "emptyAction": "Abrir todos los perfiles",
+        "approve": "Aprobar y publicar seleccionadas",
+        "discard": "Descartar seleccionadas",
+        "capNote": "Cada respuesta va a Google una sola vez. Hasta {n} por vez, {max} por selección.",
+        "recent": "Publicadas en las últimas 24 horas",
+        "recentEmpty": "Nada publicado en las últimas 24 horas",
+        "publishedAt": "publicada {when}"
+      },
+      "auto": {
+        "title": "Búsqueda automática",
+        "lastSynced": "Última búsqueda el",
+        "never": "Aún no se buscaron",
+        "next": "Próxima búsqueda automática hacia el",
+        "nextOff": "La búsqueda automática está apagada. Usa Buscar reseñas cuando quieras las nuevas",
+        "note": "Gratis. Busca todos los perfiles conectados, agrega las reseñas nuevas a esta lista y envía tus alertas de reseña nueva",
+        "label": "Buscar reseñas nuevas",
+        "options": {
+          "off": "Apagada",
+          "every_6_hours": "Cada 6 horas",
+          "daily": "Una vez al día"
+        },
+        "save": "Guardar",
+        "saved": "Guardado"
+      },
+      "autoReply": {
+        "title": "Respuesta automática",
+        "lede": "La IA escribe una respuesta para cada reseña nueva de 3 estrellas o más y la publica en Google sin tu aprobación. Las de 1 o 2 estrellas y las de antes de activarla siguen contigo.",
+        "cost": "{credits, plural, =0 {Aquí las respuestas no gastan créditos.} one {Cada respuesta cuesta # crédito. Si la IA no puede escribirla, recuperas el crédito. Una respuesta escrita se cobra aunque no se envíe: si Google la rechaza, si la reseña cambia o se elimina, o si desactivas esta opción, queda como borrador.} other {Cada respuesta cuesta # créditos. Si la IA no puede escribirla, recuperas los créditos. Una respuesta escrita se cobra aunque no se envíe: si Google la rechaza, si la reseña cambia o se elimina, o si desactivas esta opción, queda como borrador.}} Como máximo {max} respuestas por perfil cada hora.",
+        "timing": "Las respuestas siguen la búsqueda automática de arriba, así que cada una sale hasta unas {hours} horas después de la reseña.",
+        "timingOff": "La búsqueda automática está apagada. La respuesta sale solo después de que alguien busque reseñas, en alrededor de una hora.",
+        "listLabel": "Perfiles con respuesta automática activada",
+        "on": "Activada",
+        "paused": "En pausa",
+        "off": "La respuesta automática está apagada",
+        "since": "Activada desde",
+        "waiting": "{n, plural, one {# reseña esperando respuesta} other {# reseñas esperando respuesta}}",
+        "reasons": {
+          "price_changed": "El precio ahora es de {price, plural, one {# crédito} other {# créditos}} por respuesta. Nada sale hasta que lo aceptes.",
+          "google_access": "Google no nos da acceso a este perfil. Nada sale hasta que se conecte de nuevo.",
+          "ai_unavailable": "La IA no responde. Nada sale hasta que vuelva, y lo intentamos de nuevo cada hora.",
+          "no_credits": "Te quedaste sin créditos. Nada sale hasta que agregues más."
+        },
+        "fix": {
+          "google_access": "Abrir conexiones",
+          "no_credits": "Abrir créditos"
+        },
+        "profile": "Perfil",
+        "confirm": "{credits, plural, =0 {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación.} one {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación, por # crédito cada una.} other {Publicar respuestas de la IA en Google en nombre de este perfil sin mi aprobación, por # créditos cada una.}}",
+        "turnOn": "{credits, plural, =0 {Activar} one {Activar · # crédito por respuesta} other {Activar · # créditos por respuesta}}",
+        "turnOff": "Apagar",
+        "acceptPrice": "{credits, plural, one {Aceptar # crédito por respuesta} other {Aceptar # créditos por respuesta}}",
+        "savedOn": "Respuesta automática activada. Responde las reseñas escritas a partir de ahora.",
+        "savedOff": "Respuesta automática apagada. Las respuestas que aún no salieron no se enviarán.",
+        "noAi": "La IA no está configurada en este servidor, así que la respuesta automática no publica nada.",
+        "tag": "Automática",
+        "sentAt": "Publicada por la respuesta automática el",
+        "sentText": "Texto que publicó la respuesta automática",
+        "working": "La respuesta automática se ocupa de esta reseña",
+        "held": "La respuesta automática te dejó esta reseña: {reason}.",
+        "heldReasons": {
+          "text_refused": "el texto que escribió no pasó nuestras comprobaciones",
+          "turned_off": "se apagó antes de que saliera la respuesta",
+          "answered": "la reseña ya tenía respuesta en Google",
+          "google_refused": "Google no aceptó la respuesta",
+          "ai_unavailable": "la IA no respondió después de varios intentos",
+          "review_changed": "la reseña cambió después de escribir la respuesta",
+          "too_late": "la reseña tenía más de 7 días",
+          "low_rating": "tiene 1 o 2 estrellas"
+        }
+      },
+      "automation": {
+        "title": "Automatización",
+        "state": "búsqueda {fetch, select, off {desactivada} every_6_hours {cada 6 horas} other {una vez al día}}, respuesta automática {n, plural, =0 {desactivada} one {activa en # perfil} other {activa en # perfiles}}"
+      }
+    }
+  }
+}

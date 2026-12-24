@@ -1,0 +1,116 @@
+{
+  "app": {
+    "webhooks": {
+      "title": "Slack, Discord y webhooks",
+      "lede": "Recibe las alertas de la cuenta en un canal de chat o en tus sistemas. Hasta {max} destinos.",
+      "ledeNoAccount": "Crea una cuenta para enviar alertas a webhooks, Slack o Discord.",
+      "back": "Volver a Alertas del perfil",
+      "addTitle": "Agregar un destino",
+      "kind": "A dónde enviar",
+      "kinds": {
+        "webhook": "Webhook",
+        "slack": "Slack",
+        "discord": "Discord"
+      },
+      "name": "Nombre (opcional)",
+      "namePlaceholder": "Por ejemplo: Recepción",
+      "url": "Dirección",
+      "urlHint": {
+        "webhook": "Una dirección https que acepte un POST con JSON. Las direcciones de red privada o local se rechazan.",
+        "slack": "La dirección de incoming webhook de tu app de Slack, que empieza con https://hooks.slack.com/services/",
+        "discord": "La dirección del webhook en la configuración del canal en Discord, que empieza con https://discord.com/api/webhooks/"
+      },
+      "events": "Eventos para enviar",
+      "eventNames": {
+        "review_new": "Reseña nueva",
+        "rank_changed": "Cambio de posición",
+        "profile_changed": "Cambio en el perfil detectado",
+        "run_finished": "Terminaron las cuadrículas programadas",
+        "balance_low": "Saldo bajo",
+        "post_failed": "Post no publicado"
+      },
+      "add": "Agregar y enviar una prueba",
+      "adding": "Agregando…",
+      "added": "Destino agregado.",
+      "addedWithSecret": "Webhook agregado. Copia el secreto de firma ahora: se muestra una sola vez.",
+      "secretLabel": "Secreto de firma",
+      "secretHint": "Guárdalo en tu servidor para comprobar el encabezado X-OpenMapSEO-Signature. No se vuelve a mostrar.",
+      "listTitle": "Destinos",
+      "empty": "Todavía no hay destinos",
+      "active": "Activo",
+      "paused": "En pausa",
+      "pause": "Pausar",
+      "resume": "Activar",
+      "saveEvents": "Guardar eventos",
+      "test": "Enviar prueba",
+      "rotate": "Nuevo secreto",
+      "remove": "Eliminar",
+      "confirmRemove": "¿Eliminar este destino y su registro de entregas?",
+      "logTitle": "Registro de entregas",
+      "logEmpty": "Todavía no se envió nada",
+      "when": "Cuándo",
+      "event": "Evento",
+      "status": "Estado",
+      "attempts": "Intentos",
+      "answer": "Respuesta",
+      "statusNames": {
+        "delivered": "Entregado",
+        "pending": "Se reintentará",
+        "failed": "Falló"
+      },
+      "nextTry": "próximo intento {when}",
+      "signatureTitle": "Cómo comprobar la firma",
+      "signatureBody": "Cada solicitud de webhook es un POST con JSON y los encabezados X-OpenMapSEO-Event, X-OpenMapSEO-Delivery y X-OpenMapSEO-Signature: t='<'hora unix'>',v1='<'hex'>'. Calcula el HMAC-SHA256 de la hora, un punto y el cuerpo sin cambios con tu secreto, compáralo con v1 y rechaza horas de más de 5 minutos. Una entrega sin respuesta 2xx se reintenta después de 1, 5 y 30 minutos, 2 y 12 horas.",
+      "saved": "Guardado",
+      "rotated": "Nuevo secreto creado. Cópialo ahora: se muestra una sola vez.",
+      "deleted": "Destino eliminado",
+      "testTitle": "Prueba de Open Map SEO",
+      "testBody": "Este destino recibe tus alertas.",
+      "testOk": "Prueba entregada, respuesta {code}.",
+      "testFailed": "La prueba no llegó: {reason}",
+      "err": {
+        "noAccess": "Solo quien administra la cuenta puede cambiar los destinos",
+        "save": "No se pudo guardar. Inténtalo de nuevo.",
+        "url": "Escribe una dirección completa, como https://ejemplo.com/hook",
+        "https": "Usa una dirección https",
+        "private": "Esa dirección apunta a una red privada o local, así que se rechaza",
+        "slack": "Usa la dirección de incoming webhook de Slack, https://hooks.slack.com/services/…",
+        "discord": "Usa la dirección de webhook de Discord, https://discord.com/api/webhooks/…",
+        "dns": "No se encontró esa dirección",
+        "limit": "Esta cuenta ya tiene el máximo de destinos. Elimina uno antes.",
+        "missing": "Ese destino ya no existe",
+        "testLimit": "Puedes enviar {max} pruebas por destino cada hora. Vuelve a intentarlo más tarde."
+      },
+      "automationLink": "Usar con Zapier, Make o n8n",
+      "kindHint": {
+        "slack": "Un canal",
+        "discord": "Un canal",
+        "webhook": "Tu propio sistema"
+      },
+      "stepsTitle": {
+        "slack": "Obtén la dirección en Slack",
+        "discord": "Obtén la dirección en Discord",
+        "webhook": "Obtén la dirección en tu sistema"
+      },
+      "steps": {
+        "slack": {
+          "one": "Abre api.slack.com/apps y crea una app en tu espacio de trabajo",
+          "two": "En Incoming Webhooks, activa la opción, agrega un webhook y elige el canal",
+          "three": "Copia la dirección y pégala abajo"
+        },
+        "discord": {
+          "one": "Abre los ajustes del canal y entra en Integraciones",
+          "two": "En Webhooks, crea un webhook nuevo",
+          "three": "Copia la dirección del webhook y pégala abajo"
+        },
+        "webhook": {
+          "one": "En Zapier, Make, n8n o tu servidor, crea una dirección que reciba un webhook",
+          "two": "Copia la dirección y pégala abajo",
+          "three": "Después de agregarlo, guarda el secreto de firma: se muestra una sola vez"
+        }
+      },
+      "chooseEvents": "Elegir qué eventos enviar",
+      "eventCount": "{count} de {total} eventos"
+    }
+  }
+}

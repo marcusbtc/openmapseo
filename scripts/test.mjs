@@ -4,7 +4,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { buildMessages } from "./messages.mjs";
+
 const root = path.resolve(import.meta.dirname, "..");
+buildMessages(root);
 const requested = process.argv.slice(2);
 const scratch = mkdtempSync(path.join(tmpdir(), "openmapseo-test-"));
 const env = { ...process.env, TMPDIR: scratch, TMP: scratch, TEMP: scratch };
