@@ -10,11 +10,14 @@ const config: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   images: { formats: ["image/avif", "image/webp"] },
   serverExternalPackages: ["better-sqlite3", "@prisma/adapter-better-sqlite3", "pg", "sharp"],
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "6mb" } },
   poweredByHeader: false,
   distDir: process.env.APP_DIST || ".next",
   async redirects() {
-    return [{ source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true }];
+    return [
+      { source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true },
+      { source: "/app/prospect-proposals/:path*", destination: "/app/pre-analysis", permanent: true },
+    ];
   },
   async rewrites() {
     return { beforeFiles: SITE_REWRITES, afterFiles: [], fallback: [] };

@@ -470,6 +470,7 @@ input.oml-in[type="email"][readonly] { background: var(--oml-washed); color: var
 .oml-folds { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 
 .oml-bar { height: 8px; border-radius: 4px; background: var(--oml-washed); overflow: hidden; }
+.oml-bar.oml-bar-thin { height: 4px; }
 .oml-bar > i { display: block; height: 100%; border-radius: 4px; background: var(--oml-ink); transform-origin: left center; animation: oml-bar-grow 420ms var(--oml-ease-out) backwards; }
 .oml-pin {
   display: inline-grid;
@@ -567,7 +568,7 @@ table.oml-t.oml-t-open tbody tr:last-child > * { border-bottom: 0; }
   --cx-card: var(--color-ghost);
   max-width: 1120px;
 }
-.oml-settings :is(.cx-network-block, .oml-card, .oml-tile, .oml-soft, .oml-dialog) {
+.oml-settings :is(.oml-card, .oml-tile, .oml-soft, .oml-dialog) {
   --cx-ink-2: var(--navy-850);
   --cx-border: var(--navy-250);
 }

@@ -7,12 +7,13 @@ import { routePermission } from "./roles";
 const root = new URL("../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
-const FROM_MEMBER = ["categories", "reviews/all", "keyword-lists", "leads", "pre-analysis", "prospect-proposals"];
+const FROM_MEMBER = ["categories", "reviews/all", "keyword-lists", "leads", "pre-analysis"];
 
 const FROM_ADDRESS: Record<string, string> = {
   "/app/ai-overview": "src/app/app/ai-overview/page.tsx",
   "/app/ai-overview/grid": "src/app/app/ai-overview/grid/page.tsx",
   "/app/ai-overview/prompts": "src/app/app/ai-overview/prompts/page.tsx",
+  "/app/brand/profile": "src/app/app/brand/profile/page.tsx",
   "/app/grid/scheduled": "src/app/app/grid/scheduled/page.tsx",
   "/app/grid/scheduled/new": "src/app/app/grid/scheduled/new/page.tsx",
   "/app/citations": "src/app/app/citations/page.tsx",
@@ -99,6 +100,7 @@ describe("team guards on the pages", () => {
     for (const [file, route] of [
       ["src/app/app/team/page.tsx", "/app/team"],
       ["src/app/app/brand/page.tsx", "/app/brand"],
+      ["src/app/app/brand/profile/page.tsx", "/app/brand/profile"],
       ["src/app/app/connections/page.tsx", "/app/connections"],
       ["src/app/app/connections/businesses/page.tsx", "/app/connections/businesses"],
       ["src/app/app/alerts/page.tsx", "/app/alerts"],

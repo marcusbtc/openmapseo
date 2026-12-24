@@ -207,6 +207,16 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - "Where to start" lists at most three keywords: the ones closest to the first page, the biggest drop and the ones Google does not show.
 - A screen shows one country and device at a time. With more than one, a switch sits above the card.
 
+## AI overview
+
+`/app/ai-overview` answers one question: which AIs name the business. `src/features/ai-overview/ai-overview.css` holds its layout and `visibility.ts` the numbers.
+
+- The navy card holds one number, how many AI answers name the business, and a board with a line per question and a column per AI. A green circle holds the place of the business in the answer, amber past the third place, an empty circle means the answer does not name it, and a dash means there was no AI answer.
+- A circle opens the answer in a dialog, where the paragraph about the business is marked and the other AIs are one click away. The full text never sits on the screen.
+- The only pear button checks again. The form and the schedule open in dialogs. Before the first check the form sits beside an empty board that follows what is typed.
+- "Where to start" lists three steps: at most two from the answers (a question the business left, a question nobody names it for, a website no answer used), then general tips.
+- The change compares each question and AI with its own previous answer.
+
 ## Profile health
 
 `/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
@@ -238,3 +248,13 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
 - Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
 - Add the screen to `APP_ROUTES` in `src/ui/app/routes.ts`, so the top bar can name it. `src/ui/app/routes.test.ts` fails on a screen without a name.
 - New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.
+
+## Search Console
+
+`/app/search-console` answers three questions in order: how many clicks Google Search brought, what to improve first, and which searches and pages they came through. `src/features/search-console/search-console.css` holds its layout, and the navy card, the panel and the icons come from `rankings.css`.
+
+- The navy card holds one number, the clicks of the last 28 days, and 12 weekly bars in three groups of 28 days. The pear group is the number in the panel and the sky group is what it is compared with.
+- A website with no clicks yet shows how often it appeared in the same chart and lists.
+- "Where to start" lists at most three searches: shown a lot with few clicks, just past the first page, and dropped three places or more. Each one links to its page.
+- The two lists open with five lines and one number per line. The rest sits behind a button.
+- Without numbers the same navy card says what is missing, with the only pear button of the screen, beside a drawing of what will show. The drawings carry no numbers.

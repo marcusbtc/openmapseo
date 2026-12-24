@@ -10,6 +10,7 @@ import { useRef, useState, useTransition } from "react";
 
 import { verifyAiOverviewAction, type VerifyActionResult } from "@/features/ai-overview/actions";
 import { clearSearches, MAX_SEARCHES, MAX_SEARCH_LENGTH, AI_ENGINES, AI_COUNTRIES, type MotorIa, type AiCountry } from "@/features/ai-overview/read";
+import { BoardPreview } from "@/features/ai-overview/board-preview";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 
 function newKey(): string {
@@ -21,6 +22,24 @@ function EngineIcon({ engine }: { engine: MotorIa }) {
   if (engine === "google") return <Search {...props} />;
   if (engine === "chatgpt") return <Bot {...props} />;
   return <Sparkles {...props} />;
+}
+
+function EnginePicker({ engines, enginePrice, toggle }: { engines: MotorIa[]; enginePrice: Record<MotorIa, number>; toggle: (engine: MotorIa) => void }) {
+  const t = useTranslations("app.aiOverview");
+  return (
+    <fieldset className="oml-lb">
+      <legend>{t("enginesLabel")}</legend>
+      <div className="cx-tool-marks">
+        {AI_ENGINES.map((m) => (
+          <label key={m} className="cx-engine-pill" data-checked={engines.includes(m) ? "true" : undefined}>
+            <input type="checkbox" checked={engines.includes(m)} onChange={() => toggle(m)} />
+            <EngineIcon engine={m} />
+            <span>{t("engineLine", { engine: t(`engines.${m}`), credits: enginePrice[m] })}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 function CountryPicker({ country, choose }: { country: AiCountry; choose: (country: AiCountry) => void }) {
@@ -57,7 +76,7 @@ export function VerifyAi({
   discount = null,
   saldo: balance,
   configured,
-  empty,
+  previewFor,
 }: {
   profileId: string;
   initialSearches: string[];
@@ -67,7 +86,7 @@ export function VerifyAi({
   discount?: Discount | null;
   saldo: number;
   configured: boolean;
-  empty?: string;
+  previewFor?: string;
 }) {
   const t = useTranslations("app.aiOverview");
   const [text, setText] = useState(initialSearches.join("\n"));
@@ -130,68 +149,70 @@ export function VerifyAi({
     });
   }
 
-  return (
-    <section className={empty ? "oml-empty" : "oml-card"} aria-label={t("formTitle")}>
-      {empty ? <p className="oml-p">{empty}</p> : <h2 className="oml-h3">{t("formTitle")}</h2>}
-      <div className="oml-form">
-        {!configured ? (
-          <p className="oml-notice" data-tone="warn" role="note">
-            {t("errorNoAccess")}
-          </p>
-        ) : null}
-        <label className="oml-lb">
-          {t("searchesLabel")}
-          <textarea
-            className="oml-in"
-            rows={Math.min(MAX_SEARCHES, Math.max(3, searches.length + 1))}
-            maxLength={(MAX_SEARCH_LENGTH + 1) * MAX_SEARCHES * 2}
-            placeholder={t("searchesPlaceholder")}
-            value={text}
-            onChange={(e) => {
-              key.current = null;
-              setText(e.target.value);
-            }}
-          />
-          <span className="oml-hint">{t("formLede", { max: MAX_SEARCHES })}</span>
-        </label>
-        <fieldset className="oml-lb">
-          <legend>{t("enginesLabel")}</legend>
-          <div className="cx-tool-marks">
-            {AI_ENGINES.map((m) => (
-              <label key={m} className="cx-engine-pill" data-checked={engines.includes(m) ? "true" : undefined}>
-                <input type="checkbox" checked={engines.includes(m)} onChange={() => toggle(m)} />
-                <EngineIcon engine={m} />
-                <span>{t("engineLine", { engine: t(`engines.${m}`), credits: enginePrice[m] })}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <CountryPicker
-          country={country}
-          choose={(next) => {
+  const form = (
+    <div className="oml-form">
+      {!configured ? (
+        <p className="oml-notice" data-tone="warn" role="note">
+          {t("errorNoAccess")}
+        </p>
+      ) : null}
+      <label className="oml-lb">
+        {t("searchesLabel")}
+        <textarea
+          className="oml-in"
+          rows={Math.min(MAX_SEARCHES, Math.max(3, searches.length + 1))}
+          maxLength={(MAX_SEARCH_LENGTH + 1) * MAX_SEARCHES * 2}
+          placeholder={t("searchesPlaceholder")}
+          value={text}
+          onChange={(e) => {
             key.current = null;
-            setCountry(next);
+            setText(e.target.value);
           }}
         />
-        <div className="cx-tool-run">
-          <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
-            {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
-            <span>{pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}</span>
-          </button>
-          <WhenBilling>
-            <p className="oml-s">
-              {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}
-            </p>
-          </WhenBilling>
-        </div>
-        {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
-        {notice ? (
-          <p className={notice.tom === "ok" ? "oml-p oml-ok" : "oml-p oml-bad cx-report-error"} role="status">
-            {notice.texto}{" "}
-            {notice.saldo ? <Link href={PURCHASE_PATH}>{t("topUp")}</Link> : null}
+        <span className="oml-hint">{t("formLede", { max: MAX_SEARCHES })}</span>
+      </label>
+      <EnginePicker engines={engines} enginePrice={enginePrice} toggle={toggle} />
+      <CountryPicker
+        country={country}
+        choose={(next) => {
+          key.current = null;
+          setCountry(next);
+        }}
+      />
+      <div className="cx-tool-run">
+        <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
+          {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+          <span>{pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}</span>
+        </button>
+        <WhenBilling>
+          <p className="oml-s">
+            {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}
           </p>
-        ) : null}
+        </WhenBilling>
       </div>
-    </section>
+      {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
+      {notice ? (
+        <p className={notice.tom === "ok" ? "oml-p oml-ok" : "oml-p oml-bad cx-report-error"} role="status">
+          {notice.texto}{" "}
+          {notice.saldo ? <Link href={PURCHASE_PATH}>{t("topUp")}</Link> : null}
+        </p>
+      ) : null}
+    </div>
+  );
+
+  if (previewFor === undefined) return form;
+  return (
+    <div className="ai-start">
+      <section className="oml-card" aria-labelledby="ai-start">
+        <div className="ai-title">
+          <h2 id="ai-start" className="oml-h2">
+            {t("startTitle")}
+          </h2>
+          <p className="oml-p">{t("startText")}</p>
+        </div>
+        {form}
+      </section>
+      <BoardPreview business={previewFor} searches={searches} engines={engines} />
+    </div>
   );
 }

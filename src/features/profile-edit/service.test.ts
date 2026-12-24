@@ -40,8 +40,14 @@ const LOCATION: Json = {
   openInfo: { status: "OPEN" },
 };
 
+const NAMES: Record<string, Record<string, string>> = {
+  en: { "categories/gcid:bakery": "Bakery", "categories/gcid:cake_shop": "Cake shop" },
+  "pt-BR": { "categories/gcid:bakery": "Padaria", "categories/gcid:cake_shop": "Confeitaria" },
+  es: { "categories/gcid:bakery": "Panadería", "categories/gcid:cake_shop": "Pastelería" },
+};
+
 function fakeGoogle() {
-  const state = { location: structuredClone(LOCATION), refuse: null as null | { mask: string; status: number; body: unknown }, calls: [] as Call[] };
+  const state = { location: structuredClone(LOCATION), noNamesIn: null as string | null, refuse: null as null | { mask: string; status: number; body: unknown }, calls: [] as Call[] };
   const respond = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
   async function handler(url: string, init: RequestInit = {}): Promise<Response> {
     const method = init.method ?? "GET";
@@ -51,6 +57,11 @@ function fakeGoogle() {
     state.calls.push({ method, path: `${where}${parsed.search}`, body });
     if (method === "GET" && where === "/locations/222") return respond(200, { ...state.location, metadata: { hasGoogleUpdated: false } });
     if (method === "GET" && where === "/locations/222/attributes") return respond(200, { name: "locations/222/attributes", attributes: [] });
+    if (method === "GET" && where === "/categories:batchGet") {
+      const language = parsed.searchParams.get("languageCode") ?? "";
+      if (language === state.noNamesIn) return respond(503, { error: { message: "unavailable" } });
+      return respond(200, { categories: parsed.searchParams.getAll("names").map((name) => ({ name, displayName: NAMES[language]?.[name] })) });
+    }
     if (method === "GET" && where === "/categories") {
       return respond(200, { categories: [{ name: "categories/gcid:cake_shop", displayName: `Cake shop ${parsed.searchParams.get("regionCode")} ${parsed.searchParams.get("languageCode")}` }] });
     }
@@ -88,6 +99,7 @@ globalThis.fetch = ((url: string | URL | Request, init?: RequestInit) => {
 const { db } = await import("@/platform/db/db");
 const { encryptSecret } = await import("@/platform/ai/vault");
 const { locationFieldsClient } = await import("@/platform/google-business/location-fields-api");
+const { clearCache } = await import("@/features/connections/cache");
 const service = await import("./service");
 const protection = await import("@/features/profile-protection/service");
 const { checkProtection } = await import("@/features/profile-protection/checks");
@@ -258,6 +270,52 @@ describe("profile edit: preview and write", () => {
     assert.deepEqual(await service.applyProfileEdit(accountId, typedId, { title: "X Y" }, OWNER, deps()), { ok: false, code: "no_profile", written: [] });
     const found = await service.searchEditCategories(accountId, profileId, "cake", "BR", "pt-BR", deps());
     assert.deepEqual(found, { ok: true, categories: [{ name: "categories/gcid:cake_shop", displayName: "Cake shop BR pt-BR" }] });
+  });
+});
+
+describe("profile edit: the categories of the profile", () => {
+  const WITH_CAKES = { primaryCategory: { name: "categories/gcid:bakery", displayName: "Bakery" }, additionalCategories: [{ name: "categories/gcid:cake_shop", displayName: "Cake shop" }] };
+
+  it("reads them in the language of the screen and knows their names in the other languages", async () => {
+    const { accountId, profileId } = await account();
+    clearCache("category-names:");
+    google.state.location.categories = WITH_CAKES;
+    const read = await service.readOwnCategories(accountId, profileId, "pt-BR", deps());
+    assert.ok(read.ok);
+    assert.equal(read.own.allLanguages, true);
+    assert.deepEqual(read.own.list.map((c) => [c.label, c.role]), [["Padaria", "primary"], ["Confeitaria", "additional"]]);
+    assert.deepEqual(read.own.list.map((c) => [...c.names].sort()), [["Bakery", "Padaria", "Panadería"], ["Cake shop", "Confeitaria", "Pastelería"]]);
+    const before = google.state.calls.length;
+    assert.ok((await service.readOwnCategories(accountId, profileId, "es", deps())).ok);
+    assert.deepEqual(google.state.calls.slice(before).map((c) => c.path), ["/locations/222?readMask=categories"]);
+  });
+
+  it("keeps them when Google does not translate, and says that the names cannot all be compared", async () => {
+    const { accountId, profileId } = await account();
+    clearCache("category-names:");
+    google.state.location.categories = WITH_CAKES;
+    google.state.noNamesIn = "pt-BR";
+    const read = await service.readOwnCategories(accountId, profileId, "pt-BR", deps());
+    assert.ok(read.ok);
+    assert.equal(read.own.allLanguages, false);
+    assert.deepEqual(read.own.list.map((c) => c.label), ["Bakery", "Cake shop"]);
+  });
+
+  it("does not read a profile that Google does not manage", async () => {
+    const { accountId, typedId } = await account();
+    const read = await service.readOwnCategories(accountId, typedId, "en", deps());
+    assert.deepEqual(read, { ok: false, code: "no_profile" });
+    const found = await service.findEditCategory(accountId, typedId, "Cake shop", "BR", "en", deps());
+    assert.deepEqual(found, { ok: false, code: "no_profile" });
+    assert.equal(google.state.calls.length, 0);
+  });
+
+  it("finds a category by its exact name, also when the name is in another language", async () => {
+    const { accountId, profileId } = await account();
+    const find = (name: string) => service.findEditCategory(accountId, profileId, name, "br", "pt-BR", deps());
+    assert.deepEqual(await find("cake shop BR pt-br"), { ok: true, category: { name: "categories/gcid:cake_shop", displayName: "Cake shop BR pt-BR" } });
+    assert.deepEqual(await find("Cake shop BR es"), { ok: true, category: { name: "categories/gcid:cake_shop", displayName: "Confeitaria" } });
+    assert.deepEqual(await find("Cake"), { ok: true, category: null });
   });
 });
 

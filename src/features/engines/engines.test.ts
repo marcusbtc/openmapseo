@@ -291,8 +291,8 @@ describe("Maps link as target", () => {
 
 describe("engine screens", () => {
   const read = (p: string) => readFileSync(new URL(`../../app/app/${p}`, import.meta.url), "utf8");
-  it("reviews, hotel, posts and categories run the real engine, without the Coming soon badge", () => {
-    for (const p of ["reviews/analyze/page.tsx", "posts/analyze/page.tsx", "categories/page.tsx"]) {
+  it("reviews, hotel and posts run the real engine, without the Coming soon badge", () => {
+    for (const p of ["reviews/analyze/page.tsx", "posts/analyze/page.tsx"]) {
       const source = read(p);
       assert.match(source, /<EngineScreen/, p);
       assert.doesNotMatch(source, /EmBreve/, p);
@@ -315,7 +315,7 @@ describe("target label", () => {
   });
   it("the screens pass the origin to the target block", () => {
     const read = (p: string) => readFileSync(new URL(`../../app/app/${p}`, import.meta.url), "utf8");
-    for (const p of ["reviews/analyze/page.tsx", "posts/analyze/page.tsx", "categories/page.tsx", "review-card/page.tsx"]) assert.match(read(p), /cameFromLink\(sp\)/, p);
+    for (const p of ["reviews/analyze/page.tsx", "posts/analyze/page.tsx", "review-card/page.tsx"]) assert.match(read(p), /cameFromLink\(sp\)/, p);
   });
 });
 

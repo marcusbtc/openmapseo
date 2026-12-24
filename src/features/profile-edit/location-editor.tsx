@@ -8,7 +8,7 @@ import { Window } from "@/features/profile/google-listing-window";
 import { refusalKind } from "@/platform/google-business/location-fields";
 
 import { loadProfileAddressAction, loadProfileAttributesAction, previewProfileFieldsAction, saveProfileFieldsAction, type DiffLine, type LoadedAddress, type LoadedAttribute } from "./actions";
-import { ChangeReview } from "./editor";
+import { ChangeReview } from "./edit-window";
 import { ADDRESS_LINES_MAX, ADDRESS_PART_MAX, POSTAL_CODE_MAX, type AttributeValue, type EditableField } from "./model";
 
 type AddressForm = { lines: string; sublocality: string; locality: string; administrativeArea: string; postalCode: string; hidden: boolean; keep: string[] };

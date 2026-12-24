@@ -5,7 +5,7 @@ import { inflateSync } from "node:zlib";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { snapshotFromPreAnalysis } from "@/features/proposals/model";
+import { snapshotFromPreAnalysis } from "./snapshot";
 
 import { preAnalysisCopy } from "./copy";
 import { FIXTURE, SAMPLE_PLACE_ID } from "./fixtures";
@@ -100,7 +100,7 @@ test("the PDF of a saved pre-analysis does not say it was charged and can leave 
 function screen(clientView: boolean): string {
   const opened = openedPreAnalysis(row(), COPY);
   assert.ok(opened);
-  const actions = { pdf: { href: "/pdf" }, proposalHref: "/app/prospect-proposals?from=s1", presentHref: "/present?from=pre%3As1" };
+  const actions = { pdf: { href: "/pdf" }, presentHref: "/present?from=pre%3As1" };
   return renderToStaticMarkup(createElement(PreAnalysisResult, { vista: opened.vista, t: COPY.t, titleIdValue: "title", charged: false, clientView, setClientView: () => {}, ...actions }));
 }
 
@@ -116,9 +116,9 @@ test("hiding what to fix keeps the score and the good items and drops every open
   assert.ok(client.includes("out of 100"));
 });
 
-test("the PDF, the proposal and the presentation follow the choice", () => {
+test("the PDF and the presentation follow the choice", () => {
   const client = screen(true);
-  assert.equal(client.match(/view=client/g)?.length, 4);
+  assert.equal(client.match(/view=client/g)?.length, 3);
   assert.doesNotMatch(screen(false), /view=client/);
 });
 

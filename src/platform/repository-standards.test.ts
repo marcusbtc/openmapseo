@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import {
   areaLabels,
   BODY_SECTIONS,
+  closingNumbers,
+  type Issue,
+  issueProblems,
   LABELS,
   labelChanges,
   nextVersion,
   type PullRequest,
   pullRequestProblems,
   releaseProblems,
+  sectionText,
   TYPES,
 } from "../../scripts/repository-standards.mjs";
 
@@ -22,6 +26,16 @@ const pullRequest = (changes: Partial<PullRequest> = {}): PullRequest => ({
   fork: false,
   labels: ["type: fix", "area: platform"],
   files: [{ path: "src/platform/cron/pool.ts", changes: 10 }],
+  closesPullRequests: [],
+  ...changes,
+});
+
+const issue = (changes: Partial<Issue> = {}): Issue => ({
+  body: "### Problem\n\ntext\n\n### Done when\n\n- [x] the page opens\n- [X] the test covers it",
+  labels: ["type: fix"],
+  closed: true,
+  completed: true,
+  comments: ["## Outcome\nShipped in #30."],
   ...changes,
 });
 
@@ -45,19 +59,61 @@ describe("pull request standards", () => {
     assert.deepEqual(pullRequestProblems(pullRequest({ branch: "main", fork: true })), []);
   });
 
+  it("accepts the branch that a cloud session names by itself", () => {
+    assert.deepEqual(pullRequestProblems(pullRequest({ branch: "claude/project-thread-p1x0i5" })), []);
+    assert.match(pullRequestProblems(pullRequest({ branch: "claude/" })).join("\n"), /branch/);
+  });
+
   it("accepts a release branch", () => {
     assert.deepEqual(pullRequestProblems(pullRequest({ branch: "chore/release-v0.2.0" })), []);
   });
 
-  it("names each missing description section", () => {
-    assert.deepEqual(pullRequestProblems(pullRequest({ body: "## Why\ntext" })), [
+  it("names each description section that is missing or empty", () => {
+    assert.deepEqual(pullRequestProblems(pullRequest({ body: "## Why\ntext\n\n## Verification\n\n## Scope\nall" })), [
       'description has no "## What changed" section',
-      'description has no "## Verification" section',
+      '"## Verification" is empty',
     ]);
+  });
+
+  it("rejects a description that would close another pull request", () => {
+    assert.match(pullRequestProblems(pullRequest({ closesPullRequests: [28] })).join("\n"), /would close pull request #28/);
   });
 
   it("checks only the labels of a pull request older than the rules", () => {
     assert.deepEqual(pullRequestProblems(pullRequest({ number: 2, title: "Run cron work", body: "" })), []);
+  });
+});
+
+describe("closing words", () => {
+  it("finds every number that GitHub may close", () => {
+    assert.deepEqual(closingNumbers("The open fixes #27, #28, #30 and #36 stay. Closes #4. See #9."), [27, 28, 30, 36, 4]);
+    assert.deepEqual(closingNumbers("Resolved: #7\nprefixes #8, a fix for #5"), [7]);
+  });
+});
+
+describe("issue standards", () => {
+  it("accepts a finished issue and an open one that can start", () => {
+    assert.deepEqual(issueProblems(issue()), []);
+    assert.deepEqual(issueProblems(issue({ closed: false, completed: false, comments: [], body: "### Done when\n\n- [ ] the page opens" })), []);
+  });
+
+  it("rejects an issue without a type or without a checklist", () => {
+    assert.deepEqual(issueProblems(issue({ closed: false, labels: [], body: "### Done when\n\n_No response_" })), [
+      'needs one "type: " label and has 0',
+      'has no checklist under "Done when"',
+    ]);
+  });
+
+  it("rejects an issue closed with an open item or without its outcome", () => {
+    const problems = issueProblems(issue({ body: "### Done when\n\n- [x] a\n- [ ] the page opens", comments: ["done"] }));
+    assert.match(problems[0], /open item: the page opens/);
+    assert.match(problems[1], /links the pull request and the proof/);
+  });
+
+  it("asks only for the reason when the issue will not be done", () => {
+    const body = "### Done when\n\n- [ ] the page opens";
+    assert.match(issueProblems(issue({ body, completed: false, comments: [] })).join("\n"), /gives the reason/);
+    assert.deepEqual(issueProblems(issue({ body, completed: false, comments: ["## Outcome\nThe page was removed."] })), []);
   });
 });
 
@@ -93,7 +149,24 @@ describe("labels", () => {
 
   it("offers every required section in the pull request template", () => {
     const template = readFileSync(".github/pull_request_template.md", "utf8");
-    for (const section of BODY_SECTIONS) assert.match(template, new RegExp(`^## ${section}$`, "m"));
+    for (const section of BODY_SECTIONS) assert.notEqual(sectionText(template, section), null, section);
+  });
+
+  it("gives every issue form one type label and a checklist", () => {
+    const defined = new Set(LABELS.map((label) => label.name));
+    const forms = readdirSync(".github/ISSUE_TEMPLATE").filter((name) => name !== "config.yml");
+    assert.ok(forms.length >= 3);
+    for (const name of forms) {
+      const form = readFileSync(`.github/ISSUE_TEMPLATE/${name}`, "utf8");
+      const label = /^labels: \["(type: [a-z]+)"\]$/m.exec(form)?.[1];
+      assert.ok(label && defined.has(label), name);
+      assert.match(form, /^ {6}label: Done when$/m, name);
+    }
+  });
+
+  it("shows Claude Code the same skill as the other agents", () => {
+    const skill = "skills/repository-standards/SKILL.md";
+    assert.equal(realpathSync(`.claude/${skill}`), realpathSync(`.agents/${skill}`));
   });
 });
 

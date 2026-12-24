@@ -13,7 +13,6 @@ export const PLAN_TOOLS = {
   ai: "/app/ai-overview",
   leads: "/app/leads",
   preAnalysis: "/app/pre-analysis",
-  proposals: "/app/prospect-proposals",
   keywords: "/app/keywords",
   rivalSite: "/app/domain",
   ownSite: "/app/domain",
@@ -38,14 +37,14 @@ const TYPE_TOOL: Partial<Record<BusinessType, PlanTool>> = {
   retail: "products",
 };
 
-const NEEDS_NO_BUSINESS: readonly PlanTool[] = ["leads", "preAnalysis", "proposals", "rivalSite"];
+const NEEDS_NO_BUSINESS: readonly PlanTool[] = ["leads", "preAnalysis", "rivalSite"];
 
 export function planGoal(answers: Answers): Goal {
   return answers.goal ?? (isShop(answers) ? "nearby" : "rank");
 }
 
 function planTools(answers: Answers): PlanTool[] {
-  if (prospecting(answers)) return ["leads", "preAnalysis", "proposals"];
+  if (prospecting(answers)) return ["leads", "preAnalysis", "rivalSite"];
   const typeTool = (answers.businessType && TYPE_TOOL[answers.businessType]) || "health";
   const goal = planGoal(answers);
   if (goal === "nearby") return ["keywords", "leads", "rivalSite"];

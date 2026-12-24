@@ -13,7 +13,7 @@ export type LogoChange = { kind: "keep" } | { kind: "remove" } | { kind: "file";
 
 export type BrandSave = { ok: true; brand: SavedBrand } | { ok: false; campo: BrandError } | { ok: false; logo: TranslatableError | Error };
 
-async function newLogo(change: LogoChange, current: string | null): Promise<string | null> {
+export async function storedLogo(change: LogoChange, current: string | null): Promise<string | null> {
   switch (change.kind) {
     case "keep":
       return current;
@@ -35,7 +35,7 @@ export async function saveBrand(accountId: string, input: BrandInput, logo: Logo
   const current = await readSavedBrand(accountId);
   let logoUrl: string | null;
   try {
-    logoUrl = await newLogo(logo, current?.logoUrl ?? null);
+    logoUrl = await storedLogo(logo, current?.logoUrl ?? null);
   } catch (e) {
     return { ok: false, logo: e instanceof Error ? e : new Error("logo") };
   }

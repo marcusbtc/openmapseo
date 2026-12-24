@@ -10,37 +10,10 @@
 
 .st-danger { color: var(--color-error); }
 
-.oml-settings .cx-connections { display: flex; flex-direction: column; gap: var(--space-5); }
-
 .oml-settings .cx-connections-section-header { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; }
 .oml-settings .cx-connections-section-title { margin: 0; font-size: var(--text-xl); font-weight: 500; letter-spacing: 0; font-family: inherit; color: var(--color-navy); }
 .oml-settings .cx-connections-section-support { margin: 0; font-size: var(--text-sm); color: var(--navy-600); }
-.oml-settings .cx-rack-status { margin: 0; flex: none; font-size: var(--text-sm); font-weight: 400; color: var(--navy-600); background: none; padding: 0; }
-.oml-settings .cx-rack-status[data-state="in-use"],
-.oml-settings .cx-rack-status[data-state="ok"] {
-  background: var(--color-success-soft);
-  color: var(--color-success);
-  padding: 3px var(--space-2-5);
-  border-radius: var(--radius-pill);
-  font-weight: 500;
-}
-.oml-settings .cx-rack-status[data-state="broken"] {
-  background: var(--color-error-soft);
-  color: var(--color-error);
-  padding: 3px var(--space-2-5);
-  border-radius: var(--radius-pill);
-  font-weight: 500;
-}
-.oml-settings .cx-networks-blocks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-5); }
-.oml-settings .cx-network-block { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; overflow: visible; }
-.oml-settings .cx-network-block::before { content: none; }
-.oml-settings .cx-network-block-top { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); margin: 0; }
 .oml-settings .cx-network-logo { width: 40px; height: 40px; border-radius: var(--radius-control); background: var(--mist-200); flex: none; }
-.oml-settings .cx-network-who { display: flex; flex-direction: column; gap: var(--space-0-5); flex: 1; min-width: 0; }
-.oml-settings .cx-network-name { margin: 0; font-size: var(--text-lg); font-weight: 500; }
-.oml-settings :is(.cx-network-account, .cx-network-businesses) { margin: 0; font-size: var(--text-sm); color: var(--navy-600); }
-.oml-settings .cx-network-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; }
-
 .st-notice { display: inline-flex; align-items: center; gap: var(--space-1-5); }
 .st-profile-actions { gap: var(--space-1); }
 .st-profile > .st-notice { flex-basis: 100%; }
@@ -48,14 +21,8 @@
 .st-option { display: inline-flex; align-items: flex-start; gap: var(--space-3); font-size: var(--text-base); line-height: 1.5; color: var(--color-navy); cursor: pointer; }
 .st-option input { width: 16px; height: 16px; margin: var(--space-0-5) 0 0; accent-color: var(--color-navy); flex: none; }
 .st-list { list-style: none; margin: 0; padding: 0; }
-.oml-settings .cx-connections-section a:not([class]) { color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; }
 
-.oml-settings .cx-api { gap: var(--space-4); }
-.oml-settings .cx-api-column { gap: var(--space-4); }
 .oml-settings .cx-api-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--mist-200); color: var(--color-navy); }
 .oml-settings .cx-api-name { font-weight: 500; }
 .oml-settings .cx-api-scopes li { border-radius: var(--radius-xs); font-weight: 400; font-size: var(--text-xs); }
 .oml-settings .cx-api-new { border-radius: var(--radius-tile); padding: var(--space-4); }
-@media (max-width: 900px) {
-  .oml-settings .cx-api { grid-template-columns: minmax(0, 1fr); }
-}

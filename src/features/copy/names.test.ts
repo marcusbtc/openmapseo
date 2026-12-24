@@ -53,7 +53,6 @@ const SCREENS: Record<string, Screen> = {
   "/app/profile-protection": { h1: "app.protection.title", sources: ["src/app/app/profile-protection/page.tsx", "src/features/profile-protection/screen.tsx"], mustContain: ['"app.protection"', 't("title")'] },
   "/app/products": { h1: "app.ofertas.products.title", sources: ["src/app/app/products/page.tsx", "src/features/offers/offers-screen.tsx"], mustContain: ['tipo="products"', "`app.ofertas.${tipo}`", 'tt("title")'] },
   "/app/services": { h1: "app.ofertas.services.title", sources: ["src/app/app/services/page.tsx", "src/features/offers/offers-screen.tsx"], mustContain: ['tipo="services"', "`app.ofertas.${tipo}`", 'tt("title")'] },
-  "/app/categories": { h1: "app.categoriasTela.title", sources: ["src/app/app/categories/page.tsx"], mustContain: ['"app.categoriasTela"', 'tc("title")'] },
   "/app/insights": { h1: "app.insightsPerfil.title", sources: ["src/app/app/insights/page.tsx"], mustContain: ['"app.insightsPerfil"', 't("title")'] },
   "/app/pre-analysis": { h1: "app.pre.title", sources: ["src/app/app/pre-analysis/page.tsx"], mustContain: ['"app.pre"', 't("title")'] },
   "/app/leads": { h1: "app.leads.title", sources: ["src/app/app/leads/page.tsx"], mustContain: ['"app.leads"', 't("title")'] },
@@ -70,19 +69,19 @@ const SCREENS: Record<string, Screen> = {
   "/app/search-console": { h1: "app.searchConsole.title", sources: ["src/app/app/search-console/page.tsx"], mustContain: ['"app.searchConsole"', 't("title")'] },
   "/app/reports": { h1: "app.clientReports.title", sources: ["src/app/app/reports/page.tsx"], mustContain: ['"app.clientReports"', 't("title")'] },
   "/app/keyword-lists": { h1: "app.keywordLists.title", sources: ["src/app/app/keyword-lists/page.tsx", "src/features/keyword-lists/list-screen.tsx"], mustContain: ['"app.keywordLists"', 't("title")'] },
-  "/app/prospect-proposals": { h1: "app.proposals.title", sources: ["src/app/app/prospect-proposals/page.tsx"], mustContain: ['"app.proposals"', 't("title")'] },
   "/app/clients": { h1: "app.clients.title", sources: ["src/app/app/clients/page.tsx", "src/features/clients/clients-screen.tsx"], mustContain: ['"app.clients"', 't("title")'] },
   "/app/posts": { h1: "app.calendario.title", sources: ["src/app/app/posts/page.tsx", "src/features/posts/calendar.tsx"], mustContain: ["PostCalendar", '"app.calendario"', 't("title")'] },
   "/app/posts/analyze": { h1: "app.alvo.postsTitle", sources: ["src/app/app/posts/analyze/page.tsx"], mustContain: ['"app.alvo"', 't("postsTitle")'] },
   "/app/ai-overview": { h1: "app.aiOverview.title", sources: ["src/app/app/ai-overview/page.tsx"], mustContain: ['"app.aiOverview"', 't("title")'] },
   "/app/connections": { h1: "app.telas.connections.title", sources: ["src/app/app/connections/page.tsx"], mustContain: ['"app.telas.connections"', 't("title")'] },
   "/app/team": { h1: "app.equipe.title", sources: ["src/features/team/screen.tsx"], mustContain: ['"app.equipe"', 't("title")'] },
-  "/app/brand": { h1: "app.marca.title", sources: ["src/app/app/brand/page.tsx"], mustContain: ['"app.marca"', 't("title")'] },
+  "/app/brand": { h1: "app.brand.title", sources: ["src/app/app/brand/page.tsx"], mustContain: ['"app.brand"', 't("title")'] },
   "/app/account": { h1: "app.telas.account.title", sources: ["src/app/app/account/page.tsx"], mustContain: ['"app.telas.account"', 't("title")'] },
   "/app/report-bug": { h1: "app.reportBug.title", sources: ["src/app/app/report-bug/page.tsx"], mustContain: ['"app.reportBug"', 't("title")'] },
 };
 
 const OFF_MENU_SCREENS: Record<string, Screen> = {
+  "/app/brand/profile": { h1: "app.brand.profile.title", sources: ["src/app/app/brand/profile/page.tsx"], mustContain: ['"app.brand.profile"', 't("title")'] },
   "/app/grid/scheduled": { h1: "app.campaigns.title", sources: ["src/app/app/grid/scheduled/page.tsx", "src/features/campaigns/campaigns-screen.tsx"], mustContain: ['"app.campaigns"', 't("title")'] },
   "/app/ai-overview/grid": { h1: "app.aiGrid.title", sources: ["src/app/app/ai-overview/grid/page.tsx"], mustContain: ['"app.aiGrid"', 't("title")'] },
   "/app/ai-overview/prompts": { h1: "app.aiPrompts.title", sources: ["src/app/app/ai-overview/prompts/page.tsx"], mustContain: ['"app.aiPrompts"', 't("title")'] },
@@ -196,7 +195,7 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
   "app.nav.alerts": ["app.webhooks.back", "app.credits.item.alertEmail"],
   "app.nav.keywords": ["app.credits.item.localKeywords", "app.credits.item.localKeywordsLive", "app.recommendations.screens.keywords", "app.aiOverview.tips.words.action"],
   "app.nav.rankings": ["app.credits.item.rankingKeyword"],
-  "app.nav.siteAudit": ["app.recommendations.screens.siteAudit", "app.searchConsole.pagesLink"],
+  "app.nav.siteAudit": ["app.recommendations.screens.siteAudit", "app.searchConsole.openSiteAudit"],
   "app.nav.citations": ["app.recommendations.screens.citations"],
   "app.citationTracker.tabCheck": ["app.credits.item.citations", "app.citationTracker.napLink"],
   "app.nav.domain": ["app.credits.item.domainOverview", "app.credits.item.domainBacklinks"],
@@ -322,7 +321,7 @@ describe("copy: rules from the unslop pass", () => {
 
 const SAME_IN_EVERY_LANGUAGE = new Set([
   "Agenda", "Ana R.", "Apontador", "Argentina", "Backlinks", "Beta", "Blog", "CID", "Café Central", "Café do Largo", "Caio M.", "ChIJ-example-largo", "ChatGPT", "Chile",
-  "Chrome Web Store", "Claude", "Claude Code", "Client secret", "Colombia", "Demo", "Discord", "Docs", "English", "Español", "Facebook", "Feature ID",
+  "Chrome Web Store", "Claude", "Claude Code", "Client secret", "Colombia", "Cursor", "Demo", "Discord", "Docs", "English", "Español", "Facebook", "Feature ID",
   "Forno da Vila", "Foursquare", "Gemini", "GitHub", "Google", "Google Maps", "Info", "Júlia P.", "Legal", "Logo", "Maps", "No", "Ok", "Open Map SEO",
   "PDF", "Padaria do Largo", "Paraguay", "Perplexity", "Pin", "Place ID", "Popup", "Portugal", "Português", "Postgres.", "Posts", "Premium, top 20",
   "Pix", "Pão da Praça", "Search Console", "Selector", "Slack", "Ultra, top 100", "Uruguay", "Vale Verde", "Webhook", "Wi-Fi", "{km} km", "{n} km", "{n} pts",
