@@ -47,7 +47,7 @@ function saved(result: ClientSaveResult): ClientView {
 
 const listClientsAction = defineAction({
   name: "list_clients",
-  description: `Clients of the agency: each groups locations (profiles) and may have a read-only panel link that shows every location with its latest rank grid metrics, health score, rating and last report. ${MANAGER}`,
+  description: `Clients of the agency: each groups locations (profiles) and may have a read-only panel link that shows the rank map, Google contacts, rating, health score and last report of each location. ${MANAGER}`,
   scope: "read",
   method: "GET",
   path: "/clients",

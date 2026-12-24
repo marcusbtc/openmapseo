@@ -3,20 +3,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { isBillingOn } from "@/features/billing/mode";
 import { DEFAULT_LEVEL, DEFAULT_SIZE, DEFAULT_SPACING, gridCost } from "@/features/grid/model";
 import { spacingKm } from "@/features/grid/lattice";
-import { formatDate } from "@/platform/i18n/dates";
 
 import type { Dashboard, FirstReading as FirstReadingData } from "./dashboard-data";
-import { keywordKey, mapChange, type KeywordMap, type Step } from "./dashboard-model";
+import { keywordKey, type KeywordMap, type Step } from "./dashboard-model";
 import { FirstReading } from "./first-reading";
 import { MapStage } from "./map-stage";
 import type { HomeProfile } from "./model";
 import { NextSteps } from "./next-steps";
 import { RankMap, type RankMapView } from "./rank-map";
+import { rankMapView, shortDay, type DashboardT } from "./rank-map-view";
 import { relativeTime } from "./relative-time";
 import { StatCards } from "./stat-cards";
 import { stageOf } from "./street-map";
 
-type DashboardT = Awaited<ReturnType<typeof getTranslations<"app.dashboard">>>;
 type Rights = { write: boolean; schedule: boolean };
 
 export const FIRST_READING_COST = gridCost(DEFAULT_LEVEL, DEFAULT_SIZE * DEFAULT_SIZE);
@@ -26,26 +25,6 @@ function nextOf(map: KeywordMap, t: DashboardT, { connectHref, scheduled, rights
   if (rights.schedule && !scheduled.has(keywordKey(map.keyword)))
     return { text: t("nextSchedule"), action: t("nextScheduleAction"), href: `/app/grid/scheduled/new?q=${encodeURIComponent(map.keyword)}&n=${map.size}` };
   return { text: t("nextGrid"), action: t("nextGridAction"), href: `/app/grid?leitura=${encodeURIComponent(map.readings[0].id)}` };
-}
-
-function rankMapView(map: KeywordMap, t: DashboardT, day: (date: Date) => string, next: RankMapView["next"]): RankMapView {
-  const change = mapChange(map);
-  const direction = !change || !change.points ? "same" : change.points > 0 ? "up" : "down";
-  const latestNote = !change ? t("mapFirst", { date: day(map.readings[0].readAt) }) : change.points ? t("pointsSince", { n: Math.abs(change.points), date: day(change.since) }) : t("sameSince", { date: day(change.since) });
-  return {
-    keyword: map.keyword,
-    stage: stageOf(map),
-    next,
-    readings: map.readings.map((reading, index) => ({
-      id: reading.id,
-      day: day(reading.readAt),
-      percent: `${reading.top3Percent}%`,
-      pins: reading.pins,
-      bands: reading.bands,
-      note: index ? t("mapOlder", { date: day(reading.readAt) }) : latestNote,
-      direction: index ? "same" : direction,
-    })),
-  };
 }
 
 function FirstMap({ businessId, first, balance, canWrite, t }: { businessId: string; first: FirstReadingData; balance: number; canWrite: boolean; t: DashboardT }) {
@@ -80,7 +59,7 @@ export type BusinessDashboardProps = { profile: HomeProfile; dashboard: Dashboar
 
 export async function BusinessDashboard({ profile, dashboard, steps, connectHref, balance, rights, now }: BusinessDashboardProps) {
   const [t, locale] = await Promise.all([getTranslations("app.dashboard"), getLocale()]);
-  const day = (date: Date) => formatDate(date, locale, { day: "numeric", month: "short" }).replace(/ de |\.$/g, (match) => (match === "." ? "" : " "));
+  const day = shortDay(locale);
   const { maps, firstReading, scheduled, performance, health } = dashboard;
   return (
     <>
@@ -89,7 +68,7 @@ export async function BusinessDashboard({ profile, dashboard, steps, connectHref
       ) : (
         <RankMap key={profile.id} maps={maps.map((map) => rankMapView(map, t, day, nextOf(map, t, { connectHref, scheduled, rights })))} />
       )}
-      <StatCards profile={profile} performance={performance} health={health} connected={connectHref === null} locale={locale} day={day} />
+      <StatCards rating={profile.nota} reviews={profile.avaliacoes} performance={performance} health={health} connected={connectHref === null} locale={locale} day={day} />
       <NextSteps steps={steps} ago={relativeTime(locale, now)} />
     </>
   );

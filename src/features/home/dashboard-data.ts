@@ -8,12 +8,15 @@ import { previewPlace, readingShapeKey, storedPoints } from "@/features/grid/sto
 import { chartReadings } from "@/features/health/history";
 import { readDays } from "@/features/insights/history-store";
 import { keywordSuggestions } from "@/features/keyword-suggestions/store";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/platform/db/db";
 import { dayPlus } from "@/platform/google-business/performance-api";
 
-import { healthTrend, keywordKey, keywordMaps, performanceOf, WINDOW_DAYS, type HealthTrend, type KeywordMap, type Performance, type WaitingReviews } from "./dashboard-model";
+import { healthTrend, keywordKey, keywordMaps, performanceOf, WINDOW_DAYS, type HealthTrend, type KeywordMap, type Performance, type StoredGrid, type WaitingReviews } from "./dashboard-model";
 
 const GRIDS_READ = 40;
+const PROFILES_AT_ONCE = 500;
+const READINGS_AT_ONCE = 200;
 const DAYS_READ = WINDOW_DAYS * 2 + 7;
 
 export type DashboardBusiness = { id: string; googleLocation: string | null };
@@ -27,30 +30,51 @@ export type Dashboard = {
   reviews: WaitingReviews | null;
 };
 
-async function readMaps(accountId: string, profileId: string): Promise<KeywordMap[]> {
-  const rows = await db.gridReading.findMany({
-    where: { accountId, profileId, source: "real" },
-    orderBy: { readAt: "desc" },
-    take: GRIDS_READ,
-    select: { id: true, keyword: true, size: true, level: true, pinsJson: true, spacingMeters: true, latitude: true, longitude: true, centerLatitude: true, centerLongitude: true, readAt: true, pointsJson: true },
-  });
-  return keywordMaps(
-    rows.map((row) => {
-      const business = row.latitude === null || row.longitude === null ? null : { latitude: row.latitude, longitude: row.longitude };
-      return {
-        id: row.id,
-        keyword: row.keyword,
-        size: row.size,
-        level: row.level,
-        shape: readingShapeKey(row),
-        spacing: storedSpacing(row.spacingMeters),
-        center: storedGridCenter(row) ?? business,
-        business,
-        readAt: row.readAt,
-        points: storedPoints(row.pointsJson),
-      };
-    }),
-  );
+const GRID_ROW = { id: true, keyword: true, size: true, level: true, pinsJson: true, spacingMeters: true, latitude: true, longitude: true, centerLatitude: true, centerLongitude: true, readAt: true, pointsJson: true } as const satisfies Prisma.GridReadingSelect;
+
+function storedGrid(row: Prisma.GridReadingGetPayload<{ select: typeof GRID_ROW }>): StoredGrid {
+  const business = row.latitude === null || row.longitude === null ? null : { latitude: row.latitude, longitude: row.longitude };
+  return {
+    id: row.id,
+    keyword: row.keyword,
+    size: row.size,
+    level: row.level,
+    shape: readingShapeKey(row),
+    spacing: storedSpacing(row.spacingMeters),
+    center: storedGridCenter(row) ?? business,
+    business,
+    readAt: row.readAt,
+    points: storedPoints(row.pointsJson),
+  };
+}
+
+export async function readMaps(accountId: string, profileId: string): Promise<KeywordMap[]> {
+  const rows = await db.gridReading.findMany({ where: { accountId, profileId, source: "real" }, orderBy: { readAt: "desc" }, take: GRIDS_READ, select: GRID_ROW });
+  return keywordMaps(rows.map(storedGrid));
+}
+
+export type LatestReading = { profileId: string; readAt: Date };
+
+export async function latestReadings(accountId: string, profileIds: readonly string[]): Promise<LatestReading[]> {
+  const found: LatestReading[] = [];
+  for (let from = 0; from < profileIds.length; from += PROFILES_AT_ONCE) {
+    const batch = profileIds.slice(from, from + PROFILES_AT_ONCE);
+    const rows = await db.gridReading.groupBy({ by: ["profileId"], where: { accountId, source: "real", profileId: { in: batch } }, _max: { readAt: true } });
+    for (const { profileId, _max } of rows) if (_max.readAt) found.push({ profileId, readAt: _max.readAt });
+  }
+  return found.sort((a, b) => b.readAt.getTime() - a.readAt.getTime());
+}
+
+export async function readLatestMaps(accountId: string, readings: readonly LatestReading[]): Promise<Map<string, KeywordMap>> {
+  const maps = new Map<string, KeywordMap>();
+  for (let from = 0; from < readings.length; from += READINGS_AT_ONCE) {
+    const rows = await db.gridReading.findMany({ where: { accountId, source: "real", OR: readings.slice(from, from + READINGS_AT_ONCE).map(({ profileId, readAt }) => ({ profileId, readAt })) }, select: { ...GRID_ROW, profileId: true } });
+    for (const { profileId, ...row } of rows) {
+      const [map] = keywordMaps([storedGrid(row)]);
+      if (map) maps.set(profileId, map);
+    }
+  }
+  return maps;
 }
 
 async function readFirstReading(accountId: string, profileId: string): Promise<FirstReading> {
@@ -63,7 +87,7 @@ async function readScheduled(accountId: string, profileId: string): Promise<Read
   return new Set(schedules.filter((schedule) => schedule.active).map((schedule) => keywordKey(schedule.keyword)));
 }
 
-async function readPerformance(accountId: string, location: string): Promise<Performance | null> {
+export async function readPerformance(accountId: string, location: string): Promise<Performance | null> {
   const latest = await db.insightsDay.findFirst({ where: { accountId, location }, orderBy: { day: "desc" }, select: { day: true } });
   return latest ? performanceOf(await readDays(accountId, location, dayPlus(latest.day, -DAYS_READ), latest.day)) : null;
 }
