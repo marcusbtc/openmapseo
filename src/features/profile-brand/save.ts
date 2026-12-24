@@ -1,6 +1,6 @@
 import "server-only";
 
-import { storedLogo, type LogoChange } from "@/features/agency/brand-save";
+import { dropLogo, storedLogo, type LogoChange } from "@/features/agency/brand-save";
 import { db } from "@/platform/db/db";
 import { TranslatableError } from "@/platform/i18n/error";
 import { removeUploadedImage, saveImageBuffer } from "@/platform/uploads";
@@ -28,7 +28,7 @@ export async function saveProfileBrand(accountId: string, profileId: string, inp
   }
   const row = { ...checked.fields, logoUrl };
   await db.profileBrand.upsert({ where: { profileId }, create: { profileId, accountId, ...row }, update: row });
-  if (before?.logoUrl && before.logoUrl !== logoUrl) await removeUploadedImage(before.logoUrl).catch(() => undefined);
+  if (before?.logoUrl !== logoUrl) await dropLogo(accountId, before?.logoUrl);
   return { ok: true, brand: { ...(before ?? EMPTY_PROFILE_BRAND), ...row } };
 }
 

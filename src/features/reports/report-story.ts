@@ -50,6 +50,7 @@ function searchPlaces(d: ReportData, t: Translate): Array<SearchPlace & { map: O
   };
   const scanned = (d.grid?.keywords ?? []).map((k) => ({
     ...place(k.keyword, top3Percent(k.inTop3, k.total), k.before ? top3Percent(k.before.inTop3, k.before.total) : null, k.readAt),
+    ...(k.before || k.previous === null ? {} : { change: { direction: directionOf(k.previous - k.average), text: t("story.averageBefore", { now: k.average, n: k.previous }) } }),
     map: k.area ? { size: k.size, area: k.area, beforePins: k.before?.pins ?? null, beforeAt: k.before?.readAt ?? null } : null,
   }));
   const seen = new Set(scanned.map((s) => keyOf(s.keyword)));
