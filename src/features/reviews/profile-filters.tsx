@@ -1,79 +1,73 @@
 import { Check, ChevronDown } from "lucide-react";
-import Link from "@/ui/app/link";
 
 import type { Translate } from "@/features/health/types";
-import type { Filter, PhaseKind, Stars } from "@/features/reviews/machine";
-import { hrefDe, type Search } from "@/features/reviews/profile-search";
+import type { Filter, Stars } from "@/features/reviews/machine";
+import { hrefDe, SORT_ORDERS, viewHref, viewOf, type ReviewsView, type Search, type SortOrder } from "@/features/reviews/profile-search";
 import estilos from "@/features/reviews/reviews.module.css";
+import type { ReviewsSummary } from "@/features/reviews/summary";
+import Link from "@/ui/app/link";
 
-const RATINGS: Stars[] = [1, 2, 3, 4, 5];
-const STAGES: PhaseKind[] = ["sem_rascunho", "aguardando", "aprovada", "publicada"];
+const RATINGS: Stars[] = [5, 4, 3, 2, 1];
 
-export function ProfileFilters({
-  t,
-  starLabel,
-  sp,
-  activeFilter,
-  creditos,
-}: {
-  t: Translate;
-  starLabel: (n: number) => string;
-  sp: Search;
-  activeFilter: Filter;
-  creditos: number;
-}) {
-  const currentRating = activeFilter.estrelas?.[0] ?? null;
+type Option = { key: string; label: string; href: string; current: boolean };
+
+function Menu({ label, value, options }: { label: string; value: string; options: Option[] }) {
   return (
-    <div className={`oml-row ${estilos.filterBar}`}>
-      <details className={estilos.menu}>
-        <summary className={`oml-btn2 oml-sm ${estilos.trigger}`}>
-          <span className={estilos.triggerLabel}>{t("ratingLabel")}</span>
-          {currentRating ? starLabel(currentRating) : t("allRatings")}
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" />
-        </summary>
-        <nav className={`oml-card ${estilos.options}`} aria-label={t("ratingLabel")}>
-          <Link className={estilos.option} href={hrefDe(sp, { e: null })} aria-current={currentRating ? undefined : "true"}>
-            {t("allRatings")}
-            {currentRating ? null : <Check size={16} strokeWidth={1.5} aria-hidden="true" />}
+    <details key={value} className={estilos.menu}>
+      <summary className={`oml-btn2 oml-sm ${estilos.trigger}`}>
+        <span className={estilos.triggerLabel}>{label}</span>
+        {value}
+        <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" />
+      </summary>
+      <nav className={`oml-card ${estilos.options}`} aria-label={label}>
+        {options.map((option) => (
+          <Link key={option.key} className={estilos.option} href={option.href} scroll={false} aria-current={option.current ? "true" : undefined}>
+            {option.label}
+            {option.current ? <Check size={16} strokeWidth={1.5} aria-hidden="true" /> : null}
           </Link>
-          {RATINGS.map((rating) => (
-            <Link key={rating} className={estilos.option} href={hrefDe(sp, { e: String(rating) })} aria-current={currentRating === rating ? "true" : undefined}>
-              {starLabel(rating)}
-              {currentRating === rating ? <Check size={16} strokeWidth={1.5} aria-hidden="true" /> : null}
+        ))}
+      </nav>
+    </details>
+  );
+}
+
+export function ProfileFilters({ t, starLabel, sp, activeFilter, order, summary }: { t: Translate; starLabel: (n: number) => string; sp: Search; activeFilter: Filter; order: SortOrder; summary: ReviewsSummary }) {
+  const view = viewOf(activeFilter);
+  const views: { key: ReviewsView; n: number }[] = [
+    { key: "all", n: summary.total },
+    { key: "waiting", n: summary.waiting },
+    { key: "drafts", n: summary.drafts },
+    { key: "approved", n: summary.approved },
+    { key: "answered", n: summary.answered },
+    { key: "changed", n: summary.created + summary.changed },
+  ];
+  const ratings = activeFilter.estrelas;
+  const single = ratings?.length === 1 ? ratings[0] : null;
+  const ratingName = !ratings ? t("allRatings") : single ? starLabel(single) : t("lowRatings");
+  return (
+    <div className={estilos.filterBar}>
+      <nav className={`oml-seg ${estilos.views}`} aria-label={t("viewsLabel")}>
+        {views
+          .filter(({ key, n }) => n > 0 || key === "all" || key === view)
+          .map(({ key, n }) => (
+            <Link key={key} href={viewHref(sp, key)} scroll={false} aria-current={key === view ? "true" : undefined}>
+              {t(`views.${key}`)}
+              <span className={estilos.count}>{n}</span>
             </Link>
           ))}
-        </nav>
-      </details>
-      <details className={estilos.menu}>
-        <summary className={`oml-btn2 oml-sm ${estilos.trigger}`}>
-          <span className={estilos.triggerLabel}>{t("stageLabel")}</span>
-          {activeFilter.fase ? t(`stageShort.${activeFilter.fase}`) : t("allStages")}
-          <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" />
-        </summary>
-        <nav className={`oml-card ${estilos.options}`} aria-label={t("stageLabel")}>
-          <Link className={estilos.option} href={hrefDe(sp, { f: null })} aria-current={activeFilter.fase ? undefined : "true"}>
-            {t("allStages")}
-            {activeFilter.fase ? null : <Check size={16} strokeWidth={1.5} aria-hidden="true" />}
-          </Link>
-          {STAGES.map((stage) => (
-            <Link key={stage} className={estilos.option} href={hrefDe(sp, { f: stage })} aria-current={activeFilter.fase === stage ? "true" : undefined}>
-              {t(`stageShort.${stage}`)}
-              {activeFilter.fase === stage ? <Check size={16} strokeWidth={1.5} aria-hidden="true" /> : null}
-            </Link>
-          ))}
-        </nav>
-      </details>
-      <Link className={`oml-btn2 oml-sm ${estilos.toggle}`} href={hrefDe(sp, { m: activeFilter.changeOnly ? null : "1" })} aria-current={activeFilter.changeOnly ? "true" : undefined}>
-        {t("withChange")}
-      </Link>
-      <Link
-        className={`oml-btn2 oml-sm ${estilos.toggle}`}
-        href={hrefDe(sp, { s: activeFilter.onlyUnansweredGoogle ? null : "1" })}
-        aria-current={activeFilter.onlyUnansweredGoogle ? "true" : undefined}
-      >
-        {t("noGoogleReply")}
-      </Link>
-      {creditos > 0 ? <span className={`oml-s ${estilos.spent}`}>{t("creditsSpent", { n: creditos })}</span> : null}
+      </nav>
+      <div className={estilos.menus}>
+        <Menu
+          label={t("ratingLabel")}
+          value={ratingName}
+          options={[
+            { key: "all", label: t("allRatings"), href: hrefDe(sp, { e: null }), current: !ratings },
+            ...RATINGS.map((n) => ({ key: String(n), label: starLabel(n), href: hrefDe(sp, { e: String(n) }), current: single === n })),
+            { key: "low", label: t("lowRatings"), href: hrefDe(sp, { e: "low" }), current: Boolean(ratings) && !single },
+          ]}
+        />
+        <Menu label={t("sortLabel")} value={t(`sort.${order}`)} options={SORT_ORDERS.map((key) => ({ key, label: t(`sort.${key}`), href: hrefDe(sp, { o: key === "newest" ? null : key }), current: key === order }))} />
+      </div>
     </div>
   );
 }

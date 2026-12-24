@@ -193,7 +193,6 @@ export function Sidebar({
       <div className="cx-side-top">
         <Link href="/app" className="cx-logo" aria-label={t("homeLabel")}>
           <Logo size={28} />
-          <span className="cx-logo-sub">{t("brand")}</span>
         </Link>
         <div className="cx-side-top-actions">
           <button

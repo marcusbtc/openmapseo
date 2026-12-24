@@ -6,7 +6,6 @@ import Link from "@/ui/app/link";
 export function ProfilesSection({
   t,
   profiles,
-  viewedId,
   order,
   top3Label,
   num,
@@ -14,18 +13,15 @@ export function ProfilesSection({
 }: {
   t: Translate;
   profiles: HomeProfile[];
-  viewedId: string | null;
   order: Order;
   top3Label: string;
   num: Intl.NumberFormat;
   howLongAgo: (d: Date) => string;
 }) {
   const orderLink = (o: Order) => {
-    const q = new URLSearchParams();
-    if (viewedId) q.set("perfil", viewedId);
+    const q = new URLSearchParams({ view: "all" });
     if (o !== "precisa") q.set("ordem", o);
-    const qs = q.toString();
-    return qs ? `/app?${qs}` : "/app";
+    return `/app?${q}`;
   };
 
   return (
@@ -54,7 +50,7 @@ export function ProfilesSection({
       </div>
       <div className="in-cards">
         {profiles.map((p) => (
-          <ProfileCard key={p.id} p={p} t={t} top3Label={top3Label} num={num} howLongAgo={howLongAgo} atual={viewedId === p.id} />
+          <ProfileCard key={p.id} p={p} t={t} top3Label={top3Label} num={num} howLongAgo={howLongAgo} />
         ))}
       </div>
     </section>

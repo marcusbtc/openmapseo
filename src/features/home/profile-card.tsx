@@ -14,23 +14,21 @@ export function ProfileCard({
   top3Label,
   num,
   howLongAgo,
-  atual,
 }: {
   p: HomeProfile;
   t: Translate;
   top3Label: string;
   num: Intl.NumberFormat;
   howLongAgo: (d: Date) => string;
-  atual: boolean;
 }) {
   const openItems = p.saude ? p.saude.items.filter((i) => i.pointsLost > 0).length : 0;
   return (
-    <article className="oml-card in-profile" data-current={atual ? "" : undefined}>
+    <article className="oml-card in-profile">
       <div className="oml-row oml-sp in-profile-head">
         <div className="oml-row in-profile-name">
           <span className="oml-av in-av">{initials(p.nome)}</span>
           <div className="oml-col in-tight">
-            <Link href={`/app?perfil=${encodeURIComponent(p.id)}`} className="in-profile-link" aria-current={atual ? "page" : undefined}>
+            <Link href={`/app?perfil=${encodeURIComponent(p.id)}`} className="in-profile-link">
               {p.nome}
             </Link>
             <span className="oml-s">{[p.cidade, p.categoria].filter(Boolean).join(" · ")}</span>
