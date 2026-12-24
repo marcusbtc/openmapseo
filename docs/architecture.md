@@ -1,6 +1,6 @@
 # Architecture
 
-This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file, which apply the discount from `src/features/billing/discount.ts` (`CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL`) to the total of a read. With `BILLING=off` every price is 0.
+This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file. `activeDiscount` in `src/features/billing/discount.ts` answers `null` here: only the hosted service sells credits at a discount, and it replaces that file. With `BILLING=off` every price is 0.
 
 ## Overview
 

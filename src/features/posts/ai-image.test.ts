@@ -22,7 +22,6 @@ const directory = mkdtempSync(path.join(tmpdir(), "ai-images-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "images.db")}`;
 process.env.OAUTH_BASE_URL = "https://app.example.test";
 delete process.env.BILLING;
-delete process.env.CREDIT_DISCOUNT_PERCENT;
 delete process.env.GEMINI_API_KEY;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 process.chdir(directory);

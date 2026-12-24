@@ -155,7 +155,6 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 | `APP_URL` | Dirección pública, usada en los retornos de OAuth y los enlaces canónicos |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Datos reales, cobrados por llamada desde tu saldo en DataForSEO. Cada llamada registra su costo. |
 | `BILLING` | `off` hace gratis toda lectura; la app muestra "lecturas ilimitadas" en vez del saldo. Docker usa `off` si no lo defines. |
-| `CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL` | Descuento por tiempo limitado en los créditos de toda lectura de pago: un porcentaje entero de 1 a 90 y su último día como `YYYY-MM-DD`. Sin los dos no hay descuento. |
 | `OPENMAPSEO_ADMINS` | Correos de los admins, separados por comas. Ven las pantallas de admin y reciben los reportes de errores. |
 | `CRON_SECRET` | Protege las rutas programadas de abajo |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | "Continuar con Google", la única forma de registrarse y entrar, y "Conectar con Google" (Perfil de Empresa y Search Console). URIs de redirección: `/api/auth/callback/google` y `/api/app/connect/google-empresa/callback` |

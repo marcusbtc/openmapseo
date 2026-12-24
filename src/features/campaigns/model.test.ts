@@ -22,19 +22,15 @@ import {
 } from "./model";
 import { gridMetrics } from "@/features/grid/metrics";
 
-const SAVED = { billing: process.env.BILLING, percent: process.env.CREDIT_DISCOUNT_PERCENT, until: process.env.CREDIT_DISCOUNT_UNTIL };
+const BILLING = process.env.BILLING;
 
 beforeEach(() => {
   delete process.env.BILLING;
-  delete process.env.CREDIT_DISCOUNT_PERCENT;
-  delete process.env.CREDIT_DISCOUNT_UNTIL;
 });
 
 afterEach(() => {
-  for (const [name, value] of [["BILLING", SAVED.billing], ["CREDIT_DISCOUNT_PERCENT", SAVED.percent], ["CREDIT_DISCOUNT_UNTIL", SAVED.until]] as const) {
-    if (value === undefined) delete process.env[name];
-    else process.env[name] = value;
-  }
+  if (BILLING === undefined) delete process.env.BILLING;
+  else process.env.BILLING = BILLING;
 });
 
 const SAO_PAULO = "America/Sao_Paulo";
@@ -64,15 +60,6 @@ describe("campaign cost", () => {
     assert.equal(campaignCost(shape, 2, "weekly").perMonth, Math.ceil((6 * 52) / 12));
     assert.equal(campaignCost(shape, 2, "biweekly").perMonth, 13);
     assert.equal(campaignCost(shape, 2, "monthly").perMonth, 6);
-  });
-
-  it("applies the running discount to the quote and keeps the regular price", () => {
-    process.env.CREDIT_DISCOUNT_PERCENT = "50";
-    process.env.CREDIT_DISCOUNT_UNTIL = "2999-12-31";
-    const cost = campaignCost({ size: 7, pins: null, level: "standard" }, 2, "weekly");
-    assert.equal(cost.perGrid, 9);
-    assert.equal(cost.perRun, 18);
-    assert.equal(cost.regularPerRun, 34);
   });
 
   it("is zero when billing is off", () => {

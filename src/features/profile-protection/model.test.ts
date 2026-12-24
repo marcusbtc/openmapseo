@@ -5,18 +5,15 @@ import { CURRENT_PRICE } from "@/features/gbp/prices";
 
 import { AUTO_RESTORE_DAILY_CAP, differences, monthlyCredits, nextPeriod, PERIOD_MS, priceItemFor, restoresLeft, upgradeCost } from "./model";
 
-const SAVED = { billing: process.env.BILLING, percent: process.env.CREDIT_DISCOUNT_PERCENT, until: process.env.CREDIT_DISCOUNT_UNTIL };
+const BILLING = process.env.BILLING;
 
 afterEach(() => {
-  for (const [name, value] of [["BILLING", SAVED.billing], ["CREDIT_DISCOUNT_PERCENT", SAVED.percent], ["CREDIT_DISCOUNT_UNTIL", SAVED.until]] as const) {
-    if (value === undefined) delete process.env[name];
-    else process.env[name] = value;
-  }
+  if (BILLING === undefined) delete process.env.BILLING;
+  else process.env.BILLING = BILLING;
 });
 
 describe("profile protection: prices", () => {
   it("uses the two monthly items of the price list", () => {
-    delete process.env.CREDIT_DISCOUNT_PERCENT;
     delete process.env.BILLING;
     assert.equal(priceItemFor(false), "monitorMes");
     assert.equal(priceItemFor(true), "protecaoMes");
@@ -24,16 +21,12 @@ describe("profile protection: prices", () => {
     assert.equal(monthlyCredits(true), CURRENT_PRICE.protecaoMes);
   });
 
-  it("follows the launch discount and billing off", () => {
-    process.env.CREDIT_DISCOUNT_PERCENT = "50";
-    process.env.CREDIT_DISCOUNT_UNTIL = "2999-01-01";
-    assert.equal(monthlyCredits(false), Math.ceil(CURRENT_PRICE.monitorMes / 2));
+  it("is zero with billing off", () => {
     process.env.BILLING = "off";
     assert.equal(monthlyCredits(true), 0);
   });
 
   it("charges only the difference to add automatic restore inside a paid period", () => {
-    delete process.env.CREDIT_DISCOUNT_PERCENT;
     assert.equal(upgradeCost(true, CURRENT_PRICE.monitorMes, "monitorMes"), CURRENT_PRICE.protecaoMes - CURRENT_PRICE.monitorMes);
     assert.equal(upgradeCost(true, CURRENT_PRICE.protecaoMes, "protecaoMes"), 0);
     assert.equal(upgradeCost(false, 0, "monitorMes"), 0);

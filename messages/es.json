@@ -6513,12 +6513,6 @@
     "subscribed": "Esta cuenta ya tiene un plan mensual. Su primer pago aún se está confirmando; recarga esta página en un minuto.",
     "amount": "Escribe un monto entero en dólares, de {min} a {max}."
   },
-  "discount": {
-    "sentenceHalf": "Precio de lanzamiento: cada lectura cuesta la mitad de los créditos, redondeada hacia arriba, hasta el {date}.",
-    "sentencePercent": "Precio de lanzamiento: cada lectura cuesta {percent}% menos créditos, con redondeo hacia arriba, hasta el {date}.",
-    "regular": "normal {n}",
-    "gridNote": "El precio de lanzamiento se aplica a la lectura completa: una cuadrícula de 7×7 cuesta {grid} créditos ({regular})."
-  },
   "offer": {
     "title": "Plan mensual o pago por uso",
     "monthlyTitle": "Plan mensual",
