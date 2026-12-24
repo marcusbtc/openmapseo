@@ -6881,12 +6881,6 @@
     "subscribed": "This account already has a monthly plan. Its first payment is still being confirmed; reload this page in a minute.",
     "amount": "Enter a whole number of dollars from {min} to {max}."
   },
-  "discount": {
-    "sentenceHalf": "Launch price: every read costs half the credits, rounded up, until {date}.",
-    "sentencePercent": "Launch price: every read costs {percent}% fewer credits, rounded up, until {date}.",
-    "regular": "regular {n}",
-    "gridNote": "The launch price applies to the whole read: a 7×7 grid costs {grid} credits ({regular})."
-  },
   "offer": {
     "title": "Monthly plan or pay as you go",
     "monthlyTitle": "Monthly plan",
