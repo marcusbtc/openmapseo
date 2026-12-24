@@ -51,9 +51,10 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
         <PageHeader title={t("title")} lede={t("ledeApi")}>
           <ConnectionTabs api {...tabs} />
         </PageHeader>
-        <AccountApiContent accountId={c.accountId} />
+        <AccountApiContent accountId={c.accountId}>
+          <ConnectedAgents accountId={c.accountId} />
+        </AccountApiContent>
         <DataFeedContent accountId={c.accountId} />
-        <ConnectedAgents accountId={c.accountId} />
       </div>
     );
   }

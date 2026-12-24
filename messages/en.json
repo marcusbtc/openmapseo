@@ -64,7 +64,7 @@
       "reportBug": "Report a bug",
       "alerts": "Profile alerts",
       "team": "Team",
-      "agencyBrand": "Agency brand",
+      "agencyBrand": "Brands",
       "locations": "Locations",
       "rankings": "Google rankings",
       "businesses": "Businesses",
@@ -988,7 +988,8 @@
       "services": "Services",
       "alerts": "Profile alerts",
       "team": "Team",
-      "brand": "Agency brand",
+      "brand": "Brands",
+      "profileBrand": "Client brand",
       "locations": "Locations",
       "rankings": "Google rankings",
       "purchase": "Purchase",
@@ -1006,8 +1007,8 @@
     "telas": {
       "connections": {
         "title": "Connections",
-        "lede": "Your Google Business Profile. Open Map SEO reads it and publishes nothing without your approval, except review replies if you turn on auto reply.",
-        "ledeApi": "Connect your agent to Open Map SEO: one key per tool, with only what that tool needs",
+        "lede": "What is connected to Open Map SEO and where your data goes",
+        "ledeApi": "Connect your AI agent, your spreadsheets and other systems",
         "tabApi": "API and MCP",
         "aria": "Connections",
         "emptyBody": "Connections belong to a business account, and this sign-in has none",
@@ -1128,40 +1129,76 @@
         "signInEmailHint": "You sign in with this email"
       },
       "connectionsPanel": {
-        "networks": "Networks",
-        "inUse": "In use",
-        "testing": "Testing…",
-        "test": "Test",
-        "use": "Use",
-        "change": "Change",
-        "confirm": "Confirm",
-        "connect": "Connect",
-        "close": "Close",
-        "apiKey": "API key",
-        "model": "Model",
-        "other": "Other",
-        "saved": "Saved",
-        "connectedNetwork": "Connected",
-        "tokenDropped": "Token expired",
-        "notConnectedNetwork": "Not connected",
-        "testPrefix": "tested {when}",
-        "reconnect": "Reconnect",
-        "connectWith": "Connect with {name}",
+        "hubLabel": "Google connection",
+        "inUse": "of {total} businesses in use",
+        "emailUnknown": "Reconnect to see the email of this account",
+        "offTitle": "Connect Google to see your businesses here",
+        "offBody": "Open Map SEO reads your data and publishes nothing without your approval, except review replies if you turn on auto reply.",
+        "expiredTitle": "Access to Google expired",
+        "expiredBody": "Your businesses are still saved. Reconnect to read and publish again.",
+        "emptyTitle": "This Google login has no businesses",
+        "emptyBody": "Refresh the list or switch to the login that manages the profile.",
+        "accountsLabel": "Google accounts in this login",
+        "unlockLabel": "What the connection opens",
+        "groupUse": "{used} of {total} in use",
+        "noneInUse": "No businesses in use",
+        "accountUnread": "This account could not be read",
+        "moreAccounts": "{n, plural, one {# more account} other {# more accounts}}",
+        "unlock": {
+          "reviews": {
+            "title": "Reviews",
+            "body": "Read, reply and follow your rating"
+          },
+          "posts": {
+            "title": "Posts",
+            "body": "Schedule and publish to the profile"
+          },
+          "insights": {
+            "title": "Profile insights",
+            "body": "Calls, directions and website clicks"
+          },
+          "profile": {
+            "title": "Business profile",
+            "body": "Edit hours, services and description"
+          }
+        },
+        "connect": "Connect Google",
+        "reconnect": "Reconnect Google",
+        "chooseBusinesses": "Choose businesses",
+        "seeBusinesses": "See businesses",
+        "issuesTitle": "Needs attention",
+        "othersTitle": "Other connections",
+        "tool": {
+          "agents": {
+            "title": "AI agents and API",
+            "body": "Claude, ChatGPT, Cursor and automations"
+          },
+          "sheets": {
+            "title": "Sheets and Looker Studio",
+            "body": "Your numbers, up to date in a spreadsheet"
+          },
+          "alerts": {
+            "title": "Slack, Discord and webhooks",
+            "body": "Profile alerts in your team channel"
+          }
+        },
+        "notConnectedYet": "Not connected",
+        "agentCount": "{n, plural, one {# agent} other {# agents}}",
+        "keyCount": "{n, plural, one {# key} other {# keys}}",
+        "channelCount": "{n, plural, one {# channel on} other {# channels on}}",
+        "sheetsOn": "Connected",
+        "lastUse": "last used {when}",
+        "optionsTitle": "Google account options",
         "switchAccount": "Switch account",
-        "renew": "Renew",
-        "switchToken": "Switch token",
-        "disconnectAria": "Disconnect {name}",
-        "howToGetToken": "How to get the token",
+        "switchBody": "Sign in with another Google login or a Brand Account",
+        "pasteToken": "Paste token",
+        "pasteBody": "For people who use their own Google Cloud app",
+        "disconnect": "Disconnect",
+        "disconnectBody": "Google businesses stop being used until you connect again",
+        "disconnectNow": "Disconnect now",
+        "cancel": "Cancel",
         "ownerOnlyNetworks": "Only the account owner connects or switches the Google account",
-        "timeNow": "now",
-        "timeMinAgo": "{min} min ago",
-        "timeHoursAgo": "{h} h ago",
-        "timeYesterday": "yesterday",
-        "timeDaysAgo": "{d} days ago",
-        "manageBusinesses": "Manage businesses",
-        "businessesInUse": "{used} of {total} businesses in use",
-        "endsWith": "ends in {lastDigits}",
-        "pasteToken": "Paste token"
+        "expiredStatus": "Needs to reconnect"
       },
       "apiPanel": {
         "neverUsed": "Never used",
@@ -1189,21 +1226,14 @@
         "whatItCanDo": "What it can do",
         "creating": "Creating…",
         "createKey": "Create key",
-        "savedOff": "Turned off. The history stays.",
         "ownerOnly": "Only the account owner creates and revokes keys.",
         "tools": "Tools",
         "toolsLede": "The same in MCP and REST API. The key only sees scopes it has.",
         "toolsLanguage": "Tool descriptions stay in English because AI agents read them. Costs in them are regular prices; get_credits has the price in force.",
         "anyKey": "any key",
-        "connectMcp": "Connect MCP",
-        "mcpLedeNew": "Your agent uses Open Map SEO through the same tools as this screen. The new key is already in the examples.",
-        "mcpLedeReplace": "Your agent uses Open Map SEO through the same tools as this screen. Replace YOUR_KEY with the key created on the side.",
-        "serverUrl": "Server address (HTTP)",
-        "claudeCode": "Claude Code",
+        "connectMcp": "Connect your agent",
         "copyCommand": "Copy command",
-        "cursorJson": "Cursor, .mcp.json and other clients",
         "copyJson": "Copy JSON",
-        "restApi": "REST API",
         "exampleKey": "YOUR_KEY",
         "scopeRead": "Read",
         "scopeReadHint": "Business profiles and the data read from each one",
@@ -1213,10 +1243,19 @@
         "scopeRunHint": "Start reads that spend credits, and publish replies and posts on Google",
         "scopeBilling": "Billing",
         "scopeBillingHint": "Create checkout links and manage the monthly plan",
-        "automationTitle": "Automations and agents",
         "automationLede": "Send events to Zapier, Make or n8n, or give your agent the skill that explains these tools.",
         "automationLink": "Use with Zapier, Make or n8n",
-        "agentSkill": "Download the agent skill"
+        "agentSkill": "Download the agent skill",
+        "waysLabel": "Where you want to use it",
+        "way": {
+          "signIn": "Claude, ChatGPT and others",
+          "claudeCode": "Claude Code",
+          "cursor": "Cursor",
+          "rest": "REST API"
+        },
+        "signInHint": "Paste this address in your agent and sign in with your account. No key needed.",
+        "keyHint": "Replace {placeholder} with one of your keys.",
+        "keyHintNew": "Your new key is already in the example."
       }
     },
     "alvo": {
@@ -2093,7 +2132,7 @@
       "refreshed": "{total, plural, =0 {List refreshed: no businesses.} one {List refreshed: # business.} other {List refreshed: # businesses.}}",
       "refreshWait": "Google limits this read to one per minute. Try again shortly.",
       "refreshFailed": "Could not read the list right now. Try again shortly.",
-      "firstTime": "Google Business Profile connected. Pick the businesses you want to use.",
+      "firstTime": "Check them below and save. You can change this anytime.",
       "noneTitle": "No businesses found",
       "noneBody": "This Google login has no businesses on Business Profile. Switch accounts in Connections.",
       "notConnectedTitle": "Google Business Profile is not connected",
@@ -2122,7 +2161,6 @@
       "accountShared": "{n, plural, one {# already listed in another account} other {# already listed in another account}}",
       "accountLastRead": "last read {date}",
       "accountNeverRead": "never read",
-      "invitationKind": "Invitation received",
       "invitationPending": "Waiting for you to accept it on Google",
       "invitationAccept": "Accept on Google",
       "listNeverRead": "The list was not read yet.",
@@ -2133,15 +2171,17 @@
       "reasonInvitation": "Someone shared it with you and the invitation is still pending. Accept it on Google, then refresh the list.",
       "reasonExpired": "Access to Google expired. Reconnect Google.",
       "reasonNew": "It was created or shared a moment ago. Refresh the list.",
-      "allFailed": "Google did not answer for any account: {names}. Nothing was changed. Try again shortly.",
-      "someFailed": "Google did not answer for {names}. Their businesses were left as they were.",
-      "listFailed": "The last read failed: {reason}.",
       "expiredTitle": "Access to Google expired",
       "expiredBody": "Google no longer accepts the saved access. Reconnect Google to read the list again.",
       "reconnect": "Reconnect Google",
       "refreshExpired": "Access to Google expired. Reconnect Google to read the list.",
       "notInUse": "Google returned {total, plural, one {# business} other {# businesses}}. {notInUse, plural, one {# business is not in use.} other {# businesses are not in use.}}",
-      "chooseToUse": "Choose which ones to use"
+      "chooseToUse": "Choose which ones to use",
+      "listFailedTitle": "The last read of the list failed",
+      "accountFailed": "Could not read {name}",
+      "accountKept": "Its businesses were left as they were.",
+      "invitationTitle": "Invitation to {name}",
+      "firstTitle": "Google connected. Which businesses do you want to use?"
     },
     "siteAudit": {
       "title": "Site audit",
@@ -3588,41 +3628,82 @@
       "mapMoreClients": "+{n, plural, one {# client} other {# clients}}",
       "inviteShort": "Invite"
     },
-    "marca": {
-      "title": "Agency brand",
-      "lede": "The name, logo and color on the reports your clients receive, in the PDF and the monthly email",
-      "errRole": "Only the owner or a manager can change the brand",
-      "err": {
-        "nome": "Enter the agency name (2 letters or more)",
-        "cor": "Use a color in #RRGGBB format",
-        "site": "That website doesn't look like a valid address",
-        "email": "Invalid email"
-      },
-      "errLogo": "Could not store the logo",
-      "saved": "Brand saved",
+    "brand": {
+      "title": "Brands",
+      "lede": "The logo and colors your clients see",
+      "notAllowed": "Only the owner or a manager can change the brand",
+      "failed": "That did not go through. Try again.",
+      "saved": "Saved",
       "saving": "Saving…",
-      "save": "Save brand",
-      "name": "Agency name",
-      "nameHint": "Shown when there is no logo, and in the footer",
+      "save": "Save",
       "logo": "Logo",
-      "logoHint": "PNG, JPG, WebP or GIF up to 5 MB, best on a transparent background",
+      "pickLogo": "Choose logo",
+      "changeLogo": "Change",
       "removeLogo": "Remove the logo",
-      "color": "Accent color",
-      "colorAdjusted": "On white, headings use {color} so they stay readable",
-      "site": "Website",
-      "email": "Contact email",
-      "phone": "Phone",
-      "footer": "Footer",
-      "footerPlaceholder": "E.g. Pin Agency · Company ID 00-0000000",
-      "footerHint": "Empty: name, website, email and phone",
-      "hidePowered": "Hide \"Made with Open Map SEO\"",
-      "previewLabel": "Report preview",
       "logoAlt": "{name} logo",
-      "previewMonth": "November report",
-      "previewTitle": "How your Google profile did this month",
-      "poweredBy": "Made with Open Map SEO",
-      "more": "Contact details and footer",
-      "hidePoweredHint": "Applies to the client report, the shared grid, their PDFs, the pre-analysis PDF and the report email"
+      "logoType": "Use a PNG, JPG, WebP or GIF image",
+      "logoSize": "This file is over 5 MB. Choose a smaller one.",
+      "logoFailed": "Could not store the logo",
+      "color": "Main color",
+      "agency": {
+        "title": "Your agency",
+        "name": "Agency name",
+        "more": "Name, contact and footer",
+        "site": "Website",
+        "email": "Contact email",
+        "phone": "Phone",
+        "footer": "Footer",
+        "footerPlaceholder": "E.g. Pin Agency · Company ID 00-0000000",
+        "footerHint": "Empty: name, website, email and phone",
+        "hidePowered": "Hide \"Made with Open Map SEO\"",
+        "hidePoweredHint": "On reports, shared pages, PDFs and the report email",
+        "errors": {
+          "nome": "Enter the agency name (2 letters or more)",
+          "cor": "Use a color in #RRGGBB format",
+          "site": "That website doesn't look like a valid address",
+          "email": "Invalid email"
+        }
+      },
+      "preview": {
+        "label": "Monthly report preview",
+        "sample": "Preview with sample numbers",
+        "client": "Your client",
+        "logoAlt": "{name} logo",
+        "month": "November report",
+        "map": "of the map in the top 3",
+        "poweredBy": "Made with Open Map SEO"
+      },
+      "clients": {
+        "title": "Clients",
+        "add": "Add brand",
+        "search": "Find a client",
+        "noMatch": "No client with that name",
+        "none": "Bring in a Google business to save its brand here",
+        "showAll": "Show all {count}"
+      },
+      "profile": {
+        "title": "Client brand",
+        "back": "All brands",
+        "noBusiness": "Bring in a Google business to save its brand",
+        "connect": "Choose businesses",
+        "accent": "Second color",
+        "colorError": "Use a color in #RRGGBB format",
+        "onReports": "Use this brand on the monthly report",
+        "references": "Reference photos",
+        "addReference": "Add photos",
+        "addingReference": "Uploading…",
+        "removeReference": "Remove photo {n}",
+        "referenceAlt": "Reference photo {n}",
+        "referencesFull": "You already have {max} photos. Remove one to add another.",
+        "referenceFailed": "Could not store this photo. Try another one.",
+        "referenceSmall": "This photo is too small. Use one with at least 250 pixels on each side.",
+        "style": "Style",
+        "stylePlaceholder": "E.g. natural light, close shots of the food, wooden table",
+        "styleError": "Describe the style without other brands, known people or written text",
+        "nextReports": "Applies to the next reports",
+        "images": "Post images"
+      },
+      "useLogoColor": "Use the logo color"
     },
     "locais": {
       "title": "Locations",
@@ -3952,6 +4033,7 @@
         "prompt": {
           "lead": "A photo-realistic picture for a Google Business Profile post by {business}{category, select, none {} other {, {category}}}{city, select, none {} other {, in {city}}}.",
           "scene": "Scene",
+          "colors": "Color accents close to {colors}.",
           "style": "Natural light, true to life, 4:3 frame. No text, letters, logos or brand marks in the image, and no faces of real, identifiable people."
         }
       },
@@ -5702,7 +5784,7 @@
     },
     "dataFeed": {
       "title": "Spreadsheet and Looker Studio feed",
-      "lede": "One read-only token per account. Its links return grids, scheduled grid runs, reviews per day, insights per day, health scores and credits as CSV or JSON, for Google Sheets IMPORTDATA and Looker Studio.",
+      "lede": "Bring grids, reviews, insights, health scores and credits to Google Sheets or Looker Studio. The token is read-only.",
       "docs": "How to use it",
       "none": "No feed token yet.",
       "active": "Token {prefix}… created {created}. Last used: {used}.",
@@ -5726,7 +5808,8 @@
         "insights-daily": "Insights per day",
         "health": "Health scores",
         "credits": "Credits"
-      }
+      },
+      "links": "{n, plural, one {See # link} other {See the # links}}"
     },
     "offers": {
       "pricePlaceholder": "0.00"

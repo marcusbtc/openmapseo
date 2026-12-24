@@ -144,7 +144,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-216 actions.
+218 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -350,6 +350,8 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`update_team_member`](#update_team_member) | `write` | POST | `/team/members/{id}` |
 | [`remove_team_member`](#remove_team_member) | `write` | POST | `/team/members/{id}/remove` |
 | [`save_brand`](#save_brand) | `write` | POST | `/brand` |
+| [`get_profile_brand`](#get_profile_brand) | `read` | GET | `/profile-brand` |
+| [`save_profile_brand`](#save_profile_brand) | `write` | POST | `/profile-brand` |
 | [`list_webhooks`](#list_webhooks) | `read` | GET | `/webhooks` |
 | [`create_webhook`](#create_webhook) | `write` | POST | `/webhooks` |
 | [`update_webhook`](#update_webhook) | `write` | POST | `/webhooks/{id}` |
@@ -8132,6 +8134,74 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/brand"
+```
+
+### `get_profile_brand`
+
+Brand of one business: logo, colours, and the style and reference photos for AI post images. Read only.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/profile-brand`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profileId` | string |  |
+| `name` | string |  |
+| `logoUrl` | string \| null |  |
+| `color` | string \| null | Main hex colour. |
+| `accent` | string \| null | Second hex colour. |
+| `imageStyle` | string \| null | What AI post images should look like. |
+| `referencePhotos` | string[] | Photos AI post images take their look from. |
+| `usedOnReports` | boolean | true when the monthly report of this profile shows this logo and colour in place of the agency's. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/profile-brand"
+```
+
+### `save_profile_brand`
+
+Change the brand of one business. Only the fields sent change. use_on_reports puts this logo and colour on its next monthly reports in place of the agency's. Free. Owner or manager key only.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/profile-brand`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `color` | string | no | Main hex colour. An empty string clears it. |
+| `accent` | string | no | Second hex colour. An empty string clears it. |
+| `image_style` | string | no | What AI post images should look like. An empty string clears it. |
+| `use_on_reports` | boolean | no |  |
+| `logo_base64` | string | no | Logo image (JPEG, PNG, WebP or GIF) as base64, at most 5 MB before encoding. A data: URL prefix is accepted. |
+| `remove_logo` | boolean | no |  |
+| `add_reference_base64` | string | no | Reference photo to add, up to 3 as base64, at most 5 MB before encoding. A data: URL prefix is accepted. |
+| `remove_reference` | string | no | Address from referencePhotos. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profileId` | string |  |
+| `name` | string |  |
+| `logoUrl` | string \| null |  |
+| `color` | string \| null | Main hex colour. |
+| `accent` | string \| null | Second hex colour. |
+| `imageStyle` | string \| null | What AI post images should look like. |
+| `referencePhotos` | string[] | Photos AI post images take their look from. |
+| `usedOnReports` | boolean | true when the monthly report of this profile shows this logo and colour in place of the agency's. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/profile-brand"
 ```
 
 ### `list_webhooks`

@@ -1,7 +1,7 @@
 .cx-guide {
   container-type: inline-size;
   margin-top: var(--space-5);
-  scroll-margin-top: var(--space-5);
+  scroll-margin-top: var(--space-8);
   outline: none;
 }
 @media (prefers-reduced-motion: no-preference) {
