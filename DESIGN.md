@@ -249,6 +249,16 @@ The report is what the client opens at `/report/[token]`, as a PDF and in the em
 - A part without a reading is left out. The app tells the agency what is missing, the report does not.
 - **Hide what to fix** leaves the next steps out of the page, the PDF and the email, also in reports already sent.
 
+## Posts analysis
+
+`/app/posts/analyze` answers one question: how many days since the last post. `src/features/post-analysis/post-analysis.css` holds its layout.
+
+- With Google connected the screen reads the posts by itself. Without it, or for another business, the only pear button runs the reading. After a reading the pear button opens the writer in Posts.
+- The navy card shows the last 26 weeks. A week is seven days and the last one ends today. A full dot is a post with a photo, a ring is one without, a dash is an empty week, and the dashed pear line is the goal of one post a week.
+- Weeks older than a cut reading are left out, never drawn as empty.
+- "What to do next" lists at most three steps. A post that Google refused comes first.
+- The comparison uses the competitors of the last search in Competitors, and counts the posts of the last 30 days.
+
 ## My account
 
 `/app/account` opens on a navy card (`ma-hero`, `src/features/account/my-account.css`): who is signed in on the left, and what the account uses on the right.

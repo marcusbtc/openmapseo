@@ -152,6 +152,16 @@ export async function balanceOf(accountId: string): Promise<number> {
   return (await db.creditBalance.findUnique({ where: { accountId } }))?.balance ?? 0;
 }
 
+export async function readyForTargets(accountId: string, engine: Motor, targetKeys: readonly string[], since: Date): Promise<LogEntry[]> {
+  if (!targetKeys.length) return [];
+  const rows = await db.engineAnalysis.findMany({
+    where: { accountId, engine, targetKey: { in: [...targetKeys] }, status: "pronta", createdAt: { gte: since } },
+    orderBy: { createdAt: "desc" },
+  });
+  const seen = new Set<string>();
+  return rows.map(fromRow).filter((entry) => !seen.has(entry.targetKey) && seen.add(entry.targetKey));
+}
+
 export async function latestForTarget(accountId: string, engine: Motor, targetKey: string, since: Date): Promise<LogEntry | null> {
   const l = await db.engineAnalysis.findFirst({
     where: { accountId, engine, targetKey, OR: [{ status: "rodando" }, { status: "pronta", createdAt: { gte: since } }] },

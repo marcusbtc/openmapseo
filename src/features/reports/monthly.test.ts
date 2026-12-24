@@ -63,6 +63,7 @@ const POSTS: PostsResult = {
     { data: "2026-11-02", texto: "", cta: "none", ctaUrl: null, imagem: null, link: null },
     { data: "2026-10-20", texto: "Outubro", cta: "none", ctaUrl: null, imagem: null, link: null },
   ],
+  history: [],
 };
 
 function input(extra: Partial<ReportInput> = {}): ReportInput {
