@@ -55,6 +55,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/grid/share-actions#createGridLink": ["create_grid_link", "get_grid_link"],
   "features/grid/share-actions#revokeGridLink": ["revoke_grid_link"],
   "features/health/actions#readHealthAction": ["run_health", "get_health"],
+  "features/insights/actions#refreshInsightsAction": ["get_profile_insights"],
   "features/keyword-lists/actions#createKeywordListAction": ["create_keyword_list", "list_keyword_lists"],
   "features/keyword-lists/actions#updateKeywordListAction": ["update_keyword_list", "get_keyword_list"],
   "features/keyword-lists/actions#deleteKeywordListAction": ["delete_keyword_list"],

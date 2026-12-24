@@ -24,7 +24,7 @@ describe("the business in the address of a screen", () => {
     assert.equal(withBusiness("/app/grid", "b"), "/app/grid?business=b");
     assert.equal(withBusiness("/app", "b"), "/app?business=b");
     assert.equal(withBusiness("/app/grid?r=9#map", "b"), "/app/grid?r=9&business=b#map");
-    assert.equal(withBusiness("/app/campaigns/123", "b"), "/app/campaigns/123?business=b");
+    assert.equal(withBusiness("/app/grid/scheduled/123", "b"), "/app/grid/scheduled/123?business=b");
     for (const other of ["/app/team", "/app/locations", "/app/reviews/all", "/setup/business", "https://example.com/app/grid", "#top", "/app/grid/9/pdf", "/app/profile-protection/a"]) assert.equal(withBusiness(other, "b"), other);
   });
 
@@ -34,8 +34,8 @@ describe("the business in the address of a screen", () => {
   });
 
   it("knows which screens show one business", () => {
-    assert.ok(isBusinessScreen("/app/campaigns/123"));
-    assert.ok(isBusinessScreen("/app/campaigns/new"));
+    assert.ok(isBusinessScreen("/app/grid/scheduled/123"));
+    assert.ok(isBusinessScreen("/app/grid/scheduled/new"));
     assert.ok(!isBusinessScreen("/app/team"));
     assert.ok(!isBusinessScreen("/app/reviews/all"));
   });
@@ -53,8 +53,8 @@ describe("the address after a person picks another business", () => {
 
   it("goes from the detail of one business to the same place in the other", () => {
     assert.equal(pickedAddress("/app/profile-protection/a", query(), "b"), "/app/profile-protection/b");
-    assert.equal(pickedAddress("/app/campaigns/123", query("business=a"), "b"), "/app/campaigns?business=b");
-    assert.equal(pickedAddress("/app/campaigns/new", query("business=a&q=dentist"), "b"), "/app/campaigns/new?business=b");
+    assert.equal(pickedAddress("/app/grid/scheduled/123", query("business=a"), "b"), "/app/grid/scheduled?business=b");
+    assert.equal(pickedAddress("/app/grid/scheduled/new", query("business=a&q=dentist"), "b"), "/app/grid/scheduled/new?business=b");
   });
 
   it("keeps what the person looked for outside the business", () => {

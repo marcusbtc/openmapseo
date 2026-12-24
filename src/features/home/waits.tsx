@@ -150,11 +150,11 @@ export function Focus({
   );
 }
 
-const waitProfile = (e: Wait) => ("profileId" in e ? e.profileId : null);
+export const waitProfile = (e: Wait) => ("profileId" in e ? e.profileId : null);
 
 type WaitText = { titulo: string; corpo: string; perfil: string | null; acao: string; icon: "pino" | "estrela" | "lista" | "relogio" };
 
-function waitText(e: Wait, t: Translate, itemName: (id: string) => string): WaitText {
+export function waitText(e: Wait, t: Translate, itemName: (id: string) => string): WaitText {
   let title: string;
   let body: string;
   let profile: string | null = null;

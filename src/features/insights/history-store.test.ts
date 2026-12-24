@@ -20,7 +20,7 @@ globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."
 
 const { db } = await import("@/platform/db/db");
 const { METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
-const { historySince, readInsightsWithHistory, readLocationHistory, syncLocation } = await import("./history-store");
+const { historySince, readInsightsWithHistory, readLocationHistory, readStoredInsights, refreshLocation, syncLocation } = await import("./history-store");
 
 type Client = Parameters<typeof syncLocation>[2];
 type Serie = Awaited<ReturnType<Client["daily"]>>;
@@ -140,5 +140,52 @@ describe("insights with stored history", () => {
     const result = await readInsightsWithHistory(accountId, LOCATION, failing, 30, TODAY);
     assert.equal(result.trends.ready, false);
     assert.equal(result.history.since, "2025-06-26");
+  });
+});
+
+describe("stored insights", () => {
+  const nobody = () => false;
+
+  it("has nothing to show before the first update", async () => {
+    assert.equal(await readStoredInsights(await account(), LOCATION, 30, nobody), null);
+  });
+
+  it("reads every missing month and the open ones when asked, then only the open ones", async () => {
+    const accountId = await account();
+    const first = fakeClient();
+    await refreshLocation(accountId, LOCATION, first.client, TODAY);
+    const months = first.calls.filter((c) => c.kind === "terms").map((c) => c.from.slice(0, 7));
+    assert.equal(months.length, 19);
+    assert.deepEqual([months[0], months.at(-1)], ["2026-12", "2025-06"]);
+    const early = fakeClient();
+    await refreshLocation(accountId, LOCATION, early.client, new Date("2027-01-03T12:00:00Z"));
+    assert.deepEqual(early.calls.map((c) => [c.kind, c.from]), [["terms", "2027-01-01"], ["terms", "2026-12-01"], ["daily", "2026-12-10"]]);
+  });
+
+  it("adds up the months of the period and leaves out terms of another business", async () => {
+    const accountId = await account();
+    const terms = (month: string) => [
+      { termo: "bread", valor: month === "2026-12" ? 20 : 30, below: null },
+      { termo: "every voice", valor: 900, below: null },
+      { termo: "cake", valor: null, below: 15 },
+    ];
+    await refreshLocation(accountId, LOCATION, fakeClient({ terms }).client, new Date());
+    await db.searchTermMonth.updateMany({ where: { accountId, term: "bread" }, data: { impressions: 25 } });
+    const result = await readStoredInsights(accountId, LOCATION, 30, (term) => term === "every voice");
+    assert.ok(result);
+    const read = result.termMonths.de === result.termMonths.ate ? 1 : 2;
+    assert.deepEqual(result.termos, [{ termo: "bread", valor: 25 * read, below: null }, { termo: "cake", valor: null, below: 15 * read }]);
+    assert.deepEqual(result.otherBusinessTerms.map((t) => t.termo), ["every voice"]);
+    assert.equal(result.atual.mapsCelular, 300);
+    assert.equal([...result.trends.rising, ...result.trends.falling].some((t) => t.term === "every voice"), false);
+  });
+
+  it("ends the period at the last update, not today", async () => {
+    const accountId = await account();
+    await refreshLocation(accountId, LOCATION, fakeClient().client, TODAY);
+    await db.insightsDay.updateMany({ where: { accountId }, data: { updatedAt: TODAY } });
+    const result = await readStoredInsights(accountId, LOCATION, 30, nobody);
+    assert.equal(result?.fim, "2026-12-17");
+    assert.equal(result?.updatedAt, TODAY.toISOString());
   });
 });

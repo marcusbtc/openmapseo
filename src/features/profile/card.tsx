@@ -2,7 +2,7 @@ import { Building2, Database, FileText, Globe, Home, MapPin, Phone, ShieldCheck,
 import Link from "@/ui/app/link";
 import type { ReactNode } from "react";
 
-import { dateTime } from "@/features/health/screen";
+import { dateTime } from "@/features/health/dates";
 import type { Translate } from "@/features/health/types";
 import { count as countStates, STATE_ATTR, type Count, type VisualState } from "@/ui/state/state";
 import type { Card, FieldKey } from "@/features/gbp/card";

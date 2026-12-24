@@ -205,9 +205,8 @@ describe("design system: shared pieces stay shared", () => {
   });
 
   it("every app table sits in oml-t-scroll, so a wide table scrolls instead of widening the page", () => {
-    const stacksOnPhones = ["src/features/insights/profile-insights.tsx"];
     const problems: string[] = [];
-    for (const { file, text } of code.filter((entry) => entry.file.endsWith(".tsx") && !stacksOnPhones.includes(entry.file))) {
+    for (const { file, text } of code.filter((entry) => entry.file.endsWith(".tsx"))) {
       const lines = text.split("\n");
       lines.forEach((line, index) => {
         if (line.includes('<table className="oml-t') && !lines.slice(Math.max(0, index - 3), index).some((before) => before.includes("oml-t-scroll"))) problems.push(`${file}:${index + 1}`);
@@ -323,7 +322,7 @@ describe("design system: English state values", () => {
       ["src/features/posts/model.ts", "POST_KIND_ATTR"],
       ["src/features/citations/check.ts", "CITATION_STATE_ATTR"],
       ["src/app/app/site-audit/page.tsx", "CHECK_STATE_ATTR"],
-      ["src/features/health/screen.tsx", "ITEM_ATTR"],
+      ["src/features/health/fixes.ts", "ITEM_ATTR"],
       ["src/features/health/screen.tsx", "ORIGIN_ATTR"],
       ["src/features/profile/card.tsx", "FIELD_ATTR"],
       ["src/features/insights/profile-insights.tsx", "ORIGIN_ATTR"],

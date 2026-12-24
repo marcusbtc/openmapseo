@@ -13,6 +13,9 @@ const config: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   poweredByHeader: false,
   distDir: process.env.APP_DIST || ".next",
+  async redirects() {
+    return [{ source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true }];
+  },
   async rewrites() {
     return { beforeFiles: SITE_REWRITES, afterFiles: [], fallback: [] };
   },

@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { BusinessPicker } from "@/features/businesses/picker";
-import { dateTime } from "@/features/health/screen";
+import { dateTime } from "@/features/health/dates";
 import { screenTitle } from "@/demo/health";
 import { auth } from "@/platform/auth/auth";
 import { listConnections } from "@/features/connections/accounts";

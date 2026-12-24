@@ -60,7 +60,7 @@ describe("history of the health readings", () => {
     assert.equal(first.pages, 2);
     assert.equal(first.rows.length, HISTORY_PAGE_SIZE);
     assert.equal(first.rows[0].id, ids.latest);
-    assert.deepEqual({ delta: first.rows[0].delta, changed: first.rows[0].changed }, { delta: 0, changed: 0 });
+    assert.deepEqual({ delta: first.rows[0].delta, changed: first.rows[0].changed }, { delta: 0, changed: [] });
     const last = await readingHistory(ids.account, ids.business, 2);
     assert.equal(last.rows.length, 5);
     assert.equal(last.rows.at(-1)?.id, ids.older);

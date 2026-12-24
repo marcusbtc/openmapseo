@@ -3,7 +3,8 @@ import Link from "@/ui/app/link";
 
 import type { IdItem } from "./health";
 import { COMPARE_LIMIT, healthHref, type CheckState, type HealthAddress, type HistoryPage, type ReadingPoint, type StoredReading } from "./history-model";
-import { dateTime } from "./screen";
+import { signed, toneOf } from "./change";
+import { dateTime } from "./dates";
 import type { Translate } from "./types";
 
 export type Address = { business?: string };
@@ -49,7 +50,7 @@ export function OlderReading({ reading, t, ts, locale, latestHref }: { reading: 
     <div className="health" data-health="older-reading">
       <PastReadingNotice readAt={reading.readAt} latestHref={latestHref} locale={locale} t={t} />
       <StoredShapeNotice reading={reading} t={t} />
-      <section className="oml-card health-panel" aria-labelledby="saude-antiga-titulo">
+      <section className="oml-card" aria-labelledby="saude-antiga-titulo">
         <h2 className="oml-section-title health-section" id="saude-antiga-titulo">
           {t("scoreLabel")}
         </h2>
@@ -77,7 +78,7 @@ export function OlderReading({ reading, t, ts, locale, latestHref }: { reading: 
 
 export function RefusedNotice({ message, href, linkText }: { message: string; href: string; linkText: string }) {
   return (
-    <section className="oml-empty health-empty" data-health="refused" role="alert">
+    <section className="oml-empty" data-health="refused" role="alert">
       <p className="oml-p">{message}</p>
       <Link className="oml-btn" href={href}>
         {linkText}
@@ -86,10 +87,14 @@ export function RefusedNotice({ message, href, linkText }: { message: string; hr
   );
 }
 
+const ROWS_SHOWN = 5;
+const NAMES_SHOWN = 2;
+
 function changeText(row: HistoryPage["rows"][number], t: Translate): string {
   if (row.delta === null) return t("history.first");
-  const score = row.delta === 0 ? t("history.sameScore") : t("history.delta", { delta: `${row.delta > 0 ? "+" : "−"}${Math.abs(row.delta)}` });
-  const checks = row.changed === null ? t("history.olderFormat") : t("history.changed", { n: row.changed });
+  const score = row.delta === 0 ? t("history.sameScore") : t("history.delta", { delta: signed(row.delta) });
+  if (row.changed === null) return `${score} · ${t("history.olderFormat")}`;
+  const checks = row.changed.length > 0 && row.changed.length <= NAMES_SHOWN ? checkNames(row.changed, t) : t("history.changed", { n: row.changed.length });
   return `${score} · ${checks}`;
 }
 
@@ -157,6 +162,19 @@ export function ReadingHistory({
 }) {
   const here: HealthAddress = { ...address, reading: openId && openId !== shownId ? openId : undefined, from: compare?.from, to: compare?.to };
   const rowHref = (id: string) => healthHref({ ...address, reading: id === shownId ? undefined : id, page: history.page });
+  const folded = history.rows.slice(ROWS_SHOWN);
+  const line = (row: HistoryPage["rows"][number]) => (
+    <li key={row.id} aria-current={row.id === openId ? "true" : undefined}>
+      <Link href={rowHref(row.id)} className="health-history-date">
+        {dateTime(row.readAt, locale)}
+      </Link>
+      <span className="health-history-score">{row.score}</span>
+      <span className="health-history-change" data-tone={toneOf(row.delta)}>
+        {changeText(row, t)}
+      </span>
+      {row.id === latestId || row.id === openId ? <span className="oml-chip health-history-tag">{row.id === latestId ? t("history.latest") : t("history.open")}</span> : null}
+    </li>
+  );
   return (
     <section className="oml-card health-history" aria-labelledby="saude-historico-titulo" data-health="past-readings">
       <div className="oml-sp health-head">
@@ -174,23 +192,18 @@ export function ReadingHistory({
         </p>
       ) : (
         <>
-          <ol className="health-history-list">
-            {history.rows.map((row) => (
-              <li key={row.id} aria-current={row.id === openId ? "true" : undefined}>
-                <Link href={rowHref(row.id)} className="health-history-date">
-                  {dateTime(row.readAt, locale)}
-                </Link>
-                <span className="health-history-score">{row.score}</span>
-                <span className="health-history-change" data-tone={row.delta && row.delta > 0 ? "up" : row.delta && row.delta < 0 ? "down" : undefined}>
-                  {changeText(row, t)}
-                </span>
-                {row.id === latestId || row.id === openId ? <span className="oml-chip health-history-tag">{row.id === latestId ? t("history.latest") : t("history.open")}</span> : null}
-              </li>
-            ))}
-          </ol>
+          <ol className="health-history-list">{history.rows.slice(0, ROWS_SHOWN).map(line)}</ol>
+          {folded.length > 0 ? (
+            <details className="oml-fold oml-fold-line" open={folded.some((row) => row.id === openId && row.id !== shownId)} data-health="earlier-readings">
+              <summary>{t("history.earlier", { n: folded.length })}</summary>
+              <ol className="health-history-list">{folded.map(line)}</ol>
+            </details>
+          ) : null}
           <Pager history={history} here={here} t={t} />
-          <h3 className="oml-section-title health-section">{t("history.compareTitle")}</h3>
-          <CompareForm key={address.business} options={options} address={address} from={compare?.from} to={compare?.to} t={t} locale={locale} />
+          <details className="oml-fold oml-fold-line" open={compare !== undefined} data-health="compare">
+            <summary>{t("history.compareTitle")}</summary>
+            <CompareForm key={address.business} options={options} address={address} from={compare?.from} to={compare?.to} t={t} locale={locale} />
+          </details>
         </>
       )}
     </section>
