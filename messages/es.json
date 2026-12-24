@@ -1515,7 +1515,7 @@
     },
     "health": {
       "title": "Salud del perfil",
-      "ledeReal": "Lo que a {name} todavía le falta completar en Google",
+      "ledeReal": "Cómo aparece {name} en Google y qué completar",
       "noProfile": "Conecta el perfil de Google para ver la nota y lo que falta",
       "openProfile": "Conectar el perfil",
       "exampleChip": "Ejemplo",
@@ -1549,7 +1549,50 @@
       "historyChange": "{delta} puntos desde el {date}",
       "historyChangeNone": "Sin cambios desde el {date}",
       "historyAria": "Nota a lo largo del tiempo",
-      "itemsTitle": "Punto por punto",
+      "verdict": "{n, plural, one {Falta # ajuste para llegar a 100} other {Faltan # ajustes para llegar a 100}}",
+      "verdictDone": "{n, plural, one {El punto revisado está completo} other {Los # puntos revisados están completos}}",
+      "firstTitle": "¿Tu perfil está completo?",
+      "fixTitle": "Qué ajustar, de mayor a menor ganancia",
+      "fixTitlePast": "Lo que faltaba en esta lectura",
+      "openProfileEditor": "Editar perfil",
+      "openServices": "Editar servicios",
+      "openGoogle": "Abrir Google",
+      "fix": {
+        "reivindicadoFalta": "Reclama el perfil",
+        "categoriaFalta": "Elige la categoría principal",
+        "descricaoFalta": "Escribe una descripción",
+        "descricaoParcial": "Escribe una descripción más completa",
+        "telefoneFalta": "Agrega un teléfono",
+        "siteFalta": "Agrega tu sitio web",
+        "horarioFalta": "Agrega el horario de atención",
+        "horarioParcial": "Completa el horario de atención",
+        "enderecoFalta": "Completa la dirección",
+        "capaFalta": "Elige una foto de portada",
+        "fotosFalta": "Agrega fotos",
+        "fotosParcial": "Agrega más fotos",
+        "servicosFalta": "Lista tus servicios",
+        "servicosParcial": "Lista más servicios",
+        "atributosFalta": "Completa los atributos"
+      },
+      "why": {
+        "reivindicado": "Solo quien reclamó el perfil puede editarlo y responder reseñas.",
+        "categoria": "Le dice a Google y a los clientes qué tipo de negocio eres.",
+        "descricao": "Cuenta lo que haces antes de que la persona llame o visite.",
+        "telefone": "Sin número, el cliente no puede llamar desde el perfil.",
+        "site": "Sin el enlace, el cliente no llega a tu sitio desde el perfil.",
+        "horario": "La gente revisa si está abierto antes de salir de casa.",
+        "endereco": "El cliente la necesita para trazar la ruta hasta ti.",
+        "capa": "Es la foto que eliges para representar el negocio.",
+        "fotos": "Muestran el lugar, el equipo y el trabajo antes de la primera visita.",
+        "servicos": "La persona ve si haces lo que necesita, sin tener que preguntar.",
+        "atributos": "Responden dudas comunes, como accesibilidad y formas de pago."
+      },
+      "listing": {
+        "title": "Tu perfil en Google",
+        "unknown": "No vino en esta lectura",
+        "days": "{n, plural, one {# día por semana} other {# días por semana}}",
+        "photos": "{n, plural, =0 {Sin fotos} one {# foto} other {# fotos}}"
+      },
       "askTitle": "Listo para Ask",
       "askManual": "No entra en la nota. Revísalo abajo.",
       "manualTitle": "Revisión manual",
@@ -1668,7 +1711,8 @@
         "tableSummary": "Ver como tabla",
         "tableDate": "Fecha",
         "tableScore": "Nota",
-        "pointLabel": "Abrir la lectura del {date}, nota {score}"
+        "pointLabel": "Abrir la lectura del {date}, nota {score}",
+        "earlier": "{n, plural, one {Ver # lectura más antigua} other {Ver # lecturas más antiguas}}"
       }
     },
     "profile": {

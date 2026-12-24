@@ -3,7 +3,7 @@ import "server-only";
 import { refreshStaleBusinessesAction, updateBusinessesAction } from "@/features/businesses/actions";
 import { GoogleAccountsCard, type AccountsCardData } from "@/features/businesses/google-accounts";
 import { isOAuthEnabled } from "@/features/connections/oauth";
-import { dateTime } from "@/features/health/screen";
+import { dateTime } from "@/features/health/dates";
 import type { GoogleAccountsView } from "@/platform/google-business/account-status-store";
 
 export function accountsCardData(view: GoogleAccountsView, locale: string): AccountsCardData {

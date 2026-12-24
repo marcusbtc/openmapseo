@@ -4,7 +4,7 @@ export const HISTORY_PAGE_SIZE = 20;
 export const CHART_LIMIT = 24;
 export const COMPARE_LIMIT = 60;
 
-export type HistoryRow = { id: string; readAt: Date; score: number; delta: number | null; changed: number | null; older: boolean };
+export type HistoryRow = { id: string; readAt: Date; score: number; delta: number | null; changed: IdItem[] | null; older: boolean };
 
 export type HistoryPage = { total: number; page: number; pages: number; rows: HistoryRow[] };
 
@@ -136,10 +136,10 @@ export function compareReadings(from: StoredReading, to: StoredReading): Compari
   return { from, to, delta, ...balanced, changed, unchanged, notCompared };
 }
 
-export function historyChange(current: StoredReading, previous: StoredReading | null): { delta: number | null; changed: number | null } {
+export function historyChange(current: StoredReading, previous: StoredReading | null): { delta: number | null; changed: IdItem[] | null } {
   if (!previous) return { delta: null, changed: null };
   const comparison = compareReadings(previous, current);
-  return { delta: comparison.delta, changed: comparison.notCompared.length > 0 ? null : comparison.changed.length };
+  return { delta: comparison.delta, changed: comparison.notCompared.length > 0 ? null : comparison.changed.map((change) => change.id) };
 }
 
 export function readingParam(value: string | string[] | undefined): string | null | undefined {

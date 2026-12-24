@@ -176,6 +176,14 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
 
+## Profile health
+
+`/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
+
+- The pear button is the first fix. With nothing to fix, or before the first reading, it is the read button.
+- Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
+- A past reading shows the same screen without the fix buttons.
+
 ## New screens (Open Map SEO, December 2026)
 
 The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.

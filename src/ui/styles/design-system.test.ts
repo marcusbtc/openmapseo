@@ -323,7 +323,7 @@ describe("design system: English state values", () => {
       ["src/features/posts/model.ts", "POST_KIND_ATTR"],
       ["src/features/citations/check.ts", "CITATION_STATE_ATTR"],
       ["src/app/app/site-audit/page.tsx", "CHECK_STATE_ATTR"],
-      ["src/features/health/screen.tsx", "ITEM_ATTR"],
+      ["src/features/health/fixes.ts", "ITEM_ATTR"],
       ["src/features/health/screen.tsx", "ORIGIN_ATTR"],
       ["src/features/profile/card.tsx", "FIELD_ATTR"],
       ["src/features/insights/profile-insights.tsx", "ORIGIN_ATTR"],
