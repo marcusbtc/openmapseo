@@ -14,7 +14,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   distDir: process.env.APP_DIST || ".next",
   async redirects() {
-    return [{ source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true }];
+    return [
+      { source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true },
+      { source: "/app/prospect-proposals/:path*", destination: "/app/pre-analysis", permanent: true },
+    ];
   },
   async rewrites() {
     return { beforeFiles: SITE_REWRITES, afterFiles: [], fallback: [] };

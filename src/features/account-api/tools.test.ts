@@ -176,7 +176,7 @@ describe("account action input rules", () => {
     const creates = [
       "create_checkout", "create_post_draft", "save_product", "save_service", "build_report", "publish_google_post", "set_tracking_schedule", "run_lead_search", "create_grid_link",
       "connect_profile", "save_google_listing", "send_google_services", "upload_post_photo", "build_all_reports", "invite_team_member", "update_profile_fields",
-      "create_client", "create_proposal", "create_keyword_list",
+      "create_client", "create_keyword_list",
     ];
     for (const action of ACCOUNT_ACTIONS) {
       const spends = /\bcosts? \d+ credits?\b|\(\d+ credits?\b/i.test(action.description);
@@ -201,7 +201,7 @@ describe("account action input rules", () => {
       "update_profile_fields", "list_profile_edits", "search_google_categories", "list_profile_attributes", "get_profile_address", "run_site_crawl", "list_site_crawls",
       "get_citation_tracker", "update_citation_listing", "add_citation_directory", "remove_citation_directory", "check_citation_listing", "export_citation_tracker_csv",
       "check_protection", "find_grid_center",
-      "write_business_description", "get_profile_recommendations", "run_profile_recommendations", "calculate_review_goal", "create_proposal",
+      "write_business_description", "get_profile_recommendations", "run_profile_recommendations", "calculate_review_goal",
       "suggest_keywords", "suggest_keywords_ai", "get_keyword_volume", "create_keyword_list", "update_keyword_list", "get_present_link",
     ];
     assert.deepEqual(ACCOUNT_ACTIONS.filter((action) => inputFields(action).includes("profile_id")).map((action) => action.name).sort(), [...perProfile].sort());

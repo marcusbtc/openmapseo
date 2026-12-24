@@ -219,7 +219,6 @@ export async function toolUsed(accountId: string, tool: PlanTool, ownDomain: str
   if (tool === "competitors") return some(db.competitorReading.count({ where }));
   if (tool === "leads") return some(db.leadSearch.count({ where }));
   if (tool === "preAnalysis") return some(db.preAnalysisSnapshot.count({ where }));
-  if (tool === "proposals") return some(db.proposal.count({ where }));
   if (tool === "rankings") return some(db.organicRank.count({ where }));
   if (tool === "siteAudit") return some(db.siteAudit.count({ where }));
   if (tool === "ai") return some(db.aiOverviewCheck.count({ where }));
