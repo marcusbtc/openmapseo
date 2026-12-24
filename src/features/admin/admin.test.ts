@@ -68,7 +68,7 @@ describe("admin gate", () => {
   });
 
   it("home does not show the old team and the normal menu stays short", () => {
-    const home = ["app/app/page.tsx", "features/home/get-started.tsx", "features/home/health-card.tsx", "features/home/profile-card.tsx", "features/home/waits.tsx"]
+    const home = ["app/app/page.tsx", "features/home/get-started.tsx", "features/home/all-profiles.tsx"]
       .map((path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"))
       .join("\n");
     const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");

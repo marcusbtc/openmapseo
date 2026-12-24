@@ -318,7 +318,6 @@ describe("design system: English state values", () => {
   it("the state maps hand English values to the markup", () => {
     const maps = [
       ["src/ui/state/state.ts", "STATE_ATTR"],
-      ["src/features/home/model.ts", "PRIORITY_ATTR"],
       ["src/features/posts/model.ts", "POST_KIND_ATTR"],
       ["src/features/citations/check.ts", "CITATION_STATE_ATTR"],
       ["src/app/app/site-audit/page.tsx", "CHECK_STATE_ATTR"],

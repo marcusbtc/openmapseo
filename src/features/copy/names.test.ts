@@ -47,7 +47,7 @@ function withoutPlaceholders(value: string): string {
 type Screen = { h1: string; sources: string[]; mustContain: string[] };
 
 const SCREENS: Record<string, Screen> = {
-  "/app": { h1: "app.titles.home", sources: ["src/app/app/page.tsx"], mustContain: ['screenTitle(t("home"))', "title={greeting}"] },
+  "/app": { h1: "app.titles.home", sources: ["src/app/app/page.tsx", "src/features/home/all-profiles.tsx"], mustContain: ['screenTitle(t("home"))', "title={greeting}"] },
   "/app/locations": { h1: "app.locais.title", sources: ["src/app/app/locations/page.tsx"], mustContain: ['"app.locais"', 't("title")'] },
   "/app/profile": { h1: "app.profile.title", sources: ["src/app/app/profile/page.tsx"], mustContain: ['"app.profile"', 't("title")'] },
   "/app/profile-protection": { h1: "app.protection.title", sources: ["src/app/app/profile-protection/page.tsx", "src/features/profile-protection/screen.tsx"], mustContain: ['"app.protection"', 't("title")'] },
@@ -169,15 +169,13 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
   "app.nav.services": ["app.recommendations.screens.services"],
   "app.nav.categories": ["app.credits.item.categoriesAnalysis", "app.credits.item.categoriesGridFallback", "app.recommendations.screens.categories"],
   "app.nav.profileInsights": ["app.recommendations.screens.insights"],
-  "app.nav.pre": ["app.credits.item.preAnalysisQuick", "app.credits.item.preAnalysisFull", "app.home.read"],
+  "app.nav.pre": ["app.credits.item.preAnalysisQuick", "app.credits.item.preAnalysisFull"],
   "app.nav.leads": ["app.credits.item.leadSearch"],
   "app.nav.grid": [
     "app.credits.item.gridPoint",
     "app.credits.item.gridPointPremium",
     "app.credits.item.gridPointUltra",
     "app.recommendations.screens.grid",
-    "app.home.seeGrid",
-    "app.home.openGrid",
     "app.competitors.gridLink",
     "app.purchase.grid",
     "app.rankings.gridLink",
@@ -190,7 +188,7 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
   "app.alvo.hotelTitle": ["app.credits.item.hotelReviewsAnalysis"],
   "app.alvo.cardTitle": ["app.credits.item.reviewCard", "app.credits.item.reviewCardOtherBusiness", "app.recommendations.screens.reviewCard"],
   "app.reviewThemes.title": ["app.credits.item.competitorReviewThemes"],
-  "app.nav.health": ["app.credits.item.health", "app.recommendations.screens.health", "app.home.actOpenHealth", "app.profile.seeHealth"],
+  "app.nav.health": ["app.credits.item.health", "app.recommendations.screens.health", "app.profile.seeHealth"],
   "app.nav.alerts": ["app.webhooks.back", "app.credits.item.alertEmail"],
   "app.nav.keywords": ["app.credits.item.localKeywords", "app.credits.item.localKeywordsLive", "app.recommendations.screens.keywords", "app.aiOverview.tips.words.action"],
   "app.nav.rankings": ["app.credits.item.rankingKeyword"],

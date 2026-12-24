@@ -7,7 +7,7 @@ import Link from "@/ui/app/link";
 
 import type { Step } from "./dashboard-model";
 
-const FIXES = {
+export const FIXES = {
   reivindicado: { text: "claim", action: "open", href: "/app/health" },
   categoria: { text: "categories", action: "review", href: "/app/profile#categories" },
   descricao: { text: "description", action: "write", href: "/app/profile" },

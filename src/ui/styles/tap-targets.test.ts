@@ -37,11 +37,8 @@ describe("phone tap targets are at least 44 px tall", () => {
     assert.doesNotMatch(phone, /table\.oml-t a[^{]*::after/);
   });
 
-  it("domain links outside tables, the Home business link and the report PDF button are 44 px tall on phones", () => {
+  it("domain links outside tables and the report PDF button are 44 px tall on phones", () => {
     assert.match(ruleFor(phoneRules(read("features/domain/domain.css"), "@media (max-width: 640px)"), ".oml-page .dom-link"), TALL);
-    const home = phoneRules(read("features/home/home.css"), "@media (max-width: 640px)");
-    assert.match(ruleFor(home, ".oml-page .in-profile-link"), TALL);
-    assert.doesNotMatch(home, /in-profile-link::after/);
     assert.match(ruleFor(phoneRules(read("features/reports/shared-report.css"), "@media (max-width: 860px)"), ".rp-pdf"), TALL);
   });
 
