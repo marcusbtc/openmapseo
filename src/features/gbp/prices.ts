@@ -41,6 +41,7 @@ export const PRICE_ITEMS = [
   "aiAnswerClaude",
   "aiAnswerPerplexity",
   "moreKeywords",
+  "alertEmail",
 ] as const;
 
 export type PriceItem = (typeof PRICE_ITEMS)[number];
@@ -84,6 +85,7 @@ export const CURRENT_PRICE: Record<PriceItem, Credits> = {
   aiAnswerClaude: credits(8),
   aiAnswerPerplexity: credits(3),
   moreKeywords: credits(150),
+  alertEmail: credits(1),
 };
 
 export const PENDING_INCREASES = [
