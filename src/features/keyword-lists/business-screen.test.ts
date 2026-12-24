@@ -50,7 +50,7 @@ describe("the keyword lists", () => {
     const lists = await threeLists(world);
     const html = await opened(world, `/app/keyword-lists?list=${lists.second}&business=${world.second}`);
     assert.match(html, new RegExp(`href="/app/grid\\?list=${lists.second}&amp;business=${world.second}"`));
-    assert.match(html, new RegExp(`href="/app/campaigns/new\\?list=${lists.second}&amp;business=${world.second}"`));
+    assert.match(html, new RegExp(`href="/app/grid/scheduled/new\\?list=${lists.second}&amp;business=${world.second}"`));
   });
 
   it("open a link to one list with the business of the list", async () => {

@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EditCampaignPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<PageQuery> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const screen = await itemScreen(`/app/campaigns/${encodeURIComponent(id)}`, sp, (accountId) => campaignBusiness(accountId, id), "/app/campaigns");
+  const screen = await itemScreen(`/app/grid/scheduled/${encodeURIComponent(id)}`, sp, (accountId) => campaignBusiness(accountId, id), "/app/grid/scheduled");
   if (screen.notice) return screen.notice;
   return <CampaignEditor id={id} business={screen.business} />;
 }
