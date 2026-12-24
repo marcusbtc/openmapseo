@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { initials } from "@/features/home/model";
 import type { AccountGroup } from "@/platform/google-business/locations-selection";
 
 export function AccountSection({
@@ -29,7 +30,7 @@ export function AccountSection({
           <h2 className="oml-h3 biz-oml-group-name" id={titleId}>
             {g.nome} · {t(`type.${g.tipo}`)}
           </h2>
-          <span className="oml-s oml-mono">{t("groupCount", { used: usedInGroup, total: total ?? ids.length })}</span>
+          <span className="oml-s biz-oml-group-count">{t("groupCount", { used: usedInGroup, total: total ?? ids.length })}</span>
         </div>
         {podeEditar ? (
           <button
@@ -48,13 +49,16 @@ export function AccountSection({
           const sub = [l.endereco ?? l.city ?? t("noAddress"), l.category].filter(Boolean).join(" · ");
           return (
             <li key={l.id}>
-              <label className="biz-oml-line">
+              <label className="oml-tile oml-choice oml-choice-row biz-oml-line">
                 <input type="checkbox" checked={markedItems.has(l.id)} disabled={!podeEditar} onChange={(e) => mark([l.id], e.target.checked)} />
+                <span className="biz-oml-initials" aria-hidden="true">
+                  {initials(l.title)}
+                </span>
                 <span className="biz-oml-line-text">
                   <strong>{l.title}</strong>
                   <small className="oml-s">{sub}</small>
+                  {rating ? <small className="oml-s oml-warn">{rating}</small> : null}
                 </span>
-                {rating ? <span className="oml-tag biz-oml-rating">{rating}</span> : null}
               </label>
             </li>
           );

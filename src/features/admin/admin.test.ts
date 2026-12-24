@@ -157,7 +157,7 @@ describe("system settings are admin only", () => {
   });
 
   it("what belongs to the person stays open: the name does not need admin", () => {
-    assert.doesNotMatch(bodyOf("features/settings/actions.ts", "saveProfileAction"), /Admin/);
+    assert.doesNotMatch(bodyOf("features/account/actions.ts", "saveProfile"), /Admin/);
   });
 
   it("the extension serves accounts that paid or have an admin, and checks before issuing anything", () => {

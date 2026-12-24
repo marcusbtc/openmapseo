@@ -567,7 +567,7 @@ table.oml-t.oml-t-open tbody tr:last-child > * { border-bottom: 0; }
   --cx-card: var(--color-ghost);
   max-width: 1120px;
 }
-.oml-settings :is(.cx-network-block, .oml-card, .oml-tile, .oml-soft, .oml-dialog) {
+.oml-settings :is(.oml-card, .oml-tile, .oml-soft, .oml-dialog) {
   --cx-ink-2: var(--navy-850);
   --cx-border: var(--navy-250);
 }

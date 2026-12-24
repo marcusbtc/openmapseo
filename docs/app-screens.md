@@ -99,7 +99,8 @@ Coverage:
 | `/app/connections` | Is my Google account connected, and who else can read my data? | Saved connection, API keys and agents | Account |
 | `/app/connections/businesses` | Which Google businesses do I bring in? | Live Google Business Profile | Account |
 | `/app/team` | Who has access, and to what? | Members and invitations | Account |
-| `/app/brand` | How does my logo look on client reports? | The brand you save | Account |
+| `/app/brand` | How does my logo look on client reports, and which clients have their own brand? | The brands you save | Account |
+| `/app/brand/profile` | What logo, colors and image style does this client use? | The brand you save | Open business |
 | `/app/account` | How do I change my name, photo and notices? | Your user | You |
 | `/app/extension` | How do I install and use the browser extension? | Nothing | You |
 | `/app/purchase` | How do I get more credits? | The credit balance and the price list. With `BILLING=off` it says nothing is charged | Account |
@@ -110,6 +111,6 @@ Coverage:
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
-| `/app/settings` | How is this server configured? | Saved settings and environment | Server, administrators only |
+| `/app/settings` | Which services does this install run on, and which one is missing? | Saved settings and environment | Server, administrators only |
 | `/app/account/configuracoes` | None. It redirects to `/app/settings` | Nothing | Server |
 | `/app/[...missing]` | None. It shows the not found page inside the app | Nothing | You |
