@@ -24,7 +24,7 @@ const { citationsOfBoth } = await import("@/features/citations/business-world");
 const { competitorsOfBoth } = await import("@/features/competitors/business-world");
 const { domainsOfBoth } = await import("@/features/domain/business-world");
 const { gridsOfBoth } = await import("@/features/grid/business-world");
-const { insightsPerLocation } = await import("@/features/insights/business-world");
+const { insightsOfBoth } = await import("@/features/insights/business-world");
 const { rankingsOfBoth } = await import("@/features/organic-rank/business-world");
 const { linkToGoogle, reviewsInEveryStage } = await import("@/features/reviews/business-world");
 const { auditsOfBoth } = await import("@/features/site-audit/business-world");
@@ -90,10 +90,7 @@ const PREPARE: Partial<Record<keyof typeof SCREENS, (world: World) => Promise<vo
   "/app/competitors": competitorsOfBoth,
   "/app/domain": domainsOfBoth,
   "/app/grid": async (world) => void (await gridsOfBoth(world)),
-  "/app/insights": async (world) => {
-    await linkToGoogle(world);
-    globalThis.fetch = insightsPerLocation();
-  },
+  "/app/insights": insightsOfBoth,
   "/app/keywords": async ({ main, second }) => {
     for (const id of [main, second]) await db.googleProfile.update({ where: { id }, data: { city: `Trade city of ${id}` } });
   },
