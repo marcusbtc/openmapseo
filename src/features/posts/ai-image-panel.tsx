@@ -7,7 +7,7 @@ import { useId, useState, useTransition } from "react";
 import { generatePostImageAction } from "./actions";
 import type { WritingLanguage } from "./ai-writer";
 import { FollowedPhotos } from "./followed-photos";
-import { canFollow, IMAGE_RECIPES, IMAGE_REFERENCES_MAX, IMAGE_SUBJECT_MAX, PHOTO_RECIPE, type ImageRecipe } from "./image-recipes";
+import { IMAGE_RECIPES, IMAGE_REFERENCES_MAX, IMAGE_SUBJECT_MAX, isRealPhoto, PHOTO_RECIPE, type ImageRecipe } from "./image-recipes";
 import type { ImageStudioSetup } from "./use-post-calendar";
 
 export type AiImageSetup = ImageStudioSetup & { subject: string; language: WritingLanguage; startOpen: boolean };
@@ -33,7 +33,7 @@ export function AiImagePanel({ profileId, setup, current, disabled, errorText, o
   const [pending, start] = useTransition();
 
   const improving = recipe === PHOTO_RECIPE;
-  const photos = [...new Set([...(current && canFollow(current) ? [current] : []), ...added, ...references])];
+  const photos = [...new Set([...(current && isRealPhoto(current) ? [current] : []), ...added, ...references])];
   const chosen = improving ? [improved ?? photos[0]].filter(Boolean) : followed.filter((url) => photos.includes(url));
   const subject = improving ? wish : (typed ?? suggested);
   const images = [...new Set([...made, ...library.map((image) => image.url)])];

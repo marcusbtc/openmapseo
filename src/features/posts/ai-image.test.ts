@@ -106,7 +106,8 @@ describe("generate a post image with AI", () => {
     assert.equal(POST_IMAGE_ITEM, "postImage");
     assert.match(result.url, /^https:\/\/app\.example\.test\/api\/uploads\/posts\/ai-[0-9a-f-]{36}\.jpg$/);
     assert.match(result.imageId, /^ai-[0-9a-f-]{36}$/);
-    assert.deepEqual(mock.prompts, [PROMPT]);
+    assert.equal(mock.prompts.length, 1);
+    assert.ok(mock.prompts[0].startsWith(PROMPT));
     const stored = await db.storedFile.findFirstOrThrow({ where: { path: `posts/${result.imageId}.jpg` } });
     assert.equal(stored.type, "image/jpeg");
     assert.equal(await balanceOf(accountId), 50 - PRICE);

@@ -4917,9 +4917,9 @@ Input:
 | `post_id` | string | no | Calendar post to draw from and attach the image to. |
 | `text` | string | no | Post text to draw from when there is no post_id. |
 | `language` | en \| pt-BR \| es | no | Language of the prompt the app writes from post_id or text. Default "en". |
-| `style` | auto \| work \| place \| product \| offer \| photo | no | Kind of picture: work (the service being done), place, product, offer, or photo to improve the first photo in reference_urls. Default "auto". |
-| `reference_urls` | string[] | no | Photos to follow: addresses from upload_post_photo, list_profile_photos or the referencePhotos of get_profile_brand. Omit to use the saved reference photos of the business. |
-| `use_logo` | boolean \| true \| false | no | true to place the saved logo of the business in the lower right corner. |
+| `style` | auto \| work \| place \| product \| offer \| photo | no | photo improves the photo in reference_urls. Default "auto". |
+| `reference_urls` | string[] | no | Photos to follow, from upload_post_photo or list_profile_photos. Omit for the saved ones. |
+| `use_logo` | boolean \| true \| false | no | true to add the saved logo. |
 | `attach` | boolean \| true \| false | no | false to only return the image without attaching it to post_id. Default true. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 

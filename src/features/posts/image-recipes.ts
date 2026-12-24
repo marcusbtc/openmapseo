@@ -23,6 +23,6 @@ export function isGooglePhoto(url: string): boolean {
   return protocol === "https:" && !port && GOOGLE_PHOTO_HOST.test(hostname);
 }
 
-export function canFollow(url: string): boolean {
-  return uploadedPhotoPath(url) !== null || isGooglePhoto(url);
+export function isRealPhoto(url: string): boolean {
+  return (uploadedPhotoPath(url)?.includes("/photo-") ?? false) || isGooglePhoto(url);
 }
