@@ -4,7 +4,7 @@ import { getLocale } from "next-intl/server";
 
 import { clientBrand } from "@/features/reports/brand/brand";
 
-import { readingView } from "./grid-view";
+import { readingView } from "../grid-view";
 import { shareView } from "./share-model";
 import { shareDate } from "./share-page";
 import { gridPdf, pdfFileName } from "./share-pdf";

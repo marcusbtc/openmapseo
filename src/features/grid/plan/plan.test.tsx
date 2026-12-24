@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 import type { Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { GridEmpty, GridScreen } from "./grid-screen";
-import { GRID_TEXTS_EN } from "./grid-texts";
-import { vistaGrade } from "./grid-view";
-import { oddSizes, SPACING_METERS, STEP_METERS } from "./model";
+import { GridEmpty, GridScreen } from "../grid-screen";
+import { GRID_TEXTS_EN } from "../grid-texts";
+import { vistaGrade } from "../grid-view";
+import { oddSizes, SPACING_METERS, STEP_METERS } from "../model";
 import { fullPlan, PLAN_TEXT_KEYS, planPreview, planSpanKm, type PlanTexts } from "./plan";
 import { PlanMap } from "./plan-map";
 
@@ -21,16 +21,16 @@ registerHooks({
     nextResolve(specifier, specifier === "server-only" ? { ...context, conditions: [...context.conditions, "react-server"] } : context),
 });
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
+const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "grid-plan-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "plan.db")}`;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 const { db } = await import("@/platform/db/db");
-const { previewPlace, saveProfilePosition } = await import("./store");
+const { previewPlace, saveProfilePosition } = await import("../store");
 
 type GridMessages = Messages & { app: { grid: Record<string, unknown>; empresas: Record<string, string> } };
-const read = (locale: string) => JSON.parse(readFileSync(new URL(`../../../messages/${locale}.json`, import.meta.url), "utf8")) as GridMessages;
+const read = (locale: string) => JSON.parse(readFileSync(new URL(`../../../../messages/${locale}.json`, import.meta.url), "utf8")) as GridMessages;
 const MESSAGES = { en: read("en"), "pt-BR": read("pt-BR"), es: read("es") };
 type Locale = keyof typeof MESSAGES;
 

@@ -2,7 +2,7 @@ import type { ClientBrand } from "@/features/reports/brand/brand-base";
 import { BASE, HEIGHT, MARGIN, NAVY, UTIL, WIDTH, color, literal, serialize, wrap } from "@/features/reports/pdf-kit";
 import { contrast } from "@/ui/accessible-color";
 
-import type { RankBand } from "./model";
+import type { RankBand } from "../model";
 import { BAND_COLOR, fillText, shareDateLine, shareReading, type ShareTexts, type ShareView } from "./share-model";
 
 const CIRCLE = 0.5523;

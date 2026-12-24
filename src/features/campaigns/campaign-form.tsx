@@ -1,6 +1,6 @@
 "use client";
 
-import { activeOffsets } from "@/features/grid/plan";
+import { activeOffsets } from "@/features/grid/plan/plan";
 import { KeywordSuggestions } from "@/features/keyword-suggestions/chips";
 import { WhenBilling } from "@/features/billing/when-billing";
 import Link from "@/ui/app/link";

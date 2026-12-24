@@ -1,4 +1,4 @@
-import { BusinessPin } from "@/features/grid/business-pin";
+import { BusinessPin } from "@/features/grid/plan/business-pin";
 import { fill, pointLabel, type GridTexts } from "@/features/grid/grid-texts";
 import type { VistaGrade } from "@/features/grid/grid-view";
 import { LEVEL_DEPTH, RANK_BAND_ATTR } from "@/features/grid/model";

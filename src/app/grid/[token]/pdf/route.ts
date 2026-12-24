@@ -1,5 +1,5 @@
-import { PRIVATE_HEADERS, gridPdfResponse } from "@/features/grid/share-response";
-import { gridByToken } from "@/features/grid/share-store";
+import { PRIVATE_HEADERS, gridPdfResponse } from "@/features/grid/share/share-response";
+import { gridByToken } from "@/features/grid/share/share-store";
 
 export const dynamic = "force-dynamic";
 

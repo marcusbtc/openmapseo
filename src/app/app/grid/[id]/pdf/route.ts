@@ -1,5 +1,5 @@
-import { PRIVATE_HEADERS, gridPdfResponse } from "@/features/grid/share-response";
-import { accountGrid } from "@/features/grid/share-store";
+import { PRIVATE_HEADERS, gridPdfResponse } from "@/features/grid/share/share-response";
+import { accountGrid } from "@/features/grid/share/share-store";
 import { canViewProfile } from "@/features/team/scope";
 import { sessionUser } from "@/platform/auth/session";
 

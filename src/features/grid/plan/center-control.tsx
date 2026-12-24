@@ -5,7 +5,7 @@ import { useId, useState, useTransition, type KeyboardEvent } from "react";
 import { findGridCenterAction } from "@/features/grid/actions";
 import { CENTER_REACH_KM, centerDistanceKm, parseCoordinates, withinReach } from "@/features/grid/grid-center";
 import type { Center } from "@/features/grid/lattice";
-import type { PlanTexts } from "@/features/grid/plan";
+import type { PlanTexts } from "@/features/grid/plan/plan";
 
 function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));

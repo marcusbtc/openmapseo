@@ -3,10 +3,10 @@
 import { useMemo, useState } from "react";
 
 import type { Center, PinOffset, SpacingMeters } from "@/features/grid/lattice";
-import { CenterControl } from "@/features/grid/center-control";
+import { CenterControl } from "@/features/grid/plan/center-control";
 import { shiftCenter, withinReach } from "@/features/grid/grid-center";
-import { activeOffsets, addRing, canAddRing, fullPlan, isFullSquare, planFrom, planPreview, planRequest, planSpanKm, resetPlan, togglePin, type PlanState } from "@/features/grid/plan";
-import { PlanMap, type PlanSource, type PlanTexts } from "@/features/grid/plan-map";
+import { activeOffsets, addRing, canAddRing, fullPlan, isFullSquare, planFrom, planPreview, planRequest, planSpanKm, resetPlan, togglePin, type PlanState } from "@/features/grid/plan/plan";
+import { PlanMap, type PlanSource, type PlanTexts } from "@/features/grid/plan/plan-map";
 import { RunGrid, type RunGridProps } from "@/features/grid/run-grid";
 
 export function GridPlan({
