@@ -100,6 +100,7 @@ export async function EngineScreen({ motor, alvo, doLink = false, businessId = n
             />
           ) : (
             <EnginePanel
+                key={`${motor}:${targetKey(motor, alvo)}`}
                 motor={motor}
                 params={params}
                 custo={cost}
