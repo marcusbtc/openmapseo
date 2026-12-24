@@ -1,4 +1,3 @@
-import { readSnapshot } from "@/features/proposals/model";
 import { formatDate } from "@/platform/i18n/dates";
 
 import type { PreAnalysisCopy } from "./copy";
@@ -6,6 +5,7 @@ import { pdfDe, type PdfBrand } from "./pdf";
 import { buildReport } from "./report";
 import { requestOf } from "./request";
 import { scoreLevel } from "./scale";
+import { readSnapshot } from "./snapshot";
 import type { Depth, Level, Report } from "./types";
 import { vistaDe, type Vista } from "./view";
 

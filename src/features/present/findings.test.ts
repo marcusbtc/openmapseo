@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { normalizeBrand } from "@/features/reports/brand-base";
+import { snapshotFromPreAnalysis } from "@/features/pre-analysis/snapshot";
 import type { Readings } from "@/features/pre-analysis/types";
 import type { ProfileReadings } from "@/features/recommendations/model";
 
-import { proposalTranslator } from "./copy";
-import { findingsFromPreAnalysis, findingsFromReadings, firstSteps, readOffer, snapshotFromPreAnalysis, withoutOpenItems } from "./model";
-import { proposalPdf, proposalSections } from "./pdf";
+import { presentTranslator } from "./copy";
+import { findingsFromPreAnalysis, findingsFromReadings, firstSteps, withoutOpenItems } from "./findings";
 
 const PRE: Readings = {
   ficha: {
@@ -50,17 +49,7 @@ const READINGS: ProfileReadings = {
   competitors: { term: "padaria", yourRank: 5, top: [{ name: "Pão Bom", rank: 1, rating: 4.7, reviewCount: 640 }] },
 };
 
-describe("proposal offer", () => {
-  it("reads the agency's own plan and price as free text, one included item per line", () => {
-    const read = readOffer({ planName: " Local growth ", price: "R$ 890", period: "per month", includes: "Weekly posts\n\nReplies to every review\n", notes: "Three-month minimum.", validUntil: "31/01/2027" });
-    assert.deepEqual(read, { ok: true, offer: { planName: "Local growth", price: "R$ 890", period: "per month", includes: ["Weekly posts", "Replies to every review"], notes: "Three-month minimum.", validUntil: "31/01/2027" } });
-    assert.deepEqual(readOffer({ price: "x".repeat(41) }), { ok: false, error: "price" });
-    assert.deepEqual(readOffer({ includes: Array.from({ length: 13 }, (_, i) => `Item ${i}`) }), { ok: false, error: "includes_many" });
-    assert.deepEqual(readOffer({}), { ok: true, offer: { planName: "", price: "", period: "", includes: [], notes: "", validUntil: "" } });
-  });
-});
-
-describe("proposal findings", () => {
+describe("findings", () => {
   it("scores a pre-analysis with the same health rules and leaves the prospect out of its competitors", () => {
     const findings = findingsFromPreAnalysis(snapshotFromPreAnalysis(PRE), "ChIJ-example-largo", new Date("2026-12-15T10:00:00Z"));
     assert.equal(findings.source, "pre_analysis");
@@ -85,45 +74,23 @@ describe("proposal findings", () => {
   });
 });
 
-describe("proposal PDF", () => {
-  const doc = {
-    prospectName: "Padaria do Largo",
-    findings: findingsFromReadings(READINGS, []),
-    offer: { planName: "Plano Local", price: "R$ 890", period: "por mês", includes: ["Posts semanais"], notes: "", validUntil: "31/01/2027" },
-    createdAt: new Date("2026-12-18T12:00:00Z"),
-  };
-
-  it("writes every section in each language with no missing key", () => {
-    for (const language of ["en", "pt-BR", "es"] as const) {
-      const sections = proposalSections(doc, proposalTranslator(language), language);
-      assert.deepEqual(sections.map((s) => s.id), ["health", "grid", "reviews", "steps", "offer"]);
-      assert.doesNotMatch(JSON.stringify(sections), /proposal\.|\{[a-z]+\}/, language);
-    }
-  });
-
-  it("hides what to fix in each language and stores none of it", () => {
+describe("hiding what to fix", () => {
+  it("keeps the score and stores none of the open items", () => {
     const findings = withoutOpenItems(findingsFromReadings(READINGS, [{ title: "Reply today", detail: "Why.", screen: "posts" as const }]));
+    assert.equal(findings.health?.score, 72);
     assert.doesNotMatch(JSON.stringify(findings), /descricao|fotos|Reply today/);
     assert.equal(findings.reviews?.answeredPct, null);
-    for (const language of ["en", "pt-BR", "es"] as const) {
-      const sections = proposalSections({ ...doc, findings }, proposalTranslator(language), language);
-      assert.deepEqual(sections.map((s) => s.id), ["health", "grid", "reviews", "offer"]);
-      assert.deepEqual(sections[0].lines, [proposalTranslator(language)("itemsHidden")]);
-      assert.doesNotMatch(JSON.stringify(sections), /proposal\.|itemsHidden/, language);
-    }
+    assert.deepEqual(findings.hidden, { openItems: true });
   });
+});
 
-  it("carries the agency brand, the findings and the agency's own price", () => {
-    const brand = { ...normalizeBrand({ name: "Agência Sol", color: "#ffd400", footer: "contato@sol.example" }, "Open Map SEO"), showProduct: false };
-    const pdf = Buffer.from(proposalPdf(doc, brand, proposalTranslator("pt-BR"), "pt-BR")).toString("latin1");
-    assert.match(pdf, /^%PDF-1\.4/);
-    assert.match(pdf, /\(Ag\\352ncia Sol\)/);
-    assert.match(pdf, /Sa\\372de 72\/100/);
-    assert.match(pdf, /padaria campinas/);
-    assert.match(pdf, /Pre\\347o: R\$ 890 por m\\352s/);
-    assert.match(pdf, /contato@sol\.example/);
-    assert.doesNotMatch(pdf, /Feito com Open Map SEO/);
-    const credited = Buffer.from(proposalPdf(doc, { ...brand, showProduct: true }, proposalTranslator("pt-BR"), "pt-BR")).toString("latin1");
-    assert.match(credited, /Feito com Open Map SEO/);
+describe("the texts of a presentation", () => {
+  it("names every item, state and step in each language", () => {
+    const steps = firstSteps(findingsFromReadings(READINGS, []));
+    for (const language of ["en", "pt-BR", "es"] as const) {
+      const t = presentTranslator(language);
+      const texts = [...steps.map((step) => t(`steps.${step.key}`, step.values)), t("steps.posts"), t("items.fotos"), t("states.falta"), t("gridLine", { keyword: "padaria", arp: "6.4", solv: 22 }), t("madeWith")];
+      assert.doesNotMatch(JSON.stringify(texts), /present\.|\{[a-z]+\}/, language);
+    }
   });
 });

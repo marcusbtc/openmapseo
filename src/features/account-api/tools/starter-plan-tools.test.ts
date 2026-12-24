@@ -81,7 +81,7 @@ describe("the starter plan over the account API", () => {
   it("is built from the answers, with the searches filled in", async () => {
     const plan = await call("save_starter_plan", { audience: "agency", goal: "lead", business_type: "dent", city: "Austin" });
     assert.equal(plan.completed, true);
-    assert.deepEqual(plan.steps.map((step) => step.step), ["leads", "preAnalysis", "proposals"]);
+    assert.deepEqual(plan.steps.map((step) => step.step), ["leads", "preAnalysis", "rivalSite"]);
     assert.match(plan.steps[0]!.path, /^\/app\/leads\?term=.+&city=Austin$/);
     assert.ok(plan.steps.every((step) => step.title.length > 5 && !step.title.includes("plan.")));
   });

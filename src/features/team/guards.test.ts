@@ -7,7 +7,7 @@ import { routePermission } from "./roles";
 const root = new URL("../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
-const FROM_MEMBER = ["categories", "reviews/all", "keyword-lists", "leads", "pre-analysis", "prospect-proposals"];
+const FROM_MEMBER = ["categories", "reviews/all", "keyword-lists", "leads", "pre-analysis"];
 
 const FROM_ADDRESS: Record<string, string> = {
   "/app/ai-overview": "src/app/app/ai-overview/page.tsx",

@@ -1,0 +1,23 @@
+name: Improvement
+description: Something new or better for a person who uses the app or the API
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who needs this, and what they cannot do today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What changes for that person. Name the screen or the API tool.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Optional. A maintainer fills this in when the work starts. One "- [ ]" line per result that a person can check on a screen, in a test or in a log.

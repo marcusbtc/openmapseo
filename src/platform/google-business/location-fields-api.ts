@@ -125,6 +125,15 @@ export function locationFieldsClient({ token, location, fetch: f = fetch, base =
     categories(term: string, regionCode: string, languageCode: string): Promise<GoogleCategory[]> {
       return searchCategories({ token, term, regionCode, languageCode, fetch: f, base });
     },
+    async ownCategories(): Promise<unknown> {
+      return readFieldValues(await ask("GET", `${url}?readMask=categories`)).categories ?? null;
+    },
+    async categoryNames(names: readonly string[], languageCode: string): Promise<GoogleCategory[]> {
+      if (!names.length) return [];
+      const query = new URLSearchParams({ languageCode, view: "BASIC" });
+      for (const name of names) query.append("names", name);
+      return readCategoryList(await ask("GET", `${base}/categories:batchGet?${query}`));
+    },
   };
 }
 
@@ -135,6 +144,15 @@ const ATTRIBUTE_PAGES = 5;
 export type GoogleCategory = { name: string; displayName: string };
 
 const CATEGORY_PAGE = 10;
+
+function readCategoryList(raw: unknown): GoogleCategory[] {
+  const list = (raw as { categories?: unknown } | null)?.categories;
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((c) => c as { name?: unknown; displayName?: unknown })
+    .filter((c): c is GoogleCategory => typeof c.name === "string" && c.name.startsWith("categories/") && typeof c.displayName === "string" && c.displayName.trim() !== "")
+    .map((c) => ({ name: c.name, displayName: c.displayName.trim() }));
+}
 
 export async function searchCategories({
   token,
@@ -160,10 +178,5 @@ export async function searchCategories({
   } catch (e) {
     throw asFieldsError(e);
   }
-  const list = (raw as { categories?: unknown } | null)?.categories;
-  if (!Array.isArray(list)) return [];
-  return list
-    .map((c) => c as { name?: unknown; displayName?: unknown })
-    .filter((c): c is GoogleCategory => typeof c.name === "string" && c.name.startsWith("categories/") && typeof c.displayName === "string" && c.displayName.trim() !== "")
-    .map((c) => ({ name: c.name, displayName: c.displayName.trim() }));
+  return readCategoryList(raw);
 }

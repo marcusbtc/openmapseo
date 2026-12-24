@@ -1,38 +1,20 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Open Map SEO
 
-## This is NOT the Next.js you know
+The complete local SEO app that a person installs on their own server: Next.js, React, Prisma, a Chrome extension and an MCP server. `CONTRIBUTING.md` takes you from a clone to a pull request, `docs/architecture.md` explains how the code works, `docs/app-screens.md` says what each screen is for, and `DESIGN.md` has the look.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Commands
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-## Pull requests
-
-Every pull request in this repository finishes in the same cycle.
-
-1. Start from `origin/main` on a branch named `type/kebab-case-name`, such as `fix/cron-throughput`.
-2. Review the diff. A finding stays only if a command reproduces the error.
-3. Run the local CI in this order: `npm ci`, `tsc --noEmit`, `npm run lint`, `npm test`, `npx next build`. GitHub Actions is not the gate.
-4. Open the pull request ready for review, never as a draft. The title is `type(scope): summary`, at most 80 characters. The body uses the headings of `.github/pull_request_template.md`, even when a tool or a skill suggests another format.
-5. Run `node scripts/repository-standards.mjs label <n>`, then `node scripts/repository-standards.mjs check <n>`. Fix what it reports until it prints `ok`. Run both again after a push or a new title, because the labels come from the title and the changed files.
-6. Merge with a GitHub merge commit once the local CI passes, `check` prints `ok` and the owner approves.
-
-One pull request does one thing. When a pull request needs another one first, use that branch as its base and say so under `## Scope`. Stacked pull requests go in from the bottom up, one at a time. No force-push. No direct push to `main`.
-
-### Labels and tags
-
-The release notes and the next version number come from the labels, so a pull request without them is missing from its section. While the version starts with 0, only a very large change moves the middle number; everything else moves the last one.
-
-- `type:` comes from the title, exactly one. Pick the title type by what a user sees: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci` or `chore`.
-- `area:` comes from the changed files, one or more.
-- `breaking` comes from `!` before the colon in the title. Use it when a self-hoster or an API client has to act on upgrade.
-- `skip release notes` is the only one you add by hand, for a release pull request.
-- To add or rename a label or an area, edit `scripts/repository-standards.mjs` and run its `labels` command.
-- A `vX.Y.Z` tag is created only by publishing a release, and the owner approves that first.
-
-Read `.agents/skills/repository-standards/SKILL.md` before you choose between two types, mark something as breaking, or prepare a release.
+| Command | What it does |
+| --- | --- |
+| `npm ci` and `npm ci --prefix extension` | Install the app and the extension tools |
+| `npm run dev` | Creates the SQLite database in `dados/` when it is missing and serves `http://localhost:3000` |
+| `npm run db` | Applies a change of `prisma/schema.base.prisma` to the client and the database |
+| `npm run typecheck` | Types of the app and the extension |
+| `npm run lint` | ESLint, the comment check, the file size limits and the main business rule |
+| `npm test` | Every test. `npm test -- src/features/grid/model.test.ts` runs one file |
+| `npx next build` | The production build |
+| `ACCOUNT_API_DOCS=write npm test -- src/features/account-api/tools.test.ts` | Writes `docs/account-api.md` again after a change in an API tool |
+| `node scripts/repository-standards.mjs check <n>` | Checks a pull request. `check-issue <n>` checks an issue |
 
 ## What belongs in this repository
 
@@ -51,6 +33,12 @@ This repository is the complete app that a person installs on their own server: 
 - Import with the `@/` alias. A feature may import from `platform/`, `ui/` and other features. Only tests may read files under `src/app/`.
 - Put tests next to the code as `*.test.ts` or `*.test.tsx`. `npm test` runs every test under `src/` plus the extension tests, so there is no list to update.
 
+### File size
+
+`npm run lint` stops a source file over 400 lines, a function over 150 lines and a test file over 600 lines. Split by subject, and name each file after what it holds. When a feature folder has several subjects, give each one a subfolder, as `src/features/account-api/tools/` does. Do not raise a limit or turn the rule off.
+
+Move files in a pull request that only moves files. openmapseo.com replaces some files of this repository by path, so name the moved paths under `## Blast radius`.
+
 ## Which business a screen uses
 
 A screen, its buttons, AI texts, charges and links use one business: the one in the address (`business=<id>`).
@@ -60,6 +48,26 @@ A screen, its buttons, AI texts, charges and links use one business: the one in 
 - Link to app screens with `@/ui/app/link`, which keeps the open business in the address. Add it yourself to `redirect`, `router.push`, forms and file downloads.
 - Give a client component that keeps values of a business in its state `key={business.id}`.
 - Only jobs, the API and the setup use the main business of the account. The lint rule `local/main-business` fails anywhere else, and `scripts/main-business-rule.mjs` lists the allowed files with the reason of each one.
+
+## Pull requests and issues
+
+The `repository-standards` skill in `.agents/skills/repository-standards/SKILL.md` says how to name a branch, a pull request and an issue, and when each one is finished. Read it before you open or close one. The short version:
+
+1. Start from `origin/main` on a branch named `type/kebab-case-name`, such as `fix/cron-throughput`. A Claude cloud session keeps the `claude/...` branch it was given.
+2. Review the diff. A finding stays only if a command reproduces the error.
+3. Run `npm run typecheck`, `npm run lint`, `npm test` and `npx next build`. The `check` job on GitHub runs the same steps, and `main` accepts no merge without it.
+4. Open the pull request ready for review, never as a draft. The title is `type(scope): summary`, at most 80 characters. The body uses the headings of `.github/pull_request_template.md`, even when a tool or a skill suggests another format.
+5. Run `node scripts/repository-standards.mjs label <n>`, then `check <n>`, until it prints `ok`. Run both again after a push or a new title.
+6. The owner approves and merges, with a merge commit.
+
+One pull request does one thing. When it needs another one first, use that branch as its base and say so under `## Scope`. No force-push and no direct push to `main`. Write "fixes #N" only for an issue that the merge finishes.
+
+### When several people work at once
+
+- Merge `origin/main` into your branch before you ask for a review. Do not rebase a branch that is already on GitHub.
+- `messages/*.json` changes in almost every pull request. Put a new key next to the keys of its feature, and never sort or reformat the file.
+- When `docs/account-api.md` or `package-lock.json` has a conflict, take the version of `main` and generate it again, with the command above or with `npm install`.
+- Both sides of a conflict are somebody's work. Keep both, then run the tests of the feature.
 
 ## English only
 
@@ -80,3 +88,13 @@ Legacy Portuguese names are still being removed. Write all new code in English. 
 ## No comments
 
 - No code comments. Not in TypeScript, JavaScript, CSS, Prisma, YAML, shell, HTML or Dockerfiles. That includes JSDoc, TODO and FIXME notes, section dividers and commented-out code. Make the code say it with names and small functions. The only exceptions are tool directives (`eslint-disable…`, `@ts-expect-error`, `/// <reference>`, bundler hints such as `turbopackIgnore`), shebangs and required license notices. `npm run lint` fails on any other comment (`local/no-comments` in `eslint.config.mjs` and `scripts/check-comments.mjs`).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
