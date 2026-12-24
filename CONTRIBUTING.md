@@ -54,7 +54,7 @@ A good pull request:
 
 Name the branch `type/short-name` and the pull request `type(scope): summary`, such as `fix/cron-throughput` and `fix(cron): run a few jobs at a time`. The types are `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci` and `chore`. Put `!` before the colon when a self-hoster or an API client has to change something on upgrade. On a branch of this repository the labels are added by themselves. On a fork, the owner adds them.
 
-GitHub runs `standards` on your pull request. It looks at the branch, the title and the description, and its log says what to correct. It skips forks. The owner, `marcusbtc`, reviews and merges. The full rules, and when a pull request or an issue is finished, are in the [`repository-standards` skill](.agents/skills/repository-standards/SKILL.md).
+GitHub runs `standards` on your pull request. It looks at the branch, the title and the description, and its log says what to correct. It skips forks. The owner, `marcusbtc`, reviews and merges pull requests from forks, and approves everything that goes into `main`. People with write access merge their own finished pull requests into `dev`. The full rules, and when a pull request or an issue is finished, are in the [`repository-standards` skill](.agents/skills/repository-standards/SKILL.md).
 
 Code has no comments: `npm run lint` rejects them, except tool directives and license notices. Commit messages, PR titles and PR descriptions are in English.
 
