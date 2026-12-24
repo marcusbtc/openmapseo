@@ -68,7 +68,7 @@ describe("the AI key an admin saved", () => {
     await saveIntegration("ai", "gemini", { apiKey: "own-gemini", model: "gemini-3.8-flash" });
     await saveIntegration("ai", "openai", { apiKey: "sk-own", model: "" });
     assert.equal((await textAi())?.provider, "openai");
-    assert.deepEqual(await imageAi(), { apiKey: "own-gemini", model: "gemini-2.5-flash-image" });
+    assert.deepEqual(await imageAi(), { apiKey: "own-gemini", model: "gemini-3.1-flash-image" });
   });
 
   it("removing the key in use hands over to another saved key, then to the server", async () => {

@@ -113,7 +113,7 @@ describe("AI writes and charges for the business on screen", () => {
     for (const profileId of [main, foreign, null, undefined]) {
       assert.equal((await actions.writePostDraftAction({ ...writing, profileId })).ok, false);
       assert.equal((await actions.fillMonthAction({ ...writing, profileId, count: 1, weekdays: [1], timeZone: "UTC" })).ok, false);
-      assert.equal((await actions.generatePostImageAction({ prompt: "Bread on a wooden table", profileId })).ok, false);
+      assert.equal((await actions.generatePostImageAction({ subject: "Bread on a wooden table", language: "en", recipe: "auto", references: [], logo: false, profileId })).ok, false);
     }
     assert.equal(prompts.length, 0);
     assert.equal((await db.creditBalance.findUniqueOrThrow({ where: { accountId } })).balance, 10);

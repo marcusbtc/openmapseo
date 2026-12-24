@@ -180,7 +180,7 @@ describe("AI post images", () => {
         const answer = { refused: false, title: "Fresh bread", text: "Our bakers start at four, so the first loaves are out when we open the doors. Come by for a warm one.", button: "none" };
         return new Response(JSON.stringify({ content: [{ type: "text", text: JSON.stringify(answer) }], usage: { input_tokens: 10, output_tokens: 10 } }), { status: 200 });
       }
-      if (address === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent") {
+      if (address === "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent") {
         const prompt = (JSON.parse(String(init?.body)) as { contents: Array<{ parts: Array<{ text: string }> }> }).contents[0].parts[0].text;
         imagePrompts.push(prompt);
         if (/volcano/.test(prompt)) return new Response(JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } }), { status: 200 });
@@ -211,16 +211,17 @@ describe("AI post images", () => {
     const created = await call("create_post_draft", { title: "Sourdough Saturday", text: "Fresh sourdough every Saturday at 7. Come early.", day: "2027-11-06", idempotency_key: retryKey("live-img-post-0001") });
     const before = await balance();
     const made = await call("generate_post_image", { post_id: created.id, language: "en", idempotency_key: retryKey("live-img-make-0001") });
-    assert.equal(made.creditsCharged, 11);
+    assert.equal(made.creditsCharged, 19);
     assert.match(String(made.url), /^https:\/\/app\.example\.test\/api\/uploads\/posts\/ai-/);
     assert.match(String(made.imageId), /^ai-/);
     assert.equal((made.post as Json).imageUrl, made.url);
     assert.match(imagePrompts.at(-1)!, /Scene: Sourdough Saturday\. Fresh sourdough every Saturday at 7\./);
-    assert.equal(made.prompt, imagePrompts.at(-1));
-    assert.equal(await balance(), before - 11);
+    assert.match(String(made.prompt), /Scene: Sourdough Saturday\./);
+    assert.ok(imagePrompts.at(-1)!.startsWith(String(made.prompt)));
+    assert.equal(await balance(), before - 19);
     const again = await call("generate_post_image", { post_id: created.id, language: "en", idempotency_key: retryKey("live-img-make-0001") });
     assert.deepEqual(again, made);
-    assert.equal(await balance(), before - 11);
+    assert.equal(await balance(), before - 19);
     await call("delete_post", { id: created.id });
   });
 
@@ -239,11 +240,11 @@ describe("AI post images", () => {
   it("write_post_draft and fill_post_month add images with with_image", async () => {
     process.env.GEMINI_API_KEY = "test-gemini";
     const written = await call("write_post_draft", { topic: "sourdough on Saturday mornings", day: "2027-12-04", with_image: true, idempotency_key: retryKey("live-img-write-0001") });
-    assert.equal(written.creditsCharged, 1 + 11);
+    assert.equal(written.creditsCharged, 1 + 19);
     assert.match(String((written.post as Json).imageUrl), /\/api\/uploads\/posts\/ai-/);
     assert.equal(written.imageError, null);
     const filled = await call("fill_post_month", { count: 2, weekdays: ["monday"], start_day: "2028-01-01", with_image: true, idempotency_key: retryKey("live-img-month-0001") });
-    assert.equal(filled.creditsCharged, 2 + 22);
+    assert.equal(filled.creditsCharged, 2 + 38);
     assert.equal(filled.imagesFailed, 0);
     for (const item of filled.posts as Json[]) assert.match(String(item.imageUrl), /\/api\/uploads\/posts\/ai-/);
     delete process.env.GEMINI_API_KEY;

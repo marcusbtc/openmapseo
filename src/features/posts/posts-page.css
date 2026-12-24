@@ -208,9 +208,6 @@
 .ap .ap-image-option { display: block; padding: 0; overflow: hidden; aspect-ratio: 1; border: 2px solid transparent; border-radius: var(--radius-sm); background: var(--oml-washed); cursor: pointer; }
 .ap .ap-image-option img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ap .ap-image-option[aria-pressed="true"] { border-color: var(--color-navy); }
-.ap .ap-ai-image { gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--oml-line); border-radius: var(--radius-sm); min-width: 0; }
-.ap .ap-ai-image-result { gap: var(--space-2); margin: 0; min-width: 0; }
-.ap .ap-ai-image-result img { display: block; width: 100%; max-width: 480px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
 .ap .ap-fill-image { align-items: flex-start; }
 .ap .ap-fill-image > span { display: flex; flex-direction: column; gap: var(--space-1); }
 .ap .ap-image-option:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
