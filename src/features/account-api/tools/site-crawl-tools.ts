@@ -61,7 +61,7 @@ async function ownCrawl(accountId: string, id: unknown): Promise<CrawlDetail> {
 
 const runSiteCrawl = defineAction({
   name: "run_site_crawl",
-  description: `Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, and home page speed). Free. ${CRAWLS_PER_DAY} crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.`,
+  description: `Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, product data on product pages, and home page speed). Free. ${CRAWLS_PER_DAY} crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.`,
   scope: "write",
   method: "POST",
   path: "/site-crawls",

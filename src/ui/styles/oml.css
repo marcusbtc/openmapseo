@@ -123,13 +123,6 @@
   gap: var(--space-3-5);
   min-width: 0;
 }
-.oml-card.cx-audit-run {
-  background: var(--oml-card);
-  border: 0;
-  box-shadow: var(--oml-shadow-sm);
-  border-radius: 14px;
-  padding: var(--space-3-5) 18px;
-}
 .oml-card.cx-report-card-table { padding: var(--space-3-5) 18px var(--space-2); }
 .oml-card.in-profile { transition: box-shadow 180ms var(--oml-ease-out), transform 180ms var(--oml-ease-out); }
 .oml-tile {
@@ -621,7 +614,6 @@ table.oml-t.oml-t-open tbody tr:last-child > * { border-bottom: 0; }
 
 @media (max-width: 640px) {
   .oml-h1 { font-size: var(--text-title-small); }
-  .oml-num.oml-num-phone-m { font-size: var(--text-2xl); }
   .oml-tile.oml-action-bar.oml-sticky { bottom: calc(74px + env(safe-area-inset-bottom)); }
   .oml-tile.oml-phone-compact { padding: var(--space-4); }
   .oml-card,

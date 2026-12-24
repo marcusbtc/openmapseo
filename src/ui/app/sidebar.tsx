@@ -9,6 +9,7 @@ import { BetaBadge } from "@/ui/app/beta-badge";
 import Link from "@/ui/app/link";
 import { adminRoute } from "@/features/admin/admin";
 import { allowedRoute, can, type TeamRole } from "@/features/team/roles";
+import { REPORT_BUG_PATH, reportBugHref } from "@/features/reports/bug-options";
 import { AppIcon, type IconName } from "@/ui/app/icons";
 import { Logo } from "@/ui/app/logo";
 import { AccountMenu, type MenuUser } from "@/ui/app/account-menu";
@@ -163,7 +164,8 @@ export function Sidebar({
   const visibleGroups = navGroups(t)
     .map((g) => ({ ...g, items: g.items.filter((it) => (admin || !adminRoute(it.href)) && allowedRoute(role, it.href)) }))
     .filter((g) => g.items.length > 0);
-  const commandItems = visibleGroups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.label ?? "" })));
+  const openHref = (href: string) => (href === REPORT_BUG_PATH ? reportBugHref(pathname) : href);
+  const commandItems = visibleGroups.flatMap((g) => g.items.map((it) => ({ ...it, href: openHref(it.href), group: g.label ?? "" })));
   const matches = (href: string) => (href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`));
   const mostSpecific = visibleGroups
     .flatMap((g) => g.items.map((it) => it.href))
@@ -227,7 +229,7 @@ export function Sidebar({
               <ul>
                 {g.items.map((it) => (
                   <li key={it.href}>
-                    <Link href={it.href} className="cx-nav-item" aria-label={collapsed ? it.label : undefined} title={collapsed ? it.label : undefined} aria-current={isActive(it.href) ? "page" : undefined}>
+                    <Link href={openHref(it.href)} className="cx-nav-item" aria-label={collapsed ? it.label : undefined} title={collapsed ? it.label : undefined} aria-current={isActive(it.href) ? "page" : undefined}>
                       {navIcon(it.icon)}
                       <span>{it.label}</span>
                       {adminRoute(it.href) ? <BetaBadge /> : null}

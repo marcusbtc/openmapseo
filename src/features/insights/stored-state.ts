@@ -21,7 +21,7 @@ export type StoredInsightsState =
   | { state: "unread"; business: string }
   | { state: "ready"; oauth: boolean; business: string; connected: boolean; insights: StoredInsights };
 
-async function otherBusinessesOf(accountId: string, business: Business): Promise<(term: string) => boolean> {
+export async function otherBusinessesOf(accountId: string, business: Business): Promise<(term: string) => boolean> {
   const [profiles, locations] = await Promise.all([
     db.googleProfile.findMany({ where: { accountId }, select: { id: true, name: true, category: true, city: true } }),
     db.googleLocation.findMany({ where: { accountId }, select: { googleAccount: true, location: true, title: true, category: true, city: true } }),

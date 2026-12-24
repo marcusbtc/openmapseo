@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { NextIntlClientProvider, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { ClientView } from "./client-report";
+import type { ReportRow } from "./report-list-model";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -16,34 +16,35 @@ registerHooks({
 
 process.env.DATABASE_URL = `file:${path.join(tmpdir(), "email-off-unused.db")}`;
 
-const { ReportClient } = await import("./client-report");
+const { ReportOptionsBody } = await import("./report-options");
 
 type ReportMessages = Messages & { app: { clientReports: Record<string, string> } };
 const read = (locale: string) => JSON.parse(readFileSync(new URL(`../../../messages/${locale}.json`, import.meta.url), "utf8")) as ReportMessages;
 const MESSAGES = { en: read("en"), "pt-BR": read("pt-BR"), es: read("es") };
 type Locale = keyof typeof MESSAGES;
 
-const CLIENT: ClientView = {
-  perfilId: "p1",
-  nome: "Padaria do Largo",
-  cidade: "Vale Verde",
-  defaultLanguage: "en",
-  agenda: { emails: "owner@example.com", dia: 5, idioma: "en", active: true, next: "5 Jan 2027" },
-  last: { id: "r1", mes: "November", link: "/report/x?v=app", pdf: "/report/x/pdf", enviado: null, para: null, open: null, openings: 0, erro: null, locked: false },
+const ROW: ReportRow = {
+  id: "p1",
+  name: "Padaria do Largo",
+  city: "Vale Verde",
+  language: "en",
+  state: "ready",
+  stateNote: "Ready to share",
+  report: { id: "r1", page: "/report/x?v=app", share: "https://app.example/report/x", pdf: "/report/x/pdf", locked: false, error: null },
+  schedule: { emails: "owner@example.com", day: 5, active: true, next: "5 Jan 2027" },
+  hideNext: false,
+  contacts: null,
+  place: null,
+  missing: [],
+  months: [],
 };
 
 function render(locale: Locale, emailOn: boolean): string {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="UTC">
-      <ReportClient c={CLIENT} emailOn={emailOn} />
+      <ReportOptionsBody row={ROW} month="November" emailOn={emailOn} />
     </NextIntlClientProvider>,
   );
-}
-
-function lastTag(html: string, pattern: RegExp): string {
-  const matches = [...html.matchAll(new RegExp(pattern.source, "g"))];
-  assert.ok(matches.length > 0, `${pattern} not found`);
-  return matches.at(-1)![0];
 }
 
 function tag(html: string, pattern: RegExp): string {
@@ -61,7 +62,7 @@ describe("client reports without an email provider", () => {
       assert.match(tag(html, /<button type="submit" class="oml-btn2 oml-sm"[^>]*>/), /disabled=""/);
       assert.match(tag(html, /<textarea[^>]*name="emails"[^>]*>/), /disabled=""/);
       assert.match(tag(html, /<input type="checkbox"[^>]*name="ativo"[^>]*>/), /disabled=""/);
-      assert.match(lastTag(html, /<button type="submit" class="oml-btn2 oml-sm cx-report-loose"[^>]*>/), /disabled=""/);
+      assert.doesNotMatch(html, /data-report="send"/);
     }
   });
 
@@ -72,6 +73,7 @@ describe("client reports without an email provider", () => {
       assert.doesNotMatch(tag(html, /<button type="submit" class="oml-btn2 oml-sm"[^>]*>/), /disabled=""/);
       assert.doesNotMatch(tag(html, /<textarea[^>]*name="emails"[^>]*>/), /disabled=""/);
       assert.doesNotMatch(tag(html, /<input type="checkbox"[^>]*name="ativo"[^>]*>/), /disabled=""/);
+      assert.match(html, /data-report="send"/);
     }
   });
 

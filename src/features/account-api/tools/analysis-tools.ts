@@ -211,7 +211,7 @@ const getSiteAudit = defineAction({
 
 const runSiteAudit = defineAction({
   name: "run_site_audit",
-  description: "Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Free. Once every two minutes.",
+  description: "Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Also checks product pages when the site sells online. Free. Once every two minutes.",
   scope: "write",
   method: "POST",
   path: "/site-audit",

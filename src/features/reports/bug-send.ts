@@ -3,13 +3,14 @@ import "server-only";
 import { createTranslator } from "next-intl";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
-import { EmailUnavailable, sendEmail } from "@/platform/email";
+import { sendEmail } from "@/platform/email";
 import { limitExceeded } from "@/platform/rate-limit";
+import { sendTelegramMessage, sendTelegramPhoto, type TelegramChat } from "@/platform/telegram";
 
 import en from "../../../messages/en.json";
 import pacote from "../../../package.json";
 
-import { buildBugReportEmail, type BugReport } from "./bug";
+import { bugReportTelegramTexts, buildBugReportEmail, type BugReport } from "./bug";
 import { MAX_BUG_REPORTS_PER_HOUR } from "./bug-options";
 import { bugDelivery } from "./delivery";
 import { businessSummary } from "./profile";
@@ -19,25 +20,44 @@ const HOUR = 60 * 60 * 1000;
 export type BugSender = { id: string; email: string; nome: string | null; accountId: string };
 export type BugSendResult = { ok: true } | { ok: false; codigo: "limite" | "semEmail" | "semDestino" | "falhou" };
 
-export async function deliverBugReport(sender: BugSender, bugReport: BugReport, browser: string | null): Promise<BugSendResult> {
+export async function reportedBusiness(accountId: string): Promise<string | null> {
+  return (await businessSummary(accountId, await mainBusinessId(accountId)))?.name ?? null;
+}
+
+export async function sendBugReportToTelegram(chat: TelegramChat, texts: string[], screenshot: Buffer | null, delivery: typeof fetch = fetch): Promise<void> {
+  for (const text of texts) await sendTelegramMessage(chat, text, delivery);
+  if (!screenshot) return;
+  try {
+    await sendTelegramPhoto(chat, screenshot, delivery);
+  } catch (error) {
+    console.error("[bug-report] the text arrived without its screenshot", error);
+  }
+}
+
+export async function deliverBugReport(sender: BugSender, bugReport: BugReport, browser: string | null, screenshot: Buffer | null = null): Promise<BugSendResult> {
   const delivery = await bugDelivery();
   if (delivery.estado !== "pronta") return { ok: false, codigo: delivery.estado };
   if (limitExceeded("relato-bug", sender.id, MAX_BUG_REPORTS_PER_HOUR, HOUR)) return { ok: false, codigo: "limite" };
   const t = createTranslator({ locale: "en", messages: en, namespace: "app.reportBug" });
-  const profile = await businessSummary(sender.accountId, await mainBusinessId(sender.accountId));
-  const { subject, html } = buildBugReportEmail(bugReport, {
+  const context = {
     email: sender.email,
     nome: sender.nome || null,
-    business: profile?.name ?? null,
+    business: await reportedBusiness(sender.accountId),
     versao: pacote.version,
     browser,
     onde: t(`where.${bugReport.onde}`),
     frequencia: t(`often.${bugReport.frequencia}`),
-  });
-  const deliveries = await Promise.allSettled(delivery.para.map((para) => sendEmail(para, subject, html, { requireProvider: true })));
-  if (deliveries.some((e) => e.status === "fulfilled")) return { ok: true };
-  const reason = deliveries.find((e): e is PromiseRejectedResult => e.status === "rejected")?.reason;
-  if (reason instanceof EmailUnavailable) return { ok: false, codigo: "semEmail" };
-  console.error("[bug-report]", reason);
-  return { ok: false, codigo: "falhou" };
+  };
+  const { subject, html } = buildBugReportEmail(bugReport, context);
+  const emailOptions = {
+    requireProvider: true,
+    replyTo: sender.email || undefined,
+    attachments: screenshot ? [{ filename: "screenshot.jpg", content: screenshot.toString("base64") }] : undefined,
+  };
+  const deliveries = await Promise.allSettled([
+    ...delivery.para.map((para) => sendEmail(para, subject, html, emailOptions)),
+    ...(delivery.chat ? [sendBugReportToTelegram(delivery.chat, bugReportTelegramTexts(bugReport, context), screenshot)] : []),
+  ]);
+  for (const failed of deliveries) if (failed.status === "rejected") console.error("[bug-report]", failed.reason);
+  return deliveries.some((sent) => sent.status === "fulfilled") ? { ok: true } : { ok: false, codigo: "falhou" };
 }

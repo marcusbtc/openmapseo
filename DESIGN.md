@@ -115,7 +115,7 @@ Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. D
 | Card | `oml-card`; compact `oml-tile`; inset `oml-soft`. `oml-compact` tightens a card or an inset, `oml-phone-compact` a tile on phones; `oml-flush` drops the card or tile padding when its sections bring their own; `oml-roomy` with `data-align="center"` is a centred card with wide padding (the printable review card); `oml-tile oml-action-bar` is a row of actions, `oml-sticky` pins it to the bottom; `oml-tile oml-choice` is a selectable option (radio or checkbox before it or inside it), `oml-choice-row` puts the box beside the text |
 | Main button | `oml-btn` (small: `oml-sm`); a destructive confirm is `oml-btn oml-danger` |
 | Secondary button | `oml-btn2` outlined, `oml-btn3` text; `oml-btn3 oml-wrap` is a text button that wraps, left aligned, in ink |
-| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px); `oml-num-phone-m` drops to 20px on phones |
+| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px) |
 | Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
 | Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
 | Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/m/l/xl` (560, 640, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
@@ -184,6 +184,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The four cards show a number, its change and a small line. Without data a card says what fills it, never a zero.
 - "After that" lists at most four things that wait, with a light button each.
 
+## Report a bug
+
+`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
+
+- The menu and the command palette open it with `?from=<screen>`, so the screen is already chosen. Without it the person picks one.
+- The navy card shows the report as the team gets it, updated while the person types. The technical details are in that preview, not in a paragraph.
+- The pear button sends. After that, the pear button goes back to the screen the person came from.
+- What was expected and the steps stay folded.
+
 ## Admin account
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
@@ -207,6 +216,14 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - "Where to start" lists at most three keywords: the ones closest to the first page, the biggest drop and the ones Google does not show.
 - A screen shows one country and device at a time. With more than one, a switch sits above the card.
 
+## Citations
+
+`/app/citations` answers one question: which directories show the same name, address and phone as the Google profile. `src/features/citations/citations.css` holds its layout.
+
+- The navy card holds one number, how many directories match, with one block per directory under it. Beside it, the white card shows what every directory should say, and each directory sits on the lane of its state: all correct, to confirm, different and not found.
+- The only pear button runs the check. Before the first check the same card lists the directories it looks at.
+- "What to fix" says in words what is wrong in each listing, different details first.
+
 ## AI overview
 
 `/app/ai-overview` answers one question: which AIs name the business. `src/features/ai-overview/ai-overview.css` holds its layout and `visibility.ts` the numbers.
@@ -217,6 +234,18 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - "Where to start" lists three steps: at most two from the answers (a question the business left, a question nobody names it for, a website no answer used), then general tips.
 - The change compares each question and AI with its own previous answer.
 
+## Site audit
+
+`/app/site-audit` opens on a navy card (`site-hero`) with one score on the left and the website as Google reads it on the right (`src/features/site-audit/site-preview.tsx`). Each of the six checks is a part of that drawing: the address bar, the loading line, the services, the map, the contact line and the hidden data. A gap is tinted, shows the points it gives back and links to its row in the list of fixes.
+
+- The only pear button runs the six checks and then reads the pages of the site. Both are free.
+- The points of the fixes add up to what is missing from 100 (`pointsBack` in `src/features/site-audit/analyze.ts`).
+- "Pages of the site" draws one sheet per page, colored by its worst problem, and lists problems by kind, never by page. Five kinds show, and each one opens to say how to fix it and where. A problem that the list of fixes already names stays out.
+- The screen shows no second score. The score of the page reading stays in the API.
+- The switch above the card changes between "Local business" and "Online store" and shows the score of each. One check fills both. The store side reads at least three product pages when the site has them (`src/features/site-audit/shop.ts`) and draws one product: the path to it, its data for Google, its description, and shipping and returns. A business without an address opens on the store.
+- Each side lists only its own page problems (`issuesIn` in `src/features/site-crawl/overview.ts`).
+- The table of pages, the number of pages to read, the earlier readings and the explanation of the score stay closed under the cards.
+
 ## Profile health
 
 `/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
@@ -224,6 +253,32 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The pear button is the first fix. With nothing to fix, or before the first reading, it is the read button.
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
 - A past reading shows the same screen without the fix buttons.
+
+## Client reports
+
+The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/report-list.css` (`rl-*`).
+
+- The navy card says how many reports are ready, how many the clients opened and the one next step, with the only pear button of the screen. Beside it is a small preview of the report the next step is about.
+- A row has two numbers, contacts and the share of the map in the top 3, then the state of the report and its link. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
+- Rows start with what needs the agency: a failed sending, a report not built, a report not shared.
+
+The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/story.css` (`cr-*`).
+
+- It opens with one sentence about the result, then the map, the numbers, how customers reached the business, what happened in the month and the next steps. The details stay in a fold at the end.
+- It uses words a business owner knows. ARP, ATRP and SoLV stay in the app.
+- A number compares with the same thing measured before. The map only shows "Before" when the earlier reading covers the same area.
+- A part without a reading is left out. The app tells the agency what is missing, the report does not.
+- **Hide what to fix** leaves the next steps out of the page, the PDF and the email, also in reports already sent.
+
+## Posts analysis
+
+`/app/posts/analyze` answers one question: how many days since the last post. `src/features/post-analysis/post-analysis.css` holds its layout.
+
+- With Google connected the screen reads the posts by itself. Without it, or for another business, the only pear button runs the reading. After a reading the pear button opens the writer in Posts.
+- The navy card shows the last 26 weeks. A week is seven days and the last one ends today. A full dot is a post with a photo, a ring is one without, a dash is an empty week, and the dashed pear line is the goal of one post a week.
+- Weeks older than a cut reading are left out, never drawn as empty.
+- "What to do next" lists at most three steps. A post that Google refused comes first.
+- The comparison uses the competitors of the last search in Competitors, and counts the posts of the last 30 days.
 
 ## My account
 
