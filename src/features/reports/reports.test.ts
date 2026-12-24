@@ -17,6 +17,7 @@ const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
 const SCREEN_SECTIONS: Record<string, string[]> = {
   "ai-overview": ["visibility-hero", "answer-board", "answer-reader", "focus-list", "shares", "check-trend"].map((name) => `src/features/ai-overview/${name}.tsx`),
+  "search-console": ["results", "notice", "focus-cards", "top-list", "weeks-chart"].map((file) => `src/features/search-console/${file}.tsx`),
   rankings: ["src/features/organic-rank/rank-table.tsx", "src/features/organic-rank/rank-trend.tsx"],
 };
 const readScreen = (screen: string) => [`src/app/app/${screen}/page.tsx`, ...(SCREEN_SECTIONS[screen] ?? [])].map(read).join("\n");

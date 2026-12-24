@@ -216,6 +216,16 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
 - A past reading shows the same screen without the fix buttons.
 
+## Posts
+
+`/app/posts` answers one question: is there a post for each of the next four weeks. `src/features/posts/dashboard.css` holds its layout and `src/features/posts/overview.ts` its numbers.
+
+- The navy card holds one number, how many of the four weeks have a post published or scheduled, and one column for each week. A draft shows in its week but does not count. An empty week is a dashed slot that opens the writer on that week.
+- The only pear button is the next step, in this order: write the first post, connect Google, see what stopped, review the next draft, fill the empty weeks, write another.
+- "Create with AI" holds one tile for each way to create. The tiles share the row, so a new way is one more tile.
+- In the calendar the color is the status of the post: dashed for a draft, navy for scheduled, green for published, red for failed. The icon and tint of a picture without a photo are the type of the post.
+- The month, the week, the day and the list are views of the same calendar, never shown twice. On phones the month shows a bar for each post and the list below it.
+
 ## New screens (Open Map SEO, December 2026)
 
 The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
@@ -229,3 +239,13 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
 - Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
 - Add the screen to `APP_ROUTES` in `src/ui/app/routes.ts`, so the top bar can name it. `src/ui/app/routes.test.ts` fails on a screen without a name.
 - New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.
+
+## Search Console
+
+`/app/search-console` answers three questions in order: how many clicks Google Search brought, what to improve first, and which searches and pages they came through. `src/features/search-console/search-console.css` holds its layout, and the navy card, the panel and the icons come from `rankings.css`.
+
+- The navy card holds one number, the clicks of the last 28 days, and 12 weekly bars in three groups of 28 days. The pear group is the number in the panel and the sky group is what it is compared with.
+- A website with no clicks yet shows how often it appeared in the same chart and lists.
+- "Where to start" lists at most three searches: shown a lot with few clicks, just past the first page, and dropped three places or more. Each one links to its page.
+- The two lists open with five lines and one number per line. The rest sits behind a button.
+- Without numbers the same navy card says what is missing, with the only pear button of the screen, beside a drawing of what will show. The drawings carry no numbers.

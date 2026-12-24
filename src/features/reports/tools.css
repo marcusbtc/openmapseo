@@ -1,5 +1,4 @@
 .oml-page .cx-tool-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.oml-page .cx-tool-meta { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .oml-page .cx-tool-marks { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-2-5); font-weight: 400; }
 .oml-page .cx-bug-form { max-width: 760px; }
 @media (max-width: 640px) {
