@@ -3,7 +3,7 @@ import "server-only";
 import { db } from "@/platform/db/db";
 import { buildInsights, dayPlus, isoDay, REPORT_DELAY_DAYS, reportedWindows, totals, windows, type Insights, type InsightsPeriod, type PerformanceClient, type Term, type Totals } from "@/platform/google-business/performance-api";
 
-import { completeMonths, coverage, daysFromSerie, DAY_FIELDS, googleFloor, mergeSerie, serieFromDays, settledMonths, termsSettledOn, trendingTerms, TREND_MONTHS, type Coverage, type DayRow, type TermMonthRow, type Trends } from "./history";
+import { completeMonths, coverage, daysFromSerie, DAY_FIELDS, googleFloor, mergeSerie, monthsBetween, serieFromDays, settledMonths, termsSettledOn, termTotals, trendingTerms, TREND_MONTHS, type Coverage, type DayRow, type TermMonthRow, type Trends } from "./history";
 
 export type HistoryClient = Pick<PerformanceClient, "daily" | "termos">;
 
@@ -12,6 +12,7 @@ export type InsightsWithHistory = Insights & { history: Coverage; trends: Trends
 export const HISTORY_MONTHS = 18;
 const READ_MONTHS = TREND_MONTHS * 2;
 const WRITE_BATCH = 100;
+const MONTHS_AT_ONCE = 4;
 
 const yesterday = (today: Date) => dayPlus(isoDay(today), -1);
 
@@ -117,6 +118,56 @@ export async function readInsightsWithHistory(accountId: string, location: strin
   const [stored, firstDay, trends] = await Promise.all([readDays(accountId, location, readFrom, j.fim), historySince(accountId, location), readTrends(accountId, location, client, today)]);
   const serie = mergeSerie(serieFromDays(stored), live);
   return { ...buildInsights(serie, terms, days, today), history: coverage(firstDay, floor, reportedWindows(serie, today, days)), trends };
+}
+
+export async function refreshLocation(accountId: string, location: string, client: HistoryClient, today = new Date()): Promise<void> {
+  const settled = settledMonths(today, HISTORY_MONTHS);
+  const have = new Set(await fetchedMonths(accountId, location, settled));
+  const open = monthsBetween(settled.at(-1)!, yesterday(today).slice(0, 7)).slice(1);
+  const wanted = [...settled.filter((month) => !have.has(month)), ...open].reverse();
+  for (let i = 0; i < wanted.length; i += MONTHS_AT_ONCE) {
+    const months = wanted.slice(i, i + MONTHS_AT_ONCE);
+    const lists = await Promise.all(months.map((month) => client.termos(`${month}-01`, lastDayOf(month))));
+    for (const [index, month] of months.entries()) await storeTermMonth(accountId, location, month, lists[index]!, today);
+  }
+  await syncDays(accountId, location, client, today);
+}
+
+async function updatedAt(accountId: string, location: string): Promise<Date | null> {
+  const [day, month] = await Promise.all([
+    db.insightsDay.aggregate({ where: { accountId, location }, _max: { updatedAt: true } }),
+    db.insightsMonth.aggregate({ where: { accountId, location }, _max: { fetchedAt: true } }),
+  ]);
+  return day._max.updatedAt ?? month._max.fetchedAt;
+}
+
+export type StoredInsights = InsightsWithHistory & { updatedAt: string; otherBusinessTerms: Term[] };
+
+export async function readStoredInsights(accountId: string, location: string, days: InsightsPeriod, namesOther: (term: string) => boolean): Promise<StoredInsights | null> {
+  const updated = await updatedAt(accountId, location);
+  if (!updated) return null;
+  const asked = windows(updated, days);
+  const months = monthsBetween(asked.inicio.slice(0, 7), asked.fim.slice(0, 7));
+  const trendMonths = settledMonths(updated, READ_MONTHS);
+  const [stored, since, rows, fetched] = await Promise.all([
+    readDays(accountId, location, dayPlus(asked.previousStart, -REPORT_DELAY_DAYS), asked.fim),
+    historySince(accountId, location),
+    readTermMonths(accountId, location, [...new Set([...months, ...trendMonths])]),
+    fetchedMonths(accountId, location, trendMonths),
+  ]);
+  const serie = serieFromDays(stored);
+  const own = rows.filter((row) => !namesOther(row.term));
+  const inPeriod = (row: TermMonthRow) => months.includes(row.month);
+  const insights = buildInsights(serie, termTotals(own.filter(inPeriod)), days, updated);
+  const read = [...new Set(rows.filter(inPeriod).map((row) => row.month))].sort();
+  return {
+    ...insights,
+    termMonths: read.length ? { de: read[0]!, ate: read.at(-1)! } : insights.termMonths,
+    history: coverage(since, googleFloor(updated), reportedWindows(serie, updated, days)),
+    trends: trendingTerms(own, fetched, updated),
+    updatedAt: updated.toISOString(),
+    otherBusinessTerms: termTotals(rows.filter((row) => inPeriod(row) && namesOther(row.term))),
+  };
 }
 
 export type MonthTotals = { month: string; days: number; totals: Totals };
