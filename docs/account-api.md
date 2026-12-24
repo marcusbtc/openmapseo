@@ -20,7 +20,7 @@ Create a key in the app under **Connections → API and MCP**. It starts with `o
 | Scope | What it allows |
 | --- | --- |
 | `read` | Read stored data and read live data from the connected Google account. Spends nothing and changes nothing. |
-| `write` | Change what is stored in the account without spending credits and without changing anything on Google: drafts, approvals, the post calendar, products, services, reports, alert settings. Also the two free reads that fetch from outside: `sync_reviews` (reads from Google) and `run_site_audit` (reads the profile's website). |
+| `write` | Change what is stored in the account without spending credits and without changing anything on Google: drafts, approvals, the post calendar, products, services, reports, alert settings. Also the two free reads that fetch from outside: `sync_reviews` (reads from Google) and `run_site_audit` (reads the profile's website). Alert emails that the account has turned on are still charged, one price per address. |
 | `run` | Anything that spends credits or changes what the public sees on Google, including schedules that spend credits later. |
 | `billing` | Create a checkout link for a monthly plan or a pay-as-you-go amount, read the monthly plan and cancel it. |
 
@@ -1008,6 +1008,7 @@ Returns:
 | `prices.aiAnswerClaude` | number |  |
 | `prices.aiAnswerPerplexity` | number |  |
 | `prices.moreKeywords` | number |  |
+| `prices.alertEmail` | number |  |
 | `regularPrices` | object | Credits per unit of every priced item without a discount. Equal to prices when no discount is running. |
 | `regularPrices.connectProfile` | number |  |
 | `regularPrices.health` | number |  |
@@ -1047,6 +1048,7 @@ Returns:
 | `regularPrices.aiAnswerClaude` | number |  |
 | `regularPrices.aiAnswerPerplexity` | number |  |
 | `regularPrices.moreKeywords` | number |  |
+| `regularPrices.alertEmail` | number |  |
 | `discount` | object \| null | null when no discount is running. |
 | `discount.percent` | number | Percent taken off the credits of every paid read. |
 | `discount.until` | string | Last day of the discount as YYYY-MM-DD. |
@@ -1089,6 +1091,7 @@ Returns:
 | `priceUnits.aiAnswerClaude` | number |  |
 | `priceUnits.aiAnswerPerplexity` | number |  |
 | `priceUnits.moreKeywords` | number |  |
+| `priceUnits.alertEmail` | number |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credits"
@@ -5522,7 +5525,7 @@ Returns:
 | `alerts[].title` | string |  |
 | `alerts[].detail` | map | What changed. The fields depend on kind: before and after for suspension, recovered and listing; author, rating and text for reviews; keyword, before and now for rank. |
 | `alerts[].sentVia` | string[] | Channels the alert went out on: email. |
-| `alerts[].sendError` | string \| null |  |
+| `alerts[].sendError` | string \| null | no_credits: the balance did not cover an email. |
 | `alerts[].read` | boolean |  |
 | `alerts[].createdAt` | string | ISO 8601 date and time, UTC. |
 
@@ -7835,7 +7838,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `check_alerts`
 
-Read the Google businesses of the account now and raise alerts for what changed since the last check. Free. Owner or manager key only. Once every two minutes.
+Read the Google businesses of the account now and raise alerts for what changed since the last check. Free; emails cost alertEmail credits per address. Owner or manager key only. Once every two minutes.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/alerts/check`
@@ -7861,7 +7864,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `send_test_alert`
 
-Send a test alert on every channel turned on in the alert settings. Free. Owner or manager key only. Once every two minutes.
+Send a test alert to the first alert address, for alertEmail credits. Owner or manager key only. Once every two minutes.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/alerts/test`

@@ -19,6 +19,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/ai-prompts/actions#researchPromptsAction": ["research_ai_prompts"],
   "features/ai-prompts/actions#savePromptsAction": ["save_ai_prompts", "get_ai_prompts"],
   "features/alerts/actions#saveAlertsAction": ["get_alert_settings", "update_alert_settings"],
+  "features/alerts/actions#saveEmailAction": ["get_alert_settings", "update_alert_settings"],
   "features/alerts/actions#checkNowAction": ["check_alerts"],
   "features/alerts/actions#testAlertsAction": ["send_test_alert"],
   "features/alerts/actions#markReadAction": ["mark_alerts_read"],
