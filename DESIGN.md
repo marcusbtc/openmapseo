@@ -174,11 +174,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 
 ## Home
 
-`/app` is the dashboard of the open business, and `/app?view=all` lists every profile. It reads stored data only: opening it runs no paid read and no Google call. `src/features/home/dashboard.css` holds its layout.
+`/app` is the dashboard of the open business, and `/app?view=all` lists every profile. It reads stored data only: opening it runs no paid read and no Google call. Before the first reading it may look up the address of the business once, to place the map. `src/features/home/dashboard.css` holds its layout.
 
-- The rank map (`db-hero`) is the one navy card of the light work area. Its pins use the `*-on-navy` colors and a rank outside the top 20 is a hollow pin.
-- The pear button is the first next step. Before the first scan it is the scan button in the rank map.
-- A card without data says what fills it and links there.
+- The heading greets the person by the hour, and the line below it says where the business stands.
+- The map (`db-hero`) is the one navy card of the light work area. OpenStreetMap streets, darkened with a filter, fill the card, and the credit stays on it. The panel holds one number and one next step.
+- The only pear button of the screen is in that panel: connect, add credits, run the first reading, schedule readings or open the rank grid, in that order.
+- Before the first reading the pins are hollow and the price shows before the click. With one reading there is no change and no dates. With two or more the change and the dates show.
+- A pin is green for 1 to 3, amber for 4 to 10, coral for 11 to 20 and dark coral past 20. The ring marks the business.
+- The four cards show a number, its change and a small line. Without data a card says what fills it, never a zero.
+- "After that" lists at most four things that wait, with a light button each.
 
 ## Admin account
 

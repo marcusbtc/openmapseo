@@ -8,10 +8,9 @@ import { screenTitle } from "@/demo/health";
 
 import { getAppSession } from "@/platform/auth/app-session";
 import { context } from "@/platform/app-context";
-import { countHomeProfiles, readAccountHome, readHome } from "@/features/home/data";
-import { BusinessDashboard } from "@/features/home/dashboard";
-import { readDashboard } from "@/features/home/dashboard-data";
-import { buildSteps } from "@/features/home/dashboard-model";
+import { countHomeProfiles, readHome } from "@/features/home/data";
+import { BusinessHome } from "@/features/home/business-home";
+import { dayPart } from "@/features/home/dashboard-model";
 import { GetStarted } from "@/features/home/get-started";
 import { HealthCard } from "@/features/home/health-card";
 import { aggregateHealth, readOrder, buildWaits, profilesWaiting, sortProfiles } from "@/features/home/model";
@@ -24,6 +23,7 @@ import type { QuizTranslate } from "@/features/onboarding/copy";
 import { readOpenPlan } from "@/features/onboarding/open-plan";
 import { readOnboarding } from "@/features/onboarding/store";
 import { isBillingOn } from "@/features/billing/mode";
+import { reconnectHref } from "@/features/businesses/google-accounts-section";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { hasPermission } from "@/features/team/scope";
@@ -31,7 +31,7 @@ import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 import "@/features/home/home.css";
 import "@/features/home/dashboard.css";
-import { capitalizeFirst, dateFormatter } from "@/platform/i18n/dates";
+import { dateFormatter } from "@/platform/i18n/dates";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -42,10 +42,29 @@ export const dynamic = "force-dynamic";
 
 type Search = { business?: string | string[]; perfil?: string | string[]; ordem?: string | string[]; view?: string | string[] };
 
+async function greetingAt(now: Date, name: string) {
+  const t = await getTranslations("app.dashboard");
+  const hour = Number(dateFormatter("en-US", { hour: "2-digit", hourCycle: "h23" }).format(now));
+  return t(`greeting.${dayPart(hour)}`, { named: name ? "yes" : "no", name });
+}
+
+function ViewSwitch({ all, total, t }: { all: boolean; total: number; t: Translate }) {
+  return (
+    <nav className="oml-seg" aria-label={t("viewLabel")}>
+      <Link href="/app" aria-current={all ? undefined : "page"}>
+        {t("viewOne")}
+      </Link>
+      <Link href="/app?view=all" aria-current={all ? "page" : undefined}>
+        {t("viewAll", { n: total })}
+      </Link>
+    </nav>
+  );
+}
+
 export default async function HomePage({ searchParams }: { searchParams: Promise<Search> }) {
   const c = await context();
   if (!c) return null;
-  const [sp, s, tt, th, tl, tg, tp, td, locale] = await Promise.all([
+  const [sp, s, tt, th, tl, tg, tp, locale] = await Promise.all([
     searchParams,
     getAppSession(),
     getTranslations("app.home"),
@@ -53,7 +72,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     getTranslations("app.locais"),
     getTranslations("app.grid"),
     getTranslations("app.purchase"),
-    getTranslations("app.dashboard"),
     getLocale(),
   ]);
   const t = tt as unknown as Translate;
@@ -64,47 +82,44 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     hasPermission("verTodos"),
     getTranslations("onboarding"),
   ]);
-  const plan = c.accountId && onboarding && seesAll ? await readOpenPlan(c.accountId, onboarding, to as unknown as QuizTranslate) : null;
+  const now = new Date();
+  const greeting = await greetingAt(now, s.firstName);
 
   if (!c.accountId || !total) {
-    const connectHref = seesAll && !onboarding?.progress.completed ? "/setup/business" : "/app/profile";
-    return <GetStarted t={t} dados={await readHome(c.accountId)} hasAccount={!!c.accountId} admin={s.admin} connectHref={connectHref} plan={plan ? <PlanCard plan={plan} lead /> : null} />;
+    const { comGoogle: googleConnected } = await readHome(c.accountId);
+    return (
+      <GetStarted
+        greeting={greeting}
+        googleConnected={googleConnected}
+        hasKeyword={!!onboarding?.answers.keywords.length}
+        connectHref={reconnectHref()}
+        linkHref={seesAll && !onboarding?.progress.completed ? "/setup/business" : "/app/profile"}
+      />
+    );
   }
 
   const screen = await businessScreen("/app", sp, sp.business ?? sp.perfil);
   if (screen.notice) return screen.notice;
+  const plan = onboarding && seesAll ? await readOpenPlan(c.accountId, onboarding, to as unknown as QuizTranslate) : null;
   const billing = isBillingOn();
   const allProfiles = sp.view === "all" || !screen.business;
-  const viewSwitch =
-    total > 1 ? (
-      <nav className="oml-seg" aria-label={t("viewLabel")}>
-        <Link href="/app" aria-current={allProfiles ? undefined : "page"}>
-          {t("viewOne")}
-        </Link>
-        <Link href="/app?view=all" aria-current={allProfiles ? "page" : undefined}>
-          {t("viewAll", { n: total })}
-        </Link>
-      </nav>
-    ) : null;
-  const now = new Date();
-  const today = capitalizeFirst(dateFormatter(locale, { weekday: "long", day: "numeric", month: "long" }).format(now), locale);
+  const viewSwitch = total > 1 ? <ViewSwitch all={allProfiles} total={total} t={t} /> : null;
 
   if (!allProfiles && screen.business) {
-    const business = screen.business;
-    const [home, dashboard] = await Promise.all([readAccountHome(c.accountId, { id: { in: [business.id] } }), readDashboard(c.accountId, business, now)]);
-    const profile = home.perfis[0];
-    if (!profile) return null;
-    const waits = buildWaits({ perfis: [profile], comGoogle: home.comGoogle, saldo: home.saldo, billing });
-    const steps = buildSteps({ waits, reviews: dashboard.reviews, latestScan: dashboard.maps[0]?.readAt ?? null, hasRivals: dashboard.rivals !== null, now });
     return (
-      <div className="oml-page in-home">
-        <PageHeader title={today} lede={td("ledeSteps", { n: steps.length })}>
-          <BusinessSelect />
-          {viewSwitch}
-        </PageHeader>
-        {plan ? <PlanCard plan={plan} /> : null}
-        <BusinessDashboard profile={profile} dashboard={dashboard} steps={steps} connected={home.comGoogle && business.googleLocation !== null} now={now} />
-      </div>
+      <BusinessHome
+        accountId={c.accountId}
+        business={screen.business}
+        greeting={greeting}
+        actions={
+          <>
+            <BusinessSelect />
+            {viewSwitch}
+          </>
+        }
+        plan={plan ? <PlanCard plan={plan} /> : null}
+        now={now}
+      />
     );
   }
 
@@ -140,7 +155,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="oml-page in-home">
-      <PageHeader className="in-top" title={today} lede={lede}>
+      <PageHeader className="in-top" title={greeting} lede={lede}>
         {viewSwitch}
         <Link className="oml-btn2" href="/app/grid">
           <Grid3X3 size={15} strokeWidth={1.75} aria-hidden="true" />
