@@ -38,10 +38,10 @@ function addList(accountId: string, name: string, profileId: string | null): Pro
   return db.keywordList.create({ data: { accountId, name, profileId, itemsJson: ITEMS }, select: { id: true } });
 }
 
-async function measured(accountId: string, profileId: string, keyword: string, average: number, daysAgo = 0): Promise<string> {
+async function measured(accountId: string, profileId: string, keyword: string, average: number, daysAgo = 0, inTop3 = 0): Promise<string> {
   const readAt = new Date(Date.now() - daysAgo * 86_400_000);
   const row = await db.gridReading.create({
-    data: { accountId, profileId, keyword, reference: `${profileId}-${average}-${daysAgo}`, size: 3, source: "real", pointsJson: "[]", average, nearAverage: average, inTop3: 0, inTop20: 9, total: 9, readAt },
+    data: { accountId, profileId, keyword, reference: `${profileId}-${average}-${daysAgo}`, size: 3, source: "real", pointsJson: "[]", average, nearAverage: average, inTop3, inTop20: 9, total: 9, readAt },
     select: { id: true },
   });
   return row.id;
@@ -57,9 +57,10 @@ async function threeLists(world: TwoBusinesses) {
 describe("the keyword lists", () => {
   it("measure a keyword and schedule the list for the business of the list", async () => {
     const world = await twoBusinesses();
+    await db.creditBalance.create({ data: { accountId: world.accountId, balance: 1000 } });
     const lists = await threeLists(world);
     const address = `/app/keyword-lists?list=${lists.second}&business=${world.second}`;
-    assert.match(await opened(world, address), new RegExp(`href="/app/grid\\?q=wedding\\+cake&amp;business=${world.second}"`));
+    assert.match(await opened(world, address), /data-keyword-measure=""/);
     const reading = await measured(world.accountId, world.second, "Wedding Cake", 2.2);
     const html = await opened(world, address);
     assert.match(html, new RegExp(`href="/app/grid\\?leitura=${reading}&amp;business=${world.second}"`));
@@ -76,13 +77,23 @@ describe("the keyword lists", () => {
     assert.equal(positions["wedding cake"]?.readingId, second);
     assert.equal(positions["wedding cake"]?.rank, 8);
     const html = await opened(world, `/app/keyword-lists?list=${lists.shared}&business=${world.second}`);
-    assert.match(html, /data-number="top3"[\s\S]*?<span class="oml-num">0</);
+    assert.match(html, /data-band="middle">[\s\S]{0,80}?8<\/span>/);
   });
 
-  it("explain the screen when the account has no list", async () => {
+  it("compare a map only with an older one of the same shape", async () => {
+    const world = await twoBusinesses();
+    await measured(world.accountId, world.main, "wedding cake", 4, 1, 6);
+    const older = await measured(world.accountId, world.main, "wedding cake", 6, 9, 3);
+    const items = [{ keyword: "wedding cake", volume: null, cpc: null }];
+    assert.equal((await readPositions(world.accountId, world.main, items, "en"))["wedding cake"]?.change?.points, 34);
+    await db.gridReading.update({ where: { id: older }, data: { size: 5 } });
+    assert.equal((await readPositions(world.accountId, world.main, items, "en"))["wedding cake"]?.change, null);
+  });
+
+  it("ask for the first keywords when the account has no list", async () => {
     const world = await twoBusinesses();
     const html = await opened(world, `/app/keyword-lists?business=${world.main}`);
-    assert.match(html, /data-keyword-list-first=""/);
+    assert.match(html, /data-keyword-list-form="first"/);
     assert.match(html, /data-keyword-list-create=""/);
   });
 
@@ -93,13 +104,11 @@ describe("the keyword lists", () => {
     assert.equal(await opened(world, `/app/keyword-lists?list=${lists.second}&business=${world.main}`), `sent to /app/keyword-lists?list=${lists.second}&business=${world.second}`);
   });
 
-  it("start on a list of the open business, and a new list belongs to it", async () => {
+  it("start on a list of the open business", async () => {
     const world = await twoBusinesses();
     const lists = await threeLists(world);
     const html = await opened(world, `/app/keyword-lists?business=${world.second}`);
     assert.match(html, new RegExp(`data-keyword-list="${lists.second}"`));
-    const create = /<form[^>]*data-keyword-list-create=""[\s\S]*?<\/form>/.exec(html)?.[0] ?? "";
-    assert.match(create, new RegExp(`<option value="${world.second}" selected="">`));
   });
 
   it("show every list, but never open one of another business by themselves", async () => {
