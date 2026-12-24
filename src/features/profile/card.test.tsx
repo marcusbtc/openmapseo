@@ -76,7 +76,7 @@ describe("profile screen", () => {
     assert.doesNotMatch(html, /data-profile="typed"/);
     assert.doesNotMatch(html, /US\$/);
     assert.match(html, /Informações básicas/);
-    assert.match(html, /Outras categorias/);
+    assert.doesNotMatch(html, /Pet store|Pet groomer|data-field="category"/);
   });
 
   it("a typed profile, without city or reading: says what is missing instead of inventing", () => {
@@ -85,8 +85,8 @@ describe("profile screen", () => {
     assert.match(html, /data-profile="typed"/);
     assert.match(html, /data-profile="no-city"/);
     assert.match(html, /Cidade não informada/);
-    assert.equal((html.match(/data-field="[a-z]+" data-state="unknown"/g) ?? []).length, 6);
-    assert.match(html, /aria-label="Ok: 0\. Parcial: 0\. Faltando: 0\. Desconhecido: 6\."/);
+    assert.equal((html.match(/data-field="[a-z]+" data-state="unknown"/g) ?? []).length, 5);
+    assert.match(html, /aria-label="Ok: 0\. Parcial: 0\. Faltando: 0\. Desconhecido: 5\."/);
     assert.match(html, /Ainda não foi lido no Google: faça uma leitura em Saúde do perfil\./);
     assert.doesNotMatch(html, /Ainda não lido\. Faça/);
     assert.doesNotMatch(html, /data-state="missing"/);
@@ -101,15 +101,15 @@ describe("profile screen", () => {
     assert.deepEqual(card.count, { ok: 3, parcial: 0, falta: 3, desconhecido: 0 });
     const html = renderToStaticMarkup(<ProfileCard cartao={card} t={translator("pt-BR")} ts={statusTranslator("pt-BR")} locale="pt-BR" />);
     const order = [...html.matchAll(/data-field="([a-z]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(order, ["category", "address", "phone", "website", "claimed", "rating"]);
+    assert.deepEqual(order, ["address", "phone", "website", "claimed", "rating"]);
     const rows = [...html.matchAll(/<div class="oml-li profile-li" data-field="[a-z]+" data-state="(ok|missing)">(.*?)<\/div>/g)];
-    assert.equal(rows.length, 6);
+    assert.equal(rows.length, 5);
     for (const [, state, body] of rows) {
       if (state === "ok") assert.doesNotMatch(body, /profile-state/);
       else assert.match(body, /class="profile-state oml-bad" data-state="missing">Faltando</);
     }
     assert.match(html, /Faltando no Google/);
-    assert.match(html, /role="img" aria-label="Ok: 3\. Parcial: 0\. Faltando: 3\. Desconhecido: 0\."/);
+    assert.match(html, /role="img" aria-label="Ok: 2\. Parcial: 0\. Faltando: 3\. Desconhecido: 0\."/);
   });
 
   it("a profile from Google Business: already read on Google (empty field is missing), the rating is still unknown and it is not 'typed'", () => {
@@ -183,7 +183,6 @@ describe("profile screen", () => {
     const en = renderToStaticMarkup(<ProfileCard cartao={buildCard(profile(), null)} t={translator("en")} ts={statusTranslator("en")} locale="en" />);
     assert.match(en, /Google rating/);
     assert.match(en, /4\.6 · 128 reviews/);
-    assert.match(en, /More categories<\/span><span class="profile-value">Pet groomer</);
   });
 });
 

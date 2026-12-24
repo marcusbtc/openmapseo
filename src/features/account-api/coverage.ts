@@ -97,6 +97,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/profile-edit/actions#previewProfileFieldsAction": ["update_profile_fields"],
   "features/profile-edit/actions#saveProfileFieldsAction": ["update_profile_fields"],
   "features/profile-edit/actions#searchProfileCategoriesAction": ["search_google_categories"],
+  "features/profile-edit/actions#findProfileCategoryAction": ["search_google_categories"],
   "features/profile-edit/actions#loadProfileAddressAction": ["get_profile_address", "update_profile_fields"],
   "features/profile-edit/actions#loadProfileAttributesAction": ["list_profile_attributes", "update_profile_fields"],
   "features/profile-protection/actions#enableProtectionAction": ["enable_protection"],

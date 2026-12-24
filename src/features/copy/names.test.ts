@@ -53,7 +53,6 @@ const SCREENS: Record<string, Screen> = {
   "/app/profile-protection": { h1: "app.protection.title", sources: ["src/app/app/profile-protection/page.tsx", "src/features/profile-protection/screen.tsx"], mustContain: ['"app.protection"', 't("title")'] },
   "/app/products": { h1: "app.ofertas.products.title", sources: ["src/app/app/products/page.tsx", "src/features/offers/offers-screen.tsx"], mustContain: ['tipo="products"', "`app.ofertas.${tipo}`", 'tt("title")'] },
   "/app/services": { h1: "app.ofertas.services.title", sources: ["src/app/app/services/page.tsx", "src/features/offers/offers-screen.tsx"], mustContain: ['tipo="services"', "`app.ofertas.${tipo}`", 'tt("title")'] },
-  "/app/categories": { h1: "app.categoriasTela.title", sources: ["src/app/app/categories/page.tsx"], mustContain: ['"app.categoriasTela"', 'tc("title")'] },
   "/app/insights": { h1: "app.insightsPerfil.title", sources: ["src/app/app/insights/page.tsx"], mustContain: ['"app.insightsPerfil"', 't("title")'] },
   "/app/pre-analysis": { h1: "app.pre.title", sources: ["src/app/app/pre-analysis/page.tsx"], mustContain: ['"app.pre"', 't("title")'] },
   "/app/leads": { h1: "app.leads.title", sources: ["src/app/app/leads/page.tsx"], mustContain: ['"app.leads"', 't("title")'] },

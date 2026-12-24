@@ -59,7 +59,6 @@ function navGroups(t: NavTranslator): NavGroup[] {
         { href: "/app/profile-protection", label: t("protection"), icon: "shield" },
         { href: "/app/products", label: t("products"), icon: "package" },
         { href: "/app/services", label: t("services"), icon: "briefcase" },
-        { href: "/app/categories", label: t("categories"), icon: "tags" },
       ],
     },
     {
