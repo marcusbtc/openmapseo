@@ -9,12 +9,18 @@ import { listAlerts, readAccountPreferences, alertsSummary } from "@/features/al
 import { db } from "@/platform/db/db";
 
 import { context } from "@/platform/app-context";
-import { checkNowAction, markReadAction, testAlertsAction } from "@/features/alerts/actions";
+import { checkNowAction, markReadAction } from "@/features/alerts/actions";
 import { ActionButton } from "@/features/alerts/action-button";
 import { alertItems } from "@/features/alerts/alert-items";
 import { AlertsList } from "@/features/alerts/alerts-list";
+import { Destinations, type HookView } from "@/features/alerts/destinations";
+import { alertEmailPrice, alertEmailSpend } from "@/features/alerts/email-charge";
+import { AlertFacts, type Fact } from "@/features/alerts/facts";
 import { PreferencesForm } from "@/features/alerts/preferences-form";
+import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { deliveryLog, listEndpoints, MAX_ENDPOINTS } from "@/features/webhooks/store";
 import { emailReady } from "@/platform/email";
+import { translator } from "@/platform/i18n/translator";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/ui/styles/settings.css";
@@ -43,33 +49,46 @@ export default async function AlertsPage() {
     );
   }
   const accountId = c.accountId;
-  const activeIds = (await db.googleProfile.findMany({ where: { accountId, active: true, googleLocation: { not: null } }, select: { id: true } })).map((x) => x.id);
-  const [p, alerts, google, profiles, latestReading, withError, { recentes, critical }, users, emailOn] = await Promise.all([
+  const active = await db.googleProfile.findMany({ where: { accountId, active: true }, select: { id: true, googleLocation: true } });
+  const watchedIds = active.filter((profile) => profile.googleLocation !== null).map((profile) => profile.id);
+  const [p, alerts, google, latestReading, withError, { recentes, critical }, users, emailOn, endpoints, spent, balance] = await Promise.all([
     readAccountPreferences(accountId),
     listAlerts(accountId, 50),
     db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: "GOOGLE_BUSINESS" } }, select: { validatedAt: true } }),
-    Promise.resolve(activeIds.length),
     db.profileWatch.findFirst({ where: { accountId }, orderBy: { readAt: "desc" }, select: { readAt: true } }),
-    db.profileWatch.findFirst({ where: { accountId, error: { not: null }, profileId: { in: activeIds } }, orderBy: { readAt: "desc" }, select: { error: true } }),
+    db.profileWatch.findFirst({ where: { accountId, error: { not: null }, profileId: { in: watchedIds } }, orderBy: { readAt: "desc" }, select: { error: true } }),
     alertsSummary(accountId),
     db.user.findMany({ where: { accountId, emailNotifications: true }, select: { email: true } }),
     emailReady().catch(() => false),
+    listEndpoints(accountId),
+    alertEmailSpend(accountId),
+    db.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }),
   ]);
   const when = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
-  const defaultEmails = users.map((u) => u.email).join(", ");
+  const formats = { day: dateFormatter(locale, { weekday: "long", day: "numeric", month: "long" }), time: dateFormatter(locale, { timeStyle: "short" }) };
+  const profiles = watchedIds.length;
   const notice = !google ? "noGoogle" : !google.validatedAt ? "googleExpired" : profiles === 0 ? "noProfiles" : null;
+  const price = alertEmailPrice();
+  const outOfCredits = emailOn && p.email.enabled && (balance?.balance ?? 0) < price;
 
-  const items = alertItems(alerts, t, when);
-  const unread = alerts.filter((a) => !a.read).length;
+  const items = alertItems(alerts, t, translator(locale, "alertas"), formats, new Set(active.map((profile) => profile.id)));
+  const hooks = await Promise.all(
+    endpoints.map(async ({ id, kind, name, urlHint, active: on }): Promise<HookView> => {
+      const [last] = await deliveryLog(accountId, id, 1);
+      return { id, kind, name, urlHint, active: on, last: last ? { status: last.status, when: when.format(new Date(last.createdAt)), code: last.responseCode } : null };
+    }),
+  );
+  const facts: Fact[] = [
+    { label: t("factWatching"), value: profiles, note: t("factWatchingNote", { count: profiles }) },
+    { label: t("factLastCheck"), value: latestReading ? dateFormatter(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(latestReading.readAt) : t("never"), note: t("schedule"), words: true },
+    { label: t("factRecent"), value: recentes, note: critical ? t("statCritical", { count: critical }) : t("noneCritical"), ...(critical ? { tone: "bad" as const } : {}) },
+    ...(price ? [{ label: t("factEmailCredits"), value: spent, note: t("factEmailCreditsNote") }] : []),
+  ];
 
   return (
     <div className="oml-page oml-settings">
-      <Header titulo={t("title")} lede={emailOn ? t("lede") : t("ledeNoEmail")}>
+      <Header titulo={t("title")} lede={t("lede")}>
         <ActionButton acao={checkNowAction} rotulo={t("checkNow")} busy={t("checking")} />
-        <ActionButton acao={testAlertsAction} rotulo={t("sendTest")} busy={t("sending")} variant="text" />
-        <Link href="/app/alerts/webhooks" className="oml-btn3 oml-sm">
-          {t("webhooksLink")}
-        </Link>
       </Header>
 
       {notice ? (
@@ -80,29 +99,32 @@ export default async function AlertsPage() {
           </Link>
         </div>
       ) : null}
-
-      {profiles > 0 ? (
-        <p className="oml-s al-meta">
-          {t("watching", { count: profiles })} · {t("recent", { count: recentes })}
-          {critical ? <span className="oml-bad"> · {t("statCritical", { count: critical })}</span> : null}
-          {latestReading ? ` · ${t("lastCheck", { when: when.format(latestReading.readAt) })}` : null} · {t("schedule")}
+      {outOfCredits ? (
+        <div className="oml-notice al-notice" data-tone="warn" role="status">
+          <span>{t("outOfCredits")}</span>
+          <Link href={PURCHASE_PATH} className="oml-btn2 oml-sm">
+            {t("addCredits")}
+          </Link>
+        </div>
+      ) : null}
+      {withError?.error ? (
+        <p className="oml-notice" data-tone="warn">
+          {t("partialError", { error: withError.error })}
         </p>
       ) : null}
-      {withError?.error ? <p className="oml-s al-error">{t("partialError", { error: withError.error })}</p> : null}
+
+      {profiles > 0 ? <AlertFacts facts={facts} /> : null}
 
       <div className="al-layout">
-        <AlertsList
-          items={items}
-          unreadCount={unread}
-          listTitle={t("listTitle")}
-          unreadBadge={unread ? t("unread", { count: unread }) : null}
-          filterAll={t("filterAll")}
-          filterUnread={t("filterUnread")}
-          emptyLabel={t("empty")}
-          action={unread ? <ActionButton acao={markReadAction} rotulo={t("markRead")} busy={t("marking")} variant="text" /> : null}
-        />
-
-        <PreferencesForm preferences={p} emailOn={emailOn} defaultEmails={defaultEmails} t={t} locale={locale} />
+        <AlertsList items={items} action={alerts.some((a) => !a.read) ? <ActionButton acao={markReadAction} rotulo={t("markRead")} busy={t("marking")} variant="text" /> : null} />
+        <div className="al-side">
+          <Destinations
+            email={{ ready: emailOn, enabled: p.email.enabled, to: p.email.to.join(", "), recipients: p.email.to.length ? p.email.to : users.map((user) => user.email), price }}
+            hooks={hooks}
+            canAdd={endpoints.length < MAX_ENDPOINTS}
+          />
+          <PreferencesForm preferences={p} t={t} locale={locale} />
+        </div>
       </div>
     </div>
   );
