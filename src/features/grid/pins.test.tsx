@@ -16,13 +16,13 @@ import { GRID_TEXTS_EN } from "./grid-texts";
 import { readingView } from "./grid-view";
 import { latticePoints, readOffsets, shapeKey, spacingFromKm, squareOffsets, type PinOffset } from "./lattice";
 import { gridCost, listLevelRate, gridPoints, gridShape, gridSize, gridSizes, gridSummary, shapeCells, shapePoints, type GridLevel, type GridPoint } from "./model";
-import { activeOffsets, addRing, canAddRing, fullPlan, isFullSquare, planFrom, planRequest, planSpanKm, resetPlan, togglePin } from "./plan";
-import { PLAN_TEXT_KEYS, type PlanTexts } from "./plan";
-import { pinLabel } from "./plan-map";
+import { activeOffsets, addRing, canAddRing, fullPlan, isFullSquare, planFrom, planRequest, planSpanKm, resetPlan, togglePin } from "./plan/plan";
+import { PLAN_TEXT_KEYS, type PlanTexts } from "./plan/plan";
+import { pinLabel } from "./plan/plan-map";
 import { MAPS_QUEUE, runGrid, type DepsGrade, type GridInput, type NewGridReading } from "./scan";
-import { SHARE_TEXT_KEYS, shareView, type ShareTexts } from "./share-model";
-import { GridSharePage } from "./share-page";
-import { gridPdf } from "./share-pdf";
+import { SHARE_TEXT_KEYS, shareView, type ShareTexts } from "./share/share-model";
+import { GridSharePage } from "./share/share-page";
+import { gridPdf } from "./share/share-pdf";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>

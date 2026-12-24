@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { centerDistanceKm, shiftCenter } from "./grid-center";
+import { centerDistanceKm, shiftCenter } from "../grid-center";
 import { dragMeters, fullPlan, inView, PLAN_TEXT_KEYS, planPreview, type PlanTexts } from "./plan";
 import { PlanMap } from "./plan-map";
 
 const BUSINESS = { latitude: -16.6769539, longitude: -49.2754011 };
-const en = JSON.parse(readFileSync(new URL("../../../messages/en.json", import.meta.url), "utf8")) as { app: { grid: Record<string, string> } };
+const en = JSON.parse(readFileSync(new URL("../../../../messages/en.json", import.meta.url), "utf8")) as { app: { grid: Record<string, string> } };
 const TEXTS = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, en.app.grid[key]!])) as PlanTexts;
 
 function render(center: { latitude: number; longitude: number }, moved: boolean) {

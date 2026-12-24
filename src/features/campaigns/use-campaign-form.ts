@@ -7,7 +7,7 @@ import { withBusiness } from "@/features/businesses/address";
 import { useCurrentBusiness } from "@/features/businesses/business-context";
 import type { Center } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
-import { planFrom, planRequest, type PlanState } from "@/features/grid/plan";
+import { planFrom, planRequest, type PlanState } from "@/features/grid/plan/plan";
 import { foldKey } from "@/features/keywords/types";
 
 import { campaignPreviewAction, saveCampaignAction, type PreviewResult } from "./actions";

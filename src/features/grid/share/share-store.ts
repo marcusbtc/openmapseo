@@ -3,7 +3,7 @@ import "server-only";
 import { db } from "@/platform/db/db";
 
 import { createShare, resolveShare, revokeShare, type ShareRepo } from "./share-links";
-import { rowView, type GridReadingView } from "./store";
+import { rowView, type GridReadingView } from "../store";
 
 const REAL = "real";
 

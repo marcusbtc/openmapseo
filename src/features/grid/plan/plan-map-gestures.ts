@@ -2,7 +2,7 @@
 
 import { useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 
-import { dragMeters, isCenterPin, pinKey, type PlanPreview } from "@/features/grid/plan";
+import { dragMeters, isCenterPin, pinKey, type PlanPreview } from "@/features/grid/plan/plan";
 
 const MOVES: Record<string, readonly [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
 

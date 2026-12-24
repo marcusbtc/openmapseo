@@ -1,7 +1,7 @@
 import type { Center, SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel, PinOffset } from "@/features/grid/model";
-import type { PlanTexts } from "@/features/grid/plan-map";
-import type { LevelOption, SpacingOption } from "@/features/grid/shape-controls";
+import type { PlanTexts } from "@/features/grid/plan/plan-map";
+import type { LevelOption, SpacingOption } from "@/features/grid/plan/shape-controls";
 import type { SuggestConfig } from "@/features/keyword-suggestions/chips";
 
 import type { PreviewResult } from "./actions";

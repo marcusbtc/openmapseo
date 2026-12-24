@@ -2,11 +2,11 @@
 
 import { useId, useRef, type ReactNode } from "react";
 
-import { BusinessPin } from "@/features/grid/business-pin";
-import { densePlan, inView, isCenterPin, pinKey, type PlanPreview, type PlanTexts } from "@/features/grid/plan";
-import { useCenterDrag, usePinFocus, type CenterDrag } from "@/features/grid/plan-map-gestures";
+import { BusinessPin } from "@/features/grid/plan/business-pin";
+import { densePlan, inView, isCenterPin, pinKey, type PlanPreview, type PlanTexts } from "@/features/grid/plan/plan";
+import { useCenterDrag, usePinFocus, type CenterDrag } from "@/features/grid/plan/plan-map-gestures";
 
-export type { PlanTexts } from "@/features/grid/plan";
+export type { PlanTexts } from "@/features/grid/plan/plan";
 
 export type PlanSource = "exact" | "address" | "city";
 

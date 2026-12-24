@@ -1,7 +1,7 @@
 import { fill, type GridTexts } from "@/features/grid/grid-texts";
-import { GridPlan } from "@/features/grid/grid-plan";
+import { GridPlan } from "@/features/grid/plan/grid-plan";
 import { oddSize } from "@/features/grid/model";
-import type { PlanTexts } from "@/features/grid/plan";
+import type { PlanTexts } from "@/features/grid/plan/plan";
 import { RunGrid, type RunGridProps } from "@/features/grid/run-grid";
 import type { GridReadingView, PreviewPlace } from "@/features/grid/store";
 

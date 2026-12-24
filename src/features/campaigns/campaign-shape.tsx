@@ -2,11 +2,11 @@
 
 import { useMemo } from "react";
 
-import { CenterControl } from "@/features/grid/center-control";
+import { CenterControl } from "@/features/grid/plan/center-control";
 import { shiftCenter, withinReach } from "@/features/grid/grid-center";
-import { addRing, canAddRing, fullPlan, isFullSquare, planPreview, planSpanKm, resetPlan, togglePin } from "@/features/grid/plan";
-import { PlanMap } from "@/features/grid/plan-map";
-import { LevelChoice, SizeMenu, SpacingChoice } from "@/features/grid/shape-controls";
+import { addRing, canAddRing, fullPlan, isFullSquare, planPreview, planSpanKm, resetPlan, togglePin } from "@/features/grid/plan/plan";
+import { PlanMap } from "@/features/grid/plan/plan-map";
+import { LevelChoice, SizeMenu, SpacingChoice } from "@/features/grid/plan/shape-controls";
 
 import { fill, type CampaignSetup } from "./campaign-form-setup";
 import type { CampaignFormState } from "./use-campaign-form";

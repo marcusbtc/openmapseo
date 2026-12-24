@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { BusinessPin } from "@/features/grid/business-pin";
+import { BusinessPin } from "@/features/grid/plan/business-pin";
 import { loadGoogleMaps, onKeyRefused, type GoogleMaps, type GoogleOverlay } from "@/features/pre-analysis/google-maps";
 import type { SegmentPlace } from "@/features/pre-analysis/segment-view";
 

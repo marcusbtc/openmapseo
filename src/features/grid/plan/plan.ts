@@ -12,7 +12,7 @@ import {
   type PinOffset,
   type Place,
   type SpacingMeters,
-} from "./lattice";
+} from "../lattice";
 
 export type PlanPin = Place & { row: number; column: number };
 
