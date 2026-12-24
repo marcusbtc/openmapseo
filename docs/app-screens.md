@@ -30,13 +30,18 @@ Coverage:
 | `/app/services` | Which services do I offer, and are they on Google? | The list you type here, and Google when connected | Open business |
 | `/app/categories` | None. It redirects to `/app/profile` | Nothing | Server |
 
+## Prospecting
+
+| Screen | Question it answers | Numbers come from | Covers |
+| --- | --- | --- | --- |
+| `/app/leads` | Which businesses near here need my service? | Saved DataForSEO search | Any business |
+| `/app/pre-analysis` | What can I show this prospect? | Saved DataForSEO reading | Any business |
+
 ## Local visibility
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
 | `/app/insights` | How many people saw my profile, and what did they do? | Live Google Business Profile performance, up to the last day Google reported | Open business |
-| `/app/pre-analysis` | What can I show this prospect? | Saved DataForSEO reading | Any business |
-| `/app/leads` | Which businesses near here need my service? | Saved DataForSEO search | Any business |
 | `/app/grid` | Where on the map do I show up, and where do I not? | Saved DataForSEO grid | Open business |
 | `/app/grid/scheduled` | Which grids run by themselves, and am I moving up? | The schedules you set and the last two runs of each | Open business |
 | `/app/grid/scheduled/new` | What should this schedule measure, and what will it cost? | The price list and your choices | The business you pick |

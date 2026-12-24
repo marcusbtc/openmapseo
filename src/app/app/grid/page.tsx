@@ -22,7 +22,7 @@ import { GridTabs } from "@/features/grid/tabs";
 import { publicUrl } from "@/platform/config";
 import { DEFAULT_SIZE, DEFAULT_SPACING, oddSize, oddSizes, readKeyword, readSize } from "@/features/grid/model";
 
-import { regularTemplate } from "@/features/billing/discount-texts";
+import { regularPriceTemplate } from "@/features/billing/discount-note";
 
 import "@/features/grid/grid.css";
 import type { PageQuery } from "@/features/businesses/address";
@@ -46,7 +46,7 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
   const asked = typeof sp.leitura === "string" ? sp.leitura : null;
   const screen = await itemScreen("/app/grid", sp, asked === null ? null : async (accountId) => (await gridAccess(accountId, asked))?.profileId ?? null);
   if (screen.notice) return screen.notice;
-  const [t, discountText, lang, scope, canWrite] = await Promise.all([getTranslations("app.grid"), getTranslations("discount"), getLocale(), currentScope(), hasPermission("escrever")]);
+  const [t, regularText, lang, scope, canWrite] = await Promise.all([getTranslations("app.grid"), regularPriceTemplate(), getLocale(), currentScope(), hasPermission("escrever")]);
   const texts = Object.fromEntries(Object.keys(GRID_TEXTS_EN).map((key) => [key, String(t.raw(key))])) as GridTexts;
   const rawSize = typeof sp.n === "string" ? sp.n : undefined;
   const noProfile = (
@@ -84,7 +84,7 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
     sizes,
     spacings,
     levels,
-    regularText: regularTemplate(discountText as unknown as (key: string, values?: Record<string, string | number>) => string),
+    regularText,
     saldo: balance,
     suggest,
   };

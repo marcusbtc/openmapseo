@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildPlan, PLAN_TOOLS, sortForGoal } from "./plan";
+import { buildPlan } from "./plan";
 import { goalsFor, NO_ANSWERS, typesFor, type Answers } from "./quiz";
 
 const answers = (change: Partial<Answers>): Answers => ({ ...NO_ANSWERS, ...change });
@@ -41,13 +41,5 @@ describe("the starter plan", () => {
 
   it("still gives a plan when every question was skipped", () => {
     assert.equal(plan({}).length, 3);
-  });
-});
-
-describe("the quick tools on Home", () => {
-  it("put the tools of the goal first and keep the rest in order", () => {
-    const list = [PLAN_TOOLS.health, PLAN_TOOLS.competitors, PLAN_TOOLS.grid, PLAN_TOOLS.posts].map((href) => ({ href }));
-    assert.deepEqual(sortForGoal(list, "rank").map((tool) => tool.href), [PLAN_TOOLS.grid, PLAN_TOOLS.competitors, PLAN_TOOLS.health, PLAN_TOOLS.posts]);
-    assert.deepEqual(sortForGoal(list, null), list);
   });
 });

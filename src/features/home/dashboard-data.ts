@@ -92,9 +92,25 @@ export async function readPerformance(accountId: string, location: string): Prom
   return latest ? performanceOf(await readDays(accountId, location, dayPlus(latest.day, -DAYS_READ), latest.day)) : null;
 }
 
+const WAITING_REVIEW = { googleReply: null, state: { not: "published" } } as const satisfies Prisma.ProfileReviewWhereInput;
+
 async function readWaitingReviews(accountId: string, location: string): Promise<WaitingReviews | null> {
-  const { _count: count, _min: first } = await db.profileReview.aggregate({ where: { accountId, location, googleReply: null, state: { not: "published" } }, _count: { _all: true }, _min: { reviewedAt: true } });
+  const { _count: count, _min: first } = await db.profileReview.aggregate({ where: { accountId, location, ...WAITING_REVIEW }, _count: { _all: true }, _min: { reviewedAt: true } });
   return count._all && first.reviewedAt ? { count: count._all, oldest: first.reviewedAt } : null;
+}
+
+export async function waitingReviewsByProfile(accountId: string): Promise<Map<string, WaitingReviews>> {
+  const [profiles, rows] = await Promise.all([
+    db.googleProfile.findMany({ where: { accountId, active: true, googleLocation: { not: null } }, select: { id: true, googleLocation: true } }),
+    db.profileReview.groupBy({ by: ["location"], where: { accountId, ...WAITING_REVIEW }, _count: { _all: true }, _min: { reviewedAt: true } }),
+  ]);
+  const byLocation = new Map(rows.map((row) => [row.location, row]));
+  const waiting = new Map<string, WaitingReviews>();
+  for (const { id, googleLocation } of profiles) {
+    const row = googleLocation ? byLocation.get(googleLocation) : undefined;
+    if (row?._min.reviewedAt) waiting.set(id, { count: row._count._all, oldest: row._min.reviewedAt });
+  }
+  return waiting;
 }
 
 export async function readDashboard(accountId: string, business: DashboardBusiness): Promise<Dashboard> {

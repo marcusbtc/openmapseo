@@ -24,9 +24,8 @@ describe("AI visibility schedule input", () => {
 
 describe("AI visibility schedule price", () => {
   it("charges the on-demand check price per search and engine on every run, and estimates the month", () => {
-    const saved = { billing: process.env.BILLING, percent: process.env.CREDIT_DISCOUNT_PERCENT };
+    const saved = { billing: process.env.BILLING };
     delete process.env.BILLING;
-    delete process.env.CREDIT_DISCOUNT_PERCENT;
     try {
       const unit = CURRENT_PRICE.visaoIaBusca;
       assert.deepEqual(aiScheduleCost(3, ["google", "chatgpt"], "weekly"), { perRun: 6 * unit, perMonth: Math.ceil(6 * unit * (52 / 12)) });
@@ -35,7 +34,6 @@ describe("AI visibility schedule price", () => {
       assert.deepEqual(aiScheduleCost(1, ["google"], "monthly", 18), { perRun: unit + 18, perMonth: unit + 18 });
     } finally {
       if (saved.billing !== undefined) process.env.BILLING = saved.billing;
-      if (saved.percent !== undefined) process.env.CREDIT_DISCOUNT_PERCENT = saved.percent;
     }
   });
 });
