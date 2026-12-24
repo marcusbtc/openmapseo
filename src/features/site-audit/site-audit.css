@@ -188,8 +188,8 @@ a.site-slot:focus-visible { outline: var(--focus-width) solid var(--focus-ring);
   .site-speed > .site-gain { margin-left: auto; }
   .site-body { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); }
   .site-crumbs { flex-wrap: wrap; padding: var(--space-2) var(--space-4); }
-  .site-crumb { flex: 1 1 70%; }
-  .site-crumbs > .site-seen { flex: 1; margin-left: 0; }
+  .site-crumb { flex: 1 1 calc(100% - 48px); }
+  .site-crumbs > .site-seen { flex: 1 1 60%; margin-left: 0; }
   .site-contact { flex-direction: column; align-items: flex-start; padding: var(--space-3) var(--space-4); }
   .site-contact > .site-gain { margin-left: 0; }
   .site-code { padding: var(--space-3) var(--space-4); }
