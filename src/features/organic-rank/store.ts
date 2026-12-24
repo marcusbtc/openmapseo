@@ -6,11 +6,12 @@ import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
 import { ORGANIC_QUEUE, QUOTED_SERP_COST_MICRO, measurableDomain, isDevice, ehPais, buildRows, parseExtra, type Device, type CachedReading, type RankRow, type Pais } from "./read";
+import { countZones, zoneOf, type ZoneCounts } from "./standing";
 import { track, type TrackDeps, type TrackResult } from "./track";
 
 type RankProfileScreen = { id: string; name: string; city: string | null; site: string | null; category: string | null };
 
-type RankRun = { run: string; feitaEm: Date; pais: Pais; dispositivo: Device; readItems: number; achadas: number; positionSum: number };
+type RankRun = { run: string; feitaEm: Date; pais: Pais; dispositivo: Device; readItems: number; achadas: number; zones: ZoneCounts };
 
 export type RankState = {
   perfil: RankProfileScreen | null;
@@ -52,12 +53,10 @@ export async function readRankState(accountId: string, profileId: string | null)
     }
     const { title, ahead } = parseExtra(extra);
     readings.push({ keyword: b.keyword, country: b.country, dispositivo: b.device, posicao: b.position, url: b.url, title, frente: ahead, feitaEm: b.doneAt });
-    const r = perRun.get(b.round) ?? { run: b.round, feitaEm: b.doneAt, pais: b.country, dispositivo: b.device, readItems: 0, achadas: 0, positionSum: 0 };
+    const r = perRun.get(b.round) ?? { run: b.round, feitaEm: b.doneAt, pais: b.country, dispositivo: b.device, readItems: 0, achadas: 0, zones: countZones([]) };
     r.readItems += 1;
-    if (b.position !== null) {
-      r.achadas += 1;
-      r.positionSum += b.position;
-    }
+    if (b.position !== null) r.achadas += 1;
+    r.zones[zoneOf(b.position)] += 1;
     perRun.set(b.round, r);
   }
 

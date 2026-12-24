@@ -581,7 +581,7 @@ table.oml-t.oml-t-open tbody tr:last-child > * { border-bottom: 0; }
 @media (max-width: 720px) {
   table.oml-t.oml-t-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table.oml-t.oml-t-stack,
-  table.oml-t.oml-t-stack tbody { display: block; }
+  table.oml-t.oml-t-stack tbody { display: block; min-width: 0; }
   table.oml-t.oml-t-stack tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--oml-line); }
   table.oml-t.oml-t-stack.oml-t-stack-3 tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   table.oml-t.oml-t-stack tbody tr:last-child { border-bottom: 0; }
