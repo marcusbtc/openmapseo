@@ -1,0 +1,335 @@
+model ConnectedAccount {
+  id                    String        @id @default(cuid())
+  accountId             String        @map("account_id")
+  account               Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  network               SocialNetwork @map("rede")
+  encryptedToken        String        @map("token_cifrado") @db.Text
+  encryptedRefreshToken String?       @map("refresh_cifrado") @db.Text
+  encryptedApp          String?       @map("app_cifrado") @db.Text
+  externalAccountId     String        @map("conta_externa_id")
+  displayName           String        @map("nome_exibicao")
+  expiresAt             DateTime?     @map("expira_em")
+  validatedAt           DateTime?     @map("valida_em")
+  locationsListedAt     DateTime?     @map("locais_listados_em")
+  googleEmail           String?       @map("google_email")
+  listTriedAt           DateTime?     @map("list_tried_at")
+  listErrorCode         String?       @map("list_error_code")
+  listErrorStatus       Int?          @map("list_error_status")
+  createdAt             DateTime      @default(now()) @map("criado_em")
+
+  @@unique([accountId, network])
+  @@index([network, expiresAt])
+  @@map("contas_conectadas")
+}
+
+enum SocialNetwork {
+  INSTAGRAM
+  YOUTUBE
+  LINKEDIN
+  X
+  GOOGLE_BUSINESS @map("GOOGLE_EMPRESA")
+
+  @@map("RedeSocial")
+}
+
+model GoogleProfile {
+  id               String          @id @default(cuid())
+  accountId        String          @map("account_id")
+  account          Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name             String          @map("nome")
+  city             String?         @map("cidade")
+  mapsLink         String?         @map("link_maps")
+  placeId          String?         @map("place_id")
+  cid              String?
+  address          String?         @map("endereco")
+  phone            String?         @map("telefone")
+  site             String?
+  category         String?         @map("categoria")
+  categoriesJson   String          @default("[]") @map("categorias_json")
+  claimed          Boolean?        @map("reivindicado")
+  ratingHundredths Int?            @map("nota_centesimos")
+  reviewCount      Int?            @map("total_avaliacoes")
+  source           String          @map("origem")
+  favorite         Boolean         @default(false) @map("favorito")
+  googleLocation   String?         @map("local_google")
+  latitude         Float?
+  longitude        Float?
+  positionSource   String?         @map("origem_posicao")
+  active           Boolean         @default(true) @map("ativo")
+  costMicroUsd     Int             @default(0) @map("custo_micro_usd")
+  createdAt        DateTime        @default(now()) @map("criada_em")
+  updatedAt        DateTime        @updatedAt @map("atualizada_em")
+  accesses         ProfileAccess[]
+  brand            ProfileBrand?
+  postImages       PostImage[]
+
+  @@index([accountId, favorite])
+  @@index([accountId, googleLocation])
+  @@map("perfis_google")
+}
+
+model GoogleLocation {
+  id             String   @id @default(cuid())
+  accountId      String   @map("account_id")
+  account        Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  googleAccount  String   @map("conta_google")
+  accountName    String   @map("conta_nome")
+  accountType    String   @map("conta_tipo")
+  location       String   @map("local")
+  title          String   @map("titulo")
+  address        String?  @map("endereco")
+  city           String?  @map("cidade")
+  phone          String?  @map("telefone")
+  site           String?
+  category       String?  @map("categoria")
+  categoriesJson String?  @map("categories_json")
+  placeId        String?  @map("place_id")
+  mapsLink       String?  @map("link_maps")
+  verified       Boolean? @map("verificada")
+  closed         Boolean  @default(false) @map("fechada")
+  selected       Boolean  @default(false) @map("selecionada")
+  updatedAt      DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([accountId, googleAccount, location])
+  @@index([accountId, selected])
+  @@map("locais_google")
+}
+
+model GoogleBusinessAccount {
+  id            String    @id @default(cuid())
+  accountId     String    @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  googleAccount String    @map("google_account")
+  name          String
+  type          String
+  businessCount Int       @default(0) @map("business_count")
+  sharedCount   Int       @default(0) @map("shared_count")
+  readAt        DateTime? @map("read_at")
+  errorCode     String?   @map("error_code")
+  errorStatus   Int?      @map("error_status")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, googleAccount])
+  @@map("google_business_accounts")
+}
+
+model GoogleInvitation {
+  id            String   @id @default(cuid())
+  accountId     String   @map("account_id")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name          String
+  googleAccount String   @map("google_account")
+  targetType    String   @map("target_type")
+  targetName    String   @map("target_name")
+  address       String?
+  role          String?
+  readAt        DateTime @map("read_at")
+
+  @@unique([accountId, name])
+  @@map("google_invitations")
+}
+
+model OfferList {
+  id        String   @id @default(cuid())
+  accountId String   @unique @map("account_id")
+  products  Json     @default("[]") @map("produtos")
+  services  Json     @default("[]") @map("servicos")
+  updatedAt DateTime @updatedAt @map("atualizada_em")
+
+  @@map("listas_ofertas")
+}
+
+model BusinessOffers {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  profileId String   @unique @map("perfil_id")
+  products  Json     @default("[]") @map("produtos")
+  services  Json     @default("[]") @map("servicos")
+  updatedAt DateTime @updatedAt @map("atualizada_em")
+
+  @@index([accountId])
+  @@map("ofertas_da_empresa")
+}
+
+model PostImage {
+  id        String         @id @default(cuid())
+  accountId String         @map("account_id")
+  account   Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId String?        @map("profile_id")
+  profile   GoogleProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  url       String
+  recipe    String
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  @@index([accountId, profileId, createdAt])
+  @@map("post_images")
+}
+
+model AlertPreference {
+  id        String   @id @default(cuid())
+  accountId String   @unique @map("account_id")
+  config    Json
+  updatedAt DateTime @updatedAt @map("atualizada_em")
+
+  @@map("preferencias_alerta")
+}
+
+model ProfileWatch {
+  id              String   @id @default(cuid())
+  accountId       String   @map("account_id")
+  profileId       String   @map("perfil_id")
+  profileCardJson String   @map("ficha_json") @db.Text
+  reviewsJson     String   @default("[]") @map("avaliacoes_json") @db.Text
+  status          String   @default("desconhecida") @map("situacao")
+  readAt          DateTime @map("lida_em")
+  error           String?  @map("erro")
+  updatedAt       DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([accountId, profileId])
+  @@map("vigias_perfil")
+}
+
+model ProfileAlert {
+  id         String    @id @default(cuid())
+  accountId  String    @map("account_id")
+  profileId  String?   @map("perfil_id")
+  type       String    @map("tipo")
+  severity   String    @map("gravidade")
+  title      String    @map("titulo")
+  detailJson String    @default("{}") @map("detalhe_json") @db.Text
+  key        String    @map("chave")
+  sentVia    String    @default("") @map("enviado_por")
+  sendError  String?   @map("erro_envio")
+  readAt     DateTime? @map("lido_em")
+  createdAt  DateTime  @default(now()) @map("criado_em")
+
+  @@unique([accountId, key])
+  @@index([accountId, createdAt])
+  @@map("alertas_perfil")
+}
+
+model ScheduledPost {
+  id            String    @id @default(cuid())
+  accountId     String    @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  postId        String    @map("post_id")
+  profileId     String?   @map("profile_id")
+  publishAt     DateTime  @map("publish_at")
+  localDay      String    @map("local_day")
+  localTime     String    @map("local_time")
+  timeZone      String    @map("time_zone")
+  language      String
+  status        String
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @map("next_attempt_at")
+  claimedUntil  DateTime? @map("claimed_until")
+  errorCode     String?   @map("error_code")
+  errorText     String?   @map("error_text")
+  googleName    String?   @map("google_name")
+  publishedAt   DateTime? @map("published_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, postId])
+  @@index([status, nextAttemptAt])
+  @@map("scheduled_posts")
+}
+
+model ProfileChange {
+  id           String            @id @default(cuid())
+  accountId    String            @map("account_id")
+  account      Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  protectionId String            @map("protection_id")
+  protection   ProfileProtection @relation(fields: [protectionId], references: [id], onDelete: Cascade)
+  profileId    String            @map("profile_id")
+  field        String
+  source       String
+  beforeJson   String            @map("before_json") @db.Text
+  afterJson    String            @map("after_json") @db.Text
+  status       String
+  attempts     Int               @default(0)
+  errorCode    String?           @map("error_code")
+  errorText    String?           @map("error_text")
+  resolvedBy   String?           @map("resolved_by")
+  detectedAt   DateTime          @default(now()) @map("detected_at")
+  resolvedAt   DateTime?         @map("resolved_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  @@index([protectionId, status])
+  @@index([accountId, status])
+  @@map("profile_changes")
+}
+
+model InsightsDay {
+  accountId      String   @map("account_id")
+  location       String
+  day            String
+  searchMobile   Int      @default(0) @map("search_mobile")
+  searchDesktop  Int      @default(0) @map("search_desktop")
+  mapsMobile     Int      @default(0) @map("maps_mobile")
+  mapsDesktop    Int      @default(0) @map("maps_desktop")
+  calls          Int      @default(0)
+  directions     Int      @default(0)
+  website        Int      @default(0)
+  messages       Int      @default(0)
+  bookings       Int      @default(0)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@id([accountId, location, day])
+  @@map("insights_days")
+}
+
+model InsightsMonth {
+  accountId String   @map("account_id")
+  location  String
+  month     String
+  terms     Int      @default(0)
+  fetchedAt DateTime @map("fetched_at")
+
+  @@id([accountId, location, month])
+  @@map("insights_months")
+}
+
+model SearchTermMonth {
+  accountId   String @map("account_id")
+  location    String
+  month       String
+  term        String
+  impressions Int?
+  below       Int?
+
+  @@id([accountId, location, month, term])
+  @@index([accountId, location, month])
+  @@map("search_term_months")
+}
+
+model ProfileEdit {
+  id         String   @id @default(cuid())
+  accountId  String   @map("account_id")
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId  String   @map("profile_id")
+  field      String
+  beforeJson String   @map("before_json") @db.Text
+  afterJson  String   @map("after_json") @db.Text
+  actor      String
+  via        String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([accountId, profileId, createdAt])
+  @@map("profile_edits")
+}
+
+model ProfileRecommendation {
+  id          String   @id @default(cuid())
+  accountId   String   @map("account_id")
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId   String   @map("profile_id")
+  language    String
+  readingsKey String   @map("readings_key")
+  actionsJson String   @map("actions_json") @db.Text
+  credits     Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([accountId, profileId])
+  @@map("profile_recommendations")
+}

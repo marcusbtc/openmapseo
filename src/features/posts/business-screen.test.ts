@@ -14,7 +14,7 @@ const { twoBusinesses } = await import("@/features/businesses/action-test/fixtur
 const { givenIn } = await import("@/features/businesses/page-test/given");
 const { openPage } = await import("@/features/businesses/page-test/render");
 const { linkToGoogle } = await import("@/features/reviews/business-world");
-const { changeAccountSchedule } = await import("./schedule");
+const { changeAccountSchedule } = await import("./scheduling/schedule");
 
 const root = process.cwd();
 const files = mkdtempSync(path.join(tmpdir(), "posts-screen-"));

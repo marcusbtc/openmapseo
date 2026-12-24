@@ -41,7 +41,7 @@ flowchart LR
 
 This repository has no marketing pages. `/` redirects to `/setup` when there is no user, to `/login` when the visitor is logged out, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `src/platform/public-site/` is the one place that knows whether an install has public pages next to the app: here it says there are none, so links to pricing, terms and privacy are left out and links to the documentation go to `https://openmapseo.com`.
 
-`scripts/db.mjs` generates `prisma/schema.prisma` from `prisma/schema.base.prisma`, generates the Prisma client into `src/generated/prisma` and pushes the schema to the database. The provider is `sqlite` or `postgresql`, chosen from `DATABASE_URL`. The local default in `.env.example` is `file:./dados/app.db`. Money columns are integer cents, and provider costs are integer micro-dollars.
+`scripts/db.mjs` generates `prisma/schema.prisma` from `prisma/schema.base.prisma` and every file in `prisma/models/`, generates the Prisma client into `src/generated/prisma` and pushes the schema to the database. The provider is `sqlite` or `postgresql`, chosen from `DATABASE_URL`. The local default in `.env.example` is `file:./dados/app.db`. Money columns are integer cents, and provider costs are integer micro-dollars.
 
 With Docker Compose, the one-shot `prepare` service pushes the schema (`scripts/db.mjs --no-generate`) before the app starts. Compose stops and recreates the old `sistema` container before it starts `prepare`, so every deploy has a short window with no app, and the push cannot run while the old container still serves. Plain Compose has no start-first update, so this window stays until deploys move to a rolling update. The app depends on `prepare` with `required: false`. When the push fails, for example on a change that would lose data, `prepare` exits 1, `scripts/report-failure.mjs` sends one event tagged `job: prepare` to the error tracker, and Compose logs a warning and starts the new app anyway. The site stays up, but the database keeps the previous schema, so a screen that reads a new table or column fails, and those errors also reach the tracker, until the schema change is fixed and deployed again. `docker compose logs prepare` shows the cause.
 
@@ -57,7 +57,7 @@ Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. W
 
 AI texts (post drafts, review replies, descriptions, recommendations, keyword ideas and groups, review themes, AI prompts) go through `askAi` in `src/platform/ai/text.ts`, which speaks to Anthropic, OpenAI and Gemini. `textAi` in `src/platform/ai/saved.ts` picks the key: the one an admin saved in Settings, AI, or `ANTHROPIC_API_KEY` with `ANTHROPIC_MODEL` when none is saved. A key is tested with one short request before it is saved, and it is stored encrypted in the `Config` table under `integration.ai.<provider>`; `active.ai` names the provider in use. The keys belong to the whole install, not to one account.
 
-AI post images call Google's Gemini image model through `generateImage` in `src/platform/ai/image.ts` (`POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`, 4:3 frame, 60-second timeout) with the Gemini key saved in Settings, or `GEMINI_API_KEY`, and `GEMINI_IMAGE_MODEL` (default `gemini-3.1-flash-image`). Without a key the action is hidden. `generatePostImage` in `src/features/posts/ai-image.ts` checks the prompt, charges `postImage`, stores the image like an uploaded post photo and refunds a blocked, failed or timed-out image.
+AI post images call Google's Gemini image model through `generateImage` in `src/platform/ai/image.ts` (`POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`, 4:3 frame, 60-second timeout) with the Gemini key saved in Settings, or `GEMINI_API_KEY`, and `GEMINI_IMAGE_MODEL` (default `gemini-3.1-flash-image`). Without a key the action is hidden. `generatePostImage` in `src/features/posts/images/ai-image.ts` checks the prompt, charges `postImage`, stores the image like an uploaded post photo and refunds a blocked, failed or timed-out image.
 
 ## Credits
 
@@ -94,7 +94,7 @@ The four packs in `APPROVED_PACKS` are US$ 7 for 350 credits, US$ 20 for 1,250, 
 
 ## Data
 
-Every model is in `prisma/schema.base.prisma`. These have a relation on `Account`:
+`Config` and `Account` are in `prisma/schema.base.prisma`. The other models are in `prisma/models/`, one file for each subject. These have a relation on `Account`:
 
 ```mermaid
 erDiagram

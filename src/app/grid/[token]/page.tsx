@@ -8,9 +8,9 @@ import { fillText } from "@/features/grid/share-model";
 import { GridSharePage } from "@/features/grid/share-page";
 import { gridByToken } from "@/features/grid/share-store";
 import { shareTexts } from "@/features/grid/share-texts";
-import { clientBrand } from "@/features/reports/brand";
+import { clientBrand } from "@/features/reports/brand/brand";
 
-import "@/features/reports/shared-report.css";
+import "@/features/reports/shared-report/shared-report.css";
 import "@/features/grid/grid.css";
 import "@/features/grid/share.css";
 

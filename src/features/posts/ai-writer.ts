@@ -1,5 +1,5 @@
 import { TEXT_LIMIT, TITLE_LIMIT, type PostKind } from "./model";
-import { addDays, weekdayOf } from "./time-zone";
+import { addDays, weekdayOf } from "./scheduling/time-zone";
 
 export const POST_DRAFT_MAX_TOKENS = 1200;
 export const FILL_MONTH_MAX = 8;

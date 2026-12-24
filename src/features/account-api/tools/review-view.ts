@@ -2,8 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
-import { HELD_REASONS, type AutoProgress } from "@/features/reviews/auto-reply-model";
-import type { InboxRow, InboxState } from "@/features/reviews/inbox";
+import { HELD_REASONS, type AutoProgress } from "@/features/reviews/auto-reply/auto-reply-model";
+import type { InboxRow, InboxState } from "@/features/reviews/inbox/inbox";
 import { publishableText, type PhaseKind, type Review } from "@/features/reviews/machine";
 import { isGoogleReview } from "@/platform/google-business/replies-api";
 

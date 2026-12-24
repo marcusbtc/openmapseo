@@ -3,7 +3,7 @@ import type { ItemState, IdItem } from "@/features/health/health";
 import type { Center, SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
 
-import { isPeriod } from "./report-period";
+import { isPeriod } from "./monthly/report-period";
 
 export type ReportPin = [row: number, column: number, rank: number | null];
 export type ReportArea = { center: Center | null; business: Center | null; spacing: SpacingMeters; pins: ReportPin[] };

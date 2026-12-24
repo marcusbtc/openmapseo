@@ -46,7 +46,7 @@ const BUSINESS_ACTIONS = [
   "health/actions.ts",
   "organic-rank/actions.ts",
   "reviews/actions.ts",
-  "reviews/inbox-actions.ts",
+  "reviews/inbox/inbox-actions.ts",
   "site-audit/actions.ts",
   "site-crawl/actions.ts",
   "tracking/actions.ts",
@@ -75,7 +75,7 @@ describe("team guards on the pages", () => {
     assert.match(profile, /\{canAdd \? <ProfileFormFields/);
     assert.match(read("src/features/tracking/blocks.tsx"), /canSchedule\(\)/);
     assert.match(read("src/features/tracking/schedule-right.ts"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
-    assert.match(read("src/features/reviews/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
+    assert.match(read("src/features/reviews/inbox/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
     assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.papel, "escrever"\) : false\}/);
     assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton key=\{profile\.id\}/);
     assert.match(read("src/app/app/grid/page.tsx"), /const readOnly = canWrite \? null/);
@@ -123,7 +123,7 @@ describe("team guards on the pages", () => {
     for (const f of ["src/features/connections/owner-guard.ts", "src/features/account-api/actions.ts"]) assert.match(read(f), /hasPermission\("gerirConta"\)/, f);
     assert.match(read("src/features/billing/pricing-actions.ts"), /userHasPermission\(user\.id, "gerirConta"\)/);
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
-    for (const name of ["prepareGooglePost", "publishGooglePost", "listProfilePhotosAction"]) assert.match(read("src/features/posts/google-actions.ts"), new RegExp(`function ${name}\\([^{]*\\{\\s*const d = await ownerBusiness\\(profileId\\);`), name);
+    for (const name of ["prepareGooglePost", "publishGooglePost", "listProfilePhotosAction"]) assert.match(read("src/features/posts/google-post/google-actions.ts"), new RegExp(`function ${name}\\([^{]*\\{\\s*const d = await ownerBusiness\\(profileId\\);`), name);
     assert.match(read("src/features/posts/owner.ts"), /hasPermission\("escrever"\)/);
     assert.match(read("src/features/domain/actions.ts"), /requirePermission\("escrever"\);\s*if \(await hasBusiness\(user\.accountId\)\) throw/);
     for (const f of BUSINESS_ACTIONS) assert.match(read(`src/features/${f}`), /businessForAction\(/, f);

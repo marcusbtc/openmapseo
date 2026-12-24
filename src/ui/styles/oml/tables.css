@@ -1,0 +1,47 @@
+@property --oml-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --oml-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes oml-scroll-fade {
+  0% { --oml-fade-start: 0px; --oml-fade-end: var(--space-7); }
+  8% { --oml-fade-start: var(--space-7); }
+  92% { --oml-fade-end: var(--space-7); }
+  100% { --oml-fade-start: var(--space-7); --oml-fade-end: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .oml-t-scroll {
+    mask-image: linear-gradient(to right, transparent, #000 var(--oml-fade-start), #000 calc(100% - var(--oml-fade-end)), transparent);
+    animation: oml-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+.oml-t-scroll:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+table.oml-t { width: 100%; border-collapse: collapse; font-size: var(--text-base); }
+table.oml-t th { text-align: left; font-weight: 500; font-size: var(--text-sm); color: var(--oml-ink); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--oml-line); }
+table.oml-t thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--oml-t3); white-space: nowrap; }
+table.oml-t tbody tr:last-child th { border-bottom: 0; }
+table.oml-t td { padding: 9px var(--space-3); border-bottom: 1px solid var(--oml-line); vertical-align: middle; }
+table.oml-t tbody tr:last-child td { border-bottom: 0; }
+@media (hover: hover) {
+  table.oml-t tbody tr { transition: background-color 120ms var(--curve); }
+  table.oml-t tbody tr:hover td { background: color-mix(in srgb, var(--oml-floor) 65%, transparent); }
+}
+table.oml-t :is(th, td).oml-t-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.oml-t.oml-t-tabular { font-variant-numeric: tabular-nums; }
+table.oml-t.oml-t-fixed { table-layout: fixed; }
+table.oml-t.oml-t-min-s { min-width: 560px; }
+table.oml-t.oml-t-min-m { min-width: 640px; }
+table.oml-t.oml-t-min-l { min-width: 760px; }
+table.oml-t.oml-t-min-xl { min-width: 860px; }
+table.oml-t.oml-t-rowhead tbody th { padding: var(--space-3); text-align: left; font-size: var(--text-base); font-weight: 500; color: var(--oml-ink); overflow-wrap: anywhere; }
+table.oml-t.oml-t-open tbody tr:last-child > * { border-bottom: 0; }
+
+.oml-av {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--oml-washed);
+  font-weight: 500;
+  font-size: var(--text-md);
+  flex: none;
+}

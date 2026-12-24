@@ -2,7 +2,7 @@ import Link from "@/ui/app/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { quote } from "@/features/gbp/prices";
-import { AI_DRAFT_ITEM, aiWritingOn } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM, aiWritingOn } from "@/features/posts/writing/ai-drafts";
 import { writingLanguageOf } from "@/features/posts/ai-writer";
 import { formatDate } from "@/platform/i18n/dates";
 

@@ -9,10 +9,10 @@ import { db } from "@/platform/db/db";
 import { originalReviewText } from "@/platform/google-business/review-text";
 
 import { cleanDraft, draftPrompt, DRAFT_MAX_TOKENS } from "./ai-draft";
-import { takeOver } from "./auto-reply-rows";
+import { takeOver } from "./auto-reply/auto-reply-rows";
 import { refundDraft } from "./draft-charge";
-import { locationsOf, type InboxProfile } from "./inbox";
-import { CLAIM_MS, releaseStale } from "./inbox-store";
+import { locationsOf, type InboxProfile } from "./inbox/inbox";
+import { CLAIM_MS, releaseStale } from "./inbox/inbox-store";
 import { BULK_DRAFT_MAX } from "./limits";
 import { draftText, type Stars } from "./machine";
 

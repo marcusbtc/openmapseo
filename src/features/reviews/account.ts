@@ -3,7 +3,7 @@ import "server-only";
 import { getAppSession } from "@/platform/auth/app-session";
 import { accountReviewsRoot, readFrom } from "@/features/reviews/store";
 import { stateOf, type OwnsReview } from "@/features/reviews/review-scope";
-import { updateAccountReviews, withStoredStages } from "@/features/reviews/stage-sync";
+import { updateAccountReviews, withStoredStages } from "@/features/reviews/sync/stage-sync";
 import { currentLanguage } from "@/platform/i18n/server";
 import { draftCost, sampleWriter, type Writer, type State, type AiOrigin } from "@/features/reviews/machine";
 import { textAi } from "@/platform/ai/saved";

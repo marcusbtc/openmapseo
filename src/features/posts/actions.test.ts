@@ -11,9 +11,9 @@ import { removeTestDatabase } from "@/features/businesses/action-test/setup";
 const { twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
 const { db } = await import("@/platform/db/db");
 const actions = await import("./actions");
-const google = await import("./google-actions");
+const google = await import("./google-post/google-actions");
 const { linkToGoogle, locationOf } = await import("@/features/reviews/business-world");
-const { changeAccountSchedule: saveSchedule, readAccountSchedule } = await import("./schedule");
+const { changeAccountSchedule: saveSchedule, readAccountSchedule } = await import("./scheduling/schedule");
 
 const root = process.cwd();
 const directory = mkdtempSync(path.join(tmpdir(), "post-actions-"));

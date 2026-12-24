@@ -26,6 +26,7 @@ import "@/ui/styles/oml.css";
 import "@/features/businesses/businesses.css";
 import "@/ui/app/command-palette.css";
 import "@/ui/app/topbar.css";
+import "@/ui/app/nav-section.css";
 
 export const dynamic = "force-dynamic";
 

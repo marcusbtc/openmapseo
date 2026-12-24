@@ -4,7 +4,7 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
-import type { ReportLanguage } from "./report-period";
+import type { ReportLanguage } from "./monthly/report-period";
 
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 

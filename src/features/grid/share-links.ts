@@ -1,4 +1,4 @@
-import { isShareToken, newShareToken } from "@/features/reports/share-token";
+import { isShareToken, newShareToken } from "@/features/reports/shared-report/share-token";
 
 export type ShareRepo = {
   tokenOf: (accountId: string, gridId: string) => Promise<{ token: string | null } | null>;

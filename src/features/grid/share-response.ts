@@ -2,7 +2,7 @@ import "server-only";
 
 import { getLocale } from "next-intl/server";
 
-import { clientBrand } from "@/features/reports/brand";
+import { clientBrand } from "@/features/reports/brand/brand";
 
 import { readingView } from "./grid-view";
 import { shareView } from "./share-model";

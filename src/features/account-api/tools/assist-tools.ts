@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
-import { AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM } from "@/features/posts/writing/ai-drafts";
 import { ACTION_SCREENS, screenHref, type ActionScreen } from "@/features/recommendations/model";
 import { getRecommendations, runRecommendations } from "@/features/recommendations/service";
 import { compareWithCompetitors, COUNT_MAX, readGoalInput, reviewGoal, TARGET_DEFAULT } from "@/features/review-goal/goal";

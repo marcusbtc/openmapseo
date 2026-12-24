@@ -8,7 +8,7 @@ The complete local SEO app that a person installs on their own server: Next.js, 
 | --- | --- |
 | `npm ci` and `npm ci --prefix extension` | Install the app and the extension tools |
 | `npm run dev` | Creates the SQLite database in `dados/` when it is missing and serves `http://localhost:3000` |
-| `npm run db` | Applies a change of `prisma/schema.base.prisma` to the client and the database. Run it after you merge `dev` too, or tests of new tables fail |
+| `npm run db` | Applies a change of `prisma/schema.base.prisma` or `prisma/models/` to the client and the database. Run it after you merge `dev` too, or tests of new tables fail |
 | `npm run typecheck` | Types of the app and the extension |
 | `npm run lint` | ESLint, the comment check, the file size limits and the main business rule |
 | `npm test` | Every test. `npm test -- src/features/grid/model.test.ts` runs one file |
@@ -91,7 +91,7 @@ Everything in this repository is written in English. The only exception is user-
 
 User-facing text never lives in code. Put it in `messages/en.json`, `messages/pt-BR.json` and `messages/es.json` and read it through the i18n helpers. English is the source; add the key to all three files in the same change.
 
-Database table and column names that are already mapped with `@@map` or `@map` in `prisma/schema.base.prisma` may keep their current names. Renaming them is a data migration and needs its own pull request. The Prisma model and field names in TypeScript must still be English.
+Database table and column names that are already mapped with `@@map` or `@map` in `prisma/schema.base.prisma` and `prisma/models/` may keep their current names. Renaming them is a data migration and needs its own pull request. The Prisma model and field names in TypeScript must still be English.
 
 Legacy Portuguese names are still being removed. Write all new code in English. When a change touches a Portuguese name, rename it in a dedicated rename pull request instead of mixing the rename into a feature change, so parallel work does not conflict.
 

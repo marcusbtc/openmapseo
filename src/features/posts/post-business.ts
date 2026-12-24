@@ -6,7 +6,7 @@ import { db } from "@/platform/db/db";
 
 import type { Agenda, Post } from "./model";
 import type { PostHomes, PostReach } from "./post-scope";
-import { changeAccountScheduleWith, readAccountSchedule } from "./schedule";
+import { changeAccountScheduleWith, readAccountSchedule } from "./scheduling/schedule";
 import type { BusinessPause } from "./schedule-rules";
 
 export type PostBusiness = { ok: true; profileId: string; location: string } | { ok: false; reason: BusinessPause };

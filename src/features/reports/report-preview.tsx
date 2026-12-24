@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 
 import { RANK_BAND_ATTR, rankBand } from "@/features/grid/model";
 
-import type { ReportPreviewData } from "./report-list-data";
-import type { SearchMap } from "./report-story";
+import type { ReportPreviewData } from "./list/report-list-data";
+import type { SearchMap } from "./shared-report/report-story";
 
 const FIGURES_SHOWN = 3;
 

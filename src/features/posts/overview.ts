@@ -1,4 +1,4 @@
-import { shiftDay, weekOf } from "./calendar-views";
+import { shiftDay, weekOf } from "./calendar/calendar-views";
 import type { Day, Post } from "./model";
 import type { PostStatus } from "./schedule-rules";
 

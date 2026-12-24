@@ -1,5 +1,5 @@
 import { validColor } from "@/features/agency/brand-model";
-import { checkImagePrompt } from "@/features/posts/image-prompt";
+import { checkImagePrompt } from "@/features/posts/images/image-prompt";
 
 export const REFERENCES_MAX = 3;
 export const IMAGE_STYLE_MAX = 300;

@@ -10,7 +10,7 @@ import { businessForAction, type ScopedBusiness } from "@/features/businesses/sc
 import { currentScope } from "@/features/team/scope";
 
 import { readBusinessReviews, reviewsContext, type ReviewsContext } from "./account";
-import { fetchedDestination } from "./fetch-result";
+import { fetchedDestination } from "./sync/fetch-result";
 import { approveReply, draftReply, markReviewsSeen, publishReply, rejectReply, syncGoogleReviews } from "./replies";
 import { reviewsOf, type OwnsReview } from "./review-scope";
 

@@ -11,7 +11,7 @@ import { isGoogleReview } from "@/platform/google-business/replies-api";
 import { applyAccount, readAccount, type ReviewsContext } from "./account";
 import { cleanDraft, draftPrompt, DRAFT_MAX_TOKENS } from "./ai-draft";
 import { chargeDraft, refundDraft } from "./draft-charge";
-import { mirrorAccountSync } from "./inbox-store";
+import { mirrorAccountSync } from "./inbox/inbox-store";
 import { approve, ingest, markSeen, publish, publishableText, reject, requestDraft, type Result, type State } from "./machine";
 import { reviewOwner } from "./review-scope";
 

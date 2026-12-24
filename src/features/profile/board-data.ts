@@ -3,7 +3,7 @@ import "server-only";
 import { getLocale } from "next-intl/server";
 
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
-import { aiWritingOn, AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
+import { aiWritingOn, AI_DRAFT_ITEM } from "@/features/posts/writing/ai-drafts";
 import { quote } from "@/features/gbp/prices";
 import { attributeName, preAnalysisCopy } from "@/features/pre-analysis/copy";
 import { readEditableFields } from "@/features/profile-edit/service";

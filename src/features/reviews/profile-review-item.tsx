@@ -7,8 +7,8 @@ import estilos from "@/features/reviews/reviews.module.css";
 import { ReviewHead } from "@/features/reviews/review-head";
 import { reviewStatus, type ReviewStatus } from "@/features/reviews/summary";
 import { whenLabel } from "@/features/reviews/ui";
-import { AutoReplyNote, AutoReplyTag } from "@/features/reviews/auto-reply-note";
-import type { AutoProgress } from "@/features/reviews/auto-reply-model";
+import { AutoReplyNote, AutoReplyTag } from "@/features/reviews/auto-reply/auto-reply-note";
+import type { AutoProgress } from "@/features/reviews/auto-reply/auto-reply-model";
 import { originalReviewText } from "@/platform/google-business/review-text";
 
 const STATUS_TONE: Record<ReviewStatus, "ok" | "warn" | undefined> = { waiting: "warn", draft: undefined, approved: undefined, answered: "ok" };

@@ -3,8 +3,8 @@ import "server-only";
 import { MAIN_FIRST, mainBusinessId } from "@/features/businesses/main-id";
 import { db } from "@/platform/db/db";
 
-import { reviewLocation } from "./inbox-seed";
-import { linkedLocations } from "./inbox-store";
+import { reviewLocation } from "./inbox/inbox-seed";
+import { linkedLocations } from "./inbox/inbox-store";
 import type { State } from "./machine";
 
 export type ReviewBusiness = { id: string; googleLocation: string | null };

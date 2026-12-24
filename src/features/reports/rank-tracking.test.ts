@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { normalizeBrand } from "./brand-base";
+import { normalizeBrand } from "./brand/brand-base";
 import { reportTranslator } from "./copy";
-import { buildData, rankTrackingOf } from "./monthly";
-import { buildEmail } from "./report-email";
+import { buildData, rankTrackingOf } from "./monthly/monthly";
+import { buildEmail } from "./monthly/report-email";
 import { readData, type CampaignRunInput, type ReportData, type ReportInput } from "./report-data";
-import { reportStory } from "./report-story";
-import { reportPdf } from "./monthly-pdf";
+import { reportStory } from "./shared-report/report-story";
+import { reportPdf } from "./monthly/monthly-pdf";
 
 const DAY = 86_400_000;
 const at = (iso: string) => new Date(iso);

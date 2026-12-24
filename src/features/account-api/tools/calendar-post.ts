@@ -5,10 +5,10 @@ import { z } from "zod";
 import { dirPosts } from "@/features/posts/archive";
 import type { Agenda, Command, Post, PostError } from "@/features/posts/model";
 import { readPublications, type Publications } from "@/features/posts/published";
-import { changeAccountSchedule, readAccountSchedule, type ScheduleFailure } from "@/features/posts/schedule";
+import { changeAccountSchedule, readAccountSchedule, type ScheduleFailure } from "@/features/posts/scheduling/schedule";
 import { MAX_ATTEMPTS, POST_STATUSES, statusOf, type ScheduleView } from "@/features/posts/schedule-rules";
-import { readSchedules } from "@/features/posts/scheduler";
-import { PROFILES_PER_POST } from "@/features/posts/multi-profile";
+import { readSchedules } from "@/features/posts/scheduling/scheduler";
+import { PROFILES_PER_POST } from "@/features/posts/scheduling/multi-profile";
 
 import { fail, isoDate } from "@/features/account-api/shared";
 

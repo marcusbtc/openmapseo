@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 
-import { browserName } from "@/features/reports/browser-name";
-import { screenFromPath } from "@/features/reports/bug-options";
-import { BugReport } from "@/features/reports/bug-report";
-import { reportedBusiness } from "@/features/reports/bug-send";
-import { bugDelivery } from "@/features/reports/delivery";
+import { browserName } from "@/features/reports/bug-report/browser-name";
+import { screenFromPath } from "@/features/reports/bug-report/bug-options";
+import { BugReport } from "@/features/reports/bug-report/bug-report";
+import { reportedBusiness } from "@/features/reports/bug-report/bug-send";
+import { bugDelivery } from "@/features/reports/monthly/delivery";
 import { screenTitle } from "@/demo/health";
 import { requireUser } from "@/platform/auth/session";
 import { PageHeader } from "@/ui/app/page-header";
@@ -14,7 +14,7 @@ import { PageHeader } from "@/ui/app/page-header";
 import pacote from "../../../../package.json";
 
 import "@/features/reports/reports.css";
-import "@/features/reports/bug-report.css";
+import "@/features/reports/bug-report/bug-report.css";
 
 export const dynamic = "force-dynamic";
 

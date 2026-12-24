@@ -1,7 +1,7 @@
 import Link from "@/ui/app/link";
 import { getTranslations } from "next-intl/server";
 
-import styles from "./inbox.module.css";
+import styles from "./inbox/inbox.module.css";
 
 export async function ReviewTabs({ current, queued }: { current: "profile" | "all" | "queue" | "themes"; queued: number }) {
   const t = await getTranslations("app.reviewsInbox.tabs");

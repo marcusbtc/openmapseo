@@ -7,8 +7,8 @@ import { forView, savedHref } from "@/features/pre-analysis/address";
 import { readSnapshot } from "@/features/pre-analysis/snapshot";
 import { readProfileReadings } from "@/features/recommendations/readings";
 import { storedRecommendations } from "@/features/recommendations/service";
-import { clientBrand } from "@/features/reports/brand";
-import type { ClientBrand } from "@/features/reports/brand-base";
+import { clientBrand } from "@/features/reports/brand/brand";
+import type { ClientBrand } from "@/features/reports/brand/brand-base";
 import { sees } from "@/features/team/roles";
 import { db } from "@/platform/db/db";
 

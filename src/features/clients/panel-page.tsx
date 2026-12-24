@@ -6,8 +6,8 @@ import { MapStage, OPEN_STAGE } from "@/features/home/map-stage";
 import { RankMap } from "@/features/home/rank-map";
 import { rankMapView, shortDay } from "@/features/home/rank-map-view";
 import { StatCards } from "@/features/home/stat-cards";
-import type { ClientBrand } from "@/features/reports/brand-base";
-import { BrandMark } from "@/features/reports/brand-mark";
+import type { ClientBrand } from "@/features/reports/brand/brand-base";
+import { BrandMark } from "@/features/reports/brand/brand-mark";
 import { dateFormatter } from "@/platform/i18n/dates";
 
 import { summaryOf, type PanelLocation } from "./model";

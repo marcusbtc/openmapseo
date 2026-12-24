@@ -2,7 +2,7 @@ import "server-only";
 
 import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
-import { AI_DRAFT_ITEM, realAiDeps, type AiDeps } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM, realAiDeps, type AiDeps } from "@/features/posts/writing/ai-drafts";
 import type { WritingLanguage } from "@/features/posts/ai-writer";
 import { refundDraft } from "@/features/reviews/draft-charge";
 import { db } from "@/platform/db/db";
