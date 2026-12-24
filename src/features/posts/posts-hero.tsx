@@ -4,10 +4,10 @@ import { useLocale, useTranslations } from "next-intl";
 
 import Link from "@/ui/app/link";
 
-import { dayAndMonth } from "./calendar-views";
+import { dayAndMonth } from "./calendar/calendar-views";
 import type { PostsOverview } from "./overview";
-import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
-import { WeekLanes } from "./week-lanes";
+import type { CalendarSetup, PostCalendarState } from "./calendar/use-post-calendar";
+import { WeekLanes } from "./calendar/week-lanes";
 
 type Props = { setup: CalendarSetup; calendar: PostCalendarState; overview: PostsOverview; onFill: () => void };
 

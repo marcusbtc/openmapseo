@@ -7,10 +7,10 @@ import { z } from "zod";
 import { dirPosts } from "@/features/posts/archive";
 import { postsDoMes } from "@/features/posts/model";
 import { forgetPublication } from "@/features/posts/published";
-import { changeAccountSchedule, readAccountSchedule } from "@/features/posts/schedule";
+import { changeAccountSchedule, readAccountSchedule } from "@/features/posts/scheduling/schedule";
 import { MAX_ATTEMPTS, POST_STATUSES } from "@/features/posts/schedule-rules";
-import { cancelSchedule, schedulePost as scheduleCalendarPost } from "@/features/posts/scheduler";
-import { PROFILES_PER_POST, scheduleForProfiles } from "@/features/posts/multi-profile";
+import { cancelSchedule, schedulePost as scheduleCalendarPost } from "@/features/posts/scheduling/scheduler";
+import { PROFILES_PER_POST, scheduleForProfiles } from "@/features/posts/scheduling/multi-profile";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { AccountApiError } from "@/features/account-api/failures";

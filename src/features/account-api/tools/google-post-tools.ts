@@ -3,12 +3,12 @@ import "server-only";
 import { z } from "zod";
 
 import { dirPosts } from "@/features/posts/archive";
-import { googleInputOf } from "@/features/posts/google-input";
+import { googleInputOf } from "@/features/posts/google-post/google-input";
 import { readPublications, recordPublication } from "@/features/posts/published";
 import type { Post } from "@/features/posts/model";
 import { businessTarget } from "@/features/posts/post-business";
-import { markPublishedNow } from "@/features/posts/scheduler";
-import { PROFILES_PER_POST } from "@/features/posts/multi-profile";
+import { markPublishedNow } from "@/features/posts/scheduling/scheduler";
+import { PROFILES_PER_POST } from "@/features/posts/scheduling/multi-profile";
 import { CTA_KINDS } from "@/platform/google-business/local-posts";
 import { editState, preparePost, profileLocation, profilePhotos, publishPost } from "@/platform/google-business/posts";
 

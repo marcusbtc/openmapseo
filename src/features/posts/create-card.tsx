@@ -3,7 +3,7 @@
 import { CalendarPlus, ImagePlus, PenLine, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
+import type { CalendarSetup, PostCalendarState } from "./calendar/use-post-calendar";
 
 type Way = { key: "one" | "image" | "month"; icon: LucideIcon; price: number; run: () => void };
 

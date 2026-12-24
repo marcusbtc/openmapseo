@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { angleFor, checkTopic, fillDays, fitText, googleTextOf, httpsWebsite, postPrompt, readAiPost, writingLanguageOf, type BusinessFacts } from "./ai-writer";
 import { TEXT_LIMIT, TITLE_LIMIT } from "./model";
-import { weekdayOf } from "./time-zone";
+import { weekdayOf } from "./scheduling/time-zone";
 
 const FACTS: BusinessFacts = { name: "Padaria Bella Paulista", category: "Padaria", city: "São Paulo", services: ["Pão de fermentação natural", "Café da manhã"], website: "https://padariabellapaulista.com.br/", phone: true };
 
