@@ -4,7 +4,7 @@ import { TranslatableError } from "@/platform/i18n/error";
 import { activeProvider, configuredUrl, generalConfig } from "@/platform/config";
 import { htmlToText } from "@/platform/email-content";
 import { appLayout, clientLayout, senderAddress } from "@/platform/email-layout";
-import { chooseTransport, deliverEmail, outboxDir, type EmailDelivery, type EmailTransport } from "@/platform/email-transport";
+import { chooseTransport, deliverEmail, outboxDir, type EmailAttachment, type EmailDelivery, type EmailTransport } from "@/platform/email-transport";
 
 const FALLBACK_SENDER = "onboarding@resend.dev";
 
@@ -26,7 +26,7 @@ export async function sendEmail(
   to: string,
   subject: string,
   html: string,
-  options: { text?: string; requireProvider?: boolean; signature?: string; layout?: "app" | "client" } = {},
+  options: { text?: string; requireProvider?: boolean; signature?: string; layout?: "app" | "client"; replyTo?: string; attachments?: EmailAttachment[] } = {},
 ): Promise<EmailDelivery> {
   const email = await activeProvider("email");
   const apiKey = email?.values.apiKey;
@@ -40,6 +40,8 @@ export async function sendEmail(
       subject,
       html: options.layout === "client" ? clientLayout(html, systemName) : appLayout({ html, text, systemName, appUrl: await configuredUrl() }),
       text: `${text}\n\n${systemName}`,
+      ...(options.replyTo ? { replyTo: options.replyTo } : {}),
+      ...(options.attachments?.length ? { attachments: options.attachments } : {}),
     },
     { apiKey, outbox: outboxDir() },
   );

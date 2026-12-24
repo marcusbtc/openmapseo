@@ -5,7 +5,8 @@ import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
 import type { ReportLanguage } from "./report-period";
-import type { Translate } from "./report-sections";
+
+export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
 const MESSAGES: Record<ReportLanguage, unknown> = { "pt-BR": ptBR, en, es };
 

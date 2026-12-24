@@ -19,13 +19,6 @@ describe("top bar routes", () => {
     for (const screen of screens) assert.equal(routeFor(screen).prefix, screen);
   });
 
-  it("keeps the name of the section on inner screens", () => {
-    assert.equal(routeFor("/app/profile-protection/history").labelKey, "nav.protection");
-    assert.equal(routeFor("/app/posts/analyze").labelKey, "nav.posts");
-    assert.equal(routeFor("/app/grid/scheduled/new").labelKey, "nav.grid");
-    assert.equal(routeFor("/app").labelKey, "nav.home");
-  });
-
   it("shows each screen under the same group as the menu", () => {
     const menu = readFileSync(new URL("src/ui/app/sidebar.tsx", root), "utf8");
     const groups = [...menu.matchAll(/label: (?:null|t\("(group\w+)"\)),\s*items: \[([\s\S]*?)\],\n/g)];
@@ -34,10 +27,18 @@ describe("top bar routes", () => {
     for (const { href, group } of items) assert.equal(routeFor(href).groupKey, group, href);
   });
 
-  it("sends the addresses of the old campaigns screens to the scheduled grids", async () => {
+  it("keeps the name of the section on inner screens", () => {
+    assert.equal(routeFor("/app/profile-protection/history").labelKey, "nav.protection");
+    assert.equal(routeFor("/app/posts/analyze").labelKey, "nav.posts");
+    assert.equal(routeFor("/app/grid/scheduled/new").labelKey, "nav.grid");
+    assert.equal(routeFor("/app").labelKey, "nav.home");
+  });
+
+  it("sends the addresses of the removed screens to the ones that took their place", async () => {
     const { default: config } = await import("../../../next.config");
     assert.deepEqual(await config.redirects?.(), [
       { source: "/app/campaigns/:path*", destination: "/app/grid/scheduled/:path*", permanent: true },
+      { source: "/app/citations/build/:path*", destination: "/app/citations", permanent: false },
       { source: "/app/prospect-proposals/:path*", destination: "/app/pre-analysis", permanent: true },
     ]);
   });

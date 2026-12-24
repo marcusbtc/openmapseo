@@ -1,22 +1,25 @@
-import { screenTitle } from "@/demo/health";
-import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
-import { PageHeader } from "@/ui/app/page-header";
-import { hasCancellablePlan } from "@/features/billing/stripe/cancel-plans";
-import { DeleteAccountForm, ProfileForm, PreferencesForm, AccountPhoto } from "@/features/account/forms";
-import { auth } from "@/platform/auth/auth";
-import { readRole, can } from "@/features/team/roles";
-import { prisma } from "@/platform/db/prisma";
-
+import { screenTitle } from "@/demo/health";
+import { AccessPanel } from "@/features/account/access-panel";
+import { AccountLinks } from "@/features/account/account-links";
+import { CreditPanel } from "@/features/account/credit-panel";
+import { DeleteAccountForm } from "@/features/account/forms";
+import { Identity } from "@/features/account/identity";
+import { readAccountOverview } from "@/features/account/overview";
+import { Preferences } from "@/features/account/preferences";
 import { AccountTabs } from "@/features/account/tabs";
+import { can } from "@/features/team/roles";
+import { currentScope } from "@/features/team/scope";
+import { auth } from "@/platform/auth/auth";
+import { db } from "@/platform/db/db";
+import { dateFormatter } from "@/platform/i18n/dates";
+import { PageHeader } from "@/ui/app/page-header";
 
 import "@/ui/styles/settings.css";
-import { dateFormatter } from "@/platform/i18n/dates";
-
-const fmtData = (locale: string) => dateFormatter(locale, { month: "long", year: "numeric" });
+import "@/features/account/my-account.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -24,37 +27,38 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MyAccountPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login");
-  const u = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { accountId: true, name: true, lastName: true, email: true, profilePhoto: true, createdAt: true, emailNotifications: true, role: true },
-  });
-  if (!u) redirect("/login");
-  const name = [u.name, u.lastName].filter(Boolean).join(" ");
-  const t = await getTranslations("app.telas.account");
-  const locale = await getLocale();
-  const plan = await hasCancellablePlan(prisma, u.accountId);
+  const [session, scope] = await Promise.all([auth(), currentScope()]);
+  if (!session?.user?.id || !scope) redirect("/login");
+  const [user, overview, t, team, locale] = await Promise.all([
+    db.user.findUnique({ where: { id: scope.userId }, select: { name: true, lastName: true, email: true, profilePhoto: true, createdAt: true, emailNotifications: true } }),
+    readAccountOverview(scope),
+    getTranslations("app.telas.account"),
+    getTranslations("app.equipe"),
+    getLocale(),
+  ]);
+  if (!user) redirect("/login");
+  const name = [user.name, user.lastName].filter(Boolean).join(" ");
+  const since = t("since", { when: dateFormatter(locale, { month: "long", year: "numeric" }).format(user.createdAt) });
+  const role = team(`role.${scope.papel}`);
 
   return (
-    <div className="oml-page oml-settings">
+    <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
         <AccountTabs atual="/app/account" conta={t("title")} ajustes={t("settings")} extensao={t("extension")} aria={t("aria")} admin={session.user.role === "SUPER_ADMIN"} />
       </PageHeader>
-      <div className="oml-g2 st-account">
-        <section className="oml-card">
-          <AccountPhoto user={{ name, email: u.email, photo: u.profilePhoto }} desde={t("since", { when: fmtData(locale).format(u.createdAt) })} />
-          <ProfileForm nome={name} email={u.email} />
-        </section>
-        <div className="oml-col st-account-side">
-          <section className="oml-card">
-            <PreferencesForm emailNotifications={u.emailNotifications} />
-          </section>
-        </div>
+      <div className="ma-hero">
+        <Identity user={{ name, email: user.email, photo: user.profilePhoto }}>
+          <p className="ma-since">{overview.credits ? `${role} · ${since}` : since}</p>
+        </Identity>
+        <div className="ma-stage">{overview.credits ? <CreditPanel credits={overview.credits} /> : <AccessPanel role={scope.papel} unlimited={!overview.billing} />}</div>
+      </div>
+      <div className="oml-g2 oml-g-stack">
+        <Preferences emailNotifications={user.emailNotifications} alertEmails={overview.alertEmails} emailPrice={overview.alertEmailPrice} />
+        <AccountLinks overview={overview} />
       </div>
       <details className="oml-fold oml-fold-box">
         <summary>{t("delete")}</summary>
-        <DeleteAccountForm dono={can(readRole(u.role), "gerirEquipe")} plan={plan} />
+        <DeleteAccountForm dono={can(scope.papel, "gerirEquipe")} plan={overview.plan} />
       </details>
     </div>
   );

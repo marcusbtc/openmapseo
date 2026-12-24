@@ -8,15 +8,16 @@ import { PageHeader } from "@/ui/app/page-header";
 
 import { ComingSoonNotice, MapTile } from "./parts";
 
-import { emailsDeAdmin, escapeHtml, readBugReport, buildBugReportEmail } from "./bug";
-import { BUG_SCREENS } from "./bug-options";
+import { bugReportTelegramTexts, emailsDeAdmin, escapeHtml, readBugReport, buildBugReportEmail } from "./bug";
+import { BUG_SCREENS, MAX_EXTRA, MAX_TEXT, REPORT_BUG_PATH, reportBugHref, SCREEN_PATHS, screenFromPath } from "./bug-options";
+import { browserName } from "./browser-name";
 import { siteDomain } from "./format";
 
 const root = new URL("../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
 const SCREEN_SECTIONS: Record<string, string[]> = {
-  "ai-overview": ["src/features/ai-overview/check-results.tsx", "src/features/ai-overview/tips.tsx"],
+  "ai-overview": ["visibility-hero", "answer-board", "answer-reader", "focus-list", "shares", "check-trend"].map((name) => `src/features/ai-overview/${name}.tsx`),
   "search-console": ["results", "notice", "focus-cards", "top-list", "weeks-chart"].map((file) => `src/features/search-console/${file}.tsx`),
   rankings: ["src/features/organic-rank/rank-table.tsx", "src/features/organic-rank/rank-trend.tsx"],
 };
@@ -81,6 +82,66 @@ describe("bug report: delivery", () => {
     assert.ok(r.ok);
     const { html } = buildBugReportEmail(r.bugReport, { email: "a@b.co", nome: null, business: "Store", versao: "1.0.0", browser: "UA", onde: "Grid", frequencia: "Once" });
     assert.doesNotMatch(html, /Version|UA|Store/);
+  });
+});
+
+describe("bug report: Telegram text", () => {
+  const CONTEXT = { email: "owner@example.com", nome: "Ada", business: "Bright Oak", versao: "1.0.0", browser: "Mozilla/5.0 (Windows NT 10.0) Chrome/142.0.0.0 Safari/537.36", onde: "Rank grid", frequencia: "Every time" };
+
+  it("carries the screen, the text, the sender and a short browser name", () => {
+    const r = readBugReport(form({ ...BASE, oQue: "The grid stopped", passos: "1. Open", tecnico: "on" }));
+    assert.ok(r.ok);
+    assert.deepEqual(bugReportTelegramTexts(r.bugReport, CONTEXT), [
+      "🐞 Bug report: Rank grid · Every time\n\nThe grid stopped\n\nSteps\n1. Open\n\nFrom Ada <owner@example.com>\nVersion 1.0.0 · Browser Chrome 142, Windows · Profile Bright Oak",
+    ]);
+  });
+
+  it("leaves the technical details out when the person unticks them", () => {
+    const r = readBugReport(form(BASE));
+    assert.ok(r.ok);
+    assert.doesNotMatch(bugReportTelegramTexts(r.bugReport, CONTEXT).join(""), /Version|Browser|Bright Oak/);
+  });
+
+  it("splits the longest report into messages Telegram accepts, without losing text or breaking an emoji", () => {
+    for (const unit of ["word ", "🐞"]) {
+      const fill = (max: number) => unit.repeat(Math.floor(max / unit.length)).trim();
+      const r = readBugReport(form({ ...BASE, oQue: fill(MAX_TEXT), esperado: fill(MAX_EXTRA), passos: fill(MAX_EXTRA) }));
+      assert.ok(r.ok);
+      const texts = bugReportTelegramTexts(r.bugReport, CONTEXT);
+      assert.ok(texts.length > 1);
+      for (const text of texts) {
+        assert.ok(text.length <= 4096);
+        assert.ok(text.isWellFormed());
+      }
+      const count = (text: string) => text.split(unit.trim()).length - 1;
+      const sent = [r.bugReport.oQue, r.bugReport.esperado, r.bugReport.passos].reduce((sum, text) => sum + count(text), 0);
+      assert.equal(count(texts.join("")), sent + (unit === "🐞" ? 1 : 0));
+    }
+  });
+});
+
+describe("bug report: screen it came from", () => {
+  it("the menu link carries the current screen, and the form reads it back", () => {
+    for (const [screen, path] of Object.entries(SCREEN_PATHS)) {
+      const from = new URL(reportBugHref(path), "https://example.com").searchParams.get("from");
+      assert.equal(screenFromPath(from), screen);
+    }
+    assert.equal(screenFromPath("/app/grid/scheduled/new"), "grid");
+    assert.equal(screenFromPath("/app/posts/analyze"), "posts");
+    assert.equal(reportBugHref(REPORT_BUG_PATH), REPORT_BUG_PATH);
+  });
+
+  it("an unknown or outside address chooses nothing", () => {
+    for (const path of [undefined, "", "/app/unknown", "/", "https://example.com/app/grid", "//example.com/app/grid"]) assert.equal(screenFromPath(path), null, path);
+  });
+
+  it("names common browsers and falls back to a short text", () => {
+    assert.equal(browserName("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"), "Safari 18, iPhone");
+    assert.equal(browserName("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0"), "Edge 142, Windows");
+    assert.equal(browserName("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"), "Chrome 142, Android");
+    assert.equal(browserName("Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) Gecko/20100101 Firefox/140.0"), "Firefox 140, macOS");
+    assert.equal(browserName("account API key oms_abc"), "account API key oms_abc");
+    assert.equal(browserName(null), null);
   });
 });
 

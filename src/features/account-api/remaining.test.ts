@@ -132,13 +132,14 @@ const VALID: Record<string, { input: Json; required: string | null }> = {
   update_team_member: { input: { id: "u1", role: "viewer" }, required: "role" },
   remove_team_member: { input: { id: "u1" }, required: "id" },
   save_brand: { input: { name: "Agency" }, required: null },
+  save_profile_brand: { input: { color: "#1F6E8C" }, required: null },
 };
 
 const NEW_ACTIONS = Object.keys(VALID);
 
 describe("the remaining actions: schemas", () => {
   it("each exists and accepts its valid input", () => {
-    assert.equal(NEW_ACTIONS.length, 32);
+    assert.equal(NEW_ACTIONS.length, 33);
     for (const name of NEW_ACTIONS) assert.doesNotThrow(() => parseInput(actionByName(name)!, VALID[name]!.input), name);
   });
 
@@ -292,8 +293,12 @@ describe("reports and alerts", () => {
   it("saves and reads the monthly schedule and refuses a bad address", async () => {
     assert.equal((await call("get_report_schedule")).schedule, null);
     const saved = await call("save_report_schedule", { active: true, emails: ["client@example.com"], day: 5, language: "pt-BR" });
-    assert.deepEqual({ ...(saved.schedule as Json), nextAt: undefined }, { active: true, emails: ["client@example.com"], day: 5, language: "pt-BR", nextAt: undefined });
+    assert.deepEqual({ ...(saved.schedule as Json), nextAt: undefined }, { active: true, emails: ["client@example.com"], day: 5, language: "pt-BR", nextAt: undefined, hideNextSteps: false });
     assert.deepEqual(((await call("get_report_schedule", { profile_id: mainId })) as { schedule: Json }).schedule.emails, ["client@example.com"]);
+    const hidden = await call("save_report_schedule", { active: true, emails: ["client@example.com"], day: 5, language: "pt-BR", hide_next_steps: true });
+    assert.equal((hidden.schedule as Json).hideNextSteps, true);
+    const kept = await call("save_report_schedule", { active: true, emails: ["client@example.com"], day: 6, language: "pt-BR" });
+    assert.equal((kept.schedule as Json).hideNextSteps, true);
     assert.deepEqual(await failure(call("save_report_schedule", { active: true, emails: ["not-an-email"] })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("save_report_schedule", { active: true, emails: [] })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("save_report_schedule", { active: false, profile_id: "nope" })), [404, "no_profile"]);
@@ -412,6 +417,21 @@ describe("brand, extension, bug report", () => {
     assert.deepEqual(await failure(call("save_brand", { logo_base64: Buffer.from("plain text, not an image").toString("base64") })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("save_brand", { logo_url: "http://cdn.example.com/logo.png" })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("save_brand", { name: "X Y" }, keys.analyst)), [403, "manager_only"]);
+  });
+
+  it("save_profile_brand changes only the fields sent, on the profile named", async () => {
+    const first = await call("save_profile_brand", { profile_id: secondId, color: "#1f6e8c", image_style: "Natural light", logo_base64: await png(300) });
+    assert.deepEqual([first.name, first.color, first.accent, first.imageStyle, first.usedOnReports], ["Second bakery", "#1F6E8C", null, "Natural light", false]);
+    const photo = await call("save_profile_brand", { profile_id: secondId, use_on_reports: true, add_reference_base64: await png(300) });
+    assert.deepEqual([photo.color, photo.logoUrl, photo.usedOnReports, (photo.referencePhotos as string[]).length], ["#1F6E8C", first.logoUrl, true, 1]);
+    assert.deepEqual((await call("get_profile_brand", { profile_id: secondId })).referencePhotos, photo.referencePhotos);
+    assert.equal((await call("get_profile_brand", {})).color, null);
+    const cleared = await call("save_profile_brand", { profile_id: secondId, color: "", remove_reference: (photo.referencePhotos as string[])[0] });
+    assert.deepEqual([cleared.color, cleared.referencePhotos], [null, []]);
+    assert.deepEqual(await failure(call("save_profile_brand", { profile_id: secondId, color: "blue" })), [400, "invalid_params"]);
+    assert.deepEqual(await failure(call("save_profile_brand", { profile_id: secondId, image_style: "A cup with the Starbucks logo" })), [400, "invalid_params"]);
+    assert.deepEqual(await failure(call("save_profile_brand", { profile_id: "missing", color: "#112233" })), [404, "no_profile"]);
+    assert.deepEqual(await failure(call("save_profile_brand", { profile_id: secondId, color: "#112233" }, keys.analyst)), [403, "manager_only"]);
   });
 
   it("get_extension_code follows the app's rule: closed before a purchase, and no code without the server key", async () => {

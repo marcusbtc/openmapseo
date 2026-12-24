@@ -324,36 +324,8 @@ export type VerifiedRow = {
   ok: boolean;
   feitaEm: Date;
   leitura: AiReading | null;
+  citedBefore?: boolean;
 };
-
-export type AiSummary = {
-  verificadas: number;
-  comResposta: number;
-  citado: number;
-  siteFonte: number;
-  mostCited: { nome: string; vezes: number } | null;
-};
-
-export function summarize(rows: readonly VerifiedRow[]): AiSummary {
-  const goodOnes = rows.filter((l) => l.ok && l.leitura);
-  const count = new Map<string, { nome: string; vezes: number }>();
-  for (const l of goodOnes) {
-    for (const name of new Set(l.leitura!.others)) {
-      const key = normal(name);
-      const current = count.get(key) ?? { nome: name, vezes: 0 };
-      current.vezes += 1;
-      count.set(key, current);
-    }
-  }
-  const mostCited = [...count.values()].sort((a, b) => b.vezes - a.vezes || a.nome.localeCompare(b.nome))[0] ?? null;
-  return {
-    verificadas: goodOnes.length,
-    comResposta: goodOnes.filter((l) => l.leitura!.hasAnswer).length,
-    citado: goodOnes.filter((l) => l.leitura!.cited).length,
-    siteFonte: goodOnes.filter((l) => l.leitura!.siteIsSource).length,
-    mostCited,
-  };
-}
 
 export function suggestSearches(models: readonly string[], category: string | null, city: string | null): string[] {
   if (!category) return [];

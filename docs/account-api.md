@@ -144,7 +144,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-216 actions.
+218 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -350,6 +350,8 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`update_team_member`](#update_team_member) | `write` | POST | `/team/members/{id}` |
 | [`remove_team_member`](#remove_team_member) | `write` | POST | `/team/members/{id}/remove` |
 | [`save_brand`](#save_brand) | `write` | POST | `/brand` |
+| [`get_profile_brand`](#get_profile_brand) | `read` | GET | `/profile-brand` |
+| [`save_profile_brand`](#save_profile_brand) | `write` | POST | `/profile-brand` |
 | [`list_webhooks`](#list_webhooks) | `read` | GET | `/webhooks` |
 | [`create_webhook`](#create_webhook) | `write` | POST | `/webhooks` |
 | [`update_webhook`](#update_webhook) | `write` | POST | `/webhooks/{id}` |
@@ -6212,7 +6214,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `send_bug_report`
 
-Send a bug report to the administrators of this server by email, from the person who created this key. Free. Up to 5 per hour.
+Send a bug report to the people who run this server, by email or Telegram, from the person who created this key. Free. Up to 5 per hour.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/bug-reports`
@@ -6222,7 +6224,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `what_happened` | string | yes |  |
-| `where` | dashboard \| profile \| categories \| insights \| preAnalysis \| grid \| reviews \| health \| keywords \| siteAudit \| citations \| domain \| searchConsole \| rankings \| posts \| aiOverview \| reports \| connections \| account \| other | yes | Screen where it happened. |
+| `where` | dashboard \| locations \| profile \| products \| services \| categories \| insights \| preAnalysis \| leads \| grid \| competitors \| reviews \| health \| alerts \| keywords \| keywordLists \| rankings \| siteAudit \| citations \| domain \| searchConsole \| reports \| clients \| posts \| aiOverview \| connections \| team \| brand \| account \| credits \| other | yes | Screen where it happened. |
 | `how_often` | always \| sometimes \| once | yes |  |
 | `expected` | string | no |  Default "". |
 | `steps` | string | no |  Default "". |
@@ -7619,6 +7621,7 @@ Returns:
 | `schedule.day` | number | Day of the month the report is emailed, 1 to 28. |
 | `schedule.language` | pt-BR \| en \| es |  |
 | `schedule.nextAt` | string | When the next email goes out, if active. |
+| `schedule.hideNextSteps` | boolean |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/reports/schedule"
@@ -7640,6 +7643,7 @@ Input:
 | `emails` | string[] | no | Recipients. At least one when active is true. Default []. |
 | `day` | integer | no | Day of the month, 1 to 28. Default 1. |
 | `language` | pt-BR \| en \| es | no |  Default "en". |
+| `hide_next_steps` | boolean | no | Leave what to fix next out of the reports. Omit to keep. |
 
 Returns:
 
@@ -7654,6 +7658,7 @@ Returns:
 | `schedule.day` | number | Day of the month the report is emailed, 1 to 28. |
 | `schedule.language` | pt-BR \| en \| es |  |
 | `schedule.nextAt` | string | When the next email goes out, if active. |
+| `schedule.hideNextSteps` | boolean |  |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"active":true}' "https://openmapseo.com/api/account/v1/reports/schedule"
@@ -8116,6 +8121,74 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/brand"
+```
+
+### `get_profile_brand`
+
+Brand of one business: logo, colours, and the style and reference photos for AI post images. Read only.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/profile-brand`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profileId` | string |  |
+| `name` | string |  |
+| `logoUrl` | string \| null |  |
+| `color` | string \| null | Main hex colour. |
+| `accent` | string \| null | Second hex colour. |
+| `imageStyle` | string \| null | What AI post images should look like. |
+| `referencePhotos` | string[] | Photos AI post images take their look from. |
+| `usedOnReports` | boolean | true when the monthly report of this profile shows this logo and colour in place of the agency's. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/profile-brand"
+```
+
+### `save_profile_brand`
+
+Change the brand of one business. Only the fields sent change. use_on_reports puts this logo and colour on its next monthly reports in place of the agency's. Free. Owner or manager key only.
+
+- Scope: `write`
+- REST: `POST /api/account/v1/profile-brand`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `color` | string | no | Main hex colour. An empty string clears it. |
+| `accent` | string | no | Second hex colour. An empty string clears it. |
+| `image_style` | string | no | What AI post images should look like. An empty string clears it. |
+| `use_on_reports` | boolean | no |  |
+| `logo_base64` | string | no | Logo image (JPEG, PNG, WebP or GIF) as base64, at most 5 MB before encoding. A data: URL prefix is accepted. |
+| `remove_logo` | boolean | no |  |
+| `add_reference_base64` | string | no | Reference photo to add, up to 3 as base64, at most 5 MB before encoding. A data: URL prefix is accepted. |
+| `remove_reference` | string | no | Address from referencePhotos. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `profileId` | string |  |
+| `name` | string |  |
+| `logoUrl` | string \| null |  |
+| `color` | string \| null | Main hex colour. |
+| `accent` | string \| null | Second hex colour. |
+| `imageStyle` | string \| null | What AI post images should look like. |
+| `referencePhotos` | string[] | Photos AI post images take their look from. |
+| `usedOnReports` | boolean | true when the monthly report of this profile shows this logo and colour in place of the agency's. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/profile-brand"
 ```
 
 ### `list_webhooks`

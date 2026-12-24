@@ -19,7 +19,7 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
-const { listCreditMovements, creditMovementsCsv } = await import("./store");
+const { listCreditMovements, creditMovementsCsv, readCreditUsage } = await import("./store");
 
 let accountId = "";
 let bakery = "";
@@ -104,5 +104,11 @@ describe("credit history", () => {
     assert.equal(lines[0], "Date,Type,What,Profile,Credits,Balance after,Type code");
     assert.equal(lines[1], "2027-02-01T02:30:00+00:00,T:spend,L:reviewsAnalysis,,-1,61,spend");
     assert.equal(lines[3], "2027-01-05T10:00:00+00:00,T:spend,L:gridPoint,Bakery Bella,-12,88,spend");
+  });
+
+  it("reads the usage of the last 30 days of this account alone", async () => {
+    const usage = await readCreditUsage(accountId, NOW);
+    assert.equal(usage.total, 31);
+    assert.deepEqual(usage.items, [{ label: "protectionMonth", credits: 30 }, { label: "reviewsAnalysis", credits: 1 }]);
   });
 });
