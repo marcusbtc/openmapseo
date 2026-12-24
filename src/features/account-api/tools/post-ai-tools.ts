@@ -5,13 +5,13 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
-import { AI_DRAFT_ITEM, fillMonth, writePostDraft } from "@/features/posts/ai-drafts";
-import { aiImagesOn, defaultImagePrompt, generatePostImage, POST_IMAGE_ITEM } from "@/features/posts/ai-image";
-import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
-import { IMAGE_RECIPES, IMAGE_REFERENCES_MAX, type ImageRecipe } from "@/features/posts/image-recipes";
+import { AI_DRAFT_ITEM, fillMonth, writePostDraft } from "@/features/posts/writing/ai-drafts";
+import { aiImagesOn, defaultImagePrompt, generatePostImage, POST_IMAGE_ITEM } from "@/features/posts/images/ai-image";
+import { IMAGE_PROMPT_MAX } from "@/features/posts/images/image-prompt";
+import { IMAGE_RECIPES, IMAGE_REFERENCES_MAX, type ImageRecipe } from "@/features/posts/images/image-recipes";
 import { FILL_MONTH_MAX, TONES, TOPIC_MAX, WRITING_LANGUAGES, type Tone, type WritingLanguage } from "@/features/posts/ai-writer";
-import { readAccountSchedule } from "@/features/posts/schedule";
-import { addDays, FALLBACK_TIME_ZONE, todayIn } from "@/features/posts/time-zone";
+import { readAccountSchedule } from "@/features/posts/scheduling/schedule";
+import { addDays, FALLBACK_TIME_ZONE, todayIn } from "@/features/posts/scheduling/time-zone";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";

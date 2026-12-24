@@ -21,8 +21,8 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
-const { runDuePosts, schedulePost, scheduleOf } = await import("./scheduler");
-const { changeAccountSchedule, readAccountSchedule } = await import("./schedule");
+const { runDuePosts, schedulePost, scheduleOf } = await import("./scheduling/scheduler");
+const { changeAccountSchedule, readAccountSchedule } = await import("./scheduling/schedule");
 const { settleLegacyBusinesses } = await import("./post-business");
 type Post = import("./model").Post;
 

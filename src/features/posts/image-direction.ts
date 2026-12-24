@@ -1,4 +1,4 @@
-import type { ImageRecipe } from "./image-recipes";
+import type { ImageRecipe } from "./images/image-recipes";
 
 export type ImageBrief = { recipe: ImageRecipe; category: string | null; references: number; logo: boolean };
 

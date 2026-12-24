@@ -70,7 +70,7 @@ const SCREENS: Record<string, Screen> = {
   "/app/reports": { h1: "app.clientReports.title", sources: ["src/app/app/reports/page.tsx"], mustContain: ['"app.clientReports"', 't("title")'] },
   "/app/keyword-lists": { h1: "app.keywordLists.title", sources: ["src/app/app/keyword-lists/page.tsx", "src/features/keyword-lists/list-screen.tsx"], mustContain: ['"app.keywordLists"', 't("title")'] },
   "/app/clients": { h1: "app.clients.title", sources: ["src/app/app/clients/page.tsx", "src/features/clients/clients-screen.tsx"], mustContain: ['"app.clients"', 't("title")'] },
-  "/app/posts": { h1: "app.calendario.title", sources: ["src/app/app/posts/page.tsx", "src/features/posts/calendar.tsx"], mustContain: ["PostCalendar", '"app.calendario"', 't("title")'] },
+  "/app/posts": { h1: "app.calendario.title", sources: ["src/app/app/posts/page.tsx", "src/features/posts/calendar/calendar.tsx"], mustContain: ["PostCalendar", '"app.calendario"', 't("title")'] },
   "/app/posts/analyze": { h1: "app.alvo.postsTitle", sources: ["src/app/app/posts/analyze/page.tsx"], mustContain: ['"app.alvo"', 't("postsTitle")'] },
   "/app/ai-overview": { h1: "app.aiOverview.title", sources: ["src/app/app/ai-overview/page.tsx"], mustContain: ['"app.aiOverview"', 't("title")'] },
   "/app/connections": { h1: "app.telas.connections.title", sources: ["src/app/app/connections/page.tsx"], mustContain: ['"app.telas.connections"', 't("title")'] },

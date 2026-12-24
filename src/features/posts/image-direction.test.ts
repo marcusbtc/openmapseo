@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { imageDirection } from "./image-direction";
-import { IMAGE_RECIPES } from "./image-recipes";
+import { IMAGE_RECIPES } from "./images/image-recipes";
 
 const brief = { category: "Bakery", references: 0, logo: false };
 

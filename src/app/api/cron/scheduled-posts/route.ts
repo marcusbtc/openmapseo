@@ -1,4 +1,4 @@
-import { runDuePosts } from "@/features/posts/scheduler";
+import { runDuePosts } from "@/features/posts/scheduling/scheduler";
 import { retryDue } from "@/features/webhooks/store";
 import { cronHandler } from "@/platform/cron/route-handler";
 

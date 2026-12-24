@@ -65,7 +65,7 @@ const { runAccountAction } = await import("./run");
 const { generateAccountKey } = await import("./keys");
 const { memoryReplayStore } = await import("./idempotency");
 const { encryptSecret } = await import("@/platform/ai/vault");
-const { changeAccountSchedule, readAccountSchedule } = await import("@/features/posts/schedule");
+const { changeAccountSchedule, readAccountSchedule } = await import("@/features/posts/scheduling/schedule");
 const { accountReviewsRoot, store } = await import("@/features/reviews/store");
 
 type Json = Record<string, unknown>;

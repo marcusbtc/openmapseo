@@ -1,5 +1,5 @@
 import { quote } from "@/features/gbp/prices";
-import { AI_DRAFT_ITEM, aiWritingOn } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM, aiWritingOn } from "@/features/posts/writing/ai-drafts";
 import { editableProfile } from "@/features/profile-edit/service";
 import { db } from "@/platform/db/db";
 

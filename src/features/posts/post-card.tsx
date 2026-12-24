@@ -1,6 +1,6 @@
 import type { PostView } from "@/features/engines/analyses";
 
-import { PostImage } from "./post-image";
+import { PostImage } from "./images/post-image";
 
 export type CardTexts = {
   noImage: string;

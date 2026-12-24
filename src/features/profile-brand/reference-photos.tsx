@@ -4,7 +4,7 @@ import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
-import { PHOTO_TYPES, shrinkPhoto } from "@/features/posts/photo-shrink";
+import { PHOTO_TYPES, shrinkPhoto } from "@/features/posts/images/photo-shrink";
 
 import type { ReferenceResult } from "./actions";
 import { REFERENCES_MAX } from "./model";

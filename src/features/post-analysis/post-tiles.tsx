@@ -4,7 +4,7 @@ import { ArrowUpRight, Pencil } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { PostImage } from "@/features/posts/post-image";
+import { PostImage } from "@/features/posts/images/post-image";
 import type { CtaKind } from "@/platform/google-business/local-posts";
 
 const FIRST_TILES = 8;
