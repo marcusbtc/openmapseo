@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 
 import type { BusinessesResult } from "@/features/businesses/actions";
+import { BrandLogo, NETWORK_BRANDS } from "@/features/connections/brands";
 import { groupByAccount, matchesSearch, type ListedLocation } from "@/platform/google-business/locations-selection";
 
 import { AccountSection } from "./account-section";
@@ -72,9 +73,15 @@ export function BusinessPicker({
   return (
     <div className="biz-oml" data-businesses="picker">
       {primeiraVez ? (
-        <p className="oml-notice" data-businesses="first-time">
-          {t("firstTime")}
-        </p>
+        <section className="biz-oml-first" aria-labelledby="biz-first" data-businesses="first-time">
+          <span className="biz-oml-first-logo">
+            <BrandLogo brand={NETWORK_BRANDS.GOOGLE_BUSINESS} size={26} />
+          </span>
+          <span className="biz-oml-first-text">
+            <h2 id="biz-first">{t("firstTitle")}</h2>
+            <span>{t("firstTime")}</span>
+          </span>
+        </section>
       ) : null}
 
       <div className="oml-row biz-oml-top">

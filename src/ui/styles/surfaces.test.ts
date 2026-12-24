@@ -29,7 +29,7 @@ describe("focus ring follows the surface", () => {
 
   it("legacy controls on a light panel take the ring of that panel", () => {
     assert.doesNotMatch(settings, /outline: 2px solid var\(--color-accent\)/);
-    assert.match(oml, /\.oml-settings :is\(\.cx-network-block, \.oml-card,[^)]*\) \{[^}]*--cx-ink-2: var\(--navy-850\);/);
+    assert.match(oml, /\.oml-settings :is\(\.oml-card,[^)]*\) \{[^}]*--cx-ink-2: var\(--navy-850\);/);
     assert.doesNotMatch(settings, /--focus-ring:/);
     assert.match(oml, /\.oml-page,\s*\.app:has\(\.oml-page\) \{[^}]*--focus-ring: var\(--color-navy\);/);
   });

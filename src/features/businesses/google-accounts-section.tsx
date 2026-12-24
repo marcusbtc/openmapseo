@@ -21,9 +21,9 @@ export function reconnectHref(): string {
   return isOAuthEnabled("google-empresa") ? "/api/app/connect/google-empresa" : "/app/connections";
 }
 
-type SectionProps = { view: GoogleAccountsView; locale: string; canEdit: boolean; expired: boolean; listHref: string; showNotInUse: boolean };
+type SectionProps = { view: GoogleAccountsView; locale: string; canEdit: boolean; expired: boolean; listHref: string };
 
-export function GoogleAccountsSection({ view, locale, canEdit, expired, listHref, showNotInUse }: SectionProps) {
+export function GoogleAccountsSection({ view, locale, canEdit, expired, listHref }: SectionProps) {
   return (
     <GoogleAccountsCard
       data={accountsCardData(view, locale)}
@@ -31,7 +31,6 @@ export function GoogleAccountsSection({ view, locale, canEdit, expired, listHref
       expired={expired}
       reconnectHref={reconnectHref()}
       listHref={listHref}
-      showNotInUse={showNotInUse}
       stale={canEdit && !expired && view.stale}
       refresh={updateBusinessesAction}
       refreshStale={refreshStaleBusinessesAction}

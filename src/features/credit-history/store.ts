@@ -4,6 +4,7 @@ import { movementItemName, movementTypeName, type MovementType } from "@/feature
 import { db } from "@/platform/db/db";
 
 import { creditsCsv, CSV_LIMIT, labelKey, monthRange, monthsBetween, profileOfReference, storedTypes, type CsvHeader } from "./model";
+import { creditUsage, usageWindowStart, type CreditUsage } from "./usage";
 
 export type CreditMovementView = {
   id: string;
@@ -69,6 +70,14 @@ export async function listCreditMovements(accountId: string, q: CreditQuery & { 
     movements: rows.map((row) => view(row, names, ids)),
     months: monthsBetween(first?.createdAt ?? null, q.now ?? new Date(), q.timeZone),
   };
+}
+
+export async function readCreditUsage(accountId: string, now: Date = new Date()): Promise<CreditUsage> {
+  const rows = await db.creditMovement.findMany({
+    where: { accountId, type: { in: ["gasto", "reembolso"] }, createdAt: { gte: usageWindowStart(now) } },
+    select: { type: true, item: true, reference: true, credits: true, createdAt: true },
+  });
+  return creditUsage(rows, now);
 }
 
 export async function creditMovementsCsv(accountId: string, q: CreditQuery, texts: { header: CsvHeader; label: (key: string) => string; type: (type: MovementType) => string; account?: string }): Promise<string> {

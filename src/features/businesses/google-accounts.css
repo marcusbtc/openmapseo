@@ -1,12 +1,18 @@
 .biz-acc { gap: var(--space-3); }
 .biz-acc-head { gap: var(--space-0-5); min-width: 0; }
 .biz-acc-head h2 { overflow-wrap: anywhere; }
-.biz-acc-subtitle { margin: 0; font-weight: 500; }
 .biz-acc-list { list-style: none; margin: 0; padding: 0; }
 .biz-acc-list li + li { border-top: 1px solid var(--oml-line); }
-.biz-acc-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; }
-.biz-acc-text { display: flex; flex-direction: column; gap: var(--space-0-5); flex: 1 1 220px; min-width: 0; }
+.biz-acc-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2-5) 0; }
+.biz-acc-text { display: flex; flex-direction: column; gap: var(--space-0-5); flex: 1 1 220px; min-width: 0; font-size: var(--text-base); }
 .biz-acc-text strong { font-weight: 500; overflow-wrap: anywhere; }
-.biz-acc-state { white-space: normal; }
-.biz-acc-reasons summary { cursor: pointer; font-size: var(--text-base); }
-.biz-acc-reasons ul { margin: var(--space-2) 0 0; padding-left: var(--space-5); color: var(--oml-t2); font-size: var(--text-base); line-height: 1.5; }
+.biz-acc-reasons { list-style: disc; max-width: 80ch; margin: 0; padding-left: var(--space-4-5); color: var(--oml-t2); font-size: var(--text-base); line-height: 1.55; }
+
+.biz-issues { list-style: none; margin: 0; padding: 0; }
+.biz-issue { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; }
+.biz-issue + .biz-issue { border-top: 1px solid var(--oml-line); }
+.biz-issue-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-control); }
+.biz-issue-icon[data-tone="bad"] { background: var(--color-error-soft); color: var(--color-error); }
+.biz-issue-icon[data-tone="warn"] { background: var(--color-notice-soft); color: var(--color-notice); }
+.biz-issue-text { display: flex; flex-direction: column; gap: var(--space-0-5); flex: 1 1 200px; min-width: 0; }
+.biz-issue-text strong { font-size: var(--text-base); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }

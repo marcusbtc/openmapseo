@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 
+import type { ReferenceImage } from "@/platform/ai/image";
 import type { AiAnswer } from "@/platform/ai/text";
 import { hangUntilAborted } from "@/platform/test-support";
 
@@ -43,16 +44,18 @@ type Answer = "image" | "blocked" | "hang" | "down";
 
 function gemini(answers: Answer[]) {
   const prompts: string[] = [];
+  const photos: number[] = [];
   const fetcher = (async (_url: string | URL | Request, init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body)) as { contents: Array<{ parts: Array<{ text: string }> }> };
+    const body = JSON.parse(String(init?.body)) as { contents: Array<{ parts: Array<{ text: string; inlineData?: object }> }> };
     prompts.push(body.contents[0].parts[0].text);
+    photos.push(body.contents[0].parts.filter((part) => part.inlineData).length);
     const answer = answers[Math.min(prompts.length - 1, answers.length - 1)];
     if (answer === "hang") return hangUntilAborted(init?.signal);
     if (answer === "down") return new Response("{}", { status: 503 });
     return new Response(JSON.stringify(answer === "image" ? imageBody : blockedBody), { status: 200 });
   }) as typeof fetch;
   const config = { apiKey: "test-key", model: "gemini-2.5-flash-image" };
-  return { prompts, deps: { config, generate: (c: typeof config, prompt: string) => generateImage(c, prompt, fetcher, 40) } };
+  return { prompts, photos, deps: { config, generate: (c: typeof config, prompt: string, references: readonly ReferenceImage[]) => generateImage(c, prompt, fetcher, 40, references) } };
 }
 
 let serial = 0;
@@ -148,6 +151,39 @@ describe("generate a post image with AI", () => {
     assert.ok(prompt.includes("Padaria Bella Paulista, Padaria, em São Paulo"));
     assert.ok(prompt.includes("Cena: Pão de fermentação natural. Sai do forno às 7h todo sábado."));
     assert.ok(prompt.includes("Sem texto"));
+  });
+});
+
+describe("images of a business with a saved brand", () => {
+  const branded = async () => {
+    const ids = await account(100);
+    const path = `profile-brand/reference-${ids.profileId}.png`;
+    await db.storedFile.create({ data: { path, type: "image/png", size: PNG.length, data: new Uint8Array(PNG) } });
+    await db.profileBrand.create({ data: { ...ids, color: "#1F6E8C", accent: "#8BBF4B", imageStyle: "Close shots on a wooden table", referencesJson: JSON.stringify([`/api/uploads/${path}`, "/api/uploads/profile-brand/gone.png"]) } });
+    return ids;
+  };
+
+  it("puts the colors and the style in the default prompt, which still passes the safety check", async () => {
+    const { accountId, profileId } = await branded();
+    const mock = gemini(["image"]);
+    for (const [language, colors] of [["en", "Color accents close to"], ["pt-BR", "Detalhes em cores próximas de"], ["es", "Detalles en colores cercanos a"]] as const) {
+      const prompt = await defaultImagePrompt(accountId, profileId, language, { titulo: "Fresh bread", texto: "Out at seven." });
+      assert.ok(prompt.includes(`${colors} #1F6E8C, #8BBF4B. Close shots on a wooden table.`), prompt);
+      assert.ok((await generatePostImage(accountId, profileId, prompt, `k-${language}`, mock.deps)).ok, language);
+    }
+    assert.deepEqual(mock.photos, [1, 1, 1]);
+  });
+
+  it("sends the reference photos for each image of the month, and none for a business without them", async () => {
+    const { accountId, profileId } = await branded();
+    const mock = gemini(["image"]);
+    const writer = { config: { provider: "anthropic" as const, apiKey: "test", model: "test-model" }, ask: async () => draftText("Fresh bread") };
+    assert.ok((await fillMonth(accountId, profileId, { count: 2, weekdays: [1, 3], topic: "", language: "en", tone: "friendly", start: "2027-03-01", timeZone: "UTC", withImage: true }, "m-brand", writer, mock.deps)).ok);
+    assert.deepEqual(mock.photos, [1, 1]);
+    const plain = await account(100);
+    const other = gemini(["image"]);
+    assert.ok((await generatePostImage(plain.accountId, plain.profileId, PROMPT, "k-plain", other.deps)).ok);
+    assert.deepEqual(other.photos, [0]);
   });
 });
 
