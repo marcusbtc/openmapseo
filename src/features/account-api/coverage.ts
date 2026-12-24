@@ -135,8 +135,6 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/sentiment/actions#runOwnThemesAction": ["run_review_themes"],
   "features/sentiment/actions#runCompetitorThemesAction": ["run_competitor_review_themes"],
   "features/sentiment/actions#advanceThemesAction": ["get_review_themes"],
-  "features/settings/actions#saveProfileAction": ["update_my_profile"],
-  "features/settings/actions#removePersonAction": ["remove_team_member"],
   "features/site-audit/actions#runAuditAction": ["run_site_audit", "get_site_audit"],
   "features/site-crawl/actions#startCrawlAction": ["run_site_crawl", "get_site_crawl"],
   "features/site-crawl/actions#crawlStatusAction": ["get_site_crawl", "list_site_crawls"],
@@ -165,7 +163,6 @@ export const APP_ONLY_SERVER_ACTIONS: Readonly<Record<string, string>> = {
   "features/mcp-auth/consent-actions#declineAgent": "OAuth consent must come from the person in the browser, never from an agent.",
   "features/reports/unlock-action#unlockReport": "A client opens a shared report page with its password; there is no account or key on that page.",
   "features/settings/actions#saveSystemAction": "Server administrator setting (the public address of the server), not an account setting.",
-  "features/settings/actions#addPersonAction": "Server administrator screen; people join an account through invite_team_member.",
   "features/settings/integration-actions#saveIntegrationAction": "Server administrator credentials for email and AI, not an account setting.",
   "features/settings/integration-actions#removeIntegrationAction": "Server administrator credentials for email and AI, not an account setting.",
 };

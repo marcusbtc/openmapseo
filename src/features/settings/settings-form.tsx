@@ -6,22 +6,6 @@ import { useFormStatus } from "react-dom";
 
 import type { SettingsResult } from "@/features/settings/actions";
 
-export function Expandable({ title, summary, summaryNode, action, children }: { title: string; summary: string; summaryNode?: ReactNode; action?: string; children: ReactNode }) {
-  const t = useTranslations("app.telas.settings");
-  return (
-    <details className="st-expand">
-      <summary>
-        <span>{title}</span>
-        <span className="st-expand-summary oml-s" title={summary}>
-          {summaryNode ?? summary}
-        </span>
-        <span className="st-expand-action oml-btn2 oml-sm">{action ?? t("edit")}</span>
-      </summary>
-      <div className="st-expand-body">{children}</div>
-    </details>
-  );
-}
-
 function SubmitButton({ secondary, children }: { secondary?: boolean; children: ReactNode }) {
   const { pending } = useFormStatus();
   const t = useTranslations("app.telas.settings");
