@@ -31,7 +31,7 @@ const { alertNewReviews } = await import("@/features/alerts/service");
 const { replaceJobReporter } = await import("@/platform/observability/jobs");
 
 type LocationsGoogle = import("@/platform/google-business/replies").LocationsGoogle;
-type InboxProfile = import("./inbox").InboxProfile;
+type ProfileReviews = import("@/features/alerts/service").ProfileReviews;
 
 const HOUR = 3_600_000;
 let clock = Date.parse("2027-02-01T12:07:00Z");
@@ -43,7 +43,7 @@ function review(location: string, id: string, stars: number, iso: string): Revie
 
 function fakeGoogle(data: Record<string, ReviewInput[]>, failure: Error | null = null) {
   const calls: Array<{ accountId: string; location: string }> = [];
-  const notified: Array<{ accountId: string; profile: InboxProfile; reviews: ReviewInput[] }> = [];
+  const notified: Array<{ accountId: string; found: ProfileReviews[] }> = [];
   const deps = {
     open: async <T,>(accountId: string, run: (google: LocationsGoogle) => Promise<T>) => {
       if (failure) throw failure;
@@ -58,8 +58,8 @@ function fakeGoogle(data: Record<string, ReviewInput[]>, failure: Error | null =
     },
     pace: { wait: async () => undefined },
     now: () => new Date(clock),
-    notify: async (accountId: string, profile: InboxProfile, reviews: ReviewInput[]) => {
-      notified.push({ accountId, profile, reviews });
+    notify: async (accountId: string, found: ProfileReviews[]) => {
+      notified.push({ accountId, found });
     },
   };
   return { calls, notified, deps, accounts: () => [...new Set(calls.map((call) => call.accountId))] };
@@ -160,18 +160,28 @@ describe("review auto-sync", () => {
     google = fakeGoogle({ [location]: [fresh, old] });
     await runReviewAutoSync(google.deps);
     assert.equal(google.notified.length, 1);
-    assert.equal(google.notified[0]!.profile.id, shop.profiles[0]!.id);
-    assert.deepEqual(google.notified[0]!.reviews.map((r) => r.id), [fresh.id]);
+    assert.equal(google.notified[0]!.found[0]!.profile.id, shop.profiles[0]!.id);
+    assert.deepEqual(google.notified[0]!.found[0]!.reviews.map((r) => r.id), [fresh.id]);
     const inbox = await listInbox(shop.accountId, await inboxProfiles(shop.accountId), EMPTY_FILTER, { offset: 0, limit: 10 });
     assert.deepEqual(inbox.rows.map((row) => row.id.split("/").at(-1)), ["fresh", "old"]);
+  });
+
+  it("tells the new reviews of every business of a fetch at once", async () => {
+    const shop = await account();
+    await runReviewAutoSync(fakeGoogle({}).deps);
+    clock += 6 * HOUR;
+    const iso = new Date(clock - HOUR).toISOString();
+    const google = fakeGoogle(Object.fromEntries(shop.locations.map((location) => [location, [review(location, "bad", 1, iso)]])));
+    await runReviewAutoSync(google.deps);
+    assert.deepEqual(google.notified.map(({ found }) => found.map(({ profile }) => profile.id).sort()), [shop.profiles.map(({ id }) => id).sort()]);
   });
 
   it("stores the new-review alert under the same key the profile watcher uses, once", async () => {
     const shop = await account({ profiles: 1 });
     const profile = { id: shop.profiles[0]!.id, name: shop.profiles[0]!.name, location: shop.locations[0]! };
     const fresh = review(profile.location, "Xy9", 2, new Date(clock).toISOString());
-    const first = await alertNewReviews(shop.accountId, profile, [fresh]);
-    const again = await alertNewReviews(shop.accountId, profile, [fresh]);
+    const first = await alertNewReviews(shop.accountId, [{ profile, reviews: [fresh] }]);
+    const again = await alertNewReviews(shop.accountId, [{ profile, reviews: [fresh] }]);
     assert.equal(first.novos, 1);
     assert.equal(again.novos, 0);
     const stored = await db.profileAlert.findMany({ where: { accountId: shop.accountId } });

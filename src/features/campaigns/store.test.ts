@@ -53,6 +53,7 @@ async function balanceOf(accountId: string): Promise<number> {
 function fakeData(options: { delayMs?: number; fail?: string } = {}) {
   const calls: Request[] = [];
   const alerts: Array<{ accountId: string; needed: number; balance: number }> = [];
+  const drops: string[][] = [];
   const deps: NonNullable<Deps> = {
     now: () => new Date(),
     clock: () => Date.now(),
@@ -78,9 +79,11 @@ function fakeData(options: { delayMs?: number; fail?: string } = {}) {
       alerts.push({ accountId, needed: notice.needed, balance: notice.balance });
       await alertCampaignBalance(accountId, notice);
     },
-    async alertDrop() {},
+    async alertDrops(_accountId, _profileId, readings) {
+      drops.push(readings.map(({ keyword }) => keyword).sort());
+    },
   };
-  return { deps, calls, alerts };
+  return { deps, calls, alerts, drops };
 }
 
 async function campaign(accountId: string, profileId: string, keywords: string[], extra: { level?: "standard" | "premium" | "ultra"; pins?: Array<[number, number]> | null; spacing?: 500 | 1000 | 2000 | 5000; size?: number; center?: { latitude: number; longitude: number } | null } = {}) {
@@ -193,6 +196,19 @@ describe("the campaign scheduler", () => {
     assert.equal(await balanceOf(accountId), 50 - 9);
     const runs = await db.gridCampaignRun.findMany({ where: { accountId } });
     assert.deepEqual(runs.map((r) => [r.status, r.attempts]), runs.map(() => ["done", 1]));
+  });
+
+  it("compares every keyword of a run in one go, after its last grid", async () => {
+    const { accountId, profileId } = await account(100);
+    const c = await campaign(accountId, profileId, ["a", "b", "c"]);
+    const { deps, drops } = fakeData();
+    await runCampaigns(deps);
+    assert.deepEqual(drops, []);
+    assert.ok((await queueCampaignNow(accountId, c.id, new Date(Date.now() - 60_000))).ok);
+    await runCampaigns(deps, { maxGrids: 2, concurrency: 1 });
+    assert.deepEqual(drops, []);
+    await runCampaigns(deps);
+    assert.deepEqual(drops, [["a", "b", "c"]]);
   });
 
   it("works in batches and serves the accounts round robin", async () => {
