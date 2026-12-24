@@ -1028,40 +1028,75 @@
       },
       "settings": {
         "title": "Ajustes",
-        "lede": "Tú, el negocio, las conexiones del sistema y quién entra al panel",
-        "you": "Tú",
-        "nameEmail": "Nombre y correo",
+        "lede": "Lo que hace funcionar esta instalación",
         "save": "Guardar",
         "name": "Nombre",
-        "accessEmail": "Correo de acceso",
         "change": "Cambiar",
-        "company": "Negocio y sistema",
-        "nameAddress": "Nombre y dirección",
         "noName": "Sin nombre",
-        "discovered": "descubierto solo",
         "companyName": "Nombre del negocio",
         "companyHint": "Los informes y los borradores llaman al negocio por este nombre",
         "publicAddress": "Dirección pública",
         "publicHint": "Dónde está Open Map SEO en línea. Va en los enlaces de los correos y en la dirección de regreso del inicio de sesión con Google.",
         "database": "Base de datos",
-        "sqlite": "SQLite local, en un archivo de este servidor.",
-        "postgres": "Postgres.",
-        "dbHint": "El cambio de base se hace en la instalación del servidor, no en esta pantalla.",
-        "system": "Conexiones del sistema",
-        "systemHint": "La conexión con Google y la API de tu agente están en Conexiones",
+        "sqlite": "SQLite, en un archivo de este servidor",
         "on": "Activo",
         "edit": "Editar",
         "connect": "Conectar",
-        "people": "Quién entra al panel",
-        "youBadge": "tú",
-        "addPerson": "Agregar una persona",
-        "addHint": "Entra con la cuenta de Google de este correo y ve todo",
-        "add": "Agregar",
         "saving": "Guardando…",
         "remove": "Quitar",
         "removeName": "Quitar a {name}",
         "cancel": "Cancelar",
-        "signInEmailHint": "Entras con este correo"
+        "off": "Inactivo",
+        "howTo": "Cómo activar",
+        "onServer": "Definido en el servidor",
+        "close": "Cerrar",
+        "copy": "Copiar",
+        "servicesOn": "Servicios activos",
+        "ofTotal": "de {total}",
+        "allOnTitle": "Todo está activo",
+        "allOnBody": "Nada te espera aquí.",
+        "service": {
+          "google": {
+            "name": "Google",
+            "powers": "Inicio de sesión y Perfil de Empresa",
+            "offTitle": "Google está inactivo",
+            "offBody": "Nadie puede entrar con Google ni conectar un Perfil de Empresa.",
+            "turnOn": "Activar Google",
+            "getKey": "En Google Cloud, crea un cliente OAuth del tipo aplicación web."
+          },
+          "data": {
+            "name": "Datos de posición",
+            "powers": "Cuadrícula de posición, palabras clave y competidores",
+            "offTitle": "Los datos de posición están inactivos",
+            "offBody": "No se pueden leer cuadrículas de posición, palabras clave ni competidores.",
+            "turnOn": "Activar los datos de posición",
+            "getKey": "En DataForSEO, crea una cuenta, agrega saldo y copia el usuario y la contraseña de la API."
+          },
+          "ai": {
+            "name": "IA",
+            "powers": "Publicaciones, respuestas a reseñas y descripciones",
+            "offTitle": "La IA está inactiva",
+            "offBody": "Los borradores, las descripciones y las ideas necesitan la clave de una IA.",
+            "turnOn": "Conectar una IA"
+          },
+          "email": {
+            "name": "Correo",
+            "powers": "Códigos de acceso, invitaciones, alertas e informes",
+            "offTitle": "El correo está inactivo",
+            "offBody": "Los códigos de acceso, las invitaciones, las alertas y los informes no salen.",
+            "turnOn": "Conectar el correo"
+          }
+        },
+        "openProvider": "Abrir {name}",
+        "returnAddresses": "Autoriza estas dos direcciones de regreso en el cliente:",
+        "addToServer": "Completa estas dos líneas en el archivo .env de tu servidor y reinícialo:",
+        "emailFromServer": "Los correos salen con la clave definida en la instalación del servidor. Una clave guardada aquí ocupa su lugar.",
+        "install": "Esta instalación",
+        "elsewhere": "En otras pantallas",
+        "aboutAccount": "Tu nombre, foto y correo",
+        "aboutTeam": "{count, plural, one {# persona entra} other {# personas entran}}",
+        "aboutConnections": "Cuentas de Google, API y agentes de IA",
+        "aboutBrand": "Logo y color de tus informes"
       },
       "integrations": {
         "saveTest": "Guardar y probar",
@@ -1069,8 +1104,6 @@
         "optional": "(opcional)",
         "savedKeep": "{last} (guardada; déjela vacía para mantenerla)",
         "email": {
-          "name": "Correo",
-          "summary": "Envía las invitaciones del equipo, las alertas del perfil y los informes de clientes.",
           "fields": {
             "apiKey": {
               "label": "Clave de API"
@@ -1082,8 +1115,6 @@
           }
         },
         "ai": {
-          "name": "IA",
-          "summary": "Escribe borradores de publicaciones, respuestas a reseñas, descripciones e ideas con tu propia clave.",
           "hint": "Usa tu propia clave de Claude, OpenAI o Gemini. El proveedor te cobra el uso directamente. La clave se guarda cifrada en este servidor.",
           "which": "Proveedor de IA",
           "inUse": "{name} escribe los textos ahora.",
@@ -6117,7 +6148,6 @@
       "entreDeNovo": "Entra de nuevo para continuar.",
       "informeNome": "Indica tu nombre.",
       "nomeLongo": "Nombre demasiado largo.",
-      "emailInvalido": "Correo no válido.",
       "confiraCampos": "Revisa los campos.",
       "dadosSalvos": "Datos guardados.",
       "preferenciasSalvas": "Preferencias guardadas.",
@@ -6126,9 +6156,6 @@
       "digiteConfirmacao": "Escribe la palabra de confirmación.",
       "planoNaoCancelado": "No pudimos cancelar tu plan mensual, así que no se borró nada. Inténtalo de nuevo en unos minutos.",
       "salvo": "Guardado.",
-      "digaNome": "Indica el nombre.",
-      "emailJaEntra": "Este correo ya entra al panel.",
-      "pessoaEntra": "{name} ya puede entrar con la cuenta de Google de este correo.",
       "digaEmpresa": "Indica el nombre de la empresa.",
       "enderecoInvalido": "Dirección no válida. Ej.: https://openmapseo.tudominio.com",
       "soAdmin": "Solo el administrador del sistema puede cambiar esto."
