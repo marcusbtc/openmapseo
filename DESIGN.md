@@ -109,7 +109,7 @@ Signed-in cards, tiles and empty states use a 14px radius. Fields are `--control
 
 ## Shared pieces
 
-Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. Do not restyle them from a feature stylesheet; add a modifier there instead. A feature stylesheet may place a piece (flex, width, margin, grid cell) only through its own class on the same element, never by selecting the `oml-*` class. `src/ui/styles/design-system.test.ts` fails on a feature rule whose last compound names an `oml-*` class. It also fails when an app stylesheet gives its own class the look of a shared piece (a bordered, filled, padded box; a pear fill; an `*-empty`, `*-notice`, `*-table`, `*-field` or `*-button` class with its own look), and when a `data-*` hook value in the markup is Portuguese.
+Every signed-in screen is built from these classes. `src/ui/styles/oml.css` imports them from `src/ui/styles/oml/`, one file for each subject. Do not restyle them from a feature stylesheet; add a modifier there instead. A feature stylesheet may place a piece (flex, width, margin, grid cell) only through its own class on the same element, never by selecting the `oml-*` class. `src/ui/styles/design-system.test.ts` fails on a feature rule whose last compound names an `oml-*` class. It also fails when an app stylesheet gives its own class the look of a shared piece (a bordered, filled, padded box; a pear fill; an `*-empty`, `*-notice`, `*-table`, `*-field` or `*-button` class with its own look), and when a `data-*` hook value in the markup is Portuguese.
 
 | Piece | Class |
 |---|---|
@@ -134,7 +134,7 @@ Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. D
 |---|---|
 | `--shadow` | `none` |
 
-The signed-in pieces use four levels, declared at the top of `oml.css`. Each one starts with a 1px navy ring that takes the place of a border.
+The signed-in pieces use four levels, declared at the top of `oml/page.css`. Each one starts with a 1px navy ring that takes the place of a border.
 
 | Variable | Use |
 |---|---|
@@ -172,7 +172,7 @@ Gradients that fade use eased stops (`--fade-out`, or several stops), never two 
 
 Modals, the open phone menu and the account and business menus sit at `--z-modal`; the phone tab bar sits at `--z-nav`.
 
-Stylesheets read these tokens directly. The only aliases left are context colors that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer.
+Stylesheets read these tokens directly. The only aliases left are context colors that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml/`). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer.
 
 ## Home
 
@@ -320,7 +320,7 @@ The report is what the client opens at `/report/[token]`, as a PDF and in the em
 
 ## New screens (Open Map SEO, December 2026)
 
-The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
+The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 
 - Wrap the screen in `<div className="oml-page">`. It sets the ink, line and status variables for the light page.
 - Cards: `oml-card`, `oml-tile`, `oml-soft`.
