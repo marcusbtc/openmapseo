@@ -80,3 +80,11 @@ Legacy Portuguese names are still being removed. Write all new code in English. 
 ## No comments
 
 - No code comments. Not in TypeScript, JavaScript, CSS, Prisma, YAML, shell, HTML or Dockerfiles. That includes JSDoc, TODO and FIXME notes, section dividers and commented-out code. Make the code say it with names and small functions. The only exceptions are tool directives (`eslint-disable…`, `@ts-expect-error`, `/// <reference>`, bundler hints such as `turbopackIgnore`), shebangs and required license notices. `npm run lint` fails on any other comment (`local/no-comments` in `eslint.config.mjs` and `scripts/check-comments.mjs`).
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

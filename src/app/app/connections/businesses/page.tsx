@@ -66,7 +66,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
 
   const [list, view] = await Promise.all([readList(accountId), readAccountStatus(accountId)]);
   const expired = !connection.verifiedAt;
-  const accountsCard = <GoogleAccountsSection view={view} locale={locale} canEdit={canEdit} expired={expired} listHref={`#${LIST_ID}`} showNotInUse />;
+  const accountsCard = <GoogleAccountsSection view={view} locale={locale} canEdit={canEdit} expired={expired} listHref={`#${LIST_ID}`} />;
 
   if (expired) {
     return (
@@ -109,7 +109,6 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
   return (
     <div className="oml-page biz-oml-page">
       {top}
-      {accountsCard}
       <section className="biz-oml-body" id={LIST_ID} aria-label={t("title")}>
         <BusinessPicker
           locais={list.locais.map(({ id, contaGoogle, contaNome, contaTipo, title, endereco, city, category, verificada, fechada, selecionada }) => ({
@@ -132,6 +131,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
           save={saveBusinessesAction}
         />
       </section>
+      {accountsCard}
     </div>
   );
 }
