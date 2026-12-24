@@ -198,7 +198,7 @@ describe("account action input rules", () => {
       "list_profile_photos", "get_review_themes", "run_review_themes", "run_competitor_review_themes",
       "get_insights_history", "list_ai_visibility_schedules", "save_ai_visibility_schedule", "pause_ai_visibility_schedule", "resume_ai_visibility_schedule",
       "run_ai_visibility_schedule_now", "delete_ai_visibility_schedule", "run_ai_grid", "list_ai_grids", "get_ai_grid", "get_ai_prompts", "save_ai_prompts", "research_ai_prompts",
-      "update_profile_fields", "list_profile_edits", "search_google_categories", "list_profile_attributes", "get_profile_address", "run_site_crawl", "list_site_crawls",
+      "update_profile_fields", "list_profile_edits", "search_google_categories", "list_profile_attributes", "get_profile_address", "get_profile_brand", "save_profile_brand", "run_site_crawl", "list_site_crawls",
       "get_citation_tracker", "update_citation_listing", "add_citation_directory", "remove_citation_directory", "check_citation_listing", "export_citation_tracker_csv",
       "check_protection", "find_grid_center",
       "write_business_description", "get_profile_recommendations", "run_profile_recommendations", "calculate_review_goal",

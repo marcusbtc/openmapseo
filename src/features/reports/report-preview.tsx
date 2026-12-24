@@ -32,7 +32,7 @@ export function ReportPreview({ preview, texts }: { preview: ReportPreviewData |
       <span className="rl-paper-brand">
         {brand.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- external agency logo
-          <img src={brand.logoUrl} alt={brand.name} />
+          <img src={brand.logoUrl} alt={brand.logoName ?? brand.name} />
         ) : (
           <>
             <i aria-hidden="true" />

@@ -54,6 +54,7 @@ model Account {
   profileReviews     ProfileReview[]
   reviewSyncs        ReviewSync[]
   agencyBrand        AgencyBrand?
+  profileBrands      ProfileBrand[]
   oauthGrants        OAuthGrant[]
   scheduledPosts     ScheduledPost[]
   profileProtections ProfileProtection[]
@@ -495,6 +496,7 @@ model GoogleProfile {
   createdAt        DateTime        @default(now()) @map("criada_em")
   updatedAt        DateTime        @updatedAt @map("atualizada_em")
   accesses         ProfileAccess[]
+  brand            ProfileBrand?
 
   @@index([accountId, favorite])
   @@index([accountId, googleLocation])
@@ -1161,6 +1163,23 @@ model AgencyBrand {
   updatedAt   DateTime @updatedAt @map("atualizada_em")
 
   @@map("marcas_agencia")
+}
+
+model ProfileBrand {
+  profileId      String        @id @map("profile_id")
+  profile        GoogleProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  accountId      String        @map("account_id")
+  account        Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  logoUrl        String?       @map("logo_url")
+  color          String?
+  accent         String?
+  imageStyle     String?       @map("image_style")
+  referencesJson String        @default("[]") @map("references_json") @db.Text
+  onReports      Boolean       @default(false) @map("on_reports")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([accountId])
+  @@map("profile_brands")
 }
 
 model SiteAudit {

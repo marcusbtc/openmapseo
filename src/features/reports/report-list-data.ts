@@ -99,7 +99,7 @@ export async function reportList(accountId: string, language: ReportLanguage, no
     month: monthWord(period, language),
     monthFull: monthName(period, language),
     preview: shown?.row.report
-      ? { client: shown.data.client.name, month: monthName(period, language), brand: await clientBrand(accountId, readBrand(shown.brandJson, shown.data.client.name)), story: shown.story, page: shown.row.report.page }
+      ? { client: shown.data.client.name, month: monthName(period, language), brand: await clientBrand(accountId, readBrand(shown.brandJson, shown.data.client.name), shown.row.id), story: shown.story, page: shown.row.report.page }
       : null,
   };
 }
