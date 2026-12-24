@@ -8,23 +8,18 @@ import { formatDate } from "@/platform/i18n/dates";
 import type { Dashboard, FirstReading as FirstReadingData } from "./dashboard-data";
 import { keywordKey, mapChange, type KeywordMap, type Step } from "./dashboard-model";
 import { FirstReading } from "./first-reading";
-import { MapStage, type StageView } from "./map-stage";
+import { MapStage } from "./map-stage";
 import type { HomeProfile } from "./model";
 import { NextSteps } from "./next-steps";
 import { RankMap, type RankMapView } from "./rank-map";
 import { relativeTime } from "./relative-time";
 import { StatCards } from "./stat-cards";
-import { stepsFrom, streetMap } from "./street-map";
+import { stageOf } from "./street-map";
 
 type DashboardT = Awaited<ReturnType<typeof getTranslations<"app.dashboard">>>;
 type Rights = { write: boolean; schedule: boolean };
 
 export const FIRST_READING_COST = gridCost(DEFAULT_LEVEL, DEFAULT_SIZE * DEFAULT_SIZE);
-
-function stageOf({ center, business, spacing, size }: Pick<KeywordMap, "center" | "business" | "spacing" | "size">): StageView {
-  if (!center) return { size, street: null, home: { x: 0, y: 0 } };
-  return { size, street: streetMap(center, spacing, size), home: business ? stepsFrom(center, business, spacing) : { x: 0, y: 0 } };
-}
 
 function nextOf(map: KeywordMap, t: DashboardT, { connectHref, scheduled, rights }: { connectHref: string | null; scheduled: ReadonlySet<string>; rights: Rights }): RankMapView["next"] {
   if (connectHref) return { text: t("nextConnect"), action: t("connect"), href: connectHref };
