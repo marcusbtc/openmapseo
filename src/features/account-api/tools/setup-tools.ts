@@ -101,7 +101,7 @@ const getExtensionCode = defineAction({
 
 const sendBugReportAction = defineAction({
   name: "send_bug_report",
-  description: "Send a bug report to the administrators of this server by email, from the person who created this key. Free. Up to 5 per hour.",
+  description: "Send a bug report to the people who run this server, by email or Telegram, from the person who created this key. Free. Up to 5 per hour.",
   scope: "write",
   method: "POST",
   path: "/bug-reports",

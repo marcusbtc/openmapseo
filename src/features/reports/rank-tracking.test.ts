@@ -6,7 +6,7 @@ import { reportTranslator } from "./copy";
 import { buildData, rankTrackingOf } from "./monthly";
 import { buildEmail } from "./report-email";
 import { readData, type CampaignRunInput, type ReportData, type ReportInput } from "./report-data";
-import { sections } from "./report-sections";
+import { reportStory } from "./report-story";
 import { reportPdf } from "./monthly-pdf";
 
 const DAY = 86_400_000;
@@ -78,7 +78,7 @@ function textOf(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString("latin1");
 }
 
-describe("the rank tracking section", () => {
+describe("rank tracking in what the client reads", () => {
   it("is built only when the profile has campaigns, so reports of profiles without campaigns stay as they were", () => {
     assert.equal("rankTracking" in buildData(BASE), false);
     const data = buildData({ ...BASE, campaigns: { keywords: ["bakery", "sourdough"], runs: RUNS } });
@@ -86,53 +86,35 @@ describe("the rank tracking section", () => {
   });
 
   it("is not added to a report saved before it existed", () => {
-    const old = buildData(BASE);
-    const reread = readData(JSON.stringify(old)) as ReportData;
-    const t = reportTranslator("en");
-    assert.ok(!sections(reread, t, "en").some((s) => s.id === "rankTracking"));
+    const reread = readData(JSON.stringify(buildData(BASE))) as ReportData;
+    assert.deepEqual(reportStory(reread, reportTranslator("en"), "en").searches, []);
   });
 
-  it("shows ARP, ATRP and SoLV with the change, the best and worst pins, and a keyword without a run, in every language", () => {
-    const data = buildData({ ...BASE, campaigns: { keywords: ["bakery", "sourdough"], runs: RUNS } });
-    const en = sections(data, reportTranslator("en"), "en").find((s) => s.id === "rankTracking")!;
-    assert.equal(en.titulo, "Rank tracking");
-    assert.equal(en.destaque, "60%");
-    assert.deepEqual(en.linhas, [
-      "“bakery”: ARP 3.5 · ATRP 7.0 · SoLV 60%.",
-      "Against Dec 30, 2026: ARP better by 2.2, ATRP better by 4.8, SoLV up 40 points.",
-      "Best pin #1, worst pin #8, 1 of 5 pins outside the top 20.",
-      "“sourdough”: no run yet.",
-      "Scheduled runs up to Jan 28, 2027.",
-    ]);
-    for (const language of ["pt-BR", "es"] as const) {
-      const lines = sections(data, reportTranslator(language), language).find((s) => s.id === "rankTracking")!.linhas;
-      assert.equal(lines.length, 5);
-      assert.ok(lines[0]!.includes("ARP 3,5"), lines[0]);
-      assert.ok(!lines.some((l) => /Against|no run yet|Best pin/.test(l)), lines.join(" | "));
-    }
+  it("shows each keyword with its share of the top 3, best first, and leaves out a keyword without a run", () => {
+    const data = buildData({ ...BASE, campaigns: { keywords: ["bakery", "sourdough", "croissant"], runs: RUNS } });
+    const { searches } = reportStory(data, reportTranslator("en"), "en");
+    assert.deepEqual(
+      searches.map(({ keyword, percent, before, change }) => ({ keyword, percent, before, change })),
+      [
+        { keyword: "croissant", percent: 100, before: null, change: { direction: "same", text: "First reading" } },
+        { keyword: "bakery", percent: 60, before: 20, change: { direction: "up", text: "was 20%" } },
+      ],
+    );
   });
 
-  it("says when there is no earlier run to compare", () => {
-    const data = buildData({ ...BASE, campaigns: { keywords: ["croissant"], runs: RUNS } });
-    const lines = sections(data, reportTranslator("en"), "en").find((s) => s.id === "rankTracking")!.linhas;
-    assert.equal(lines[1], "No run about 30 days earlier to compare.");
-  });
-
-  it("rounds a change the same way as the change chip on the share page", () => {
-    const run = (readAt: string, atrp: number) => ({ readAt, arp: 3, atrp, solv: 50, depth: 20, total: 9, best: 1, worst: 8, missing: 0 });
-    const data = { ...buildData(BASE), rankTracking: { keywords: [{ keyword: "a", latest: run("2027-01-28T10:00:00Z", 5.44), previous: run("2026-12-29T10:00:00Z", 9.89) }] } };
-    const lines = sections(data, reportTranslator("en"), "en").find((s) => s.id === "rankTracking")!.linhas;
-    assert.ok(lines[1]!.includes("ATRP better by 4.4"), lines[1]);
+  it("shows a keyword once when the grid of the month already has it", () => {
+    const data = { ...buildData({ ...BASE, campaigns: { keywords: ["Bakery"], runs: RUNS } }), grid: { keywords: [{ keyword: "bakery", size: 3, average: 2, inTop3: 9, total: 9, previous: null, readAt: "2027-01-29T10:00:00.000Z" }] } };
+    assert.deepEqual(reportStory(data, reportTranslator("en"), "en").searches.map(({ keyword, percent }) => [keyword, percent]), [["bakery", 100]]);
   });
 
   it("goes into the PDF and the monthly email", () => {
     const data = buildData({ ...BASE, campaigns: { keywords: ["bakery"], runs: RUNS } });
     const t = reportTranslator("en");
     const pdf = textOf(reportPdf(data, normalizeBrand({}, "Agency"), t, "en"));
-    assert.ok(pdf.includes("(Rank tracking)"), "pdf title");
-    assert.ok(pdf.includes("ARP 3.5"), "pdf metrics");
+    assert.ok(pdf.includes("bakery"), "pdf keyword");
+    assert.ok(pdf.includes("60%"), "pdf share");
     const { html } = buildEmail(data, { name: "Agency", color: "#D1E231" }, { pagina: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" }, t, "en");
-    assert.ok(html.includes("Rank tracking"));
-    assert.ok(html.includes("ARP 3.5 · ATRP 7.0 · SoLV 60%"));
+    assert.ok(html.includes("bakery"));
+    assert.ok(html.includes("60%"));
   });
 });

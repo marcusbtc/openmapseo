@@ -1,8 +1,14 @@
 import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
 import type { ItemState, IdItem } from "@/features/health/health";
+import type { Center, SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
 
 import { isPeriod } from "./report-period";
+
+export type ReportPin = [row: number, column: number, rank: number | null];
+export type ReportArea = { center: Center | null; business: Center | null; spacing: SpacingMeters; pins: ReportPin[] };
+export type EarlierReading = { inTop3: number; total: number; readAt: string; pins?: ReportPin[] };
+export type ContactMonth = { month: string; contacts: number };
 
 export type ReportData = {
   version: 1;
@@ -43,6 +49,8 @@ export type ReportData = {
       total: number;
       previous: number | null;
       readAt: string;
+      area?: ReportArea;
+      before?: EarlierReading;
     }>;
   } | null;
   insights?: {
@@ -57,6 +65,7 @@ export type ReportData = {
     actions: number;
     previous: { views: number; actions: number } | null;
     terms: string[];
+    months?: ContactMonth[];
   } | null;
   aiOverview?: {
     checked: number;
@@ -89,7 +98,7 @@ export type CampaignRunInput = { keyword: string; readAt: Date; ranks: ReadonlyA
 
 export type PlanStep = { key: string; values?: Record<string, string | number> };
 
-export type GridReadingInput = { keyword: string; size: number; shape?: string; level?: string | null; nearAverage: number; inTop3: number; total: number; readAt: Date };
+export type GridReadingInput = { keyword: string; size: number; shape?: string; level?: string | null; nearAverage: number; inTop3: number; total: number; readAt: Date; area?: ReportArea };
 export type AiCheckInput = { round: string; query: string; engine: string; hasAnswer: boolean; cited: boolean; sourceSite: boolean; doneAt: Date };
 export type HealthItemInput = { id: IdItem; estado: ItemState; pointsLost: number };
 

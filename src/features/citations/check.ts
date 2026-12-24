@@ -2,7 +2,7 @@ import { taskFailed } from "@/platform/dataforseo/queue";
 import { resultHost } from "@/platform/dataforseo/serp-item";
 
 import { urlDirectory, countryDirectories, type Directory, type Country } from "./directories";
-import { checkAddress, checkPhone, nameMatches, businessCountry, nationalPhone, type AddressState, type PhoneState } from "./nap";
+import { checkAddress, checkPhone, firstPhone, nameMatches, businessCountry, nationalPhone, type AddressState, type PhoneState } from "./nap";
 
 export const ORGANIC_LIVE = "serp/google/organic/live/advanced";
 const DEPTH = 20;
@@ -52,9 +52,7 @@ export function organicFromBody(body: unknown): OrganicResult[] {
     .map((i) => ({ url: str(i.url), titulo: str(i.title), trecho: str(i.description), host: resultHost(i) }));
 }
 
-type CitationState = "consistente" | "divergente" | "incompleta";
-
-export const CITATION_STATE_ATTR: Record<CitationState, string> = { consistente: "consistent", divergente: "divergent", incompleta: "incomplete" };
+export type CitationState = "consistente" | "divergente" | "incompleta";
 
 export type Citation = {
   directory: string;
@@ -63,6 +61,7 @@ export type Citation = {
   title: string;
   name: boolean;
   phone: PhoneState;
+  otherPhone?: string | null;
   address: AddressState;
   source: "pagina" | "trecho";
   state: CitationState;
@@ -113,6 +112,7 @@ export function checkCitation(nap: NapBase, c: Candidate, page: string | null): 
     title: c.result.titulo,
     name: name,
     phone: phone,
+    otherPhone: phone === "diferente" ? firstPhone(snippet) : null,
     address: address,
     source: page ? "pagina" : "trecho",
     state: state,

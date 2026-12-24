@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { browserName } from "./browser-name";
 import { BUG_FREQUENCIES, MAX_EXTRA, MAX_TEXT, MIN_TEXT, BUG_SCREENS } from "./bug-options";
 
 const schema = z.object({
@@ -59,22 +60,42 @@ export type BugReportContext = {
   frequencia: string;
 };
 
+const TELEGRAM_CHUNK = /[\s\S]{1,2048}(?=\s|$)|[\s\S]{1,2048}/gu;
+
+function technicalDetails(c: BugReportContext, browser: string | null): string {
+  return [`Version ${c.versao}`, browser ? `Browser ${browser}` : null, c.business ? `Profile ${c.business}` : null].filter(Boolean).join(" · ");
+}
+
+function senderName(c: BugReportContext): string {
+  return c.nome ? `${c.nome} <${c.email}>` : c.email;
+}
+
+export function bugReportTelegramTexts(r: BugReport, c: BugReportContext): string[] {
+  const text = [
+    `🐞 Bug report: ${c.onde} · ${c.frequencia}`,
+    r.oQue,
+    r.esperado ? `Expected\n${r.esperado}` : null,
+    r.passos ? `Steps\n${r.passos}` : null,
+    [`From ${senderName(c)}`, r.tecnico ? technicalDetails(c, browserName(c.browser)) : null].filter(Boolean).join("\n"),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  return (text.match(TELEGRAM_CHUNK) ?? []).map((part) => part.trim()).filter(Boolean);
+}
+
 const paragraph = (s: string) => escapeHtml(s).replace(/\r?\n/g, "<br>");
 
 export function buildBugReportEmail(r: BugReport, c: BugReportContext): { subject: string; html: string } {
   const summary = r.oQue.replace(/\s+/g, " ").slice(0, 70);
   const subject = `Bug report: ${summary}${r.oQue.length > 70 ? "…" : ""}`;
   const rows = [
-    `<p><strong>From:</strong> ${escapeHtml(c.nome ? `${c.nome} <${c.email}>` : c.email)}</p>`,
+    `<p><strong>From:</strong> ${escapeHtml(senderName(c))}</p>`,
     `<p><strong>Where:</strong> ${escapeHtml(c.onde)} · <strong>How often:</strong> ${escapeHtml(c.frequencia)}</p>`,
     `<p><strong>What happened</strong><br>${paragraph(r.oQue)}</p>`,
   ];
   if (r.esperado) rows.push(`<p><strong>What they expected</strong><br>${paragraph(r.esperado)}</p>`);
   if (r.passos) rows.push(`<p><strong>Steps</strong><br>${paragraph(r.passos)}</p>`);
-  if (r.tecnico) {
-    const parts = [`Version ${c.versao}`, c.browser ? `Browser ${c.browser.slice(0, 300)}` : null, c.business ? `Profile ${c.business}` : null].filter(Boolean);
-    rows.push(`<p style="color:#555;font-size:13px">${escapeHtml(parts.join(" · "))}</p>`);
-  }
-  rows.push(`<p>Reply to ${escapeHtml(c.email)} to answer them.</p>`);
+  if (r.tecnico) rows.push(`<p style="color:#555;font-size:13px">${escapeHtml(technicalDetails(c, c.browser?.slice(0, 300) ?? null))}</p>`);
+  rows.push(`<p>Reply to this email to answer ${escapeHtml(c.email)}.</p>`);
   return { subject, html: rows.join("") };
 }
