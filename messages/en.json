@@ -2379,66 +2379,122 @@
     },
     "searchConsole": {
       "title": "Search Console",
-      "lede": "How people find the website on Google: clicks, the searches behind them and the pages they land on",
+      "lede": "Who finds the website on Google Search, and what to improve first",
+      "clicksText": "{n, plural, one {click} other {clicks}} from Google Search to the website in the last 28 days",
+      "moreThanBefore": "{percent}% more than the 28 days before",
+      "lessThanBefore": "{percent}% less than the 28 days before",
+      "sameAsBefore": "Same as the 28 days before",
+      "shownLabel": "Times shown",
+      "rateLabel": "Click rate",
+      "positionLabel": "Average position",
+      "placesUp": "up {n}",
+      "placesDown": "down {n}",
+      "atPosition": "position {position}",
+      "openInGoogle": "See everything in Google",
+      "chart": {
+        "clicks": "Clicks per week",
+        "impressions": "Times shown per week"
+      },
+      "periods": {
+        "older": "Earlier",
+        "before": "28 days before",
+        "now": "Last 28 days"
+      },
+      "days": "{start} to {end}",
+      "weekOf": {
+        "clicks": "Week of {date}: {n, plural, one {# click} other {# clicks}}",
+        "impressions": "Week of {date}: shown {n, plural, one {# time} other {# times}}"
+      },
+      "focusTitle": "Where to start",
+      "focusNone": "Nothing urgent: no search dropped, and the ones shown most are getting clicks.",
+      "focus": {
+        "fewClicks": "Shown {shown, plural, one {# time} other {# times}} at position {position}, with {clicks, plural, =0 {no clicks} one {only # click} other {only # clicks}}.",
+        "nearFirstPage": "At position {position}, just past the first page. Shown {shown, plural, one {# time} other {# times}}.",
+        "lostPlaces": "Dropped from position {before} to {position}."
+      },
+      "focusStep": {
+        "fewClicks": "Write a title and description that answer this search.",
+        "nearFirstPage": "Add details, prices and photos to the page.",
+        "lostPlaces": "Check if the page changed and bring its content up to date."
+      },
+      "openPage": "Open {page}",
+      "openHome": "Open the home page",
+      "homePage": "Home page",
+      "searchesTitle": "What people searched for",
+      "searchesEmpty": "Google showed no searches for the period",
+      "pagesTitle": {
+        "clicks": "Pages they landed on",
+        "impressions": "Pages that appeared"
+      },
+      "pagesEmpty": "No pages were shown in the period",
+      "unit": {
+        "clicks": "clicks",
+        "impressions": "times shown"
+      },
+      "showMore": "Show {n} more",
+      "showLess": "Show less",
+      "readTitle": "How to read this",
+      "readPosition": "Position is the average place of the website in the results. 1 is the top, and the first page goes up to 10.",
+      "readDelay": "Google takes about 3 days to close the numbers, so the period ends a few days ago.",
+      "readHidden": "Google hides searches that few people made, so the list can add up to less than the total.",
       "property": "Search Console property:",
-      "period": "{start} to {end}, compared with the previous 28 days",
-      "noSite": "Your Google profile has no website yet",
-      "connectTitle": "Connect Google Business Profile",
-      "connectText": "Search Console is read through the Business Profile connection. Leave the Search Console box ticked on Google's screen.",
+      "previewTitle": "What shows here",
+      "preview": {
+        "arrive": {
+          "title": "How many people arrive",
+          "text": "Clicks from Google Search to the website, week by week"
+        },
+        "search": {
+          "title": "What they searched for",
+          "text": "The searches behind the clicks and your position in each one"
+        },
+        "improve": {
+          "title": "What to improve first",
+          "text": "Up to three searches worth your time, each with its page"
+        }
+      },
+      "noSite": "The Google profile has no website yet",
+      "noSiteText": "Add the website to the profile and the Google Search numbers show here.",
+      "openProfile": "Open Business profile",
+      "connectTitle": "See who finds the website on Google",
+      "connectText": "Connect Google Business Profile and leave the Search Console box ticked on Google's screen.",
       "connect": "Connect with Google",
       "openConnections": "Open Connections",
       "droppedTitle": "The Google connection dropped",
       "droppedText": "The authorization for {local} expired or was removed. Connect again to read Search Console.",
       "scopeTitle": "Search Console permission is missing",
       "scopeText": "The {local} connection reads the Business Profile but not Search Console. Connect Google again and leave the \"View Search Console data\" box ticked.",
-      "noPropertyTitle": "No Search Console property covers {site}",
-      "noPropertyText": "The connected Google account doesn't have this site verified in Search Console. Add the site in Search Console with that same account, or ask the owner for access.",
-      "noPropertyList": "Properties this account sees:",
+      "noPropertyTitle": "{site} is not in your Search Console yet",
+      "noPropertyText": "The connected Google account doesn't have this website verified. It is free and you do it once.",
       "openSearchConsole": "Open Search Console",
+      "propertyStepsTitle": "How to add it",
+      "propertySteps": {
+        "open": {
+          "title": "Sign in to Search Console",
+          "text": "Use the same Google account connected here: {account}"
+        },
+        "add": {
+          "title": "Add {site}",
+          "text": "Google asks you to prove the website is yours. If someone else already owns it there, ask them for access."
+        },
+        "back": {
+          "title": "Come back here",
+          "text": "The website can take up to 10 minutes to show. A new property takes a few days to have numbers."
+        }
+      },
+      "propertyList": "This account already sees:",
+      "propertyMore": "and {n} more",
+      "notShownTitle": "Google hasn't shown {site} yet",
+      "notShownText": "No search showed the website in the last 12 weeks. A new website takes a few weeks. Meanwhile, check that nothing keeps Google out.",
+      "openSiteAudit": "Check in Site audit",
       "errorTitle": "Couldn't read Search Console",
+      "tryAgain": "Try again",
       "error": {
         "api_desligada": "The Google Search Console API isn't enabled in the app's Google Cloud project. Enable it and try again.",
         "limite": "The Search Console quota ran out for now. Try later.",
         "indisponivel": "Google is unstable right now. Try again in a moment.",
         "outro": "Google refused the read. Try again in a moment."
-      },
-      "clicksLabel": "Clicks from Google",
-      "clicksNote": "from Google Search, 28 days",
-      "shownLabel": "Times shown",
-      "shownNote": "in Google results",
-      "ctrLabel": "Click rate",
-      "ctrNote": "of the times shown",
-      "positionLabel": "Average spot",
-      "positionNote": "1 is the top",
-      "change": "{v} vs. previous",
-      "noChange": "no change",
-      "chartTitle": "Clicks per week",
-      "chartRange": "last 12 weeks",
-      "chartLabel": "Clicks per week over the last 12 weeks",
-      "weekOf": "Week of {date}: {n} clicks",
-      "queriesTitle": "Searches that bring people",
-      "queriesLink": "Compare in Keywords",
-      "queriesEmpty": "No searches shown in the period",
-      "pagesTitle": "Pages people land on",
-      "pagesLink": "Problems in Site audit",
-      "pagesEmpty": "No pages shown in the period",
-      "colSearch": "Search",
-      "colClicks": "Clicks",
-      "colShown": "Shown",
-      "colSpot": "Spot",
-      "colChange": "Change",
-      "colPage": "Page",
-      "spotUp": "up {n}",
-      "spotDown": "down {n}",
-      "spotNew": "new",
-      "worthTitle": "Worth a look",
-      "worthEmpty": "Nothing unusual: no search shown a lot with few clicks, and none that dropped 3 spots or more",
-      "worth": {
-        "pouco_clique": "\"{search}\" was shown {n} times at spot {pos}, but only {ctr} clicked. Improve the title and description of the page that shows.",
-        "perdeu_posicao": "\"{search}\" dropped from spot {before} to {pos}"
-      },
-      "noSiteText": "Add the website to the Google profile and the Search Console numbers show here",
-      "openProfile": "Open Business profile"
+      }
     },
     "aiOverview": {
       "title": "AI overview",
