@@ -69,7 +69,7 @@ Every merge to `main` runs the checks on GitHub and deploys openmapseo.com. So w
 - Never open a pull request into `main`, except the batch and an urgent fix that the owner asked to publish alone. The urgent one has the label `urgent`.
 - `node scripts/repository-standards.mjs batch` prints how many pull requests wait in `dev`. At 20, or when the owner asks, open the batch: from `dev` into `main`, with the description that the command prints.
 - Do not merge into `dev` while a batch is open, because each push runs the checks again.
-- After the batch or an urgent fix is merged, bring `main` back into `dev`: `gh api -X POST repos/{owner}/{repo}/merges -f base=dev -f head=main`.
+- After the batch or an urgent fix is merged, bring `main` back into `dev`: `git fetch origin main dev && git switch --detach origin/dev && git merge --no-edit origin/main && git push origin HEAD:dev`.
 - Never delete `dev`.
 
 ### When several people work at once

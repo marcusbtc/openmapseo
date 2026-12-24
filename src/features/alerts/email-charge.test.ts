@@ -21,7 +21,7 @@ process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
 const { alertEmailSpend, NO_CREDITS, sendPaidEmails } = await import("./email-charge");
-const { alertPostFailed, listAlerts, saveAccountPreferences, sendTest } = await import("./service");
+const { alertPostFailed, alertRankDrop, listAlerts, saveAccountPreferences, sendTest } = await import("./service");
 const { DEFAULT_PREFERENCES } = await import("./preferences");
 
 const EMAIL = { subject: "Bad review", html: "<p>Bad review</p>", reference: "alert-1" };
@@ -137,6 +137,17 @@ describe("alerts that go out by email", () => {
     assert.equal(await balanceOf(accountId), 3);
     const [alert] = await listAlerts(accountId);
     assert.deepEqual([alert.sentVia, alert.sendError], [["email"], null]);
+  });
+
+  it("sends and charges one email for all the falling keywords of a run, even when two workers report them at once", async () => {
+    const accountId = await account(10, ["a@example.com", "b@example.com"]);
+    const { id: profileId } = await db.googleProfile.create({ data: { accountId, name: "Bakery", source: "manual" } });
+    const readings = Array.from({ length: 10 }, (_, index) => ({ keyword: `word ${index}`, before: 2, now: 12 }));
+    const delivered = resend();
+    await Promise.all([alertRankDrop(accountId, profileId, readings), alertRankDrop(accountId, profileId, readings)]);
+    assert.deepEqual(delivered, ["a@example.com", "b@example.com"]);
+    assert.equal(await balanceOf(accountId), 8);
+    assert.equal((await listAlerts(accountId)).length, 10);
   });
 
   it("keeps the alert on the screen and says why when there are no credits", async () => {

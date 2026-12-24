@@ -19,12 +19,20 @@ describe("language switch inside the app and on sign-in pages", () => {
   });
 
   it("lists the three languages as menu radio items with the current one checked", () => {
-    const html = renderToStaticMarkup(<LanguageItems selected="pt-BR" label="Idioma" onChoose={() => undefined} />);
+    const html = renderToStaticMarkup(<LanguageItems selected="pt-BR" label="Idioma" onBack={() => undefined} onChoose={() => undefined} />);
     assert.equal((html.match(/role="menuitemradio"/g) ?? []).length, 3);
     assert.match(html, /aria-checked="true"[^>]*lang="pt-BR"|lang="pt-BR"[^>]*aria-checked="true"/);
     assert.match(html, />English</);
     assert.match(html, />Español</);
     assert.match(html, /role="group" aria-label="Idioma"/);
+    assert.equal((html.match(/role="menuitem"/g) ?? []).length, 1);
+  });
+
+  it("the account menu shows the current language in one row and the email once, inside the open menu", () => {
+    const menu = read("./account-menu.tsx");
+    assert.match(menu, /\{LANGUAGE_NAMES\[language\.selected\]\}/);
+    assert.equal(menu.split("<ProtectedEmailText").length, 2);
+    assert.ok(menu.indexOf("<ProtectedEmailText") < menu.indexOf('className="cx-account-button"'));
   });
 
   it("the account menu offers the language items and the sign-in screens show the switch", () => {

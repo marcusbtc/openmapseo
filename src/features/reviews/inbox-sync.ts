@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { ProfileReviews } from "@/features/alerts/service";
 import { ConnectionError, isTokenFailure } from "@/features/connections/types";
 import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-business/local-posts-api";
 import { withLocationsGoogle, type LocationsGoogle } from "@/platform/google-business/replies";
@@ -7,19 +8,18 @@ import { reportJobError } from "@/platform/observability/jobs";
 
 import { reviewsToAlert } from "./auto-sync-model";
 import type { InboxProfile } from "./inbox";
-import type { ReviewInput } from "./machine";
 import { inboxProfiles, markSyncFailed, markSynced, storeReviews, syncMarks } from "./inbox-store";
 import { backoffUntil, dueLocations, sharedPacer, type Pacer } from "./throttle";
 
 export type OpenGoogle = <T>(accountId: string, run: (google: LocationsGoogle) => Promise<T>) => Promise<T>;
 
-export type NewReviews = (accountId: string, profile: InboxProfile, reviews: ReviewInput[]) => Promise<unknown>;
+export type NewReviews = (accountId: string, found: ProfileReviews[]) => Promise<unknown>;
 
 export type SyncDeps = { open: OpenGoogle; pace: Pacer; now: () => Date; notify?: NewReviews };
 
-async function alertNew(accountId: string, profile: InboxProfile, reviews: ReviewInput[]): Promise<void> {
+async function alertNew(accountId: string, found: ProfileReviews[]): Promise<void> {
   const { alertNewReviews } = await import("@/features/alerts/service");
-  await alertNewReviews(accountId, profile, reviews);
+  await alertNewReviews(accountId, found);
 }
 
 export const realSyncDeps = (): SyncDeps => ({ open: withLocationsGoogle, pace: sharedPacer(), now: () => new Date(), notify: alertNew });
@@ -58,11 +58,10 @@ function outcome(profile: InboxProfile, status: LocationOutcome["status"], extra
 
 export type SyncOptions = { force?: boolean; allowed?: readonly string[] | null; profileId?: string | null; freshMs?: number; job?: string };
 
-async function announce(deps: SyncDeps, accountId: string, profile: InboxProfile, created: ReviewInput[], previous: Date | null): Promise<void> {
-  const fresh = reviewsToAlert(created, previous);
-  if (!fresh.length || !deps.notify) return;
+async function announce(deps: SyncDeps, accountId: string, found: ProfileReviews[]): Promise<void> {
+  if (!found.length || !deps.notify) return;
   try {
-    await deps.notify(accountId, profile, fresh);
+    await deps.notify(accountId, found);
   } catch (error) {
     console.error(`[reviews] new review alert failed: ${error instanceof Error ? error.name : "error"}`);
   }
@@ -81,6 +80,7 @@ export async function syncInbox(accountId: string, options: SyncOptions = {}, de
   const results = new Map<string, LocationOutcome>();
   for (const item of waiting) results.set(item.location, outcome(item, "waiting", { until: item.until.toISOString() }));
   if (due.length) {
+    const found: ProfileReviews[] = [];
     try {
       await deps.open(accountId, async (google) => {
         let stopped: GoogleErrorCode | null = null;
@@ -95,7 +95,8 @@ export async function syncInbox(accountId: string, options: SyncOptions = {}, de
             const at = deps.now();
             const created = await storeReviews(accountId, profile.location, reviews, at);
             await markSynced(accountId, profile.location, reviews.length, at);
-            await announce(deps, accountId, profile, created, marks.get(profile.location)?.lastSyncAt ?? null);
+            const fresh = reviewsToAlert(created, marks.get(profile.location)?.lastSyncAt ?? null);
+            if (fresh.length) found.push({ profile, reviews: fresh });
             results.set(profile.location, outcome(profile, "synced", { reviews: reviews.length }));
           } catch (error) {
             if (unexpected(error)) await reportJobError(options.job ?? "review-sync", error, { accountId });
@@ -110,6 +111,8 @@ export async function syncInbox(accountId: string, options: SyncOptions = {}, de
     } catch (error) {
       if (unexpected(error)) await reportJobError(options.job ?? "review-sync", error, { accountId });
       return { ok: false, codigo: `g_${error instanceof StopRun ? error.code : googleCode(error)}` };
+    } finally {
+      await announce(deps, accountId, found);
     }
   }
   const locations = targets.map((profile) => results.get(profile.location) ?? outcome(profile, "waiting"));

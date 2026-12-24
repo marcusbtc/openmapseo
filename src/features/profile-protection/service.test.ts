@@ -107,20 +107,21 @@ const { runAccountAction } = await import("@/features/account-api/run");
 const { AccountApiError } = await import("@/features/account-api/failures");
 
 type Deps = import("./deps").ProtectionDeps;
-type Notice = Parameters<Deps["notify"]>[1];
+type Notice = Parameters<Deps["notify"]>[1][number];
 
 after(() => rmSync(directory, { recursive: true, force: true }));
 
 let serial = 0;
 let clock = new Date("2026-12-16T12:00:00.000Z");
 
-function deps(notices: Notice[] = [], realAlerts = false): Deps {
+function deps(notices: Notice[] = [], realAlerts = false, sizes: number[] = []): Deps {
   return {
     now: () => clock,
     google: (_accountId, location, run) => run(locationFieldsClient({ token: "ya29.test", location, fetch: (u, i) => google.handler(String(u), i), base: BASE })),
-    async notify(accountId, notice) {
-      notices.push(notice);
-      if (realAlerts) await alertProtection(accountId, notice);
+    async notify(accountId, found) {
+      notices.push(...found);
+      sizes.push(found.length);
+      if (realAlerts) await alertProtection(accountId, found);
     },
   };
 }
@@ -421,13 +422,15 @@ describe("profile protection: keep and restore", () => {
 });
 
 describe("profile protection: automatic restore", () => {
-  it("restores in the next run with an alert each time, and stops at the daily cap", async () => {
+  it("restores in the next run, tells everything of a check at once, and stops at the daily cap", async () => {
     const { accountId, profileId } = await account(100);
     await service.enableProtection(accountId, profileId, { autoRestore: true }, deps());
     editPhoneAndHours();
     const notices: Notice[] = [];
     clock = new Date(clock.getTime() + 61 * 60_000);
-    const run = await checks.runProtectionChecks(deps(notices));
+    const sizes: number[] = [];
+    const run = await checks.runProtectionChecks(deps(notices, false, sizes));
+    assert.deepEqual(sizes, [3]);
     assert.equal(run.restored, 2);
     assert.equal(google.patches().length, 2);
     assert.equal((await openChanges(profileId)).length, 0);

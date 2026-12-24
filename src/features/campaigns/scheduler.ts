@@ -1,6 +1,7 @@
 import "server-only";
 
 import { alertCampaignBalance, alertRankDrop } from "@/features/alerts/service";
+import type { RankReading } from "@/features/alerts/rules";
 import { runProfileGrid, storeDeps as gridStoreDeps } from "@/features/grid/store";
 import { storedGridCenter } from "@/features/grid/grid-center";
 import { spacingKm, storedLevel, type Center, type PinOffset } from "@/features/grid/model";
@@ -31,7 +32,7 @@ export type SchedulerDeps = {
   clock: () => number;
   runGrid: (request: GridRunRequest) => Promise<GridOutcome>;
   alertBalance: (accountId: string, notice: BalanceNotice) => Promise<void>;
-  alertDrop: (accountId: string, profileId: string, keyword: string, before: number, now: number) => Promise<void>;
+  alertDrops: (accountId: string, profileId: string, readings: RankReading[]) => Promise<void>;
   runFinished?: (accountId: string, notice: RunFinishedNotice) => Promise<void>;
 };
 
@@ -83,8 +84,8 @@ export function liveDeps(): SchedulerDeps {
     async alertBalance(accountId, notice) {
       await alertCampaignBalance(accountId, notice);
     },
-    async alertDrop(accountId, profileId, keyword, before, now) {
-      await alertRankDrop(accountId, profileId, [{ keyword, before, now }]);
+    async alertDrops(accountId, profileId, readings) {
+      await alertRankDrop(accountId, profileId, readings);
     },
     async runFinished(accountId, notice) {
       await announceRunFinished(accountId, notice);
@@ -173,15 +174,25 @@ async function finish(run: Claimed, data: { status: string; error?: string | nul
   return saved.count === 1;
 }
 
-async function rankDrop(run: Claimed, readingId: string, deps: SchedulerDeps): Promise<void> {
+async function compared(accountId: string, readingId: string): Promise<RankReading | null> {
   const reading = await db.gridReading.findUnique({ where: { id: readingId }, select: { readAt: true, nearAverage: true, size: true, pinsJson: true, spacingMeters: true, profileId: true, keyword: true } });
-  if (!reading) return;
+  if (!reading) return null;
   const previous = await db.gridReading.findFirst({
-    where: { accountId: run.accountId, profileId: reading.profileId, keyword: reading.keyword, source: "real", size: reading.size, pinsJson: reading.pinsJson, spacingMeters: reading.spacingMeters, readAt: { lt: reading.readAt }, id: { not: readingId } },
+    where: { accountId, profileId: reading.profileId, keyword: reading.keyword, source: "real", size: reading.size, pinsJson: reading.pinsJson, spacingMeters: reading.spacingMeters, readAt: { lt: reading.readAt }, id: { not: readingId } },
     orderBy: { readAt: "desc" },
     select: { nearAverage: true },
   });
-  if (previous) await deps.alertDrop(run.accountId, reading.profileId, reading.keyword, previous.nearAverage, reading.nearAverage).catch((error: unknown) => reportFailure(error, run.accountId));
+  return previous ? { keyword: reading.keyword, before: previous.nearAverage, now: reading.nearAverage } : null;
+}
+
+async function closeSlot(run: Claimed, deps: SchedulerDeps): Promise<void> {
+  const slot = { campaignId: run.campaignId, slotAt: run.slotAt };
+  if (await db.gridCampaignRun.count({ where: { ...slot, status: { in: [...OPEN_STATUSES] } } })) return;
+  const { profileId } = run.campaign;
+  const done = await db.gridCampaignRun.findMany({ where: { ...slot, status: "done", gridReadingId: { not: null } }, orderBy: { createdAt: "asc" }, select: { gridReadingId: true } });
+  const readings = (await Promise.all(done.map(({ gridReadingId }) => compared(run.accountId, gridReadingId!)))).filter((reading) => reading !== null);
+  if (readings.length) await deps.alertDrops(run.accountId, profileId, readings).catch((error: unknown) => reportFailure(error, run.accountId));
+  await deps.runFinished?.(run.accountId, { ...slot, profileId }).catch((error: unknown) => reportFailure(error, run.accountId));
 }
 
 type Outcome = "done" | "pending" | "failed" | "skipped_balance" | "cancelled" | "lost";
@@ -236,11 +247,8 @@ export async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ o
     const open = await db.gridCampaignRun.count({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: "skipped_balance" } });
     await deps.alertBalance(run.accountId, await noticeFor(campaign, run.slotAt, open * (run.quotedCredits || 0), balance)).catch((error: unknown) => reportFailure(error, run.accountId));
   }
-  if (decision.status === "done") await rankDrop(run, decision.gridReadingId, deps);
   await refreshSummary(campaign.id, run.slotAt);
-  if (deps.runFinished && decision.status !== "pending" && !(await db.gridCampaignRun.count({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: { in: [...OPEN_STATUSES] } } }))) {
-    await deps.runFinished(run.accountId, { campaignId: campaign.id, profileId: campaign.profileId, slotAt: run.slotAt }).catch((error: unknown) => reportFailure(error, run.accountId));
-  }
+  if (decision.status !== "pending") await closeSlot(run, deps);
   const source = !outcome.ok && SOURCE_ERRORS.has(outcome.codigo);
   return { outcome: decision.status, source };
 }

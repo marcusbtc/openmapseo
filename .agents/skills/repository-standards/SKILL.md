@@ -39,7 +39,7 @@ Each merge to `main` runs the checks and deploys openmapseo.com, so pull request
 4. `label <n>` and `check <n>` ran, and the `check` job is green. When it fails, fix it with one push to `dev`, because each push runs it again.
 5. The owner approved it.
 
-Merge nothing into `dev` while the batch is open. Merge it with a merge commit, never with squash, because the release notes read the merge commits inside. Then run `gh api -X POST repos/{owner}/{repo}/merges -f base=dev -f head=main`.
+Merge nothing into `dev` while the batch is open. Merge it with a merge commit, never with squash, because the release notes read the merge commits inside. Then run `git fetch origin main dev && git switch --detach origin/dev && git merge --no-edit origin/main && git push origin HEAD:dev`.
 
 An urgent fix goes alone only when the owner asks. It starts from `origin/main`, goes into `main` and has the label `urgent`. Bring `main` into `dev` with the same command after it.
 

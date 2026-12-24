@@ -194,6 +194,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The only pear button is on the first card. A missing Google connection or an empty balance shows in one light row above the cards.
 - Twelve cards at most. The rest, with search and sorting, is in Locations.
 
+## Account menu
+
+The person's name at the foot of the navy menu opens it. `src/ui/app/account-menu.tsx` holds it.
+
+- The button shows the photo or initials and the name. The email shows once, inside the open menu.
+- The menu has one row per action: my account, settings (admins only), language and sign out.
+- The language row shows the current language and opens the list in the same panel.
+- Opened with the pointer, no row is marked. Opened with the keyboard, the first row takes the focus ring.
+
 ## Report a bug
 
 `/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
