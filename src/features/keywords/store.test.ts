@@ -18,7 +18,6 @@ process.env.DATABASE_URL = `file:${path.join(directory, "volume.db")}`;
 process.env.DATAFORSEO_LOGIN = "login";
 process.env.DATAFORSEO_PASSWORD = "password";
 delete process.env.BILLING;
-delete process.env.CREDIT_DISCOUNT_PERCENT;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 const { db } = await import("@/platform/db/db");

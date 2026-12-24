@@ -30,7 +30,7 @@ const { runKey } = await import("./model");
 type Deps = Parameters<typeof runCampaigns>[0];
 type Request = Parameters<NonNullable<Deps>["runGrid"]>[0];
 
-const SAVED = { billing: process.env.BILLING, percent: process.env.CREDIT_DISCOUNT_PERCENT };
+const SAVED = { billing: process.env.BILLING };
 const CENTER = { latitude: -16.6769539, longitude: -49.2754011 };
 const INFO = { status_code: 20000, tasks: [{ status_code: 20000, result: [{ items: [{ type: "google_business_info", title: "Padaria Teste", place_id: "PLX", cid: "999", latitude: CENTER.latitude, longitude: CENTER.longitude }] }] }] };
 const answer = (rank: number) => ({ status_code: 20000, tasks: [{ id: "t", status_code: 20000, result: [{ items: [{ type: "maps_search", rank_group: rank, title: "Padaria Teste", cid: "999" }] }] }] });
@@ -103,7 +103,6 @@ async function campaign(accountId: string, profileId: string, keywords: string[]
 
 before(() => {
   delete process.env.BILLING;
-  delete process.env.CREDIT_DISCOUNT_PERCENT;
 });
 
 beforeEach(async () => {
@@ -112,7 +111,6 @@ beforeEach(async () => {
 
 after(async () => {
   if (SAVED.billing !== undefined) process.env.BILLING = SAVED.billing;
-  if (SAVED.percent !== undefined) process.env.CREDIT_DISCOUNT_PERCENT = SAVED.percent;
   await db.$disconnect();
   rmSync(directory, { recursive: true, force: true });
 });

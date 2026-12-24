@@ -1,51 +1,16 @@
 import assert from "node:assert/strict";
-import { after, before, describe, it } from "node:test";
+import { describe, it } from "node:test";
 
 import { call, context, db, failureOf, retryKey, type Json } from "./live-test-account";
 
 const { actionByName } = await import("./tools");
 
-describe("a discount on the credits of every read", () => {
-  const NAMES = ["CREDIT_DISCOUNT_PERCENT", "CREDIT_DISCOUNT_UNTIL"] as const;
-  let saved: Record<string, string | undefined> = {};
-
-  function setDiscount(percent: string | undefined, until: string | undefined) {
-    for (const [name, value] of [[NAMES[0], percent], [NAMES[1], until]] as const) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
-    }
-  }
-
-  before(() => {
-    saved = Object.fromEntries(NAMES.map((name) => [name, process.env[name]]));
-  });
-
-  after(() => {
-    setDiscount(saved[NAMES[0]], saved[NAMES[1]]);
-  });
-
-  it("get_credits lists the regular prices and no discount when none is running", async () => {
-    for (const [percent, until] of [[undefined, undefined], ["50", undefined], ["50", "2020-01-01"]] as const) {
-      setDiscount(percent, until);
-      const credits = await call("get_credits");
-      assert.equal(credits.discount, null);
-      assert.deepEqual(credits.prices, credits.regularPrices);
-      assert.equal((credits.prices as Json).competitors, 15);
-    }
-  });
-
-  it("get_credits lists the price in force, the regular price and the discount while it runs", async () => {
-    setDiscount("50", "2999-12-31");
+describe("the price of a read", () => {
+  it("is the same in prices and regularPrices of get_credits, with no discount", async () => {
     const credits = await call("get_credits");
-    assert.deepEqual(credits.discount, { percent: 50, until: "2999-12-31" });
-    const prices = credits.prices as Record<string, number>;
-    const regular = credits.regularPrices as Record<string, number>;
-    assert.equal(regular.competitors, 15);
-    assert.equal(prices.competitors, 8);
-    assert.equal(prices.leadSearch, 13);
-    assert.equal(prices.health, 2);
-    assert.equal(prices.connectProfile, 0);
-    assert.deepEqual(Object.keys(prices), Object.keys(regular));
+    assert.equal(credits.discount, null);
+    assert.deepEqual(credits.prices, credits.regularPrices);
+    assert.equal((credits.prices as Json).competitors, 15);
     const action = actionByName("get_credits");
     assert.ok(action);
     assert.doesNotThrow(() => action.output.parse(credits));
@@ -62,7 +27,6 @@ describe("a discount on the credits of every read", () => {
     const credentials = { login: process.env.DATAFORSEO_LOGIN, password: process.env.DATAFORSEO_PASSWORD };
     process.env.DATAFORSEO_LOGIN = "test";
     process.env.DATAFORSEO_PASSWORD = "test";
-    setDiscount(undefined, undefined);
     await db.creditBalance.upsert({ where: { accountId }, update: {}, create: { accountId, balance: original } });
     try {
       const price = keywordResearchCredits();
@@ -89,29 +53,24 @@ describe("a discount on the credits of every read", () => {
     }
   });
 
-  it("debits exactly the quoted amount, writes it to the ledger, and a repeat after the end charges nothing", async () => {
+  it("debits exactly the quoted amount, writes it to the ledger, and a repeat charges nothing", async () => {
     const { spendCredits } = await import("@/features/gbp/record");
     const { quote } = await import("@/features/gbp/prices");
     const accountId = context.accountId;
     const original = (await db.creditBalance.findUnique({ where: { accountId } }))?.balance ?? 0;
     await db.creditBalance.upsert({ where: { accountId }, update: { balance: 100 }, create: { accountId, balance: 100 } });
     try {
-      setDiscount("50", "2999-12-31");
       const quoted = quote("gradePonto", 49);
-      assert.equal(quoted, 9);
-      const spent = await spendCredits(accountId, "gradePonto", 49, "discount-test:grid", { source: "real" });
-      assert.deepEqual(spent, { ok: true, balance: 91, charged: quoted });
-      const row = await db.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference: "discount-test:grid" } } });
-      assert.equal(row?.credits, -9);
-      assert.equal(row?.balanceAfter, 91);
-      setDiscount("50", "2020-01-01");
-      assert.equal(quote("gradePonto", 49), 17);
-      const again = await spendCredits(accountId, "gradePonto", 49, "discount-test:grid", { source: "real" });
-      assert.deepEqual(again, { ok: true, balance: 91, charged: 0 });
-      const regular = await spendCredits(accountId, "gradePonto", 49, "discount-test:grid-after", { source: "real" });
-      assert.deepEqual(regular, { ok: true, balance: 74, charged: 17 });
+      assert.equal(quoted, 17);
+      const spent = await spendCredits(accountId, "gradePonto", 49, "price-test:grid", { source: "real" });
+      assert.deepEqual(spent, { ok: true, balance: 83, charged: quoted });
+      const row = await db.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference: "price-test:grid" } } });
+      assert.equal(row?.credits, -17);
+      assert.equal(row?.balanceAfter, 83);
+      const again = await spendCredits(accountId, "gradePonto", 49, "price-test:grid", { source: "real" });
+      assert.deepEqual(again, { ok: true, balance: 83, charged: 0 });
     } finally {
-      await db.creditMovement.deleteMany({ where: { accountId, reference: { startsWith: "discount-test:" } } });
+      await db.creditMovement.deleteMany({ where: { accountId, reference: { startsWith: "price-test:" } } });
       await db.creditBalance.update({ where: { accountId }, data: { balance: original } });
     }
   });

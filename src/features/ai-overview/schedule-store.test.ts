@@ -25,7 +25,7 @@ const { saveAiSchedule, readAiSchedule, listAiSchedules, setAiScheduleActive, se
 
 type Check = NonNullable<Parameters<typeof runDueAiSchedules>[0]>["check"];
 
-const SAVED = { billing: process.env.BILLING, percent: process.env.CREDIT_DISCOUNT_PERCENT };
+const SAVED = { billing: process.env.BILLING };
 const MONDAY = new Date("2026-12-21T12:00:00Z");
 const INPUT = { searches: ["best bakery", "fresh bread"], engines: ["google" as const, "chatgpt" as const], country: "US" as const, schedule: { frequency: "weekly" as const, weekday: 1, hour: 9, timeZone: "UTC" } };
 
@@ -56,12 +56,10 @@ function fakeCheck(answer: "ok" | "saldo" = "ok") {
 
 before(() => {
   delete process.env.BILLING;
-  delete process.env.CREDIT_DISCOUNT_PERCENT;
 });
 
 after(async () => {
   if (SAVED.billing !== undefined) process.env.BILLING = SAVED.billing;
-  if (SAVED.percent !== undefined) process.env.CREDIT_DISCOUNT_PERCENT = SAVED.percent;
   await db.$disconnect();
   rmSync(directory, { recursive: true, force: true });
 });

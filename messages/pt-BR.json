@@ -6881,12 +6881,6 @@
     "subscribed": "Esta conta já tem um plano mensal. O primeiro pagamento ainda está sendo confirmado; recarregue esta página em um minuto.",
     "amount": "Digite um valor inteiro em dólares, de {min} a {max}."
   },
-  "discount": {
-    "sentenceHalf": "Preço de lançamento: toda leitura custa metade dos créditos, arredondada para cima, até {date}.",
-    "sentencePercent": "Preço de lançamento: toda leitura custa {percent}% menos créditos, com arredondamento para cima, até {date}.",
-    "regular": "normal {n}",
-    "gridNote": "O preço de lançamento vale para a leitura inteira: uma grade 7×7 custa {grid} créditos ({regular})."
-  },
   "offer": {
     "title": "Plano mensal ou pague pelo uso",
     "monthlyTitle": "Plano mensal",

@@ -161,7 +161,7 @@ const listGrids = defineAction({
   input: z.object({ profile_id: profileId }),
   output: z.object({
     profile: profileRef,
-    creditsPerPoint: z.number().describe("Price per point and engine, with any running discount."),
+    creditsPerPoint: z.number().describe("Price per point and engine, at the price in force."),
     grids: z.array(z.object({ id: z.string(), prompt: z.string(), engines: z.array(z.enum(GRID_ENGINES)), size: z.number(), shareOfAiVoice: z.number(), answers: z.number(), mentioned: z.number(), readAt: isoDate, scheduled: z.boolean() })),
   }),
   async run({ accountId }, args) {

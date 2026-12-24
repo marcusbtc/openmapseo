@@ -269,7 +269,7 @@ const getAiOverview = defineAction({
     profile: profileRef,
     configured: z.boolean().describe("false when this server cannot run new checks."),
     creditsPerCheck: z.number().describe("Price of one search on Google's AI answer, AI Mode, ChatGPT or Gemini."),
-    creditsPerEngine: z.record(z.string(), z.number()).describe("Price of one search on each engine, with any running discount."),
+    creditsPerEngine: z.record(z.string(), z.number()).describe("Price of one search on each engine, at the price in force."),
     latest: z.object({ searches: z.array(z.string()), engines: z.array(z.string()), country: z.string().nullable() }).describe("Input of the latest run."),
     rows: z.array(
       z.object({

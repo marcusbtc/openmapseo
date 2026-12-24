@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { afterEach, describe, it } from "node:test";
 
 import { PENDING_INCREASES, CURRENT_PRICE, PENDING_CLOUD_PROPOSAL, PRICE_ITEMS, listPrice, quote, regularPrice, packById, unitsPerPrice } from "./prices";
 
@@ -84,70 +84,26 @@ describe("current prices", () => {
   });
 });
 
-function withEnv<T>(values: Record<string, string | undefined>, run: () => T): T {
-  const before = Object.fromEntries(Object.keys(values).map((name) => [name, process.env[name]]));
-  try {
-    for (const [name, value] of Object.entries(values)) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
+describe("what a read is charged", () => {
+  const BILLING = process.env.BILLING;
+
+  afterEach(() => {
+    if (BILLING === undefined) delete process.env.BILLING;
+    else process.env.BILLING = BILLING;
+  });
+
+  it("is the price of the list, rounded up once for the whole read", () => {
+    delete process.env.BILLING;
+    for (const item of PRICE_ITEMS) {
+      assert.equal(quote(item), CURRENT_PRICE[item], item);
+      assert.equal(listPrice(item), quote(item), item);
+      assert.equal(regularPrice(item), CURRENT_PRICE[item], item);
     }
-    return run();
-  } finally {
-    for (const [name, value] of Object.entries(before)) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
-    }
-  }
-}
-
-describe("prices with a discount", () => {
-  const on = { CREDIT_DISCOUNT_PERCENT: "50", CREDIT_DISCOUNT_UNTIL: "2999-12-31", BILLING: undefined };
-  const past = { CREDIT_DISCOUNT_PERCENT: "50", CREDIT_DISCOUNT_UNTIL: "2020-01-01", BILLING: undefined };
-
-  it("charges the regular price when no discount is set or the date has passed", () => {
-    for (const env of [{ CREDIT_DISCOUNT_PERCENT: undefined, CREDIT_DISCOUNT_UNTIL: undefined, BILLING: undefined }, past, { ...on, CREDIT_DISCOUNT_UNTIL: undefined }]) {
-      withEnv(env, () => {
-        for (const item of PRICE_ITEMS) assert.equal(quote(item), CURRENT_PRICE[item], item);
-        assert.equal(quote("gradePonto", 49), 17);
-      });
-    }
+    assert.equal(quote("gradePonto", 49), 17);
   });
 
-  it("discounts the total of a read after the quantity, not each unit", () => {
-    withEnv(on, () => {
-      assert.equal(quote("gradePonto", 49), 9);
-      assert.equal(quote("gradePonto", 1), 1);
-      assert.equal(quote("posicaoOrganica", 3), 5);
-      assert.equal(quote("leads"), 13);
-      assert.equal(quote("concorrentes"), 8);
-      assert.equal(quote("saude"), 2);
-      assert.equal(quote("rascunhoIaNossa"), 1);
-      assert.equal(quote("conectar"), 0);
-      assert.equal(quote("cardProprio"), 0);
-    });
-  });
-
-  it("shows the same number it charges, and keeps the regular one beside it", () => {
-    withEnv(on, () => {
-      for (const item of PRICE_ITEMS) {
-        assert.equal(listPrice(item), quote(item), item);
-        assert.equal(regularPrice(item), CURRENT_PRICE[item], item);
-        assert.ok(listPrice(item) <= regularPrice(item), item);
-      }
-      assert.equal(regularPrice("gradePonto", 49), 17);
-    });
-  });
-
-  it("follows the clock it is given", () => {
-    withEnv({ ...on, CREDIT_DISCOUNT_UNTIL: "2027-01-31" }, () => {
-      assert.equal(listPrice("gradePonto", 49, new Date("2027-02-01T11:59:00Z")), 9);
-      assert.equal(listPrice("gradePonto", 49, new Date("2027-02-01T12:00:00Z")), 17);
-    });
-  });
-
-  it("stays at 0 with billing off", () => {
-    withEnv({ ...on, BILLING: "off" }, () => {
-      for (const item of PRICE_ITEMS) assert.equal(quote(item, 7), 0, item);
-    });
+  it("is 0 with billing off", () => {
+    process.env.BILLING = "off";
+    for (const item of PRICE_ITEMS) assert.equal(quote(item, 7), 0, item);
   });
 });

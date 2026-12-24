@@ -209,60 +209,6 @@ describe("rank run: billing", () => {
     assert.equal(storedItems.filter((l) => !l.ok)[0].creditos, 0);
   });
 
-  it("with a discount, charges the discounted total and refunds what was debited even when the discount ends mid-run", async () => {
-    const before = { percent: process.env.CREDIT_DISCOUNT_PERCENT, until: process.env.CREDIT_DISCOUNT_UNTIL };
-    process.env.CREDIT_DISCOUNT_PERCENT = "50";
-    process.env.CREDIT_DISCOUNT_UNTIL = "2999-12-31";
-    try {
-      assert.equal(runCost(3), 5);
-      const { d, events, storedItems } = deps({
-        debitar: async (_c, q, ref) => {
-          events.push(`debitar ${q} ${ref}`);
-          return { ok: true, charged: runCost(q) };
-        },
-        chamar: async () => {
-          process.env.CREDIT_DISCOUNT_UNTIL = "2020-01-01";
-          return { ok: false, corpo: null, costMicroUsd: 0, erro: "HTTP 500" };
-        },
-      });
-      const r = await track(input(["a", "b", "c"]), d);
-      assert.equal(runCost(3), 9);
-      assert.deepEqual(r, { ok: false, codigo: "api" });
-      assert.deepEqual(events, ["debitar 3 posicao:p1:chave-teste-123", "reembolsar 5 reembolso:posicao:p1:chave-teste-123"]);
-      assert.deepEqual(storedItems.map((row) => row.creditos), [0, 0, 0]);
-    } finally {
-      if (before.percent === undefined) delete process.env.CREDIT_DISCOUNT_PERCENT;
-      else process.env.CREDIT_DISCOUNT_PERCENT = before.percent;
-      if (before.until === undefined) delete process.env.CREDIT_DISCOUNT_UNTIL;
-      else process.env.CREDIT_DISCOUNT_UNTIL = before.until;
-    }
-  });
-
-  it("with a discount, a partial failure refunds whole credits that add up with what is kept", async () => {
-    const before = { percent: process.env.CREDIT_DISCOUNT_PERCENT, until: process.env.CREDIT_DISCOUNT_UNTIL };
-    process.env.CREDIT_DISCOUNT_PERCENT = "50";
-    process.env.CREDIT_DISCOUNT_UNTIL = "2999-12-31";
-    try {
-      let n = 0;
-      const { d, events, storedItems } = deps({
-        debitar: async (_c, q, ref) => {
-          events.push(`debitar ${q} ${ref}`);
-          return { ok: true, charged: runCost(q) };
-        },
-        chamar: async () => (n++ === 0 ? { ok: false, corpo: null, costMicroUsd: 0, erro: "HTTP 500" } : { ok: true, corpo: serpComSite, costMicroUsd: 10_000, erro: null }),
-      });
-      const r = await track(input(["a", "b", "c"]), d);
-      assert.deepEqual(r, { ok: true, feitas: 2, falharam: 1, achadas: 2, charged: 3, repetida: false });
-      assert.deepEqual(events, ["debitar 3 posicao:p1:chave-teste-123", "reembolsar 2 reembolso:posicao:p1:chave-teste-123"]);
-      assert.deepEqual(storedItems.map((row) => row.creditos), [0, 2, 1]);
-    } finally {
-      if (before.percent === undefined) delete process.env.CREDIT_DISCOUNT_PERCENT;
-      else process.env.CREDIT_DISCOUNT_PERCENT = before.percent;
-      if (before.until === undefined) delete process.env.CREDIT_DISCOUNT_UNTIL;
-      else process.env.CREDIT_DISCOUNT_UNTIL = before.until;
-    }
-  });
-
   it("a task with a DataForSEO error counts as a failure", async () => {
     const { d, events } = deps({ chamar: async () => ({ ok: true, corpo: { tasks: [{ status_code: 40501, result: null }] }, costMicroUsd: 0, erro: null }) });
     const r = await track(input(["a"]), d);
