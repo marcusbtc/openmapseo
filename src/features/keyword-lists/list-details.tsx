@@ -23,7 +23,7 @@ export function ListDetails({ setup, editor }: { setup: ListEditorSetup; editor:
           <Link className="oml-btn3 oml-sm" href={`/app/grid?list=${encodeURIComponent(list.id)}`} data-keyword-list-grid="">
             {t.useGrid}
           </Link>
-          <Link className="oml-btn3 oml-sm" href={`/app/campaigns/new?list=${encodeURIComponent(list.id)}`} data-keyword-list-campaign="">
+          <Link className="oml-btn3 oml-sm" href={`/app/grid/scheduled/new?list=${encodeURIComponent(list.id)}`} data-keyword-list-campaign="">
             {t.useCampaign}
           </Link>
           <a className="oml-btn3 oml-sm" href={`/app/keyword-lists/${encodeURIComponent(list.id)}/csv?${csv}`} data-keyword-list-csv="">

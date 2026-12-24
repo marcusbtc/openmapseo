@@ -8,14 +8,14 @@ export const BUSINESS_SCREENS = [
   "/app/ai-overview",
   "/app/ai-overview/grid",
   "/app/ai-overview/prompts",
-  "/app/campaigns",
-  "/app/campaigns/[id]",
-  "/app/campaigns/new",
   "/app/citations",
   "/app/citations/build",
   "/app/competitors",
   "/app/domain",
   "/app/grid",
+  "/app/grid/scheduled",
+  "/app/grid/scheduled/[id]",
+  "/app/grid/scheduled/new",
   "/app/health",
   "/app/insights",
   "/app/keyword-lists",
@@ -39,12 +39,12 @@ export const BUSINESS_SCREENS = [
 ] as const;
 
 const EXACT: ReadonlySet<string> = new Set(BUSINESS_SCREENS);
-const CAMPAIGN = /^\/app\/campaigns\/(?!new$)[^/]+$/;
+const SCHEDULED_GRID = /^\/app\/grid\/scheduled\/(?!new$)[^/]+$/;
 const PROTECTION = /^\/app\/profile-protection\/([^/]+)$/;
 const KEPT: Readonly<Record<string, readonly string[]>> = { "/app/insights": ["p", "meta"], "/app/leads": ["list", "term"], "/app/pre-analysis": ["placeId", "depth"] };
 
 export function isBusinessScreen(pathname: string): boolean {
-  return EXACT.has(pathname) || CAMPAIGN.test(pathname);
+  return EXACT.has(pathname) || SCHEDULED_GRID.test(pathname);
 }
 
 export function businessInAddress(pathname: string, query: AddressQuery | null): string | null {
@@ -74,7 +74,7 @@ export function withBusiness(href: string, businessId: string | null): string {
 
 export function pickedAddress(pathname: string, query: AddressQuery | null, businessId: string): string | null {
   if (PROTECTION.test(pathname)) return `/app/profile-protection/${encodeURIComponent(businessId)}`;
-  if (CAMPAIGN.test(pathname)) return withBusiness("/app/campaigns", businessId);
+  if (SCHEDULED_GRID.test(pathname)) return withBusiness("/app/grid/scheduled", businessId);
   if (!isBusinessScreen(pathname)) return null;
   const next = new URLSearchParams();
   for (const name of KEPT[pathname] ?? []) {

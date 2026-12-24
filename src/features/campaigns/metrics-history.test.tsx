@@ -8,7 +8,7 @@ import { GridHistory } from "@/features/tracking/grid-history";
 
 import en from "../../../messages/en.json";
 
-import type { CampaignView } from "./store";
+import type { CampaignWithResults } from "./store";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -61,10 +61,38 @@ describe("the named metrics over time", () => {
       status: "ok",
       summary: { slotAt: "2026-12-14T12:00:00.000Z", grids: 1, done: 1, open: 0, skipped: 0, failed: 0, credits: 3, average: 7, top3Percent: 50, depth: 20, arp: 2.3, atrp: 7, solv: 50 },
       cost: { perGrid: 3, perRun: 3, perMonth: 13, regularPerRun: 3, listPerRun: 3, pins: 9, grids: 1 },
-    } as CampaignView;
+          results: [{ keyword: "padaria", gridId: "g1", top3: 50, change: 12 }],
+    } as CampaignWithResults;
     const html = renderToStaticMarkup(<CampaignsScreen t={translate(en.app.campaigns)} campaigns={[campaign]} locale="en" canEdit={false} balance="Balance" />);
     assert.match(html, /data-campaign="last">ARP 2\.3 · ATRP 7\.0 · SoLV 50%</);
     const old = { ...campaign, summary: { ...campaign.summary!, depth: null, arp: null, atrp: null, solv: null } };
     assert.match(renderToStaticMarkup(<CampaignsScreen t={translate(en.app.campaigns)} campaigns={[old]} locale="en" canEdit={false} balance="Balance" />), /data-campaign="last">Average 7\.0 · 50% in the top 3</);
+  });
+
+  it("each keyword of a schedule links to its last map and says how much it changed", () => {
+    const campaign = {
+      id: "c1",
+      profileId: "closed",
+      profileName: "Padaria",
+      keywords: ["padaria", "café", "bolo"],
+      shape: { size: 3, spacing: 1000, pins: null, level: "standard" },
+      schedule: { frequency: "weekly", weekday: 1, hour: 9, timeZone: "America/Sao_Paulo" },
+      active: true,
+      nextAt: new Date("2026-12-21T12:00:00Z"),
+      status: "waiting",
+      summary: null,
+      cost: { perGrid: 3, perRun: 9, perMonth: 39, regularPerRun: 9, listPerRun: 9, pins: 9, grids: 3 },
+      results: [
+        { keyword: "padaria", gridId: "g1", top3: 50, change: 12 },
+        { keyword: "café", gridId: "g2", top3: 20, change: -8 },
+        { keyword: "bolo", gridId: null, top3: null, change: null },
+      ],
+    } as unknown as CampaignWithResults;
+    const html = renderToStaticMarkup(<CampaignsScreen t={translate(en.app.campaigns)} campaigns={[campaign]} openBusiness="main" locale="en" canEdit={false} balance="Balance" />);
+    assert.match(html, /href="\/app\/grid\?leitura=g1">padaria<\/a>/);
+    assert.match(html, /data-direction="up">\+12 pts</);
+    assert.match(html, /data-direction="down">−8 pts</);
+    assert.match(html, /<span class="cp-result-name">bolo<\/span><span class="oml-s cp-result-none">No run yet</);
+    assert.match(html, />Padaria</);
   });
 });

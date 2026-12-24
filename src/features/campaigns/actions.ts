@@ -35,7 +35,7 @@ async function editor(): Promise<Scope | null> {
 }
 
 function refresh() {
-  revalidatePath("/app/campaigns");
+  revalidatePath("/app/grid/scheduled");
   revalidatePath("/app/grid");
 }
 
