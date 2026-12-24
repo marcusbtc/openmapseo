@@ -3,8 +3,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 
 import { db } from "@/platform/db/db";
-import { inboxProfiles } from "@/features/reviews/inbox-store";
-import type { InboxProfile } from "@/features/reviews/inbox";
+import { inboxProfiles } from "@/features/reviews/inbox/inbox-store";
+import type { InboxProfile } from "@/features/reviews/inbox/inbox";
 
 import { dirPosts } from "../archive";
 import { createDraft, TEXT_LIMIT, TITLE_LIMIT, type Agenda, type Post } from "../model";

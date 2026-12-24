@@ -6,10 +6,10 @@ import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-busines
 import { withLocationsGoogle, type LocationsGoogle } from "@/platform/google-business/replies";
 import { reportJobError } from "@/platform/observability/jobs";
 
-import { reviewsToAlert } from "./auto-sync-model";
+import { reviewsToAlert } from "../sync/auto-sync-model";
 import type { InboxProfile } from "./inbox";
 import { inboxProfiles, markSyncFailed, markSynced, storeReviews, syncMarks } from "./inbox-store";
-import { backoffUntil, dueLocations, sharedPacer, type Pacer } from "./throttle";
+import { backoffUntil, dueLocations, sharedPacer, type Pacer } from "../sync/throttle";
 
 export type OpenGoogle = <T>(accountId: string, run: (google: LocationsGoogle) => Promise<T>) => Promise<T>;
 

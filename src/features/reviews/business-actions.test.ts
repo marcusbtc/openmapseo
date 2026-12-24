@@ -14,10 +14,10 @@ const { refused, twoBusinesses } = await import("@/features/businesses/action-te
 const { ownQuote } = await import("@/features/sentiment/run");
 const { db } = await import("@/platform/db/db");
 const { readAccount } = await import("./account");
-const { copyFromAccountReviews } = await import("./inbox-store");
+const { copyFromAccountReviews } = await import("./inbox/inbox-store");
 const actions = await import("./actions");
 const { approved, linkToGoogle, locationOf, reviewId, savedReview, saveReviews, waiting } = await import("./business-world");
-const inbox = await import("./inbox-actions");
+const inbox = await import("./inbox/inbox-actions");
 
 const root = process.cwd();
 const directory = mkdtempSync(path.join(tmpdir(), "review-actions-"));

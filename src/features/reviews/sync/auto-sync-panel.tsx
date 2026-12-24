@@ -5,9 +5,9 @@ import { LocalTime } from "@/ui/app/local-time";
 
 import { AUTO_SYNC_FREQUENCIES } from "./auto-sync-model";
 import type { AutoSyncSetting } from "./auto-sync";
-import { saveAutoSyncAction } from "./inbox-actions";
-import { PendingButton } from "./inbox-client";
-import styles from "./inbox.module.css";
+import { saveAutoSyncAction } from "../inbox/inbox-actions";
+import { PendingButton } from "../inbox/inbox-client";
+import styles from "../inbox/inbox.module.css";
 
 export async function AutoSyncPanel({ setting, canEdit, back, saved }: { setting: AutoSyncSetting; canEdit: boolean; back: string; saved: boolean }) {
   const t = (await getTranslations("app.reviewsInbox.auto")) as unknown as Translate;

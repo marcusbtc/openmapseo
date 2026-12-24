@@ -7,10 +7,10 @@ import { db } from "@/platform/db/db";
 import type { OwnContacts } from "./auto-reply-check";
 import { AUTO_REPLY_PER_RUN, autoProgress, autoReplyStatus, oldestAnswered, replyWithinHours, type AutoProgress, type AutoReplyConditions, type AutoReplyStatus } from "./auto-reply-model";
 import { standDown, WORKING } from "./auto-reply-rows";
-import { storedFrequency, type AutoSyncFrequency } from "./auto-sync-model";
-import { bulkDraftPrice } from "./bulk-drafts";
-import { locationsOf, type InboxProfile } from "./inbox";
-import { releaseStale } from "./inbox-store";
+import { storedFrequency, type AutoSyncFrequency } from "../sync/auto-sync-model";
+import { bulkDraftPrice } from "../bulk-drafts";
+import { locationsOf, type InboxProfile } from "../inbox/inbox";
+import { releaseStale } from "../inbox/inbox-store";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 const ACCESS_ERRORS = ["token", "permissao", "api_desligada"];

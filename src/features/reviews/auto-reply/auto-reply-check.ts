@@ -1,4 +1,4 @@
-import { REPLY_LIMIT } from "./ai-draft";
+import { REPLY_LIMIT } from "../ai-draft";
 
 export const REPLY_PROBLEMS = ["short", "long", "markup", "link", "contact"] as const;
 export type ReplyProblem = (typeof REPLY_PROBLEMS)[number];

@@ -7,14 +7,14 @@ import path from "node:path";
 import { after, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "../machine";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
     nextResolve(specifier, specifier === "server-only" ? { ...context, conditions: [...context.conditions, "react-server"] } : context),
 });
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
+const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "auto-sync-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "reviews.db")}`;
 delete process.env.BILLING;
@@ -24,8 +24,8 @@ process.chdir(directory);
 const { db } = await import("@/platform/db/db");
 const { LocalPostsError } = await import("@/platform/google-business/local-posts-api");
 const { readAutoSync, runReviewAutoSync, saveAutoSync } = await import("./auto-sync");
-const { inboxProfiles, listInbox } = await import("./inbox-store");
-const { EMPTY_FILTER } = await import("./inbox");
+const { inboxProfiles, listInbox } = await import("../inbox/inbox-store");
+const { EMPTY_FILTER } = await import("../inbox/inbox");
 const { SYNC_LOCATIONS_PER_RUN } = await import("./throttle");
 const { alertNewReviews } = await import("@/features/alerts/service");
 const { replaceJobReporter } = await import("@/platform/observability/jobs");

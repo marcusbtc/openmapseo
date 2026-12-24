@@ -45,8 +45,8 @@ describe("phone tap targets are at least 44 px tall", () => {
   });
 
   it("review row checkboxes sit in a 44 px label", () => {
-    assert.match(ruleFor(read("features/reviews/inbox.module.css"), ".checkHit"), /min-width:\s*44px[\s\S]*min-height:\s*44px|min-height:\s*44px[\s\S]*min-width:\s*44px/);
-    for (const screen of ["features/reviews/inbox-screen.tsx", "features/reviews/queue-screen.tsx"]) {
+    assert.match(ruleFor(read("features/reviews/inbox/inbox.module.css"), ".checkHit"), /min-width:\s*44px[\s\S]*min-height:\s*44px|min-height:\s*44px[\s\S]*min-width:\s*44px/);
+    for (const screen of ["features/reviews/inbox/inbox-screen.tsx", "features/reviews/queue-screen.tsx"]) {
       assert.match(read(screen), /<label className=\{styles\.checkHit\}>\s*<input className=\{styles\.check\} type="checkbox"/, screen);
     }
   });

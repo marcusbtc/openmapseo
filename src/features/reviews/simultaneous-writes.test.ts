@@ -19,7 +19,7 @@ const { PrismaClient } = await import("@/generated/prisma/client");
 const { databaseUrl } = await import("@/platform/db/database-url.mjs");
 const { addReview } = await import("./add-review");
 const { linkToGoogle, locationOf, reviewId, savedReview, saveReviews, waiting } = await import("./business-world");
-const { copyFromAccountReviews, storeReviews } = await import("./inbox-store");
+const { copyFromAccountReviews, storeReviews } = await import("./inbox/inbox-store");
 
 const root = process.cwd();
 const directory = mkdtempSync(path.join(tmpdir(), "review-writes-"));

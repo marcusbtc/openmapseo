@@ -4,9 +4,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/platform/db/db";
 
 import { sameReply, sameReview, type HeldReason, type ReviewWords } from "./auto-reply-model";
-import { openCharge, refundDraft } from "./draft-charge";
-import type { InboxState } from "./inbox";
-import { IN_FLIGHT } from "./stages";
+import { openCharge, refundDraft } from "../draft-charge";
+import type { InboxState } from "../inbox/inbox";
+import { IN_FLIGHT } from "../stages";
 
 type RowWhere = Prisma.ProfileReviewWhereInput;
 type RowData = Prisma.ProfileReviewUpdateManyMutationInput;

@@ -6,7 +6,7 @@ import type { PageQuery } from "@/features/businesses/address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { readCompetitorsState } from "@/features/competitors/store";
-import { queuedCount } from "@/features/reviews/inbox-store";
+import { queuedCount } from "@/features/reviews/inbox/inbox-store";
 import { ReviewTabs } from "@/features/reviews/tabs";
 import { competitorReaderOn, sentimentAiOn } from "@/features/sentiment/live";
 import { competitorQuote, latestSentiments, ownQuote } from "@/features/sentiment/run";

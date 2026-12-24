@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 import type { PageQuery } from "@/features/businesses/address";
 import { businessScreen } from "@/features/businesses/business-screen";
-import { inboxAccess } from "@/features/reviews/inbox-access";
+import { inboxAccess } from "@/features/reviews/inbox/inbox-access";
 import { QueueScreen } from "@/features/reviews/queue-screen";
 import { PageHeader } from "@/ui/app/page-header";
 import "@/ui/app/reviews-posts.css";

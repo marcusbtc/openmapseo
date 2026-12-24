@@ -2,15 +2,15 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 
-import { addReview, STORED_REVIEW } from "./add-review";
-import { correction, leaveToPerson, takeOver, WORKING } from "./auto-reply-rows";
+import { addReview, STORED_REVIEW } from "../add-review";
+import { correction, leaveToPerson, takeOver, WORKING } from "../auto-reply/auto-reply-rows";
 import { inboxRow, inboxWhere, locationsOf, visibleProfiles, type InboxFilter, type InboxProfile, type InboxRow, type InboxState } from "./inbox";
 import { reviewLocation, seedRows, storedReviewText } from "./inbox-seed";
-import type { ReviewInput } from "./machine";
-import { dropAccountDrafts, storedStages } from "./stage-sync";
-import { IN_FLIGHT, isInFlight, rowRank } from "./stages";
-import { accountReviewsRoot, readFrom } from "./store";
-import type { SyncMark } from "./throttle";
+import type { ReviewInput } from "../machine";
+import { dropAccountDrafts, storedStages } from "../sync/stage-sync";
+import { IN_FLIGHT, isInFlight, rowRank } from "../stages";
+import { accountReviewsRoot, readFrom } from "../store";
+import type { SyncMark } from "../sync/throttle";
 
 export const CLAIM_MS = 2 * 60_000;
 export const STOPPED = "interrompido";

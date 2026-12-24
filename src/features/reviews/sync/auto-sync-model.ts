@@ -1,4 +1,4 @@
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "../machine";
 
 export const AUTO_SYNC_FREQUENCIES = ["off", "every_6_hours", "daily"] as const;
 export type AutoSyncFrequency = (typeof AUTO_SYNC_FREQUENCIES)[number];

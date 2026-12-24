@@ -4,14 +4,14 @@ import { describe, it } from "node:test";
 import { arrives, db, HOUR, nextHour, now, progress, row, shop, START, wait, world } from "./auto-reply-world";
 
 const { LocalPostsError } = await import("@/platform/google-business/local-posts-api");
-const { accountReviewsContext, applyAccount } = await import("./account");
+const { accountReviewsContext, applyAccount } = await import("../account");
 const { turnOffAutoReply } = await import("./auto-reply");
 const { runAutoReplies } = await import("./auto-reply-run");
-const { draftMany } = await import("./bulk-drafts");
-const { approveMany } = await import("./bulk-publish");
-const { copyFromAccountReviews, discardDrafts } = await import("./inbox-store");
-const { ingest, requestDraft } = await import("./machine");
-const { draftReply, rejectReply } = await import("./replies");
+const { draftMany } = await import("../bulk-drafts");
+const { approveMany } = await import("../bulk-publish");
+const { copyFromAccountReviews, discardDrafts } = await import("../inbox/inbox-store");
+const { ingest, requestDraft } = await import("../machine");
+const { draftReply, rejectReply } = await import("../replies");
 
 describe("reviews left to a person", () => {
   it("holds and refunds a text with a link or a phone the business did not supply", async () => {

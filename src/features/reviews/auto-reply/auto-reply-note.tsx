@@ -2,7 +2,7 @@ import type { Translate } from "@/features/health/types";
 import { LocalTime } from "@/ui/app/local-time";
 
 import type { AutoProgress } from "./auto-reply-model";
-import styles from "./inbox.module.css";
+import styles from "../inbox/inbox.module.css";
 
 export function AutoReplyTag({ auto, t }: { auto: AutoProgress; t: Translate }) {
   return auto.step === "published" ? <span className="oml-tag">{t("autoReply.tag")}</span> : null;

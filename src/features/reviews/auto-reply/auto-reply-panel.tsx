@@ -7,9 +7,9 @@ import { LocalTime } from "@/ui/app/local-time";
 
 import type { AutoReplyOverview, AutoReplySetting } from "./auto-reply";
 import type { AutoReplyReason, AutoReplyStatus } from "./auto-reply-model";
-import { turnOffAutoReplyAction, turnOnAutoReplyAction } from "./inbox-actions";
-import { PendingButton } from "./inbox-client";
-import styles from "./inbox.module.css";
+import { turnOffAutoReplyAction, turnOnAutoReplyAction } from "../inbox/inbox-actions";
+import { PendingButton } from "../inbox/inbox-client";
+import styles from "../inbox/inbox.module.css";
 
 type Active = AutoReplySetting & { state: Exclude<AutoReplyStatus, { status: "off" }> };
 

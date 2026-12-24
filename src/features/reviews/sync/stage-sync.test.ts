@@ -7,14 +7,14 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "../machine";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
     nextResolve(specifier, specifier === "server-only" ? { ...context, conditions: [...context.conditions, "react-server"] } : context),
 });
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
+const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "stage-sync-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "reviews.db")}`;
 delete process.env.ANTHROPIC_API_KEY;
@@ -23,15 +23,15 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
-const { accountReviewsContext, applyAccount, readAccount } = await import("./account");
-const { approveReply, draftReply, rejectReply } = await import("./replies");
-const { discardDrafts, inboxProfiles, listInbox } = await import("./inbox-store");
-const { draftMany } = await import("./bulk-drafts");
-const { approveMany } = await import("./bulk-publish");
-const { syncInbox } = await import("./inbox-sync");
-const { EMPTY_FILTER, locationsOf } = await import("./inbox");
-const { ingest } = await import("./machine");
-const { accountReviewsRoot, readFrom, store } = await import("./store");
+const { accountReviewsContext, applyAccount, readAccount } = await import("../account");
+const { approveReply, draftReply, rejectReply } = await import("../replies");
+const { discardDrafts, inboxProfiles, listInbox } = await import("../inbox/inbox-store");
+const { draftMany } = await import("../bulk-drafts");
+const { approveMany } = await import("../bulk-publish");
+const { syncInbox } = await import("../inbox/inbox-sync");
+const { EMPTY_FILTER, locationsOf } = await import("../inbox/inbox");
+const { ingest } = await import("../machine");
+const { accountReviewsRoot, readFrom, store } = await import("../store");
 
 type LocationsGoogle = import("@/platform/google-business/replies").LocationsGoogle;
 

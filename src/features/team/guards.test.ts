@@ -46,7 +46,7 @@ const BUSINESS_ACTIONS = [
   "health/actions.ts",
   "organic-rank/actions.ts",
   "reviews/actions.ts",
-  "reviews/inbox-actions.ts",
+  "reviews/inbox/inbox-actions.ts",
   "site-audit/actions.ts",
   "site-crawl/actions.ts",
   "tracking/actions.ts",
@@ -74,7 +74,7 @@ describe("team guards on the pages", () => {
     assert.match(profile, /\{canAdd \? <ProfileFormFields/);
     assert.match(read("src/features/tracking/blocks.tsx"), /canSchedule\(\)/);
     assert.match(read("src/features/tracking/schedule-right.ts"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
-    assert.match(read("src/features/reviews/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
+    assert.match(read("src/features/reviews/inbox/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
     assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.papel, "escrever"\) : false\}/);
     assert.match(read("src/app/app/site-audit/page.tsx"), /\{canRun \? \(\s*<RunAuditButton key=\{profile\.id\}/);
     assert.match(read("src/app/app/grid/page.tsx"), /const readOnly = canWrite \? null/);

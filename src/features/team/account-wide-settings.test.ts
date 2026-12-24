@@ -17,7 +17,7 @@ fakeGoogle(() => profile);
 const { db } = await import("@/platform/db/db");
 const { authHandler } = await import("@/features/mcp-auth/endpoints");
 const { setRequestCookie } = await import("@/platform/auth/request-stub");
-const { saveAutoSyncAction } = await import("@/features/reviews/inbox-actions");
+const { saveAutoSyncAction } = await import("@/features/reviews/inbox/inbox-actions");
 const startRoute = await import("@/app/api/extension/start/route");
 
 const signIn = googleSignIn(authHandler, (who) => {

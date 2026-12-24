@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { reviewLocation, seedRows } from "./inbox-seed";
-import type { Review } from "./machine";
+import type { Review } from "../machine";
 
 const CENTRO = "accounts/7/locations/centro";
 

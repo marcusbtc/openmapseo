@@ -2,8 +2,8 @@ import { screenTitle } from "@/demo/health";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
-import { inboxAccess } from "@/features/reviews/inbox-access";
-import { InboxScreen } from "@/features/reviews/inbox-screen";
+import { inboxAccess } from "@/features/reviews/inbox/inbox-access";
+import { InboxScreen } from "@/features/reviews/inbox/inbox-screen";
 import { PageHeader } from "@/ui/app/page-header";
 import "@/ui/app/reviews-posts.css";
 
