@@ -184,6 +184,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The four cards show a number, its change and a small line. Without data a card says what fills it, never a zero.
 - "After that" lists at most four things that wait, with a light button each.
 
+## Report a bug
+
+`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
+
+- The menu and the command palette open it with `?from=<screen>`, so the screen is already chosen. Without it the person picks one.
+- The navy card shows the report as the team gets it, updated while the person types. The technical details are in that preview, not in a paragraph.
+- The pear button sends. After that, the pear button goes back to the screen the person came from.
+- What was expected and the steps stay folded.
+
 ## Admin account
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
@@ -206,14 +215,15 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
 - A past reading shows the same screen without the fix buttons.
 
-## Report a bug
+## Posts
 
-`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
+`/app/posts` answers one question: is there a post for each of the next four weeks. `src/features/posts/dashboard.css` holds its layout and `src/features/posts/overview.ts` its numbers.
 
-- The menu and the command palette open it with `?from=<screen>`, so the screen is already chosen. Without it the person picks one.
-- The navy card shows the report as the team gets it, updated while the person types. The technical details are in that preview, not in a paragraph.
-- The pear button sends. After that, the pear button goes back to the screen the person came from.
-- What was expected and the steps stay folded.
+- The navy card holds one number, how many of the four weeks have a post published or scheduled, and one column for each week. A draft shows in its week but does not count. An empty week is a dashed slot that opens the writer on that week.
+- The only pear button is the next step, in this order: write the first post, connect Google, see what stopped, review the next draft, fill the empty weeks, write another.
+- "Create with AI" holds one tile for each way to create. The tiles share the row, so a new way is one more tile.
+- In the calendar the color is the status of the post: dashed for a draft, navy for scheduled, green for published, red for failed. The icon and tint of a picture without a photo are the type of the post.
+- The month, the week, the day and the list are views of the same calendar, never shown twice. On phones the month shows a bar for each post and the list below it.
 
 ## New screens (Open Map SEO, December 2026)
 

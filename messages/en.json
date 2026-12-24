@@ -3478,15 +3478,13 @@
     "calendario": {
       "title": "Posts",
       "titleCalendar": "Calendar",
-      "subCalendar": "Draft a post, approve it, then schedule it for Google.",
+      "subCalendar": "What goes out on your Google profile, week by week",
       "back": "Back to calendar",
       "newPost": "New post",
       "analyze": "Analyze posts",
       "prevMonth": "Previous month",
       "nextMonth": "Next month",
       "today": "Today",
-      "postsThisMonth": "{count, plural, one {# post this month} other {# posts this month}}",
-      "legend": "Legend",
       "dragHint": "Drag a draft to another day. Approved, scheduled and published posts stay on their day.",
       "editPost": "Edit post",
       "approvedTag": "Approved",
@@ -3554,8 +3552,6 @@
       "statusLegend": "Status",
       "monthList": "Posts this month",
       "monthListEmpty": "No posts this month yet.",
-      "emptyLede": "No posts yet. Write the first one with AI from a short topic, or fill the next weeks at once.",
-      "writeWithAi": "Write with AI",
       "ai": {
         "title": "Write with AI",
         "lede": "The AI writes a draft from the business profile and your topic. You edit it before saving.",
@@ -3595,7 +3591,7 @@
         }
       },
       "fill": {
-        "title": "Fill the month",
+        "title": "Fill the next weeks",
         "lede": "The AI writes up to 8 drafts for the next weeks on the weekdays you pick. They stay drafts until you approve and schedule them.",
         "countLabel": "Number of drafts",
         "weekdaysLabel": "Weekdays",
@@ -3690,7 +3686,8 @@
         "emptyDay": "No posts on this day",
         "dragHint": "Drag a draft to another day, or a scheduled post to another day and hour. With the keyboard, focus a post and press Alt with an arrow key.",
         "moved": "“{title}” moved to {day}",
-        "rescheduled": "“{title}” now goes out on {day} at {time}"
+        "rescheduled": "“{title}” now goes out on {day} at {time}",
+        "list": "List"
       },
       "image": {
         "label": "Image",
@@ -3741,6 +3738,51 @@
           "scene": "Scene",
           "style": "Natural light, true to life, 4:3 frame. No text, letters, logos or brand marks in the image, and no faces of real, identifiable people."
         }
+      },
+      "dash": {
+        "weeksLabel": "The next four weeks",
+        "thisWeek": "This week",
+        "nextWeek": "Next week",
+        "inWeeks": "In {n} weeks",
+        "gap": "Nothing planned",
+        "more": "{n, plural, one {and # more} other {and # more}}",
+        "writeForWeek": "Write a post for the week of {week}",
+        "writeForDay": "Write a post for {day}",
+        "scoreOf": "of {total}",
+        "scoreText": "weeks with a post out or scheduled",
+        "lastOut": "Last post on Google",
+        "streakLabel": "Weeks in a row",
+        "google": "Google",
+        "notConnected": "Not connected",
+        "step": {
+          "fix": "See what stopped",
+          "first": "Write the first post",
+          "connect": "Connect Google",
+          "review": "Review the next post",
+          "fill": "Fill the empty weeks",
+          "write": "Write another post"
+        },
+        "why": {
+          "fix": "{n, plural, one {# post did not go out.} other {# posts did not go out.}}",
+          "first": "One post a week is a good start.",
+          "connect": "Posts only go out with your Google profile connected.",
+          "review": "{n, plural, one {# post is ready for you to review and schedule.} other {# posts are ready for you to review and schedule.}}",
+          "fill": "{n, plural, one {# week has nothing planned.} other {# weeks have nothing planned.}}",
+          "write": "The next four weeks are taken care of."
+        },
+        "createTitle": "Create with AI",
+        "create": {
+          "one": {
+            "title": "One post",
+            "text": "Give a topic and get the text ready to edit."
+          },
+          "month": {
+            "title": "Several weeks",
+            "text": "Up to 8 drafts on the weekdays you choose."
+          }
+        },
+        "price": "{credits, plural, =0 {Free on this server} one {# credit per draft} other {# credits per draft}}",
+        "createOff": "Writing with AI is not set up on this server. You can still write every post yourself."
       }
     },
     "categoriasExemplo": {
@@ -5433,10 +5475,6 @@
         "health": "Health scores",
         "credits": "Credits"
       }
-    },
-    "posts": {
-      "viewCalendar": "Calendar",
-      "viewAgenda": "Agenda"
     },
     "offers": {
       "pricePlaceholder": "0.00"
