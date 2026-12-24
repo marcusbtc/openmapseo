@@ -7,10 +7,10 @@ import { useState } from "react";
 import { addressWith } from "@/features/businesses/address";
 import Link from "@/ui/app/link";
 
-import { isStarted, showsOnReports } from "./model";
+import { isStarted } from "./model";
 import type { BrandedProfile } from "./store";
 
-const FIRST_SHOWN = 12;
+const FIRST_SHOWN = 8;
 
 const plain = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -22,7 +22,6 @@ function ClientCard({ profile }: { profile: BrandedProfile }) {
   const t = useTranslations("app.brand.clients");
   const { brand } = profile;
   const started = isStarted(brand);
-  const colors = [brand?.color, brand?.accent].filter((color): color is string => Boolean(color));
   return (
     <li>
       <Link className="br-client" href={addressWith("/app/brand/profile", {}, profile.id)} data-started={started || undefined}>
@@ -30,25 +29,15 @@ function ClientCard({ profile }: { profile: BrandedProfile }) {
           {brand?.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- stored upload
             <img src={brand.logoUrl} alt="" loading="lazy" />
-          ) : (
+          ) : started ? (
             <span aria-hidden="true">{initials(profile.name)}</span>
+          ) : (
+            <Plus size={20} strokeWidth={1.6} aria-hidden="true" />
           )}
         </span>
-        <span className="br-client-text">
-          <strong>{profile.name}</strong>
-          {started ? (
-            <span className="br-client-state">
-              {colors.map((color) => (
-                <i key={color} style={{ background: color }} />
-              ))}
-              {t(showsOnReports(brand) ? "ownReports" : "agencyReports")}
-            </span>
-          ) : (
-            <span className="br-client-state">
-              <Plus size={14} strokeWidth={2} aria-hidden="true" />
-              {t("add")}
-            </span>
-          )}
+        <span className="br-client-name">
+          {started ? null : <span className="cx-only-reader">{t("add")}: </span>}
+          {profile.name}
         </span>
       </Link>
     </li>
@@ -67,10 +56,7 @@ export function ClientBrands({ profiles }: { profiles: BrandedProfile[] }) {
   return (
     <section className="oml-card" aria-labelledby="client-brands" data-brand="clients">
       <div className="oml-row oml-sp">
-        <div>
-          <h2 id="client-brands" className="oml-h2">{t("title")}</h2>
-          <p className="oml-s">{t("text")}</p>
-        </div>
+        <h2 id="client-brands" className="oml-h2">{t("title")}</h2>
         {profiles.length > FIRST_SHOWN ? (
           <input className="oml-in br-search" type="search" value={query} placeholder={t("search")} aria-label={t("search")} onChange={(event) => setQuery(event.currentTarget.value)} />
         ) : null}

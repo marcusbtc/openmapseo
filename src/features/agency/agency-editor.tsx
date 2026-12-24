@@ -7,7 +7,9 @@ import type { BrandResult } from "./brand-actions";
 import { brandForReport, DEFAULT_COLOR, validColor, type SavedBrand } from "./brand-model";
 import { ColorInput } from "./color-input";
 import { LogoInput, logoFields, useLogo } from "./logo-input";
-import { ReportSheet } from "./report-sheet";
+import { ReportStage } from "./report-sheet";
+import { SaveLine } from "./save-line";
+import { Switch } from "./switch";
 import { useLogoColors } from "./use-logo-colors";
 
 const NEW_BRAND: SavedBrand = { nome: "", logoUrl: null, cor: DEFAULT_COLOR, site: null, email: null, telefone: null, rodape: null, ocultarOpenMap: false };
@@ -15,18 +17,30 @@ const NEW_BRAND: SavedBrand = { nome: "", logoUrl: null, cor: DEFAULT_COLOR, sit
 export function AgencyEditor({ save, initial, accountName, clientName }: { save: (form: FormData) => Promise<BrandResult>; initial: SavedBrand | null; accountName: string | null; clientName: string | null }) {
   const t = useTranslations("app.brand");
   const [brand, setBrand] = useState<SavedBrand>(initial ?? { ...NEW_BRAND, nome: accountName ?? "" });
+  const [details, setDetails] = useState(false);
   const { logo, pick, remove, stored } = useLogo(initial?.logoUrl ?? null);
+  const fromLogo = useLogoColors();
   const [result, setResult] = useState<BrandResult | null>(null);
   const [saving, startSaving] = useTransition();
-  const found = useLogoColors(logo.url);
 
   const change = (part: Partial<SavedBrand>) => {
     setBrand((current) => ({ ...current, ...part }));
     setResult(null);
   };
+  const pickLogo = async (file: File) => {
+    pick(file);
+    setResult(null);
+    const [main] = await fromLogo.read(file);
+    if (main) setBrand((current) => (current.cor === DEFAULT_COLOR ? { ...current, cor: main } : current));
+  };
+  const removeLogo = () => {
+    remove();
+    fromLogo.forget();
+    setResult(null);
+  };
   const text = (key: "site" | "email" | "telefone" | "rodape") => ({ name: key, value: brand[key] ?? "", onChange: (event: ChangeEvent<HTMLInputElement>) => change({ [key]: event.currentTarget.value || null }) });
   const shown = brandForReport({ ...brand, logoUrl: logo.url, cor: validColor(brand.cor) ?? DEFAULT_COLOR }, accountName);
-  const adjusted = shown.colorOnWhite.toUpperCase() !== shown.cor.toUpperCase();
+  const [logoColor] = fromLogo.colors;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,20 +56,24 @@ export function AgencyEditor({ save, initial, accountName, clientName }: { save:
 
   return (
     <section className="br-studio" aria-labelledby="brand-agency">
-      <form onSubmit={submit} className="br-form" data-brand="form">
-        <div>
-          <h2 id="brand-agency" className="oml-h2">{t("agency.title")}</h2>
-          <p className="oml-s">{t("agency.text")}</p>
+      <form onSubmit={submit} onInvalidCapture={() => setDetails(true)} className="br-form" data-brand="form">
+        <h2 id="brand-agency" className="oml-h2">{t("agency.title")}</h2>
+        <LogoInput logo={logo} name={shown.nome} onPick={pickLogo} onRemove={removeLogo} />
+        <div className="br-colors">
+          <ColorInput label={t("color")} value={brand.cor} unset={DEFAULT_COLOR} onChange={(cor) => change({ cor })} />
+          {logoColor && logoColor !== brand.cor ? (
+            <button type="button" className="oml-btn3 oml-sm" onClick={() => change({ cor: logoColor })}>
+              {t("useLogoColor")}
+            </button>
+          ) : null}
         </div>
-        <LogoInput logo={logo} name={shown.nome} onPick={(file) => { pick(file); setResult(null); }} onRemove={() => { remove(); setResult(null); }} />
-        <label className="oml-lb">
-          {t("agency.name")}
-          <input className="oml-in" name="nome" required minLength={2} maxLength={80} value={brand.nome} onChange={(event) => change({ nome: event.currentTarget.value })} />
-        </label>
-        <ColorInput label={t("color")} value={brand.cor} unset={DEFAULT_COLOR} suggestions={found} hint={adjusted ? t("agency.colorAdjusted", { color: shown.colorOnWhite }) : null} onChange={(cor) => change({ cor })} />
-        <details className="oml-fold oml-fold-line">
+        <details className="oml-fold oml-fold-line" open={details} onToggle={(event) => setDetails(event.currentTarget.open)}>
           <summary>{t("agency.more")}</summary>
           <div className="br-more">
+            <label className="oml-lb">
+              {t("agency.name")}
+              <input className="oml-in" name="nome" required minLength={2} maxLength={80} value={brand.nome} onChange={(event) => change({ nome: event.currentTarget.value })} />
+            </label>
             <label className="oml-lb">
               {t("agency.site")}
               <input className="oml-in" inputMode="url" maxLength={200} placeholder="youragency.com" {...text("site")} />
@@ -73,31 +91,12 @@ export function AgencyEditor({ save, initial, accountName, clientName }: { save:
               <input className="oml-in" maxLength={200} placeholder={t("agency.footerPlaceholder")} {...text("rodape")} />
               <span className="oml-hint">{t("agency.footerHint")}</span>
             </label>
+            <Switch name="ocultarOpenMap" label={t("agency.hidePowered")} hint={t("agency.hidePoweredHint")} checked={brand.ocultarOpenMap} onChange={(ocultarOpenMap) => change({ ocultarOpenMap })} />
           </div>
         </details>
-        <label className="br-check" data-brand="hide-product">
-          <input type="checkbox" name="ocultarOpenMap" checked={brand.ocultarOpenMap} onChange={(event) => change({ ocultarOpenMap: event.currentTarget.checked })} />
-          <span>
-            {t("agency.hidePowered")}
-            <span className="oml-hint">{t("agency.hidePoweredHint")}</span>
-          </span>
-        </label>
-        <div className="br-save">
-          <button type="submit" className="oml-btn" disabled={saving} aria-busy={saving}>
-            {saving ? t("saving") : t("save")}
-          </button>
-          {result ? (
-            <p role={result.ok ? "status" : "alert"} className={result.ok ? "oml-s oml-ok" : "oml-s oml-bad"}>
-              {result.message}
-            </p>
-          ) : null}
-        </div>
+        <SaveLine saving={saving} result={result} />
       </form>
-      <div className="br-stage">
-        <p className="br-stage-title">{t("preview.label")}</p>
-        <ReportSheet brand={{ logoUrl: shown.logoUrl, logoName: shown.nome, name: shown.nome, color: shown.cor, footer: shown.rodape, showProduct: shown.showOpenMap }} client={clientName ?? t("preview.client")} />
-        <p className="br-stage-caption">{t("preview.sample")}</p>
-      </div>
+      <ReportStage brand={{ logoUrl: shown.logoUrl, logoName: shown.nome, name: shown.nome, color: shown.cor, footer: shown.rodape, showProduct: shown.showOpenMap }} client={clientName ?? t("preview.client")} />
     </section>
   );
 }
