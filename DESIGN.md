@@ -6,6 +6,8 @@ The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a ligh
 
 A top bar (`cx-topbar`, `src/ui/app/topbar.tsx`) sits over every screen. It names the section and the screen, shows the business in use, opens the command palette (⌘K or Ctrl K) and shows the credit balance.
 
+Each named section of the menu (`cx-nav-group`, `src/ui/app/nav-section.tsx`) opens and closes from its name. Every section starts open, and the browser keeps the ones the person closed. A closed section still shows the current screen. The narrow menu has no section names, so it always shows every icon.
+
 ## Color
 
 | Token | Value | Use |
