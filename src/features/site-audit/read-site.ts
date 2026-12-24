@@ -1,4 +1,5 @@
 import { choosePages, type ParsedPage } from "./analyze";
+import { listingLinks, productLinks, soldPages } from "./shop";
 
 export type SitePage = ParsedPage & { refused: boolean; asBrowser: boolean };
 
@@ -28,4 +29,19 @@ export async function readSite(start: string, read: PageReader): Promise<SiteRea
     pages.push(...batch.filter((page) => !page.refused));
   }
   return { ok: true, initial, pages };
+}
+
+const PRODUCTS_WANTED = 3;
+const LISTINGS_READ = 2;
+
+export async function readProducts(pages: readonly SitePage[], read: PageReader): Promise<SitePage[]> {
+  const known = soldPages(pages).length;
+  const home = pages[0];
+  if (!home || known >= PRODUCTS_WANTED) return [];
+  const readAll = async (addresses: string[]) => (await Promise.all(addresses.map((address) => read(address, home.asBrowser)))).filter((page) => !page.refused);
+  const direct = productLinks(pages);
+  const listings = direct.length ? [] : await readAll(listingLinks(pages).slice(0, LISTINGS_READ));
+  const candidates = direct.length ? direct : productLinks([...pages, ...listings]);
+  const answers = await readAll(candidates.slice(0, PRODUCTS_WANTED - known + 1));
+  return soldPages(answers).slice(0, PRODUCTS_WANTED - known).map(({ page }) => page as SitePage);
 }

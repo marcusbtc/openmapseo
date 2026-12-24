@@ -184,6 +184,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The four cards show a number, its change and a small line. Without data a card says what fills it, never a zero.
 - "After that" lists at most four things that wait, with a light button each.
 
+## Report a bug
+
+`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
+
+- The menu and the command palette open it with `?from=<screen>`, so the screen is already chosen. Without it the person picks one.
+- The navy card shows the report as the team gets it, updated while the person types. The technical details are in that preview, not in a paragraph.
+- The pear button sends. After that, the pear button goes back to the screen the person came from.
+- What was expected and the steps stay folded.
+
 ## Admin account
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
@@ -224,6 +233,18 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The only pear button checks again. The form and the schedule open in dialogs. Before the first check the form sits beside an empty board that follows what is typed.
 - "Where to start" lists three steps: at most two from the answers (a question the business left, a question nobody names it for, a website no answer used), then general tips.
 - The change compares each question and AI with its own previous answer.
+
+## Site audit
+
+`/app/site-audit` opens on a navy card (`site-hero`) with one score on the left and the website as Google reads it on the right (`src/features/site-audit/site-preview.tsx`). Each of the six checks is a part of that drawing: the address bar, the loading line, the services, the map, the contact line and the hidden data. A gap is tinted, shows the points it gives back and links to its row in the list of fixes.
+
+- The only pear button runs the six checks and then reads the pages of the site. Both are free.
+- The points of the fixes add up to what is missing from 100 (`pointsBack` in `src/features/site-audit/analyze.ts`).
+- "Pages of the site" draws one sheet per page, colored by its worst problem, and lists problems by kind, never by page. Five kinds show, and each one opens to say how to fix it and where. A problem that the list of fixes already names stays out.
+- The screen shows no second score. The score of the page reading stays in the API.
+- The switch above the card changes between "Local business" and "Online store" and shows the score of each. One check fills both. The store side reads at least three product pages when the site has them (`src/features/site-audit/shop.ts`) and draws one product: the path to it, its data for Google, its description, and shipping and returns. A business without an address opens on the store.
+- Each side lists only its own page problems (`issuesIn` in `src/features/site-crawl/overview.ts`).
+- The table of pages, the number of pages to read, the earlier readings and the explanation of the score stay closed under the cards.
 
 ## Profile health
 

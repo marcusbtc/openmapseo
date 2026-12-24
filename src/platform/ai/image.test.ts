@@ -33,8 +33,8 @@ describe("Gemini image config", () => {
   it("is off without a key and defaults to the flash image model", () => {
     assert.equal(geminiImageConfig(undefined, undefined), null);
     assert.equal(geminiImageConfig("  ", "x"), null);
-    assert.deepEqual(geminiImageConfig(" k ", undefined), { apiKey: "k", model: "gemini-2.5-flash-image" });
-    assert.deepEqual(geminiImageConfig("k", " gemini-3.1-flash-image "), { apiKey: "k", model: "gemini-3.1-flash-image" });
+    assert.deepEqual(geminiImageConfig(" k ", undefined), { apiKey: "k", model: "gemini-3.1-flash-image" });
+    assert.deepEqual(geminiImageConfig("k", " gemini-3-pro-image "), { apiKey: "k", model: "gemini-3-pro-image" });
   });
 });
 
@@ -44,7 +44,7 @@ describe("generate one image", () => {
     const answer = await generateImage(config, "A bakery counter at dawn", mock.run);
     assert.equal(mock.calls.length, 1);
     const call = mock.calls[0];
-    assert.equal(call.url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent");
+    assert.equal(call.url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent");
     assert.equal(call.init.method, "POST");
     const headers = new Headers(call.init.headers);
     assert.equal(headers.get("x-goog-api-key"), KEY);

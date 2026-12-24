@@ -1,9 +1,8 @@
-export const DEFAULT_GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image";
+export const DEFAULT_GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
 export const IMAGE_ASPECT_RATIO = "4:3";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 const TIMEOUT_MS = 60_000;
-const REFERENCE_NOTE = "The attached photos show the real place, products and light. Take the look from them and create a new scene instead of copying one.";
 const BLOCK_REASONS = new Set(["SAFETY", "IMAGE_SAFETY", "PROHIBITED_CONTENT", "IMAGE_PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_RECITATION"]);
 
 export type GeminiImageConfig = { apiKey: string; model: string };
@@ -52,7 +51,7 @@ export function readImageAnswer(raw: unknown): GeminiImageAnswer {
   const blockReason = record(body.promptFeedback)?.blockReason;
   if (typeof blockReason === "string" && blockReason) return { ok: false, failure: "blocked", detail: `prompt ${blockReason}` };
   const candidate = record(list(body.candidates)[0]);
-  const parts = list(record(candidate?.content)?.parts).map(record);
+  const parts = list(record(candidate?.content)?.parts).map(record).filter((part) => part?.thought !== true);
   const inline = parts.map((part) => record(part?.inlineData) ?? record(part?.inline_data)).find((data) => typeof data?.data === "string" && data.data);
   if (!inline) {
     const finish = candidate?.finishReason;
@@ -70,8 +69,7 @@ function failureOf(status: number): ImageFailure {
 }
 
 function promptParts(prompt: string, references: readonly ReferenceImage[]) {
-  if (!references.length) return [{ text: prompt }];
-  return [{ text: prompt }, { text: REFERENCE_NOTE }, ...references.map(({ mimeType, bytes }) => ({ inlineData: { mimeType, data: Buffer.from(bytes).toString("base64") } }))];
+  return [{ text: prompt }, ...references.map(({ mimeType, bytes }) => ({ inlineData: { mimeType, data: Buffer.from(bytes).toString("base64") } }))];
 }
 
 export async function generateImage(config: GeminiImageConfig, prompt: string, fetcher: typeof fetch = fetch, timeoutMs = TIMEOUT_MS, references: readonly ReferenceImage[] = []): Promise<GeminiImageAnswer> {

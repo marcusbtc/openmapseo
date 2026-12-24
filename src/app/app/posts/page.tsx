@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { dirPosts, readScheduleFrom } from "@/features/posts/archive";
 import { dayOf, gradeDoMes } from "@/features/posts/model";
 import { aiWritingOn, AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
-import { aiImagesOn, imageFacts, POST_IMAGE_ITEM, promptPartsFor } from "@/features/posts/ai-image";
+import { aiImagesOn, POST_IMAGE_ITEM } from "@/features/posts/ai-image";
+import { readLibrary } from "@/features/posts/image-library";
+import { readProfileBrand } from "@/features/profile-brand/store";
 import { businessPlace } from "@/features/businesses/region-store";
 import { businessLanguage } from "@/features/businesses/region";
 import { googleOwner } from "@/features/posts/owner";
@@ -21,6 +23,7 @@ import "@/ui/app/reviews-posts.css";
 import "@/features/posts/posts.css";
 import "@/features/posts/posts-page.css";
 import "@/features/posts/dashboard.css";
+import "@/features/posts/image-studio.css";
 import { currentScope } from "@/features/team/scope";
 import { postTargets } from "@/features/posts/multi-profile";
 import { agendaOfBusiness, onlyPosts, visibleAgenda } from "@/features/posts/post-scope";
@@ -66,7 +69,8 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const id = typeof sp.id === "string" && sp.id ? sp.id : null;
   const business = screen.business?.name ?? t("yourBusiness");
   const defaultLanguage = businessLanguage(place, locale);
-  const imageAi = (await aiImagesOn()) ? { price: quote(POST_IMAGE_ITEM), parts: promptPartsFor(defaultLanguage, await imageFacts(accountId, businessId)) } : null;
+  const [imagesOn, brand, library] = await Promise.all([aiImagesOn(), businessId ? readProfileBrand(accountId, businessId) : null, readLibrary(accountId, businessId)]);
+  const imageAi = imagesOn ? { price: quote(POST_IMAGE_ITEM), logoUrl: brand?.logoUrl ?? null, references: brand?.references ?? [], library } : null;
 
   return (
     <div className="oml-page ap">

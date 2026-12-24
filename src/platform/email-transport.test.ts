@@ -56,6 +56,15 @@ describe("email transport choice", () => {
     assert.throws(() => readdirSync(outbox), /ENOENT/);
   });
 
+  it("sends the reply address and the attachments when a message has them", async () => {
+    const { calls, request } = fakeFetch(200);
+    const attachments = [{ filename: "screenshot.jpg", content: "aGk=" }];
+    await deliverEmail({ ...message, replyTo: "owner@example.com", attachments }, { apiKey: "re_123", outbox: directory, request });
+    const body = JSON.parse(String(calls[0].init.body));
+    assert.equal(body.reply_to, "owner@example.com");
+    assert.deepEqual(body.attachments, attachments);
+  });
+
   it("without a key never calls the network and saves the message", async () => {
     const outbox = path.join(directory, "without-key");
     const { calls, request } = fakeFetch(200);

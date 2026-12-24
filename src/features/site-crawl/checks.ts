@@ -35,6 +35,8 @@ export const ISSUE_CODES = [
   "service_page_missing",
   "city_page_missing",
   "slow_home",
+  "product_data_missing",
+  "product_data_incomplete",
 ] as const;
 
 export type IssueCode = (typeof ISSUE_CODES)[number];
@@ -98,6 +100,8 @@ export const SEVERITY: Record<IssueCode, Severity> = {
   service_page_missing: "low",
   city_page_missing: "low",
   slow_home: "medium",
+  product_data_missing: "high",
+  product_data_incomplete: "medium",
 };
 
 const WEIGHT: Record<Severity, number> = { high: 8, medium: 4, low: 1.5 };
@@ -199,6 +203,8 @@ function pageIssues(page: CrawledPage, start: string): Issue[] {
   if (page.mixed.length) out.push(issue("mixed_content", page.mixed.slice(0, 3).join(" ")));
   if (page.imagesWithoutAlt.length) out.push(issue("images_without_alt", String(page.imagesWithoutAlt.length)));
   if (page.schemaInvalid) out.push(issue("schema_invalid", String(page.schemaInvalid)));
+  if (page.product && !page.product.structured) out.push(issue("product_data_missing"));
+  else if (page.product?.missing.length) out.push(issue("product_data_incomplete", page.product.missing.join(", ")));
   return out;
 }
 

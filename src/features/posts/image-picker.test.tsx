@@ -5,6 +5,8 @@ import { describe, it } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import type { AiImageSetup } from "./ai-image-panel";
+
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
     nextResolve(specifier, specifier === "server-only" ? { ...context, conditions: [...context.conditions, "react-server"] } : context),
@@ -20,6 +22,7 @@ const texts = {
   pick: "Pick from your Google profile photos",
   loading: "Loading photos",
   remove: "Remove image",
+  ai: "Generate image with AI",
   pickerLabel: "Your Google profile photos",
   noPhotos: "No photos",
   choose: (n: number) => `Use photo ${n}`,
@@ -27,7 +30,7 @@ const texts = {
   error: (code: string) => code,
 };
 
-const render = (ai: { price: number; label: string; promptOf: () => string } | null) =>
+const render = (ai: AiImageSetup | null) =>
   renderToStaticMarkup(createElement(ImagePicker, { value: null, profileId: null, disabled: false, texts, ai, onChange: () => {} }));
 
 describe("post image picker", () => {
@@ -39,7 +42,7 @@ describe("post image picker", () => {
   });
 
   it("shows the AI image action next to upload and Google photos when the key is set", () => {
-    const html = render({ price: 11, label: "Generate image with AI", promptOf: () => "A bakery" });
+    const html = render({ price: 19, logoUrl: null, references: [], library: [], subject: "A bakery", language: "en", startOpen: false });
     assert.match(html, /Upload a photo[\s\S]*Pick from your Google profile photos[\s\S]*data-ai-image-open=""[^>]*>Generate image with AI</);
   });
 });
