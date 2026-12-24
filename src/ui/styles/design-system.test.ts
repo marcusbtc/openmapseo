@@ -318,7 +318,6 @@ describe("design system: English state values", () => {
       ["src/features/site-audit/fixes.ts", "CHECK_STATE_ATTR"],
       ["src/features/health/fixes.ts", "ITEM_ATTR"],
       ["src/features/health/screen.tsx", "ORIGIN_ATTR"],
-      ["src/features/profile/card.tsx", "FIELD_ATTR"],
       ["src/features/insights/profile-insights.tsx", "ORIGIN_ATTR"],
       ["src/features/keywords/list.tsx", "FILTER_ATTR"],
       ["src/features/keywords/screen.tsx", "ORIGIN_ATTR"],

@@ -70,7 +70,8 @@ describe("team guards on the pages", () => {
 
   it("controls a person may not use are not shown to them", () => {
     const profile = read("src/app/app/profile/page.tsx");
-    assert.match(profile, /<GoogleListing accountId=\{user\.accountId\} business=\{screen\.business\} podeEditar=\{canWrite\} \/>/);
+    assert.match(profile, /const source = \{ business, card, [^}]*canEdit: canWrite \};/);
+    assert.match(read("src/features/profile/profile-board.tsx"), /const live = link\?\.kind === "on" && canEdit;/);
     assert.match(profile, /\{canAdd \? <ProfileFormFields/);
     assert.match(read("src/features/tracking/blocks.tsx"), /canSchedule\(\)/);
     assert.match(read("src/features/tracking/schedule-right.ts"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);

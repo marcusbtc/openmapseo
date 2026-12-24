@@ -1,4 +1,3 @@
-.dw-form { gap: var(--space-3); }
 .dw-notes { resize: vertical; min-block-size: 4rem; }
 .dw-language { max-inline-size: 20rem; }
 .dw-options { gap: var(--space-3); }

@@ -192,6 +192,18 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The only pear button is on the first card. A missing Google connection or an empty balance shows in one light row above the cards.
 - Twelve cards at most. The rest, with search and sorting, is in Locations.
 
+## Business profile
+
+`/app/profile` shows what customers see on Google, and every field has its edit button beside it. `src/features/profile/board.css` holds its layout and `src/features/profile/board.ts` decides what it shows.
+
+- Each field appears once. With the profile connected the value is the live one from Google, else the one of the last reading. Never show both.
+- The navy card holds the street map and a white place card that reads like the one on Google Maps: cover photo, name, rating, address, phone and website, each with a pencil.
+- The only pear button is the next step inside the place card: connect Google, link the profile, or fix the field that costs the most points.
+- The hours are one bar for each day on one scale, from the first opening to the last closing. A reading without a connection knows only the number of days, so it shows no times.
+- The photos are the ones of the Google profile. Without them, ten slots show how many of the ten recommended photos exist.
+- A field nobody read says so and is never called missing. When nothing was read, one line in the place card says it and the cards below stay out.
+- What another screen owns stays there: the score in Profile health, the edit history in Profile protection, the credits in the top bar.
+
 ## Report a bug
 
 `/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
