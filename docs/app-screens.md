@@ -74,7 +74,7 @@ Coverage:
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
-| `/app/reports` | Is this month's report ready, sent and opened? | Saved reports and schedules | All businesses |
+| `/app/reports` | Which client still needs last month's report, and which one opened it? | Saved reports and schedules | All businesses |
 | `/app/clients` | Which clients have a panel, and what is its link? | The panels you create | Account |
 | `/app/prospect-proposals` | Which proposals did I make, and is each link still on? | Saved proposals. Opens are not tracked | Account |
 

@@ -1207,6 +1207,7 @@ model ReportSchedule {
   language  String   @default("pt-BR") @map("idioma")
   active    Boolean  @default(true) @map("ativo")
   nextAt    DateTime @map("proximo_em")
+  hideNext  Boolean  @default(false) @map("hide_next")
   createdAt DateTime @default(now()) @map("criado_em")
   updatedAt DateTime @updatedAt @map("atualizado_em")
 

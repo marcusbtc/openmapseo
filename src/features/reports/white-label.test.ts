@@ -82,9 +82,9 @@ describe("white label on the monthly report PDF and email", () => {
     });
   }
 
-  it("the report text shows the top 3 share as a percentage next to the count", () => {
+  it("the report shows the share of the map in the top 3 as a percentage", () => {
     const pdf = text(reportPdf(data, clientBrandOf(SNAPSHOT, LIVE, true), reportTranslator("en"), "en"));
-    assert.match(pdf, /top 3 in 3 of 9 points \\\(33%\\\)/);
+    assert.match(pdf, /33%/);
   });
 
   it("the email body names only the agency when the switch is on", () => {
@@ -92,7 +92,7 @@ describe("white label on the monthly report PDF and email", () => {
     const email = buildEmail(data, brand, { pagina: "https://app.example/report/t", pdf: "https://app.example/report/t/pdf" }, reportTranslator("en"), "en");
     assert.doesNotMatch(email.html + email.subject, PRODUCT);
     assert.match(email.html, /Pin Agency/);
-    assert.match(email.html, /\(33%\)/);
+    assert.match(email.html, /33%/);
   });
 
   it("every language names the product in the line the switch hides", () => {

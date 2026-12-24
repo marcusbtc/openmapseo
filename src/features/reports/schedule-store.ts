@@ -3,7 +3,7 @@ import "server-only";
 import { db } from "@/platform/db/db";
 import { limitExceeded } from "@/platform/rate-limit";
 
-import { isLanguage, type ReportLanguage } from "./report-period";
+import { isLanguage, previousPeriod, type ReportLanguage } from "./report-period";
 import { nextSend, readDay, readEmails } from "./schedule-inputs";
 import { buildRequestedReport, sendReport } from "./monthly-store";
 import { accountProfiles } from "./profile";
@@ -36,8 +36,15 @@ export async function readReportSchedule(accountId: string, profileId: string): 
   return { active: row.active, emails: row.emails.split(",").filter(Boolean), day: row.day, language: isLanguage(row.language) ? row.language : "en", nextAt: row.nextAt };
 }
 
-export async function buildAllReports(accountId: string, fallbackLanguage: unknown): Promise<string[]> {
-  const profiles = await accountProfiles(accountId);
+export async function withoutLastReport<P extends { id: string }>(accountId: string, profiles: readonly P[], now = new Date()): Promise<P[]> {
+  const saved = await db.clientReport.findMany({ where: { accountId, period: previousPeriod(now) }, select: { profileId: true } });
+  const covered = new Set(saved.map((report) => report.profileId));
+  return profiles.filter((profile) => !covered.has(profile.id));
+}
+
+export async function buildAllReports(accountId: string, fallbackLanguage: unknown, { onlyMissing }: { onlyMissing: boolean } = { onlyMissing: false }): Promise<string[]> {
+  const everyone = await accountProfiles(accountId);
+  const profiles = onlyMissing ? await withoutLastReport(accountId, everyone) : everyone;
   const schedules = await db.reportSchedule.findMany({ where: { accountId, profileId: { in: profiles.map((p) => p.id) } }, select: { profileId: true, language: true } });
   const built: string[] = [];
   for (const profile of profiles) {

@@ -39,6 +39,11 @@ export function monthName(period: string, language: ReportLanguage): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+const monthOnly = (period: string, language: ReportLanguage, month: "long" | "short") => new Intl.DateTimeFormat(language, { month, timeZone: "UTC" }).format(periodBounds(period).inicio).replace(/\.$/, "");
+
+export const monthWord = (period: string, language: ReportLanguage) => monthOnly(period, language, "long");
+export const shortMonth = (period: string, language: ReportLanguage) => monthOnly(period, language, "short");
+
 export function shortDate(iso: string, language: ReportLanguage): string {
   return formatDate(iso, language, { day: "numeric", month: "short", year: "numeric" });
 }

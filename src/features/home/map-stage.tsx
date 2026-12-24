@@ -26,7 +26,7 @@ export function MapStage({ stage, pins, label }: { stage: StageView; pins: reado
         {street ? (
           <div className="db-tiles" aria-hidden="true" style={{ "--tile": street.side } as CSSProperties}>
             {street.tiles.map((tile) => (
-              <img key={tile.url} alt="" src={tile.url} width={256} height={256} decoding="async" style={at(tile.left, tile.top)} />
+              <img key={tile.url} alt="" src={tile.url} width={256} height={256} decoding="async" referrerPolicy="origin" style={at(tile.left, tile.top)} />
             ))}
           </div>
         ) : null}

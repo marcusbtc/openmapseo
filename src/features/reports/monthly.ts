@@ -7,6 +7,7 @@ import type {
   AiGridReportInput,
   AiVisibilityReport,
   CampaignRunInput,
+  ContactMonth,
   GridReadingInput,
   HealthItemInput,
   PlanStep,
@@ -176,8 +177,10 @@ export function rankTrackingOf(runs: readonly CampaignRunInput[], keywords: read
   return { keywords: out };
 }
 
-const GRIDS_IN_REPORT = 3;
+const GRIDS_IN_REPORT = 6;
 const oneHouse = (n: number) => Math.round(n * 10) / 10;
+
+const centerOf = ({ area }: GridReadingInput) => (area?.center ? `${area.center.latitude},${area.center.longitude}` : "");
 
 export function gradeDoMes(grades: readonly GridReadingInput[], start: Date, ate: Date): ReportData["grid"] {
   const sorted = [...grades].sort((a, b) => b.readAt.getTime() - a.readAt.getTime());
@@ -189,7 +192,7 @@ export function gradeDoMes(grades: readonly GridReadingInput[], start: Date, ate
     const k = key(g.keyword);
     if (views.has(k)) continue;
     views.add(k);
-    const before = sorted.find((x) => key(x.keyword) === k && x.size === g.size && x.shape === g.shape && x.readAt.getTime() < start.getTime());
+    const before = sorted.find((x) => key(x.keyword) === k && x.size === g.size && x.shape === g.shape && centerOf(x) === centerOf(g) && x.readAt.getTime() < start.getTime());
     keywords.push({
       keyword: g.keyword.trim(),
       size: g.size,
@@ -199,6 +202,8 @@ export function gradeDoMes(grades: readonly GridReadingInput[], start: Date, ate
       total: g.total,
       previous: before ? oneHouse(before.nearAverage) : null,
       readAt: g.readAt.toISOString(),
+      ...(g.area ? { area: g.area } : {}),
+      ...(before?.area ? { before: { inTop3: before.inTop3, total: before.total, readAt: before.readAt.toISOString(), pins: before.area.pins } } : {}),
     });
     if (keywords.length === GRIDS_IN_REPORT) break;
   }
@@ -242,11 +247,30 @@ export function monthWindows(period: string, now: Date): { de: string; ate: stri
   return { de: isoDay(inicio), ate: isoDay(lastDay), fromPrevious: isoDay(previousStart), untilPrevious: isoDay(previousEnd) };
 }
 
-const TERMS_IN_REPORT = 3;
+const TERMS_IN_REPORT = 5;
+const MONTHS_IN_REPORT = 6;
+
+export function monthsAgo(period: string, months: number): string {
+  const { inicio } = periodBounds(period);
+  return isoDay(new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() - months, 1)));
+}
+
+export const firstMonthDay = (period: string) => monthsAgo(period, MONTHS_IN_REPORT - 1);
+
+function contactMonths(serie: Serie, period: string, until: string): ContactMonth[] {
+  const months = Array.from({ length: MONTHS_IN_REPORT }, (_, index) => monthsAgo(period, MONTHS_IN_REPORT - 1 - index)).map((from) => {
+    const month = from.slice(0, 7);
+    const lastDay = isoDay(new Date(periodBounds(month).fim.getTime() - DAY_MS));
+    return { month, contacts: totals(serie, from, lastDay < until ? lastDay : until).acoes };
+  });
+  const started = months.findIndex((entry) => entry.contacts > 0);
+  return started < 0 ? [] : months.slice(started);
+}
 
 export function summarizeMonthInsights(serie: Serie, terms: readonly Term[], j: NonNullable<ReturnType<typeof monthWindows>>): NonNullable<ReportData["insights"]> {
   const current = totals(serie, j.de, j.ate);
   const previous = totals(serie, j.fromPrevious, j.untilPrevious);
+  const months = contactMonths(serie, j.de.slice(0, 7), j.ate);
   return {
     from: j.de,
     to: j.ate,
@@ -259,6 +283,7 @@ export function summarizeMonthInsights(serie: Serie, terms: readonly Term[], j: 
     actions: current.acoes,
     previous: previous.vistas > 0 || previous.acoes > 0 ? { views: previous.vistas, actions: previous.acoes } : null,
     terms: terms.slice(0, TERMS_IN_REPORT).map((t) => truncate(t.termo, 80)),
+    ...(months.length > 1 ? { months } : {}),
   };
 }
 
