@@ -1,0 +1,330 @@
+{
+  "app": {
+    "telas": {
+      "connections": {
+        "title": "Conexiones",
+        "lede": "Lo que está conectado a Open Map SEO y a dónde van tus datos",
+        "ledeApi": "Conecta tu agente de IA, tus hojas de cálculo y otros sistemas",
+        "tabApi": "API y MCP",
+        "aria": "Conexiones",
+        "emptyBody": "Las conexiones pertenecen a una cuenta de empresa, y este acceso no tiene ninguna",
+        "tabGoogle": "Google"
+      },
+      "account": {
+        "title": "Mi cuenta",
+        "lede": "Tus datos, tus preferencias y lo que usa esta cuenta",
+        "since": "En Open Map SEO desde {when}",
+        "settings": "Ajustes",
+        "extension": "Extensión",
+        "aria": "Cuenta",
+        "delete": "Eliminar cuenta",
+        "credits": {
+          "available": "Créditos disponibles",
+          "history": "Ver historial",
+          "used": "Usados en los últimos 30 días",
+          "none": "Ningún crédito usado en los últimos 30 días. Después de la próxima lectura de pago, el gasto de cada día aparece aquí.",
+          "chart": "{n, plural, one {# crédito usado} other {# créditos usados}} en 30 días, {peak} en el día de mayor uso",
+          "day": "{day}: {n, plural, one {# crédito} other {# créditos}}",
+          "today": "Hoy",
+          "where": "Dónde se usaron",
+          "other": "Otros"
+        },
+        "access": {
+          "title": "Tu acceso",
+          "unlimited": "Este servidor no tiene límite de créditos",
+          "write": "Hacer lecturas y editar perfiles",
+          "clients": "Ver todos los clientes",
+          "manage": "Conexiones, marca y alertas",
+          "team": "Invitar y quitar personas",
+          "notAllowed": "Sin permiso:"
+        },
+        "preferences": "Preferencias",
+        "language": "Idioma",
+        "languageHint": "En este navegador",
+        "email": "Alertas del perfil por correo",
+        "emailRoute": {
+          "own": "Se envían a tu correo de acceso",
+          "listed": "Hoy van a las direcciones elegidas en Alertas del perfil",
+          "off": "Los correos están apagados en Alertas del perfil",
+          "serverOff": "Este servidor aún no envía correos"
+        },
+        "emailError": "No se pudo guardar. Inténtalo de nuevo.",
+        "here": "En esta cuenta",
+        "profiles": "Perfiles",
+        "profilesCount": "{n, plural, =0 {Ningún perfil todavía} one {# perfil} other {# perfiles}}",
+        "googleName": "Conexión con Google",
+        "google": {
+          "expired": "Venció. Conecta de nuevo.",
+          "none": "Aún no conectado"
+        },
+        "team": "Equipo",
+        "people": "{n, plural, one {Solo tú} other {# personas}}",
+        "invites": "{n, plural, one {# invitación abierta} other {# invitaciones abiertas}}",
+        "emailPrice": "{n, plural, one {# crédito} other {# créditos}} por correo"
+      },
+      "settings": {
+        "title": "Ajustes",
+        "lede": "Lo que hace funcionar esta instalación",
+        "save": "Guardar",
+        "name": "Nombre",
+        "change": "Cambiar",
+        "noName": "Sin nombre",
+        "companyName": "Nombre del negocio",
+        "companyHint": "Los informes y los borradores llaman al negocio por este nombre",
+        "publicAddress": "Dirección pública",
+        "publicHint": "Dónde está Open Map SEO en línea. Va en los enlaces de los correos y en la dirección de regreso del inicio de sesión con Google.",
+        "database": "Base de datos",
+        "sqlite": "SQLite, en un archivo de este servidor",
+        "on": "Activo",
+        "edit": "Editar",
+        "connect": "Conectar",
+        "saving": "Guardando…",
+        "remove": "Quitar",
+        "removeName": "Quitar a {name}",
+        "cancel": "Cancelar",
+        "off": "Inactivo",
+        "howTo": "Cómo activar",
+        "onServer": "Definido en el servidor",
+        "close": "Cerrar",
+        "copy": "Copiar",
+        "servicesOn": "Servicios activos",
+        "ofTotal": "de {total}",
+        "allOnTitle": "Todo está activo",
+        "allOnBody": "Nada te espera aquí.",
+        "service": {
+          "google": {
+            "name": "Google",
+            "powers": "Inicio de sesión y Perfil de Empresa",
+            "offTitle": "Google está inactivo",
+            "offBody": "Nadie puede entrar con Google ni conectar un Perfil de Empresa.",
+            "turnOn": "Activar Google",
+            "getKey": "En Google Cloud, crea un cliente OAuth del tipo aplicación web."
+          },
+          "data": {
+            "name": "Datos de posición",
+            "powers": "Cuadrícula de posición, palabras clave y competidores",
+            "offTitle": "Los datos de posición están inactivos",
+            "offBody": "No se pueden leer cuadrículas de posición, palabras clave ni competidores.",
+            "turnOn": "Activar los datos de posición",
+            "getKey": "En DataForSEO, crea una cuenta, agrega saldo y copia el usuario y la contraseña de la API."
+          },
+          "ai": {
+            "name": "IA",
+            "powers": "Publicaciones, respuestas a reseñas y descripciones",
+            "offTitle": "La IA está inactiva",
+            "offBody": "Los borradores, las descripciones y las ideas necesitan la clave de una IA.",
+            "turnOn": "Conectar una IA"
+          },
+          "email": {
+            "name": "Correo",
+            "powers": "Códigos de acceso, invitaciones, alertas e informes",
+            "offTitle": "El correo está inactivo",
+            "offBody": "Los códigos de acceso, las invitaciones, las alertas y los informes no salen.",
+            "turnOn": "Conectar el correo"
+          }
+        },
+        "openProvider": "Abrir {name}",
+        "returnAddresses": "Autoriza estas dos direcciones de regreso en el cliente:",
+        "addToServer": "Completa estas dos líneas en el archivo .env de tu servidor y reinícialo:",
+        "emailFromServer": "Los correos salen con la clave definida en la instalación del servidor. Una clave guardada aquí ocupa su lugar.",
+        "install": "Esta instalación",
+        "elsewhere": "En otras pantallas",
+        "aboutAccount": "Tu nombre, foto y correo",
+        "aboutTeam": "{count, plural, one {# persona entra} other {# personas entran}}",
+        "aboutConnections": "Cuentas de Google, API y agentes de IA",
+        "aboutBrand": "Logo y color de tus informes"
+      },
+      "integrations": {
+        "saveTest": "Guardar y probar",
+        "testing": "Probando…",
+        "optional": "(opcional)",
+        "savedKeep": "{last} (guardada; déjela vacía para mantenerla)",
+        "email": {
+          "fields": {
+            "apiKey": {
+              "label": "Clave de API"
+            },
+            "sender": {
+              "label": "Remitente",
+              "hint": "Un dominio verificado en Resend. Para probar: <address>onboarding@resend.dev</address>"
+            }
+          }
+        },
+        "ai": {
+          "hint": "Usa tu propia clave de Claude, OpenAI o Gemini. El proveedor te cobra el uso directamente. La clave se guarda cifrada en este servidor.",
+          "which": "Proveedor de IA",
+          "inUse": "{name} escribe los textos ahora.",
+          "inUseServer": "{name} escribe los textos ahora, con la clave definida en la instalación del servidor. Una clave guardada aquí ocupa su lugar.",
+          "kept": "La clave de {name} está guardada, pero no está en uso. Haz clic en Guardar y probar para escribir con {name}.",
+          "images": "Una clave de Gemini también genera las imágenes de las publicaciones, aunque otra IA escriba los textos.",
+          "removeKey": "Quitar la clave de {name}",
+          "fields": {
+            "apiKey": {
+              "label": "Clave de API"
+            },
+            "model": {
+              "label": "Modelo",
+              "hint": "Déjalo vacío para usar el modelo que aparece en el campo"
+            }
+          }
+        }
+      },
+      "accountForms": {
+        "photoUpdated": "Foto actualizada",
+        "photoRemoved": "Foto eliminada",
+        "changePhoto": "Cambiar foto",
+        "sending": "Enviando…",
+        "uploadPhoto": "Subir foto",
+        "removing": "Quitando…",
+        "yourData": "Sus datos",
+        "saveData": "Guardar datos",
+        "deleteBody": "Borra la cuenta, el equipo, los perfiles, las lecturas, el saldo y la conexión con Google. No se puede deshacer. Los pagos quedan en Stripe por el plazo que exige la ley.",
+        "deletePlanEnds": "También termina tu plan mensual ahora. El plan no se cobra de nuevo.",
+        "deleteOwnerOnly": "Solo el dueño de la cuenta puede eliminarla",
+        "deleteConfirm": "Escribe {keyword} para confirmar",
+        "deleteButton": "Eliminar cuenta y datos",
+        "deleting": "Eliminando…",
+        "deleteWord": "ELIMINAR",
+        "emailLabel": "Correo",
+        "photoErr": {
+          "vazia": "Selecciona una imagen válida",
+          "tipo": "Sube una imagen JPG, PNG o WebP",
+          "tamanho": "La imagen debe tener como máximo 5 MB",
+          "generico": "No se pudo actualizar tu foto. Inténtalo de nuevo."
+        },
+        "signInEmailHint": "Entras con este correo",
+        "editName": "Editar nombre",
+        "removePhoto": "Quitar foto"
+      },
+      "connectionsPanel": {
+        "hubLabel": "Conexión con Google",
+        "inUse": "de {total} negocios en uso",
+        "emailUnknown": "Vuelve a conectar para ver el correo de esta cuenta",
+        "offTitle": "Conecta Google para ver tus negocios aquí",
+        "offBody": "Open Map SEO lee tus datos y no publica nada sin tu aprobación, salvo respuestas a reseñas si activas la respuesta automática.",
+        "expiredTitle": "El acceso a Google venció",
+        "expiredBody": "Tus negocios siguen guardados. Vuelve a conectar para leer y publicar de nuevo.",
+        "emptyTitle": "Este login de Google no tiene negocios",
+        "emptyBody": "Actualiza la lista o cambia al login que administra el perfil.",
+        "accountsLabel": "Cuentas de Google en este login",
+        "unlockLabel": "Lo que abre la conexión",
+        "groupUse": "{used} de {total} en uso",
+        "noneInUse": "Ningún negocio en uso",
+        "accountUnread": "No se pudo leer esta cuenta",
+        "moreAccounts": "{n, plural, one {# cuenta más} other {# cuentas más}}",
+        "unlock": {
+          "reviews": {
+            "title": "Reseñas",
+            "body": "Lee, responde y sigue tu calificación"
+          },
+          "posts": {
+            "title": "Posts",
+            "body": "Programa y publica en el perfil"
+          },
+          "insights": {
+            "title": "Rendimiento del perfil",
+            "body": "Llamadas, rutas y clics en el sitio"
+          },
+          "profile": {
+            "title": "Perfil del negocio",
+            "body": "Edita horario, servicios y descripción"
+          }
+        },
+        "connect": "Conectar Google",
+        "reconnect": "Volver a conectar Google",
+        "chooseBusinesses": "Elegir negocios",
+        "seeBusinesses": "Ver negocios",
+        "issuesTitle": "Requiere atención",
+        "othersTitle": "Otras conexiones",
+        "tool": {
+          "agents": {
+            "title": "Agentes de IA y API",
+            "body": "Claude, ChatGPT, Cursor y automatizaciones"
+          },
+          "sheets": {
+            "title": "Hojas de cálculo y Looker Studio",
+            "body": "Tus números al día en la hoja"
+          },
+          "alerts": {
+            "title": "Slack, Discord y webhooks",
+            "body": "Avisos del perfil en el canal del equipo"
+          }
+        },
+        "notConnectedYet": "Sin conectar",
+        "agentCount": "{n, plural, one {# agente} other {# agentes}}",
+        "keyCount": "{n, plural, one {# clave} other {# claves}}",
+        "channelCount": "{n, plural, one {# canal activo} other {# canales activos}}",
+        "sheetsOn": "Conectado",
+        "lastUse": "último uso {when}",
+        "optionsTitle": "Opciones de la cuenta de Google",
+        "switchAccount": "Cambiar cuenta",
+        "switchBody": "Entra con otro login de Google o con una Cuenta de marca",
+        "pasteToken": "Pegar token",
+        "pasteBody": "Para quien usa su propia app de Google Cloud",
+        "disconnect": "Desconectar",
+        "disconnectBody": "Los negocios de Google dejan de usarse hasta que vuelvas a conectar",
+        "disconnectNow": "Desconectar ahora",
+        "cancel": "Cancelar",
+        "ownerOnlyNetworks": "Solo el dueño de la cuenta conecta o cambia la cuenta de Google",
+        "expiredStatus": "Hay que volver a conectar"
+      },
+      "apiPanel": {
+        "neverUsed": "Nunca usada",
+        "usedNow": "Usada ahora",
+        "usedMinAgo": "Usada hace {min} min",
+        "usedHoursAgo": "Usada hace {h} h",
+        "usedOn": "Usada el {date}",
+        "copied": "Copiado",
+        "copy": "Copiar",
+        "yourKeys": "Sus claves",
+        "keysLede": "Cada clave solo alcanza esta cuenta. Aparece una vez al crearla; aquí solo queda el prefijo.",
+        "copyNow": "Copie ahora: esta clave no vuelve a aparecer.",
+        "copyKey": "Copiar la clave",
+        "savedKey": "Ya la guardé",
+        "noActiveKeys": "Ninguna clave activa",
+        "createdOn": "creada el {date}",
+        "scopes": "Ámbitos",
+        "revoking": "Revocando…",
+        "revokeNow": "Revocar ahora",
+        "cancel": "Cancelar",
+        "revoke": "Revocar",
+        "revokeError": "No se pudo revocar.",
+        "keyName": "Nombre de la clave",
+        "keyNamePlaceholder": "Ej.: Claude Code en el portátil",
+        "whatItCanDo": "Qué puede hacer",
+        "creating": "Creando…",
+        "createKey": "Crear clave",
+        "ownerOnly": "Solo el dueño de la cuenta crea y revoca claves.",
+        "tools": "Herramientas",
+        "toolsLede": "Las mismas en MCP y API REST. La clave solo ve las de su ámbito.",
+        "toolsLanguage": "Las descripciones de las herramientas quedan en inglés porque las leen agentes de IA. Los costos en ellas son precios normales; get_credits muestra el precio vigente.",
+        "anyKey": "cualquier clave",
+        "connectMcp": "Conecta tu agente",
+        "copyCommand": "Copiar comando",
+        "copyJson": "Copiar JSON",
+        "exampleKey": "SU_CLAVE",
+        "scopeRead": "Leer",
+        "scopeReadHint": "Perfiles del negocio y los datos leídos de cada uno",
+        "scopeWrite": "Escribir",
+        "scopeWriteHint": "Cambiar lo que se guarda en la cuenta sin gastar créditos: borradores, aprobaciones, productos, servicios, informes y ajustes de alertas. Los correos de alerta que activaste siguen gastando créditos",
+        "scopeRun": "Ejecutar",
+        "scopeRunHint": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
+        "scopeBilling": "Cobro",
+        "scopeBillingHint": "Crear enlaces de pago y administrar el plan mensual",
+        "automationLede": "Manda eventos a Zapier, Make o n8n, o dale a tu agente la skill que explica estas herramientas.",
+        "automationLink": "Usar con Zapier, Make o n8n",
+        "agentSkill": "Descargar la skill para agentes",
+        "waysLabel": "Dónde quieres usarlo",
+        "way": {
+          "signIn": "Claude, ChatGPT y otros",
+          "claudeCode": "Claude Code",
+          "cursor": "Cursor",
+          "rest": "API REST"
+        },
+        "signInHint": "Pega esta dirección en tu agente y entra con tu cuenta. No necesitas clave.",
+        "keyHint": "Cambia {placeholder} por una de tus claves.",
+        "keyHintNew": "Tu clave nueva ya está en el ejemplo."
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "present": {
+    "pageTitle": "{name} · presentation",
+    "previous": "Previous slide",
+    "next": "Next slide",
+    "fullscreen": "Full screen",
+    "exit": "Exit",
+    "counter": "{n} / {total}",
+    "position": "Slide {n} of {total}",
+    "keys": "Slide controls. Arrow keys, Page Up, Page Down or a clicker move the slides; F switches full screen.",
+    "coverKicker": "Local search review",
+    "preparedBy": "Prepared by {brand} · {date}",
+    "rivalsTitle": "You and the top competitors on Google Maps",
+    "you": "You",
+    "noRating": "no rating",
+    "rating": "{rating} ★",
+    "noCount": "reviews unknown",
+    "reviewCount": "{n, plural, one {# review} other {# reviews}}",
+    "healthTitle": "Profile health",
+    "healthNote": "Score out of 100 from the checks on the Google Business Profile.",
+    "issueLine": "{state} · costs {points} points",
+    "healthClean": "No open issue on the profile.",
+    "gridTitle": "Where you show up on the map",
+    "gridKeyword": "“{keyword}” on a {n}×{n} grid",
+    "band": {
+      "top": "1 to 3",
+      "mid": "4 to 10",
+      "low": "11 to 20",
+      "out": "not in the top 20"
+    },
+    "gridAria": "Rank grid for {keyword}: top 3 at {top} of {total} pins",
+    "reviewsTitle": "Reviews against the competitors",
+    "youLine": "You: {rating} ★ from {n, plural, one {# review} other {# reviews}}",
+    "youNoRating": "You: no rating yet, {n, plural, one {# review} other {# reviews}}",
+    "answered": "{pct}% of the latest reviews have a reply",
+    "rivalPass": "{name}: {rating} ★, {count, plural, one {# review} other {# reviews}}. {n, plural, one {# more review} other {# more reviews}} to pass it.",
+    "rivalAhead": "{name}: {rating} ★, {count, plural, one {# review} other {# reviews}}. You already have more reviews.",
+    "goal": "new {n, plural, one {five-star review} other {five-star reviews}} to reach {target} ★",
+    "goalReached": "Your rating already matches or beats the competitors. Keep new reviews coming.",
+    "actionsTitle": "The first 5 actions",
+    "healthHidden": "There are items to improve. The details are part of the work plan.",
+    "items": {
+      "reivindicado": "Claimed",
+      "categoria": "Primary category",
+      "descricao": "Description",
+      "telefone": "Phone",
+      "site": "Website",
+      "horario": "Hours",
+      "endereco": "Address",
+      "capa": "Cover photo",
+      "fotos": "Photos",
+      "servicos": "Services",
+      "atributos": "Attributes"
+    },
+    "states": {
+      "falta": "missing",
+      "parcial": "incomplete"
+    },
+    "steps": {
+      "fix": {
+        "reivindicado": "Claim the profile and confirm the owner",
+        "categoria": "Pick the primary category that matches the searches",
+        "descricao": "Write a description of up to 750 characters",
+        "telefone": "Add the phone number",
+        "site": "Add the website",
+        "horario": "Fill in the opening hours for every day",
+        "endereco": "Complete the address",
+        "capa": "Add a cover photo",
+        "fotos": "Add photos of the place, the team and the work",
+        "servicos": "List the services",
+        "atributos": "Fill in the attributes"
+      },
+      "reply": "Reply to every review, starting with the unanswered ones ({pct}% have a reply today)",
+      "grid": "Raise the rank for {keyword}, now in the top 3 in {solv}% of the area",
+      "reviews": "Ask happy customers for reviews to pass {name}",
+      "posts": "Publish a Google post every week"
+    },
+    "gridLine": "{keyword}: average rank {arp}, top 3 in {solv}% of the area",
+    "madeWith": "Made with Open Map SEO"
+  }
+}

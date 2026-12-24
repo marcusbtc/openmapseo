@@ -21,7 +21,7 @@ The script reads GitHub through `gh`, so it reports what is on the public reposi
 1. It does one thing, starts from `origin/dev` and goes into `dev`. When it needs another open pull request, it uses that branch as its base, and `## Scope` says so.
 2. The sections of `.github/pull_request_template.md` are filled in. `## Why`, `## What changed` and `## Verification` stay. Delete another section that has nothing to say.
 3. `## Verification` has the commands you ran and their results. For a change that people see, it also has a screenshot or the text that proves it. Write what you did not check.
-4. A change in behavior has a test, and a new text is in the three files of `messages/`.
+4. A change in behavior has a test, and a new text is in the three languages of `messages/`.
 5. `npm run typecheck`, `npm run lint`, `npm test` and `npx next build` pass on your machine. GitHub does not run them on a pull request into `dev`.
 6. `node scripts/repository-standards.mjs label <n>` ran, and `node scripts/repository-standards.mjs check <n>` prints `ok`.
 

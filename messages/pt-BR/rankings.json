@@ -1,0 +1,150 @@
+{
+  "app": {
+    "rankings": {
+      "title": "Posição no Google",
+      "lede": "Em que página do Google o seu site aparece quando alguém busca o que você vende",
+      "lastCheck": "Última leitura em {when}",
+      "averageLabel": "Posição média",
+      "tableLabel": "Palavra por palavra",
+      "colKeyword": "Palavra",
+      "colPosition": "Posição",
+      "colChange": "Desde a leitura anterior",
+      "colPage": "Página do seu site",
+      "colAhead": "Quem está na frente",
+      "colHistory": "Caminho até aqui",
+      "outside": "fora das {max}",
+      "up": "subiu {n}",
+      "down": "caiu {n}",
+      "entered": "entrou",
+      "left": "saiu",
+      "historyLabel": "Histórico de {keyword}: {positions}",
+      "trendTitle": "Leitura a leitura",
+      "readTitle": "Como ler",
+      "readText": "A posição conta só os sites da lista normal do Google, sem anúncios e sem o mapa. Cada página do Google tem cerca de 10 sites, então o 11º lugar já é a segunda página. A posição muda com o país, o aparelho e o dia, por isso compare leituras feitas do mesmo jeito.",
+      "sourcePrefix": "Boas palavras saem da",
+      "sourceLink": "Palavras-chave",
+      "gridLink": "Posição no Maps (Grade de posição)",
+      "noProfileTitle": "Conecte um perfil para começar",
+      "noProfileText": "A leitura procura o site do seu perfil nos resultados do Google. Conecte o perfil da empresa antes.",
+      "noProfileAction": "Conectar perfil",
+      "noSiteTitle": "Seu perfil não tem site",
+      "noSiteText": "A posição no Google é a do site da empresa. Adicione o endereço do site no perfil e volte aqui.",
+      "noSiteAction": "Abrir Perfil da empresa",
+      "suggest": {
+        "one": "{category} em {city}",
+        "two": "{category} {city}",
+        "three": "melhor {category} em {city}"
+      },
+      "countries": {
+        "BR": "Brasil",
+        "PT": "Portugal",
+        "PY": "Paraguai",
+        "AR": "Argentina",
+        "MX": "México",
+        "ES": "Espanha",
+        "US": "Estados Unidos"
+      },
+      "devices": {
+        "mobile": "Celular",
+        "desktop": "Computador"
+      },
+      "formTitle": "Conferir posições",
+      "formLede": "Até {max}, uma por linha. Procuramos {domain} nos {depth} primeiros resultados de cada busca.",
+      "keywordsLabel": "O que os seus clientes buscam",
+      "keywordsPlaceholder": "dentista em Curitiba\nclareamento dental curitiba",
+      "countryLabel": "País da busca",
+      "deviceLabel": "Aparelho",
+      "cost": "{keywords, plural, one {# palavra} other {# palavras}} = {cost} créditos",
+      "balance": "Saldo: {balance, plural, one {# crédito} other {# créditos}}",
+      "run": "Ler posições",
+      "running": "Lendo…",
+      "runningNote": "Cada palavra leva alguns segundos. Pode deixar a tela aberta.",
+      "topUp": "Ver planos e preços",
+      "done": "Pronto: {done, plural, one {# palavra lida} other {# palavras lidas}}, {found} nas {max} primeiras.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}",
+      "donePartial": "{failed, plural, one {# consulta falhou e o crédito dela voltou.} other {# consultas falharam e os créditos delas voltaram.}}",
+      "doneRepeated": "Essa leitura já foi feita. Nada foi cobrado de novo.",
+      "errorBalance": "Saldo insuficiente: a leitura custa {cost} créditos e você tem {balance}",
+      "errorPrice": "O preço mudou para {cost} créditos. Confira e clique de novo.",
+      "errorNoAccess": "A verificação de posições ainda não está configurada neste servidor. Nada é cobrado.",
+      "errorNoKeywords": "Escreva pelo menos uma palavra",
+      "errorNoProfile": "Conecte um perfil antes de ler as posições",
+      "errorNoSite": "Adicione o site no perfil antes de ler as posições",
+      "errorInvalid": "Não deu para ler o pedido. Recarregue a página e tente de novo.",
+      "errorApi": "A consulta falhou. Nada foi cobrado. Tente de novo em alguns minutos.",
+      "sharedSiteTitle": "O site do perfil é uma página de outro site",
+      "sharedSiteText": "O perfil aponta para {site}. A posição no Google só dá para medir num domínio da própria empresa. Troque o site do perfil por um domínio seu e volte aqui.",
+      "scoreOf": "de {total}",
+      "scoreText": "{n, plural, one {palavra com o seu site na primeira página do Google} other {palavras com o seu site na primeira página do Google}}",
+      "gained": "{n} a mais que na leitura anterior",
+      "lost": "{n} a menos que na leitura anterior",
+      "gainedNone": "Igual à leitura anterior",
+      "factRose": "Subiram",
+      "factDropped": "Caíram",
+      "factSame": "Ficaram iguais",
+      "checkAgain": "Conferir de novo",
+      "close": "Fechar",
+      "settingLabel": "País e aparelho da busca",
+      "ladderLabel": "Onde {domain} aparece nos resultados do Google",
+      "zones": {
+        "top": {
+          "name": "1 a 3",
+          "place": "Topo da página 1",
+          "meaning": "Os primeiros sites que a pessoa vê."
+        },
+        "first": {
+          "name": "4 a 10",
+          "place": "Resto da página 1",
+          "meaning": "Ainda na primeira página, mais para baixo."
+        },
+        "second": {
+          "name": "11 a 20",
+          "place": "Página 2",
+          "meaning": "A pessoa precisa passar para a segunda página."
+        },
+        "far": {
+          "name": "21 a {max}",
+          "place": "Páginas 3 a 5",
+          "meaning": "Longe: poucas pessoas chegam até aqui."
+        },
+        "missing": {
+          "name": "Não aparece",
+          "place": "Fora das {max} primeiras",
+          "meaning": "O Google não mostrou o seu site para essa busca."
+        }
+      },
+      "firstPageEnd": "Fim da primeira página",
+      "zoneNone": "Nenhuma palavra aqui",
+      "moreKeywords": "mais {n} na lista abaixo",
+      "guideTitle": "Como você vai ler o resultado",
+      "startTitle": "Descubra em que página do Google você está",
+      "startText": "Escreva o que os seus clientes buscam. Procuramos o seu site nos resultados e mostramos a posição de cada busca.",
+      "focusTitle": "Por onde começar",
+      "focusNone": "Nada urgente nesta leitura. Confira de novo daqui a uma semana para ver se as posições se mantêm.",
+      "focus": {
+        "near": "Está em {rank}º, a {places, plural, one {# posição} other {# posições}} da primeira página.",
+        "dropped": "Caiu do {before}º para o {rank}º lugar.",
+        "left": "Estava em {before}º e saiu das {max} primeiras.",
+        "missing": "O seu site não aparece nas {max} primeiras posições."
+      },
+      "focusStep": {
+        "near": "Melhore a página que já aparece com mais detalhes, preços e fotos.",
+        "dropped": "Veja o que os sites da frente mostram que a sua página não mostra.",
+        "left": "Abra o site e confira se a página sobre isso ainda existe.",
+        "missing": "Crie uma página do site só sobre esse assunto."
+      },
+      "openPage": "Abrir {page}",
+      "pageNumber": "Página {page}",
+      "same": "Igual",
+      "firstCheck": "Primeira leitura",
+      "was": "era {rank}",
+      "wasOutside": "não aparecia",
+      "best": "melhor: {rank}",
+      "historyLater": "Aparece na segunda leitura",
+      "historyNote": "No caminho, a faixa verde é a primeira página do Google. Quanto mais alta a linha, melhor.",
+      "nobodyAhead": "Ninguém, você é o primeiro",
+      "homePage": "Página inicial",
+      "noPage": "Nenhuma",
+      "trendLede": "Quantas palavras estavam na primeira página em cada leitura"
+    }
+  }
+}

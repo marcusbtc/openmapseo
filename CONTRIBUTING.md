@@ -48,7 +48,7 @@ A good pull request:
 
 - does one thing, and says what and why in the description;
 - adds or updates a test when it changes behavior;
-- keeps user-facing text in `messages/en.json`, `messages/pt-BR.json` and `messages/es.json`, with the same keys in all three;
+- keeps user-facing text in `messages/en/`, `messages/pt-BR/` and `messages/es/`, with the same files and keys in all three;
 - touches credit balances, the ledger or Stripe events only with a test that covers concurrent writes (the ledger decisions are in `src/features/gbp/ledger.ts`);
 - does not add a dependency without a reason in the description.
 

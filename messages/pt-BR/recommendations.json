@@ -1,0 +1,48 @@
+{
+  "app": {
+    "recommendations": {
+      "title": "O que fazer agora",
+      "lede": "A IA lê as últimas leituras salvas deste perfil (saúde, grades, avaliações, posts, visualizações e concorrentes) e lista as ações que mais importam. Não faz nenhuma leitura paga nova.",
+      "build": "Montar a lista{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "buildFree": "Montar a lista",
+      "update": "Atualizar a lista{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "updateFree": "Atualizar a lista",
+      "running": "Lendo os dados…",
+      "upToDate": "A lista está em dia com as últimas leituras.",
+      "newReadings": "Chegaram leituras novas desde que esta lista foi montada.",
+      "empty": "Ainda não há lista. Ela fica salva até chegarem leituras novas.",
+      "off": "A escrita com IA não está configurada neste servidor.",
+      "noReadings": "Leia primeiro a saúde do perfil, uma grade ou os concorrentes. A lista sai das leituras salvas.",
+      "builtAt": "Montada em {date}.",
+      "errors": {
+        "no_profile": "Escolha um perfil primeiro.",
+        "no_readings": "Ainda não há leituras salvas.",
+        "off": "A escrita com IA não está configurada neste servidor.",
+        "balance": "Créditos insuficientes. Compre mais em Planos e créditos.",
+        "repeat": "Este pedido já foi cobrado. Tente de novo.",
+        "ai": "A IA não conseguiu montar a lista. O crédito foi devolvido. Tente de novo.",
+        "role": "Só quem pode editar a conta pode montar a lista.",
+        "key": "Recarregue a página e tente de novo."
+      },
+      "screens": {
+        "profile": "Abrir perfil da empresa",
+        "categories": "Abrir categorias",
+        "services": "Abrir serviços",
+        "products": "Abrir produtos",
+        "posts": "Abrir posts",
+        "reviews": "Abrir avaliações",
+        "reviewCard": "Abrir card de avaliação",
+        "grid": "Abrir grade de posição",
+        "campaigns": "Abrir grades agendadas",
+        "competitors": "Abrir concorrentes",
+        "citations": "Abrir citações",
+        "siteAudit": "Abrir auditoria do site",
+        "health": "Abrir saúde do perfil",
+        "insights": "Abrir desempenho do perfil",
+        "keywords": "Abrir palavras-chave",
+        "protection": "Abrir proteção do perfil"
+      },
+      "otherLanguage": "A lista salva foi montada em outro idioma. Monte de novo neste idioma."
+    }
+  }
+}

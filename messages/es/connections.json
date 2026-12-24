@@ -1,0 +1,96 @@
+{
+  "app": {
+    "redes": {
+      "GOOGLE_BUSINESS": {
+        "name": "Perfil de Empresa de Google",
+        "paraQue": "Perfil de Empresa en Google, las reseñas de los clientes y el Search Console del sitio.",
+        "rotuloToken": "Token de actualización de Google (1//…)",
+        "dicaToken": "Del OAuth Playground con el alcance business.manage. También acepta el de acceso (ya29.), que dura 1 hora.",
+        "renovacao": "El token de actualización no vence: Open Map SEO lo cambia por uno de acceso nuevo en cada uso, con tu Client ID y secret. Solo deja de funcionar si revocas el acceso en la cuenta de Google.",
+        "guia": {
+          "p1": {
+            "titulo": "Pide acceso a las APIs del Perfil de Empresa",
+            "texto": "Google habilita estas APIs a pedido. Completa el formulario con el número del proyecto de Google Cloud y espera el correo de aprobación.",
+            "link": "Pedir acceso",
+            "legenda": "Requisitos previos: el formulario de contacto de las APIs de GBP → Solicitud de acceso básico a las APIs."
+          },
+          "p2": {
+            "titulo": "Habilita las dos APIs en el proyecto",
+            "texto": "My Business Account Management API y My Business Business Information API.",
+            "link": "Habilitar Account Management",
+            "legenda": "My Business Account Management API: haz clic en Habilitar."
+          },
+          "p3": {
+            "titulo": "Habilita la de información de la empresa",
+            "texto": "Mismo proyecto, haz clic en Habilitar.",
+            "link": "Habilitar Business Information",
+            "legenda": "My Business Business Information API: haz clic en Habilitar."
+          },
+          "p4": {
+            "titulo": "Configura la pantalla de consentimiento",
+            "texto": "Google Auth Platform → Comenzar: nombre de la app, correo de soporte, público Externo y correo de contacto. Acepta la política de datos del usuario y haz clic en Crear.",
+            "link": "Abrir la pantalla de consentimiento",
+            "legenda": "Último paso de la configuración: la aceptación de la política y el botón Crear."
+          },
+          "p5": {
+            "titulo": "Agrégate como usuario de prueba",
+            "texto": "Mientras la app esté en Prueba, solo los usuarios de prueba autorizan. En Público → Usuarios de prueba → Add users, escribe el correo de la cuenta de Google dueña de la empresa y guarda.",
+            "link": "Abrir Público",
+            "legenda": "Agregar usuarios: tu correo (aquí borroso) y Guardar."
+          },
+          "p6": {
+            "titulo": "Crea la app OAuth",
+            "texto": "Clientes → Crear cliente → Aplicación web, con el URI de redireccionamiento https://developers.google.com/oauthplayground. Copia el Client ID y la clave secreta en el momento: la clave solo aparece en esa ventana.",
+            "link": "Crear el cliente OAuth",
+            "legenda": "Cliente OAuth creado: el ID y la clave secreta (aquí borrosos)."
+          },
+          "p7": {
+            "titulo": "Genera el token de actualización en el OAuth Playground",
+            "texto": "En el engranaje, marca Use your own OAuth credentials y pega el Client ID y el secret. Autoriza https://www.googleapis.com/auth/business.manage con la cuenta dueña de la empresa y haz clic en Exchange. Copia el Refresh token (1//…).",
+            "link": "Abrir el OAuth Playground",
+            "legenda": "Engranaje abierto: Use your own OAuth credentials marcado y el alcance business.manage en el campo."
+          },
+          "p8": {
+            "titulo": "Pega los tres y prueba",
+            "texto": "Token de actualización, Client ID y Client secret al lado. Haz clic en Probar. ¿Funcionó? Guarda."
+          }
+        }
+      },
+      "appGoogle": {
+        "clientId": {
+          "rotulo": "Client ID (para renovar solo)",
+          "ajuda": "De tu app OAuth en Google Cloud. Termina en .apps.googleusercontent.com."
+        },
+        "clientSecret": {
+          "rotulo": "Client secret",
+          "ajuda": "De la misma app. Se guarda cifrado y nunca vuelve a la pantalla."
+        }
+      }
+    },
+    "guiaToken": {
+      "notConnected": "No conectada",
+      "dropped": "El token dejó de funcionar: renuévalo",
+      "expired": "El token venció: renuévalo",
+      "connectedRenews": "Conectada · se renueva sola",
+      "expiresIn": "{days, plural, one {Vence en # día} other {Vence en # días}}",
+      "connectedUntil": "Conectada · vence el {date}",
+      "connected": "Conectada",
+      "step": "Paso {n}",
+      "stepPrefix": "Paso {n}:",
+      "fullScreenshot": "{text} (abre la captura completa en una pestaña nueva)",
+      "title": "Cómo obtener el token de {name}",
+      "close": "Cerrar guía",
+      "newTab": "(se abre en una pestaña nueva)",
+      "formLabel": "Token de {name}",
+      "pastePlaceholder": "Pega el token aquí",
+      "testing": "Probando…",
+      "test": "Probar",
+      "saving": "Guardando…",
+      "save": "Guardar conexión",
+      "ownerOnly": "Solo el dueño de la cuenta conecta o cambia el token.",
+      "expiresOn": "Vence el {date}.",
+      "nowSave": "Ahora solo guarda.",
+      "renewal": "Renovación."
+    }
+  }
+}

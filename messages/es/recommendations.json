@@ -1,0 +1,48 @@
+{
+  "app": {
+    "recommendations": {
+      "title": "Qué hacer ahora",
+      "lede": "La IA lee las últimas lecturas guardadas de este perfil (salud, cuadrículas, reseñas, publicaciones, vistas y competidores) y enumera las acciones que más importan. No hace ninguna lectura de pago nueva.",
+      "build": "Armar la lista{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "buildFree": "Armar la lista",
+      "update": "Actualizar la lista{n, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "updateFree": "Actualizar la lista",
+      "running": "Leyendo los datos…",
+      "upToDate": "La lista está al día con las últimas lecturas.",
+      "newReadings": "Llegaron lecturas nuevas desde que se armó esta lista.",
+      "empty": "Todavía no hay lista. Queda guardada hasta que lleguen lecturas nuevas.",
+      "off": "La redacción con IA no está configurada en este servidor.",
+      "noReadings": "Lee primero la salud del perfil, una cuadrícula o los competidores. La lista sale de las lecturas guardadas.",
+      "builtAt": "Armada el {date}.",
+      "errors": {
+        "no_profile": "Elige un perfil primero.",
+        "no_readings": "Todavía no hay lecturas guardadas.",
+        "off": "La redacción con IA no está configurada en este servidor.",
+        "balance": "No hay créditos suficientes. Compra más en Planes y créditos.",
+        "repeat": "Esta solicitud ya se cobró. Inténtalo de nuevo.",
+        "ai": "La IA no pudo armar la lista. Se devolvió el crédito. Inténtalo de nuevo.",
+        "role": "Solo quien puede editar la cuenta puede armar la lista.",
+        "key": "Recarga la página y vuelve a intentarlo."
+      },
+      "screens": {
+        "profile": "Abrir perfil del negocio",
+        "categories": "Abrir categorías",
+        "services": "Abrir servicios",
+        "products": "Abrir productos",
+        "posts": "Abrir publicaciones",
+        "reviews": "Abrir reseñas",
+        "reviewCard": "Abrir tarjeta de reseña",
+        "grid": "Abrir cuadrícula de posición",
+        "campaigns": "Abrir cuadrículas programadas",
+        "competitors": "Abrir competidores",
+        "citations": "Abrir citas",
+        "siteAudit": "Abrir auditoría del sitio",
+        "health": "Abrir salud del perfil",
+        "insights": "Abrir rendimiento del perfil",
+        "keywords": "Abrir palabras clave",
+        "protection": "Abrir protección del perfil"
+      },
+      "otherLanguage": "La lista guardada se armó en otro idioma. Ármala de nuevo en este idioma."
+    }
+  }
+}

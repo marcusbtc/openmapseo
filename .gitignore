@@ -6,6 +6,8 @@ out
 dados/
 src/generated/
 prisma/schema.prisma
+messages/*.json
+messages/local/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store

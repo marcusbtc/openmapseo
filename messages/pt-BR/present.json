@@ -1,0 +1,81 @@
+{
+  "present": {
+    "pageTitle": "{name} · apresentação",
+    "previous": "Slide anterior",
+    "next": "Próximo slide",
+    "fullscreen": "Tela cheia",
+    "exit": "Sair",
+    "counter": "{n} / {total}",
+    "position": "Slide {n} de {total}",
+    "keys": "Controles dos slides. Setas, Page Up, Page Down ou um passador mudam os slides; F liga e desliga a tela cheia.",
+    "coverKicker": "Análise de busca local",
+    "preparedBy": "Preparado por {brand} · {date}",
+    "rivalsTitle": "Você e os principais concorrentes no Google Maps",
+    "you": "Você",
+    "noRating": "sem nota",
+    "rating": "{rating} ★",
+    "noCount": "avaliações sem dado",
+    "reviewCount": "{n, plural, one {# avaliação} other {# avaliações}}",
+    "healthTitle": "Saúde do perfil",
+    "healthNote": "Nota de 0 a 100 a partir das verificações do Perfil da Empresa no Google.",
+    "issueLine": "{state} · custa {points} pontos",
+    "healthClean": "Nenhuma pendência no perfil.",
+    "gridTitle": "Onde você aparece no mapa",
+    "gridKeyword": "“{keyword}” numa grade {n}×{n}",
+    "band": {
+      "top": "1 a 3",
+      "mid": "4 a 10",
+      "low": "11 a 20",
+      "out": "fora do top 20"
+    },
+    "gridAria": "Grade de posições para {keyword}: top 3 em {top} de {total} pontos",
+    "reviewsTitle": "Avaliações contra os concorrentes",
+    "youLine": "Você: {rating} ★ com {n, plural, one {# avaliação} other {# avaliações}}",
+    "youNoRating": "Você: ainda sem nota, {n, plural, one {# avaliação} other {# avaliações}}",
+    "answered": "{pct}% das avaliações recentes têm resposta",
+    "rivalPass": "{name}: {rating} ★, {count, plural, one {# avaliação} other {# avaliações}}. Faltam {n, plural, one {# avaliação} other {# avaliações}} para passar.",
+    "rivalAhead": "{name}: {rating} ★, {count, plural, one {# avaliação} other {# avaliações}}. Você já tem mais avaliações.",
+    "goal": "{n, plural, one {nova avaliação de cinco estrelas} other {novas avaliações de cinco estrelas}} para chegar a {target} ★",
+    "goalReached": "Sua nota já iguala ou passa a dos concorrentes. Mantenha as avaliações novas chegando.",
+    "actionsTitle": "As 5 primeiras ações",
+    "healthHidden": "Há itens a melhorar. Os detalhes fazem parte do plano de trabalho.",
+    "items": {
+      "reivindicado": "Reivindicado",
+      "categoria": "Categoria principal",
+      "descricao": "Descrição",
+      "telefone": "Telefone",
+      "site": "Site",
+      "horario": "Horário",
+      "endereco": "Endereço",
+      "capa": "Foto de capa",
+      "fotos": "Fotos",
+      "servicos": "Serviços",
+      "atributos": "Atributos"
+    },
+    "states": {
+      "falta": "falta",
+      "parcial": "incompleto"
+    },
+    "steps": {
+      "fix": {
+        "reivindicado": "Reivindicar o perfil e confirmar o dono",
+        "categoria": "Escolher a categoria principal que combina com as buscas",
+        "descricao": "Escrever uma descrição de até 750 caracteres",
+        "telefone": "Adicionar o telefone",
+        "site": "Adicionar o site",
+        "horario": "Preencher o horário de todos os dias",
+        "endereco": "Completar o endereço",
+        "capa": "Adicionar uma foto de capa",
+        "fotos": "Adicionar fotos do lugar, da equipe e do trabalho",
+        "servicos": "Listar os serviços",
+        "atributos": "Preencher os atributos"
+      },
+      "reply": "Responder todas as avaliações, começando pelas sem resposta (hoje {pct}% têm resposta)",
+      "grid": "Subir a posição para {keyword}, hoje no top 3 em {solv}% da área",
+      "reviews": "Pedir avaliações aos clientes satisfeitos para passar {name}",
+      "posts": "Publicar um post no Google toda semana"
+    },
+    "gridLine": "{keyword}: posição média {arp}, top 3 em {solv}% da área",
+    "madeWith": "Feito com Open Map SEO"
+  }
+}

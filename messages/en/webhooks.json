@@ -1,0 +1,116 @@
+{
+  "app": {
+    "webhooks": {
+      "title": "Slack, Discord and webhooks",
+      "lede": "Get the account's alerts in a chat channel or in your own systems. Up to {max} destinations.",
+      "ledeNoAccount": "Create an account to send alerts to webhooks, Slack or Discord.",
+      "back": "Back to Profile alerts",
+      "addTitle": "Add a destination",
+      "kind": "Where to send",
+      "kinds": {
+        "webhook": "Webhook",
+        "slack": "Slack",
+        "discord": "Discord"
+      },
+      "name": "Name (optional)",
+      "namePlaceholder": "For example: Front desk",
+      "url": "Address",
+      "urlHint": {
+        "webhook": "An https address that accepts a POST with JSON. Private and local network addresses are refused.",
+        "slack": "The incoming webhook address from your Slack app, starting with https://hooks.slack.com/services/",
+        "discord": "The webhook address from the channel settings in Discord, starting with https://discord.com/api/webhooks/"
+      },
+      "events": "Events to send",
+      "eventNames": {
+        "review_new": "New review",
+        "rank_changed": "Rank change",
+        "profile_changed": "Profile change detected",
+        "run_finished": "Scheduled grids finished",
+        "balance_low": "Low balance",
+        "post_failed": "Post not published"
+      },
+      "add": "Add and send a test",
+      "adding": "Adding…",
+      "added": "Destination added.",
+      "addedWithSecret": "Webhook added. Copy the signing secret now: it is shown only once.",
+      "secretLabel": "Signing secret",
+      "secretHint": "Keep it on your server to check the X-OpenMapSEO-Signature header. It is not shown again.",
+      "listTitle": "Destinations",
+      "empty": "No destinations yet",
+      "active": "On",
+      "paused": "Paused",
+      "pause": "Pause",
+      "resume": "Turn on",
+      "saveEvents": "Save events",
+      "test": "Send test",
+      "rotate": "New secret",
+      "remove": "Delete",
+      "confirmRemove": "Delete this destination and its delivery log?",
+      "logTitle": "Delivery log",
+      "logEmpty": "Nothing sent yet",
+      "when": "When",
+      "event": "Event",
+      "status": "Status",
+      "attempts": "Tries",
+      "answer": "Answer",
+      "statusNames": {
+        "delivered": "Delivered",
+        "pending": "Will retry",
+        "failed": "Failed"
+      },
+      "nextTry": "next try {when}",
+      "signatureTitle": "How to check the signature",
+      "signatureBody": "Each webhook request is a POST with JSON and the headers X-OpenMapSEO-Event, X-OpenMapSEO-Delivery and X-OpenMapSEO-Signature: t='<'unix time'>',v1='<'hex'>'. Compute HMAC-SHA256 of the time, a dot and the raw body with your secret, compare it with v1, and refuse times older than 5 minutes. A delivery that does not get a 2xx answer is retried after 1, 5 and 30 minutes, 2 and 12 hours.",
+      "saved": "Saved",
+      "rotated": "New secret made. Copy it now: it is shown only once.",
+      "deleted": "Destination deleted",
+      "testTitle": "Test from Open Map SEO",
+      "testBody": "This destination receives your alerts.",
+      "testOk": "Test delivered, answer {code}.",
+      "testFailed": "The test did not arrive: {reason}",
+      "err": {
+        "noAccess": "Only people who manage the account can change destinations",
+        "save": "Could not save. Try again.",
+        "url": "Type a full address, such as https://example.com/hook",
+        "https": "Use an https address",
+        "private": "That address points to a private or local network, so it is refused",
+        "slack": "Use the Slack incoming webhook address, https://hooks.slack.com/services/…",
+        "discord": "Use the Discord webhook address, https://discord.com/api/webhooks/…",
+        "dns": "That address could not be found",
+        "limit": "This account already has the most destinations allowed. Delete one first.",
+        "missing": "That destination no longer exists",
+        "testLimit": "You can send {max} tests per destination an hour. Try again later."
+      },
+      "automationLink": "Use with Zapier, Make or n8n",
+      "kindHint": {
+        "slack": "A channel",
+        "discord": "A channel",
+        "webhook": "Your own system"
+      },
+      "stepsTitle": {
+        "slack": "Get the address in Slack",
+        "discord": "Get the address in Discord",
+        "webhook": "Get the address in your system"
+      },
+      "steps": {
+        "slack": {
+          "one": "Open api.slack.com/apps and create an app in your workspace",
+          "two": "In Incoming Webhooks, turn it on, add a webhook and pick the channel",
+          "three": "Copy the address and paste it below"
+        },
+        "discord": {
+          "one": "Open the settings of the channel, then Integrations",
+          "two": "In Webhooks, create a new webhook",
+          "three": "Copy the webhook address and paste it below"
+        },
+        "webhook": {
+          "one": "In Zapier, Make, n8n or your own server, create an address that receives a webhook",
+          "two": "Copy the address and paste it below",
+          "three": "After you add it, keep the signing secret: it shows only once"
+        }
+      },
+      "chooseEvents": "Choose which events to send",
+      "eventCount": "{count} of {total} events"
+    }
+  }
+}

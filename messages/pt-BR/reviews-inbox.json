@@ -1,0 +1,196 @@
+{
+  "app": {
+    "reviewsInbox": {
+      "title": "Avaliações de todos os perfis",
+      "lede": "Todos os perfis conectados em uma lista. Selecione avaliações, gere rascunhos com IA e aprove na fila",
+      "tabs": {
+        "label": "Visão das avaliações",
+        "profile": "Uma empresa",
+        "all": "Todos os perfis",
+        "queue": "Fila de aprovação ({count})",
+        "themes": "Temas"
+      },
+      "fetch": "Buscar avaliações",
+      "fetching": "Buscando avaliações…",
+      "connectProfiles": "Escolher perfis",
+      "emptyProfiles": "Conecte o Google e escolha os perfis que você gerencia para ver todas as avaliações aqui",
+      "emptyReviews": "Nenhuma avaliação ainda. Busque no Google.",
+      "emptyNeverFetched": "As avaliações destes perfis ainda não foram buscadas no Google. Busque agora para ver todas aqui.",
+      "emptyNeverFetchedReadOnly": "As avaliações destes perfis ainda não foram buscadas no Google. Peça a um dono ou gerente para buscá-las.",
+      "emptyFilter": "Nenhuma avaliação com estes filtros",
+      "filters": {
+        "label": "Filtros",
+        "profile": "Perfil",
+        "allProfiles": "Todos os perfis",
+        "rating": "Nota",
+        "allRatings": "Todas as notas",
+        "goodRatings": "4 e 5 estrelas",
+        "replied": "Resposta",
+        "any": "Qualquer",
+        "unreplied": "Sem resposta",
+        "repliedYes": "Respondida",
+        "stage": "Etapa",
+        "allStages": "Todas as etapas",
+        "from": "De",
+        "to": "Até",
+        "apply": "Filtrar",
+        "clear": "Limpar filtros"
+      },
+      "stars": "{n, plural, one {# estrela} other {# estrelas}}",
+      "outOfFive": "{n} de 5",
+      "state": {
+        "none": "Sem rascunho",
+        "drafting": "Escrevendo rascunho",
+        "awaiting": "Aguardando aprovação",
+        "approved": "Aprovada",
+        "publishing": "Publicando",
+        "published": "Publicada no Google",
+        "failed": "Falhou"
+      },
+      "googleReply": "Resposta no Google",
+      "draftLabel": "Rascunho da resposta",
+      "noText": "Só a nota, sem texto",
+      "listLabel": "Avaliações de todos os perfis",
+      "selectHint": "Selecione avaliações sem resposta para gerar rascunhos com IA",
+      "selectedCost": "{count, plural, one {# avaliação selecionada} other {# avaliações selecionadas}}{credits, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "draftSelected": "{credits, plural, =0 {Gerar rascunhos} one {Gerar rascunhos · # crédito} other {Gerar rascunhos · # créditos}}",
+      "draftGood": "{count, plural, one {Rascunho para # avaliação de 4 ou 5 estrelas sem resposta} other {Rascunhos para # avaliações de 4 e 5 estrelas sem resposta}}{credits, plural, =0 {} one { · # crédito} other { · # créditos}}",
+      "costNote": "Cada rascunho com IA custa {price, plural, one {# crédito} other {# créditos}}. Rascunho que falha é devolvido.",
+      "selectReview": "Selecionar a avaliação de {author}",
+      "total": "{n, plural, one {# avaliação} other {# avaliações}}",
+      "pagesLabel": "Páginas",
+      "pageInfo": "Página {page} de {pages}",
+      "prev": "Página anterior",
+      "next": "Próxima página",
+      "queueLink": "Abrir a fila de aprovação",
+      "readOnly": "Seu papel pode ler avaliações, mas não responder",
+      "sync": {
+        "title": "Situação da busca por perfil",
+        "synced": "Buscado {when}, {reviews, plural, one {# avaliação} other {# avaliações}}",
+        "never": "Ainda não buscado",
+        "waiting": "próxima busca depois de {time}",
+        "failed": "A última busca falhou: {reason}",
+        "note": "Cada perfil é buscado no máximo a cada {minutes} minutos, e no máximo {n} perfis por vez, para respeitar os limites do Google."
+      },
+      "done": {
+        "sync": "{synced, plural, one {# perfil buscado} other {# perfis buscados}}. Aguardando a vez: {waiting}.",
+        "drafts": "Rascunhos gerados: {drafted}. Falharam: {failed}. Ignorados: {skipped}.{charged, plural, =0 {} other { Créditos cobrados: #.}}",
+        "publish": "Publicadas no Google: {published}. Falharam: {failed}. Ignoradas: {skipped}. Ficaram para a próxima vez: {queued}.",
+        "discarded": "{n, plural, one {# rascunho descartado} other {# rascunhos descartados}}"
+      },
+      "errors": {
+        "dono": "Só papéis que podem responder buscam, geram rascunhos e aprovam",
+        "sem_perfil": "Nenhum perfil conectado para buscar",
+        "vazio": "Selecione pelo menos uma avaliação",
+        "muitos": "Selecione no máximo {max} avaliações por vez",
+        "confirmar": "O custo mudou. Confira a seleção e tente de novo.",
+        "other": "Não funcionou. Tente de novo.",
+        "g": {
+          "token": "A conexão com o Google caiu",
+          "permissao": "Este login do Google não gerencia esta empresa",
+          "api_desligada": "A API do Perfil da Empresa está desligada no seu projeto do Google",
+          "limite": "Limite do Google atingido",
+          "recusado": "O Google recusou a resposta",
+          "nao_encontrado": "O Google não encontrou esta avaliação",
+          "indisponivel": "O Google não respondeu",
+          "interrompido": "A execução parou antes da resposta do Google",
+          "other": "Erro desconhecido"
+        }
+      },
+      "reasons": {
+        "token": "a conexão com o Google caiu",
+        "permissao": "este login do Google não gerencia esta empresa",
+        "api_desligada": "a API do Perfil da Empresa está desligada no seu projeto do Google",
+        "limite": "limite do Google atingido",
+        "recusado": "o Google recusou a resposta",
+        "nao_encontrado": "o Google não encontrou esta avaliação",
+        "indisponivel": "o Google não respondeu",
+        "interrompido": "a execução parou antes da resposta do Google",
+        "other": "erro desconhecido"
+      },
+      "selectRow": "Selecionar a resposta para {author}",
+      "editLabel": "Resposta para {author}",
+      "googleSaid": "O Google disse: {text}",
+      "failedReason": "A publicação falhou: {reason}.",
+      "queue": {
+        "title": "Fila de aprovação",
+        "lede": "Edite os rascunhos e aprove. Até {n} respostas vão ao Google por vez; o resto espera a próxima",
+        "listLabel": "Rascunhos aguardando aprovação",
+        "empty": "Nenhum rascunho aguardando aprovação",
+        "emptyAction": "Abrir todos os perfis",
+        "approve": "Aprovar e publicar selecionadas",
+        "discard": "Descartar selecionadas",
+        "capNote": "Cada resposta vai ao Google uma vez só. Até {n} por vez, {max} por seleção.",
+        "recent": "Publicadas nas últimas 24 horas",
+        "recentEmpty": "Nada publicado nas últimas 24 horas",
+        "publishedAt": "publicada {when}"
+      },
+      "auto": {
+        "title": "Busca automática",
+        "lastSynced": "Última busca em",
+        "never": "Ainda não buscadas",
+        "next": "Próxima busca automática por volta de",
+        "nextOff": "A busca automática está desligada. Use Buscar avaliações quando quiser as novas",
+        "note": "Grátis. Busca todos os perfis conectados, põe as avaliações novas nesta lista e envia seus alertas de avaliação nova",
+        "label": "Buscar avaliações novas",
+        "options": {
+          "off": "Desligada",
+          "every_6_hours": "A cada 6 horas",
+          "daily": "Uma vez por dia"
+        },
+        "save": "Salvar",
+        "saved": "Salvo"
+      },
+      "autoReply": {
+        "title": "Resposta automática",
+        "lede": "A IA escreve uma resposta para cada avaliação nova de 3 estrelas ou mais e publica no Google sem a sua aprovação. As de 1 ou 2 estrelas e as de antes de você ligar continuam com você.",
+        "cost": "{credits, plural, =0 {Aqui as respostas não gastam créditos.} one {Cada resposta custa # crédito. Se a IA não conseguir escrever, o crédito volta. Resposta escrita é cobrada mesmo sem ser enviada: se o Google recusar, se a avaliação mudar ou for removida, ou se você desligar esta opção, ela fica como rascunho.} other {Cada resposta custa # créditos. Se a IA não conseguir escrever, os créditos voltam. Resposta escrita é cobrada mesmo sem ser enviada: se o Google recusar, se a avaliação mudar ou for removida, ou se você desligar esta opção, ela fica como rascunho.}} No máximo {max} respostas por perfil a cada hora.",
+        "timing": "As respostas seguem a busca automática acima, então cada uma sai até cerca de {hours} horas depois da avaliação.",
+        "timingOff": "A busca automática está desligada. A resposta só sai depois que alguém buscar avaliações, em cerca de uma hora.",
+        "listLabel": "Perfis com resposta automática ligada",
+        "on": "Ligada",
+        "paused": "Pausada",
+        "off": "A resposta automática está desligada",
+        "since": "Ligada desde",
+        "waiting": "{n, plural, one {# avaliação esperando resposta} other {# avaliações esperando resposta}}",
+        "reasons": {
+          "price_changed": "O preço agora é {price, plural, one {# crédito} other {# créditos}} por resposta. Nada sai até você aceitar.",
+          "google_access": "O Google não nos dá acesso a este perfil. Nada sai até ele ser conectado de novo.",
+          "ai_unavailable": "A IA não está respondendo. Nada sai até ela voltar, e tentamos de novo a cada hora.",
+          "no_credits": "Seus créditos acabaram. Nada sai até você adicionar mais."
+        },
+        "fix": {
+          "google_access": "Abrir conexões",
+          "no_credits": "Abrir créditos"
+        },
+        "profile": "Perfil",
+        "confirm": "{credits, plural, =0 {Publicar respostas da IA no Google em nome deste perfil sem a minha aprovação.} one {Publicar respostas da IA no Google em nome deste perfil sem a minha aprovação, por # crédito cada.} other {Publicar respostas da IA no Google em nome deste perfil sem a minha aprovação, por # créditos cada.}}",
+        "turnOn": "{credits, plural, =0 {Ligar} one {Ligar · # crédito por resposta} other {Ligar · # créditos por resposta}}",
+        "turnOff": "Desligar",
+        "acceptPrice": "{credits, plural, one {Aceitar # crédito por resposta} other {Aceitar # créditos por resposta}}",
+        "savedOn": "Resposta automática ligada. Ela responde às avaliações escritas a partir de agora.",
+        "savedOff": "Resposta automática desligada. As respostas ainda não enviadas não vão sair.",
+        "noAi": "A IA não está configurada neste servidor, então a resposta automática não publica nada.",
+        "tag": "Automática",
+        "sentAt": "Publicada pela resposta automática em",
+        "sentText": "Texto que a resposta automática publicou",
+        "working": "A resposta automática está cuidando desta avaliação",
+        "held": "A resposta automática deixou esta avaliação com você: {reason}.",
+        "heldReasons": {
+          "text_refused": "o texto que ela escreveu não passou nas nossas verificações",
+          "turned_off": "ela foi desligada antes de a resposta sair",
+          "answered": "a avaliação já tinha resposta no Google",
+          "google_refused": "o Google não aceitou a resposta",
+          "ai_unavailable": "a IA não respondeu depois de várias tentativas",
+          "review_changed": "a avaliação mudou depois que a resposta foi escrita",
+          "too_late": "a avaliação tinha mais de 7 dias",
+          "low_rating": "ela tem 1 ou 2 estrelas"
+        }
+      },
+      "automation": {
+        "title": "Automação",
+        "state": "busca {fetch, select, off {desligada} every_6_hours {a cada 6 horas} other {uma vez por dia}}, resposta automática {n, plural, =0 {desligada} one {ligada em # perfil} other {ligada em # perfis}}"
+      }
+    }
+  }
+}

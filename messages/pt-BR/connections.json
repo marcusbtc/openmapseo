@@ -1,0 +1,96 @@
+{
+  "app": {
+    "redes": {
+      "GOOGLE_BUSINESS": {
+        "name": "Perfil da Empresa no Google",
+        "paraQue": "Perfil da empresa no Google, as avaliações dos clientes e o Search Console do site.",
+        "rotuloToken": "Token de renovação do Google (1//…)",
+        "dicaToken": "Do OAuth Playground com o escopo business.manage. Também aceita o de acesso (ya29.), que dura 1 hora.",
+        "renovacao": "O token de renovação não vence: o Open Map SEO troca por um de acesso novo a cada uso, com o seu Client ID e secret. Só cai se você revogar o acesso na conta Google.",
+        "guia": {
+          "p1": {
+            "titulo": "Peça acesso às APIs do Perfil da Empresa",
+            "texto": "O Google libera essas APIs por pedido. Preencha o formulário com o número do projeto do Google Cloud e espere o e-mail de aprovação.",
+            "link": "Pedir acesso",
+            "legenda": "Pré-requisitos: o formulário de contato das APIs do GBP → Pedido de acesso básico às APIs."
+          },
+          "p2": {
+            "titulo": "Ative as duas APIs no projeto",
+            "texto": "My Business Account Management API e My Business Business Information API.",
+            "link": "Ativar Account Management",
+            "legenda": "My Business Account Management API: clique em Ativar."
+          },
+          "p3": {
+            "titulo": "Ative a de informações da empresa",
+            "texto": "Mesmo projeto, clique em Ativar.",
+            "link": "Ativar Business Information",
+            "legenda": "My Business Business Information API: clique em Ativar."
+          },
+          "p4": {
+            "titulo": "Configure a tela de permissão",
+            "texto": "Google Auth Platform → Começar: nome do app, e-mail de suporte, público Externo e e-mail de contato. Marque que concorda com a política de dados do usuário e clique em Criar.",
+            "link": "Abrir a tela de permissão",
+            "legenda": "Último passo da configuração: o aceite da política e o botão Criar."
+          },
+          "p5": {
+            "titulo": "Adicione você como usuário de teste",
+            "texto": "Enquanto o app estiver em Testando, só os usuários de teste autorizam. Em Público-alvo → Usuários de teste → Add users, coloque o e-mail da conta Google dona da empresa e salve.",
+            "link": "Abrir Público-alvo",
+            "legenda": "Adicionar usuários: o seu e-mail (aqui borrado) e Salvar."
+          },
+          "p6": {
+            "titulo": "Crie o app OAuth",
+            "texto": "Clientes → Criar cliente → Aplicativo da Web, com o URI de redirecionamento https://developers.google.com/oauthplayground. Copie o Client ID e a chave secreta na hora: a chave só aparece nessa janela.",
+            "link": "Criar o cliente OAuth",
+            "legenda": "Cliente OAuth criado: o ID e a chave secreta (aqui borrados)."
+          },
+          "p7": {
+            "titulo": "Gere o token de renovação no OAuth Playground",
+            "texto": "Na engrenagem, marque Use your own OAuth credentials e cole o Client ID e o secret. Autorize https://www.googleapis.com/auth/business.manage com a conta dona da empresa e clique em Exchange. Copie o Refresh token (1//…).",
+            "link": "Abrir o OAuth Playground",
+            "legenda": "Engrenagem aberta: Use your own OAuth credentials marcado e o escopo business.manage no campo."
+          },
+          "p8": {
+            "titulo": "Cole os três e teste",
+            "texto": "Token de renovação, Client ID e Client secret ao lado. Clique em Testar. Funcionou? Salve."
+          }
+        }
+      },
+      "appGoogle": {
+        "clientId": {
+          "rotulo": "Client ID (para renovar sozinho)",
+          "ajuda": "Do seu app OAuth no Google Cloud. Termina com .apps.googleusercontent.com."
+        },
+        "clientSecret": {
+          "rotulo": "Client secret",
+          "ajuda": "Do mesmo app. Fica guardado cifrado; nunca volta para a tela."
+        }
+      }
+    },
+    "guiaToken": {
+      "notConnected": "Não conectada",
+      "dropped": "Token caiu: renove",
+      "expired": "Token venceu: renove",
+      "connectedRenews": "Conectada · renova sozinho",
+      "expiresIn": "{days, plural, one {Vence em # dia} other {Vence em # dias}}",
+      "connectedUntil": "Conectada · vence {date}",
+      "connected": "Conectada",
+      "step": "Passo {n}",
+      "stepPrefix": "Passo {n}:",
+      "fullScreenshot": "{text} (abre o print inteiro em nova aba)",
+      "title": "Como pegar o token do {name}",
+      "close": "Fechar guia",
+      "newTab": "(abre em nova aba)",
+      "formLabel": "Token do {name}",
+      "pastePlaceholder": "Cole aqui o token",
+      "testing": "Testando…",
+      "test": "Testar",
+      "saving": "Salvando…",
+      "save": "Salvar conexão",
+      "ownerOnly": "Só o dono da conta conecta ou troca o token.",
+      "expiresOn": "Vence {date}.",
+      "nowSave": "Agora é só salvar.",
+      "renewal": "Renovação."
+    }
+  }
+}

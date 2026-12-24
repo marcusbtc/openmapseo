@@ -1,0 +1,96 @@
+{
+  "app": {
+    "redes": {
+      "GOOGLE_BUSINESS": {
+        "name": "Google Business Profile",
+        "paraQue": "Your Google Business Profile, customer reviews and the site's Search Console.",
+        "rotuloToken": "Google refresh token (1//…)",
+        "dicaToken": "From the OAuth Playground with the business.manage scope. The access token (ya29.), which lasts 1 hour, also works.",
+        "renovacao": "The refresh token does not expire: Open Map SEO trades it for a new access token on every use, with your Client ID and secret. It only stops if you revoke access in the Google account.",
+        "guia": {
+          "p1": {
+            "titulo": "Request access to the Business Profile APIs",
+            "texto": "Google grants these APIs on request. Fill in the form with your Google Cloud project number and wait for the approval email.",
+            "link": "Request access",
+            "legenda": "Prerequisites: the GBP API contact form → Basic API access request."
+          },
+          "p2": {
+            "titulo": "Enable both APIs in the project",
+            "texto": "My Business Account Management API and My Business Business Information API.",
+            "link": "Enable Account Management",
+            "legenda": "My Business Account Management API: click Enable."
+          },
+          "p3": {
+            "titulo": "Enable the business information API",
+            "texto": "Same project, click Enable.",
+            "link": "Enable Business Information",
+            "legenda": "My Business Business Information API: click Enable."
+          },
+          "p4": {
+            "titulo": "Set up the consent screen",
+            "texto": "Google Auth Platform → Get started: app name, support email, External audience and contact email. Agree to the user data policy and click Create.",
+            "link": "Open the consent screen",
+            "legenda": "Last setup step: the policy agreement and the Create button."
+          },
+          "p5": {
+            "titulo": "Add yourself as a test user",
+            "texto": "While the app is in Testing, only test users can authorize it. In Audience → Test users → Add users, enter the email of the Google account that owns the business and save.",
+            "link": "Open Audience",
+            "legenda": "Add users: your email (blurred here) and Save."
+          },
+          "p6": {
+            "titulo": "Create the OAuth app",
+            "texto": "Clients → Create client → Web application, with the redirect URI https://developers.google.com/oauthplayground. Copy the Client ID and the secret right away: the secret only shows in that window.",
+            "link": "Create the OAuth client",
+            "legenda": "OAuth client created: the ID and the secret (blurred here)."
+          },
+          "p7": {
+            "titulo": "Generate the refresh token in the OAuth Playground",
+            "texto": "In the gear menu, check Use your own OAuth credentials and paste the Client ID and secret. Authorize https://www.googleapis.com/auth/business.manage with the account that owns the business and click Exchange. Copy the Refresh token (1//…).",
+            "link": "Open the OAuth Playground",
+            "legenda": "Gear menu open: Use your own OAuth credentials checked and the business.manage scope in the field."
+          },
+          "p8": {
+            "titulo": "Paste all three and test",
+            "texto": "Refresh token, Client ID and Client secret next to this. Click Test. Did it work? Save."
+          }
+        }
+      },
+      "appGoogle": {
+        "clientId": {
+          "rotulo": "Client ID (for automatic renewal)",
+          "ajuda": "From your OAuth app in Google Cloud. It ends with .apps.googleusercontent.com."
+        },
+        "clientSecret": {
+          "rotulo": "Client secret",
+          "ajuda": "From the same app. It is stored encrypted and never comes back to the screen."
+        }
+      }
+    },
+    "guiaToken": {
+      "notConnected": "Not connected",
+      "dropped": "Token stopped working: renew it",
+      "expired": "Token expired: renew it",
+      "connectedRenews": "Connected · renews on its own",
+      "expiresIn": "{days, plural, one {Expires in # day} other {Expires in # days}}",
+      "connectedUntil": "Connected · expires {date}",
+      "connected": "Connected",
+      "step": "Step {n}",
+      "stepPrefix": "Step {n}:",
+      "fullScreenshot": "{text} (opens the full screenshot in a new tab)",
+      "title": "How to get the {name} token",
+      "close": "Close guide",
+      "newTab": "(opens in a new tab)",
+      "formLabel": "{name} token",
+      "pastePlaceholder": "Paste the token here",
+      "testing": "Testing…",
+      "test": "Test",
+      "saving": "Saving…",
+      "save": "Save connection",
+      "ownerOnly": "Only the account owner connects or changes the token.",
+      "expiresOn": "Expires {date}.",
+      "nowSave": "Now just save.",
+      "renewal": "Renewal."
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "app": {
+    "citations": {
+      "title": "Citations",
+      "lede": "Which directories list your business, and whether they show the same name, address and phone as your Google profile",
+      "napTitle": "What every directory should show",
+      "copyNap": "Copy name, address and phone",
+      "name": "Name",
+      "address": "Address",
+      "phone": "Phone",
+      "missingAddress": "No address on the profile",
+      "missingPhone": "No phone on the profile",
+      "checkNow": "Check citations",
+      "checkAgain": "Check again",
+      "checking": "Looking for listings…",
+      "cost": "{credits} credits per check",
+      "balance": "Balance: {balance, plural, one {# credit} other {# credits}}",
+      "topUp": "See plans and prices",
+      "done": "Done: {found} listings found, {mismatched} with different details",
+      "repeated": "There was already a check in the last {min} minutes. Nothing was charged.",
+      "errorBalance": "Not enough credits ({balance})",
+      "errorNoAccess": "Citation checks are not set up on this server yet. Nothing was charged.",
+      "errorApi": "The search didn't answer. Nothing was charged; try again in a moment.",
+      "errorInvalid": "Invalid request. Reload the page and try again.",
+      "errorNoProfile": "Connect or add a Google profile first",
+      "noAccountTitle": "Sign in to check citations",
+      "noAccountText": "The check uses the name, address and phone from your Google profile",
+      "signIn": "Sign in",
+      "noProfileTitle": "No Google profile yet",
+      "noProfileText": "Connect or add a Google profile first. Listings are compared with it.",
+      "openProfile": "Open Business profile",
+      "listingsEmpty": "No directory listing showed up in the search. Start with the directories on this page.",
+      "openSignup": "Open the {name} sign-up",
+      "historyTitle": "History",
+      "historyLine": "{found} of {total} directories · consistency {consistency}%",
+      "readTitle": "How to read",
+      "readText": "Google trusts a business more when its name, address and phone are the same everywhere. Different means the listing shows another phone or another name: fix it in the directory. To confirm means the listing is yours, but the search could not see the address or the phone. There is no directory API: the search finds what Google shows, so a listing can exist without showing up here. A new listing can take weeks to show up.",
+      "lastCheck": "Last check on {when}",
+      "scoreOf": "of {total}",
+      "scoreText": "{n, plural, one {directory shows} other {directories show}} the same details as your Google profile",
+      "change": {
+        "up": "{n} more than in the previous check",
+        "down": "{n} fewer than in the previous check",
+        "same": "Same as in the previous check"
+      },
+      "startTitle": "See who has your details right",
+      "startText": "One check looks for your business in {total} directories and compares each listing with your Google profile.",
+      "startDirectories": "Directories the check looks at",
+      "lanes": {
+        "match": {
+          "name": "All correct",
+          "hint": "Same as your profile"
+        },
+        "confirm": {
+          "name": "To confirm",
+          "hint": "Some details not seen"
+        },
+        "different": {
+          "name": "Different",
+          "hint": "Another phone or name"
+        },
+        "missing": {
+          "name": "Not found",
+          "hint": "No listing in the search"
+        }
+      },
+      "laneNone": "None",
+      "fixTitle": "What to fix",
+      "fixMore": "Show {n} more",
+      "fixNone": "Nothing to fix. Every listing found shows the details of your profile.",
+      "openListing": "Open listing",
+      "openListingOf": "Open the listing on {name}",
+      "reasons": {
+        "otherPhoneShown": "Shows {theirs}. Your profile has {ours}.",
+        "otherPhone": "Shows another phone. Your profile has {ours}.",
+        "otherName": "The business name is different from your profile.",
+        "phoneAndAddressUnseen": "The search could not see the phone or the address. Open it and check.",
+        "phoneUnseen": "The search could not see the phone. Open it and check.",
+        "addressUnseen": "The search could not see the address. Open it and check."
+      }
+    }
+  }
+}

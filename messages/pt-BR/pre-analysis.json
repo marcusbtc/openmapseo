@@ -1,0 +1,318 @@
+{
+  "app": {
+    "pre": {
+      "title": "Pré-análise",
+      "lede": "Lê qualquer perfil do Google, avalia cada item como fraco, razoável ou bom e entrega uma nota e um PDF",
+      "place": "Link do Maps, Place ID ou CID",
+      "placeHint": "Cole o link do negócio no Google Maps, inclusive o curto, ou o Place ID ou o CID. Já vem com a empresa que você escolheu; abrir um negócio pela Busca de leads também preenche.",
+      "type": "Tipo de pré-análise",
+      "quick": "Rápida",
+      "quickText": "O perfil, com uma nota e cada item avaliado",
+      "full": "Completa",
+      "fullText": "O perfil, as avaliações, os posts e um mapa e ranking das empresas ao redor",
+      "credits": "{n, plural, one {# crédito} other {# créditos}}",
+      "generating": "Lendo o Google… A leitura completa pode levar até um minuto",
+      "generate": "Fazer pré-análise",
+      "download": "Baixar PDF",
+      "quickResult": "Pré-análise rápida",
+      "fullResult": "Pré-análise completa",
+      "charged": "Cobrado: {n}",
+      "posts": "Posts",
+      "reviews": "Avaliações",
+      "report": {
+        "noCategory": "Sem categoria",
+        "noAddress": "Endereço não informado",
+        "noRating": "Sem nota",
+        "rating": "Nota {rating}",
+        "claimed": "Reivindicado",
+        "notClaimed": "Não reivindicado",
+        "sampleNotice": "Leitura de exemplo de um perfil fixo. Nada foi cobrado.",
+        "postsSummary": "{n, plural, =0 {Nenhum post recente} one {# post} other {# posts}}",
+        "reviewsNone": "Nenhuma avaliação recente",
+        "reviewsSummary": "Últimas {read} de {total, plural, one {# avaliação} other {# avaliações}}{unanswered, plural, =0 {} other {, # sem resposta}}",
+        "competitorsNone": "Nenhum concorrente no mapa",
+        "competitorsSummary": "{n} no mapa. O primeiro é {name}.",
+        "noAttributes": "Nenhum atributo no perfil.",
+        "noHours": "O perfil não tem horário.",
+        "faqYes": "O site tem perguntas frequentes.",
+        "faqNo": "O site não tem perguntas frequentes.",
+        "hoursBand": "{opens}–{closes}",
+        "hoursDay": "{days} {hours}",
+        "dayRange": "{first} a {last}",
+        "openAllDay": "Aberto 24 horas",
+        "undated": "Sem data",
+        "update": "Novidade",
+        "noText": "Sem texto.",
+        "answered": "Respondida.",
+        "noReply": "Sem resposta.",
+        "notProvided": "não informado",
+        "pdfPlace": "{category}, {address}",
+        "pdfContact": "Telefone {phone}. Site {site}.",
+        "pdfStats": "Nota {rating}. {reviews, plural, one {# avaliação} other {# avaliações}}. {photos, plural, one {# foto} other {# fotos}}.",
+        "pdfClaimed": "Perfil reivindicado.",
+        "pdfNotClaimed": "Perfil não reivindicado.",
+        "pdfCharged": "Cobrado por esta pré-análise: {n, plural, one {# crédito} other {# créditos}}. Dados lidos do Google.",
+        "pdfQuickNote": "Posts, avaliações e concorrentes estão na pré-análise completa.",
+        "pdfNoPosts": "Nenhum post recente.",
+        "pdfPost": "{date}. {kind}. {text}",
+        "pdfNoReviews": "Nenhuma avaliação recente.",
+        "pdfReview": "{date}. Nota {rating}. {text} {reply}",
+        "pdfNoCompetitors": "Nenhum concorrente neste grupo.",
+        "pdfCompetitor": "{position}. {name}. {category}.",
+        "attribute": {
+          "has_wheelchair_accessible_entrance": "Entrada acessível para cadeirantes",
+          "has_wheelchair_accessible_parking": "Estacionamento acessível para cadeirantes",
+          "has_wheelchair_accessible_restroom": "Banheiro acessível para cadeirantes",
+          "has_wheelchair_accessible_seating": "Assentos acessíveis para cadeirantes",
+          "has_wheelchair_accessible_elevator": "Elevador acessível para cadeirantes",
+          "has_restroom": "Banheiro",
+          "has_gender_neutral_restroom": "Banheiro unissex",
+          "has_wi_fi": "Wi-Fi",
+          "has_free_wi_fi": "Wi-Fi grátis",
+          "pay_credit_card": "Cartão de crédito",
+          "pay_debit_card": "Cartão de débito",
+          "pay_mobile_nfc": "Pagamento por celular com NFC",
+          "pay_cash_only": "Somente dinheiro",
+          "pay_check": "Cheque",
+          "pay_pix": "Pix",
+          "accepts_reservations": "Aceita reservas",
+          "requires_appointments": "Atendimento com hora marcada",
+          "offers_online_appointments": "Agendamento on-line",
+          "has_online_appointments": "Agendamento on-line",
+          "offers_onsite_services": "Serviços no local",
+          "has_onsite_services": "Serviços no local",
+          "has_delivery": "Entrega",
+          "has_takeout": "Para viagem",
+          "serves_dine_in": "Consumo no local",
+          "has_curbside_pickup": "Retirada na porta",
+          "has_in_store_pickup": "Retirada na loja",
+          "has_seating_outdoors": "Mesas ao ar livre",
+          "welcomes_children": "Bom para crianças",
+          "welcomes_dogs": "Aceita cachorros",
+          "allows_dogs": "Aceita cachorros",
+          "is_lgbtq_friendly": "Acolhe LGBTQ+",
+          "is_transgender_safespace": "Espaço seguro para pessoas trans",
+          "has_free_parking_lot": "Estacionamento gratuito",
+          "has_paid_parking_lot": "Estacionamento pago",
+          "has_free_street_parking": "Estacionamento gratuito na rua",
+          "has_paid_street_parking": "Estacionamento pago na rua",
+          "has_valet_parking": "Manobrista",
+          "has_parking_garage": "Garagem",
+          "is_owned_by_women": "Empresa de mulheres",
+          "has_air_conditioning": "Ar-condicionado"
+        },
+        "level": {
+          "weak": "Fraco",
+          "fair": "Razoável",
+          "good": "Bom"
+        },
+        "scoreLabel": "Nota",
+        "scoreOf": "{score} de 100",
+        "levelCounts": "{weak} {weak, plural, one {fraco} other {fracos}}, {fair} {fair, plural, one {razoável} other {razoáveis}}, {good} {good, plural, one {bom} other {bons}}",
+        "items": {
+          "rating": {
+            "label": "Média de avaliações",
+            "why": "Uma boa média transmite segurança para o cliente antes do primeiro contato."
+          },
+          "review-count": {
+            "label": "Quantidade de avaliações",
+            "why": "O perfil precisa de um mínimo de avaliações para as pessoas confiarem."
+          },
+          "descricao": {
+            "label": "Descrição",
+            "why": "A descrição conta a história do negócio e o que o torna único."
+          },
+          "photos": {
+            "label": "Fotos",
+            "why": "As fotos mostram que o negócio é real e está ativo."
+          },
+          "cover": {
+            "label": "Foto de capa",
+            "why": "A capa geralmente aparece como foto principal do perfil."
+          },
+          "logo": {
+            "label": "Logotipo",
+            "why": "O logotipo ajuda o cliente a reconhecer a empresa no Google."
+          },
+          "horario": {
+            "label": "Horário",
+            "why": "O cliente confere o horário antes de ligar ou visitar."
+          },
+          "phone": {
+            "label": "Número de telefone",
+            "why": "O telefone é uma das principais formas de falar com o negócio."
+          },
+          "website": {
+            "label": "Site",
+            "why": "Um site dá credibilidade e mais uma forma de contato."
+          },
+          "faq-no-site": {
+            "label": "Perguntas frequentes no site",
+            "why": "Respostas no site tiram dúvidas antes do primeiro contato."
+          },
+          "name": {
+            "label": "Nome do negócio",
+            "why": "O nome deve ser o real, como os clientes conhecem."
+          },
+          "servicos": {
+            "label": "Serviços",
+            "why": "Os serviços cadastrados ajudam o cliente a encontrar e entender o que o negócio faz."
+          },
+          "atributos": {
+            "label": "Atributos",
+            "why": "Atributos como pagamento e acessibilidade respondem dúvidas comuns."
+          },
+          "claimed": {
+            "label": "Perfil reivindicado",
+            "why": "Só um perfil reivindicado pode ser editado e responder avaliações."
+          },
+          "unanswered": {
+            "label": "Avaliações sem resposta",
+            "why": "Responder mostra que o negócio se importa com a opinião do cliente."
+          },
+          "uncommented": {
+            "label": "Avaliações sem comentário",
+            "why": "As pessoas confiam mais em avaliações com texto do que só em estrelas."
+          },
+          "review-trend": {
+            "label": "Avaliações recentes",
+            "why": "Compara as últimas avaliações com a média geral."
+          },
+          "last-post": {
+            "label": "Último post",
+            "why": "Postar com frequência mostra que o negócio está ativo no Google."
+          },
+          "segment-average": {
+            "label": "Avaliações em relação ao segmento",
+            "why": "Compara a quantidade de avaliações com as empresas ao redor na mesma categoria."
+          },
+          "segment-top": {
+            "label": "Top 10 mais avaliadas",
+            "why": "Mostra se o negócio está entre as 10 empresas mais avaliadas do segmento."
+          }
+        },
+        "found": {
+          "rating": "{rating, plural, =0 {O perfil ainda não tem nota.} other {A média é {text}. Recomendado: 4 ou mais.}}",
+          "review-count": "{n, plural, =0 {Nenhuma avaliação ainda.} one {# avaliação.} other {# avaliações.}} Mínimo recomendado: {min}.",
+          "descricao": "{n, plural, =0 {O perfil não tem descrição.} one {# caractere.} other {# caracteres.}} Mínimo recomendado: {min}.",
+          "photos": "{n, plural, =0 {Nenhuma foto no perfil.} one {# foto.} other {# fotos.}} Mínimo recomendado: {min}.",
+          "cover": "{level, select, good {O perfil tem foto de capa.} other {O perfil não tem foto de capa.}}",
+          "logo": "{level, select, good {O perfil tem logotipo.} other {O perfil não tem logotipo.}}",
+          "phone": "O perfil não tem telefone.",
+          "website": "O perfil não tem site.",
+          "name": "{n, plural, one {# caractere.} other {# caracteres.}} Máximo recomendado: {max}.",
+          "claimed": "{level, select, good {O perfil foi reivindicado.} other {Ninguém reivindicou este perfil ainda.}}",
+          "unanswered": "{n, plural, =0 {Todas as últimas {read} avaliações têm resposta.} one {# das últimas {read} avaliações está sem resposta.} other {# das últimas {read} avaliações estão sem resposta.}}",
+          "uncommented": "{n, plural, =0 {Todas as últimas {read} avaliações têm comentário.} one {# das últimas {read} avaliações está sem comentário.} other {# das últimas {read} avaliações estão sem comentário.}}",
+          "review-trend": "{level, select, good {A média recente está estável ou subindo} other {A média recente está caindo}}: {recentText} nas últimas {n} avaliações, {overallText} no geral.",
+          "last-post": "{days, plural, =-1 {O perfil não tem posts recentes.} =0 {O último post é de hoje.} one {O último post foi há # dia.} other {O último post foi há # dias.}} Máximo recomendado: {max} dias.",
+          "segment-average": "{n, plural, one {# avaliação.} other {# avaliações.}} A média do segmento é {average}. {analysed, plural, one {# empresa analisada.} other {# empresas analisadas.}} Categoria: {category}.",
+          "segment-top": "Posição {position} em quantidade de avaliações, entre {total} empresas."
+        },
+        "segment": {
+          "title": "Na região",
+          "summary": "{analysed, plural, one {# empresa} other {# empresas}} no Google Maps para “{category}” perto deste endereço.",
+          "mapLabel": "Mapa das empresas na região",
+          "own": "Este negócio",
+          "others": "Outras empresas",
+          "mapCredit": "Dados do mapa ©",
+          "topTitle": "Mais avaliadas",
+          "barsTitle": "Avaliações de cada empresa analisada",
+          "average": "Média do segmento: {n}",
+          "barsLabel": "{name} é o número {position} de {total} em quantidade de avaliações",
+          "reviews": "{n, plural, one {# avaliação} other {# avaliações}}",
+          "pdfRow": "{position}. {name}"
+        },
+        "facts": {
+          "rating": "Nota no Google",
+          "ratingNote": "De 5",
+          "reviews": "Avaliações",
+          "photos": "Fotos",
+          "replies": "Avaliações respondidas",
+          "repliesNote": "{answered} das últimas {read}",
+          "post": "Último post",
+          "postValue": "{days, plural, =-1 {Nenhum} =0 {Hoje} one {Há # dia} other {Há # dias}}",
+          "postNote": "Recomendado: a cada {max} dias",
+          "region": "Posição na região",
+          "regionValue": "{position} de {total}",
+          "regionNote": "Por número de avaliações"
+        }
+      },
+      "errors": {
+        "placeId": "Cole um link do Google Maps, um Place ID ou um CID.",
+        "role": "Seu papel na equipe não pode gastar créditos. Peça ao dono da conta.",
+        "invalid": "Recarregue a página e tente de novo.",
+        "repeated": "Este clique já foi cobrado. Gere de novo para ler o perfil outra vez.",
+        "noAccess": "A consulta ao Google não está configurada neste servidor. Nada foi cobrado.",
+        "notFound": "O Google não devolveu nenhum perfil para este negócio. Nada foi cobrado.",
+        "api": "A consulta ao Google falhou. Nada foi cobrado. Tente de novo em um minuto.",
+        "slow": "O Google demorou demais para mandar as avaliações e os posts. Nada foi cobrado. Tente de novo em um minuto.",
+        "balance": "Créditos insuficientes. Esta pré-análise custa {price} e o saldo é {balance}.",
+        "shortLink": "O link curto não levou a um negócio. Abra no navegador e cole o link completo. Nada foi cobrado.",
+        "noId": "Este link do Maps não tem a identificação do negócio. Abra o próprio negócio no Maps e copie esse link, ou busque por nome e cidade. Nada foi cobrado."
+      },
+      "from": "Encontrar o negócio por",
+      "fromLink": "Link ou ID",
+      "fromName": "Nome e cidade",
+      "search": {
+        "name": "Nome do negócio",
+        "city": "Cidade",
+        "country": "País",
+        "countryPlaceholder": "Digite o país",
+        "countryNone": "Nenhum país com esse nome.",
+        "button": "Buscar{n, plural, =0 {} one { por # crédito} other { por # créditos}}",
+        "searching": "Buscando no Google Maps…",
+        "hint": "Mostra até 5 resultados para você escolher.{n, plural, =0 {} one { Custa # crédito só quando encontra algum; a pré-análise é cobrada depois da escolha.} other { Custa # créditos só quando encontra algum; a pré-análise é cobrada depois da escolha.}}",
+        "found": "{n, plural, one {# resultado} other {# resultados}}.{charged, plural, =0 {} one { Cobrado: # crédito.} other { Cobrado: # créditos.}}",
+        "none": "Nenhum negócio com esse nome nesta cidade e neste país. Nada foi cobrado.",
+        "pick": "Escolha o negócio",
+        "rating": "Nota {rating} ({n, plural, one {# avaliação} other {# avaliações}})",
+        "errors": {
+          "invalid": "Digite pelo menos 2 letras do nome e a cidade.",
+          "balance": "Créditos insuficientes. A busca custa {price} e o saldo é {balance}."
+        }
+      },
+      "present": "Apresentar",
+      "balanceLabel": "Saldo disponível: {n, number} créditos",
+      "addCredits": "Adicionar créditos",
+      "previewTitle": "O que a pré-análise entrega",
+      "previewBody": "Gere um diagnóstico claro e compartilhável antes da reunião ou de iniciar a otimização.",
+      "previewItem1": "Uma nota de 0 a 100, com cada item avaliado como fraco, razoável ou bom",
+      "previewItem2": "Na completa, também avaliações, posts e a comparação com até 100 empresas ao redor",
+      "previewItem3": "PDF white-label pronto para baixar ou enviar",
+      "back": "Nova pré-análise",
+      "improve": {
+        "title": "O que melhorar",
+        "none": "Nada a melhorar. Todos os itens estão bons.",
+        "weak": "Fraco · {n}",
+        "fair": "Razoável · {n}",
+        "good": "{n, plural, one {# item está bom} other {# itens estão bons}}",
+        "hidden": "{n, plural, one {# item a melhorar} other {# itens a melhorar}}",
+        "hiddenNote": "Os detalhes fazem parte do plano de trabalho."
+      },
+      "history": {
+        "title": "Pré-análises anteriores",
+        "lede": "Abra qualquer uma de novo sem fazer outra leitura.",
+        "more": "Ver mais {n}",
+        "less": "Ver menos",
+        "profileOnly": "só o perfil",
+        "profileOnlyNotice": "Quando esta pré-análise foi feita, só os itens do perfil foram salvos. A nota conta apenas esses itens. Faça de novo para ver avaliações, posts e a região.",
+        "missing": "Esta pré-análise não foi encontrada na sua conta.",
+        "change": {
+          "up": "{n, plural, one {subiu # ponto} other {subiu # pontos}}",
+          "down": "{n, plural, one {caiu # ponto} other {caiu # pontos}}",
+          "same": "sem mudança"
+        }
+      },
+      "ask": "Todos os itens, do mais fraco ao melhor",
+      "competitors": "Lojas próximas",
+      "view": {
+        "label": "O que o cliente vê",
+        "all": "Mostrar tudo",
+        "client": "Esconder o que fazer",
+        "allHint": "Todos os itens aparecem, com o que foi encontrado e o que fazer.",
+        "clientHint": "O cliente vê a nota, os itens bons e quantos há para melhorar, mas não quais são. O PDF e a apresentação seguem esta escolha."
+      }
+    }
+  }
+}
