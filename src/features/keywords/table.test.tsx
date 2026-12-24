@@ -85,7 +85,7 @@ test("every phrase is in the HTML, uncut, and the filter is the person's choice"
   const total = research.ok ? research.termos.length : 0;
   assert.ok(total >= 12);
   assert.equal([...html.matchAll(/data-keyword="/g)].length, total);
-  assert.match(html, new RegExp(`${total} frases`));
+  assert.match(html, new RegExp(`de ${total} frases`));
   assert.match(html, /data-keywords-search/);
   assert.match(html, /data-keywords-filter="grid"/);
   assert.doesNotMatch(html, /Limpar filtro/);
@@ -119,6 +119,8 @@ test("twelve zeros do not become a trend", () => {
     volume: { tipo: "pouca_busca" },
     tendencia: { tipo: "serie", meses: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], heading: "estavel", variationPct: null, peakMonth: 1 },
     concorrencia: "baixa",
+    cpc: null,
+    intent: "broad",
     boaParaGrade: false,
   };
   const html = screen({ termos: [term] });
@@ -126,13 +128,45 @@ test("twelve zeros do not become a trend", () => {
   assert.doesNotMatch(html, /0, 0, 0/);
 });
 
-test("without a city the research does not start and the link leads to the profile the client opens", () => {
+test("a local search without a city leads to the profile and still offers the country search", () => {
   const html = screen({ cidade: null, termos: null, service: "", synonyms: "", neighborhoods: "" });
   assert.match(html, new RegExp(PT.noCity!));
   assert.match(html, /href="\/app\/profile"/);
+  assert.match(html, /type="radio" name="market" value="online"/);
   assert.doesNotMatch(html, /\/app\/card/);
   assert.doesNotMatch(html, /<table/);
   assert.doesNotMatch(html, /name="service"/);
+});
+
+const COUNTRIES = [
+  { id: "BR", name: "Brasil" },
+  { id: "PY", name: "Paraguai" },
+];
+
+const onlineTerms = (research.ok ? research.termos : []).map((term) => ({ ...term, boaParaGrade: false }));
+
+test("an online search needs no city, asks for the country and shows what each phrase means", () => {
+  const html = screen({ market: "online", cidade: null, country: "PY", countries: COUNTRIES, origem: "pais", termos: onlineTerms, businessId: "shop" });
+  assert.match(html, /<option value="PY" selected="">Paraguai<\/option>/);
+  assert.match(html, /name="service"/);
+  assert.doesNotMatch(html, /name="neighborhoods"|Cidade do perfil|Boa para a grade|\/app\/grid/);
+  assert.match(html, /no país inteiro: Paraguai/);
+  assert.match(html, /banho e tosa · Paraguai/);
+  const price = row(html, "banho e tosa preço");
+  assert.match(price, /data-intent="buy"[^>]*>Pronto para comprar/);
+  assert.match(price, /href="\/app\/rankings\?q=banho\+e\+tosa\+pre(%C3%A7|ç)o"/);
+  for (const filter of ["buy", "compare", "learn"]) assert.match(html, new RegExp(`data-keywords-filter="${filter}"`));
+});
+
+test("without a business an online result has no rank link, because there is no website to check", () => {
+  const html = screen({ market: "online", cidade: null, countries: COUNTRIES, termos: onlineTerms, businessId: null });
+  assert.doesNotMatch(html, /\/app\/rankings|Posição do site/);
+});
+
+test("the cost per click shows in dollars, or says there is no data", () => {
+  const term = { ...onlineTerms[0]!, texto: "tênis", cpc: 1.4 };
+  assert.match(row(screen({ termos: [term] }, EN, "en"), "tênis"), /\$1\.40/);
+  assert.match(row(screen({ termos: [{ ...term, cpc: null }] }, EN, "en"), "tênis"), /No data/);
 });
 
 test("with a city and no service it shows the empty state, without a table", () => {
