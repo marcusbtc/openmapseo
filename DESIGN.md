@@ -115,7 +115,7 @@ Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. D
 | Card | `oml-card`; compact `oml-tile`; inset `oml-soft`. `oml-compact` tightens a card or an inset, `oml-phone-compact` a tile on phones; `oml-flush` drops the card or tile padding when its sections bring their own; `oml-roomy` with `data-align="center"` is a centred card with wide padding (the printable review card); `oml-tile oml-action-bar` is a row of actions, `oml-sticky` pins it to the bottom; `oml-tile oml-choice` is a selectable option (radio or checkbox before it or inside it), `oml-choice-row` puts the box beside the text |
 | Main button | `oml-btn` (small: `oml-sm`); a destructive confirm is `oml-btn oml-danger` |
 | Secondary button | `oml-btn2` outlined, `oml-btn3` text; `oml-btn3 oml-wrap` is a text button that wraps, left aligned, in ink |
-| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px); `oml-num-phone-m` drops to 20px on phones |
+| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px) |
 | Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
 | Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
 | Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/m/l/xl` (560, 640, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
@@ -244,6 +244,22 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The pear button is the first fix. With nothing to fix, or before the first reading, it is the read button.
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
 - A past reading shows the same screen without the fix buttons.
+
+## Client reports
+
+The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/report-list.css` (`rl-*`).
+
+- The navy card says how many reports are ready, how many the clients opened and the one next step, with the only pear button of the screen. Beside it is a small preview of the report the next step is about.
+- A row has two numbers, contacts and the share of the map in the top 3, then the state of the report and its link. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
+- Rows start with what needs the agency: a failed sending, a report not built, a report not shared.
+
+The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/story.css` (`cr-*`).
+
+- It opens with one sentence about the result, then the map, the numbers, how customers reached the business, what happened in the month and the next steps. The details stay in a fold at the end.
+- It uses words a business owner knows. ARP, ATRP and SoLV stay in the app.
+- A number compares with the same thing measured before. The map only shows "Before" when the earlier reading covers the same area.
+- A part without a reading is left out. The app tells the agency what is missing, the report does not.
+- **Hide what to fix** leaves the next steps out of the page, the PDF and the email, also in reports already sent.
 
 ## Posts analysis
 

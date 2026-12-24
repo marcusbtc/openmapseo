@@ -1,13 +1,27 @@
 import { textColor } from "./brand-base";
+import type { Translate } from "./copy";
 import type { ReportData } from "./report-data";
 import { monthName, type ReportLanguage } from "./report-period";
-import { sections, type Translate } from "./report-sections";
+import { reportStory, type Direction } from "./report-story";
 
 function escape(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const TONE: Record<Direction, string> = { up: "#0B6B4C", down: "#A3241B", same: "#4C6074" };
+const SEARCHES_SHOWN = 3;
+const FIGURES_PER_ROW = 2;
+
+type Row = { label: string; value: string; note: string; tone: string };
+
+const cell = ({ label, value, note, tone }: Row) =>
+  `<td width="50%" style="padding:6px;vertical-align:top"><div style="padding:14px 16px;border-radius:12px;background:#F1F3EE"><p style="margin:0;font-size:13px;color:#4C6074">${escape(label)}</p><p style="margin:2px 0 0;font-size:26px;font-weight:600;letter-spacing:-0.02em;color:#092742">${escape(value)}</p><p style="margin:0;font-size:13px;color:${tone}">${escape(note)}</p></div></td>`;
+
+function figureTable(rows: readonly Row[]): string {
+  const lines = Array.from({ length: Math.ceil(rows.length / FIGURES_PER_ROW) }, (_, index) => rows.slice(index * FIGURES_PER_ROW, (index + 1) * FIGURES_PER_ROW));
+  return rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px -6px 0">${lines.map((line) => `<tr>${line.map(cell).join("")}</tr>`).join("")}</table>` : "";
+}
 
 export function buildEmail(
   d: ReportData,
@@ -15,27 +29,27 @@ export function buildEmail(
   links: { pagina: string; pdf: string },
   t: Translate,
   language: ReportLanguage,
+  options: { hideNext: boolean } = { hideNext: false },
 ): { subject: string; html: string } {
   const month = monthName(d.period, language);
   const color = HEX.test(brand.color) ? brand.color : "#1A1A1A";
   const subject = t("emailSubject", { month, client: d.client.name });
-  const parts = sections(d, t, language)
-    .map((s) => {
-      const highlight = s.destaque ? ` <strong>${escape(s.destaque)}</strong>` : "";
-      const rows = (s.brief ?? s.linhas.slice(0, 3)).map((l) => `<li>${escape(l)}</li>`).join("");
-      return `<div style="margin:12px 0 0;padding:16px 18px;border-radius:16px;background:#F1F3EE"><p style="margin:0 0 4px;font-size:14px;color:#092742"><b>${escape(s.titulo)}</b>${highlight}</p><ul style="margin:0;padding-left:18px;color:#33495E;font-size:14px;line-height:1.5">${rows}</ul></div>`;
-    })
+  const story = reportStory(d, t, language, options);
+  const figures = story.figures.map(({ label, value, change, note }) => ({ label, value, note: change ? `${change.direction === "same" ? "" : `${t(`ui.${change.direction}`)}: `}${change.text}` : note, tone: TONE[change?.direction ?? "same"] }));
+  const searches = story.searches
+    .slice(0, SEARCHES_SHOWN)
+    .map((search) => `<li style="margin:0 0 4px">${escape(search.keyword)}: <b>${search.percent}%</b> <span style="color:${TONE[search.change.direction]}">(${escape(search.change.text)})</span></li>`)
     .join("");
   const html = [
-    `<div style="background:#FEFFFA;color:#092742;font-family:Geist,-apple-system,'Segoe UI',Arial,sans-serif">`,
-    `<div style="padding:22px 24px;background:#092742;border-bottom:4px solid ${color};border-radius:16px 16px 0 0">`,
-    `<p style="margin:0;color:#FEFFFA;font-weight:600;font-size:16px">${escape(brand.name)}</p></div>`,
+    `<div style="background:#FEFFFA;color:#092742;font-family:Geist,-apple-system,'Segoe UI',Arial,sans-serif;border-top:4px solid ${color}">`,
+    `<div style="padding:18px 24px;border-bottom:1px solid #DDE2E0"><p style="margin:0;font-weight:600;font-size:16px">${escape(brand.name)}</p></div>`,
     `<div style="padding:24px">`,
-    `<p style="margin:0 0 4px;color:#33495E;font-size:13px">${escape(t("title"))} · ${escape(month)}</p>`,
-    `<h1 style="font-size:24px;letter-spacing:-0.02em;margin:0 0 10px">${escape(d.client.name)}</h1>`,
-    `<p style="margin:0 0 8px;color:#33495E">${escape(t("emailIntro", { month, client: d.client.name }))}</p>`,
-    parts,
-    `<p style="margin:28px 0 10px"><a href="${escape(links.pagina)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:${color};color:${textColor(color)};text-decoration:none;font-weight:600">${escape(t("emailOpen"))}</a></p>`,
+    `<p style="margin:0 0 4px;color:#4C6074;font-size:13px">${escape(t("title"))} · ${escape(month)}</p>`,
+    `<h1 style="font-size:26px;letter-spacing:-0.02em;margin:0 0 10px">${escape(d.client.name)}</h1>`,
+    `<p style="margin:0;font-size:17px;line-height:1.45">${escape(story.headline)}${story.headlineNote ? ` <span style="color:${TONE[story.headlineDirection]}">${escape(story.headlineNote)}</span>` : ""}</p>`,
+    figureTable(figures),
+    searches ? `<p style="margin:20px 0 6px;font-size:14px"><b>${escape(t("ui.searchesTitle"))}</b><br><span style="color:#4C6074;font-size:13px">${escape(t("ui.searchesNote"))}</span></p><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.5">${searches}</ul>` : "",
+    `<p style="margin:24px 0 10px"><a href="${escape(links.pagina)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:${color};color:${textColor(color)};text-decoration:none;font-weight:600">${escape(t("emailOpen"))}</a></p>`,
     `<p style="margin:0"><a href="${escape(links.pdf)}" style="color:#092742">${escape(t("downloadPdf"))}</a></p>`,
     `</div></div>`,
   ].join("");

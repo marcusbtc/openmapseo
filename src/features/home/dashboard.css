@@ -30,8 +30,8 @@
 .db-pin[data-band="you"],
 .db-home-dot { width: 19px; height: 19px; background: var(--color-accent); }
 .db-home { width: calc(var(--pin) + 10px); height: calc(var(--pin) + 10px); border: 2px solid var(--color-accent); background: var(--color-navy-side); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 24%, transparent); }
-.oml-page .db-credit { position: absolute; right: var(--space-3); bottom: var(--space-2); font-size: var(--text-xs); color: var(--navy-100); text-decoration: none; }
-.oml-page .db-credit:hover { color: var(--color-ghost); text-decoration: underline; }
+.db-hero .db-credit { position: absolute; right: var(--space-3); bottom: var(--space-2); font-size: var(--text-xs); color: var(--navy-100); text-decoration: none; }
+.db-hero .db-credit:hover { color: var(--color-ghost); text-decoration: underline; }
 
 .db-panel {
   position: relative;
@@ -138,5 +138,5 @@
 @media (max-width: 640px) {
   .db-days button,
   .oml-page .db-panel-link { min-height: 44px; }
-  .oml-page .db-credit { padding: var(--space-3) 0 0 var(--space-3); }
+  .db-hero .db-credit { padding: var(--space-3) 0 0 var(--space-3); }
 }
