@@ -64,10 +64,16 @@ describe("current prices", () => {
     assert.equal(unitsPerPrice("postImage"), 1);
   });
 
-  it("prices a Claude answer at 8 credits and a Perplexity answer at 3, listed after every older item", () => {
+  it("prices a Claude answer at 8 credits and a Perplexity answer at 3, listed after every item before them", () => {
     assert.equal(CURRENT_PRICE.aiAnswerClaude, 8);
     assert.equal(CURRENT_PRICE.aiAnswerPerplexity, 3);
-    assert.deepEqual(PRICE_ITEMS.slice(-2), ["aiAnswerClaude", "aiAnswerPerplexity"]);
+    assert.deepEqual(PRICE_ITEMS.slice(-3, -1), ["aiAnswerClaude", "aiAnswerPerplexity"]);
+  });
+
+  it("prices one alert email to one address at 1 credit, listed last", () => {
+    assert.equal(CURRENT_PRICE.alertEmail, 1);
+    assert.equal(PRICE_ITEMS.at(-1), "alertEmail");
+    assert.equal(quote("alertEmail", 3), 3);
   });
 });
 

@@ -205,7 +205,7 @@ Create a key in the app under **Connections → API and MCP**. It starts with \`
 | Scope | What it allows |
 | --- | --- |
 | \`read\` | Read stored data and read live data from the connected Google account. Spends nothing and changes nothing. |
-| \`write\` | Change what is stored in the account without spending credits and without changing anything on Google: drafts, approvals, the post calendar, products, services, reports, alert settings. Also the two free reads that fetch from outside: \`sync_reviews\` (reads from Google) and \`run_site_audit\` (reads the profile's website). |
+| \`write\` | Change what is stored in the account without spending credits and without changing anything on Google: drafts, approvals, the post calendar, products, services, reports, alert settings. Also the two free reads that fetch from outside: \`sync_reviews\` (reads from Google) and \`run_site_audit\` (reads the profile's website). Alert emails that the account has turned on are still charged, one price per address. |
 | \`run\` | Anything that spends credits or changes what the public sees on Google, including schedules that spend credits later. |
 | \`billing\` | Create a checkout link for a monthly plan or a pay-as-you-go amount, read the monthly plan and cancel it. |
 

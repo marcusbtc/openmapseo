@@ -1085,7 +1085,7 @@
         "scopeRead": "Leer",
         "scopeReadHint": "Perfiles del negocio y los datos leídos de cada uno",
         "scopeWrite": "Escribir",
-        "scopeWriteHint": "Cambiar lo que se guarda en la cuenta sin gastar créditos: borradores, aprobaciones, productos, servicios, informes y ajustes de alertas",
+        "scopeWriteHint": "Cambiar lo que se guarda en la cuenta sin gastar créditos: borradores, aprobaciones, productos, servicios, informes y ajustes de alertas. Los correos de alerta que activaste siguen gastando créditos",
         "scopeRun": "Ejecutar",
         "scopeRunHint": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
         "scopeBilling": "Cobro",
@@ -2852,23 +2852,20 @@
     },
     "alerts": {
       "title": "Alertas del perfil",
-      "lede": "Un correo cuando un perfil recibe una reseña negativa, cambia su ficha, cae en el ranking o Google lo suspende",
-      "ledeNoEmail": "Las alertas aparecen aquí cuando un perfil recibe una reseña negativa, cambia su ficha, cae en el ranking o Google lo suspende",
+      "lede": "Entérate cuando un perfil recibe una reseña negativa, cambia su ficha, cae en el ranking o Google lo suspende",
       "ledeNoAccount": "Entra con una cuenta para recibir alertas de tu perfil",
       "noGoogle": "Conecta el Perfil de Empresa de Google para que empiecen las alertas",
       "googleExpired": "La conexión con Google dejó de funcionar. Renuévala para seguir con las alertas.",
       "noProfiles": "Aún no hay ningún negocio de Google elegido",
       "goConnections": "Abrir Conexiones",
       "partialError": "Parte de la última revisión falló: {error}",
-      "schedule": "se revisa cada 2 horas, sin gastar créditos",
+      "schedule": "Se revisa cada 2 horas, sin gastar créditos",
       "checkNow": "Revisar ahora",
       "sendTest": "Enviar prueba",
-      "prefsTitle": "Qué avisar y por dónde",
-      "channels": "Canales",
-      "emailTo": "Correos",
+      "prefsTitle": "Qué avisar",
+      "emailTo": "Direcciones, hasta 5",
       "emailToHint": "Separa con comas. Vacío envía a quienes en la cuenta reciben avisos por correo.",
       "emailOff": "El correo todavía no está configurado en este servidor",
-      "types": "Alertas",
       "type": {
         "negativeReview": "Reseña negativa",
         "newReview": "Cualquier reseña nueva",
@@ -2877,19 +2874,17 @@
         "suspension": "Suspensión o pérdida de control"
       },
       "typeHint": {
-        "negativeReview": "Nota igual o menor a la definida en los límites",
+        "negativeReview": "De esta nota hacia abajo",
         "newReview": "También las buenas",
         "listing": "Nombre, dirección, teléfono, sitio, categorías, horario o descripción, incluso ediciones hechas por Google",
-        "rank": "De la cuadrícula programada, cuando una palabra cae",
+        "rank": "De la cuadrícula programada, cuando una palabra cae. Salir del top 3 siempre avisa.",
         "suspension": "Suspendido, desactivado, conflicto de propiedad o verificación perdida"
       },
       "badRating": "Una reseña es negativa con",
       "badRatingOption": "{n, plural, one {# estrella} other {# estrellas o menos}}",
       "rankDrop": "Avisar al perder",
-      "rankDropHint": "Posiciones en una palabra. Salir del top 3 siempre avisa.",
       "save": "Guardar",
       "listTitle": "Últimas alertas",
-      "unread": "{count, plural, one {# nueva} other {# nuevas}}",
       "markRead": "Marcar todo como leído",
       "empty": "Aún no hay alertas. La primera revisión solo registra cómo está cada perfil hoy.",
       "severity": {
@@ -2897,8 +2892,6 @@
         "alto": "Importante",
         "info": "Info"
       },
-      "sentBy": "enviado por {channels}",
-      "onlyHere": "solo aquí",
       "checking": "Revisando…",
       "sending": "Enviando…",
       "marking": "Guardando…",
@@ -2923,14 +2916,56 @@
         "pt-BR": "Português",
         "es": "Español"
       },
-      "watching": "{count, plural, one {# perfil vigilado} other {# perfiles vigilados}}",
-      "recent": "{count, plural, one {# alerta} other {# alertas}} en los últimos 30 días",
-      "lastCheck": "última revisión {when}",
-      "limits": "Límites e idioma",
-      "webhooksLink": "Webhooks y chat",
-      "filterAll": "Todos",
-      "filterUnread": "No leídos",
-      "alwaysOn": "Siempre activas: campaña omitida, publicación que no salió y protección del perfil."
+      "alwaysOn": "Siempre activas: campaña omitida, publicación que no salió y protección del perfil.",
+      "sendTestPrice": "Enviar prueba · {n, plural, one {# crédito} other {# créditos}}",
+      "destinations": "A dónde van las alertas",
+      "emailPrice": "{n, plural, one {# crédito} other {# créditos}} por correo, para cada dirección. Las alertas de la misma revisión van juntas en un correo.",
+      "emailFree": "Las alertas de la misma revisión van juntas en un correo",
+      "emailEnabled": "Enviar las alertas por correo",
+      "saveEmail": "Guardar correo",
+      "noRecipients": "Todavía no hay direcciones",
+      "notSetUp": "Sin configurar",
+      "on": "Activo",
+      "off": "Desactivado",
+      "paused": "En pausa",
+      "edit": "Editar",
+      "close": "Cerrar",
+      "neverSent": "Todavía no se envió nada",
+      "lastDelivered": "Última entrega {when}",
+      "lastFailed": "La última entrega falló {when}{code, plural, =0 {} other {, respuesta {code}}}",
+      "connectFree": "Slack, Discord y los webhooks no gastan créditos",
+      "connect": "Enviar las alertas también a",
+      "outOfCredits": "Los correos de alerta se detuvieron porque se acabaron los créditos. Las alertas siguen aquí, en Slack, Discord y los webhooks.",
+      "addCredits": "Agregar créditos",
+      "factWatching": "Vigilando",
+      "factWatchingNote": "{count, plural, one {perfil de Google} other {perfiles de Google}}",
+      "factLastCheck": "Última revisión",
+      "never": "Todavía no",
+      "factRecent": "Alertas en 30 días",
+      "noneCritical": "Ninguna crítica",
+      "factEmailCredits": "Créditos en correos",
+      "factEmailCreditsNote": "Últimos 30 días",
+      "rankDropUnit": "posiciones o más",
+      "sentByEmail": "Enviado por correo",
+      "unpaid": "Correo no enviado: sin créditos",
+      "someUnpaid": "Algunas direcciones quedaron fuera: sin créditos",
+      "filterLabel": "Filtrar alertas",
+      "filter": {
+        "all": "Todas",
+        "unread": "No leídas",
+        "reviews": "Reseñas",
+        "listing": "Perfil",
+        "rankings": "Posiciones",
+        "posts": "Publicaciones"
+      },
+      "open": {
+        "review": "Abrir reseñas",
+        "profile": "Abrir perfil",
+        "rank": "Abrir cuadrícula",
+        "campaign": "Abrir campañas",
+        "post": "Abrir publicaciones",
+        "protection": "Abrir protección del perfil"
+      }
     },
     "equipe": {
       "title": "Equipo",
@@ -4206,19 +4241,19 @@
       "aiTop": "Más nombrado: {name} ({percent}%)"
     },
     "webhooks": {
-      "title": "Webhooks y alertas en el chat",
-      "lede": "Envía las alertas de la cuenta a tus sistemas como JSON firmado, o a un canal de Slack o Discord. Hasta {max} destinos.",
+      "title": "Slack, Discord y webhooks",
+      "lede": "Recibe las alertas de la cuenta en un canal de chat o en tus sistemas. Hasta {max} destinos.",
       "ledeNoAccount": "Crea una cuenta para enviar alertas a webhooks, Slack o Discord.",
       "back": "Volver a Alertas del perfil",
       "addTitle": "Agregar un destino",
-      "kind": "Destino",
+      "kind": "A dónde enviar",
       "kinds": {
         "webhook": "Webhook",
         "slack": "Slack",
         "discord": "Discord"
       },
-      "name": "Nombre",
-      "namePlaceholder": "Por ejemplo: CRM",
+      "name": "Nombre (opcional)",
+      "namePlaceholder": "Por ejemplo: Recepción",
       "url": "Dirección",
       "urlHint": {
         "webhook": "Una dirección https que acepte un POST con JSON. Las direcciones de red privada o local se rechazan.",
@@ -4234,9 +4269,9 @@
         "balance_low": "Saldo bajo",
         "post_failed": "Post no publicado"
       },
-      "add": "Agregar destino",
-      "adding": "Agregando",
-      "added": "Destino agregado",
+      "add": "Agregar y enviar una prueba",
+      "adding": "Agregando…",
+      "added": "Destino agregado.",
       "addedWithSecret": "Webhook agregado. Copia el secreto de firma ahora: se muestra una sola vez.",
       "secretLabel": "Secreto de firma",
       "secretHint": "Guárdalo en tu servidor para comprobar el encabezado X-OpenMapSEO-Signature. No se vuelve a mostrar.",
@@ -4265,13 +4300,13 @@
       },
       "nextTry": "próximo intento {when}",
       "signatureTitle": "Cómo comprobar la firma",
-      "signatureBody": "Cada solicitud de webhook es un POST con JSON y los encabezados X-OpenMapSEO-Event, X-OpenMapSEO-Delivery y X-OpenMapSEO-Signature: t=<hora unix>,v1=<hex>. Calcula el HMAC-SHA256 de la hora, un punto y el cuerpo sin cambios con tu secreto, compáralo con v1 y rechaza horas de más de 5 minutos. Una entrega sin respuesta 2xx se reintenta después de 1, 5 y 30 minutos, 2 y 12 horas.",
+      "signatureBody": "Cada solicitud de webhook es un POST con JSON y los encabezados X-OpenMapSEO-Event, X-OpenMapSEO-Delivery y X-OpenMapSEO-Signature: t='<'hora unix'>',v1='<'hex'>'. Calcula el HMAC-SHA256 de la hora, un punto y el cuerpo sin cambios con tu secreto, compáralo con v1 y rechaza horas de más de 5 minutos. Una entrega sin respuesta 2xx se reintenta después de 1, 5 y 30 minutos, 2 y 12 horas.",
       "saved": "Guardado",
       "rotated": "Nuevo secreto creado. Cópialo ahora: se muestra una sola vez.",
       "deleted": "Destino eliminado",
       "testTitle": "Prueba de Open Map SEO",
       "testBody": "Este destino recibe tus alertas.",
-      "testOk": "Prueba entregada, respuesta {code}",
+      "testOk": "Prueba entregada, respuesta {code}.",
       "testFailed": "La prueba no llegó: {reason}",
       "err": {
         "noAccess": "Solo quien administra la cuenta puede cambiar los destinos",
@@ -4286,7 +4321,36 @@
         "missing": "Ese destino ya no existe",
         "testLimit": "Puedes enviar {max} pruebas por destino cada hora. Vuelve a intentarlo más tarde."
       },
-      "automationLink": "Usar con Zapier, Make o n8n"
+      "automationLink": "Usar con Zapier, Make o n8n",
+      "kindHint": {
+        "slack": "Un canal",
+        "discord": "Un canal",
+        "webhook": "Tu propio sistema"
+      },
+      "stepsTitle": {
+        "slack": "Obtén la dirección en Slack",
+        "discord": "Obtén la dirección en Discord",
+        "webhook": "Obtén la dirección en tu sistema"
+      },
+      "steps": {
+        "slack": {
+          "one": "Abre api.slack.com/apps y crea una app en tu espacio de trabajo",
+          "two": "En Incoming Webhooks, activa la opción, agrega un webhook y elige el canal",
+          "three": "Copia la dirección y pégala abajo"
+        },
+        "discord": {
+          "one": "Abre los ajustes del canal y entra en Integraciones",
+          "two": "En Webhooks, crea un webhook nuevo",
+          "three": "Copia la dirección del webhook y pégala abajo"
+        },
+        "webhook": {
+          "one": "En Zapier, Make, n8n o tu servidor, crea una dirección que reciba un webhook",
+          "two": "Copia la dirección y pégala abajo",
+          "three": "Después de agregarlo, guarda el secreto de firma: se muestra una sola vez"
+        }
+      },
+      "chooseEvents": "Elegir qué eventos enviar",
+      "eventCount": "{count} de {total} eventos"
     },
     "reviewThemes": {
       "title": "Temas de las reseñas",
@@ -4429,7 +4493,8 @@
         "postImage": "Imagen de publicación con IA",
         "competitorReviewThemes": "Temas de las reseñas de competidores",
         "aiAnswerClaude": "Revisión del Resumen de IA en Claude",
-        "aiAnswerPerplexity": "Revisión del Resumen de IA en Perplexity"
+        "aiAnswerPerplexity": "Revisión del Resumen de IA en Perplexity",
+        "alertEmail": "Alertas del perfil, correo"
       }
     },
     "descriptionWriter": {
@@ -5112,7 +5177,7 @@
       "canTitle": "Podrá",
       "scope": {
         "read": "Ver tus perfiles de empresa y los datos leídos de cada uno",
-        "write": "Cambiar lo que se guarda en la cuenta sin gastar créditos, como borradores, productos e informes",
+        "write": "Cambiar lo que se guarda en la cuenta sin gastar créditos, como borradores, productos e informes. Los correos de alerta que activaste siguen gastando créditos",
         "run": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
         "billing": "Comprar créditos desde el chat. Solo tú puedes pagar, en la página de pago; el agente no puede cobrarte. También puede cancelar tu plan mensual"
       },
@@ -5158,7 +5223,7 @@
       "revoke": "Desconectar",
       "scope": {
         "read": "Leer",
-        "write": "Escribir",
+        "write": "Escribir. Los correos de alerta que activaste siguen gastando créditos",
         "run": "Ejecutar",
         "billing": "Cobro"
       }
@@ -5834,9 +5899,11 @@
       "enviadoPor": "Enviado por {channels}.",
       "atencao": "Atención: {error}",
       "acabouTestar": "Se acaba de enviar una prueba. Espera 2 minutos e inténtalo de nuevo.",
-      "semCanal": "Ningún canal activado. Activa el correo y guarda.",
-      "testeEnviado": "Prueba enviada por {channels}.",
-      "pronto": "Listo."
+      "semCanal": "El correo está desactivado o sin dirección. Abre Editar en Correo y actívalo.",
+      "testeEnviado": "Prueba enviada a {to}.",
+      "pronto": "Listo.",
+      "creditsUsed": "{n, plural, one {# crédito usado.} other {# créditos usados.}}",
+      "semSaldo": "Correo no enviado: se acabaron los créditos."
     },
     "acesso": {
       "semConta": "Ninguna cuenta en Open Map SEO.",
