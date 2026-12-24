@@ -5,7 +5,7 @@ import { cityOf } from "@/features/keywords/types";
 import { quote } from "@/features/gbp/prices";
 import { spendCredits } from "@/features/gbp/record";
 import { readOffers } from "@/features/offers/store";
-import { AI_DRAFT_ITEM, aiWritingOn, realAiDeps, type AiDeps } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM, aiWritingOn, realAiDeps, type AiDeps } from "@/features/posts/writing/ai-drafts";
 import { refundDraft } from "@/features/reviews/draft-charge";
 import { db } from "@/platform/db/db";
 

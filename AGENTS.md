@@ -8,7 +8,7 @@ The complete local SEO app that a person installs on their own server: Next.js, 
 | --- | --- |
 | `npm ci` and `npm ci --prefix extension` | Install the app and the extension tools |
 | `npm run dev` | Creates the SQLite database in `dados/` when it is missing and serves `http://localhost:3000` |
-| `npm run db` | Applies a change of `prisma/schema.base.prisma` to the client and the database. Run it after you merge `dev` too, or tests of new tables fail |
+| `npm run db` | Applies a change of `prisma/schema.base.prisma` or `prisma/models/` to the client and the database. Run it after you merge `dev` too, or tests of new tables fail |
 | `npm run typecheck` | Types of the app and the extension |
 | `npm run lint` | ESLint, the comment check, the file size limits and the main business rule |
 | `npm test` | Every test. `npm test -- src/features/grid/model.test.ts` runs one file |
@@ -58,7 +58,7 @@ The `repository-standards` skill in `.agents/skills/repository-standards/SKILL.m
 3. Run `npm run typecheck`, `npm run lint`, `npm test` and `npx next build`. GitHub does not run them on a pull request into `dev`, so your run is the only one until the batch.
 4. Open the pull request into `dev`, ready for review, never as a draft. The title is `type(scope): summary`, at most 80 characters. The body uses the headings of `.github/pull_request_template.md`, even when a tool or a skill suggests another format.
 5. Run `node scripts/repository-standards.mjs label <n>`, then `check <n>`, until it prints `ok`. Run both again after a push or a new title.
-6. It goes into `dev` with a merge commit, after the owner's approval.
+6. When `check` prints `ok` and there is no conflict, merge it into `dev` with a merge commit. That needs no approval. A merge into `main`, and a pull request from a fork, wait for the owner.
 
 One pull request does one thing. When it needs another one first, use that branch as its base and say so under `## Scope`. No force-push and no direct push to `main`. Write "fixes #N" only for an issue that the merge finishes.
 
@@ -69,13 +69,13 @@ Every merge to `main` runs the checks on GitHub and deploys openmapseo.com. So w
 - Never open a pull request into `main`, except the batch and an urgent fix that the owner asked to publish alone. The urgent one has the label `urgent`.
 - `node scripts/repository-standards.mjs batch` prints how many pull requests wait in `dev`. At 20, or when the owner asks, open the batch: from `dev` into `main`, with the description that the command prints.
 - Do not merge into `dev` while a batch is open, because each push runs the checks again.
-- After the batch or an urgent fix is merged, bring `main` back into `dev`: `gh api -X POST repos/{owner}/{repo}/merges -f base=dev -f head=main`.
+- After the batch or an urgent fix is merged, bring `main` back into `dev`: `git fetch origin main dev && git switch --detach origin/dev && git merge --no-edit origin/main && git push origin HEAD:dev`.
 - Never delete `dev`.
 
 ### When several people work at once
 
 - Merge `origin/dev` into your branch before you ask for a review. Do not rebase a branch that is already on GitHub.
-- `messages/*.json` changes in almost every pull request. Put a new key next to the keys of its feature, and never sort or reformat the file.
+- `messages/<locale>/` changes in almost every pull request. Put a new key next to the keys of its feature, and never sort or reformat a file.
 - When `docs/account-api.md` or `package-lock.json` has a conflict, take the version of `dev` and generate it again, with the command above or with `npm install`.
 - Both sides of a conflict are somebody's work. Keep both, then run the tests of the feature.
 
@@ -89,9 +89,9 @@ Everything in this repository is written in English. The only exception is user-
 - Documentation: every Markdown file, skill, script help text and config. `README.pt.md` and `README.es.md` are translations of `README.md` and are the only docs in another language.
 - Git and GitHub: branch names, commit messages, pull request titles and descriptions, and review comments.
 
-User-facing text never lives in code. Put it in `messages/en.json`, `messages/pt-BR.json` and `messages/es.json` and read it through the i18n helpers. English is the source; add the key to all three files in the same change.
+User-facing text never lives in code. Put it in the file of its subject in `messages/en/`, `messages/pt-BR/` and `messages/es/`, such as `messages/en/reviews.json`, and read it through the i18n helpers. English is the source; add the key to the three languages in the same change. `scripts/messages.mjs` joins the files of a language into `messages/<locale>.json`, which is generated and not in git: never edit it. The tests, the type check, the build and `npm run dev` generate it, and `npm run dev` does it again after each edit.
 
-Database table and column names that are already mapped with `@@map` or `@map` in `prisma/schema.base.prisma` may keep their current names. Renaming them is a data migration and needs its own pull request. The Prisma model and field names in TypeScript must still be English.
+Database table and column names that are already mapped with `@@map` or `@map` in `prisma/schema.base.prisma` and `prisma/models/` may keep their current names. Renaming them is a data migration and needs its own pull request. The Prisma model and field names in TypeScript must still be English.
 
 Legacy Portuguese names are still being removed. Write all new code in English. When a change touches a Portuguese name, rename it in a dedicated rename pull request instead of mixing the rename into a feature change, so parallel work does not conflict.
 

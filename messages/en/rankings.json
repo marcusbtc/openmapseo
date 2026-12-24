@@ -1,0 +1,150 @@
+{
+  "app": {
+    "rankings": {
+      "title": "Google rankings",
+      "lede": "Which page of Google your website is on when someone searches for what you sell",
+      "lastCheck": "Last check on {when}",
+      "averageLabel": "Average position",
+      "tableLabel": "Keyword by keyword",
+      "colKeyword": "Keyword",
+      "colPosition": "Position",
+      "colChange": "Since the previous check",
+      "colPage": "Page of your website",
+      "colAhead": "Who is ahead",
+      "colHistory": "Path so far",
+      "outside": "not in top {max}",
+      "up": "up {n}",
+      "down": "down {n}",
+      "entered": "new",
+      "left": "dropped out",
+      "historyLabel": "History of {keyword}: {positions}",
+      "trendTitle": "Check by check",
+      "readTitle": "How to read",
+      "readText": "The position counts only the websites in the regular Google list, without ads or the map. Each page of Google has about 10 websites, so number 11 is already the second page. Positions change with the country, the device and the day, so compare checks made the same way.",
+      "sourcePrefix": "Good keywords come from",
+      "sourceLink": "Keywords",
+      "gridLink": "Maps ranking (Rank grid)",
+      "noProfileTitle": "Connect a profile to start",
+      "noProfileText": "The check looks for your profile's website in Google results. Connect the business profile first.",
+      "noProfileAction": "Connect profile",
+      "noSiteTitle": "Your profile has no website",
+      "noSiteText": "Google rankings are for the business website. Add the website address to the profile and come back.",
+      "noSiteAction": "Open Business profile",
+      "suggest": {
+        "one": "{category} in {city}",
+        "two": "{category} {city}",
+        "three": "best {category} in {city}"
+      },
+      "countries": {
+        "BR": "Brazil",
+        "PT": "Portugal",
+        "PY": "Paraguay",
+        "AR": "Argentina",
+        "MX": "Mexico",
+        "ES": "Spain",
+        "US": "United States"
+      },
+      "devices": {
+        "mobile": "Phone",
+        "desktop": "Computer"
+      },
+      "formTitle": "Check positions",
+      "formLede": "Up to {max}, one per line. We look for {domain} in the first {depth} results of each search.",
+      "keywordsLabel": "What your customers search for",
+      "keywordsPlaceholder": "dentist in Austin\nteeth whitening austin",
+      "countryLabel": "Search country",
+      "deviceLabel": "Device",
+      "cost": "{keywords, plural, one {# keyword} other {# keywords}} = {cost} credits",
+      "balance": "Balance: {balance, plural, one {# credit} other {# credits}}",
+      "run": "Check rankings",
+      "running": "Checking…",
+      "runningNote": "Each keyword takes a few seconds. You can keep the page open.",
+      "topUp": "See plans and prices",
+      "done": "Done: {done, plural, one {# keyword checked} other {# keywords checked}}, {found} in the top {max}.{credits, plural, =0 {} one { # credit used.} other { # credits used.}}",
+      "donePartial": "{failed, plural, one {# lookup failed and its credit was returned.} other {# lookups failed and their credits were returned.}}",
+      "doneRepeated": "This check was already done. Nothing was charged again.",
+      "errorBalance": "Not enough credits: the check costs {cost} credits and you have {balance}",
+      "errorPrice": "The price changed to {cost} credits. Check it and click again.",
+      "errorNoAccess": "Ranking checks are not set up on this server yet. Nothing is charged.",
+      "errorNoKeywords": "Write at least one keyword",
+      "errorNoProfile": "Connect a profile before checking rankings",
+      "errorNoSite": "Add the website to the profile before checking rankings",
+      "errorInvalid": "The request could not be read. Reload the page and try again.",
+      "errorApi": "The check failed. Nothing was charged. Try again in a few minutes.",
+      "sharedSiteTitle": "The profile's website is a page on another site",
+      "sharedSiteText": "The profile points to {site}. Google rankings can only be measured on the business's own domain. Change the profile's website to a domain you own and come back.",
+      "scoreOf": "of {total}",
+      "scoreText": "{n, plural, one {keyword with your website on the first page of Google} other {keywords with your website on the first page of Google}}",
+      "gained": "{n} more than in the previous check",
+      "lost": "{n} fewer than in the previous check",
+      "gainedNone": "Same as the previous check",
+      "factRose": "Went up",
+      "factDropped": "Went down",
+      "factSame": "Stayed the same",
+      "checkAgain": "Check again",
+      "close": "Close",
+      "settingLabel": "Search country and device",
+      "ladderLabel": "Where {domain} shows up in Google results",
+      "zones": {
+        "top": {
+          "name": "1 to 3",
+          "place": "Top of page 1",
+          "meaning": "The first websites a person sees."
+        },
+        "first": {
+          "name": "4 to 10",
+          "place": "Rest of page 1",
+          "meaning": "Still on the first page, further down."
+        },
+        "second": {
+          "name": "11 to 20",
+          "place": "Page 2",
+          "meaning": "The person has to go to the second page."
+        },
+        "far": {
+          "name": "21 to {max}",
+          "place": "Pages 3 to 5",
+          "meaning": "Far away: few people get this far."
+        },
+        "missing": {
+          "name": "Not found",
+          "place": "Outside the first {max}",
+          "meaning": "Google did not show your website for that search."
+        }
+      },
+      "firstPageEnd": "End of the first page",
+      "zoneNone": "No keyword here",
+      "moreKeywords": "{n} more in the list below",
+      "guideTitle": "How you will read the result",
+      "startTitle": "Find out which page of Google you are on",
+      "startText": "Write what your customers search for. We look for your website in the results and show its position for each search.",
+      "focusTitle": "Where to start",
+      "focusNone": "Nothing urgent in this check. Check again in a week to see if the positions hold.",
+      "focus": {
+        "near": "It is at number {rank}, {places, plural, one {# position} other {# positions}} away from the first page.",
+        "dropped": "It went from number {before} to number {rank}.",
+        "left": "It was at number {before} and left the first {max}.",
+        "missing": "Your website is not in the first {max} positions."
+      },
+      "focusStep": {
+        "near": "Improve the page that already shows up with more details, prices and photos.",
+        "dropped": "See what the websites ahead show that your page does not.",
+        "left": "Open your website and check that the page about this still exists.",
+        "missing": "Create a page on your website just about this."
+      },
+      "openPage": "Open {page}",
+      "pageNumber": "Page {page}",
+      "same": "Same",
+      "firstCheck": "First check",
+      "was": "was {rank}",
+      "wasOutside": "was not found",
+      "best": "best: {rank}",
+      "historyLater": "Shows after the second check",
+      "historyNote": "In the path, the green band is the first page of Google. The higher the line, the better.",
+      "nobodyAhead": "Nobody, you are first",
+      "homePage": "Home page",
+      "noPage": "None",
+      "trendLede": "How many keywords were on the first page in each check"
+    }
+  }
+}

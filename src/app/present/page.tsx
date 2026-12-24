@@ -10,12 +10,12 @@ import { isPresentLanguage } from "@/features/present/findings";
 import { readPresentSource } from "@/features/present/model";
 import { slideNodes } from "@/features/present/slides";
 import { loadDeck } from "@/features/present/store";
-import { BrandMark } from "@/features/reports/brand-mark";
-import { textColor } from "@/features/reports/brand-base";
+import { BrandMark } from "@/features/reports/brand/brand-mark";
+import { textColor } from "@/features/reports/brand/brand-base";
 import { currentScope } from "@/features/team/scope";
 import { contrast } from "@/ui/accessible-color";
 
-import "@/features/reports/shared-report.css";
+import "@/features/reports/shared-report/shared-report.css";
 import "@/features/present/present.css";
 
 export const dynamic = "force-dynamic";

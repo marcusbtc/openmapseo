@@ -1,0 +1,338 @@
+model StoredFile {
+  id        String   @id @default(cuid())
+  path      String   @unique @map("caminho")
+  type      String   @map("tipo")
+  size      Int      @map("tamanho")
+  data      Bytes    @map("dados")
+  createdAt DateTime @default(now()) @map("criado_em")
+
+  @@map("arquivos")
+}
+
+model AiKey {
+  id           String     @id @default(cuid())
+  accountId    String     @map("account_id")
+  account      Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  provider     AiProvider @map("provedor")
+  encryptedKey String     @map("chave_cifrada") @db.Text
+  last4        String     @map("ultimos4")
+  model        String     @map("modelo")
+  validatedAt  DateTime?  @map("valida_em")
+  createdAt    DateTime   @default(now()) @map("criado_em")
+
+  @@unique([accountId, provider])
+  @@map("chaves_ia")
+}
+
+model AccountApiKey {
+  id          String    @id @default(cuid())
+  accountId   String    @map("account_id")
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name        String    @map("nome")
+  prefix      String    @map("prefixo")
+  hash        String    @unique @map("hash_chave")
+  scopes      Json      @default("[]") @map("escopos")
+  createdById String?   @map("criado_por_id")
+  createdAt   DateTime  @default(now()) @map("criado_em")
+  lastUsedAt  DateTime? @map("ultimo_uso_em")
+  revokedAt   DateTime? @map("revogada_em")
+
+  @@index([accountId])
+  @@map("chaves_conta")
+}
+
+model ApiIdempotency {
+  id         String   @id @default(cuid())
+  accountId  String   @map("account_id")
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  action     String
+  key        String
+  resultJson String?  @map("result_json")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([accountId, action, key])
+  @@map("api_idempotency")
+}
+
+enum AiProvider {
+  ANTHROPIC
+  OPENAI
+  GOOGLE
+  DEEPSEEK
+  XAI
+  OPENROUTER
+
+  @@map("ProvedorIA")
+}
+
+model ScheduledRun {
+  id         String    @id @default(cuid())
+  accountId  String    @map("account_id")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId  String    @map("perfil_id")
+  type       String    @map("tipo")
+  frequency  String    @map("frequencia")
+  keyword    String    @default("") @map("palavra")
+  size       Int       @default(0) @map("tamanho")
+  active     Boolean   @default(true) @map("ativo")
+  nextAt     DateTime  @map("proxima_em")
+  lastAt     DateTime? @map("ultima_em")
+  lastStatus String?   @map("ultimo_status")
+  campaignId String?   @map("campaign_id")
+  createdAt  DateTime  @default(now()) @map("criado_em")
+  updatedAt  DateTime  @updatedAt @map("atualizado_em")
+
+  @@unique([accountId, profileId, type, keyword])
+  @@index([active, nextAt])
+  @@map("acompanhamentos")
+}
+
+model ProviderCall {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  provider     String   @map("provedor")
+  endpoint     String
+  costMicroUsd Int      @map("custo_micro_usd")
+  credits      Int      @default(0) @map("creditos")
+  httpStatus   Int      @map("status_http")
+  taskId       String?  @map("tarefa_id")
+  error        String?  @map("erro")
+  createdAt    DateTime @default(now()) @map("criada_em")
+
+  @@index([accountId, createdAt])
+  @@map("chamadas_provedor")
+}
+
+model ProfileAccess {
+  userId    String        @map("usuario_id")
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileId String        @map("perfil_id")
+  profile   GoogleProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now()) @map("criado_em")
+
+  @@id([userId, profileId])
+  @@index([profileId])
+  @@map("acessos_perfil")
+}
+
+model TeamInvite {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  email        String
+  role         String    @map("papel")
+  profilesJson String    @default("[]") @map("perfis_json")
+  hash         String    @unique
+  createdById  String?   @map("criado_por_id")
+  expiresAt    DateTime  @map("expira_em")
+  acceptedAt   DateTime? @map("aceito_em")
+  createdAt    DateTime  @default(now()) @map("criado_em")
+
+  @@index([accountId, acceptedAt])
+  @@map("convites_equipe")
+}
+
+model AgencyBrand {
+  accountId   String   @id @map("account_id")
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  name        String   @map("nome")
+  logoUrl     String?  @map("logo_url")
+  color       String   @default("#1F6FEB") @map("cor")
+  site        String?
+  email       String?
+  phone       String?  @map("telefone")
+  footer      String?  @map("rodape")
+  hideOpenMap Boolean  @default(false) @map("ocultar_open_map")
+  updatedAt   DateTime @updatedAt @map("atualizada_em")
+
+  @@map("marcas_agencia")
+}
+
+model ProfileBrand {
+  profileId      String        @id @map("profile_id")
+  profile        GoogleProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  accountId      String        @map("account_id")
+  account        Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  logoUrl        String?       @map("logo_url")
+  color          String?
+  accent         String?
+  imageStyle     String?       @map("image_style")
+  referencesJson String        @default("[]") @map("references_json") @db.Text
+  onReports      Boolean       @default(false) @map("on_reports")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([accountId])
+  @@map("profile_brands")
+}
+
+model ClientReport {
+  id        String    @id @default(cuid())
+  accountId String    @map("account_id")
+  profileId String    @map("perfil_id")
+  period    String    @map("periodo")
+  language  String    @default("pt-BR") @map("idioma")
+  token     String    @unique
+  dataJson  String    @map("dados_json") @db.Text
+  brandJson String    @map("marca_json") @db.Text
+  createdAt DateTime  @default(now()) @map("criado_em")
+  updatedAt DateTime  @updatedAt @map("atualizado_em")
+  sentAt    DateTime? @map("enviado_em")
+  sentTo    String?   @map("enviado_para")
+  sendError String?   @map("erro_envio")
+  openedAt  DateTime? @map("aberto_em")
+  opens     Int       @default(0) @map("aberturas")
+  passwordHash String? @map("password_hash")
+
+  @@unique([accountId, profileId, period])
+  @@index([accountId, createdAt])
+  @@map("relatorios_cliente")
+}
+
+model ReportSchedule {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  profileId String   @map("perfil_id")
+  emails    String
+  day       Int      @default(1) @map("dia")
+  language  String   @default("pt-BR") @map("idioma")
+  active    Boolean  @default(true) @map("ativo")
+  nextAt    DateTime @map("proximo_em")
+  hideNext  Boolean  @default(false) @map("hide_next")
+  createdAt DateTime @default(now()) @map("criado_em")
+  updatedAt DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([accountId, profileId])
+  @@index([active, nextAt])
+  @@map("agendas_relatorio")
+}
+
+model WebhookEndpoint {
+  id              String            @id @default(cuid())
+  accountId       String            @map("account_id")
+  account         Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  kind            String
+  name            String            @default("")
+  urlEncrypted    String            @map("url_encrypted") @db.Text
+  urlHint         String            @map("url_hint")
+  secretEncrypted String?           @map("secret_encrypted") @db.Text
+  eventsJson      String            @default("[]") @map("events_json")
+  active          Boolean           @default(true)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  deliveries      WebhookDelivery[]
+
+  @@index([accountId])
+  @@map("webhook_endpoints")
+}
+
+model WebhookDelivery {
+  id            String          @id @default(cuid())
+  endpointId    String          @map("endpoint_id")
+  endpoint      WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  accountId     String          @map("account_id")
+  account       Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  event         String
+  key           String
+  payloadJson   String          @map("payload_json") @db.Text
+  status        String          @default("pending")
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime        @map("next_attempt_at")
+  claimedUntil  DateTime?       @map("claimed_until")
+  responseCode  Int?            @map("response_code")
+  error         String?
+  deliveredAt   DateTime?       @map("delivered_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  @@unique([endpointId, key])
+  @@index([status, nextAttemptAt])
+  @@index([endpointId, createdAt])
+  @@index([accountId, createdAt])
+  @@map("webhook_deliveries")
+}
+
+model AgencyClient {
+  id          String                 @id @default(cuid())
+  accountId   String                 @map("account_id")
+  name        String
+  shareToken  String?                @unique @map("share_token")
+  sharedAt    DateTime?              @map("shared_at")
+  createdAt   DateTime               @default(now()) @map("created_at")
+  updatedAt   DateTime               @updatedAt @map("updated_at")
+  locations   AgencyClientLocation[]
+
+  @@index([accountId, name])
+  @@map("agency_clients")
+}
+
+model AgencyClientLocation {
+  clientId  String       @map("client_id")
+  client    AgencyClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  accountId String       @map("account_id")
+  profileId String       @map("profile_id")
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@id([clientId, profileId])
+  @@index([accountId, profileId])
+  @@map("agency_client_locations")
+}
+
+model Proposal {
+  id            String    @id @default(cuid())
+  accountId     String    @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId     String?   @map("profile_id")
+  preAnalysisId String?   @map("pre_analysis_id")
+  prospectName  String    @map("prospect_name")
+  language      String
+  findingsJson  String    @map("findings_json") @db.Text
+  offerJson     String    @map("offer_json") @db.Text
+  brandJson     String    @map("brand_json") @db.Text
+  shareToken    String?   @unique @map("share_token")
+  revokedAt     DateTime? @map("revoked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([accountId, createdAt])
+  @@map("proposals")
+}
+
+model DataFeedToken {
+  id         String    @id @default(cuid())
+  accountId  String    @map("account_id")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  prefix     String
+  hash       String    @unique
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  @@index([accountId])
+  @@map("data_feed_tokens")
+}
+
+model OnboardingAnswers {
+  id            String    @id @default(cuid())
+  accountId     String    @unique @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  step          String    @default("who")
+  audience      String?
+  businessType  String?   @map("business_type")
+  keywordsJson  String    @default("[]") @map("keywords_json") @db.Text
+  goal          String?
+  businessName  String?   @map("business_name")
+  city          String?
+  site          String?
+  mapsLink      String?   @map("maps_link") @db.Text
+  storefront    Boolean   @default(false)
+  profileId     String?   @map("profile_id")
+  keywordListId String?   @map("keyword_list_id")
+  doneToolsJson String    @default("[]") @map("done_tools_json") @db.Text
+  completedAt   DateTime? @map("completed_at")
+  dismissedAt   DateTime? @map("dismissed_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@map("onboarding_answers")
+}

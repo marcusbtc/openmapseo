@@ -1,0 +1,196 @@
+{
+  "app": {
+    "reviewsInbox": {
+      "title": "Reviews of all profiles",
+      "lede": "Every connected profile in one list. Select reviews, write AI drafts, then approve them in the queue",
+      "tabs": {
+        "label": "Reviews view",
+        "profile": "One business",
+        "all": "All profiles",
+        "queue": "Approval queue ({count})",
+        "themes": "Themes"
+      },
+      "fetch": "Fetch reviews",
+      "fetching": "Fetching reviews…",
+      "connectProfiles": "Choose profiles",
+      "emptyProfiles": "Connect Google and choose the profiles you manage to see all their reviews here",
+      "emptyReviews": "No reviews yet. Fetch them from Google.",
+      "emptyNeverFetched": "The reviews of these profiles have not been fetched from Google yet. Fetch them to see every review here.",
+      "emptyNeverFetchedReadOnly": "The reviews of these profiles have not been fetched from Google yet. Ask an owner or a manager to fetch them.",
+      "emptyFilter": "No reviews match these filters",
+      "filters": {
+        "label": "Filters",
+        "profile": "Profile",
+        "allProfiles": "All profiles",
+        "rating": "Rating",
+        "allRatings": "All ratings",
+        "goodRatings": "4 and 5 stars",
+        "replied": "Reply",
+        "any": "Any",
+        "unreplied": "No reply",
+        "repliedYes": "Replied",
+        "stage": "Stage",
+        "allStages": "All stages",
+        "from": "From",
+        "to": "To",
+        "apply": "Filter",
+        "clear": "Clear filters"
+      },
+      "stars": "{n, plural, one {# star} other {# stars}}",
+      "outOfFive": "{n} of 5",
+      "state": {
+        "none": "No draft",
+        "drafting": "Writing draft",
+        "awaiting": "Waiting for approval",
+        "approved": "Approved",
+        "publishing": "Publishing",
+        "published": "Published on Google",
+        "failed": "Failed"
+      },
+      "googleReply": "Reply on Google",
+      "draftLabel": "Draft reply",
+      "noText": "Rating only, no text",
+      "listLabel": "Reviews of all profiles",
+      "selectHint": "Select reviews without a reply to write AI drafts",
+      "selectedCost": "{count, plural, one {# review selected} other {# reviews selected}}{credits, plural, =0 {} one { · # credit} other { · # credits}}",
+      "draftSelected": "{credits, plural, =0 {Write drafts} one {Write drafts · # credit} other {Write drafts · # credits}}",
+      "draftGood": "{count, plural, one {Draft # unreplied 4 or 5 star review} other {Draft # unreplied 4 and 5 star reviews}}{credits, plural, =0 {} one { · # credit} other { · # credits}}",
+      "costNote": "Each AI draft costs {price, plural, one {# credit} other {# credits}}. A draft that fails is refunded.",
+      "selectReview": "Select the review by {author}",
+      "total": "{n, plural, one {# review} other {# reviews}}",
+      "pagesLabel": "Pages",
+      "pageInfo": "Page {page} of {pages}",
+      "prev": "Previous page",
+      "next": "Next page",
+      "queueLink": "Open the approval queue",
+      "readOnly": "Your role can read reviews but not reply to them",
+      "sync": {
+        "title": "Fetch status by profile",
+        "synced": "Fetched {when}, {reviews, plural, one {# review} other {# reviews}}",
+        "never": "Not fetched yet",
+        "waiting": "next fetch after {time}",
+        "failed": "Last fetch failed: {reason}",
+        "note": "Each profile is fetched at most every {minutes} minutes, and at most {n} profiles per run, to stay within Google's limits."
+      },
+      "done": {
+        "sync": "{synced, plural, one {# profile fetched} other {# profiles fetched}}. Waiting for their turn: {waiting}.",
+        "drafts": "Drafts written: {drafted}. Failed: {failed}. Skipped: {skipped}.{charged, plural, =0 {} other { Credits charged: #.}}",
+        "publish": "Published on Google: {published}. Failed: {failed}. Skipped: {skipped}. Left for the next run: {queued}.",
+        "discarded": "{n, plural, one {# draft discarded} other {# drafts discarded}}"
+      },
+      "errors": {
+        "dono": "Only roles that can reply may fetch, draft and approve",
+        "sem_perfil": "No connected profile to fetch",
+        "vazio": "Select at least one review",
+        "muitos": "Select at most {max} reviews per run",
+        "confirmar": "The cost changed. Check the selection and try again.",
+        "other": "That did not work. Try again.",
+        "g": {
+          "token": "The Google connection dropped",
+          "permissao": "This Google login cannot manage this business",
+          "api_desligada": "The Business Profile API is turned off in your Google project",
+          "limite": "Google limit reached",
+          "recusado": "Google refused the reply",
+          "nao_encontrado": "Google did not find this review",
+          "indisponivel": "Google did not answer",
+          "interrompido": "The run stopped before Google answered",
+          "other": "Unknown error"
+        }
+      },
+      "reasons": {
+        "token": "the Google connection dropped",
+        "permissao": "this Google login cannot manage this business",
+        "api_desligada": "the Business Profile API is turned off in your Google project",
+        "limite": "Google limit reached",
+        "recusado": "Google refused the reply",
+        "nao_encontrado": "Google did not find this review",
+        "indisponivel": "Google did not answer",
+        "interrompido": "the run stopped before Google answered",
+        "other": "unknown error"
+      },
+      "selectRow": "Select the reply to {author}",
+      "editLabel": "Reply to {author}",
+      "googleSaid": "Google said: {text}",
+      "failedReason": "Publishing failed: {reason}.",
+      "queue": {
+        "title": "Approval queue",
+        "lede": "Edit the drafts, then approve. Up to {n} replies go to Google per run; the rest wait for the next run",
+        "listLabel": "Drafts waiting for approval",
+        "empty": "No drafts wait for approval",
+        "emptyAction": "Open all profiles",
+        "approve": "Approve and publish selected",
+        "discard": "Discard selected",
+        "capNote": "Each reply goes to Google once. Up to {n} per run, {max} per selection.",
+        "recent": "Published in the last 24 hours",
+        "recentEmpty": "Nothing published in the last 24 hours",
+        "publishedAt": "published {when}"
+      },
+      "auto": {
+        "title": "Automatic fetch",
+        "lastSynced": "Last fetched at",
+        "never": "Not fetched yet",
+        "next": "Next automatic fetch around",
+        "nextOff": "Automatic fetch is off. Use Fetch reviews when you want new reviews",
+        "note": "Free. Fetches every connected profile, adds new reviews to this list and sends your new-review alerts",
+        "label": "Fetch new reviews",
+        "options": {
+          "off": "Off",
+          "every_6_hours": "Every 6 hours",
+          "daily": "Once a day"
+        },
+        "save": "Save",
+        "saved": "Saved"
+      },
+      "autoReply": {
+        "title": "Auto reply",
+        "lede": "AI writes a reply to each new review of 3 stars or more and publishes it on Google without your approval. Reviews of 1 or 2 stars, and those written before you turn it on stay with you.",
+        "cost": "{credits, plural, =0 {Replies cost no credits here.} one {Each reply costs # credit. You get it back when the AI cannot write a reply. A written reply is charged even if it is not sent: when Google refuses it, the review changes or is removed, or you turn this off, it stays as a draft.} other {Each reply costs # credits. You get them back when the AI cannot write a reply. A written reply is charged even if it is not sent: when Google refuses it, the review changes or is removed, or you turn this off, it stays as a draft.}} At most {max} replies per profile every hour.",
+        "timing": "Replies follow the automatic fetch above, so each one goes out up to about {hours} hours after the review.",
+        "timingOff": "Automatic fetch is off. A reply goes out only after someone fetches reviews, within about an hour.",
+        "listLabel": "Profiles with auto reply on",
+        "on": "On",
+        "paused": "Paused",
+        "off": "Auto reply is off",
+        "since": "On since",
+        "waiting": "{n, plural, one {# review waiting for a reply} other {# reviews waiting for a reply}}",
+        "reasons": {
+          "price_changed": "The price is now {price, plural, one {# credit} other {# credits}} per reply. Nothing goes out until you accept it.",
+          "google_access": "Google does not give us access to this profile. Nothing goes out until it is connected again.",
+          "ai_unavailable": "The AI is not answering. Nothing goes out until it is back, and we try again every hour.",
+          "no_credits": "You are out of credits. Nothing goes out until you add more."
+        },
+        "fix": {
+          "google_access": "Open connections",
+          "no_credits": "Open credits"
+        },
+        "profile": "Profile",
+        "confirm": "{credits, plural, =0 {Publish AI replies on Google in the name of this profile without my approval.} one {Publish AI replies on Google in the name of this profile without my approval, for # credit each.} other {Publish AI replies on Google in the name of this profile without my approval, for # credits each.}}",
+        "turnOn": "{credits, plural, =0 {Turn on} one {Turn on · # credit per reply} other {Turn on · # credits per reply}}",
+        "turnOff": "Turn off",
+        "acceptPrice": "{credits, plural, one {Accept # credit per reply} other {Accept # credits per reply}}",
+        "savedOn": "Auto reply is on. It answers reviews written from now on.",
+        "savedOff": "Auto reply is off. Replies not sent yet will not go out.",
+        "noAi": "AI is not set up on this server, so auto reply cannot publish anything.",
+        "tag": "Automatic",
+        "sentAt": "Published by auto reply at",
+        "sentText": "Text that auto reply published",
+        "working": "Auto reply is working on this review",
+        "held": "Auto reply left this review to you: {reason}.",
+        "heldReasons": {
+          "text_refused": "the text it wrote did not pass our checks",
+          "turned_off": "it was turned off before the reply went out",
+          "answered": "the review already had a reply on Google",
+          "google_refused": "Google did not accept the reply",
+          "ai_unavailable": "the AI did not answer after several tries",
+          "review_changed": "the review changed after the reply was written",
+          "too_late": "the review was more than 7 days old",
+          "low_rating": "it has 1 or 2 stars"
+        }
+      },
+      "automation": {
+        "title": "Automation",
+        "state": "fetch {fetch, select, off {off} every_6_hours {every 6 hours} other {once a day}}, auto reply {n, plural, =0 {off} one {on for # profile} other {on for # profiles}}"
+      }
+    }
+  }
+}

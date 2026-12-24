@@ -1,5 +1,5 @@
 import { backfillInsightsHistory } from "@/features/insights/history-sync";
-import { runScheduled } from "@/features/reports/monthly-store";
+import { runScheduled } from "@/features/reports/monthly/monthly-store";
 import { cronHandler } from "@/platform/cron/route-handler";
 
 export const dynamic = "force-dynamic";

@@ -1,0 +1,48 @@
+{
+  "app": {
+    "recommendations": {
+      "title": "What to do next",
+      "lede": "AI reads the latest stored readings of this profile (health, grids, reviews, posts, views and competitors) and lists the actions that matter most. It makes no new paid read.",
+      "build": "Build the list{n, plural, =0 {} one { · # credit} other { · # credits}}",
+      "buildFree": "Build the list",
+      "update": "Update the list{n, plural, =0 {} one { · # credit} other { · # credits}}",
+      "updateFree": "Update the list",
+      "running": "Reading the data…",
+      "upToDate": "The list is up to date with the latest readings.",
+      "newReadings": "New readings arrived since this list was built.",
+      "empty": "No list yet. It stays saved until new readings arrive.",
+      "off": "AI writing is not set up on this server.",
+      "noReadings": "Read the profile health, a grid or the competitors first. The list is built from stored readings.",
+      "builtAt": "Built on {date}.",
+      "errors": {
+        "no_profile": "Pick a profile first.",
+        "no_readings": "There are no stored readings yet.",
+        "off": "AI writing is not set up on this server.",
+        "balance": "Not enough credits. Buy more under Plans and credits.",
+        "repeat": "This request was already charged. Try again.",
+        "ai": "The AI could not build the list. The credit was returned. Try again.",
+        "role": "Only people who can edit the account can build the list.",
+        "key": "Reload the page and try again."
+      },
+      "screens": {
+        "profile": "Open Business profile",
+        "categories": "Open categories",
+        "services": "Open services",
+        "products": "Open products",
+        "posts": "Open posts",
+        "reviews": "Open reviews",
+        "reviewCard": "Open review card",
+        "grid": "Open rank grid",
+        "campaigns": "Open scheduled grids",
+        "competitors": "Open competitors",
+        "citations": "Open citations",
+        "siteAudit": "Open site audit",
+        "health": "Open profile health",
+        "insights": "Open profile insights",
+        "keywords": "Open keywords",
+        "protection": "Open profile protection"
+      },
+      "otherLanguage": "The saved list was built in another language. Build it again in this language."
+    }
+  }
+}

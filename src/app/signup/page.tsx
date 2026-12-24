@@ -9,7 +9,6 @@ import { GoogleSignIn } from "@/features/access/google-button";
 import { AccessScreen } from "@/features/access/screen";
 import { signupOpen } from "@/features/access/signup";
 import { TermsLine } from "@/features/access/terms-line";
-import { entryPrice } from "@/features/billing/fee-text";
 import { isBillingOn } from "@/features/billing/mode";
 import { CHOSEN_PACK_COOKIE } from "@/features/paywall/chosen-pack";
 import { localizedPath } from "@/features/site/locale-route";
@@ -36,13 +35,11 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
   if (!signupOpen()) redirect(localizedPath("/login", locale));
   if (await sessionUser()) redirect("/app");
   const query = await searchParams;
-  const sub = isBillingOn() ? `${t("signupSub")} ${t("signupPaywall", { price: await entryPrice() })}` : t("signupSub");
   const pack = typeof query.pack === "string" ? query.pack : (await cookies()).get(CHOSEN_PACK_COOKIE)?.value;
   const plan = isBillingOn() ? chosenPlanText(pack, locale, (key, values) => t(key, values)) : null;
   return (
     <AccessScreen
       titulo={t("signupTitle")}
-      sub={sub}
       rodape={
         <p className="ac-footer">
           {t("signupHaveAccount")}{" "}

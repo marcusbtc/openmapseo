@@ -28,12 +28,12 @@ import { BusinessSelect } from "@/features/businesses/business-select";
 import { ConnectGoogle, ReviewsWithoutBusiness } from "@/features/reviews/connect-google";
 import { ReviewTabs } from "@/features/reviews/tabs";
 import { reviewsOf } from "@/features/reviews/review-scope";
-import { queuedCount } from "@/features/reviews/inbox-store";
+import { queuedCount } from "@/features/reviews/inbox/inbox-store";
 import { currentScope } from "@/features/team/scope";
-import { autoProgressOf } from "@/features/reviews/auto-reply";
-import type { AutoProgress } from "@/features/reviews/auto-reply-model";
+import { autoProgressOf } from "@/features/reviews/auto-reply/auto-reply";
+import type { AutoProgress } from "@/features/reviews/auto-reply/auto-reply-model";
 import { PendingButton } from "@/features/reviews/pending-button";
-import { fetchedCount } from "@/features/reviews/fetch-result";
+import { fetchedCount } from "@/features/reviews/sync/fetch-result";
 import { ReviewGoalSection } from "@/features/review-goal/section";
 import "@/features/review-goal/review-goal.css";
 

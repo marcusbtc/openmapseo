@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 
-import { arrives, db, now, shop, START, wait, world } from "@/features/reviews/auto-reply-world";
+import { arrives, db, now, shop, START, wait, world } from "@/features/reviews/auto-reply/auto-reply-world";
 
 const requestStub = new URL("../request-stub.ts", import.meta.url).href;
 
@@ -13,7 +13,7 @@ const { actionByName, AccountApiError } = await import("@/features/account-api/t
 const { runAccountAction } = await import("@/features/account-api/run");
 const { generateAccountKey } = await import("@/features/account-api/keys");
 const { handleMcpMessages } = await import("@/features/account-api/mcp");
-const { runAutoReplies } = await import("@/features/reviews/auto-reply-run");
+const { runAutoReplies } = await import("@/features/reviews/auto-reply/auto-reply-run");
 
 type Json = Record<string, unknown>;
 type Key = Awaited<ReturnType<typeof db.accountApiKey.create>>;

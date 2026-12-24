@@ -1,0 +1,106 @@
+model ProfileReview {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  location     String
+  reviewName   String    @map("review_name")
+  author       String
+  stars        Int
+  text         String    @db.Text
+  reviewedAt   DateTime  @map("reviewed_at")
+  googleReply  String?   @map("google_reply") @db.Text
+  state        String    @default("none")
+  draft        String?   @db.Text
+  draftCredits Int       @default(0) @map("draft_credits")
+  claimedUntil DateTime? @map("claimed_until")
+  errorCode    String?   @map("error_code")
+  errorText    String?   @map("error_text")
+  publishedAt  DateTime? @map("published_at")
+  autoState    String?   @map("auto_state")
+  autoReason   String?   @map("auto_reason")
+  autoText     String?   @map("auto_text") @db.Text
+  autoAt       DateTime? @map("auto_at")
+  autoFailures Int       @default(0) @map("auto_failures")
+  syncedAt     DateTime  @map("synced_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, reviewName])
+  @@index([accountId, location])
+  @@index([accountId, state])
+  @@index([accountId, reviewedAt])
+  @@index([autoState, accountId])
+  @@map("profile_reviews")
+}
+
+model ReviewSync {
+  id            String    @id @default(cuid())
+  accountId     String    @map("account_id")
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  location      String
+  lastSyncAt    DateTime? @map("last_sync_at")
+  nextAllowedAt DateTime? @map("next_allowed_at")
+  failures      Int       @default(0)
+  errorCode     String?   @map("error_code")
+  reviewCount   Int       @default(0) @map("review_count")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, location])
+  @@map("review_syncs")
+}
+
+model ReviewAutoSync {
+  accountId    String    @id @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  frequency    String    @default("every_6_hours")
+  lastRunAt    DateTime? @map("last_run_at")
+  claimedUntil DateTime? @map("claimed_until")
+  lastError    String?   @map("last_error")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@index([lastRunAt])
+  @@map("review_auto_syncs")
+}
+
+model ReviewAutoReply {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String    @map("profile_id")
+  status       String    @default("off")
+  credits      Int       @default(0)
+  language     String    @default("en")
+  problem      String?
+  enabledAt    DateTime  @map("enabled_at")
+  lastRunAt    DateTime? @map("last_run_at")
+  claimedUntil DateTime? @map("claimed_until")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId])
+  @@index([status])
+  @@map("review_auto_replies")
+}
+
+model ReviewSentiment {
+  id          String   @id @default(cuid())
+  accountId   String   @map("account_id")
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId   String   @map("profile_id")
+  subject     String
+  placeId     String?  @map("place_id")
+  name        String
+  status      String
+  taskId      String?  @map("task_id")
+  reference   String
+  reviewCount Int      @default(0) @map("review_count")
+  themesJson  String   @default("[]") @map("themes_json") @db.Text
+  credits     Int      @default(0)
+  error       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, createdAt])
+  @@map("review_sentiments")
+}

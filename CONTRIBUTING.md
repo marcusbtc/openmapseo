@@ -48,13 +48,13 @@ A good pull request:
 
 - does one thing, and says what and why in the description;
 - adds or updates a test when it changes behavior;
-- keeps user-facing text in `messages/en.json`, `messages/pt-BR.json` and `messages/es.json`, with the same keys in all three;
+- keeps user-facing text in `messages/en/`, `messages/pt-BR/` and `messages/es/`, with the same files and keys in all three;
 - touches credit balances, the ledger or Stripe events only with a test that covers concurrent writes (the ledger decisions are in `src/features/gbp/ledger.ts`);
 - does not add a dependency without a reason in the description.
 
 Name the branch `type/short-name` and the pull request `type(scope): summary`, such as `fix/cron-throughput` and `fix(cron): run a few jobs at a time`. The types are `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci` and `chore`. Put `!` before the colon when a self-hoster or an API client has to change something on upgrade. On a branch of this repository the labels are added by themselves. On a fork, the owner adds them.
 
-GitHub runs `standards` on your pull request. It looks at the branch, the title and the description, and its log says what to correct. It skips forks. The owner, `marcusbtc`, reviews and merges. The full rules, and when a pull request or an issue is finished, are in the [`repository-standards` skill](.agents/skills/repository-standards/SKILL.md).
+GitHub runs `standards` on your pull request. It looks at the branch, the title and the description, and its log says what to correct. It skips forks. The owner, `marcusbtc`, reviews and merges pull requests from forks, and approves everything that goes into `main`. People with write access merge their own finished pull requests into `dev`. The full rules, and when a pull request or an issue is finished, are in the [`repository-standards` skill](.agents/skills/repository-standards/SKILL.md).
 
 Code has no comments: `npm run lint` rejects them, except tool directives and license notices. Commit messages, PR titles and PR descriptions are in English.
 

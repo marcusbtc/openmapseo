@@ -1,0 +1,104 @@
+{
+  "app": {
+    "postAnalysis": {
+      "days": "{n, plural, one {# day} other {# days}}",
+      "partOf": "{part} of {of}",
+      "scoreDays": "{n, plural, one {day since the last post} other {days since the last post}}",
+      "scoreToday": "Today",
+      "scoreTodayText": "is the day of the last post",
+      "scorePosts": "{n, plural, =0 {posts on Google so far} one {post on Google} other {posts on Google}}",
+      "pace": {
+        "onPace": "On pace with one post a week",
+        "late": "More than a week without a post",
+        "quiet": "More than a month without a post"
+      },
+      "factRecent": "In the last 30 days",
+      "factGap": "Average gap",
+      "factPhotos": "With a photo",
+      "factButtons": "With a button",
+      "factNext": "Next scheduled",
+      "write": "Create a post",
+      "live": "Read from Google just now",
+      "weeksTitle": "{total, plural, one {Posts in the last week} other {{active} of the last {total} weeks had a post}}",
+      "weekRange": "{from} to {to}",
+      "weekCount": "{n, plural, =0 {No posts} one {# post} other {# posts}}",
+      "goal": "Goal: one a week",
+      "silence": "{n} weeks without a post",
+      "withPhoto": "With a photo",
+      "withoutPhoto": "No photo",
+      "unreadTitle": "See how often you post",
+      "unreadText": "One reading gets the latest posts of the profile and shows which weeks were empty.",
+      "noPlaceText": "This business has no place on Google Maps yet. Connect Google to read its posts.",
+      "ghostTitle": "The posts, week by week",
+      "ghostText": "Each dot will be a post. An empty week shows right away.",
+      "connectHint": "With Google connected, this screen updates by itself and you edit the posts here.",
+      "connectAction": "Connect Google",
+      "otherBusiness": "Other business",
+      "backTo": "Back to {name}",
+      "rivalUnreadTitle": "See how often they post",
+      "rivalUnreadText": "The reading gets the latest public posts of this business and puts it in your comparison.",
+      "stepsTitle": "What to do next",
+      "stepsNone": "Nothing waiting. The pace is good and the next post is scheduled.",
+      "steps": {
+        "rejected": {
+          "title": "{n, plural, one {Google refused # post} other {Google refused # posts}}",
+          "text": "Nobody sees a refused post. A phone number in the text is a common reason.",
+          "action": "See the post"
+        },
+        "first": {
+          "title": "Publish the first post",
+          "text": "A photo and two sentences about something new are enough.",
+          "action": "Create a post"
+        },
+        "late": {
+          "title": "Post this week",
+          "text": "{n, plural, one {It has been # day since the last post} other {It has been # days since the last post}} and none is scheduled.",
+          "action": "Create a post"
+        },
+        "schedule": {
+          "title": "Leave the next post ready",
+          "text": "The pace is good, but nothing is scheduled for the next weeks.",
+          "action": "Open the calendar"
+        },
+        "photos": {
+          "title": "{n, plural, one {# recent post has no photo} other {# recent posts have no photo}}",
+          "text": "Counting the last {of}. The photo is the first thing people see in a post.",
+          "action": "See the posts"
+        },
+        "buttons": {
+          "title": "{n, plural, one {# recent post has no button} other {# recent posts have no button}}",
+          "text": "Counting the last {of}. A button takes people to your site, a booking or a call.",
+          "action": "See the posts"
+        },
+        "connect": {
+          "title": "Connect this business to Google",
+          "text": "The screen updates by itself, and you edit the posts here.",
+          "action": "Open Connections"
+        }
+      },
+      "rivalsTitle": "You and your competitors",
+      "rivalsPeriod": "Posts of the last 30 days, up to the latest reading of each one.",
+      "rivalsLede": "Read a competitor to see who posts more.",
+      "rivalsNone": "Find your competitors first, and they show up here.",
+      "findRivals": "Find competitors",
+      "standing": {
+        "ahead": "{n, plural, one {You post more than this competitor.} other {You post more than most of them.}}",
+        "behind": "{n, plural, one {This competitor posts more than you.} other {Most of them post more than you.}}",
+        "level": "{n, plural, one {You are level with this competitor.} other {You are level with them.}}"
+      },
+      "you": "{name} (you)",
+      "lastPost": "Last post on {date}",
+      "neverPosted": "Never posted",
+      "postsCount": "{n, plural, =0 {No posts} one {# post} other {# posts}}",
+      "readRival": "Read posts",
+      "readRivalOf": "Read the posts of {name}",
+      "linkTitle": "Look at another business",
+      "linkLabel": "Google Maps link",
+      "linkOpen": "Open",
+      "linkHint": "Paste the full link from the address bar. Short maps.app.goo.gl links do not carry the place.",
+      "linkInvalid": "This link has no place. Open the business on Google Maps and copy the full link.",
+      "postsTitle": "Latest posts",
+      "showAll": "Show all {n}"
+    }
+  }
+}

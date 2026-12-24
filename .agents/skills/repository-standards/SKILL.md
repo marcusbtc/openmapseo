@@ -21,11 +21,13 @@ The script reads GitHub through `gh`, so it reports what is on the public reposi
 1. It does one thing, starts from `origin/dev` and goes into `dev`. When it needs another open pull request, it uses that branch as its base, and `## Scope` says so.
 2. The sections of `.github/pull_request_template.md` are filled in. `## Why`, `## What changed` and `## Verification` stay. Delete another section that has nothing to say.
 3. `## Verification` has the commands you ran and their results. For a change that people see, it also has a screenshot or the text that proves it. Write what you did not check.
-4. A change in behavior has a test, and a new text is in the three files of `messages/`.
+4. A change in behavior has a test, and a new text is in the three languages of `messages/`.
 5. `npm run typecheck`, `npm run lint`, `npm test` and `npx next build` pass on your machine. GitHub does not run them on a pull request into `dev`.
 6. `node scripts/repository-standards.mjs label <n>` ran, and `node scripts/repository-standards.mjs check <n>` prints `ok`.
 
-Open it ready for review, never as a draft. Then stop and ask the owner. An approval covers the pull requests that it names and nothing else.
+Open it ready for review, never as a draft. When every line above is true and it has no conflict, merge it into `dev` without asking the owner, because `dev` does not publish anything. A pull request from a fork waits for the owner.
+
+Into `main`, only the owner approves a merge. An approval covers the pull requests that it names and nothing else.
 
 Merge with a merge commit. Stacked pull requests go in from the bottom up, one at a time.
 
@@ -39,7 +41,7 @@ Each merge to `main` runs the checks and deploys openmapseo.com, so pull request
 4. `label <n>` and `check <n>` ran, and the `check` job is green. When it fails, fix it with one push to `dev`, because each push runs it again.
 5. The owner approved it.
 
-Merge nothing into `dev` while the batch is open. Merge it with a merge commit, never with squash, because the release notes read the merge commits inside. Then run `gh api -X POST repos/{owner}/{repo}/merges -f base=dev -f head=main`.
+Merge nothing into `dev` while the batch is open. Merge it with a merge commit, never with squash, because the release notes read the merge commits inside. Then run `git fetch origin main dev && git switch --detach origin/dev && git merge --no-edit origin/main && git push origin HEAD:dev`.
 
 An urgent fix goes alone only when the owner asks. It starts from `origin/main`, goes into `main` and has the label `urgent`. Bring `main` into `dev` with the same command after it.
 

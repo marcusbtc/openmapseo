@@ -67,7 +67,7 @@ export function CategoriesCard({ profileId, businessName, own, complete, stale, 
           <>
             <p className="pc-say">{t(canRun ? "noGrid" : "noGridReader")}</p>
             {canRun ? (
-              <Link className="oml-btn pc-run" href={`/app/grid?n=${firstGrid.size}`}>
+              <Link className="oml-btn2 pc-run" href={`/app/grid?n=${firstGrid.size}`}>
                 {t("runGrid", { points: firstGrid.size * firstGrid.size, n: firstGrid.cost })}
               </Link>
             ) : null}
@@ -236,7 +236,7 @@ function InProfile({ category, state, suggested, adds }: { category: string; sta
   if (suggested && adds.allowed) {
     const reading = adds.adding === category;
     return (
-      <button type="button" className="oml-btn oml-sm" disabled={adds.pending} aria-busy={reading} aria-label={reading ? undefined : t("addName", { name: category })} onClick={() => adds.add(category)} data-categories-add="">
+      <button type="button" className="oml-btn2 oml-sm" disabled={adds.pending} aria-busy={reading} aria-label={reading ? undefined : t("addName", { name: category })} onClick={() => adds.add(category)} data-categories-add="">
         {reading ? t("loading") : t("add")}
       </button>
     );

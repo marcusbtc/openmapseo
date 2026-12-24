@@ -7,7 +7,7 @@ import { CACHE_TTL_DAYS, POSTS_READ } from "@/features/engines/flow";
 import { targetKey, targetMatches } from "@/features/engines/prices";
 import { latestForTarget, readyForTargets } from "@/features/engines/store";
 import { targetParams, type Target } from "@/features/extension/target";
-import { localParts, todayIn } from "@/features/posts/time-zone";
+import { localParts, todayIn } from "@/features/posts/scheduling/time-zone";
 import { db } from "@/platform/db/db";
 import type { GooglePost } from "@/platform/google-business/local-posts";
 import { MAX_POSTS_PER_PAGE } from "@/platform/google-business/local-posts-api";

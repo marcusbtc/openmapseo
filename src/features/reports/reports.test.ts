@@ -8,9 +8,9 @@ import { PageHeader } from "@/ui/app/page-header";
 
 import { ComingSoonNotice, MapTile } from "./parts";
 
-import { bugReportTelegramTexts, emailsDeAdmin, escapeHtml, readBugReport, buildBugReportEmail } from "./bug";
-import { BUG_SCREENS, MAX_EXTRA, MAX_TEXT, REPORT_BUG_PATH, reportBugHref, SCREEN_PATHS, screenFromPath } from "./bug-options";
-import { browserName } from "./browser-name";
+import { bugReportTelegramTexts, emailsDeAdmin, escapeHtml, readBugReport, buildBugReportEmail } from "./bug-report/bug";
+import { BUG_SCREENS, MAX_EXTRA, MAX_TEXT, REPORT_BUG_PATH, reportBugHref, SCREEN_PATHS, screenFromPath } from "./bug-report/bug-options";
+import { browserName } from "./bug-report/browser-name";
 import { siteDomain } from "./format";
 
 const root = new URL("../../../", import.meta.url);
@@ -178,7 +178,7 @@ describe("research and report screens: Open Map SEO look", () => {
       assert.match(source, /<PageHeader /, screen);
       assert.doesNotMatch(readScreen(screen), /CabecaPagina|cx-button|cx-notice|cx-input|className="cx-report"/, screen);
     }
-    const form = read("src/features/reports/bug-report.tsx");
+    const form = read("src/features/reports/bug-report/bug-report.tsx");
     assert.doesNotMatch(form, /cx-button|cx-notice|cx-input/);
   });
 

@@ -5,7 +5,7 @@ import type { TwoBusinesses } from "@/features/businesses/action-test/fixtures";
 import { encryptSecret } from "@/platform/ai/vault";
 import { db } from "@/platform/db/db";
 
-import { copyFromAccountReviews } from "./inbox-store";
+import { copyFromAccountReviews } from "./inbox/inbox-store";
 import { accountReviewsRoot } from "./store";
 
 type Phase = { tipo: string; texto?: string; origem?: string; creditos?: number; em?: string };

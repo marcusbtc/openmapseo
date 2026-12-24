@@ -1,0 +1,83 @@
+{
+  "app": {
+    "citations": {
+      "title": "Citas",
+      "lede": "Qué directorios muestran tu negocio, y si el nombre, la dirección y el teléfono son los mismos del perfil de Google",
+      "napTitle": "Lo que todo directorio debe mostrar",
+      "copyNap": "Copiar nombre, dirección y teléfono",
+      "name": "Nombre",
+      "address": "Dirección",
+      "phone": "Teléfono",
+      "missingAddress": "Sin dirección en el perfil",
+      "missingPhone": "Sin teléfono en el perfil",
+      "checkNow": "Verificar citas",
+      "checkAgain": "Verificar de nuevo",
+      "checking": "Buscando fichas…",
+      "cost": "{credits} créditos por verificación",
+      "balance": "Saldo: {balance, plural, one {# crédito} other {# créditos}}",
+      "topUp": "Ver planes y precios",
+      "done": "Listo: {found} fichas encontradas, {mismatched} con datos diferentes",
+      "repeated": "Ya hubo una verificación en los últimos {min} minutos. No se cobró nada.",
+      "errorBalance": "Saldo insuficiente ({balance} créditos)",
+      "errorNoAccess": "La revisión de citas todavía no está configurada en este servidor. No se cobró nada.",
+      "errorApi": "La búsqueda no respondió. No se cobró nada; intenta de nuevo en un momento.",
+      "errorInvalid": "Pedido inválido. Recarga la página e intenta de nuevo.",
+      "errorNoProfile": "Conecta o agrega un perfil de Google primero",
+      "noAccountTitle": "Inicia sesión para verificar las citas",
+      "noAccountText": "La verificación usa el nombre, la dirección y el teléfono de tu perfil de Google",
+      "signIn": "Iniciar sesión",
+      "noProfileTitle": "Todavía sin perfil de Google",
+      "noProfileText": "Conecta o agrega un perfil de Google primero. Las fichas se comparan con él.",
+      "openProfile": "Abrir Perfil del negocio",
+      "listingsEmpty": "Ninguna ficha de directorio apareció en la búsqueda. Empieza por los directorios de esta página.",
+      "openSignup": "Abrir el registro en {name}",
+      "historyTitle": "Historial",
+      "historyLine": "{found} de {total} directorios · consistencia {consistency}%",
+      "readTitle": "Cómo leer",
+      "readText": "Google confía más en un negocio cuando el nombre, la dirección y el teléfono son iguales en todas partes. Diferente quiere decir que la ficha muestra otro teléfono u otro nombre: corrígela en el directorio. Por confirmar quiere decir que la ficha es tuya, pero la búsqueda no pudo ver la dirección o el teléfono. No existe una API de directorios: la búsqueda encuentra lo que Google muestra, así que una ficha puede existir sin aparecer aquí. Una ficha nueva puede tardar semanas en aparecer.",
+      "lastCheck": "Última verificación el {when}",
+      "scoreOf": "de {total}",
+      "scoreText": "{n, plural, one {directorio muestra} other {directorios muestran}} los mismos datos de tu perfil de Google",
+      "change": {
+        "up": "{n} más que en la verificación anterior",
+        "down": "{n} menos que en la verificación anterior",
+        "same": "Igual que en la verificación anterior"
+      },
+      "startTitle": "Mira quién muestra bien tus datos",
+      "startText": "Una verificación busca tu negocio en {total} directorios y compara cada ficha con tu perfil de Google.",
+      "startDirectories": "Directorios que revisa la verificación",
+      "lanes": {
+        "match": {
+          "name": "Todo correcto",
+          "hint": "Igual que tu perfil"
+        },
+        "confirm": {
+          "name": "Por confirmar",
+          "hint": "Algún dato no apareció"
+        },
+        "different": {
+          "name": "Diferente",
+          "hint": "Otro teléfono o nombre"
+        },
+        "missing": {
+          "name": "No encontrado",
+          "hint": "Sin ficha en la búsqueda"
+        }
+      },
+      "laneNone": "Ninguno",
+      "fixTitle": "Qué corregir",
+      "fixMore": "Mostrar {n} más",
+      "fixNone": "Nada que corregir. Todas las fichas encontradas muestran los datos de tu perfil.",
+      "openListing": "Abrir ficha",
+      "openListingOf": "Abrir la ficha en {name}",
+      "reasons": {
+        "otherPhoneShown": "Muestra {theirs}. En tu perfil es {ours}.",
+        "otherPhone": "Muestra otro teléfono. En tu perfil es {ours}.",
+        "otherName": "El nombre del negocio es diferente al de tu perfil.",
+        "phoneAndAddressUnseen": "La búsqueda no pudo ver el teléfono ni la dirección. Ábrela y revisa.",
+        "phoneUnseen": "La búsqueda no pudo ver el teléfono. Ábrela y revisa.",
+        "addressUnseen": "La búsqueda no pudo ver la dirección. Ábrela y revisa."
+      }
+    }
+  }
+}

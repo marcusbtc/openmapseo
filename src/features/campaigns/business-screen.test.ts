@@ -93,6 +93,16 @@ describe("a new campaign", () => {
     assert.equal(html.match(/data-business-picker/g)?.length, 1);
     assert.match(html, new RegExp(`data-campaign="form" data-business="${world.second}"`));
   });
+
+  it("from a list starts with the opened keyword and leaves out the ones already scheduled", async () => {
+    const world = await twoBusinesses();
+    await gridsOfBoth(world);
+    const words = [`campaign keyword of ${world.second}`, ...Array.from({ length: 25 }, (_, index) => `word ${index}.`)];
+    const { id } = await db.keywordList.create({ data: { accountId: world.accountId, name: "Words", profileId: world.second, itemsJson: JSON.stringify(words.map((keyword) => ({ keyword, volume: null, cpc: null }))) }, select: { id: true } });
+    const html = await opened(create, world, `/app/grid/scheduled/new?list=${id}&q=word+24.&business=${world.second}`);
+    const filled = /<textarea[^>]*>([^<]*)</.exec(html)![1]!.trim().split("\n");
+    assert.deepEqual(filled, ["word 24.", ...Array.from({ length: 19 }, (_, index) => `word ${index}.`)]);
+  });
 });
 
 describe("a link to one campaign", () => {

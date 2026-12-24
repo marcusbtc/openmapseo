@@ -11,7 +11,7 @@ process.env.OAUTH_BASE_URL = "https://app.example.test";
 const { db } = await import("@/platform/db/db");
 const { refused, twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
 const { storeBrand } = await import("@/features/agency/brand");
-const { clientBrand, reportBrand } = await import("@/features/reports/brand");
+const { clientBrand, reportBrand } = await import("@/features/reports/brand/brand");
 const { REFERENCES_MAX } = await import("./model");
 const { addReferenceAction, removeReferenceAction, saveProfileBrandAction } = await import("./actions");
 const { listProfileBrands, readProfileBrand } = await import("./store");
@@ -71,6 +71,16 @@ describe("the brand of a business is saved on the business the page shows", () =
     await saveProfileBrandAction(ids.second, form({ removeLogo: "on" }));
     assert.equal(await files("marca/"), before - 1);
     assert.equal((await saveProfileBrandAction(ids.second, form({ color: "blue" }))).ok, false);
+  });
+
+  it("keeps a logo that a report already sent still shows", async () => {
+    const ids = await twoBusinesses();
+    await saveProfileBrandAction(ids.second, form({ logo: image(), onReports: "on" }));
+    const brandJson = JSON.stringify(await reportBrand(ids.accountId, ids.second));
+    await db.clientReport.create({ data: { accountId: ids.accountId, profileId: ids.second, period: "2026-11", token: "report-token-logo-abcdefghijk", dataJson: "{}", brandJson } });
+    const path = (await readProfileBrand(ids.accountId, ids.second))!.logoUrl!.replace("/api/uploads/", "");
+    await saveProfileBrandAction(ids.second, form({ logo: image() }));
+    assert.equal(await db.storedFile.count({ where: { path } }), 1);
   });
 });
 

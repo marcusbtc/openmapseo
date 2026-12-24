@@ -1,0 +1,51 @@
+{
+  "app": {
+    "extension": {
+      "title": "Extensión de Chrome",
+      "lede": "Dos botones en la Búsqueda de Google y en Google Maps: análisis rápido y análisis completo del negocio que estás viendo.",
+      "installTitle": "Instalar la extensión",
+      "installLede": "No está en Chrome Web Store, así que cárgala a mano una vez por navegador",
+      "download": "Descargar la extensión (.zip)",
+      "step1": "Descomprime el archivo en una carpeta que vas a conservar",
+      "step2": "Abre chrome://extensions y activa el Modo de desarrollador",
+      "step3": "Haz clic en Cargar descomprimida y elige esa carpeta",
+      "step4": "Recarga las páginas de Google que ya tenías abiertas",
+      "lockedTitle": "La extensión se abre con tu primera compra",
+      "lockedLede": "Elige un plan mensual o el pago por uso, y esta página muestra la descarga",
+      "lockedButton": "Ver planes y precios",
+      "useTitle": "Cómo se usa",
+      "use1": "Busca un negocio en Google o abre su perfil en Google Maps",
+      "use2": "Haz clic en Análisis rápido o Análisis completo, y el resultado se abre aquí",
+      "useNote": "Mantén la sesión de Open Map SEO abierta en el mismo navegador. No hay ningún código que pegar."
+    },
+    "dataFeed": {
+      "title": "Feed para hojas de cálculo y Looker Studio",
+      "lede": "Lleva cuadrículas, reseñas, rendimiento, notas de salud y créditos a Google Sheets o Looker Studio. El token solo lee.",
+      "docs": "Cómo usarlo",
+      "none": "Todavía no hay token de feed.",
+      "active": "Token {prefix}… creado el {created}. Último uso: {used}.",
+      "never": "nunca",
+      "create": "Crear token del feed",
+      "rotate": "Cambiar token",
+      "revoke": "Revocar",
+      "rotateConfirm": "¿Crear un token nuevo? El actual deja de funcionar enseguida, y las hojas que lo usan dejan de actualizarse.",
+      "revokeConfirm": "¿Revocar el token del feed? Todos los enlaces que lo usan dejan de funcionar.",
+      "shownOnce": "Copia el token ahora. Se muestra solo esta vez.",
+      "copyToken": "Copiar token",
+      "copyFormula": "Copiar IMPORTDATA",
+      "tokenPlaceholder": "TU_TOKEN",
+      "ownerOnly": "Solo los dueños y gerentes de la cuenta pueden crear o revocar el token del feed.",
+      "errorRole": "Solo los dueños y gerentes pueden hacer esto.",
+      "errorFailed": "No funcionó. Prueba otra vez.",
+      "table": {
+        "grids": "Cuadrículas: ARP, ATRP y SoLV por ejecución y palabra clave",
+        "campaign-runs": "Ejecuciones de cuadrículas programadas",
+        "reviews-daily": "Reseñas por día",
+        "insights-daily": "Insights por día",
+        "health": "Notas de salud",
+        "credits": "Créditos"
+      },
+      "links": "{n, plural, one {Ver # enlace} other {Ver los # enlaces}}"
+    }
+  }
+}

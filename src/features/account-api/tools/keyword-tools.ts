@@ -9,7 +9,7 @@ import { addListVolumes, clusterListWithAi, createKeywordList, deleteKeywordList
 import { SUGGESTION_SOURCES } from "@/features/keyword-suggestions/model";
 import { keywordIdeas, keywordSuggestions } from "@/features/keyword-suggestions/store";
 import { VOLUME_ITEM, VOLUME_READ_MAX } from "@/features/keywords/store";
-import { AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM } from "@/features/posts/writing/ai-drafts";
 import { presentHref } from "@/features/present/link";
 import { loadDeck } from "@/features/present/store";
 import { publicUrl } from "@/platform/config";

@@ -1,0 +1,83 @@
+{
+  "app": {
+    "citations": {
+      "title": "Citações",
+      "lede": "Quais diretórios mostram a sua empresa, e se o nome, o endereço e o telefone são os mesmos do perfil do Google",
+      "napTitle": "O que todo diretório deve mostrar",
+      "copyNap": "Copiar nome, endereço e telefone",
+      "name": "Nome",
+      "address": "Endereço",
+      "phone": "Telefone",
+      "missingAddress": "Sem endereço no perfil",
+      "missingPhone": "Sem telefone no perfil",
+      "checkNow": "Verificar citações",
+      "checkAgain": "Verificar de novo",
+      "checking": "Procurando fichas…",
+      "cost": "{credits} créditos por verificação",
+      "balance": "Saldo: {balance, plural, one {# crédito} other {# créditos}}",
+      "topUp": "Ver planos e preços",
+      "done": "Pronto: {found} fichas achadas, {mismatched} com dado diferente",
+      "repeated": "Já houve uma verificação nos últimos {min} minutos. Nada foi cobrado.",
+      "errorBalance": "Saldo insuficiente ({balance} créditos)",
+      "errorNoAccess": "A verificação de citações ainda não está configurada neste servidor. Nada foi cobrado.",
+      "errorApi": "A busca não respondeu. Nada foi cobrado; tente de novo em instantes.",
+      "errorInvalid": "Pedido inválido. Recarregue a página e tente de novo.",
+      "errorNoProfile": "Conecte ou adicione um perfil do Google primeiro",
+      "noAccountTitle": "Entre para verificar as citações",
+      "noAccountText": "A verificação usa o nome, o endereço e o telefone do seu perfil do Google",
+      "signIn": "Entrar",
+      "noProfileTitle": "Ainda sem perfil do Google",
+      "noProfileText": "Conecte ou adicione um perfil do Google primeiro. As fichas são comparadas com ele.",
+      "openProfile": "Abrir Perfil da empresa",
+      "listingsEmpty": "Nenhuma ficha em diretório apareceu na busca. Comece pelos diretórios desta página.",
+      "openSignup": "Abrir o cadastro em {name}",
+      "historyTitle": "Histórico",
+      "historyLine": "{found} de {total} diretórios · consistência {consistency}%",
+      "readTitle": "Como ler",
+      "readText": "O Google confia mais numa empresa quando o nome, o endereço e o telefone são iguais em todo lugar. Diferente quer dizer que a ficha mostra outro telefone ou outro nome: corrija no diretório. Falta confirmar quer dizer que a ficha é sua, mas a busca não conseguiu ver o endereço ou o telefone. Não existe API de diretórios: a busca acha o que o Google mostra, então uma ficha pode existir sem aparecer aqui. Uma ficha nova pode levar semanas para aparecer.",
+      "lastCheck": "Última verificação em {when}",
+      "scoreOf": "de {total}",
+      "scoreText": "{n, plural, one {diretório mostra} other {diretórios mostram}} os mesmos dados do seu perfil do Google",
+      "change": {
+        "up": "{n} a mais que na verificação anterior",
+        "down": "{n} a menos que na verificação anterior",
+        "same": "Igual à verificação anterior"
+      },
+      "startTitle": "Veja quem mostra os seus dados certos",
+      "startText": "Uma verificação procura a sua empresa em {total} diretórios e compara cada ficha com o seu perfil do Google.",
+      "startDirectories": "Diretórios que a verificação confere",
+      "lanes": {
+        "match": {
+          "name": "Tudo certo",
+          "hint": "Igual ao seu perfil"
+        },
+        "confirm": {
+          "name": "Falta confirmar",
+          "hint": "Algum dado não apareceu"
+        },
+        "different": {
+          "name": "Diferente",
+          "hint": "Outro telefone ou nome"
+        },
+        "missing": {
+          "name": "Não achado",
+          "hint": "Sem ficha na busca"
+        }
+      },
+      "laneNone": "Nenhum",
+      "fixTitle": "O que corrigir",
+      "fixMore": "Mostrar mais {n}",
+      "fixNone": "Nada para corrigir. Todas as fichas achadas mostram os dados do seu perfil.",
+      "openListing": "Abrir ficha",
+      "openListingOf": "Abrir a ficha em {name}",
+      "reasons": {
+        "otherPhoneShown": "Mostra {theirs}. No seu perfil é {ours}.",
+        "otherPhone": "Mostra outro telefone. No seu perfil é {ours}.",
+        "otherName": "O nome da empresa está diferente do seu perfil.",
+        "phoneAndAddressUnseen": "A busca não conseguiu ver o telefone nem o endereço. Abra e confira.",
+        "phoneUnseen": "A busca não conseguiu ver o telefone. Abra e confira.",
+        "addressUnseen": "A busca não conseguiu ver o endereço. Abra e confira."
+      }
+    }
+  }
+}

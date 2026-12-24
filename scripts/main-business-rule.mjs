@@ -12,7 +12,7 @@ export const MAY_USE_THE_MAIN_BUSINESS = {
   "src/features/campaigns/campaign-business.ts": "campaigns of a business out of use appear on the main one",
   "src/features/reviews/review-scope.ts": "reviews without a known business appear on the main one",
   "src/features/sentiment/run.ts": "older reviews without a location belong to the main business",
-  "src/features/reports/bug-send.ts": "a bug report names the account by its main business",
+  "src/features/reports/bug-report/bug-send.ts": "a bug report names the account by its main business",
 };
 
 const RESTRICTED = new Set(["mainBusinessId", "mainBusinessFor", "profileOrMain"]);

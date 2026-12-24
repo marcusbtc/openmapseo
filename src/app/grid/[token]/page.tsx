@@ -3,16 +3,16 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
 import { readingView } from "@/features/grid/grid-view";
-import { gridLinks } from "@/features/grid/share-links";
-import { fillText } from "@/features/grid/share-model";
-import { GridSharePage } from "@/features/grid/share-page";
-import { gridByToken } from "@/features/grid/share-store";
-import { shareTexts } from "@/features/grid/share-texts";
-import { clientBrand } from "@/features/reports/brand";
+import { gridLinks } from "@/features/grid/share/share-links";
+import { fillText } from "@/features/grid/share/share-model";
+import { GridSharePage } from "@/features/grid/share/share-page";
+import { gridByToken } from "@/features/grid/share/share-store";
+import { shareTexts } from "@/features/grid/share/share-texts";
+import { clientBrand } from "@/features/reports/brand/brand";
 
-import "@/features/reports/shared-report.css";
+import "@/features/reports/shared-report/shared-report.css";
 import "@/features/grid/grid.css";
-import "@/features/grid/share.css";
+import "@/features/grid/share/share.css";
 
 export const dynamic = "force-dynamic";
 

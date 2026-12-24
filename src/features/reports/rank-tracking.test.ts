@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { normalizeBrand } from "./brand-base";
+import { normalizeBrand } from "./brand/brand-base";
 import { reportTranslator } from "./copy";
-import { buildData, rankTrackingOf } from "./monthly";
-import { buildEmail } from "./report-email";
+import { buildData, rankTrackingOf } from "./monthly/monthly";
+import { buildEmail } from "./monthly/report-email";
 import { readData, type CampaignRunInput, type ReportData, type ReportInput } from "./report-data";
-import { reportStory } from "./report-story";
-import { reportPdf } from "./monthly-pdf";
+import { reportStory } from "./shared-report/report-story";
+import { reportPdf } from "./monthly/monthly-pdf";
 
 const DAY = 86_400_000;
 const at = (iso: string) => new Date(iso);
@@ -105,6 +105,14 @@ describe("rank tracking in what the client reads", () => {
   it("shows a keyword once when the grid of the month already has it", () => {
     const data = { ...buildData({ ...BASE, campaigns: { keywords: ["Bakery"], runs: RUNS } }), grid: { keywords: [{ keyword: "bakery", size: 3, average: 2, inTop3: 9, total: 9, previous: null, readAt: "2027-01-29T10:00:00.000Z" }] } };
     assert.deepEqual(reportStory(data, reportTranslator("en"), "en").searches.map(({ keyword, percent }) => [keyword, percent]), [["bakery", 100]]);
+  });
+
+  it("keeps the comparison of a report saved when only the average of the reading before was stored", () => {
+    const saved = (average: number, previous: number | null) => ({ ...buildData(BASE), grid: { keywords: [{ keyword: "bakery", size: 3, average, inTop3: 6, total: 9, previous, readAt: "2027-01-29T10:00:00.000Z" }] } });
+    const changeOf = (average: number, previous: number | null, language: "en" | "pt-BR" = "en") => reportStory(saved(average, previous), reportTranslator(language), language).searches[0]!.change;
+    assert.deepEqual(changeOf(3.2, 8.4), { direction: "up", text: "average position 3.2, was 8.4" });
+    assert.deepEqual(changeOf(8.4, 3.2, "pt-BR"), { direction: "down", text: "posição média 8,4, antes era 3,2" });
+    assert.deepEqual(changeOf(3.2, null), { direction: "same", text: "First reading" });
   });
 
   it("goes into the PDF and the monthly email", () => {

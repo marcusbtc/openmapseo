@@ -2,7 +2,7 @@ import Link from "@/ui/app/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { quote } from "@/features/gbp/prices";
-import { AI_DRAFT_ITEM, aiWritingOn } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM, aiWritingOn } from "@/features/posts/writing/ai-drafts";
 import { writingLanguageOf } from "@/features/posts/ai-writer";
 import { formatDate } from "@/platform/i18n/dates";
 
@@ -26,7 +26,7 @@ export async function RecommendationsPanel({ accountId, profileId, canRun }: { a
   const actions = view.sameLanguage ? view.actions : [];
   return (
     <section className="oml-card rc-card" aria-labelledby="recommendations-title" data-recommendations="">
-      <div className="oml-col fg-head">
+      <div className="oml-col">
         <h2 className="oml-h2" id="recommendations-title">
           {t("title")}
         </h2>

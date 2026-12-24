@@ -6,6 +6,8 @@ The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a ligh
 
 A top bar (`cx-topbar`, `src/ui/app/topbar.tsx`) sits over every screen. It names the section and the screen, shows the business in use, opens the command palette (⌘K or Ctrl K) and shows the credit balance.
 
+Each named section of the menu (`cx-nav-group`, `src/ui/app/nav-section.tsx`) opens and closes from its name. Every section starts open, and the browser keeps the ones the person closed. A closed section still shows the current screen. The narrow menu has no section names, so it always shows every icon.
+
 ## Color
 
 | Token | Value | Use |
@@ -107,7 +109,7 @@ Signed-in cards, tiles and empty states use a 14px radius. Fields are `--control
 
 ## Shared pieces
 
-Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. Do not restyle them from a feature stylesheet; add a modifier there instead. A feature stylesheet may place a piece (flex, width, margin, grid cell) only through its own class on the same element, never by selecting the `oml-*` class. `src/ui/styles/design-system.test.ts` fails on a feature rule whose last compound names an `oml-*` class. It also fails when an app stylesheet gives its own class the look of a shared piece (a bordered, filled, padded box; a pear fill; an `*-empty`, `*-notice`, `*-table`, `*-field` or `*-button` class with its own look), and when a `data-*` hook value in the markup is Portuguese.
+Every signed-in screen is built from these classes. `src/ui/styles/oml.css` imports them from `src/ui/styles/oml/`, one file for each subject. Do not restyle them from a feature stylesheet; add a modifier there instead. A feature stylesheet may place a piece (flex, width, margin, grid cell) only through its own class on the same element, never by selecting the `oml-*` class. `src/ui/styles/design-system.test.ts` fails on a feature rule whose last compound names an `oml-*` class. It also fails when an app stylesheet gives its own class the look of a shared piece (a bordered, filled, padded box; a pear fill; an `*-empty`, `*-notice`, `*-table`, `*-field` or `*-button` class with its own look), and when a `data-*` hook value in the markup is Portuguese.
 
 | Piece | Class |
 |---|---|
@@ -132,7 +134,7 @@ Every signed-in screen is built from these classes in `src/ui/styles/oml.css`. D
 |---|---|
 | `--shadow` | `none` |
 
-The signed-in pieces use four levels, declared at the top of `oml.css`. Each one starts with a 1px navy ring that takes the place of a border.
+The signed-in pieces use four levels, declared at the top of `oml/page.css`. Each one starts with a 1px navy ring that takes the place of a border.
 
 | Variable | Use |
 |---|---|
@@ -170,7 +172,7 @@ Gradients that fade use eased stops (`--fade-out`, or several stops), never two 
 
 Modals, the open phone menu and the account and business menus sit at `--z-modal`; the phone tab bar sits at `--z-nav`.
 
-Stylesheets read these tokens directly. The only aliases left are context colors that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer.
+Stylesheets read these tokens directly. The only aliases left are context colors that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml/`). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer.
 
 ## Home
 
@@ -192,6 +194,18 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - The only pear button is on the first card. A missing Google connection or an empty balance shows in one light row above the cards.
 - Twelve cards at most. The rest, with search and sorting, is in Locations.
 
+## Business profile
+
+`/app/profile` shows what customers see on Google, and every field has its edit button beside it. `src/features/profile/board.css` holds its layout and `src/features/profile/board.ts` decides what it shows.
+
+- Each field appears once. With the profile connected the value is the live one from Google, else the one of the last reading. Never show both.
+- The navy card holds the street map and a white place card that reads like the one on Google Maps: cover photo, name, rating, address, phone and website, each with a pencil.
+- The only pear button is the next step inside the place card: connect Google, link the profile, or fix the field that costs the most points.
+- The hours are one bar for each day on one scale, from the first opening to the last closing. A reading without a connection knows only the number of days, so it shows no times.
+- The photos are the ones of the Google profile. Without them, ten slots show how many of the ten recommended photos exist.
+- A field nobody read says so and is never called missing. When nothing was read, one line in the place card says it and the cards below stay out.
+- What another screen owns stays there: the score in Profile health, the edit history in Profile protection, the credits in the top bar.
+
 ## Account menu
 
 The person's name at the foot of the navy menu opens it. `src/ui/app/account-menu.tsx` holds it.
@@ -203,7 +217,7 @@ The person's name at the foot of the navy menu opens it. `src/ui/app/account-men
 
 ## Report a bug
 
-`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
+`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report/bug-report.css` holds its layout.
 
 - The menu and the command palette open it with `?from=<screen>`, so the screen is already chosen. Without it the person picks one.
 - The navy card shows the report as the team gets it, updated while the person types. The technical details are in that preview, not in a paragraph.
@@ -273,13 +287,13 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 
 ## Client reports
 
-The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/report-list.css` (`rl-*`).
+The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/list/report-list.css` (`rl-*`).
 
 - The navy card says how many reports are ready, how many the clients opened and the one next step, with the only pear button of the screen. Beside it is a small preview of the report the next step is about.
 - A row has two numbers, contacts and the share of the map in the top 3, then the state of the report and its link. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
 - Rows start with what needs the agency: a failed sending, a report not built, a report not shared.
 
-The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/story.css` (`cr-*`).
+The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/shared-report/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/shared-report/story.css` (`cr-*`).
 
 - It opens with one sentence about the result, then the map, the numbers, how customers reached the business, what happened in the month and the next steps. The details stay in a fold at the end.
 - It uses words a business owner knows. ARP, ATRP and SoLV stay in the app.
@@ -318,7 +332,7 @@ The report is what the client opens at `/report/[token]`, as a PDF and in the em
 
 ## New screens (Open Map SEO, December 2026)
 
-The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.
+The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 
 - Wrap the screen in `<div className="oml-page">`. It sets the ink, line and status variables for the light page.
 - Cards: `oml-card`, `oml-tile`, `oml-soft`.

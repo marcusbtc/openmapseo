@@ -23,7 +23,7 @@ process.chdir(directory);
 const { db } = await import("@/platform/db/db");
 const { readCompetitorsState } = await import("@/features/competitors/store");
 const { buildReading } = await import("@/features/competitors/model");
-const { buildReport } = await import("@/features/reports/monthly-store");
+const { buildReport } = await import("@/features/reports/monthly/monthly-store");
 const { readData } = await import("@/features/reports/report-data");
 
 after(async () => {
@@ -123,7 +123,7 @@ describe("own rating: competitors and the client report read the known rating", 
   });
 
   it("keeps a report built before the reading as built, and puts 4.2 and 66 reviews in a rebuilt one", async () => {
-    const { reportByToken } = await import("@/features/reports/load-shared");
+    const { reportByToken } = await import("@/features/reports/shared-report/load-shared");
     const early = await buildReport({ accountId: account.id, perfilId: profile.id, periodo: "2026-12", language: "en", agora: new Date("2026-12-10T12:00:00Z") });
     assert.ok(early);
     assert.equal((await reportByToken(early.token))?.dados.reviews, null);

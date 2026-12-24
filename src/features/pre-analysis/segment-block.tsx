@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { BusinessPin } from "@/features/grid/business-pin";
+import { BusinessPin } from "@/features/grid/plan/business-pin";
 import { GoogleSegmentMap } from "@/features/pre-analysis/google-segment-map";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
 import type { SegmentVista } from "@/features/pre-analysis/segment-view";

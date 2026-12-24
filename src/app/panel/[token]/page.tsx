@@ -5,13 +5,13 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import { ClientPanelPage } from "@/features/clients/panel-page";
 import { clientPanel, sharedClientName } from "@/features/clients/store";
-import { clientBrand } from "@/features/reports/brand";
-import { sharedLinkMetadata } from "@/features/reports/shared-missing";
+import { clientBrand } from "@/features/reports/brand/brand";
+import { sharedLinkMetadata } from "@/features/reports/shared-report/shared-missing";
 
 import "@/ui/styles/app.css";
 import "@/ui/styles/oml.css";
 import "@/features/home/dashboard.css";
-import "@/features/reports/shared-report.css";
+import "@/features/reports/shared-report/shared-report.css";
 import "@/features/clients/panel.css";
 
 export const dynamic = "force-dynamic";

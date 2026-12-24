@@ -1,0 +1,70 @@
+{
+  "mcpAuth": {
+    "metaTitle": "Conectar um agente",
+    "language": "Idioma",
+    "terms": "Termos",
+    "privacy": "Privacidade",
+    "consent": {
+      "title": "Conectar {client}",
+      "lede": "{client} pede para usar sua conta do Open Map SEO. Aprove só um agente que você está configurando agora.",
+      "returnsTo": "Leva você de volta para",
+      "localApp": "Um app neste computador, em",
+      "account": "Conta",
+      "signedInAs": "{account}, conectado como {email}",
+      "localWarning": "Este agente roda no seu computador. Se você não acabou de iniciá-lo, cancele.",
+      "canTitle": "Ele vai poder",
+      "scope": {
+        "read": "Ver seus perfis de empresa e os dados lidos de cada um",
+        "write": "Mudar o que fica guardado na conta sem gastar créditos, como rascunhos, produtos e relatórios. E-mails de alerta que você ligou continuam gastando créditos",
+        "run": "Iniciar leituras que gastam créditos e publicar respostas e posts no Google",
+        "billing": "Comprar créditos pelo chat. Só você pode pagar, na página de pagamento; o agente não consegue cobrar você. Ele também pode cancelar seu plano mensal"
+      },
+      "revokeNote": "Ele age com o seu acesso. Você pode desconectá-lo a qualquer momento em Conexões, na aba API e MCP.",
+      "approve": "Aprovar",
+      "cancel": "Cancelar"
+    },
+    "role": {
+      "title": "Peça a um dono ou gerente",
+      "lede": "Só um dono ou gerente de {account} pode conectar um agente. Peça para conectarem ou para mudarem o seu papel.",
+      "back": "Voltar para o agente"
+    },
+    "invalid": {
+      "title": "Este link não funciona",
+      "lede": "Ele está incompleto ou o agente não está registrado aqui. Comece a conexão de novo pelo seu agente."
+    },
+    "busy": {
+      "title": "Tentativas demais",
+      "lede": "Espere um minuto e abra o link do seu agente de novo"
+    },
+    "connected": {
+      "doneTitle": "Conectado",
+      "doneLede": "O Google está conectado. Você pode voltar para o seu agente.",
+      "choose": "Escolher quais empresas usar",
+      "pendingTitle": "Ainda não conectado",
+      "pendingLede": "O Google ainda não está conectado a esta conta. Peça um novo link ao seu agente e tente de novo.",
+      "expiredTitle": "Este link venceu",
+      "expiredLede": "Peça ao seu agente um novo link para conectar o Google",
+      "accountTitle": "Outra conta está conectada",
+      "accountLede": "Este navegador está conectado a uma conta do Open Map SEO diferente da do seu agente. Saia, entre com a conta que o agente usa e abra o link de novo.",
+      "roleTitle": "Peça a um dono ou gerente",
+      "roleLede": "Só um dono ou gerente da conta pode conectar o Google",
+      "disabledTitle": "O Google não está configurado aqui",
+      "disabledLede": "Este servidor ainda não consegue conectar o Google. Quem o administra precisa configurar o login com Google."
+    },
+    "agents": {
+      "title": "Agentes conectados",
+      "lede": "Agentes que você aprovou entrando por eles. Cada um age com o acesso da pessoa que o aprovou.",
+      "empty": "Nenhum agente conectado. Adicione o endereço do servidor MCP ao seu agente e entre por ele.",
+      "meta": "Aprovado por {person} em {created} · Último uso {used}",
+      "never": "nunca",
+      "access": "Acesso",
+      "revoke": "Desconectar",
+      "scope": {
+        "read": "Ler",
+        "write": "Escrever. E-mails de alerta que você ligou continuam gastando créditos",
+        "run": "Rodar",
+        "billing": "Cobrança"
+      }
+    }
+  }
+}

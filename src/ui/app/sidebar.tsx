@@ -3,21 +3,19 @@
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronLeft } from "lucide-react";
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
-import { BetaBadge } from "@/ui/app/beta-badge";
 import Link from "@/ui/app/link";
 import { adminRoute } from "@/features/admin/admin";
 import { allowedRoute, can, type TeamRole } from "@/features/team/roles";
-import { REPORT_BUG_PATH, reportBugHref } from "@/features/reports/bug-options";
-import { AppIcon, type IconName } from "@/ui/app/icons";
+import { REPORT_BUG_PATH, reportBugHref } from "@/features/reports/bug-report/bug-options";
+import { AppIcon } from "@/ui/app/icons";
 import { Logo } from "@/ui/app/logo";
+import { NavSection, type NavGroup } from "@/ui/app/nav-section";
 import { AccountMenu, type MenuUser } from "@/ui/app/account-menu";
 import { BusinessSwitcher } from "@/ui/app/business-switcher";
 import { CommandPalette } from "@/ui/app/command-palette";
 
-type Item = { href: string; label: string; icon: IconName };
-type NavGroup = { label: string | null; items: Item[] };
 type NavTranslator = ReturnType<typeof useTranslations<"app.nav">>;
 
 const MENU_EVENT = "openmapseo-menu";
@@ -47,6 +45,7 @@ function saveMenu(collapsed: boolean) {
 function navGroups(t: NavTranslator): NavGroup[] {
   return [
     {
+      id: "start",
       label: null,
       items: [
         { href: "/app", label: t("home"), icon: "home" },
@@ -54,6 +53,7 @@ function navGroups(t: NavTranslator): NavGroup[] {
       ],
     },
     {
+      id: "groupInfo",
       label: t("groupInfo"),
       items: [
         { href: "/app/profile", label: t("profile"), icon: "pin" },
@@ -63,6 +63,7 @@ function navGroups(t: NavTranslator): NavGroup[] {
       ],
     },
     {
+      id: "groupProspecting",
       label: t("groupProspecting"),
       items: [
         { href: "/app/leads", label: t("leads"), icon: "leads" },
@@ -70,6 +71,7 @@ function navGroups(t: NavTranslator): NavGroup[] {
       ],
     },
     {
+      id: "groupAnalysis",
       label: t("groupAnalysis"),
       items: [
         { href: "/app/insights", label: t("profileInsights"), icon: "insights" },
@@ -81,6 +83,7 @@ function navGroups(t: NavTranslator): NavGroup[] {
       ],
     },
     {
+      id: "groupResearch",
       label: t("groupResearch"),
       items: [
         { href: "/app/keywords", label: t("keywords"), icon: "search" },
@@ -93,6 +96,7 @@ function navGroups(t: NavTranslator): NavGroup[] {
       ],
     },
     {
+      id: "groupReports",
       label: t("groupReports"),
       items: [
         { href: "/app/reports", label: t("clientReports"), icon: "file" },
@@ -100,6 +104,7 @@ function navGroups(t: NavTranslator): NavGroup[] {
       ],
     },
     {
+      id: "groupContent",
       label: t("groupContent"),
       items: [
         { href: "/app/posts", label: t("calendar"), icon: "calendarGrid" },
@@ -107,10 +112,12 @@ function navGroups(t: NavTranslator): NavGroup[] {
       ],
     },
     {
+      id: "groupAI",
       label: t("groupAI"),
       items: [{ href: "/app/ai-overview", label: t("aiOverview"), icon: "sparkles" }],
     },
     {
+      id: "groupSettings",
       label: t("groupSettings"),
       items: [
         { href: "/app/connections", label: t("connections"), icon: "plug" },
@@ -176,12 +183,6 @@ export function Sidebar({
     .flatMap((g) => g.items.map((it) => it.href))
     .filter(matches)
     .sort((a, b) => b.length - a.length)[0];
-  const isActive = (href: string) => href === mostSpecific;
-  const navIcon = (i: Item["icon"]): ReactNode => (
-    <span className="cx-nav-icon">
-      <AppIcon name={i} size={18} />
-    </span>
-  );
 
   return (
     <>
@@ -228,21 +229,8 @@ export function Sidebar({
         />
 
         <nav aria-label="Open Map SEO" className="cx-nav">
-          {visibleGroups.map((g, i) => (
-            <div key={i} className="cx-nav-group">
-              {g.label ? <p className="cx-nav-label">{g.label}</p> : null}
-              <ul>
-                {g.items.map((it) => (
-                  <li key={it.href}>
-                    <Link href={openHref(it.href)} className="cx-nav-item" aria-label={collapsed ? it.label : undefined} title={collapsed ? it.label : undefined} aria-current={isActive(it.href) ? "page" : undefined}>
-                      {navIcon(it.icon)}
-                      <span>{it.label}</span>
-                      {adminRoute(it.href) ? <BetaBadge /> : null}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {visibleGroups.map((group) => (
+            <NavSection key={group.id} group={group} current={mostSpecific} openHref={openHref} iconsOnly={collapsed} />
           ))}
         </nav>
 

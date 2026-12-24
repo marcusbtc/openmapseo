@@ -5,7 +5,7 @@ import { aiGridReportRuns } from "@/features/ai-grid/report-store";
 import { chartReadings } from "@/features/health/history";
 import { latestReadings, readLatestMaps, readMaps, readPerformance } from "@/features/home/dashboard-data";
 import { healthTrend, type HealthTrend, type KeywordMap, type Performance } from "@/features/home/dashboard-model";
-import { isShareToken, newShareToken } from "@/features/reports/share-token";
+import { isShareToken, newShareToken } from "@/features/reports/shared-report/share-token";
 import { db } from "@/platform/db/db";
 
 import { openLocation, readClientName, readProfileIds, summaryOf, type ClientInputError, type PanelLocation, type ScoreSummary } from "./model";

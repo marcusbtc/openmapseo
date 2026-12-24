@@ -3,21 +3,21 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 
-import { textColor } from "@/features/reports/brand-base";
-import { shortDate, monthName } from "@/features/reports/report-period";
-import { reportStory } from "@/features/reports/report-story";
-import { markOpened } from "@/features/reports/monthly-store";
+import { textColor } from "@/features/reports/brand/brand-base";
+import { shortDate, monthName } from "@/features/reports/monthly/report-period";
+import { reportStory } from "@/features/reports/shared-report/report-story";
+import { markOpened } from "@/features/reports/monthly/monthly-store";
 import { reportTranslator } from "@/features/reports/copy";
 
-import { reportByToken } from "@/features/reports/load-shared";
-import { reportUnlocked } from "@/features/reports/lock-server";
-import { ReportLock } from "@/features/reports/report-lock";
-import { BrandMark } from "@/features/reports/brand-mark";
-import { StoryView } from "@/features/reports/story-view";
+import { reportByToken } from "@/features/reports/shared-report/load-shared";
+import { reportUnlocked } from "@/features/reports/shared-report/lock-server";
+import { ReportLock } from "@/features/reports/shared-report/report-lock";
+import { BrandMark } from "@/features/reports/brand/brand-mark";
+import { StoryView } from "@/features/reports/shared-report/story-view";
 
 import "@/features/home/dashboard.css";
-import "@/features/reports/shared-report.css";
-import "@/features/reports/story.css";
+import "@/features/reports/shared-report/shared-report.css";
+import "@/features/reports/shared-report/story.css";
 
 export const dynamic = "force-dynamic";
 

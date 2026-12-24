@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { DESCRIPTION_MAX, NOTES_MAX, descriptionLanguageOf } from "@/features/description-writer/model";
 import { writeDescriptionOptions } from "@/features/description-writer/service";
-import { AI_DRAFT_ITEM } from "@/features/posts/ai-drafts";
+import { AI_DRAFT_ITEM } from "@/features/posts/writing/ai-drafts";
 import {
   ADDITIONAL_CATEGORIES_MAX,
   ADDRESS_LINES_MAX,

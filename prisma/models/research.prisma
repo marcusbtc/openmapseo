@@ -1,0 +1,164 @@
+model LeadSearch {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  key       String   @map("chave")
+  term      String   @map("termo")
+  city      String   @map("cidade")
+  country   String?  @map("pais")
+  limit     Int      @map("limite")
+  found     Int      @map("encontrados")
+  refunded  Int      @map("devolvidos")
+  cost      Int      @map("custo")
+  result    Json     @map("resultado")
+  source    String   @default("search")
+  createdAt DateTime @default(now()) @map("criada_em")
+
+  @@unique([accountId, key])
+  @@map("buscas_lead")
+}
+
+model HealthReading {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String   @map("perfil_id")
+  reference    String   @map("referencia")
+  score        Int      @map("nota")
+  missing      Int      @map("faltas")
+  partial      Int      @map("parciais")
+  profileJson  String   @map("perfil_json")
+  credits      Int      @default(0) @map("creditos")
+  costMicroUsd Int      @default(0) @map("custo_micro_usd")
+  readAt       DateTime @default(now()) @map("lida_em")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, readAt])
+  @@map("leituras_saude")
+}
+
+model CitationCheck {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String   @map("perfil_id")
+  reference    String   @map("referencia")
+  found        Int      @map("achadas")
+  mismatched   Int      @map("divergentes")
+  consistency  Int?     @map("consistencia")
+  resultJson   String   @map("resultado_json") @db.Text
+  credits      Int      @default(0) @map("creditos")
+  costMicroUsd Int      @default(0) @map("custo_micro_usd")
+  doneAt       DateTime @default(now()) @map("feita_em")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, doneAt])
+  @@map("verificacoes_citacoes")
+}
+
+model DomainAnalysis {
+  id            String   @id @default(cuid())
+  accountId     String   @map("account_id")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId     String?  @map("perfil_id")
+  reference     String   @map("referencia")
+  domain        String   @map("dominio")
+  country       String   @map("pais")
+  overviewJson  String?  @map("visao_json") @db.Text
+  backlinksJson String?  @map("backlinks_json") @db.Text
+  unsubscribed  Boolean  @default(false) @map("sem_assinatura")
+  credits       Int      @default(0) @map("creditos")
+  costMicroUsd  Int      @default(0) @map("custo_micro_usd")
+  doneAt        DateTime @default(now()) @map("feita_em")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, domain, country, doneAt])
+  @@index([accountId, profileId, doneAt])
+  @@map("analises_dominio")
+}
+
+model KeywordGapReading {
+  id               String   @id @default(cuid())
+  accountId        String   @map("account_id")
+  account          Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId        String   @map("perfil_id")
+  reference        String   @map("referencia")
+  competitorDomain String   @map("dominio_concorrente")
+  dataJson         String   @map("dados_json")
+  credits          Int      @default(0) @map("creditos")
+  readAt           DateTime @default(now()) @map("lida_em")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, readAt])
+  @@map("leituras_lacuna")
+}
+
+model SiteAudit {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  profileId String   @map("perfil_id")
+  site      String
+  score     Int      @map("nota")
+  result    Json     @map("resultado")
+  createdAt DateTime @default(now()) @map("criada_em")
+
+  @@index([accountId, profileId, createdAt])
+  @@map("auditorias_site")
+}
+
+model PreAnalysisSnapshot {
+  id        String   @id @default(cuid())
+  accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  placeId   String   @map("place_id")
+  name      String
+  depth     String
+  dataJson  String   @map("data_json") @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([accountId, createdAt])
+  @@map("pre_analysis_snapshots")
+}
+
+model SiteCrawl {
+  id          String    @id @default(cuid())
+  accountId   String    @map("account_id")
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId   String    @map("profile_id")
+  site        String
+  status      String    @default("running")
+  error       String?
+  maxPages    Int       @map("max_pages")
+  pages       Int       @default(0)
+  score       Int?
+  issueCount  Int       @default(0) @map("issue_count")
+  summaryJson String?   @map("summary_json") @db.Text
+  pagesJson   String?   @map("pages_json") @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at")
+  finishedAt  DateTime? @map("finished_at")
+
+  @@index([accountId, profileId, createdAt])
+  @@index([accountId, createdAt])
+  @@map("site_crawls")
+}
+
+model CitationListing {
+  id           String    @id @default(cuid())
+  accountId    String    @map("account_id")
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String    @map("profile_id")
+  directory    String
+  customName   String?   @map("custom_name")
+  customUrl    String?   @map("custom_url")
+  status       String    @default("todo")
+  listingUrl   String?   @map("listing_url")
+  notes        String    @default("") @db.Text
+  checkedAt    DateTime? @map("checked_at")
+  checkJson    String?   @map("check_json") @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([accountId, profileId, directory])
+  @@index([accountId, profileId])
+  @@map("citation_listings")
+}

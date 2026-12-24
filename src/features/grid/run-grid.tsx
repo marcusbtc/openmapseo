@@ -9,8 +9,8 @@ import { withBusiness } from "@/features/businesses/address";
 import { runGridAction } from "@/features/grid/actions";
 import type { SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
-import type { PlanRequest } from "@/features/grid/plan";
-import { LevelChoice, SizeMenu, SpacingChoice, type LevelOption, type SpacingOption } from "@/features/grid/shape-controls";
+import type { PlanRequest } from "@/features/grid/plan/plan";
+import { LevelChoice, SizeMenu, SpacingChoice, type LevelOption, type SpacingOption } from "@/features/grid/plan/shape-controls";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 import { KeywordSuggestions, type SuggestConfig } from "@/features/keyword-suggestions/chips";
 

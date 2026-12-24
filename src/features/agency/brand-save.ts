@@ -2,6 +2,7 @@ import "server-only";
 
 import { removeUploadedImage, saveImageBuffer, saveUploadedImage } from "@/platform/uploads";
 import { TranslatableError } from "@/platform/i18n/error";
+import { db } from "@/platform/db/db";
 
 import { readSavedBrand, storeBrand } from "./brand";
 import { validateBrand, type BrandError, type BrandInput, type SavedBrand } from "./brand-model";
@@ -29,6 +30,11 @@ export async function storedLogo(change: LogoChange, current: string | null): Pr
   }
 }
 
+export async function dropLogo(accountId: string, url: string | null | undefined): Promise<void> {
+  if (!url || (await db.clientReport.count({ where: { accountId, brandJson: { contains: url } } }))) return;
+  await removeUploadedImage(url).catch(() => undefined);
+}
+
 export async function saveBrand(accountId: string, input: BrandInput, logo: LogoChange): Promise<BrandSave> {
   const v = validateBrand(input);
   if (!v.ok) return v;
@@ -41,6 +47,6 @@ export async function saveBrand(accountId: string, input: BrandInput, logo: Logo
   }
   const brand = { ...v.dados, logoUrl };
   await storeBrand(accountId, brand);
-  if (current?.logoUrl && current.logoUrl !== logoUrl) await removeUploadedImage(current.logoUrl).catch(() => undefined);
+  if (current?.logoUrl !== logoUrl) await dropLogo(accountId, current?.logoUrl);
   return { ok: true, brand };
 }

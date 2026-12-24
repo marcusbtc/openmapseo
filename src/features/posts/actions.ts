@@ -7,20 +7,20 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { TranslatableError } from "@/platform/i18n/error";
 import { TEXT_LIMIT, TITLE_LIMIT, type PostKind } from "@/features/posts/model";
-import { fillMonth, writePostDraft, type AiFailure } from "@/features/posts/ai-drafts";
-import { generatePostImage, orderPrompt, type ImageFailure } from "@/features/posts/ai-image";
-import { IMAGE_REFERENCES_MAX, IMAGE_SUBJECT_MAX, isImageRecipe, PHOTO_RECIPE } from "@/features/posts/image-recipes";
+import { fillMonth, writePostDraft, type AiFailure } from "@/features/posts/writing/ai-drafts";
+import { generatePostImage, orderPrompt, type ImageFailure } from "@/features/posts/images/ai-image";
+import { IMAGE_REFERENCES_MAX, IMAGE_SUBJECT_MAX, isImageRecipe, PHOTO_RECIPE } from "@/features/posts/images/image-recipes";
 import { isTone, isWritingLanguage, TOPIC_MAX, FILL_MONTH_MAX, type AiPost } from "@/features/posts/ai-writer";
 import { businessToWriteFor, googleOwner } from "@/features/posts/owner";
 import { postReach } from "@/features/posts/post-business";
-import { readAccountSchedule } from "@/features/posts/schedule";
+import { readAccountSchedule } from "@/features/posts/scheduling/schedule";
 import { postVisible } from "@/features/posts/post-scope";
-import { changeCalendar } from "@/features/posts/calendar-change";
+import { changeCalendar } from "@/features/posts/calendar/calendar-change";
 import { businessForAction } from "@/features/businesses/scoped-business";
-import { cancelSchedule, schedulePost } from "@/features/posts/scheduler";
-import { scheduleForProfiles, type MultiProblem } from "@/features/posts/multi-profile";
+import { cancelSchedule, schedulePost } from "@/features/posts/scheduling/scheduler";
+import { scheduleForProfiles, type MultiProblem } from "@/features/posts/scheduling/multi-profile";
 import { currentScope, requirePermission } from "@/features/team/scope";
-import { isTimeZone } from "@/features/posts/time-zone";
+import { isTimeZone } from "@/features/posts/scheduling/time-zone";
 
 const ROUTE = "/app/posts";
 

@@ -2,13 +2,13 @@
 
 import { useTranslations } from "next-intl";
 
-import { ImagePicker } from "./image-picker";
-import { imageSubject } from "./image-prompt";
+import { ImagePicker } from "./images/image-picker";
+import { imageSubject } from "./images/image-prompt";
 import { TEXT_LIMIT, TITLE_LIMIT } from "./model";
 import { BUTTONS, KINDS } from "./post-fields";
 import { StatusChip } from "./status-chip";
-import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
-import { ownBusiness } from "./use-post-scheduling";
+import type { CalendarSetup, PostCalendarState } from "./calendar/use-post-calendar";
+import { ownBusiness } from "./scheduling/use-post-scheduling";
 
 export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: PostCalendarState }) {
   const { canStore, imageAi } = setup;

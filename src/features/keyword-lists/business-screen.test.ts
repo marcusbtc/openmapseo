@@ -64,7 +64,7 @@ describe("the keyword lists", () => {
     const reading = await measured(world.accountId, world.second, "Wedding Cake", 2.2);
     const html = await opened(world, address);
     assert.match(html, new RegExp(`href="/app/grid\\?leitura=${reading}&amp;business=${world.second}"`));
-    assert.match(html, new RegExp(`href="/app/grid/scheduled/new\\?list=${lists.second}&amp;business=${world.second}"`));
+    assert.match(html, new RegExp(`href="/app/grid/scheduled/new\\?list=${lists.second}&amp;q=wedding\\+cake&amp;business=${world.second}"`));
   });
 
   it("show the latest rank of the open business, never the rank of another one", async () => {
