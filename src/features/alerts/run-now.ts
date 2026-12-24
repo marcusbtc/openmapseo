@@ -2,7 +2,7 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 
-import { sendTest, watchAccount, type SendResult, type WatchResult } from "./service";
+import { sendTest, watchAccount, type TestResult, type WatchResult } from "./service";
 
 const WAIT_MS = 2 * 60_000;
 const lastTest = new Map<string, number>();
@@ -15,7 +15,7 @@ export async function checkAlertsNow(accountId: string): Promise<CheckNowResult>
   return { ok: true, watch: await watchAccount(accountId) };
 }
 
-export type TestNowResult = { ok: true; sent: SendResult } | { ok: false; codigo: "espera" };
+export type TestNowResult = { ok: true; sent: TestResult } | { ok: false; codigo: "espera" };
 
 export async function testAlertsNow(accountId: string): Promise<TestNowResult> {
   const before = lastTest.get(accountId) ?? 0;

@@ -8,10 +8,11 @@ import { RANK_BAND_ATTR, type RankBand } from "@/features/grid/model";
 
 import type { MapPin } from "./dashboard-model";
 import { HeroAction } from "./hero-action";
-import { MapStage, type StageView } from "./map-stage";
+import { MapStage } from "./map-stage";
+import type { StageView } from "./street-map";
 
 export type RankReadingView = { id: string; day: string; percent: string; pins: MapPin[]; bands: Record<RankBand, number>; note: string; direction: "up" | "down" | "same" };
-export type RankMapView = { keyword: string; stage: StageView; readings: RankReadingView[]; next: { text: string; action: string; href: string } };
+export type RankMapView = { keyword: string; stage: StageView; readings: RankReadingView[]; next: { text: string; action: string; href: string } | null };
 
 const BANDS: readonly RankBand[] = ["topo", "meio", "fundo", "fora"];
 const ARROWS = { up: ArrowUp, down: ArrowDown, same: null } as const;
@@ -85,11 +86,13 @@ export function RankMap({ maps }: { maps: RankMapView[] }) {
               .reverse()}
           </div>
         ) : null}
-        <div className="db-panel-end">
-          <p className="db-quiet">{t("nextLabel")}</p>
-          <p className="db-next">{map.next.text}</p>
-          <HeroAction href={map.next.href}>{map.next.action}</HeroAction>
-        </div>
+        {map.next ? (
+          <div className="db-panel-end">
+            <p className="db-quiet">{t("nextLabel")}</p>
+            <p className="db-next">{map.next.text}</p>
+            <HeroAction href={map.next.href}>{map.next.action}</HeroAction>
+          </div>
+        ) : null}
       </div>
     </section>
   );

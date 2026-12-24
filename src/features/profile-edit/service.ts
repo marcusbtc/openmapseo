@@ -176,7 +176,12 @@ function categoryLabel(v: unknown): string | null {
   return typeof label === "string" && label ? label : null;
 }
 
-type LocalProfile = { name?: string; phone?: string | null; site?: string | null; category?: string | null; address?: string | null; city?: string | null };
+function additionalLabels(v: unknown): string[] {
+  const additional = (v as { additionalCategories?: unknown } | null)?.additionalCategories;
+  return Array.isArray(additional) ? additional.map((c) => categoryLabel({ primaryCategory: c })).filter((c) => c !== null) : [];
+}
+
+type LocalProfile = { name?: string; phone?: string | null; site?: string | null; category?: string | null; categoriesJson?: string; address?: string | null; city?: string | null };
 
 function localUpdate(written: readonly FieldDiff[]): LocalProfile {
   const data: LocalProfile = {};
@@ -187,7 +192,10 @@ function localUpdate(written: readonly FieldDiff[]): LocalProfile {
       const primary = (d.after as { primaryPhone?: unknown } | null)?.primaryPhone;
       data.phone = typeof primary === "string" ? primary : null;
     }
-    if (d.field === "categories") data.category = categoryLabel(d.after);
+    if (d.field === "categories") {
+      data.category = categoryLabel(d.after);
+      data.categoriesJson = JSON.stringify(additionalLabels(d.after));
+    }
     if (d.field === "address") {
       data.address = displayLines("address", d.after)[0] ?? null;
       const locality = (d.after as { locality?: unknown } | null)?.locality;

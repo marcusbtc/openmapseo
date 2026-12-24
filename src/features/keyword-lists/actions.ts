@@ -39,12 +39,12 @@ function profileOf(scope: Scope, raw: unknown): string | null | false {
   return typeof raw === "string" && sees(scope.perfis, raw) ? raw : false;
 }
 
-export async function createKeywordListAction(input: { name: string; profileId?: string | null; paste?: string; items?: KeywordItem[] }): Promise<ListAnswer> {
+export async function createKeywordListAction(input: { name: string; profileId?: string | null; country?: string | null; paste?: string; items?: KeywordItem[] }): Promise<ListAnswer> {
   const scope = await writer();
   if (!scope) return { ok: false, code: "role" };
   const profileId = profileOf(scope, input?.profileId);
   if (profileId === false) return { ok: false, code: "no_profile" };
-  const done = await createKeywordList(scope.accountId, profileId, { name: input?.name, profileId, items: incoming(input ?? {}) });
+  const done = await createKeywordList(scope.accountId, profileId, { name: input?.name, profileId, country: typeof input?.country === "string" ? input.country : null, items: incoming(input ?? {}) });
   if (!done.ok) return { ok: false, code: done.code };
   revalidatePath(PATH);
   return { ok: true, id: done.list.id, added: done.added, skipped: done.skipped };

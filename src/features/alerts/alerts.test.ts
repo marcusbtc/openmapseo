@@ -19,7 +19,8 @@ import {
   readEmails,
   readPreferences,
   DEFAULT_PREFERENCES,
-  formPreferences,
+  withEmailForm,
+  withTriggersForm,
   enabledKind,
 } from "./preferences";
 
@@ -64,12 +65,16 @@ describe("preferences", () => {
   });
 
   it("reads the form: a missing checkbox is off", () => {
-    const f = new Map<string, string>([["emailEnabled", "on"], ["emailTo", "x@y.com"], ["listing", "on"], ["negativeRating", "2"], ["rankDrop", "4"]]);
-    const p = formPreferences(f);
-    assert.equal(p.email.enabled, true);
+    const p = withTriggersForm(DEFAULT_PREFERENCES, new Map([["listing", "on"], ["negativeRating", "2"], ["rankDrop", "4"]]));
     assert.deepEqual(p.kinds, { negativeReview: false, newReview: false, listing: true, rank: false, suspension: false });
     assert.equal(p.negativeRating, 2);
     assert.equal(enabledKind(p, "recuperado"), false);
+  });
+
+  it("each form changes only its own settings", () => {
+    const withEmail = withEmailForm(DEFAULT_PREFERENCES, new Map([["emailTo", "x@y.com"]]));
+    assert.deepEqual(withEmail, { ...DEFAULT_PREFERENCES, email: { enabled: false, to: ["x@y.com"] } });
+    assert.deepEqual(withTriggersForm(withEmail, new Map([["rank", "on"]])).email, { enabled: false, to: ["x@y.com"] });
   });
 
   it("limits destinations and drops duplicates", () => {

@@ -502,25 +502,26 @@ model GoogleProfile {
 }
 
 model GoogleLocation {
-  id            String   @id @default(cuid())
-  accountId     String   @map("account_id")
-  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  googleAccount String   @map("conta_google")
-  accountName   String   @map("conta_nome")
-  accountType   String   @map("conta_tipo")
-  location      String   @map("local")
-  title         String   @map("titulo")
-  address       String?  @map("endereco")
-  city          String?  @map("cidade")
-  phone         String?  @map("telefone")
-  site          String?
-  category      String?  @map("categoria")
-  placeId       String?  @map("place_id")
-  mapsLink      String?  @map("link_maps")
-  verified      Boolean? @map("verificada")
-  closed        Boolean  @default(false) @map("fechada")
-  selected      Boolean  @default(false) @map("selecionada")
-  updatedAt     DateTime @updatedAt @map("atualizado_em")
+  id             String   @id @default(cuid())
+  accountId      String   @map("account_id")
+  account        Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  googleAccount  String   @map("conta_google")
+  accountName    String   @map("conta_nome")
+  accountType    String   @map("conta_tipo")
+  location       String   @map("local")
+  title          String   @map("titulo")
+  address        String?  @map("endereco")
+  city           String?  @map("cidade")
+  phone          String?  @map("telefone")
+  site           String?
+  category       String?  @map("categoria")
+  categoriesJson String?  @map("categories_json")
+  placeId        String?  @map("place_id")
+  mapsLink       String?  @map("link_maps")
+  verified       Boolean? @map("verificada")
+  closed         Boolean  @default(false) @map("fechada")
+  selected       Boolean  @default(false) @map("selecionada")
+  updatedAt      DateTime @updatedAt @map("atualizado_em")
 
   @@unique([accountId, googleAccount, location])
   @@index([accountId, selected])
@@ -1633,6 +1634,7 @@ model KeywordList {
   account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   profileId    String?  @map("profile_id")
   name         String
+  country      String?
   itemsJson    String   @default("[]") @map("items_json") @db.Text
   clustersJson String?  @map("clusters_json") @db.Text
   createdAt    DateTime @default(now()) @map("created_at")

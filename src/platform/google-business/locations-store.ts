@@ -15,7 +15,9 @@ export type SavedList = { locais: LocationView[]; listedAt: Date | null; usedIte
 
 type Client = Pick<typeof db, "googleLocation" | "googleProfile" | "connectedAccount" | "googleBusinessAccount" | "googleInvitation">;
 
-function profileData(l: BusinessLocation | { title: string; city: string | null; address: string | null; phone: string | null; site: string | null; category: string | null; placeId: string | null; mapsLink: string | null; verified: boolean | null }) {
+type StoredLocation = { title: string; city: string | null; address: string | null; phone: string | null; site: string | null; category: string | null; categoriesJson: string | null; placeId: string | null; mapsLink: string | null; verified: boolean | null };
+
+function profileData(l: StoredLocation) {
   return {
     name: l.title.slice(0, 200),
     city: l.city,
@@ -23,10 +25,23 @@ function profileData(l: BusinessLocation | { title: string; city: string | null;
     phone: l.phone,
     site: l.site,
     category: l.category,
+    ...(l.categoriesJson === null ? {} : { categoriesJson: l.categoriesJson }),
     placeId: l.placeId,
     mapsLink: l.mapsLink,
     claimed: l.verified,
   };
+}
+
+async function followCategories(tx: Client, accountId: string, locations: readonly BusinessLocation[]): Promise<void> {
+  const listed = new Map(locations.map((l) => [l.id, l]));
+  const profiles = await tx.googleProfile.findMany({ where: { accountId, active: true, googleLocation: { not: null } }, select: { id: true, googleLocation: true, category: true, categoriesJson: true, updatedAt: true } });
+  for (const p of profiles) {
+    const l = listed.get(p.googleLocation ?? "");
+    if (!l?.category) continue;
+    const categoriesJson = JSON.stringify(l.additionalCategories);
+    if (p.category === l.category && p.categoriesJson === categoriesJson) continue;
+    await tx.googleProfile.update({ where: { id: p.id }, data: { category: l.category, categoriesJson, updatedAt: p.updatedAt } });
+  }
 }
 
 async function alignConnection(tx: Client, accountId: string): Promise<void> {
@@ -63,6 +78,7 @@ export async function storeList(accountId: string, list: BusinessList, now = new
           phone: l.phone,
           site: l.site,
           category: l.category,
+          categoriesJson: JSON.stringify(l.additionalCategories),
           placeId: l.placeId,
           mapsLink: l.mapsLink,
           verified: l.verified,
@@ -83,6 +99,7 @@ export async function storeList(accountId: string, list: BusinessList, now = new
       await tx.googleLocation.delete({ where: { id: e.id } });
     }
     if (disappeared.length > 0) await adjustPrimary(tx, accountId);
+    await followCategories(tx, accountId, list.contas.flatMap((c) => c.locais));
     await alignConnection(tx, accountId);
     await storeAccountStatus(tx, accountId, list, now);
     await tx.connectedAccount.updateMany({ where: { accountId, network: NETWORK }, data: { locationsListedAt: now } });

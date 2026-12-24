@@ -181,6 +181,7 @@ describe("profile edit: preview and write", () => {
     const local = await db.googleProfile.findUnique({ where: { id: profileId } });
     assert.equal(local?.phone, "(11) 4000-3000");
     assert.equal(local?.category, "Cake shop");
+    assert.equal(local?.categoriesJson, '["Bakery"]');
   });
 
   it("moves the approved version of profile protection so the next check does not revert the owner's edit", async () => {
