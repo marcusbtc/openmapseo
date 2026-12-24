@@ -121,7 +121,7 @@ export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisIn
           </select>
         </label>
       </div>
-      <div className="dom-line">
+      <div className="dom-submit">
         <button type="submit" className="oml-btn" disabled={pending || !configured} aria-busy={pending}>
           {pending ? t.analyzing : t.botao}
         </button>

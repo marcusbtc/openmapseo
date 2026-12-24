@@ -3,14 +3,12 @@ import type { CSSProperties } from "react";
 import { RANK_BAND_ATTR } from "@/features/grid/model";
 
 import type { MapPin } from "./dashboard-model";
-import type { StreetMap } from "./street-map";
+import type { StageView } from "./street-map";
 
 const OPEN_SIZE = 7;
 const SAME_SPOT = 0.05;
 
 const openPins = Array.from({ length: OPEN_SIZE * OPEN_SIZE }, (_, index) => ({ row: Math.floor(index / OPEN_SIZE), column: index % OPEN_SIZE }));
-
-export type StageView = { size: number; street: StreetMap | null; home: { x: number; y: number } };
 
 export const OPEN_STAGE: StageView = { size: OPEN_SIZE, street: null, home: { x: 0, y: 0 } };
 
