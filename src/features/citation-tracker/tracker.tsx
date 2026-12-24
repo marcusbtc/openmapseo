@@ -1,9 +1,11 @@
 "use client";
 
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 
+import { Monogram } from "@/features/citations/monogram";
 import { dateFormatter } from "@/platform/i18n/dates";
 
 import { addDirectoryAction, recheckListingAction, removeDirectoryAction, updateListingAction } from "./actions";
@@ -22,7 +24,6 @@ export type RowView = {
   napCheck: { state: "consistent" | "divergent" | "incomplete"; url: string } | null;
 };
 
-const STATUS_ATTR: Record<ListingStatus, string> = { todo: "todo", submitted: "submitted", live: "live", needs_fix: "needs-fix" };
 const RECHECK_ATTR: Record<Recheck["result"], string> = { consistent: "ok", divergent: "bad", incomplete: "warn", not_found: "bad", unreadable: "warn" };
 
 function useErrorText() {
@@ -30,27 +31,92 @@ function useErrorText() {
   return (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.failed"));
 }
 
+const GROUPS = ["needs_fix", "todo", "submitted", "live"] as const satisfies readonly ListingStatus[];
+
+const statusId = (directory: string) => `status-${directory}`;
+
+function revealStatus(directory: string) {
+  const select = document.getElementById(statusId(directory));
+  const closed = select?.closest("details:not([open])")?.querySelector("summary");
+  (closed ?? select)?.focus({ preventScroll: true });
+}
+
 export function TrackerRows({ profileId, rows, canEdit }: { profileId: string; rows: RowView[]; canEdit: boolean }) {
+  const t = useTranslations("app.citationTracker");
+  const [moved, setMoved] = useState<{ id: string; status: ListingStatus } | null>(null);
+  const row = moved ? rows.find((r) => r.id === moved.id && r.status === moved.status) : undefined;
+  const settled = row?.id ?? null;
+
+  useEffect(() => {
+    if (settled) revealStatus(settled);
+  }, [settled]);
+
   return (
-    <ul className="oml-col ct-list" data-citation-tracker="">
-      {rows.map((r) => (
-        <TrackerRow key={r.id} profileId={profileId} row={r} canEdit={canEdit} />
-      ))}
-    </ul>
+    <div className="ct-groups" data-citation-tracker="">
+      <p className="oml-s oml-ok" role="status">
+        {row ? t("moved", { name: row.name, status: t(`status.${row.status}`) }) : null}
+      </p>
+      {GROUPS.map((status) => {
+        const here = rows.filter((r) => r.status === status);
+        if (!here.length) return null;
+        const list = (
+          <ul className="ct-list">
+            {here.map((r) => (
+              <TrackerRow key={r.id} profileId={profileId} row={r} canEdit={canEdit} onMoved={(next) => setMoved({ id: r.id, status: next })} />
+            ))}
+          </ul>
+        );
+        const title = (
+          <>
+            {t(`legend.${status}`)} <span className="ct-count">{here.length}</span>
+          </>
+        );
+        return status === "live" ? (
+          <details key={status} className="oml-fold oml-fold-line">
+            <summary>{title}</summary>
+            {list}
+          </details>
+        ) : (
+          <section key={status} aria-labelledby={`ct-group-${status}`}>
+            <h3 className="ct-group-title" id={`ct-group-${status}`} data-status={status}>
+              {title}
+            </h3>
+            {list}
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
-function TrackerRow({ profileId, row, canEdit }: { profileId: string; row: RowView; canEdit: boolean }) {
+function RowNote({ row }: { row: RowView }) {
   const t = useTranslations("app.citationTracker");
   const locale = useLocale();
+  if (row.recheck) {
+    const date = dateFormatter(locale, { dateStyle: "medium" }).format(new Date(row.recheck.at));
+    return (
+      <p className="oml-s ct-recheck" data-tone={RECHECK_ATTR[row.recheck.result]}>
+        {t(`recheck.${row.recheck.result}`)} · {t("checkedOn", { date })}
+      </p>
+    );
+  }
+  if (row.notes) return <p className="oml-s ct-note">{row.notes}</p>;
+  if (row.napCheck) return <p className="oml-s">{t("foundByCheck", { state: t(`napState.${row.napCheck.state}`) })}</p>;
+  return row.custom ? <p className="oml-s">{t("custom")}</p> : null;
+}
+
+function TrackerRow({ profileId, row, canEdit, onMoved }: { profileId: string; row: RowView; canEdit: boolean; onMoved: (status: ListingStatus) => void }) {
+  const t = useTranslations("app.citationTracker");
   const router = useRouter();
   const id = useId();
   const errorText = useErrorText();
   const [status, setStatus] = useState<ListingStatus>(row.status);
   const [url, setUrl] = useState(row.listingUrl ?? "");
   const [notes, setNotes] = useState(row.notes);
+  const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [pending, begin] = useTransition();
+  const listing = row.listingUrl ?? row.napCheck?.url ?? null;
 
   const save = (input: { status?: ListingStatus; listingUrl?: string | null; notes?: string }) =>
     begin(async () => {
@@ -60,7 +126,8 @@ function TrackerRow({ profileId, row, canEdit }: { profileId: string; row: RowVi
         setStatus(row.status);
         return setMessage({ tone: "bad", text: errorText(r.code) });
       }
-      setMessage({ tone: "ok", text: t("saved") });
+      if (input.status) onMoved(input.status);
+      else setMessage({ tone: "ok", text: t("saved") });
       router.refresh();
     });
 
@@ -80,26 +147,22 @@ function TrackerRow({ profileId, row, canEdit }: { profileId: string; row: RowVi
     });
   };
 
-  const when = row.recheck ? dateFormatter(locale, { dateStyle: "medium" }).format(new Date(row.recheck.at)) : null;
-
   return (
-    <li className="oml-col ct-row" data-status={STATUS_ATTR[status]}>
-      <div className="oml-row oml-sp ct-head">
-        <div className="oml-col ct-name">
+    <li className="ct-row">
+      <div className="ct-head">
+        <Monogram name={row.name} />
+        <div className="ct-name">
           <span className="oml-h3">{row.name}</span>
-          {row.custom ? <span className="oml-s">{t("custom")}</span> : null}
-          {row.napCheck ? (
-            <a className="oml-s" href={row.napCheck.url} target="_blank" rel="noopener noreferrer nofollow">
-              {t("foundByCheck", { state: t(`napState.${row.napCheck.state}`) })}
-            </a>
-          ) : null}
+          <RowNote row={row} />
         </div>
-        <div className="oml-row ct-actions">
-          <a className="oml-btn3 oml-sm" href={row.signupUrl} target="_blank" rel="noopener noreferrer nofollow" aria-label={t("addListingFor", { name: row.name })}>
-            {t("addListing")}
+        <div className="ct-actions">
+          <a className="oml-btn2 oml-sm" href={listing ?? row.signupUrl} target="_blank" rel="noopener noreferrer nofollow" aria-label={t(listing ? "openListingOf" : "addListingFor", { name: row.name })}>
+            {t(listing ? "openListing" : "addListing")}
+            <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
           </a>
           <select
-            className="oml-in ct-status"
+            id={statusId(row.id)}
+            className="oml-in oml-in-s ct-status"
             value={status}
             disabled={!canEdit || pending}
             aria-label={t("statusFor", { name: row.name })}
@@ -116,55 +179,52 @@ function TrackerRow({ profileId, row, canEdit }: { profileId: string; row: RowVi
               </option>
             ))}
           </select>
+          <button type="button" className="oml-btn3 oml-sm ct-more" aria-expanded={open} aria-controls={`${id}-form`} aria-label={t("detailsFor", { name: row.name })} title={t("detailsFor", { name: row.name })} onClick={() => setOpen(!open)}>
+            <ChevronDown size={16} strokeWidth={1.8} aria-hidden="true" />
+          </button>
         </div>
       </div>
-      {row.recheck ? (
-        <p className="oml-s ct-recheck" data-tone={RECHECK_ATTR[row.recheck.result]}>
-          {t(`recheck.${row.recheck.result}`)} {when ? `· ${t("checkedOn", { date: when })}` : ""}
-        </p>
-      ) : null}
       {message ? (
         <p className={message.tone === "ok" ? "oml-s oml-ok" : "oml-s oml-bad"} role="status">
           {message.text}
         </p>
       ) : null}
-      <details className="oml-fold">
-        <summary>{t("details")}</summary>
-        <form
-          className="oml-col ct-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            save({ listingUrl: url.trim() || null, notes });
-          }}
-        >
-          <label className="oml-col">
-            <span className="oml-lb">{t("listingUrl")}</span>
-            <input className="oml-in" type="text" inputMode="url" value={url} maxLength={URL_MAX} disabled={!canEdit} onChange={(e) => setUrl(e.target.value)} aria-describedby={`${id}-url`} autoComplete="off" spellCheck={false} />
-            <span className="oml-hint" id={`${id}-url`}>
-              {t("listingUrlHint")}
-            </span>
-          </label>
-          <label className="oml-col">
-            <span className="oml-lb">{t("notes")}</span>
-            <textarea className="oml-in" rows={2} value={notes} maxLength={NOTES_MAX} disabled={!canEdit} onChange={(e) => setNotes(e.target.value)} />
-          </label>
-          {canEdit ? (
-            <div className="oml-row ct-form-actions">
-              <button type="submit" className="oml-btn2 oml-sm" disabled={pending} aria-busy={pending}>
-                {pending ? t("saving") : t("save")}
+      <form
+        id={`${id}-form`}
+        className="oml-col ct-form"
+        hidden={!open}
+        onSubmit={(e) => {
+          e.preventDefault();
+          save({ listingUrl: url.trim() || null, notes });
+        }}
+      >
+        <label className="oml-col">
+          <span className="oml-lb">{t("listingUrl")}</span>
+          <input className="oml-in" type="text" inputMode="url" value={url} maxLength={URL_MAX} disabled={!canEdit} onChange={(e) => setUrl(e.target.value)} aria-describedby={`${id}-url`} autoComplete="off" spellCheck={false} />
+          <span className="oml-hint" id={`${id}-url`}>
+            {t("listingUrlHint")}
+          </span>
+        </label>
+        <label className="oml-col">
+          <span className="oml-lb">{t("notes")}</span>
+          <textarea className="oml-in" rows={2} value={notes} maxLength={NOTES_MAX} disabled={!canEdit} onChange={(e) => setNotes(e.target.value)} />
+        </label>
+        {canEdit ? (
+          <div className="oml-row ct-form-actions">
+            <button type="submit" className="oml-btn2 oml-sm" disabled={pending} aria-busy={pending}>
+              {pending ? t("saving") : t("save")}
+            </button>
+            <button type="button" className="oml-btn3 oml-sm" onClick={check} disabled={pending || !row.listingUrl}>
+              {pending ? t("checking") : t("check")}
+            </button>
+            {row.custom ? (
+              <button type="button" className="oml-btn3 oml-sm" onClick={remove} disabled={pending}>
+                {t("remove")}
               </button>
-              <button type="button" className="oml-btn3 oml-sm" onClick={check} disabled={pending || !row.listingUrl}>
-                {pending ? t("checking") : t("check")}
-              </button>
-              {row.custom ? (
-                <button type="button" className="oml-btn3 oml-sm" onClick={remove} disabled={pending}>
-                  {t("remove")}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-        </form>
-      </details>
+            ) : null}
+          </div>
+        ) : null}
+      </form>
     </li>
   );
 }

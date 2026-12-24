@@ -2244,9 +2244,9 @@
     },
     "citations": {
       "title": "Citações",
-      "lede": "Onde a sua empresa aparece em diretórios e se o nome, o endereço e o telefone batem com o perfil do Google",
-      "napTitle": "Nome, endereço e telefone do perfil",
-      "copyNap": "Copiar",
+      "lede": "Quais diretórios mostram a sua empresa, e se o nome, o endereço e o telefone são os mesmos do perfil do Google",
+      "napTitle": "O que todo diretório deve mostrar",
+      "copyNap": "Copiar nome, endereço e telefone",
       "name": "Nome",
       "address": "Endereço",
       "phone": "Telefone",
@@ -2271,36 +2271,58 @@
       "noProfileTitle": "Ainda sem perfil do Google",
       "noProfileText": "Conecte ou adicione um perfil do Google primeiro. As fichas são comparadas com ele.",
       "openProfile": "Abrir Perfil da empresa",
-      "noCheckText": "Nenhuma verificação de diretórios ainda",
-      "foundLabel": "Fichas achadas",
-      "foundNote": "de {total} diretórios conferidos",
-      "consistencyLabel": "Consistência",
-      "consistencyNote": "fichas que batem com o perfil",
-      "divergentLabel": "Com dado diferente",
-      "divergentNote": "corrija estas primeiro",
-      "listingsTitle": "Fichas encontradas",
-      "listingsEmpty": "Nenhuma ficha em diretório apareceu nas buscas. Comece pelos diretórios abaixo.",
-      "colDirectory": "Diretório",
-      "colState": "Situação",
-      "matches": "confere",
-      "differs": "diferente",
-      "notConfirmed": "não confirmado",
-      "state": {
-        "consistente": "Consistente",
-        "divergente": "Divergente",
-        "incompleta": "Incompleta"
-      },
-      "sourcePage": "conferida na página",
-      "sourceSnippet": "conferida no trecho do Google",
-      "missingTitle": "Diretórios sem ficha",
-      "missingCount": "{n} diretórios",
-      "missingText": "Abra um diretório para se cadastrar com o nome, o endereço e o telefone acima. Uma ficha nova pode levar semanas para aparecer no Google.",
+      "listingsEmpty": "Nenhuma ficha em diretório apareceu na busca. Comece pelos diretórios desta página.",
       "openSignup": "Abrir o cadastro em {name}",
       "historyTitle": "Histórico",
       "historyLine": "{found} de {total} diretórios · consistência {consistency}%",
       "readTitle": "Como ler",
-      "readText": "O Google confia mais numa empresa quando o nome, o endereço e o telefone são iguais em todo lugar. Divergente quer dizer que a ficha mostra outro telefone ou outro nome: corrija no diretório. Incompleta quer dizer que a ficha é sua, mas a busca não conseguiu ver o endereço ou o telefone; abra o link e confira. Não existe API de diretórios: a busca acha o que o Google mostra, então uma ficha pode existir sem aparecer aqui.",
-      "lastCheck": "última verificação {when}"
+      "readText": "O Google confia mais numa empresa quando o nome, o endereço e o telefone são iguais em todo lugar. Diferente quer dizer que a ficha mostra outro telefone ou outro nome: corrija no diretório. Falta confirmar quer dizer que a ficha é sua, mas a busca não conseguiu ver o endereço ou o telefone. Não existe API de diretórios: a busca acha o que o Google mostra, então uma ficha pode existir sem aparecer aqui. Uma ficha nova pode levar semanas para aparecer.",
+      "lastCheck": "Última verificação em {when}",
+      "scoreOf": "de {total}",
+      "scoreText": "{n, plural, one {diretório mostra} other {diretórios mostram}} os mesmos dados do seu perfil do Google",
+      "change": {
+        "up": "{n} a mais que na verificação anterior",
+        "down": "{n} a menos que na verificação anterior",
+        "same": "Igual à verificação anterior"
+      },
+      "startTitle": "Veja quem mostra os seus dados certos",
+      "startText": "Uma verificação procura a sua empresa em {total} diretórios e compara cada ficha com o seu perfil do Google.",
+      "startDirectories": "Diretórios que a verificação confere",
+      "lanes": {
+        "match": {
+          "name": "Tudo certo",
+          "hint": "Igual ao seu perfil"
+        },
+        "confirm": {
+          "name": "Falta confirmar",
+          "hint": "Algum dado não apareceu"
+        },
+        "different": {
+          "name": "Diferente",
+          "hint": "Outro telefone ou nome"
+        },
+        "missing": {
+          "name": "Não achado",
+          "hint": "Sem ficha na busca"
+        }
+      },
+      "laneNone": "Nenhum",
+      "fixTitle": "O que corrigir",
+      "fixMore": "Mostrar mais {n}",
+      "fixNone": "Nada para corrigir. Todas as fichas achadas mostram os dados do seu perfil.",
+      "openListing": "Abrir ficha",
+      "openListingOf": "Abrir a ficha em {name}",
+      "reasons": {
+        "otherPhoneShown": "Mostra {theirs}. No seu perfil é {ours}.",
+        "otherPhone": "Mostra outro telefone. No seu perfil é {ours}.",
+        "otherName": "O nome da empresa está diferente do seu perfil.",
+        "phoneAndAddressUnseen": "A busca não conseguiu ver o telefone nem o endereço. Abra e confira.",
+        "phoneUnseen": "A busca não conseguiu ver o telefone. Abra e confira.",
+        "addressUnseen": "A busca não conseguiu ver o endereço. Abra e confira."
+      },
+      "nextTitle": "Onde cadastrar agora",
+      "nextAll": "Ver a lista completa",
+      "nextSubmitted": "{n, plural, one {# cadastro enviado, ainda fora do Google} other {# cadastros enviados, ainda fora do Google}}"
     },
     "domain": {
       "title": "Domínio e backlinks",
@@ -5159,14 +5181,12 @@
     },
     "citationTracker": {
       "title": "Cadastro em diretórios",
-      "lede": "Cadastre o negócio em cada diretório você mesmo, com os mesmos dados em todos, e acompanhe cada um aqui. O Open Map SEO não faz o cadastro por você.",
+      "lede": "Cadastre a empresa em cada diretório você mesmo, com os mesmos dados em todos. O Open Map SEO não faz o cadastro por você.",
       "tabCheck": "Verificação de citações",
       "tabBuild": "Cadastro em diretórios",
       "tabsLabel": "Citações",
       "kitTitle": "Dados para copiar",
-      "kitText": "Use exatamente estes dados em todos os diretórios. Copie um campo ou todos.",
       "copyAll": "Copiar tudo",
-      "copy": "Copiar",
       "name": "Nome",
       "address": "Endereço",
       "phone": "Telefone",
@@ -5176,8 +5196,6 @@
       "description": "Descrição",
       "missing": "Não está no perfil",
       "fromGoogle": "Descrição e horário vêm do Google quando ele está conectado.",
-      "progressTitle": "Progresso",
-      "progressLine": "{live} de {total} diretórios no ar · {submitted} enviados · {fix} precisam de ajuste",
       "progressLabel": "{percent}% dos diretórios estão no ar",
       "directoriesTitle": "Diretórios",
       "csv": "Baixar CSV",
@@ -5190,7 +5208,6 @@
       "statusFor": "Status de {name}",
       "addListing": "Cadastrar",
       "addListingFor": "Cadastrar em {name} (abre o diretório)",
-      "details": "Link, notas e verificação",
       "listingUrl": "Link do cadastro",
       "listingUrlHint": "Cole o link do cadastro quando ele estiver no ar.",
       "notes": "Notas",
@@ -5204,9 +5221,9 @@
       "custom": "Adicionado por você",
       "foundByCheck": "Verificação de citações: {state}",
       "napState": {
-        "consistent": "consistente",
-        "divergent": "divergente",
-        "incomplete": "incompleta"
+        "consistent": "igual ao perfil",
+        "divergent": "dado diferente",
+        "incomplete": "falta confirmar"
       },
       "recheck": {
         "consistent": "Nome, endereço e telefone batem com o perfil.",
@@ -5240,7 +5257,21 @@
       "colAdd": "Cadastrar",
       "colCheck": "Última verificação",
       "colChecked": "Conferido em",
-      "colNotes": "Notas"
+      "colNotes": "Notas",
+      "scoreText": "diretórios no ar",
+      "scoreOf": "de {total}",
+      "addNext": "Cadastrar em {name}",
+      "openListing": "Abrir ficha",
+      "openListingOf": "Abrir a ficha em {name}",
+      "detailsFor": "Link, notas e verificação de {name}",
+      "copyField": "Copiar {field}",
+      "moved": "{name}: {status}. Salvo.",
+      "legend": {
+        "live": "No ar",
+        "submitted": "Enviados",
+        "needs_fix": "Para ajustar",
+        "todo": "A fazer"
+      }
     },
     "dataFeed": {
       "title": "Feed para planilhas e Looker Studio",

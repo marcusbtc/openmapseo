@@ -64,7 +64,7 @@ const UPDATE_ERRORS: Record<string, AccountApiError> = {
 const getCitationTracker = defineAction({
   name: "get_citation_tracker",
   description:
-    "The citation building tracker of a profile: the details to copy into each directory (name, address, phone, website, categories, hours, description), each directory with its add-listing link, status (todo, submitted, live, needs_fix), listing link, notes and last check, and the progress. Open Map SEO does not submit listings: the owner adds them in each directory and marks them here.",
+    "The citation building tracker of a profile: the details to copy into each directory (name, address, phone, website, categories, hours, description), each directory with its add-listing link, status (todo, submitted, live, needs_fix), listing link, notes and last check, and the progress. The owner adds and marks each listing; unmarked ones take the status run_citations found.",
   scope: "read",
   method: "GET",
   path: "/citation-tracker",

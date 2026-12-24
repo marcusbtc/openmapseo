@@ -198,6 +198,16 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - "Where to start" lists at most three keywords: the ones closest to the first page, the biggest drop and the ones Google does not show.
 - A screen shows one country and device at a time. With more than one, a switch sits above the card.
 
+## Citations
+
+`/app/citations` answers one question: which directories show the same name, address and phone as the Google profile. `src/features/citations/citations.css` holds its layout.
+
+- The navy card holds one number, how many directories match, with one block per directory under it. Beside it, the white card shows what every directory should say, and each directory sits on the lane of its state: all correct, to confirm, different and not found.
+- The only pear button runs the check. Before the first check the same card lists the directories it looks at.
+- "What to fix" says in words what is wrong in each listing, different details first. "Where to add next" lists at most four directories and leaves out the ones already sent.
+- `/app/citations/build` uses the same card for the progress and the details to copy. Its pear button opens the next directory to add. The list is grouped by what is left to do, and the live ones stay folded.
+- A directory nobody marked takes its status from the last check, so both screens show the same progress.
+
 ## Profile health
 
 `/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
