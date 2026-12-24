@@ -6,7 +6,7 @@ import { limitExceeded } from "@/platform/rate-limit";
 import { isLanguage, previousPeriod, type ReportLanguage } from "./report-period";
 import { nextSend, readDay, readEmails } from "./schedule-inputs";
 import { buildRequestedReport, sendReport } from "./monthly-store";
-import { accountProfiles } from "./profile";
+import { accountProfiles } from "../profile";
 
 const HOUR = 60 * 60 * 1000;
 const MAX_SENDS_PER_HOUR = 30;

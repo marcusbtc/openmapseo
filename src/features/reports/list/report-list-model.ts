@@ -1,5 +1,5 @@
-import type { ReportLanguage } from "./report-period";
-import type { Change, ReportPart } from "./report-story";
+import type { ReportLanguage } from "../monthly/report-period";
+import type { Change, ReportPart } from "../shared-report/report-story";
 
 export type SentState = "opened" | "sent" | "ready" | "missing";
 export type ReportState = SentState | "failed";

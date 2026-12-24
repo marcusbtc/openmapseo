@@ -20,9 +20,9 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
-const { buildReport } = await import("./monthly-store");
+const { buildReport } = await import("./monthly/monthly-store");
 const { readData } = await import("./report-data");
-const { reportByToken } = await import("./load-shared");
+const { reportByToken } = await import("./shared-report/load-shared");
 
 after(async () => {
   await db.$disconnect();

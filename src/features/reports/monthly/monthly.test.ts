@@ -6,7 +6,7 @@ import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
 
 import { METRICAS, type Serie } from "@/platform/google-business/performance-api";
 
-import { textColor, readBrand, normalizeBrand } from "./brand-base";
+import { textColor, readBrand, normalizeBrand } from "../brand/brand-base";
 import {
   gradeDoMes,
   monthWindows,
@@ -17,15 +17,15 @@ import {
   aiVisibilityOf,
   firstMonthDay,
 } from "./monthly";
-import { readData, type ReportData, type ReportInput } from "./report-data";
+import { readData, type ReportData, type ReportInput } from "../report-data";
 import { readDay, readEmails, nextSend } from "./schedule-inputs";
 import { periodBounds, monthName, previousPeriod, periodOf } from "./report-period";
 import { buildEmail } from "./report-email";
-import { reportStory } from "./report-story";
+import { reportStory } from "../shared-report/report-story";
 import { reportPdf } from "./monthly-pdf";
-import { reportTranslator } from "./copy";
+import { reportTranslator } from "../copy";
 
-const root = new URL("../../../", import.meta.url);
+const root = new URL("../../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
 
 const REVIEWS: ReviewsResult = {

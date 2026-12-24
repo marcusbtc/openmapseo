@@ -10,7 +10,7 @@ import { readTarget } from "@/features/extension/target";
 import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
 import { BUSINESS_SEARCH_LIMIT } from "@/features/pre-analysis/business-search";
 import { readAccountPreAnalysis, resolvePlace, searchAccountBusinesses } from "@/features/pre-analysis/store";
-import { documentBrand } from "@/features/reports/brand";
+import { documentBrand } from "@/features/reports/brand/brand";
 import { latestAudit, runLimitedAudit } from "@/features/site-audit/run";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";

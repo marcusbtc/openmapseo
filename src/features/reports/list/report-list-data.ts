@@ -6,15 +6,15 @@ import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
 import { dateFormatter } from "@/platform/i18n/dates";
 
-import { clientBrand } from "./brand";
-import { readBrand, type ClientBrand } from "./brand-base";
-import { reportTranslator } from "./copy";
-import { reportLinks } from "./monthly-store";
-import { accountProfiles } from "./profile";
-import { readData, type ReportData } from "./report-data";
+import { clientBrand } from "../brand/brand";
+import { readBrand, type ClientBrand } from "../brand/brand-base";
+import { reportTranslator } from "../copy";
+import { reportLinks } from "../monthly/monthly-store";
+import { accountProfiles } from "../profile";
+import { readData, type ReportData } from "../report-data";
 import { byAttention, reportState, type ReportRow } from "./report-list-model";
-import { isLanguage, monthName, monthWord, periodOf, previousPeriod, type ReportLanguage } from "./report-period";
-import { missingParts, reportStory, type ReportStory } from "./report-story";
+import { isLanguage, monthName, monthWord, periodOf, previousPeriod, type ReportLanguage } from "../monthly/report-period";
+import { missingParts, reportStory, type ReportStory } from "../shared-report/report-story";
 
 const REPORTS_READ = 600;
 

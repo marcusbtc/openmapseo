@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/platform/db/db";
 import { canViewProfile, hasPermission } from "@/features/team/scope";
-import { buildRequestedReport, setReportPassword } from "@/features/reports/monthly-store";
-import { saveHidesNext } from "@/features/reports/client-view";
-import { readPassword } from "@/features/reports/lock";
-import { isLanguage } from "@/features/reports/report-period";
-import { buildAllReports, saveReportSchedule, sendReportNow } from "@/features/reports/schedule-store";
+import { buildRequestedReport, setReportPassword } from "@/features/reports/monthly/monthly-store";
+import { saveHidesNext } from "@/features/reports/shared-report/client-view";
+import { readPassword } from "@/features/reports/shared-report/lock";
+import { isLanguage } from "@/features/reports/monthly/report-period";
+import { buildAllReports, saveReportSchedule, sendReportNow } from "@/features/reports/monthly/schedule-store";
 import { sessionUser } from "@/platform/auth/session";
 
 export type ReportResult =

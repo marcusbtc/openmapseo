@@ -4,8 +4,8 @@ import { ArrowDown, ArrowUp, Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
-import { buildNow } from "./actions";
-import { ReportCallback } from "./report-callback";
+import { buildNow } from "../actions";
+import { ReportCallback } from "../report-callback";
 import type { ReportRow, ReportState, RowNumber } from "./report-list-model";
 import { ReportOptions } from "./report-options";
 

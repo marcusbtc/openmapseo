@@ -1,4 +1,4 @@
-import type { ClientBrand } from "@/features/reports/brand-base";
+import type { ClientBrand } from "@/features/reports/brand/brand-base";
 import { BASE, HEIGHT, MARGIN, NAVY, UTIL, WIDTH, color, literal, serialize, wrap } from "@/features/reports/pdf-kit";
 import { contrast } from "@/ui/accessible-color";
 

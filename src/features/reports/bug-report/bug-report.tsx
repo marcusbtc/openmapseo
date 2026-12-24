@@ -4,10 +4,10 @@ import { Check, ImagePlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useState } from "react";
 
-import { sendBugReport, type BugResult } from "@/features/reports/bug-actions";
-import { BUG_FREQUENCIES, BUG_SCREENS, MAX_BUG_REPORTS_PER_HOUR, MAX_EXTRA, MAX_TEXT, MIN_TEXT, pathOfScreen, type BugFrequency, type BugScreen } from "@/features/reports/bug-options";
-import { BugTicket, type TechnicalDetails } from "@/features/reports/bug-ticket";
-import { firstImage, useScreenshot } from "@/features/reports/use-screenshot";
+import { sendBugReport, type BugResult } from "@/features/reports/bug-report/bug-actions";
+import { BUG_FREQUENCIES, BUG_SCREENS, MAX_BUG_REPORTS_PER_HOUR, MAX_EXTRA, MAX_TEXT, MIN_TEXT, pathOfScreen, type BugFrequency, type BugScreen } from "@/features/reports/bug-report/bug-options";
+import { BugTicket, type TechnicalDetails } from "@/features/reports/bug-report/bug-ticket";
+import { firstImage, useScreenshot } from "@/features/reports/bug-report/use-screenshot";
 import { protectedAddress } from "@/features/site/protected-email";
 import Link from "@/ui/app/link";
 

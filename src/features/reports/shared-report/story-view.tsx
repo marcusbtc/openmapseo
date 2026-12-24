@@ -5,8 +5,8 @@ import { rankBand, type RankBand } from "@/features/grid/model";
 import type { MapPin } from "@/features/home/dashboard-model";
 import { stageOf } from "@/features/home/street-map";
 
-import type { Translate } from "./copy";
-import type { ReportPin } from "./report-data";
+import type { Translate } from "../copy";
+import type { ReportPin } from "../report-data";
 import type { Change, DetailGroup, FigureId, ReportStory, SearchMap, SearchPlace, Step } from "./report-story";
 import { StoryMap, type StoryPlaceView, type StoryReadingView } from "./story-map";
 

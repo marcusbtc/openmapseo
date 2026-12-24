@@ -7,8 +7,8 @@ import { generalConfig, publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
 
 import { clientBrandOf, normalizeBrand, type ClientBrand, type ReportBrand } from "./brand-base";
-import { reportTranslator } from "./copy";
-import type { ReportLanguage } from "./report-period";
+import { reportTranslator } from "../copy";
+import type { ReportLanguage } from "../monthly/report-period";
 
 async function agencyReportBrand(accountId: string, agency: SavedBrand | null, base: string): Promise<ReportBrand> {
   const overall = await generalConfig();

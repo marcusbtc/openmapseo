@@ -22,9 +22,9 @@ import { storedRecommendations } from "@/features/recommendations/service";
 import { reportJobError } from "@/platform/observability/jobs";
 import { forEachLimited } from "@/platform/cron/pool";
 
-import { clientBrand, reportBrand } from "./brand";
-import { hidesNext, withoutOtherBusinesses } from "./client-view";
-import { emailSignature, readBrand } from "./brand-base";
+import { clientBrand, reportBrand } from "../brand/brand";
+import { hidesNext, withoutOtherBusinesses } from "../shared-report/client-view";
+import { emailSignature, readBrand } from "../brand/brand-base";
 import { monthWindows, buildData, firstMonthDay, summarizeMonthInsights } from "./monthly";
 import {
   isLanguage,
@@ -40,11 +40,11 @@ import {
   type EngineReading,
   type CampaignRunInput,
   type ReportArea,
-} from "./report-data";
+} from "../report-data";
 import { buildEmail } from "./report-email";
 import { nextSend } from "./schedule-inputs";
-import { reportTranslator } from "./copy";
-import { newShareToken } from "./share-token";
+import { reportTranslator } from "../copy";
+import { newShareToken } from "../shared-report/share-token";
 
 export type SavedReport = Awaited<ReturnType<typeof db.clientReport.findFirstOrThrow>>;
 

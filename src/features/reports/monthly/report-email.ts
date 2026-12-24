@@ -1,8 +1,8 @@
-import { textColor } from "./brand-base";
-import type { Translate } from "./copy";
-import type { ReportData } from "./report-data";
+import { textColor } from "../brand/brand-base";
+import type { Translate } from "../copy";
+import type { ReportData } from "../report-data";
 import { monthName, type ReportLanguage } from "./report-period";
-import { reportStory, type Direction } from "./report-story";
+import { reportStory, type Direction } from "../shared-report/report-story";
 
 function escape(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");

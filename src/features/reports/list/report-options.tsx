@@ -6,13 +6,13 @@ import { useActionState, useId, useRef } from "react";
 
 import Link from "@/ui/app/link";
 
-import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule, sendNow } from "./actions";
-import { PASSWORD_MAX, PASSWORD_MIN } from "./lock";
-import { ReportCallback } from "./report-callback";
+import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule, sendNow } from "../actions";
+import { PASSWORD_MAX, PASSWORD_MIN } from "../shared-report/lock";
+import { ReportCallback } from "../report-callback";
 import type { ReportRow } from "./report-list-model";
-import { REPORT_LANGUAGES } from "./report-period";
-import type { ReportPart } from "./report-story";
-import { DAY_MAX, DAY_MIN } from "./schedule-inputs";
+import { REPORT_LANGUAGES } from "../monthly/report-period";
+import type { ReportPart } from "../shared-report/report-story";
+import { DAY_MAX, DAY_MIN } from "../monthly/schedule-inputs";
 
 const PART_SCREEN: Record<ReportPart, string> = { insights: "/app/insights", grid: "/app/grid", reviews: "/app/reviews", health: "/app/health", posts: "/app/posts", ai: "/app/ai-overview" };
 const DAYS = Array.from({ length: DAY_MAX - DAY_MIN + 1 }, (_, index) => DAY_MIN + index);

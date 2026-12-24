@@ -7,14 +7,14 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReportData } from "./report-data";
+import type { ReportData } from "../report-data";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
     nextResolve(specifier, specifier === "server-only" ? { ...context, conditions: [...context.conditions, "react-server"] } : context),
 });
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
+const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const directory = mkdtempSync(path.join(tmpdir(), "client-view-"));
 process.env.DATABASE_URL = `file:${path.join(directory, "view.db")}`;
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
@@ -22,11 +22,11 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
-const { buildReport } = await import("./monthly-store");
-const { readData } = await import("./report-data");
+const { buildReport } = await import("../monthly/monthly-store");
+const { readData } = await import("../report-data");
 const { reportByToken } = await import("./load-shared");
 const { hidesNext, saveHidesNext } = await import("./client-view");
-const { withoutLastReport } = await import("./schedule-store");
+const { withoutLastReport } = await import("../monthly/schedule-store");
 
 after(async () => {
   await db.$disconnect();

@@ -34,7 +34,7 @@ const OPEN_WHILE_LOCKED = [
   "features/account/actions.ts",
   "features/billing/pricing-actions.ts",
   "features/mcp-auth/consent-actions.ts",
-  "features/reports/unlock-action.ts",
+  "features/reports/shared-report/unlock-action.ts",
 ];
 
 const MAY_READ_ANY_ACCOUNT = [

@@ -17,7 +17,7 @@ process.env.DATABASE_URL = `file:${path.join(tmpdir(), "bug-send-unused.db")}`;
 
 const { sendBugReportToTelegram } = await import("./bug-send");
 const { readScreenshot } = await import("./bug-screenshot");
-const { bugDelivery } = await import("./delivery");
+const { bugDelivery } = await import("../monthly/delivery");
 
 const NAMES = ["OPENMAPSEO_ADMINS", "BUG_REPORTS_EMAIL", "TELEGRAM_BOT_TOKEN", "BUG_REPORTS_TELEGRAM_CHAT_ID", "TELEGRAM_SALES_CHAT_ID"] as const;
 const saved = Object.fromEntries(NAMES.map((name) => [name, process.env[name]]));

@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { NextIntlClientProvider, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { ReportRow } from "./report-list-model";
+import type { ReportRow } from "../list/report-list-model";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -16,10 +16,10 @@ registerHooks({
 
 process.env.DATABASE_URL = `file:${path.join(tmpdir(), "email-off-unused.db")}`;
 
-const { ReportOptionsBody } = await import("./report-options");
+const { ReportOptionsBody } = await import("../list/report-options");
 
 type ReportMessages = Messages & { app: { clientReports: Record<string, string> } };
-const read = (locale: string) => JSON.parse(readFileSync(new URL(`../../../messages/${locale}.json`, import.meta.url), "utf8")) as ReportMessages;
+const read = (locale: string) => JSON.parse(readFileSync(new URL(`../../../../messages/${locale}.json`, import.meta.url), "utf8")) as ReportMessages;
 const MESSAGES = { en: read("en"), "pt-BR": read("pt-BR"), es: read("es") };
 type Locale = keyof typeof MESSAGES;
 
@@ -78,7 +78,7 @@ describe("client reports without an email provider", () => {
   });
 
   it("the reports screen reads the email check and swaps the lede and the notice", () => {
-    const page = readFileSync(new URL("../../app/app/reports/page.tsx", import.meta.url), "utf8");
+    const page = readFileSync(new URL("../../../app/app/reports/page.tsx", import.meta.url), "utf8");
     assert.match(page, /emailReady\(\)/);
     assert.match(page, /emailOn \? t\("lede"\) : t\("ledeNoEmail"\)/);
     assert.match(page, /t\("emailOff"\)/);

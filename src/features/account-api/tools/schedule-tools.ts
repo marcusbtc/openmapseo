@@ -3,9 +3,9 @@ import "server-only";
 import { z } from "zod";
 
 import { checkAlertsNow, testAlertsNow } from "@/features/alerts/run-now";
-import { REPORT_LANGUAGES } from "@/features/reports/report-period";
-import { listAccountReports } from "@/features/reports/monthly-store";
-import { buildAllReports, readReportSchedule, saveReportSchedule, sendReportNow, type SavedSchedule } from "@/features/reports/schedule-store";
+import { REPORT_LANGUAGES } from "@/features/reports/monthly/report-period";
+import { listAccountReports } from "@/features/reports/monthly/monthly-store";
+import { buildAllReports, readReportSchedule, saveReportSchedule, sendReportNow, type SavedSchedule } from "@/features/reports/monthly/schedule-store";
 import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
 

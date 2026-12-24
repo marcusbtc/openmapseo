@@ -5,9 +5,9 @@ import { describe, it } from "node:test";
 
 import { hashPasswordSync, verifyPasswordSync } from "@/platform/auth/password-hash.mjs";
 
-import en from "../../../messages/en.json";
-import es from "../../../messages/es.json";
-import ptBR from "../../../messages/pt-BR.json";
+import en from "../../../../messages/en.json";
+import es from "../../../../messages/es.json";
+import ptBR from "../../../../messages/pt-BR.json";
 
 import { LOCK_COOKIE, PASSWORD_MAX, PASSWORD_MIN, UNLOCK_TRIES, UNLOCK_WINDOW_MS, attemptUnlock, isUnlocked, readPassword, reportPath, unlockCookie, unlockValue } from "./lock";
 
@@ -17,7 +17,7 @@ registerHooks({
 });
 
 const { limitExceeded } = await import("@/platform/rate-limit");
-const { reportSummary } = await import("./monthly-store");
+const { reportSummary } = await import("../monthly/monthly-store");
 
 const sign = (data: string) => createHmac("sha256", "test-secret").update(data).digest("base64url");
 const otherSign = (data: string) => createHmac("sha256", "another-secret").update(data).digest("base64url");

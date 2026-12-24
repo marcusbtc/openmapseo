@@ -3,19 +3,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
 import { EmptyCard } from "@/features/reports/parts";
-import { ReportHero } from "@/features/reports/report-hero";
-import { reportList } from "@/features/reports/report-list-data";
-import { countStates, nextAction } from "@/features/reports/report-list-model";
-import { isLanguage } from "@/features/reports/report-period";
+import { ReportHero } from "@/features/reports/list/report-hero";
+import { reportList } from "@/features/reports/list/report-list-data";
+import { countStates, nextAction } from "@/features/reports/list/report-list-model";
+import { isLanguage } from "@/features/reports/monthly/report-period";
 import { ReportPreview } from "@/features/reports/report-preview";
-import { ReportRows } from "@/features/reports/report-rows";
+import { ReportRows } from "@/features/reports/list/report-rows";
 import { context } from "@/platform/app-context";
 import { requireUser } from "@/platform/auth/session";
 import { emailReady } from "@/platform/email";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
-import "@/features/reports/report-list.css";
+import "@/features/reports/list/report-list.css";
 
 export const dynamic = "force-dynamic";
 

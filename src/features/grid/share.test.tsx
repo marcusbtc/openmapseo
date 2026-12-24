@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { ClientBrand } from "@/features/reports/brand-base";
+import type { ClientBrand } from "@/features/reports/brand/brand-base";
 import { localizedRoute } from "@/features/site/locale-route";
-import { isShareToken, newShareToken } from "@/features/reports/share-token";
+import { isShareToken, newShareToken } from "@/features/reports/shared-report/share-token";
 
 import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";

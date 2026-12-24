@@ -8,13 +8,13 @@ import { sendEmail } from "@/platform/email";
 import { limitExceeded } from "@/platform/rate-limit";
 import { sendTelegramMessage, sendTelegramPhoto, type TelegramChat } from "@/platform/telegram";
 
-import en from "../../../messages/en.json";
-import pacote from "../../../package.json";
+import en from "../../../../messages/en.json";
+import pacote from "../../../../package.json";
 
 import { bugReportTelegramTexts, buildBugReportEmail, type BugReport } from "./bug";
 import { MAX_BUG_REPORTS_PER_HOUR } from "./bug-options";
-import { bugDelivery } from "./delivery";
-import { businessSummary } from "./profile";
+import { bugDelivery } from "../monthly/delivery";
+import { businessSummary } from "../profile";
 
 const HOUR = 60 * 60 * 1000;
 

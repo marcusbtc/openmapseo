@@ -16,7 +16,7 @@ import type {
   RankTracking,
   ReportData,
   ReportInput,
-} from "./report-data";
+} from "../report-data";
 import { periodBounds } from "./report-period";
 
 const AI_TREND_RUNS = 6;
