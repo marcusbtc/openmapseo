@@ -40,6 +40,15 @@ describe("posts on screen: image, text, date, button and link", () => {
     assert.ok(r.ultimas.some((u) => u.texto === long));
   });
 
+  it("the history keeps every dated post, with or without photo and button", () => {
+    const item = (day: string, extra: object = {}) => ({ type: "google_business_post", post_text: "x", timestamp: `${day} 09:00:00 +00:00`, ...extra });
+    const items = Array.from({ length: 14 }, (_, n) => item(`2026-11-${String(n + 1).padStart(2, "0")}`));
+    const r = analyzePosts({ items: [...items, item("2026-11-20", { images_url: "https://example.com/i.jpg", links: [{ title: "Book", url: "https://example.com" }] }), { type: "google_business_post", post_text: "no date" }] }, NOW);
+    assert.equal(r.history.length, 15);
+    assert.deepEqual(r.history.at(-1), { day: "2026-11-20", image: true, button: true });
+    assert.deepEqual(r.history[0], { day: "2026-11-01", image: false, button: false });
+  });
+
   it("addresses that are not http(s) do not become src or href", () => {
     for (const bad of ["javascript:alert(1)", "data:image/png;base64,AAAA", "  ", "not a url", 42, null]) assert.equal(safeUrl(bad), null);
     const r = analyzePosts(

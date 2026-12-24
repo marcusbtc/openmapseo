@@ -119,6 +119,7 @@ export function analyzePosts(result: unknown, now: Date) {
   const r = obj(result);
   const items = list(r.items).filter((i) => i.type === undefined || i.type === "google_business_post");
   const dates: Date[] = [];
+  const history: Array<{ day: string; image: boolean; button: boolean }> = [];
   const months = new Map<string, number>();
   const ctas = new Map<string, number>();
   let withImage = 0;
@@ -133,6 +134,7 @@ export function analyzePosts(result: unknown, now: Date) {
     const cta = str(button?.title) ?? "none";
     ctas.set(cta, (ctas.get(cta) ?? 0) + 1);
     if (str(i.images_url)) withImage += 1;
+    if (when) history.push({ day: when.toISOString().slice(0, 10), image: Boolean(str(i.images_url)), button: cta !== "none" });
     const text = str(i.post_text) ?? str(i.snippet) ?? "";
     views.push({
       quando: when?.getTime() ?? -Infinity,
@@ -160,6 +162,7 @@ export function analyzePosts(result: unknown, now: Date) {
     diasSemPostar: latest ? Math.max(0, Math.floor((now.getTime() - latest.getTime()) / day)) : -1,
     intervaloMedioDias: intervals.length ? Math.round(intervals.reduce((a, b) => a + b, 0) / intervals.length) : null,
     ultimas: latestItems,
+    history,
   };
 }
 

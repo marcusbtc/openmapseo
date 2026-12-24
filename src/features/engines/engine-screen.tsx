@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { ExtensionTarget } from "@/features/extension/target-panel";
 import { targetParams, type Target } from "@/features/extension/target";
-import type { ReviewsResult, HotelResult, PostsResult } from "@/features/engines/analyses";
+import type { ReviewsResult, HotelResult } from "@/features/engines/analyses";
 import { balanceOf, latestForTarget } from "@/features/engines/store";
 import { CACHE_TTL_DAYS } from "@/features/engines/flow";
 import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "@/features/engines/prices";
@@ -13,12 +13,12 @@ import { requireUser } from "@/platform/auth/session";
 import { EnginePanel } from "./engine-panel";
 import { panelTexts } from "./panel-texts";
 import { SavedAt } from "./saved-at";
-import { ReviewsResultView, HotelResultView, PostsResultView } from "./results";
+import { ReviewsResultView, HotelResultView } from "./results";
 
 import "./engine.css";
 
 const DAY = 24 * 60 * 60 * 1000;
-type ScreenEngine = Exclude<Motor, "categorias-palavra" | "categorias-perfil">;
+type ScreenEngine = Exclude<Motor, "categorias-palavra" | "categorias-perfil" | "postagens">;
 
 const LIMITS = [100, 300, 500, 1000];
 
@@ -45,7 +45,6 @@ async function TargetForm({ motor, alvo, businessId, other = false }: { motor: S
 
 function Result({ motor, result }: { motor: ScreenEngine; result: unknown }) {
   if (motor === "avaliacoes") return <ReviewsResultView r={result as ReviewsResult} />;
-  if (motor === "postagens") return <PostsResultView r={result as PostsResult} />;
   return <HotelResultView r={result as HotelResult} />;
 }
 
