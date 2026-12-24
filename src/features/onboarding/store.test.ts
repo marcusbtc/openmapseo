@@ -132,6 +132,28 @@ describe("a business corrected in the setup", () => {
     assert.ok((await saveStep(accountId, "company", typed, LIST)).ok);
     assert.deepEqual(await productsOf(accountId), ["Rye bread"]);
   });
+
+  it("does not give its services to another business when both stay in use", async () => {
+    const accountId = await newAccount();
+    await saveStep(accountId, "who", { audience: "own" }, LIST);
+    assert.ok((await saveStep(accountId, "company", onMaps, LIST)).ok);
+    const first = (await mainBusinessId(accountId))!;
+    await db.googleProfile.update({ where: { id: first }, data: { googleLocation: "accounts/1/locations/1" } });
+    await saveAccountOffer(accountId, first, "services", null, { name: "Rye bread class", description: "", price: "" }, "s1");
+    const clinic = { ...onMaps, businessName: "My clinic", mapsLink: "https://www.google.com/maps/place/My+clinic/@30.3,-97.8,17z" };
+    assert.ok((await saveStep(accountId, "company", clinic, LIST)).ok);
+    const active = await db.googleProfile.findMany({ where: { accountId, active: true }, select: { id: true } });
+    const services = await Promise.all(
+      active.map(async ({ id }) => {
+        const reading = await readOffers(accountId, id);
+        return [id === first, reading.ok ? reading.offers.services.map(({ name }) => name) : null];
+      }),
+    );
+    assert.deepEqual(services.sort(), [
+      [false, []],
+      [true, ["Rye bread class"]],
+    ]);
+  });
 });
 
 describe("an online store without a storefront", () => {
