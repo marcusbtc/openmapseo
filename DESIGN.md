@@ -206,6 +206,16 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
 - A past reading shows the same screen without the fix buttons.
 
+## Site audit
+
+`/app/site-audit` opens on a navy card (`site-hero`) with one score on the left and the website as Google reads it on the right (`src/features/site-audit/site-preview.tsx`). Each of the six checks is a part of that drawing: the address bar, the loading line, the services, the map, the contact line and the hidden data. A gap is tinted, shows the points it gives back and links to its row in the list of fixes.
+
+- The only pear button runs the six checks and then reads the pages of the site. Both are free.
+- The points of the fixes add up to what is missing from 100 (`pointsBack` in `src/features/site-audit/analyze.ts`).
+- "Pages of the site" draws one sheet per page, colored by its worst problem, and lists problems by kind, never by page. Five kinds show, and each one opens to say how to fix it and where. A problem that the list of fixes already names stays out.
+- The screen shows no second score. The score of the page reading stays in the API.
+- The table of pages, the number of pages to read, the earlier readings and the explanation of the score stay closed under the cards.
+
 ## New screens (Open Map SEO, December 2026)
 
 The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml.css`.

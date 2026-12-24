@@ -13,7 +13,9 @@ import { measureSpeed } from "./speed";
 
 const HISTORY = 12;
 
-export type LatestAudit = { em: Date; result: AuditResult; anterior: number | null };
+export type AuditPoint = { at: Date; score: number };
+
+export type LatestAudit = { em: Date; result: AuditResult; anterior: number | null; history: AuditPoint[] };
 
 export async function latestAudit(accountId: string, profileId: string): Promise<LatestAudit | null> {
   const rows = await prisma.siteAudit.findMany({
@@ -27,7 +29,7 @@ export async function latestAudit(accountId: string, profileId: string): Promise
     return result && !homeUnread(result) ? [{ em: row.createdAt, result, score: row.score }] : [];
   });
   if (!usable[0]) return null;
-  return { em: usable[0].em, result: usable[0].result, anterior: usable[1]?.score ?? null };
+  return { em: usable[0].em, result: usable[0].result, anterior: usable[1]?.score ?? null, history: usable.map((row) => ({ at: row.em, score: row.score })).reverse() };
 }
 
 const AUDIT_WAIT_MS = 2 * 60_000;

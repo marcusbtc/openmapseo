@@ -1,5 +1,5 @@
 export const CHECKS = ["nap", "schema", "map", "services", "speed", "https"] as const;
-type CheckId = (typeof CHECKS)[number];
+export type CheckId = (typeof CHECKS)[number];
 
 export type CheckState = "ok" | "parcial" | "falta" | "sem_dados";
 
@@ -283,6 +283,22 @@ export function rating(checks: CheckResult[]): number {
     gain += c.state === "ok" ? PESOS[c.id] : c.state === "parcial" ? PESOS[c.id] / 2 : 0;
   }
   return total ? Math.round((gain / total) * 100) : 0;
+}
+
+export function pointsBack(checks: readonly CheckResult[]): Map<CheckId, number> {
+  const measured = checks.filter((c) => c.state !== "sem_dados");
+  const total = measured.reduce((sum, c) => sum + PESOS[c.id], 0);
+  const lost = measured
+    .filter((c) => c.state !== "ok")
+    .map((c) => ({ id: c.id, exact: ((c.state === "parcial" ? PESOS[c.id] / 2 : PESOS[c.id]) / total) * 100 }));
+  const points = new Map(lost.map(({ id, exact }) => [id, Math.floor(exact)]));
+  let left = (total ? 100 - rating([...checks]) : 0) - [...points.values()].reduce((sum, n) => sum + n, 0);
+  for (const { id } of [...lost].sort((a, b) => (b.exact % 1) - (a.exact % 1))) {
+    if (left <= 0) break;
+    points.set(id, (points.get(id) ?? 0) + 1);
+    left -= 1;
+  }
+  return points;
 }
 
 export function audit(input: {
