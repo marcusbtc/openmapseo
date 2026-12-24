@@ -1,6 +1,7 @@
 "use server";
 
 import { getLocale } from "next-intl/server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { BUSINESS_PARAM } from "@/features/businesses/address";
@@ -39,6 +40,11 @@ async function preparedSearch(form: FormData) {
   return { accountId, request: prepared.request, query };
 }
 
+function openResult(query: URLSearchParams): never {
+  revalidatePath("/app", "layout");
+  redirect(`/app/keywords?${query.toString()}`);
+}
+
 export async function runKeywordResearchAction(form: FormData): Promise<void> {
   const { accountId, request, query } = await preparedSearch(form);
   if (request) {
@@ -46,7 +52,7 @@ export async function runKeywordResearchAction(form: FormData): Promise<void> {
     if (result.tipo === "falha") query.set("failed", result.motivo);
     if (result.tipo === "vazio") query.set("failed", "vazio");
   }
-  redirect(`/app/keywords?${query.toString()}`);
+  openResult(query);
 }
 
 export async function runRelatedKeywordsAction(form: FormData): Promise<void> {
@@ -55,5 +61,5 @@ export async function runRelatedKeywordsAction(form: FormData): Promise<void> {
     const result = await researchRelated(accountId, request);
     if (!result.ok && result.code !== "base") query.set("more", result.code);
   }
-  redirect(`/app/keywords?${query.toString()}`);
+  openResult(query);
 }
