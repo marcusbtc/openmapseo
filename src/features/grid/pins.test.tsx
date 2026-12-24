@@ -3,8 +3,8 @@ import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { ClientBrand } from "@/features/reports/brand-base";
-import { gradeDoMes } from "@/features/reports/monthly";
+import type { ClientBrand } from "@/features/reports/brand/brand-base";
+import { gradeDoMes } from "@/features/reports/monthly/monthly";
 import { gridChange, type GridHistoryPoint } from "@/features/tracking/model";
 
 import en from "../../../messages/en.json";

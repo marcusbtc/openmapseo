@@ -3,9 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useActionState, type ReactNode } from "react";
 
-import { buildAllNow } from "./actions";
+import { buildAllNow } from "../actions";
 import { STATE_ORDER, type NextAction, type SentState } from "./report-list-model";
-import type { ReportLanguage } from "./report-period";
+import type { ReportLanguage } from "../monthly/report-period";
 
 type HeroProps = { month: string; monthFull: string; counts: Record<SentState, number>; next: NextAction | null; language: ReportLanguage; children: ReactNode };
 

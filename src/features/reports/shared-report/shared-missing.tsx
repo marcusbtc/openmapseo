@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 
-import { reportTranslator } from "./copy";
-import { isLanguage } from "./report-period";
+import { reportTranslator } from "../copy";
+import { isLanguage } from "../monthly/report-period";
 
 import "./shared-report.css";
 

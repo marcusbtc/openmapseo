@@ -149,7 +149,7 @@ describe("design system: shared pieces stay shared", () => {
   });
 
   it("no app stylesheet builds a look-alike of a shared piece; use the oml-* piece or add a modifier to oml.css", () => {
-    const outsideApp = new Set(["src/features/access/access.css", "src/features/reports/shared-report.css", "src/features/grid/share.css"]);
+    const outsideApp = new Set(["src/features/access/access.css", "src/features/reports/shared-report/shared-report.css", "src/features/grid/share.css"]);
     const own = new Map<string, { where: string; body: string }[]>();
     for (const file of cssFiles.filter((f) => !isOwner(f) && !outsideApp.has(f))) {
       for (const rule of rules(read(file))) {

@@ -1,9 +1,9 @@
 import { gridMetrics } from "@/features/grid/metrics";
 import { top3Percent } from "@/features/grid/model";
 
-import type { Translate } from "./copy";
-import type { ReportArea, ReportData, ReportPin } from "./report-data";
-import { monthWord, nextPeriod, shortDate, shortDay, shortMonth, type ReportLanguage } from "./report-period";
+import type { Translate } from "../copy";
+import type { ReportArea, ReportData, ReportPin } from "../report-data";
+import { monthWord, nextPeriod, shortDate, shortDay, shortMonth, type ReportLanguage } from "../monthly/report-period";
 
 const STEPS_SHOWN = 4;
 const RIVALS_NAMED = 3;

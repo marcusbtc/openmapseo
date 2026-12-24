@@ -3,7 +3,7 @@ import "server-only";
 import { activeProvider } from "@/platform/config";
 import { bugReportChatFromEnv, type TelegramChat } from "@/platform/telegram";
 
-import { emailsDeAdmin } from "./bug";
+import { emailsDeAdmin } from "../bug-report/bug";
 
 export type BugDelivery = { estado: "pronta"; para: string[]; chat: TelegramChat | null } | { estado: "semEmail" | "semDestino" };
 

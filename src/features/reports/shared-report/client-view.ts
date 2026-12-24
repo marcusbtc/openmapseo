@@ -3,8 +3,8 @@ import "server-only";
 import { otherBusinessesOf } from "@/features/insights/stored-state";
 import { db } from "@/platform/db/db";
 
-import type { ReportData } from "./report-data";
-import { nextSend } from "./schedule-inputs";
+import type { ReportData } from "../report-data";
+import { nextSend } from "../monthly/schedule-inputs";
 
 type ReportOwner = { accountId: string; profileId: string };
 

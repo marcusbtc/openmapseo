@@ -8,7 +8,7 @@ import { searchLanguageOf } from "@/features/pre-analysis/dataforseo";
 import { readAccountPreAnalysis, resolvePlace, searchAccountBusinesses } from "@/features/pre-analysis/store";
 import type { LivePreAnalysisCode } from "@/features/pre-analysis/real";
 import type { GenerationResult } from "@/features/pre-analysis/view";
-import { documentBrand } from "@/features/reports/brand";
+import { documentBrand } from "@/features/reports/brand/brand";
 import { requireUser } from "@/platform/auth/session";
 import { currentLanguage } from "@/platform/i18n/server";
 

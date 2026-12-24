@@ -41,7 +41,7 @@ describe("phone tap targets are at least 44 px tall", () => {
 
   it("domain links outside tables and the report PDF button are 44 px tall on phones", () => {
     assert.match(ruleFor(phoneRules(read("features/domain/domain.css"), "@media (max-width: 640px)"), ".oml-page .dom-link"), TALL);
-    assert.match(ruleFor(phoneRules(read("features/reports/shared-report.css"), "@media (max-width: 860px)"), ".rp-pdf"), TALL);
+    assert.match(ruleFor(phoneRules(read("features/reports/shared-report/shared-report.css"), "@media (max-width: 860px)"), ".rp-pdf"), TALL);
   });
 
   it("review row checkboxes sit in a 44 px label", () => {

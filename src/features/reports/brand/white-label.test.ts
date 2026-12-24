@@ -7,16 +7,16 @@ import { generate } from "@/features/pre-analysis/report";
 import { SAMPLE_PLACE_ID } from "@/features/pre-analysis/fixtures";
 import { requestOf } from "@/features/pre-analysis/request";
 
-import en from "../../../messages/en.json";
-import es from "../../../messages/es.json";
-import ptBR from "../../../messages/pt-BR.json";
+import en from "../../../../messages/en.json";
+import es from "../../../../messages/es.json";
+import ptBR from "../../../../messages/pt-BR.json";
 
 import { clientBrandOf, emailSignature, normalizeBrand, type ReportBrand } from "./brand-base";
-import { reportTranslator } from "./copy";
-import { buildData } from "./monthly";
-import { buildEmail } from "./report-email";
-import type { ReportInput } from "./report-data";
-import { reportPdf } from "./monthly-pdf";
+import { reportTranslator } from "../copy";
+import { buildData } from "../monthly/monthly";
+import { buildEmail } from "../monthly/report-email";
+import type { ReportInput } from "../report-data";
+import { reportPdf } from "../monthly/monthly-pdf";
 
 const PRODUCT = /Open ?Map/i;
 const SNAPSHOT: ReportBrand = normalizeBrand({ name: "Open Map SEO" }, "Open Map SEO");

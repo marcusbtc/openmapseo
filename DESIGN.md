@@ -205,7 +205,7 @@ The person's name at the foot of the navy menu opens it. `src/ui/app/account-men
 
 ## Report a bug
 
-`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report.css` holds its layout.
+`/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report/bug-report.css` holds its layout.
 
 - The menu and the command palette open it with `?from=<screen>`, so the screen is already chosen. Without it the person picks one.
 - The navy card shows the report as the team gets it, updated while the person types. The technical details are in that preview, not in a paragraph.
@@ -275,13 +275,13 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 
 ## Client reports
 
-The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/report-list.css` (`rl-*`).
+The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/list/report-list.css` (`rl-*`).
 
 - The navy card says how many reports are ready, how many the clients opened and the one next step, with the only pear button of the screen. Beside it is a small preview of the report the next step is about.
 - A row has two numbers, contacts and the share of the map in the top 3, then the state of the report and its link. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
 - Rows start with what needs the agency: a failed sending, a report not built, a report not shared.
 
-The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/story.css` (`cr-*`).
+The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/shared-report/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/shared-report/story.css` (`cr-*`).
 
 - It opens with one sentence about the result, then the map, the numbers, how customers reached the business, what happened in the month and the next steps. The details stay in a fold at the end.
 - It uses words a business owner knows. ARP, ATRP and SoLV stay in the app.

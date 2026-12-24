@@ -2,9 +2,9 @@
 
 import { headers } from "next/headers";
 
-import { readBugReport } from "@/features/reports/bug";
-import { readScreenshot } from "@/features/reports/bug-screenshot";
-import { deliverBugReport } from "@/features/reports/bug-send";
+import { readBugReport } from "@/features/reports/bug-report/bug";
+import { readScreenshot } from "@/features/reports/bug-report/bug-screenshot";
+import { deliverBugReport } from "@/features/reports/bug-report/bug-send";
 import { sessionUser } from "@/platform/auth/session";
 
 export type BugResult =

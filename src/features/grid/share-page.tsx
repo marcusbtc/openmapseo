@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
-import { BrandMark } from "@/features/reports/brand-mark";
-import { textColor, type ClientBrand } from "@/features/reports/brand-base";
+import { BrandMark } from "@/features/reports/brand/brand-mark";
+import { textColor, type ClientBrand } from "@/features/reports/brand/brand-base";
 import { contrast } from "@/ui/accessible-color";
 
 import type { PointView, VistaGrade } from "./grid-view";

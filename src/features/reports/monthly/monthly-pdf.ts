@@ -1,11 +1,11 @@
 import { contrast } from "@/ui/accessible-color";
 
-import type { ReportBrand } from "./brand-base";
-import type { Translate } from "./copy";
-import { boxPath, circlePath, color, fitLines, HEIGHT, literal, MARGIN, NAVY, serialize, textWidth, UTIL, WIDTH } from "./pdf-kit";
-import type { ReportData } from "./report-data";
+import type { ReportBrand } from "../brand/brand-base";
+import type { Translate } from "../copy";
+import { boxPath, circlePath, color, fitLines, HEIGHT, literal, MARGIN, NAVY, serialize, textWidth, UTIL, WIDTH } from "../pdf-kit";
+import type { ReportData } from "../report-data";
 import { monthName, shortDate, type ReportLanguage } from "./report-period";
-import { areaSummary, reportStory, type Direction, type ReportStory, type SearchMap } from "./report-story";
+import { areaSummary, reportStory, type Direction, type ReportStory, type SearchMap } from "../shared-report/report-story";
 
 const INK = { soft: "#4C6074", body: "#33495E", ghost: "#FEFFFA", onNavy: "#D5DDE5", track: "#E6E9E2", card: "#F1F3EE", chart: "#3071A1", chartSoft: "#BCD1DF", up: "#0B6B4C", down: "#A3241B" } as const;
 const BAND = { first: "#7FD8A6", second: "#F2C46B", third: "#EC7E65", outside: "#B1432C" } as const;

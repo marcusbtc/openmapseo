@@ -1,9 +1,9 @@
-import { reportPdf } from "@/features/reports/monthly-pdf";
+import { reportPdf } from "@/features/reports/monthly/monthly-pdf";
 import { reportTranslator } from "@/features/reports/copy";
-import { reportPath } from "@/features/reports/lock";
-import { reportUnlocked } from "@/features/reports/lock-server";
+import { reportPath } from "@/features/reports/shared-report/lock";
+import { reportUnlocked } from "@/features/reports/shared-report/lock-server";
 
-import { reportByToken } from "@/features/reports/load-shared";
+import { reportByToken } from "@/features/reports/shared-report/load-shared";
 
 export const dynamic = "force-dynamic";
 

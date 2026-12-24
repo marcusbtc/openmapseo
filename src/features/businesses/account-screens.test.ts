@@ -126,8 +126,8 @@ describe("the old address of the categories", () => {
 describe("the report list", () => {
   it("opens each part missing from a report on the business of that report", async () => {
     const world = await twoBusinesses();
-    const { buildReport } = await import("@/features/reports/monthly-store");
-    const { previousPeriod } = await import("@/features/reports/report-period");
+    const { buildReport } = await import("@/features/reports/monthly/monthly-store");
+    const { previousPeriod } = await import("@/features/reports/monthly/report-period");
     await buildReport({ accountId: world.accountId, perfilId: world.second, periodo: previousPeriod(new Date()), language: "en" });
     const html = await open(import("@/app/app/reports/page"), `/app/reports?business=${world.main}`, await menuOf(world.accountId));
     for (const part of ["health", "grid", "insights", "reviews", "posts", "ai-overview"]) assert.ok(html.includes(`href="/app/${part}?business=${world.second}"`), part);
