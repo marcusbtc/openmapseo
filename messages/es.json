@@ -3456,15 +3456,13 @@
     "calendario": {
       "title": "Publicaciones",
       "titleCalendar": "Calendario",
-      "subCalendar": "Redacta, aprueba y programa la publicación en Google.",
+      "subCalendar": "Lo que sale en tu perfil de Google, semana a semana",
       "back": "Volver al calendario",
       "newPost": "Nueva publicación",
       "analyze": "Analizar publicaciones",
       "prevMonth": "Mes anterior",
       "nextMonth": "Mes siguiente",
       "today": "Hoy",
-      "postsThisMonth": "{count, plural, one {# publicación este mes} other {# publicaciones este mes}}",
-      "legend": "Leyenda",
       "dragHint": "Arrastra un borrador a otro día. Las publicaciones aprobadas, programadas y publicadas se quedan en su día.",
       "editPost": "Editar publicación",
       "approvedTag": "Aprobada",
@@ -3532,8 +3530,6 @@
       "statusLegend": "Estado",
       "monthList": "Publicaciones de este mes",
       "monthListEmpty": "Todavía no hay publicaciones este mes.",
-      "emptyLede": "Todavía no hay publicaciones. Escribe la primera con IA a partir de un tema corto, o llena las próximas semanas de una vez.",
-      "writeWithAi": "Escribir con IA",
       "ai": {
         "title": "Escribir con IA",
         "lede": "La IA escribe un borrador con el perfil del negocio y tu tema. Lo editas antes de guardarlo.",
@@ -3573,7 +3569,7 @@
         }
       },
       "fill": {
-        "title": "Llenar el mes",
+        "title": "Llenar las próximas semanas",
         "lede": "La IA escribe hasta 8 borradores para las próximas semanas en los días de la semana que elijas. Quedan como borradores hasta que los apruebes y programes.",
         "countLabel": "Número de borradores",
         "weekdaysLabel": "Días de la semana",
@@ -3668,7 +3664,8 @@
         "emptyDay": "No hay posts este día",
         "dragHint": "Arrastra un borrador a otro día, o un post programado a otro día y hora. Con el teclado, enfoca un post y pulsa Alt con una flecha.",
         "moved": "“{title}” pasó al {day}",
-        "rescheduled": "“{title}” ahora sale el {day} a las {time}"
+        "rescheduled": "“{title}” ahora sale el {day} a las {time}",
+        "list": "Lista"
       },
       "image": {
         "label": "Imagen",
@@ -3719,6 +3716,51 @@
           "scene": "Escena",
           "style": "Luz natural, fiel a la realidad, formato 4:3. Sin texto, letras, logotipos ni marcas en la imagen, y sin rostros de personas reales identificables."
         }
+      },
+      "dash": {
+        "weeksLabel": "Las próximas cuatro semanas",
+        "thisWeek": "Esta semana",
+        "nextWeek": "Próxima semana",
+        "inWeeks": "En {n} semanas",
+        "gap": "Nada planeado",
+        "more": "{n, plural, one {y # más} other {y # más}}",
+        "writeForWeek": "Escribir una publicación para la semana del {week}",
+        "writeForDay": "Escribir una publicación para el {day}",
+        "scoreOf": "de {total}",
+        "scoreText": "semanas con una publicación hecha o programada",
+        "lastOut": "Última en Google",
+        "streakLabel": "Semanas seguidas",
+        "google": "Google",
+        "notConnected": "Sin conectar",
+        "step": {
+          "fix": "Ver qué se detuvo",
+          "first": "Escribir la primera",
+          "connect": "Conectar Google",
+          "review": "Revisar la próxima",
+          "fill": "Llenar las semanas vacías",
+          "write": "Escribir otra"
+        },
+        "why": {
+          "fix": "{n, plural, one {# publicación no salió.} other {# publicaciones no salieron.}}",
+          "first": "Una publicación por semana es un buen comienzo.",
+          "connect": "Las publicaciones solo salen con tu perfil de Google conectado.",
+          "review": "{n, plural, one {# publicación espera que la revises y programes.} other {# publicaciones esperan que las revises y programes.}}",
+          "fill": "{n, plural, one {# semana no tiene nada planeado.} other {# semanas no tienen nada planeado.}}",
+          "write": "Las próximas cuatro semanas están resueltas."
+        },
+        "createTitle": "Crear con IA",
+        "create": {
+          "one": {
+            "title": "Una publicación",
+            "text": "Da un tema y recibe el texto listo para editar."
+          },
+          "month": {
+            "title": "Varias semanas",
+            "text": "Hasta 8 borradores en los días de la semana que elijas."
+          }
+        },
+        "price": "{credits, plural, =0 {Gratis en este servidor} one {# crédito por borrador} other {# créditos por borrador}}",
+        "createOff": "La escritura con IA no está configurada en este servidor. Aún puedes escribir cada publicación."
       }
     },
     "categoriasExemplo": {
@@ -5411,10 +5453,6 @@
         "health": "Notas de salud",
         "credits": "Créditos"
       }
-    },
-    "posts": {
-      "viewCalendar": "Calendario",
-      "viewAgenda": "Agenda"
     },
     "offers": {
       "pricePlaceholder": "0,00"
