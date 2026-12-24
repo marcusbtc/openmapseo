@@ -10,11 +10,14 @@ import { EmptyCard } from "@/features/reports/parts";
 import { businessSummary } from "@/features/reports/profile";
 import { AuditFixes } from "@/features/site-audit/fix-list";
 import { fixText } from "@/features/site-audit/fix-text";
-import { openFixes } from "@/features/site-audit/fixes";
 import { AuditHero } from "@/features/site-audit/hero";
 import { QuickPages } from "@/features/site-audit/quick-pages";
+import { pickView, readingOf } from "@/features/site-audit/reading";
 import { latestAudit } from "@/features/site-audit/run";
 import { RunAuditButton } from "@/features/site-audit/run-button";
+import { ShopPreview } from "@/features/site-audit/shop-preview";
+import { SitePreview } from "@/features/site-audit/site-preview";
+import { ViewSwitch } from "@/features/site-audit/view-switch";
 import { CrawlFolds, crawlGroups, siteCrawlState, SitePages } from "@/features/site-crawl/section";
 import { can } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
@@ -34,7 +37,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SiteAuditPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
-  const screen = await businessScreen("/app/site-audit", await searchParams);
+  const query = await searchParams;
+  const screen = await businessScreen("/app/site-audit", query);
   if (screen.notice) return screen.notice;
   const scope = await currentScope();
   if (!scope) return null;
@@ -49,9 +53,13 @@ export default async function SiteAuditPage({ searchParams }: { searchParams: Pr
   const site = siteDomain(profile?.site);
   const canRun = can(scope.papel, "escrever");
   const [latest, crawl] = profile && site ? await Promise.all([latestAudit(scope.accountId, profile.id), siteCrawlState(scope.accountId, profile.id)]) : [null, null];
-  const checks = latest?.result.checks ?? [];
-  const groups = crawl ? crawlGroups(crawl, openFixes(checks).map((fix) => fix.check.id)) : [];
-  const hasCopy = openFixes(checks).length > 0 || groups.length > 0;
+  const view = pickView(query.view, latest, profile?.address ?? null);
+  const reading = readingOf(latest, view);
+  const fixes = reading?.fixes ?? [];
+  const groups = crawl ? crawlGroups(crawl, fixes.map((fix) => fix.check.id), view) : [];
+  const hasCopy = fixes.length > 0 || groups.length > 0;
+  const pitch = view === "local" ? { title: t("firstTitle"), text: t("firstText") } : latest?.result.shop === null ? { title: t("shopNoneTitle"), text: t("shopNoneText") } : { title: t("shopFirstTitle"), text: t("shopFirstText") };
+  const preview = { site: site ?? "", checks: reading?.checks ?? [], fixes, t, language };
   const errors = {
     sem_perfil: t("errors.sem_perfil"),
     sem_site: t("errors.sem_site"),
@@ -74,10 +82,12 @@ export default async function SiteAuditPage({ searchParams }: { searchParams: Pr
       {profile && !site ? <EmptyCard titulo={t("noSiteTitle")} texto={t("noSiteText")} acao={{ href: "/app/profile", rotulo: t("openProfile"), principal: true }} /> : null}
       {profile && site && crawl ? (
         <>
+          {latest ? <ViewSwitch view={view} latest={latest} t={t} /> : null}
           <AuditHero
-            latest={latest}
-            site={site}
-            business={{ name: profile.name, address: profile.address, phone: profile.phone }}
+            reading={reading}
+            lastRun={latest?.em ?? null}
+            pitch={pitch}
+            preview={view === "shop" ? <ShopPreview {...preview} sample={latest?.result.shop?.sample ?? null} /> : <SitePreview {...preview} business={{ name: profile.name, address: profile.address, phone: profile.phone }} />}
             action={canRun ? (
               <RunAuditButton key={profile.id}
                 profileId={profile.id}
@@ -90,16 +100,16 @@ export default async function SiteAuditPage({ searchParams }: { searchParams: Pr
             ts={ts}
             language={language}
           />
-          <div className="site-work" data-columns={latest ? 2 : 1}>
-            {latest ? <AuditFixes checks={checks} copy={hasCopy ? <CopyButton text={fixText({ site, checks, groups, t, tc, language })} label={t("copyList")} /> : null} t={t} ts={ts} language={language} /> : null}
-            {latest || crawl.latest ? <SitePages state={crawl} groups={groups} indexed={latest?.result.indexed ?? null} quickPages={latest ? <QuickPages pages={latest.result.pages} t={t} /> : null} /> : null}
+          <div className="site-work" data-columns={reading ? 2 : 1}>
+            {reading ? <AuditFixes reading={reading} copy={hasCopy ? <CopyButton text={fixText({ site, fixes, groups, t, tc, language })} label={t("copyList")} /> : null} t={t} ts={ts} language={language} /> : null}
+            {latest || crawl.latest ? <SitePages state={crawl} groups={groups} view={view} indexed={latest?.result.indexed ?? null} quickPages={latest ? <QuickPages pages={latest.result.pages} t={t} /> : null} /> : null}
           </div>
           {latest || crawl.latest ? (
             <div className="oml-folds">
               <CrawlFolds state={crawl} profileId={profile.id} canRun={canRun} />
               <details className="oml-fold oml-fold-box">
                 <summary>{t("readTitle")}</summary>
-                <p className="oml-s">{t("readText")}</p>
+                <p className="oml-s">{t(view === "shop" ? "shopReadText" : "readText")}</p>
               </details>
             </div>
           ) : null}

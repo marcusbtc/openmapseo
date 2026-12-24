@@ -9,9 +9,10 @@ const SECONDS = ["s", "lcp"];
 
 function wordsOf(check: CheckResult, t: AuditTranslator, language: string): Record<string, string | number> {
   const values = { ...(check.values ?? {}) };
-  if (check.id === "nap") {
+  if (typeof values.missing === "string" && check.id !== "services") {
+    const group = check.id === "nap" ? "napField" : check.id === "policies" ? "policyField" : "productField";
     values.missing = missingFields(check)
-      .map((field) => t(`napField.${field as "name" | "phone" | "address"}`))
+      .map((field) => t(`${group}.${field}` as "napField.name"))
       .join(", ");
   }
   for (const key of SECONDS) {

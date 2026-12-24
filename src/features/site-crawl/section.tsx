@@ -2,12 +2,12 @@ import { AlertCircle, AlertTriangle, CircleDot } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import type { CheckId } from "@/features/site-audit/analyze";
+import type { AuditView, CheckId } from "@/features/site-audit/analyze";
 import { dateFormatter } from "@/platform/i18n/dates";
 
 import type { Issue, Severity } from "./checks";
 import { CRAWL_MAX_PAGES } from "./crawl";
-import { countTones, groupIssues, pageTones, shortPath, TONES, type IssueGroup } from "./overview";
+import { countTones, groupIssues, issuesIn, pageTones, shortPath, TONES, type IssueGroup } from "./overview";
 import { CrawlProgress, CrawlStart } from "./run";
 import { CRAWLS_PER_DAY, crawlDetail, crawlsLeftToday, listCrawls, type CrawlDetail, type CrawlView } from "./store";
 
@@ -26,8 +26,8 @@ export async function siteCrawlState(accountId: string, profileId: string): Prom
   return { latest: history[0] ?? null, done, history, left };
 }
 
-export function crawlGroups(state: SiteCrawlState, openChecks: readonly CheckId[]): IssueGroup[] {
-  return groupIssues(state.done?.summary?.issues ?? [], openChecks);
+export function crawlGroups(state: SiteCrawlState, openChecks: readonly CheckId[], view: AuditView): IssueGroup[] {
+  return groupIssues(issuesIn(view, state.done?.summary?.issues ?? []), openChecks);
 }
 
 const SEVERITY_ICON = { high: AlertCircle, medium: AlertTriangle, low: CircleDot } as const;
@@ -35,6 +35,7 @@ const SEVERITY_ICON = { high: AlertCircle, medium: AlertTriangle, low: CircleDot
 function issueDetail(issue: Issue, t: CrawlTranslator): string | null {
   if (!issue.detail) return null;
   if (issue.code === "images_without_alt") return t("imagesCount", { n: Number(issue.detail) });
+  if (issue.code === "product_data_incomplete") return issue.detail.split(", ").map((field) => t(`productField.${field}` as "productField.name")).join(", ");
   if (issue.code === "broken_page") {
     const [status, from] = issue.detail.split(" ← ");
     return from ? t("linkedFrom", { status: status!, page: shortPath(from) }) : issue.detail;
@@ -115,8 +116,8 @@ function Groups({ groups, t }: { groups: readonly IssueGroup[]; t: CrawlTranslat
   );
 }
 
-function PageShelf({ crawl, t }: { crawl: CrawlDetail; t: CrawlTranslator }) {
-  const pages = pageTones(crawl.pageRows.map((page) => page.url), crawl.summary?.issues ?? []);
+function PageShelf({ crawl, view, t }: { crawl: CrawlDetail; view: AuditView; t: CrawlTranslator }) {
+  const pages = pageTones(crawl.pageRows.map((page) => page.url), issuesIn(view, crawl.summary?.issues ?? []));
   if (!pages.length) return null;
   const tones = countTones(pages);
   return (
@@ -138,7 +139,7 @@ function PageShelf({ crawl, t }: { crawl: CrawlDetail; t: CrawlTranslator }) {
   );
 }
 
-export async function SitePages({ state, groups, indexed, quickPages }: { state: SiteCrawlState; groups: readonly IssueGroup[]; indexed: number | null; quickPages: ReactNode }) {
+export async function SitePages({ state, groups, view, indexed, quickPages }: { state: SiteCrawlState; groups: readonly IssueGroup[]; view: AuditView; indexed: number | null; quickPages: ReactNode }) {
   const [t, locale] = await Promise.all([getTranslations("app.siteCrawl"), getLocale()]);
   const { latest, done } = state;
   const running = latest?.status === "running" ? { id: latest.id, pages: latest.pages, max: latest.maxPages } : null;
@@ -160,7 +161,7 @@ export async function SitePages({ state, groups, indexed, quickPages }: { state:
       ) : null}
       {done ? (
         <>
-          <PageShelf crawl={done} t={t} />
+          <PageShelf crawl={done} view={view} t={t} />
           {diff && (diff.added.length || diff.fixed.length) ? <p className="oml-s">{t("changeNote", { added: diff.added.length, fixed: diff.fixed.length })}</p> : null}
           <Groups groups={groups} t={t} />
         </>

@@ -2210,7 +2210,17 @@
         "httpsOk": "O site abre com cadeado (https) e se ajusta ao celular",
         "httpsMissing": "O navegador avisa que o site não é seguro. A hospedagem ativa o certificado.",
         "viewportMissing": "Falta a meta tag viewport no código da página.",
-        "speedScoreOnly": "O PageSpeed dá {score} de 100. Imagens menores costumam ajudar mais."
+        "speedScoreOnly": "O PageSpeed dá {score} de 100. Imagens menores costumam ajudar mais.",
+        "productOk": "Os produtos têm schema Product com nome, foto, preço e estoque",
+        "productIncomplete": "Inclua no schema Product: {missing}. O Google mostra esses dados na busca e no Shopping grátis.",
+        "productSome": "{found} de {total} produtos lidos têm schema Product. Use o mesmo modelo de página em todos.",
+        "productMissing": "Inclua o schema Product com nome, foto, preço e estoque no modelo da página de produto. Quase toda plataforma de loja tem isso no tema ou num aplicativo.",
+        "policiesOk": "O site tem links para entrega e para trocas e devoluções",
+        "policiesMissing": "Crie a página e ponha o link no rodapé. Quem compra pela primeira vez procura isso antes de pagar.",
+        "copyOk": "Cada produto lido tem uma descrição só dele para o Google",
+        "copyMissing": "{found} de {total} produtos lidos têm uma meta description só deles. Diga em uma ou duas frases o que é, para quem é e por que comprar.",
+        "breadcrumbOk": "Os produtos têm schema BreadcrumbList",
+        "breadcrumbMissing": "Inclua o schema BreadcrumbList na página de produto, como Início, Categoria, Produto. O Google usa esse caminho no resultado."
       },
       "pagesEmpty": "Nenhum problema nas páginas lidas",
       "problem": {
@@ -2242,7 +2252,7 @@
       "changeNone": "Mesma nota de {date}",
       "trendLabel": "Nota das últimas verificações",
       "firstTitle": "Veja o seu site como o Google lê",
-      "firstText": "Um clique compara o site com o seu perfil do Google e procura erros em cada página.",
+      "firstText": "Um clique compara o site com o seu perfil do Google e procura erros em cada página. Se você vende online, a loja também é verificada.",
       "previewLabel": "O seu site como o Google lê",
       "points": "+{n} pts",
       "fieldMissing": {
@@ -2260,7 +2270,11 @@
         "map": "Mapa e rota",
         "services": "Serviços",
         "speed": "Velocidade no celular",
-        "https": "Site seguro"
+        "https": "Site seguro",
+        "product": "Dados do produto para o Google",
+        "policies": "Entrega, trocas e devoluções",
+        "copy": "Descrição de cada produto",
+        "breadcrumb": "Caminho até o produto"
       },
       "seen": {
         "napOk": "Igual ao Google",
@@ -2283,7 +2297,17 @@
         "speedNoData": "Velocidade sem medir",
         "httpsOk": "Seguro",
         "httpsMissing": "Sem cadeado",
-        "viewportMissing": "Não cabe no celular"
+        "viewportMissing": "Não cabe no celular",
+        "productOk": "O Google lê o produto",
+        "productIncomplete": "O Google lê só uma parte",
+        "productSome": "{found} de {total} produtos com dados",
+        "productMissing": "O Google não lê o produto",
+        "policiesOk": "Entrega e trocas no site",
+        "policiesMissing": "Falta: {missing}",
+        "copyOk": "Descrição própria",
+        "copyMissing": "{found} de {total} com descrição própria",
+        "breadcrumbOk": "O Google lê o caminho",
+        "breadcrumbMissing": "O Google não lê o caminho"
       },
       "fix": {
         "napMissing": "Escreva no site: {missing}",
@@ -2297,7 +2321,53 @@
         "speedPsi": "Deixe o site mais rápido no celular",
         "speedTime": "Faça o site responder mais rápido",
         "httpsMissing": "Ative o cadeado de segurança (https)",
-        "viewportMissing": "Ajuste a página à tela do celular"
+        "viewportMissing": "Ajuste a página à tela do celular",
+        "productIncomplete": "Complete os dados do produto: {missing}",
+        "productSome": "Mostre ao Google os dados de todos os produtos",
+        "productMissing": "Mostre ao Google o preço, a foto e o estoque",
+        "policiesMissing": "Explique no site: {missing}",
+        "copyMissing": "Escreva uma descrição para cada produto",
+        "breadcrumbMissing": "Mostre o caminho até o produto"
+      },
+      "viewLabel": "O que verificar",
+      "view": {
+        "local": "Negócio local",
+        "shop": "Loja online"
+      },
+      "shopScoreLabel": "Nota da loja online",
+      "shopVerdict": "{n, plural, =0 {O Google consegue ler tudo o que a loja vende} one {Falta # ajuste para chegar a 100} other {Faltam # ajustes para chegar a 100}}",
+      "shopPreviewLabel": "Um produto da loja como o Google lê",
+      "shopFirstTitle": "Veja a sua loja como o Google lê",
+      "shopFirstText": "A última verificação ainda não olhava os produtos. Verifique de novo para ver a nota da loja.",
+      "shopNoneTitle": "Não achamos produtos à venda neste site",
+      "shopNoneText": "A verificação segue os links da página inicial até um produto. Se você vende online, ponha na página inicial um link para um produto ou uma categoria e verifique de novo.",
+      "shopReadText": "A nota da loja vem de páginas de produto que têm caminho a partir da página inicial. O Google só mostra preço, foto e estoque na busca quando consegue ler esses dados no código da página. Certo vale o peso inteiro, em parte vale a metade, e o que não tem dados fica fora da conta.",
+      "sampleProduct": "Um produto da loja",
+      "inStock": "Em estoque",
+      "soldOut": "Esgotado",
+      "productField": {
+        "name": "nome",
+        "image": "foto",
+        "price": "preço",
+        "availability": "estoque"
+      },
+      "productLabel": {
+        "name": "Nome",
+        "image": "Foto",
+        "price": "Preço",
+        "availability": "Estoque"
+      },
+      "policyField": {
+        "shipping": "entrega",
+        "returns": "trocas e devoluções"
+      },
+      "policyLabel": {
+        "shipping": "Entrega",
+        "returns": "Trocas e devoluções"
+      },
+      "policyMissing": {
+        "shipping": "Falta a entrega",
+        "returns": "Faltam as trocas"
       }
     },
     "citations": {
@@ -5304,7 +5374,9 @@
         "no_map": "Sem mapa incorporado nem link de mapa",
         "service_page_missing": "Nenhuma página para este serviço",
         "city_page_missing": "Nenhuma página para esta cidade",
-        "slow_home": "Página inicial lenta"
+        "slow_home": "Página inicial lenta",
+        "product_data_missing": "Produto sem schema Product",
+        "product_data_incomplete": "Schema Product incompleto"
       },
       "title": "Páginas do site",
       "lede": "Lê até {max} páginas do seu site, seguindo os links dele e o robots.txt. Grátis, até {perDay} leituras por dia.",
@@ -5364,7 +5436,7 @@
       },
       "how": {
         "broken_page": "Conserte a página ou troque o link que leva até ela.",
-        "missing_title": "Escreva um título com o serviço e a cidade. É a linha azul no Google.",
+        "missing_title": "Escreva um título que diga o que a página oferece. É a linha azul no Google.",
         "duplicate_title": "Dê um título próprio a cada página, para o Google saber qual é qual.",
         "long_title": "Deixe o título com menos de 65 caracteres, ou o Google corta.",
         "missing_description": "Escreva uma ou duas frases que deem vontade de abrir a página.",
@@ -5393,7 +5465,15 @@
         "no_map": "Ponha o seu mapa do Google na página de contato.",
         "service_page_missing": "Uma página para cada serviço ajuda o site a aparecer quando alguém procura por ele.",
         "city_page_missing": "Uma página sobre a cidade ajuda o site a aparecer nas buscas de lá.",
-        "slow_home": "Imagens menores costumam ajudar mais."
+        "slow_home": "Imagens menores costumam ajudar mais.",
+        "product_data_missing": "Inclua o schema Product com nome, foto, preço e estoque, para o Google mostrar esses dados na busca.",
+        "product_data_incomplete": "Inclua no schema Product o que falta em cada página."
+      },
+      "productField": {
+        "name": "nome",
+        "image": "foto",
+        "price": "preço",
+        "availability": "estoque"
       }
     },
     "citationTracker": {

@@ -1,4 +1,4 @@
-import type { CheckId } from "@/features/site-audit/analyze";
+import type { AuditView, CheckId } from "@/features/site-audit/analyze";
 
 import type { Issue, IssueCode, Severity } from "./checks";
 
@@ -9,7 +9,34 @@ const SAME_AS_CHECK: Partial<Record<CheckId, readonly IssueCode[]>> = {
   schema: ["schema_missing", "schema_incomplete"],
   map: ["no_map"],
   speed: ["slow_home"],
+  product: ["product_data_missing", "product_data_incomplete"],
 };
+
+const ONLY_IN: Record<AuditView, ReadonlySet<IssueCode>> = {
+  local: new Set([
+    "schema_missing",
+    "schema_incomplete",
+    "schema_name_mismatch",
+    "schema_phone_mismatch",
+    "schema_address_mismatch",
+    "schema_geo_far",
+    "schema_hours_mismatch",
+    "nap_name_missing",
+    "nap_phone_missing",
+    "nap_address_missing",
+    "nap_phone_other",
+    "no_click_to_call",
+    "no_map",
+    "service_page_missing",
+    "city_page_missing",
+  ]),
+  shop: new Set(["product_data_missing", "product_data_incomplete"]),
+};
+
+export function issuesIn(view: AuditView, issues: readonly Issue[]): Issue[] {
+  const hidden = ONLY_IN[view === "local" ? "shop" : "local"];
+  return issues.filter((issue) => !hidden.has(issue.code));
+}
 
 export type IssueGroup = { code: IssueCode; severity: Severity; issues: Issue[] };
 

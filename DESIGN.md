@@ -214,6 +214,8 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The points of the fixes add up to what is missing from 100 (`pointsBack` in `src/features/site-audit/analyze.ts`).
 - "Pages of the site" draws one sheet per page, colored by its worst problem, and lists problems by kind, never by page. Five kinds show, and each one opens to say how to fix it and where. A problem that the list of fixes already names stays out.
 - The screen shows no second score. The score of the page reading stays in the API.
+- The switch above the card changes between "Local business" and "Online store" and shows the score of each. One check fills both. The store side reads at least three product pages when the site has them (`src/features/site-audit/shop.ts`) and draws one product: the path to it, its data for Google, its description, and shipping and returns. A business without an address opens on the store.
+- Each side lists only its own page problems (`issuesIn` in `src/features/site-crawl/overview.ts`).
 - The table of pages, the number of pages to read, the earlier readings and the explanation of the score stay closed under the cards.
 
 ## Posts

@@ -3523,6 +3523,14 @@ Returns:
 | `audit.speed.ms` | number | When source is load_time. |
 | `audit.indexedPages` | number \| null | Pages with impressions in Search Console. null when Search Console is not connected. |
 | `audit.toFix` | number | Checks and page problems left to fix. |
+| `audit.onlineStore` | object \| null | The site as an online store. null when no product was found. |
+| `audit.onlineStore.score` | number |  |
+| `audit.onlineStore.products` | number |  |
+| `audit.onlineStore.checks` | object[] |  |
+| `audit.onlineStore.checks[].id` | string |  |
+| `audit.onlineStore.checks[].state` | string |  |
+| `audit.onlineStore.checks[].code` | string |  |
+| `audit.onlineStore.checks[].values` | map | Optional. |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/site-audit"
@@ -3530,7 +3538,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_site_audit`
 
-Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Free. Once every two minutes.
+Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Also checks product pages when the site sells online. Free. Once every two minutes.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/site-audit`
@@ -3563,6 +3571,14 @@ Returns:
 | `speed.ms` | number | When source is load_time. |
 | `indexedPages` | number \| null | Pages with impressions in Search Console. null when Search Console is not connected. |
 | `toFix` | number | Checks and page problems left to fix. |
+| `onlineStore` | object \| null | The site as an online store. null when no product was found. |
+| `onlineStore.score` | number |  |
+| `onlineStore.products` | number |  |
+| `onlineStore.checks` | object[] |  |
+| `onlineStore.checks[].id` | string |  |
+| `onlineStore.checks[].state` | string |  |
+| `onlineStore.checks[].code` | string |  |
+| `onlineStore.checks[].values` | map | Optional. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/site-audit"
@@ -3570,7 +3586,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_site_crawl`
 
-Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, and home page speed). Free. 10 crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.
+Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, product data on product pages, and home page speed). Free. 10 crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/site-crawls`
@@ -3658,7 +3674,7 @@ Returns:
 | `startedAt` | string | ISO 8601 date and time, UTC. |
 | `finishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `issues` | object[] |  |
-| `issues[].code` | broken_page \| missing_title \| duplicate_title \| long_title \| missing_description \| duplicate_description \| missing_h1 \| multiple_h1 \| noindex \| canonical_offsite \| canonical_elsewhere \| hreflang_invalid \| mixed_content \| images_without_alt \| schema_invalid \| schema_missing \| schema_incomplete \| schema_name_mismatch \| schema_phone_mismatch \| schema_address_mismatch \| schema_geo_far \| schema_hours_mismatch \| nap_name_missing \| nap_phone_missing \| nap_address_missing \| nap_phone_other \| no_click_to_call \| no_map \| service_page_missing \| city_page_missing \| slow_home |  |
+| `issues[].code` | broken_page \| missing_title \| duplicate_title \| long_title \| missing_description \| duplicate_description \| missing_h1 \| multiple_h1 \| noindex \| canonical_offsite \| canonical_elsewhere \| hreflang_invalid \| mixed_content \| images_without_alt \| schema_invalid \| schema_missing \| schema_incomplete \| schema_name_mismatch \| schema_phone_mismatch \| schema_address_mismatch \| schema_geo_far \| schema_hours_mismatch \| nap_name_missing \| nap_phone_missing \| nap_address_missing \| nap_phone_other \| no_click_to_call \| no_map \| service_page_missing \| city_page_missing \| slow_home \| product_data_missing \| product_data_incomplete |  |
 | `issues[].name` | string | The issue in plain words. |
 | `issues[].severity` | high \| medium \| low |  |
 | `issues[].page` | string \| null | Page the issue is on. null for the whole site. |

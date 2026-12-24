@@ -2210,7 +2210,17 @@
         "httpsOk": "The site opens with the lock (https) and fits a phone",
         "httpsMissing": "The browser warns visitors that the site is not secure. The host turns on the certificate.",
         "viewportMissing": "The viewport meta tag is missing from the code of the page.",
-        "speedScoreOnly": "PageSpeed gives it {score} of 100. Smaller images usually help most."
+        "speedScoreOnly": "PageSpeed gives it {score} of 100. Smaller images usually help most.",
+        "productOk": "The products have Product schema with name, photo, price and stock",
+        "productIncomplete": "Add to the Product schema: {missing}. Google shows this data in search and in free Shopping results.",
+        "productSome": "{found} of {total} products read have Product schema. Use the same page template for all of them.",
+        "productMissing": "Add Product schema with name, photo, price and stock to the product page template. Most store platforms have it in the theme or in an app.",
+        "policiesOk": "The site links to its shipping and return pages",
+        "policiesMissing": "Create the page and link to it in the footer. First-time buyers look for it before they pay.",
+        "copyOk": "Each product read has its own description for Google",
+        "copyMissing": "{found} of {total} products read have a meta description of their own. Say in one or two sentences what it is, who it is for and why to buy it.",
+        "breadcrumbOk": "The products have BreadcrumbList schema",
+        "breadcrumbMissing": "Add BreadcrumbList schema to the product page, such as Home, Category, Product. Google uses this path in the result."
       },
       "pagesEmpty": "No problems on the pages read",
       "problem": {
@@ -2242,7 +2252,7 @@
       "changeNone": "Same score as on {date}",
       "trendLabel": "Score of the latest checks",
       "firstTitle": "See your website the way Google reads it",
-      "firstText": "One click compares the site with your Google profile and reads each page for errors.",
+      "firstText": "One click compares the site with your Google profile and looks for errors on every page. If you sell online, the store is checked too.",
       "previewLabel": "Your website as Google reads it",
       "points": "+{n} pts",
       "fieldMissing": {
@@ -2260,7 +2270,11 @@
         "map": "Map and directions",
         "services": "Services",
         "speed": "Speed on a phone",
-        "https": "Secure site"
+        "https": "Secure site",
+        "product": "Product data for Google",
+        "policies": "Shipping and returns",
+        "copy": "Description of each product",
+        "breadcrumb": "Path to the product"
       },
       "seen": {
         "napOk": "Same as on Google",
@@ -2283,7 +2297,17 @@
         "speedNoData": "Speed not measured",
         "httpsOk": "Secure",
         "httpsMissing": "Not secure",
-        "viewportMissing": "Doesn't fit a phone"
+        "viewportMissing": "Doesn't fit a phone",
+        "productOk": "Google reads the product",
+        "productIncomplete": "Google reads only a part",
+        "productSome": "{found} of {total} products with data",
+        "productMissing": "Google cannot read the product",
+        "policiesOk": "Shipping and returns on the site",
+        "policiesMissing": "Missing: {missing}",
+        "copyOk": "Its own description",
+        "copyMissing": "{found} of {total} with their own description",
+        "breadcrumbOk": "Google reads the path",
+        "breadcrumbMissing": "Google cannot read the path"
       },
       "fix": {
         "napMissing": "Write on the site: {missing}",
@@ -2297,7 +2321,53 @@
         "speedPsi": "Make the site faster on a phone",
         "speedTime": "Make the site answer faster",
         "httpsMissing": "Turn on the secure lock (https)",
-        "viewportMissing": "Make the page fit a phone"
+        "viewportMissing": "Make the page fit a phone",
+        "productIncomplete": "Complete the product data: {missing}",
+        "productSome": "Give Google the data of every product",
+        "productMissing": "Give Google the price, the photo and the stock",
+        "policiesMissing": "Explain on the site: {missing}",
+        "copyMissing": "Write a description for each product",
+        "breadcrumbMissing": "Show the path to the product"
+      },
+      "viewLabel": "What to check",
+      "view": {
+        "local": "Local business",
+        "shop": "Online store"
+      },
+      "shopScoreLabel": "Online store score",
+      "shopVerdict": "{n, plural, =0 {Google can read everything the store sells} one {# fix left to reach 100} other {# fixes left to reach 100}}",
+      "shopPreviewLabel": "A product of the store as Google reads it",
+      "shopFirstTitle": "See your store the way Google reads it",
+      "shopFirstText": "The last check did not look at products yet. Check again to see the store score.",
+      "shopNoneTitle": "We found no products for sale on this site",
+      "shopNoneText": "The check follows the links of the home page to a product. If you sell online, link to a product or a category from the home page and check again.",
+      "shopReadText": "The store score comes from product pages that can be reached from the home page. Google only shows price, photo and stock in search when it can read them in the code of the page. Right counts the full weight, partly right counts half, and what has no data stays out.",
+      "sampleProduct": "A product of the store",
+      "inStock": "In stock",
+      "soldOut": "Sold out",
+      "productField": {
+        "name": "name",
+        "image": "photo",
+        "price": "price",
+        "availability": "stock"
+      },
+      "productLabel": {
+        "name": "Name",
+        "image": "Photo",
+        "price": "Price",
+        "availability": "Stock"
+      },
+      "policyField": {
+        "shipping": "shipping",
+        "returns": "returns"
+      },
+      "policyLabel": {
+        "shipping": "Shipping",
+        "returns": "Returns"
+      },
+      "policyMissing": {
+        "shipping": "Shipping is missing",
+        "returns": "Returns are missing"
       }
     },
     "citations": {
@@ -5304,7 +5374,9 @@
         "no_map": "No embedded map or map link",
         "service_page_missing": "No page for this service",
         "city_page_missing": "No page for this city",
-        "slow_home": "Slow home page"
+        "slow_home": "Slow home page",
+        "product_data_missing": "Product without Product schema",
+        "product_data_incomplete": "Incomplete Product schema"
       },
       "title": "Pages of the site",
       "lede": "Reads up to {max} pages of your site, following its own links and robots.txt. Free, up to {perDay} readings a day.",
@@ -5364,7 +5436,7 @@
       },
       "how": {
         "broken_page": "Fix the page or change the link that leads to it.",
-        "missing_title": "Write a title with the service and the city. It is the blue line in Google.",
+        "missing_title": "Write a title that says what the page offers. It is the blue line on Google.",
         "duplicate_title": "Give each page its own title, so Google can tell them apart.",
         "long_title": "Keep the title under 65 characters, or Google cuts it.",
         "missing_description": "Write one or two sentences that make a person want to open the page.",
@@ -5393,7 +5465,15 @@
         "no_map": "Put your Google map on the contact page.",
         "service_page_missing": "A page for each service helps the site show up when people search for it.",
         "city_page_missing": "A page about the city helps the site show up in searches there.",
-        "slow_home": "Smaller images usually help most."
+        "slow_home": "Smaller images usually help most.",
+        "product_data_missing": "Add Product schema with name, photo, price and stock, so Google can show them in search.",
+        "product_data_incomplete": "Add what is missing from the Product schema of each page."
+      },
+      "productField": {
+        "name": "name",
+        "image": "photo",
+        "price": "price",
+        "availability": "stock"
       }
     },
     "citationTracker": {

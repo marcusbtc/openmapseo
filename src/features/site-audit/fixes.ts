@@ -1,6 +1,6 @@
 import type { VisualState } from "@/ui/state/state";
 
-import { CHECKS, pointsBack, type CheckId, type CheckResult, type CheckState } from "./analyze";
+import { pointsBack, VIEW_CHECKS, type AuditView, type CheckId, type CheckResult, type CheckState } from "./analyze";
 
 export const CHECK_STATE_ATTR: Record<CheckState, string> = { ok: "ok", parcial: "partial", falta: "missing", sem_dados: "unknown" };
 
@@ -16,12 +16,13 @@ export function stateAttr(check: CheckResult | undefined): string {
 
 export type Fix = { check: CheckResult; points: number };
 
-export function openFixes(checks: readonly CheckResult[]): Fix[] {
-  const points = pointsBack(checks);
+export function openFixes(checks: readonly CheckResult[], view: AuditView = "local"): Fix[] {
+  const points = pointsBack(checks, view);
+  const order = VIEW_CHECKS[view];
   return checks
     .filter((check) => points.has(check.id))
     .map((check) => ({ check, points: points.get(check.id)! }))
-    .sort((a, b) => b.points - a.points || CHECKS.indexOf(a.check.id) - CHECKS.indexOf(b.check.id));
+    .sort((a, b) => b.points - a.points || order.indexOf(a.check.id) - order.indexOf(b.check.id));
 }
 
 export function fixId(id: CheckId): string {

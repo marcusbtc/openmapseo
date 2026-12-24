@@ -1,9 +1,8 @@
-import { Check, Code2, Gauge, Lock, LockOpen, MapPin, Phone, Store, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { Check, Code2, MapPin, Phone, Store, X } from "lucide-react";
 
-import type { CheckId, CheckResult } from "./analyze";
-import { fixId, missingFields, stateAttr, type Fix } from "./fixes";
-import { seenOf, type AuditTranslator } from "./words";
+import type { CheckResult } from "./analyze";
+import { missingFields } from "./fixes";
+import { previewParts, SiteWindow, type PreviewProps } from "./site-window";
 
 export type PreviewBusiness = { name: string; address: string | null; phone: string | null };
 
@@ -36,66 +35,17 @@ function tilesOf(check: CheckResult | undefined): boolean[] {
   return Array.from({ length: shown }, (_, n) => n < filled);
 }
 
-function speedShare(check: CheckResult | undefined): number {
-  if (check?.values?.score !== undefined) return Number(check.values.score);
-  return check?.state === "ok" ? 100 : check?.state === "parcial" ? 60 : check?.state === "falta" ? 25 : 0;
-}
-
-export function SitePreview({ site, business, checks, fixes, t, language }: { site: string; business: PreviewBusiness; checks: readonly CheckResult[]; fixes: readonly Fix[]; t: AuditTranslator; language: string }) {
-  const byId = new Map(checks.map((check) => [check.id, check]));
-  const points = new Map(fixes.map((fix) => [fix.check.id, fix.points]));
+export function SitePreview({ business, ...preview }: PreviewProps & { business: PreviewBusiness }) {
+  const { site, checks, t } = preview;
+  const parts = previewParts(preview);
+  const { checkOf, seen, gain, slot } = parts;
   const empty = checks.length === 0;
-  const missing = missingFields(byId.get("nap"));
-  const contactKnown = (byId.get("nap")?.state ?? "sem_dados") !== "sem_dados";
-  const tiles = tilesOf(byId.get("services"));
-  const seen = (id: CheckId) => {
-    const check = byId.get(id);
-    return check ? seenOf(check, t, language) : t(`short.${id}`);
-  };
-  const gain = (id: CheckId) => (points.has(id) ? <span className="site-gain">{t("points", { n: points.get(id)! })}</span> : null);
-  const slot = (id: CheckId, className: string, children: ReactNode) => {
-    const attributes = { className: `site-slot ${className}`, "data-state": stateAttr(byId.get(id)), "data-slot": id };
-    return points.has(id) ? (
-      <a {...attributes} href={`#${fixId(id)}`}>
-        {children}
-      </a>
-    ) : (
-      <div {...attributes}>{children}</div>
-    );
-  };
-  const LockIcon = byId.get("https")?.detail === "httpsMissing" ? LockOpen : Lock;
+  const missing = missingFields(checkOf("nap"));
+  const contactKnown = (checkOf("nap")?.state ?? "sem_dados") !== "sem_dados";
+  const tiles = tilesOf(checkOf("services"));
 
   return (
-    <div className="site-window" role="group" aria-label={t("previewLabel")} data-audit="preview" data-empty={empty ? "" : undefined}>
-      <div className="site-bar">
-        <span className="site-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        {slot(
-          "https",
-          "site-address",
-          <>
-            <LockIcon size={14} strokeWidth={2} aria-hidden="true" />
-            <span className="site-domain">{site}</span>
-            <span className="site-seen">{seen("https")}</span>
-            {gain("https")}
-          </>,
-        )}
-        {slot(
-          "speed",
-          "site-speed",
-          <>
-            <Gauge size={14} strokeWidth={2} aria-hidden="true" />
-            <span className="site-seen">{seen("speed")}</span>
-            {gain("speed")}
-          </>,
-        )}
-      </div>
-      <div className="site-load" data-state={stateAttr(byId.get("speed"))} aria-hidden="true">
-        <i style={{ width: `${speedShare(byId.get("speed"))}%` }} />
-      </div>
+    <SiteWindow site={site} label={t("previewLabel")} empty={empty} parts={parts}>
       <div className="site-body">
         <div className="site-intro">
           <p className="site-name">{business.name}</p>
@@ -156,6 +106,6 @@ export function SitePreview({ site, business, checks, fixes, t, language }: { si
           {gain("schema")}
         </>,
       )}
-    </div>
+    </SiteWindow>
   );
 }
