@@ -61,7 +61,7 @@ Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Ch
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="docs/screenshots/profile-health.webp"><img src="docs/screenshots/profile-health.webp" alt="Profile health"></a><br><b>Profile health</b><br>A score out of 100, what is missing and how it changed.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/competitors.webp"><img src="docs/screenshots/competitors.webp" alt="Competitors"></a><br><b>Competitors</b><br>Who ranks around you, with ratings and review counts.</td>
     <td width="50%" valign="top"><a href="docs/screenshots/posts.webp"><img src="docs/screenshots/posts.webp" alt="Post calendar"></a><br><b>Post calendar</b><br>The month of Google posts, from draft to published.</td>
   </tr>
   <tr>
@@ -70,7 +70,7 @@ Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Ch
   </tr>
 </table>
 
-<p align="center"><sub>The app with sample data. Map © OpenStreetMap contributors.</sub></p>
+<p align="center"><sub>The app with sample data. Maps © OpenStreetMap contributors.</sub></p>
 
 A tour with sample data runs at [openmapseo.com/demo](https://openmapseo.com/demo). The full list is at [openmapseo.com/features](https://openmapseo.com/features).
 

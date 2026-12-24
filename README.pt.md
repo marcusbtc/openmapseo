@@ -61,7 +61,7 @@ O Open Map SEO não tem ligação, endosso ou afiliação com o Google, o GBP Ch
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="docs/screenshots/profile-health.webp"><img src="docs/screenshots/profile-health.webp" alt="Saúde do perfil"></a><br><b>Saúde do perfil</b><br>Uma nota de 0 a 100, o que falta e como ela mudou.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/competitors.webp"><img src="docs/screenshots/competitors.webp" alt="Concorrentes"></a><br><b>Concorrentes</b><br>Quem aparece ao seu redor, com notas e número de avaliações.</td>
     <td width="50%" valign="top"><a href="docs/screenshots/posts.webp"><img src="docs/screenshots/posts.webp" alt="Calendário de posts"></a><br><b>Calendário de posts</b><br>O mês de posts do Google, do rascunho ao publicado.</td>
   </tr>
   <tr>
@@ -70,7 +70,7 @@ O Open Map SEO não tem ligação, endosso ou afiliação com o Google, o GBP Ch
   </tr>
 </table>
 
-<p align="center"><sub>O app em inglês, com dados de exemplo. Mapa © colaboradores do OpenStreetMap.</sub></p>
+<p align="center"><sub>O app em inglês, com dados de exemplo. Mapas © colaboradores do OpenStreetMap.</sub></p>
 
 Um tour com dados de exemplo roda em [openmapseo.com/pt/demo](https://openmapseo.com/pt/demo). A lista completa está em [openmapseo.com/pt/features](https://openmapseo.com/pt/features).
 

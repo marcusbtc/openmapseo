@@ -61,7 +61,7 @@ Open Map SEO no tiene relación, respaldo ni afiliación con Google, GBP Check, 
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="docs/screenshots/profile-health.webp"><img src="docs/screenshots/profile-health.webp" alt="Salud del perfil"></a><br><b>Salud del perfil</b><br>Una nota de 0 a 100, lo que falta y cómo cambió.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/competitors.webp"><img src="docs/screenshots/competitors.webp" alt="Competidores"></a><br><b>Competidores</b><br>Quién aparece a tu alrededor, con notas y número de reseñas.</td>
     <td width="50%" valign="top"><a href="docs/screenshots/posts.webp"><img src="docs/screenshots/posts.webp" alt="Calendario de publicaciones"></a><br><b>Calendario de publicaciones</b><br>El mes de publicaciones de Google, del borrador a lo publicado.</td>
   </tr>
   <tr>
@@ -70,7 +70,7 @@ Open Map SEO no tiene relación, respaldo ni afiliación con Google, GBP Check, 
   </tr>
 </table>
 
-<p align="center"><sub>La app en inglés, con datos de ejemplo. Mapa © colaboradores de OpenStreetMap.</sub></p>
+<p align="center"><sub>La app en inglés, con datos de ejemplo. Mapas © colaboradores de OpenStreetMap.</sub></p>
 
 Un recorrido con datos de ejemplo corre en [openmapseo.com/es/demo](https://openmapseo.com/es/demo). La lista completa está en [openmapseo.com/es/features](https://openmapseo.com/es/features).
 
