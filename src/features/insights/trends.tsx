@@ -1,15 +1,21 @@
 import type { TermTrend } from "@/features/insights/history";
-import type { InsightsWithHistory } from "@/features/insights/history-store";
+import type { StoredInsights } from "@/features/insights/history-store";
 
+import { FoldedList } from "./folded-list";
 import type { InsightsT } from "./insights-view";
+
+const TRENDS_OPEN = 3;
 
 function TrendList({ title, items, t, n, idioma, tone }: { title: string; items: TermTrend[]; t: InsightsT; n: (x: number) => string; idioma: string; tone: "ok" | "bad" }) {
   return (
     <div className="oml-col">
       <h3 className="oml-h3">{title}</h3>
       {items.length ? (
-        <ol className="ins-terms">
-          {items.map((k) => (
+        <FoldedList
+          shown={TRENDS_OPEN}
+          more={t("showMore", { n: items.length - TRENDS_OPEN })}
+          less={t("showLess")}
+          items={items.map((k) => (
             <li key={k.term} className="oml-li">
               <span className="ins-term">{k.term}</span>
               <span className={`ins-term-value oml-${tone}`}>
@@ -18,7 +24,7 @@ function TrendList({ title, items, t, n, idioma, tone }: { title: string; items:
               </span>
             </li>
           ))}
-        </ol>
+        />
       ) : (
         <p className="oml-s">{t("trendNone")}</p>
       )}
@@ -26,7 +32,7 @@ function TrendList({ title, items, t, n, idioma, tone }: { title: string; items:
   );
 }
 
-export function Trends({ i, t, n, idioma, fmtMes }: { i: InsightsWithHistory; t: InsightsT; n: (x: number) => string; idioma: string; fmtMes: (am: string) => string }) {
+export function Trends({ i, t, n, idioma, fmtMes }: { i: StoredInsights; t: InsightsT; n: (x: number) => string; idioma: string; fmtMes: (am: string) => string }) {
   const tr = i.trends;
   return (
     <section className="oml-card" aria-labelledby="ins-trends" data-insights="trends">
@@ -37,7 +43,7 @@ export function Trends({ i, t, n, idioma, fmtMes }: { i: InsightsWithHistory; t:
         <p className="oml-s">{t("trendsRange", { recent: `${fmtMes(tr.recent.from)} – ${fmtMes(tr.recent.to)}`, before: `${fmtMes(tr.before.from)} – ${fmtMes(tr.before.to)}` })}</p>
       </div>
       {tr.ready ? (
-        <div className="oml-g2 oml-g-stack">
+        <div className="ins-trends">
           <TrendList title={t("rising")} items={tr.rising} t={t} n={n} idioma={idioma} tone="ok" />
           <TrendList title={t("falling")} items={tr.falling} t={t} n={n} idioma={idioma} tone="bad" />
         </div>
