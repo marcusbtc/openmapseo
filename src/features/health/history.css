@@ -3,7 +3,7 @@
 .health-dot-link:focus-visible { outline: none; }
 .health-dot-link:focus-visible .health-dot-hit { stroke: var(--focus-ring); stroke-width: var(--focus-width); }
 .health-dot-link:focus-visible .health-dot { stroke: var(--focus-ring); stroke-width: 3; }
-.health-dot-link:hover .health-dot { fill: var(--oml-ink); }
+.health-dot-link:hover .health-dot { fill: var(--color-chart); }
 
 .health-points-fold { margin-top: calc(-1 * var(--space-1)); }
 .health-points { margin-top: var(--space-2); font-variant-numeric: tabular-nums; }
@@ -13,6 +13,8 @@
 .health-past a { font-weight: 500; text-decoration: underline; }
 
 .health-history, .health-compare { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.health-history { container-type: inline-size; }
+.health-section { font-size: var(--text-sm); font-weight: 400; color: var(--oml-t3); }
 .health-history-list { list-style: none; margin: 0 calc(-1 * var(--space-2)); padding: 0; }
 .health-history-list li {
   display: grid;
@@ -55,11 +57,11 @@
 .health-score-line { margin: 0; color: var(--oml-t3); }
 .health-score-line strong { font-size: var(--text-title); font-weight: 600; color: var(--color-navy); font-variant-numeric: tabular-nums; }
 
-@media (max-width: 520px) {
-  .health-history-list li { grid-template-columns: minmax(0, 1fr) auto; }
-  .health-history-date { grid-column: 1; }
-  .health-history-score { grid-column: 2; grid-row: 1; text-align: right; }
+@container (max-width: 560px) {
+  .health-history-list li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 var(--space-2-5); }
+  .health-history-date { min-height: 32px; }
+  .health-history-score { grid-column: 3; grid-row: 1; text-align: right; }
+  .health-history-tag { grid-column: 2; grid-row: 1; }
   .health-history-change { grid-column: 1 / -1; }
-  .health-history-tag { grid-column: 1 / -1; justify-self: start; }
   .health-compare-form button { width: 100%; }
 }

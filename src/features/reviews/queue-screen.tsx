@@ -16,6 +16,7 @@ import type { InboxAccess } from "./inbox-access";
 import { queueRows, recentlyPublished } from "./inbox-store";
 import { countParam, inboxErrorKey, reasonKey } from "./inbox-view";
 import { AutoReplyNote, AutoReplyTag } from "./auto-reply-note";
+import { ReviewHead } from "./review-head";
 import { ReviewTabs } from "./tabs";
 import { whenLabel } from "./ui";
 import styles from "./inbox.module.css";
@@ -30,28 +31,25 @@ function QueueItem({ row, t, now, locale, editable }: { row: InboxRow; t: Transl
   const text = originalReviewText(row.text);
   const busy = row.state === "publishing";
   return (
-    <li className={`oml-card oml-col ${styles.row}`} data-queue-row={row.state}>
-      <div className={`oml-row ${styles.top}`}>
-        {editable && !busy ? (
-          <label className={styles.checkHit}>
-            <input className={styles.check} type="checkbox" name="id" value={row.id} defaultChecked={row.state !== "failed"} aria-label={t("selectRow", { author: row.author })} />
-          </label>
-        ) : null}
-        <div className={`oml-col ${styles.who}`}>
-          <h2 className="oml-h3">{row.author}</h2>
-          <span className="oml-s">
-            {row.profileName} · {whenLabel(row.reviewedAt, now, locale)}
-          </span>
-        </div>
-        <div className={`oml-row ${styles.tags}`}>
-          <span className={`oml-mono ${styles.stars} ${row.stars <= 2 ? "oml-bad" : row.stars === 3 ? "oml-warn" : ""}`}>
-            <span className={styles.sr}>{t("stars", { n: row.stars })}</span>
-            <span aria-hidden="true">{t("outOfFive", { n: row.stars })}</span>
-          </span>
-          <span className="oml-tag">{t(`state.${row.state}`)}</span>
-        </div>
-      </div>
-      {text ? <p className={`${styles.text} hang-quote`}>“{text}”</p> : <p className={`oml-s ${styles.text}`}>{t("noText")}</p>}
+    <li className={styles.row} data-queue-row={row.state}>
+      <ReviewHead
+        author={row.author}
+        stars={row.stars}
+        starsLabel={t("stars", { n: row.stars })}
+        meta={`${whenLabel(row.reviewedAt, now, locale)} · ${row.profileName}`}
+        lead={
+          editable && !busy ? (
+            <label className={styles.checkHit}>
+              <input className={styles.check} type="checkbox" name="id" value={row.id} defaultChecked={row.state !== "failed"} aria-label={t("selectRow", { author: row.author })} />
+            </label>
+          ) : null
+        }
+      >
+        <span className="oml-tag" data-tone={row.state === "failed" ? "warn" : undefined}>
+          {t(`state.${row.state}`)}
+        </span>
+      </ReviewHead>
+      <p className={text ? styles.text : "oml-s"}>{text || t("noText")}</p>
       {row.error ? (
         <p className="oml-notice" data-tone={row.state === "failed" ? "bad" : "warn"} role={row.state === "failed" ? "alert" : undefined}>
           <span>
@@ -119,7 +117,7 @@ export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; a
         <form action={approveSelectedAction} className="oml-col">
           <input type="hidden" name="back" value={withBusiness("/app/reviews/queue", business?.id ?? null)} />
           <input type="hidden" name={BUSINESS_PARAM} value={business?.id} />
-          <ul className={styles.list} aria-label={t("queue.listLabel")}>
+          <ul className={`oml-card oml-flush ${styles.list}`} aria-label={t("queue.listLabel")}>
             {rows.map((row) => (
               <QueueItem key={row.id} row={row} t={t} now={now} locale={locale} editable={access.canReply} />
             ))}
@@ -142,7 +140,7 @@ export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; a
         {recent.length ? (
           <ul className={styles.syncList}>
             {recent.map((row) => (
-              <li key={row.id} className={`oml-col ${styles.row}`} data-published-row="">
+              <li key={row.id} className={styles.publishedRow} data-published-row="">
                 <span className="oml-s">
                   {row.profileName} · {row.author} · {t("queue.publishedAt", { when: row.publishedAt ? whenLabel(row.publishedAt, now, locale) : "" })} <AutoReplyTag auto={row.auto} t={t} />
                 </span>

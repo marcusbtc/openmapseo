@@ -12,7 +12,7 @@ import styles from "./inbox.module.css";
 export async function AutoSyncPanel({ setting, canEdit, back, saved }: { setting: AutoSyncSetting; canEdit: boolean; back: string; saved: boolean }) {
   const t = (await getTranslations("app.reviewsInbox.auto")) as unknown as Translate;
   return (
-    <section className={`oml-card ${styles.auto}`} aria-labelledby="reviews-auto-title" data-auto-sync={setting.frequency}>
+    <section className={styles.auto} aria-labelledby="reviews-auto-title" data-auto-sync={setting.frequency}>
       <div className={`oml-col ${styles.autoText}`}>
         <h2 id="reviews-auto-title" className="oml-h3">
           {t("title")}
