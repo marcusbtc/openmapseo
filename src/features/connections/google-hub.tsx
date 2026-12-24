@@ -34,7 +34,7 @@ function AccountBranch({ account }: { account: HubAccount }) {
             {account.hidden > 0 ? <span>+{account.hidden}</span> : null}
           </div>
         ) : null}
-        {account.failed ? <p className="cn-node-problem">{t("accountRefused")}</p> : <p className="cn-node-names">{used.length > 0 ? used.join(", ") : t("noneInUse")}</p>}
+        {account.failed ? <p className="cn-node-problem">{t("accountUnread")}</p> : <p className="cn-node-names">{used.length > 0 ? used.join(", ") : t("noneInUse")}</p>}
       </div>
     </li>
   );

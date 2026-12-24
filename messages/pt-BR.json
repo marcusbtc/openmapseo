@@ -1145,7 +1145,7 @@
         "unlockLabel": "O que a conexão libera",
         "groupUse": "{used} de {total} em uso",
         "noneInUse": "Nenhuma empresa em uso",
-        "accountRefused": "O Google não liberou esta conta",
+        "accountUnread": "Não foi possível ler esta conta",
         "moreAccounts": "{n, plural, one {Mais # conta} other {Mais # contas}}",
         "unlock": {
           "reviews": {

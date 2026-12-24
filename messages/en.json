@@ -1145,7 +1145,7 @@
         "unlockLabel": "What the connection opens",
         "groupUse": "{used} of {total} in use",
         "noneInUse": "No businesses in use",
-        "accountRefused": "Google did not allow this account",
+        "accountUnread": "This account could not be read",
         "moreAccounts": "{n, plural, one {# more account} other {# more accounts}}",
         "unlock": {
           "reviews": {
