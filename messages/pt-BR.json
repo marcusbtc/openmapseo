@@ -1068,40 +1068,75 @@
       },
       "settings": {
         "title": "Configurações",
-        "lede": "Você, a empresa, as conexões do sistema e quem entra no painel",
-        "you": "Você",
-        "nameEmail": "Nome e e-mail",
+        "lede": "O que faz esta instalação funcionar",
         "save": "Salvar",
         "name": "Nome",
-        "accessEmail": "E-mail de acesso",
         "change": "Trocar",
-        "company": "Empresa e sistema",
-        "nameAddress": "Nome e endereço",
         "noName": "Sem nome",
-        "discovered": "descoberto sozinho",
         "companyName": "Nome da empresa",
         "companyHint": "Os relatórios e os rascunhos chamam o negócio por esse nome",
         "publicAddress": "Endereço público",
         "publicHint": "Onde o Open Map SEO está no ar. Vai nos links dos e-mails e no endereço de volta do login com o Google.",
         "database": "Banco de dados",
-        "sqlite": "SQLite local, em um arquivo neste servidor.",
-        "postgres": "Postgres.",
-        "dbHint": "A troca do banco é feita na instalação do servidor, não nesta tela.",
-        "system": "Conexões do sistema",
-        "systemHint": "A conexão com o Google e a API do seu agente ficam em Conexões",
+        "sqlite": "SQLite, em um arquivo neste servidor",
         "on": "Ligado",
         "edit": "Editar",
         "connect": "Ligar",
-        "people": "Quem entra no painel",
-        "youBadge": "você",
-        "addPerson": "Adicionar pessoa",
-        "addHint": "Ela entra com a conta Google deste e-mail e vê tudo",
-        "add": "Adicionar",
         "saving": "Salvando…",
         "remove": "Remover",
         "removeName": "Remover {name}",
         "cancel": "Cancelar",
-        "signInEmailHint": "Você entra com este e-mail"
+        "off": "Desligado",
+        "howTo": "Como ligar",
+        "onServer": "Definido no servidor",
+        "close": "Fechar",
+        "copy": "Copiar",
+        "servicesOn": "Serviços ligados",
+        "ofTotal": "de {total}",
+        "allOnTitle": "Tudo ligado",
+        "allOnBody": "Nada espera por você aqui.",
+        "service": {
+          "google": {
+            "name": "Google",
+            "powers": "Login e Perfil da Empresa",
+            "offTitle": "O Google está desligado",
+            "offBody": "Ninguém consegue entrar com o Google nem conectar um Perfil da Empresa.",
+            "turnOn": "Ligar o Google",
+            "getKey": "No Google Cloud, crie um cliente OAuth do tipo aplicativo da web."
+          },
+          "data": {
+            "name": "Dados de posição",
+            "powers": "Grade de posição, palavras-chave e concorrentes",
+            "offTitle": "Os dados de posição estão desligados",
+            "offBody": "Não dá para ler grades de posição, palavras-chave nem concorrentes.",
+            "turnOn": "Ligar os dados de posição",
+            "getKey": "No DataForSEO, crie uma conta, coloque saldo e copie o login e a senha da API."
+          },
+          "ai": {
+            "name": "IA",
+            "powers": "Posts, respostas a avaliações e descrições",
+            "offTitle": "A IA está desligada",
+            "offBody": "Rascunhos de posts, descrições e ideias precisam da chave de uma IA.",
+            "turnOn": "Ligar uma IA"
+          },
+          "email": {
+            "name": "E-mail",
+            "powers": "Códigos de acesso, convites, alertas e relatórios",
+            "offTitle": "O e-mail está desligado",
+            "offBody": "Códigos de acesso, convites, alertas e relatórios não saem.",
+            "turnOn": "Ligar o e-mail"
+          }
+        },
+        "openProvider": "Abrir {name}",
+        "returnAddresses": "Libere estes dois endereços de retorno no cliente:",
+        "addToServer": "Preencha estas duas linhas no arquivo .env do seu servidor e reinicie:",
+        "emailFromServer": "Os e-mails saem com a chave definida na instalação do servidor. Uma chave salva aqui entra no lugar dela.",
+        "install": "Esta instalação",
+        "elsewhere": "Em outras telas",
+        "aboutAccount": "Seu nome, foto e e-mail",
+        "aboutTeam": "{count, plural, one {# pessoa entra} other {# pessoas entram}}",
+        "aboutConnections": "Contas do Google, API e agentes de IA",
+        "aboutBrand": "Logo e cor dos seus relatórios"
       },
       "integrations": {
         "saveTest": "Salvar e testar",
@@ -1109,8 +1144,6 @@
         "optional": "(opcional)",
         "savedKeep": "{last} (guardada; deixe vazio para manter)",
         "email": {
-          "name": "E-mail",
-          "summary": "Envia os convites da equipe, os alertas do perfil e os relatórios de clientes.",
           "fields": {
             "apiKey": {
               "label": "Chave de API"
@@ -1122,8 +1155,6 @@
           }
         },
         "ai": {
-          "name": "IA",
-          "summary": "Escreve rascunhos de posts, respostas a avaliações, descrições e ideias com a sua própria chave.",
           "hint": "Use a sua própria chave do Claude, da OpenAI ou do Gemini. O provedor cobra o uso direto de você. A chave fica criptografada neste servidor.",
           "which": "Provedor de IA",
           "inUse": "{name} escreve os textos agora.",
@@ -6518,7 +6549,6 @@
       "entreDeNovo": "Entre de novo para continuar.",
       "informeNome": "Informe seu nome.",
       "nomeLongo": "Nome muito longo.",
-      "emailInvalido": "E-mail inválido.",
       "confiraCampos": "Confira os campos.",
       "dadosSalvos": "Dados salvos.",
       "preferenciasSalvas": "Preferências salvas.",
@@ -6527,9 +6557,6 @@
       "digiteConfirmacao": "Digite a palavra de confirmação.",
       "planoNaoCancelado": "Não conseguimos cancelar seu plano mensal, então nada foi excluído. Tente de novo em alguns minutos.",
       "salvo": "Salvo.",
-      "digaNome": "Diga o nome.",
-      "emailJaEntra": "Esse e-mail já entra no painel.",
-      "pessoaEntra": "{name} já pode entrar com a conta Google desse e-mail.",
       "digaEmpresa": "Diga o nome da empresa.",
       "enderecoInvalido": "Endereço inválido. Ex.: https://openmapseo.seudominio.com",
       "soAdmin": "Só o administrador do sistema pode mudar isto."

@@ -188,6 +188,15 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.
 
+## Settings
+
+`/app/settings` answers one question: which services this install runs on, and which one is missing. `src/features/settings/settings-screen.css` holds its layout.
+
+- The navy card (`set-hero`) counts the services that are on. A service that is on is a light card; one that is off is a dashed outline on the navy.
+- The pear button turns on the first missing service: Google, ranking data, AI, then email. With everything on there is no pear button.
+- Every form opens in a dialog. AI and email take their key there. Google and ranking data live in the server setup, so their dialog lists the steps and the lines to copy.
+- Name, photo and people are not here. They live in My account and Team, and the card on the right links to them.
+
 ## Google rankings
 
 `/app/rankings` answers one question: which page of Google the website is on. `src/features/organic-rank/rankings.css` holds its layout.

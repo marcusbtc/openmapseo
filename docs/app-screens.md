@@ -111,6 +111,6 @@ Coverage:
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
-| `/app/settings` | How is this server configured? | Saved settings and environment | Server, administrators only |
+| `/app/settings` | Which services does this install run on, and which one is missing? | Saved settings and environment | Server, administrators only |
 | `/app/account/configuracoes` | None. It redirects to `/app/settings` | Nothing | Server |
 | `/app/[...missing]` | None. It shows the not found page inside the app | Nothing | You |

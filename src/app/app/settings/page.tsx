@@ -1,24 +1,29 @@
-import { screenTitle } from "@/demo/health";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
-import { PageHeader } from "@/ui/app/page-header";
-import { Expandable, RemoveButton, SettingsField, SettingsForm } from "@/features/settings/settings-form";
-import { AiConnection } from "@/features/settings/ai-connection";
-import { IntegrationForm } from "@/features/settings/integration-form";
-import { Avatar } from "@/ui/app/account-menu";
-import { blockUnlessAdmin } from "@/features/admin/admin-access";
-import { group, provider } from "@/features/settings/integration-catalog";
-import { textAi } from "@/platform/ai/saved";
-import { generalConfig, publicUrl, integrationSummary } from "@/platform/config";
-import { db, isSqlite } from "@/platform/db/db";
-import { requireUser } from "@/platform/auth/session";
-
+import { screenTitle } from "@/demo/health";
 import { AccountTabs } from "@/features/account/tabs";
-import { addPersonAction, removePersonAction, saveSystemAction, saveProfileAction } from "@/features/settings/actions";
+import { blockUnlessAdmin } from "@/features/admin/admin-access";
+import { isOAuthEnabled } from "@/features/connections/oauth";
+import { AiConnection } from "@/features/settings/ai-connection";
+import { ElsewhereCard } from "@/features/settings/elsewhere-card";
+import { InstallCard } from "@/features/settings/install-card";
+import { group, provider } from "@/features/settings/integration-catalog";
+import { IntegrationForm } from "@/features/settings/integration-form";
+import { ServerSetup } from "@/features/settings/server-setup";
+import { ServiceBoard, serviceDialog } from "@/features/settings/service-board";
+import { listServices } from "@/features/settings/services";
+import { SettingsDialog } from "@/features/settings/settings-dialog";
+import { textAi } from "@/platform/ai/saved";
+import { requireUser } from "@/platform/auth/session";
+import { generalConfig, integrationSummary, publicUrl } from "@/platform/config";
+import { dataForSeoCredentials } from "@/platform/dataforseo/client";
+import { db, isSqlite } from "@/platform/db/db";
+import { emailReady } from "@/platform/email";
+import { PageHeader } from "@/ui/app/page-header";
 
 import "@/ui/styles/settings.css";
-import { ProtectedEmailText } from "@/features/site/protected-email";
+import "@/features/settings/settings-screen.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -30,23 +35,25 @@ export const dynamic = "force-dynamic";
 export default async function Settings() {
   const me = await requireUser();
   await blockUnlessAdmin();
-  const [account, general, base, summary, ai, people, photo] = await Promise.all([
+  const [account, general, address, summary, ai, email, people] = await Promise.all([
     db.account.findUnique({ where: { id: me.accountId }, select: { name: true } }),
     generalConfig(),
     publicUrl(),
     integrationSummary(),
     textAi(),
-    db.user.findMany({ where: { accountId: me.accountId }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, profilePhoto: true } }),
-    db.user.findUnique({ where: { id: me.id }, select: { profilePhoto: true } }),
+    emailReady(),
+    db.user.count({ where: { accountId: me.accountId } }),
   ]);
   const t = await getTranslations("app.telas.settings");
-  const ti = await getTranslations("app.telas.integrations");
   const ta = await getTranslations("app.telas.account");
-  const address = general.appUrl || base + " (" + t("discovered") + ")";
-  const email = group("email").providers[0];
-  const emailOn = Boolean(summary.email?.active);
-  const aiName = ai ? (provider("ai", ai.provider)?.name ?? ai.provider) : "";
-  const businessSummary = (account?.name ?? t("noName")) + " · " + address;
+  const resend = group("email").providers[0];
+  const savedEmail = summary.email?.providers[resend.id];
+  const services = listServices({
+    google: isOAuthEnabled("google-empresa"),
+    data: dataForSeoCredentials() !== null,
+    ai: ai ? { name: provider("ai", ai.provider)?.name ?? ai.provider, model: ai.model } : null,
+    email,
+  });
 
   return (
     <div className="oml-page oml-settings">
@@ -54,98 +61,26 @@ export default async function Settings() {
         <AccountTabs atual="/app/settings" conta={ta("title")} ajustes={ta("settings")} extensao={ta("extension")} aria={ta("aria")} admin />
       </PageHeader>
 
-      <div className="oml-row">
-        <Avatar u={{ name: me.nome, email: me.email, photo: photo?.profilePhoto ?? null }} size={56} />
-        <div className="oml-col st-who">
-          <span className="oml-h2">{me.nome}</span>
-          <ProtectedEmailText className="oml-s" address={me.email} />
-        </div>
+      <ServiceBoard services={services} />
+
+      <div className="oml-g2 set-cards">
+        <InstallCard company={account?.name ?? ""} address={address} savedAddress={general.appUrl} sqlite={isSqlite()} />
+        <ElsewhereCard people={people} />
       </div>
 
-      <section className="oml-card" aria-labelledby="st-you">
-        <h2 id="st-you" className="oml-h2">{t("you")}</h2>
-        <div>
-          <Expandable
-            title={t("nameEmail")}
-            summary={`${me.nome} · ${me.email}`}
-            summaryNode={
-              <>
-                {me.nome} · <ProtectedEmailText address={me.email} />
-              </>
-            }
-          >
-            <SettingsForm action={saveProfileAction} button={t("save")} secondary>
-              <div className="st-form-grid">
-                <SettingsField label={t("name")} name="name" defaultValue={me.nome} autoComplete="name" />
-                <SettingsField label={t("accessEmail")} type="email" value={me.email} readOnly hint={t("signInEmailHint")} />
-              </div>
-            </SettingsForm>
-          </Expandable>
-        </div>
-      </section>
-
-      <section className="oml-card" aria-labelledby="st-company">
-        <h2 id="st-company" className="oml-h2">{t("company")}</h2>
-        <div>
-          <Expandable title={t("nameAddress")} summary={businessSummary}>
-            <SettingsForm action={saveSystemAction} button={t("save")} secondary>
-              <div className="st-form-grid">
-                <SettingsField label={t("companyName")} name="company" defaultValue={account?.name ?? ""} hint={t("companyHint")} />
-                <SettingsField label={t("publicAddress")} name="appUrl" defaultValue={general.appUrl} placeholder="https://openmapseo.example.com" hint={t("publicHint")} />
-              </div>
-            </SettingsForm>
-          </Expandable>
-          <div className="st-row st-row--fixed">
-            <span>{t("database")}</span>
-            <span className="oml-s">
-              {isSqlite() ? t("sqlite") : t("postgres")} {t("dbHint")}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <section className="oml-card" aria-labelledby="st-system">
-        <div className="oml-col st-title">
-          <h2 id="st-system" className="oml-h2">{t("system")}</h2>
-          <p className="oml-s">{t("systemHint")}</p>
-        </div>
-        <div>
-          <Expandable title={ti("ai.name")} summary={ai ? `${t("on")} · ${aiName}` : ti("ai.summary")} action={ai ? t("edit") : t("connect")}>
-            <AiConnection providers={group("ai").providers} saved={summary.ai} inUse={ai?.provider ?? null} />
-          </Expandable>
-          <Expandable title={ti("email.name")} summary={emailOn ? `${t("on")} · ${ti("email.summary")}` : ti("email.summary")} action={emailOn ? t("edit") : t("connect")}>
-            <IntegrationForm group="email" provider={email} summary={summary.email?.providers[email.id]} />
-          </Expandable>
-        </div>
-      </section>
-
-      <section className="oml-card" aria-labelledby="st-people">
-        <h2 id="st-people" className="oml-h2">{t("people")}</h2>
-        <ul className="st-list">
-          {people.map((p) => (
-            <li key={p.id} className="oml-li st-person">
-              <Avatar u={{ name: p.name, email: p.email, photo: p.profilePhoto }} size={40} />
-              <span className="st-person-who">
-                <span>
-                  {p.name} {p.id === me.id ? <span className="oml-tag">{t("youBadge")}</span> : null}
-                </span>
-                <ProtectedEmailText className="oml-s" address={p.email} />
-              </span>
-              {p.id === me.id ? null : <RemoveButton action={removePersonAction.bind(null, p.id)} name={p.name.split(" ")[0]} />}
-            </li>
-          ))}
-        </ul>
-        <div className="oml-soft">
-          <span className="oml-h3">{t("addPerson")}</span>
-          <span className="oml-s">{t("addHint")}</span>
-          <SettingsForm action={addPersonAction} button={t("add")} resetOnSuccess>
-            <div className="st-form-grid">
-              <SettingsField label={t("name")} name="name" />
-              <SettingsField label={t("accessEmail")} name="email" type="email" />
-            </div>
-          </SettingsForm>
-        </div>
-      </section>
+      <SettingsDialog id={serviceDialog("google")} title={t("service.google.turnOn")}>
+        <ServerSetup service="google" />
+      </SettingsDialog>
+      <SettingsDialog id={serviceDialog("data")} title={t("service.data.turnOn")}>
+        <ServerSetup service="data" />
+      </SettingsDialog>
+      <SettingsDialog id={serviceDialog("ai")} title={t("service.ai.name")}>
+        <AiConnection providers={group("ai").providers} saved={summary.ai} inUse={ai?.provider ?? null} />
+      </SettingsDialog>
+      <SettingsDialog id={serviceDialog("email")} title={t("service.email.name")}>
+        {email && !savedEmail ? <p className="oml-s">{t("emailFromServer")}</p> : null}
+        <IntegrationForm group="email" provider={resend} summary={savedEmail} />
+      </SettingsDialog>
     </div>
   );
 }
