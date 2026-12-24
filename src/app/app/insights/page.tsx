@@ -5,7 +5,9 @@ import { ProfileInsights } from "@/features/insights/profile-insights";
 import { readMeta, InsightsPeriods, periodLabel } from "@/features/insights/insights-filters";
 import { screenTitle } from "@/demo/health";
 import { readInsightsPeriod } from "@/platform/google-business/performance-api";
-import { insightsState } from "@/platform/google-business/performance";
+import { RefreshButton } from "@/features/insights/refresh-button";
+import { storedInsightsState } from "@/features/insights/stored-state";
+import { hasPermission } from "@/features/team/scope";
 import { requireUser } from "@/platform/auth/session";
 import type { PageQuery } from "@/features/businesses/address";
 import { businessScreen } from "@/features/businesses/business-screen";
@@ -25,17 +27,20 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const screen = await businessScreen("/app/insights", sp);
   if (screen.notice) return screen.notice;
-  const [user, t] = await Promise.all([requireUser(), getTranslations("app.insightsPerfil")]);
+  const [user, t, canRefresh] = await Promise.all([requireUser(), getTranslations("app.insightsPerfil"), hasPermission("escrever")]);
   const days = readInsightsPeriod(sp.p);
   const meta = readMeta(sp.meta);
-  const state = await insightsState(user.accountId, screen.business, days);
+  const state = await storedInsightsState(user.accountId, screen.business, days);
+  const ready = state.state === "ready";
+  const refresh = canRefresh && screen.business ? <RefreshButton key={screen.business.id} business={screen.business.id} first={!ready} /> : null;
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
         <BusinessSelect />
-        {state.tipo === "conectado" ? <InsightsPeriods atual={days} meta={meta} titulo={t("period")} rotulo={(n) => periodLabel(t, readInsightsPeriod(n))} /> : null}
+        {ready ? <InsightsPeriods atual={days} meta={meta} titulo={t("period")} rotulo={(n) => periodLabel(t, readInsightsPeriod(n))} /> : null}
+        {ready && state.connected ? refresh : null}
       </PageHeader>
-      <ProfileInsights estado={state} meta={meta} />
+      <ProfileInsights state={state} meta={meta} refresh={refresh} />
     </div>
   );
 }

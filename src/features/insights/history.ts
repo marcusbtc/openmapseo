@@ -1,4 +1,4 @@
-import { METRICAS, REPORT_DELAY_DAYS, isoDay, type Metrica, type Serie } from "@/platform/google-business/performance-api";
+import { METRICAS, REPORT_DELAY_DAYS, isoDay, type Metrica, type Serie, type Term } from "@/platform/google-business/performance-api";
 
 export const GOOGLE_DAYS = 540;
 export const TREND_MONTHS = 3;
@@ -92,6 +92,20 @@ export function monthsBetween(from: string, to: string): string[] {
 }
 
 export type TermMonthRow = { month: string; term: string; impressions: number | null; below: number | null };
+export function termTotals(rows: readonly TermMonthRow[]): Term[] {
+  const totals = new Map<string, Term>();
+  for (const row of rows) {
+    const key = row.term.toLowerCase();
+    const total = totals.get(key) ?? { termo: row.term, valor: null, below: null };
+    if (row.impressions !== null) total.valor = (total.valor ?? 0) + row.impressions;
+    else if (row.below !== null) total.below = (total.below ?? 0) + row.below;
+    totals.set(key, total);
+  }
+  return [...totals.values()]
+    .map((total) => (total.valor === null ? total : { ...total, below: null }))
+    .sort((a, b) => (b.valor ?? -1) - (a.valor ?? -1) || (b.below ?? 0) - (a.below ?? 0) || a.termo.localeCompare(b.termo));
+}
+
 export type TermTrend = { term: string; recent: number; before: number; change: number; percent: number | null };
 export type Trends = { recent: { from: string; to: string }; before: { from: string; to: string }; ready: boolean; missing: number; rising: TermTrend[]; falling: TermTrend[] };
 
