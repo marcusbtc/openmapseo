@@ -172,6 +172,14 @@ Modals, the open phone menu and the account and business menus sit at `--z-modal
 
 Stylesheets read these tokens directly. The only aliases left are context colors that change inside one surface: `--cx-*` (declared on `.app` in `src/ui/styles/app.css` and re-pinned for the menu, settings cards and post cards in `app.css` and `oml.css`). An alias declared once is folded into its token, and `src/ui/styles/design-system.test.ts` fails on one. Sign-in and the shared report have no alias layer.
 
+## Home
+
+`/app` is the dashboard of the open business, and `/app?view=all` lists every profile. It reads stored data only: opening it runs no paid read and no Google call. `src/features/home/dashboard.css` holds its layout.
+
+- The rank map (`db-hero`) is the one navy card of the light work area. Its pins use the `*-on-navy` colors and a rank outside the top 20 is a hollow pin.
+- The pear button is the first next step. Before the first scan it is the scan button in the rank map.
+- A card without data says what fills it and links there.
+
 ## Admin account
 
 Admins sign in with Google like everyone else. List their Google emails in `OPENMAPSEO_ADMINS`; there is no admin password and no reset script.

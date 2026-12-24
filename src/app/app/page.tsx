@@ -8,24 +8,29 @@ import { screenTitle } from "@/demo/health";
 
 import { getAppSession } from "@/platform/auth/app-session";
 import { context } from "@/platform/app-context";
-import { readHome } from "@/features/home/data";
+import { countHomeProfiles, readAccountHome, readHome } from "@/features/home/data";
+import { BusinessDashboard } from "@/features/home/dashboard";
+import { readDashboard } from "@/features/home/dashboard-data";
+import { buildSteps } from "@/features/home/dashboard-model";
 import { GetStarted } from "@/features/home/get-started";
 import { HealthCard } from "@/features/home/health-card";
 import { aggregateHealth, readOrder, buildWaits, profilesWaiting, sortProfiles } from "@/features/home/model";
 import { PlanCard } from "@/features/home/plan-card";
-import { OpenProfile } from "@/features/home/open-profile";
 import { ProfilesSection } from "@/features/home/profiles-section";
 import { QuickTools } from "@/features/home/quick-tools";
+import { relativeTime } from "@/features/home/relative-time";
 import { Focus, Phone, WaitingCard } from "@/features/home/waits";
 import type { QuizTranslate } from "@/features/onboarding/copy";
 import { readOpenPlan } from "@/features/onboarding/open-plan";
 import { readOnboarding } from "@/features/onboarding/store";
 import { isBillingOn } from "@/features/billing/mode";
 import { businessScreen } from "@/features/businesses/business-screen";
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { hasPermission } from "@/features/team/scope";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 import "@/features/home/home.css";
+import "@/features/home/dashboard.css";
 import { capitalizeFirst, dateFormatter } from "@/platform/i18n/dates";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,12 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
-type Search = { business?: string | string[]; perfil?: string | string[]; ordem?: string | string[] };
+type Search = { business?: string | string[]; perfil?: string | string[]; ordem?: string | string[]; view?: string | string[] };
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<Search> }) {
   const c = await context();
   if (!c) return null;
-  const [sp, s, tt, th, tl, tg, tp, locale] = await Promise.all([
+  const [sp, s, tt, th, tl, tg, tp, td, locale] = await Promise.all([
     searchParams,
     getAppSession(),
     getTranslations("app.home"),
@@ -48,37 +53,70 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     getTranslations("app.locais"),
     getTranslations("app.grid"),
     getTranslations("app.purchase"),
+    getTranslations("app.dashboard"),
     getLocale(),
   ]);
   const t = tt as unknown as Translate;
   const itemName = (id: string) => (th as unknown as Translate)(`item.${id}`);
-  const [data, onboarding, seesAll, to] = await Promise.all([
-    readHome(c.accountId),
+  const [total, onboarding, seesAll, to] = await Promise.all([
+    countHomeProfiles(c.accountId),
     c.accountId ? readOnboarding(c.accountId) : null,
     hasPermission("verTodos"),
     getTranslations("onboarding"),
   ]);
   const plan = c.accountId && onboarding && seesAll ? await readOpenPlan(c.accountId, onboarding, to as unknown as QuizTranslate) : null;
 
-  if (!data.perfis.length) {
+  if (!c.accountId || !total) {
     const connectHref = seesAll && !onboarding?.progress.completed ? "/setup/business" : "/app/profile";
-    return <GetStarted t={t} dados={data} hasAccount={!!c.accountId} admin={s.admin} connectHref={connectHref} plan={plan ? <PlanCard plan={plan} lead /> : null} />;
+    return <GetStarted t={t} dados={await readHome(c.accountId)} hasAccount={!!c.accountId} admin={s.admin} connectHref={connectHref} plan={plan ? <PlanCard plan={plan} lead /> : null} />;
   }
 
   const screen = await businessScreen("/app", sp, sp.business ?? sp.perfil);
   if (screen.notice) return screen.notice;
-  const active = data.perfis.find((p) => p.id === screen.business?.id) ?? data.perfis[0];
-  const um = sp.perfil === undefined ? null : active;
-  const scope = um ? [um] : data.perfis;
-  const order = readOrder(sp.ordem);
   const billing = isBillingOn();
-  const waits = buildWaits({ perfis: scope, comGoogle: data.comGoogle, saldo: data.saldo, billing });
-  const health = aggregateHealth(scope);
-  const graded = scope.flatMap((p) => (p.grade ? [p.grade] : []));
+  const allProfiles = sp.view === "all" || !screen.business;
+  const viewSwitch =
+    total > 1 ? (
+      <nav className="oml-seg" aria-label={t("viewLabel")}>
+        <Link href="/app" aria-current={allProfiles ? undefined : "page"}>
+          {t("viewOne")}
+        </Link>
+        <Link href="/app?view=all" aria-current={allProfiles ? "page" : undefined}>
+          {t("viewAll", { n: total })}
+        </Link>
+      </nav>
+    ) : null;
+  const now = new Date();
+  const today = capitalizeFirst(dateFormatter(locale, { weekday: "long", day: "numeric", month: "long" }).format(now), locale);
+
+  if (!allProfiles && screen.business) {
+    const business = screen.business;
+    const [home, dashboard] = await Promise.all([readAccountHome(c.accountId, { id: { in: [business.id] } }), readDashboard(c.accountId, business, now)]);
+    const profile = home.perfis[0];
+    if (!profile) return null;
+    const waits = buildWaits({ perfis: [profile], comGoogle: home.comGoogle, saldo: home.saldo, billing });
+    const steps = buildSteps({ waits, reviews: dashboard.reviews, latestScan: dashboard.maps[0]?.readAt ?? null, hasRivals: dashboard.rivals !== null, now });
+    return (
+      <div className="oml-page in-home">
+        <PageHeader title={today} lede={td("ledeSteps", { n: steps.length })}>
+          <BusinessSelect />
+          {viewSwitch}
+        </PageHeader>
+        {plan ? <PlanCard plan={plan} /> : null}
+        <BusinessDashboard profile={profile} dashboard={dashboard} steps={steps} connected={home.comGoogle && business.googleLocation !== null} now={now} />
+      </div>
+    );
+  }
+
+  const data = await readHome(c.accountId);
+  const order = readOrder(sp.ordem);
+  const waits = buildWaits({ perfis: data.perfis, comGoogle: data.comGoogle, saldo: data.saldo, billing });
+  const health = aggregateHealth(data.perfis);
+  const graded = data.perfis.flatMap((p) => (p.grade ? [p.grade] : []));
   const avgRank = graded.length ? graded.reduce((sum, g) => sum + g.avgRank, 0) / graded.length : null;
   const telemetry = {
-    profiles: scope.length,
-    read: scope.filter((p) => p.saude !== null).length,
+    profiles: data.perfis.length,
+    read: data.perfis.filter((p) => p.saude !== null).length,
     grids: graded.length,
     waiting: waits.length,
     credits: billing ? data.saldo : null,
@@ -91,15 +129,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     credits: tp("section"),
   };
   const top3Label = tg("top3Share");
-
-  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const howLongAgo = (d: Date) => {
-    const min = Math.round((d.getTime() - data.agora.getTime()) / 60_000);
-    if (Math.abs(min) < 60) return relative.format(min, "minute");
-    if (Math.abs(min) < 60 * 24) return relative.format(Math.round(min / 60), "hour");
-    return relative.format(Math.round(min / (60 * 24)), "day");
-  };
-  const today = capitalizeFirst(dateFormatter(locale, { weekday: "long", day: "numeric", month: "long" }).format(data.agora), locale);
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const intNum = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const profilesWithWait = profilesWaiting(waits);
@@ -111,26 +140,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="oml-page in-home">
-      <PageHeader
-        className="in-top"
-        actionsClassName="in-top-actions"
-        title={today}
-        lede={lede}
-      >
-        {data.perfis.length > 1 ? (
-          <nav className="oml-seg" aria-label={t("viewLabel")}>
-            <Link href="/app" aria-current={um ? undefined : "page"}>
-              {t("viewAll", { n: data.perfis.length })}
-            </Link>
-            <Link href={`/app?perfil=${encodeURIComponent(active.id)}`} aria-current={um ? "page" : undefined}>
-              {um ? um.nome : t("viewOne")}
-            </Link>
-          </nav>
-        ) : null}
-        <OpenProfile profileId={um?.id ?? null} className="oml-btn2" href="/app/grid">
+      <PageHeader className="in-top" title={today} lede={lede}>
+        {viewSwitch}
+        <Link className="oml-btn2" href="/app/grid">
           <Grid3X3 size={15} strokeWidth={1.75} aria-hidden="true" />
           {t("scan")}
-        </OpenProfile>
+        </Link>
       </PageHeader>
       {plan ? <PlanCard plan={plan} /> : null}
       <Phone
@@ -147,23 +162,22 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <Focus
           t={t}
           espera={waits[0] ?? null}
-          viewedId={um?.id ?? null}
+          viewedId={null}
           itemName={itemName}
           telemetry={telemetry}
           telemetryLabels={telemetryLabels}
           intNum={intNum}
         />
-        <HealthCard t={t} health={health} viewedId={um?.id ?? null} itemName={itemName} />
+        <HealthCard t={t} health={health} viewedId={null} itemName={itemName} />
       </div>
 
       <ProfilesSection
         t={t}
         profiles={sortProfiles(data.perfis, order, locale)}
-        viewedId={um?.id ?? null}
         order={order}
         top3Label={top3Label}
         num={num}
-        howLongAgo={howLongAgo}
+        howLongAgo={relativeTime(locale, now)}
       />
 
       <div className="in-pair in-pair-top">
