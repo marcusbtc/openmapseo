@@ -157,13 +157,14 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 | `BILLING` | `off` hace gratis toda lectura; la app muestra "lecturas ilimitadas" en vez del saldo. Docker usa `off` si no lo defines. |
 | `CREDIT_DISCOUNT_PERCENT`, `CREDIT_DISCOUNT_UNTIL` | Descuento por tiempo limitado en los créditos de toda lectura de pago: un porcentaje entero de 1 a 90 y su último día como `YYYY-MM-DD`. Sin los dos no hay descuento. |
 | `OPENMAPSEO_ADMINS` | Correos de los admins, separados por comas. Ven las pantallas de admin y reciben los reportes de errores. |
+| `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Opcional. A dónde llega "Informar un error": correos separados por comas (vacío: `OPENMAPSEO_ADMINS`) y un grupo de Telegram. El bot debe estar en el grupo, y el id del grupo empieza con `-`. |
 | `CRON_SECRET` | Protege las rutas programadas de abajo |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | "Continuar con Google", la única forma de registrarse y entrar, y "Conectar con Google" (Perfil de Empresa y Search Console). URIs de redirección: `/api/auth/callback/google` y `/api/app/connect/google-empresa/callback` |
 | `BETTER_AUTH_SECRET` | Firma las sesiones de inicio de sesión. 32+ caracteres aleatorios. Vacío: derivado de `APP_SECRET`. |
 | `SOURCE_CODE_URL` | Enlace a tu código fuente en el pie del sitio (sección 13 de la AGPL) |
 | `GOOGLE_MAPS_BROWSER_KEY` | Opcional. Clave de la Google Maps JavaScript API para el mapa del preanálisis completo. El navegador ve esta clave, así que restríngela a tu dirección y a esa API. Vacía, o rechazada por Google: el mapa usa OpenStreetMap. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Opcional. Textos con IA: borradores de publicaciones, respuestas a reseñas, descripciones e ideas. También puedes guardar una clave de Claude, OpenAI o Gemini en **Ajustes → IA**; la clave guardada tiene prioridad. Modelo por defecto: `claude-haiku-5-5`. |
-| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Opcional. Imágenes de publicación con IA: "Generar imagen con IA" en el editor de publicaciones y en "Llenar el mes". Una clave de Gemini guardada en Ajustes también activa las imágenes y tiene prioridad. Sin clave, la acción se oculta. Modelo por defecto: `gemini-2.5-flash-image`. |
+| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Opcional. Imágenes de publicación con IA: "Generar imagen con IA" en el editor de publicaciones y en "Llenar el mes". Una clave de Gemini guardada en Ajustes también activa las imágenes y tiene prioridad. Sin clave, la acción se oculta. Modelo por defecto: `gemini-3.1-flash-image`. |
 
 ### En producción
 

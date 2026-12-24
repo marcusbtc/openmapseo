@@ -3522,6 +3522,14 @@ Returns:
 | `audit.speed.ms` | number | When source is load_time. |
 | `audit.indexedPages` | number \| null | Pages with impressions in Search Console. null when Search Console is not connected. |
 | `audit.toFix` | number | Checks and page problems left to fix. |
+| `audit.onlineStore` | object \| null | The site as an online store. null when no product was found. |
+| `audit.onlineStore.score` | number |  |
+| `audit.onlineStore.products` | number |  |
+| `audit.onlineStore.checks` | object[] |  |
+| `audit.onlineStore.checks[].id` | string |  |
+| `audit.onlineStore.checks[].state` | string |  |
+| `audit.onlineStore.checks[].code` | string |  |
+| `audit.onlineStore.checks[].values` | map | Optional. |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/site-audit"
@@ -3529,7 +3537,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `run_site_audit`
 
-Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Free. Once every two minutes.
+Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Also checks product pages when the site sells online. Free. Once every two minutes.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/site-audit`
@@ -3562,6 +3570,14 @@ Returns:
 | `speed.ms` | number | When source is load_time. |
 | `indexedPages` | number \| null | Pages with impressions in Search Console. null when Search Console is not connected. |
 | `toFix` | number | Checks and page problems left to fix. |
+| `onlineStore` | object \| null | The site as an online store. null when no product was found. |
+| `onlineStore.score` | number |  |
+| `onlineStore.products` | number |  |
+| `onlineStore.checks` | object[] |  |
+| `onlineStore.checks[].id` | string |  |
+| `onlineStore.checks[].state` | string |  |
+| `onlineStore.checks[].code` | string |  |
+| `onlineStore.checks[].values` | map | Optional. |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/site-audit"
@@ -3569,7 +3585,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `run_site_crawl`
 
-Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, and home page speed). Free. 10 crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.
+Crawl a profile's website now: follows its links on the same site, respects robots.txt, reads up to max_pages pages two at a time, and checks local SEO (name, address and phone against the profile, LocalBusiness schema, titles, descriptions, H1, location and service pages, broken links, canonical, hreflang, mixed content, image alt text, map, click to call, product data on product pages, and home page speed). Free. 10 crawls per account a day, one at a time. It runs in the background: read it with get_site_crawl.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/site-crawls`
@@ -3657,7 +3673,7 @@ Returns:
 | `startedAt` | string | ISO 8601 date and time, UTC. |
 | `finishedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `issues` | object[] |  |
-| `issues[].code` | broken_page \| missing_title \| duplicate_title \| long_title \| missing_description \| duplicate_description \| missing_h1 \| multiple_h1 \| noindex \| canonical_offsite \| canonical_elsewhere \| hreflang_invalid \| mixed_content \| images_without_alt \| schema_invalid \| schema_missing \| schema_incomplete \| schema_name_mismatch \| schema_phone_mismatch \| schema_address_mismatch \| schema_geo_far \| schema_hours_mismatch \| nap_name_missing \| nap_phone_missing \| nap_address_missing \| nap_phone_other \| no_click_to_call \| no_map \| service_page_missing \| city_page_missing \| slow_home |  |
+| `issues[].code` | broken_page \| missing_title \| duplicate_title \| long_title \| missing_description \| duplicate_description \| missing_h1 \| multiple_h1 \| noindex \| canonical_offsite \| canonical_elsewhere \| hreflang_invalid \| mixed_content \| images_without_alt \| schema_invalid \| schema_missing \| schema_incomplete \| schema_name_mismatch \| schema_phone_mismatch \| schema_address_mismatch \| schema_geo_far \| schema_hours_mismatch \| nap_name_missing \| nap_phone_missing \| nap_address_missing \| nap_phone_other \| no_click_to_call \| no_map \| service_page_missing \| city_page_missing \| slow_home \| product_data_missing \| product_data_incomplete |  |
 | `issues[].name` | string | The issue in plain words. |
 | `issues[].severity` | high \| medium \| low |  |
 | `issues[].page` | string \| null | Page the issue is on. null for the whole site. |
@@ -4783,7 +4799,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `write_post_draft`
 
-Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs 1 credit (reviewDraft in get_credits). with_image also generates an image for the draft, 11 credits more (postImage in get_credits), charged only when the image is made. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A refused or failed draft is not charged. Nothing is sent to Google.
+Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs 1 credit (reviewDraft in get_credits). with_image also generates an image for the draft, 19 credits more (postImage in get_credits), charged only when the image is made. These are regular prices; a launch discount may lower them, and get_credits has the price in force. A refused or failed draft is not charged. Nothing is sent to Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/write`
@@ -4840,7 +4856,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `fill_post_month`
 
-Write 1 to 8 post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs 1 credit per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, 11 credits more per image (postImage in get_credits); images that fail are not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Nothing is sent to Google.
+Write 1 to 8 post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs 1 credit per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, 19 credits more per image (postImage in get_credits); images that fail are not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Nothing is sent to Google.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/fill-month`
@@ -4900,7 +4916,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `generate_post_image`
 
-Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 11 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Needs a Gemini key on the server.
+Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs 19 credits per image (postImage in get_credits); a blocked or failed image is not charged. These are regular prices; a launch discount may lower them, and get_credits has the price in force. Needs a Gemini key on the server.
 
 - Scope: `run`
 - REST: `POST /api/account/v1/posts/images`
@@ -4914,6 +4930,9 @@ Input:
 | `post_id` | string | no | Calendar post to draw from and attach the image to. |
 | `text` | string | no | Post text to draw from when there is no post_id. |
 | `language` | en \| pt-BR \| es | no | Language of the prompt the app writes from post_id or text. Default "en". |
+| `style` | auto \| work \| place \| product \| offer \| photo | no | photo improves the photo in reference_urls. Default "auto". |
+| `reference_urls` | string[] | no | Photos to follow, from upload_post_photo or list_profile_photos. Omit for the saved ones. |
+| `use_logo` | boolean \| true \| false | no | true to add the saved logo. |
 | `attach` | boolean \| true \| false | no | false to only return the image without attaching it to post_id. Default true. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
@@ -6214,7 +6233,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `send_bug_report`
 
-Send a bug report to the administrators of this server by email, from the person who created this key. Free. Up to 5 per hour.
+Send a bug report to the people who run this server, by email or Telegram, from the person who created this key. Free. Up to 5 per hour.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/bug-reports`
@@ -6224,7 +6243,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `what_happened` | string | yes |  |
-| `where` | dashboard \| profile \| categories \| insights \| preAnalysis \| grid \| reviews \| health \| keywords \| siteAudit \| citations \| domain \| searchConsole \| rankings \| posts \| aiOverview \| reports \| connections \| account \| other | yes | Screen where it happened. |
+| `where` | dashboard \| locations \| profile \| products \| services \| categories \| insights \| preAnalysis \| leads \| grid \| competitors \| reviews \| health \| alerts \| keywords \| keywordLists \| rankings \| siteAudit \| citations \| domain \| searchConsole \| reports \| clients \| posts \| aiOverview \| connections \| team \| brand \| account \| credits \| other | yes | Screen where it happened. |
 | `how_often` | always \| sometimes \| once | yes |  |
 | `expected` | string | no |  Default "". |
 | `steps` | string | no |  Default "". |
@@ -7621,6 +7640,7 @@ Returns:
 | `schedule.day` | number | Day of the month the report is emailed, 1 to 28. |
 | `schedule.language` | pt-BR \| en \| es |  |
 | `schedule.nextAt` | string | When the next email goes out, if active. |
+| `schedule.hideNextSteps` | boolean |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/reports/schedule"
@@ -7642,6 +7662,7 @@ Input:
 | `emails` | string[] | no | Recipients. At least one when active is true. Default []. |
 | `day` | integer | no | Day of the month, 1 to 28. Default 1. |
 | `language` | pt-BR \| en \| es | no |  Default "en". |
+| `hide_next_steps` | boolean | no | Leave what to fix next out of the reports. Omit to keep. |
 
 Returns:
 
@@ -7656,6 +7677,7 @@ Returns:
 | `schedule.day` | number | Day of the month the report is emailed, 1 to 28. |
 | `schedule.language` | pt-BR \| en \| es |  |
 | `schedule.nextAt` | string | When the next email goes out, if active. |
+| `schedule.hideNextSteps` | boolean |  |
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"active":true}' "https://openmapseo.com/api/account/v1/reports/schedule"

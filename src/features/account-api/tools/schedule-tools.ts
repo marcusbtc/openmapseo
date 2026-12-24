@@ -21,12 +21,13 @@ const scheduleOutput = z
     day: z.number().describe("Day of the month the report is emailed, 1 to 28."),
     language: z.enum(REPORT_LANGUAGES),
     nextAt: isoDate.describe("When the next email goes out, if active."),
+    hideNextSteps: z.boolean(),
   })
   .nullable()
   .describe("null when the profile has no schedule yet.");
 
 function scheduleView(schedule: SavedSchedule | null) {
-  return schedule ? { active: schedule.active, emails: schedule.emails, day: schedule.day, language: schedule.language, nextAt: schedule.nextAt.toISOString() } : null;
+  return schedule ? { active: schedule.active, emails: schedule.emails, day: schedule.day, language: schedule.language, nextAt: schedule.nextAt.toISOString(), hideNextSteps: schedule.hideNext } : null;
 }
 
 const getReportSchedule = defineAction({
@@ -55,12 +56,13 @@ const saveReportScheduleAction = defineAction({
     emails: z.array(z.string().max(200)).max(20).default([]).describe("Recipients. At least one when active is true."),
     day: z.number().int().min(1).max(28).default(1).describe("Day of the month, 1 to 28."),
     language: z.enum(REPORT_LANGUAGES).default("en"),
+    hide_next_steps: z.boolean().optional().describe("Leave what to fix next out of the reports. Omit to keep."),
   }),
   output: z.object({ profile: profileRef, schedule: scheduleOutput }),
   async run(context, args) {
     const profile = await accountProfile(context.accountId, args.profile_id);
     await requireKeyWriter(context, profile.id);
-    const saved = await saveReportSchedule(context.accountId, profile.id, { active: args.active === true, emails: (args.emails as string[]).join(","), day: String(args.day), language: args.language });
+    const saved = await saveReportSchedule(context.accountId, profile.id, { active: args.active === true, emails: (args.emails as string[]).join(","), day: String(args.day), language: args.language, ...(typeof args.hide_next_steps === "boolean" ? { hideNext: args.hide_next_steps } : {}) });
     if (!saved.ok) return fail(`agenda_${saved.codigo}`);
     return { profile: { id: profile.id, name: profile.name }, schedule: scheduleView(saved.schedule) };
   },

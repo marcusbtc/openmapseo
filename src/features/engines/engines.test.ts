@@ -291,13 +291,19 @@ describe("Maps link as target", () => {
 
 describe("engine screens", () => {
   const read = (p: string) => readFileSync(new URL(`../../app/app/${p}`, import.meta.url), "utf8");
-  it("reviews, hotel and posts run the real engine, without the Coming soon badge", () => {
-    for (const p of ["reviews/analyze/page.tsx", "posts/analyze/page.tsx"]) {
+  it("reviews and hotel run the real engine, without the Coming soon badge", () => {
+    for (const p of ["reviews/analyze/page.tsx"]) {
       const source = read(p);
       assert.match(source, /<EngineScreen/, p);
       assert.doesNotMatch(source, /EmBreve/, p);
     }
     assert.match(read("reviews/analyze/page.tsx"), /"hotel" : "avaliacoes"/);
+  });
+  it("the posts analysis runs the real engine from its own screen", () => {
+    assert.match(read("posts/analyze/page.tsx"), /<PostAnalysisScreen/);
+    const screen = readFileSync(new URL("../post-analysis/screen.tsx", import.meta.url), "utf8");
+    assert.match(screen, /const ENGINE = "postagens"/);
+    assert.match(screen, /<EnginePanel motor=\{ENGINE\}/);
   });
   it("the panel only calls the paid action from the confirm button", () => {
     const panel = readFileSync(new URL("./engine-panel.tsx", import.meta.url), "utf8");
@@ -315,7 +321,7 @@ describe("target label", () => {
   });
   it("the screens pass the origin to the target block", () => {
     const read = (p: string) => readFileSync(new URL(`../../app/app/${p}`, import.meta.url), "utf8");
-    for (const p of ["reviews/analyze/page.tsx", "posts/analyze/page.tsx", "review-card/page.tsx"]) assert.match(read(p), /cameFromLink\(sp\)/, p);
+    for (const p of ["reviews/analyze/page.tsx", "review-card/page.tsx"]) assert.match(read(p), /cameFromLink\(sp\)/, p);
   });
 });
 

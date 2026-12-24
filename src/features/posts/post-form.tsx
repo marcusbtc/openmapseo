@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { ImagePicker } from "./image-picker";
-import { composeImagePrompt, imageSubject } from "./image-prompt";
+import { imageSubject } from "./image-prompt";
 import { TEXT_LIMIT, TITLE_LIMIT } from "./model";
 import { BUTTONS, KINDS } from "./post-fields";
 import { StatusChip } from "./status-chip";
@@ -12,7 +12,7 @@ import { ownBusiness } from "./use-post-scheduling";
 
 export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: PostCalendarState }) {
   const { canStore, imageAi } = setup;
-  const { texts, post, locked, pending, fields, setFields, statusFor, statusLabel, applyCommand, keep, remove } = calendar;
+  const { texts, post, locked, pending, fields, setFields, statusFor, statusLabel, applyCommand, keep, remove, studioOpen } = calendar;
   const t = useTranslations("app.calendario");
   const tg = useTranslations("app.postagensGoogle");
 
@@ -89,13 +89,14 @@ export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: 
           pick: t("image.pick"),
           loading: t("image.loading"),
           remove: t("image.remove"),
+          ai: t("aiImage.open"),
           pickerLabel: t("image.pickerLabel"),
           noPhotos: t("image.noPhotos"),
           choose: (n) => t("image.choose", { n }),
           alt: t("image.alt"),
           error: (code) => (code === "desconectado" ? tg("connectLede") : code === "caiu" ? tg("dropped") : tg.has(`errors.${code}`) ? tg(`errors.${code}`) : tg("errors.indisponivel")),
         }}
-        ai={imageAi ? { price: imageAi.price, label: t("aiImage.open"), promptOf: () => composeImagePrompt(imageAi.parts, imageSubject(fields.titulo, fields.texto)) } : null}
+        ai={imageAi ? { ...imageAi, subject: imageSubject(fields.titulo, fields.texto), language: setup.defaultLanguage, startOpen: studioOpen } : null}
         onChange={(imageUrl) => setFields((current) => ({ ...current, imageUrl }))}
       />
       <div className="oml-row">

@@ -8,28 +8,41 @@ import { crawlStatusAction, startCrawlAction } from "./actions";
 import { CRAWL_DEFAULT_PAGES } from "./crawl";
 
 const PAGE_CHOICES = [10, 25, 50, 100, 200] as const;
+const POLL_MS = 3000;
 
-export function CrawlRunner({ profileId, canRun, running }: { profileId: string; canRun: boolean; running: { id: string; pages: number; max: number } | null }) {
+export type RunningCrawl = { id: string; pages: number; max: number };
+
+export function CrawlProgress({ running }: { running: RunningCrawl }) {
   const t = useTranslations("app.siteCrawl");
   const router = useRouter();
-  const [pages, setPages] = useState<number>(CRAWL_DEFAULT_PAGES);
-  const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number>(running?.pages ?? 0);
-  const [pending, begin] = useTransition();
+  const [pages, setPages] = useState(running.pages);
 
   useEffect(() => {
-    if (!running) return;
     const timer = setInterval(async () => {
       const now = await crawlStatusAction(running.id).catch(() => null);
       if (!now) return;
-      setProgress(now.pages);
+      setPages(now.pages);
       if (now.status !== "running") {
         clearInterval(timer);
         router.refresh();
       }
-    }, 3000);
+    }, POLL_MS);
     return () => clearInterval(timer);
-  }, [running, router]);
+  }, [running.id, router]);
+
+  return (
+    <p className="oml-notice" role="status" aria-live="polite" data-crawl="running">
+      {t("running", { pages, max: running.max })}
+    </p>
+  );
+}
+
+export function CrawlStart({ profileId }: { profileId: string }) {
+  const t = useTranslations("app.siteCrawl");
+  const router = useRouter();
+  const [pages, setPages] = useState<number>(CRAWL_DEFAULT_PAGES);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, begin] = useTransition();
 
   const start = () =>
     begin(async () => {
@@ -39,14 +52,6 @@ export function CrawlRunner({ profileId, canRun, running }: { profileId: string;
       router.refresh();
     });
 
-  if (running) {
-    return (
-      <p className="oml-notice" role="status" aria-live="polite" data-crawl="running">
-        {t("running", { pages: progress, max: running.max })}
-      </p>
-    );
-  }
-  if (!canRun) return null;
   return (
     <div className="oml-col sc-run">
       <div className="oml-row sc-run-line">

@@ -1,0 +1,53 @@
+.bug-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); align-items: start; gap: var(--space-3-5); min-width: 0; }
+.bug-fields { gap: var(--space-4-5); }
+
+.bug-attach { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: calc(-1 * var(--space-2)); }
+.bug-attach-button { position: relative; }
+.bug-attach-button input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.bug-attach-button:has(input:focus-visible) { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
+
+.bug-send,
+.bug-sent {
+  --focus-ring: var(--color-accent);
+  border-radius: var(--radius-card);
+  background-color: var(--color-navy);
+  color: var(--color-ghost);
+}
+.bug-send { --oml-ink: var(--color-ghost); display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--space-5); }
+.bug-send-title { margin: 0; font-size: var(--text-base); font-weight: 500; color: var(--navy-100); }
+.bug-send .cx-report-mark input { accent-color: var(--color-accent); }
+.bug-send-foot { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2-5); }
+.bug-send-reply { margin: 0; font-size: var(--text-sm); line-height: 1.45; color: var(--navy-300); overflow-wrap: anywhere; }
+.bug-send-problem { margin: 0; font-size: var(--text-sm); font-weight: 500; line-height: 1.45; color: var(--color-error-on-navy); }
+
+.bug-ticket { display: flex; flex-direction: column; gap: var(--space-3-5); min-width: 0; padding: var(--space-4); border-radius: 14px; background: var(--color-ghost); color: var(--color-navy); }
+.bug-ticket-head { display: flex; align-items: center; gap: var(--space-2-5); min-width: 0; }
+.bug-ticket-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--radius-control); background: var(--color-accent-soft); color: var(--color-navy); }
+.bug-ticket-screen { flex: 1; min-width: 0; font-size: var(--text-md); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.bug-ticket-text { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; font-size: var(--text-base); line-height: 1.5; color: var(--navy-800); white-space: pre-line; overflow-wrap: anywhere; }
+.bug-ticket-blank { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) 0; }
+.bug-ticket-blank i { height: 8px; border-radius: var(--radius-pill); background: var(--mist-400); }
+.bug-ticket-shot { display: block; width: 100%; max-height: 180px; border-radius: var(--radius-sm); object-fit: cover; object-position: top; box-shadow: 0 0 0 1px var(--mist-500); }
+.bug-ticket-facts { display: flex; flex-direction: column; gap: var(--space-1-5); margin: 0; padding-top: var(--space-3); border-top: 1px dashed var(--navy-200); font-size: var(--text-sm); }
+.bug-ticket-facts > div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.bug-ticket-facts dt { flex: none; color: var(--navy-600); }
+.bug-ticket-facts dd { min-width: 0; margin: 0; text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+
+.bug-sent {
+  background-image: radial-gradient(ellipse 60% 80% at center, var(--color-navy) 55%, transparent), radial-gradient(circle, var(--color-line-on-navy) 1px, transparent 1.5px);
+  background-size: 100% 100%, 16px 16px;
+}
+.bug-sent { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-8) var(--space-5); text-align: center; }
+.bug-sent-mark { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--space-2); border-radius: 50%; background: var(--color-accent); color: var(--color-navy); }
+.bug-sent-title { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+.bug-sent-text { margin: 0; max-width: 46ch; font-size: var(--text-md); line-height: 1.5; color: var(--navy-100); text-wrap: pretty; overflow-wrap: anywhere; }
+.bug-sent-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2-5); margin-top: var(--space-3); }
+
+@media (max-width: 980px) {
+  .bug-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .bug-send { padding: var(--space-4-5); }
+  .bug-attach-hint { display: none; }
+  .bug-sent { padding: var(--space-7) var(--space-4-5); }
+}

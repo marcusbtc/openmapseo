@@ -8,6 +8,7 @@ import { mainBusinessId } from "@/features/businesses/main-id";
 import { AI_DRAFT_ITEM, fillMonth, writePostDraft } from "@/features/posts/ai-drafts";
 import { aiImagesOn, defaultImagePrompt, generatePostImage, POST_IMAGE_ITEM } from "@/features/posts/ai-image";
 import { IMAGE_PROMPT_MAX } from "@/features/posts/image-prompt";
+import { IMAGE_RECIPES, IMAGE_REFERENCES_MAX, type ImageRecipe } from "@/features/posts/image-recipes";
 import { FILL_MONTH_MAX, TONES, TOPIC_MAX, WRITING_LANGUAGES, type Tone, type WritingLanguage } from "@/features/posts/ai-writer";
 import { readAccountSchedule } from "@/features/posts/schedule";
 import { addDays, FALLBACK_TIME_ZONE, todayIn } from "@/features/posts/time-zone";
@@ -57,7 +58,7 @@ const writePostDraftAction = defineAction({
     const id = `ai-${randomBytes(6).toString("hex")}`;
     const created = await change(accountId, { tipo: "criar", id, postType: kind, titulo: written.draft.titulo, texto: written.draft.texto, dia: target, cta: written.draft.cta }, id);
     if (!withImage) return { post: created, creditsCharged: written.charged, imageError: null };
-    const image = await generatePostImage(accountId, business, await defaultImagePrompt(accountId, business, writing, written.draft), `${key}:image`);
+    const image = await generatePostImage(accountId, business, { prompt: await defaultImagePrompt(accountId, business, writing, written.draft) }, `${key}:image`);
     if (!image.ok) return { post: created, creditsCharged: written.charged, imageError: `image_${image.erro}` };
     const withPhoto = await change(accountId, { tipo: "editar", id, imageUrl: image.url }, id);
     return { post: withPhoto, creditsCharged: written.charged + image.charged, imageError: null };
@@ -126,6 +127,9 @@ const generatePostImageTool = defineAction({
     post_id: postId.optional().describe("Calendar post to draw from and attach the image to."),
     text: z.string().max(1500).optional().describe("Post text to draw from when there is no post_id."),
     language: writingLanguage.describe("Language of the prompt the app writes from post_id or text."),
+    style: z.enum(IMAGE_RECIPES).default("auto").describe("photo improves the photo in reference_urls."),
+    reference_urls: z.array(z.string().max(500)).max(IMAGE_REFERENCES_MAX).optional().describe("Photos to follow, from upload_post_photo or list_profile_photos. Omit for the saved ones."),
+    use_logo: flag.describe("true to add the saved logo."),
     attach: flag.describe("false to only return the image without attaching it to post_id. Default true."),
     idempotency_key: idempotencyKey,
   }),
@@ -146,7 +150,7 @@ const generatePostImageTool = defineAction({
     if (!given && !source) return fail("image_source");
     const business = target?.profileId ?? (await mainBusinessId(accountId));
     const prompt = given ?? (await defaultImagePrompt(accountId, business, writing, source!));
-    const image = await generatePostImage(accountId, business, prompt, keyOf(args));
+    const image = await generatePostImage(accountId, business, { prompt, recipe: args.style as ImageRecipe, references: (args.reference_urls as string[] | undefined) ?? null, logo: args.use_logo === true || args.use_logo === "true" }, keyOf(args));
     if (!image.ok) return fail(image.erro === "saldo" ? "saldo" : `image_${image.erro}`);
     const changed = attach ? await change(accountId, { tipo: "editar", id: target.id, imageUrl: image.url }, target.id) : null;
     return { imageId: image.imageId, url: image.url, prompt: image.prompt, creditsCharged: image.charged, post: changed };

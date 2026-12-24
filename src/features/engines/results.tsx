@@ -1,11 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import type { ReviewsResult, HotelResult, PostsResult } from "@/features/engines/analyses";
+import type { ReviewsResult, HotelResult } from "@/features/engines/analyses";
 
-import { PostCard, type CardTexts } from "@/features/posts/post-card";
-
-import "@/features/posts/posts.css";
 import "./engine.css";
 import "./result-screens.css";
 
@@ -30,23 +27,9 @@ function Bars({ linhas, ruim }: { linhas: Array<{ rotulo: string; valor: number;
   );
 }
 
-function Header({ titulo, resumo }: { titulo: string | null; resumo: string }) {
-  return (
-    <header className="cx-result-header">
-      {titulo ? <h2>{titulo}</h2> : null}
-      <p className="cx-result-meta">{resumo}</p>
-    </header>
-  );
-}
-
 async function monthFormat() {
   const f = new Intl.DateTimeFormat(await getLocale(), { month: "short", year: "2-digit", timeZone: "UTC" });
   return (m: string) => f.format(new Date(`${m}-01T00:00:00Z`));
-}
-
-async function dateFormat() {
-  const f = new Intl.DateTimeFormat(await getLocale(), { dateStyle: "medium", timeZone: "UTC" });
-  return (d: string) => f.format(new Date(`${d}T00:00:00Z`));
 }
 
 async function integerFormat() {
@@ -147,69 +130,6 @@ export async function ReviewsResultView({ r }: { r: ReviewsResult }) {
           </Card>
         ) : null}
       </div>
-    </div>
-  );
-}
-
-export async function PostsResultView({ r }: { r: PostsResult }) {
-  const t = await getTranslations("app.motores");
-  const mes = await monthFormat();
-  const shortDate = await dateFormat();
-  const cardTexts: CardTexts = {
-    noImage: t("pNoImage"),
-    imageBroken: t("pImageBroken"),
-    imageAlt: t.raw("pImageAlt") as string,
-    open: t("pOpen"),
-  };
-  if (!r.total) {
-    return (
-      <div className="cx-result cx-reviews" data-result-kind="posts">
-        <Header titulo={r.nome} resumo={t("pEmpty")} />
-      </div>
-    );
-  }
-  const latest = r.ultimas.find((u) => u.data)?.data ?? null;
-  const withoutDate = r.diasSemPostar < 0;
-  return (
-    <div className="cx-result cx-reviews" data-result-kind="posts">
-      {r.nome ? (
-        <header className="cx-result-header">
-          <h2>{r.nome}</h2>
-        </header>
-      ) : null}
-      <div className="cx-reviews-focus-row">
-        <section className="oml-card cx-reviews-focus" data-summary="">
-          <p className="oml-num cx-reviews-number--large">{String(withoutDate ? r.total : r.diasSemPostar)}</p>
-          <p className="oml-h3">{withoutDate ? t("pRead") : t("pFocus")}</p>
-          <p className="oml-s">
-            {[latest ? t("pLastOn", { date: shortDate(latest) }) : null, withoutDate ? null : t("pSummary", { total: r.total })].filter(Boolean).join(" · ")}
-          </p>
-        </section>
-        <MapTiles
-          facts={[
-            r.intervaloMedioDias === null ? null : { label: t("pInterval"), value: t("days", { n: r.intervaloMedioDias }) },
-            share(t, t("pWithImage"), r.withImage, r.total),
-            share(t, t("pWithCta"), r.total - (r.ctas.find((c) => c.tipo === "none")?.n ?? 0), r.total),
-          ]}
-        />
-      </div>
-      <div className="oml-g2 cx-reviews-grid">
-        <Card titulo={t("pPerMonth")}>
-          <Bars linhas={r.porMes.map((m) => ({ rotulo: mes(m.mes), valor: m.n }))} />
-        </Card>
-        <Card titulo={t("pCtas")}>
-          <Bars linhas={r.ctas.map((c) => ({ rotulo: c.tipo === "none" ? t("pNoCta") : c.tipo, valor: c.n }))} />
-        </Card>
-      </div>
-      <Card titulo={t("pLatest")} wide>
-        <ul className="cx-posts">
-          {r.ultimas.map((u, n) => (
-            <li key={n}>
-              <PostCard p={u} data={u.data ? shortDate(u.data) : null} texts={cardTexts} />
-            </li>
-          ))}
-        </ul>
-      </Card>
     </div>
   );
 }

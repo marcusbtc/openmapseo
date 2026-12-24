@@ -34,6 +34,7 @@ async function calendarOf(business: "main" | "second") {
     await db.googleProfile.update({ where: { id }, data: { city: `City of ${id}` } });
     const made = await changeAccountSchedule(world.accountId, { tipo: "criar", id: `post-${id}`, postType: "novidade", titulo: `Post of ${id}`, texto: "Fresh bread every Saturday at 7.", dia: "2027-03-10", cta: { tipo: "nenhum" }, profileId: id });
     assert.ok(made.ok);
+    await db.postImage.create({ data: { accountId: world.accountId, profileId: id, url: `https://app.example.test/image-of-${id}.jpg`, recipe: "auto" } });
   }
   const page = (await import("@/app/app/posts/page")) as unknown as PageModule;
   const { given } = await givenIn(() => openPage(page, `/app/posts?business=${world[business]}&mes=2027-03`, []));
@@ -48,7 +49,7 @@ async function calendarOf(business: "main" | "second") {
 
 for (const business of ["main", "second"] as const) {
   describe(`the post calendar of the ${business} business`, () => {
-    it("holds the posts, the first target and the image facts of that business", async () => {
+    it("holds the posts, the first target and the pictures of that business", async () => {
       const { world, calendar } = await calendarOf(business);
       const id = world[business];
       const other = business === "main" ? world.second : world.main;
@@ -56,7 +57,7 @@ for (const business of ["main", "second"] as const) {
       assert.deepEqual(calendar.initialSchedule.posts.map((post) => post.titulo), [`Post of ${id}`]);
       assert.deepEqual(calendar.profiles.map((profile) => profile.id), [id, other]);
       const facts = JSON.stringify(calendar.imageAi);
-      assert.ok(facts.includes(`City of ${id}`), facts);
+      assert.ok(facts.includes(`image-of-${id}`), facts);
       assert.ok(!facts.includes(other), facts);
     });
   });

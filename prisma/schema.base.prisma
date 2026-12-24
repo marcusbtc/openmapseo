@@ -55,6 +55,7 @@ model Account {
   reviewSyncs        ReviewSync[]
   agencyBrand        AgencyBrand?
   profileBrands      ProfileBrand[]
+  postImages         PostImage[]
   oauthGrants        OAuthGrant[]
   scheduledPosts     ScheduledPost[]
   profileProtections ProfileProtection[]
@@ -497,6 +498,7 @@ model GoogleProfile {
   updatedAt        DateTime        @updatedAt @map("atualizada_em")
   accesses         ProfileAccess[]
   brand            ProfileBrand?
+  postImages       PostImage[]
 
   @@index([accountId, favorite])
   @@index([accountId, googleLocation])
@@ -1182,6 +1184,20 @@ model ProfileBrand {
   @@map("profile_brands")
 }
 
+model PostImage {
+  id        String         @id @default(cuid())
+  accountId String         @map("account_id")
+  account   Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId String?        @map("profile_id")
+  profile   GoogleProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  url       String
+  recipe    String
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  @@index([accountId, profileId, createdAt])
+  @@map("post_images")
+}
+
 model SiteAudit {
   id        String   @id @default(cuid())
   accountId String   @map("account_id")
@@ -1227,6 +1243,7 @@ model ReportSchedule {
   language  String   @default("pt-BR") @map("idioma")
   active    Boolean  @default(true) @map("ativo")
   nextAt    DateTime @map("proximo_em")
+  hideNext  Boolean  @default(false) @map("hide_next")
   createdAt DateTime @default(now()) @map("criado_em")
   updatedAt DateTime @updatedAt @map("atualizado_em")
 
