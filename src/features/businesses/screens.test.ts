@@ -41,6 +41,7 @@ const SCREENS = {
   "/app/competitors": () => import("@/app/app/competitors/page"),
   "/app/domain": () => import("@/app/app/domain/page"),
   "/app/grid": () => import("@/app/app/grid/page"),
+  "/app/brand/profile": () => import("@/app/app/brand/profile/page"),
   "/app/health": () => import("@/app/app/health/page"),
   "/app/insights": () => import("@/app/app/insights/page"),
   "/app/keywords": () => import("@/app/app/keywords/page"),

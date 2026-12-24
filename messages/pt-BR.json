@@ -64,7 +64,7 @@
       "reportBug": "Relatar um bug",
       "alerts": "Alertas do perfil",
       "team": "Equipe",
-      "agencyBrand": "Marca da agência",
+      "agencyBrand": "Marcas",
       "locations": "Locais",
       "rankings": "Posição no Google",
       "businesses": "Empresas",
@@ -988,7 +988,8 @@
       "services": "Serviços",
       "alerts": "Alertas do perfil",
       "team": "Equipe",
-      "brand": "Marca da agência",
+      "brand": "Marcas",
+      "profileBrand": "Marca do cliente",
       "locations": "Locais",
       "rankings": "Posição no Google",
       "purchase": "Compra",
@@ -1005,8 +1006,8 @@
     "telas": {
       "connections": {
         "title": "Conexões",
-        "lede": "Seu Perfil da Empresa no Google. O Open Map SEO lê os dados e não publica nada sem sua aprovação, exceto respostas de avaliação se você ligar a resposta automática.",
-        "ledeApi": "Ligue o seu agente ao Open Map SEO: uma chave por ferramenta, só com o que ela precisa",
+        "lede": "O que está ligado ao Open Map SEO e para onde seus dados vão",
+        "ledeApi": "Ligue seu agente de IA, suas planilhas e outros sistemas",
         "tabApi": "API e MCP",
         "aria": "Conexões",
         "emptyBody": "As conexões pertencem a uma conta de empresa, e este acesso não tem nenhuma",
@@ -1127,40 +1128,76 @@
         "signInEmailHint": "Você entra com este e-mail"
       },
       "connectionsPanel": {
-        "networks": "Redes",
-        "inUse": "Em uso",
-        "testing": "Testando…",
-        "test": "Testar",
-        "use": "Usar",
-        "change": "Trocar",
-        "confirm": "Confirmar",
-        "connect": "Conectar",
-        "close": "Fechar",
-        "apiKey": "Chave de API",
-        "model": "Modelo",
-        "other": "Outro",
-        "saved": "Salvo",
-        "connectedNetwork": "Conectada",
-        "tokenDropped": "Token caiu",
-        "notConnectedNetwork": "Não conectada",
-        "testPrefix": "testado {when}",
-        "reconnect": "Reconectar",
-        "connectWith": "Conectar com {name}",
+        "hubLabel": "Conexão com o Google",
+        "inUse": "de {total} empresas em uso",
+        "emailUnknown": "Reconecte para ver o e-mail desta conta",
+        "offTitle": "Conecte o Google para ver suas empresas aqui",
+        "offBody": "O Open Map SEO lê seus dados e não publica nada sem sua aprovação, exceto respostas de avaliação se você ligar a resposta automática.",
+        "expiredTitle": "O acesso ao Google venceu",
+        "expiredBody": "Suas empresas continuam salvas. Reconecte para voltar a ler e publicar.",
+        "emptyTitle": "Este login do Google não tem empresas",
+        "emptyBody": "Atualize a lista ou troque para o login que administra o perfil.",
+        "accountsLabel": "Contas do Google neste login",
+        "unlockLabel": "O que a conexão libera",
+        "groupUse": "{used} de {total} em uso",
+        "noneInUse": "Nenhuma empresa em uso",
+        "accountUnread": "Não foi possível ler esta conta",
+        "moreAccounts": "{n, plural, one {Mais # conta} other {Mais # contas}}",
+        "unlock": {
+          "reviews": {
+            "title": "Avaliações",
+            "body": "Leia, responda e acompanhe a nota"
+          },
+          "posts": {
+            "title": "Posts",
+            "body": "Agende e publique no perfil"
+          },
+          "insights": {
+            "title": "Desempenho do perfil",
+            "body": "Ligações, rotas e cliques no site"
+          },
+          "profile": {
+            "title": "Perfil da empresa",
+            "body": "Edite horário, serviços e descrição"
+          }
+        },
+        "connect": "Conectar o Google",
+        "reconnect": "Reconectar o Google",
+        "chooseBusinesses": "Escolher empresas",
+        "seeBusinesses": "Ver empresas",
+        "issuesTitle": "Precisa de atenção",
+        "othersTitle": "Outras conexões",
+        "tool": {
+          "agents": {
+            "title": "Agentes de IA e API",
+            "body": "Claude, ChatGPT, Cursor e automações"
+          },
+          "sheets": {
+            "title": "Planilhas e Looker Studio",
+            "body": "Seus números atualizados na planilha"
+          },
+          "alerts": {
+            "title": "Slack, Discord e webhooks",
+            "body": "Avisos do perfil no canal da equipe"
+          }
+        },
+        "notConnectedYet": "Não conectado",
+        "agentCount": "{n, plural, one {# agente} other {# agentes}}",
+        "keyCount": "{n, plural, one {# chave} other {# chaves}}",
+        "channelCount": "{n, plural, one {# canal ligado} other {# canais ligados}}",
+        "sheetsOn": "Conectado",
+        "lastUse": "último uso {when}",
+        "optionsTitle": "Opções da conta do Google",
         "switchAccount": "Trocar conta",
-        "renew": "Renovar",
-        "switchToken": "Trocar token",
-        "disconnectAria": "Desconectar {name}",
-        "howToGetToken": "Como pegar o token",
+        "switchBody": "Entre com outro login do Google ou com uma Conta de marca",
+        "pasteToken": "Colar token",
+        "pasteBody": "Para quem usa um app próprio no Google Cloud",
+        "disconnect": "Desconectar",
+        "disconnectBody": "As empresas do Google saem de uso até você conectar de novo",
+        "disconnectNow": "Desconectar agora",
+        "cancel": "Cancelar",
         "ownerOnlyNetworks": "Só o dono da conta conecta ou troca a conta do Google",
-        "timeNow": "agora",
-        "timeMinAgo": "há {min} min",
-        "timeHoursAgo": "há {h} h",
-        "timeYesterday": "ontem",
-        "timeDaysAgo": "há {d} dias",
-        "manageBusinesses": "Gerenciar empresas",
-        "businessesInUse": "{used} de {total} empresas em uso",
-        "endsWith": "final {lastDigits}",
-        "pasteToken": "Colar token"
+        "expiredStatus": "Precisa reconectar"
       },
       "apiPanel": {
         "neverUsed": "Nunca usada",
@@ -1188,21 +1225,14 @@
         "whatItCanDo": "O que ela pode fazer",
         "creating": "Criando…",
         "createKey": "Criar chave",
-        "savedOff": "Desligado. O histórico continua guardado.",
         "ownerOnly": "Só o dono da conta cria e revoga chaves.",
         "tools": "Ferramentas",
         "toolsLede": "As mesmas no MCP e na API REST. A chave só vê as do escopo dela.",
         "toolsLanguage": "As descrições das ferramentas ficam em inglês porque são lidas por agentes de IA. Os custos nelas são preços normais; get_credits mostra o preço em vigor.",
         "anyKey": "qualquer chave",
-        "connectMcp": "Conectar o MCP",
-        "mcpLedeNew": "O seu agente usa o Open Map SEO pelas mesmas ferramentas da tela. A chave nova já está nos exemplos.",
-        "mcpLedeReplace": "O seu agente usa o Open Map SEO pelas mesmas ferramentas da tela. Troque SUA_CHAVE pela chave criada ao lado.",
-        "serverUrl": "Endereço do servidor (HTTP)",
-        "claudeCode": "Claude Code",
+        "connectMcp": "Conecte seu agente",
         "copyCommand": "Copiar comando",
-        "cursorJson": "Cursor, .mcp.json e outros clientes",
         "copyJson": "Copiar JSON",
-        "restApi": "API REST",
         "exampleKey": "SUA_CHAVE",
         "scopeRead": "Ler",
         "scopeReadHint": "Perfis da empresa e os dados lidos de cada um",
@@ -1212,10 +1242,19 @@
         "scopeRunHint": "Iniciar leituras que gastam créditos e publicar respostas e posts no Google",
         "scopeBilling": "Cobrança",
         "scopeBillingHint": "Criar links de pagamento e gerenciar o plano mensal",
-        "automationTitle": "Automações e agentes",
         "automationLede": "Mande eventos ao Zapier, ao Make ou ao n8n, ou dê ao seu agente a skill que explica estas ferramentas.",
         "automationLink": "Usar com Zapier, Make ou n8n",
-        "agentSkill": "Baixar a skill para agentes"
+        "agentSkill": "Baixar a skill para agentes",
+        "waysLabel": "Onde você quer usar",
+        "way": {
+          "signIn": "Claude, ChatGPT e outros",
+          "claudeCode": "Claude Code",
+          "cursor": "Cursor",
+          "rest": "API REST"
+        },
+        "signInHint": "Cole este endereço no seu agente e entre com a sua conta. Não precisa de chave.",
+        "keyHint": "Troque {placeholder} por uma das suas chaves.",
+        "keyHintNew": "Sua chave nova já está no exemplo."
       }
     },
     "alvo": {
@@ -2092,7 +2131,7 @@
       "refreshed": "{total, plural, =0 {Lista atualizada: nenhuma empresa.} one {Lista atualizada: # empresa.} other {Lista atualizada: # empresas.}}",
       "refreshWait": "O Google limita essa leitura a uma por minuto. Tente de novo em instantes.",
       "refreshFailed": "Não deu para ler a lista agora. Tente de novo em instantes.",
-      "firstTime": "Perfil da Empresa no Google conectado. Marque as empresas que você quer usar.",
+      "firstTime": "Marque abaixo e salve. Você pode mudar quando quiser.",
       "noneTitle": "Nenhuma empresa encontrada",
       "noneBody": "Esse login do Google não tem empresas no Perfil da Empresa. Troque de conta em Conexões.",
       "notConnectedTitle": "Perfil da Empresa no Google não está conectado",
@@ -2121,7 +2160,6 @@
       "accountShared": "{n, plural, one {# já aparece em outra conta} other {# já aparecem em outra conta}}",
       "accountLastRead": "lida em {date}",
       "accountNeverRead": "nunca lida",
-      "invitationKind": "Convite recebido",
       "invitationPending": "Falta você aceitar no Google",
       "invitationAccept": "Aceitar no Google",
       "listNeverRead": "A lista ainda não foi lida.",
@@ -2132,15 +2170,17 @@
       "reasonInvitation": "Alguém compartilhou a empresa com você e o convite ainda não foi aceito. Aceite no Google e depois atualize a lista.",
       "reasonExpired": "O acesso ao Google venceu. Reconecte o Google.",
       "reasonNew": "Ela foi criada ou compartilhada há pouco. Atualize a lista.",
-      "allFailed": "O Google não respondeu para nenhuma conta: {names}. Nada mudou. Tente de novo em instantes.",
-      "someFailed": "O Google não respondeu para {names}. As empresas dessas contas ficaram como estavam.",
-      "listFailed": "A última leitura falhou: {reason}.",
       "expiredTitle": "O acesso ao Google venceu",
       "expiredBody": "O Google não aceita mais o acesso salvo. Reconecte o Google para ler a lista de novo.",
       "reconnect": "Reconectar o Google",
       "refreshExpired": "O acesso ao Google venceu. Reconecte o Google para ler a lista.",
       "notInUse": "O Google devolveu {total, plural, one {# empresa} other {# empresas}}. {notInUse, plural, one {# empresa não está em uso.} other {# empresas não estão em uso.}}",
-      "chooseToUse": "Escolha quais usar"
+      "chooseToUse": "Escolha quais usar",
+      "listFailedTitle": "A última leitura da lista falhou",
+      "accountFailed": "Não foi possível ler {name}",
+      "accountKept": "As empresas dela ficaram como estavam.",
+      "invitationTitle": "Convite para {name}",
+      "firstTitle": "Google conectado. Quais empresas você quer usar?"
     },
     "siteAudit": {
       "title": "Auditoria do site",
@@ -3517,41 +3557,82 @@
       "mapMoreClients": "+{n, plural, one {# cliente} other {# clientes}}",
       "inviteShort": "Convidar"
     },
-    "marca": {
-      "title": "Marca da agência",
-      "lede": "O nome, o logo e a cor nos relatórios que seus clientes recebem, no PDF e no e-mail mensal",
-      "errRole": "Só o dono ou um gerente da equipe muda a marca",
-      "err": {
-        "nome": "Diga o nome da agência (2 letras ou mais)",
-        "cor": "Use uma cor no formato #RRGGBB",
-        "site": "Esse site não parece um endereço válido",
-        "email": "E-mail inválido"
-      },
-      "errLogo": "Não deu para guardar o logo",
-      "saved": "Marca salva",
+    "brand": {
+      "title": "Marcas",
+      "lede": "O logo e as cores que seus clientes veem",
+      "notAllowed": "Só o dono ou um gerente da equipe muda a marca",
+      "failed": "Não deu certo. Tente de novo.",
+      "saved": "Salvo",
       "saving": "Salvando…",
-      "save": "Salvar marca",
-      "name": "Nome da agência",
-      "nameHint": "Aparece quando não há logo e no rodapé",
+      "save": "Salvar",
       "logo": "Logo",
-      "logoHint": "PNG, JPG, WebP ou GIF de até 5 MB, de preferência com fundo transparente",
+      "pickLogo": "Escolher logo",
+      "changeLogo": "Trocar",
       "removeLogo": "Tirar o logo",
-      "color": "Cor de destaque",
-      "colorAdjusted": "Sobre o branco, os títulos usam {color} para dar leitura",
-      "site": "Site",
-      "email": "E-mail de contato",
-      "phone": "Telefone",
-      "footer": "Rodapé",
-      "footerPlaceholder": "Ex.: Agência Pin · CNPJ 00.000.000/0001-00",
-      "footerHint": "Vazio: nome, site, e-mail e telefone",
-      "hidePowered": "Esconder \"Feito com Open Map SEO\"",
-      "previewLabel": "Prévia do relatório",
-      "logoAlt": "Logo da {name}",
-      "previewMonth": "Relatório de novembro",
-      "previewTitle": "Como seu perfil no Google foi este mês",
-      "poweredBy": "Feito com Open Map SEO",
-      "more": "Contato e rodapé",
-      "hidePoweredHint": "Vale para o relatório do cliente, a grade compartilhada, os PDFs deles, o PDF da pré-análise e o email do relatório"
+      "logoAlt": "Logo de {name}",
+      "logoType": "Use uma imagem PNG, JPG, WebP ou GIF",
+      "logoSize": "Este arquivo passa de 5 MB. Escolha um menor.",
+      "logoFailed": "Não deu para guardar o logo",
+      "color": "Cor principal",
+      "agency": {
+        "title": "Sua agência",
+        "name": "Nome da agência",
+        "more": "Nome, contato e rodapé",
+        "site": "Site",
+        "email": "E-mail de contato",
+        "phone": "Telefone",
+        "footer": "Rodapé",
+        "footerPlaceholder": "Ex.: Agência Pin · CNPJ 00.000.000/0001-00",
+        "footerHint": "Vazio: nome, site, e-mail e telefone",
+        "hidePowered": "Esconder \"Feito com Open Map SEO\"",
+        "hidePoweredHint": "Nos relatórios, nos PDFs, nas páginas compartilhadas e nos e-mails",
+        "errors": {
+          "nome": "Diga o nome da agência (2 letras ou mais)",
+          "cor": "Use uma cor no formato #RRGGBB",
+          "site": "Esse site não parece um endereço válido",
+          "email": "E-mail inválido"
+        }
+      },
+      "preview": {
+        "label": "Prévia do relatório mensal",
+        "sample": "Prévia com números de exemplo",
+        "client": "Seu cliente",
+        "logoAlt": "Logo de {name}",
+        "month": "Relatório de novembro",
+        "map": "do mapa no top 3",
+        "poweredBy": "Feito com Open Map SEO"
+      },
+      "clients": {
+        "title": "Clientes",
+        "add": "Adicionar marca",
+        "search": "Buscar cliente",
+        "noMatch": "Nenhum cliente com esse nome",
+        "none": "Traga uma empresa do Google para guardar a marca dela aqui",
+        "showAll": "Mostrar todos os {count}"
+      },
+      "profile": {
+        "title": "Marca do cliente",
+        "back": "Todas as marcas",
+        "noBusiness": "Traga uma empresa do Google para guardar a marca dela",
+        "connect": "Escolher empresas",
+        "accent": "Segunda cor",
+        "colorError": "Use uma cor no formato #RRGGBB",
+        "onReports": "Usar esta marca no relatório mensal",
+        "references": "Fotos de referência",
+        "addReference": "Adicionar fotos",
+        "addingReference": "Enviando…",
+        "removeReference": "Tirar a foto {n}",
+        "referenceAlt": "Foto de referência {n}",
+        "referencesFull": "Você já tem {max} fotos. Tire uma para adicionar outra.",
+        "referenceFailed": "Não deu para guardar esta foto. Tente outra.",
+        "referenceSmall": "Esta foto é muito pequena. Use uma com pelo menos 250 pixels de cada lado.",
+        "style": "Estilo",
+        "stylePlaceholder": "Ex.: luz natural, comida de perto, mesa de madeira",
+        "styleError": "Descreva o estilo sem outras marcas, pessoas conhecidas nem texto escrito",
+        "nextReports": "Vale para os próximos relatórios",
+        "images": "Imagens dos posts"
+      },
+      "useLogoColor": "Usar a cor do logo"
     },
     "locais": {
       "title": "Locais",
@@ -3881,6 +3962,7 @@
         "prompt": {
           "lead": "Uma foto realista para um post do Perfil da Empresa no Google de {business}{category, select, none {} other {, {category}}}{city, select, none {} other {, em {city}}}.",
           "scene": "Cena",
+          "colors": "Detalhes em cores próximas de {colors}.",
           "style": "Luz natural, fiel à realidade, formato 4:3. Sem texto, letras, logotipos ou marcas na imagem, e sem rostos de pessoas reais identificáveis."
         }
       },
@@ -5500,7 +5582,7 @@
     },
     "dataFeed": {
       "title": "Feed para planilhas e Looker Studio",
-      "lede": "Um token só de leitura por conta. Os links dele devolvem grades, execuções das grades agendadas, avaliações por dia, insights por dia, notas de saúde e créditos em CSV ou JSON, para o IMPORTDATA do Google Planilhas e o Looker Studio.",
+      "lede": "Leve grades, avaliações, desempenho, notas de saúde e créditos para o Google Planilhas ou o Looker Studio. O token só lê.",
       "docs": "Como usar",
       "none": "Nenhum token de feed ainda.",
       "active": "Token {prefix}… criado em {created}. Último uso: {used}.",
@@ -5524,7 +5606,8 @@
         "insights-daily": "Insights por dia",
         "health": "Notas de saúde",
         "credits": "Créditos"
-      }
+      },
+      "links": "{n, plural, one {Ver # link} other {Ver os # links}}"
     },
     "offers": {
       "pricePlaceholder": "0,00"

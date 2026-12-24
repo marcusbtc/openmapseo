@@ -2,7 +2,7 @@
 
 import { KeyRound, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useTransition, type ReactNode } from "react";
 
 import type { NewKeyResult, RevokeResult } from "@/features/account-api/actions";
 import { ConnectCard } from "@/features/account-api/connect-card";
@@ -108,9 +108,10 @@ type AccountApiPanelProps = {
     revoke: (id: string) => Promise<RevokeResult>;
   };
   createButton?: "oml-btn" | "oml-btn2";
+  children?: ReactNode;
 };
 
-export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, actions, createButton = "oml-btn" }: AccountApiPanelProps) {
+export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, actions, createButton = "oml-btn", children }: AccountApiPanelProps) {
   const t = useTranslations("app.telas.apiPanel");
   const id = useId();
   const [newKey, setNewKey] = useState<string | null>(null);
@@ -137,52 +138,55 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
 
   return (
     <div className="cx-api">
-      <div className="cx-api-column">
-        <section className="oml-card" aria-labelledby={`${id}-keys`}>
-          <div className="cx-connections-section-header">
-            <h2 id={`${id}-keys`} className="cx-connections-section-title">
-              {t("yourKeys")}
-            </h2>
-            <p className="cx-connections-section-support">{t("keysLede")}</p>
-          </div>
+      <ConnectCard headingId={`${id}-mcp`} base={base} newKey={newKey} />
+      {children}
+      <section className="oml-card" aria-labelledby={`${id}-keys`}>
+        <div className="cx-connections-section-header">
+          <h2 id={`${id}-keys`} className="cx-connections-section-title">
+            {t("yourKeys")}
+          </h2>
+          <p className="cx-connections-section-support">{t("keysLede")}</p>
+        </div>
 
-          {newKey ? (
-            <div className="cx-api-new" role="status">
-              <p className="cx-api-new-title">
-                <TriangleAlert size={18} strokeWidth={2} aria-hidden="true" />
-                {t("copyNow")}
-              </p>
-              <code className="oml-in oml-code oml-code-key">{newKey}</code>
-              <div className="cx-api-new-actions">
-                <CopyButton text={newKey} label={t("copyKey")} />
-                <button type="button" className="oml-btn2 oml-sm" onClick={() => setNewKey(null)}>
-                  {t("savedKey")}
-                </button>
-              </div>
+        {newKey ? (
+          <div className="cx-api-new" role="status">
+            <p className="cx-api-new-title">
+              <TriangleAlert size={18} strokeWidth={2} aria-hidden="true" />
+              {t("copyNow")}
+            </p>
+            <code className="oml-in oml-code oml-code-key">{newKey}</code>
+            <div className="cx-api-new-actions">
+              <CopyButton text={newKey} label={t("copyKey")} />
+              <button type="button" className="oml-btn2 oml-sm" onClick={() => setNewKey(null)}>
+                {t("savedKey")}
+              </button>
             </div>
-          ) : null}
+          </div>
+        ) : null}
 
-          {accountKeys.length > 0 ? (
-            <ul className="cx-api-list">
-              {accountKeys.map((accountKey) => (
-                <KeyRow
-                  key={accountKey.id}
-                  accountKey={accountKey}
-                  canEdit={canEdit}
-                  now={now}
-                  confirming={confirmRevoke === accountKey.id}
-                  pending={pending}
-                  onAskRevoke={() => setConfirmRevoke(accountKey.id)}
-                  onCancel={() => setConfirmRevoke(null)}
-                  onRevoke={() => revoke(accountKey.id)}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="oml-empty oml-inline">{t("noActiveKeys")}</p>
-          )}
+        {accountKeys.length > 0 ? (
+          <ul className="cx-api-list">
+            {accountKeys.map((accountKey) => (
+              <KeyRow
+                key={accountKey.id}
+                accountKey={accountKey}
+                canEdit={canEdit}
+                now={now}
+                confirming={confirmRevoke === accountKey.id}
+                pending={pending}
+                onAskRevoke={() => setConfirmRevoke(accountKey.id)}
+                onCancel={() => setConfirmRevoke(null)}
+                onRevoke={() => revoke(accountKey.id)}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="oml-s">{t("noActiveKeys")}</p>
+        )}
 
-          {canEdit ? (
+        {canEdit ? (
+          <details className="oml-fold">
+            <summary>{t("createKey")}</summary>
             <form className="cx-api-form" autoComplete="off" action={create}>
               <label className="oml-lb">
                 {t("keyName")}
@@ -200,44 +204,40 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
                   </label>
                 ))}
               </fieldset>
-              <div className="cx-api-form-footer">
-                <button type="submit" className={createButton} disabled={pending}>
-                  {pending ? t("creating") : t("createKey")}
-                </button>
-                {error ? (
-                  <p role="alert" className="oml-notice" data-tone="bad">
-                    {error}
-                  </p>
-                ) : null}
-              </div>
+              <button type="submit" className={createButton} disabled={pending}>
+                {pending ? t("creating") : t("createKey")}
+              </button>
             </form>
-          ) : (
-            <p className="oml-s">{t("ownerOnly")}</p>
-          )}
-        </section>
-
-        <details className="oml-card oml-fold">
-          <summary>
-            <span className="cx-connections-section-title">{t("tools")}</span>
-            <span className="oml-s">{tools.length}</span>
-          </summary>
-          <p className="cx-connections-section-support">{t("toolsLede")}</p>
-          <p className="oml-s" data-tools-language="">
-            {t("toolsLanguage")}
+          </details>
+        ) : (
+          <p className="oml-s">{t("ownerOnly")}</p>
+        )}
+        {error ? (
+          <p role="alert" className="oml-notice" data-tone="bad">
+            {error}
           </p>
-          <ul className="cx-api-tools">
-            {tools.map((tool) => (
-              <li key={tool.name}>
-                <code>{tool.name}</code>
-                <span className="cx-api-tool-scope">{tool.scope === "any" ? t("anyKey") : t(SCOPE_LABEL_KEYS[tool.scope].label)}</span>
-                <span className="cx-api-tool-text">{tool.description}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      </div>
+        ) : null}
+      </section>
 
-      <ConnectCard headingId={`${id}-mcp`} base={base} newKey={newKey} />
+      <details className="oml-card oml-fold">
+        <summary>
+          <span className="cx-connections-section-title">{t("tools")}</span>
+          <span className="oml-s">{tools.length}</span>
+        </summary>
+        <p className="cx-connections-section-support">{t("toolsLede")}</p>
+        <p className="oml-s" data-tools-language="">
+          {t("toolsLanguage")}
+        </p>
+        <ul className="cx-api-tools">
+          {tools.map((tool) => (
+            <li key={tool.name}>
+              <code>{tool.name}</code>
+              <span className="cx-api-tool-scope">{tool.scope === "any" ? t("anyKey") : t(SCOPE_LABEL_KEYS[tool.scope].label)}</span>
+              <span className="cx-api-tool-text">{tool.description}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

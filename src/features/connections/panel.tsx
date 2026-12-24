@@ -1,17 +1,24 @@
 "use client";
 
-import { Building2, Check, KeyRound, RefreshCw, Trash2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 
-import { NotInUseNotice, notInUseCount } from "@/features/businesses/not-in-use";
-import { BrandLogo, NETWORK_BRANDS } from "@/features/connections/brands";
-import { CONNECTABLE_NETWORKS, networkCatalog, type ConnectableNetwork } from "@/features/connections/catalog";
-import type { Translate } from "@/platform/i18n/translator";
-import { TARGET_FOR_NETWORK } from "@/features/connections/oauth-targets";
+import { IssueList, issueCount, MissingBusiness, RefreshStatus, type AccountsCardData } from "@/features/businesses/google-accounts";
+import { BUSINESS_LIST_HREF } from "@/features/businesses/not-in-use";
+import { useListRefresh, type ListRefresh } from "@/features/businesses/use-list-refresh";
 import type { ConnectionResult, ConnectionSummary, ConnectionTestResult } from "@/features/connections/accounts";
-import { HEALTH_STATE_ATTR, TokenGuide, tokenStatus } from "@/features/connections/token-guide";
+import type { ConnectableNetwork } from "@/features/connections/catalog";
+import { GoogleHub } from "@/features/connections/google-hub";
+import { hubState, type HubAccounts } from "@/features/connections/hub";
+import { TARGET_FOR_NETWORK } from "@/features/connections/oauth-targets";
+import { TokenGuide, tokenStatus, type TokenHealth } from "@/features/connections/token-guide";
+import type { Translate } from "@/platform/i18n/translator";
+
+const NETWORK: ConnectableNetwork = "GOOGLE_BUSINESS";
+const CONNECT_HREF = `/api/app/connect/${TARGET_FOR_NETWORK[NETWORK]}`;
+const STATUS_TONE: Record<TokenHealth, "ok" | "warn" | "bad" | "off"> = { ok: "ok", expiring: "warn", broken: "bad", off: "off" };
 
 type ConnectionActions = {
   connectNetwork: (form: FormData) => Promise<ConnectionResult>;
@@ -20,203 +27,173 @@ type ConnectionActions = {
 };
 
 type Props = {
-  connections: ConnectionSummary[];
+  connection: ConnectionSummary | null;
+  google: AccountsCardData | null;
+  accounts: HubAccounts;
+  list: ListRefresh;
   canEdit: boolean;
   now: number;
-  oauth: { networks: ConnectableNetwork[] };
-  notice: { ok: boolean; message: string } | null;
+  oauth: boolean;
+  notice: ConnectionResult | null;
   actions: ConnectionActions;
+  children?: ReactNode;
 };
 
-type PanelT = ReturnType<typeof useTranslations>;
-
-
-const connectUrl = (target: string) => `/api/app/connect/${target}`;
-
-const businessUse = (businesses: { total: number; usedItems: number }) => ({ listed: businesses.total, inUse: businesses.usedItems });
-
-function timeAgo(iso: string, now: number, t: PanelT): string {
-  const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return t("timeNow");
-  if (minutes < 60) return t("timeMinAgo", { min: minutes });
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return t("timeHoursAgo", { h: hours });
-  const days = Math.floor(hours / 24);
-  return days === 1 ? t("timeYesterday") : t("timeDaysAgo", { d: days });
-}
-
-function ResultIcon({ ok, size }: { ok: boolean; size: number }) {
-  const Icon = ok ? Check : X;
-  return <Icon size={size} strokeWidth={2.4} aria-hidden="true" />;
-}
-
-export function ConnectionsPanel(props: Props) {
+function ResultNotice({ result }: { result: ConnectionResult }) {
+  const Icon = result.ok ? Check : X;
   return (
-    <div className="cx-connections">
-      {props.notice ? (
-        <p role="status" className="oml-notice" data-tone={props.notice.ok ? "ok" : "bad"}>
-          <ResultIcon ok={props.notice.ok} size={15} />
-          {props.notice.message}
-        </p>
-      ) : null}
-      <NetworkCards {...props} />
-    </div>
-  );
-}
-
-function networkStatusLabel(health: ReturnType<typeof tokenStatus>, t: PanelT): string {
-  if (health.health === "ok") return t("connectedNetwork");
-  if (health.health === "expiring") return health.text;
-  if (health.health === "broken") return t("tokenDropped");
-  return t("notConnectedNetwork");
-}
-
-function CardSummary({ connection, now, t }: { connection: ConnectionSummary; now: number; t: PanelT }) {
-  const businesses = connection.businesses;
-  const parts = [
-    businesses && businesses.total > 0 && notInUseCount(businessUse(businesses)) === 0 ? t("businessesInUse", { used: businesses.usedItems, total: businesses.total }) : null,
-    connection.verifiedAt ? t("testPrefix", { when: timeAgo(connection.verifiedAt, now, t) }) : null,
-  ].filter(Boolean);
-  if (parts.length === 0) return null;
-  return (
-    <p className="cx-network-businesses" data-businesses="summary-card">
-      {parts.join(" · ")}
+    <p role="status" className="oml-notice" data-tone={result.ok ? "ok" : "bad"}>
+      <Icon size={15} strokeWidth={2.4} aria-hidden="true" />
+      {result.message}
     </p>
   );
 }
 
-const NETWORK_BADGE_ATTR: Record<ReturnType<typeof tokenStatus>["health"], string> = { ok: "in-use", expiring: "broken", broken: "broken", off: "off" };
+type OptionProps = { title: string; body: string; children: ReactNode };
 
-function NetworkCards({ connections, canEdit, now, actions, oauth }: Props) {
+function Option({ title, body, children }: OptionProps) {
+  return (
+    <li className="cn-option">
+      <span className="cn-option-text">
+        <strong>{title}</strong>
+        <span className="oml-s">{body}</span>
+      </span>
+      {children}
+    </li>
+  );
+}
+
+export function ConnectionsPanel({ connection, google, accounts, list, canEdit, now, oauth, notice, actions, children }: Props) {
   const t = useTranslations("app.telas.connectionsPanel");
-  const settingsT = useTranslations("app.telas.settings");
-  const networksT = useTranslations("app.redes");
+  const listT = useTranslations("app.empresas");
   const guideT = useTranslations("app.guiaToken");
-  const catalog = networkCatalog(networksT as unknown as Translate);
   const locale = useLocale();
-  const [guideFor, setGuideFor] = useState<ConnectableNetwork | null>(null);
-  const [result, setResult] = useState<{ network: ConnectableNetwork; result: ConnectionResult } | null>(null);
-  const [confirmDisconnect, setConfirmDisconnect] = useState<ConnectableNetwork | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [result, setResult] = useState<ConnectionResult | null>(notice);
+  const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
-  const byNetwork = new Map(connections.map((connection) => [connection.network, connection]));
-  const toggleGuide = (network: ConnectableNetwork) => setGuideFor(guideFor === network ? null : network);
+  const refresh = useListRefresh(list);
+  const totals = google?.totals ?? { listed: 0, inUse: 0 };
+  const { health, text } = tokenStatus(connection, now, guideT as unknown as Translate, locale);
+  const state = hubState(connection && { broken: health === "broken" }, totals.listed);
+  const mustConnect = state === "off" || state === "expired";
+  const connectLabel = t(state === "off" ? "connect" : "reconnect");
 
-  function disconnect(network: ConnectableNetwork) {
+  const disconnect = () =>
     startTransition(async () => {
-      const outcome = await actions.disconnectNetwork(network);
-      setResult({ network, result: outcome });
-      setConfirmDisconnect(null);
+      setResult(await actions.disconnectNetwork(NETWORK));
+      setConfirming(false);
     });
-  }
+
+  const connectAction = oauth ? (
+    <a className="oml-btn" href={CONNECT_HREF}>
+      {connectLabel}
+    </a>
+  ) : (
+    <button type="button" className="oml-btn" aria-expanded={guideOpen} onClick={() => setGuideOpen(!guideOpen)}>
+      {connectLabel}
+    </button>
+  );
+
+  const listAction = (
+    <>
+      {state === "ready" ? (
+        <Link className="oml-btn" href={BUSINESS_LIST_HREF}>
+          {t(canEdit ? "chooseBusinesses" : "seeBusinesses")}
+        </Link>
+      ) : canEdit && oauth ? (
+        <a className="oml-btn" href={CONNECT_HREF}>
+          {t("switchAccount")}
+        </a>
+      ) : null}
+      {canEdit ? (
+        <button type="button" className="oml-btn2" onClick={refresh.run} disabled={refresh.busy}>
+          {refresh.busy ? listT("refreshing") : listT("refresh")}
+        </button>
+      ) : null}
+    </>
+  );
 
   return (
-    <section className="oml-card cx-connections-section" aria-label={t("networks")}>
-      <ul className="cx-networks-blocks">
-        {CONNECTABLE_NETWORKS.map((network) => {
-          const connection = byNetwork.get(network) ?? null;
-          const info = catalog[network];
-          const status = tokenStatus(connection, now, guideT as unknown as Translate, locale);
-          const needsRenewal = status.health === "broken" || status.health === "expiring";
-          const outcome = result?.network === network ? result.result : null;
-          const usesOAuth = oauth.networks.includes(network);
-          return (
-            <li
-              key={network}
-              className="cx-network-block"
-              data-state={HEALTH_STATE_ATTR[status.health === "expiring" ? "ok" : status.health]}
-              data-brand={network.toLowerCase()}
-            >
-              <div className="cx-network-block-top">
-                <span className="cx-network-logo">
-                  <BrandLogo brand={NETWORK_BRANDS[network]} size={20} />
-                </span>
-                <div className="cx-network-who">
-                  <h2 className="cx-network-name">{info.label}</h2>
-                  {connection ? <p className="cx-network-account">{connection.accountName}</p> : null}
-                </div>
-                <span className="cx-rack-status" data-state={NETWORK_BADGE_ATTR[status.health]}>
-                  {networkStatusLabel(status, t)}
-                </span>
-              </div>
-              {connection ? <CardSummary connection={connection} now={now} t={t} /> : null}
-              {connection?.businesses ? <NotInUseNotice use={businessUse(connection.businesses)} inline /> : null}
-              <div className="cx-network-actions">
-                {network === "GOOGLE_BUSINESS" && connection && status.health !== "broken" ? (
-                  <Link className={status.health === "ok" ? "oml-btn oml-sm" : "oml-btn2 oml-sm"} href="/app/connections/businesses">
-                    <Building2 size={14} strokeWidth={1.8} aria-hidden="true" />
-                    <span>{t("manageBusinesses")}</span>
-                  </Link>
-                ) : null}
-                {canEdit && usesOAuth ? (
-                  <>
-                    <a
-                      className={(connection && status.health === "ok") || guideFor === network ? "oml-btn2 oml-sm" : "oml-btn oml-sm"}
-                      href={connectUrl(TARGET_FOR_NETWORK[network])}
-                    >
-                      <RefreshCw size={14} strokeWidth={1.8} aria-hidden="true" />
-                      <span>{!connection ? t("connectWith", { name: info.label }) : needsRenewal ? t("reconnect") : t("switchAccount")}</span>
-                    </a>
-                    <button type="button" className="oml-btn3 oml-sm" aria-expanded={guideFor === network} onClick={() => toggleGuide(network)}>
-                      <KeyRound size={14} strokeWidth={1.8} aria-hidden="true" />
-                      <span>{t("pasteToken")}</span>
-                    </button>
-                  </>
-                ) : canEdit ? (
-                  <button
-                    type="button"
-                    className={connection || guideFor === network ? "oml-btn2 oml-sm" : "oml-btn oml-sm"}
-                    aria-expanded={guideFor === network}
-                    onClick={() => toggleGuide(network)}
-                  >
-                    <KeyRound size={14} strokeWidth={1.8} aria-hidden="true" />
-                    <span>{!connection ? t("connect") : needsRenewal ? t("renew") : t("switchToken")}</span>
-                  </button>
-                ) : null}
-                {connection && canEdit ? (
-                  confirmDisconnect === network ? (
-                    <>
-                      <button type="button" className="oml-btn oml-danger oml-sm" disabled={pending} onClick={() => disconnect(network)}>
-                        {t("confirm")}
-                      </button>
-                      <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={() => setConfirmDisconnect(null)}>
-                        {settingsT("cancel")}
-                      </button>
-                    </>
-                  ) : (
-                    <button type="button" className="oml-btn3 oml-sm" aria-label={t("disconnectAria", { name: info.label })} onClick={() => setConfirmDisconnect(network)}>
-                      <Trash2 size={15} strokeWidth={2} aria-hidden="true" />
-                    </button>
-                  )
-                ) : null}
-                {usesOAuth || canEdit ? null : (
-                  <button type="button" className="oml-btn3 oml-sm" aria-expanded={guideFor === network} onClick={() => toggleGuide(network)}>
-                    {t("howToGetToken")}
-                  </button>
-                )}
-              </div>
-              {outcome ? (
-                <p role="status" className="oml-notice oml-inline" data-tone={outcome.ok ? "ok" : "bad"}>
-                  {outcome.message}
-                </p>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      {guideFor ? (
+    <div className="cn-connections">
+      {result ? <ResultNotice result={result} /> : null}
+      <GoogleHub
+        state={state}
+        status={state === "expired" ? t("expiredStatus") : text}
+        tone={STATUS_TONE[health]}
+        email={google?.email ?? null}
+        read={refresh.auto ? listT("listReading") : google?.listedAt ? listT("readAt", { date: google.listedAt }) : listT("listNeverRead")}
+        totals={totals}
+        accounts={accounts}
+      >
+        {!mustConnect ? listAction : canEdit ? connectAction : <p className="cn-quiet">{t("ownerOnlyNetworks")}</p>}
+      </GoogleHub>
+      <RefreshStatus notice={refresh.notice} reconnectHref={oauth ? CONNECT_HREF : "/app/connections"} />
+
+      {guideOpen ? (
         <TokenGuide
-          key={guideFor}
-          network={guideFor}
-          connection={byNetwork.get(guideFor) ?? null}
+          network={NETWORK}
+          connection={connection}
           canEdit={canEdit}
           now={now}
           test={actions.testNetwork}
           connect={actions.connectNetwork}
-          close={() => setGuideFor(null)}
-          onSaved={(saved) => setResult({ network: guideFor, result: saved })}
+          close={() => setGuideOpen(false)}
+          onSaved={setResult}
         />
       ) : null}
-      {!canEdit ? <p className="oml-hint">{t("ownerOnlyNetworks")}</p> : null}
-    </section>
+
+      {google && !mustConnect && issueCount(google) > 0 ? (
+        <section className="oml-card" aria-labelledby="cn-issues">
+          <h2 className="oml-h2" id="cn-issues">
+            {t("issuesTitle")}
+          </h2>
+          <IssueList data={google} />
+        </section>
+      ) : null}
+
+      {children}
+
+      {canEdit && (connection || oauth) ? (
+        <details className="oml-card oml-fold" data-google-options="">
+          <summary>
+            <span className="oml-h2">{t("optionsTitle")}</span>
+          </summary>
+          <ul className="cn-options">
+            {connection && oauth ? (
+              <Option title={t("switchAccount")} body={t("switchBody")}>
+                <a className="oml-btn2 oml-sm" href={CONNECT_HREF}>
+                  {t("switchAccount")}
+                </a>
+              </Option>
+            ) : null}
+            <Option title={t("pasteToken")} body={t("pasteBody")}>
+              <button type="button" className="oml-btn2 oml-sm" aria-expanded={guideOpen} onClick={() => setGuideOpen(!guideOpen)}>
+                {t("pasteToken")}
+              </button>
+            </Option>
+            {connection ? (
+              <Option title={t("disconnect")} body={t("disconnectBody")}>
+                {confirming ? (
+                  <span className="oml-row">
+                    <button type="button" className="oml-btn oml-danger oml-sm" disabled={pending} onClick={disconnect}>
+                      {t("disconnectNow")}
+                    </button>
+                    <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={() => setConfirming(false)}>
+                      {t("cancel")}
+                    </button>
+                  </span>
+                ) : (
+                  <button type="button" className="oml-btn2 oml-sm" onClick={() => setConfirming(true)}>
+                    {t("disconnect")}
+                  </button>
+                )}
+              </Option>
+            ) : null}
+          </ul>
+          {google ? <MissingBusiness data={google} listHref={BUSINESS_LIST_HREF} /> : null}
+        </details>
+      ) : null}
+    </div>
   );
 }

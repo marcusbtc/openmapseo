@@ -162,7 +162,7 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
     db.healthReading.findMany({ where: { accountId, profileId: perfilId, readAt: { lt: ate } }, select: { readAt: true, score: true, missing: true, partial: true } }),
     latestReading<ReviewsResult>(accountId, "avaliacoes", profile, untilReading),
     latestReading<PostsResult>(accountId, "postagens", profile, untilReading),
-    reportBrand(accountId),
+    reportBrand(accountId, perfilId),
     reportGrids(accountId, perfilId, inicio, ate),
     reportChecks(accountId, perfilId, inicio, ate),
     healthItems(accountId, perfilId, ate),
@@ -229,7 +229,7 @@ export async function sendReport(rel: SavedReport, emails: string[]): Promise<Se
   const data = readData(rel.dataJson);
   if (!data) return { ok: false, codigo: "dados" };
   const language: ReportLanguage = isLanguage(rel.language) ? rel.language : "en";
-  const brand = await clientBrand(rel.accountId, readBrand(rel.brandJson, data.client.name));
+  const brand = await clientBrand(rel.accountId, readBrand(rel.brandJson, data.client.name), rel.profileId);
   const links = reportLinks(await publicUrl(), rel.token);
   const { subject, html } = buildEmail(data, brand, links, reportTranslator(language), language);
 

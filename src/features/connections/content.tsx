@@ -1,15 +1,20 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { ConnectionsPanel } from "@/features/connections/panel";
-import { auth } from "@/platform/auth/auth";
+import { refreshStaleBusinessesAction, updateBusinessesAction } from "@/features/businesses/actions";
+import { accountsCardData } from "@/features/businesses/google-accounts-section";
 import { listConnections } from "@/features/connections/accounts";
-import { networksWithOAuth } from "@/features/connections/oauth";
 import type { ConnectionNotice } from "@/features/connections/connect-route";
-import { nowMs } from "@/platform/app-context";
+import { hubAccounts } from "@/features/connections/hub";
 import { connectNetworkAction, disconnectNetworkAction, testNetworkAction } from "@/features/connections/network-actions";
-import { GoogleAccountsSection } from "@/features/businesses/google-accounts-section";
-import { BUSINESS_LIST_HREF } from "@/features/businesses/not-in-use";
+import { networksWithOAuth } from "@/features/connections/oauth";
+import { OtherConnections } from "@/features/connections/other-connections";
+import { ConnectionsPanel } from "@/features/connections/panel";
+import { nowMs } from "@/platform/app-context";
+import { auth } from "@/platform/auth/auth";
 import { readAccountStatus } from "@/platform/google-business/account-status-store";
+import { readList } from "@/platform/google-business/locations-store";
+
+import "./connections.css";
 
 const ACTIONS = {
   connectNetwork: connectNetworkAction,
@@ -31,14 +36,21 @@ export async function ConnectionsContent({ accountId, notice }: { accountId: str
   const [session, connections, locale] = await Promise.all([auth(), listConnections(accountId), getLocale()]);
   const role = session?.user?.role;
   const canEdit = role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
-  const google = connections.find((c) => c.network === "GOOGLE_BUSINESS") ?? null;
-  const view = google ? await readAccountStatus(accountId) : null;
+  const connection = connections.find((c) => c.network === "GOOGLE_BUSINESS") ?? null;
+  const [view, list] = connection ? await Promise.all([readAccountStatus(accountId), readList(accountId)]) : [null, null];
   return (
-    <>
-      <ConnectionsPanel connections={connections} canEdit={canEdit} now={nowMs()} oauth={{ networks: networksWithOAuth() }} notice={notice} actions={ACTIONS} />
-      {google && view ? (
-        <GoogleAccountsSection view={view} locale={locale} canEdit={canEdit} expired={!google.verifiedAt} listHref={BUSINESS_LIST_HREF} showNotInUse={false} />
-      ) : null}
-    </>
+    <ConnectionsPanel
+      connection={connection}
+      google={view && accountsCardData(view, locale)}
+      accounts={hubAccounts(view?.accounts ?? [], list?.locais ?? [])}
+      list={{ stale: canEdit && !!connection?.verifiedAt && !!view?.stale, refresh: updateBusinessesAction, refreshStale: refreshStaleBusinessesAction }}
+      canEdit={canEdit}
+      now={nowMs()}
+      oauth={networksWithOAuth().includes("GOOGLE_BUSINESS")}
+      notice={notice}
+      actions={ACTIONS}
+    >
+      <OtherConnections accountId={accountId} />
+    </ConnectionsPanel>
   );
 }

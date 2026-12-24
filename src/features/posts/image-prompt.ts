@@ -7,7 +7,7 @@ export type ImagePromptProblem = "short" | "long" | "person" | "brand" | "text";
 
 export type ImagePromptParts = { lead: string; scene: string; style: string };
 
-export type ImageFacts = { name: string; category: string | null; city: string | null };
+export type ImageFacts = { name: string; category: string | null; city: string | null; colors?: readonly string[]; look?: string | null };
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
@@ -92,13 +92,18 @@ function short(value: string | null, max = FIELD_MAX): string {
   return (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 }
 
+function sentence(value: string | null | undefined): string {
+  const text = (value ?? "").trim().replace(/[.!?]+$/, "");
+  return text ? `${text}.` : "";
+}
+
 export function imagePromptParts(t: Translate, facts: ImageFacts): ImagePromptParts {
   const category = short(facts.category);
   const city = short(facts.city);
   return {
     lead: t("lead", { business: short(facts.name, 120) || "-", category: category || "none", city: city || "none" }),
     scene: t("scene"),
-    style: t("style"),
+    style: [facts.colors?.length ? t("colors", { colors: facts.colors.join(", ") }) : "", sentence(facts.look), t("style")].filter(Boolean).join(" "),
   };
 }
 
