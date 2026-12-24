@@ -323,7 +323,9 @@
 }
 
 .gr-pct { color: var(--oml-t2); }
-.gr .gr-share { gap: var(--space-3); padding: var(--space-4-5); }
+.gr :is(.gr-share, .gr-repeat) { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4-5); }
+.gr .gr-over-time { display: flex; flex-direction: column; gap: var(--space-4); }
+.gr .gr-tabs { align-self: flex-start; }
 .gr-share-url { font-family: var(--font-number); font-size: var(--text-sm); }
 
 .gr-plan { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); align-items: start; gap: var(--space-4); min-width: 0; }

@@ -29,7 +29,7 @@ function stageOf({ center, business, spacing, size }: Pick<KeywordMap, "center" 
 function nextOf(map: KeywordMap, t: DashboardT, { connectHref, scheduled, rights }: { connectHref: string | null; scheduled: ReadonlySet<string>; rights: Rights }): RankMapView["next"] {
   if (connectHref) return { text: t("nextConnect"), action: t("connect"), href: connectHref };
   if (rights.schedule && !scheduled.has(keywordKey(map.keyword)))
-    return { text: t("nextSchedule"), action: t("nextScheduleAction"), href: `/app/campaigns/new?q=${encodeURIComponent(map.keyword)}&n=${map.size}` };
+    return { text: t("nextSchedule"), action: t("nextScheduleAction"), href: `/app/grid/scheduled/new?q=${encodeURIComponent(map.keyword)}&n=${map.size}` };
   return { text: t("nextGrid"), action: t("nextGridAction"), href: `/app/grid?leitura=${encodeURIComponent(map.readings[0].id)}` };
 }
 

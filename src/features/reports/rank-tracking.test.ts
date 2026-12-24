@@ -102,7 +102,7 @@ describe("the rank tracking section", () => {
       "Against Dec 30, 2026: ARP better by 2.2, ATRP better by 4.8, SoLV up 40 points.",
       "Best pin #1, worst pin #8, 1 of 5 pins outside the top 20.",
       "“sourdough”: no run yet.",
-      "Campaign runs up to Jan 28, 2027.",
+      "Scheduled runs up to Jan 28, 2027.",
     ]);
     for (const language of ["pt-BR", "es"] as const) {
       const lines = sections(data, reportTranslator(language), language).find((s) => s.id === "rankTracking")!.linhas;

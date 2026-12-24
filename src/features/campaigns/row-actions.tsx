@@ -42,7 +42,7 @@ export function CampaignRowActions({ id, active, t, label }: { id: string; activ
         </>
       ) : (
         <>
-          <Link className="oml-btn3 oml-sm" href={`/app/campaigns/${encodeURIComponent(id)}`} data-campaign="edit">
+          <Link className="oml-btn3 oml-sm" href={`/app/grid/scheduled/${encodeURIComponent(id)}`} data-campaign="edit">
             {t.edit}
           </Link>
           <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={() => run(() => setCampaignActiveAction(id, !active))} data-campaign={active ? "pause" : "resume"}>

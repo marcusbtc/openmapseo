@@ -95,7 +95,7 @@ export function useCampaignForm({ t, initial, profiles, place }: CampaignSetup) 
         return;
       }
       if (result.ok) {
-        router.push(withBusiness("/app/campaigns", inactive ? (current?.id ?? null) : profileId));
+        router.push(withBusiness("/app/grid/scheduled", inactive ? (current?.id ?? null) : profileId));
         router.refresh();
         return;
       }

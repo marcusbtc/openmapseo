@@ -17,50 +17,62 @@ import { currentChoice, scheduleTexts, type Translate } from "./copy";
 import "./tracking.css";
 import { dateFormatter } from "@/platform/i18n/dates";
 
-export async function GridTracking({ accountId, profileId, palavra: keyword, tamanho }: { accountId: string; profileId: string; palavra: string; tamanho: number }) {
-  const [schedules, points, edit, tt, locale] = await Promise.all([keywordSchedules(accountId, profileId), gridHistory(accountId, profileId, keyword), canSchedule(), getTranslations("app.tracking"), getLocale()]);
+export async function readGridTracking(accountId: string, profileId: string, keyword: string) {
+  const [schedules, points, edit] = await Promise.all([keywordSchedules(accountId, profileId), gridHistory(accountId, profileId, keyword), canSchedule()]);
+  const asked = keyword.toLocaleLowerCase();
+  const others = new Map(schedules.filter((s) => s.active && s.keyword.toLocaleLowerCase() !== asked).map((s) => [s.keyword.toLocaleLowerCase(), { palavra: s.keyword, tamanho: s.size }]));
+  return { keyword, edit, points, mine: schedules.filter((s) => s.keyword.toLocaleLowerCase() === asked), others: [...others.values()] };
+}
+
+type GridTrackingView = Awaited<ReturnType<typeof readGridTracking>>;
+
+export async function GridRepeat({ tracking: { keyword, edit, mine }, size }: { tracking: GridTrackingView; size: number }) {
+  const [tt, locale] = await Promise.all([getTranslations("app.tracking"), getLocale()]);
   const t = tt as unknown as Translate;
-  const side = gridSize(tamanho) ?? DEFAULT_SIZE;
-  const same = (a: string) => a.toLocaleLowerCase() === keyword.toLocaleLowerCase();
-  const mine = schedules.filter((s) => same(s.keyword));
-  const seen = new Set<string>();
-  const others = schedules.filter((s) => s.active && !same(s.keyword) && !seen.has(s.keyword.toLocaleLowerCase()) && seen.add(s.keyword.toLocaleLowerCase())).map((s) => ({ palavra: s.keyword, tamanho: s.size }));
-  const when = dateFormatter(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const when = (date: Date, timeZone: string) => dateFormatter(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone }).format(date);
   return (
-    <div className="oml-folds">
-      <details className="oml-fold oml-fold-box">
-        <summary>{t("title")}</summary>
-        <div className="tracking" data-tracking="grid">
-          <p className="oml-s tracking-text">{t("campaignLede", { keyword })}</p>
-          {mine.length ? (
-            <ul className="tracking-campaigns">
-              {mine.map((s) => (
-                <li key={s.campaignId} className="oml-s" data-tracking="campaign">
-                  {s.active ? t("campaignNext", { frequency: t(`campaignFrequency.${s.frequency}`), date: when.format(s.nextAt) }) : t("campaignPaused")}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="oml-s">{t("campaignNone")}</p>
-          )}
-          <div className="oml-row">
-            {edit ? (
-              <Link className="oml-btn2 oml-sm" href={`/app/campaigns/new?q=${encodeURIComponent(keyword)}&n=${side}`} data-tracking="new-campaign">
-                {t("campaignCreate")}
-              </Link>
-            ) : null}
-            <Link className="oml-btn3 oml-sm" href="/app/campaigns">
-              {t("campaignAll")}
-            </Link>
-          </div>
-          {!edit ? <p className="oml-s tracking-status">{t("ownerOnly")}</p> : null}
+    <section className="oml-card gr-repeat" aria-labelledby="gr-repeat-title" data-tracking="grid">
+      <h2 id="gr-repeat-title" className="oml-h3">
+        {t("repeatTitle")}
+      </h2>
+      {mine.length ? (
+        <ul className="tracking-schedules">
+          {mine.map((s) => (
+            <li key={s.campaignId} data-tracking="campaign">
+              <span>{s.active ? t("scheduleNext", { frequency: t(`scheduleFrequency.${s.frequency}`), date: when(s.nextAt, s.timeZone) }) : t("schedulePaused")}</span>
+              {edit ? (
+                <Link className="oml-btn3 oml-sm" href={`/app/grid/scheduled/${encodeURIComponent(s.campaignId)}`}>
+                  {t("scheduleEdit")}
+                </Link>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="oml-s">{t("scheduleNone", { keyword })}</p>
+      )}
+      {edit && !mine.length ? (
+        <div className="oml-row">
+          <Link className="oml-btn2 oml-sm" href={`/app/grid/scheduled/new?q=${encodeURIComponent(keyword)}&n=${gridSize(size) ?? DEFAULT_SIZE}`} data-tracking="new-campaign">
+            {t("scheduleCreate")}
+          </Link>
         </div>
-      </details>
-      <details className="oml-fold oml-fold-box">
-        <summary>{t("historyTitle")}</summary>
-        <GridHistory pontos={points} palavra={keyword} others={others} t={t} locale={locale} />
-      </details>
-    </div>
+      ) : null}
+      {!edit ? <p className="oml-s tracking-status">{t("ownerOnly")}</p> : null}
+    </section>
+  );
+}
+
+export async function GridOverTime({ tracking: { keyword, points, others } }: { tracking: GridTrackingView }) {
+  const [tt, locale] = await Promise.all([getTranslations("app.tracking"), getLocale()]);
+  const t = tt as unknown as Translate;
+  return (
+    <section className="oml-card gr-over-time" aria-labelledby="gr-over-time-title">
+      <h2 id="gr-over-time-title" className="oml-h2">
+        {t("historyTitle")}
+      </h2>
+      <GridHistory pontos={points} palavra={keyword} others={others} t={t} locale={locale} />
+    </section>
   );
 }
 
