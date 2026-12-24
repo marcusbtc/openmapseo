@@ -6,8 +6,6 @@ import { PageHeader } from "@/ui/app/page-header";
 import { currentScope } from "@/features/team/scope";
 import { allowedRoute } from "@/features/team/roles";
 
-import "./team.css";
-
 export async function routeGuard(path: string): Promise<ReactNode | null> {
   const e = await currentScope();
   if (e && allowedRoute(e.papel, path)) return null;
