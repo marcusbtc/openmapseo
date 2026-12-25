@@ -22,18 +22,18 @@ function fakeGoogle(accounts: Array<{ name: string; accountName: string; type: s
     const start = token ? Number(token) : 0;
     if (u.pathname.endsWith("/invitations")) return { invitations: [] };
     if (url.startsWith(ACCOUNTS_URL)) {
-      const tam = Math.min(Number(u.searchParams.get("pageSize")), options.accountsPage ?? ACCOUNTS_PAGE);
-      const slice = accounts.slice(start, start + tam);
-      return { accounts: slice, ...(start + tam < accounts.length ? { nextPageToken: String(start + tam) } : {}) };
+      const size = Math.min(Number(u.searchParams.get("pageSize")), options.accountsPage ?? ACCOUNTS_PAGE);
+      const slice = accounts.slice(start, start + size);
+      return { accounts: slice, ...(start + size < accounts.length ? { nextPageToken: String(start + size) } : {}) };
     }
     const account = u.pathname.match(/accounts\/[\w-]+/)![0];
     if (account === options.failedAt) throw googleError("forbidden", 403);
     const all = locations[account] ?? [];
-    const tam = Number(u.searchParams.get("pageSize"));
-    const slice = all.slice(start, start + tam);
-    return { locations: slice, ...(start + tam < all.length ? { nextPageToken: String(start + tam) } : {}) };
+    const size = Number(u.searchParams.get("pageSize"));
+    const slice = all.slice(start, start + size);
+    return { locations: slice, ...(start + size < all.length ? { nextPageToken: String(start + size) } : {}) };
   };
-  return { pedir: ask, urls };
+  return { ask: ask, urls };
 }
 
 describe("Google Business business list", () => {
@@ -44,9 +44,9 @@ describe("Google Business business list", () => {
       { name: "accounts/3", accountName: "Rede Exemplo", type: "ORGANIZATION" },
     ];
     const g = fakeGoogle(accounts, { "accounts/1": [loc("a", 1)], "accounts/2": Array.from({ length: 250 }, (_, i) => loc("b", 100 + i)), "accounts/3": [loc("c", 900), loc("c", 901)] }, { accountsPage: 2 });
-    const r = await collectBusinesses(g.pedir);
-    assert.equal(r.contas.length, 3);
-    assert.deepEqual(r.contas.map((c) => c.locais.length), [1, 250, 2]);
+    const r = await collectBusinesses(g.ask);
+    assert.equal(r.accounts.length, 3);
+    assert.deepEqual(r.accounts.map((c) => c.locations.length), [1, 250, 2]);
     assert.equal(r.total, 253);
     assert.equal(r.calls, 2 + 1 + 3 + 1 + 3);
     assert.equal(g.urls.length, r.calls);
@@ -54,7 +54,7 @@ describe("Google Business business list", () => {
 
   it("asks for 100 locations per page and 20 accounts, with the right readMask, only in read GETs", async () => {
     const g = fakeGoogle([{ name: "accounts/1", accountName: "A", type: "PERSONAL" }], { "accounts/1": [loc("a", 1)] });
-    await collectBusinesses(g.pedir);
+    await collectBusinesses(g.ask);
     assert.ok(g.urls[0].startsWith(`${ACCOUNTS_URL}?pageSize=${ACCOUNTS_PAGE}`));
     const doLocal = new URL(g.urls[1]);
     assert.equal(doLocal.origin + doLocal.pathname, `${INFO_URL}/accounts/1/locations`);
@@ -77,10 +77,10 @@ describe("Google Business business list", () => {
       ],
     };
     const g = fakeGoogle([{ name: "accounts/1", accountName: "A", type: "PERSONAL" }], { "accounts/1": [loc("a", 1, { categories }), loc("a", 2)] });
-    const r = await collectBusinesses(g.pedir);
+    const r = await collectBusinesses(g.ask);
     const mask = new URL(g.urls[1]).searchParams.get("readMask") ?? "";
     assert.ok(mask.split(",").includes("categories"));
-    assert.deepEqual(r.contas[0].locais.map((l) => [l.category, l.additionalCategories]), [["Bakery", ["Cafe", "Cake shop"]], [null, []]]);
+    assert.deepEqual(r.accounts[0].locations.map((l) => [l.category, l.additionalCategories]), [["Bakery", ["Cafe", "Cake shop"]], [null, []]]);
   });
 
   it("one failing account does not break the others and keeps its code", async () => {
@@ -89,17 +89,17 @@ describe("Google Business business list", () => {
       { name: "accounts/3", accountName: "Grupo", type: "LOCATION_GROUP" },
     ];
     const g = fakeGoogle(accounts, { "accounts/1": [loc("a", 1)], "accounts/3": [loc("c", 3)] }, { failedAt: "accounts/1" });
-    const r = await collectBusinesses(g.pedir);
-    assert.equal(r.contas.length, 2);
-    assert.deepEqual(r.contas[0].erro, { code: "forbidden", status: 403 });
-    assert.equal(r.contas[1].locais.length, 1);
+    const r = await collectBusinesses(g.ask);
+    assert.equal(r.accounts.length, 2);
+    assert.deepEqual(r.accounts[0].error, { code: "forbidden", status: 403 });
+    assert.equal(r.accounts[1].locations.length, 1);
   });
 
   it("does not repeat an account or location that Google returns twice", async () => {
     const account = { name: "accounts/1", accountName: "A", type: "PERSONAL" };
     const g = fakeGoogle([account, account], { "accounts/1": [loc("a", 1), loc("a", 1), loc("a", 2)] });
-    const r = await collectBusinesses(g.pedir);
-    assert.equal(r.contas.length, 1);
+    const r = await collectBusinesses(g.ask);
+    assert.equal(r.accounts.length, 1);
     assert.equal(r.total, 2);
   });
 
@@ -147,8 +147,8 @@ describe("Google Business business list", () => {
   });
 
   it("reads the account kind and falls back to OUTRO for what it does not know", () => {
-    assert.equal(readAccount({ name: "accounts/9", accountName: "G", type: "ORGANIZATION" })?.tipo, "ORGANIZATION");
-    assert.equal(readAccount({ name: "accounts/9", accountName: "G", type: "ACCOUNT_TYPE_UNSPECIFIED" })?.tipo, "OUTRO");
+    assert.equal(readAccount({ name: "accounts/9", accountName: "G", type: "ORGANIZATION" })?.type, "ORGANIZATION");
+    assert.equal(readAccount({ name: "accounts/9", accountName: "G", type: "ACCOUNT_TYPE_UNSPECIFIED" })?.type, "OUTRO");
     assert.equal(readAccount({ name: "pessoas/9" }), null);
   });
 });

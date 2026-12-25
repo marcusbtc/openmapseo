@@ -103,7 +103,7 @@ async function businessesView(accountId: string) {
   return {
     listedAt: list.listedAt?.toISOString() ?? null,
     inUse: list.usedItems,
-    businesses: list.locais.map((l) => ({ id: l.id, title: l.title, address: l.endereco, city: l.city, category: l.category, googleAccount: l.contaNome, verified: l.verificada, closed: l.fechada, inUse: l.selecionada })),
+    businesses: list.locations.map((l) => ({ id: l.id, title: l.title, address: l.address, city: l.city, category: l.category, googleAccount: l.accountName, verified: l.verified, closed: l.closed, inUse: l.selected })),
   };
 }
 
@@ -134,7 +134,7 @@ const saveGoogleBusinesses = defineAction({
   async run(context, args) {
     await requireKeyOwner(context, "gerirConta");
     const saved = await saveSelection(context.accountId, args.ids as string[]);
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return businessesView(context.accountId);
   },
 });
@@ -151,7 +151,7 @@ const refreshGoogleBusinesses = defineAction({
     await requireKeyOwner(context, "gerirConta");
     const done = await refreshList(context.accountId);
     if (!done.ok) {
-      if (done.mensagem === "wait") return fail("lista_espere");
+      if (done.message === "wait") return fail("lista_espere");
       const connected = await prisma.connectedAccount.count({ where: { accountId: context.accountId, network: NETWORK } });
       return fail(connected ? "lista_falhou" : "sem_conexao");
     }

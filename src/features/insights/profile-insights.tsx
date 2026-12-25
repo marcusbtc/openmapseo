@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { ORIGINS, partes100, variation, type Origin, type Totals } from "@/platform/google-business/performance-api";
+import { ORIGINS, partsOf100, variation, type Origin, type Totals } from "@/platform/google-business/performance-api";
 import type { StoredInsights } from "@/features/insights/history-store";
 import Link from "@/ui/app/link";
 import { LocalTime } from "@/ui/app/local-time";
@@ -40,26 +40,26 @@ const ACTIONS: Array<{ k: keyof Totals; r: "calls" | "directions" | "website" | 
 ];
 
 function ActionsSection({ view }: { view: InsightsView }) {
-  const { t, i, idioma, n, compare } = view;
-  const perHundred = i.atual.vistas ? Math.round((i.atual.acoes / i.atual.vistas) * 1000) / 10 : null;
+  const { t, i, language, n, compare } = view;
+  const perHundred = i.current.vistas ? Math.round((i.current.acoes / i.current.vistas) * 1000) / 10 : null;
   return (
     <section className="ins-section" aria-labelledby="ins-acoes">
       <div className="oml-sp ins-head">
         <h2 id="ins-acoes" className="oml-h2">
           {t("actions")}
         </h2>
-        {perHundred !== null ? <p className="oml-s">{t("perHundred", { n: perHundred.toLocaleString(idioma, { maximumFractionDigits: 1 }) })}</p> : null}
+        {perHundred !== null ? <p className="oml-s">{t("perHundred", { n: perHundred.toLocaleString(language, { maximumFractionDigits: 1 }) })}</p> : null}
       </div>
       <dl className="ins-actions">
         {ACTIONS.map(({ k, r }, ix) => (
           <div key={k} className={ix === 0 ? "oml-tile ins-action-lead" : "oml-tile"}>
             <dt className="oml-s">{t(r)}</dt>
-            <dd className="oml-num">{n(i.atual[k])}</dd>
+            <dd className="oml-num">{n(i.current[k])}</dd>
             {compare ? (
               <dd className="oml-s">
-                {t("before", { n: n(i.anterior[k]) })}
-                {variation(i.atual[k], i.anterior[k]) !== null ? " · " : null}
-                <Variation atual={i.atual[k]} anterior={i.anterior[k]} t={t} idioma={idioma} shape="texto" />
+                {t("before", { n: n(i.previous[k]) })}
+                {variation(i.current[k], i.previous[k]) !== null ? " · " : null}
+                <Variation current={i.current[k]} previous={i.previous[k]} t={t} language={language} shape="texto" />
               </dd>
             ) : null}
           </div>
@@ -70,19 +70,19 @@ function ActionsSection({ view }: { view: InsightsView }) {
 }
 
 function OriginsSection({ view }: { view: InsightsView }) {
-  const { t, i, idioma, n, compare } = view;
-  const share = partes100(ORIGINS.map((origin) => i.atual[origin]));
+  const { t, i, language, n, compare } = view;
+  const share = partsOf100(ORIGINS.map((origin) => i.current[origin]));
   const shareOf = (origin: Origin) => share[ORIGINS.indexOf(origin)];
-  const summary = CHARTED.map((origin) => `${t(ORIGIN_LABEL[origin])}: ${n(i.atual[origin])}`).join(", ");
+  const summary = CHARTED.map((origin) => `${t(ORIGIN_LABEL[origin])}: ${n(i.current[origin])}`).join(", ");
   return (
     <section className="oml-card" aria-labelledby="ins-origens">
       <h2 id="ins-origens" className="oml-h2">
         {t("origins")}
       </h2>
       <TrendChart
-        days={i.serie.map((point) => point.inicio)}
+        days={i.series.map((point) => point.start)}
         label={t("originsAria", { summary })}
-        series={CHARTED.map((origin) => ({ tone: ORIGIN_TONE[origin], label: t(ORIGIN_LABEL[origin]), values: i.serie.map((point) => point.origins[origin]) }))}
+        series={CHARTED.map((origin) => ({ tone: ORIGIN_TONE[origin], label: t(ORIGIN_LABEL[origin]), values: i.series.map((point) => point.origins[origin]) }))}
       />
       <ul className="ins-legend">
         {CHARTED.map((origin) => (
@@ -93,10 +93,10 @@ function OriginsSection({ view }: { view: InsightsView }) {
             </span>
             <span className="ins-number-line">
               <span className="oml-num oml-num-s">{shareOf(origin)}%</span>
-              <span className="oml-s">{t("viewsCount", { n: i.atual[origin] })}</span>
+              <span className="oml-s">{t("viewsCount", { n: i.current[origin] })}</span>
               {compare ? (
                 <span className="oml-s">
-                  <Variation atual={i.atual[origin]} anterior={i.anterior[origin]} t={t} idioma={idioma} shape="texto" />
+                  <Variation current={i.current[origin]} previous={i.previous[origin]} t={t} language={language} shape="texto" />
                 </span>
               ) : null}
             </span>
@@ -108,11 +108,11 @@ function OriginsSection({ view }: { view: InsightsView }) {
   );
 }
 
-function TermsSection({ view, fmtMes }: { view: InsightsView; fmtMes: (am: string) => string }) {
+function TermsSection({ view, formatMonth }: { view: InsightsView; formatMonth: (am: string) => string }) {
   const { t, i, n } = view;
-  const months = i.termMonths.de === i.termMonths.ate ? fmtMes(i.termMonths.de) : `${fmtMes(i.termMonths.de)} – ${fmtMes(i.termMonths.ate)}`;
-  const top = Math.max(1, ...i.termos.map((k) => k.valor ?? k.below ?? 0));
-  const row = (k: StoredInsights["termos"][number]) => (
+  const months = i.termMonths.from === i.termMonths.until ? formatMonth(i.termMonths.from) : `${formatMonth(i.termMonths.from)} – ${formatMonth(i.termMonths.until)}`;
+  const top = Math.max(1, ...i.terms.map((k) => k.valor ?? k.below ?? 0));
+  const row = (k: StoredInsights["terms"][number]) => (
     <li key={k.termo} className="ins-term-row">
       <span className="ins-term">{k.termo}</span>
       <span className="ins-term-value">{k.valor !== null ? n(k.valor) : t("below", { n: n(k.below ?? 0) })}</span>
@@ -127,10 +127,10 @@ function TermsSection({ view, fmtMes }: { view: InsightsView; fmtMes: (am: strin
         <h2 id="ins-termos" className="oml-h2">
           {t("terms")}
         </h2>
-        <p className="oml-s">{t("termsCount", { n: i.termos.length, months: months })}</p>
+        <p className="oml-s">{t("termsCount", { n: i.terms.length, months: months })}</p>
       </div>
-      {i.termos.length ? (
-        <FoldedList shown={TERMS_OPEN} more={t("showMore", { n: i.termos.length - TERMS_OPEN })} less={t("showLess")} items={i.termos.map(row)} />
+      {i.terms.length ? (
+        <FoldedList shown={TERMS_OPEN} more={t("showMore", { n: i.terms.length - TERMS_OPEN })} less={t("showLess")} items={i.terms.map(row)} />
       ) : (
         <p className="oml-s">{t("noTerms")}</p>
       )}
@@ -145,22 +145,22 @@ function TermsSection({ view, fmtMes }: { view: InsightsView; fmtMes: (am: strin
   );
 }
 
-function Ready({ state, meta, t, idioma }: { state: Extract<StoredInsightsState, { state: "ready" }>; meta: Meta; t: InsightsT; idioma: string }) {
+function Ready({ state, meta, t, language }: { state: Extract<StoredInsightsState, { state: "ready" }>; meta: Meta; t: InsightsT; language: string }) {
   const { insights: i } = state;
-  const nf = new Intl.NumberFormat(idioma);
+  const nf = new Intl.NumberFormat(language);
   const n = (x: number) => nf.format(x);
-  const mf = new Intl.DateTimeFormat(idioma, { month: "short", year: "numeric", timeZone: "UTC" });
-  const fmtMes = (am: string) => mf.format(new Date(`${am}-01T00:00:00Z`));
+  const mf = new Intl.DateTimeFormat(language, { month: "short", year: "numeric", timeZone: "UTC" });
+  const formatMonth = (am: string) => mf.format(new Date(`${am}-01T00:00:00Z`));
   const compare = i.history.previousComplete;
-  const day = new Intl.DateTimeFormat(idioma, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const fmtDay = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`));
-  const view: InsightsView = { t, i, idioma, n, compare };
+  const view: InsightsView = { t, i, language, n, compare };
 
   return (
     <div className="ins" data-insights="ready">
       <p className="oml-s ins-status">
         <span>
-          {t("profile", { local: state.business })} · {t("range", { from: fmtDay(i.inicio), to: fmtDay(i.fim) })}
+          {t("profile", { local: state.business })} · {t("range", { from: fmtDay(i.start), to: fmtDay(i.end) })}
         </span>
         <span data-insights="updated">
           {t("updated")} <LocalTime iso={i.updatedAt} />
@@ -183,7 +183,7 @@ function Ready({ state, meta, t, idioma }: { state: Extract<StoredInsightsState,
         </p>
       ) : null}
 
-      {i.vazio ? (
+      {i.empty ? (
         <section className="oml-empty" data-insights-empty="">
           <h2 className="oml-h3">{t("emptyTitle")}</h2>
           <p className="oml-s">{t("empty")}</p>
@@ -196,8 +196,8 @@ function Ready({ state, meta, t, idioma }: { state: Extract<StoredInsightsState,
         </>
       )}
       <div className="oml-g2 oml-g-stack ins-two">
-        {i.vazio ? null : <TermsSection view={view} fmtMes={fmtMes} />}
-        <Trends i={i} t={t} n={n} idioma={idioma} fmtMes={fmtMes} />
+        {i.empty ? null : <TermsSection view={view} formatMonth={formatMonth} />}
+        <Trends i={i} t={t} n={n} language={language} formatMonth={formatMonth} />
       </div>
 
       <p className="oml-s" data-insights="history">
@@ -228,7 +228,7 @@ function NotLinked({ name, t }: { name: string; t: InsightsT }) {
 
 export async function ProfileInsights({ state, meta = "calls", refresh }: { state: StoredInsightsState; meta?: Meta; refresh: ReactNode }) {
   const [t, language] = await Promise.all([getTranslations("app.insightsPerfil"), getLocale()]);
-  if (state.state === "ready") return <Ready state={state} meta={meta} t={t} idioma={language} />;
+  if (state.state === "ready") return <Ready state={state} meta={meta} t={t} language={language} />;
   if (state.state === "unlinked") return <NotLinked name={state.business} t={t} />;
   if (state.state === "unread")
     return (

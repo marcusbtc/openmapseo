@@ -31,7 +31,7 @@ const NOW = Date.UTC(2026, 11, 23, 12);
 
 const location = (account: string, n: number) => ({
   id: `${account}/locations/${n}`,
-  conta: account,
+  account: account,
   location: `locations/${n}`,
   title: `Business ${n}`,
   address: null,
@@ -46,15 +46,15 @@ const location = (account: string, n: number) => ({
   closed: false,
 });
 
-const account = (id: string, nome: string, tipo: AccountRead["tipo"], extra: Partial<AccountRead> = {}): AccountRead => ({ id, nome, tipo, locais: [], erro: null, count: 0, shared: 0, sharedLocations: [], ...extra });
+const account = (id: string, name: string, type: AccountRead["type"], extra: Partial<AccountRead> = {}): AccountRead => ({ id, name, type, locations: [], error: null, count: 0, shared: 0, sharedLocations: [], ...extra });
 
 function fullList(): BusinessList {
   return {
-    contas: [
+    accounts: [
       account("accounts/1", "Ana Personal", "PERSONAL"),
-      account("accounts/2", "Shops Group", "LOCATION_GROUP", { locais: [location("accounts/2", 1), location("accounts/2", 2)], count: 2 }),
-      account("accounts/3", "Team", "USER_GROUP", { locais: [location("accounts/3", 3)], count: 2, shared: 1 }),
-      account("accounts/4", "Holding", "ORGANIZATION", { erro: { code: "forbidden", status: 403 } }),
+      account("accounts/2", "Shops Group", "LOCATION_GROUP", { locations: [location("accounts/2", 1), location("accounts/2", 2)], count: 2 }),
+      account("accounts/3", "Team", "USER_GROUP", { locations: [location("accounts/3", 3)], count: 2, shared: 1 }),
+      account("accounts/4", "Holding", "ORGANIZATION", { error: { code: "forbidden", status: 403 } }),
     ],
     total: 3,
     calls: 7,
@@ -122,13 +122,13 @@ describe("Google accounts behind the login", () => {
     assert.equal(byId.get("accounts/4")?.readAt, null);
     assert.equal(byId.get("accounts/2")?.readAt?.getTime(), NOW);
     assert.deepEqual(view.invitations, [{ name: "accounts/1/invitations/a", targetType: "LOCATION", targetName: "Lakeside Dental", address: "1 Lake Rd" }]);
-    assert.equal((await readList(accountId)).locais.length, 3);
+    assert.equal((await readList(accountId)).locations.length, 3);
   });
 
   it("counts the businesses in use and not in use for each account and in total", async () => {
     const accountId = await connected();
     await refreshList(accountId, NOW, reader(fullList()).read);
-    const chosen = (await readList(accountId)).locais.find((l) => l.contaGoogle === "accounts/2");
+    const chosen = (await readList(accountId)).locations.find((l) => l.googleAccount === "accounts/2");
     await saveSelection(accountId, [chosen?.id ?? ""]);
     const view = await readAccountStatus(accountId, NOW);
     const byId = new Map(view.accounts.map((a) => [a.id, [a.listed, a.inUse]]));
@@ -150,13 +150,13 @@ describe("Google accounts behind the login", () => {
     const accountId = await connected();
     await refreshList(accountId, NOW, reader(fullList()).read);
     const later = fullList();
-    later.contas[1] = account("accounts/2", "Shops Group", "LOCATION_GROUP", { erro: { code: "unavailable", status: 500 } });
+    later.accounts[1] = account("accounts/2", "Shops Group", "LOCATION_GROUP", { error: { code: "unavailable", status: 500 } });
     later.total = 1;
     const r = await refreshList(accountId, NOW + HOUR, reader(later).read);
-    assert.deepEqual(r, { ok: true, total: 1, contas: 4, withError: 2 });
+    assert.deepEqual(r, { ok: true, total: 1, accounts: 4, withError: 2 });
     const shops = (await readAccountStatus(accountId)).accounts.find((a) => a.id === "accounts/2");
     assert.deepEqual([shops?.count, shops?.readAt?.getTime(), shops?.error], [2, NOW, { code: "unavailable", status: 500 }]);
-    assert.equal((await readList(accountId)).locais.length, 3);
+    assert.equal((await readList(accountId)).locations.length, 3);
   });
 
   it("an expired access says so and is kept as the list error", async () => {
@@ -207,7 +207,7 @@ describe("Google accounts behind the login", () => {
   it("a business in use under a user group stays in use when another account lists it again", async () => {
     const accountId = await connected();
     await refreshList(accountId, NOW, groupAndTeam(true));
-    const team = (await readList(accountId)).locais.find((l) => l.contaGoogle === "accounts/3");
+    const team = (await readList(accountId)).locations.find((l) => l.googleAccount === "accounts/3");
     await saveSelection(accountId, [team?.id ?? ""]);
     await refreshList(accountId, NOW + HOUR, groupAndTeam(false));
     const active = await db.googleProfile.findMany({ where: { accountId, active: true }, select: { googleLocation: true } });
@@ -218,16 +218,16 @@ describe("Google accounts behind the login", () => {
   it("a copy under a user group that is not in use goes away when the other account answers again", async () => {
     const accountId = await connected();
     await refreshList(accountId, NOW, groupAndTeam(false));
-    const shop = (await readList(accountId)).locais.find((l) => l.contaGoogle === "accounts/2");
+    const shop = (await readList(accountId)).locations.find((l) => l.googleAccount === "accounts/2");
     await saveSelection(accountId, [shop?.id ?? ""]);
     await refreshList(accountId, NOW + HOUR, groupAndTeam(true));
     await refreshList(accountId, NOW + 2 * HOUR, groupAndTeam(false));
-    assert.deepEqual((await readList(accountId)).locais.map((l) => [l.contaGoogle, l.selecionada]), [["accounts/2", true]]);
+    assert.deepEqual((await readList(accountId)).locations.map((l) => [l.googleAccount, l.selected]), [["accounts/2", true]]);
   });
 
   const withCategories = (category: string, additionalCategories: string[]): BusinessList => ({
     ...fullList(),
-    contas: [account("accounts/2", "Shops Group", "LOCATION_GROUP", { locais: [{ ...location("accounts/2", 1), category, additionalCategories }], count: 1 })],
+    accounts: [account("accounts/2", "Shops Group", "LOCATION_GROUP", { locations: [{ ...location("accounts/2", 1), category, additionalCategories }], count: 1 })],
     total: 1,
   });
   const savedCategories = (accountId: string) => db.googleProfile.findFirstOrThrow({ where: { accountId, active: true }, select: { id: true, category: true, categoriesJson: true, updatedAt: true } });
@@ -235,7 +235,7 @@ describe("Google accounts behind the login", () => {
   it("a business put in use starts with the additional categories Google listed", async () => {
     const accountId = await connected();
     await refreshList(accountId, NOW, reader(withCategories("Bakery", ["Cafe", "Cake shop"])).read);
-    await saveSelection(accountId, (await readList(accountId)).locais.map((l) => l.id));
+    await saveSelection(accountId, (await readList(accountId)).locations.map((l) => l.id));
     const saved = await savedCategories(accountId);
     assert.deepEqual([saved.category, saved.categoriesJson], ["Bakery", '["Cafe","Cake shop"]']);
   });
@@ -243,7 +243,7 @@ describe("Google accounts behind the login", () => {
   it("a business already in use gets the categories of each new list and keeps its own update time", async () => {
     const accountId = await connected();
     await refreshList(accountId, NOW, reader(withCategories("Bakery", [])).read);
-    await saveSelection(accountId, (await readList(accountId)).locais.map((l) => l.id));
+    await saveSelection(accountId, (await readList(accountId)).locations.map((l) => l.id));
     const old = new Date(NOW - 72 * HOUR);
     await db.googleProfile.updateMany({ where: { accountId }, data: { updatedAt: old } });
     await refreshList(accountId, NOW + HOUR, reader(withCategories("Cafe", ["Bakery"])).read);
@@ -255,7 +255,7 @@ describe("Google accounts behind the login", () => {
     const accountId = await connected();
     await db.googleLocation.create({ data: { accountId, googleAccount: "accounts/2", accountName: "Shops Group", accountType: "LOCATION_GROUP", location: "locations/1", title: "Business 1", category: "Bakery" } });
     await db.googleProfile.create({ data: { accountId, name: "Business 1", source: "google_empresa", googleLocation: "accounts/2/locations/1", active: false, category: "Bakery", categoriesJson: '["Cafe"]' } });
-    await saveSelection(accountId, (await readList(accountId)).locais.map((l) => l.id));
+    await saveSelection(accountId, (await readList(accountId)).locations.map((l) => l.id));
     assert.equal((await savedCategories(accountId)).categoriesJson, '["Cafe"]');
   });
 

@@ -82,15 +82,15 @@ export function totalsView(t: Totals) {
 
 export function insightsView(i: InsightsWithHistory) {
   return {
-    days: i.dias,
-    from: i.inicio,
-    to: i.fim,
-    current: totalsView(i.atual),
-    previous: totalsView(i.anterior),
-    series: i.serie.map((s) => ({ from: s.inicio, views: s.vistas, actions: s.acoes, searchMobile: s.origins.buscaCelular, searchDesktop: s.origins.buscaComputador, mapsMobile: s.origins.mapsCelular, mapsDesktop: s.origins.mapsComputador })),
-    searchTerms: i.termos.map((t) => ({ term: t.termo, impressions: t.valor, below: t.below })),
-    searchTermMonths: { from: i.termMonths.de, to: i.termMonths.ate },
-    empty: i.vazio,
+    days: i.days,
+    from: i.start,
+    to: i.end,
+    current: totalsView(i.current),
+    previous: totalsView(i.previous),
+    series: i.series.map((s) => ({ from: s.start, views: s.views, actions: s.actions, searchMobile: s.origins.buscaCelular, searchDesktop: s.origins.buscaComputador, mapsMobile: s.origins.mapsCelular, mapsDesktop: s.origins.mapsComputador })),
+    searchTerms: i.terms.map((t) => ({ term: t.termo, impressions: t.valor, below: t.below })),
+    searchTermMonths: { from: i.termMonths.from, to: i.termMonths.until },
+    empty: i.empty,
     history: historyView(i.history),
     searchTermTrends: trendsView(i.trends),
   };

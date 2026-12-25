@@ -19,12 +19,12 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 
 const { db } = await import("@/platform/db/db");
-const { METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
+const { METRICAS: METRICS, PerformanceError } = await import("@/platform/google-business/performance-api");
 const { backfillInsightsHistory } = await import("./history-sync");
 const { replaceJobReporter } = await import("@/platform/observability/jobs");
 
 type Deps = NonNullable<Parameters<typeof backfillInsightsHistory>[0]>;
-type Serie = Awaited<ReturnType<ReturnType<Parameters<Parameters<Deps["withGoogle"]>[1]>[0]>["daily"]>>;
+type Series = Awaited<ReturnType<ReturnType<Parameters<Parameters<Deps["withGoogle"]>[1]>[0]>["daily"]>>;
 
 const TODAY = new Date("2026-12-18T12:00:00Z");
 
@@ -51,7 +51,7 @@ function fakeDeps(failing: Set<string> = new Set(), broken: Map<string, Error> =
       return run((location) => ({
         async daily() {
           seen.push({ accountId, location, kind: "daily" });
-          const s = Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Serie;
+          const s = Object.fromEntries(METRICS.map((m) => [m, new Map<string, number>()])) as Series;
           s.CALL_CLICKS.set("2026-12-17", 3);
           return s;
         },

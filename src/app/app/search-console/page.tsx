@@ -43,10 +43,10 @@ export default async function SearchConsolePage({ searchParams }: { searchParams
       </PageHeader>
       {state.tipo !== "conectado" ? (
         <Notice state={state} site={site} t={t} />
-      ) : hasNumbers(state.dados) ? (
-        <Results key={screen.business?.id} data={state.dados} t={t} locale={locale} />
+      ) : hasNumbers(state.data) ? (
+        <Results key={screen.business?.id} data={state.data} t={t} locale={locale} />
       ) : (
-        <NotShownYet site={site ?? state.dados.property} t={t} />
+        <NotShownYet site={site ?? state.data.property} t={t} />
       )}
     </div>
   );

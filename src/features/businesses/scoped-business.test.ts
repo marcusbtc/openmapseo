@@ -20,7 +20,7 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 const { db } = await import("@/platform/db/db");
 const { actionBusiness, mainBusinessFor, requestedBusiness, scopedBusiness } = await import("./scoped-business");
 
-const refusal = (key: string) => (error: unknown) => (error as { chave?: string }).chave === key;
+const refusal = (key: string) => (error: unknown) => (error as { key?: string }).key === key;
 
 describe("which business a page or an action works on", () => {
   const ids = { account: "", main: "", second: "", inactive: "", foreign: "" };
@@ -42,7 +42,7 @@ describe("which business a page or an action works on", () => {
   });
 
   const owner = () => ({ accountId: ids.account, papel: "dono" as const, perfis: null });
-  const member = (papel: "analista" | "leitor", perfis: string[]) => ({ accountId: ids.account, papel, perfis });
+  const member = (role: "analista" | "leitor", profiles: string[]) => ({ accountId: ids.account, papel: role, perfis: profiles });
 
   it("opens the main business only when the page names none", async () => {
     const result = await requestedBusiness(owner(), undefined);

@@ -25,23 +25,23 @@ export function periodLabel(t: InsightsT, p: InsightsPeriod): string {
 }
 
 export function InsightsPeriods({
-  atual,
+  current,
   meta,
-  rotulo,
-  titulo,
+  label,
+  title,
 }: {
-  atual: InsightsPeriod;
+  current: InsightsPeriod;
   meta: Meta;
-  rotulo: (n: number) => string;
-  titulo: string;
+  label: (n: number) => string;
+  title: string;
 }) {
   return (
     <MenuInsights
-      key={atual}
-      rotulo={titulo}
-      valor={rotulo(atual)}
-      aria={`${titulo}: ${rotulo(atual)}`}
-      items={PERIODS.map((p) => ({ href: hrefInsights(p, meta), texto: rotulo(p), atual: p === atual }))}
+      key={current}
+      label={title}
+      value={label(current)}
+      aria={`${title}: ${label(current)}`}
+      items={PERIODS.map((p) => ({ href: hrefInsights(p, meta), text: label(p), current: p === current }))}
     />
   );
 }

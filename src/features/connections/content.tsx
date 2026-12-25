@@ -42,7 +42,7 @@ export async function ConnectionsContent({ accountId, notice }: { accountId: str
     <ConnectionsPanel
       connection={connection}
       google={view && accountsCardData(view, locale)}
-      accounts={hubAccounts(view?.accounts ?? [], list?.locais ?? [])}
+      accounts={hubAccounts(view?.accounts ?? [], list?.locations ?? [])}
       list={{ stale: canEdit && !!connection?.verifiedAt && !!view?.stale, refresh: updateBusinessesAction, refreshStale: refreshStaleBusinessesAction }}
       canEdit={canEdit}
       now={nowMs()}

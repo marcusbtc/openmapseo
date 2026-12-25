@@ -11,14 +11,14 @@ import { setPrimary, saveSelection } from "@/features/businesses/locations-store
 
 export type BusinessesResult =
   | { ok: true; usedItems?: number; total?: number; withError?: number }
-  | { ok: false; codigo: "sessao" | "papel" | "sem_conexao" | "espere" | "expirado" | "falhou" | "invalida" | "em_dia"; mensagem?: string };
+  | { ok: false; code: "sessao" | "papel" | "sem_conexao" | "espere" | "expirado" | "falhou" | "invalida" | "em_dia"; message?: string };
 
-async function owner(manage = true): Promise<{ accountId: string } | { erro: "sessao" | "papel" }> {
+async function owner(manage = true): Promise<{ accountId: string } | { error: "sessao" | "papel" }> {
   const [s, session] = await Promise.all([getAppSession(), auth()]);
-  if (!s.accountId) return { erro: "sessao" };
+  if (!s.accountId) return { error: "sessao" };
   const role = session?.user?.role;
-  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { erro: "papel" };
-  if (manage && !(await hasPermission("gerirConta"))) return { erro: "papel" };
+  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { error: "papel" };
+  if (manage && !(await hasPermission("gerirConta"))) return { error: "papel" };
   return { accountId: s.accountId };
 }
 
@@ -28,15 +28,15 @@ function refreshScreens(): void {
 
 export async function saveBusinessesAction(ids: string[]): Promise<BusinessesResult> {
   const d = await owner();
-  if ("erro" in d) return { ok: false, codigo: d.erro };
-  if (!Array.isArray(ids) || ids.length > 5000 || ids.some((i) => typeof i !== "string" || i.length > 64)) return { ok: false, codigo: "invalida" };
+  if ("error" in d) return { ok: false, code: d.error };
+  if (!Array.isArray(ids) || ids.length > 5000 || ids.some((i) => typeof i !== "string" || i.length > 64)) return { ok: false, code: "invalida" };
   try {
     const r = await saveSelection(d.accountId, ids);
-    if (!r.ok) return { ok: false, codigo: r.codigo };
+    if (!r.ok) return { ok: false, code: r.code };
     refreshScreens();
     return { ok: true, usedItems: r.usedItems };
   } catch {
-    return { ok: false, codigo: "falhou" };
+    return { ok: false, code: "falhou" };
   }
 }
 
@@ -44,14 +44,14 @@ const FAILURE_CODES = { wait: "espere", expired: "expirado", not_connected: "sem
 
 async function runRefresh(refresh: (accountId: string) => Promise<UpdateResult>): Promise<BusinessesResult> {
   const d = await owner();
-  if ("erro" in d) return { ok: false, codigo: d.erro };
+  if ("error" in d) return { ok: false, code: d.error };
   try {
     const r = await refresh(d.accountId);
     if (r.ok || r.reason !== "fresh") refreshScreens();
-    if (!r.ok) return { ok: false, codigo: FAILURE_CODES[r.reason], mensagem: r.reason === "failed" ? r.mensagem : undefined };
+    if (!r.ok) return { ok: false, code: FAILURE_CODES[r.reason], message: r.reason === "failed" ? r.message : undefined };
     return { ok: true, total: r.total, withError: r.withError };
   } catch {
-    return { ok: false, codigo: "falhou" };
+    return { ok: false, code: "falhou" };
   }
 }
 
@@ -73,15 +73,15 @@ export async function chooseBusinessAction(profileId: string): Promise<{ ok: boo
 
 export async function setPrimaryAction(profileId: string): Promise<BusinessesResult> {
   const d = await owner(false);
-  if ("erro" in d) return { ok: false, codigo: d.erro };
-  if (typeof profileId !== "string" || profileId.length > 64) return { ok: false, codigo: "invalida" };
-  if (!(await hasPermission("gerirConta")) || !(await canViewProfile(profileId))) return { ok: false, codigo: "papel" };
+  if ("error" in d) return { ok: false, code: d.error };
+  if (typeof profileId !== "string" || profileId.length > 64) return { ok: false, code: "invalida" };
+  if (!(await hasPermission("gerirConta")) || !(await canViewProfile(profileId))) return { ok: false, code: "papel" };
   try {
     const r = await setPrimary(d.accountId, profileId);
-    if (!r.ok) return { ok: false, codigo: "invalida" };
+    if (!r.ok) return { ok: false, code: "invalida" };
     refreshScreens();
     return { ok: true };
   } catch {
-    return { ok: false, codigo: "falhou" };
+    return { ok: false, code: "falhou" };
   }
 }

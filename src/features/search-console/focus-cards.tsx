@@ -24,14 +24,14 @@ export function FocusCards({ focus, property, t, locale }: { focus: SearchFocus[
             const name = page ? pageName(page, property) : null;
             const { icon: Icon, tone } = LOOK[kind];
             return (
-              <li key={search.busca}>
+              <li key={search.search}>
                 <span className="rk-focus-icon sc-focus-icon" data-kind={tone}>
                   <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div className="rk-focus-text">
-                  <h3 className="oml-h3">{search.busca}</h3>
+                  <h3 className="oml-h3">{search.search}</h3>
                   <p className="oml-p">
-                    {t(`focus.${kind}`, { shown: search.impressions, clicks: search.cliques, position: position.format(search.posicao), before: position.format(search.positionBefore ?? search.posicao) })}{" "}
+                    {t(`focus.${kind}`, { shown: search.impressions, clicks: search.clicks, position: position.format(search.rank), before: position.format(search.positionBefore ?? search.rank) })}{" "}
                     {t(`focusStep.${kind}`)}
                   </p>
                   {page ? (

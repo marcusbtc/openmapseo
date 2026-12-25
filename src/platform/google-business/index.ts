@@ -42,12 +42,12 @@ export async function listBusinesses(pastedToken: string): Promise<BusinessList>
 }
 
 export function firstBusiness(businesses: BusinessList, t: Translate): BusinessLocation {
-  if (businesses.contas.length === 0) throw new ConnectionError(NETWORK, "notFound", "gbpSemConta");
-  const locations = businesses.contas.flatMap((account) => account.locais);
+  if (businesses.accounts.length === 0) throw new ConnectionError(NETWORK, "notFound", "gbpSemConta");
+  const locations = businesses.accounts.flatMap((account) => account.locations);
   const first = locations.find((location) => !location.closed) ?? locations[0];
   if (first) return first;
-  if (businesses.contas.some((account) => account.erro)) {
-    throw new ConnectionError(NETWORK, "unavailable", "gbpContasSemResposta", { names: failedAccountsText(businesses.contas, t) });
+  if (businesses.accounts.some((account) => account.error)) {
+    throw new ConnectionError(NETWORK, "unavailable", "gbpContasSemResposta", { names: failedAccountsText(businesses.accounts, t) });
   }
   if (businesses.invitations.length > 0) {
     throw new ConnectionError(NETWORK, "notFound", "gbpConvitePendente", { names: businesses.invitations.map((i) => i.targetName).join(", ") });

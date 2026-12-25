@@ -11,11 +11,11 @@ const READ_LOCATIONS = ["name", "title", "storefrontAddress", "phoneNumbers", "w
 
 type AccountKind = "PERSONAL" | "LOCATION_GROUP" | "ORGANIZATION" | "USER_GROUP" | "OUTRO";
 
-export type BusinessAccount = { id: string; nome: string; tipo: AccountKind };
+export type BusinessAccount = { id: string; name: string; type: AccountKind };
 
 export type BusinessLocation = {
   id: string;
-  conta: string;
+  account: string;
   location: string;
   title: string;
   address: string | null;
@@ -32,12 +32,12 @@ export type BusinessLocation = {
 
 export type AccountFailure = { code: string; status: number | null };
 
-export type AccountRead = BusinessAccount & { locais: BusinessLocation[]; erro: AccountFailure | null; count: number; shared: number; sharedLocations: string[] };
+export type AccountRead = BusinessAccount & { locations: BusinessLocation[]; error: AccountFailure | null; count: number; shared: number; sharedLocations: string[] };
 
 export type PendingInvitation = { name: string; googleAccount: string; targetType: "ACCOUNT" | "LOCATION"; targetName: string; address: string | null; role: string | null };
 
 export type BusinessList = {
-  contas: AccountRead[];
+  accounts: AccountRead[];
   total: number;
   calls: number;
   invitations: PendingInvitation[];
@@ -52,7 +52,7 @@ export function readAccount(raw: unknown): BusinessAccount | null {
   const id = str(field(raw, "name"));
   if (!id || !/^accounts\/[\w-]+$/.test(id)) return null;
   const kind = str(field(raw, "type"));
-  return { id, nome: str(field(raw, "accountName")) ?? id, tipo: KINDS.find((t) => t === kind) ?? "OUTRO" };
+  return { id, name: str(field(raw, "accountName")) ?? id, type: KINDS.find((t) => t === kind) ?? "OUTRO" };
 }
 
 export function readLocation(raw: unknown, account: string): BusinessLocation | null {
@@ -66,7 +66,7 @@ export function readLocation(raw: unknown, account: string): BusinessLocation | 
   const status = str(field(raw, "openInfo", "status"));
   return {
     id: `${account}/${local}`,
-    conta: account,
+    account: account,
     location: local,
     title: str(field(raw, "title")) ?? "Sem nome",
     address: address || null,
@@ -122,7 +122,7 @@ async function readAccounts(ask: Fetcher, counter: { n: number }): Promise<Busin
       }
     }
   }
-  return [...accounts.filter((a) => a.tipo !== "USER_GROUP"), ...accounts.filter((a) => a.tipo === "USER_GROUP")];
+  return [...accounts.filter((a) => a.type !== "USER_GROUP"), ...accounts.filter((a) => a.type === "USER_GROUP")];
 }
 
 async function readAccountLocations(ask: Fetcher, account: BusinessAccount, listed: Set<string>, counter: { n: number }): Promise<AccountRead> {
@@ -135,12 +135,12 @@ async function readAccountLocations(ask: Fetcher, account: BusinessAccount, list
       const l = readLocation(raw, account.id);
       if (!l || seenItems.has(l.id)) continue;
       seenItems.add(l.id);
-      if (account.tipo === "USER_GROUP" && listed.has(l.location)) shared.push(l.location);
+      if (account.type === "USER_GROUP" && listed.has(l.location)) shared.push(l.location);
       else locations.push(l);
     }
   }
   for (const l of locations) listed.add(l.location);
-  return { ...account, locais: locations, erro: null, count: seenItems.size, shared: shared.length, sharedLocations: shared };
+  return { ...account, locations: locations, error: null, count: seenItems.size, shared: shared.length, sharedLocations: shared };
 }
 
 export function readInvitation(raw: unknown, account: string): PendingInvitation | null {
@@ -162,7 +162,7 @@ export function readInvitation(raw: unknown, account: string): PendingInvitation
 async function readInvitations(ask: Fetcher, accounts: AccountRead[], counter: { n: number }): Promise<Pick<BusinessList, "invitations" | "invitationsReadFor">> {
   const invitations = new Map<string, PendingInvitation>();
   const readFor: string[] = [];
-  for (const account of accounts.filter((a) => !a.erro)) {
+  for (const account of accounts.filter((a) => !a.error)) {
     try {
       const pages = await paginate(ask, `${ACCOUNTS_URL.replace(/\/accounts$/, "")}/${account.id}/invitations`, null, counter);
       for (const raw of pages.flatMap((page) => list(field(page, "invitations")))) {
@@ -187,9 +187,9 @@ export async function collectBusinesses(ask: Fetcher): Promise<BusinessList> {
       output.push(await readAccountLocations(ask, account, listed, counter));
     } catch (e) {
       if (isTokenFailure(e)) throw e;
-      output.push({ ...account, locais: [], erro: failureOf(e), count: 0, shared: 0, sharedLocations: [] });
+      output.push({ ...account, locations: [], error: failureOf(e), count: 0, shared: 0, sharedLocations: [] });
     }
   }
   const invitations = await readInvitations(ask, output, counter);
-  return { contas: output, total: output.reduce((s, c) => s + c.locais.length, 0), calls: counter.n, ...invitations };
+  return { accounts: output, total: output.reduce((s, c) => s + c.locations.length, 0), calls: counter.n, ...invitations };
 }

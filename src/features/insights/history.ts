@@ -1,4 +1,4 @@
-import { METRICAS, REPORT_DELAY_DAYS, isoDay, type Metrica, type Serie, type Term } from "@/platform/google-business/performance-api";
+import { METRICAS, REPORT_DELAY_DAYS, isoDay, type Metric, type Serie, type Term } from "@/platform/google-business/performance-api";
 
 const GOOGLE_DAYS = 540;
 export const TREND_MONTHS = 3;
@@ -10,7 +10,7 @@ export const DAY_FIELDS = ["searchMobile", "searchDesktop", "mapsMobile", "mapsD
 type DayField = (typeof DAY_FIELDS)[number];
 export type DayRow = { day: string } & Record<DayField, number>;
 
-const FIELD_METRIC: Record<DayField, Metrica> = {
+const FIELD_METRIC: Record<DayField, Metric> = {
   searchMobile: "BUSINESS_IMPRESSIONS_MOBILE_SEARCH",
   searchDesktop: "BUSINESS_IMPRESSIONS_DESKTOP_SEARCH",
   mapsMobile: "BUSINESS_IMPRESSIONS_MOBILE_MAPS",
@@ -22,11 +22,11 @@ const FIELD_METRIC: Record<DayField, Metrica> = {
   bookings: "BUSINESS_BOOKINGS",
 };
 
-function emptySerie(): Serie {
+function emptySeries(): Serie {
   return Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Serie;
 }
 
-export function daysFromSerie(s: Serie, lastDay: string): DayRow[] {
+export function daysFromSeries(s: Serie, lastDay: string): DayRow[] {
   const days = new Set<string>();
   for (const m of METRICAS) for (const day of s[m].keys()) if (day <= lastDay) days.add(day);
   return [...days].sort().map((day) => {
@@ -36,14 +36,14 @@ export function daysFromSerie(s: Serie, lastDay: string): DayRow[] {
   });
 }
 
-export function serieFromDays(rows: readonly DayRow[]): Serie {
-  const s = emptySerie();
+export function seriesFromDays(rows: readonly DayRow[]): Serie {
+  const s = emptySeries();
   for (const row of rows) for (const field of DAY_FIELDS) s[FIELD_METRIC[field]].set(row.day, row[field]);
   return s;
 }
 
-export function mergeSerie(stored: Serie, live: Serie): Serie {
-  const s = emptySerie();
+export function mergeSeries(stored: Serie, live: Serie): Serie {
+  const s = emptySeries();
   for (const m of METRICAS) {
     for (const [day, v] of stored[m]) s[m].set(day, v);
     for (const [day, v] of live[m]) s[m].set(day, v);
@@ -58,9 +58,9 @@ export function googleFloor(today: Date): string {
 
 export type Coverage = { since: string | null; from: string; complete: boolean; previousComplete: boolean };
 
-export function coverage(since: string | null, floor: string, window: { inicio: string; previousStart: string }): Coverage {
+export function coverage(since: string | null, floor: string, window: { start: string; previousStart: string }): Coverage {
   const from = since !== null && since < floor ? since : floor;
-  return { since, from, complete: from <= window.inicio, previousComplete: from <= window.previousStart };
+  return { since, from, complete: from <= window.start, previousComplete: from <= window.previousStart };
 }
 
 const monthKey = (year: number, month: number) => `${year}-${String(month).padStart(2, "0")}`;

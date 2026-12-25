@@ -4,9 +4,9 @@ import { describe, it } from "node:test";
 import type { ScSearch } from "./search-console-api";
 import { mostShownPages, searchFocus } from "./search-focus";
 
-const search = (busca: string, cliques: number, impressions: number, posicao: number, positionBefore: number | null = posicao): ScSearch => ({ busca, cliques, impressions, ctr: cliques / impressions, posicao, positionBefore });
+const search = (search: string, clicks: number, impressions: number, rank: number, positionBefore: number | null = rank): ScSearch => ({ search, clicks, impressions, ctr: clicks / impressions, rank, positionBefore });
 const NO_PAGES = new Map<string, string>();
-const kinds = (searches: ScSearch[]) => searchFocus(searches, NO_PAGES).map((focus) => [focus.kind, focus.search.busca]);
+const kinds = (searches: ScSearch[]) => searchFocus(searches, NO_PAGES).map((focus) => [focus.kind, focus.search.search]);
 
 describe("Search Console: where to start", () => {
   it("takes one search of each kind before a second one of the same kind", () => {
@@ -36,7 +36,7 @@ describe("Search Console: where to start", () => {
   });
 
   it("links the page Google showed most for the search", () => {
-    const row = (busca: string, page: string, impressions: number) => ({ keys: [busca, page], cliques: 0, impressions, ctr: 0, posicao: 5 });
+    const row = (busca: string, page: string, impressions: number) => ({ keys: [busca, page], clicks: 0, impressions, ctr: 0, rank: 5 });
     const pages = mostShownPages([row("bread shop", "https://a.example/old", 10), row("bread shop", "https://a.example/bread", 90)]);
     assert.equal(searchFocus([search("bread shop", 0, 100, 5)], pages)[0]?.page, "https://a.example/bread");
     assert.equal(searchFocus([search("cake", 0, 100, 5)], pages)[0]?.page, null);

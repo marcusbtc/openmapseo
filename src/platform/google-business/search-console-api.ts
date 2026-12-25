@@ -11,9 +11,9 @@ export class SearchConsoleError extends Error {
   }
 }
 
-export type ScProperty = { url: string; permissao: string };
-export type ScRow = { keys: string[]; cliques: number; impressions: number; ctr: number; posicao: number };
-type ScTotals = { cliques: number; impressions: number; ctr: number; posicao: number };
+export type ScProperty = { url: string; permission: string };
+export type ScRow = { keys: string[]; clicks: number; impressions: number; ctr: number; rank: number };
+type ScTotals = { clicks: number; impressions: number; ctr: number; rank: number };
 
 const DAY = 86_400_000;
 
@@ -31,7 +31,7 @@ export function searchConsoleClient({ token, fetch }: { token: string; fetch?: F
       const j = (await ask("GET", `${SC}/sites`)) as { siteEntry?: Array<{ siteUrl?: unknown; permissionLevel?: unknown }> } | null;
       return (j?.siteEntry ?? [])
         .filter((s) => typeof s.siteUrl === "string")
-        .map((s) => ({ url: s.siteUrl as string, permissao: typeof s.permissionLevel === "string" ? s.permissionLevel : "" }));
+        .map((s) => ({ url: s.siteUrl as string, permission: typeof s.permissionLevel === "string" ? s.permissionLevel : "" }));
     },
     async query(site: string, body: { startDate: string; endDate: string; dimensions?: string[]; rowLimit?: number }): Promise<ScRow[]> {
       const j = (await ask("POST", `${SC}/sites/${encodeURIComponent(site)}/searchAnalytics/query`, { dataState: "final", ...body })) as {
@@ -39,10 +39,10 @@ export function searchConsoleClient({ token, fetch }: { token: string; fetch?: F
       } | null;
       return (j?.rows ?? []).map((r) => ({
         keys: (r.keys ?? []).map(String),
-        cliques: num(r.clicks),
+        clicks: num(r.clicks),
         impressions: num(r.impressions),
         ctr: num(r.ctr),
-        posicao: num(r.position),
+        rank: num(r.position),
       }));
     },
   };
@@ -64,7 +64,7 @@ function hostDo(site: string | null | undefined): string | null {
 export function chooseProperty(props: ScProperty[], profileSite: string | null | undefined): ScProperty | null {
   const host = hostDo(profileSite);
   if (!host) return null;
-  const validItems = props.filter((p) => p.permissao !== "siteUnverifiedUser");
+  const validItems = props.filter((p) => p.permission !== "siteUnverifiedUser");
   const domain = validItems.find((p) => {
     if (!p.url.startsWith("sc-domain:")) return false;
     const d = withoutWww(p.url.slice("sc-domain:".length));
@@ -87,45 +87,45 @@ export function scWindows(today: Date) {
   const previousEnd = sumDays(start, -1);
   const previousStart = sumDays(previousEnd, -27);
   const weeksStart = sumDays(end, -(12 * 7 - 1));
-  return { inicio: isoDay(start), fim: isoDay(end), previousStart: isoDay(previousStart), previousEnd: isoDay(previousEnd), weeksStart: isoDay(weeksStart) };
+  return { start: isoDay(start), end: isoDay(end), previousStart: isoDay(previousStart), previousEnd: isoDay(previousEnd), weeksStart: isoDay(weeksStart) };
 }
 
 function totalsOf(rows: ScRow[]): ScTotals {
   const l = rows[0];
-  return l ? { cliques: l.cliques, impressions: l.impressions, ctr: l.ctr, posicao: l.posicao } : { cliques: 0, impressions: 0, ctr: 0, posicao: 0 };
+  return l ? { clicks: l.clicks, impressions: l.impressions, ctr: l.ctr, rank: l.rank } : { clicks: 0, impressions: 0, ctr: 0, rank: 0 };
 }
 
-export function weeks(rows: ScRow[], weeksStart: string): Array<{ inicio: string; cliques: number; impressions: number }> {
+export function weeks(rows: ScRow[], weeksStart: string): Array<{ start: string; clicks: number; impressions: number }> {
   const t0 = Date.parse(`${weeksStart}T00:00:00Z`);
-  const r = Array.from({ length: 12 }, (_, k) => ({ inicio: isoDay(new Date(t0 + k * 7 * DAY)), cliques: 0, impressions: 0 }));
+  const r = Array.from({ length: 12 }, (_, k) => ({ start: isoDay(new Date(t0 + k * 7 * DAY)), clicks: 0, impressions: 0 }));
   for (const l of rows) {
     const t = Date.parse(`${l.keys[0]}T00:00:00Z`);
     const k = Math.floor((t - t0) / (7 * DAY));
     if (k >= 0 && k < 12) {
-      r[k].cliques += l.cliques;
+      r[k].clicks += l.clicks;
       r[k].impressions += l.impressions;
     }
   }
   return r;
 }
 
-export type ScSearch = { busca: string; cliques: number; impressions: number; ctr: number; posicao: number; positionBefore: number | null };
-export type Highlight = { busca: string; tipo: "pouco_clique" | "perdeu_posicao"; impressions: number; ctr: number; posicao: number; positionBefore: number | null };
+export type ScSearch = { search: string; clicks: number; impressions: number; ctr: number; rank: number; positionBefore: number | null };
+export type Highlight = { search: string; type: "pouco_clique" | "perdeu_posicao"; impressions: number; ctr: number; rank: number; positionBefore: number | null };
 
 export function mergeSearches(current: ScRow[], previous: ScRow[]): ScSearch[] {
-  const before = new Map(previous.map((l) => [l.keys[0], l.posicao]));
-  return current.map((l) => ({ busca: l.keys[0], cliques: l.cliques, impressions: l.impressions, ctr: l.ctr, posicao: l.posicao, positionBefore: before.get(l.keys[0]) ?? null }));
+  const before = new Map(previous.map((l) => [l.keys[0], l.rank]));
+  return current.map((l) => ({ search: l.keys[0], clicks: l.clicks, impressions: l.impressions, ctr: l.ctr, rank: l.rank, positionBefore: before.get(l.keys[0]) ?? null }));
 }
 
 export function highlights(searches: ScSearch[], max = 6): Highlight[] {
   const little = searches
-    .filter((b) => b.impressions >= 50 && b.posicao <= 15 && b.ctr < 0.02)
+    .filter((b) => b.impressions >= 50 && b.rank <= 15 && b.ctr < 0.02)
     .sort((a, b) => b.impressions - a.impressions)
-    .map((b): Highlight => ({ busca: b.busca, tipo: "pouco_clique", impressions: b.impressions, ctr: b.ctr, posicao: b.posicao, positionBefore: b.positionBefore }));
+    .map((b): Highlight => ({ search: b.search, type: "pouco_clique", impressions: b.impressions, ctr: b.ctr, rank: b.rank, positionBefore: b.positionBefore }));
   const dropped = searches
-    .filter((b) => b.positionBefore !== null && b.impressions >= 10 && b.posicao - b.positionBefore >= 3)
-    .sort((a, b) => b.posicao - b.positionBefore! - (a.posicao - a.positionBefore!))
-    .map((b): Highlight => ({ busca: b.busca, tipo: "perdeu_posicao", impressions: b.impressions, ctr: b.ctr, posicao: b.posicao, positionBefore: b.positionBefore }));
+    .filter((b) => b.positionBefore !== null && b.impressions >= 10 && b.rank - b.positionBefore >= 3)
+    .sort((a, b) => b.rank - b.positionBefore! - (a.rank - a.positionBefore!))
+    .map((b): Highlight => ({ search: b.search, type: "perdeu_posicao", impressions: b.impressions, ctr: b.ctr, rank: b.rank, positionBefore: b.positionBefore }));
   const r: Highlight[] = [];
   for (let i = 0; r.length < max && (i < little.length || i < dropped.length); i++) {
     if (little[i]) r.push(little[i]);
@@ -136,12 +136,12 @@ export function highlights(searches: ScSearch[], max = 6): Highlight[] {
 
 export type ScData = {
   property: string;
-  periodo: { inicio: string; fim: string };
+  period: { start: string; end: string };
   totals: ScTotals;
-  anterior: ScTotals;
-  weeks: Array<{ inicio: string; cliques: number; impressions: number }>;
-  buscas: ScSearch[];
-  paginas: Array<{ pagina: string; cliques: number; impressions: number; posicao: number }>;
+  previous: ScTotals;
+  weeks: Array<{ start: string; clicks: number; impressions: number }>;
+  searches: ScSearch[];
+  pages: Array<{ page: string; clicks: number; impressions: number; rank: number }>;
   pagesWithImpressions: number;
   highlights: Highlight[];
   focus: SearchFocus[];
@@ -150,16 +150,16 @@ export type ScData = {
 const PAGES_LIMIT = 1000;
 const SEARCH_PAGES_LIMIT = 1000;
 
-const mostClickedFirst = (a: ScRow, b: ScRow) => b.cliques - a.cliques || b.impressions - a.impressions;
+const mostClickedFirst = (a: ScRow, b: ScRow) => b.clicks - a.clicks || b.impressions - a.impressions;
 
 export async function readSearchConsole(c: SearchConsoleClient, property: string, today = new Date()): Promise<ScData> {
   const j = scWindows(today);
-  const current = { startDate: j.inicio, endDate: j.fim };
+  const current = { startDate: j.start, endDate: j.end };
   const before = { startDate: j.previousStart, endDate: j.previousEnd };
   const [tot, totalBefore, days, searches, searchesBefore, pages, searchPages] = await Promise.all([
     c.query(property, current),
     c.query(property, before),
-    c.query(property, { startDate: j.weeksStart, endDate: j.fim, dimensions: ["date"], rowLimit: 200 }),
+    c.query(property, { startDate: j.weeksStart, endDate: j.end, dimensions: ["date"], rowLimit: 200 }),
     c.query(property, { ...current, dimensions: ["query"], rowLimit: 250 }),
     c.query(property, { ...before, dimensions: ["query"], rowLimit: 500 }),
     c.query(property, { ...current, dimensions: ["page"], rowLimit: PAGES_LIMIT }),
@@ -168,12 +168,12 @@ export async function readSearchConsole(c: SearchConsoleClient, property: string
   const merged = mergeSearches([...searches].sort(mostClickedFirst), searchesBefore);
   return {
     property,
-    periodo: { inicio: j.inicio, fim: j.fim },
+    period: { start: j.start, end: j.end },
     totals: totalsOf(tot),
-    anterior: totalsOf(totalBefore),
+    previous: totalsOf(totalBefore),
     weeks: weeks(days, j.weeksStart),
-    buscas: merged.slice(0, 15),
-    paginas: [...pages].sort(mostClickedFirst).slice(0, 15).map((l) => ({ pagina: l.keys[0], cliques: l.cliques, impressions: l.impressions, posicao: l.posicao })),
+    searches: merged.slice(0, 15),
+    pages: [...pages].sort(mostClickedFirst).slice(0, 15).map((l) => ({ page: l.keys[0], clicks: l.clicks, impressions: l.impressions, rank: l.rank })),
     pagesWithImpressions: pages.filter((l) => l.impressions > 0).length,
     highlights: highlights(merged),
     focus: searchFocus(merged, mostShownPages(searchPages)),

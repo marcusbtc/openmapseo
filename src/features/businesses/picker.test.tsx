@@ -7,38 +7,38 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ListedLocation } from "@/platform/google-business/locations-selection";
 import { BusinessPicker } from "./picker";
 
-const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Messages & { app: { empresas: Record<string, unknown> } };
+const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Messages & { app: { businesses: Record<string, unknown> } };
 const MSG = { "pt-BR": read("pt-BR"), en: read("en"), es: read("es") };
 type Loc = keyof typeof MSG;
 
 const l = (id: string, title: string, extra: Partial<ListedLocation> = {}): ListedLocation => ({
   id,
-  contaGoogle: "accounts/1",
-  contaNome: "Ana Exemplo",
-  contaTipo: "PERSONAL",
+  googleAccount: "accounts/1",
+  accountName: "Ana Exemplo",
+  accountType: "PERSONAL",
   title: title,
-  endereco: "Rua Exemplo 10, Foz do Iguaçu, PR",
+  address: "Rua Exemplo 10, Foz do Iguaçu, PR",
   city: "Foz do Iguaçu",
   category: "Pet store",
-  verificada: true,
-  fechada: false,
-  selecionada: false,
+  verified: true,
+  closed: false,
+  selected: false,
   ...extra,
 });
 
 const LOCATIONS: ListedLocation[] = [
-  l("a", "Beta Pet", { selecionada: true }),
+  l("a", "Beta Pet", { selected: true }),
   l("b", "Alfa Pet"),
-  l("c", "Gama Vet", { contaGoogle: "accounts/2", contaNome: "Grupo Foz", contaTipo: "LOCATION_GROUP", verificada: false }),
-  l("d", "Delta Antiga", { contaGoogle: "accounts/2", contaNome: "Grupo Foz", contaTipo: "LOCATION_GROUP", fechada: true, endereco: null, city: null }),
+  l("c", "Gama Vet", { googleAccount: "accounts/2", accountName: "Grupo Foz", accountType: "LOCATION_GROUP", verified: false }),
+  l("d", "Delta Antiga", { googleAccount: "accounts/2", accountName: "Grupo Foz", accountType: "LOCATION_GROUP", closed: true, address: null, city: null }),
 ];
 
 const action = async () => ({ ok: true as const });
 
-function html(loc: Loc, extra: { podeEditar?: boolean; primeiraVez?: boolean } = {}) {
+function html(loc: Loc, extra: { canEdit?: boolean; firstTime?: boolean } = {}) {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={loc} messages={MSG[loc]} timeZone="America/Sao_Paulo">
-      <BusinessPicker locais={LOCATIONS} listedAt="3 de dez., 18:00" podeEditar={extra.podeEditar ?? true} primeiraVez={extra.primeiraVez ?? false} listNotice={null} save={action} />
+      <BusinessPicker locations={LOCATIONS} listedAt="3 de dez., 18:00" canEdit={extra.canEdit ?? true} firstTime={extra.firstTime ?? false} listNotice={null} save={action} />
     </NextIntlClientProvider>,
   );
 }
@@ -78,21 +78,21 @@ describe("business selection (screen)", () => {
   });
 
   it("a non-owner only views: disabled boxes and no buttons", () => {
-    const h = html("pt-BR", { podeEditar: false });
+    const h = html("pt-BR", { canEdit: false });
     assert.equal((h.match(/disabled=""/g) ?? []).length, 4);
     assert.doesNotMatch(h, /Salvar seleção|Atualizar lista|Marcar todas/);
     assert.match(h, /Só o dono da conta escolhe as empresas/);
   });
 
   it("first time: asks to pick", () => {
-    assert.match(html("pt-BR", { primeiraVez: true }), /Google conectado\. Quais empresas você quer usar\?/);
+    assert.match(html("pt-BR", { firstTime: true }), /Google conectado\. Quais empresas você quer usar\?/);
     assert.doesNotMatch(html("pt-BR"), /data-businesses="first-time"/);
   });
 
   it("EN and ES without stray Portuguese", () => {
     const pt = /Salvar|Atualizar|Conta pessoal|Não verificada|Fechada|Lista lida|em uso|Sem endereço/;
     for (const loc of ["en", "es"] as const) {
-      const h = html(loc, { primeiraVez: true }).replace(/Rua Exemplo|Foz do Iguaçu|Alfa Pet|Beta Pet|Gama Vet|Delta Antiga|Ana Exemplo|Grupo Foz|Pet store|<[^>]*>/g, " ");
+      const h = html(loc, { firstTime: true }).replace(/Rua Exemplo|Foz do Iguaçu|Alfa Pet|Beta Pet|Gama Vet|Delta Antiga|Ana Exemplo|Grupo Foz|Pet store|<[^>]*>/g, " ");
       assert.doesNotMatch(h, pt, loc);
     }
     assert.match(html("en"), /Personal account<\/h2><span class="oml-s biz-oml-group-count">1 of 2</);
@@ -102,12 +102,12 @@ describe("business selection (screen)", () => {
   });
 
   it("the three languages have the same keys, none empty, and every account kind has a name", () => {
-    const base = leaves(MSG["pt-BR"].app.empresas).sort();
-    assert.deepEqual(leaves(MSG.en.app.empresas).sort(), base);
-    assert.deepEqual(leaves(MSG.es.app.empresas).sort(), base);
+    const base = leaves(MSG["pt-BR"].app.businesses).sort();
+    assert.deepEqual(leaves(MSG.en.app.businesses).sort(), base);
+    assert.deepEqual(leaves(MSG.es.app.businesses).sort(), base);
     for (const loc of Object.keys(MSG) as Loc[]) {
       for (const k of base) {
-        const v = k.split(".").reduce<unknown>((o, p) => (o as Record<string, unknown>)[p], MSG[loc].app.empresas);
+        const v = k.split(".").reduce<unknown>((o, p) => (o as Record<string, unknown>)[p], MSG[loc].app.businesses);
         assert.ok(typeof v === "string" && v.trim(), `${loc} ${k}`);
       }
       for (const kind of ["PERSONAL", "LOCATION_GROUP", "ORGANIZATION", "USER_GROUP", "OUTRO"]) assert.ok(base.includes(`type.${kind}`));
