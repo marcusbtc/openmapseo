@@ -43,7 +43,7 @@ function element(doc, tag, className, text) {
 
 function mark(doc) {
   const svg = doc.createElementNS(SVG, "svg");
-  for (const [name, value] of [["width", "20"], ["height", "20"], ["viewBox", "4 3 40 40"], ["aria-hidden", "true"]]) svg.setAttribute(name, value);
+  for (const [name, value] of [["width", "18"], ["height", "18"], ["viewBox", "4 3 40 40"], ["aria-hidden", "true"]]) svg.setAttribute(name, value);
   const pin = doc.createElementNS(SVG, "path");
   pin.setAttribute("class", "pin");
   pin.setAttribute("d", "M24 5a14 14 0 0 0-14 14c0 9.6 14 23 14 23s14-13.4 14-23A14 14 0 0 0 24 5z");
