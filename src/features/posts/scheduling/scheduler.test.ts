@@ -254,8 +254,9 @@ describe("an attempt that Google never answered", () => {
   const DUE = new Date("2027-03-20T08:00:00Z");
   const NAME = "accounts/1/locations/1/localPosts/77";
 
-  async function duePost(day = "2027-03-20") {
-    const made = await accountWithDraft(day);
+  async function duePost() {
+    await db.scheduledPost.deleteMany({});
+    const made = await accountWithDraft("2027-03-20");
     assert.ok((await schedulePost(made.accountId, { id: made.id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
     return made;
   }
