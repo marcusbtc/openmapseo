@@ -22,7 +22,6 @@ const listGooglePosts = defineAction({
   name: "list_google_posts",
   description: "The posts that are live on the connected Google Business listing, read from Google. Needs Google Business connected.",
   scope: "read",
-  method: "GET",
   path: "/google-posts",
   input: z.object({ language, profile_id: googleProfileId }),
   output: z.object({
@@ -82,7 +81,6 @@ const publishGooglePost = defineAction({
   description:
     "Publish a post on the connected Google Business listing, or replace the text of one that is already there. Send post_id to publish an approved post of the calendar (its text and button go out and the calendar marks it as published), or send text for a post that is not in the calendar. This changes what the public sees on Google, so confirm must be true. Send idempotency_key so a retry does not post twice. Needs Google Business connected.",
   scope: "run",
-  method: "POST",
   path: "/google-posts",
   idempotency: "replay",
   destructive: true,
@@ -171,7 +169,6 @@ const listProfilePhotos = defineAction({
   name: "list_profile_photos",
   description: "The photos on the connected Google Business Profile, read from Google, to use as image_url of a calendar post. Free. Needs Google Business connected.",
   scope: "read",
-  method: "GET",
   path: "/profile-photos",
   input: z.object({ profile_id: googleProfileId }),
   output: z.object({

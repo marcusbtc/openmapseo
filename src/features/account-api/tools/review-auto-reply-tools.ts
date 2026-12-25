@@ -54,7 +54,6 @@ const getReviewAutoReply = defineAction({
   name: "get_review_auto_reply",
   description: "Whether new Google reviews of each profile get an automatic reply, why it is paused when it is, the price in force per reply and how soon a reply goes out. Free. The replies themselves are in list_reviews, in automaticReply.",
   scope: "read",
-  method: "GET",
   path: "/reviews/auto-reply",
   input: z.object({ profile_id: z.string().min(1).max(64).optional().describe("Only this profile, from list_profiles. Omit for every connected profile.") }),
   output: autoReplyOutput,
@@ -68,7 +67,6 @@ const setReviewAutoReply = defineAction({
   name: "set_review_auto_reply",
   description: `Turn automatic review replies on or off for one profile. When on, AI answers each new Google review of ${AUTO_REPLY_MIN_STARS} stars or more and publishes with no approval. Price: ${priceOf(BULK_DRAFT_ITEM)} per reply (reviewDraft in get_credits), at most ${AUTO_REPLY_PER_RUN} replies per hour. ${PRICE_NOTE} Tell the person this before you send confirm true. Reviews from before turn-on or over ${AUTO_REPLY_MAX_AGE_DAYS} days old, with fewer stars, or with a reply or draft, are left alone. off stops every reply not sent yet. Changes what the public sees on Google.`,
   scope: "run",
-  method: "POST",
   path: "/reviews/auto-reply",
   destructive: true,
   input: z.object({

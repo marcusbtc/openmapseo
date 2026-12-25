@@ -46,7 +46,6 @@ const getMyProfile = defineAction({
   name: "get_my_profile",
   description: "The person who created this key, as in My account in the app: name, email, whether email alerts are on, and their role. Free.",
   scope: "read",
-  method: "GET",
   path: "/me",
   input: z.object({}),
   output: myProfile,
@@ -59,7 +58,6 @@ const updateMyProfile = defineAction({
   name: "update_my_profile",
   description: "Change the name or email alerts of the person who created this key, as in My account in the app. Send only the fields to change. Free. The email address and the password stay in the app.",
   scope: "write",
-  method: "POST",
   path: "/me",
   input: z.object({
     name: z.string().trim().min(2).max(80).optional(),
@@ -92,7 +90,6 @@ const listConnectedAgents = defineAction({
   name: "list_connected_agents",
   description: "AI agents connected to the account by sign-in (OAuth), as in Connections in the app: name, hosts, access, who connected each one and when it was last used. Never returns a token. Owner or manager key only.",
   scope: "read",
-  method: "GET",
   path: "/agents",
   input: z.object({}),
   output: z.object({ agents: z.array(agentView) }),
@@ -118,7 +115,6 @@ const revokeConnectedAgent = defineAction({
   name: "revoke_connected_agent",
   description: "Disconnect an AI agent from the account: its access and refresh tokens stop working at once and it must ask for access again. Owner or manager key; a manager may disconnect only the agents they connected. confirm must be true.",
   scope: "write",
-  method: "POST",
   path: "/agents/{id}/revoke",
   destructive: true,
   input: z.object({ id: z.string().min(1).max(64).describe("Agent id from list_connected_agents."), confirm: z.literal(true).describe("Must be true.") }),
@@ -138,7 +134,6 @@ const exportCreditMovementsCsv = defineAction({
   name: "export_credit_movements_csv",
   description: "The credit history as CSV, the same file the app downloads under Credits: date, type, what it was for, profile, credits, balance after and the type code (spend, refund, top_up, adjustment, payment_reversal or other), which does not change with the language. Filter by type and month as in list_credit_movements. Owner or manager key only.",
   scope: "read",
-  method: "GET",
   path: "/credit-movements/csv",
   format: "csv",
   input: z.object({
@@ -171,7 +166,6 @@ const connectGoogleWithToken = defineAction({
   name: "connect_google_with_token",
   description: "Connect Google Business with an access or refresh token instead of the Google sign-in link, as the manual option under Connections in the app. The token is checked first; one that does not work changes nothing. A working one replaces the current Google connection, so confirm must be true. Call test_connection first to see which Google account it belongs to. Owner or manager key only.",
   scope: "write",
-  method: "POST",
   path: "/connections/google/token",
   destructive: true,
   input: z.object({
