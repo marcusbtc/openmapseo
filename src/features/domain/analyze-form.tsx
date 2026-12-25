@@ -13,35 +13,35 @@ import { fill } from "@/platform/i18n/fill";
 export type AnalyzeTexts = {
   domainLabel: string;
   countryLabel: string;
-  countries: Array<{ valor: string; rotulo: string }>;
-  botao: string;
+  countries: Array<{ value: string; label: string }>;
+  button: string;
   analyzing: string;
-  custo: string;
-  saldo: string;
+  cost: string;
+  balance: string;
   topUp: string;
-  feito: string;
+  done: string;
   doneWithoutBacklinks: string;
-  repetido: string;
-  erroSaldo: string;
-  erroSemAcesso: string;
+  repeated: string;
+  balanceError: string;
+  noAccessError: string;
   noSubscriptionError: string;
   domainError: string;
-  erroApi: string;
-  erroInvalido: string;
+  apiError: string;
+  invalidError: string;
 };
 
 export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisInicial }: { profileId: string | null; t: AnalyzeTexts; configured: boolean; dominioInicial: string; paisInicial: string }) {
   const router = useRouter();
   const [pending, begin] = useTransition();
-  const [domain, setDomain] = useState(dominioInicial);
-  const [country, setCountry] = useState(paisInicial);
-  const [comingFrom, setComingFrom] = useState({ dominioInicial, paisInicial });
-  if (comingFrom.dominioInicial !== dominioInicial || comingFrom.paisInicial !== paisInicial) {
-    setComingFrom({ dominioInicial, paisInicial });
-    setDomain(dominioInicial);
-    setCountry(paisInicial);
+  const [domain, setDomain] = useState(initialDomain);
+  const [country, setCountry] = useState(initialCountry);
+  const [comingFrom, setComingFrom] = useState({ initialDomain, initialCountry });
+  if (comingFrom.initialDomain !== initialDomain || comingFrom.initialCountry !== initialCountry) {
+    setComingFrom({ initialDomain, initialCountry });
+    setDomain(initialDomain);
+    setCountry(initialCountry);
   }
-  const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string; balance?: boolean } | null>(null);
   const key = useRef<string | null>(null);
 
   function analyze(e: React.FormEvent) {
@@ -55,35 +55,35 @@ export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisIn
       try {
         r = await analyzeDomainAction(profileId, domain, country, used);
       } catch {
-        setNotice({ tom: "erro", texto: t.erroApi });
+        setNotice({ tone: "erro", text: t.apiError });
         return;
       }
       key.current = null;
       if (r.ok) {
-        setNotice({ tom: "ok", texto: r.repetida ? t.repetido : r.backlinks ? t.feito : t.doneWithoutBacklinks });
-        setDomain(r.dominio);
-        router.push(withBusiness(`/app/domain?d=${encodeURIComponent(r.dominio)}`, profileId));
+        setNotice({ tone: "ok", text: r.repeated ? t.repeated : r.backlinks ? t.done : t.doneWithoutBacklinks });
+        setDomain(r.domain);
+        router.push(withBusiness(`/app/domain?d=${encodeURIComponent(r.domain)}`, profileId));
         router.refresh();
         return;
       }
       switch (r.codigo) {
         case "saldo":
-          setNotice({ tom: "erro", texto: fill(t.erroSaldo, { balance: r.saldo, cost: r.custo }), saldo: true });
+          setNotice({ tone: "erro", text: fill(t.balanceError, { balance: r.saldo, cost: r.custo }), balance: true });
           break;
         case "sem_acesso":
-          setNotice({ tom: "erro", texto: t.erroSemAcesso });
+          setNotice({ tone: "erro", text: t.noAccessError });
           break;
         case "sem_assinatura":
-          setNotice({ tom: "erro", texto: t.noSubscriptionError });
+          setNotice({ tone: "erro", text: t.noSubscriptionError });
           break;
         case "dominio":
-          setNotice({ tom: "erro", texto: t.domainError });
+          setNotice({ tone: "erro", text: t.domainError });
           break;
         case "invalido":
-          setNotice({ tom: "erro", texto: t.erroInvalido });
+          setNotice({ tone: "erro", text: t.invalidError });
           break;
         default:
-          setNotice({ tom: "erro", texto: t.erroApi });
+          setNotice({ tone: "erro", text: t.apiError });
       }
     });
   }
@@ -111,8 +111,8 @@ export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisIn
           {t.countryLabel}
           <select className="oml-in" name="pais" value={country} onChange={(e) => setCountry(e.target.value)}>
             {t.countries.map((p) => (
-              <option key={p.valor} value={p.valor}>
-                {p.rotulo}
+              <option key={p.value} value={p.value}>
+                {p.label}
               </option>
             ))}
           </select>
@@ -120,18 +120,18 @@ export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisIn
       </div>
       <div className="dom-submit">
         <button type="submit" className="oml-btn" disabled={pending || !configured} aria-busy={pending}>
-          {pending ? t.analyzing : t.botao}
+          {pending ? t.analyzing : t.button}
         </button>
         <WhenBilling uses="data">
           <p className="oml-s">
-            {t.custo} · {t.saldo}
+            {t.cost} · {t.balance}
           </p>
         </WhenBilling>
       </div>
       {notice ? (
-        <p className="oml-notice" data-tone={notice.tom === "ok" ? "ok" : "bad"} role="status">
-          {notice.texto}{" "}
-          {notice.saldo ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
+        <p className="oml-notice" data-tone={notice.tone === "ok" ? "ok" : "bad"} role="status">
+          {notice.text}{" "}
+          {notice.balance ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
         </p>
       ) : null}
     </form>

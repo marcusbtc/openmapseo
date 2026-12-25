@@ -10,24 +10,24 @@ import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { fill } from "@/platform/i18n/fill";
 
 export type GapSearchTexts = {
-  rotulo: string;
-  botao: string;
+  label: string;
+  button: string;
   searching: string;
-  custo: string;
-  saldo: string;
+  cost: string;
+  balance: string;
   topUp: string;
   addCredits?: string;
-  feito: string;
-  repetido: string;
-  erroSaldo: string;
+  done: string;
+  repeated: string;
+  balanceError: string;
   searchError: string;
-  erroVazio: string;
+  emptyError: string;
   unavailableError: string;
-  erroOutro: string;
+  otherError: string;
   connectionError: string;
 };
 
-export type GapOption = { placeId: string; rotulo: string };
+export type GapOption = { placeId: string; label: string };
 
 function newKey(): string {
   return `l${crypto.randomUUID().replace(/-/g, "")}`;
@@ -38,43 +38,43 @@ export function SearchGap({ profileId, t, options, initial, lowBalance = false }
   const [pending, begin] = useTransition();
   const [preferred, setPreferred] = useState(initial);
   const chosen = options.some((o) => o.placeId === preferred) ? preferred! : (options[0]?.placeId ?? "");
-  const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
-  const key = useRef<{ placeId: string; chave: string } | null>(null);
+  const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string; balance?: boolean } | null>(null);
+  const key = useRef<{ placeId: string; key: string } | null>(null);
 
   function search() {
     if (!chosen) return;
-    if (key.current?.placeId !== chosen) key.current = { placeId: chosen, chave: newKey() };
+    if (key.current?.placeId !== chosen) key.current = { placeId: chosen, key: newKey() };
     const used = key.current;
     setNotice(null);
     begin(async () => {
       let r: Awaited<ReturnType<typeof searchGapAction>>;
       try {
-        r = await searchGapAction(profileId, used.placeId, used.chave);
+        r = await searchGapAction(profileId, used.placeId, used.key);
       } catch {
-        setNotice({ tom: "erro", texto: t.connectionError });
+        setNotice({ tone: "erro", text: t.connectionError });
         return;
       }
       key.current = null;
       if (r.ok) {
-        setNotice({ tom: "ok", texto: r.repetida ? t.repetido : fill(t.feito, { total: r.total }) });
+        setNotice({ tone: "ok", text: r.repeated ? t.repeated : fill(t.done, { total: r.total }) });
         router.refresh();
         return;
       }
       switch (r.codigo) {
         case "saldo":
-          setNotice({ tom: "erro", texto: fill(t.erroSaldo, { price: r.preco, balance: r.saldo }), saldo: true });
+          setNotice({ tone: "erro", text: fill(t.balanceError, { price: r.preco, balance: r.saldo }), balance: true });
           break;
         case "busca":
-          setNotice({ tom: "erro", texto: t.searchError });
+          setNotice({ tone: "erro", text: t.searchError });
           break;
         case "vazio":
-          setNotice({ tom: "erro", texto: t.erroVazio });
+          setNotice({ tone: "erro", text: t.emptyError });
           break;
         case "indisponivel":
-          setNotice({ tom: "erro", texto: t.unavailableError });
+          setNotice({ tone: "erro", text: t.unavailableError });
           break;
         default:
-          setNotice({ tom: "erro", texto: t.erroOutro });
+          setNotice({ tone: "erro", text: t.otherError });
       }
     });
   }
@@ -83,23 +83,23 @@ export function SearchGap({ profileId, t, options, initial, lowBalance = false }
     <div className="cc-search">
       <div className="cc-gap-form">
         <label className="oml-lb cc-gap-field">
-          {t.rotulo}
+          {t.label}
           <select className="oml-in" value={chosen} onChange={(e) => setPreferred(e.target.value)} disabled={pending}>
             {options.map((o) => (
               <option key={o.placeId} value={o.placeId}>
-                {o.rotulo}
+                {o.label}
               </option>
             ))}
           </select>
         </label>
         <button type="button" className="oml-btn2" onClick={search} disabled={pending || !chosen} aria-busy={pending}>
-          {pending ? t.searching : t.botao}
+          {pending ? t.searching : t.button}
         </button>
       </div>
       <WhenBilling uses="data">
         <p className="cc-search-cost">
-          {t.custo} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.saldo}</span>
-          {lowBalance && !notice?.saldo ? (
+          {t.cost} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.balance}</span>
+          {lowBalance && !notice?.balance ? (
             <>
               {" "}
               <Link className="cc-add-credits" href={PURCHASE_PATH}>
@@ -110,8 +110,8 @@ export function SearchGap({ profileId, t, options, initial, lowBalance = false }
         </p>
       </WhenBilling>
       {notice ? (
-        <p className={notice.tom === "ok" ? "cc-search-notice oml-ok" : "cc-search-notice oml-bad"} role="status" aria-live="polite">
-          {notice.texto} {notice.saldo ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
+        <p className={notice.tone === "ok" ? "cc-search-notice oml-ok" : "cc-search-notice oml-bad"} role="status" aria-live="polite">
+          {notice.text} {notice.balance ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
         </p>
       ) : null}
     </div>
