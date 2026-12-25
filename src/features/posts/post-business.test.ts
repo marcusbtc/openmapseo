@@ -64,6 +64,7 @@ function google() {
     calls,
     alerts,
     deps: {
+      list: async () => [],
       publish: async (_accountId: string, _language: string, post: Post, _target: string, location: string): Promise<PublishResult> => {
         calls.push({ post, location });
         return { ok: true, post: { name: `${location}/localPosts/${calls.length}`, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: null, link: null, texto: post.texto, cta: null, ctaUrl: null, imagem: null } };
