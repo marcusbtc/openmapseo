@@ -33,23 +33,23 @@ function https(v: unknown): string | null {
   }
 }
 
-export function readDraft(input: unknown): { ok: true; draft: Draft } | { ok: false; erro: DraftError } {
+export function readDraft(input: unknown): { ok: true; draft: Draft } | { ok: false; error: DraftError } {
   const e = obj(input);
   const text = typeof e.texto === "string" ? e.texto.replace(/\r\n/g, "\n").trim() : "";
-  if (!text) return { ok: false, erro: "texto_vazio" };
-  if ([...text].length > TEXT_MAX) return { ok: false, erro: "texto_longo" };
+  if (!text) return { ok: false, error: "texto_vazio" };
+  if ([...text].length > TEXT_MAX) return { ok: false, error: "texto_longo" };
   const rawCta = str(e.cta);
-  if (rawCta && rawCta !== "none" && !isCtaKind(rawCta)) return { ok: false, erro: "cta_invalido" };
+  if (rawCta && rawCta !== "none" && !isCtaKind(rawCta)) return { ok: false, error: "cta_invalido" };
   const cta = isCtaKind(rawCta) ? rawCta : null;
   let ctaUrl: string | null = null;
   if (cta && cta !== "CALL") {
     ctaUrl = https(e.ctaUrl);
-    if (!ctaUrl) return { ok: false, erro: "cta_url" };
+    if (!ctaUrl) return { ok: false, error: "cta_url" };
   }
   let image: string | null = null;
   if (str(e.imagem)) {
     image = https(e.imagem);
-    if (!image) return { ok: false, erro: "imagem_url" };
+    if (!image) return { ok: false, error: "imagem_url" };
   }
   return { ok: true, draft: { texto: text, cta, ctaUrl, imagem: image } };
 }

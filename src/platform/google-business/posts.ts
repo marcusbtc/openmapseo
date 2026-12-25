@@ -52,8 +52,8 @@ export async function publishPost(accountId: string, language: string, p: { alvo
       use: (fn) => withConnection(accountId, NETWORK, (con) => fn(client(con, language, location)), droppedOnGoogle),
     });
   } catch (e) {
-    if (droppedOnGoogle(e) || e instanceof ConnectionError) return { ok: false, erro: "token" };
-    return { ok: false, erro: "indisponivel" };
+    if (droppedOnGoogle(e) || e instanceof ConnectionError) return { ok: false, error: "token" };
+    return { ok: false, error: "indisponivel" };
   }
 }
 
@@ -62,17 +62,17 @@ export async function profileLocation(accountId: string, profileId: string): Pro
   return profile?.googleLocation ?? null;
 }
 
-export type PhotosResult = { ok: true; photos: ProfilePhoto[] } | { ok: false; erro: "desconectado" | "caiu" | GoogleErrorCode };
+export type PhotosResult = { ok: true; photos: ProfilePhoto[] } | { ok: false; error: "desconectado" | "caiu" | GoogleErrorCode };
 
 export async function profilePhotos(accountId: string, location?: string | null): Promise<PhotosResult> {
   const row = await prisma.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { validatedAt: true } });
-  if (!row) return { ok: false, erro: "desconectado" };
-  if (!row.validatedAt) return { ok: false, erro: "caiu" };
+  if (!row) return { ok: false, error: "desconectado" };
+  if (!row.validatedAt) return { ok: false, error: "caiu" };
   try {
     const photos = await withConnection(accountId, NETWORK, (con) => listProfilePhotos({ token: con.token, location: location ?? con.externalAccountId }), droppedOnGoogle);
     return { ok: true, photos };
   } catch (e) {
-    if (droppedOnGoogle(e) || (e instanceof ConnectionError && e.failure === "expiredToken")) return { ok: false, erro: "caiu" };
-    return { ok: false, erro: e instanceof LocalPostsError ? e.codigo : "indisponivel" };
+    if (droppedOnGoogle(e) || (e instanceof ConnectionError && e.failure === "expiredToken")) return { ok: false, error: "caiu" };
+    return { ok: false, error: e instanceof LocalPostsError ? e.codigo : "indisponivel" };
   }
 }

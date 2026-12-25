@@ -104,11 +104,11 @@ describe("one post for many profiles", () => {
 
   it("refuses a profile that is not connected, too many profiles and a time in the past", async () => {
     const { accountId, id, profiles } = await accountWithDraft();
-    assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", language: "en", targets: [{ profileId: "someone-else" }] }, NOW, deps()), { ok: false, erro: "perfil" });
-    assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", language: "en", targets: [] }, NOW, deps()), { ok: false, erro: "perfil" });
+    assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", language: "en", targets: [{ profileId: "someone-else" }] }, NOW, deps()), { ok: false, error: "perfil" });
+    assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", language: "en", targets: [] }, NOW, deps()), { ok: false, error: "perfil" });
     const many = Array.from({ length: 21 }, (_, index) => ({ profileId: `p${index}` }));
-    assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", language: "en", targets: many }, NOW, deps()), { ok: false, erro: "muitos" });
-    assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", day: "2027-02-01", timeZone: "UTC", language: "en", targets: [{ profileId: profiles[0]!.id }] }, NOW, deps()), { ok: false, erro: "passado" });
+    assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", language: "en", targets: many }, NOW, deps()), { ok: false, error: "muitos" });
+    assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", day: "2027-02-01", timeZone: "UTC", language: "en", targets: [{ profileId: profiles[0]!.id }] }, NOW, deps()), { ok: false, error: "passado" });
     const reading = await readAccountSchedule(accountId);
     assert.ok(reading.ok && reading.schedule.posts.length === 1, "no copy is left behind after a refusal");
   });
@@ -116,7 +116,7 @@ describe("one post for many profiles", () => {
   it("a restricted role can only target the profiles released to it", async () => {
     const { accountId, id, profiles } = await accountWithDraft();
     const refused = await scheduleForProfiles(accountId, { id, time: "09:30", timeZone: "UTC", language: "en", targets: [{ profileId: profiles[2]!.id }], allowed: [profiles[1]!.id] }, NOW, deps());
-    assert.deepEqual(refused, { ok: false, erro: "perfil" });
+    assert.deepEqual(refused, { ok: false, error: "perfil" });
   });
 
   it("keeps the profile of a post through edits, reopening and the stored calendar", () => {

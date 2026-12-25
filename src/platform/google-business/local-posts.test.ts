@@ -58,7 +58,7 @@ describe("post draft", () => {
     assert.deepEqual(readDraft({ texto: "x", cta: "none" }), { ok: true, draft: { texto: "x", cta: null, ctaUrl: null, imagem: null } });
   });
   it("rejects what Google would reject", () => {
-    const error = (e: unknown) => (readDraft(e) as { erro?: string }).erro;
+    const error = (e: unknown) => (readDraft(e) as { error?: string }).error;
     assert.equal(error({ texto: "   " }), "texto_vazio");
     assert.equal(error({ texto: "a".repeat(1501) }), "texto_longo");
     assert.equal(error({ texto: "x", cta: "GET_OFFER" }), "cta_invalido");
@@ -169,10 +169,10 @@ describe("preview and confirmation before publishing", () => {
     assert.equal(preview.ok, true);
     const signature = preview.ok ? preview.assinatura : "";
     const base = { secret: SECRET, accountId: "conta-1", alvo: "novo", use: use(g.f) };
-    assert.deepEqual(await publishConfirmed({ ...base, input, assinatura: signature, confirmed: false }), { ok: false, erro: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, input, assinatura: "forjada", confirmed: true }), { ok: false, erro: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, input: { ...input, texto: "Outro texto" }, assinatura: signature, confirmed: true }), { ok: false, erro: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, accountId: "conta-2", input, assinatura: signature, confirmed: true }), { ok: false, erro: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, input, assinatura: signature, confirmed: false }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, input, assinatura: "forjada", confirmed: true }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, input: { ...input, texto: "Outro texto" }, assinatura: signature, confirmed: true }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, accountId: "conta-2", input, assinatura: signature, confirmed: true }), { ok: false, error: "confirmar" });
     assert.equal(g.requests.length, 0);
   });
 
@@ -191,13 +191,13 @@ describe("preview and confirmation before publishing", () => {
     const preview = preparePreview(SECRET, "conta-1", "novo", input, LOCAL);
     assert.ok(preview.ok);
     const base = { secret: SECRET, accountId: "conta-1", alvo: "novo", input: preview.rascunho, assinatura: preview.assinatura, confirmed: true, use: use(g.f) };
-    assert.deepEqual(await publishConfirmed({ ...base, location: "accounts/111/locations/333" }), { ok: false, erro: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, location: null }), { ok: false, erro: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, location: "accounts/111/locations/333" }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, location: null }), { ok: false, error: "confirmar" });
     assert.equal(g.requests.length, 0);
     assert.equal((await publishConfirmed({ ...base, location: LOCAL })).ok, true);
   });
 
   it("the preview does not accept an odd target", () => {
-    assert.deepEqual(preparePreview(SECRET, "conta-1", "../../v1/accounts", input), { ok: false, erro: "nao_encontrado" });
+    assert.deepEqual(preparePreview(SECRET, "conta-1", "../../v1/accounts", input), { ok: false, error: "nao_encontrado" });
   });
 });

@@ -83,7 +83,7 @@ export type Command =
 export type Ok<T> = { ok: true; value: T };
 export const POST_ERRORS = ["id", "tipo", "titulo", "texto", "dia", "cta", "aprovarAntes", "idRepetido", "fora", "hora", "reabrirAntes", "fuso", "image"] as const;
 export type PostErrorCode = (typeof POST_ERRORS)[number];
-export type PostError = { ok: false; erro: PostErrorCode };
+export type PostError = { ok: false; error: PostErrorCode };
 export type ScheduleOk = { ok: true; schedule: PostSchedule };
 
 const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -137,19 +137,19 @@ function ctaOf(raw: { tipo: string; url?: string }): Cta | null {
 
 function bodyOf(input: PostInput): Ok<Body> | PostError {
   const id = input.id.trim();
-  if (!ID.test(id)) return { ok: false, erro: "id" };
-  if (!isKind(input.tipo)) return { ok: false, erro: "tipo" };
+  if (!ID.test(id)) return { ok: false, error: "id" };
+  if (!isKind(input.tipo)) return { ok: false, error: "tipo" };
   const title = input.titulo.trim();
   const text = input.texto.trim();
-  if (!title || title.length > TITLE_LIMIT) return { ok: false, erro: "titulo" };
-  if (!text || text.length > TEXT_LIMIT) return { ok: false, erro: "texto" };
+  if (!title || title.length > TITLE_LIMIT) return { ok: false, error: "titulo" };
+  if (!text || text.length > TEXT_LIMIT) return { ok: false, error: "texto" };
   const day = dayOf(input.dia);
-  if (!day) return { ok: false, erro: "dia" };
+  if (!day) return { ok: false, error: "dia" };
   const cta = ctaOf(input.cta);
-  if (!cta) return { ok: false, erro: "cta" };
-  if (input.profileId !== undefined && !isProfileId(input.profileId)) return { ok: false, erro: "id" };
+  if (!cta) return { ok: false, error: "cta" };
+  if (input.profileId !== undefined && !isProfileId(input.profileId)) return { ok: false, error: "id" };
   const imageUrl = input.imageUrl?.trim();
-  if (imageUrl !== undefined && imageUrl !== "" && !isImageUrl(imageUrl)) return { ok: false, erro: "image" };
+  if (imageUrl !== undefined && imageUrl !== "" && !isImageUrl(imageUrl)) return { ok: false, error: "image" };
   return { ok: true, value: { id, tipo: input.tipo, titulo: title, texto: text, dia: day, cta, ...(input.profileId ? { profileId: input.profileId } : {}), ...(imageUrl ? { imageUrl } : {}) } };
 }
 
@@ -208,7 +208,7 @@ export function monthGrid(month: string): { empty: number; days: Day[] } | null 
 }
 
 function requirePost(result: Ok<Post> | PostError): Post {
-  if (!result.ok) throw new Error(result.erro);
+  if (!result.ok) throw new Error(result.error);
   return result.value;
 }
 
@@ -284,11 +284,11 @@ function imageOf(command: Command, current: Post): { imageUrl?: string } {
 
 export function apply(schedule: PostSchedule, command: Command): ScheduleOk | PostError {
   if (command.tipo === "fuso") {
-    if (!validTimeZone(command.timeZone)) return { ok: false, erro: "fuso" };
+    if (!validTimeZone(command.timeZone)) return { ok: false, error: "fuso" };
     return { ok: true, schedule: { ...schedule, timeZone: command.timeZone } };
   }
   if (command.tipo === "criar") {
-    if (schedule.posts.some((post) => post.id === command.id.trim())) return { ok: false, erro: "idRepetido" };
+    if (schedule.posts.some((post) => post.id === command.id.trim())) return { ok: false, error: "idRepetido" };
     const created = createDraft({ ...command, tipo: command.postType });
     if (!created.ok) return created;
     return { ok: true, schedule: { ...schedule, posts: [...schedule.posts, created.value] } };
@@ -298,16 +298,16 @@ export function apply(schedule: PostSchedule, command: Command): ScheduleOk | Po
   }
 
   const current = schedule.posts.find((post) => post.id === command.id);
-  if (!current) return { ok: false, erro: "fora" };
+  if (!current) return { ok: false, error: "fora" };
 
   if (command.tipo === "aprovar") {
-    if (!HOUR.test(command.now)) return { ok: false, erro: "hora" };
+    if (!HOUR.test(command.now)) return { ok: false, error: "hora" };
     return { ok: true, schedule: swap(schedule, current.id, approve(current, command.now)) };
   }
   if (command.tipo === "reabrir") {
     return { ok: true, schedule: swap(schedule, current.id, reopen(current)) };
   }
-  if (current.fase !== "rascunho") return { ok: false, erro: "reabrirAntes" };
+  if (current.fase !== "rascunho") return { ok: false, error: "reabrirAntes" };
 
   const input: PostInput = {
     id: current.id,

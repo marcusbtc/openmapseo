@@ -10,7 +10,7 @@ import { removeAccountOffer, saveAccountOffer } from "@/features/offers/store";
 import { isOfferKind, readInput, type InputError } from "@/features/offers/model";
 
 export type OfferError = InputError | "acesso" | "plano" | "ilegivel" | "nao_achado" | "cheio" | "falhou";
-export type OfferResult = { ok: true } | { ok: false; erro: OfferError };
+export type OfferResult = { ok: true } | { ok: false; error: OfferError };
 
 const ROUTE = { products: "/app/products", services: "/app/services" } as const;
 
@@ -23,7 +23,7 @@ function accountError(error: unknown): OfferError {
 }
 
 export async function saveOffer(profileId: unknown, kind: unknown, id: unknown, raw: unknown): Promise<OfferResult> {
-  if (!isOfferKind(kind) || (id !== null && typeof id !== "string")) return { ok: false, erro: "falhou" };
+  if (!isOfferKind(kind) || (id !== null && typeof id !== "string")) return { ok: false, error: "falhou" };
   const r = readInput(raw);
   if (!r.ok) return r;
   try {
@@ -33,12 +33,12 @@ export async function saveOffer(profileId: unknown, kind: unknown, id: unknown, 
     revalidatePath(ROUTE[kind]);
     return { ok: true };
   } catch (error) {
-    return { ok: false, erro: accountError(error) };
+    return { ok: false, error: accountError(error) };
   }
 }
 
 export async function removeOffer(profileId: unknown, kind: unknown, id: unknown): Promise<OfferResult> {
-  if (!isOfferKind(kind) || typeof id !== "string") return { ok: false, erro: "falhou" };
+  if (!isOfferKind(kind) || typeof id !== "string") return { ok: false, error: "falhou" };
   try {
     const { accountId, business } = await businessForAction(profileId);
     const removed = await removeAccountOffer(accountId, business.id, kind, id);
@@ -46,6 +46,6 @@ export async function removeOffer(profileId: unknown, kind: unknown, id: unknown
     revalidatePath(ROUTE[kind]);
     return { ok: true };
   } catch (error) {
-    return { ok: false, erro: accountError(error) };
+    return { ok: false, error: accountError(error) };
   }
 }

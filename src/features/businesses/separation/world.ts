@@ -42,7 +42,7 @@ async function seed(accountId: string, active: boolean, favorite: boolean): Prom
   const grid = await db.gridReading.create({ data: { accountId, profileId: id, reference: `grade:seed-${mark}`, keyword: mark, size: 3, source: "real", ...PLACE, pointsJson: POINTS, competitorsJson: "[]", average: 2, nearAverage: 2, inTop3: 9, inTop20: 9, total: 9 } });
   const post = `post-${mark}`;
   const drafted = await changeAccountSchedule(accountId, { tipo: "criar", id: post, postType: "novidade", titulo: mark, texto: "Fresh bread every morning.", dia: "2027-03-10", cta: { tipo: "nenhum" }, profileId: id });
-  if (!drafted.ok) throw new Error(`the post of ${mark} was not stored: ${drafted.erro}`);
+  if (!drafted.ok) throw new Error(`the post of ${mark} was not stored: ${drafted.error}`);
   return { id, mark, campaign: campaign.id, list: list.id, grid: grid.id, post, offer: offers[0]!.id, rival };
 }
 

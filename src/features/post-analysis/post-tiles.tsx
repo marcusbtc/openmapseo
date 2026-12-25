@@ -51,7 +51,7 @@ function PostTile({ post, edit }: { post: TilePost; edit?: TileEdit }) {
   const date = post.date ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(post.date)) : null;
   return (
     <article className="pa-tile" data-post-item="">
-      <PostImage src={post.image} alt={t("pImageAlt", { date: date ?? "" })} aviso={post.image ? t("pImageBroken") : t("pNoImage")} />
+      <PostImage src={post.image} alt={t("pImageAlt", { date: date ?? "" })} notice={post.image ? t("pImageBroken") : t("pNoImage")} />
       <div className="pa-tile-body">
         <p className="pa-tile-meta">
           {post.date && date ? <time dateTime={post.date.slice(0, 10)}>{date}</time> : null}

@@ -60,8 +60,8 @@ export function ImagePicker({
 
   async function loadPhotos() {
     setState({ kind: "busy", what: "photos" });
-    const result = await listProfilePhotosAction(profileId).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-    if (!result.ok) return setState({ kind: "error", code: result.erro });
+    const result = await listProfilePhotosAction(profileId).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
+    if (!result.ok) return setState({ kind: "error", code: result.error });
     setPhotos(result.photos);
     setState({ kind: "idle" });
   }
@@ -71,7 +71,7 @@ export function ImagePicker({
       <legend className="oml-lb">{texts.label}</legend>
       <div className="ap-image-row">
         <div className="ap-image-thumb">
-          <PostImage key={value ?? "none"} src={value} alt={texts.alt} aviso={texts.none} />
+          <PostImage key={value ?? "none"} src={value} alt={texts.alt} notice={texts.none} />
         </div>
         <div className="oml-row ap-image-actions">
           <button type="button" className="oml-btn2 oml-sm" disabled={disabled || busy} onClick={() => file.current?.click()}>

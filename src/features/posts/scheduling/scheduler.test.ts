@@ -152,7 +152,7 @@ describe("the cron scheduler", () => {
   it("retries Google outages with backoff, then marks the post failed and alerts once", async () => {
     const { accountId, id } = await accountWithDraft("2027-03-03");
     assert.ok((await schedulePost(accountId, { id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
-    const mock = google(() => ({ ok: false, erro: "indisponivel" }));
+    const mock = google(() => ({ ok: false, error: "indisponivel" }));
     const first = new Date("2027-03-03T08:01:00Z");
     assert.equal((await runDuePosts(first, mock.deps)).retried, 1);
     let row = await scheduleOf(accountId, id);
@@ -193,7 +193,7 @@ describe("the cron scheduler", () => {
   it("marks a refused post failed at once with Google's text", async () => {
     const { accountId, id } = await accountWithDraft("2027-03-04", "oferta");
     assert.ok((await schedulePost(accountId, { id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
-    const mock = google(() => ({ ok: false, erro: "recusado", detalhe: "Request contains an invalid argument." }));
+    const mock = google(() => ({ ok: false, error: "recusado", detalhe: "Request contains an invalid argument." }));
     assert.equal((await runDuePosts(new Date("2027-03-04T08:00:00Z"), mock.deps)).failed, 1);
     const row = await scheduleOf(accountId, id);
     assert.deepEqual([row?.state, row?.attempts, row?.errorCode, row?.errorText], ["failed", 1, "recusado", "Request contains an invalid argument."]);
@@ -237,7 +237,7 @@ describe("the cron scheduler", () => {
     const { accountId, id } = await accountWithDraft("2027-03-07");
     await recordPublication(dirPosts(), accountId, id, { at: "2027-03-01T10:00:00.000Z", googleName: "accounts/1/locations/2/localPosts/5" });
     assert.ok((await schedulePost(accountId, { id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
-    const mock = google(() => ({ ok: false, erro: "nada_mudou" }));
+    const mock = google(() => ({ ok: false, error: "nada_mudou" }));
     assert.equal((await runDuePosts(new Date("2027-03-07T08:00:00Z"), mock.deps)).published, 1);
     assert.equal(mock.calls[0].target, "accounts/1/locations/2/localPosts/5");
     assert.equal((await scheduleOf(accountId, id))?.state, "published");

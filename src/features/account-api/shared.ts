@@ -134,7 +134,7 @@ export function googleConnection(state: GoogleState): ConnectionState {
   return CONNECTION[state.tipo] ?? "not_connected";
 }
 
-export function unwrapOffer<T>(result: { ok: true; items: T[] } | { ok: false; erro: string }): T[] {
+export function unwrapOffer<T>(result: { ok: true; items: T[] } | { ok: false; error: string }): T[] {
   if (result.ok) return result.items;
-  throw failure({ ok: false, codigo: result.erro });
+  throw failure({ ok: false, codigo: result.error });
 }

@@ -39,7 +39,7 @@ export function useOffers({ businessId, type, items: initialItems, sample, unrea
     if (!editing) return;
     const r = readInput(editing);
     if (!r.ok) {
-      setError(r.erro);
+      setError(r.error);
       return;
     }
     setError(null);
@@ -53,7 +53,7 @@ export function useOffers({ businessId, type, items: initialItems, sample, unrea
     start(async () => {
       const res = await saveOffer(businessId, type, editing.id, r.input);
       if (!res.ok) {
-        setError(res.erro);
+        setError(res.error);
         return;
       }
       setEditing(null);
@@ -77,7 +77,7 @@ export function useOffers({ businessId, type, items: initialItems, sample, unrea
     start(async () => {
       const res = await removeOffer(businessId, type, id);
       if (!res.ok) {
-        setError(res.erro);
+        setError(res.error);
         return;
       }
       setEditing(null);

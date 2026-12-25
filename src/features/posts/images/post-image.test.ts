@@ -18,7 +18,7 @@ describe("post image", () => {
 
   it("refuses an image that is not https", () => {
     const made = createDraft({ ...base, imageUrl: "http://example.com/a.jpg" });
-    assert.deepEqual(made, { ok: false, erro: "image" });
+    assert.deepEqual(made, { ok: false, error: "image" });
     assert.ok(en.app.calendario.err.image);
   });
 

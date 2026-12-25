@@ -24,7 +24,7 @@ type ProfileSchedule = { profileId: string; postId: string; ok: boolean; error: 
 
 export type MultiProblem = ScheduleProblem | "perfil" | "muitos";
 
-export type MultiOutcome = { ok: true; results: ProfileSchedule[] } | { ok: false; erro: MultiProblem };
+export type MultiOutcome = { ok: true; results: ProfileSchedule[] } | { ok: false; error: MultiProblem };
 
 export type MultiDeps = {
   connected: (accountId: string) => Promise<boolean>;
@@ -67,7 +67,7 @@ function copyFor(post: Post, target: ProfileTarget, id: string, day: string): { 
   if (title === null) return { ok: false, error: "titulo" };
   if (text === null) return { ok: false, error: "texto" };
   const created = createDraft({ id, tipo: post.tipo, titulo: title, texto: text, dia: day, cta: post.cta, profileId: target.profileId, ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}) });
-  return created.ok ? { ok: true, post: created.value } : { ok: false, error: created.erro };
+  return created.ok ? { ok: true, post: created.value } : { ok: false, error: created.error };
 }
 
 export async function scheduleForProfiles(
@@ -77,27 +77,27 @@ export async function scheduleForProfiles(
   deps: MultiDeps = realMultiDeps(),
 ): Promise<MultiOutcome> {
   const targets = cleanTargets(request.targets);
-  if (!targets.length) return { ok: false, erro: "perfil" };
-  if (targets.length > PROFILES_PER_POST) return { ok: false, erro: "muitos" };
-  if (!isClockTime(request.time)) return { ok: false, erro: "hora" };
-  if (!(await deps.connected(accountId))) return { ok: false, erro: "google" };
+  if (!targets.length) return { ok: false, error: "perfil" };
+  if (targets.length > PROFILES_PER_POST) return { ok: false, error: "muitos" };
+  if (!isClockTime(request.time)) return { ok: false, error: "hora" };
+  if (!(await deps.connected(accountId))) return { ok: false, error: "google" };
   const known = new Set((await deps.profiles(accountId, request.allowed ?? null)).map((profile) => profile.id));
-  if (targets.some((target) => !known.has(target.profileId))) return { ok: false, erro: "perfil" };
+  if (targets.some((target) => !known.has(target.profileId))) return { ok: false, error: "perfil" };
   const reading = await readAccountSchedule(accountId);
   if (!reading.ok) return reading;
   const source = reading.schedule.posts.find((post) => post.id === request.id);
-  if (!source) return { ok: false, erro: "fora" };
+  if (!source) return { ok: false, error: "fora" };
   const timeZone = request.timeZone ?? reading.schedule.timeZone ?? "UTC";
-  if (!isTimeZone(timeZone)) return { ok: false, erro: "fuso" };
+  if (!isTimeZone(timeZone)) return { ok: false, error: "fuso" };
   const day = request.day ?? source.dia;
   const publishAt = zonedInstant(day, request.time, timeZone);
-  if (!publishAt) return { ok: false, erro: "hora" };
+  if (!publishAt) return { ok: false, error: "hora" };
   const when = checkWhen(publishAt, now);
-  if (when) return { ok: false, erro: when };
+  if (when) return { ok: false, error: when };
   const existing = await db.scheduledPost.findUnique({ where: { accountId_postId: { accountId, postId: source.id } }, select: { status: true } });
-  if (existing?.status === "publishing") return { ok: false, erro: "ocupado" };
+  if (existing?.status === "publishing") return { ok: false, error: "ocupado" };
   const published = (await readPublications(dirPosts(), accountId))[source.id];
-  if (existing?.status === "published" || (published && source.profileId !== targets[0]!.profileId)) return { ok: false, erro: "publicado" };
+  if (existing?.status === "published" || (published && source.profileId !== targets[0]!.profileId)) return { ok: false, error: "publicado" };
   let problem: ScheduleProblem | null = null;
   const ids: string[] = [];
   const stored = await changeAccountScheduleWith(accountId, (schedule: PostSchedule) => {
@@ -127,7 +127,7 @@ export async function scheduleForProfiles(
     ids.push(...created);
     return { ...schedule, posts };
   });
-  if (!stored) return { ok: false, erro: problem ?? "ilegivel" };
+  if (!stored) return { ok: false, error: problem ?? "ilegivel" };
   const results: ProfileSchedule[] = [];
   for (const [index, postId] of ids.entries()) {
     const done = await schedulePost(accountId, { id: postId, time: request.time, timeZone, day: request.day, language: request.language }, now, deps.connected);

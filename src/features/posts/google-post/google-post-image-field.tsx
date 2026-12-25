@@ -65,7 +65,7 @@ export function ImageField({ value, changes, texts, busy }: { value: string; cha
       form.set("foto", new File([await shrinkPhoto(f)], "foto.jpg", { type: "image/jpeg" }));
       const r = await uploadGooglePostPhoto(form);
       if (!open.current) return;
-      if (!r.ok) return error(r.erro);
+      if (!r.ok) return error(r.error);
       changes(r.url);
       setState({ type: "parado" });
       busy(false);
@@ -100,7 +100,7 @@ export function ImageField({ value, changes, texts, busy }: { value: string; cha
           // eslint-disable-next-line @next/next/no-img-element
           <img className="cx-post-img" src={local} alt={texts.imageThumbAlt} />
         ) : (
-          <PostImage key={ok ? preview : `x-${preview ? 1 : 0}`} src={ok ? preview : null} alt={texts.imageThumbAlt} aviso={notice} />
+          <PostImage key={ok ? preview : `x-${preview ? 1 : 0}`} src={ok ? preview : null} alt={texts.imageThumbAlt} notice={notice} />
         )}
         {state.type === "enviando" ? (
           <span className="cx-post-editor-mini-state" role="status">

@@ -33,15 +33,15 @@ export function isOfferKind(v: unknown): v is OfferKind {
   return typeof v === "string" && (OFFER_KINDS as readonly string[]).includes(v);
 }
 
-export function readInput(raw: unknown): { ok: true; input: Input } | { ok: false; erro: InputError } {
+export function readInput(raw: unknown): { ok: true; input: Input } | { ok: false; error: InputError } {
   const e = obj(raw) ?? {};
   const name = row(e.name);
   const description = paragraph(e.description);
   const price = row(e.price);
-  if (!name) return { ok: false, erro: "nome_vazio" };
-  if (characterCount(name) > NAME_MAX) return { ok: false, erro: "nome_longo" };
-  if (characterCount(description) > DESCRIPTION_MAX) return { ok: false, erro: "descricao_longa" };
-  if (characterCount(price) > PRICE_MAX) return { ok: false, erro: "preco_longo" };
+  if (!name) return { ok: false, error: "nome_vazio" };
+  if (characterCount(name) > NAME_MAX) return { ok: false, error: "nome_longo" };
+  if (characterCount(description) > DESCRIPTION_MAX) return { ok: false, error: "descricao_longa" };
+  if (characterCount(price) > PRICE_MAX) return { ok: false, error: "preco_longo" };
   return { ok: true, input: { name, description, price } };
 }
 

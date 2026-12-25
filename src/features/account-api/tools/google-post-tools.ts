@@ -117,9 +117,9 @@ const publishGooglePost = defineAction({
       ? await calendarInput(accountId, calendarId, args)
       : { input: { texto: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, imagem: args.image_url }, target: typeof args.post_name === "string" ? args.post_name : "novo", location: null };
     const preview = preparePost(accountId, target, input, location);
-    if (!preview.ok) return fail(preview.erro);
+    if (!preview.ok) return fail(preview.error);
     const done = await publishPost(accountId, String(args.language), { alvo: target, input, assinatura: preview.assinatura, confirmed: args.confirm }, location);
-    if (!done.ok) return fail(done.erro === "confirmar" || isDraftError(done.erro) ? done.erro : `g_${done.erro}`);
+    if (!done.ok) return fail(done.error === "confirmar" || isDraftError(done.error) ? done.error : `g_${done.error}`);
     if (calendarId) {
       const at = new Date();
       await recordPublication(dirPosts(), accountId, calendarId, { at: at.toISOString(), googleName: done.post.name });
@@ -138,7 +138,7 @@ async function publishToProfiles(context: AccountContext, args: Record<string, u
   const owner = await keyOwner(context);
   const input = { texto: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, imagem: args.image_url };
   const preview = preparePost(accountId, "novo", input);
-  if (!preview.ok) return fail(preview.erro);
+  if (!preview.ok) return fail(preview.error);
   const ids = [...new Set(args.profile_ids as string[])];
   const locations = await Promise.all(ids.map(async (profileId) => ({ profileId, location: owner && owner.profiles && !owner.profiles.includes(profileId) ? null : await profileLocation(accountId, profileId) })));
   if (locations.some((item) => !item.location)) return fail("sem_perfil");
@@ -151,7 +151,7 @@ async function publishToProfiles(context: AccountContext, args: Record<string, u
       first ??= done.post;
       profiles.push({ profileId: item.profileId, published: true, name: done.post.name, error: null });
     } else {
-      profiles.push({ profileId: item.profileId, published: false, name: null, error: { code: done.erro, message: "detalhe" in done ? (done.detalhe ?? null) : null } });
+      profiles.push({ profileId: item.profileId, published: false, name: null, error: { code: done.error, message: "detalhe" in done ? (done.detalhe ?? null) : null } });
     }
   }
   if (!first) {
@@ -179,8 +179,8 @@ const listProfilePhotos = defineAction({
     await checkGoogleProfile(accountId, args);
     const location = typeof args.profile_id === "string" ? await profileLocation(accountId, args.profile_id) : null;
     const result = await profilePhotos(accountId, location);
-    if (!result.ok && (result.erro === "desconectado" || result.erro === "caiu")) return { connected: false, photos: [] };
-    if (!result.ok) return fail(`g_${result.erro}`);
+    if (!result.ok && (result.error === "desconectado" || result.error === "caiu")) return { connected: false, photos: [] };
+    if (!result.ok) return fail(`g_${result.error}`);
     return { connected: true, photos: result.photos.map((photo) => ({ url: photo.url, thumbnailUrl: photo.thumbnailUrl, category: photo.category })) };
   },
 });

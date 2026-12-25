@@ -187,7 +187,7 @@ export async function PostAnalysisScreen({ query, business }: { query: PageQuery
       </div>
       {live ? (
         <PostsCard>
-          <EditorGoogle title={<PostsTitle t={t} />} profileId={business.id} postagens={live.posts} texts={await editorTexts()} />
+          <EditorGoogle title={<PostsTitle t={t} />} profileId={business.id} posts={live.posts} texts={await editorTexts()} />
         </PostsCard>
       ) : ownSaved.reading ? (
         <SavedPosts reading={ownSaved.reading} t={t} />

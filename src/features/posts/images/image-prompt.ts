@@ -72,19 +72,19 @@ function withoutNegations(value: string): string {
   return value.replace(NEGATED_SENTENCE, " ").replace(NEGATED_ITEM, " ");
 }
 
-export function checkImagePrompt(raw: string, businessName = ""): { ok: true; prompt: string } | { ok: false; erro: ImagePromptProblem } {
+export function checkImagePrompt(raw: string, businessName = ""): { ok: true; prompt: string } | { ok: false; error: ImagePromptProblem } {
   const prompt = raw.replace(/[ \t]+/g, " ").trim();
   const length = [...prompt].length;
-  if (length > IMAGE_PROMPT_MAX) return { ok: false, erro: "long" };
+  if (length > IMAGE_PROMPT_MAX) return { ok: false, error: "long" };
   const words = prompt.match(/\p{L}{2,}/gu) ?? [];
-  if (length < PROMPT_MIN || words.length < 2) return { ok: false, erro: "short" };
+  if (length < PROMPT_MIN || words.length < 2) return { ok: false, error: "short" };
   const own = plain(businessName.trim());
   let text = plain(prompt);
   if (own.length >= 2) text = text.replace(new RegExp(escapeRegExp(own), "g"), " ");
   text = withoutNegations(text);
-  if (PERSON.some((pattern) => pattern.test(text))) return { ok: false, erro: "person" };
-  if (BRAND.some((pattern) => pattern.test(text))) return { ok: false, erro: "brand" };
-  if (TEXT.some((pattern) => pattern.test(text))) return { ok: false, erro: "text" };
+  if (PERSON.some((pattern) => pattern.test(text))) return { ok: false, error: "person" };
+  if (BRAND.some((pattern) => pattern.test(text))) return { ok: false, error: "brand" };
+  if (TEXT.some((pattern) => pattern.test(text))) return { ok: false, error: "text" };
   return { ok: true, prompt };
 }
 

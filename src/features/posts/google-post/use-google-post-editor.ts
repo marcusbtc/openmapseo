@@ -25,15 +25,15 @@ export function useGooglePostEditor(texts: EditorTexts, profileId: string) {
 
   const viewPreview = (target: string, fields: Fields) =>
     begin(async () => {
-      const r = await prepareGooglePost(profileId, target, fields).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-      if (!r.ok) return setPhase({ type: "editando", target, fields, error: errorOf(r.erro) });
+      const r = await prepareGooglePost(profileId, target, fields).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
+      if (!r.ok) return setPhase({ type: "editando", target, fields, error: errorOf(r.error) });
       setPhase({ type: "previa", target, fields, draft: r.rascunho, signature: r.assinatura });
     });
 
   const publish = (f: Extract<Phase, { type: "previa" }>) =>
     begin(async () => {
-      const r = await publishGooglePost(profileId, f.target, f.draft, f.signature, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-      if (!r.ok) return setPhase({ ...f, error: errorOf(r.erro) });
+      const r = await publishGooglePost(profileId, f.target, f.draft, f.signature, true).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
+      if (!r.ok) return setPhase({ ...f, error: errorOf(r.error) });
       setPhase({ type: "lista", notice: { ok: true, text: texts.published } });
       router.refresh();
     });

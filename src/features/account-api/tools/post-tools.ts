@@ -147,7 +147,7 @@ const schedulePost = defineAction({
     };
     if (Array.isArray(args.profile_ids)) {
       const done = await scheduleForProfiles(accountId, { ...request, targets: (args.profile_ids as string[]).map((profileId) => ({ profileId })) });
-      if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
+      if (!done.ok) return fail(done.error === "ilegivel" || done.error === "conta" ? done.error : done.error === "perfil" ? "sem_perfil" : `post_${done.error}`);
       const item = await findPost(accountId, id);
       return { ...(await viewsOf(accountId))(item), copies: done.results.map((result) => ({ profileId: result.profileId, postId: result.postId, scheduled: result.ok, error: result.error })) };
     }

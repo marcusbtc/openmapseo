@@ -52,7 +52,7 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
       edit = { tipo: "editar", id: post.id, postType: fields.type, titulo: fields.title, texto: fields.text, dia: fields.day, cta: ctaFromFields(fields), imageUrl: fields.imageUrl };
       const edited = apply(schedule, edit);
       if (!edited.ok) {
-        setError(messageOf(edited.erro));
+        setError(messageOf(edited.error));
         return;
       }
     }

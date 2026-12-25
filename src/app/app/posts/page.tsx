@@ -88,7 +88,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
         schedules={schedules}
         publications={publications}
         connected={connected}
-        canSchedule={!("erro" in owner)}
+        canSchedule={!("error" in owner)}
         aiOn={await aiWritingOn()}
         aiPrice={quote(AI_DRAFT_ITEM)}
         imageAi={imageAi}

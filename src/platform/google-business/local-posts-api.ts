@@ -75,16 +75,16 @@ function isPostTarget(v: unknown): v is string {
   return v === "novo" || (typeof v === "string" && POST_NAME.test(v));
 }
 
-export type Preview = { ok: true; rascunho: Draft; assinatura: string } | { ok: false; erro: DraftError | "nao_encontrado" };
+export type Preview = { ok: true; rascunho: Draft; assinatura: string } | { ok: false; error: DraftError | "nao_encontrado" };
 
 export function preparePreview(secret: Buffer | string, accountId: string, target: unknown, input: unknown, location: string | null = null): Preview {
-  if (!isPostTarget(target)) return { ok: false, erro: "nao_encontrado" };
+  if (!isPostTarget(target)) return { ok: false, error: "nao_encontrado" };
   const r = readDraft(input);
   if (!r.ok) return r;
   return { ok: true, rascunho: r.draft, assinatura: signPreview(secret, accountId, target, r.draft, location) };
 }
 
-export type PublishResult = { ok: true; post: GooglePost } | { ok: false; erro: DraftError | GoogleErrorCode | "confirmar"; detalhe?: string | null };
+export type PublishResult = { ok: true; post: GooglePost } | { ok: false; error: DraftError | GoogleErrorCode | "confirmar"; detalhe?: string | null };
 
 export async function publishConfirmed(p: {
   secret: Buffer | string;
@@ -96,18 +96,18 @@ export async function publishConfirmed(p: {
   location?: string | null;
   use: (fn: (c: LocalPostsClient) => Promise<GooglePost>) => Promise<GooglePost>;
 }): Promise<PublishResult> {
-  if (p.confirmed !== true) return { ok: false, erro: "confirmar" };
+  if (p.confirmed !== true) return { ok: false, error: "confirmar" };
   const preview = preparePreview(p.secret, p.accountId, p.alvo, p.input, p.location ?? null);
   if (!preview.ok) return preview;
   const received = Buffer.from(typeof p.assinatura === "string" ? p.assinatura : "");
   const expected = Buffer.from(preview.assinatura);
-  if (received.length !== expected.length || !timingSafeEqual(received, expected)) return { ok: false, erro: "confirmar" };
+  if (received.length !== expected.length || !timingSafeEqual(received, expected)) return { ok: false, error: "confirmar" };
   const target = p.alvo as string;
   try {
     const post = await p.use((c) => (target === "novo" ? c.create(preview.rascunho) : c.edit(target, preview.rascunho)));
     return { ok: true, post };
   } catch (e) {
-    if (e instanceof LocalPostsError) return { ok: false, erro: e.codigo, detalhe: e.detalhe };
+    if (e instanceof LocalPostsError) return { ok: false, error: e.codigo, detalhe: e.detalhe };
     throw e;
   }
 }

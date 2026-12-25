@@ -27,7 +27,7 @@ export type PublishDeps = {
 async function publishWithGoogle(accountId: string, language: string, post: Post, target: string, location: string): Promise<PublishResult> {
   const input = googleInputOf(post);
   const preview = preparePost(accountId, target, input, location);
-  if (!preview.ok) return { ok: false, erro: preview.erro };
+  if (!preview.ok) return { ok: false, error: preview.error };
   return publishPost(accountId, language, { alvo: target, input, assinatura: preview.assinatura, confirmed: true }, location);
 }
 
@@ -62,11 +62,11 @@ function approvedOn(schedule: PostSchedule, id: string, day: string | undefined,
   if (day && day !== post.dia) {
     if (post.fase === "aprovado") return waiting ? movedApproved(current, post, day) : { ok: false, error: "reabrirAntes" };
     const moved = apply(current, { tipo: "mover", id, dia: day });
-    if (!moved.ok) return { ok: false, error: moved.erro };
+    if (!moved.ok) return { ok: false, error: moved.error };
     current = moved.schedule;
   }
   const approved = apply(current, { tipo: "aprovar", id, now: nowIso });
-  return approved.ok ? { ok: true, schedule: approved.schedule } : { ok: false, error: approved.erro };
+  return approved.ok ? { ok: true, schedule: approved.schedule } : { ok: false, error: approved.error };
 }
 
 export async function schedulePost(accountId: string, request: ScheduleRequest, now: Date = new Date(), connected: (accountId: string) => Promise<boolean> = googleConnected): Promise<ScheduleOutcome> {
@@ -74,7 +74,7 @@ export async function schedulePost(accountId: string, request: ScheduleRequest, 
   if (!(await connected(accountId))) return { ok: false, error: "google" };
   return serialized<ScheduleOutcome>(accountId, async () => {
     const reading = await readAccountSchedule(accountId);
-    if (!reading.ok) return { ok: false, error: reading.erro };
+    if (!reading.ok) return { ok: false, error: reading.error };
     const timeZone = request.timeZone ?? reading.schedule.timeZone;
     if (!isTimeZone(timeZone)) return { ok: false, error: "fuso" };
     const existing = await db.scheduledPost.findUnique({ where: { accountId_postId: { accountId, postId: request.id } } });
@@ -186,10 +186,10 @@ async function publishClaimed(row: ClaimedRow, now: Date, deps: PublishDeps): Pr
     result = await deps.publish(row.accountId, row.language, post, target, business.location);
   } catch (error) {
     await reportJobError("scheduled-posts", error, { accountId: row.accountId });
-    result = { ok: false, erro: "indisponivel" };
+    result = { ok: false, error: "indisponivel" };
   }
   const attempts = row.attempts + 1;
-  if (!result.ok && result.erro === "nada_mudou" && publication) {
+  if (!result.ok && result.error === "nada_mudou" && publication) {
     result = { ok: true, post: { name: publication.googleName, tipo: "STANDARD", editavel: true, estado: null, criadaEm: null, link: null, texto: googleInputOf(post).texto as string, cta: null, ctaUrl: null, imagem: null } };
   }
   if (result.ok) {
@@ -202,16 +202,16 @@ async function publishClaimed(row: ClaimedRow, now: Date, deps: PublishDeps): Pr
     return "published";
   }
   const detail = result.detalhe ?? null;
-  const step = afterFailure(attempts, result.erro, now);
+  const step = afterFailure(attempts, result.error, now);
   if (step.state === "scheduled") {
     await db.scheduledPost.updateMany({
       where: { id: row.id, status: "publishing" },
-      data: { status: "scheduled", claimedUntil: null, nextAttemptAt: step.nextAttemptAt, errorCode: result.erro, errorText: detail },
+      data: { status: "scheduled", claimedUntil: null, nextAttemptAt: step.nextAttemptAt, errorCode: result.error, errorText: detail },
     });
     return "retried";
   }
-  await db.scheduledPost.updateMany({ where: { id: row.id, status: "publishing" }, data: { status: "failed", claimedUntil: null, errorCode: result.erro, errorText: detail } });
-  await notifySafely(deps, row.accountId, row.postId, result.erro, detail);
+  await db.scheduledPost.updateMany({ where: { id: row.id, status: "publishing" }, data: { status: "failed", claimedUntil: null, errorCode: result.error, errorText: detail } });
+  await notifySafely(deps, row.accountId, row.postId, result.error, detail);
   return "failed";
 }
 
