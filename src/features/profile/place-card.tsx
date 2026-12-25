@@ -4,15 +4,12 @@ import { BadgeCheck, Globe, MapPin, Pencil, Phone, type LucideIcon } from "lucid
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import type { IdItem } from "@/features/health/health";
 import { Stars } from "@/features/home/charts";
 import { STATE_ATTR } from "@/ui/state/state";
 
-import type { Board } from "./board";
+import { isUnread, type Board } from "./board";
 
-export type PlaceEdits = { contact: () => void; address: () => void; pending: boolean };
-
-const CONTACT_ICONS: Record<"endereco" | "telefone" | "site", LucideIcon> = { endereco: MapPin, telefone: Phone, site: Globe };
+const CONTACT_ICONS = { endereco: MapPin, telefone: Phone, site: Globe } satisfies Partial<Record<keyof Board["fields"], LucideIcon>>;
 
 export function EditIcon({ label, onClick, disabled }: { label: string; onClick: () => void; disabled: boolean }) {
   return (
@@ -24,25 +21,34 @@ export function EditIcon({ label, onClick, disabled }: { label: string; onClick:
 
 const hostOf = (site: string) => site.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "");
 
-export function PlaceCard({ board, cover, edits, children }: { board: Board; cover: string | null; edits: PlaceEdits | null; children: ReactNode }) {
+function Rating({ value, total }: { value: number; total: number }) {
   const t = useTranslations("app.profile");
   const home = useTranslations("app.home");
-  const locale = useLocale();
-  const stars = board.rating?.value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? "";
-  const areas = board.areas.length ? t("servesAreas", { areas: board.areas.join(", ") }) : null;
+  const stars = value.toLocaleString(useLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (
+    <>
+      <strong>{stars}</strong>
+      <Stars nota={value} aria={home("stars", { rating: stars })} />
+      <span>{t("reviewsCount", { n: total })}</span>
+    </>
+  );
+}
 
-  const unread = (["endereco", "telefone", "site"] as const).every((id) => board.states[id] === "desconhecido");
+export function PlaceCard({ board, cover, edits, children }: { board: Board; cover: string | null; edits: { contact: () => void; address: () => void; pending: boolean } | null; children: ReactNode }) {
+  const t = useTranslations("app.profile");
+  const { endereco, telefone, site, reivindicado } = board.fields;
+  const place = endereco.value && ("areas" in endereco.value ? t("servesAreas", { areas: endereco.value.areas.join(", ") }) : endereco.value.address);
 
-  const row = (id: Extract<IdItem, "endereco" | "telefone" | "site">, label: string, value: string | null, edit: (() => void) | undefined) => {
+  const row = (id: keyof typeof CONTACT_ICONS, label: string, value: string | null, edit: (() => void) | undefined) => {
     const Icon = CONTACT_ICONS[id];
-    const state = board.states[id];
+    const field = board.fields[id];
     return (
-      <div className="bp-fact" data-state={STATE_ATTR[state]}>
+      <div className="bp-fact" data-state={STATE_ATTR[field.state]}>
         <dt>
           <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
           <span className="cx-only-reader">{label}</span>
         </dt>
-        <dd>{value ?? t(state === "desconhecido" ? "notRead" : "missingField", { field: label })}</dd>
+        <dd>{value ?? t(isUnread(field) ? "notRead" : "missingField", { field: label })}</dd>
         {edit && edits ? <EditIcon label={t("editField", { field: label })} onClick={edit} disabled={edits.pending} /> : null}
       </div>
     );
@@ -59,29 +65,21 @@ export function PlaceCard({ board, cover, edits, children }: { board: Board; cov
           {edits ? <EditIcon label={t("editField", { field: t("rowName") })} onClick={edits.contact} disabled={edits.pending} /> : null}
         </div>
         <p className="bp-rating">
-          {board.rating && board.rating.value > 0 ? (
-            <>
-              <strong>{stars}</strong>
-              <Stars nota={board.rating.value} aria={home("stars", { rating: stars })} />
-              <span>{t("reviewsCount", { n: board.rating.total })}</span>
-            </>
-          ) : (
-            <span>{t("noRating")}</span>
-          )}
-          {board.claimed ? (
+          {board.rating && board.rating.value > 0 ? <Rating {...board.rating} /> : <span>{t("noRating")}</span>}
+          {reivindicado.value ? (
             <span className="bp-claimed">
               <BadgeCheck size={16} strokeWidth={1.75} aria-hidden="true" />
               {t("rowClaimed")}
             </span>
           ) : null}
         </p>
-        {unread ? (
+        {[endereco, telefone, site].every(isUnread) ? (
           <p className="oml-p bp-nothing">{t("notReadYet")}</p>
         ) : (
           <dl className="bp-facts">
-            {row("endereco", t("rowAddress"), board.address ?? areas, edits?.address)}
-            {row("telefone", t("rowPhone"), board.phone, edits?.contact)}
-            {row("site", t("rowSite"), board.site ? hostOf(board.site) : null, edits?.contact)}
+            {row("endereco", t("rowAddress"), place, edits?.address)}
+            {row("telefone", t("rowPhone"), telefone.value, edits?.contact)}
+            {row("site", t("rowSite"), site.value && hostOf(site.value), edits?.contact)}
           </dl>
         )}
         {children}

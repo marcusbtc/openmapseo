@@ -1,9 +1,9 @@
-import { Check, ChevronRight, House, RotateCcw, ShoppingBag, Truck, X } from "lucide-react";
+import { ChevronRight, House, RotateCcw, ShoppingBag, Truck } from "lucide-react";
 
 import type { ProductSample } from "./analyze";
 import { missingFields, stateAttr } from "./fixes";
 import { PRODUCT_FIELDS } from "./product-page";
-import { previewParts, SiteWindow, type PreviewProps } from "./site-window";
+import { Fact, Mark, previewParts, SiteWindow, Slot, type PreviewProps } from "./site-window";
 
 const POLICIES = [
   { field: "shipping", icon: Truck },
@@ -28,101 +28,77 @@ function priceOf(sample: ProductSample | null, language: string): string | null 
   return amount.toLocaleString(language, { style: "currency", currency: sample.currency! });
 }
 
-export function ShopPreview({ sample, ...preview }: PreviewProps & { sample: ProductSample | null }) {
-  const { site, checks, t, language } = preview;
-  const parts = previewParts(preview);
-  const { checkOf, seen, gain, slot } = parts;
-  const empty = checks.length === 0;
-  const name = sample?.name ?? t("sampleProduct");
+function Price({ sample, t, language }: { sample: ProductSample | null } & Pick<PreviewProps, "t" | "language">) {
   const price = priceOf(sample, language);
-  const lostData = missingFields(checkOf("product"));
-  const lostPolicies = missingFields(checkOf("policies"));
-  const fact = (key: string, label: string, lost: boolean) => {
-    const Mark = lost ? X : Check;
-    return (
-      <span key={key} className="site-fact" data-missing={lost ? "" : undefined}>
-        {empty ? null : <Mark className="site-mark" size={13} strokeWidth={2.5} aria-hidden="true" />}
-        {label}
-      </span>
-    );
-  };
+  if (!price) return <i className="site-line" aria-hidden="true" />;
+  const inStock = sample?.inStock ?? null;
+  return (
+    <p className="site-price">
+      {price}
+      {inStock === null ? null : <span data-stock={inStock ? "in" : "out"}>{t(inStock ? "inStock" : "soldOut")}</span>}
+    </p>
+  );
+}
+
+export function ShopPreview({ sample, ...preview }: PreviewProps & { sample: ProductSample | null }) {
+  const { site, t, language } = preview;
+  const parts = previewParts(preview);
+  const { empty, checks, seen, gain, line } = parts;
+  const name = sample?.name ?? t("sampleProduct");
+  const lostData = missingFields(checks.get("product"));
+  const lostPolicies = missingFields(checks.get("policies"));
 
   return (
-    <SiteWindow site={site} label={t("shopPreviewLabel")} empty={empty} parts={parts}>
-      {slot(
-        "breadcrumb",
-        "site-crumbs",
-        <>
-          <House size={14} strokeWidth={1.8} aria-hidden="true" />
-          <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
-          <span className="site-crumb">{name}</span>
-          <span className="site-seen">{seen("breadcrumb")}</span>
-          {gain("breadcrumb")}
-        </>,
-      )}
+    <SiteWindow site={site} label={t("shopPreviewLabel")} parts={parts}>
+      <Slot id="breadcrumb" className="site-crumbs" parts={parts}>
+        <House size={14} strokeWidth={1.8} aria-hidden="true" />
+        <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
+        <span className="site-crumb">{name}</span>
+        {seen("breadcrumb")}
+        {gain("breadcrumb")}
+      </Slot>
       <div className="site-body">
-        {slot(
-          "product",
-          "site-product",
-          <>
-            <ProductPicture />
-            <span className="site-slot-line">
-              <span className="site-seen">{seen("product")}</span>
-              {gain("product")}
-            </span>
-            <span className="site-product-data">{PRODUCT_FIELDS.map((field) => fact(field, t(`productLabel.${field}`), lostData.includes(field)))}</span>
-          </>,
-        )}
+        <Slot id="product" className="site-product" parts={parts}>
+          <ProductPicture />
+          {line("product")}
+          <span className="site-product-data">
+            {PRODUCT_FIELDS.map((field) => (
+              <Fact key={field} lost={lostData.includes(field)}>
+                {empty ? null : <Mark lost={lostData.includes(field)} />}
+                {t(`productLabel.${field}`)}
+              </Fact>
+            ))}
+          </span>
+        </Slot>
         <div className="site-intro">
           <p className="site-name">{name}</p>
-          {price ? (
-            <p className="site-price">
-              {price}
-              {sample?.inStock === null || sample?.inStock === undefined ? null : <span data-stock={sample.inStock ? "in" : "out"}>{t(sample.inStock ? "inStock" : "soldOut")}</span>}
-            </p>
-          ) : (
-            <i className="site-line" aria-hidden="true" />
-          )}
+          <Price sample={sample} t={t} language={language} />
           <span className="site-buy" aria-hidden="true">
             <ShoppingBag size={15} strokeWidth={1.9} />
             <i />
           </span>
-          {slot(
-            "copy",
-            "site-copy",
-            <>
-              <span className="site-paragraph" data-state={stateAttr(checkOf("copy"))} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="site-slot-line">
-                <span className="site-seen">{seen("copy")}</span>
-                {gain("copy")}
-              </span>
-            </>,
-          )}
+          <Slot id="copy" className="site-copy" parts={parts}>
+            <span className="site-paragraph" data-state={stateAttr(checks.get("copy"))} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            {line("copy")}
+          </Slot>
         </div>
       </div>
-      {slot(
-        "policies",
-        "site-contact",
-        <>
-          {empty ? <span className="site-seen">{t("short.policies")}</span> : null}
-          {POLICIES.filter(() => !empty).map(({ field, icon: Icon }) => {
-            const lost = lostPolicies.includes(field);
-            const Mark = lost ? X : Check;
-            return (
-              <span key={field} className="site-fact" data-missing={lost ? "" : undefined}>
+      <Slot id="policies" className="site-contact" parts={parts}>
+        {empty
+          ? seen("policies")
+          : POLICIES.map(({ field, icon: Icon }) => (
+              <Fact key={field} lost={lostPolicies.includes(field)}>
                 <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
-                {t(lost ? `policyMissing.${field}` : `policyLabel.${field}`)}
-                <Mark className="site-mark" size={13} strokeWidth={2.5} aria-hidden="true" />
-              </span>
-            );
-          })}
-          {gain("policies")}
-        </>,
-      )}
+                {t(lostPolicies.includes(field) ? `policyMissing.${field}` : `policyLabel.${field}`)}
+                <Mark lost={lostPolicies.includes(field)} />
+              </Fact>
+            ))}
+        {gain("policies")}
+      </Slot>
     </SiteWindow>
   );
 }

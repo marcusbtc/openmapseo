@@ -4,15 +4,15 @@ import type { ReactNode } from "react";
 import type { Translate } from "@/features/health/types";
 import { More, StateIcon } from "@/ui/state/state-view";
 
-import { VIEW_CHECKS, type CheckId } from "./analyze";
+import { VIEW_CHECKS, type AuditView, type CheckId } from "./analyze";
 import { CHECK_STATE_ATTR, fixId, visualState } from "./fixes";
 import type { AuditReading } from "./reading";
 import { detailOf, fixTitleOf, type AuditTranslator } from "./words";
 
 const ICON: Record<CheckId, LucideIcon> = { nap: Store, schema: Code2, map: MapPin, services: LayoutGrid, speed: Gauge, https: Lock, product: Tag, policies: Truck, copy: PenLine, breadcrumb: ChevronsRight };
 
-export function AuditFixes({ reading, copy, t, ts, language }: { reading: AuditReading; copy: ReactNode; t: AuditTranslator; ts: Translate; language: string }) {
-  const { checks, fixes, view } = reading;
+export function AuditFixes({ view, reading, copy, t, ts, language }: { view: AuditView; reading: AuditReading; copy: ReactNode; t: AuditTranslator; ts: Translate; language: string }) {
+  const { checks, fixes } = reading;
   const closed = VIEW_CHECKS[view].flatMap((id) => checks.filter((check) => check.id === id && (check.state === "ok" || check.state === "sem_dados")));
   return (
     <section className="oml-card" aria-labelledby="site-fixes-title" data-audit="fixes">
