@@ -1,7 +1,8 @@
 import "server-only";
 
+import { chargedWork } from "@/features/gbp/charged-work";
+import { creditCharge } from "@/features/gbp/credit-charge";
 import { quote } from "@/features/gbp/prices";
-import { spendCredits } from "@/features/gbp/record";
 import { textAi } from "@/platform/ai/saved";
 import { askAi, type AiAnswer, type AiConfig, type AiRequest } from "@/platform/ai/text";
 import type { Prisma } from "@/generated/prisma/client";
@@ -10,7 +11,6 @@ import { originalReviewText } from "@/platform/google-business/review-text";
 
 import { cleanDraft, draftPrompt, DRAFT_MAX_TOKENS } from "./ai-draft";
 import { takeOver } from "./auto-reply/auto-reply-rows";
-import { refundDraft } from "./draft-charge";
 import { locationsOf, type InboxProfile } from "./inbox/inbox";
 import { CLAIM_MS, releaseStale } from "./inbox/inbox-store";
 import { BULK_DRAFT_MAX } from "./limits";
@@ -93,29 +93,25 @@ export async function askForReply(config: AiConfig, row: DraftRow, business: str
 async function draftOne(accountId: string, row: DraftRow, business: string, language: string, key: string, deps: DraftDeps): Promise<DraftItemResult & { refunded: number }> {
   const base = { id: row.reviewName, text: null, charged: 0, refunded: 0 };
   if (!(await claimDraft(accountId, row.id, deps.now()))) return { ...base, status: "skipped", code: "fase" };
-  if (!deps.config) {
+  const { config } = deps;
+  if (!config) {
     const text = draftText({ autor: row.author, estrelas: starsOf(row.stars) }, language);
     if (!(await settleDraft(row.id, text, 0))) return { ...base, status: "skipped", code: "fase" };
     return { ...base, status: "drafted", text, code: null };
   }
-  const reference = `review-bulk:${key.slice(0, 64)}:${row.id}`;
-  const spent = await spendCredits(accountId, BULK_DRAFT_ITEM, 1, reference, { source: "real" });
-  if (!spent.ok) {
-    await releaseDraft(row.id);
-    return { ...base, status: "failed", code: "saldo" };
-  }
-  if (spent.charged === 0 && quote(BULK_DRAFT_ITEM, 1) > 0) {
-    await releaseDraft(row.id);
-    return { ...base, status: "skipped", code: "repetida" };
-  }
-  const answer = await askForReply(deps.config, row, business, language, deps.ask);
-  const text = answer ? cleanDraft(answer) : null;
-  if (!text || !(await settleDraft(row.id, text, spent.charged))) {
-    await refundDraft(accountId, spent.charged, reference);
-    await releaseDraft(row.id);
-    return { ...base, status: "failed", code: "ia", refunded: spent.charged };
-  }
-  return { ...base, status: "drafted", text, charged: spent.charged, code: null };
+  const done = await chargedWork(
+    creditCharge({ accountId, item: BULK_DRAFT_ITEM, reference: `review-bulk:${key.slice(0, 64)}:${row.id}` }),
+    ({ code }) => (code === "repeat" ? ({ ok: false, status: "skipped", code: "repetida", refunded: 0 } as const) : ({ ok: false, status: "failed", code: "saldo", refunded: 0 } as const)),
+    async ({ charged }) => {
+      const answer = await askForReply(config, row, business, language, deps.ask);
+      const text = answer ? cleanDraft(answer) : null;
+      const stored = text !== null && (await settleDraft(row.id, text, charged).catch(() => false));
+      return stored ? ({ ok: true, text, charged } as const) : ({ ok: false, status: "failed", code: "ia", refunded: charged } as const);
+    },
+  );
+  if (done.ok) return { ...base, status: "drafted", text: done.text, charged: done.charged, code: null };
+  await releaseDraft(row.id);
+  return { ...base, status: done.status, code: done.code, refunded: done.refunded };
 }
 
 export type BulkDraftRequest = { names: readonly string[]; language: string; expectedCredits?: number | null };
