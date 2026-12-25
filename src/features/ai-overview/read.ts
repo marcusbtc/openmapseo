@@ -271,7 +271,7 @@ export function readAssistant(body: unknown, profile: Profile): AiReading | null
   };
 }
 
-export function readModelAnswer(body: unknown, profile: Profile): AiReading | null {
+function readModelAnswer(body: unknown, profile: Profile): AiReading | null {
   const r = resultado0(body);
   if (!r) return null;
   const sections = list(r.items)

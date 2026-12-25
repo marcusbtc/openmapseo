@@ -10,7 +10,7 @@ import { MapStage } from "@/features/home/map-stage";
 import type { StageView } from "@/features/home/street-map";
 
 export type StoryReadingView = { percent: string; pins: MapPin[]; bands: Record<RankBand, number>; note: string; direction: "up" | "down" | "same" };
-export type StoryMapView = { keyword: string; aria: string; stage: StageView; now: StoryReadingView; before: StoryReadingView | null };
+type StoryMapView = { keyword: string; aria: string; stage: StageView; now: StoryReadingView; before: StoryReadingView | null };
 export type StoryPlaceView = { keyword: string; percent: string; map: StoryMapView | null };
 export type StoryMapTexts = { title: string; sentence: string; pick: string; before: string; now: string; band: Record<RankBand, string> };
 

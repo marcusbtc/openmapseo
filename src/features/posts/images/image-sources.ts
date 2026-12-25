@@ -22,7 +22,7 @@ async function googlePhoto(url: string, fetcher: typeof fetch): Promise<Referenc
   }
 }
 
-export async function brandReferences(accountId: string, profileId: string | null): Promise<string[]> {
+async function brandReferences(accountId: string, profileId: string | null): Promise<string[]> {
   return profileId ? ((await readProfileBrand(accountId, profileId))?.references ?? []) : [];
 }
 

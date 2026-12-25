@@ -14,9 +14,9 @@ import {
   type SpacingMeters,
 } from "../lattice";
 
-export type PlanPin = Place & { row: number; column: number };
+type PlanPin = Place & { row: number; column: number };
 
-export type PlanTile = Place & { url: string; width: number; height: number };
+type PlanTile = Place & { url: string; width: number; height: number };
 
 export type PlanPreview = {
   size: number;

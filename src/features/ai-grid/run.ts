@@ -8,7 +8,7 @@ import { aiGridSize, aiGridSpacing, cleanPrompt, CELL_TEXT, gridEngines, gridPoi
 
 const PARALLEL = 6;
 
-export type AiGridProfile = { id: string; name: string; site: string | null; city: string | null };
+type AiGridProfile = { id: string; name: string; site: string | null; city: string | null };
 
 export type AiGridRecord = {
   id: string;
@@ -61,7 +61,7 @@ export type AiGridResult =
   | { ok: false; code: "confirm"; cost: number }
   | { ok: false; code: "invalid" | "no_prompt" | "no_engine" | "no_access" | "api" };
 
-export function aiGridReference(profileId: string, key: string): `ai-grid:${string}` {
+function aiGridReference(profileId: string, key: string): `ai-grid:${string}` {
   return `ai-grid:${profileId}:${key}`;
 }
 

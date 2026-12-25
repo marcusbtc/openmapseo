@@ -44,7 +44,7 @@ export async function itemScreen(pathname: string, query: PageQuery, businessOf:
   return { notice: null, business };
 }
 
-export async function MissingItem({ pathname }: { pathname: string }) {
+async function MissingItem({ pathname }: { pathname: string }) {
   const t = await getTranslations("app.business");
   return (
     <div className="oml-page" data-business="missing">

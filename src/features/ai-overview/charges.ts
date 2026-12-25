@@ -31,7 +31,7 @@ export function groupsCost(groups: readonly PriceGroup[]): number {
   return groups.reduce((sum, group) => sum + quote(group.item, group.quantity), 0);
 }
 
-export function groupReference(base: AiReference, item: PriceItem): AiReference {
+function groupReference(base: AiReference, item: PriceItem): AiReference {
   return item === "visaoIaBusca" ? base : `${base}:${item}`;
 }
 

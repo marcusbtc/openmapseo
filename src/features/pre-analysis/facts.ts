@@ -3,7 +3,7 @@ import { POST_DAYS_MAX } from "./scale";
 import { segmentOf } from "./segment";
 import type { ItemAskId, Level, Report, Review } from "./types";
 
-export type FactId = "rating" | "reviews" | "photos" | "replies" | "post" | "region";
+type FactId = "rating" | "reviews" | "photos" | "replies" | "post" | "region";
 
 export type Fact = { id: FactId; label: string; value: string; note: string | null; level: Level | null };
 

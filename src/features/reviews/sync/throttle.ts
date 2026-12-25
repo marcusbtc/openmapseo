@@ -39,7 +39,7 @@ export function backoffUntil(failures: number, now: Date): Date {
 
 export type Clock = { now: () => number; sleep: (ms: number) => Promise<void> };
 
-export const realClock: Clock = { now: () => Date.now(), sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
+const realClock: Clock = { now: () => Date.now(), sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
 
 export function pacer(clock: Clock = realClock, gapMs = GOOGLE_GAP_MS, locationGapMs = LOCATION_GAP_MS) {
   let lastAny = -Infinity;

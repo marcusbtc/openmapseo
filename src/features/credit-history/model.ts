@@ -47,7 +47,7 @@ export function readTimeZone(raw: unknown): string | null {
   }
 }
 
-export function readType(raw: unknown): MovementType | null {
+function readType(raw: unknown): MovementType | null {
   return typeof raw === "string" && (MOVEMENT_TYPES as readonly string[]).includes(raw) ? (raw as MovementType) : null;
 }
 

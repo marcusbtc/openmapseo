@@ -9,7 +9,7 @@ import { publicUrl } from "@/platform/config";
 import { panelLink } from "./links";
 import { createClient, deleteClient, revokeClient, shareClient, updateClient } from "./store";
 
-export type ClientActionError = "name" | "locations" | "missing" | "role";
+type ClientActionError = "name" | "locations" | "missing" | "role";
 
 export type ClientFormResult = { ok: true } | { ok: false; code: ClientActionError };
 

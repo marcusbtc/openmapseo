@@ -20,7 +20,7 @@ const HISTORY = 12;
 
 export type CrawlStart = { ok: true; id: string; maxPages: number } | { ok: false; code: "no_profile" | "no_site" | "site_address" | "running" | "daily_limit" | "wait" };
 
-export type PageRow = { url: string; status: number; title: string | null; description: string | null; h1: string | null; ms: number };
+type PageRow = { url: string; status: number; title: string | null; description: string | null; h1: string | null; ms: number };
 
 export type CrawlView = {
   id: string;
@@ -142,7 +142,7 @@ function pageRow(p: CrawledPage): PageRow {
   return { url: p.url, status: p.status, title: p.title, description: p.description, h1: p.h1[0] ?? null, ms: p.ms };
 }
 
-export async function runCrawl(id: string, deps: CrawlDeps = {}): Promise<void> {
+async function runCrawl(id: string, deps: CrawlDeps = {}): Promise<void> {
   const row = await db.siteCrawl.findUnique({ where: { id } });
   if (!row) return;
   const profile = await profileOf(row.accountId, row.profileId);
@@ -212,11 +212,6 @@ export async function crawlDetail(accountId: string, id: string): Promise<CrawlD
 export async function crawlStatus(accountId: string, id: string, allowed: readonly string[] | null): Promise<{ status: CrawlView["status"]; pages: number } | null> {
   const found = await crawlDetail(accountId, id);
   return found && (!allowed || allowed.includes(found.profileId)) ? { status: found.status, pages: found.pages } : null;
-}
-
-export async function latestCrawl(accountId: string, profileId: string): Promise<CrawlDetail | null> {
-  const row = await db.siteCrawl.findFirst({ where: { accountId, profileId }, orderBy: { createdAt: "desc" }, select: { id: true } });
-  return row ? crawlDetail(accountId, row.id) : null;
 }
 
 export async function crawlsLeftToday(accountId: string): Promise<number> {

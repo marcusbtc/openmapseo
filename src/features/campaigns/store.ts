@@ -47,12 +47,12 @@ export type CampaignView = {
   cost: CampaignCost;
 };
 
-export function scheduleFromRow(row: Pick<CampaignRow, "frequency" | "weekday" | "hour" | "timeZone">): CampaignSchedule {
+function scheduleFromRow(row: Pick<CampaignRow, "frequency" | "weekday" | "hour" | "timeZone">): CampaignSchedule {
   const frequency: CampaignFrequency = row.frequency === "biweekly" || row.frequency === "monthly" ? row.frequency : "weekly";
   return { frequency, weekday: row.weekday, hour: row.hour, timeZone: row.timeZone || DEFAULT_TIME_ZONE };
 }
 
-export function campaignView(row: CampaignRow, profileName: string): CampaignView {
+function campaignView(row: CampaignRow, profileName: string): CampaignView {
   const keywords = storedKeywords(row.keywordsJson);
   const shape = shapeFromRow(row);
   const schedule = scheduleFromRow(row);

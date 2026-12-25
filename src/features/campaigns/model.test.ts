@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { gridCost, squareOffsets, type PinOffset } from "@/features/grid/model";
+import { squareOffsets } from "@/features/grid/lattice";
+import { gridCost, type PinOffset } from "@/features/grid/model";
 
+import { readKeywords } from "./keywords";
 import {
   ATTEMPTS_MAX,
   campaignCost,
@@ -10,7 +12,6 @@ import {
   fairOrder,
   firstSlot,
   readCampaignInput,
-  readKeywords,
   retryDelayMs,
   runKey,
   slotAfter,

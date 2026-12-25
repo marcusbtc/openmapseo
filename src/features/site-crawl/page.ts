@@ -54,11 +54,11 @@ function decode(s: string): string {
 
 const squash = (s: string) => decode(s).replace(/\s+/g, " ").trim();
 
-export function tagsOf(html: string, name: string): string[] {
+function tagsOf(html: string, name: string): string[] {
   return html.match(new RegExp(`<${name}\\b[^>]*>`, "gi")) ?? [];
 }
 
-export function attr(tag: string, name: string): string | null {
+function attr(tag: string, name: string): string | null {
   const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
   return m ? decode(m[2] ?? m[3] ?? m[4] ?? "") : null;
 }

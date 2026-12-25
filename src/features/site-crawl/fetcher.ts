@@ -7,11 +7,11 @@ import { requestPage } from "@/platform/outside/page";
 import { sameSite, type FetchAnswer, type Fetcher } from "./crawl";
 import { CRAWLER_AGENT } from "./robots";
 
-export const CRAWL_TIMEOUT_MS = 15_000;
+const CRAWL_TIMEOUT_MS = 15_000;
 const MAX_REDIRECTS = 5;
 const READABLE = /html|xml|text\/plain/i;
 
-export const CRAWLER_HEADERS: Record<string, string> = {
+const CRAWLER_HEADERS: Record<string, string> = {
   "User-Agent": `Mozilla/5.0 (compatible; ${CRAWLER_AGENT}/1.0; +https://openmapseo.com)`,
   Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5",
   "Accept-Encoding": "gzip, deflate, br",

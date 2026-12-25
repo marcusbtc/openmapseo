@@ -14,7 +14,7 @@ import "./credit-history.css";
 
 export const CREDITS_PATH = "/app/credits";
 
-export function creditsHref(filter: Pick<CreditFilter, "type" | "month" | "timeZone">, page = 1, path = CREDITS_PATH): string {
+function creditsHref(filter: Pick<CreditFilter, "type" | "month" | "timeZone">, page = 1, path = CREDITS_PATH): string {
   const q = new URLSearchParams();
   if (filter.type) q.set("type", filter.type);
   if (filter.month) q.set("month", filter.month);

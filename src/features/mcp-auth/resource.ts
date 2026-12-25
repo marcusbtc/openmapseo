@@ -16,12 +16,6 @@ export function acceptedResources(base: string): string[] {
   return [canonicalResource(trimBase(base)), canonicalResource(mcpResource(base))].filter((value): value is string => value !== null);
 }
 
-export function resourceFor(base: string, requested: string | null | undefined): string | null {
-  if (!requested) return canonicalResource(mcpResource(base));
-  const canonical = canonicalResource(requested);
-  return canonical && acceptedResources(base).includes(canonical) ? canonical : null;
-}
-
 export function resourceAccepted(base: string, stored: string): boolean {
   return acceptedResources(base).includes(stored);
 }

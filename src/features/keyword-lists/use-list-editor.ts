@@ -10,7 +10,7 @@ import { clusterKeywordListAction, deleteKeywordListAction, keywordListVolumeAct
 
 export type ListEditorState = ReturnType<typeof useListEditor>;
 
-export type ListPanel = "add" | "new" | "options";
+type ListPanel = "add" | "new" | "options";
 
 type Done = Extract<ListAnswer, { ok: true }>;
 

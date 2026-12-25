@@ -51,11 +51,6 @@ export async function actionBusiness(scope: BusinessScope, profileId: unknown, p
   return business;
 }
 
-export async function businessForPage(requested: string | string[] | undefined): Promise<RequestedBusiness> {
-  const scope = await currentScope();
-  return scope ? requestedBusiness(scope, requested) : { state: "refused" };
-}
-
 export async function businessForAction(profileId: unknown, permission: Permission = "escrever"): Promise<{ accountId: string; userId: string; business: ScopedBusiness }> {
   const scope = await currentScope();
   if (!scope) throw new TranslatableError("servidor.acesso", "semConta");

@@ -7,7 +7,7 @@ const PIN_SPAN_PX = 426;
 const SHARP_ENOUGH = 0.8;
 const REACH_PX = { left: 830, right: 490, vertical: 265 } as const;
 
-export type StreetTile = { url: string; left: number; top: number };
+type StreetTile = { url: string; left: number; top: number };
 export type StreetMap = { side: number; tiles: StreetTile[] };
 export type StageView = { size: number; street: StreetMap | null; home: { x: number; y: number } };
 export type StageArea = { size: number; spacing: SpacingMeters; center: Center | null; business: Center | null };

@@ -30,7 +30,7 @@ const MASKS: ReadonlyArray<[RegExp, string]> = [
   [/[^\s@"'<>()]+@[^\s@"'<>()]+\.[a-z]{2,}/gi, "[email]"],
 ];
 
-export function maskSecrets(text: string): string {
+function maskSecrets(text: string): string {
   return MASKS.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text);
 }
 

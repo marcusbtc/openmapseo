@@ -3,8 +3,6 @@
     "fichaGoogle": {
       "ownerOnly": "Tu rol puede ver el perfil en Google, pero no editarlo.",
       "description": "Descripción",
-      "hours": "Horario de atención",
-      "services": "Servicios",
       "servicesLocked": "Google no permite cambiar la lista de servicios de este perfil por la API",
       "empty": "Vacío en Google",
       "edit": "Editar",

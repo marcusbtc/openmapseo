@@ -14,7 +14,6 @@ import {
   createDraft,
   dayOf,
   gradeDoMes,
-  accessibleName,
   postsDoMes,
   fictionalPosts,
   reopen,
@@ -105,9 +104,6 @@ describe("calendar", () => {
     assert.equal(grade.empty, 0);
     assert.equal(grade.dias.length, 30);
     assert.equal(grade.dias[0], "2026-11-01");
-    const offer = posts.find((post) => post.id === "ex-tosa");
-    assert.ok(offer);
-    assert.equal(accessibleName(offer), "Tuesday grooming, 20% off. Offer, approved, November 10");
   });
 
   it("reads the sample schedule and rejects broken json", () => {

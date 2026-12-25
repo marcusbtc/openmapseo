@@ -13,9 +13,9 @@ export function reportState(report: Delivery | null): ReportState {
   return report.sentAt ? "sent" : "ready";
 }
 
-export type MonthLink = { id: string; label: string; page: string; pdf: string };
-export type RowReport = { id: string; page: string; share: string; pdf: string; locked: boolean; error: string | null };
-export type RowSchedule = { emails: string; day: number; active: boolean; next: string | null };
+type MonthLink = { id: string; label: string; page: string; pdf: string };
+type RowReport = { id: string; page: string; share: string; pdf: string; locked: boolean; error: string | null };
+type RowSchedule = { emails: string; day: number; active: boolean; next: string | null };
 export type RowNumber = { value: string; change: Change | null };
 export type ReportRow = {
   id: string;

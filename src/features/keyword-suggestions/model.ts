@@ -2,7 +2,7 @@ import { cleanKeyword } from "@/features/campaigns/keywords";
 import { foldKey } from "@/features/keywords/types";
 
 export const SUGGESTIONS_MAX = 12;
-export const IDEAS_MAX = 12;
+const IDEAS_MAX = 12;
 export const IDEAS_MAX_TOKENS = 600;
 export const VOLUME_KEYWORDS_MAX = 100;
 

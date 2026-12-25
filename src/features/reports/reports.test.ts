@@ -6,8 +6,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PageHeader } from "@/ui/app/page-header";
 
-import { ComingSoonNotice, MapTile } from "./parts";
-
 import { bugReportTelegramTexts, emailsDeAdmin, escapeHtml, readBugReport, buildBugReportEmail } from "./bug-report/bug";
 import { BUG_SCREENS, MAX_EXTRA, MAX_TEXT, REPORT_BUG_PATH, reportBugHref, SCREEN_PATHS, screenFromPath } from "./bug-report/bug-options";
 import { browserName } from "./bug-report/browser-name";
@@ -192,16 +190,9 @@ describe("research and report screens: Open Map SEO look", () => {
     for (const s of rules) assert.match(s, /^\.oml-page /, s);
   });
 
-  it("the header, the tile and the notice use the oml pieces", () => {
+  it("the header uses the oml pieces", () => {
     const header = renderToStaticMarkup(createElement(PageHeader, { title: "Site audit", lede: "Lede" }));
     assert.match(header, /<h1 class="oml-h1">Site audit<\/h1><p class="oml-p">Lede<\/p>/);
     assert.match(header, /^<header class="oml-head"><div class="oml-head-text"><h1 /);
-    const empty = renderToStaticMarkup(createElement(MapTile, { rotulo: "Score", nota: "Nota", vazio: "Not checked yet" }));
-    assert.match(empty, /^<div class="oml-tile oml-phone-compact">/);
-    assert.match(empty, /data-empty=""><span aria-hidden="true">—<\/span><span class="cx-only-reader">Not checked yet<\/span>/);
-    const value = renderToStaticMarkup(createElement(MapTile, { rotulo: "Sent", valor: "0", nota: "Nota" }));
-    assert.match(value, /<p class="oml-num cx-report-value">0<\/p>/);
-    const notice = renderToStaticMarkup(createElement(ComingSoonNotice, { badge: "Soon", titulo: "T", texto: "X" }));
-    assert.match(notice, /^<section class="oml-empty" data-soon=""><span class="oml-chip cx-report-badge">Soon<\/span>/);
   });
 });

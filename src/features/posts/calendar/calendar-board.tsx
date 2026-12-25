@@ -9,7 +9,7 @@ import { calendarHref, dropPlan, hourOf, HOURS, nudgeTarget, weekOf, type DropPl
 import type { PostStatus, ScheduleView } from "../schedule-rules";
 import { StatusIcon } from "../status-chip";
 
-export type BoardTexts = { allDay: string; dayLink: (label: string) => string; slot: (label: string) => string; empty: string };
+type BoardTexts = { allDay: string; dayLink: (label: string) => string; slot: (label: string) => string; empty: string };
 
 type Props = {
   view: "week" | "day";

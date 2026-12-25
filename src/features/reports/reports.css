@@ -3,11 +3,6 @@
 .oml-page .cx-report-text { gap: var(--space-1); flex: 1 1 220px; }
 .oml-page .cx-report-list { margin: 0; padding: 0; list-style: none; }
 
-.oml-page .cx-report-value[data-empty] { color: var(--oml-t3); }
-.oml-page .cx-report-value[data-text] { font-size: 17px; }
-
-.oml-page .cx-report-badge { align-self: flex-start; font-weight: 500; }
-
 .oml-page table.oml-t tr:last-child td { border-bottom: 0; }
 
 .oml-page .cx-report-form-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }

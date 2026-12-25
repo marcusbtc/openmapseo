@@ -7,8 +7,8 @@ export type Audience = (typeof AUDIENCES)[number];
 
 export const LOCAL_TYPES = ["food", "dent", "health", "beauty", "home", "auto", "law", "retail", "other"] as const;
 export const SHOP_TYPES = ["fashion", "decor", "cosmetics", "tech", "grocery", "pet", "otherShop"] as const;
-export type LocalType = (typeof LOCAL_TYPES)[number];
-export type ShopType = (typeof SHOP_TYPES)[number];
+type LocalType = (typeof LOCAL_TYPES)[number];
+type ShopType = (typeof SHOP_TYPES)[number];
 export type BusinessType = LocalType | ShopType;
 
 export const GOALS = ["lead", "rank", "reviews", "ai", "nearby", "rivals", "site"] as const;

@@ -6,7 +6,7 @@ import { db } from "@/platform/db/db";
 import { creditsCsv, CSV_LIMIT, labelKey, monthRange, monthsBetween, profileOfReference, storedTypes, type CsvHeader } from "./model";
 import { creditUsage, usageWindowStart, type CreditUsage } from "./usage";
 
-export type CreditMovementView = {
+type CreditMovementView = {
   id: string;
   at: Date;
   type: MovementType;

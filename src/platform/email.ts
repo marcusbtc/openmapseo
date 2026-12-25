@@ -14,7 +14,7 @@ export class EmailUnavailable extends TranslatableError {
   }
 }
 
-export async function emailTransport(): Promise<EmailTransport> {
+async function emailTransport(): Promise<EmailTransport> {
   return chooseTransport((await activeProvider("email"))?.values.apiKey);
 }
 

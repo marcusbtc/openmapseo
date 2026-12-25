@@ -5,7 +5,7 @@ import type { NextResponse } from "next/server";
 
 import { safeReturnPath } from "./return-rule";
 
-export const RETURN_COOKIE = "oms_return_after_sign_in";
+const RETURN_COOKIE = "oms_return_after_sign_in";
 const RETURN_SECONDS = 60 * 60;
 
 export function rememberReturn(response: NextResponse, path: string, secure: boolean): void {

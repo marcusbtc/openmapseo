@@ -17,7 +17,7 @@ export type ResearchDeps = {
 
 export type ResearchResult = { ok: true; prompts: string[]; charged: number } | { ok: false; code: "off" | "invalid" | "balance" | "repeat" | "ai" };
 
-export function researchReference(profileId: string, key: string): ResearchReference {
+function researchReference(profileId: string, key: string): ResearchReference {
   return `ai-prompts:${profileId}:${key}`;
 }
 

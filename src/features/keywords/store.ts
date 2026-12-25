@@ -212,7 +212,7 @@ export function keywordVolumeOn(): boolean {
   return dataForSeoCredentials() !== null;
 }
 
-export type VolumeRow = { keyword: string; volume: number | null; cpc: number | null };
+type VolumeRow = { keyword: string; volume: number | null; cpc: number | null };
 
 type VolumeFailure = { ok: false; code: "off" | "empty" | "limit" | "provider" | "local" | "repeat" } | { ok: false; code: "balance"; balance: number };
 type VolumeReading = { ok: true; rows: VolumeRow[]; level: "city" | "country"; charged: number };

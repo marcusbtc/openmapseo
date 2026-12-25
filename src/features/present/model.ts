@@ -2,7 +2,7 @@ import { compareWithCompetitors, reviewGoal, TARGET_DEFAULT, RATING_MAX, type Ri
 
 import { firstSteps, type Gap, type PlanLine, type Findings } from "./findings";
 
-export { presentHref, readPresentSource, type PresentSource } from "./link";
+export { readPresentSource, type PresentSource } from "./link";
 
 const ISSUES_MAX = 5;
 const ACTIONS_MAX = 5;

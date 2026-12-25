@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 
 import { hangUntilAborted } from "@/platform/test-support";
 
-import { followMapsLink, isCid, readPlaceInput, resolvePlaceInput } from "./target";
+import { followMapsLink, readPlaceInput, resolvePlaceInput } from "./target";
+import { isCid } from "./types";
 
 const FULL = "https://www.google.com/maps/place/Padaria+Bella/@-23.55,-46.66,17z/data=!3m1!4b1!4m6!3m5!1s0x94ce59c8da0aa315:0xd59f9431f2c9776a!8m2!3d-23.55!4d-46.66";
 

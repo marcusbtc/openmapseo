@@ -100,8 +100,7 @@
       "empty": "No alerts yet. The first check only records how each profile looks today.",
       "severity": {
         "critico": "Critical",
-        "alto": "Important",
-        "info": "Info"
+        "alto": "Important"
       },
       "checking": "Checking…",
       "sending": "Sending…",

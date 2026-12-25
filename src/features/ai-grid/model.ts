@@ -97,7 +97,7 @@ export function pointViews(cells: readonly AiGridCell[], engine: GridEngine | nu
     .sort((a, b) => a.row - b.row || a.column - b.column);
 }
 
-export type EngineShare = { engine: GridEngine; answers: number; mentioned: number; saiv: number };
+type EngineShare = { engine: GridEngine; answers: number; mentioned: number; saiv: number };
 
 export type GridSummary = {
   answers: number;

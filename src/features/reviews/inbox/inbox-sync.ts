@@ -13,7 +13,7 @@ import { backoffUntil, dueLocations, sharedPacer, type Pacer } from "../sync/thr
 
 export type OpenGoogle = <T>(accountId: string, run: (google: LocationsGoogle) => Promise<T>) => Promise<T>;
 
-export type NewReviews = (accountId: string, found: ProfileReviews[]) => Promise<unknown>;
+type NewReviews = (accountId: string, found: ProfileReviews[]) => Promise<unknown>;
 
 export type SyncDeps = { open: OpenGoogle; pace: Pacer; now: () => Date; notify?: NewReviews };
 
@@ -24,7 +24,7 @@ async function alertNew(accountId: string, found: ProfileReviews[]): Promise<voi
 
 export const realSyncDeps = (): SyncDeps => ({ open: withLocationsGoogle, pace: sharedPacer(), now: () => new Date(), notify: alertNew });
 
-export type LocationOutcome = {
+type LocationOutcome = {
   profileId: string;
   name: string;
   location: string;

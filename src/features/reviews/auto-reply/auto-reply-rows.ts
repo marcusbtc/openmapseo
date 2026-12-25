@@ -58,7 +58,7 @@ export async function leaveFailed(row: AutoRow, reason: HeldReason, at: Date): P
   return hold(row.id, ["failed"], reason, at, {});
 }
 
-export function sentData(text: string, at: Date) {
+function sentData(text: string, at: Date) {
   return { ...NO_ERROR, state: "published", googleReply: text, publishedAt: at, ...publishedData(text, at) };
 }
 

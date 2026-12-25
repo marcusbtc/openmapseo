@@ -1,6 +1,6 @@
 import { BlockList, isIP } from "node:net";
 
-export type Resolved = { address: string; family: number };
+type Resolved = { address: string; family: number };
 export type Lookup = (host: string) => Promise<Resolved[]>;
 export type OutsideUrl = { ok: true; url: URL } | { ok: false; code: "url" | "private" };
 export type AddressCheck = { ok: true; address: string; family: number } | { ok: false; code: "private" | "dns" };

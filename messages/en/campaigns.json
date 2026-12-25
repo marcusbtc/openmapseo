@@ -2,7 +2,6 @@
   "app": {
     "tracking": {
       "title": "Run automatically",
-      "gridLede": "Runs this {n}×{n} grid for “{keyword}” on its own and saves each result, so you can follow your rank over time",
       "healthLede": "Reads the profile on its own and adds a point to the score history, so the score keeps moving without a click",
       "off": "Off",
       "weekly": "Every week",

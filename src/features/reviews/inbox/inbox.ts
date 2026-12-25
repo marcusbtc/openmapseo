@@ -55,7 +55,7 @@ export type InboxRow = {
   auto: AutoProgress;
 };
 
-export function isInboxState(value: unknown): value is InboxState {
+function isInboxState(value: unknown): value is InboxState {
   return typeof value === "string" && (INBOX_STATES as readonly string[]).includes(value);
 }
 
@@ -105,7 +105,7 @@ function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export function starsOf(value: string | undefined): number[] | null {
+function starsOf(value: string | undefined): number[] | null {
   if (!value) return null;
   const stars = [...new Set([...value].map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 5))].sort();
   return stars.length ? stars : null;

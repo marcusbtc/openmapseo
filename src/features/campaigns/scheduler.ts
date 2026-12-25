@@ -12,7 +12,7 @@ import { decideRun, fairOrder, OPEN_STATUSES, runKey, shapeFromRow, SOURCE_ERROR
 import { announceRunFinished } from "./run-finished";
 import { adoptLegacySchedules, openSlot, refreshSummary, type CampaignRow } from "./store";
 
-export type GridRunRequest = {
+type GridRunRequest = {
   accountId: string;
   profileId: string;
   keyword: string;
@@ -25,7 +25,7 @@ export type GridRunRequest = {
   language: string;
 };
 
-export type BalanceNotice = { campaignId: string; profileId: string; keywords: string[]; needed: number; balance: number; slotAt: Date };
+type BalanceNotice = { campaignId: string; profileId: string; keywords: string[]; needed: number; balance: number; slotAt: Date };
 
 export type SchedulerDeps = {
   now: () => Date;
@@ -36,13 +36,13 @@ export type SchedulerDeps = {
   runFinished?: (accountId: string, notice: RunFinishedNotice) => Promise<void>;
 };
 
-export type RunFinishedNotice = { campaignId: string; profileId: string; slotAt: Date };
+type RunFinishedNotice = { campaignId: string; profileId: string; slotAt: Date };
 
 export type SchedulerOptions = { maxGrids: number; budgetMs: number; concurrency: number; campaignId?: string; dueLimit: number };
 
-export const SCHEDULER_DEFAULTS: SchedulerOptions = { maxGrids: 20, budgetMs: 50_000, concurrency: 4, dueLimit: 200 };
+const SCHEDULER_DEFAULTS: SchedulerOptions = { maxGrids: 20, budgetMs: 50_000, concurrency: 4, dueLimit: 200 };
 
-export const LEASE_MS = 10 * 60_000;
+const LEASE_MS = 10 * 60_000;
 
 export type SchedulerSummary = {
   adopted: number;
@@ -97,7 +97,7 @@ async function noticeFor(row: CampaignRow, slotAt: Date, needed: number, balance
   return { campaignId: row.id, profileId: row.profileId, keywords: storedKeywords(row.keywordsJson), needed, balance, slotAt };
 }
 
-export async function openDueSlots(deps: SchedulerDeps, limit: number, campaignId?: string): Promise<{ opened: number; skipped: number }> {
+async function openDueSlots(deps: SchedulerDeps, limit: number, campaignId?: string): Promise<{ opened: number; skipped: number }> {
   const now = deps.now();
   const due = await db.gridCampaign.findMany({ where: { active: true, nextAt: { lte: now }, ...(campaignId ? { id: campaignId } : {}) }, orderBy: { nextAt: "asc" }, take: limit });
   let opened = 0;
@@ -134,7 +134,7 @@ function readyWhere(now: Date, campaignId?: string) {
   };
 }
 
-export async function readyQueue(now: Date, perAccount: number, campaignId?: string): Promise<Array<{ id: string; accountId: string }>> {
+async function readyQueue(now: Date, perAccount: number, campaignId?: string): Promise<Array<{ id: string; accountId: string }>> {
   const where = readyWhere(now, campaignId);
   const accounts = await db.gridCampaignRun.groupBy({ by: ["accountId"], where, _min: { slotAt: true }, orderBy: { _min: { slotAt: "asc" } }, take: 500 });
   const lanes = await Promise.all(
@@ -143,7 +143,7 @@ export async function readyQueue(now: Date, perAccount: number, campaignId?: str
   return fairOrder(lanes.flat());
 }
 
-export async function claimRun(id: string, now: Date) {
+async function claimRun(id: string, now: Date) {
   const taken = await db.gridCampaignRun.updateMany({
     where: { id, OR: [{ status: "pending", readyAt: { lte: now } }, { status: "running", claimedAt: { lt: new Date(now.getTime() - LEASE_MS) } }] },
     data: { status: "running", claimedAt: now, attempts: { increment: 1 } },
@@ -197,7 +197,7 @@ async function closeSlot(run: Claimed, deps: SchedulerDeps): Promise<void> {
 
 type Outcome = "done" | "pending" | "failed" | "skipped_balance" | "cancelled" | "lost";
 
-export async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ outcome: Outcome; source: boolean }> {
+async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ outcome: Outcome; source: boolean }> {
   const now = deps.now();
   const campaign = run.campaign;
   if (!campaign.active) {

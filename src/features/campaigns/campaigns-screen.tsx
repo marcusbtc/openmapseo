@@ -18,12 +18,12 @@ export function weekdayNames(locale: string, width: "long" | "short" = "long"): 
   return Array.from({ length: 7 }, (_, day) => format.format(new Date(Date.UTC(2026, 0, 4 + day))));
 }
 
-export function shapeText(t: Translate, campaign: Pick<CampaignView, "shape" | "cost">, locale: string): string {
+function shapeText(t: Translate, campaign: Pick<CampaignView, "shape" | "cost">, locale: string): string {
   const km = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(campaign.shape.spacing / 1000);
   return campaign.shape.pins ? t("shapePins", { pins: campaign.cost.pins, km }) : t("shapeSquare", { n: campaign.shape.size, km });
 }
 
-export function scheduleText(t: Translate, campaign: Pick<CampaignView, "schedule">, locale: string): string {
+function scheduleText(t: Translate, campaign: Pick<CampaignView, "schedule">, locale: string): string {
   const day = weekdayNames(locale, campaign.schedule.frequency === "monthly" ? "long" : "short")[campaign.schedule.weekday] ?? "";
   return t(`when.${campaign.schedule.frequency}`, { day, hour: hourLabel(campaign.schedule.hour, locale) });
 }

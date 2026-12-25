@@ -25,8 +25,6 @@
       "topUp": "Ver planos e preços",
       "scoreLabel": "Nota de saúde",
       "outOf": "de 100",
-      "missingCount": "{n, plural, =0 {Nenhum item faltando} one {# item faltando} other {# itens faltando}}",
-      "partialCount": "{n, plural, =0 {nenhum parcial} one {# parcial} other {# parciais}}",
       "googleRating": "Nota no Google: {value}, com {total, plural, one {# avaliação} other {# avaliações}}. Fica fora desta nota.",
       "noGoogleRating": "Ainda sem nota no Google. Fica fora desta nota.",
       "readAt": "Lido em {date}",

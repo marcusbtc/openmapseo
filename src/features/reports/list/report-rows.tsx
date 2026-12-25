@@ -83,7 +83,7 @@ function BuildButton({ row }: { row: ReportRow }) {
   );
 }
 
-export function ReportRowItem({ row, month, emailOn }: { row: ReportRow; month: string; emailOn: boolean }) {
+function ReportRowItem({ row, month, emailOn }: { row: ReportRow; month: string; emailOn: boolean }) {
   const t = useTranslations("app.clientReports");
   return (
     <li className="rl-row">

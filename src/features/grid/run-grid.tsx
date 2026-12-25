@@ -55,7 +55,7 @@ function newKey(): string {
   return `g${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-export type RunPlan = {
+type RunPlan = {
   size: number;
   spacing: SpacingMeters;
   request: PlanRequest;

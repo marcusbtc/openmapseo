@@ -31,7 +31,7 @@ function ipv6Network(ip: string): string {
   return `${[...left, ...zeros, ...right].slice(0, IPV6_NETWORK_GROUPS).join(":")}::/64`;
 }
 
-export function networkOf(ip: string): string {
+function networkOf(ip: string): string {
   const plain = ip.replace(/^::ffff:(?=\d+\.)/i, "").replace(/%.*$/, "");
   return isIPv6(plain) ? ipv6Network(plain) : plain;
 }

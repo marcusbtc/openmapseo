@@ -4,53 +4,23 @@ import { describe, it } from "node:test";
 import { createTranslator, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { count, sortByState, STATE_ATTR, sum, type VisualState } from "./state";
+import { count, sum } from "./state";
 import type { Translate } from "@/features/health/types";
-import { StateIcon, Row, More, Summary } from "./state-view";
+import { StateIcon, More, Summary } from "./state-view";
 
 const read = (c: string) => readFileSync(new URL(c, import.meta.url), "utf8");
 const MSG = { "pt-BR": JSON.parse(read("../../../messages/pt-BR.json")), en: JSON.parse(read("../../../messages/en.json")), es: JSON.parse(read("../../../messages/es.json")) } as Record<string, Messages>;
 const ts = (loc: string) => createTranslator({ locale: loc, messages: MSG[loc], namespace: "app.status" }) as unknown as Translate;
 
-describe("visual state: count and order", () => {
+describe("visual state: count", () => {
   it("counts each state and sums the total", () => {
     const c = count(["ok", "ok", "parcial", "falta", "desconhecido", "ok"]);
     assert.deepEqual(c, { ok: 3, parcial: 1, falta: 1, desconhecido: 1 });
     assert.equal(sum(c), 6);
   });
-
-  it("missing comes first, then partial, unknown and ok; a tie keeps the order", () => {
-    const items: Array<[string, VisualState]> = [["a", "ok"], ["b", "falta"], ["c", "desconhecido"], ["d", "parcial"], ["e", "falta"], ["f", "ok"]];
-    assert.deepEqual(sortByState(items, (i) => i[1]).map((i) => i[0]), ["b", "e", "d", "c", "a", "f"]);
-  });
 });
 
 describe("visual state: components", () => {
-  it("the row brings an icon and the state word (for screen readers), in the three languages", () => {
-    const keywords: Record<string, Record<VisualState, string>> = {
-      "pt-BR": { ok: "Ok", parcial: "Parcial", falta: "Faltando", desconhecido: "Desconhecido" },
-      en: { ok: "Ok", parcial: "Partial", falta: "Missing", desconhecido: "Unknown" },
-      es: { ok: "Ok", parcial: "Parcial", falta: "Falta", desconhecido: "Desconocido" },
-    };
-    for (const loc of Object.keys(keywords)) {
-      for (const state of Object.keys(keywords[loc]) as VisualState[]) {
-        const html = renderToStaticMarkup(<Row estado={state} rotulo="Telefone" ts={ts(loc)} />);
-        assert.match(html, /<svg/);
-        assert.match(html, new RegExp(`<span class="state-word">${keywords[loc][state]}</span>`));
-        assert.match(html, new RegExp(`data-state="${STATE_ATTR[state]}"`));
-      }
-    }
-  });
-
-  it("the row shows the detail and the extra only when they exist", () => {
-    const com = renderToStaticMarkup(<Row estado="falta" rotulo="Site" detalhe="Sem site" extra="−5 pts" ts={ts("pt-BR")} atributos={{ "data-item": "website" }} />);
-    assert.match(com, /state-detail">Sem site/);
-    assert.match(com, /state-extra">−5 pts/);
-    assert.match(com, /data-item="website"/);
-    const without = renderToStaticMarkup(<Row estado="ok" rotulo="Site" ts={ts("pt-BR")} />);
-    assert.doesNotMatch(without, /state-detail|state-extra/);
-  });
-
   it("what is up to date sits behind a native details, closed", () => {
     const html = renderToStaticMarkup(<More resumo="Ver itens em dia (3)">x</More>);
     assert.match(html, /^<details class="state-more"><summary>Ver itens em dia \(3\)<\/summary>x<\/details>$/);

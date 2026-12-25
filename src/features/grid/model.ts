@@ -25,15 +25,12 @@ export {
   radiusKm,
   readOffsets,
   shapeKey,
-  spacingFromKm,
   spacingKm,
-  squareOffsets,
   storedSpacing,
   type Center,
   type LatticeCell,
   type Mosaic,
   type PinOffset,
-  type Place,
   type SpacingMeters,
 } from "./lattice";
 

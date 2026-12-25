@@ -1,5 +1,5 @@
-export const PRESENT_KINDS = ["pre", "profile"] as const;
-export type PresentKind = (typeof PRESENT_KINDS)[number];
+const PRESENT_KINDS = ["pre", "profile"] as const;
+type PresentKind = (typeof PRESENT_KINDS)[number];
 export type PresentSource = { kind: PresentKind; id: string };
 
 export function readPresentSource(raw: unknown): PresentSource | null {

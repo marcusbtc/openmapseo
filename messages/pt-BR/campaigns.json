@@ -2,7 +2,6 @@
   "app": {
     "tracking": {
       "title": "Rodar automaticamente",
-      "gridLede": "Roda esta grade {n}×{n} de “{keyword}” sozinha e guarda cada resultado, para você acompanhar a posição com o tempo",
       "healthLede": "Lê o perfil sozinho e soma um ponto ao histórico da nota, para a nota andar sem precisar de clique",
       "off": "Desligado",
       "weekly": "Toda semana",

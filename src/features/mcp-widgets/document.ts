@@ -7,7 +7,7 @@ import { DEFAULT_SIZE, DEFAULT_SPACING, spacingKm } from "@/features/grid/model"
 import { widgetTexts } from "./texts";
 import type { Widget } from "./widgets";
 
-export function viewSource(file: string): string {
+function viewSource(file: string): string {
   return readFileSync(path.join(process.cwd(), "src", "features", "mcp-widgets", "view", file), "utf8");
 }
 

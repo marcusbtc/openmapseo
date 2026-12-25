@@ -39,7 +39,7 @@ export async function saveToOutbox(directory: string, message: EmailMessage, now
   }
 }
 
-export async function sendWithResend(message: EmailMessage, apiKey: string, request: typeof fetch = fetch): Promise<void> {
+async function sendWithResend(message: EmailMessage, apiKey: string, request: typeof fetch = fetch): Promise<void> {
   const response = await request(RESEND_ENDPOINT, {
     method: "POST",
     headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },

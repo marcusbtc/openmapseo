@@ -10,7 +10,7 @@ import { NEW_PERSON_STEPS } from "./instructions";
 import { requestedScopes, scopeSubset } from "./oauth-scopes";
 import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
 import { parseRegistration } from "./registration";
-import { acceptedResources, canonicalResource, resourceFor } from "./resource";
+import { acceptedResources, canonicalResource, resourceAccepted } from "./resource";
 import { safeReturnPath, signInDestination } from "./return-rule";
 
 function keyPaths(value: unknown, prefix = ""): string[] {
@@ -91,10 +91,10 @@ describe("resource indicators", () => {
   it("accept this server's origin and MCP address, in any letter case and with a trailing slash", () => {
     const base = "https://oms.example";
     assert.deepEqual(acceptedResources(base), ["https://oms.example", "https://oms.example/api/account/mcp"]);
-    assert.equal(resourceFor(base, "HTTPS://OMS.EXAMPLE/api/account/mcp/"), "https://oms.example/api/account/mcp");
-    assert.equal(resourceFor(base, undefined), "https://oms.example/api/account/mcp");
-    assert.equal(resourceFor(base, "https://other.example/api/account/mcp"), null);
-    assert.equal(resourceFor(base, "https://oms.example/api/account/v1"), null);
+    assert.equal(canonicalResource("HTTPS://OMS.EXAMPLE/api/account/mcp/"), "https://oms.example/api/account/mcp");
+    assert.equal(resourceAccepted(base, "https://oms.example/api/account/mcp"), true);
+    assert.equal(resourceAccepted(base, "https://other.example/api/account/mcp"), false);
+    assert.equal(resourceAccepted(base, "https://oms.example/api/account/v1"), false);
     assert.equal(canonicalResource("https://oms.example/mcp#x"), null);
   });
 });

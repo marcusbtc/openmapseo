@@ -4,9 +4,9 @@ import { foldKey } from "@/features/keywords/types";
 export const LIST_NAME_MAX = 80;
 export const LISTS_MAX = 50;
 export const ITEMS_MAX = 500;
-export const PASTE_MAX = 40_000;
-export const VOLUME_MAX = 1_000_000_000;
-export const CPC_MAX = 100_000;
+const PASTE_MAX = 40_000;
+const VOLUME_MAX = 1_000_000_000;
+const CPC_MAX = 100_000;
 
 export type KeywordItem = { keyword: string; volume: number | null; cpc: number | null };
 

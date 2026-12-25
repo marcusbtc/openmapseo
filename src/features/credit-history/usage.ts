@@ -4,13 +4,13 @@ import { APP_TIME_ZONE } from "@/platform/i18n/dates";
 import { labelKey } from "./model";
 
 export const USAGE_DAYS = 30;
-export const USAGE_ITEMS = 3;
+const USAGE_ITEMS = 3;
 
 const DAY_MS = 86_400_000;
 
 export type UsageMovement = { type: string; item: string; reference: string; credits: number; createdAt: Date };
-export type UsageDay = { day: string; credits: number };
-export type UsageItem = { label: string; credits: number };
+type UsageDay = { day: string; credits: number };
+type UsageItem = { label: string; credits: number };
 export type CreditUsage = { total: number; days: UsageDay[]; items: UsageItem[]; otherItems: number };
 
 function dayReader(timeZone: string): (date: Date) => string {

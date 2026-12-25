@@ -72,7 +72,7 @@ export type StoredGrid = {
   points: GridPoint[];
 };
 export type MapPin = { row: number; column: number; rank: number | null; band: RankBand };
-export type MapReading = { id: string; readAt: Date; pins: MapPin[]; top3Percent: number; bands: Record<RankBand, number> };
+type MapReading = { id: string; readAt: Date; pins: MapPin[]; top3Percent: number; bands: Record<RankBand, number> };
 export type KeywordMap = { keyword: string; size: number; spacing: SpacingMeters; center: Center | null; business: Center | null; readings: [MapReading, ...MapReading[]] };
 
 export const keywordKey = (keyword: string) => keyword.trim().toLowerCase();

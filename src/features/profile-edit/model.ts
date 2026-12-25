@@ -14,7 +14,7 @@ import {
 
 import { liveCategories } from "./live-categories";
 
-export const EDITABLE_FIELDS = ["title", "phone", "website", "categories", "description", "address", "serviceArea", "attributes"] as const;
+const EDITABLE_FIELDS = ["title", "phone", "website", "categories", "description", "address", "serviceArea", "attributes"] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
 export type EditValues = Partial<Record<EditableField, unknown>>;
 
@@ -22,11 +22,11 @@ export const ADDRESS_LINES_MAX = 5;
 export const ADDRESS_PART_MAX = 80;
 export const POSTAL_CODE_MAX = 20;
 
-export type AddressInput = { addressLines: string[]; sublocality: string; locality: string; administrativeArea: string; postalCode: string };
+type AddressInput = { addressLines: string[]; sublocality: string; locality: string; administrativeArea: string; postalCode: string };
 export type AttributeValue = boolean | string | string[] | null;
 
 export const TITLE_MAX = 100;
-export const WEBSITE_MAX = 2000;
+const WEBSITE_MAX = 2000;
 export const ADDITIONAL_CATEGORIES_MAX = 9;
 
 export type CategoryRef = { name: string; displayName: string | null };
@@ -44,7 +44,7 @@ export type FieldsInput = {
   attributes?: Record<string, AttributeValue>;
 };
 
-export const INPUT_ERRORS = [
+const INPUT_ERRORS = [
   "nothing",
   "title_empty",
   "title_long",
@@ -67,7 +67,7 @@ export type ReadInput = { ok: true; input: FieldsInput } | { ok: false; error: I
 
 export type FieldDiff = { field: EditableField; before: unknown; after: unknown };
 
-export const EDIT_PROBLEMS = ["area_needed", "area_unknown", "attribute_unknown", "attribute_value", "attribute_url", "attributes_unreadable", "address_empty"] as const;
+const EDIT_PROBLEMS = ["area_needed", "area_unknown", "attribute_unknown", "attribute_value", "attribute_url", "attributes_unreadable", "address_empty"] as const;
 export type EditProblem = (typeof EDIT_PROBLEMS)[number];
 
 type Obj = Record<string, unknown>;
@@ -161,7 +161,7 @@ function readAttributeInput(v: unknown): Record<string, AttributeValue> {
   return out;
 }
 
-export function categoryId(v: unknown): string | null {
+function categoryId(v: unknown): string | null {
   const raw = typeof v === "string" ? v.trim() : "";
   const id = raw.startsWith("categories/") ? raw : raw.startsWith("gcid:") ? `categories/${raw}` : "";
   return /^categories\/gcid:[A-Za-z0-9_]{1,120}$/.test(id) ? id : null;
@@ -336,7 +336,7 @@ function areaKey(v: unknown): string {
   return [area.businessType, ...area.places.map((p) => p.placeId ?? p.placeName.toLowerCase()).sort()].join("|");
 }
 
-export function sameEditValue(field: EditableField, a: unknown, b: unknown): boolean {
+function sameEditValue(field: EditableField, a: unknown, b: unknown): boolean {
   if (field === "serviceArea") return areaKey(a) === areaKey(b);
   return sameValue(field, a, b);
 }
