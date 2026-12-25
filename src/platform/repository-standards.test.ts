@@ -108,6 +108,27 @@ describe("pull request standards", () => {
   });
 });
 
+describe("updates from Dependabot", () => {
+  const read = (text: string, pattern: RegExp) => pattern.exec(text)?.[1] ?? "";
+
+  it("come as one pull request for the actions and one for the packages, into dev, with a branch and a title that follow the rules", () => {
+    const updates = readFileSync(".github/dependabot.yml", "utf8").split(/^ {2}- package-ecosystem: /m).slice(1);
+    assert.deepEqual(updates.map((update) => read(update, /^(.+)/)), ["github-actions", "npm"]);
+    for (const update of updates) {
+      const group = read(update, /^ {4}groups:\n {6}([a-z]+):\n {8}patterns: \["\*"\]$/m);
+      const opened = pullRequest({
+        title: `${read(update, /^ {6}prefix: ([a-z]+)$/m)}(deps): bump the ${group} group across 2 directories with 12 updates`,
+        branch: read(update, /^ {6}template: "([^"]+)"$/m).replace("{name}", `${group}-a1b2c3d4e5`),
+        base: read(update, /^ {4}target-branch: (.+)$/m),
+        labels: [read(update, /^ {4}labels: \["([^"]+)"\]$/m), "area: repository"],
+        files: [{ path: "package.json", changes: 24 }],
+      });
+      assert.deepEqual(pullRequestProblems(opened), []);
+      assert.equal(opened.base, "dev");
+    }
+  });
+});
+
 describe("closing words", () => {
   it("finds every number that GitHub may close", () => {
     assert.deepEqual(closingNumbers("The open fixes #27, #28, #30 and #36 stay. Closes #4. See #9."), [27, 28, 30, 36, 4]);
