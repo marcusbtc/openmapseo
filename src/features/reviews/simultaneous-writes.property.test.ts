@@ -6,8 +6,7 @@ import { after, describe, it } from "node:test";
 import * as fc from "fast-check";
 
 import { removeTestDatabase } from "@/features/businesses/action-test/setup";
-
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 
 const { db } = await import("@/platform/db/db");
 const { storeReviews } = await import("./inbox/inbox-store");

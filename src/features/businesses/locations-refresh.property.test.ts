@@ -7,7 +7,7 @@ import * as fc from "fast-check";
 
 import { removeTestDatabase } from "@/features/businesses/action-test/setup";
 
-import type { BusinessList } from "./locations-api";
+import type { BusinessList } from "@/platform/google-business/locations-api";
 
 const { db } = await import("@/platform/db/db");
 const { refreshList } = await import("./locations-refresh");
