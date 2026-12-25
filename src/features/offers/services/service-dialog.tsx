@@ -8,7 +8,7 @@ import Link from "@/ui/app/link";
 
 import type { OffersState } from "../use-offers";
 
-import { useModal } from "./use-modal";
+import { useModal } from "../use-modal";
 
 export function ServiceDialog({ offers, connected, titleId }: { offers: OffersState; connected: boolean; titleId: string }) {
   const t = useTranslations("app.ofertas");

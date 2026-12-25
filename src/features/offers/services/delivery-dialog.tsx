@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import type { GoogleServices } from "../use-google-services";
 
-import { useModal } from "./use-modal";
+import { useModal } from "../use-modal";
 
 export function DeliveryDialog({ services }: { services: GoogleServices }) {
   const t = useTranslations("app.ofertas");
