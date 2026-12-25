@@ -16,17 +16,17 @@ export function DeliveryDialog({ services }: { services: GoogleServices }) {
       {delivery ? (
         <div className="oml-form" data-offers-confirm-google="">
           <h2 className="oml-h2" id="sv-send">
-            {t("sendConfirmTitle", { n: delivery.novos.length, name: delivery.negocio.nome })}
+            {t("sendConfirmTitle", { n: delivery.created.length, name: delivery.business.name })}
           </h2>
           <ul className="sv-rows sv-send">
-            {delivery.novos.map((service) => (
-              <li key={service.nome}>
-                <strong>{service.nome}</strong>
-                {service.descricao ? <span>{service.descricao}</span> : <span className="oml-warn">{ts("sendNameOnly")}</span>}
+            {delivery.created.map((service) => (
+              <li key={service.name}>
+                <strong>{service.name}</strong>
+                {service.description ? <span>{service.description}</span> : <span className="oml-warn">{ts("sendNameOnly")}</span>}
               </li>
             ))}
           </ul>
-          <p className="oml-s">{ts("sendText", { n: delivery.servicos.length - delivery.novos.length, structured: delivery.estruturados })}</p>
+          <p className="oml-s">{ts("sendText", { n: delivery.services.length - delivery.created.length, structured: delivery.structuredCount })}</p>
           <div className="sv-dialog-foot">
             <span className="sv-dialog-actions">
               <button type="button" className="oml-btn3" disabled={googleBusy} onClick={() => setDelivery(null)}>

@@ -8,21 +8,21 @@ import { readGoogleServices, prepareGoogleServicesSubmit, saveGoogleListing, typ
 import type { OfferKind } from "@/features/offers/model";
 import type { GoogleService } from "@/platform/google-business/listing";
 
-export type GoogleOffers = { tipo: "desconectado" | "caiu" | "conectado" | "sem_vinculo"; negocio: { id: string; nome: string } | null } | null;
+export type GoogleOffers = { type: "desconectado" | "caiu" | "conectado" | "sem_vinculo"; business: { id: string; name: string } | null } | null;
 
-export type Delivery = { novos: GoogleService[]; servicos: GoogleService[]; assinatura: string; estruturados: number; negocio: PreviewBusiness };
+export type Delivery = { created: GoogleService[]; services: GoogleService[]; subscription: string; structuredCount: number; business: PreviewBusiness };
 
 export type GoogleServices = ReturnType<typeof useGoogleServices>;
 
-export function useGoogleServices({ tipo, exemplo, google, canStore }: { tipo: OfferKind; exemplo: boolean; google: GoogleOffers; canStore: boolean }) {
+export function useGoogleServices({ type, sample, google, canStore }: { type: OfferKind; sample: boolean; google: GoogleOffers; canStore: boolean }) {
   const t = useTranslations("app.ofertas");
   const router = useRouter();
   const [delivery, setDelivery] = useState<Delivery | null>(null);
-  const [googleNotice, setGoogleNotice] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [googleNotice, setGoogleNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [googleBusy, startGoogle] = useTransition();
-  const business = google?.negocio ?? null;
-  const comGoogle = tipo === "services" && !exemplo && google?.tipo === "conectado" && business !== null && canStore;
-  const showGoogle = tipo === "services" || exemplo;
+  const business = google?.business ?? null;
+  const withGoogle = type === "services" && !sample && google?.type === "conectado" && business !== null && canStore;
+  const showGoogle = type === "services" || sample;
   const googleError = (code: string) => (t.has(`erroGoogle.${code}`) ? t(`erroGoogle.${code}`) : t("erroGoogle.indisponivel"));
 
   function readFromGoogle() {
@@ -30,9 +30,9 @@ export function useGoogleServices({ tipo, exemplo, google, canStore }: { tipo: O
     setDelivery(null);
     startGoogle(async () => {
       if (!business) return;
-      const r = await readGoogleServices(business.id).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-      if (!r.ok) return setGoogleNotice({ ok: false, texto: googleError(r.erro) });
-      setGoogleNotice({ ok: true, texto: t("readDone", { added: r.added, total: r.onGoogle }) });
+      const r = await readGoogleServices(business.id).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
+      if (!r.ok) return setGoogleNotice({ ok: false, text: googleError(r.error) });
+      setGoogleNotice({ ok: true, text: t("readDone", { added: r.added, total: r.onGoogle }) });
       router.refresh();
     });
   }
@@ -41,25 +41,25 @@ export function useGoogleServices({ tipo, exemplo, google, canStore }: { tipo: O
     setGoogleNotice(null);
     startGoogle(async () => {
       if (!business) return;
-      const r = await prepareGoogleServicesSubmit(business.id).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      const r = await prepareGoogleServicesSubmit(business.id).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
       if (!r.ok) {
         setDelivery(null);
-        if (r.erro === "nada") router.refresh();
-        return setGoogleNotice({ ok: r.erro === "nada", texto: googleError(r.erro) });
+        if (r.error === "nada") router.refresh();
+        return setGoogleNotice({ ok: r.error === "nada", text: googleError(r.error) });
       }
-      setDelivery({ novos: r.novos, servicos: r.servicos, assinatura: r.assinatura, estruturados: r.estruturados, negocio: r.negocio });
+      setDelivery({ created: r.created, services: r.services, subscription: r.signature, structuredCount: r.structuredCount, business: r.business });
     });
   }
 
   function confirmSend(e: Delivery) {
     startGoogle(async () => {
-      const r = await saveGoogleListing(e.negocio.id, e.negocio.local, { servicos: e.servicos }, e.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-      if (!r.ok) return setGoogleNotice({ ok: false, texto: googleError(r.erro) });
+      const r = await saveGoogleListing(e.business.id, e.business.local, { servicos: e.services }, e.subscription, true).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
+      if (!r.ok) return setGoogleNotice({ ok: false, text: googleError(r.error) });
       setDelivery(null);
-      setGoogleNotice({ ok: true, texto: t("sendDone", { n: e.novos.length }) });
+      setGoogleNotice({ ok: true, text: t("sendDone", { n: e.created.length }) });
       router.refresh();
     });
   }
 
-  return { showGoogle, comGoogle, delivery, setDelivery, googleNotice, googleBusy, readFromGoogle, prepareSubmit, confirmSend };
+  return { showGoogle, withGoogle, delivery, setDelivery, googleNotice, googleBusy, readFromGoogle, prepareSubmit, confirmSend };
 }

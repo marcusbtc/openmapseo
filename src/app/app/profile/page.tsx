@@ -109,13 +109,13 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
       <div className="oml-col profile-folds">
         {canAdd ? (
           <details className="profile-fold">
-            <summary>{form.titulo}</summary>
+            <summary>{form.title}</summary>
             <div className="profile-fold-body">
               <ProfileFormFields initialName={account?.name ?? ""} t={form} embedded />
             </div>
           </details>
         ) : null}
-        <Identifiers cartao={card} t={t} locale={locale} />
+        <Identifiers card={card} t={t} locale={locale} />
         {business.googleLocation ? (
           <Link className="profile-history" href={`/app/profile-protection/${profile.id}`}>
             {t("editHistory")}

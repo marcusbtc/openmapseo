@@ -10,7 +10,7 @@ import type { SavedListing, SentListing } from "@/platform/google-business/listi
 const ALERT_FIELDS: Partial<Record<ProtectedField, ListingField>> = { description: "description", hours: "hours" };
 
 export function sentValues(sent: SentListing): FieldValues {
-  const values = readFieldValues(sent.corpo);
+  const values = readFieldValues(sent.body);
   return Object.fromEntries(maskFields(sent.mascara.join(",")).map((f) => [f, values[f] ?? null]));
 }
 

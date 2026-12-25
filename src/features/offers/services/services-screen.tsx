@@ -32,8 +32,8 @@ export function ServicesScreen({ items: saved, businessId, businessName, sample,
   const t = useTranslations("app.ofertas");
   const ts = useTranslations("app.ofertas.services");
   const titleId = useId();
-  const offers = useOffers({ businessId, tipo: "services", items: saved, exemplo: sample, ilegivel: unreadable });
-  const services = useGoogleServices({ tipo: "services", exemplo: sample, google, canStore: offers.canStore });
+  const offers = useOffers({ businessId, type: "services", items: saved, sample: sample, unreadable: unreadable });
+  const services = useGoogleServices({ type: "services", sample: sample, google, canStore: offers.canStore });
   const { notice, canStore, open, setEditing } = offers;
   const items = sample ? offers.items : saved;
   const status = googleStatus(google, sample);
@@ -47,7 +47,7 @@ export function ServicesScreen({ items: saved, businessId, businessName, sample,
     <div className="oml-page" data-type="services">
       <PageHeader title={ts("title")} lede={ts("lede", { name: businessName })}>
         <BusinessSelect />
-        {services.comGoogle && items.length ? (
+        {services.withGoogle && items.length ? (
           <button type="button" className="oml-btn2" disabled={services.googleBusy} aria-busy={services.googleBusy} onClick={services.readFromGoogle} data-offers-read-google="">
             {t("readGoogleAgain")}
           </button>
@@ -62,7 +62,7 @@ export function ServicesScreen({ items: saved, businessId, businessName, sample,
       ) : null}
       {services.googleNotice ? (
         <p className="oml-notice" data-tone={services.googleNotice.ok ? "ok" : "bad"} role={services.googleNotice.ok ? "status" : "alert"} data-offers-notice-google="">
-          {services.googleNotice.texto}
+          {services.googleNotice.text}
         </p>
       ) : null}
 

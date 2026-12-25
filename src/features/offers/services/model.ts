@@ -12,7 +12,7 @@ const STATUS = { desconectado: "disconnected", caiu: "dropped", sem_vinculo: "un
 
 export function googleStatus(google: GoogleOffers, sample: boolean): GoogleStatus {
   if (sample || !google) return "sample";
-  return STATUS[google.tipo];
+  return STATUS[google.type];
 }
 
 export type ServiceStep = "read" | "connect" | "reconnect" | "link" | "send" | "describe" | "add";
@@ -71,7 +71,7 @@ export function serviceIdeas(facts: IdeaFacts): ServiceIdea[] {
   const ideas: ServiceIdea[] = [];
   for (const raw of facts.profileServices) {
     const name = cleanKeyword(raw);
-    if (!name || isOnGoogle(name, [...facts.listed, ...ideas.map((i) => i.name)].map((nome) => ({ nome, descricao: "" })))) continue;
+    if (!name || isOnGoogle(name, [...facts.listed, ...ideas.map((i) => i.name)].map((nome) => ({ name: nome, descricao: "" })))) continue;
     ideas.push({ name, source: "profile" });
     covered.push(new Set(words(name)));
   }

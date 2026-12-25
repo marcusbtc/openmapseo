@@ -13,62 +13,62 @@ import { GoogleListingPreview } from "./google-listing-preview";
 import { Window } from "./google-listing-window";
 
 type Phase =
-  | { tipo: "parado"; aviso?: string }
-  | { tipo: "editando"; campos: Fields; erro?: string }
-  | { tipo: "previa"; campos: Fields; edit: Edit; assinatura: string; negocio: PreviewBusiness; erro?: string };
+  | { type: "parado"; notice?: string }
+  | { type: "editando"; fields: Fields; error?: string }
+  | { type: "previa"; fields: Fields; edit: Edit; signature: string; business: PreviewBusiness; error?: string };
 
 export type ListingEdit = { open: (part: EditPart) => void; notice: string | null; dialog: ReactNode };
 
-export function useListingEdit(ficha: GoogleListing | null, businessId: string): ListingEdit {
+export function useListingEdit(listing: GoogleListing | null, businessId: string): ListingEdit {
   const t = useTranslations("app.fichaGoogle");
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>({ tipo: "parado" });
+  const [phase, setPhase] = useState<Phase>({ type: "parado" });
   const [pending, begin] = useTransition();
   const errorOf = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.indisponivel"));
 
   const open = (part: EditPart) => {
-    if (!ficha) return;
+    if (!listing) return;
     const fields: Fields =
-      part === "descricao" ? { parte: part, descricao: ficha.descricao } : part === "horario" ? { parte: part, dias: daysOf(ficha.horario) } : { parte: part, servicos: ficha.servicos.map((s) => ({ ...s })) };
-    setPhase({ tipo: "editando", campos: fields });
+      part === "descricao" ? { part: part, description: listing.description } : part === "horario" ? { part: part, days: daysOf(listing.hours) } : { part: part, services: listing.services.map((s) => ({ ...s })) };
+    setPhase({ type: "editando", fields: fields });
   };
 
   const viewPreview = (fields: Fields) =>
     begin(async () => {
-      const r = await prepareGoogleListing(businessId, inputOf(fields)).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-      if (!r.ok) return setPhase({ tipo: "editando", campos: fields, erro: errorOf(r.erro) });
-      setPhase({ tipo: "previa", campos: fields, edit: r.edit, assinatura: r.assinatura, negocio: r.negocio });
+      const r = await prepareGoogleListing(businessId, inputOf(fields)).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
+      if (!r.ok) return setPhase({ type: "editando", fields: fields, error: errorOf(r.error) });
+      setPhase({ type: "previa", fields: fields, edit: r.edit, signature: r.signature, business: r.business });
     });
 
-  const send = (f: Extract<Phase, { tipo: "previa" }>) =>
+  const send = (f: Extract<Phase, { type: "previa" }>) =>
     begin(async () => {
-      const r = await saveGoogleListing(f.negocio.id, f.negocio.local, f.edit, f.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-      if (!r.ok) return setPhase({ ...f, erro: errorOf(r.erro) });
-      setPhase({ tipo: "parado", aviso: t("saved") });
+      const r = await saveGoogleListing(f.business.id, f.business.local, f.edit, f.signature, true).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
+      if (!r.ok) return setPhase({ ...f, error: errorOf(r.error) });
+      setPhase({ type: "parado", notice: t("saved") });
       router.refresh();
     });
 
   const close = () => {
-    if (!pending) setPhase({ tipo: "parado" });
+    if (!pending) setPhase({ type: "parado" });
   };
 
   let window: ReactNode = null;
-  if (phase.tipo === "editando") {
-    window = <GoogleListingForm campos={phase.campos} erro={phase.erro} pendente={pending} changes={(fields) => setPhase({ tipo: "editando", campos: fields })} previa={viewPreview} close={close} />;
+  if (phase.type === "editando") {
+    window = <GoogleListingForm fields={phase.fields} error={phase.error} pending={pending} changes={(fields) => setPhase({ type: "editando", fields: fields })} preview={viewPreview} close={close} />;
   }
-  if (phase.tipo === "previa" && ficha) {
+  if (phase.type === "previa" && listing) {
     window = (
       <GoogleListingPreview
-        ficha={ficha}
+        listing={listing}
         edit={phase.edit}
-        businessName={phase.negocio.nome}
-        erro={phase.erro}
+        businessName={phase.business.name}
+        error={phase.error}
         pending={pending}
         send={() => send(phase)}
-        back={() => setPhase({ tipo: "editando", campos: phase.campos })}
+        back={() => setPhase({ type: "editando", fields: phase.fields })}
       />
     );
   }
 
-  return { open, notice: phase.tipo === "parado" ? (phase.aviso ?? null) : null, dialog: window ? <Window close={close}>{window}</Window> : null };
+  return { open, notice: phase.type === "parado" ? (phase.notice ?? null) : null, dialog: window ? <Window close={close}>{window}</Window> : null };
 }

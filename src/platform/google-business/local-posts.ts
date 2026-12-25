@@ -33,7 +33,7 @@ function https(v: unknown): string | null {
   }
 }
 
-export function readDraft(input: unknown): { ok: true; rascunho: Draft } | { ok: false; erro: DraftError } {
+export function readDraft(input: unknown): { ok: true; draft: Draft } | { ok: false; erro: DraftError } {
   const e = obj(input);
   const text = typeof e.texto === "string" ? e.texto.replace(/\r\n/g, "\n").trim() : "";
   if (!text) return { ok: false, erro: "texto_vazio" };
@@ -51,7 +51,7 @@ export function readDraft(input: unknown): { ok: true; rascunho: Draft } | { ok:
     image = https(e.imagem);
     if (!image) return { ok: false, erro: "imagem_url" };
   }
-  return { ok: true, rascunho: { texto: text, cta, ctaUrl, imagem: image } };
+  return { ok: true, draft: { texto: text, cta, ctaUrl, imagem: image } };
 }
 
 export function readLocalPost(v: unknown): GooglePost | null {
@@ -91,7 +91,7 @@ export function newBody(r: Draft, language: string): Obj {
   return c;
 }
 
-export function editBody(before: Draft, after: Draft): { mascara: string[]; corpo: Obj } {
+export function editBody(before: Draft, after: Draft): { mascara: string[]; body: Obj } {
   const mascara: string[] = [];
   const body: Obj = {};
   if (before.texto !== after.texto) {
@@ -107,5 +107,5 @@ export function editBody(before: Draft, after: Draft): { mascara: string[]; corp
     mascara.push("media");
     body.media = media(after);
   }
-  return { mascara, corpo: body };
+  return { mascara, body: body };
 }

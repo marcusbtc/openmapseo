@@ -8,7 +8,7 @@ import {
   isOfferKind,
   filter,
   initials,
-  itemDe,
+  itemOf,
   readInput,
   offersOf,
   removeItem,
@@ -46,8 +46,8 @@ describe("offers: input", () => {
 describe("offers: what is stored", () => {
   it("keeps the address of a stored product photo and drops any other", () => {
     const photo = "/api/uploads/products/photo-1.jpg";
-    assert.equal(itemDe(item("a", { photo }))?.photo, photo);
-    for (const other of ["https://example.com/a.jpg", "/api/uploads/products/../posts/a.jpg", "javascript:alert(1)"]) assert.equal(itemDe(item("a", { photo: other }))?.photo, undefined);
+    assert.equal(itemOf(item("a", { photo }))?.photo, photo);
+    for (const other of ["https://example.com/a.jpg", "/api/uploads/products/../posts/a.jpg", "javascript:alert(1)"]) assert.equal(itemOf(item("a", { photo: other }))?.photo, undefined);
   });
 
   it("reads the lists and rejects what it does not understand", () => {
@@ -56,9 +56,9 @@ describe("offers: what is stored", () => {
     assert.equal(offersOf({ products: [item("a"), item("a")] }), null);
     assert.equal(offersOf({ products: "x" }), null);
     assert.equal(offersOf([]), null);
-    assert.equal(itemDe({ ...item("../x") }), null);
-    assert.equal(itemDe({ ...item("a"), photos: -1 })?.photos, 0);
-    assert.equal(itemDe({ ...item("a"), onGoogle: "sim" })?.onGoogle, false);
+    assert.equal(itemOf({ ...item("../x") }), null);
+    assert.equal(itemOf({ ...item("a"), photos: -1 })?.photos, 0);
+    assert.equal(itemOf({ ...item("a"), onGoogle: "sim" })?.onGoogle, false);
   });
 
   it("the sample passes its own validation", () => {

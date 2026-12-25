@@ -21,45 +21,45 @@ import {
   type ReadServicesResult,
 } from "@/features/profile/google-listing";
 
-type NoOwner = { ok: false; erro: "dono" | "sessao" | "fora" };
+type NoOwner = { ok: false; error: "dono" | "sessao" | "fora" };
 
-export type PreviewBusiness = { id: string; nome: string; local: string };
+export type PreviewBusiness = { id: string; name: string; local: string };
 
 async function owner(profileId: unknown): Promise<{ accountId: string; business: ListingBusiness } | NoOwner> {
   const [s, session] = await Promise.all([getAppSession(), auth()]);
-  if (!s.accountId) return { ok: false, erro: "sessao" };
+  if (!s.accountId) return { ok: false, error: "sessao" };
   const role = session?.user?.role;
-  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { ok: false, erro: "dono" };
+  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { ok: false, error: "dono" };
   try {
     const found = await businessForAction(profileId, "escrever");
-    if (found.accountId !== s.accountId) return { ok: false, erro: "fora" };
+    if (found.accountId !== s.accountId) return { ok: false, error: "fora" };
     return { accountId: found.accountId, business: found.business };
   } catch (e) {
-    if (e instanceof TranslatableError && e.chave === "clienteFora") return { ok: false, erro: "fora" };
-    if (e instanceof TranslatableError && e.chave === "semConta") return { ok: false, erro: "sessao" };
-    return { ok: false, erro: "dono" };
+    if (e instanceof TranslatableError && e.chave === "clienteFora") return { ok: false, error: "fora" };
+    if (e instanceof TranslatableError && e.chave === "semConta") return { ok: false, error: "sessao" };
+    return { ok: false, error: "dono" };
   }
 }
 
 function previewBusiness(business: ListingBusiness, local: string): PreviewBusiness {
-  return { id: business.id, nome: business.name, local };
+  return { id: business.id, name: business.name, local };
 }
 
-type Bound<T> = T extends { ok: true } ? T & { negocio: PreviewBusiness } : T;
+type Bound<T> = T extends { ok: true } ? T & { business: PreviewBusiness } : T;
 
-export async function prepareGoogleListing(profileId: string, input: unknown): Promise<Bound<ListingPreview> | { ok: false; erro: "sem_vinculo" } | NoOwner> {
+export async function prepareGoogleListing(profileId: string, input: unknown): Promise<Bound<ListingPreview> | { ok: false; error: "sem_vinculo" } | NoOwner> {
   const d = await owner(profileId);
-  if ("erro" in d) return d;
+  if ("error" in d) return d;
   const r = prepareListing(d.accountId, d.business, input);
   if (!r.ok) return r;
-  if (!d.business.googleLocation) return { ok: false, erro: "sem_vinculo" };
-  return { ...r, negocio: previewBusiness(d.business, d.business.googleLocation) };
+  if (!d.business.googleLocation) return { ok: false, error: "sem_vinculo" };
+  return { ...r, business: previewBusiness(d.business, d.business.googleLocation) };
 }
 
 export async function saveGoogleListing(profileId: string, local: string, input: unknown, signature: string, confirmed: boolean): Promise<ListingResult | NoOwner> {
   const d = await owner(profileId);
-  if ("erro" in d) return d;
-  const r = await saveListing(d.accountId, d.business, await getLocale(), { input, assinatura: signature, confirmed, local });
+  if ("error" in d) return d;
+  const r = await saveListing(d.accountId, d.business, await getLocale(), { input, signature: signature, confirmed, local });
   if (r.ok) {
     revalidatePath("/app/profile");
     revalidatePath("/app/services");
@@ -69,14 +69,14 @@ export async function saveGoogleListing(profileId: string, local: string, input:
 
 export async function prepareGoogleServicesSubmit(profileId: string): Promise<Bound<ServicesSubmitPreview> | NoOwner> {
   const d = await owner(profileId);
-  if ("erro" in d) return d;
+  if ("error" in d) return d;
   const r = await prepareServicesSubmit(d.accountId, d.business, await getLocale());
-  return r.ok ? { ...r, negocio: previewBusiness(d.business, r.local) } : r;
+  return r.ok ? { ...r, business: previewBusiness(d.business, r.local) } : r;
 }
 
 export async function readGoogleServices(profileId: string): Promise<ReadServicesResult | NoOwner> {
   const d = await owner(profileId);
-  if ("erro" in d) return d;
+  if ("error" in d) return d;
   const r = await readServicesFromGoogle(d.accountId, d.business, await getLocale(), () => randomBytes(8).toString("hex"));
   revalidatePath("/app/services");
   return r;

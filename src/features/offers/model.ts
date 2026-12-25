@@ -45,7 +45,7 @@ export function readInput(raw: unknown): { ok: true; input: Input } | { ok: fals
   return { ok: true, input: { name: name, description: description, price: price } };
 }
 
-export function itemDe(raw: unknown): OfferItem | null {
+export function itemOf(raw: unknown): OfferItem | null {
   const o = obj(raw);
   if (!o || typeof o.id !== "string" || !ID.test(o.id)) return null;
   const r = readInput(o);
@@ -61,7 +61,7 @@ function listOf(v: unknown): OfferItem[] | null {
   const items: OfferItem[] = [];
   const seenItems = new Set<string>();
   for (const raw of v) {
-    const item = itemDe(raw);
+    const item = itemOf(raw);
     if (!item || seenItems.has(item.id)) return null;
     seenItems.add(item.id);
     items.push(item);

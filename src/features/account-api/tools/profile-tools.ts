@@ -204,17 +204,17 @@ const getGoogleListing = defineAction({
     requireLink(state);
     const connected = googleConnection(state);
     if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, listing: null };
-    const listing = state.ficha;
+    const listing = state.listing;
     return {
       connection: connected,
       location: state.local,
       listing: {
-        title: listing.titulo,
-        description: listing.descricao,
-        category: listing.categoria,
-        hours: listing.horario.map((p) => ({ day: p.dia, opens: p.abre, closes: p.fecha })),
-        services: listing.servicos.map((s) => ({ name: s.nome, description: s.descricao })),
-        structuredServices: listing.estruturados,
+        title: listing.title,
+        description: listing.description,
+        category: listing.category,
+        hours: listing.hours.map((p) => ({ day: p.day, opens: p.opens, closes: p.closes })),
+        services: listing.services.map((s) => ({ name: s.name, description: s.description })),
+        structuredServices: listing.structuredCount,
         servicesEditable: listing.canServices,
         mapsLink: listing.linkMaps,
       },

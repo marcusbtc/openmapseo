@@ -84,7 +84,7 @@ export function Hours({ hours }: { hours: Field<OpeningHours> }) {
             <dd className="bp-times">
               {periods.length
                 ? periods.map((period) => (
-                    <span key={period.abre}>{period.abre === "00:00" && period.fecha === "24:00" ? listing("allDay") : `${period.abre} – ${period.fecha}`}</span>
+                    <span key={period.opens}>{period.opens === "00:00" && period.closes === "24:00" ? listing("allDay") : `${period.opens} – ${period.closes}`}</span>
                   ))
                 : listing("closed")}
             </dd>
@@ -138,7 +138,7 @@ export function Chips({ names: { value: values, state }, checked = false }: { na
   );
 }
 
-export function Photos({ fields: { fotos, capa }, photos }: { fields: Board["fields"]; photos: ProfilePhoto[] }) {
+export function Photos({ fields: { fotos, capa: cover }, photos }: { fields: Board["fields"]; photos: ProfilePhoto[] }) {
   const t = useTranslations("app.profile");
   if (isUnread(fotos)) return <Nothing state={fotos.state} />;
   const count = fotos.value ?? 0;
@@ -160,7 +160,7 @@ export function Photos({ fields: { fotos, capa }, photos }: { fields: Board["fie
       )}
       <p className="oml-p">
         {t("photosCount", { n: count })}
-        {capa.state === "falta" ? ` · ${t("coverNo")}` : null}
+        {cover.state === "falta" ? ` · ${t("coverNo")}` : null}
         {count < MIN_PHOTOS ? ` · ${t("photosGoal", { n: MIN_PHOTOS })}` : null}
       </p>
     </>
