@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
-import { connectedInstall, connection, db, HOSTED_BASE, plainInstall, requestsElsewhere } from "./test-install";
-import { callsTo, hosted } from "./test-server";
+import { connectedInstall, connection, db, HOSTED_BASE, plainInstall } from "./test-install";
+import { callsTo, hosted, requestsElsewhere } from "./test-server";
 
 const { askHosted } = await import("./request");
 const { readConnection, saveConnection } = await import("./connection");

@@ -2,9 +2,7 @@ import { after } from "node:test";
 
 import type { HostedConnection } from "./connection";
 import type { HostedService } from "./state";
-import { hosted, resetHosted, startHostedServer } from "./test-server";
-
-const network = globalThis.fetch;
+import { allowOnly, hosted, requestsElsewhere, resetHosted, startHostedServer } from "./test-server";
 
 export const { db, payingAccount, balanceOf, movementsOf } = await import("@/features/gbp/test-ledger");
 process.env.BILLING = "off";
@@ -13,14 +11,7 @@ const { loadHostedState, readHostedAccount } = await import("./account");
 const server = await startHostedServer();
 
 export const HOSTED_BASE = server.base;
-export const requestsElsewhere: string[] = [];
-
-globalThis.fetch = (input, init) => {
-  const address = input instanceof Request ? input.url : String(input);
-  if (address.startsWith(`${server.base}/`)) return network(input, init);
-  requestsElsewhere.push(address);
-  return Promise.reject(new Error("The network is off in tests."));
-};
+allowOnly(server.base);
 
 after(server.stop);
 

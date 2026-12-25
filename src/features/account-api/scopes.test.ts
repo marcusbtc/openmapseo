@@ -20,7 +20,7 @@ describe("account key scopes", () => {
   });
 
   it("offers the permission of another install only on the service that answers installs", () => {
-    assert.deepEqual(offeredScopes(), ["read", "write", "run", "billing"]);
+    assert.deepEqual(offeredScopes(false), ["read", "write", "run", "billing"]);
     assert.deepEqual(offeredScopes(true), ["read", "write", "run", "billing", "install"]);
   });
 

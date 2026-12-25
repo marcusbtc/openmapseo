@@ -1,6 +1,11 @@
+import "./test-role";
+
 import { createHash, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+
+const network = globalThis.fetch;
+export const requestsElsewhere: string[] = [];
 
 type Json = Record<string, unknown>;
 type FakeRun = { id: string; reference: string; item: string; credits: number; returned: number; status: "open" | "closing" | "closed"; answers: number };
@@ -117,6 +122,15 @@ async function handle(message: IncomingMessage, response: ServerResponse): Promi
   const early = await hosted.before?.(request);
   const { status = 200, body = {}, headers = {} } = early ?? (request.path.startsWith("/oauth/") ? oauth(request.path, request.body) : await gateway(request));
   response.writeHead(status, { "content-type": "application/json", ...headers }).end(JSON.stringify(body));
+}
+
+export function allowOnly(base: string): void {
+  globalThis.fetch = (input, init) => {
+    const address = input instanceof Request ? input.url : String(input);
+    if (address.startsWith(`${base}/`)) return network(input, init);
+    requestsElsewhere.push(address);
+    return Promise.reject(new Error("The network is off in tests."));
+  };
 }
 
 export async function startHostedServer(): Promise<{ base: string; stop: () => Promise<void> }> {
