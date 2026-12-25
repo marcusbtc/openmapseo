@@ -170,7 +170,7 @@ export async function runAiScheduleNow(accountId: string, profileId: string, con
   const row = await db.aiVisibilitySchedule.findFirst({ where: { accountId, profileId } });
   if (!row) return { ok: false, code: "nao_achou" };
   const cost = rowCost(row);
-  if (confirmedCost !== cost) return { ok: false, code: "confirmar", cost: cost };
+  if (confirmedCost !== cost) return { ok: false, code: "confirmar", cost };
   const result = await runOnce(row, new Date(Math.floor(now.getTime() / 1000) * 1000), check, runGrid, now);
   if (!result.ok) return { ok: false, code: result.codigo, ...("cost" in result ? { cost: result.cost } : {}), ...("saldo" in result ? { balance: result.saldo } : {}) };
   const schedule = await readAiSchedule(accountId, profileId);

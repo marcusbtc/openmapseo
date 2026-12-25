@@ -74,7 +74,7 @@ export function VerifyAi({
   initialCountry,
   enginePrice,
   discount = null,
-  balance: balance,
+  balance,
   configured,
   previewFor,
 }: {
@@ -139,7 +139,7 @@ export function VerifyAi({
     begin(async () => {
       let r: VerifyActionResult;
       try {
-        r = await verifyAiOverviewAction({ profileId, searches: searches, engines: engines, country: country, key: used, confirmedCost: cost });
+        r = await verifyAiOverviewAction({ profileId, searches, engines, country, key: used, confirmedCost: cost });
       } catch {
         setNotice({ tone: "erro", text: t("errorApi") });
         return;

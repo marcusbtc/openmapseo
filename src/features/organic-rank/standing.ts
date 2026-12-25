@@ -61,7 +61,7 @@ export function standingOf(rows: readonly RankRow[]): Standing {
   const compared = rows.filter((row) => row.previous !== undefined);
   const firstPageNow = firstPageOf(countZones(compared.map((row) => row.current.rank)));
   const firstPageBefore = firstPageOf(countZones(compared.map((row) => row.previous ?? null)));
-  const { rose, dropped, media } = summarize(rows);
+  const { rose, dropped, average } = summarize(rows);
   return {
     total: rows.length,
     firstPage: firstPageOf(countZones(rows.map((row) => row.current.rank))),
@@ -69,7 +69,7 @@ export function standingOf(rows: readonly RankRow[]): Standing {
     rose,
     dropped,
     same: compared.length - rose - dropped,
-    average: media,
+    average,
   };
 }
 

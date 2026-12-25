@@ -5,12 +5,12 @@ import type { Device, RankRow } from "./read";
 import { countZones, firstPageOf, focusOf, pageOf, rowsOfSetting, settingKey, settingsOf, standingOf, zoneOf } from "./standing";
 
 const row = (keyword: string, rank: number | null, previous?: number | null, device: Device = "mobile"): RankRow => ({
-  keyword: keyword,
+  keyword,
   country: "US",
-  device: device,
+  device,
   current: { rank, url: null, title: null, ahead: [] },
   checkedAt: new Date("2026-12-20T12:00:00Z"),
-  previous: previous,
+  previous,
   best: rank,
   history: [],
 });

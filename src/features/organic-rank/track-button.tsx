@@ -50,9 +50,9 @@ export function TrackRank({
   initialDevice,
   unitPrice,
   discount = null,
-  balance: balance,
+  balance,
   configured,
-  domain: domain,
+  domain,
 }: {
   profileId: string;
   initialKeywords: string[];
@@ -84,7 +84,7 @@ export function TrackRank({
     begin(async () => {
       let r: TrackActionResult;
       try {
-        r = await trackRankAction({ profileId, keywords: keywords, country: country, device: device, key: used, confirmedCost: cost });
+        r = await trackRankAction({ profileId, keywords, country, device, key: used, confirmedCost: cost });
       } catch {
         setNotice({ tone: "erro", text: t("errorApi") });
         return;

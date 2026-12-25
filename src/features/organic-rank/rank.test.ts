@@ -97,7 +97,7 @@ describe("history and summary", () => {
     keyword: keyword,
     country: "BR",
     device: "mobile",
-    rank: rank,
+    rank,
     url: rank ? "https://x.com/a" : null,
     title: null,
     ahead: [],
@@ -130,8 +130,8 @@ describe("history and summary", () => {
 
   it("summary: average only of those that show, top 3, top 10 and what moved", () => {
     const rows = buildRows([g("a", 1, 5), g("a", 2, 2), g("b", 2, 9), g("c", 1, 11), g("c", 2, null), g("d", 2, 15)]);
-    assert.deepEqual(summarize(rows), { keywords: 4, media: 8.7, top3: 1, top10: 2, outside: 1, rose: 1, dropped: 1 });
-    assert.equal(summarize([]).media, null);
+    assert.deepEqual(summarize(rows), { keywords: 4, average: 8.7, top3: 1, top10: 2, outside: 1, rose: 1, dropped: 1 });
+    assert.equal(summarize([]).average, null);
   });
 
   it("color band and page path", () => {
@@ -279,8 +279,8 @@ describe("screen and links", () => {
 
   it("the server takes the site from the database, never from the browser request", () => {
     const action = read("src/features/organic-rank/actions.ts");
-    assert.match(action, /businessForAction\(request\?\.perfilId\)/);
-    assert.doesNotMatch(action, /request\??\.(site|dominio)/);
+    assert.match(action, /businessForAction\(request\?\.profileId\)/);
+    assert.doesNotMatch(action, /request\??\.(site|domain)/);
     const store = read("src/features/organic-rank/store.ts");
     assert.match(store, /spendCredits\(account, "posicaoOrganica", quantity, reference, \{ source: "real" \}\)/);
     assert.match(store, /where: \{ accountId, active: true, id: request\.perfilId \}/);

@@ -120,7 +120,7 @@ export function readSerp(body: unknown, site: string): RankReading | null {
     ahead.push({ domain: o.domain, rank: o.rank });
     if (ahead.length >= MAX_AHEAD) break;
   }
-  return { rank: mine?.rank ?? null, url: mine?.url ?? null, title: mine?.title ?? null, ahead: ahead };
+  return { rank: mine?.rank ?? null, url: mine?.url ?? null, title: mine?.title ?? null, ahead };
 }
 
 export function parseExtra(v: unknown): { title: string | null; ahead: Front[] } {
@@ -202,7 +202,7 @@ export function change(current: number | null, previous: number | null | undefin
 
 export type RankSummary = {
   keywords: number;
-  media: number | null;
+  average: number | null;
   top3: number;
   top10: number;
   outside: number;
@@ -215,7 +215,7 @@ export function summarize(rows: readonly RankRow[]): RankSummary {
   const changes = rows.map((l) => change(l.current.rank, l.previous));
   return {
     keywords: rows.length,
-    media: found.length ? Math.round((found.reduce((s, p) => s + p, 0) / found.length) * 10) / 10 : null,
+    average: found.length ? Math.round((found.reduce((s, p) => s + p, 0) / found.length) * 10) / 10 : null,
     top3: found.filter((p) => p <= 3).length,
     top10: found.filter((p) => p <= 10).length,
     outside: rows.length - found.length,

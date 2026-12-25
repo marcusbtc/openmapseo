@@ -17,7 +17,7 @@ import {
 
 const D = (iso: string) => new Date(iso);
 
-describe("somarPeriodo", () => {
+describe("addPeriod", () => {
   it("a week adds 7 days", () => {
     assert.equal(addPeriod(D("2026-12-13T10:00:00Z"), "semanal").toISOString(), "2026-12-20T10:00:00.000Z");
   });
@@ -30,7 +30,7 @@ describe("somarPeriodo", () => {
   });
 });
 
-describe("proximaDepois", () => {
+describe("nextAfter", () => {
   it("keeps the marked weekday", () => {
     const marked = D("2026-12-01T09:00:00Z");
     assert.equal(nextAfter(marked, "semanal", D("2026-12-01T09:30:00Z")).toISOString(), "2026-12-08T09:00:00.000Z");
@@ -45,7 +45,7 @@ describe("proximaDepois", () => {
   });
 });
 
-describe("chaveDaExecucao", () => {
+describe("runKey", () => {
   it("passes the reading key rule and is the same for the same date", () => {
     const a = runKey("cmabc123xyz0000def456ghij", D("2026-12-13T10:00:00Z"));
     assert.match(a, /^[A-Za-z0-9_-]{8,64}$/);
@@ -54,7 +54,7 @@ describe("chaveDaExecucao", () => {
   });
 });
 
-describe("lerEscolha", () => {
+describe("readChoice", () => {
   it("accepts only the frequencies and off", () => {
     assert.equal(readChoice("semanal"), "semanal");
     assert.equal(readChoice("desligado"), "desligado");
@@ -91,7 +91,7 @@ function fake(list: Scheduled[], result: (i: Scheduled) => RunResult | Promise<R
   return { deps, markedItems, entries, keys };
 }
 
-describe("rodarVencidos", () => {
+describe("runDue", () => {
   it("runs, records ok and sets next week", async () => {
     const f = fake([item()], () => ({ ok: true }));
     const r = await runDue(f.deps);
@@ -150,14 +150,14 @@ describe("rodarVencidos", () => {
   });
 });
 
-describe("mudancaGrade", () => {
+describe("gridChange", () => {
   const p = (day: number, nearbyAverage: number, inTop3: number, size = 7): GridHistoryPoint => ({
     readAt: D(`2026-12-${String(day).padStart(2, "0")}T10:00:00Z`),
     source: "real",
     size,
     average: nearbyAverage + 2,
     nearAverage: nearbyAverage,
-    inTop3: inTop3,
+    inTop3,
     inTop20: 40,
     total: size * size,
   });

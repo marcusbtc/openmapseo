@@ -63,7 +63,7 @@ export async function readAiOverviewState(accountId: string, profileId: string |
     }
     const reading = parseReading(raw);
     if (!reading) continue;
-    latestOf.set(key, { search: b.query, engine: b.engine, ok: true, checkedAt: b.doneAt, reading: reading });
+    latestOf.set(key, { search: b.query, engine: b.engine, ok: true, checkedAt: b.doneAt, reading });
   }
 
   const latest = rawItems[0];

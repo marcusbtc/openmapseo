@@ -128,7 +128,7 @@ describe("AI overview: reading", () => {
 });
 
 function deps(responses: Record<string, unknown>, balance = 100) {
-  const state = { balance: balance, debits: [] as Array<{ q: number; ref: string }>, refunds: [] as Array<{ c: number; ref: string }>, storedItems: [] as StoredRow[], calls: 0 };
+  const state = { balance, debits: [] as Array<{ q: number; ref: string }>, refunds: [] as Array<{ c: number; ref: string }>, storedItems: [] as StoredRow[], calls: 0 };
   const d: VerifyDeps = {
     agora: () => new Date("2026-12-13T00:00:00Z"),
     credentials: () => true,
@@ -158,7 +158,7 @@ function deps(responses: Record<string, unknown>, balance = 100) {
       state.storedItems.push(...l);
     },
   };
-  return { d, state: state };
+  return { d, state };
 }
 
 const INPUT = { accountId: "c1", perfil: profile, buscas: ["dentista em Curitiba", "melhor dentista"], motores: ["google", "chatgpt", "gemini"], pais: "BR" as const, chave: "chave-12345" };

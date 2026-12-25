@@ -65,11 +65,11 @@ export async function verify(input: VerifyInput, deps: VerifyDeps): Promise<Veri
 
   const groups = priceGroups(searches.length, engines);
   const cost = groupsCost(groups);
-  if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", cost: cost };
+  if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", cost };
   return chargedGroups(
     { accountId, groups, reference },
     deps,
-    (saldo): VerifyResult => ({ ok: false, codigo: "saldo", saldo, cost: cost }),
+    (saldo): VerifyResult => ({ ok: false, codigo: "saldo", saldo, cost }),
     (paid) => askAndStore({ ...input, run, searches, engines }, paid, deps),
   );
 }
@@ -81,13 +81,13 @@ async function askAndStore(
 ): Promise<VerifyResult> {
   const now = deps.agora();
   const known = deps.known ? await deps.known(accountId, profile.id).catch(() => []) : [];
-  const pairs = searches.flatMap((search) => engines.map((engine) => ({ search: search, engine })));
+  const pairs = searches.flatMap((search) => engines.map((engine) => ({ search, engine })));
   const rows = await Promise.all(
-    pairs.map(async ({ search: busca, engine }): Promise<StoredRow> => {
-      const base = { accountId, profileId: profile.id, run, search: busca, engine, country, checkedAt: now, credits: 0 };
+    pairs.map(async ({ search, engine }): Promise<StoredRow> => {
+      const base = { accountId, profileId: profile.id, run, search, engine, country, checkedAt: now, credits: 0 };
       let r: Awaited<ReturnType<AiCall>>;
       try {
-        r = await deps.chamar(aiRequest(engine, busca, country, { city: profile.city ?? null }), engine);
+        r = await deps.chamar(aiRequest(engine, search, country, { city: profile.city ?? null }), engine);
       } catch (e) {
         return { ...base, ok: false, reading: null, error: e instanceof Error ? e.message.slice(0, 200) : "falha", costMicroUsd: 0 };
       }
@@ -115,5 +115,5 @@ async function askAndStore(
     return { ok: false, codigo: "api" };
   }
   if (failed === rows.length) return { ok: false, codigo: "api" };
-  return { ok: true, checked: rows.length - failed, failed: failed, citado: rows.filter((l) => l.reading?.cited).length, charged: keptTotal(settled), repeated: false };
+  return { ok: true, checked: rows.length - failed, failed, citado: rows.filter((l) => l.reading?.cited).length, charged: keptTotal(settled), repeated: false };
 }

@@ -52,7 +52,7 @@ export function isAiCountry(v: unknown): v is AiCountry {
   return typeof v === "string" && Object.prototype.hasOwnProperty.call(AI_COUNTRIES, v);
 }
 
-const ENDPOINTS_IA: Record<MotorIa, string> = {
+const AI_ENDPOINTS: Record<MotorIa, string> = {
   google: "serp/google/organic/live/advanced",
   ai_mode: "serp/google/ai_mode/live/advanced",
   chatgpt: "ai_optimization/chat_gpt/llm_scraper/live/advanced",
@@ -79,7 +79,7 @@ const coordinate = (point: { latitude: number; longitude: number }, tail: string
 
 export function aiRequest(engine: MotorIa, search: string, country: AiCountry, place: AiPlace = {}): { endpoint: string; corpo: unknown } {
   const { local, language } = AI_COUNTRIES[country];
-  const endpoint = ENDPOINTS_IA[engine];
+  const endpoint = AI_ENDPOINTS[engine];
   if (engine === "google") {
     const where = place.point ? { location_coordinate: coordinate(place.point, String(ORGANIC_RADIUS)) } : { location_name: local };
     return { endpoint, corpo: [{ keyword: search, ...where, language_code: language, device: "desktop", depth: 10, load_async_ai_overview: true }] };

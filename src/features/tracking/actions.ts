@@ -26,7 +26,7 @@ export async function saveTrackingAction(input: { profileId: string; type: strin
   const keyword = kind === "grade" ? readKeyword(typeof input.keyword === "string" ? input.keyword : undefined) : "";
   const size = typeof input.size === "number" ? input.size : 0;
   try {
-    const r = await saveTracking(s.accountId, business.id, { type: kind, choice, keyword: keyword, size: size });
+    const r = await saveTracking(s.accountId, business.id, { type: kind, choice, keyword, size });
     if (!r.ok) return r;
     revalidatePath(kind === "grade" ? "/app/grid" : "/app/health");
     return { ok: true };

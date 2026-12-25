@@ -60,15 +60,15 @@ export async function track(
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
   const cost = runCost(keywords.length);
-  if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", cost: cost };
+  if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", cost };
   return chargedWork(
     { reference, book: () => deps.debitar(accountId, keywords.length, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ saldo: balance }): TrackResult => ({ ok: false, codigo: "saldo", balance, cost: cost }),
+    ({ saldo: balance }): TrackResult => ({ ok: false, codigo: "saldo", balance, cost }),
     async ({ charged, giveBack }): Promise<TrackResult> => {
       if (charged === 0 && cost > 0) return { ok: true, feitas: 0, falharam: 0, achadas: 0, charged: 0, repetida: true };
       const shares = shareCredits(cost, keywords.length);
       const base = { accountId, profileId: profile.id, run, country, device, domain: profile.site, checkedAt: deps.agora() };
-      const rows = await Promise.all(keywords.map((keyword, index) => readKeyword({ ...base, keyword: keyword }, shares[index] ?? 0, deps)));
+      const rows = await Promise.all(keywords.map((keyword, index) => readKeyword({ ...base, keyword }, shares[index] ?? 0, deps)));
       const failed = rows.filter((l) => !l.ok).length;
       const unread = Math.min(charged, sharesOf(shares, (index) => !rows[index]?.ok));
       const kept = charged - (await giveBack(unread));
@@ -97,5 +97,5 @@ async function readKeyword(base: Omit<StoredRow, "ok" | "reading" | "error" | "c
     const error = r.erro ?? (status !== null && status !== 20000 ? `tarefa ${status}` : "sem resultado");
     return { ...base, ok: false, reading: null, error: error.slice(0, 200), creditos: 0, costMicroUsd: r.costMicroUsd };
   }
-  return { ...base, ok: true, reading: reading, error: null, creditos: share, costMicroUsd: r.costMicroUsd };
+  return { ...base, ok: true, reading, error: null, creditos: share, costMicroUsd: r.costMicroUsd };
 }

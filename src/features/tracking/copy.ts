@@ -31,16 +31,16 @@ function status(t: Translate, a: TrackingView | null, locale: string): string {
 }
 
 export function scheduleTexts(t: Translate, input: { lede: string; credits: number; charges?: boolean; current: TrackingView | null; locale: string }): ScheduleTexts {
-  const { credits: credits } = input;
-  const gratis = input.charges === false ? t("costExample") : null;
+  const { credits } = input;
+  const free = input.charges === false ? t("costExample") : null;
   return {
     title: t("title"),
     lede: input.lede,
     off: t("off"),
     weekly: t("weekly"),
     monthly: t("monthly"),
-    weeklyCost: gratis ?? (credits > 0 ? t("costWeekly", { credits, month: credits * runsPerMonth("semanal") }) : null),
-    monthlyCost: gratis ?? (credits > 0 ? t("costMonthly", { credits }) : null),
+    weeklyCost: free ?? (credits > 0 ? t("costWeekly", { credits, month: credits * runsPerMonth("semanal") }) : null),
+    monthlyCost: free ?? (credits > 0 ? t("costMonthly", { credits }) : null),
     status: status(t, input.current, input.locale),
     saving: t("saving"),
     saved: t("saved"),

@@ -328,7 +328,7 @@ const setTrackingSchedule = defineAction({
     if (kind === "grade" && args.frequency !== "off" && typeof args.size !== "number") throw new AccountApiError(400, "invalid_params", "size: Required to turn a grid schedule on.");
     const profile = await accountProfile(accountId, args.profile_id);
     const keyword = kind === "grade" ? readKeyword(String(args.keyword)) : "";
-    unwrap(await saveTracking(accountId, profile.id, { type: kind, choice: FREQUENCIES[args.frequency as keyof typeof FREQUENCIES], keyword: keyword, size: typeof args.size === "number" ? args.size : 0 }));
+    unwrap(await saveTracking(accountId, profile.id, { type: kind, choice: FREQUENCIES[args.frequency as keyof typeof FREQUENCIES], keyword, size: typeof args.size === "number" ? args.size : 0 }));
     const schedules = kind === "grade" ? await gridSchedules(accountId, profile.id) : (await listTrackings(accountId, profile.id, kind)).map(trackingView);
     return { profile: { id: profile.id, name: profile.name }, schedules };
   },

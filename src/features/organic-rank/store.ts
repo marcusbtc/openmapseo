@@ -35,7 +35,7 @@ export async function readRankState(accountId: string, profileId: string | null)
   const configured = dataForSeoCredentials() !== null;
   const domain = measurableDomain(profile?.site ?? null);
   const sharedSite = !domain && profile?.site?.trim() ? profile.site.trim() : null;
-  const empty: RankState = { profile: profile, domain: domain, sharedSite, balance: balance, rows: [], runs: [], latest: { keywords: [], country: null, device: null }, configured };
+  const empty: RankState = { profile, domain, sharedSite, balance, rows: [], runs: [], latest: { keywords: [], country: null, device: null }, configured };
   if (!profile) return empty;
 
   const rawItems = await db.organicRank.findMany({ where: { accountId, profileId: profile.id }, orderBy: { doneAt: "desc" }, take: MAX_READINGS });
@@ -53,7 +53,7 @@ export async function readRankState(accountId: string, profileId: string | null)
       extra = null;
     }
     const { title, ahead } = parseExtra(extra);
-    readings.push({ keyword: b.keyword, country: b.country, device: b.device, rank: b.position, url: b.url, title, ahead: ahead, checkedAt: b.doneAt });
+    readings.push({ keyword: b.keyword, country: b.country, device: b.device, rank: b.position, url: b.url, title, ahead, checkedAt: b.doneAt });
     const r = perRun.get(b.round) ?? { run: b.round, checkedAt: b.doneAt, country: b.country, device: b.device, readItems: 0, found: 0, zones: countZones([]) };
     r.readItems += 1;
     if (b.position !== null) r.found += 1;
