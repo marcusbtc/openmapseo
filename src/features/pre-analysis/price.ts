@@ -13,7 +13,3 @@ export function charge(depth: Depth): Charge {
 export function depthPrices(): Record<Depth, number> {
   return { rapida: quote(DEPTH_PRICE_ITEM.rapida), completa: quote(DEPTH_PRICE_ITEM.completa) };
 }
-
-export function buttonLabel(depth: Depth): string {
-  return `Generate PDF for ${charge(depth).creditos} credits`;
-}

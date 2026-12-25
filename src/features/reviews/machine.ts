@@ -75,18 +75,6 @@ export function sampleWriter(language?: string): Writer {
   return { source: "exemplo", escrever: (a) => draftText(a, language) };
 }
 
-export const SAMPLE_WRITER: Writer = sampleWriter();
-
-export function notice(state: State): { novas: number; changed: number } {
-  let newItems = 0;
-  let changed = 0;
-  for (const a of state.avaliacoes) {
-    if (a.sinal === "nova") newItems += 1;
-    if (a.sinal === "mudou") changed += 1;
-  }
-  return { novas: newItems, changed };
-}
-
 export function filter(list: readonly Review[], activeFilter: Filter): Review[] {
   return list.filter((a) => {
     if (activeFilter.estrelas && !activeFilter.estrelas.includes(a.estrelas)) return false;

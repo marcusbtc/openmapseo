@@ -28,7 +28,7 @@ export const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday",
 
 export type WeekdayName = (typeof WEEKDAYS)[number];
 
-export { KEYWORDS_MAX, readKeywords } from "./keywords";
+export { KEYWORDS_MAX } from "./keywords";
 
 export const DEFAULT_TIME_ZONE = "America/Sao_Paulo";
 

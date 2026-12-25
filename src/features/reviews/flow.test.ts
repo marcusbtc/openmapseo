@@ -8,9 +8,8 @@ import { FICTIONAL_REVIEWS } from "./fiction";
 import { store, readFrom } from "./store";
 import {
   approve,
-  notice,
   draftCost,
-  SAMPLE_WRITER,
+  sampleWriter,
   EMPTY_STATE,
   filter,
   ingest,
@@ -24,6 +23,9 @@ import {
 } from "./machine";
 
 const TEST_AI: Writer = { source: "real", escrever: draftText };
+const SAMPLE_WRITER = sampleWriter();
+
+const signalsOf = (state: State) => state.avaliacoes.map((a) => a.sinal);
 
 function stateAfter(r: { ok: boolean; estado: State }): State {
   assert.equal(r.ok, true);
@@ -58,7 +60,7 @@ test("the monitor marks a new review, filters and flags the change", () => {
   const loaded = stateAfter(ingest(EMPTY_STATE, FICTIONAL_REVIEWS));
   assert.equal(loaded.avaliacoes.length, 3);
   assert.equal(loaded.creditos, 0);
-  assert.deepEqual(notice(loaded), { novas: 3, changed: 0 });
+  assert.deepEqual(signalsOf(loaded), ["nova", "nova", "nova"]);
   assert.deepEqual(
     filter(loaded.avaliacoes, { estrelas: [2], fase: null, changeOnly: false, onlyUnansweredGoogle: false }).map((a) => a.id),
     ["fic-bruno"],
@@ -83,9 +85,9 @@ test("the monitor marks a new review, filters and flags the change", () => {
   assert.equal(bruno?.sinal, "mudou");
   assert.equal(bruno?.texto, "Voltei e a espera continuou longa.");
   assert.equal(bruno?.fase.tipo, "sem_rascunho");
-  assert.equal(notice(changed).changed, 1);
+  assert.deepEqual(signalsOf(changed), ["nova", "mudou", "nova"]);
   const views = stateAfter(markSeen(changed));
-  assert.equal(notice(views).novas + notice(views).changed, 0);
+  assert.deepEqual(signalsOf(views), ["visto", "visto", "visto"]);
   const third = FICTIONAL_REVIEWS.map((a) =>
     a.id === "fic-bruno" ? { ...a, texto: "A terceira visita também demorou." } : a,
   );

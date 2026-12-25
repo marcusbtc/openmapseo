@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { createTranslator, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { SAMPLE_HISTORY, dailyProgress, buildScreen, parseProfile, rawSampleProfile } from "./health";
+import { SAMPLE_HISTORY, buildScreen, parseProfile, rawSampleProfile } from "./health";
 import { NoReading, NoProfile, HealthScreenContent } from "./screen";
 import { readTexts } from "./read-copy";
 import type { Translate } from "./types";
@@ -183,7 +183,7 @@ describe("health screen", () => {
   });
 
   it("several points draw the line and state the change", () => {
-    const html = screen("pt-BR", { evolucao: dailyProgress([{ em: "2026-11-10T12:00:00Z", nota: 60 }, { em: "2026-12-02T12:00:00Z", nota: 74 }]) });
+    const html = screen("pt-BR", { evolucao: [{ em: "2026-11-10", nota: 60 }, { em: "2026-12-02", nota: 74 }] });
     assert.match(html, /data-health="history"/);
     assert.match(html, /<polyline/);
     assert.match(html, /\+14 pontos desde 10 de nov\./);

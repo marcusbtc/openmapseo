@@ -24,14 +24,6 @@ export type PostTexts = {
   rascunho: string;
 };
 
-export const POST_TEXTS_EN: PostTexts = {
-  locale: "en",
-  tipo: { novidade: "Update", oferta: "Offer", evento: "Event" },
-  cta: { nenhum: "No button", ligar: "Call", saber_mais: "Learn more", reservar: "Book", pedir: "Order" },
-  aprovado: "approved",
-  rascunho: "draft",
-};
-
 type SampleText = { titulo: string; texto: string };
 export type PostSample = { banho: SampleText; tosa: SampleText; adoption: SampleText };
 
@@ -194,16 +186,6 @@ export function reopen(post: Post): Post {
     ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}),
     fase: "rascunho",
   };
-}
-
-function formatDay(day: Day, locale: string): string {
-  const [year, mes, dayOfMonth] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", day: "numeric", month: "long" }).format(new Date(Date.UTC(year, mes - 1, dayOfMonth)));
-}
-
-export function accessibleName(post: Post, texts: PostTexts = POST_TEXTS_EN): string {
-  const phase = post.fase === "aprovado" ? texts.aprovado : texts.rascunho;
-  return `${post.titulo}. ${texts.tipo[post.tipo]}, ${phase}, ${formatDay(post.dia, texts.locale)}`;
 }
 
 export function postsDoMes(posts: readonly Post[], mes: string): Post[] {

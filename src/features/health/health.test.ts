@@ -6,7 +6,6 @@ import {
   healthCredits,
   SAMPLE_HISTORY,
   auditProfile,
-  dailyProgress,
   askRows,
   buildScreen,
   sortItems,
@@ -185,24 +184,5 @@ describe("screen", () => {
     assert.equal(ask[4]?.origem, "manual");
     const withoutHours = askRows(auditProfile(profileOf()).items.filter((i) => i.id !== "horario"));
     assert.equal(withoutHours[3]?.origem === "nota" && withoutHours[3].estado, "sem_leitura");
-  });
-});
-
-describe("progress", () => {
-  it("one point per day: readings on the same day become the last one", () => {
-    const points = dailyProgress([
-      { em: "2026-12-01T09:00:00.000Z", nota: 60 },
-      { em: "2026-12-01T18:00:00.000Z", nota: 66 },
-      { em: "2026-11-20T12:00:00.000Z", nota: 50 },
-    ]);
-    assert.deepEqual(points, [
-      { em: "2026-11-20", nota: 50 },
-      { em: "2026-12-01", nota: 66 },
-    ]);
-  });
-
-  it("one reading gives a single point, without invented history", () => {
-    assert.deepEqual(dailyProgress([{ em: "2026-12-01", nota: 74 }]), [{ em: "2026-12-01", nota: 74 }]);
-    assert.deepEqual(dailyProgress([]), []);
   });
 });

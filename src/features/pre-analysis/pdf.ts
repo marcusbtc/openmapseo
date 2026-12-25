@@ -7,8 +7,6 @@ import { levelCounts, scoreLevel } from "./scale";
 import { segmentVista } from "./segment-view";
 import type { Level, Post, Report, Review } from "./types";
 
-export { printable } from "./pdf-text";
-
 export type PdfBrand = { name: string; footer: string | null; credit: string | null };
 
 const MUTED = "#5b6b78";
