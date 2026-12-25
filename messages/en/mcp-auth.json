@@ -17,9 +17,15 @@
         "read": "See your business profiles and the data read from each one",
         "write": "Change what is stored in the account without spending credits, like drafts, products and reports. Alert emails you turned on still cost credits",
         "run": "Start reads that spend credits, and publish replies and posts on Google",
-        "billing": "Buy credits from the chat. Only you can pay, on the payment page; the agent cannot charge you. It can also cancel your monthly plan"
+        "billing": "Buy credits from the chat. Only you can pay, on the payment page; the agent cannot charge you. It can also cancel your monthly plan",
+        "install": "Spend the credits of this account on map and search data, AI texts and AI images, at the prices of openmapseo.com"
       },
       "revokeNote": "It acts with your access. You can disconnect it at any time in Connections, under API and MCP.",
+      "install": {
+        "lede": "{client} asks to use the data and AI of openmapseo.com with this account. What it runs spends your credits. Approve only an install you are setting up now.",
+        "localWarning": "This install runs on your computer. If you did not just open it, cancel.",
+        "revokeNote": "It can spend credits until you disconnect it in Connections, under API and MCP."
+      },
       "approve": "Approve",
       "cancel": "Cancel"
     },
@@ -63,7 +69,8 @@
         "read": "Read",
         "write": "Write. Alert emails you turned on still cost credits",
         "run": "Run",
-        "billing": "Billing"
+        "billing": "Billing",
+        "install": "Own install: spends credits on data and AI"
       }
     }
   }

@@ -17,9 +17,15 @@
         "read": "Ver tus perfiles de empresa y los datos leídos de cada uno",
         "write": "Cambiar lo que se guarda en la cuenta sin gastar créditos, como borradores, productos e informes. Los correos de alerta que activaste siguen gastando créditos",
         "run": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
-        "billing": "Comprar créditos desde el chat. Solo tú puedes pagar, en la página de pago; el agente no puede cobrarte. También puede cancelar tu plan mensual"
+        "billing": "Comprar créditos desde el chat. Solo tú puedes pagar, en la página de pago; el agente no puede cobrarte. También puede cancelar tu plan mensual",
+        "install": "Gastar los créditos de esta cuenta en datos de mapas y de búsqueda, textos de IA e imágenes de IA, a los precios de openmapseo.com"
       },
       "revokeNote": "Actúa con tu acceso. Puedes desconectarlo cuando quieras en Conexiones, en la pestaña API y MCP.",
+      "install": {
+        "lede": "{client} pide usar los datos y la IA de openmapseo.com con esta cuenta. Lo que ejecute gasta tus créditos. Aprueba solo una instalación que estés configurando ahora.",
+        "localWarning": "Esta instalación se ejecuta en tu ordenador. Si no la acabas de abrir, cancela.",
+        "revokeNote": "Puede gastar créditos hasta que la desconectes en Conexiones, en la pestaña API y MCP."
+      },
       "approve": "Aprobar",
       "cancel": "Cancelar"
     },
@@ -63,7 +69,8 @@
         "read": "Leer",
         "write": "Escribir. Los correos de alerta que activaste siguen gastando créditos",
         "run": "Ejecutar",
-        "billing": "Cobro"
+        "billing": "Cobro",
+        "install": "Instalación propia: gasta créditos en datos e IA"
       }
     }
   }

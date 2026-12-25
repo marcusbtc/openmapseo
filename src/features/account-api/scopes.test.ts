@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { isAccountScope, scopesOf } from "./scopes";
+import { grantScopesOf, isAccountScope, offeredScopes, scopesOf } from "./scopes";
 
 describe("account key scopes", () => {
   it("drops unknown scopes, repeats and non-array values", () => {
@@ -17,5 +17,17 @@ describe("account key scopes", () => {
     assert.equal(isAccountScope("run"), true);
     assert.equal(isAccountScope("billing"), true);
     assert.equal(isAccountScope("leitura"), false);
+  });
+
+  it("offers the permission of another install only on the service that answers installs", () => {
+    assert.deepEqual(offeredScopes(), ["read", "write", "run", "billing"]);
+    assert.deepEqual(offeredScopes(true), ["read", "write", "run", "billing", "install"]);
+  });
+
+  it("shows the permission of another install and never lets it open an account tool", () => {
+    assert.deepEqual(grantScopesOf(["install", "read", "install", "admin", 3]), ["install", "read"]);
+    assert.deepEqual(grantScopesOf("install"), []);
+    assert.deepEqual(scopesOf({ scopes: ["install"] }), []);
+    assert.equal(isAccountScope("install"), false);
   });
 });

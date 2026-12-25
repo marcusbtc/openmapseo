@@ -312,6 +312,8 @@
         "scopeRunHint": "Start reads that spend credits, and publish replies and posts on Google",
         "scopeBilling": "Billing",
         "scopeBillingHint": "Create checkout links and manage the monthly plan",
+        "scopeInstall": "Own install",
+        "scopeInstallHint": "For an Open Map SEO that runs on your own server. It uses our data and AI and spends the credits of this account",
         "automationLede": "Send events to Zapier, Make or n8n, or give your agent the skill that explains these tools.",
         "automationLink": "Use with Zapier, Make or n8n",
         "agentSkill": "Download the agent skill",

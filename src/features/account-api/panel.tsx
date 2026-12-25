@@ -7,14 +7,14 @@ import { useId, useState, useTransition, type ReactNode } from "react";
 import type { NewKeyResult, RevokeResult } from "@/features/account-api/actions";
 import { ConnectCard } from "@/features/account-api/connect-card";
 import { CopyButton } from "@/features/account-api/copy-button";
-import { ACCOUNT_SCOPES, type AccountScope } from "@/features/account-api/scopes";
+import { offeredScopes, type AccountScope, type GrantScope } from "@/features/account-api/scopes";
 import { formatDate } from "@/platform/i18n/dates";
 
 type AccountKeySummary = {
   id: string;
   name: string;
   prefix: string;
-  scopes: AccountScope[];
+  scopes: GrantScope[];
   createdAt: string;
   lastUsedAt: string | null;
 };
@@ -27,11 +27,12 @@ type ToolSummary = {
 
 type PanelT = ReturnType<typeof useTranslations>;
 
-const SCOPE_LABEL_KEYS: Record<AccountScope, { label: string; hint: string }> = {
+const SCOPE_LABEL_KEYS: Record<GrantScope, { label: string; hint: string }> = {
   read: { label: "scopeRead", hint: "scopeReadHint" },
   write: { label: "scopeWrite", hint: "scopeWriteHint" },
   run: { label: "scopeRun", hint: "scopeRunHint" },
   billing: { label: "scopeBilling", hint: "scopeBillingHint" },
+  install: { label: "scopeInstall", hint: "scopeInstallHint" },
 };
 
 function keyDate(locale: string, iso: string): string {
@@ -194,7 +195,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
               </label>
               <fieldset className="cx-api-choice">
                 <legend className="oml-lb">{t("whatItCanDo")}</legend>
-                {ACCOUNT_SCOPES.map((scope) => (
+                {offeredScopes().map((scope) => (
                   <label key={scope} className="oml-tile oml-choice oml-choice-row cx-api-option">
                     <input type="checkbox" name="scopes" value={scope} defaultChecked={scope === "read"} />
                     <span>

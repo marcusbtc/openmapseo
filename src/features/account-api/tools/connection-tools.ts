@@ -10,7 +10,7 @@ import { prisma } from "@/platform/db/prisma";
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { listActiveKeys, revokeAccountKey } from "@/features/account-api/keys";
 import { requireKeyOwner } from "@/features/account-api/owner";
-import { ACCOUNT_SCOPES, scopesOf } from "@/features/account-api/scopes";
+import { GRANT_SCOPES, grantScopesOf } from "@/features/account-api/scopes";
 import { fail, isoDate } from "@/features/account-api/shared";
 
 const NETWORK = "GOOGLE_BUSINESS";
@@ -60,12 +60,12 @@ const listApiKeys = defineAction({
   path: "/keys",
   input: z.object({}),
   output: z.object({
-    keys: z.array(z.object({ id: z.string(), name: z.string(), prefix: z.string().describe("First characters of the key."), scopes: z.array(z.enum(ACCOUNT_SCOPES)), createdAt: isoDate, lastUsedAt: isoDate.nullable(), current: z.boolean().describe("true for the key making this call.") })),
+    keys: z.array(z.object({ id: z.string(), name: z.string(), prefix: z.string().describe("First characters of the key."), scopes: z.array(z.enum(GRANT_SCOPES)), createdAt: isoDate, lastUsedAt: isoDate.nullable(), current: z.boolean().describe("true for the key making this call.") })),
   }),
   async run(context) {
     await requireKeyOwner(context, "gerirConta");
     const keys = await listActiveKeys(context.accountId);
-    return { keys: keys.map((k) => ({ id: k.id, name: k.name, prefix: k.prefix, scopes: scopesOf(k), createdAt: k.createdAt.toISOString(), lastUsedAt: k.lastUsedAt?.toISOString() ?? null, current: k.id === context.key.id })) };
+    return { keys: keys.map((k) => ({ id: k.id, name: k.name, prefix: k.prefix, scopes: grantScopesOf(k.scopes), createdAt: k.createdAt.toISOString(), lastUsedAt: k.lastUsedAt?.toISOString() ?? null, current: k.id === context.key.id })) };
   },
 });
 

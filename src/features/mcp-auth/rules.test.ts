@@ -6,8 +6,11 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
+import { offeredScopes } from "@/features/account-api/scopes";
+
 import { NEW_PERSON_STEPS } from "./instructions";
-import { requestedScopes, scopeSubset } from "./oauth-scopes";
+import { withOfflineScope } from "./agent-rules";
+import { requestedScopes, scopeSubset, shownScopes, storedScopes } from "./oauth-scopes";
 import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
 import { parseRegistration } from "./registration";
 import { acceptedResources, canonicalResource, resourceAccepted } from "./resource";
@@ -107,6 +110,24 @@ describe("scopes", () => {
     assert.equal(requestedScopes("admin"), null);
     assert.ok(scopeSubset("read", ["read", "write"]));
     assert.ok(!scopeSubset("billing", ["read"]));
+  });
+
+  it("give the permission of another install only when the request names it", () => {
+    const offered = offeredScopes(true);
+    assert.deepEqual(requestedScopes("install offline_access", offered), ["install"]);
+    assert.deepEqual(requestedScopes("install read", offered), ["read", "install"]);
+    for (const unnamed of [undefined, "", "offline_access", "openid profile"]) assert.deepEqual(requestedScopes(unnamed, offered), ["read", "write", "run", "billing"]);
+    assert.equal(withOfflineScope("install", offered), "install offline_access");
+  });
+
+  it("do not know the permission of another install on a server that answers none", () => {
+    assert.equal(requestedScopes("install"), null);
+    assert.deepEqual(requestedScopes("install read"), ["read"]);
+  });
+
+  it("are shown whole and used only for what an account tool may do", () => {
+    assert.deepEqual(shownScopes(["install", "run", "read", "admin"]), ["read", "run", "install"]);
+    assert.deepEqual(storedScopes(["install", "run", "read", "admin"]), ["read", "run"]);
   });
 });
 

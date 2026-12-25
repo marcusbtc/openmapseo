@@ -7871,7 +7871,7 @@ Returns:
 | `keys[].id` | string |  |
 | `keys[].name` | string |  |
 | `keys[].prefix` | string | First characters of the key. |
-| `keys[].scopes` | (read \| write \| run \| billing)[] |  |
+| `keys[].scopes` | (read \| write \| run \| billing \| install)[] |  |
 | `keys[].createdAt` | string | ISO 8601 date and time, UTC. |
 | `keys[].lastUsedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `keys[].current` | boolean | true for the key making this call. |
@@ -8493,7 +8493,7 @@ Returns:
 | `agents[].id` | string | Pass it to revoke_connected_agent. |
 | `agents[].name` | string | Name the agent gave when it connected. |
 | `agents[].hosts` | string[] | Hosts the agent's sign-in returns to. |
-| `agents[].scopes` | (read \| write \| run \| billing)[] |  |
+| `agents[].scopes` | (read \| write \| run \| billing \| install)[] |  |
 | `agents[].person` | string | Who connected it. |
 | `agents[].mine` | boolean | true when the person who created this key connected it. |
 | `agents[].connectedAt` | string | ISO 8601 date and time, UTC. |
