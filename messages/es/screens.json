@@ -112,7 +112,7 @@
             "name": "IA",
             "powers": "Publicaciones, respuestas a reseñas y descripciones",
             "offTitle": "La IA está inactiva",
-            "offBody": "Los borradores, las descripciones y las ideas necesitan la clave de una IA.",
+            "offBody": "Los borradores, las descripciones y las ideas necesitan una IA.",
             "turnOn": "Conectar una IA"
           },
           "email": {

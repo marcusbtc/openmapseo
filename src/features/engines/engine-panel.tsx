@@ -119,7 +119,7 @@ export function EnginePanel({ motor, params, custo, saldo, rodando, texts, quiet
           {swap(texts.run)}
         </button>
         {quiet ? null : (
-          <WhenBilling>
+          <WhenBilling uses="data">
             <p className="cx-engine-balance">{texts.balance}</p>
           </WhenBilling>
         )}

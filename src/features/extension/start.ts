@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isBillingOn } from "@/features/billing/mode";
+import { spendsCredits } from "@/features/gbp/balance";
 import { depthPrices } from "@/features/pre-analysis/price";
 import { placeOfAddress } from "@/features/pre-analysis/types";
 
@@ -17,7 +17,7 @@ const BODY = z.strictObject({
 export type ButtonPrices = { quick: number | null; full: number | null };
 
 export function buttonPrices(): ButtonPrices {
-  if (!isBillingOn()) return { quick: null, full: null };
+  if (!spendsCredits("data")) return { quick: null, full: null };
   const prices = depthPrices();
   return { quick: prices.rapida, full: prices.completa };
 }

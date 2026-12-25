@@ -2,7 +2,7 @@ import "server-only";
 
 import { ownImageAi, ownTextAi } from "@/platform/ai/saved";
 import { ownDataForSeoCredentials } from "@/platform/dataforseo/client";
-import { changeReading, loadHostedState, readingOf } from "@/platform/hosted/account";
+import { keepAccount, loadHostedState } from "@/platform/hosted/account";
 import { hostedAddress, hostedOffered } from "@/platform/hosted/address";
 import { forgetConnection, readConnection, readServices, saveConnection, saveServices, type HostedConnection } from "@/platform/hosted/connection";
 import { askAs, type HostedFailure } from "@/platform/hosted/request";
@@ -41,10 +41,9 @@ export async function connectWith(connection: HostedConnection): Promise<Connect
   await saveConnection(connection);
   await saveServices(chosen);
   await loadHostedState();
-  const reading = readingOf(answer.body);
-  await changeReading(reading);
+  const { name } = await keepAccount(answer.body);
   if (before) await revokeAccess(before.connection);
-  return { ok: true, account: reading.account?.name ?? "" };
+  return { ok: true, account: name };
 }
 
 export async function connectWithKey(typed: string): Promise<ConnectResult> {
@@ -57,6 +56,14 @@ export async function chooseServices(on: readonly HostedService[]): Promise<void
   if (!(await readConnection())) return;
   await saveServices(HOSTED_SERVICES.filter((service) => on.includes(service)));
   await loadHostedState();
+}
+
+const RUN_BY_AI_KEY: Record<string, readonly HostedService[]> = { gemini: ["text", "image"] };
+
+export async function preferOwnAi(providerId: string): Promise<void> {
+  const taken = RUN_BY_AI_KEY[providerId] ?? ["text"];
+  const on = (await readServices()) ?? [];
+  if (on.some((service) => taken.includes(service))) await chooseServices(on.filter((service) => !taken.includes(service)));
 }
 
 export async function disconnect(): Promise<void> {

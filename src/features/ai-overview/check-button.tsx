@@ -184,7 +184,7 @@ export function VerifyAi({
           {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
           <span>{pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}</span>
         </button>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="oml-s">
             {t("cost", { searches: searches.length, engines: engines.length, cost: cost })} · {t("balance", { balance })}
           </p>

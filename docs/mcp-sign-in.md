@@ -30,6 +30,8 @@ An MCP client that follows the MCP authorization spec can connect to `https://op
 
 The OAuth scopes are the account key scopes: `read`, `write`, `run` and `billing`. A request without a scope gets all four. The server adds `offline_access` to every request, so refresh tokens are always issued and keep working after the person signs out of the browser.
 
+openmapseo.com offers one more, `install`, for an Open Map SEO on its own server that uses the data and the AI of openmapseo.com (see [`architecture.md`](architecture.md#an-openmapseocom-account-instead-of-own-keys)). It never comes by default: the request must name it, and the consent screen says that the install will spend the credits of the account. It opens no tool here.
+
 ## Tokens and people
 
 - Only hashes of tokens are stored; access tokens start with `omsat_` and refresh tokens with `omsrt_`. Codes are single-use and last five minutes. A refresh token works once: the answer carries the next one.

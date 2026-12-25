@@ -226,7 +226,7 @@ export function ThemesScreen({
             <button type="button" className="oml-btn" disabled={pending} aria-busy={pending} onClick={() => act(() => runOwnThemesAction(profileId, ownQuote.credits))}>
               {pending ? texts.running : texts.run(ownQuote.reviews, ownQuote.credits)}
             </button>
-            <WhenBilling>
+            <WhenBilling uses="text">
               <span className="oml-hint">{texts.priceHint}</span>
             </WhenBilling>
           </div>

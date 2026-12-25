@@ -5,6 +5,7 @@ import { logError } from "@/platform/observability/errors";
 
 import { hostedAddress } from "./address";
 import { ACCOUNT, readConnection, readRow, readServices, writeRow } from "./connection";
+import { redrawScreen } from "./redraw";
 import { askHosted, isRecord, type HostedAnswer } from "./request";
 import { holdHostedState, hostedState, NO_READING, NOT_CONNECTED, type HostedAccount, type HostedDiscount, type HostedProblem, type HostedRate, type HostedReading, type HostedState } from "./state";
 
@@ -44,9 +45,8 @@ function buyUrlOf(value: unknown): string {
   return given.startsWith(`${base}/`) ? given : `${base}/app/purchase`;
 }
 
-export function readingOf(body: Record<string, unknown>, now = Date.now()): HostedReading {
-  const account: HostedAccount = { name: textOf(body.name), email: textOf(body.email) || null, active: body.active === true, buyUrl: buyUrlOf(body.buy_credits_url) };
-  return { account, balance: amountOf(body.balance), rates: ratesOf(body.prices), discount: discountOf(body.discount), readAt: now, problem: null };
+function accountOf(body: Record<string, unknown>): HostedAccount {
+  return { name: textOf(body.name), email: textOf(body.email) || null, active: body.active === true, buyUrl: buyUrlOf(body.buy_credits_url) };
 }
 
 function savedReading(row: Record<string, unknown> | undefined): HostedReading {
@@ -76,13 +76,25 @@ export async function changeReading(change: Partial<HostedReading>): Promise<voi
 
 export async function noteProblem(kind: HostedProblem["kind"], credits?: number): Promise<void> {
   await changeReading({ problem: { kind, at: Date.now(), ...(credits === undefined ? {} : { credits }) } });
+  redrawScreen();
+}
+
+export async function keepAccount(body: Record<string, unknown>, problem: HostedProblem | null = null): Promise<HostedAccount> {
+  const account = accountOf(body);
+  reading.triedAt = 0;
+  await changeReading({ account, balance: amountOf(body.balance), rates: ratesOf(body.prices), discount: discountOf(body.discount), readAt: Date.now(), problem });
+  return account;
 }
 
 async function ask(): Promise<HostedAnswer> {
   const answer = await askHosted("account", { timeoutMs: ACCOUNT_TIMEOUT_MS });
-  reading.triedAt = answer.ok ? 0 : Date.now();
-  if (answer.ok) await changeReading({ ...readingOf(answer.body), problem: hostedState().problem });
+  if (answer.ok) await keepAccount(answer.body, hostedState().problem);
+  else reading.triedAt = Date.now();
   return answer;
+}
+
+export function numbersAreOld({ readAt }: HostedState, now = Date.now()): boolean {
+  return now - readAt > 2 * ACCOUNT_IS_FRESH_MS;
 }
 
 export function readHostedAccount(): Promise<HostedAnswer> {

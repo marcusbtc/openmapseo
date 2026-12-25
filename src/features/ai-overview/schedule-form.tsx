@@ -115,7 +115,7 @@ export function ScheduleForm({ schedule, setup, actions }: { schedule: ScheduleD
       </div>
       <p className="oml-s" data-ai="schedule-price">
         {t("estimate", { searches: searches.length, engines: engines.length, perRun, perMonth })}
-        <WhenBilling>{schedule?.grid ? ` ${t("estimateGrid")}` : null}</WhenBilling>
+        <WhenBilling uses="data">{schedule?.grid ? ` ${t("estimateGrid")}` : null}</WhenBilling>
       </p>
       <p className="oml-hint">{t("timeZoneHint", { zone: timeZone })}</p>
       <div className="oml-row">

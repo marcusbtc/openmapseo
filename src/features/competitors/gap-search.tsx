@@ -99,7 +99,7 @@ export function SearchGap({ profileId, t, options, initial, lowBalance = false }
           {pending ? t.searching : t.botao}
         </button>
       </div>
-      <WhenBilling>
+      <WhenBilling uses="data">
         <p className="cc-search-cost">
           {t.custo} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.saldo}</span>
           {lowBalance && !notice?.saldo ? (

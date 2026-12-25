@@ -85,7 +85,7 @@ export function ReadNow({ profileId, t, destaque }: { profileId: string; t: Read
         <button type="button" className={destaque ? "oml-btn" : "oml-btn2"} onClick={read} disabled={pending} aria-busy={pending}>
           {pending ? t.lendo : t.botao}
         </button>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="health-read-cost">
             {t.custo} · {t.saldo}
           </p>

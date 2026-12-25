@@ -2,10 +2,9 @@ import "server-only";
 
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { isBillingOn } from "@/features/billing/mode";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
-import { readBalance } from "@/features/gbp/balance";
+import { readBalance, spendsCredits } from "@/features/gbp/balance";
 import { DEFAULT_LEVEL, DEFAULT_SIZE, DEFAULT_SPACING, GRID_LEVELS, gridCost, gridRegularCost, listLevelRate, oddSizes, PIN_LIMIT, SPACING_METERS } from "@/features/grid/model";
 import { PLAN_TEXT_KEYS, type PlanTexts } from "@/features/grid/plan/plan";
 import type { LevelOption, SpacingOption } from "@/features/grid/plan/shape-controls";
@@ -138,7 +137,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
     hour: t("hour"),
     timeZoneHint: t("timeZoneHint", { zone: initial.timeZone }),
     runNow: t("runNow"),
-    runNowHint: t(isBillingOn() ? "runNowHint" : "runNowHintFree"),
+    runNowHint: t(spendsCredits("data") ? "runNowHint" : "runNowHintFree"),
     costPerRun: String(t.raw("costPerRun")),
     costPerMonth: String(t.raw("costPerMonth")),
     costRegular: String(t.raw("costRegular")),

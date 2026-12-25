@@ -10,12 +10,17 @@ import { hostedOffered } from "@/platform/hosted/address";
 import { isPendingSignIn, SIGN_IN_MS, type PendingSignIn } from "@/platform/hosted/sign-in";
 import { serverTranslation } from "@/platform/i18n/server";
 
-export const HOSTED_ROUTE = "/api/app/hosted";
+import { HOSTED_ROUTE } from "./paths";
+
 const COOKIE = "app_hosted_sign_in";
 const SETTINGS = "/app/settings";
 
-export async function installAddress(request: Request): Promise<string> {
+export async function installAddress(request?: Request): Promise<string> {
   return (process.env.OAUTH_BASE_URL?.trim() || (await publicUrl(request))).replace(/\/+$/, "");
+}
+
+export function returnAddress(address: string): string {
+  return `${address}${HOSTED_ROUTE}/callback`;
 }
 
 export async function backToSettings(notice: ConnectionNotice, request: Request): Promise<NextResponse> {

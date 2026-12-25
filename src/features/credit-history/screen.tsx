@@ -2,7 +2,9 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { isBillingOn } from "@/features/billing/mode";
+import { spendsCredits } from "@/features/gbp/balance";
 import type { Translate } from "@/features/health/types";
+import { HostedMovementsNote } from "@/features/hosted/credits";
 import { LocalTime } from "@/ui/app/local-time";
 import { PageHeader } from "@/ui/app/page-header";
 
@@ -28,6 +30,10 @@ function monthLabel(month: string, locale: string): string {
   const [year, m] = month.split("-").map(Number) as [number, number];
   const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, m - 1, 15)));
   return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+}
+
+function NoLocalCredits({ text }: { text: string }) {
+  return spendsCredits() ? <HostedMovementsNote /> : <p className="oml-notice">{text}</p>;
 }
 
 export async function CreditHistoryScreen({ accountId, filter }: { accountId: string; filter: CreditFilter }) {
@@ -58,7 +64,7 @@ export async function CreditHistoryScreen({ accountId, filter }: { accountId: st
           </p>
         </section>
       ) : (
-        <p className="oml-notice">{t("free")}</p>
+        <NoLocalCredits text={t("free")} />
       )}
       <form className="oml-card ch-filters" method="get" action={CREDITS_PATH} aria-label={t("filtersLabel")}>
         <ZoneInput />

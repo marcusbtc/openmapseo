@@ -8,7 +8,7 @@ const { chooseServices, connectWith, connectWithKey, disconnect } = await import
 const { hostedState, usesHosted } = await import("@/platform/hosted/state");
 const { dataForSeoCredentials } = await import("@/platform/dataforseo/client");
 const { imageAi, textAi } = await import("@/platform/ai/saved");
-const { loadHostedState } = await import("@/platform/hosted/account");
+const { changeReading, loadHostedState, numbersAreOld, readHostedAccount } = await import("@/platform/hosted/account");
 
 const OWN_KEYS = ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "ANTHROPIC_API_KEY", "GEMINI_API_KEY"] as const;
 const before = new Map(OWN_KEYS.map((name) => [name, process.env[name]]));
@@ -128,5 +128,15 @@ describe("a connection that openmapseo.com ended", () => {
     assert.deepEqual(await providersInUse(), ["none", "none", "none"]);
     await connectWith(connection());
     assert.deepEqual([hostedState().link, await providersInUse()], ["on", ["openmapseo.com", "openmapseo.com", "openmapseo.com"]]);
+  });
+
+  it("shows fresh numbers as soon as an account is connected again", async () => {
+    await connectWith(connection());
+    await changeReading({ readAt: 0 });
+    Object.assign(hosted, { token: "omsat_another", refreshToken: "omsrt_another" });
+    await readHostedAccount();
+    assert.deepEqual([hostedState().link, numbersAreOld(hostedState())], ["ended", true]);
+    await connectWithKey(hosted.key);
+    assert.deepEqual([hostedState().link, numbersAreOld(hostedState())], ["on", false]);
   });
 });

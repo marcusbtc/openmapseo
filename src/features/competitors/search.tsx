@@ -82,7 +82,7 @@ export function SearchCompetitors({ profileId, t, desligado = false, lowBalance 
         <button type="button" className="oml-btn" onClick={search} disabled={pending || desligado} aria-busy={pending}>
           {pending ? t.searching : t.botao}
         </button>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="cc-search-cost">
             {t.custo} · <span className={lowBalance ? "cc-balance-low" : undefined}>{t.saldo}</span>
             {lowBalance && !notice?.saldo ? (

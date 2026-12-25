@@ -18,7 +18,7 @@
         "write": "Cambiar lo que se guarda en la cuenta sin gastar créditos, como borradores, productos e informes. Los correos de alerta que activaste siguen gastando créditos",
         "run": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
         "billing": "Comprar créditos desde el chat. Solo tú puedes pagar, en la página de pago; el agente no puede cobrarte. También puede cancelar tu plan mensual",
-        "install": "Gastar los créditos de esta cuenta en datos de mapas y de búsqueda, textos de IA e imágenes de IA, a los precios de openmapseo.com"
+        "install": "Gastar los créditos de esta cuenta en datos de mapa y búsqueda, textos con IA e imágenes con IA, a los precios de openmapseo.com"
       },
       "revokeNote": "Actúa con tu acceso. Puedes desconectarlo cuando quieras en Conexiones, en la pestaña API y MCP.",
       "install": {

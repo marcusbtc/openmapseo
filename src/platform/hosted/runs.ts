@@ -2,6 +2,7 @@ import "server-only";
 
 import { changeReading, noteProblem, readHostedAccount } from "./account";
 import { paidScope, runOfCharge, scopesInReach, withinScope, type Ended, type Opened, type Plan, type Run, type RunOrder, type Scope } from "./paid-scope";
+import { redrawScreen } from "./redraw";
 import { askHosted, type HostedAnswer, type HostedFailure } from "./request";
 import { hostedState, type HostedProblem } from "./state";
 
@@ -79,6 +80,7 @@ async function opened(charge: string, answer: HostedAnswer, retried: boolean): P
     if (!SHORT.has(code)) return noteRefusal(answer.failure);
     const balance = amount(details.balance);
     await changeReading({ balance });
+    redrawScreen();
     return { kind: "short", balance };
   }
   const { id, credits, repeated, balance } = answer.body;

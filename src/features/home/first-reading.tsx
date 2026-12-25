@@ -47,7 +47,7 @@ export function FirstReading({ businessId, keyword: suggested, size, spacingKm, 
             {reading ? t("firstReading") : t("firstAction")}
           </button>
         )}
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="db-quiet db-price">{t("firstPrice", { credits, balance })}</p>
         </WhenBilling>
       </div>

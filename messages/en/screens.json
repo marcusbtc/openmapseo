@@ -112,7 +112,7 @@
             "name": "AI",
             "powers": "Posts, review replies and descriptions",
             "offTitle": "AI is off",
-            "offBody": "Post drafts, descriptions and ideas need the key of an AI.",
+            "offBody": "Post drafts, descriptions and ideas need an AI.",
             "turnOn": "Connect an AI"
           },
           "email": {

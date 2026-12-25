@@ -94,6 +94,8 @@ An install runs on the keys of its owner. An admin can also connect an openmapse
 
 The reference of a run is the SHA-256 of the account and the charge reference, so it says nothing about the business. A repeated request with an open reference pays nothing again.
 
+A run that cannot open (the service is down, a limit, a price that nobody saw) ends the read like a provider that did not answer, and costs nothing. `noteProblem` in `account.ts` keeps the reason, and the app layout shows it above the screen for 15 minutes. `redraw.ts` draws the screen again when an answer changes that notice or the balance.
+
 **The HTTP contract.** The base is `https://openmapseo.com/api/gateway/v1`, with `Authorization: Bearer` and an OAuth access token or an account API key that has the `install` permission.
 
 | Call | What it does |

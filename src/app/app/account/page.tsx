@@ -11,6 +11,7 @@ import { Identity } from "@/features/account/identity";
 import { readAccountOverview } from "@/features/account/overview";
 import { Preferences } from "@/features/account/preferences";
 import { AccountTabs } from "@/features/account/tabs";
+import { spendsCredits } from "@/features/gbp/balance";
 import { can } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
 import { auth } from "@/platform/auth/auth";
@@ -50,7 +51,7 @@ export default async function MyAccountPage() {
         <Identity user={{ name, email: user.email, photo: user.profilePhoto }}>
           <p className="ma-since">{overview.credits ? `${role} · ${since}` : since}</p>
         </Identity>
-        <div className="ma-stage">{overview.credits ? <CreditPanel credits={overview.credits} /> : <AccessPanel role={scope.papel} unlimited={!overview.billing} />}</div>
+        <div className="ma-stage">{overview.credits ? <CreditPanel credits={overview.credits} /> : <AccessPanel role={scope.papel} unlimited={!spendsCredits()} />}</div>
       </div>
       <div className="oml-g2 oml-g-stack">
         <Preferences emailNotifications={user.emailNotifications} alertEmails={overview.alertEmails} emailPrice={overview.alertEmailPrice} />

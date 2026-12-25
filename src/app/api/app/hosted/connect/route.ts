@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { canonicalHostRedirect } from "@/features/connections/oauth-targets";
-import { backToSettings, HOSTED_ROUTE, installAddress, keepSignIn, refusalOf } from "@/features/hosted/sign-in-route";
+import { backToSettings, installAddress, keepSignIn, refusalOf, returnAddress } from "@/features/hosted/sign-in-route";
 import { generalConfig } from "@/platform/config";
 import { mayReturnTo, startSignIn } from "@/platform/hosted/sign-in";
 import { serverTranslation } from "@/platform/i18n/server";
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const refusal = await refusalOf(request);
   if (refusal) return refusal;
   const t = await serverTranslation("app.hosted.notice");
-  const returnTo = `${address}${HOSTED_ROUTE}/callback`;
+  const returnTo = returnAddress(address);
   if (!mayReturnTo(returnTo)) return backToSettings({ ok: false, message: t("useKey") }, request);
   const { systemName } = await generalConfig();
   const started = await startSignIn(`${systemName} (${new URL(address).host})`, returnTo);

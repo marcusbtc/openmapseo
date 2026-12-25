@@ -3,6 +3,7 @@ import "server-only";
 import { logError } from "@/platform/observability/errors";
 
 import { readConnection, replaceConnection, type HostedConnection, type StoredConnection } from "./connection";
+import { redrawScreen } from "./redraw";
 import { holdHostedState, hostedState } from "./state";
 
 const EARLY_MS = 60_000;
@@ -131,6 +132,9 @@ export async function askHosted(path: string, call: HostedCall): Promise<HostedA
     logError(error, { metodo: call.method ?? "GET", rota: `openmapseo.com/${path}`, tipo: "hosted" });
     return { ok: false, failure: failed("down") };
   });
-  if (!answer.ok && answer.failure.kind === "ended") holdHostedState({ ...hostedState(), link: "ended" });
+  if (!answer.ok && answer.failure.kind === "ended") {
+    holdHostedState({ ...hostedState(), link: "ended" });
+    redrawScreen();
+  }
   return answer;
 }

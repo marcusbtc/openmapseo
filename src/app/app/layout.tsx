@@ -12,9 +12,13 @@ import { isBillingOn } from "@/features/billing/mode";
 import { BillingProvider } from "@/features/billing/when-billing";
 import { currentScope, profilesFilter } from "@/features/team/scope";
 import { BusinessProvider } from "@/features/businesses/current-business";
+import { readBalance, spendsCredits } from "@/features/gbp/balance";
+import { HostedNotice } from "@/features/hosted/shell-notice";
 import { can } from "@/features/team/roles";
 import { mainBusinessFor, requestedBusiness } from "@/features/businesses/scoped-business";
 import { prisma } from "@/platform/db/prisma";
+import { freshHostedState } from "@/platform/hosted/account";
+import { HOSTED_SERVICES, usesHosted } from "@/platform/hosted/state";
 
 import { context } from "@/platform/app-context";
 import "@/ui/styles/app.css";
@@ -39,8 +43,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Layout({ children }: { children: ReactNode }) {
-  const [c, locale, messages, tAccount, tTitles] = await Promise.all([
+  const [c, hosted, locale, messages, tAccount, tTitles] = await Promise.all([
     context(),
+    freshHostedState(),
     getLocale(),
     getMessages(),
     getTranslations("app.home"),
@@ -59,9 +64,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     session?.user?.id
       ? prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, lastName: true, email: true, profilePhoto: true } })
       : Promise.resolve(null),
-    c.accountId
-      ? prisma.creditBalance.findUnique({ where: { accountId: c.accountId }, select: { balance: true } })
-      : Promise.resolve(null),
+    c.accountId ? readBalance(c.accountId) : 0,
     c.accountId
       ? prisma.googleProfile.findMany({
           where: { accountId: c.accountId, active: true, ...filter },
@@ -79,19 +82,21 @@ export default async function Layout({ children }: { children: ReactNode }) {
     email: eu?.email ?? session?.user?.email ?? "",
     photo: eu?.profilePhoto ?? null,
   };
-  const billing = isBillingOn();
-  const creditsLabel = billing ? tAccount("credits", { n: balance?.balance ?? 0 }) : tAccount("creditsUnlimited");
+  const credits = spendsCredits();
+  const creditsLabel = credits ? tAccount("credits", { n: balance }) : tAccount("creditsUnlimited");
+  const admin = session?.user.role === "SUPER_ADMIN";
   const planRow = `${tTitles("planOpen")} · ${creditsLabel}`;
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-    <BillingProvider on={billing}>
+    <BillingProvider on={isBillingOn()} hosted={HOSTED_SERVICES.filter(usesHosted)}>
     <BusinessProvider businesses={businesses} saved={chosen?.state === "found" ? chosen.business.id : null}>
     <div className="app cx">
-      <Sidebar plan={planRow} user={user} admin={session?.user.role === "SUPER_ADMIN"} role={role} />
+      <Sidebar plan={planRow} user={user} admin={admin} role={role} />
       <main className="cx-main">
-        <Topbar creditsLabel={creditsLabel} canPurchase={billing && can(role, "gerirConta")} />
+        <Topbar creditsLabel={creditsLabel} canPurchase={credits && can(role, "gerirConta")} />
         <div className="cx-content">
+          <HostedNotice state={hosted} admin={admin} />
           {children}
         </div>
       </main>

@@ -109,7 +109,7 @@ export function PreAnalysisResult({
             <h2 id={titleIdValue} className="oml-h2 oml-h2-lg cx-pre-analysis-name">{vista.nome}</h2>
             <p className="oml-s">{[vista.categoria, vista.endereco, hidden && !vista.claimed ? null : vista.reivindicado].filter(Boolean).join(" · ")}</p>
             {charged && !vista.sampleNotice ? (
-              <WhenBilling>
+              <WhenBilling uses="data">
                 <p className="oml-s cx-pre-analysis-receipt">
                   {t("charged", { n: vista.cobranca })}
                   {vista.priceNotice ? <span className="oml-warn cx-pre-analysis-notice">{vista.priceNotice}</span> : null}

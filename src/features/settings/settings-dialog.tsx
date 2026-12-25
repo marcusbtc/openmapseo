@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 function dialogById(id: string): HTMLDialogElement | null {
   const element = document.getElementById(id);
@@ -10,8 +10,12 @@ function dialogById(id: string): HTMLDialogElement | null {
 }
 
 export function OpenDialog({ dialog, className, label, children }: { dialog: string; className: string; label?: string; children: ReactNode }) {
+  const open = (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.closest("dialog")?.close();
+    dialogById(dialog)?.showModal();
+  };
   return (
-    <button type="button" className={className} aria-haspopup="dialog" aria-label={label} onClick={() => dialogById(dialog)?.showModal()}>
+    <button type="button" className={className} aria-haspopup="dialog" aria-label={label} onClick={open}>
       {children}
     </button>
   );

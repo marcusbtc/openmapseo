@@ -2,12 +2,15 @@ export const SERVICE_IDS = ["google", "data", "ai", "email"] as const;
 export type ServiceId = (typeof SERVICE_IDS)[number];
 export type ServerServiceId = Extract<ServiceId, "google" | "data">;
 
-export type Service = { id: ServiceId; on: boolean; detail: string | null };
+export const HOSTED_NAME = "openmapseo.com";
+export const HOSTED_DIALOG = "set-hosted";
+
+export type Service = { id: ServiceId; on: boolean; hosted: boolean; detail: string | null };
 
 export type ServiceState = {
   google: boolean;
-  data: boolean;
-  ai: { name: string; model: string | null } | null;
+  data: "own" | "hosted" | null;
+  ai: { name: string; model: string } | "hosted" | null;
   email: boolean;
 };
 
@@ -20,12 +23,19 @@ export function isServerService(id: ServiceId): id is ServerServiceId {
   return id in SERVER_VARIABLES;
 }
 
-export function listServices(state: ServiceState): Service[] {
+const DATA_DETAIL = { own: "DataForSEO", hosted: HOSTED_NAME } as const;
+
+function aiDetail(ai: ServiceState["ai"]): string | null {
+  if (!ai) return null;
+  return ai === "hosted" ? HOSTED_NAME : `${ai.name} · ${ai.model}`;
+}
+
+export function listServices({ google, data, ai, email }: ServiceState): Service[] {
   return [
-    { id: "google", on: state.google, detail: null },
-    { id: "data", on: state.data, detail: state.data ? "DataForSEO" : null },
-    { id: "ai", on: state.ai !== null, detail: state.ai ? [state.ai.name, state.ai.model].filter(Boolean).join(" · ") : null },
-    { id: "email", on: state.email, detail: state.email ? "Resend" : null },
+    { id: "google", on: google, hosted: false, detail: null },
+    { id: "data", on: data !== null, hosted: data === "hosted", detail: data && DATA_DETAIL[data] },
+    { id: "ai", on: ai !== null, hosted: ai === "hosted", detail: aiDetail(ai) },
+    { id: "email", on: email, hosted: false, detail: email ? "Resend" : null },
   ];
 }
 
