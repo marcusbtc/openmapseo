@@ -6,6 +6,7 @@ import type { GeminiImageAnswer, ReferenceImage } from "@/platform/ai/image";
 import { askHosted, isRecord, type HostedFailure } from "./request";
 import { runIds } from "./runs";
 
+const LOOKUP_TIMEOUT_MS = 45_000;
 const LIVE_TIMEOUT_MS = 180_000;
 const TEXT_TIMEOUT_MS = 90_000;
 const IMAGE_TIMEOUT_MS = 150_000;
@@ -33,7 +34,7 @@ function withHints(body: unknown, hints: DataHints | undefined): unknown {
 
 export async function askHostedData({ endpoint, body, metodo, hints }: DataCall, fetcher: typeof fetch): Promise<{ httpStatus: number; body: unknown }> {
   if (metodo === "GET") {
-    const answer = await askHosted(`data/${endpoint}`, { timeoutMs: LIVE_TIMEOUT_MS, fetcher });
+    const answer = await askHosted(`data/${endpoint}`, { timeoutMs: LOOKUP_TIMEOUT_MS, fetcher });
     if (answer.ok) return { httpStatus: 200, body: answer.body };
     throw new Error(reasonOf(answer.failure));
   }

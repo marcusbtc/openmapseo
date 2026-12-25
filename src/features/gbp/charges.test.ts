@@ -11,9 +11,11 @@ const { readBalance } = await import("./balance");
 const { chargedWork } = await import("./charged-work");
 const { askThenPay, refundCharge, resumeCharge, withFreeLookup } = await import("./charges");
 const { creditCharge, repeatableCharge } = await import("./credit-charge");
+const { microUsd } = await import("./money");
 const { quote } = await import("./prices");
 const { keepRunOpen, inPaidScope } = await import("@/platform/hosted/paid-scope");
 const { hostedState } = await import("@/platform/hosted/state");
+const { callDataForSeo } = await import("@/platform/dataforseo/client");
 const { callDataForSeoLogged } = await import("@/platform/dataforseo/logged-call");
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -187,6 +189,19 @@ describe("money that stays on the install", () => {
     await connectedInstall();
     await refundCharge(accountId, "saude", 3, `reembolso:${reference}`);
     assert.deepEqual([await balanceOf(accountId), paths()], [500, []]);
+  });
+
+  it("waits less than a minute for a list that costs nothing, so that a screen does not hang on it", async () => {
+    const waits: number[] = [];
+    const { timeout } = AbortSignal;
+    AbortSignal.timeout = (ms) => {
+      waits.push(ms);
+      return timeout.call(AbortSignal, ms);
+    };
+    const list = await callDataForSeo({ endpoint: "keywords_data/google_ads/locations/us", body: null, quotedCostMicroUsd: microUsd(0), metodo: "GET" }, { fetch, access: { hosted: true } });
+    AbortSignal.timeout = timeout;
+    assert.deepEqual([list.registro.ok, paths(), waits.length], [true, ["data/keywords_data/google_ads/locations/us"], 1]);
+    assert.ok(waits[0]! < 60_000);
   });
 
   it("looks a business up for free, with one run of no credits", async () => {
