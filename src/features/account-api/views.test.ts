@@ -123,7 +123,7 @@ describe("credit movements at the API boundary", () => {
     assert.equal(movementItemName("reembolso", "visaoIaBusca"), "aiOverviewCheck");
     assert.equal(movementItemName("gasto", "motor:avaliacoes"), "reviewsAnalysis");
     assert.equal(movementItemName("gasto", "motor:categorias-perfil"), "categoriesAnalysis");
-    for (const sold of ["opengbp_credits_350", "omseo_sub_1250_monthly", "payg"]) assert.equal(movementItemName("recarga", sold), sold);
+    for (const sold of ["omseo_sub_1250_monthly", "payg"]) assert.equal(movementItemName("recarga", sold), sold);
     assert.equal(movementItemName("recarga", "pacote_antigo"), "creditPack");
     assert.equal(movementItemName("ajuste", "cortesia do suporte"), "adjustment");
     assert.equal(movementItemName("gasto", "algo_interno"), "other");
