@@ -44,14 +44,14 @@ export default async function AlertsPage() {
   if (!c.accountId) {
     return (
       <div className="oml-page oml-settings">
-        <Header titulo={t("title")} lede={t("ledeNoAccount")} />
+        <Header title={t("title")} lede={t("ledeNoAccount")} />
       </div>
     );
   }
   const accountId = c.accountId;
   const active = await db.googleProfile.findMany({ where: { accountId, active: true }, select: { id: true, googleLocation: true } });
   const watchedIds = active.filter((profile) => profile.googleLocation !== null).map((profile) => profile.id);
-  const [p, alerts, google, latestReading, withError, { recentes, critical }, users, emailOn, endpoints, spent, balance] = await Promise.all([
+  const [p, alerts, google, latestReading, withError, { recentes: recent, critical }, users, emailOn, endpoints, spent, balance] = await Promise.all([
     readAccountPreferences(accountId),
     listAlerts(accountId, 50),
     db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: "GOOGLE_BUSINESS" } }, select: { validatedAt: true } }),
@@ -81,14 +81,14 @@ export default async function AlertsPage() {
   const facts: Fact[] = [
     { label: t("factWatching"), value: profiles, note: t("factWatchingNote", { count: profiles }) },
     { label: t("factLastCheck"), value: latestReading ? dateFormatter(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(latestReading.readAt) : t("never"), note: t("schedule"), words: true },
-    { label: t("factRecent"), value: recentes, note: critical ? t("statCritical", { count: critical }) : t("noneCritical"), ...(critical ? { tone: "bad" as const } : {}) },
+    { label: t("factRecent"), value: recent, note: critical ? t("statCritical", { count: critical }) : t("noneCritical"), ...(critical ? { tone: "bad" as const } : {}) },
     ...(price ? [{ label: t("factEmailCredits"), value: spent, note: t("factEmailCreditsNote") }] : []),
   ];
 
   return (
     <div className="oml-page oml-settings">
-      <Header titulo={t("title")} lede={t("lede")}>
-        <ActionButton acao={checkNowAction} rotulo={t("checkNow")} busy={t("checking")} />
+      <Header title={t("title")} lede={t("lede")}>
+        <ActionButton action={checkNowAction} label={t("checkNow")} busy={t("checking")} />
       </Header>
 
       {notice ? (
@@ -116,7 +116,7 @@ export default async function AlertsPage() {
       {profiles > 0 ? <AlertFacts facts={facts} /> : null}
 
       <div className="al-layout">
-        <AlertsList items={items} action={alerts.some((a) => !a.read) ? <ActionButton acao={markReadAction} rotulo={t("markRead")} busy={t("marking")} variant="text" /> : null} />
+        <AlertsList items={items} action={alerts.some((a) => !a.read) ? <ActionButton action={markReadAction} label={t("markRead")} busy={t("marking")} variant="text" /> : null} />
         <div className="al-side">
           <Destinations
             email={{ ready: emailOn, enabled: p.email.enabled, to: p.email.to.join(", "), recipients: p.email.to.length ? p.email.to : users.map((user) => user.email), price }}
@@ -130,9 +130,9 @@ export default async function AlertsPage() {
   );
 }
 
-function Header({ titulo, lede, children }: { titulo: string; lede: string; children?: React.ReactNode }) {
+function Header({ title, lede, children }: { title: string; lede: string; children?: React.ReactNode }) {
   return (
-    <PageHeader title={titulo} lede={lede} className="oml-head-top">
+    <PageHeader title={title} lede={lede} className="oml-head-top">
       {children}
     </PageHeader>
   );
