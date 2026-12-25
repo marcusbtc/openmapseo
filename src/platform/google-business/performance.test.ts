@@ -109,7 +109,7 @@ describe("profile insights (Performance API, phase 1)", () => {
     assert.equal(day10?.views, 120);
     assert.deepEqual(day10?.origins, { buscaCelular: 100, buscaComputador: 20, mapsCelular: 0, mapsComputador: 0 });
     assert.equal(i.empty, false);
-    assert.deepEqual(i.termMonths, { from: "2026-11", until: "2026-11" });
+    assert.deepEqual(i.termMonths, { from: "2026-11", to: "2026-11" });
     assert.equal(variation(i.current.vistas, i.previous.vistas), 300);
     assert.equal(variation(5, 0), null);
   });

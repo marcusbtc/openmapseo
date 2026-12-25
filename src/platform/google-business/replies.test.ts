@@ -17,7 +17,7 @@ function fakeGoogleClient(routes: Record<string, { status?: number; body: unknow
     const headers = init.headers as Record<string, string>;
     requests.push({ method, url, body: init.body ? JSON.parse(String(init.body)) : null, auth: headers.Authorization ?? null });
     const r = routes[`${method} ${url}`];
-    if (!r) throw new Error(`rota não esperada: ${method} ${url}`);
+    if (!r) throw new Error(`unexpected route: ${method} ${url}`);
     return new Response(JSON.stringify(r.body), { status: r.status ?? 200 });
   };
   return { f, requests };
@@ -99,7 +99,7 @@ describe("Google reviews", () => {
       [400, { error: { message: "Bad reply" } }, "recusado"],
       [500, {}, "indisponivel"],
     ] as const) {
-      const { f } = fakeGoogleClient({ [`PUT ${V4}/${R1}/reply`]: { status, body: body } });
+      const { f } = fakeGoogleClient({ [`PUT ${V4}/${R1}/reply`]: { status, body } });
       const e = await reviewsClient({ token: TOKEN, local: LOCAL, fetch: f })
         .reply(R1, "oi")
         .then(() => null, (x: unknown) => x);

@@ -66,7 +66,7 @@ export function readLocation(raw: unknown, account: string): BusinessLocation | 
   const status = str(field(raw, "openInfo", "status"));
   return {
     id: `${account}/${local}`,
-    account: account,
+    account,
     location: local,
     title: str(field(raw, "title")) ?? "Sem nome",
     address: address || null,
@@ -140,7 +140,7 @@ async function readAccountLocations(ask: Fetcher, account: BusinessAccount, list
     }
   }
   for (const l of locations) listed.add(l.location);
-  return { ...account, locations: locations, error: null, count: seenItems.size, shared: shared.length, sharedLocations: shared };
+  return { ...account, locations, error: null, count: seenItems.size, shared: shared.length, sharedLocations: shared };
 }
 
 export function readInvitation(raw: unknown, account: string): PendingInvitation | null {

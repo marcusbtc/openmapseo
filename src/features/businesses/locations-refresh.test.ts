@@ -31,7 +31,7 @@ const NOW = Date.UTC(2026, 11, 23, 12);
 
 const location = (account: string, n: number) => ({
   id: `${account}/locations/${n}`,
-  account: account,
+  account,
   location: `locations/${n}`,
   title: `Business ${n}`,
   address: null,

@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ListedLocation } from "@/platform/google-business/locations-selection";
 import { BusinessPicker } from "./picker";
 
-const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Messages & { app: { businesses: Record<string, unknown> } };
+const read = (loc: string) => JSON.parse(readFileSync(new URL(`../../../messages/${loc}.json`, import.meta.url), "utf8")) as Messages & { app: { empresas: Record<string, unknown> } };
 const MSG = { "pt-BR": read("pt-BR"), en: read("en"), es: read("es") };
 type Loc = keyof typeof MSG;
 
@@ -16,7 +16,7 @@ const l = (id: string, title: string, extra: Partial<ListedLocation> = {}): List
   googleAccount: "accounts/1",
   accountName: "Ana Exemplo",
   accountType: "PERSONAL",
-  title: title,
+  title,
   address: "Rua Exemplo 10, Foz do Iguaçu, PR",
   city: "Foz do Iguaçu",
   category: "Pet store",
@@ -102,12 +102,12 @@ describe("business selection (screen)", () => {
   });
 
   it("the three languages have the same keys, none empty, and every account kind has a name", () => {
-    const base = leaves(MSG["pt-BR"].app.businesses).sort();
-    assert.deepEqual(leaves(MSG.en.app.businesses).sort(), base);
-    assert.deepEqual(leaves(MSG.es.app.businesses).sort(), base);
+    const base = leaves(MSG["pt-BR"].app.empresas).sort();
+    assert.deepEqual(leaves(MSG.en.app.empresas).sort(), base);
+    assert.deepEqual(leaves(MSG.es.app.empresas).sort(), base);
     for (const loc of Object.keys(MSG) as Loc[]) {
       for (const k of base) {
-        const v = k.split(".").reduce<unknown>((o, p) => (o as Record<string, unknown>)[p], MSG[loc].app.businesses);
+        const v = k.split(".").reduce<unknown>((o, p) => (o as Record<string, unknown>)[p], MSG[loc].app.empresas);
         assert.ok(typeof v === "string" && v.trim(), `${loc} ${k}`);
       }
       for (const kind of ["PERSONAL", "LOCATION_GROUP", "ORGANIZATION", "USER_GROUP", "OUTRO"]) assert.ok(base.includes(`type.${kind}`));

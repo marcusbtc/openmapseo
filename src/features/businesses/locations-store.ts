@@ -129,7 +129,7 @@ export async function readList(accountId: string): Promise<SavedList> {
     closed: l.closed,
     selected: l.selected,
   }));
-  return { locations: locations, listedAt: con?.locationsListedAt ?? null, usedItems: locations.filter((l) => l.selected).length };
+  return { locations, listedAt: con?.locationsListedAt ?? null, usedItems: locations.filter((l) => l.selected).length };
 }
 
 export async function locationsSummary(accountId: string): Promise<{ total: number; usedItems: number }> {

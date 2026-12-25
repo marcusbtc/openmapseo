@@ -264,7 +264,7 @@ const searchConsole: Client = {
       run: (fetch) => searchConsoleOf(fetch).properties(),
       sends: [{ method: "GET", url: `${SC}/sites`, body: null }],
       answer: { siteEntry: [{ siteUrl: "sc-domain:bakery.example", permissionLevel: "siteOwner" }] },
-      gives: [{ url: "sc-domain:bakery.example", permissao: "siteOwner" }],
+      gives: [{ url: "sc-domain:bakery.example", permission: "siteOwner" }],
       givesWithoutBody: [],
     },
     {
@@ -278,7 +278,7 @@ const searchConsole: Client = {
         },
       ],
       answer: { rows: [{ keys: ["bread"], clicks: 2, impressions: 40, ctr: 0.05, position: 3.5 }] },
-      gives: [{ keys: ["bread"], cliques: 2, impressions: 40, ctr: 0.05, posicao: 3.5 }],
+      gives: [{ keys: ["bread"], clicks: 2, impressions: 40, ctr: 0.05, position: 3.5 }],
       givesWithoutBody: [],
     },
   ],

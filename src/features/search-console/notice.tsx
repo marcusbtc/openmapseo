@@ -126,7 +126,7 @@ const appButton = (href: string, label: string) => (
 
 const isKnownError = (code: string): code is KnownError => (KNOWN_ERRORS as readonly string[]).includes(code);
 
-export function Notice({ state, site, t }: { state: Exclude<SearchConsoleState, { type: "conectado" }>; site: string | null; t: SearchConsoleTexts }) {
+export function Notice({ state, site, t }: { state: Exclude<SearchConsoleState, { tipo: "conectado" }>; site: string | null; t: SearchConsoleTexts }) {
   const reconnect = (oauth: boolean) => (
     <a href={oauth ? CONNECT : "/app/connections"} className="oml-btn">
       {t(oauth ? "connect" : "openConnections")}

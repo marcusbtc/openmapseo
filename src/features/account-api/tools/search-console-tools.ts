@@ -13,17 +13,17 @@ const searchTotals = z.object({ clicks: z.number(), impressions: z.number(), ctr
 const HIGHLIGHT = { pouco_clique: "few_clicks", perdeu_posicao: "lost_position" } as const;
 
 function searchConsoleView(d: ScData) {
-  const totalsOf = (t: ScData["totals"]) => ({ clicks: t.clicks, impressions: t.impressions, ctr: t.ctr, position: t.rank });
+  const totalsOf = (t: ScData["totals"]) => ({ clicks: t.clicks, impressions: t.impressions, ctr: t.ctr, position: t.position });
   return {
     property: d.property,
     period: { from: d.period.start, to: d.period.end },
     totals: totalsOf(d.totals),
     previous: totalsOf(d.previous),
     weeks: d.weeks.map((w) => ({ from: w.start, clicks: w.clicks, impressions: w.impressions })),
-    searches: d.searches.map((b) => ({ search: b.search, clicks: b.clicks, impressions: b.impressions, ctr: b.ctr, position: b.rank, positionBefore: b.positionBefore })),
-    pages: d.pages.map((p) => ({ page: p.page, clicks: p.clicks, impressions: p.impressions, position: p.rank })),
+    searches: d.searches.map((b) => ({ search: b.query, clicks: b.clicks, impressions: b.impressions, ctr: b.ctr, position: b.position, positionBefore: b.positionBefore })),
+    pages: d.pages.map((p) => ({ page: p.url, clicks: p.clicks, impressions: p.impressions, position: p.position })),
     pagesWithImpressions: d.pagesWithImpressions,
-    highlights: d.highlights.map((h) => ({ search: h.search, kind: HIGHLIGHT[h.type], impressions: h.impressions, ctr: h.ctr, position: h.rank, positionBefore: h.positionBefore })),
+    highlights: d.highlights.map((h) => ({ search: h.query, kind: HIGHLIGHT[h.type], impressions: h.impressions, ctr: h.ctr, position: h.position, positionBefore: h.positionBefore })),
   };
 }
 

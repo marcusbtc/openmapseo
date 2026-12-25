@@ -32,17 +32,17 @@ export function Results({ data, t, locale }: { data: ScData; t: SearchConsoleTex
   const { totals, previous: before } = data;
 
   const shownChange = percentChange(totals.impressions, before.impressions);
-  const places = before.impressions && totals.impressions ? placesGained(totals.rank, before.rank) : 0;
+  const places = before.impressions && totals.impressions ? placesGained(totals.position, before.position) : 0;
   const movedPlaces = (gained: number) => (
     <ChangeMark rising={gained > 0} label={t(gained > 0 ? "placesUp" : "placesDown", { n: decimal.format(Math.abs(gained)) })}>
       {decimal.format(Math.abs(gained))}
     </ChangeMark>
   );
   const searchDetail = (search: ScSearch) => {
-    const gained = placesGained(search.rank, search.positionBefore);
+    const gained = placesGained(search.position, search.positionBefore);
     return (
       <>
-        {t("atPosition", { position: decimal.format(search.rank) })}
+        {t("atPosition", { position: decimal.format(search.position) })}
         {Math.abs(gained) >= NOTICEABLE_PLACES ? movedPlaces(gained) : null}
       </>
     );
@@ -79,7 +79,7 @@ export function Results({ data, t, locale }: { data: ScData; t: SearchConsoleTex
                   <dt>{t("positionLabel")}</dt>
                   <dd className="sc-fact">
                     {places ? movedPlaces(places) : null}
-                    {decimal.format(totals.rank)}
+                    {decimal.format(totals.position)}
                   </dd>
                 </div>
               </>
@@ -102,7 +102,7 @@ export function Results({ data, t, locale }: { data: ScData; t: SearchConsoleTex
           id="sc-searches"
           title={t("searchesTitle")}
           empty={t("searchesEmpty")}
-          items={data.searches.map((search) => ({ key: search.search, name: search.search, detail: searchDetail(search), value: metric === "clicks" ? search.clicks : search.impressions }))}
+          items={data.searches.map((search) => ({ key: search.query, name: search.query, detail: searchDetail(search), value: metric === "clicks" ? search.clicks : search.impressions }))}
           metric={metric}
           t={t}
           locale={locale}
@@ -112,13 +112,13 @@ export function Results({ data, t, locale }: { data: ScData; t: SearchConsoleTex
           title={t(`pagesTitle.${metric}`)}
           empty={t("pagesEmpty")}
           items={data.pages.map((page) => ({
-            key: page.page,
+            key: page.url,
             name: (
-              <a className="sc-page" href={page.page} target="_blank" rel="noopener noreferrer nofollow">
-                {pageName(page.page, data.property) ?? t("homePage")}
+              <a className="sc-page" href={page.url} target="_blank" rel="noopener noreferrer nofollow">
+                {pageName(page.url, data.property) ?? t("homePage")}
               </a>
             ),
-            detail: t("atPosition", { position: decimal.format(page.rank) }),
+            detail: t("atPosition", { position: decimal.format(page.position) }),
             value: metric === "clicks" ? page.clicks : page.impressions,
           }))}
           metric={metric}

@@ -8,12 +8,12 @@ import { searchConsoleClient, scCode, highlights, SearchConsoleError, chooseProp
 
 const TOKEN = "ya29.token-de-teste-nao-real";
 const TODAY = new Date("2026-12-13T15:00:00Z");
-const row = (key: string | null, clicks: number, impressions: number, rank = 5): ScRow => ({
+const row = (key: string | null, clicks: number, impressions: number, position = 5): ScRow => ({
   keys: key === null ? [] : [key],
   clicks,
   impressions,
   ctr: impressions ? clicks / impressions : 0,
-  rank: rank,
+  position,
 });
 
 describe("Search Console: login Google", () => {
@@ -72,7 +72,7 @@ describe("Search Console: periods and math", () => {
     assert.equal(b[3].positionBefore, null);
     const d = highlights(b);
     assert.deepEqual(
-      d.map((x) => [x.type, x.search]),
+      d.map((x) => [x.type, x.query]),
       [
         ["pouco_clique", "banho e tosa"],
         ["perdeu_posicao", "ração"],
@@ -86,7 +86,7 @@ describe("Search Console: calls to Google", () => {
     const requests: Array<{ method: string; url: string; body: Record<string, unknown> | null; auth: string }> = [];
     const f = async (url: string, init: RequestInit) => {
       const body = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null;
-      requests.push({ method: init.method ?? "GET", url, body: body, auth: (init.headers as Record<string, string>).Authorization });
+      requests.push({ method: init.method ?? "GET", url, body, auth: (init.headers as Record<string, string>).Authorization });
       if (url.endsWith("/sites")) return new Response(JSON.stringify({ siteEntry: [{ siteUrl: "sc-domain:petshop.com.br", permissionLevel: "siteOwner" }, { permissionLevel: "x" }] }));
       const dims = (body?.dimensions as string[] | undefined) ?? [];
       const rows =
@@ -108,7 +108,7 @@ describe("Search Console: calls to Google", () => {
     assert.equal(data.totals.clicks, 10);
     assert.equal(data.previous.clicks, 8);
     assert.equal(data.weeks.reduce((s, x) => s + x.clicks, 0), 4);
-    assert.equal(data.searches[0].search, "pet shop");
+    assert.equal(data.searches[0].query, "pet shop");
     assert.equal(data.pagesWithImpressions, 1);
     const query = requests.find((p) => p.method === "POST")!;
     assert.equal(query.url, `${SC}/sites/sc-domain%3Apetshop.com.br/searchAnalytics/query`);

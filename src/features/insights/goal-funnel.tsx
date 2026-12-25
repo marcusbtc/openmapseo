@@ -16,16 +16,16 @@ function Funnel({ stages, aria, language }: { stages: Array<{ key: string; label
   const n = stages.length;
   const barWidth = (L - span * (n - 1)) / n;
   const top = stages[0].value;
-  const alt = stages.map((e) => A * Math.max(0.24, Math.sqrt(Math.min(1, e.value / top))));
+  const heights = stages.map((e) => A * Math.max(0.24, Math.sqrt(Math.min(1, e.value / top))));
   const middle = A / 2;
   const shapes = stages.map((_, ix) => {
     const x0 = ix * (barWidth + span);
     const x1 = x0 + barWidth;
-    const h = alt[ix];
-    const hoursBefore = ix === 0 ? h : alt[ix - 1];
+    const h = heights[ix];
+    const heightBefore = ix === 0 ? h : heights[ix - 1];
     const xr = x0 + (ix === 0 ? 0 : ramp);
     const c = x0 + ramp / 2;
-    return `M${x0} ${middle - hoursBefore / 2}C${c} ${middle - hoursBefore / 2} ${c} ${middle - h / 2} ${xr} ${middle - h / 2}L${x1} ${middle - h / 2}L${x1} ${middle + h / 2}L${xr} ${middle + h / 2}C${c} ${middle + h / 2} ${c} ${middle + hoursBefore / 2} ${x0} ${middle + hoursBefore / 2}Z`;
+    return `M${x0} ${middle - heightBefore / 2}C${c} ${middle - heightBefore / 2} ${c} ${middle - h / 2} ${xr} ${middle - h / 2}L${x1} ${middle - h / 2}L${x1} ${middle + h / 2}L${xr} ${middle + h / 2}C${c} ${middle + h / 2} ${c} ${middle + heightBefore / 2} ${x0} ${middle + heightBefore / 2}Z`;
   });
   return (
     <div className="ins-funnel" role="img" aria-label={aria} data-stages={n}>
@@ -49,9 +49,9 @@ export function GoalFunnel({ view, meta }: { view: InsightsView; meta: Meta }) {
   const withIntent = INTENT.includes(meta);
   const stages = [
     { key: "vistas", label: t("stageViews"), value: i.current.vistas },
-    { key: "acoes", label: t("stageActed"), valor: i.current.acoes },
-    ...(withIntent ? [{ key: "intencao", label: t("stageIntent"), valor: i.current.ligacoes + i.current.rotas + i.current.reservas }] : []),
-    { key: "meta", label: t("stageGoal", { goal: meta }), valor: i.current[field] },
+    { key: "acoes", label: t("stageActed"), value: i.current.acoes },
+    ...(withIntent ? [{ key: "intencao", label: t("stageIntent"), value: i.current.ligacoes + i.current.rotas + i.current.reservas }] : []),
+    { key: "meta", label: t("stageGoal", { goal: meta }), value: i.current[field] },
   ];
 
   return (

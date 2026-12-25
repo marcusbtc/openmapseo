@@ -8,7 +8,7 @@ const l = (id: string, title: string, extra: Partial<ListedLocation> = {}): List
   googleAccount: "accounts/1",
   accountName: "Marcus Exemplo",
   accountType: "PERSONAL",
-  title: title,
+  title,
   address: null,
   city: null,
   category: null,

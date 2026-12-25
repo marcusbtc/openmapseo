@@ -21,24 +21,24 @@ const DAY = 86_400_000;
 const weekStart = (index: number) => new Date(Date.parse("2026-09-18T00:00:00Z") + index * 7 * DAY).toISOString().slice(0, 10);
 
 function data(partial: Partial<ScData> = {}): ScData {
-  const searches = Array.from({ length: 7 }, (_, index) => ({ search: `search ${index}`, clicks: 20 - index, impressions: 100, ctr: 0.1, rank: 4, positionBefore: index === 0 ? 6.5 : 4.2 }));
+  const searches = Array.from({ length: 7 }, (_, index) => ({ query: `search ${index}`, clicks: 20 - index, impressions: 100, ctr: 0.1, position: 4, positionBefore: index === 0 ? 6.5 : 4.2 }));
   return {
     property: PROPERTY,
     period: { start: "2026-11-13", end: "2026-12-10" },
-    totals: { clicks: 120, impressions: 3000, ctr: 0.04, rank: 6.2 },
-    previous: { clicks: 100, impressions: 3000, ctr: 0.033, rank: 7 },
+    totals: { clicks: 120, impressions: 3000, ctr: 0.04, position: 6.2 },
+    previous: { clicks: 100, impressions: 3000, ctr: 0.033, position: 7 },
     weeks: Array.from({ length: 12 }, (_, index) => ({ start: weekStart(index), clicks: index + 1, impressions: 100 })),
-    searches: searches,
-    pages: [{ page: "https://bakery.example/", clicks: 80, impressions: 900, rank: 3 }],
+    searches,
+    pages: [{ url: "https://bakery.example/", clicks: 80, impressions: 900, position: 3 }],
     pagesWithImpressions: 1,
     highlights: [],
-    focus: [{ kind: "fewClicks", search: { ...searches[1]!, search: "bread shop", clicks: 0 }, page: "https://bakery.example/bread" }],
+    focus: [{ kind: "fewClicks", search: { ...searches[1]!, query: "bread shop", clicks: 0 }, page: "https://bakery.example/bread" }],
     ...partial,
   };
 }
 
 const silent = (partial: Partial<ScData> = {}) =>
-  data({ totals: { clicks: 0, impressions: 40, ctr: 0, rank: 9 }, weeks: data().weeks.map((week) => ({ ...week, clicks: 0 })), ...partial });
+  data({ totals: { clicks: 0, impressions: 40, ctr: 0, position: 9 }, weeks: data().weeks.map((week) => ({ ...week, clicks: 0 })), ...partial });
 
 const render = (value: ScData, locale: Locale = "en") =>
   renderToStaticMarkup(
@@ -67,7 +67,7 @@ describe("Search Console: numbers of the screen", () => {
   });
 
   it("knows when Google never showed the website", () => {
-    const never = silent({ totals: { clicks: 0, impressions: 0, ctr: 0, rank: 0 }, weeks: silent().weeks.map((week) => ({ ...week, impressions: 0 })) });
+    const never = silent({ totals: { clicks: 0, impressions: 0, ctr: 0, position: 0 }, weeks: silent().weeks.map((week) => ({ ...week, impressions: 0 })) });
     assert.equal(hasNumbers(never), false);
     assert.equal(hasNumbers(silent()), true);
   });

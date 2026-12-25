@@ -19,4 +19,4 @@ export async function twoBusinesses(role = "dono", allowed: "all" | "second" = "
   return { accountId: account.id, main: main.id, second: second.id, foreign: foreign.id, userId: user.id };
 }
 
-export const refused = (key: string) => (error: unknown) => (error as { key?: string }).key === key;
+export const refused = (key: string) => (error: unknown) => (error as { chave?: string }).chave === key;

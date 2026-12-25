@@ -175,7 +175,7 @@ export type Insights = {
   previous: Totals;
   series: Array<{ start: string; views: number; actions: number; origins: Record<Origin, number> }>;
   terms: Term[];
-  termMonths: { from: string; until: string };
+  termMonths: { from: string; to: string };
   empty: boolean;
 };
 
@@ -189,12 +189,12 @@ export function totals(s: Serie, from: string, until: string): Totals {
   const ds = sum("BUSINESS_IMPRESSIONS_DESKTOP_SEARCH");
   const mm = sum("BUSINESS_IMPRESSIONS_MOBILE_MAPS");
   const dm = sum("BUSINESS_IMPRESSIONS_DESKTOP_MAPS");
-  const links = sum("CALL_CLICKS");
+  const calls = sum("CALL_CLICKS");
   const routes = sum("BUSINESS_DIRECTION_REQUESTS");
   const site = sum("WEBSITE_CLICKS");
   const messages = sum("MESSAGING_CLICKS");
   const reservations = sum("BUSINESS_BOOKINGS");
-  return { vistas: ms + ds + mm + dm, buscaCelular: ms, buscaComputador: ds, mapsCelular: mm, mapsComputador: dm, busca: ms + ds, maps: mm + dm, celular: ms + mm, computador: ds + dm, ligacoes: links, rotas: routes, site, mensagens: messages, reservas: reservations, acoes: links + routes + site + messages + reservations };
+  return { vistas: ms + ds + mm + dm, buscaCelular: ms, buscaComputador: ds, mapsCelular: mm, mapsComputador: dm, busca: ms + ds, maps: mm + dm, celular: ms + mm, computador: ds + dm, ligacoes: calls, rotas: routes, site, mensagens: messages, reservas: reservations, acoes: calls + routes + site + messages + reservations };
 }
 
 const ACTIONS: Metric[] = ["CALL_CLICKS", "BUSINESS_DIRECTION_REQUESTS", "WEBSITE_CLICKS", "MESSAGING_CLICKS", "BUSINESS_BOOKINGS"];
@@ -214,17 +214,17 @@ export function buildInsights(s: Serie, terms: Term[], days: InsightsPeriod, tod
     for (const o of ORIGINS) for (const [k, v] of s[SOURCE_METRIC[o]]) if (k >= from && k <= until) origins[o] += v;
     for (const x of ACTIONS) for (const [k, v] of s[x]) if (k >= from && k <= until) actions += v;
     const views = ORIGINS.reduce((t, o) => t + origins[o], 0);
-    series.push({ start: from, views: views, actions: actions, origins });
+    series.push({ start: from, views, actions, origins });
   }
   return {
-    days: days,
+    days,
     start: j.start,
     end: j.end,
-    current: current,
-    previous: previous,
+    current,
+    previous,
     series,
-    terms: terms,
-    termMonths: { from: asked.start.slice(0, 7), until: asked.end.slice(0, 7) },
+    terms,
+    termMonths: { from: asked.start.slice(0, 7), to: asked.end.slice(0, 7) },
     empty: current.vistas === 0 && current.acoes === 0 && previous.vistas === 0 && previous.acoes === 0 && terms.length === 0,
   };
 }

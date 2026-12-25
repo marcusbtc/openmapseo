@@ -19,7 +19,7 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 
 const { db } = await import("@/platform/db/db");
-const { METRICAS: METRICS, PerformanceError } = await import("@/platform/google-business/performance-api");
+const { METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
 const { historySince, readInsightsWithHistory, readLocationHistory, readStoredInsights, refreshLocation, syncLocation } = await import("./history-store");
 
 type Client = Parameters<typeof syncLocation>[2];
@@ -33,7 +33,7 @@ function fakeClient(options: { firstDay?: string; lastDay?: string; terms?: (mon
   const client: Client = {
     async daily(from, to) {
       calls.push({ kind: "daily", from, to });
-      const s = Object.fromEntries(METRICS.map((m) => [m, new Map<string, number>()])) as Series;
+      const s = Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Series;
       const first = options.firstDay && options.firstDay > from ? options.firstDay : from;
       for (let d = new Date(`${first}T00:00:00Z`); d.toISOString().slice(0, 10) <= to; d = new Date(d.getTime() + 86_400_000)) {
         const day = d.toISOString().slice(0, 10);
@@ -110,7 +110,7 @@ describe("insights with stored history", () => {
   it("adds stored days Google no longer has, says where the history starts and lists rising and falling terms", async () => {
     const accountId = await account();
     await db.insightsDay.create({ data: { accountId, location: LOCATION, day: "2025-06-21", mapsMobile: 1000, calls: 7 } });
-    const terms = (month: string) => (month >= "2026-09" ? [{ termo: "croissant", valor: 50, below: null }, { term: "bread", value: 5, below: null }] : [{ term: "bread", value: 40, below: null }]);
+    const terms = (month: string) => (month >= "2026-09" ? [{ termo: "croissant", valor: 50, below: null }, { termo: "bread", valor: 5, below: null }] : [{ termo: "bread", valor: 40, below: null }]);
     const { client } = fakeClient({ terms });
     const result = await readInsightsWithHistory(accountId, LOCATION, client, 545, TODAY);
     assert.equal(result.days, 545);
@@ -166,14 +166,14 @@ describe("stored insights", () => {
     const accountId = await account();
     const terms = (month: string) => [
       { termo: "bread", valor: month === "2026-12" ? 20 : 30, below: null },
-      { term: "every voice", value: 900, below: null },
+      { termo: "every voice", valor: 900, below: null },
       { termo: "cake", valor: null, below: 15 },
     ];
     await refreshLocation(accountId, LOCATION, fakeClient({ terms }).client, new Date());
     await db.searchTermMonth.updateMany({ where: { accountId, term: "bread" }, data: { impressions: 25 } });
     const result = await readStoredInsights(accountId, LOCATION, 30, (term) => term === "every voice");
     assert.ok(result);
-    const read = result.termMonths.from === result.termMonths.until ? 1 : 2;
+    const read = result.termMonths.from === result.termMonths.to ? 1 : 2;
     assert.deepEqual(result.terms, [{ termo: "bread", valor: 25 * read, below: null }, { termo: "cake", valor: null, below: 15 * read }]);
     assert.deepEqual(result.otherBusinessTerms.map((t) => t.termo), ["every voice"]);
     assert.equal(result.current.mapsCelular, 300);

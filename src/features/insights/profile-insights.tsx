@@ -110,7 +110,7 @@ function OriginsSection({ view }: { view: InsightsView }) {
 
 function TermsSection({ view, formatMonth }: { view: InsightsView; formatMonth: (am: string) => string }) {
   const { t, i, n } = view;
-  const months = i.termMonths.from === i.termMonths.until ? formatMonth(i.termMonths.from) : `${formatMonth(i.termMonths.from)} – ${formatMonth(i.termMonths.until)}`;
+  const months = i.termMonths.from === i.termMonths.to ? formatMonth(i.termMonths.from) : `${formatMonth(i.termMonths.from)} – ${formatMonth(i.termMonths.to)}`;
   const top = Math.max(1, ...i.terms.map((k) => k.valor ?? k.below ?? 0));
   const row = (k: StoredInsights["terms"][number]) => (
     <li key={k.termo} className="ins-term-row">
@@ -127,7 +127,7 @@ function TermsSection({ view, formatMonth }: { view: InsightsView; formatMonth: 
         <h2 id="ins-termos" className="oml-h2">
           {t("terms")}
         </h2>
-        <p className="oml-s">{t("termsCount", { n: i.terms.length, months: months })}</p>
+        <p className="oml-s">{t("termsCount", { n: i.terms.length, months })}</p>
       </div>
       {i.terms.length ? (
         <FoldedList shown={TERMS_OPEN} more={t("showMore", { n: i.terms.length - TERMS_OPEN })} less={t("showLess")} items={i.terms.map(row)} />

@@ -33,7 +33,7 @@ function fakeGoogle(accounts: Array<{ name: string; accountName: string; type: s
     const slice = all.slice(start, start + size);
     return { locations: slice, ...(start + size < all.length ? { nextPageToken: String(start + size) } : {}) };
   };
-  return { ask: ask, urls };
+  return { ask, urls };
 }
 
 describe("Google Business business list", () => {

@@ -162,7 +162,7 @@ export async function readStoredInsights(accountId: string, location: string, da
   const read = [...new Set(rows.filter(inPeriod).map((row) => row.month))].sort();
   return {
     ...insights,
-    termMonths: read.length ? { from: read[0]!, until: read.at(-1)! } : insights.termMonths,
+    termMonths: read.length ? { from: read[0]!, to: read.at(-1)! } : insights.termMonths,
     history: coverage(since, googleFloor(updated), reportedWindows(series, updated, days)),
     trends: trendingTerms(own, fetched, updated),
     updatedAt: updated.toISOString(),
