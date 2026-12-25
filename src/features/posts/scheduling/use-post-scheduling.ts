@@ -18,7 +18,7 @@ export function ownBusiness(post: Post | null, { businessId, profiles }: Pick<Ca
 
 export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarState) {
   const { canStore, schedules, profiles } = setup;
-  const { schedule: agenda, post, fields, setError, setNotice, start, messageOf, applyCommand } = calendar;
+  const { schedule, post, fields, setError, setNotice, start, messageOf, applyCommand } = calendar;
   const router = useRouter();
   const t = useTranslations("app.calendario");
   const locale = useLocale();
@@ -29,11 +29,11 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
       if (applyCommand({ tipo: "mover", id: item.id, dia: plan.day })) setNotice(t("views.moved", { title: item.titulo, day: shortDay(plan.day, locale) }));
       return;
     }
-    const schedule = schedules[item.id];
+    const waiting = schedules[item.id];
     setError(null);
     setNotice(null);
     start(async () => {
-      const result = await schedulePostAction({ id: item.id, day: plan.day, time: plan.time, timeZone: schedule?.timeZone });
+      const result = await schedulePostAction({ id: item.id, day: plan.day, time: plan.time, timeZone: waiting?.timeZone });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -50,7 +50,7 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
     let edit: Command | null = null;
     if (post.fase === "rascunho" && !sameFields(post, fields)) {
       edit = { tipo: "editar", id: post.id, postType: fields.type, titulo: fields.title, texto: fields.text, dia: fields.day, cta: ctaFromFields(fields), imageUrl: fields.imageUrl };
-      const edited = apply(agenda, edit);
+      const edited = apply(schedule, edit);
       if (!edited.ok) {
         setError(messageOf(edited.erro));
         return;

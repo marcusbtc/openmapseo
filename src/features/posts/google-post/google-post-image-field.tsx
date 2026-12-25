@@ -51,7 +51,7 @@ export function ImageField({ value, changes, texts, busy }: { value: string; cha
         if (before) URL.revokeObjectURL(before);
         return null;
       });
-      setState({ type: "erro", code: code });
+      setState({ type: "erro", code });
       busy(false);
     };
     if (!PHOTO_TYPES.includes(f.type)) return error("foto_tipo");

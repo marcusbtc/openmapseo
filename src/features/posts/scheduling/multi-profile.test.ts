@@ -63,9 +63,9 @@ describe("one post for many profiles", () => {
     assert.ok(done.ok);
     assert.equal(done.results.length, 3);
     assert.ok(done.results.every((item) => item.ok));
-    const schedule = await readAccountSchedule(accountId);
-    assert.ok(schedule.ok);
-    const posts = schedule.schedule.posts;
+    const reading = await readAccountSchedule(accountId);
+    assert.ok(reading.ok);
+    const posts = reading.schedule.posts;
     assert.equal(posts.length, 3);
     assert.deepEqual(posts.map((post) => post.profileId), profiles.map((profile) => profile.id));
     assert.ok(posts.every((post) => post.fase === "aprovado" && post.dia === "2027-03-12"));
@@ -109,8 +109,8 @@ describe("one post for many profiles", () => {
     const many = Array.from({ length: 21 }, (_, index) => ({ profileId: `p${index}` }));
     assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", language: "en", targets: many }, NOW, deps()), { ok: false, erro: "muitos" });
     assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", day: "2027-02-01", timeZone: "UTC", language: "en", targets: [{ profileId: profiles[0]!.id }] }, NOW, deps()), { ok: false, erro: "passado" });
-    const schedule = await readAccountSchedule(accountId);
-    assert.ok(schedule.ok && schedule.schedule.posts.length === 1, "no copy is left behind after a refusal");
+    const reading = await readAccountSchedule(accountId);
+    assert.ok(reading.ok && reading.schedule.posts.length === 1, "no copy is left behind after a refusal");
   });
 
   it("a restricted role can only target the profiles released to it", async () => {
@@ -140,8 +140,8 @@ describe("one post for many profiles", () => {
     assert.ok((await changeAccountSchedule(accountId, { tipo: "editar", id, imageUrl: photo })).ok);
     const done = await scheduleForProfiles(accountId, { id, time: "09:30", timeZone: "UTC", language: "en", targets: profiles.map((profile) => ({ profileId: profile.id })) }, NOW, deps());
     assert.ok(done.ok);
-    const schedule = await readAccountSchedule(accountId);
-    assert.ok(schedule.ok);
-    assert.deepEqual(schedule.schedule.posts.map((post) => post.imageUrl), [photo, photo, photo]);
+    const reading = await readAccountSchedule(accountId);
+    assert.ok(reading.ok);
+    assert.deepEqual(reading.schedule.posts.map((post) => post.imageUrl), [photo, photo, photo]);
   });
 });

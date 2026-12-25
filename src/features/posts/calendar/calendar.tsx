@@ -20,14 +20,14 @@ type Defaulted = "imageAi" | "profiles" | "calendarView";
 
 export function PostCalendar({ imageAi = null, profiles = [], calendarView = "month", ...page }: Omit<CalendarSetup, Defaulted> & Partial<Pick<CalendarSetup, Defaulted>>) {
   const setup: CalendarSetup = { ...page, imageAi, profiles, calendarView };
-  const { canStore, notice: aviso, aiOn, aiPrice, defaultLanguage, businessId, connected, today } = setup;
+  const { canStore, notice: pageNotice, aiOn, aiPrice, defaultLanguage, businessId, connected, today } = setup;
   const t = useTranslations("app.calendario");
   const calendar = usePostCalendar(setup);
   const scheduling = usePostScheduling(setup, calendar);
   const fill = useRef<HTMLDialogElement>(null);
   const { view, schedule, post, empty, savedZone, statusFor, error, notice, setNotice, goTo } = calendar;
   const writing = view === "escrever";
-  const overview = postsOverview({ posts: schedule.posts, statusFor, today: today, connected });
+  const overview = postsOverview({ posts: schedule.posts, statusFor, today, connected });
   const openFill = () => fill.current?.showModal();
 
   return (
@@ -49,9 +49,9 @@ export function PostCalendar({ imageAi = null, profiles = [], calendarView = "mo
           </>
         )}
       </PageHeader>
-      {aviso ? (
+      {pageNotice ? (
         <p className="oml-notice" data-tone="bad" role="alert">
-          {aviso}
+          {pageNotice}
         </p>
       ) : null}
       {error ? (

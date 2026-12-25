@@ -47,7 +47,7 @@ export function MonthGrid({ setup, calendar, postsInMonth }: Props) {
           {day}
         </span>
       ))}
-      {grid ? Array.from({ length: grid.empty }, (_, index) => <div key={`vazio-${index}`} className="ap-cal-blank" />) : null}
+      {grid ? Array.from({ length: grid.empty }, (_, index) => <div key={`blank-${index}`} className="ap-cal-blank" />) : null}
       {grid?.days.map((day) => {
         const posts = postsInMonth.filter((item) => item.dia === day);
         return (

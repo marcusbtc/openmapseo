@@ -20,7 +20,7 @@ export function newId(): string {
 }
 
 export function fieldsOf(post: Post | null, day: string): Fields {
-  if (!post) return { type: "novidade", title: "", text: "", day: day, ctaType: "nenhum", ctaUrl: "", imageUrl: null };
+  if (!post) return { type: "novidade", title: "", text: "", day, ctaType: "nenhum", ctaUrl: "", imageUrl: null };
   return {
     type: post.tipo,
     title: post.titulo,

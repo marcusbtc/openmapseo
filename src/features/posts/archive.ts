@@ -34,7 +34,7 @@ export async function readScheduleFrom(dir: string, accountId: string): Promise<
 export async function storeScheduleIn(dir: string, accountId: string, schedule: PostSchedule): Promise<void> {
   if (!ACCOUNT.test(accountId)) throw new Error("Invalid account.");
   const clean = scheduleOf(schedule);
-  if (!clean) throw new Error("Invalid agenda.");
+  if (!clean) throw new Error("Invalid schedule.");
   await mkdir(dir, { recursive: true });
   const temp = path.join(dir, `.${accountId}.${randomBytes(4).toString("hex")}.tmp`);
   await writeFile(temp, `${JSON.stringify(clean)}\n`, "utf8");

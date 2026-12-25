@@ -204,7 +204,7 @@ export function monthGrid(month: string): { empty: number; days: Day[] } | null 
     const value = dayOf(`${month}-${String(day).padStart(2, "0")}`);
     if (value) days.push(value);
   }
-  return { empty: new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay(), days: days };
+  return { empty: new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay(), days };
 }
 
 function requirePost(result: Ok<Post> | PostError): Post {

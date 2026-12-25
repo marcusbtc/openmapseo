@@ -49,37 +49,37 @@ export type ScheduleProblem = PostErrorCode | WhenProblem | "ilegivel" | "conta"
 
 export type ScheduleOutcome = { ok: true; schedule: PostSchedule; post: Post } | { ok: false; error: ScheduleProblem };
 
-function movedApproved(schedule: PostSchedule, post: Post, day: string): { ok: true; schedule: PostSchedule } | { ok: false; erro: PostErrorCode } {
+function movedApproved(schedule: PostSchedule, post: Post, day: string): { ok: true; schedule: PostSchedule } | { ok: false; error: PostErrorCode } {
   const target = dayOf(day);
-  if (!target) return { ok: false, erro: "dia" };
+  if (!target) return { ok: false, error: "dia" };
   return { ok: true, schedule: { ...schedule, posts: schedule.posts.map((item) => (item.id === post.id ? { ...item, dia: target } : item)) } };
 }
 
-function approvedOn(schedule: PostSchedule, id: string, day: string | undefined, nowIso: string, waiting: boolean): { ok: true; schedule: PostSchedule } | { ok: false; erro: PostErrorCode } {
+function approvedOn(schedule: PostSchedule, id: string, day: string | undefined, nowIso: string, waiting: boolean): { ok: true; schedule: PostSchedule } | { ok: false; error: PostErrorCode } {
   const post = schedule.posts.find((item) => item.id === id);
-  if (!post) return { ok: false, erro: "fora" };
+  if (!post) return { ok: false, error: "fora" };
   let current = schedule;
   if (day && day !== post.dia) {
-    if (post.fase === "aprovado") return waiting ? movedApproved(current, post, day) : { ok: false, erro: "reabrirAntes" };
+    if (post.fase === "aprovado") return waiting ? movedApproved(current, post, day) : { ok: false, error: "reabrirAntes" };
     const moved = apply(current, { tipo: "mover", id, dia: day });
-    if (!moved.ok) return moved;
+    if (!moved.ok) return { ok: false, error: moved.erro };
     current = moved.schedule;
   }
   const approved = apply(current, { tipo: "aprovar", id, now: nowIso });
-  return approved.ok ? { ok: true, schedule: approved.schedule } : approved;
+  return approved.ok ? { ok: true, schedule: approved.schedule } : { ok: false, error: approved.erro };
 }
 
 export async function schedulePost(accountId: string, request: ScheduleRequest, now: Date = new Date(), connected: (accountId: string) => Promise<boolean> = googleConnected): Promise<ScheduleOutcome> {
   if (!isClockTime(request.time)) return { ok: false, error: "hora" };
   if (!(await connected(accountId))) return { ok: false, error: "google" };
-  return serialized(accountId, async () => {
+  return serialized<ScheduleOutcome>(accountId, async () => {
     const reading = await readAccountSchedule(accountId);
-    if (!reading.ok) return reading;
+    if (!reading.ok) return { ok: false, error: reading.erro };
     const timeZone = request.timeZone ?? reading.schedule.timeZone;
-    if (!isTimeZone(timeZone)) return { ok: false, erro: "fuso" };
+    if (!isTimeZone(timeZone)) return { ok: false, error: "fuso" };
     const existing = await db.scheduledPost.findUnique({ where: { accountId_postId: { accountId, postId: request.id } } });
-    if (existing?.status === "publishing") return { ok: false, erro: "ocupado" };
-    if (existing?.status === "published") return { ok: false, erro: "publicado" };
+    if (existing?.status === "publishing") return { ok: false, error: "ocupado" };
+    if (existing?.status === "published") return { ok: false, error: "publicado" };
     const approved = approvedOn(reading.schedule, request.id, request.day, now.toISOString(), existing?.status === "scheduled" || existing?.status === "paused");
     if (!approved.ok) return approved;
     const found = approved.schedule.posts.find((item) => item.id === request.id)!;
@@ -87,9 +87,9 @@ export async function schedulePost(accountId: string, request: ScheduleRequest, 
     if (!profileId.ok) return profileId;
     const post: Post = { ...found, profileId: profileId.id };
     const publishAt = zonedInstant(post.dia, request.time, timeZone);
-    if (!publishAt) return { ok: false, erro: "hora" };
+    if (!publishAt) return { ok: false, error: "hora" };
     const when = checkWhen(publishAt, now);
-    if (when) return { ok: false, erro: when };
+    if (when) return { ok: false, error: when };
     const schedule: PostSchedule = { ...approved.schedule, timeZone, posts: approved.schedule.posts.map((item) => (item.id === post.id ? post : item)) };
     await storeAccountSchedule(accountId, schedule);
     const data = {
@@ -113,11 +113,11 @@ export async function schedulePost(accountId: string, request: ScheduleRequest, 
   });
 }
 
-async function scheduleBusiness(accountId: string, request: ScheduleRequest, post: Post, stored: string | null): Promise<{ ok: true; id: string } | { ok: false; erro: "perfil" | "publicado" }> {
+async function scheduleBusiness(accountId: string, request: ScheduleRequest, post: Post, stored: string | null): Promise<{ ok: true; id: string } | { ok: false; error: "perfil" | "publicado" }> {
   const chosen = request.profileId ?? post.profileId ?? stored ?? (await soleLinkedBusiness(accountId));
-  if (!chosen || (request.allowed && !request.allowed.includes(chosen))) return { ok: false, erro: "perfil" };
-  if (!(await businessTarget(accountId, chosen)).ok) return { ok: false, erro: "perfil" };
-  if (post.profileId && post.profileId !== chosen && (await readPublications(dirPosts(), accountId))[post.id]) return { ok: false, erro: "publicado" };
+  if (!chosen || (request.allowed && !request.allowed.includes(chosen))) return { ok: false, error: "perfil" };
+  if (!(await businessTarget(accountId, chosen)).ok) return { ok: false, error: "perfil" };
+  if (post.profileId && post.profileId !== chosen && (await readPublications(dirPosts(), accountId))[post.id]) return { ok: false, error: "publicado" };
   return { ok: true, id: chosen };
 }
 

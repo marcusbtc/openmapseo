@@ -104,7 +104,7 @@ export async function paidPostDraft<Outcome extends { ok: boolean }>(
   const facts = await businessFacts(accountId, profileId);
   return chargedWork(creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `post-draft:${key.slice(0, 80)}`, source: "real" }), notPaid, async ({ charged }) => {
     const written = await writeOne({ ...deps, config }, facts, { ...request, topic: topic.topic });
-    return written.ok ? deliver({ draft: written.post, charged }) : { ok: false as const, erro: written.error };
+    return written.ok ? deliver({ draft: written.post, charged }) : { ok: false as const, error: written.error };
   });
 }
 
