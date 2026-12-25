@@ -75,6 +75,7 @@ function callFrom(accountId: string, access: DataForSeoAccess): HintedCall {
           provider: "dataforseo",
           endpoint,
           costMicroUsd: r.registro.costMicroUsd,
+          durationMs: r.registro.durationMs,
           httpStatus: r.registro.statusHttp,
           taskId: r.registro.taskId,
           error: r.registro.error,

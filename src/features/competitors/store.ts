@@ -83,6 +83,7 @@ async function searchMaps(search: { accountId: string; term: string; city: strin
       provider: "dataforseo",
       endpoint: request.endpoint,
       costMicroUsd: response.registro.costMicroUsd,
+      durationMs: response.registro.durationMs,
       credits: 0,
       httpStatus: response.registro.statusHttp,
       taskId: response.registro.taskId,

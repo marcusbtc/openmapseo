@@ -28,6 +28,7 @@ async function callProvider(accountId: string, endpoint: string, body: unknown[]
         provider: "dataforseo",
         endpoint: endpoint.split("/task_get/")[0],
         costMicroUsd: r.registro.costMicroUsd,
+        durationMs: r.registro.durationMs,
         credits: 0,
         httpStatus: r.registro.statusHttp,
         taskId: r.registro.taskId,
