@@ -159,12 +159,12 @@ describe("grid share link", () => {
 
 describe("grid share view", () => {
   it("lists only the businesses with a better nearby average, best first", () => {
-    const vista = reading(MIXED, [
+    const grid = reading(MIXED, [
       { name: "Padaria Central", ranks: [1, 1, 1, 1, 1, 1, 1, 1, 1] },
       { name: "Pao Quente", ranks: [2, 2, 2, 2, 2, 2, 2, 2, 2] },
       { name: "Longe Demais", ranks: [null, null, null, null, 20, null, null, null, null] },
     ]);
-    const view = shareView(vista);
+    const view = shareView(grid);
     assert.deepEqual(view.ahead.map((row) => row.name), ["Padaria Central", "Pao Quente"]);
     assert.equal(view.ahead[0]!.top3Percent, 100);
     assert.equal(view.top3Percent, 33);
@@ -174,8 +174,8 @@ describe("grid share view", () => {
   });
 
   it("the public page shows the map, the numbers and the brand, and nothing of the app", () => {
-    const vista = reading(MIXED, [{ name: "Padaria Central", ranks: [1, 1, 1, 1, 1, 1, 1, 1, 1] }]);
-    const html = renderToStaticMarkup(<GridSharePage view={vista} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/grid/tok/pdf" />);
+    const grid = reading(MIXED, [{ name: "Padaria Central", ranks: [1, 1, 1, 1, 1, 1, 1, 1, 1] }]);
+    const html = renderToStaticMarkup(<GridSharePage grid={grid} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/grid/tok/pdf" />);
     assert.equal((html.match(/class="cx-grid-dot"/g) ?? []).length, 9);
     assert.match(html, /https:\/\/tile\.openstreetmap\.org\//);
     assert.match(html, /Padaria do Largo/);
@@ -193,7 +193,7 @@ describe("grid share view", () => {
   });
 
   it("shows the level next to the date for premium and ultra, and only the date for standard", () => {
-    const page = (level?: GridLevel) => renderToStaticMarkup(<GridSharePage view={reading(MIXED, [], level)} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
+    const page = (level?: GridLevel) => renderToStaticMarkup(<GridSharePage grid={reading(MIXED, [], level)} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
     assert.match(page(), /<\/span>December 10, 2026<\/p>/);
     assert.match(page("standard"), /<\/span>December 10, 2026<\/p>/);
     assert.match(page("premium"), /<\/span>December 10, 2026 · Premium, top 20<\/p>/);
@@ -201,32 +201,32 @@ describe("grid share view", () => {
   });
 
   it("an ultra reading marks a pin without a rank as outside the top 100", () => {
-    const ultra = renderToStaticMarkup(<GridSharePage view={reading(MIXED, [], "ultra")} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
+    const ultra = renderToStaticMarkup(<GridSharePage grid={reading(MIXED, [], "ultra")} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
     assert.match(ultra, /aria-label="Row 3, column 1, outside the top 100"[^>]*>100\+</);
-    const standard = renderToStaticMarkup(<GridSharePage view={reading(MIXED)} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
+    const standard = renderToStaticMarkup(<GridSharePage grid={reading(MIXED)} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
     assert.match(standard, /aria-label="Row 3, column 1, outside the top 20"[^>]*>20\+</);
     assert.equal(shareView(reading(MIXED, [], "ultra")).level, "ultra");
     assert.equal(shareView(reading(MIXED)).level, "standard");
   });
 
   it("asks for map tiles with the site origin as referrer, never with the share link", () => {
-    const html = renderToStaticMarkup(<GridSharePage view={reading(MIXED)} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
+    const html = renderToStaticMarkup(<GridSharePage grid={reading(MIXED)} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
     const tiles = html.match(/<img[^>]*tile\.openstreetmap\.org[^>]*>/g) ?? [];
     assert.ok(tiles.length > 0);
     for (const tile of tiles) assert.match(tile, /referrerPolicy="origin"/i);
   });
 
   it("says so when no business is ahead", () => {
-    const html = renderToStaticMarkup(<GridSharePage view={reading([1, 1, 1, 1, 1, 1, 1, 1, 1])} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
+    const html = renderToStaticMarkup(<GridSharePage grid={reading([1, 1, 1, 1, 1, 1, 1, 1, 1])} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
     assert.match(html, /No business ranks ahead of Padaria do Largo at these pins\./);
     assert.match(html, /data-share="top3">100</);
   });
 
   it("white label: the product line shows by default and is gone when hidden", () => {
-    const vista = reading(MIXED);
-    const shown = renderToStaticMarkup(<GridSharePage view={vista} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
+    const grid = reading(MIXED);
+    const shown = renderToStaticMarkup(<GridSharePage grid={grid} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
     assert.match(shown, /Made with Open Map SEO/);
-    const hidden = renderToStaticMarkup(<GridSharePage view={vista} brand={{ ...AGENCY, showProduct: false }} texts={TEXTS} lang="en" pdfHref="/p" />);
+    const hidden = renderToStaticMarkup(<GridSharePage grid={grid} brand={{ ...AGENCY, showProduct: false }} texts={TEXTS} lang="en" pdfHref="/p" />);
     assert.doesNotMatch(hidden, /Open Map/i);
     assert.match(hidden, /Pin Agency/);
   });
@@ -270,7 +270,7 @@ describe("grid PDF", () => {
     const size = gridSize(15)!;
     const points: GridPoint[] = gridPoints(CENTER, size).map((point, index) => ({ ...point, rank: (index % 22) + 1 > 20 ? null : (index % 22) + 1 }));
     const competitors = Array.from({ length: 40 }, (_, index) => ({ key: `k${index}`, name: `Business ${index}`, category: null, rating: null, reviews: null, ranks: points.map(() => 1) }));
-    const big = shareView(readingView({ name: "Padaria", reading: { palavra: "pão", size: size, pontos: points, concorrentes: competitors, lidaEm: new Date() } }));
+    const big = shareView(readingView({ name: "Padaria", reading: { palavra: "pão", size, pontos: points, concorrentes: competitors, lidaEm: new Date() } }));
     assert.equal(big.ahead.length, 20);
     const raw = Buffer.from(gridPdf(big, AGENCY, TEXTS, "en", "")).toString("latin1");
     assert.ok(Number(/\/Count (\d+)/.exec(raw)![1]) >= 2);

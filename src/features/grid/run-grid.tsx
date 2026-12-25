@@ -92,7 +92,7 @@ export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSi
   const size = plan?.size ?? ownSize;
   const spacing = plan?.spacing ?? ownSpacing;
   const chosenSpacing = spacings.find((option) => option.meters === spacing) ?? spacings[0]!;
-  const request: PlanRequest = plan?.request ?? { size: size, spacingKm: spacing / 1000 };
+  const request: PlanRequest = plan?.request ?? { size, spacingKm: spacing / 1000 };
   const count = plan?.count ?? size * size;
   const chosen = levels.find((option) => option.id === level) ?? levels[0];
   const cost = chosen.costByCount[count] ?? 0;
@@ -123,7 +123,7 @@ export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSi
     begin(async () => {
       let r: Awaited<ReturnType<typeof runGridAction>>;
       try {
-        r = await runGridAction({ profileId, keyword: keyword, key: used, level, ...request });
+        r = await runGridAction({ profileId, keyword, key: used, level, ...request });
       } catch {
         setNotice({ tone: "erro", text: t.errDropped });
         plan?.onPending?.(false);
@@ -175,7 +175,7 @@ export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSi
             <span className="gr-cost-pill">{fill(t.credits, { n: cost })}</span>
             {cost < regularCost && regularText ? <span className="gr-regular-pill">{fill(regularText, { n: regularCost })}</span> : null}
             <span className="gr-balance" data-low={lowBalance ? "true" : undefined}>
-              {fill(t.balance, { balance: balance })}
+              {fill(t.balance, { balance })}
             </span>
             {lowBalance ? (
               <Link className="gr-add-credits" href={PURCHASE_PATH}>

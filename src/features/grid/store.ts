@@ -141,7 +141,7 @@ export function rowView(l: GridRow): GridReadingView | null {
   return {
     id: l.id,
     palavra: l.keyword,
-    size: size,
+    size,
     level: storedLevel(l.level),
     pins,
     spacing: storedSpacing(l.spacingMeters),

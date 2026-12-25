@@ -61,8 +61,8 @@ function ShareMap({ mosaic, view, texts }: { mosaic: GridView["mosaic"]; view: S
   );
 }
 
-export function GridSharePage({ view: vista, brand, texts, lang, pdfHref }: { view: GridView; brand: ClientBrand; texts: ShareTexts; lang: string; pdfHref: string }) {
-  const view = shareView(vista);
+export function GridSharePage({ grid, brand, texts, lang, pdfHref }: { grid: GridView; brand: ClientBrand; texts: ShareTexts; lang: string; pdfHref: string }) {
+  const view = shareView(grid);
   const one = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const kilometers = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const accent = brand.color;
@@ -129,7 +129,7 @@ export function GridSharePage({ view: vista, brand, texts, lang, pdfHref }: { vi
           <h2 id="gs-map-title" className="rp-section-title">
             {texts.mapTitle}
           </h2>
-          <ShareMap mosaic={vista.mosaic} view={view} texts={texts} />
+          <ShareMap mosaic={grid.mosaic} view={view} texts={texts} />
           {view.centerKm !== null ? (
             <p className="gs-credit" data-share="center-note">
               {fillText(texts.centerNote, { km: kilometers.format(view.centerKm) })}

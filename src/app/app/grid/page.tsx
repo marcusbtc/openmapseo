@@ -85,7 +85,7 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
     spacings,
     levels,
     regularText,
-    balance: balance,
+    balance,
     suggest,
   };
   const formKey = `${profile.id}-${reading?.id ?? "nova"}-${requestedKeyword}-${requestedSize}-${savedList?.id ?? ""}`;

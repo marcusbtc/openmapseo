@@ -150,7 +150,7 @@ test("the sample grid does not hit the network and charges one credit per point"
     const result = searchMaps({
       keyword: SAMPLE_GRID.keyword,
       center: SAMPLE_GRID.center,
-      size: size,
+      size,
     });
     assert.equal(result.source, "exemplo");
     assert.equal(result.points.length, 49);
@@ -159,7 +159,7 @@ test("the sample grid does not hit the network and charges one credit per point"
     const again = searchMaps({
       keyword: SAMPLE_GRID.keyword,
       center: SAMPLE_GRID.center,
-      size: size,
+      size,
     });
     assert.deepEqual(again.points, result.points);
   } finally {
@@ -173,7 +173,7 @@ test("the middle of an odd grid sits at the center and each step is 1 km", () =>
   const { points } = searchMaps({
     keyword: "banho e tosa",
     center: SAMPLE_GRID.center,
-    size: size,
+    size,
   });
   const middle = points.find((p) => p.row === 2 && p.column === 2);
   const north = points.find((p) => p.row === 1 && p.column === 2);
@@ -192,7 +192,7 @@ test("15×15 lists 75 credits for 225 points and leaves points outside the top 2
   const { points, credits } = searchMaps({
     keyword: SAMPLE_GRID.keyword,
     center: SAMPLE_GRID.center,
-    size: size,
+    size,
   });
   assert.equal(points.length, 225);
   assert.equal(credits, 75);
@@ -209,7 +209,7 @@ test("an even grid stays centered on the business", () => {
   const { points, credits } = searchMaps({
     keyword: SAMPLE_GRID.keyword,
     center: SAMPLE_GRID.center,
-    size: size,
+    size,
   });
   assert.equal(credits, 6);
   const lat = points.reduce((s, p) => s + p.latitude, 0) / points.length;
@@ -234,7 +234,7 @@ test("the OSM mosaic covers each point and points to the public tiles", () => {
   const { points } = searchMaps({
     keyword: SAMPLE_GRID.keyword,
     center: SAMPLE_GRID.center,
-    size: size,
+    size,
   });
   const mosaic = osmMosaic(points);
   assert.ok(mosaic.tiles.length >= 1);

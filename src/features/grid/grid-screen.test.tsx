@@ -55,7 +55,7 @@ test("a grid read on Maps has no sample badge, with the date and the other busin
     name: "Meu Pet",
     reading: {
       palavra: "pet shop",
-      size: size,
+      size,
       pontos: points,
       lidaEm: new Date("2026-12-01T12:00:00Z"),
       concorrentes: [
@@ -85,7 +85,7 @@ test("an ultra grid keeps the first ten businesses and folds the rest, with rank
     name: "Meu Pet",
     reading: {
       palavra: "pet shop",
-      size: size,
+      size,
       level: "ultra",
       pontos: points,
       lidaEm: new Date("2026-12-01T12:00:00Z"),

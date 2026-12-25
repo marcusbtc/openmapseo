@@ -104,7 +104,7 @@ function buildView(input: {
   const summary = gridSummary(input.points, size);
   const rowOf = (key: string, name: string, you: boolean, category: string | null, ranks: ReadonlyArray<number | null>): WhoRow => {
     const withRank = points.map((p, i) => ({ ...p, rank: ranks[i] ?? null, band: rankBand(ranks[i] ?? null) }));
-    return { key: key, name: name, you: you, category: category, bands: withRank.map((p) => ({ band: p.band, point: p })), summary: gridSummary(withRank, size), metrics: gridMetrics(withRank, depth) };
+    return { key, name, you, category, bands: withRank.map((p) => ({ band: p.band, point: p })), summary: gridSummary(withRank, size), metrics: gridMetrics(withRank, depth) };
   };
   const who = [
     rowOf("voce", input.name, true, null, input.points.map((p) => p.rank)),
@@ -120,12 +120,12 @@ function buildView(input: {
     spacingKm: spacingKm(spacing),
     credits: gridListCost(level, input.points.length),
     mosaic,
-    summary: summary,
+    summary,
     metrics: gridMetrics(input.points, depth),
     centerKm: moved && input.business ? centerDistanceKm(input.business, moved) : null,
     businessSlot: moved && input.business ? visibleSlot(mosaicSlot(input.business, mosaic)) : null,
-    points: points,
-    who: who,
+    points,
+    who,
     readAt: input.readAt,
   };
 }
@@ -135,9 +135,9 @@ export function gridView(input: { rawSize?: string; rawKeyword?: string | string
   const result = searchMaps({
     keyword: readKeyword(input.rawKeyword),
     center: SAMPLE_GRID.center,
-    size: size,
+    size,
   });
-  return buildView({ source: "exemplo", name: SAMPLE_GRID.name, keyword: result.keyword, size: size, points: result.points, competitors: [], readAt: null });
+  return buildView({ source: "exemplo", name: SAMPLE_GRID.name, keyword: result.keyword, size, points: result.points, competitors: [], readAt: null });
 }
 
 export function readingView(input: {

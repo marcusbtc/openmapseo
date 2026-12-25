@@ -33,7 +33,7 @@ export function useMapReading({ businessId, size, spacingKm }: { businessId: str
     if (attempt.current?.keyword !== keyword) attempt.current = { keyword, key: `g${crypto.randomUUID().replaceAll("-", "")}` };
     const { key } = attempt.current;
     begin(async () => {
-      const result = await runGridAction({ profileId: businessId, keyword: keyword, size: size, spacingKm, key: key }).catch(() => null);
+      const result = await runGridAction({ profileId: businessId, keyword, size, spacingKm, key }).catch(() => null);
       if (!result) {
         setProblem(grid("errDropped"));
         return;

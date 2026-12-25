@@ -133,7 +133,7 @@ export function GridScreen({
   const sample = view.source === "exemplo";
   const levelLabel = view.level === "ultra" ? texts.levelUltra : view.level === "premium" ? texts.levelPremium : null;
   const readingValues = { keyword: view.keyword, n: view.size, date: "" };
-  const data = view.readAt ? dateFormatter(lang, { dateStyle: "medium", timeStyle: "short" }).format(view.readAt) : "";
+  const readDate = view.readAt ? dateFormatter(lang, { dateStyle: "medium", timeStyle: "short" }).format(view.readAt) : "";
 
   return (
     <div className="oml-page gr" lang={lang}>
@@ -145,10 +145,10 @@ export function GridScreen({
             {sample
               ? `${view.name} · ${view.keyword} · ${texts.note}`
               : view.custom
-                ? [fill(texts.readingPins, { keyword: view.keyword, total, step, date: data }), levelLabel].filter(Boolean).join(" · ")
+                ? [fill(texts.readingPins, { keyword: view.keyword, total, step, date: readDate }), levelLabel].filter(Boolean).join(" · ")
                 : levelLabel
-                  ? fill(texts.readingLevel, { ...readingValues, date: data, level: levelLabel })
-                  : fill(texts.reading, { ...readingValues, date: data })}
+                  ? fill(texts.readingLevel, { ...readingValues, date: readDate, level: levelLabel })
+                  : fill(texts.reading, { ...readingValues, date: readDate })}
           </span>
         }
       >

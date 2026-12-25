@@ -85,5 +85,5 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
     }),
   );
 
-  return { perfis: profiles, comGoogle: google > 0, saldo: balance, now: now };
+  return { perfis: profiles, comGoogle: google > 0, saldo: balance, now };
 }

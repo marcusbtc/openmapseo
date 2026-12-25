@@ -18,7 +18,7 @@ function view(options: { level?: GridLevel; movedKm?: number; ranks?: Array<numb
     name: "Meu Pet",
     reading: {
       palavra: "pet shop",
-      size: size,
+      size,
       level: options.level,
       pontos: points,
       lidaEm: new Date("2026-12-01T12:00:00Z"),

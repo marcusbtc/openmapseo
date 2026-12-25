@@ -164,7 +164,7 @@ export function aggregateCompetitors(
       const key = itemKey(item);
       let current = byKey.get(key);
       if (!current) {
-        current = { key: key, name: item.name, category: item.category, rating: item.rating, reviews: item.reviews, ranks: points.map(() => null) };
+        current = { key, name: item.name, category: item.category, rating: item.rating, reviews: item.reviews, ranks: points.map(() => null) };
         byKey.set(key, current);
       }
       const before = current.ranks[index];
@@ -343,7 +343,7 @@ async function fetchAndStore(
       spacing: shape.spacing,
       center: { ...center, placeId: profile.placeId, cid: profile.cid },
       gridCenter,
-      points: points,
+      points,
       competitors: aggregateCompetitors(withItems, size, profile, competitorsLimit(level)),
       credits: e.charged,
       costMicroUsd: cost,

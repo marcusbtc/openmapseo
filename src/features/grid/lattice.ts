@@ -249,5 +249,5 @@ function centeredWindow(center: number, half: number): { start: number; end: num
   const width = (end - start + 1) * TILE;
   if ((center - middle) / width > 0.06) end += 1;
   else if ((middle - center) / width > 0.06) start -= 1;
-  return { start: start, end: end };
+  return { start, end };
 }

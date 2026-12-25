@@ -33,6 +33,6 @@ export default async function GridSharedPage({ params }: Props) {
   if (!shared) notFound();
   const locale = await getLocale();
   const [brand, texts] = await Promise.all([clientBrand(shared.accountId), shareTexts(locale)]);
-  const view = readingView({ name: shared.business, reading: shared.reading });
-  return <GridSharePage view={view} brand={brand} texts={texts} lang={locale} pdfHref={gridLinks("", token).pdf} />;
+  const grid = readingView({ name: shared.business, reading: shared.reading });
+  return <GridSharePage grid={grid} brand={brand} texts={texts} lang={locale} pdfHref={gridLinks("", token).pdf} />;
 }
