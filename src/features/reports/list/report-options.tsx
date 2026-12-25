@@ -7,7 +7,7 @@ import { useActionState, useId, useRef } from "react";
 import Link from "@/ui/app/link";
 
 import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule, sendNow } from "../actions";
-import { PASSWORD_MAX, PASSWORD_MIN } from "../shared-report/lock";
+import { PASSWORD_MAX, PASSWORD_MIN } from "../shared-report/password-length";
 import { ReportCallback } from "../report-callback";
 import type { ReportRow } from "./report-list-model";
 import { REPORT_LANGUAGES } from "../monthly/report-period";

@@ -47,7 +47,7 @@ describe("database URL", () => {
     const dockerfile = readFileSync("Dockerfile", "utf8");
     const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
     assert.match(compose, /node scripts\/db\.mjs --no-generate --check-build/);
-    assert.match(dockerfile, /node scripts\/db\.mjs --check-build &&/);
+    assert.match(dockerfile, /node scripts\/db\.mjs --no-generate --check-build &&/);
     assert.doesNotMatch(pkg.scripts.build, /--check-build/);
   });
 
