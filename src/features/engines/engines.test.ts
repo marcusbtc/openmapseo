@@ -76,10 +76,10 @@ function world(initialBalance: number, responses: Record<string, unknown | (() =
     async refund(_accountId, credits, reference) {
       if (entries.some((m) => m.reference === reference)) return;
       balance += credits;
-      entries.push({ reference, credits: credits });
+      entries.push({ reference, credits });
     },
   };
-  return { deps, balance: () => balance, movements: entries, calls, adjustments: adjustments, entries: loggedEntries, clock: clock };
+  return { deps, balance: () => balance, movements: entries, calls, adjustments, entries: loggedEntries, clock };
 }
 
 const pending = { status_code: 20000, tasks: [{ id: "tarefa-avaliacoes-1", status_code: 40602, status_message: "Task In Queue.", result: null }] };
@@ -303,13 +303,13 @@ describe("engine screens", () => {
     assert.match(read("posts/analyze/page.tsx"), /<PostAnalysisScreen/);
     const screen = readFileSync(new URL("../post-analysis/screen.tsx", import.meta.url), "utf8");
     assert.match(screen, /const ENGINE = "postagens"/);
-    assert.match(screen, /<EnginePanel motor=\{ENGINE\}/);
+    assert.match(screen, /<EnginePanel engine=\{ENGINE\}/);
   });
   it("the panel only calls the paid action from the confirm button", () => {
     const panel = readFileSync(new URL("./engine-panel.tsx", import.meta.url), "utf8");
     assert.equal(panel.match(/startEngine\(/g)?.length, 1);
     assert.match(panel, /const confirm = \(key: string\)/);
-    assert.match(panel, /onClick=\{\(\) => confirm\(phase\.chave\)\}/);
+    assert.match(panel, /onClick=\{\(\) => confirm\(phase\.key\)\}/);
   });
 });
 

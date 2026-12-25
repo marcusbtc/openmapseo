@@ -71,7 +71,7 @@ export function EnginePanel({ engine, params, cost, balance, running, texts, qui
       }
       const text =
         r.codigo === "saldo" ? swap(texts.noCredits) : r.codigo === "config" ? texts.notConfigured : r.codigo === "confirmar" ? texts.priceChanged : texts.badTarget;
-      setPhase({ type: "erro", text: text });
+      setPhase({ type: "erro", text });
     });
 
   if (phase.type === "rodando") {

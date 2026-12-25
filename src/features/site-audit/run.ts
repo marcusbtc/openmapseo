@@ -79,10 +79,10 @@ export async function runAudit(accountId: string, profileId: string): Promise<{ 
     ...audit({
       site: initial.url,
       profile: { name: profile.name, phone: profile.phone, address: profile.address, city: profile.city, placeId: profile.placeId, cid: profile.cid },
-      services: services,
+      services,
       pages: pages.map(({ url: address, status, html, ms }) => ({ url: address, status, html, ms })),
-      speed: speed,
-      indexed: indexed,
+      speed,
+      indexed,
     }),
     shop: auditShop({ pages, products, speed }),
   };

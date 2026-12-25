@@ -149,16 +149,16 @@ export async function start(
   const since = new Date(deps.now().getTime() - CACHE_TTL_DAYS * 86_400_000);
   const cache = await deps.emCache(accountId, engine, keyOfTarget, since);
   if (cache) return { ok: true, registro: cache, charged: 0, doCache: true };
-  if (input.confirmedCost !== cost) return { ok: false, code: "confirmar", cost: cost };
+  if (input.confirmedCost !== cost) return { ok: false, code: "confirmar", cost };
 
-  const paid = reference({ engine: engine, key: key });
+  const paid = reference({ engine, key });
   return chargedWork(
     { reference: paid, book: () => deps.debit(accountId, cost, paid, engine, target), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, engine) },
-    ({ balance }): HomeResult => ({ ok: false, code: "saldo", cost: cost, balance: balance }),
+    ({ balance }): HomeResult => ({ ok: false, code: "saldo", cost, balance }),
     async ({ charged }): Promise<HomeResult> => {
       let reg: LogEntry;
       try {
-        reg = await deps.create({ accountId, engine: engine, targetKey: keyOfTarget, target: target, key: key, status: "rodando", task: null, result: null, credits: cost, costMicroUsd: 0, error: null, createdAt: deps.now() });
+        reg = await deps.create({ accountId, engine, targetKey: keyOfTarget, target, key, status: "rodando", task: null, result: null, credits: cost, costMicroUsd: 0, error: null, createdAt: deps.now() });
       } catch {
         const other = await deps.byKey(accountId, key);
         if (other) return { ok: true, registro: other, charged: 0, doCache: false };
@@ -170,7 +170,7 @@ export async function start(
 }
 
 async function run(reg: LogEntry, deps: FlowDeps): Promise<LogEntry> {
-  const { engine: engine, target: target } = reg;
+  const { engine, target } = reg;
   const spend = { micro: 0 };
   const task = taskBody(engine, target);
   try {

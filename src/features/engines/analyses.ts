@@ -6,7 +6,7 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const day = 86_400_000;
 
-function data(v: unknown): Date | null {
+function dateOf(v: unknown): Date | null {
   const t = str(v);
   if (!t) return null;
   const d = new Date(t.replace(" +00:00", "Z").replace(" ", "T"));
@@ -43,7 +43,7 @@ export function analyzeReviews(result: unknown) {
   for (const i of items) {
     const rating = Math.min(5, Math.max(1, Math.round(num(obj(i.rating).value) ?? 0)));
     byStar[String(rating) as keyof typeof byStar] += 1;
-    const when = data(i.timestamp);
+    const when = dateOf(i.timestamp);
     if (when) {
       const m = months.get(monthOf(when)) ?? { n: 0, sum: 0 };
       m.n += 1;
@@ -52,7 +52,7 @@ export function analyzeReviews(result: unknown) {
     }
     if (str(i.owner_answer)) {
       answeredItems += 1;
-      const response = data(i.owner_timestamp);
+      const response = dateOf(i.owner_timestamp);
       if (when && response) times.push(Math.max(0, (response.getTime() - when.getTime()) / day));
     }
     const text = str(i.review_text) ?? str(i.original_review_text);
@@ -125,7 +125,7 @@ export function analyzePosts(result: unknown, now: Date) {
   let withImage = 0;
   const views: Array<PostView & { when: number }> = [];
   for (const i of items) {
-    const when = data(i.timestamp);
+    const when = dateOf(i.timestamp);
     if (when) {
       dates.push(when);
       months.set(monthOf(when), (months.get(monthOf(when)) ?? 0) + 1);
