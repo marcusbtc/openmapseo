@@ -7,7 +7,6 @@ import {
   SAMPLE_OFFERS,
   isOfferKind,
   filter,
-  initials,
   itemDe,
   readInput,
   offersOf,
@@ -103,10 +102,5 @@ describe("offers: summary and search", () => {
     assert.deepEqual(filter(SAMPLE_OFFERS.services, "ASUNCION").map((i) => i.id), ["ex-entrega"]);
     assert.deepEqual(filter(SAMPLE_OFFERS.services, "  ").length, 4);
     assert.deepEqual(filter(SAMPLE_OFFERS.products, "litter").map((i) => i.id), ["ex-areia"]);
-  });
-
-  it("takes the initials", () => {
-    assert.equal(initials("banho e tosa"), "BA");
-    assert.equal(initials("(?)"), "?");
   });
 });

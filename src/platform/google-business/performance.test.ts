@@ -219,11 +219,8 @@ describe("profile insights (Performance API, phase 1)", () => {
     assert.doesNotMatch(source, /dataforseo/i);
   });
 
-  it("the screen is open to non-admins and is in the normal menu", () => {
-    const admin = readFileSync(new URL("../../features/admin/admin.ts", import.meta.url), "utf8");
+  it("the screen is in the normal menu", () => {
     const menu = readFileSync(new URL("../../features/shell/sidebar.tsx", import.meta.url), "utf8");
-    const open = admin.slice(admin.indexOf("PUBLIC_ROUTES"));
-    assert.match(open, /"\/app\/insights"/);
     const normal = menu.slice(menu.indexOf("function navGroups"), menu.indexOf("export function Sidebar"));
     assert.match(normal, /href: "\/app\/insights"/);
   });

@@ -20,8 +20,3 @@ export function shownScopes(value: unknown): GrantScope[] {
 export function storedScopes(value: unknown): AccountScope[] {
   return shownScopes(value).filter(isAccountScope);
 }
-
-export function scopeSubset(raw: string | null | undefined, granted: readonly AccountScope[]): boolean {
-  const words = (raw ?? "").split(/\s+/).filter(Boolean).filter((word) => !IGNORED_SCOPES.has(word));
-  return words.every((word) => isAccountScope(word) && granted.includes(word));
-}
