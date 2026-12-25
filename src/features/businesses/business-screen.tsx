@@ -7,7 +7,7 @@ import Link from "@/ui/app/link";
 import { currentScope, type Scope } from "@/features/team/scope";
 import { freshHostedState } from "@/platform/hosted/account";
 
-import { addressWith, BUSINESS_PARAM, type PageQuery } from "./address";
+import { addressWith, BUSINESS_PARAM, type PageQuery } from "@/ui/app/business-address";
 import { hasBusiness } from "./main-id";
 import { requestedBusiness, scopedBusiness, type ScopedBusiness } from "./scoped-business";
 

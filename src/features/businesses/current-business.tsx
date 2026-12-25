@@ -4,8 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useEffect, useMemo, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 
 import { chooseBusinessAction } from "@/features/businesses/actions";
-import { businessInAddress, pickedAddress } from "@/features/businesses/address";
-import { CurrentBusinessContext, type MenuBusiness } from "@/features/businesses/business-context";
+import { businessInAddress, pickedAddress } from "@/ui/app/business-address";
+import { CurrentBusinessContext, type MenuBusiness } from "@/ui/app/business-context";
 
 const TAB_KEY = "app:business";
 const TAB_EVENT = "openmapseo-business";

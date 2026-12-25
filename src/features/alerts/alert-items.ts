@@ -3,7 +3,7 @@ import type { getTranslations } from "next-intl/server";
 import type { AlertGroup, AlertItemView } from "@/features/alerts/alerts-list";
 import { NO_CREDITS } from "@/features/alerts/email-charge";
 import type { AlertView } from "@/features/alerts/service";
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import type { Translate } from "@/platform/i18n/translator";
 
 type AlertTexts = Awaited<ReturnType<typeof getTranslations<"app.alerts">>>;

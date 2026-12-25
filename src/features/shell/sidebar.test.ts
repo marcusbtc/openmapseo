@@ -31,7 +31,7 @@ describe("sidebar: texts", () => {
 
   it("no hard-coded English text in the bar components", () => {
     const ingles = /Open menu|Close menu|Collapse the menu|Open the menu|My account|Preferences|Sign out|Signing out|Use dark theme|Use light theme|Open account menu|Open Map SEO, home|\d waiting/;
-    for (const f of ["src/ui/app/sidebar.tsx", "src/ui/app/account-menu.tsx"]) {
+    for (const f of ["src/features/shell/sidebar.tsx", "src/features/shell/account-menu.tsx"]) {
       const without = read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
       assert.doesNotMatch(without, ingles, f);
       assert.doesNotMatch(without, /lang="en"/, f);
@@ -45,7 +45,7 @@ describe("sidebar: one theme", () => {
   it("the bar has no theme button and the shell never sets a theme", () => {
     assert.equal(exists("src/ui/app/theme-button.tsx"), false);
     assert.equal(exists("src/ui/app/theme-actions.ts"), false);
-    assert.doesNotMatch(read("src/ui/app/sidebar.tsx"), /theme/i);
+    assert.doesNotMatch(read("src/features/shell/sidebar.tsx"), /theme/i);
     for (const f of ["src/app/app/layout.tsx", "src/app/setup/[step]/layout.tsx"]) assert.doesNotMatch(read(f), /data-theme|readTheme/, f);
   });
 
@@ -89,7 +89,7 @@ describe("sidebar: style", () => {
 });
 
 describe("sidebar: layout", () => {
-  const source = read("src/ui/app/sidebar.tsx");
+  const source = read("src/features/shell/sidebar.tsx");
   const app = read("src/ui/styles/app.css");
 
   function blocksOf(css: string, header: string): string {

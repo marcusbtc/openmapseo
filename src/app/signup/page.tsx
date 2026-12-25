@@ -7,7 +7,7 @@ import { GoogleSignIn } from "@/features/access/google-button";
 import { AccessScreen } from "@/features/access/screen";
 import { signupOpen } from "@/platform/auth/signup";
 import { TermsLine } from "@/features/access/terms-line";
-import { localizedPath } from "@/features/site/locale-route";
+import { localizedPath } from "@/platform/i18n/locale-route";
 import { pageOpenGraph } from "@/features/site/public";
 import { isInstalled } from "@/platform/config";
 import { parseLocale } from "@/platform/i18n/locale";

@@ -49,7 +49,7 @@ describe("admin gate", () => {
   });
 
   it("the admin page and API return 404 and the menu uses the same predicate", () => {
-    const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
+    const menu = readFileSync(new URL("../shell/sidebar.tsx", import.meta.url), "utf8");
     const image = readFileSync(new URL("../../app/api/app/image/route.ts", import.meta.url), "utf8");
     assert.match(menu, /adminRoute/);
     assert.match(image, /userIsAdmin/);
@@ -57,7 +57,7 @@ describe("admin gate", () => {
   });
 
   it("the screens inherited from the fork left the menu, the registry and the disk", () => {
-    const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
+    const menu = readFileSync(new URL("../shell/sidebar.tsx", import.meta.url), "utf8");
     assert.equal(existsSync(new URL("../../app/app/(admin)", import.meta.url)), false);
     for (const screen of ["updates", "skills", "runs", "proposals", "networks", "operations", "strategy", "presence", "timeline", "decisions", "sales", "card", "deliveries", "editor", "toll"]) {
       assert.equal(adminRoute(`/app/${screen}`), false, screen);
@@ -71,7 +71,7 @@ describe("admin gate", () => {
     const home = ["app/app/page.tsx", "features/home/get-started.tsx", "features/home/all-profiles.tsx"]
       .map((path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"))
       .join("\n");
-    const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
+    const menu = readFileSync(new URL("../shell/sidebar.tsx", import.meta.url), "utf8");
     assert.doesNotMatch(home, /Mascote|equipe está chegando|GBP Audit|GBP Calendar|OpenRouter|Buffer|Departments|Agency/);
     assert.match(home, /app\.home/);
     assert.match(menu, /href: "\/app\/profile"/);
@@ -191,11 +191,11 @@ describe("a client sees no link or form for system settings", () => {
     assert.deepEqual(roleLinks(MENU, false), [{ href: "/app/account" }]);
     assert.deepEqual(roleLinks(MENU, true), MENU);
     assert.deepEqual(roleLinks([{ href: "/app/extension" }, { href: "/app/account/configuracoes" }, { href: "/app/connections" }], false), [{ href: "/app/extension" }, { href: "/app/connections" }]);
-    const menu = read("src/ui/app/account-menu.tsx");
+    const menu = read("src/features/shell/account-menu.tsx");
     assert.match(menu, /\{ href: "\/app\/settings", labelKey: "preferences"/);
     assert.match(menu, /roleLinks\(MENU_ITEMS, admin\)\.map/);
     assert.doesNotMatch(menu, /\{MENU_ITEMS\.map/);
-    assert.match(read("src/ui/app/sidebar.tsx"), /<AccountMenu user=\{user\} admin=\{admin\} \/>/);
+    assert.match(read("src/features/shell/sidebar.tsx"), /<AccountMenu user=\{user\} admin=\{admin\} \/>/);
   });
 
   it("the Settings tab disappears for clients and the Extension tab stays", () => {

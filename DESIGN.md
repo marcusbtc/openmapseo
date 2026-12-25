@@ -4,9 +4,9 @@ One set of tokens. Public pages and the signed-in shell read them from `src/ui/s
 
 The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a light work area. The page sits on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a soft navy shadow instead of a border, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the current menu item, the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links use navy, never the pear. Focus uses navy on light and the pear on navy. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist: body at 400, controls at 500, headings and numbers at 600. Only short labels over a value, a list or a column (menu group names, table heads, fact names) are 11px uppercase; everything else is in sentence case. Numbers (`oml-num`, `oml-pin`, `oml-mono`) stay in Geist Mono.
 
-A top bar (`cx-topbar`, `src/ui/app/topbar.tsx`) sits over every screen. It names the section and the screen, shows the business in use, opens the command palette (⌘K or Ctrl K) and shows the credit balance.
+A top bar (`cx-topbar`, `src/features/shell/topbar.tsx`) sits over every screen. It names the section and the screen, shows the business in use, opens the command palette (⌘K or Ctrl K) and shows the credit balance.
 
-Each named section of the menu (`cx-nav-group`, `src/ui/app/nav-section.tsx`) opens and closes from its name. Every section starts open, and the browser keeps the ones the person closed. A closed section still shows the current screen. The narrow menu has no section names, so it always shows every icon.
+Each named section of the menu (`cx-nav-group`, `src/features/shell/nav-section.tsx`) opens and closes from its name. Every section starts open, and the browser keeps the ones the person closed. A closed section still shows the current screen. The narrow menu has no section names, so it always shows every icon.
 
 ## Color
 
@@ -219,7 +219,7 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 
 ## Account menu
 
-The person's name at the foot of the navy menu opens it. `src/ui/app/account-menu.tsx` holds it.
+The person's name at the foot of the navy menu opens it. `src/features/shell/account-menu.tsx` holds it.
 
 - The button shows the photo or initials and the name. The email shows once, inside the open menu.
 - The menu has one row per action: my account, settings (admins only), language and sign out.

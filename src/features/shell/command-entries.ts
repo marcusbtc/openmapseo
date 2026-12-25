@@ -1,4 +1,4 @@
-import type { MenuBusiness } from "@/features/businesses/business-context";
+import type { MenuBusiness } from "@/ui/app/business-context";
 import type { IconName } from "@/ui/app/icons";
 
 export type CommandNavItem = {

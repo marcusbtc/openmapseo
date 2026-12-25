@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { businessInAddress, BUSINESS_SCREENS, isBusinessScreen, pickedAddress, withBusiness, type AddressQuery } from "./address";
+import { businessInAddress, BUSINESS_SCREENS, isBusinessScreen, pickedAddress, withBusiness, type AddressQuery } from "./business-address";
 
 const query = (text = ""): AddressQuery => new URLSearchParams(text);
 

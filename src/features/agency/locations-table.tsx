@@ -2,7 +2,7 @@ import { Star } from "lucide-react";
 import type { getTranslations } from "next-intl/server";
 
 import type { LocationRow, LocationState } from "@/features/agency/locations";
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { MakeMain } from "@/features/businesses/make-main";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "@/ui/app/link";

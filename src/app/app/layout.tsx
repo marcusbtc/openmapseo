@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 
 import { MobileTabs } from "@/ui/app/mobile-tabs";
 import { AccessNotice } from "@/ui/app/access-notice";
-import { Sidebar } from "@/ui/app/sidebar";
-import { Topbar } from "@/ui/app/topbar";
+import { Sidebar } from "@/features/shell/sidebar";
+import { Topbar } from "@/features/shell/topbar";
 import { auth } from "@/platform/auth/auth";
 import { isBillingOn } from "@/platform/credits/mode";
 import { BillingProvider } from "@/features/credits/when-billing";
@@ -29,9 +29,9 @@ import "@/features/account/account.css";
 import "@/ui/styles/guides.css";
 import "@/ui/styles/oml.css";
 import "@/features/businesses/businesses.css";
-import "@/ui/app/command-palette.css";
-import "@/ui/app/topbar.css";
-import "@/ui/app/nav-section.css";
+import "@/features/shell/command-palette.css";
+import "@/features/shell/topbar.css";
+import "@/features/shell/nav-section.css";
 
 export const dynamic = "force-dynamic";
 

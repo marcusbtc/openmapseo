@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/platform/auth/auth";
 
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { businessForAction, type ScopedBusiness } from "@/features/businesses/scoped-business";
 import { currentScope } from "@/features/team/scope";
 

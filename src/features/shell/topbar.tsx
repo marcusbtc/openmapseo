@@ -4,10 +4,10 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronRight, Coins, Search } from "lucide-react";
 
-import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { useCurrentBusiness } from "@/ui/app/business-context";
 import { AppIcon } from "@/ui/app/icons";
 import Link from "@/ui/app/link";
-import { openCommandPalette } from "@/ui/app/command-palette";
+import { openCommandPalette } from "./command-palette";
 import { routeFor } from "@/ui/app/routes";
 
 function businessInitial(name: string): string {

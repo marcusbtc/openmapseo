@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 
-import { LANGUAGE_HEADER } from "@/features/site/locale-route";
+import { LANGUAGE_HEADER } from "@/platform/i18n/locale-route";
 
 import { TranslatableError } from "./error";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, type Locale, isLocale, parseLocale } from "./locale";

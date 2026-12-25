@@ -1,4 +1,4 @@
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import type { Translate } from "@/features/health/types";
 import type { ReviewsContext } from "@/features/reviews/account";
 import { approveAction, publishGoogleAction, rejectAction, requestDraftAction } from "@/features/reviews/actions";

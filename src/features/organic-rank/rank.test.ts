@@ -287,7 +287,7 @@ describe("screen and links", () => {
   });
 
   it("the screen is in the menu, the open routes and the bug report", () => {
-    assert.match(read("src/ui/app/sidebar.tsx"), /href: "\/app\/rankings"/);
+    assert.match(read("src/features/shell/sidebar.tsx"), /href: "\/app\/rankings"/);
     assert.match(read("src/features/admin/admin.ts"), /"\/app\/rankings"/);
     for (const loc of ["en", "pt-BR", "es"]) {
       const m = JSON.parse(read(`messages/${loc}.json`)) as { app: { nav: Record<string, string>; titles: Record<string, string>; rankings: Record<string, unknown> } };

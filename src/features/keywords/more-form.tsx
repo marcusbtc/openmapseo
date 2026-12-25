@@ -1,4 +1,4 @@
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 
 import { fill, type KeywordTexts } from "./copy";
 import type { SearchFormValues } from "./search-form";

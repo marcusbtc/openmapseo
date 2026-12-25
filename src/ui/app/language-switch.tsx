@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 
-import { switchedPath } from "@/features/site/locale-route";
+import { switchedPath } from "@/platform/i18n/locale-route";
 import { DEFAULT_LOCALE, LOCALES, htmlLanguage, isLocale, localeCookie, type Locale } from "@/platform/i18n/locale";
 
 import { LANGUAGE_NAMES } from "./language-items";

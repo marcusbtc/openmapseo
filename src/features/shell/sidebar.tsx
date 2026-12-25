@@ -11,10 +11,10 @@ import { allowedRoute, can, type TeamRole } from "@/platform/auth/roles";
 import { REPORT_BUG_PATH, reportBugHref } from "@/features/reports/bug-report/bug-options";
 import { AppIcon } from "@/ui/app/icons";
 import { Logo } from "@/ui/app/logo";
-import { NavSection, type NavGroup } from "@/ui/app/nav-section";
-import { AccountMenu, type MenuUser } from "@/ui/app/account-menu";
-import { BusinessSwitcher } from "@/ui/app/business-switcher";
-import { CommandPalette } from "@/ui/app/command-palette";
+import { NavSection, type NavGroup } from "./nav-section";
+import { AccountMenu, type MenuUser } from "./account-menu";
+import { BusinessSwitcher } from "./business-switcher";
+import { CommandPalette } from "./command-palette";
 
 type NavTranslator = ReturnType<typeof useTranslations<"app.nav">>;
 

@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
-import { localizedPath } from "@/features/site/locale-route";
+import { localizedPath } from "@/platform/i18n/locale-route";
 import { GOOGLE_PROVIDER } from "@/platform/auth/better-auth";
 import { laxCookie } from "@/platform/auth/secure-cookies";
 import { authServer } from "@/platform/auth/server";

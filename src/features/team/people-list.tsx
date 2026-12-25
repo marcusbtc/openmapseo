@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useTransition, type ReactNode } from "react";
 
 import { ProtectedEmailText } from "@/features/site/protected-email";
-import { Avatar } from "@/ui/app/account-menu";
+import { Avatar } from "@/features/shell/account-menu";
 
 import { RoleIcon } from "./role-icon";
 import { asksClients, type TeamRole } from "@/platform/auth/roles";

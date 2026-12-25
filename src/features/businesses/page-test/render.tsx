@@ -5,7 +5,7 @@ import { PathnameContext, SearchParamsContext } from "next/dist/shared/lib/hooks
 import type { ReactNode } from "react";
 import { renderToPipeableStream } from "react-dom/server";
 
-import type { MenuBusiness } from "@/features/businesses/business-context";
+import type { MenuBusiness } from "@/ui/app/business-context";
 import { BusinessProvider } from "@/features/businesses/current-business";
 
 import { messages } from "./intl-stub";

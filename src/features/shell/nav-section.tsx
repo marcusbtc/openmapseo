@@ -5,7 +5,7 @@ import { useId, type MouseEvent } from "react";
 
 import { adminRoute } from "@/features/admin/admin";
 import { BetaBadge } from "@/ui/app/beta-badge";
-import { useClosedSection } from "@/ui/app/closed-sections";
+import { useClosedSection } from "./closed-sections";
 import { AppIcon, type IconName } from "@/ui/app/icons";
 import Link from "@/ui/app/link";
 

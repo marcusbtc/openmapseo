@@ -5,11 +5,11 @@ import { useTranslations } from "next-intl";
 import { CornerDownLeft, Search, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { withBusiness } from "@/features/businesses/address";
-import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { withBusiness } from "@/ui/app/business-address";
+import { useCurrentBusiness } from "@/ui/app/business-context";
 import { useBusinessChoice } from "@/features/businesses/current-business";
 import { AppIcon } from "@/ui/app/icons";
-import { findEntries, type CommandEntry, type CommandNavItem } from "@/ui/app/command-entries";
+import { findEntries, type CommandEntry, type CommandNavItem } from "./command-entries";
 
 const OPEN_EVENT = "openmapseo-command-open";
 

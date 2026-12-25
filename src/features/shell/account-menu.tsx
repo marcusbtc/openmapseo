@@ -8,8 +8,8 @@ import { roleLinks } from "@/features/admin/admin";
 import { ProtectedEmailText } from "@/features/site/protected-email";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
-import { LANGUAGE_NAMES, LanguageItems, clickedByKeyboard } from "./language-items";
-import { useLanguageChoice } from "./language-switch";
+import { LANGUAGE_NAMES, LanguageItems, clickedByKeyboard } from "@/ui/app/language-items";
+import { useLanguageChoice } from "@/ui/app/language-switch";
 
 export type MenuUser = { name: string; email: string; photo: string | null };
 

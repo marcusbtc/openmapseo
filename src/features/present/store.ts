@@ -1,6 +1,6 @@
 import "server-only";
 
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { businessPlace } from "@/features/businesses/region-store";
 import { storedRanks } from "@/features/grid/store";
 import { forView, savedHref } from "@/features/pre-analysis/address";

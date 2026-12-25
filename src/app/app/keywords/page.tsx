@@ -14,7 +14,7 @@ import { keywordResearchCredits, moreKeywordsCredits, storedResearch } from "@/f
 import { readBalance } from "@/features/gbp/balance";
 import { listKeywordLists } from "@/features/keyword-lists/store";
 import { SaveToList } from "@/features/keyword-lists/save-research";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { can } from "@/platform/auth/roles";

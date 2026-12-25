@@ -4,7 +4,7 @@ import { getLocale } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import { hasBusiness } from "@/features/businesses/main-id";
 import { businessForAction } from "@/features/businesses/scoped-business";
 import { can } from "@/platform/auth/roles";
