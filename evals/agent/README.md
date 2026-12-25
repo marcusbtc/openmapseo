@@ -62,6 +62,12 @@ After you improve something because of a `held` or `last` job, write a new one i
 
 `$EVAL_DIR/runs/` keeps the calls, the answer and what the agent says slowed it down. Read them, also when the grade is right: an agent can be right without doing the job.
 
+## Try it by hand
+
+`sh evals/agent/demo.sh` builds the app and serves it with a new account of sample data: six businesses, their maps, reviews, posts and 400 credits. It prints the address of the connector, the email to sign in with and, each time, the sign-in code. Publishing and measuring answer as they do in the product, but nothing leaves the computer. Every start deletes the demo account of the last one.
+
+An app that runs on the web, such as Claude or ChatGPT, needs a public address. Open a tunnel to port 3000 first and give its address to the demo: `sh evals/agent/demo.sh https://<address of the tunnel>`. Close the tunnel when you finish.
+
 ## Results of the `last` jobs, December 25, 2026
 
 Three runs each, two with Claude Haiku and one with Claude Sonnet. `before` is the prototype without the approval code.
