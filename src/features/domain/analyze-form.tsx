@@ -30,7 +30,7 @@ export type AnalyzeTexts = {
   invalidError: string;
 };
 
-export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisInicial }: { profileId: string | null; t: AnalyzeTexts; configured: boolean; dominioInicial: string; paisInicial: string }) {
+export function AnalyzeDomain({ profileId, t, configured, initialDomain, initialCountry }: { profileId: string | null; t: AnalyzeTexts; configured: boolean; initialDomain: string; initialCountry: string }) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [domain, setDomain] = useState(initialDomain);

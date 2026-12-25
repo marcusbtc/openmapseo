@@ -7,7 +7,7 @@ import {
   SAMPLE_OFFERS,
   isOfferKind,
   filter,
-  itemDe,
+  itemOf,
   readInput,
   offersOf,
   removeItem,

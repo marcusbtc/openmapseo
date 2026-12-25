@@ -79,7 +79,7 @@ export function listingChanges(before: Listing, after: Listing): Change[] {
   return output;
 }
 
-const RUINS: ReadonlySet<Status> = new Set(["suspensa", "desativada", "conflito", "verificar"]);
+const BAD_STATUSES: ReadonlySet<Status> = new Set(["suspensa", "desativada", "conflito", "verificar"]);
 
 const statusTitle = (s: Status, t: Translate = english()) => t(`situacao.${s}`);
 

@@ -1,4 +1,4 @@
-import { domainOf, sameSite, normal, resultado0, AI_COUNTRIES, type AiCountry } from "@/features/ai-overview/read";
+import { domainOf, sameSite, normal, firstResult, AI_COUNTRIES, type AiCountry } from "@/features/ai-overview/read";
 import { resultHost } from "@/platform/dataforseo/serp-item";
 import { obj, objects, str } from "@/platform/json";
 

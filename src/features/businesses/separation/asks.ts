@@ -34,17 +34,17 @@ function form(fields: Record<string, string>): FormData {
 }
 
 const ASKS = {
-  "track health": { needs: "gerirConta", run: ({ id }) => saveTrackingAction({ profileId: id, tipo: "saude", frequencia: "semanal" }) },
+  "track health": { needs: "gerirConta", run: ({ id }) => saveTrackingAction({ profileId: id, type: "saude", frequency: "semanal" }) },
   "read health": { needs: "escrever", run: ({ id }, key) => readHealthAction(id, key) },
   "check citations": { needs: "escrever", run: ({ id }, key) => verifyCitationsAction(id, key) },
-  "track rankings": { needs: "escrever", run: ({ id }, key) => trackRankAction({ perfilId: id, palavras: ["bakery"], pais: "US", dispositivo: "desktop", chave: key, confirmedCost: 0 }) },
-  "check AI answers": { needs: "escrever", run: ({ id }, key) => verifyAiOverviewAction({ profileId: id, buscas: ["bakery"], motores: ["google"], pais: "US", chave: key, confirmedCost: 0 }) },
+  "track rankings": { needs: "escrever", run: ({ id }, key) => trackRankAction({ profileId: id, keywords: ["bakery"], country: "US", device: "desktop", key, confirmedCost: 0 }) },
+  "check AI answers": { needs: "escrever", run: ({ id }, key) => verifyAiOverviewAction({ profileId: id, searches: ["bakery"], engines: ["google"], country: "US", key, confirmedCost: 0 }) },
   "run an AI grid": { needs: "escrever", run: ({ id }, key) => runAiGridAction({ profileId: id, ...GRID, country: "US", key, confirmedCost: 0, center: PLACE }) },
   "schedule an AI grid": { needs: "escrever", run: ({ id }) => scheduleAiGridAction(id, GRID) },
   "save the AI schedule": { needs: "escrever", run: ({ id }) => saveAiScheduleAction(id, SCHEDULE) },
   "pause the AI schedule": { needs: "escrever", run: ({ id }) => setAiScheduleActiveAction(id, false) },
   "save AI prompts": { needs: "escrever", run: ({ id }) => savePromptsAction(id, ["Who bakes the best bread?"]) },
-  "run a rank grid": { needs: "escrever", run: ({ id }, key) => runGridAction({ profileId: id, palavra: "bakery", tamanho: 3, chave: key, level: "premium", center: PLACE }) },
+  "run a rank grid": { needs: "escrever", run: ({ id }, key) => runGridAction({ profileId: id, keyword: "bakery", size: 3, key, level: "premium", center: PLACE }) },
   "share a rank grid": { needs: "escrever", run: ({ grid }) => createGridLink(grid) },
   "compare keywords": { needs: "escrever", run: ({ id, rival }, key) => searchGapAction(id, rival, key) },
   "search competitors": { needs: "escrever", run: ({ id }, key) => searchCompetitorsAction(id, key) },

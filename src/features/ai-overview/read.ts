@@ -212,7 +212,7 @@ export function boldPhrases(markdown: string): string[] {
 
 const truncate = (t: string) => (t.length > MAX_TEXT ? `${t.slice(0, MAX_TEXT).trimEnd()}…` : t);
 
-export function resultado0(body: unknown): Obj | null {
+export function firstResult(body: unknown): Obj | null {
   const task = objects(obj(body).tasks)[0];
   const r = task ? objects(task.result)[0] : undefined;
   return r ?? null;

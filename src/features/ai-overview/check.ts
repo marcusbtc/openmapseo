@@ -93,7 +93,7 @@ async function askAndStore(
         return { ...base, ok: false, reading: null, error: e instanceof Error ? e.message.slice(0, 200) : "falha", costMicroUsd: 0 };
       }
       const status = firstTaskStatus(r.corpo);
-      const read = r.ok && (status === null || status === 20000) ? readResponse(motor, r.corpo, perfil) : null;
+      const read = r.ok && (status === null || status === 20000) ? readResponse(engine, r.corpo, profile) : null;
       if (!read) {
         const error = r.erro ?? (status !== null && status !== 20000 ? `tarefa ${status}` : "sem resultado");
         return { ...base, ok: false, reading: null, error: error.slice(0, 200), costMicroUsd: r.costMicroUsd };

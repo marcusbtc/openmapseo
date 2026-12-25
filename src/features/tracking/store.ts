@@ -50,12 +50,12 @@ export async function listTrackings(accountId: string, profileId: string, kind: 
 
 export type kind = { type: TrackingKind; choice: FrequencyChoice; keyword: string; size: number };
 
-export async function saveTracking(accountId: string, profileId: string, request: kind, now = new Date()): Promise<{ ok: true } | { ok: false; code: "sem_perfil" | "invalida" }> {
+export async function saveTracking(accountId: string, profileId: string, request: kind, now = new Date()): Promise<{ ok: true } | { ok: false; codigo: "sem_perfil" | "invalida" }> {
   const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true } });
-  if (!profile) return { ok: false, code: "sem_perfil" };
+  if (!profile) return { ok: false, codigo: "sem_perfil" };
   const keyword = request.type === "saude" ? "" : request.keyword;
   const size = request.type === "saude" ? 0 : (gridSize(request.size) ?? 0);
-  if (request.type === "grade" && (!keyword || (!size && request.choice !== "desligado"))) return { ok: false, code: "invalida" };
+  if (request.type === "grade" && (!keyword || (!size && request.choice !== "desligado"))) return { ok: false, codigo: "invalida" };
   if (request.type === "grade") {
     await saveKeywordCampaign(accountId, profile.id, keyword, size, request.choice === "desligado" ? "off" : request.choice === "semanal" ? "weekly" : "monthly", now);
     return { ok: true };

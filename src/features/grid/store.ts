@@ -142,7 +142,7 @@ export function rowView(l: GridRow): GridReadingView | null {
     gridCenter: storedGridCenter(l),
     pontos: points,
     concorrentes: readCompetitors(parseJson(l.competitorsJson), points.length),
-    creditos: l.credits,
+    credits: l.credits,
     lidaEm: l.readAt,
   };
 }

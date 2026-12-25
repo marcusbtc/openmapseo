@@ -3,7 +3,7 @@ import { chargedWork } from "@/features/gbp/charged-work";
 import { quote } from "@/features/gbp/prices";
 import { firstTaskStatus } from "@/platform/dataforseo/queue";
 
-import { readSerp, clearKeywords, serpTask, type Device, type RankReading, type Pais } from "./read";
+import { readSerp, clearKeywords, serpTask, type Device, type RankReading, type Country } from "./read";
 
 export type RankProfile = { id: string; site: string };
 
@@ -93,7 +93,7 @@ async function readKeyword(base: Omit<StoredRow, "ok" | "reading" | "error" | "c
     return { ...base, ok: false, reading: null, error: e instanceof Error ? e.message.slice(0, 200) : "falha", creditos: 0, costMicroUsd: 0 };
   }
   const status = firstTaskStatus(r.corpo);
-  const reading = r.ok && (status === null || status === 20000) ? readSerp(r.corpo, base.dominio) : null;
+  const reading = r.ok && (status === null || status === 20000) ? readSerp(r.corpo, base.domain) : null;
   if (!reading) {
     const error = r.erro ?? (status !== null && status !== 20000 ? `tarefa ${status}` : "sem resultado");
     return { ...base, ok: false, reading: null, error: error.slice(0, 200), creditos: 0, costMicroUsd: r.costMicroUsd };

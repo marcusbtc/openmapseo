@@ -11,6 +11,6 @@ export async function GoogleNumbers({ accountId, website }: { accountId: string;
   const [t, locale, state] = await Promise.all([getTranslations("app.searchConsole"), getLocale(), searchConsoleState(accountId, website)]);
   const site = siteDomain(website);
   if (state.tipo !== "conectado") return <Notice state={state} site={site} t={t} />;
-  if (!hasNumbers(state.dados)) return <NotShownYet site={site ?? state.dados.property} t={t} />;
-  return <Results data={state.dados} t={t} locale={locale} />;
+  if (!hasNumbers(state.data)) return <NotShownYet site={site ?? state.data.property} t={t} />;
+  return <Results data={state.data} t={t} locale={locale} />;
 }
