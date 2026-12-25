@@ -1,8 +1,8 @@
 import { dateFormatter } from "@/platform/i18n/dates";
 
 export function day(iso: string, locale: string): string {
-  const [year, mes, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(year, mes - 1, d, 12)));
+  const [year, month, d] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, d, 12)));
 }
 
 export function dateTime(data: Date, locale: string): string {

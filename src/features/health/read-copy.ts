@@ -6,19 +6,19 @@ import type { Translate } from "./types";
 
 export function readTexts(t: Translate, balance: number, alreadyRead: boolean): ReadTexts {
   return {
-    botao: alreadyRead ? t("readAgain") : t("readNow"),
-    custo: t("readCost", { credits: healthCredits() }),
-    saldo: t("balance", { balance }),
-    lendo: t("reading"),
+    button: alreadyRead ? t("readAgain") : t("readNow"),
+    cost: t("readCost", { credits: healthCredits() }),
+    balance: t("balance", { balance }),
+    readingNow: t("reading"),
     topUp: t("topUp"),
-    feito: t("readDone", { rating: "{rating}" }),
-    repetido: t("readRepeated", { min: READING_TTL_MIN, rating: "{rating}" }),
-    erroSaldo: t("errorBalance", { balance: "{balance}" }),
-    erroSemAcesso: t("errorNoAccess"),
-    erroApi: t("errorApi"),
-    erroNaoAchou: t("errorNotFound"),
-    erroOutro: t("errorOther"),
-    erroInvalido: t("errorInvalid"),
-    erroSemPerfil: t("errorNoProfile"),
+    done: t("readDone", { rating: "{rating}" }),
+    repeated: t("readRepeated", { min: READING_TTL_MIN, rating: "{rating}" }),
+    errorBalance: t("errorBalance", { balance: "{balance}" }),
+    errorNoAccess: t("errorNoAccess"),
+    errorApi: t("errorApi"),
+    errorNotFound: t("errorNotFound"),
+    errorOther: t("errorOther"),
+    errorInvalid: t("errorInvalid"),
+    errorNoProfile: t("errorNoProfile"),
   };
 }

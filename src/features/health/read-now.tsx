@@ -8,20 +8,20 @@ import { readHealthAction } from "@/features/health/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 
 export type ReadTexts = {
-  botao: string;
-  custo: string;
-  saldo: string;
-  lendo: string;
+  button: string;
+  cost: string;
+  balance: string;
+  readingNow: string;
   topUp: string;
-  feito: string;
-  repetido: string;
-  erroSaldo: string;
-  erroSemAcesso: string;
-  erroApi: string;
-  erroNaoAchou: string;
-  erroOutro: string;
-  erroInvalido: string;
-  erroSemPerfil: string;
+  done: string;
+  repeated: string;
+  errorBalance: string;
+  errorNoAccess: string;
+  errorApi: string;
+  errorNotFound: string;
+  errorOther: string;
+  errorInvalid: string;
+  errorNoProfile: string;
 };
 
 function fill(text: string, values: Record<string, number>): string {
@@ -32,9 +32,9 @@ function newKey(): string {
   return `l${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-export function ReadNow({ profileId, t, destaque }: { profileId: string; t: ReadTexts; destaque: boolean }) {
+export function ReadNow({ profileId, t, highlight }: { profileId: string; t: ReadTexts; highlight: boolean }) {
   const [pending, begin] = useTransition();
-  const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string; balance?: boolean } | null>(null);
   const key = useRef<string | null>(null);
 
   function read() {
@@ -46,35 +46,35 @@ export function ReadNow({ profileId, t, destaque }: { profileId: string; t: Read
       try {
         r = await readHealthAction(profileId, used);
       } catch {
-        setNotice({ tom: "erro", texto: t.erroApi });
+        setNotice({ tone: "erro", text: t.errorApi });
         return;
       }
       key.current = null;
       if (r.ok) {
-        setNotice({ tom: "ok", texto: fill(r.repetida ? t.repetido : t.feito, { rating: r.nota }) });
+        setNotice({ tone: "ok", text: fill(r.repeated ? t.repeated : t.done, { rating: r.score }) });
         return;
       }
       switch (r.codigo) {
         case "saldo":
-          setNotice({ tom: "erro", texto: fill(t.erroSaldo, { balance: r.saldo }), saldo: true });
+          setNotice({ tone: "erro", text: fill(t.errorBalance, { balance: r.saldo }), balance: true });
           break;
         case "sem_acesso":
-          setNotice({ tom: "erro", texto: t.erroSemAcesso });
+          setNotice({ tone: "erro", text: t.errorNoAccess });
           break;
         case "nao_achou":
-          setNotice({ tom: "erro", texto: t.erroNaoAchou });
+          setNotice({ tone: "erro", text: t.errorNotFound });
           break;
         case "outro_perfil":
-          setNotice({ tom: "erro", texto: t.erroOutro });
+          setNotice({ tone: "erro", text: t.errorOther });
           break;
         case "sem_perfil":
-          setNotice({ tom: "erro", texto: t.erroSemPerfil });
+          setNotice({ tone: "erro", text: t.errorNoProfile });
           break;
         case "invalido":
-          setNotice({ tom: "erro", texto: t.erroInvalido });
+          setNotice({ tone: "erro", text: t.errorInvalid });
           break;
         default:
-          setNotice({ tom: "erro", texto: t.erroApi });
+          setNotice({ tone: "erro", text: t.errorApi });
       }
     });
   }
@@ -82,19 +82,19 @@ export function ReadNow({ profileId, t, destaque }: { profileId: string; t: Read
   return (
     <div className="health-read" data-health="read">
       <div className="health-read-line">
-        <button type="button" className={destaque ? "oml-btn" : "oml-btn2"} onClick={read} disabled={pending} aria-busy={pending}>
-          {pending ? t.lendo : t.botao}
+        <button type="button" className={highlight ? "oml-btn" : "oml-btn2"} onClick={read} disabled={pending} aria-busy={pending}>
+          {pending ? t.readingNow : t.button}
         </button>
         <WhenBilling uses="data">
           <p className="health-read-cost">
-            {t.custo} · {t.saldo}
+            {t.cost} · {t.balance}
           </p>
         </WhenBilling>
       </div>
       {notice ? (
-        <p className={notice.tom === "ok" ? "health-read-notice oml-ok" : "health-read-notice oml-bad"} role="status">
-          {notice.texto}{" "}
-          {notice.saldo ? (
+        <p className={notice.tone === "ok" ? "health-read-notice oml-ok" : "health-read-notice oml-bad"} role="status">
+          {notice.text}{" "}
+          {notice.balance ? (
             <Link href={PURCHASE_PATH}>
               {t.topUp}
             </Link>

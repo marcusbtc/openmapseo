@@ -96,9 +96,9 @@ export type StoredReading = {
   accountId: string;
   profileId: string;
   reference: string;
-  nota: number;
-  faltas: number;
-  parciais: number;
+  score: number;
+  missing: number;
+  partial: number;
   profile: PublicProfile;
   credits: number;
   costMicroUsd: number;
@@ -109,7 +109,7 @@ export type ReadingDeps = {
   now: () => Date;
   credentials: () => boolean;
   call: (request: { endpoint: string; corpo: unknown }) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
-  recente: (accountId: string, profileId: string, reference: string, since: Date) => Promise<{ nota: number } | null>;
+  recente: (accountId: string, profileId: string, reference: string, since: Date) => Promise<{ score: number } | null>;
   debit: (accountId: string, credits: number, reference: HealthReference) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
   refund: (accountId: string, credits: number, reference: string) => Promise<void>;
   save: (reading: StoredReading) => Promise<void>;
@@ -118,7 +118,7 @@ export type ReadingDeps = {
 type HealthReference = `saude:${string}`;
 
 export type ReadingResult =
-  | { ok: true; nota: number; charged: number; repetida: boolean }
+  | { ok: true; score: number; charged: number; repeated: boolean }
   | { ok: false; codigo: "saldo"; saldo: number }
   | { ok: false; codigo: "sem_acesso" | "api" | "nao_achou" | "outro_perfil" | "invalido" };
 
@@ -129,7 +129,7 @@ export async function readNow(input: { accountId: string; target: ReadingTarget;
   const now = deps.now();
   const since = new Date(now.getTime() - READING_TTL_MIN * 60_000);
   const recent = await deps.recente(accountId, target.id, reference, since);
-  if (recent) return { ok: true, nota: recent.nota, charged: 0, repetida: true };
+  if (recent) return { ok: true, score: recent.score, charged: 0, repeated: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
   return chargedWork(
@@ -148,15 +148,15 @@ export async function readNow(input: { accountId: string; target: ReadingTarget;
           accountId,
           profileId: target.id,
           reference,
-          nota: audit.nota,
-          faltas: audit.items.filter((i) => i.estado === "falta").length,
-          parciais: audit.items.filter((i) => i.estado === "parcial").length,
+          score: audit.nota,
+          missing: audit.items.filter((i) => i.estado === "falta").length,
+          partial: audit.items.filter((i) => i.estado === "parcial").length,
           profile: read.profile,
           credits: charged,
           costMicroUsd: response.costMicroUsd,
           readAt: now,
         });
-        return { ok: true, nota: audit.nota, charged, repetida: false };
+        return { ok: true, score: audit.nota, charged, repeated: false };
       } catch {
         return { ok: false, codigo: "api" };
       }
