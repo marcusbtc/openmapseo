@@ -6,7 +6,7 @@ import { readProfileBody, type ExtensionListing, type ProfileRequest } from "./p
 import { summarizePreAnalysis } from "./pre-analysis";
 import { openToken, signToken } from "./token";
 
-export type Entry = { accountId: string; exp: number; revokedAt: number | null };
+export type Entry = { accountId: string; userId?: string | null; exp: number; revokedAt: number | null };
 
 export type Store = {
   read(jti: string): Promise<Entry | null>;
@@ -22,6 +22,7 @@ export type Deps = {
   publicKey: Uint8Array;
   store: Store;
   account: (accountId: string) => Promise<{ name: string; balance: number } | null>;
+  mayWrite: (accountId: string, userId: string) => Promise<boolean>;
   secondsToWait: (action: LimitedAction, accountId: string) => number | null;
   profile: (request: ProfileRequest) => Promise<ExtensionListing>;
   annotate: (bugReport: { url: string; selector: string; message: string; version: string }) => Promise<void>;
@@ -40,12 +41,12 @@ function accountView(row: { name: string; balance: number } | null) {
 }
 
 export async function issuePairing(
-  accountId: string,
+  { accountId, userId }: { accountId: string; userId: string | null },
   deps: { now: number; privateKey: KeyObject; store: Store; jti: string },
 ) {
   const exp = Math.floor(deps.now / 1000) + 7 * 24 * 60 * 60;
   const token = signToken(deps.privateKey, { v: 1, exp, jti: deps.jti });
-  await deps.store.write(deps.jti, { accountId, exp, revokedAt: null });
+  await deps.store.write(deps.jti, { accountId, userId, exp, revokedAt: null });
   return { ok: true as const, token, exp };
 }
 
@@ -55,6 +56,7 @@ async function pairedEntry(token: string, deps: Deps) {
   const entry = await deps.store.read(open.jti);
   if (!entry || entry.revokedAt != null) return { ok: false as const, code: "revoked" as const };
   if (entry.exp * 1000 <= deps.now) return { ok: false as const, code: "expired" as const };
+  if (entry.userId && !(await deps.mayWrite(entry.accountId, entry.userId))) return { ok: false as const, code: "revoked" as const };
   return { ok: true as const, jti: open.jti, entry };
 }
 

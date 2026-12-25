@@ -43,13 +43,13 @@ after(async () => {
 
 let serial = 0;
 
-async function team() {
+async function team(role = "dono") {
   serial += 1;
   const account = await db.account.create({ data: { name: `Agency ${serial}` } });
-  await db.user.create({ data: { accountId: account.id, name: "Ana", email: `ana-${serial}@example.com`, role: "dono" } });
-  const issued = await issueForAccount(account.id);
+  const person = await db.user.create({ data: { accountId: account.id, name: "Ana", email: `ana-${serial}@example.com`, role } });
+  const issued = await issueForAccount(account.id, person.id);
   assert.ok(issued.ok);
-  return { accountId: account.id, token: issued.token };
+  return { accountId: account.id, person, token: issued.token };
 }
 
 function send(token: string, action: string, body?: object) {
@@ -115,5 +115,33 @@ describe("what the extension stores", () => {
     for (let n = 0; n < HOURLY_LIMITS.report; n++) assert.equal((await send(token, "report", problem)).status, 200);
     await refusedToWait(await send(token, "report", problem));
     assert.equal(await reports(), HOURLY_LIMITS.report);
+  });
+});
+
+describe("person who paired the browser", () => {
+  const revoked = { ok: false, code: "revoked" };
+
+  it("reads the role at each use", async () => {
+    const { person, token } = await team("analista");
+    assert.equal((await send(token, "account")).status, 200);
+    await db.user.update({ where: { id: person.id }, data: { role: "leitor" } });
+    const refused = await send(token, "account");
+    assert.equal(refused.status, 401);
+    assert.deepEqual(await refused.json(), revoked);
+    assert.equal((await send(token, "leads", list(1))).status, 401);
+    await db.user.update({ where: { id: person.id }, data: { role: "gerente" } });
+    assert.equal((await send(token, "account")).status, 200);
+  });
+
+  it("stops when the person moves to another account or is removed", async () => {
+    const { accountId, person, token } = await team();
+    await db.user.create({ data: { accountId, name: "Bia", email: `bia-${serial}@example.com`, role: "dono" } });
+    const elsewhere = await db.account.create({ data: { name: "Another agency" } });
+    await db.user.update({ where: { id: person.id }, data: { accountId: elsewhere.id } });
+    assert.deepEqual(await (await send(token, "account")).json(), revoked);
+    await db.user.update({ where: { id: person.id }, data: { accountId } });
+    assert.equal((await send(token, "account")).status, 200);
+    await db.user.delete({ where: { id: person.id } });
+    assert.deepEqual(await (await send(token, "account")).json(), revoked);
   });
 });
