@@ -74,7 +74,7 @@
       "usuarioNaoEncontrado": "User not found.",
       "soDonoExclui": "Only the account owner can delete it.",
       "digiteConfirmacao": "Type the confirmation word.",
-      "planoNaoCancelado": "We could not cancel your monthly plan, so nothing was deleted. Try again in a few minutes.",
+      "planoNaoCancelado": "This account still has an active monthly plan that this app cannot cancel, so nothing was deleted. Ask the person who runs this install.",
       "salvo": "Saved.",
       "digaEmpresa": "Enter the company name.",
       "enderecoInvalido": "Invalid address. E.g.: https://openmapseo.yourdomain.com",

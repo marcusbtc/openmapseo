@@ -74,7 +74,7 @@
       "usuarioNaoEncontrado": "Usuário não encontrado.",
       "soDonoExclui": "Só o dono da conta pode excluí-la.",
       "digiteConfirmacao": "Digite a palavra de confirmação.",
-      "planoNaoCancelado": "Não conseguimos cancelar seu plano mensal, então nada foi excluído. Tente de novo em alguns minutos.",
+      "planoNaoCancelado": "Esta conta ainda tem um plano mensal ativo que este app não consegue cancelar, então nada foi excluído. Fale com quem administra esta instalação.",
       "salvo": "Salvo.",
       "digaEmpresa": "Diga o nome da empresa.",
       "enderecoInvalido": "Endereço inválido. Ex.: https://openmapseo.seudominio.com",

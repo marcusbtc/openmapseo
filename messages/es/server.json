@@ -74,7 +74,7 @@
       "usuarioNaoEncontrado": "Usuario no encontrado.",
       "soDonoExclui": "Solo el dueño de la cuenta puede eliminarla.",
       "digiteConfirmacao": "Escribe la palabra de confirmación.",
-      "planoNaoCancelado": "No pudimos cancelar tu plan mensual, así que no se borró nada. Inténtalo de nuevo en unos minutos.",
+      "planoNaoCancelado": "Esta cuenta todavía tiene un plan mensual activo que esta app no puede cancelar, así que no se borró nada. Habla con quien administra esta instalación.",
       "salvo": "Guardado.",
       "digaEmpresa": "Indica el nombre de la empresa.",
       "enderecoInvalido": "Dirección no válida. Ej.: https://openmapseo.tudominio.com",
