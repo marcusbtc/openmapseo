@@ -15,7 +15,7 @@
       "checking": "Buscando fichas…",
       "cost": "{credits} créditos por verificación",
       "balance": "Saldo: {balance, plural, one {# crédito} other {# créditos}}",
-      "topUp": "Ver planes y precios",
+      "topUp": "Agregar créditos",
       "done": "Listo: {found} fichas encontradas, {mismatched} con datos diferentes",
       "repeated": "Ya hubo una verificación en los últimos {min} minutos. No se cobró nada.",
       "errorBalance": "Saldo insuficiente ({balance} créditos)",

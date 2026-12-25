@@ -28,7 +28,7 @@
 
 Open Map SEO is an open source alternative to GBP Check, BrightLocal and Local Falcon. It reads public Google Maps data, scores a business profile against its nearby competitors, tracks rankings on a map grid and drafts the work: review replies, posts and monthly client reports. Nothing is published without your approval, except review replies if you turn on auto reply.
 
-**Open Map SEO Cloud** at [openmapseo.com](https://openmapseo.com) is the hosted version: no server, no data provider account, and every read paid with prepaid credits. The same code is open source under the AGPL-3.0, so you can also [run it on your own server](#self-hosting) with your own keys.
+**Open Map SEO Cloud** at [openmapseo.com](https://openmapseo.com) is the hosted version: no server, no data provider account, and every read paid with prepaid credits. The same app is open source under the AGPL-3.0, so you can also [run it on your own server](#self-hosting) with your own keys.
 
 Open Map SEO is not affiliated with, endorsed by, or connected to Google, GBP Check, BrightLocal or Local Falcon. Product names belong to their owners.
 
@@ -93,7 +93,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-The tools are the account actions the key's scope allows, such as `get_account`, `list_profiles`, `get_credits`, `run_grid`, `run_health` and `create_checkout`. A key has scopes: `read` for stored data, `run` for reads that spend credits, `billing` to create a checkout link. The same names work as a REST API on `/api/account/v1`. A key reaches only its own account. On a self-hosted install, use your own domain instead of `openmapseo.com`.
+The tools are the account actions the key's scope allows, such as `get_account`, `list_profiles`, `get_credits`, `run_grid` and `run_health`. A key has scopes: `read` for stored data, `write` to change it, `run` for reads that spend credits. The same names work as a REST API on `/api/account/v1`. A key reaches only its own account. On openmapseo.com an agent can also [prepare a purchase of credits](https://openmapseo.com/docs/buy-credits). On a self-hosted install, use your own domain instead of `openmapseo.com`.
 
 ## Self-hosting
 
@@ -108,7 +108,7 @@ Open http://localhost:3000 and create the owner account. That is all: the databa
 
 Map, ranking and keyword data comes from [DataForSEO](https://dataforseo.com), which bills each call from a prepaid balance: create an account, add funds and put the API login and password from its dashboard in `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. There is no subscription to sign.
 
-A self-hosted install needs no Stripe account and no account with us. Docker starts with `BILLING=off`: every read costs 0 credits, nothing is charged, and you pay DataForSEO and Google directly with your own keys.
+A self-hosted install sells nothing and needs no account with us. Docker starts with `BILLING=off`: every read costs 0 credits, and you pay DataForSEO and Google directly with your own keys.
 
 Prefer no provider accounts? Connect an openmapseo.com account in **Settings → openmapseo.com account** and choose what runs on it: map and search data, AI texts or AI images. Those reads spend the prepaid credits of that account at the cloud prices, shown before each click. The rest stays on your own keys. This needs `BILLING=off`.
 
@@ -128,7 +128,7 @@ npm install
 cp .env.example .env
 ```
 
-The defaults use a SQLite file at `dados/app.db` and leave credits on. Open `.env` and set `BILLING="off"` to make every read free in the app, as Docker does.
+The defaults use a SQLite file at `dados/app.db` and [count credits](#count-credits). A new account has none, so it cannot run a paid read. Open `.env` and set `BILLING="off"` to make every read free in the app, as Docker does.
 
 3. Create the database and build the app.
 
@@ -156,7 +156,7 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 | `APP_SECRET` | Encrypts saved keys and tokens. 32+ random characters. Empty: the app writes a random one to `dados/.segredo`. |
 | `APP_URL` | Public address, used for OAuth callbacks and canonical links |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Real data, billed per call from your DataForSEO balance. Each call writes its cost. |
-| `BILLING` | `off` makes every read free; the app shows "unlimited reads" instead of a balance. Docker uses `off` unless you set it. An openmapseo.com account can be connected only with `off`. |
+| `BILLING` | `off` makes every read free; the app shows "unlimited reads" instead of a balance. Docker uses `off` when it is empty. Any other value, such as `on`, or empty without Docker: the app [counts credits](#count-credits). An openmapseo.com account can be connected only with `off`. |
 | `OPENMAPSEO_ADMINS` | Comma-separated admin emails. They see the admin screens and get bug reports. |
 | `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Optional. Where "Report a bug" goes: comma-separated emails (empty: `OPENMAPSEO_ADMINS`) and a Telegram group. The bot must be a member of the group, whose id starts with `-`. |
 | `CRON_SECRET` | Protects the scheduled routes below |
@@ -168,6 +168,18 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 | `GOOGLE_MAPS_BROWSER_KEY` | Optional. Google Maps JavaScript API key for the map in the full pre-analysis. The browser sees it, so restrict it to your address and to that API. Empty, or refused by Google: the map uses OpenStreetMap. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional. AI texts: post drafts, review replies, descriptions and ideas. You can instead save a Claude, OpenAI or Gemini key in **Settings → AI**; the saved key wins. Model default: `claude-haiku-5-5`. |
 | `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Optional. AI post images: "Generate image with AI" in the post editor and for "Fill the month". A Gemini key saved in Settings also turns them on and wins. Without a key the action is hidden. Model default: `gemini-3.1-flash-image`. |
+
+### Count credits
+
+This is for people who share one install. When it is on, each account has a balance, each paid read takes credits from it, and at zero the app refuses the read. The screens that cost nothing keep working. It is on when `BILLING` is empty. In Docker, write `BILLING=on`.
+
+A new account starts with 0 credits. The person who runs the server adds more, in the folder of the app:
+
+```bash
+npm run credits:adjust -- --email ada@example.com --credits 500 --reason top-up-1
+```
+
+With Docker, put `docker compose exec sistema` in front of that line. Each reason adds credits to an account only once, so write a new one every time. To stop counting, set `BILLING=off` and start the app again. The balances and the history stay.
 
 ### Running in production
 
@@ -187,6 +199,8 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 
 **Upgrades.** Back up first, then run `git pull`. With Docker, run `docker compose up -d --build`. Without Docker, run `npm install` and `npm run build`, then restart the app. Both paths run `scripts/db.mjs`, which applies the new database schema.
 
+**If you sold credits with your own Stripe key.** The app no longer takes payments: there is no checkout, renewal, receipt or refund. Before you update, cancel every active subscription in the Stripe Dashboard, at once and not at the end of the month. Stripe keeps charging a plan that stays active, and the app no longer adds its credits. Cancel before the update, and not after it: an account whose plan the app still sees as active cannot be deleted. After the update, take the Stripe keys out of `.env` and delete the webhook in Stripe. Balances and history stay, and people spend their credits as before. An account no longer waits for a first payment to open. To keep selling, stay on the version you have.
+
 **Health check.** `GET /api/health` answers 200 when the database responds.
 
 **Errors.** Server errors are written to stderr as one JSON line each.
@@ -195,13 +209,13 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 
 ## Open source vs cloud
 
-Open Map SEO is open source under the [AGPL-3.0](LICENSE). Both versions run the same code and have every feature. The cloud takes the setup and the provider accounts off your hands.
+Open Map SEO is open source under the [AGPL-3.0](LICENSE). Both versions are the same app, with every feature. The cloud sells credits, and takes the setup and the provider accounts off your hands.
 
 | | Cloud | Self-hosted |
 | --- | --- | --- |
 | Setup | Sign up and go | Docker or Node.js on your own server |
 | Map, ranking and keyword data | Included, paid per read with prepaid credits | Your own DataForSEO account, billed per call, or an openmapseo.com account |
-| Credits and billing | Prepaid credit packs | Off with `BILLING=off` (the Docker default): every read on your own keys is free in the app |
+| Credits | Prepaid, with a monthly plan or one payment | Nothing to buy. Every read on your own keys is free in the app, or you [count credits](#count-credits) for each account |
 | Sign-up, email and Google sign-in | Ready | You configure email and the Google OAuth app |
 | Scheduled runs, alerts and reports | Ready | Included in Docker, or your own cron |
 | Updates and backups | Done for you | You upgrade and back up |
@@ -230,7 +244,7 @@ npx next build
 src/
   app/          Next.js routes only: pages, layouts and route handlers
   features/     one folder per product feature: screens, server actions, logic, styles and tests together
-                (health, grid, reviews, posts, competitors, keywords, billing, connections, team, site, ...)
+                (health, grid, reviews, posts, competitors, keywords, credits, connections, team, site, ...)
   platform/     shared infrastructure: auth and session, database, i18n, secret encryption,
                 Google Business API client, DataForSEO client, email, uploads, config
   ui/           the app shell (sidebar, headers, icons), shared states and global styles

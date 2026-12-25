@@ -176,7 +176,6 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
     "app.credits.item.gridPointUltra",
     "app.recommendations.screens.grid",
     "app.competitors.gridLink",
-    "app.purchase.grid",
     "app.rankings.gridLink",
   ],
   "app.campaigns.title": ["app.recommendations.screens.campaigns", "app.campaigns.back"],
@@ -390,22 +389,6 @@ describe("copy: the glossary names", () => {
           assert.ok(!hit, `${locale} ${key} says "${hit?.[0]}": the glossary name is "${canonical}", see ${GLOSSARY}`);
         }
       }
-    }
-  });
-});
-
-const CANONICAL: Record<Locale, { plan: string; payg: string }> = {
-  en: { plan: "Monthly plan", payg: "Pay as you go" },
-  "pt-BR": { plan: "Plano mensal", payg: "Pague pelo uso" },
-  es: { plan: "Plan mensual", payg: "Pago por uso" },
-};
-
-describe("copy: what the account pays for", () => {
-  it("the activation screen uses the glossary names", () => {
-    for (const locale of LOCALES) {
-      const { plan, payg } = CANONICAL[locale];
-      assert.equal(text(locale, "offer.monthlyTitle"), plan, `${locale} offer.monthlyTitle: the glossary name is "${plan}", see ${GLOSSARY}`);
-      assert.equal(text(locale, "offer.paygTitle"), payg, `${locale} offer.paygTitle: the glossary name is "${payg}", see ${GLOSSARY}`);
     }
   });
 });

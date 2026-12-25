@@ -21,7 +21,7 @@ The complete local SEO app that a person installs on their own server: Next.js, 
 This repository is the complete app that a person installs on their own server: every screen under `/app`, the API, the MCP server and the extension. The owner of the install brings their own keys: Google sign-in and Google Business Profile, the AI provider and DataForSEO.
 
 - Everything in the app works here without paying the project. A screen or a tool that works only on openmapseo.com does not belong here.
-- Selling belongs to the hosted service: payments, credit packs, plans, trials and locked screens. `src/features/billing/`, `src/features/paywall/` and `/app/purchase` are on their way out of this repository, so change them only to fix a bug and put nothing new there.
+- Selling belongs to the hosted service: payments, credit packs, plans, trials, discounts and locked screens. This app counts credits and sells none. The rule is under "Nothing here sells" below.
 - A new outside service comes with a place for the owner's own key: a field in Settings or Connections, or a variable listed in `.env.example`.
 - The public website of openmapseo.com is not here either.
 
@@ -32,6 +32,14 @@ This repository is the complete app that a person installs on their own server: 
 - `src/platform/` holds shared infrastructure (auth, db, i18n, secret encryption, Google Business client, DataForSEO client, email, uploads, config). `src/ui/` holds the app shell, shared UI states and global styles. `src/demo/` holds the browser title helper of the screens. The public website of openmapseo.com is not in this repository; `src/platform/public-site/` tells the app whether an install has one.
 - Import with the `@/` alias. A feature may import from `platform/`, `ui/` and other features. Only tests may read files under `src/app/`.
 - Put tests next to the code as `*.test.ts` or `*.test.tsx`. `npm test` runs every test under `src/` plus the extension tests, so there is no list to update.
+
+### Nothing here sells
+
+- Code that needs to know about sales asks `src/platform/selling/`: whether an account is locked, has paid, is on hold or has a live plan, and which discount runs. Here every answer is neutral. openmapseo.com replaces those files, and also `src/features/account-api/tools/purchase-tools.ts`, `src/features/mcp-auth/instructions.ts`, `src/app/app/purchase/page.tsx` and `src/app/activate/page.tsx`.
+- Do not add an export to one of those files before openmapseo.com has it in its own copy. The owner does that.
+- What counts credits is `src/platform/credits/`, `src/features/credits/` and `src/features/gbp/`. openmapseo.com uses these files as they are.
+- The lint rule `local/no-selling` fails on an import of `stripe`, on a file in `src/features/billing/` or `src/features/paywall/`, and on a `STRIPE_` variable outside `src/platform/selling/account.ts`. `scripts/no-selling-rule.mjs` holds it, and it has no list of exceptions.
+- The tables of past sales stay in `prisma/models/billing.prisma`. An install that sold credits before has rows in them, and a model that leaves the schema drops its table.
 
 ### File size
 

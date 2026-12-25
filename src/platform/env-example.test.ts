@@ -11,10 +11,7 @@ const SOURCE = /\.(ts|tsx|mjs|cjs|js)$/;
 const TEST = /\.test\.[a-z]+$/;
 
 const HOSTED_ONLY = [
-  "STRIPE_MODE",
   "STRIPE_SECRET_KEY",
-  "STRIPE_WEBHOOK_SECRET",
-  "STRIPE_FEE_PERCENT",
   "OPEN_SIGNUP",
   "RESEND_API_KEY",
   "EMAIL_FROM",

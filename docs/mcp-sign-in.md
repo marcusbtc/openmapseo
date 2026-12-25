@@ -28,7 +28,7 @@ An MCP client that follows the MCP authorization spec can connect to `https://op
 
 ## Scopes
 
-The OAuth scopes are the account key scopes: `read`, `write`, `run` and `billing`. A request without a scope gets all four. The server adds `offline_access` to every request, so refresh tokens are always issued and keep working after the person signs out of the browser.
+The OAuth scopes are the account key scopes: `read`, `write`, `run` and `billing`. A request without a scope gets all four. No tool of an install uses `billing`: openmapseo.com has the tools that buy credits, and the name stays so that older keys and agents keep working. The server adds `offline_access` to every request, so refresh tokens are always issued and keep working after the person signs out of the browser.
 
 openmapseo.com offers one more, `install`, for an Open Map SEO on its own server that uses the data and the AI of openmapseo.com (see [`architecture.md`](architecture.md#an-openmapseocom-account-instead-of-own-keys)). It never comes by default: the request must name it, and the consent screen says that the install will spend the credits of the account. It opens no tool here.
 
@@ -37,11 +37,11 @@ openmapseo.com offers one more, `install`, for an Open Map SEO on its own server
 - Only hashes of tokens are stored; access tokens start with `omsat_` and refresh tokens with `omsrt_`. Codes are single-use and last five minutes. A refresh token works once: the answer carries the next one.
 - A token is issued for `…/api/account/mcp` (or the site address) and is refused anywhere else.
 - A token acts as the person who approved it, inside their account, like an account key that person created. Only an owner or a manager may approve an agent. If the person leaves the account or loses that role, the token stops working, and so do the account keys that person created.
-- An account that has not bought credits yet reaches only the actions that let it buy. Every action opens with the same token after the first purchase.
+- On openmapseo.com, an account that has not paid yet reaches only the actions that let it buy. Every action opens with the same token after the first payment. An install locks no account.
 - The agents a person approved are listed under **Connections → API and MCP → Connected agents**. The person who approved one, or an account owner, can disconnect it there.
 
 ## Connecting Google from the agent
 
 `connect_google_business` returns a link (and a QR code of it) for a person to open in a browser. It works for one hour and only for a person of the same account. The link starts the usual Google connection and ends on a page that says the person can go back to the agent. `get_google_connection` says whether Google is connected, how many businesses Google listed, which are in use, and the page where a person picks them.
 
-The MCP server instructions tell the agent the order for a new person: sign in, buy credits if the account is locked, connect Google, choose businesses, then use the tools.
+The MCP server instructions tell the agent the order for a new person: sign in, connect Google, choose businesses, then use the tools. On openmapseo.com they also say how to [buy credits](https://openmapseo.com/docs/buy-credits) when the account is locked.

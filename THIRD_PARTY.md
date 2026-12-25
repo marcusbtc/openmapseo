@@ -21,7 +21,7 @@ The images under `public/app/background-*` were generated with AI by the project
 
 `npm install` downloads these runtime dependencies from `package.json`. They are not copied into this repository, and each keeps its own license.
 
-- MIT: `better-sqlite3`, `next`, `next-intl`, `pg`, `qrcode`, `react`, `react-dom`, `server-only`, `sonner`, `stripe`, `zod`
+- MIT: `better-sqlite3`, `next`, `next-intl`, `pg`, `qrcode`, `react`, `react-dom`, `server-only`, `sonner`, `zod`
 - Apache-2.0: `@prisma/adapter-better-sqlite3`, `@prisma/adapter-pg`, `@prisma/client`, `sharp`
 - ISC: `lucide-react`
 
