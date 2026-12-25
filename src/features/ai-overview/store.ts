@@ -5,21 +5,21 @@ import { db } from "@/platform/db/db";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { readBalance } from "@/features/gbp/balance";
 
-import { engineQuotedMicro, ehMotorIa, isAiCountry, parseReading, type VerifiedRow, type AiCountry } from "./read";
+import { engineQuotedMicro, isAiEngine, isAiCountry, parseReading, type VerifiedRow, type AiCountry } from "./read";
 import { verify, type StoredRow, type VerifyDeps, type VerifyResult } from "./check";
 import { knownBusinesses } from "./known-store";
 import { debitAiCredits, refundAiCredits } from "./credit-store";
 
 type AiOverviewProfile = { id: string; name: string; city: string | null; site: string | null; category: string | null };
 
-export type Run = { run: string; feitaEm: Date; verificadas: number; answered: number; citado: number };
+export type Run = { run: string; checkedAt: Date; checked: number; answered: number; cited: number };
 
 export type AiOverviewState = {
   profile: AiOverviewProfile | null;
   balance: number;
-  linhas: VerifiedRow[];
+  rows: VerifiedRow[];
   runs: Run[];
-  ultimas: { buscas: string[]; motores: string[]; country: AiCountry | null };
+  latest: { searches: string[]; engines: string[]; country: AiCountry | null };
   configured: boolean;
 };
 
@@ -31,7 +31,7 @@ export async function readAiOverviewState(accountId: string, profileId: string |
     readBalance(accountId),
   ]);
   const configured = dataForSeoCredentials() !== null;
-  const empty = { profile, balance, linhas: [], runs: [], ultimas: { buscas: [], motores: [], country: null }, configured };
+  const empty = { profile, balance, rows: [], runs: [], latest: { searches: [], engines: [], country: null }, configured };
   if (!profile) return empty;
 
   const rawItems = await db.aiOverviewCheck.findMany({ where: { accountId, profileId: profile.id }, orderBy: { doneAt: "desc" }, take: MAX_ROWS });
@@ -40,12 +40,12 @@ export async function readAiOverviewState(accountId: string, profileId: string |
   const latestOf = new Map<string, VerifiedRow>();
   const perRun = new Map<string, Run>();
   for (const b of rawItems) {
-    if (!ehMotorIa(b.engine)) continue;
-    const r = perRun.get(b.round) ?? { run: b.round, feitaEm: b.doneAt, verificadas: 0, answered: 0, citado: 0 };
+    if (!isAiEngine(b.engine)) continue;
+    const r = perRun.get(b.round) ?? { run: b.round, checkedAt: b.doneAt, checked: 0, answered: 0, cited: 0 };
     if (b.status === "ok") {
-      r.verificadas += 1;
+      r.checked += 1;
       if (b.hasAnswer) r.answered += 1;
-      if (b.cited) r.citado += 1;
+      if (b.cited) r.cited += 1;
     }
     perRun.set(b.round, r);
     if (b.status !== "ok") continue;
@@ -63,7 +63,7 @@ export async function readAiOverviewState(accountId: string, profileId: string |
     }
     const reading = parseReading(raw);
     if (!reading) continue;
-    latestOf.set(key, { busca: b.query, motor: b.engine, ok: true, feitaEm: b.doneAt, leitura: reading });
+    latestOf.set(key, { search: b.query, engine: b.engine, ok: true, checkedAt: b.doneAt, reading });
   }
 
   const latest = rawItems[0];
@@ -71,11 +71,11 @@ export async function readAiOverviewState(accountId: string, profileId: string |
   return {
     profile,
     balance,
-    linhas: [...latestOf.values()],
-    runs: [...perRun.values()].filter((r) => r.verificadas > 0).slice(0, 12).reverse(),
-    ultimas: {
-      buscas: [...new Set(fromLatest.map((b) => b.query))],
-      motores: [...new Set(fromLatest.map((b) => b.engine))],
+    rows: [...latestOf.values()],
+    runs: [...perRun.values()].filter((r) => r.checked > 0).slice(0, 12).reverse(),
+    latest: {
+      searches: [...new Set(fromLatest.map((b) => b.query))],
+      engines: [...new Set(fromLatest.map((b) => b.engine))],
       country: isAiCountry(latest.country) ? latest.country : null,
     },
     configured,
@@ -86,7 +86,7 @@ function storeDeps(accountId: string): VerifyDeps {
   return {
     agora: () => new Date(),
     credentials: () => dataForSeoCredentials() !== null,
-    chamar: (request, motor) => callDataForSeoLogged(accountId, request, engineQuotedMicro(motor)),
+    chamar: (request, engine) => callDataForSeoLogged(accountId, request, engineQuotedMicro(engine)),
     known: knownBusinesses,
     async alreadyRan(account, run) {
       return db.aiOverviewCheck.count({ where: { accountId: account, round: run } });
@@ -98,20 +98,20 @@ function storeDeps(accountId: string): VerifyDeps {
         db.aiOverviewCheck.create({
           data: {
             accountId: l.accountId,
-            profileId: l.perfilId,
+            profileId: l.profileId,
             round: l.run,
-            query: l.busca,
-            engine: l.motor,
-            country: l.pais,
+            query: l.search,
+            engine: l.engine,
+            country: l.country,
             status: l.ok ? "ok" : "falhou",
-            hasAnswer: l.leitura?.hasAnswer ?? false,
-            cited: l.leitura?.cited ?? false,
-            sourceSite: l.leitura?.siteIsSource ?? false,
-            resultJson: l.leitura ? JSON.stringify(l.leitura) : null,
-            error: l.erro,
-            credits: l.creditos,
+            hasAnswer: l.reading?.hasAnswer ?? false,
+            cited: l.reading?.cited ?? false,
+            sourceSite: l.reading?.siteIsSource ?? false,
+            resultJson: l.reading ? JSON.stringify(l.reading) : null,
+            error: l.error,
+            credits: l.credits,
             costMicroUsd: l.costMicroUsd,
-            doneAt: l.feitaEm,
+            doneAt: l.checkedAt,
           },
         });
       try {

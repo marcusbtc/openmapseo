@@ -13,13 +13,13 @@ const FIRST_PAGE_HEIGHT = heightOf(10.5);
 
 function History({ points, label, describe }: { points: Point[]; label: string; describe: (point: Point) => string }) {
   const step = WIDTH / (points.length - 1);
-  const line = points.map((point, index) => `${index ? "L" : "M"}${(index * step).toFixed(1)} ${heightOf(point.posicao).toFixed(1)}`).join(" ");
+  const line = points.map((point, index) => `${index ? "L" : "M"}${(index * step).toFixed(1)} ${heightOf(point.rank).toFixed(1)}`).join(" ");
   const last = points[points.length - 1];
   return (
     <svg className="rk-history" width={WIDTH + 8} height={HEIGHT} viewBox={`-4 0 ${WIDTH + 8} ${HEIGHT}`} role="img" aria-label={label}>
       <rect className="rk-history-page" x={-4} y={0} width={WIDTH + 8} height={FIRST_PAGE_HEIGHT} rx={4} />
       <path d={line} />
-      <circle cx={WIDTH} cy={heightOf(last.posicao)} r={4} />
+      <circle cx={WIDTH} cy={heightOf(last.rank)} r={4} />
       {points.map((point, index) => (
         <rect key={index} className="rk-history-hit" x={index * step - step / 2} y={0} width={step} height={HEIGHT}>
           <title>{describe(point)}</title>
@@ -30,13 +30,13 @@ function History({ points, label, describe }: { points: Point[]; label: string; 
 }
 
 function Moved({ row, t }: { row: RankRow; t: RankTexts }) {
-  if (row.anterior === undefined) return <span className="oml-s">{t("firstCheck")}</span>;
-  const move = change(row.atual.rank, row.anterior);
+  if (row.previous === undefined) return <span className="oml-s">{t("firstCheck")}</span>;
+  const move = change(row.current.rank, row.previous);
   if (!move) return <span className="oml-s">{t("same")}</span>;
   return (
     <span className="rk-moved">
       <MoveMark move={move} t={t} />
-      <span className="oml-s">{row.anterior === null ? t("wasOutside") : t("was", { rank: row.anterior })}</span>
+      <span className="oml-s">{row.previous === null ? t("wasOutside") : t("was", { rank: row.previous })}</span>
     </span>
   );
 }
@@ -44,7 +44,7 @@ function Moved({ row, t }: { row: RankRow; t: RankTexts }) {
 export function RankTable({ rows, t, day, setting }: { rows: RankRow[]; t: RankTexts; day: Intl.DateTimeFormat; setting: string }) {
   const outside = t("outside", { max: DEPTH });
   const rankText = (rank: number | null) => (rank === null ? outside : `${rank}`);
-  const latest = day.format(Math.max(...rows.map((row) => row.feitaEm.getTime())));
+  const latest = day.format(Math.max(...rows.map((row) => row.checkedAt.getTime())));
 
   return (
     <section className="oml-card cx-report-card-table" aria-labelledby="rk-table">
@@ -70,13 +70,13 @@ export function RankTable({ rows, t, day, setting }: { rows: RankRow[]; t: RankT
           </thead>
           <tbody>
             {rows.map((row, index) => {
-              const { rank, url, title, ahead } = row.atual;
+              const { rank, url, title, ahead } = row.current;
               const path = urlPath(url);
-              const checkedOn = day.format(row.feitaEm);
+              const checkedOn = day.format(row.checkedAt);
               return (
-                <tr key={`${row.palavra}|${row.pais}|${row.dispositivo}`} id={rowAnchor(index)} className="rk-row">
+                <tr key={`${row.keyword}|${row.country}|${row.device}`} id={rowAnchor(index)} className="rk-row">
                   <th scope="row" className="rk-word">
-                    {row.palavra}
+                    {row.keyword}
                     {checkedOn === latest ? null : <span className="oml-s">{checkedOn}</span>}
                   </th>
                   <td data-label={t("colPosition")}>
@@ -99,8 +99,8 @@ export function RankTable({ rows, t, day, setting }: { rows: RankRow[]; t: RankT
                       <span className="rk-path">
                         <History
                           points={row.history}
-                          label={t("historyLabel", { keyword: row.palavra, positions: row.history.map((point) => rankText(point.posicao)).join(", ") })}
-                          describe={(point) => `${day.format(point.feitaEm)}: ${rankText(point.posicao)}`}
+                          label={t("historyLabel", { keyword: row.keyword, positions: row.history.map((point) => rankText(point.rank)).join(", ") })}
+                          describe={(point) => `${day.format(point.checkedAt)}: ${rankText(point.rank)}`}
                         />
                         {row.best === null ? null : <span className="oml-s">{t("best", { rank: row.best })}</span>}
                       </span>

@@ -10,27 +10,27 @@ import { auth } from "@/platform/auth/auth";
 import { hasPermission } from "@/features/team/scope";
 import { readKeyword } from "@/features/grid/model";
 
-export type TrackingResult = { ok: true } | { ok: false; codigo: "sessao" | "papel" | "sem_perfil" | "invalida" | "falhou" };
+export type TrackingResult = { ok: true } | { ok: false; code: "sessao" | "papel" | "sem_perfil" | "invalida" | "falhou" };
 
-export async function saveTrackingAction(input: { profileId: string; tipo: string; frequencia: string; palavra?: string; tamanho?: number }): Promise<TrackingResult> {
+export async function saveTrackingAction(input: { profileId: string; type: string; frequency: string; keyword?: string; size?: number }): Promise<TrackingResult> {
   const [s, session] = await Promise.all([getAppSession(), auth()]);
-  if (!s.accountId) return { ok: false, codigo: "sessao" };
+  if (!s.accountId) return { ok: false, code: "sessao" };
   const role = session?.user?.role;
-  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { ok: false, codigo: "papel" };
-  if (!(await hasPermission("gerirConta"))) return { ok: false, codigo: "papel" };
+  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { ok: false, code: "papel" };
+  if (!(await hasPermission("gerirConta"))) return { ok: false, code: "papel" };
   const { business } = await businessForAction(input?.profileId, "gerirConta");
 
-  const kind = input?.tipo;
-  const choice = readChoice(input?.frequencia);
-  if (!isKind(kind) || !choice) return { ok: false, codigo: "invalida" };
-  const keyword = kind === "grade" ? readKeyword(typeof input.palavra === "string" ? input.palavra : undefined) : "";
-  const size = typeof input.tamanho === "number" ? input.tamanho : 0;
+  const kind = input?.type;
+  const choice = readChoice(input?.frequency);
+  if (!isKind(kind) || !choice) return { ok: false, code: "invalida" };
+  const keyword = kind === "grade" ? readKeyword(typeof input.keyword === "string" ? input.keyword : undefined) : "";
+  const size = typeof input.size === "number" ? input.size : 0;
   try {
-    const r = await saveTracking(s.accountId, business.id, { type: kind, choice, palavra: keyword, tamanho: size });
+    const r = await saveTracking(s.accountId, business.id, { type: kind, choice, keyword, size });
     if (!r.ok) return r;
     revalidatePath(kind === "grade" ? "/app/grid" : "/app/health");
     return { ok: true };
   } catch {
-    return { ok: false, codigo: "falhou" };
+    return { ok: false, code: "falhou" };
   }
 }

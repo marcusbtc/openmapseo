@@ -2,7 +2,7 @@ import { domainOf, sameSite, normal, resultado0, AI_COUNTRIES, type AiCountry } 
 import { resultHost } from "@/platform/dataforseo/serp-item";
 import { obj, objects, str } from "@/platform/json";
 
-export { isAiCountry as ehPais, AI_COUNTRIES as PAISES, type AiCountry as Pais } from "@/features/ai-overview/read";
+export { isAiCountry as isCountry, AI_COUNTRIES as COUNTRIES, type AiCountry as Country } from "@/features/ai-overview/read";
 
 const integer = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null);
 
@@ -84,28 +84,28 @@ export type RankReading = {
 };
 
 export function readSerp(body: unknown, site: string): RankReading | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
   const organicItems = objects(r.items)
     .filter((i) => i.type === "organic")
     .map((i, index) => ({
-      posicao: integer(i.rank_group) ?? index + 1,
-      dominio: domainOf(resultHost(i)),
+      rank: integer(i.rank_group) ?? index + 1,
+      domain: domainOf(resultHost(i)),
       url: str(i.url),
-      titulo: str(i.title),
+      title: str(i.title),
     }))
-    .sort((a, b) => a.posicao - b.posicao);
-  const mine = organicItems.find((o) => o.dominio !== null && sameSite(o.dominio, site)) ?? null;
+    .sort((a, b) => a.rank - b.rank);
+  const mine = organicItems.find((o) => o.domain !== null && sameSite(o.domain, site)) ?? null;
   const ahead: Front[] = [];
   const seenItems = new Set<string>();
   for (const o of organicItems) {
-    if (mine && o.posicao >= mine.posicao) break;
-    if (!o.dominio || seenItems.has(o.dominio) || sameSite(o.dominio, site)) continue;
-    seenItems.add(o.dominio);
-    ahead.push({ domain: o.dominio, rank: o.posicao });
+    if (mine && o.rank >= mine.rank) break;
+    if (!o.domain || seenItems.has(o.domain) || sameSite(o.domain, site)) continue;
+    seenItems.add(o.domain);
+    ahead.push({ domain: o.domain, rank: o.rank });
     if (ahead.length >= MAX_AHEAD) break;
   }
-  return { rank: mine?.posicao ?? null, url: mine?.url ?? null, title: mine?.titulo ?? null, ahead: ahead };
+  return { rank: mine?.rank ?? null, url: mine?.url ?? null, title: mine?.title ?? null, ahead };
 }
 
 export function parseExtra(v: unknown): { title: string | null; ahead: Front[] } {
@@ -118,15 +118,15 @@ export function parseExtra(v: unknown): { title: string | null; ahead: Front[] }
   return { title: str(o.title), ahead: ahead.slice(0, MAX_AHEAD) };
 }
 
-export type Point = { feitaEm: Date; posicao: number | null };
+export type Point = { checkedAt: Date; rank: number | null };
 
 export type RankRow = {
-  palavra: string;
-  pais: AiCountry;
-  dispositivo: Device;
-  atual: RankReading;
-  feitaEm: Date;
-  anterior: number | null | undefined;
+  keyword: string;
+  country: AiCountry;
+  device: Device;
+  current: RankReading;
+  checkedAt: Date;
+  previous: number | null | undefined;
   best: number | null;
   history: Point[];
 };
@@ -136,76 +136,76 @@ const MAX_POINTS = 12;
 export type CachedReading = {
   keyword: string;
   country: AiCountry;
-  dispositivo: Device;
-  posicao: number | null;
+  device: Device;
+  rank: number | null;
   url: string | null;
   title: string | null;
-  frente: Front[];
-  feitaEm: Date;
+  ahead: Front[];
+  checkedAt: Date;
 };
 
 export function buildRows(readings: readonly CachedReading[]): RankRow[] {
   const groups = new Map<string, CachedReading[]>();
   for (const l of readings) {
-    const key = `${normal(l.keyword)}|${l.country}|${l.dispositivo}`;
+    const key = `${normal(l.keyword)}|${l.country}|${l.device}`;
     const g = groups.get(key) ?? [];
     g.push(l);
     groups.set(key, g);
   }
   const rows: RankRow[] = [];
   for (const g of groups.values()) {
-    const order = [...g].sort((a, b) => b.feitaEm.getTime() - a.feitaEm.getTime());
+    const order = [...g].sort((a, b) => b.checkedAt.getTime() - a.checkedAt.getTime());
     const latest = order[0];
-    const ranks = order.map((l) => l.posicao).filter((p): p is number => p !== null);
+    const ranks = order.map((l) => l.rank).filter((p): p is number => p !== null);
     rows.push({
-      palavra: latest.keyword,
-      pais: latest.country,
-      dispositivo: latest.dispositivo,
-      atual: { rank: latest.posicao, url: latest.url, title: latest.title, ahead: latest.frente },
-      feitaEm: latest.feitaEm,
-      anterior: order.length > 1 ? order[1].posicao : undefined,
+      keyword: latest.keyword,
+      country: latest.country,
+      device: latest.device,
+      current: { rank: latest.rank, url: latest.url, title: latest.title, ahead: latest.ahead },
+      checkedAt: latest.checkedAt,
+      previous: order.length > 1 ? order[1].rank : undefined,
       best: ranks.length ? Math.min(...ranks) : null,
       history: order
         .slice(0, MAX_POINTS)
         .reverse()
-        .map((l) => ({ feitaEm: l.feitaEm, posicao: l.posicao })),
+        .map((l) => ({ checkedAt: l.checkedAt, rank: l.rank })),
     });
   }
-  return rows.sort((a, b) => b.feitaEm.getTime() - a.feitaEm.getTime() || a.palavra.localeCompare(b.palavra));
+  return rows.sort((a, b) => b.checkedAt.getTime() - a.checkedAt.getTime() || a.keyword.localeCompare(b.keyword));
 }
 
-export type Change = { tipo: "subiu" | "caiu"; houses: number } | { tipo: "entrou" | "saiu" } | null;
+export type Change = { type: "subiu" | "caiu"; houses: number } | { type: "entrou" | "saiu" } | null;
 
 export function change(current: number | null, previous: number | null | undefined): Change {
   if (previous === undefined) return null;
   if (current === null && previous === null) return null;
-  if (previous === null) return { tipo: "entrou" };
-  if (current === null) return { tipo: "saiu" };
+  if (previous === null) return { type: "entrou" };
+  if (current === null) return { type: "saiu" };
   if (current === previous) return null;
-  return current < previous ? { tipo: "subiu", houses: previous - current } : { tipo: "caiu", houses: current - previous };
+  return current < previous ? { type: "subiu", houses: previous - current } : { type: "caiu", houses: current - previous };
 }
 
 export type RankSummary = {
-  palavras: number;
-  media: number | null;
+  keywords: number;
+  average: number | null;
   top3: number;
   top10: number;
-  fora: number;
+  outside: number;
   rose: number;
   dropped: number;
 };
 
 export function summarize(rows: readonly RankRow[]): RankSummary {
-  const found = rows.map((l) => l.atual.rank).filter((p): p is number => p !== null);
-  const changes = rows.map((l) => change(l.atual.rank, l.anterior));
+  const found = rows.map((l) => l.current.rank).filter((p): p is number => p !== null);
+  const changes = rows.map((l) => change(l.current.rank, l.previous));
   return {
-    palavras: rows.length,
-    media: found.length ? Math.round((found.reduce((s, p) => s + p, 0) / found.length) * 10) / 10 : null,
+    keywords: rows.length,
+    average: found.length ? Math.round((found.reduce((s, p) => s + p, 0) / found.length) * 10) / 10 : null,
     top3: found.filter((p) => p <= 3).length,
     top10: found.filter((p) => p <= 10).length,
-    fora: rows.length - found.length,
-    rose: changes.filter((m) => m?.tipo === "subiu" || m?.tipo === "entrou").length,
-    dropped: changes.filter((m) => m?.tipo === "caiu" || m?.tipo === "saiu").length,
+    outside: rows.length - found.length,
+    rose: changes.filter((m) => m?.type === "subiu" || m?.type === "entrou").length,
+    dropped: changes.filter((m) => m?.type === "caiu" || m?.type === "saiu").length,
   };
 }
 
