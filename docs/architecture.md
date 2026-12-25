@@ -47,7 +47,7 @@ With Docker Compose, the one-shot `prepare` service pushes the schema (`scripts/
 
 Background jobs report failures through `reportJobError` in `src/platform/observability/jobs.ts`, which sends them to the same tracker as request errors (`SENTRY_DSN`) with the job name and the account id as tags. Each cron route also reports a run that throws and answers 500. Tokens, keys and email addresses are masked in the message and the stack before they leave the server.
 
-Secrets saved in the app (API keys, OAuth tokens) are encrypted with a key derived from `APP_SECRET`. When `APP_SECRET` is empty, `src/platform/crypto/secret.ts` writes a random secret to `dados/.segredo` and uses it.
+Secrets saved in the app (API keys, OAuth tokens) are encrypted with a key derived from `APP_SECRET`. When `APP_SECRET` is empty or shorter than 16 characters, `src/platform/crypto/secret.ts` writes a random secret to `dados/.segredo` and uses it. A short `APP_SECRET` also gets a warning, in the log at start (`register` in `src/instrumentation.ts`) and in Settings. To set it right and keep the saved secrets, the person copies the content of `dados/.segredo` into `APP_SECRET`.
 
 A request to an address that a person typed or a page linked, as in webhooks, the site audit, the site crawler and the listing pages of citations, goes through `src/platform/outside/`. `checkOutsideUrl` refuses private hosts, passwords and other ports than 80 and 443, and runs again for each redirect. `guardedConnection` refuses a host when one of its DNS answers is private, and gives the socket only the addresses it checked. `requestPage` makes one GET with that connection and reads at most 1.5 MB of text.
 
