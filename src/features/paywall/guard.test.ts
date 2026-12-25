@@ -21,6 +21,7 @@ const GUARD_HOMES: Record<string, string> = {
   blockUnlessAdmin: "features/admin/admin-access.ts",
   requireAccountOwner: "features/connections/owner-guard.ts",
   sessionOwner: "features/connections/connect-route.ts",
+  refusalOf: "features/hosted/sign-in-route.ts",
   googleOwner: "features/posts/owner.ts",
   businessToWriteFor: "features/posts/owner.ts",
 };
@@ -44,6 +45,7 @@ const MAY_READ_ANY_ACCOUNT = [
   "features/account-api/activate-actions.ts",
   "features/account/actions.ts",
   "features/billing/pricing-actions.ts",
+  "features/businesses/action-test/session-stub.ts",
   "features/mcp-auth/person.ts",
   "platform/auth/session.ts",
 ];
