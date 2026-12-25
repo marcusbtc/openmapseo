@@ -28,7 +28,7 @@
 
 Open Map SEO es una alternativa de código abierto a GBP Check, BrightLocal y Local Falcon. Lee datos públicos de Google Maps, evalúa un perfil de empresa frente a los competidores cercanos, sigue las posiciones en una cuadrícula sobre el mapa y redacta el trabajo: respuestas a reseñas, publicaciones e informes mensuales para el cliente. Nada se publica sin tu aprobación, salvo respuestas a reseñas si activas la respuesta automática.
 
-**Open Map SEO Cloud**, en [openmapseo.com](https://openmapseo.com/es), es la versión alojada: sin servidor, sin cuenta en un proveedor de datos, y cada lectura se paga con créditos prepagos. El mismo código es abierto bajo la AGPL-3.0, así que también puedes [ejecutarlo en tu propio servidor](#alójalo-tú-mismo) con tus claves.
+**Open Map SEO Cloud**, en [openmapseo.com](https://openmapseo.com/es), es la versión alojada: sin servidor, sin cuenta en un proveedor de datos, y cada lectura se paga con créditos prepagos. La misma app es abierta bajo la AGPL-3.0, así que también puedes [ejecutarlo en tu propio servidor](#alójalo-tú-mismo) con tus claves.
 
 Open Map SEO no tiene relación, respaldo ni afiliación con Google, GBP Check, BrightLocal o Local Falcon. Los nombres de productos pertenecen a sus dueños.
 
@@ -93,7 +93,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-Las herramientas son las acciones de la cuenta que permite el alcance de la clave, como `get_account`, `list_profiles`, `get_credits`, `run_grid`, `run_health` y `create_checkout`. La clave tiene alcances: `read` para datos guardados, `run` para lecturas que gastan créditos, `billing` para crear un enlace de pago. Los mismos nombres funcionan como API REST en `/api/account/v1`. Una clave solo alcanza su propia cuenta. En una instalación propia, usa tu dominio en lugar de `openmapseo.com`.
+Las herramientas son las acciones de la cuenta que permite el alcance de la clave, como `get_account`, `list_profiles`, `get_credits`, `run_grid` y `run_health`. La clave tiene alcances: `read` para datos guardados, `write` para cambiarlos, `run` para lecturas que gastan créditos. Los mismos nombres funcionan como API REST en `/api/account/v1`. Una clave solo alcanza su propia cuenta. En openmapseo.com, un agente también puede [preparar una compra de créditos](https://openmapseo.com/es/docs/buy-credits). En una instalación propia, usa tu dominio en lugar de `openmapseo.com`.
 
 ## Alójalo tú mismo
 
@@ -108,7 +108,7 @@ Abre http://localhost:3000 y crea la cuenta del dueño. Eso es todo: la base de 
 
 Los datos de mapa, posiciones y palabras vienen de [DataForSEO](https://dataforseo.com), que cobra cada llamada desde un saldo prepago: crea una cuenta, carga saldo y pon el usuario y la contraseña de API de su panel en `DATAFORSEO_LOGIN` y `DATAFORSEO_PASSWORD`. No hay suscripción.
 
-Una instalación propia no necesita cuenta de Stripe ni cuenta con nosotros. Docker arranca con `BILLING=off`: toda lectura cuesta 0 créditos, no se cobra nada, y pagas a DataForSEO y a Google directamente, con tus propias claves.
+Una instalación propia no vende nada y no necesita cuenta con nosotros. Docker arranca con `BILLING=off`: toda lectura cuesta 0 créditos, y pagas a DataForSEO y a Google directamente, con tus propias claves.
 
 ¿Prefieres no abrir cuentas en los proveedores? Conecta una cuenta de openmapseo.com en **Ajustes → Cuenta de openmapseo.com** y elige qué funciona con ella: datos de mapa y búsqueda, textos con IA o imágenes con IA. Esas lecturas gastan los créditos prepagos de esa cuenta a los precios de la nube, que aparecen antes de cada clic. El resto sigue con tus propias claves. Esto necesita `BILLING=off`.
 
@@ -128,7 +128,7 @@ npm install
 cp .env.example .env
 ```
 
-Los valores por defecto usan un archivo SQLite en `dados/app.db` y dejan los créditos encendidos. Abre el `.env` y define `BILLING="off"` para que toda lectura sea gratis en la app, como hace Docker.
+Los valores por defecto usan un archivo SQLite en `dados/app.db` y [cuentan créditos](#cuenta-créditos). Una cuenta nueva no tiene ninguno, así que no puede hacer una lectura de pago. Abre el `.env` y define `BILLING="off"` para que toda lectura sea gratis en la app, como hace Docker.
 
 3. Crea la base de datos y compila la app.
 
@@ -156,7 +156,7 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 | `APP_SECRET` | Cifra las claves y los tokens guardados. 32 o más caracteres aleatorios. Vacío: la app escribe uno aleatorio en `dados/.segredo`. |
 | `APP_URL` | Dirección pública, usada en los retornos de OAuth y los enlaces canónicos |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Datos reales, cobrados por llamada desde tu saldo en DataForSEO. Cada llamada registra su costo. |
-| `BILLING` | `off` hace gratis toda lectura; la app muestra "lecturas ilimitadas" en vez del saldo. Docker usa `off` si no lo defines. Solo con `off` se puede conectar una cuenta de openmapseo.com. |
+| `BILLING` | `off` hace gratis toda lectura; la app muestra "lecturas ilimitadas" en vez del saldo. Docker usa `off` cuando está vacío. Cualquier otro valor, como `on`, o vacío sin Docker: la app [cuenta créditos](#cuenta-créditos). Solo con `off` se puede conectar una cuenta de openmapseo.com. |
 | `OPENMAPSEO_ADMINS` | Correos de los admins, separados por comas. Ven las pantallas de admin y reciben los reportes de errores. |
 | `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Opcional. A dónde llega "Informar un error": correos separados por comas (vacío: `OPENMAPSEO_ADMINS`) y un grupo de Telegram. El bot debe estar en el grupo, y el id del grupo empieza con `-`. |
 | `CRON_SECRET` | Protege las rutas programadas de abajo |
@@ -166,6 +166,18 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 | `GOOGLE_MAPS_BROWSER_KEY` | Opcional. Clave de la Google Maps JavaScript API para el mapa del preanálisis completo. El navegador ve esta clave, así que restríngela a tu dirección y a esa API. Vacía, o rechazada por Google: el mapa usa OpenStreetMap. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Opcional. Textos con IA: borradores de publicaciones, respuestas a reseñas, descripciones e ideas. También puedes guardar una clave de Claude, OpenAI o Gemini en **Ajustes → IA**; la clave guardada tiene prioridad. Modelo por defecto: `claude-haiku-5-5`. |
 | `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Opcional. Imágenes de publicación con IA: "Generar imagen con IA" en el editor de publicaciones y en "Llenar el mes". Una clave de Gemini guardada en Ajustes también activa las imágenes y tiene prioridad. Sin clave, la acción se oculta. Modelo por defecto: `gemini-3.1-flash-image`. |
+
+### Cuenta créditos
+
+Esto es para quien comparte una instalación con otras personas. Cuando está encendido, cada cuenta tiene un saldo, cada lectura de pago le quita créditos, y en cero la app rechaza la lectura. Las pantallas que no cuestan nada siguen funcionando. Está encendido cuando `BILLING` está vacío. En Docker, escribe `BILLING=on`.
+
+Una cuenta nueva empieza con 0 créditos. Quien cuida el servidor agrega más, en la carpeta de la app:
+
+```bash
+npm run credits:adjust -- --email ada@example.com --credits 500 --reason top-up-1
+```
+
+Con Docker, pon `docker compose exec sistema` delante de esa línea. Cada motivo (`--reason`) agrega créditos a una cuenta una sola vez, así que escribe uno nuevo cada vez. Para dejar de contar, define `BILLING=off` y arranca la app de nuevo. Los saldos y el historial se quedan.
 
 ### En producción
 
@@ -185,6 +197,8 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 
 **Actualizaciones.** Haz una copia de seguridad antes y ejecuta `git pull`. Con Docker, ejecuta `docker compose up -d --build`. Sin Docker, ejecuta `npm install` y `npm run build`, y reinicia la app. Los dos caminos ejecutan `scripts/db.mjs`, que aplica el schema nuevo de la base de datos.
 
+**Si vendías créditos con tu propia clave de Stripe.** La app ya no recibe pagos: no hay compra, renovación, recibo ni reembolso. Antes de actualizar, cancela todas las suscripciones activas en el panel de Stripe, en el momento y no al final del mes. Stripe sigue cobrando un plan que queda activo, y la app ya no suma sus créditos. Cancela antes de actualizar, y no después: una cuenta con un plan que la app todavía ve como activo no se puede borrar. Después de actualizar, quita las claves de Stripe del `.env` y borra el webhook en Stripe. Los saldos y el historial se quedan, y las personas gastan sus créditos como antes. Una cuenta ya no espera un primer pago para abrirse. Para seguir vendiendo, quédate en la versión que tienes.
+
 **Salud.** `GET /api/health` responde 200 cuando la base de datos responde.
 
 **Errores.** Los errores del servidor salen por stderr, una línea JSON por error.
@@ -193,13 +207,13 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 
 ## Código abierto o nube
 
-Open Map SEO es abierto bajo la [AGPL-3.0](LICENSE). Las dos versiones ejecutan el mismo código y tienen todas las funciones. La nube se encarga de la instalación y de las cuentas en los proveedores.
+Open Map SEO es abierto bajo la [AGPL-3.0](LICENSE). Las dos versiones son la misma app, con todas las funciones. La nube vende créditos y se encarga de la instalación y de las cuentas en los proveedores.
 
 | | Nube | Instalación propia |
 | --- | --- | --- |
 | Instalación | Crea la cuenta y úsalo | Docker o Node.js en tu servidor |
 | Datos de mapa, posiciones y palabras | Incluidos, pagados por lectura con créditos prepagos | Tu cuenta de DataForSEO, cobrada por llamada, o una cuenta de openmapseo.com |
-| Créditos y cobro | Paquetes de créditos prepagos | Apagados con `BILLING=off` (el valor por defecto de Docker): toda lectura con tus propias claves es gratis en la app |
+| Créditos | Prepagos, con un plan mensual o un solo pago | Nada que comprar. Toda lectura con tus propias claves es gratis en la app, o [cuentas créditos](#cuenta-créditos) para cada cuenta |
 | Registro, correo y login con Google | Listos | Tú configuras el correo y la app OAuth de Google |
 | Rondas programadas, alertas e informes | Listos | Incluidos en Docker, o con tu cron |
 | Actualizaciones y copias de seguridad | Las hacemos nosotros | Tú actualizas y haces las copias |
@@ -228,7 +242,7 @@ npx next build
 src/
   app/          solo las rutas de Next.js: páginas, layouts y route handlers
   features/     una carpeta por función del producto: pantallas, server actions, lógica, estilos y pruebas juntos
-                (health, grid, reviews, posts, competitors, keywords, billing, connections, team, site, ...)
+                (health, grid, reviews, posts, competitors, keywords, credits, connections, team, site, ...)
   platform/     infraestructura común: login y sesión, base de datos, i18n, cifrado de secretos,
                 cliente de la API de Google Business, cliente de DataForSEO, correo, uploads, config
   ui/           el armazón de la app (barra lateral, encabezados, íconos), estados comunes y estilos globales
