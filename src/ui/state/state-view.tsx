@@ -49,34 +49,6 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
   );
 }
 
-export function Row({
-  estado,
-  rotulo,
-  detalhe,
-  extra,
-  ts,
-  atributos,
-}: {
-  estado: VisualState;
-  rotulo: ReactNode;
-  detalhe?: ReactNode;
-  extra?: ReactNode;
-  ts: Translate;
-  atributos?: Record<string, string>;
-}) {
-  return (
-    <li className="state-line" data-state={STATE_ATTR[estado]} {...atributos}>
-      <StateIcon estado={estado} />
-      <span className="state-label">
-        {rotulo}
-        <span className="state-word">{ts(KEY[estado])}</span>
-      </span>
-      {detalhe ? <span className="state-detail">{detalhe}</span> : null}
-      {extra ? <span className="state-extra">{extra}</span> : null}
-    </li>
-  );
-}
-
 export function More({ resumo, children }: { resumo: ReactNode; children: ReactNode }) {
   return (
     <details className="state-more">
