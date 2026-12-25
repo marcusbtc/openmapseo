@@ -1,6 +1,6 @@
 # Architecture
 
-This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file. `activeDiscount` in `src/features/billing/discount.ts` answers `null` here: only the hosted service sells credits at a discount, and it replaces that file. With `BILLING=off` every price is 0, except for what runs on an openmapseo.com account (see [An openmapseo.com account instead of own keys](#an-openmapseocom-account-instead-of-own-keys)).
+This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file. `activeDiscount` in `src/platform/selling/discount.ts` answers `null` here: only the hosted service has discounts, and it replaces that file (see [Selling is not here](#selling-is-not-here)). With `BILLING=off` every price is 0, except for what runs on an openmapseo.com account (see [An openmapseo.com account instead of own keys](#an-openmapseocom-account-instead-of-own-keys)).
 
 ## Overview
 
@@ -17,7 +17,6 @@ flowchart LR
   database["SQLite file dados/app.db or Postgres"]
   dfs["DataForSEO"]
   google["Google OAuth, Business Profile, Search Console, PageSpeed"]
-  stripe["Stripe, test or live mode"]
   mail["Resend or the outbox folder"]
   ai["Anthropic, OpenAI or Gemini"]
   hosted["openmapseo.com, when the owner connects an account"]
@@ -35,7 +34,6 @@ flowchart LR
   prisma --> database
   app --> dfs
   app --> google
-  app --> stripe
   app --> ai
   app --> hosted
   app --> mail
@@ -72,7 +70,7 @@ AI post images call Google's Gemini image model through `generateImage` in `src/
 
 ### An openmapseo.com account instead of own keys
 
-An install runs on the keys of its owner. An admin can also connect an openmapseo.com account in Settings and choose what runs on it: map and search data, AI texts, AI images, each on its own. Those reads then run on openmapseo.com and spend the credits of that account. The first connection turns it on only for the services without a key, and nothing in the app needs it. It works with `BILLING=off` only, because an install that sells credits of its own would charge twice. `SERVES_INSTALLS` in `src/platform/hosted/role.ts` is true only on openmapseo.com, so that server never offers the connection to itself.
+An install runs on the keys of its owner. An admin can also connect an openmapseo.com account in Settings and choose what runs on it: map and search data, AI texts, AI images, each on its own. Those reads then run on openmapseo.com and spend the credits of that account. The first connection turns it on only for the services without a key, and nothing in the app needs it. It works with `BILLING=off` only, because an install that counts credits of its own would charge twice. `SERVES_INSTALLS` in `src/platform/hosted/role.ts` is true only on openmapseo.com, so that server never offers the connection to itself.
 
 `src/platform/hosted/` holds the client:
 
@@ -153,11 +151,34 @@ When the server stops in the middle of a read, nobody is left to give the credit
 
 `CHARGED_AS` in the same file gives each price item its kinds. A price item without an entry does not compile, and neither does a charge whose reference is of another kind. The test in `src/features/gbp/paid-features/` runs every kind of charge, except connecting a profile, profile protection and automatic replies, with the provider down, with a save that fails, with a repeated key and with a server that stops. A new kind does not compile until it has an entry there.
 
-## Payments
+## Selling is not here
 
-Stripe is used only when billing is on. `STRIPE_MODE` picks the mode in `src/features/billing/stripe/key.ts`: empty or anything other than `live` accepts only `sk_test_` and `rk_test_` keys, and `live` accepts only `sk_live_` and `rk_live_` keys. A key from the other mode is refused.
+This app takes no payments. It has no checkout, no plan, no receipt and no locked screen. `BILLING` says only if the app counts credits (`isBillingOn` in `src/platform/credits/mode.ts`):
 
-The four packs in `APPROVED_PACKS` are US$ 7 for 350 credits, US$ 20 for 1,250, US$ 50 for 4,000 and US$ 100 for 10,000. Checkout refuses any other pack. The webhook is `POST /api/stripe/webhook`; it credits only events from the configured mode, and a repeated event adds nothing.
+| `BILLING` | What a paid read costs | New account | `/app/purchase` |
+| --- | --- | --- | --- |
+| `off` (the default of Docker) | Nothing, or credits of a connected openmapseo.com account | Opens | Says that reads are free, or shows the credits of the openmapseo.com account |
+| empty, or any other value | Credits of the account, and it is refused when they end | Opens with 0 credits | Shows the balance, and tells an administrator how to add credits |
+
+`scripts/adjust-credits.mjs` (`npm run credits:adjust`) is the only way to give an account new credits. It writes one movement of the type `ajuste` per reason, so a repeated command adds nothing.
+
+openmapseo.com sells credits, so some code has to ask about sales. It asks `src/platform/selling/`, where every answer is neutral. openmapseo.com replaces these files with its own:
+
+| File | What it answers here |
+| --- | --- |
+| `src/platform/selling/account.ts` | No account is locked, every account has paid and none is on hold. `hasLivePlan` reads the plans that an install sold before, and an account with a live one cannot be deleted, because the app cannot cancel it |
+| `src/platform/selling/discount.ts` | There is no discount |
+| `src/platform/selling/screens.tsx` | Empty pieces of screens |
+| `src/platform/selling/visit.ts` | Remembers nothing about an offer |
+| `src/features/account-api/tools/purchase-tools.ts` | There are no tools that buy |
+| `src/features/mcp-auth/instructions.ts` | The steps of a new person, without buying |
+| `src/app/app/purchase/page.tsx` | The table above |
+| `src/app/activate/page.tsx` | Goes to `/app` |
+| `src/platform/selling/guard-exceptions.ts` | For the guard test: the files that may read an account without the lock |
+
+The lint rule `local/no-selling` (`scripts/no-selling-rule.mjs`) stops payment code from coming back.
+
+**An install that sold credits with its own Stripe key.** The balances, the movements and the tables of past sales (`CreditTopUp`, `StripeEvent`, `PaymentReversal`, `PaymentDispute`, `BillingSubscription`, `StripeCustomer`) stay, and nothing writes to the last six. They stay in the schema because the schema push drops a table without a model. When a Stripe key is still set, the app warns at start that nothing reads it. `README.md` says what to do before the update.
 
 ## Data
 
@@ -220,7 +241,7 @@ Off by default and set per profile (`ReviewAutoReply`), on `/app/reviews/all` or
 
 Entry: `/`, which only redirects. `/pt` and `/es` prefix `/`, `/login` and `/signup` for Portuguese and Spanish.
 
-Account pages: `/setup`, `/login`, `/signup`, `/invite/[token]`, all with "Continue with Google"; `/login` and `/signup` also take an email and then the six-digit code sent to it; and `/signed-in`, where every sign-in lands before it sends the person on.
+Account pages: `/setup`, `/login`, `/signup`, `/invite/[token]`, all with "Continue with Google"; `/login` and `/signup` also take an email and then the six-digit code sent to it; and `/signed-in`, where every sign-in lands before it sends the person on. `/activate` only goes to `/app`.
 
 Signed-in pages under `/app`: `profile`, `health`, `reviews`, `reviews/analyze`, `review-card`, `posts`, `posts/analyze`, `grid`, `competitors`, `keywords`, `categories`, `rankings`, `citations`, `site-audit`, `domain`, `search-console`, `ai-overview`, `insights`, `alerts`, `leads`, `pre-analysis`, `reports`, `locations`, `products`, `services`, `connections`, `connections/businesses`, `extension`, `team`, `brand`, `brand/profile`, `account`, `settings`, `purchase`, `report-bug`.
 
@@ -233,7 +254,6 @@ API routes:
 - `/api/auth/[...all]`: Better Auth, with Google sign-in (`/api/auth/sign-in/social`, `/api/auth/callback/google`), sign-out and the OAuth server for MCP agents (`/api/auth/oauth2/*`). The public `/oauth/authorize`, `/oauth/token`, `/oauth/register` and `/oauth/revoke` forward to it.
 - `/api/app/connect/[target]` and `/api/app/connect/[target]/callback`: OAuth connections.
 - `/api/cron/scheduled-runs` (hourly: grid campaigns, the profile-health schedules and the scheduled AI visibility checks, each due check run once per slot; each call opens the campaign runs that are due, then runs their grids round robin across accounts, up to 20 grids, 4 at a time, and starts no new grid after 50 seconds; a grid that is not done stays queued for the next call; the same call also fetches the Google reviews of every connected account whose automatic fetch is due, every 6 hours by default or daily, up to 100 accounts per call with a per-account lock and a time budget, adding new reviews to the all-profiles list and sending the new-review alert; then it answers the new reviews of every profile with auto reply on, see [Automatic review replies](#automatic-review-replies); it also returns the credits of work that was charged more than an hour ago and never delivered its result, which happens when the server restarts in the middle of it, see [Results that do not arrive](#results-that-do-not-arrive)), `/api/cron/profile-alerts` (every 2 hours), `/api/cron/client-reports` (daily: monthly client reports, and the insights history backfill that stores each connected business's daily performance and one month of search terms per call) `/api/cron/scheduled-posts` (every 5 minutes: publishes approved posts whose scheduled time has come, once each, retrying Google outages up to 3 times, and retries webhook, Slack and Discord deliveries that are due) and `/api/cron/profile-protection` (hourly: renews the monthly charge of each protected profile, compares it with its approved version, records each difference and alerts, and restores differences on profiles with automatic restore, up to 5 a day per profile). Each needs `Authorization: Bearer <CRON_SECRET>` and answers 401 without it.
-- `/api/stripe/webhook`: Stripe events.
 - `/api/extension/start` and `/api/extension-download`: the Chrome extension. The download carries the address and the prices of this server. The extension shows two buttons, quick and full analysis, above the name of an open business profile on Google Maps or on top of the business panel of Google Search, and nothing on any other page. A click calls `POST /api/extension/start` with the session of the person signed in to the app in the same browser. The answer is the address of `/app/pre-analysis` with a signed ticket that lasts two minutes and starts that analysis once, for that account, business and depth. Without a ticket the page opens filled in and waits for a click, so a plain link never spends credits.
 - `/api/extension/[action]`: the pairing code routes that extension 0.3.0 and older use. `POST /api/extension/leads` stores a Google Maps result list that the extension read in the browser (at most 120 businesses, deduplicated by CID, Place ID or name and address) as a free lead list with source `extension`; it shows in `/app/leads` and in `list_lead_searches`. A code works for 7 days at most, and only while the person who asked for it is in the account with a role that may write. A code stored without a person, such as one from before the person was recorded, only has the 7 days. Each account may send 120 `profile`, 60 `leads` and 10 `report` calls an hour. The next one gets 429 with `code: "rate_limited"` and `Retry-After`. A repeated `profile` lookup within 10 minutes gets the last answer again, without a new call to DataForSEO.
 - `/api/app/image`, `/api/profile/photo`, `/api/uploads/[...path]`: images and uploaded files.
