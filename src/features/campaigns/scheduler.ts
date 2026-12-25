@@ -2,6 +2,7 @@ import "server-only";
 
 import { alertCampaignBalance, alertRankDrop } from "@/features/alerts/service";
 import type { RankReading } from "@/features/alerts/rules";
+import { readBalance } from "@/features/gbp/balance";
 import { runProfileGrid, storeDeps as gridStoreDeps } from "@/features/grid/store";
 import { storedGridCenter } from "@/features/grid/grid-center";
 import { spacingKm, storedLevel, type Center, type PinOffset } from "@/features/grid/model";
@@ -243,7 +244,7 @@ async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ outcome:
   if (!saved) return { outcome: "lost", source: false };
   if (decision.status === "skipped_balance") {
     await db.gridCampaignRun.updateMany({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: "pending" }, data: { status: "skipped_balance", error: "saldo", finishedAt: done, quotedCredits: 0 } });
-    const balance = (await db.creditBalance.findUnique({ where: { accountId: run.accountId }, select: { balance: true } }))?.balance ?? 0;
+    const balance = await readBalance(run.accountId);
     const open = await db.gridCampaignRun.count({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: "skipped_balance" } });
     await deps.alertBalance(run.accountId, await noticeFor(campaign, run.slotAt, open * (run.quotedCredits || 0), balance)).catch((error: unknown) => reportFailure(error, run.accountId));
   }

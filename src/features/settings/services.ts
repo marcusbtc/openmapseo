@@ -7,7 +7,7 @@ export type Service = { id: ServiceId; on: boolean; detail: string | null };
 export type ServiceState = {
   google: boolean;
   data: boolean;
-  ai: { name: string; model: string } | null;
+  ai: { name: string; model: string | null } | null;
   email: boolean;
 };
 
@@ -24,7 +24,7 @@ export function listServices(state: ServiceState): Service[] {
   return [
     { id: "google", on: state.google, detail: null },
     { id: "data", on: state.data, detail: state.data ? "DataForSEO" : null },
-    { id: "ai", on: state.ai !== null, detail: state.ai ? `${state.ai.name} · ${state.ai.model}` : null },
+    { id: "ai", on: state.ai !== null, detail: state.ai ? [state.ai.name, state.ai.model].filter(Boolean).join(" · ") : null },
     { id: "email", on: state.email, detail: state.email ? "Resend" : null },
   ];
 }

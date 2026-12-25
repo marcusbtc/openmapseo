@@ -10,7 +10,8 @@ import { readPackCheckout } from "@/features/billing/stripe/pack-checkout";
 import { creditedForSession } from "@/features/billing/stripe/subscription-store";
 import { extensionOpen } from "@/features/extension/access";
 import { issueForAccount } from "@/features/extension/connect";
-import { connectProfile } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { connectProfile } from "@/features/gbp/charges";
 import { paraCsv } from "@/features/leads/csv";
 import { readSearch } from "@/features/leads/run";
 import { accountHasPaid } from "@/features/paywall/store";
@@ -167,8 +168,7 @@ const getCheckout = defineAction({
       await new Promise((resolve) => setTimeout(resolve, WAIT_STEP_MS));
       state = await checkoutStatus(accountId, sessionId);
     }
-    const balance = await prisma.creditBalance.findUnique({ where: { accountId }, select: { balance: true } });
-    return { id: sessionId, ...state, balance: balance?.balance ?? 0 };
+    return { id: sessionId, ...state, balance: await readBalance(accountId) };
   },
 });
 

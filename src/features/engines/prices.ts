@@ -1,5 +1,5 @@
 import type { Target } from "@/features/extension/target";
-import { quote } from "@/features/gbp/prices";
+import { quote, type PriceItem } from "@/features/gbp/prices";
 
 const ENGINES = ["avaliacoes", "postagens", "hotel", "categorias-palavra", "categorias-perfil"] as const;
 export type Motor = (typeof ENGINES)[number];
@@ -14,18 +14,21 @@ export function reviewsLimit(target: Target): number {
   return target.limit ?? DEFAULT_REVIEWS_LIMIT;
 }
 
+const PRICE_ITEM: Record<Motor, PriceItem> = {
+  avaliacoes: "avaliacoesPor100",
+  postagens: "posts",
+  hotel: "hotelAvaliacoes",
+  "categorias-palavra": "categoriasPalavra",
+  "categorias-perfil": "categoriasPalavra",
+};
+
+export function enginePurchase(motor: Motor, target: Target): { item: PriceItem; quantity: number } {
+  return { item: PRICE_ITEM[motor], quantity: motor === "avaliacoes" ? Math.ceil(reviewsLimit(target) / 100) : 1 };
+}
+
 export function engineCost(motor: Motor, target: Target): number {
-  switch (motor) {
-    case "avaliacoes":
-      return quote("avaliacoesPor100", Math.ceil(reviewsLimit(target) / 100));
-    case "postagens":
-      return quote("posts");
-    case "hotel":
-      return quote("hotelAvaliacoes");
-    case "categorias-palavra":
-    case "categorias-perfil":
-      return quote("categoriasPalavra");
-  }
+  const { item, quantity } = enginePurchase(motor, target);
+  return quote(item, quantity);
 }
 
 const coord = (n: number | null) => (n === null ? "" : n.toFixed(3));

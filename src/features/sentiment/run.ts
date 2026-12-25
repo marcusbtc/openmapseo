@@ -8,10 +8,11 @@ import type { CallFn } from "@/features/engines/flow";
 import { chargedWork } from "@/features/gbp/charged-work";
 import { repeatableCharge } from "@/features/gbp/credit-charge";
 import { quote } from "@/features/gbp/prices";
-import { refundCharge } from "@/features/gbp/record";
+import { refundCharge, resumeCharge } from "@/features/gbp/charges";
 import { reviewsOf, type OwnsReview } from "@/features/reviews/review-scope";
 import type { AiAnswer, AiRequest } from "@/platform/ai/text";
 import { db } from "@/platform/db/db";
+import { keepRunOpen } from "@/platform/hosted/paid-scope";
 
 import {
   aggregateThemes,
@@ -213,6 +214,7 @@ export async function startCompetitorSentiment(accountId: string, profileId: str
     const accepted = answer?.ok && typeof task.id === "string" && WAITING.has(Number(task.status_code)) ? task.id : null;
     const reading = accepted && (await db.reviewSentiment.update({ where: { id: row.id }, data: { taskId: accepted } }).catch(() => null));
     if (!reading) return { ok: true, analysis: viewOf(await fail(row, "read")), charged: 0 };
+    keepRunOpen(reference);
     return { ok: true, analysis: viewOf(reading), charged };
   });
 }
@@ -244,7 +246,7 @@ export async function advanceSentiment(accountId: string, id: string, deps: Sent
   if (!claimed.count) return viewOf((await db.reviewSentiment.findUniqueOrThrow({ where: { id: row.id } })));
   const reviews = code === NO_RESULTS ? [] : reviewTexts((task.result as unknown[] | undefined)?.[0]);
   if (!reviews.length) return viewOf(await fail(row, "empty"));
-  return viewOf(await analyze(row, reviews, deps.ask));
+  return viewOf(await resumeCharge(accountId, row, () => analyze(row, reviews, deps.ask)));
 }
 
 export type LatestSentiments = { own: SentimentView | null; competitors: SentimentView[] };

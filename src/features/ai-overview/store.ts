@@ -3,6 +3,7 @@ import "server-only";
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
 import { dataForSeoCredentials } from "@/features/engines/store";
+import { readBalance } from "@/features/gbp/balance";
 
 import { engineQuotedMicro, ehMotorIa, isAiCountry, parseReading, type VerifiedRow, type AiCountry } from "./read";
 import { verify, type StoredRow, type VerifyDeps, type VerifyResult } from "./check";
@@ -27,10 +28,10 @@ const MAX_ROWS = 400;
 export async function readAiOverviewState(accountId: string, profileId: string | null): Promise<AiOverviewState> {
   const [profile, balance] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, site: true, category: true } }) : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
   const configured = dataForSeoCredentials() !== null;
-  const empty = { profile, balance: balance?.balance ?? 0, linhas: [], runs: [], ultimas: { buscas: [], motores: [], country: null }, configured };
+  const empty = { profile, balance, linhas: [], runs: [], ultimas: { buscas: [], motores: [], country: null }, configured };
   if (!profile) return empty;
 
   const rawItems = await db.aiOverviewCheck.findMany({ where: { accountId, profileId: profile.id }, orderBy: { doneAt: "desc" }, take: MAX_ROWS });
@@ -69,7 +70,7 @@ export async function readAiOverviewState(accountId: string, profileId: string |
   const fromLatest = rawItems.filter((b) => b.round === latest.round);
   return {
     profile,
-    balance: balance?.balance ?? 0,
+    balance,
     linhas: [...latestOf.values()],
     runs: [...perRun.values()].filter((r) => r.verificadas > 0).slice(0, 12).reverse(),
     ultimas: {

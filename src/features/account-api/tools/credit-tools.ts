@@ -7,9 +7,8 @@ import { MONTHLY_PLANS, PAY_AS_YOU_GO, paygCredits, planById, readPaygAmount } f
 import { checkoutTotalCents, feePercent } from "@/features/billing/stripe/fee";
 import { cancelSubscriptionAtPeriodEnd, createOfferCheckout, type CheckoutOffer } from "@/features/billing/stripe/offer-checkout";
 import { currentSubscription } from "@/features/billing/stripe/subscription-store";
-import { activeDiscount } from "@/features/billing/discount";
-import { isBillingOn } from "@/features/billing/mode";
-import { quote, regularPrice, type PriceItem } from "@/features/gbp/prices";
+import { readBalance } from "@/features/gbp/balance";
+import { discountInForce, quote, regularQuote } from "@/features/gbp/prices";
 import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
 
@@ -26,10 +25,6 @@ const priceFields = () => z.object(Object.fromEntries(PRICE_NAME_LIST.map((name)
 const pricesOutput = priceFields().describe("Credits that every priced item costs for the number of units in priceUnits, at the price in force.");
 const priceUnitsOutput = priceFields().describe("Units that the price of each item pays for. It is 1 except for gridPoint, which is 3: a standard grid costs 1 credit for every 3 pins, rounded up once per grid.");
 const regularPricesOutput = priceFields().describe("Credits per unit of every priced item without a discount. Equal to prices when no discount is running.");
-
-function regularQuote(item: PriceItem): number {
-  return isBillingOn() ? regularPrice(item) : 0;
-}
 
 const getCredits = defineAction({
   name: "get_credits",
@@ -59,15 +54,15 @@ const getCredits = defineAction({
   }),
   async run({ accountId }) {
     const [balance, movements] = await Promise.all([
-      db.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }),
+      readBalance(accountId),
       db.creditMovement.findMany({ where: { accountId }, orderBy: { createdAt: "desc" }, take: 20, select: { type: true, credits: true, item: true, balanceAfter: true, createdAt: true } }),
     ]);
     return {
-      balance: balance?.balance ?? 0,
+      balance,
       movements: movements.map((m) => ({ type: movementTypeName(m.type), credits: m.credits, item: movementItemName(m.type, m.item), balanceAfter: m.balanceAfter, at: m.createdAt.toISOString() })),
       prices: priceList(quote),
       regularPrices: priceList(regularQuote),
-      discount: activeDiscount(new Date()),
+      discount: discountInForce(),
       priceUnits: priceUnitList(),
     };
   },

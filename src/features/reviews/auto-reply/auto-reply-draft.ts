@@ -1,6 +1,7 @@
 import "server-only";
 
-import { spendCredits } from "@/features/gbp/record";
+import { bookCharge } from "@/features/gbp/charges";
+import { inPaidScope } from "@/platform/hosted/paid-scope";
 
 import { cleanDraft } from "../ai-draft";
 import { stillOn, type AutoReplyTarget } from "./auto-reply";
@@ -12,12 +13,18 @@ import { openCharge, refundDraft } from "../draft-charge";
 export type AutoDraftResult = "drafted" | "refused" | "busy" | "turned_off" | "price_changed" | "no_credits" | "ai_unavailable";
 
 async function chargeOnce(accountId: string, reference: ReturnType<typeof autoReference>): Promise<number | null> {
-  const spent = await spendCredits(accountId, BULK_DRAFT_ITEM, 1, reference, { source: "real" });
+  const spent = await bookCharge(accountId, BULK_DRAFT_ITEM, bulkDraftPrice(), reference, { source: "real" }, { item: BULK_DRAFT_ITEM, quantity: 1, again: true });
   if (!spent.ok) return null;
   return spent.charged > 0 ? spent.charged : openCharge(accountId, reference);
 }
 
-export async function writeAutoDraft(target: AutoReplyTarget, row: DraftRow & { reviewedAt: Date }, deps: DraftDeps): Promise<AutoDraftResult> {
+type AutoRow = DraftRow & { reviewedAt: Date };
+
+export function writeAutoDraft(target: AutoReplyTarget, row: AutoRow, deps: DraftDeps): Promise<AutoDraftResult> {
+  return inPaidScope(() => draftFor(target, row, deps));
+}
+
+async function draftFor(target: AutoReplyTarget, row: AutoRow, deps: DraftDeps): Promise<AutoDraftResult> {
   const { accountId } = target;
   const { config } = deps;
   if (!config) return "ai_unavailable";

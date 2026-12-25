@@ -2,7 +2,8 @@ import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { addressLookup } from "@/platform/geocode/address";
 import { cityCenter } from "@/platform/geocode/city";
@@ -158,9 +159,9 @@ export async function readGridState(accountId: string, readingId: string | null,
     profileId
       ? db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true, name: true, city: true, placeId: true, cid: true, category: true } })
       : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
-  const base = { profile, balance: balance?.balance ?? 0 };
+  const base = { profile, balance };
   if (!profile) return { ...base, leitura: null, previous: [] };
   const [previous, chosen] = await Promise.all([
     db.gridReading.findMany({

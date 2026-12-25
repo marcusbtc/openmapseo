@@ -6,7 +6,7 @@ import { generateImage, type GeminiImageAnswer, type GeminiImageConfig, type Ref
 import { imageAi } from "@/platform/ai/saved";
 import { readProfileBrand } from "@/features/profile-brand/store";
 import { db } from "@/platform/db/db";
-import { uploadPostPhoto, type PostPhotoUpload } from "@/platform/google-business/post-photo-upload";
+import { publicPhotoBase, uploadPostPhoto, type PostPhotoUpload } from "@/platform/google-business/post-photo-upload";
 import { translator } from "@/platform/i18n/translator";
 
 import type { WritingLanguage } from "../ai-writer";
@@ -22,13 +22,17 @@ const PROMPT_NAMESPACE = "app.calendario.aiImage.prompt";
 
 export type ImageDeps = {
   config: GeminiImageConfig | null;
-  generate: (config: GeminiImageConfig, prompt: string, references: readonly ReferenceImage[]) => Promise<GeminiImageAnswer>;
+  generate(config: GeminiImageConfig, prompt: string, references: readonly ReferenceImage[]): Promise<GeminiImageAnswer>;
   store?: (bytes: Uint8Array) => Promise<PostPhotoUpload>;
 };
 
 export const realImageDeps = async (): Promise<ImageDeps> => ({ config: await imageAi(), generate: (config, prompt, references) => generateImage(config, prompt, undefined, undefined, references) });
 
 const storeAiImage = (bytes: Uint8Array) => uploadPostPhoto(bytes, "ai");
+
+export async function canStoreImages({ store }: ImageDeps): Promise<boolean> {
+  return Boolean(store) || (await publicPhotoBase()) !== null;
+}
 
 export async function aiImagesOn(): Promise<boolean> {
   return (await imageAi()) !== null;
@@ -108,6 +112,7 @@ export async function paidPostImage<Outcome extends { ok: boolean }>(
   const deps = given ?? (await realImageDeps());
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
+  if (!(await canStoreImages(deps))) return { ok: false, erro: "store" };
   const [references, logo] = await Promise.all([referenceImages(accountId, profileId, chosen), order.logo ? brandLogo(accountId, profileId) : null]);
   if ((chosen && references.length < chosen.length) || (recipe === PHOTO_RECIPE && !references.length)) return { ok: false, erro: "reference" };
   if (order.logo && !logo) return { ok: false, erro: "logo" };

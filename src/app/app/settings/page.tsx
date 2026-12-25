@@ -52,7 +52,7 @@ export default async function Settings() {
   const services = listServices({
     google: isOAuthEnabled("google-empresa"),
     data: dataForSeoCredentials() !== null,
-    ai: ai ? { name: provider("ai", ai.provider)?.name ?? ai.provider, model: ai.model } : null,
+    ai: ai ? { name: provider("ai", ai.provider)?.name ?? "openmapseo.com", model: ai.model ?? null } : null,
     email,
   });
 

@@ -9,7 +9,7 @@ import { AiGridForm } from "@/features/ai-grid/grid-form";
 import { AiGridHistory, AiGridResult } from "@/features/ai-grid/grid-view";
 import { aiGridBusiness, readAiGridState } from "@/features/ai-grid/store";
 import { readPromptSet } from "@/features/ai-prompts/store";
-import { activeDiscount } from "@/features/billing/discount";
+import { discountInForce } from "@/features/gbp/prices";
 import { EmptyCard } from "@/features/reports/parts";
 import { screenTitle } from "@/demo/health";
 import type { PageQuery } from "@/features/businesses/address";
@@ -70,7 +70,7 @@ export default async function AiGridPage({ searchParams }: { searchParams: Promi
             initialEngines={state.current?.engines ?? ["ai_mode"]}
             initialCountry={initialCountry}
             enginePrice={enginePrice}
-            discount={activeDiscount(new Date())}
+            discount={discountInForce()}
             balance={state.balance}
             configured={state.configured}
             hasPosition={state.position !== null}

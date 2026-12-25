@@ -1,7 +1,8 @@
 import { shareCredits, sharesOf } from "@/features/billing/credits/share";
 import { chargedWork, type Paid } from "@/features/gbp/charged-work";
-import { quote, rateFor, type PriceItem } from "@/features/gbp/prices";
+import { rateFor, type PriceItem } from "@/features/gbp/prices";
 
+import type { PriceGroup } from "./price-groups";
 import { AI_ENGINES, ENGINE_PRICE_ITEM, type MotorIa } from "./read";
 
 export function enginePrices(): Record<MotorIa, number> {
@@ -9,8 +10,6 @@ export function enginePrices(): Record<MotorIa, number> {
   for (const engine of AI_ENGINES) prices[engine] = rateFor(ENGINE_PRICE_ITEM[engine]);
   return prices;
 }
-
-export type PriceGroup = { item: PriceItem; quantity: number };
 
 export type AiReference = `visao-ia:${string}` | `ai-grid:${string}`;
 
@@ -20,18 +19,7 @@ export type Refund = (accountId: string, credits: number, reference: string, ite
 
 export type PaidGroup = Paid & { item: PriceItem };
 
-export function priceGroups(units: number, engines: readonly MotorIa[]): PriceGroup[] {
-  if (units <= 0) return [];
-  const counts = new Map<PriceItem, number>();
-  for (const motor of engines) counts.set(ENGINE_PRICE_ITEM[motor], (counts.get(ENGINE_PRICE_ITEM[motor]) ?? 0) + units);
-  return [...counts].map(([item, quantity]) => ({ item, quantity }));
-}
-
-export function groupsCost(groups: readonly PriceGroup[]): number {
-  return groups.reduce((sum, group) => sum + quote(group.item, group.quantity), 0);
-}
-
-function groupReference(base: AiReference, item: PriceItem): AiReference {
+export function groupReference(base: AiReference, item: PriceItem): AiReference {
   return item === "visaoIaBusca" ? base : `${base}:${item}`;
 }
 
@@ -70,8 +58,8 @@ export async function settlePieces(groups: readonly PaidGroup[], pieces: readonl
     const split = shareCredits(group.charged, indexes.length);
     const back = sharesOf(split, (i) => !pieces[indexes[i]!]!.ok);
     indexes.forEach((pieceIndex, i) => (shares[pieceIndex] = pieces[pieceIndex]!.ok ? (split[i] ?? 0) : 0));
-    await group.giveBack(back);
-    kept.push({ group, credits: group.charged - back });
+    const returned = await group.giveBack(back);
+    kept.push({ group, credits: group.charged - returned });
   }
   return { shares, kept };
 }

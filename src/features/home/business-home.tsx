@@ -1,13 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { isBillingOn } from "@/features/billing/mode";
 import { reconnectHref } from "@/features/businesses/google-accounts-section";
+import { spendsCredits } from "@/features/gbp/balance";
 import { hasPermission } from "@/features/team/scope";
 import { canSchedule } from "@/features/tracking/schedule-right";
 import { PageHeader } from "@/ui/app/page-header";
 
-import { BusinessDashboard, FIRST_READING_COST } from "./dashboard";
+import { BusinessDashboard, firstReadingCost } from "./dashboard";
 import { readDashboard, type Dashboard, type DashboardBusiness } from "./dashboard-data";
 import { buildSteps, mapChange } from "./dashboard-model";
 import { readAccountHome } from "./data";
@@ -35,8 +35,8 @@ export async function BusinessHome({ accountId, business, greeting, actions, pla
   if (!profile) return null;
   const connected = home.comGoogle && business.googleLocation !== null;
   const connectHref = connected ? null : home.comGoogle ? "/app/connections/businesses" : reconnectHref();
-  const mapAsksForCredits = dashboard.firstReading !== null && home.saldo < FIRST_READING_COST;
-  const steps = buildSteps({ reviews: dashboard.reviews, health: profile.saude, needsCredits: isBillingOn() && home.saldo <= 0 && !mapAsksForCredits });
+  const mapAsksForCredits = dashboard.firstReading !== null && home.saldo < firstReadingCost();
+  const steps = buildSteps({ reviews: dashboard.reviews, health: profile.saude, needsCredits: spendsCredits() && home.saldo <= 0 && !mapAsksForCredits });
   return (
     <div className="oml-page in-home">
       <PageHeader className="oml-head-plain" title={greeting} lede={t(ledeOf(dashboard, connected), { name: profile.nome })}>

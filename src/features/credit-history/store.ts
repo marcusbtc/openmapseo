@@ -1,6 +1,7 @@
 import "server-only";
 
 import { movementItemName, movementTypeName, type MovementType } from "@/features/account-api/price-names";
+import { readBalance } from "@/features/gbp/balance";
 import { db } from "@/platform/db/db";
 
 import { creditsCsv, CSV_LIMIT, labelKey, monthRange, monthsBetween, profileOfReference, storedTypes, type CsvHeader } from "./model";
@@ -59,14 +60,14 @@ export async function listCreditMovements(accountId: string, q: CreditQuery & { 
   const [total, rows, balance, first, names] = await Promise.all([
     db.creditMovement.count({ where }),
     db.creditMovement.findMany({ where, orderBy: ORDER, skip: q.offset, take: q.limit, select: SELECT }),
-    db.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }),
+    readBalance(accountId),
     db.creditMovement.findFirst({ where: { accountId }, orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
     profileNames(accountId),
   ]);
   const ids = new Set(names.keys());
   return {
     total,
-    balance: balance?.balance ?? 0,
+    balance,
     movements: rows.map((row) => view(row, names, ids)),
     months: monthsBetween(first?.createdAt ?? null, q.now ?? new Date(), q.timeZone),
   };

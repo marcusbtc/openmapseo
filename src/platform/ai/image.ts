@@ -5,7 +5,8 @@ const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 const TIMEOUT_MS = 60_000;
 const BLOCK_REASONS = new Set(["SAFETY", "IMAGE_SAFETY", "PROHIBITED_CONTENT", "IMAGE_PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_RECITATION"]);
 
-export type GeminiImageConfig = { apiKey: string; model: string };
+type OwnImageConfig = { apiKey: string; model: string };
+export type GeminiImageConfig = OwnImageConfig | { hosted: true; apiKey?: undefined; model?: undefined };
 
 export type ReferenceImage = { mimeType: string; bytes: Uint8Array };
 
@@ -15,13 +16,13 @@ export type GeminiImageAnswer =
   | { ok: true; bytes: Uint8Array; mimeType: "image/png" | "image/jpeg" | "image/webp"; imageTokens: number }
   | { ok: false; failure: ImageFailure; detail: string };
 
-export function geminiImageConfig(key: string | undefined, model: string | undefined): GeminiImageConfig | null {
+export function geminiImageConfig(key: string | undefined, model: string | undefined): OwnImageConfig | null {
   const apiKey = key?.trim();
   if (!apiKey) return null;
   return { apiKey, model: model?.trim() || DEFAULT_GEMINI_IMAGE_MODEL };
 }
 
-export const geminiImageFromEnv = (): GeminiImageConfig | null => geminiImageConfig(process.env.GEMINI_API_KEY, process.env.GEMINI_IMAGE_MODEL);
+export const geminiImageFromEnv = (): OwnImageConfig | null => geminiImageConfig(process.env.GEMINI_API_KEY, process.env.GEMINI_IMAGE_MODEL);
 
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
@@ -73,6 +74,7 @@ function promptParts(prompt: string, references: readonly ReferenceImage[]) {
 }
 
 export async function generateImage(config: GeminiImageConfig, prompt: string, fetcher: typeof fetch = fetch, timeoutMs = TIMEOUT_MS, references: readonly ReferenceImage[] = []): Promise<GeminiImageAnswer> {
+  if ("hosted" in config) return (await import("@/platform/hosted/providers")).askHostedImage(prompt, references, fetcher);
   const signal = AbortSignal.timeout(timeoutMs);
   try {
     const response = await fetcher(`${ENDPOINT}/${encodeURIComponent(config.model)}:generateContent`, {

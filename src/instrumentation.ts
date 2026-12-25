@@ -6,6 +6,8 @@ export async function register() {
     const { warnIfAuthSecretIgnored } = await import("@/platform/auth/secret");
     warnIfAppSecretIgnored();
     warnIfAuthSecretIgnored();
+    const { loadHostedState } = await import("@/platform/hosted/account");
+    await loadHostedState().catch(() => console.warn("[hosted] The connection to openmapseo.com could not be read at the start. The next page reads it again."));
   }
 }
 

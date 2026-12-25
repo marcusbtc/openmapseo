@@ -1,7 +1,7 @@
 import "server-only";
 
 import { MAIN_FIRST, mainBusinessId } from "@/features/businesses/main-id";
-import { connectProfile } from "@/features/gbp/record";
+import { connectProfile } from "@/features/gbp/charges";
 import { saveTypedProfile } from "@/features/gbp/typed-profile";
 import { createKeywordList, updateKeywordList } from "@/features/keyword-lists/store";
 import { copyOffers } from "@/features/offers/store";

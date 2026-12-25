@@ -137,6 +137,18 @@ describe("generate a post image with AI", () => {
     assert.equal(await balanceOf(accountId), PRICE - 1);
   });
 
+  it("asks for no image and charges nothing when Google could not load it from this server", async () => {
+    const { accountId, profileId } = await account(200);
+    const mock = gemini(["image"]);
+    const writer = { config: { provider: "anthropic" as const, apiKey: "test", model: "test-model" }, ask: async () => draftText("Fresh bread") };
+    process.env.OAUTH_BASE_URL = "http://192.168.0.10:3000";
+    const image = await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-address", mock.deps);
+    const month = await fillMonth(accountId, profileId, { count: 2, weekdays: [1, 3], topic: "", language: "en", tone: "friendly", start: "2027-03-01", timeZone: "UTC", withImage: true }, "m-address", writer, mock.deps);
+    process.env.OAUTH_BASE_URL = "https://app.example.test";
+    assert.deepEqual([image, month], [{ ok: false, erro: "store" }, { ok: false, erro: "imagesOff" }]);
+    assert.deepEqual([mock.prompts.length, await balanceOf(accountId)], [0, 200]);
+  });
+
   it("charges each try, so a second try with a new key is charged again", async () => {
     const { accountId, profileId } = await account(50);
     const mock = gemini(["image"]);

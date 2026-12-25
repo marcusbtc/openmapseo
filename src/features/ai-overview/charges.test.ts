@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { chargedGroups, priceGroups, type Debit } from "./charges";
+import { chargedGroups, type Debit } from "./charges";
+import { priceGroups } from "./price-groups";
 
 const GROUPS = priceGroups(2, ["google", "claude", "perplexity"]);
 const REFERENCE = "visao-ia:p1:key-00001";

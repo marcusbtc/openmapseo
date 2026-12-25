@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { isBillingOn } from "@/features/billing/mode";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
+import { readBalance } from "@/features/gbp/balance";
 import { DEFAULT_LEVEL, DEFAULT_SIZE, DEFAULT_SPACING, GRID_LEVELS, gridCost, gridRegularCost, listLevelRate, oddSizes, PIN_LIMIT, SPACING_METERS } from "@/features/grid/model";
 import { PLAN_TEXT_KEYS, type PlanTexts } from "@/features/grid/plan/plan";
 import type { LevelOption, SpacingOption } from "@/features/grid/plan/shape-controls";
@@ -13,7 +14,6 @@ import { searchLanguage } from "@/features/grid/scan";
 import { suggestConfig } from "@/features/keyword-suggestions/config";
 import { can, sees } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
-import { db } from "@/platform/db/db";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
@@ -55,7 +55,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
       </div>
     );
   }
-  const [balance, campaign] = await Promise.all([db.creditBalance.findUnique({ where: { accountId: scope.accountId }, select: { balance: true } }), id ? readCampaign(scope.accountId, id) : null]);
+  const [balance, campaign] = await Promise.all([readBalance(scope.accountId), id ? readCampaign(scope.accountId, id) : null]);
   const missing = Boolean(id) && (!campaign || !sees(scope.perfis, campaign.profileId));
   const visible = campaign ? await editorBusinesses(scope, campaign.profileId) : business ? [{ id: business.id, name: business.name, city: business.city }] : [];
   if (missing || visible.length === 0) {
@@ -142,7 +142,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
     costPerRun: String(t.raw("costPerRun")),
     costPerMonth: String(t.raw("costPerMonth")),
     costRegular: String(t.raw("costRegular")),
-    balance: t("balance", { balance: balance?.balance ?? 0 }),
+    balance: t("balance", { balance }),
     save: id ? t("saveChanges") : t("create"),
     saving: t("saving"),
     cancel: t("cancel"),

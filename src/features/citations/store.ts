@@ -3,7 +3,8 @@ import "server-only";
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
 import { SEARCH_COST_MICRO_USD, verifyNow, type CheckDeps, type NapBase, type CitationsActionResult, type CheckOutcome } from "./check";
@@ -30,9 +31,9 @@ function readResult(json: string): CheckOutcome | null {
 export async function readCitationsState(accountId: string, profileId: string | null): Promise<CitationsState> {
   const [row, balance] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, address: true, phone: true } }) : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
-  if (!row) return { perfil: null, nap: null, saldo: balance?.balance ?? 0, checks: [] };
+  if (!row) return { perfil: null, nap: null, saldo: balance, checks: [] };
   const rows = await db.citationCheck.findMany({ where: { accountId, profileId: row.id }, orderBy: { doneAt: "desc" }, take: 12 });
   const checks = rows.flatMap((l) => {
     const result = readResult(l.resultJson);
@@ -41,7 +42,7 @@ export async function readCitationsState(accountId: string, profileId: string | 
   return {
     perfil: { id: row.id, nome: row.name, cidade: row.city },
     nap: { name: row.name, address: row.address, phone: row.phone, city: row.city },
-    saldo: balance?.balance ?? 0,
+    saldo: balance,
     checks,
   };
 }

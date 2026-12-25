@@ -8,10 +8,10 @@ import { BusinessSelect } from "@/features/businesses/business-select";
 import { listedBusinesses } from "@/features/campaigns/campaign-business";
 import { CampaignsScreen, type Translate } from "@/features/campaigns/campaigns-screen";
 import { listCampaigns, withLastResults } from "@/features/campaigns/store";
+import { readBalance } from "@/features/gbp/balance";
 import { GridTabs } from "@/features/grid/tabs";
 import { can } from "@/features/team/roles";
 import { currentScope } from "@/features/team/scope";
-import { db } from "@/platform/db/db";
 
 import "@/features/grid/grid.css";
 import "@/features/campaigns/campaigns.css";
@@ -32,7 +32,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
     getTranslations("app.campaigns"),
     getLocale(),
     screen.business ? listedBusinesses(scope, screen.business.id).then((ids) => listCampaigns(scope.accountId, ids)).then((found) => withLastResults(scope.accountId, found)) : [],
-    db.creditBalance.findUnique({ where: { accountId: scope.accountId }, select: { balance: true } }),
+    readBalance(scope.accountId),
   ]);
   return (
     <CampaignsScreen
@@ -43,7 +43,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
       campaigns={campaigns}
       locale={locale}
       canEdit={can(scope.papel, "gerirConta")}
-      balance={t("balance", { balance: balance?.balance ?? 0 })}
+      balance={t("balance", { balance })}
     />
   );
 }

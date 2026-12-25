@@ -38,7 +38,7 @@ export type DepsPreReal = {
 
 export type LivePreAnalysisCode = "invalido" | "repetida" | "sem_acesso" | "nao_achou" | "api" | "demorou";
 
-type LivePreAnalysisFailure = { ok: false; codigo: LivePreAnalysisCode } | { ok: false; codigo: "saldo"; saldo: number; preco: number };
+export type LivePreAnalysisFailure = { ok: false; codigo: LivePreAnalysisCode } | { ok: false; codigo: "saldo"; saldo: number; preco: number };
 
 export type LivePreAnalysisResult = { ok: true; readings: Readings; charged: number } | LivePreAnalysisFailure;
 

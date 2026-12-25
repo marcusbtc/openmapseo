@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
-import { isBillingOn } from "@/features/billing/mode";
 import { withBusiness, type PageQuery } from "@/features/businesses/address";
 import { itemScreen } from "@/features/businesses/business-screen";
 import { MAIN_FIRST } from "@/features/businesses/main-id";
+import { readBalance } from "@/features/gbp/balance";
 import { DEFAULT_SPACING } from "@/features/grid/lattice";
 import { DEFAULT_LEVEL, DEFAULT_SIZE, gridCost } from "@/features/grid/model";
 import { previewPlace } from "@/features/grid/store";
@@ -29,8 +29,6 @@ import "@/features/keyword-lists/keyword-lists.css";
 import "@/features/keyword-suggestions/suggestions.css";
 
 export const dynamic = "force-dynamic";
-
-const READING_COST = gridCost(DEFAULT_LEVEL, DEFAULT_SIZE * DEFAULT_SIZE);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -79,14 +77,14 @@ async function OpenList({ list, scope, setup, profiles }: { list: ListDetail; sc
   const { items, aiClusters } = list;
   const { businessId } = setup;
   const locale = await getLocale();
-  const [positions, scheduled, schedule, ideasOn, credit] = await Promise.all([
+  const [positions, scheduled, schedule, ideasOn, balance] = await Promise.all([
     businessId ? readPositions(accountId, businessId, items, locale) : {},
     businessId ? scheduledWords(accountId, businessId, items) : [],
     canSchedule(),
     keywordIdeasOn(),
-    db.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }),
+    readBalance(accountId),
   ]);
-  const balance = credit?.balance ?? 0;
+  const readingCost = gridCost(DEFAULT_LEVEL, DEFAULT_SIZE * DEFAULT_SIZE);
   return (
     <ListScreen
       setup={{
@@ -94,7 +92,7 @@ async function OpenList({ list, scope, setup, profiles }: { list: ListDetail; sc
         list: { id: list.id, name: list.name, profileId: list.profileId, items, city: list.city, country: list.country, topics: topicGroups(items, aiClusters?.clusters ?? freeClusters(list)), topicsByAi: aiClusters !== null, positions, scheduled },
         profiles,
         canSchedule: schedule && businessId !== null,
-        measuring: { credits: READING_COST, balance, mustAddCredits: isBillingOn() && balance < READING_COST },
+        measuring: { credits: readingCost, balance, mustAddCredits: balance < readingCost },
         volumeCredits: keywordVolumeOn() ? keywordVolumeCredits() : null,
         aiCredits: ideasOn ? aiClusterCredits(items.length) : null,
       }}

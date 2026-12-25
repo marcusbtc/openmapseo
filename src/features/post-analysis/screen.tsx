@@ -8,7 +8,7 @@ import { EnginePanel } from "@/features/engines/engine-panel";
 import { panelTexts } from "@/features/engines/panel-texts";
 import { engineCost, targetKey, targetMatches } from "@/features/engines/prices";
 import { SavedAt } from "@/features/engines/saved-at";
-import { balanceOf } from "@/features/engines/store";
+import { readBalance } from "@/features/gbp/balance";
 import { screenTarget } from "@/features/extension/business-target";
 import { targetParams, type Target } from "@/features/extension/target";
 import { EditorGoogle } from "@/features/posts/google-post/google-editor";
@@ -39,7 +39,7 @@ async function editorTexts(): Promise<EditorTexts> {
 
 async function RunReading({ accountId, target, running }: { accountId: string; target: Target; running: string | null }) {
   const cost = engineCost(ENGINE, target);
-  const balance = await balanceOf(accountId);
+  const balance = await readBalance(accountId);
   return <EnginePanel motor={ENGINE} key={targetKey(ENGINE, target)} params={targetParams(target)} custo={cost} saldo={balance} rodando={running} texts={await panelTexts(cost, balance)} />;
 }
 

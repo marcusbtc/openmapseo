@@ -7,7 +7,8 @@ export const DEFAULT_TEXT_MODEL: Record<TextAi, string> = {
   gemini: "gemini-3.5-flash-lite",
 };
 
-export type AiConfig = { provider: TextAi; apiKey: string; model: string };
+export type OwnAiConfig = { provider: TextAi; apiKey: string; model: string };
+export type AiConfig = OwnAiConfig | { provider: "openmapseo"; apiKey?: undefined; model?: undefined };
 export type AiRequest = { system: string; user: string; maxTokens: number };
 export type AiFailure = "key" | "model" | "rejected" | "unavailable";
 export type AiAnswer = { ok: true; text: string; inputTokens: number; outputTokens: number } | { ok: false; failure: AiFailure; detail: string };
@@ -19,7 +20,7 @@ const SAFE_CODE = /^[\w-]{1,60}$/;
 type Json = Record<string, unknown>;
 type Call = { url: string; headers: Record<string, string>; body: Json };
 type Reading = { text: string; stop: "end" | "limit" | "refused"; inputTokens: number; outputTokens: number };
-type Provider = { call(config: AiConfig, request: AiRequest): Call; read(body: Json): Reading };
+type Provider = { call(config: OwnAiConfig, request: AiRequest): Call; read(body: Json): Reading };
 
 function record(value: unknown): Json {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Json) : {};
@@ -119,13 +120,13 @@ const PROVIDERS: Record<TextAi, Provider> = {
 
 export const isTextAi = (value: string): value is TextAi => (TEXT_AIS as readonly string[]).includes(value);
 
-export function textAiConfig(provider: TextAi, key: string | undefined, model: string | undefined): AiConfig | null {
+export function textAiConfig(provider: TextAi, key: string | undefined, model: string | undefined): OwnAiConfig | null {
   const apiKey = key?.trim();
   if (!apiKey) return null;
   return { provider, apiKey, model: model?.trim().replace(/^models\//, "") || DEFAULT_TEXT_MODEL[provider] };
 }
 
-export const textAiFromEnv = (): AiConfig | null => textAiConfig("anthropic", process.env.ANTHROPIC_API_KEY, process.env.ANTHROPIC_MODEL);
+export const textAiFromEnv = (): OwnAiConfig | null => textAiConfig("anthropic", process.env.ANTHROPIC_API_KEY, process.env.ANTHROPIC_MODEL);
 
 function refusalOf(status: number, body: unknown): Extract<AiAnswer, { ok: false }> {
   const error = record(record(body).error);
@@ -138,6 +139,7 @@ function refusalOf(status: number, body: unknown): Extract<AiAnswer, { ok: false
 }
 
 export async function askAi(config: AiConfig, request: AiRequest, fetcher: typeof fetch = fetch): Promise<AiAnswer> {
+  if (config.provider === "openmapseo") return (await import("@/platform/hosted/providers")).askHostedText(request, fetcher);
   const provider = PROVIDERS[config.provider];
   try {
     const { url, headers, body } = provider.call(config, request);

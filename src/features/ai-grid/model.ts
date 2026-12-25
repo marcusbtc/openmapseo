@@ -1,5 +1,5 @@
-import { groupsCost, priceGroups } from "@/features/ai-overview/charges";
 import { shareOfVoice, SENTIMENTS, type Sentiment, type VoiceShare } from "@/features/ai-overview/mentions";
+import { groupsCost, priceGroups } from "@/features/ai-overview/price-groups";
 import { GRID_ENGINES, isGridEngine, type GridEngine } from "@/features/ai-overview/read";
 import { latticePoints, spacingOf, DEFAULT_SPACING, type Center, type SpacingMeters } from "@/features/grid/lattice";
 import type { RankBand } from "@/features/grid/model";

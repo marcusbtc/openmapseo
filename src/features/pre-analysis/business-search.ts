@@ -28,7 +28,7 @@ export type BusinessSearchResult =
 
 const KEY = /^[A-Za-z0-9_-]{8,80}$/;
 
-function businessSearchReference(key: string): SearchReference {
+export function businessSearchReference(key: string): SearchReference {
   return `business-search:${key}`;
 }
 
