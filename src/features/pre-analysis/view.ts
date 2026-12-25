@@ -2,46 +2,46 @@ import { formatDate } from "@/platform/i18n/dates";
 
 import { preAnalysisCopy, presentChecklist, ratingNumber, type PreAnalysisCopy } from "./copy";
 import { levelCounts, scoreLevel } from "./scale";
-import { segmentVista, type SegmentVista } from "./segment-view";
+import { segmentView, type SegmentView } from "./segment-view";
 import { factsOf, type Fact } from "./facts";
 import type { Review, Competitor, Level, Post, Report } from "./types";
 
-type ItemVista = {
-  rotulo: string;
-  estado: "pronto" | "pendente";
+type ChecklistItemView = {
+  label: string;
+  state: "pronto" | "pendente";
   level: Level;
   levelText: string;
   why: string;
-  detalhe: string;
+  detail: string;
   noPdf: boolean;
 };
 
-export type Vista = {
+export type PreAnalysisView = {
   nome: string;
-  categoria: string;
-  endereco: string;
-  nota: string;
+  category: string;
+  address: string;
+  rating: string;
   reivindicado: string;
   claimed: boolean;
-  cobranca: string;
+  charge: string;
   priceNotice: string | null;
   sampleNotice: string | null;
   readAt: string | null;
   profileOnly: boolean;
   score: { value: number; level: Level; text: string; counts: string; levels: Record<Level, number> };
   facts: Fact[];
-  checklist: ItemVista[];
+  checklist: ChecklistItemView[];
   postsSummary: string | null;
   reviewsSummary: string | null;
   competitorsSummary: string | null;
-  segment: SegmentVista | null;
+  segment: SegmentView | null;
   fileName: string;
-  profundidade: Report["pedido"]["profundidade"];
+  depth: Report["request"]["profundidade"];
 };
 
 export type GenerationResult =
-  | { ok: true; vista: Vista; pdfBase64: string; snapshotId?: string }
-  | { ok: false; mensagem: string };
+  | { ok: true; view: PreAnalysisView; pdfBase64: string; snapshotId?: string }
+  | { ok: false; message: string };
 
 function screenRating(rating: number | null, copy: PreAnalysisCopy): string {
   if (rating === null) return copy.t("report.noRating");
@@ -65,14 +65,14 @@ function competitorsSummary(list: Competitor[], copy: PreAnalysisCopy): string {
 }
 
 function fileName(report: Report): string {
-  const slug = report.readings.ficha.nome
+  const slug = report.readings.listing.nome
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  const kind = report.pedido.profundidade === "rapida" ? "quick" : "full";
-  const part = slug || report.pedido.placeId.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const kind = report.request.profundidade === "rapida" ? "quick" : "full";
+  const part = slug || report.request.placeId.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return `pre-analysis-${kind}-${part}.pdf`;
 }
 
@@ -80,20 +80,20 @@ function readAtText(readAt: string | undefined, copy: PreAnalysisCopy): string |
   return readAt ? formatDate(readAt, copy.locale, { dateStyle: "medium", timeStyle: "short" }) : null;
 }
 
-export function vistaDe(report: Report, copy: PreAnalysisCopy = preAnalysisCopy(), profileOnly = false): Vista {
-  const { ficha, posts, avaliacoes, concorrentes } = report.readings;
-  const hide = report.pedido.esconderPendencias;
+export function viewOf(report: Report, copy: PreAnalysisCopy = preAnalysisCopy(), profileOnly = false): PreAnalysisView {
+  const { listing, posts, avaliacoes: reviews, concorrentes: competitors } = report.readings;
+  const hide = report.request.esconderPendencias;
   const levels = levelCounts(report.checklist);
   return {
-    nome: ficha.nome,
-    categoria: ficha.categoria ?? copy.t("report.noCategory"),
-    endereco: ficha.endereco ?? copy.t("report.noAddress"),
-    nota: screenRating(ficha.nota, copy),
-    reivindicado: ficha.reivindicado ? copy.t("report.claimed") : copy.t("report.notClaimed"),
-    claimed: ficha.reivindicado,
-    cobranca: copy.t("credits", { n: report.cobranca.creditos }),
+    nome: listing.nome,
+    category: listing.categoria ?? copy.t("report.noCategory"),
+    address: listing.endereco ?? copy.t("report.noAddress"),
+    rating: screenRating(listing.nota, copy),
+    reivindicado: listing.reivindicado ? copy.t("report.claimed") : copy.t("report.notClaimed"),
+    claimed: listing.reivindicado,
+    charge: copy.t("credits", { n: report.charge.credits }),
     priceNotice: null,
-    sampleNotice: report.origem === "exemplo" ? copy.t("report.sampleNotice") : null,
+    sampleNotice: report.origin === "exemplo" ? copy.t("report.sampleNotice") : null,
     readAt: readAtText(report.readings.readAt, copy),
     profileOnly,
     score: {
@@ -106,13 +106,13 @@ export function vistaDe(report: Report, copy: PreAnalysisCopy = preAnalysisCopy(
     facts: factsOf(report, copy),
     checklist: presentChecklist(report, copy).map(({ id: _id, ...item }) => ({
       ...item,
-      noPdf: hide && item.estado === "pendente",
+      noPdf: hide && item.state === "pendente",
     })),
     postsSummary: posts === null ? null : postsSummary(posts, copy),
-    reviewsSummary: avaliacoes === null ? null : reviewsSummary(avaliacoes, ficha.totalAvaliacoes, copy),
-    competitorsSummary: concorrentes === null ? null : competitorsSummary(concorrentes, copy),
-    segment: segmentVista(report.readings, copy),
+    reviewsSummary: reviews === null ? null : reviewsSummary(reviews, listing.totalAvaliacoes, copy),
+    competitorsSummary: competitors === null ? null : competitorsSummary(competitors, copy),
+    segment: segmentView(report.readings, copy),
     fileName: fileName(report),
-    profundidade: report.pedido.profundidade,
+    depth: report.request.profundidade,
   };
 }

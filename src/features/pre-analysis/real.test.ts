@@ -77,7 +77,7 @@ const MAPS = {
 };
 
 type Options = {
-  saldo?: number;
+  balance?: number;
   credentials?: boolean;
   info?: unknown;
   queues?: number;
@@ -88,12 +88,12 @@ type Options = {
 function build(op: Options = {}) {
   let clock = 0;
   const calls: string[] = [];
-  const debitos: string[] = [];
+  const debits: string[] = [];
   let queues = { reviews: op.queues ?? 0, updates: op.queues ?? 0 };
   const deps: DepsPreReal = {
     credentials: () => op.credentials ?? true,
-    saldo: async () => op.saldo ?? 100,
-    alreadyCharged: async (_account, reference) => debitos.some((d) => d.endsWith(reference)),
+    saldo: async () => op.balance ?? 100,
+    alreadyCharged: async (_account, reference) => debits.some((d) => d.endsWith(reference)),
     async chamar(endpoint, body) {
       calls.push(endpoint);
       if (endpoint === ENDPOINTS_PRE.info) return { ok: true, corpo: op.info ?? INFO, erro: null };
@@ -121,11 +121,11 @@ function build(op: Options = {}) {
       clock += ms;
     },
     async debitar(_account, p, reference) {
-      debitos.push(`${p.profundidade}:${reference}`);
+      debits.push(`${p.profundidade}:${reference}`);
       return { ok: true, charged: p.profundidade === "rapida" ? 2 : 5 };
     },
   };
-  return { deps, calls, debitos, queues: () => queues, reset: () => (queues = { reviews: 0, updates: 0 }) };
+  return { deps, calls, debits, queues: () => queues, reset: () => (queues = { reviews: 0, updates: 0 }) };
 }
 
 test("the quick one reads only the listing and the site, and charges after reading", async () => {
@@ -134,10 +134,10 @@ test("the quick one reads only the listing and the site, and charges after readi
   assert.equal(r.ok, true);
   if (!r.ok) return;
   assert.deepEqual(m.calls, [ENDPOINTS_PRE.info]);
-  assert.deepEqual(m.debitos, [`rapida:${preAnalysisReference(request("rapida"), KEY)}`]);
+  assert.deepEqual(m.debits, [`rapida:${preAnalysisReference(request("rapida"), KEY)}`]);
   assert.equal(r.charged, 2);
-  assert.equal(r.readings.ficha.nome, "Padaria Aurora");
-  assert.equal(r.readings.ficha.faqNoSite, true);
+  assert.equal(r.readings.listing.nome, "Padaria Aurora");
+  assert.equal(r.readings.listing.faqNoSite, true);
   assert.equal(r.readings.posts, null);
   assert.equal(r.readings.avaliacoes, null);
   assert.equal(r.readings.concorrentes, null);
@@ -149,7 +149,7 @@ test("the full one waits for the queued tasks and brings reviews, posts and comp
   assert.equal(r.ok, true);
   if (!r.ok) return;
   assert.equal(r.charged, 5);
-  assert.deepEqual(m.debitos, [`completa:${preAnalysisReference(request("completa"), KEY)}`]);
+  assert.deepEqual(m.debits, [`completa:${preAnalysisReference(request("completa"), KEY)}`]);
   assert.equal(r.readings.avaliacoes?.length, 2);
   assert.equal(r.readings.avaliacoes?.[1].respondida, false);
   assert.equal(r.readings.posts?.[0].texto, "Panetone chegou.");
@@ -163,7 +163,7 @@ test("the full one waits for the queued tasks and brings reviews, posts and comp
 test("without credentials or balance, stops before querying", async () => {
   const without = build({ credentials: false });
   assert.deepEqual(await readLivePreAnalysis({ accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" }, without.deps), { ok: false, codigo: "sem_acesso" });
-  const poor = build({ saldo: 4 });
+  const poor = build({ balance: 4 });
   assert.deepEqual(await readLivePreAnalysis({ accountId: "c1", pedido: request("completa"), chave: KEY, language: "en" }, poor.deps), {
     ok: false,
     codigo: "saldo",
@@ -189,7 +189,7 @@ test("profile not found, from another place id or API down: nothing is charged",
     const m = build({ info });
     const r = await readLivePreAnalysis({ accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" }, m.deps);
     assert.deepEqual(r, { ok: false, codigo: code });
-    assert.deepEqual(m.debitos, []);
+    assert.deepEqual(m.debits, []);
   }
 });
 
@@ -197,14 +197,14 @@ test("a task that does not leave the queue in time becomes 'took too long' and d
   const m = build({ queues: Math.ceil(TASKS_TIMEOUT_MS / 1000) });
   const r = await readLivePreAnalysis({ accountId: "c1", pedido: request("completa"), chave: KEY, language: "en" }, m.deps);
   assert.deepEqual(r, { ok: false, codigo: "demorou" });
-  assert.deepEqual(m.debitos, []);
+  assert.deepEqual(m.debits, []);
 });
 
 test("one failing task stops the others and does not charge", async () => {
   const m = build({ reviewsFailure: true, queues: 100 });
   const r = await readLivePreAnalysis({ accountId: "c1", pedido: request("completa"), chave: KEY, language: "en" }, m.deps);
   assert.deepEqual(r, { ok: false, codigo: "api" });
-  assert.deepEqual(m.debitos, []);
+  assert.deepEqual(m.debits, []);
   assert.ok(m.calls.filter((c) => c.startsWith(ENDPOINTS_PRE.updatesGet)).length <= 2);
 });
 
@@ -215,7 +215,7 @@ test("a site that is down only leaves the FAQ open", async () => {
   };
   const r = await readLivePreAnalysis({ accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" }, m.deps);
   assert.equal(r.ok, true);
-  if (r.ok) assert.equal(r.readings.ficha.faqNoSite, false);
+  if (r.ok) assert.equal(r.readings.listing.faqNoSite, false);
 });
 
 test("a debit rejected at charge time comes back as balance", async () => {
@@ -233,18 +233,18 @@ test("the listing comes complete from my_business_info", () => {
   const read = listingFromBody(INFO, request("rapida").placeId);
   assert.ok(read);
   assert.deepEqual(read.coordinate, { latitude: -25.4284, longitude: -49.2733 });
-  assert.equal(read.ficha.site, "https://padariaaurora.example/");
-  assert.equal(read.ficha.nota, 4.6);
-  assert.equal(read.ficha.totalAvaliacoes, 210);
-  assert.equal(read.ficha.totalFotos, 42);
-  assert.deepEqual(read.ficha.horario, [{ day: 0, bands: [{ opens: 420, closes: 1170 }] }]);
-  assert.deepEqual(read.ficha.atributos, ["has_wheelchair_accessible_entrance", "pay_credit_card"]);
+  assert.equal(read.listing.site, "https://padariaaurora.example/");
+  assert.equal(read.listing.nota, 4.6);
+  assert.equal(read.listing.totalAvaliacoes, 210);
+  assert.equal(read.listing.totalFotos, 42);
+  assert.deepEqual(read.listing.horario, [{ day: 0, bands: [{ opens: 420, closes: 1170 }] }]);
+  assert.deepEqual(read.listing.atributos, ["has_wheelchair_accessible_entrance", "pay_credit_card"]);
   assert.equal(hoursOf({}), null);
 });
 
 test("the listing request carries the place id, a location and the person's language", () => {
   const p = listingRequest(request("rapida").placeId, "pt");
-  assert.deepEqual(p.corpo, [{ keyword: `place_id:${PLACE}`, language_code: "pt", location_code: 2840 }]);
+  assert.deepEqual(p.body, [{ keyword: `place_id:${PLACE}`, language_code: "pt", location_code: 2840 }]);
   assert.equal(searchLanguageOf("pt-BR"), "pt");
   assert.equal(searchLanguageOf("es"), "es");
   assert.equal(searchLanguageOf("en"), "en");
@@ -312,9 +312,9 @@ test("the document is ready before the charge, and one that cannot be written co
   const input = { accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" };
   const broken = build();
   await assert.rejects(paidPreAnalysis(input, broken.deps, () => Promise.reject(new Error("no font for this name"))), /no font/);
-  assert.deepEqual(broken.debitos, []);
+  assert.deepEqual(broken.debits, []);
   const m = build();
-  const written = await paidPreAnalysis(input, m.deps, async ({ ficha }) => ({ title: ficha.nome, chargedBefore: m.debitos.length }));
+  const written = await paidPreAnalysis(input, m.deps, async ({ listing }) => ({ title: listing.nome, chargedBefore: m.debits.length }));
   assert.deepEqual(written, { ok: true, charged: 2, title: "Padaria Aurora", chargedBefore: 0 });
 });
 
@@ -330,8 +330,8 @@ test("a server that charges nothing reads with an empty balance and shows no pri
   m.deps.debitar = async () => ({ ok: true, charged: 0 });
   const r = await readLivePreAnalysis({ accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" }, m.deps);
   assert.equal(r.ok && r.charged, 0);
-  assert.equal(charge("rapida").creditos, 0);
-  assert.equal(charge("completa").creditos, 0);
+  assert.equal(charge("rapida").credits, 0);
+  assert.equal(charge("completa").credits, 0);
 });
 
 test("a database error before the query becomes a handled failure", async () => {
@@ -414,7 +414,7 @@ test("the reviews read follow the size of the profile, from 10 to 50", () => {
 });
 
 test("cover and logo are only judged when the source sends the field", () => {
-  const listing = (extra: object) => listingFromBody(envelope(20000, [{ items: [{ ...ITEM_INFO, ...extra }] }]), PLACE as never)?.ficha;
+  const listing = (extra: object) => listingFromBody(envelope(20000, [{ items: [{ ...ITEM_INFO, ...extra }] }]), PLACE as never)?.listing;
   assert.equal(listing({})?.hasCover, undefined);
   assert.equal(listing({ main_image: null })?.hasCover, false);
   assert.equal(listing({ main_image: "https://example.com/a.jpg", logo: "https://example.com/b.jpg" })?.hasLogo, true);

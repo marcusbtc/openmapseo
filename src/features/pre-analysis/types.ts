@@ -53,7 +53,7 @@ export type ItemAskId =
 
 export type ItemAsk = {
   id: ItemAskId;
-  estado: ItemState;
+  state: ItemState;
   level: Level;
   values: Record<string, number>;
 };
@@ -65,8 +65,8 @@ export type HoursBand = { opens: number; closes: number };
 export type DayHours = { day: Weekday; bands: HoursBand[] };
 
 export type Charge =
-  | { profundidade: "rapida"; creditos: number; aumentoPendente: null }
-  | { profundidade: "completa"; creditos: number; aumentoPendente: { creditos: 6; charged: false } };
+  | { depth: "rapida"; credits: number; pendingIncrease: null }
+  | { depth: "completa"; credits: number; pendingIncrease: { credits: 6; charged: false } };
 
 export type Listing = {
   nome: string;
@@ -98,13 +98,13 @@ type SegmentPlace = { name: string; rating: number | null; reviewCount: number; 
 export type SegmentReading = { own: Coordinate | null; places: SegmentPlace[] };
 
 export type SourceData =
-  | { fonte: "business-info"; ficha: Listing; readAt?: string }
-  | { fonte: "updates"; posts: Post[] }
-  | { fonte: "reviews"; avaliacoes: Review[] }
-  | { fonte: "listings"; concorrentes: Competitor[]; segment?: SegmentReading };
+  | { source: "business-info"; listing: Listing; readAt?: string }
+  | { source: "updates"; posts: Post[] }
+  | { source: "reviews"; reviews: Review[] }
+  | { source: "listings"; competitors: Competitor[]; segment?: SegmentReading };
 
 export type Readings = {
-  ficha: Listing;
+  listing: Listing;
   posts: Post[] | null;
   avaliacoes: Review[] | null;
   concorrentes: Competitor[] | null;
@@ -118,14 +118,14 @@ export type Request = {
   esconderPendencias: boolean;
 };
 
-export type ParsedRequest = { ok: true; pedido: Request } | { ok: false; mensagem: string };
+export type ParsedRequest = { ok: true; pedido: Request } | { ok: false; message: string };
 
 export type ReadingOrigin = "real" | "exemplo";
 
 export type Report = {
-  pedido: Request;
-  origem: ReadingOrigin;
-  cobranca: Charge;
+  request: Request;
+  origin: ReadingOrigin;
+  charge: Charge;
   readings: Readings;
   checklist: ItemAsk[];
   score: number;

@@ -10,9 +10,9 @@ import {
   listingRequest,
   postsRequest,
   resultPosts,
-  resultado0,
+  firstResult,
   NO_RESULTS,
-  tarefa0,
+  firstTask,
   hasFaq,
 } from "./dataforseo";
 import { charge } from "./price";
@@ -55,24 +55,24 @@ class Failure extends Error {
 }
 
 function taskStatus(body: unknown): number | null {
-  const s = tarefa0(body).status_code;
+  const s = firstTask(body).status_code;
   return typeof s === "number" ? s : null;
 }
 
 async function postTask(deps: DepsPreReal, endpoint: string, body: unknown[]): Promise<string> {
   const r = await deps.chamar(endpoint, body);
   const status = taskStatus(r.corpo);
-  const id = tarefa0(r.corpo).id;
+  const id = firstTask(r.corpo).id;
   if (!r.ok || (status !== 20100 && status !== 20000) || typeof id !== "string") throw new Failure("api");
   return id;
 }
 
-async function awaitTask(deps: DepsPreReal, reading: string, id: string, limit: number, signal: { parado: boolean }): Promise<unknown> {
+async function awaitTask(deps: DepsPreReal, reading: string, id: string, limit: number, signal: { stopped: boolean }): Promise<unknown> {
   for (;;) {
-    if (signal.parado) throw new Failure("api");
+    if (signal.stopped) throw new Failure("api");
     const r = await deps.chamar(`${reading}${encodeURIComponent(id)}`);
     const status = taskStatus(r.corpo);
-    if (r.ok && status === 20000) return resultado0(r.corpo) ?? { items: [] };
+    if (r.ok && status === 20000) return firstResult(r.corpo) ?? { items: [] };
     if (r.ok && status === NO_RESULTS) return { items: [] };
     if (!r.ok || status === null || !QUEUED.has(status)) throw new Failure("api");
     if (deps.agora() + TASKS_INTERVAL_MS > limit) throw new Failure("demorou");
@@ -101,15 +101,15 @@ export async function paidPreAnalysis<Document extends object>(
   deps: DepsPreReal,
   write: (readings: Readings) => Promise<Document>,
 ): Promise<({ ok: true; charged: number } & Document) | LivePreAnalysisFailure> {
-  const { accountId, pedido, chave } = input;
-  if (!KEY.test(chave)) return { ok: false, codigo: "invalido" };
+  const { accountId, pedido: request, chave: key } = input;
+  if (!KEY.test(key)) return { ok: false, codigo: "invalido" };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
-  const price = charge(pedido.profundidade).creditos;
-  const reference = preAnalysisReference(pedido, chave);
+  const price = charge(request.profundidade).credits;
+  const reference = preAnalysisReference(request, key);
   const read = await takeReadings(input, { reference, price }, deps);
   if (!read.ok) return read;
   const document = await write(read.readings);
-  const spend = await deps.debitar(accountId, pedido, reference).catch(() => null);
+  const spend = await deps.debitar(accountId, request, reference).catch(() => null);
   if (!spend) return { ok: false, codigo: "api" };
   if (!spend.ok) return { ok: false, codigo: "saldo", saldo: spend.saldo, preco: price };
   if (spend.charged === 0 && price > 0) return { ok: false, codigo: "repetida" };
@@ -117,7 +117,7 @@ export async function paidPreAnalysis<Document extends object>(
 }
 
 async function takeReadings(
-  { accountId, pedido, language }: Input,
+  { accountId, pedido: request, language }: Input,
   { reference, price }: { reference: PreAnalysisReference; price: number },
   deps: DepsPreReal,
 ): Promise<{ ok: true; readings: Readings } | LivePreAnalysisFailure> {
@@ -126,45 +126,45 @@ async function takeReadings(
     const balance = await deps.saldo(accountId);
     if (balance < price) return { ok: false, codigo: "saldo", saldo: balance, preco: price };
 
-    const info = listingRequest(pedido.placeId, language);
-    const r = await deps.chamar(info.endpoint, info.corpo);
+    const info = listingRequest(request.placeId, language);
+    const r = await deps.chamar(info.endpoint, info.body);
     const status = taskStatus(r.corpo);
     if (r.ok && status === NO_RESULTS) return { ok: false, codigo: "nao_achou" };
     if (!r.ok || status !== 20000) return { ok: false, codigo: "api" };
-    const read = listingFromBody(r.corpo, pedido.placeId);
+    const read = listingFromBody(r.corpo, request.placeId);
     if (!read) return { ok: false, codigo: "nao_achou" };
 
-    const faq = faqDoSite(deps, read.ficha.site);
+    const faq = faqDoSite(deps, read.listing.site);
     let rest: Pick<Readings, "posts" | "avaliacoes" | "concorrentes" | "segment"> = { posts: null, avaliacoes: null, concorrentes: null };
 
-    if (pedido.profundidade === "completa") {
+    if (request.profundidade === "completa") {
       const limit = deps.agora() + TASKS_TIMEOUT_MS;
-      const id = read.placeId ?? pedido.placeId;
-      const pa = reviewsRequest(id, read.coordinate, language, read.ficha.totalAvaliacoes);
+      const id = read.placeId ?? request.placeId;
+      const pa = reviewsRequest(id, read.coordinate, language, read.listing.totalAvaliacoes);
       const pp = postsRequest(id, read.coordinate, language);
-      const category = read.ficha.categoria;
+      const category = read.listing.categoria;
       const map = async () => {
         const nobody = { competitors: [], segment: null };
         if (!read.coordinate || !category) return nobody;
         const pm = competitorsRequest(category, read.coordinate, language);
-        const rm = await deps.chamar(pm.endpoint, pm.corpo);
+        const rm = await deps.chamar(pm.endpoint, pm.body);
         const sm = taskStatus(rm.corpo);
         if (rm.ok && sm === NO_RESULTS) return nobody;
         if (!rm.ok || sm !== 20000) throw new Failure("api");
-        const found = resultado0(rm.corpo);
+        const found = firstResult(rm.corpo);
         return { competitors: resultCompetitors(found, read), segment: resultSegment(found, read) };
       };
-      const signal = { parado: false };
+      const signal = { stopped: false };
       const stop = (e: unknown): never => {
-        signal.parado = true;
+        signal.stopped = true;
         throw e;
       };
       const [reviews, posts, around] = await Promise.all([
-        postTask(deps, pa.endpoint, pa.corpo)
+        postTask(deps, pa.endpoint, pa.body)
           .then((id) => awaitTask(deps, ENDPOINTS_PRE.reviewsGet, id, limit, signal))
           .then(resultReviews)
           .catch(stop),
-        postTask(deps, pp.endpoint, pp.corpo)
+        postTask(deps, pp.endpoint, pp.body)
           .then((id) => awaitTask(deps, ENDPOINTS_PRE.updatesGet, id, limit, signal))
           .then(resultPosts)
           .catch(stop),
@@ -173,7 +173,7 @@ async function takeReadings(
       rest = { posts, avaliacoes: reviews, concorrentes: around.competitors, segment: around.segment };
     }
 
-    const readings: Readings = { ficha: { ...read.ficha, faqNoSite: await faq }, ...rest, readAt: new Date(deps.agora()).toISOString() };
+    const readings: Readings = { listing: { ...read.listing, faqNoSite: await faq }, ...rest, readAt: new Date(deps.agora()).toISOString() };
     return { ok: true, readings };
   } catch (e) {
     if (e instanceof Failure) return { ok: false, codigo: e.code };

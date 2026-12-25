@@ -7,7 +7,7 @@ import { forView, PRE_ANALYSIS_PATH } from "@/features/pre-analysis/address";
 import { FactStrip, GoodItems, LevelItems, ScoreBlock } from "@/features/pre-analysis/scale-parts";
 import { SegmentBlock } from "@/features/pre-analysis/segment-block";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
-import type { Vista } from "@/features/pre-analysis/view";
+import type { PreAnalysisView } from "@/features/pre-analysis/view";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
@@ -15,7 +15,7 @@ export type ResultPdf = { href: string } | { download: () => void };
 
 const SHOWN_TO_CLIENT: ReadonlySet<string> = new Set(["region"]);
 
-function factsFor(facts: Vista["facts"], clientView: boolean): Vista["facts"] {
+function factsFor(facts: PreAnalysisView["facts"], clientView: boolean): PreAnalysisView["facts"] {
   return clientView ? facts.filter((fact) => fact.level === "good" || fact.level === null || SHOWN_TO_CLIENT.has(fact.id)) : facts;
 }
 
@@ -40,7 +40,7 @@ function ViewChoice({ clientView, setClientView, t }: { clientView: boolean; set
   );
 }
 
-function OpenItems({ checklist, clientView, t }: { checklist: Vista["checklist"]; clientView: boolean; t: Translate }) {
+function OpenItems({ checklist, clientView, t }: { checklist: PreAnalysisView["checklist"]; clientView: boolean; t: Translate }) {
   const weak = checklist.filter((item) => item.level === "weak");
   const fair = checklist.filter((item) => item.level === "fair");
   const total = weak.length + fair.length;
@@ -64,7 +64,7 @@ function OpenItems({ checklist, clientView, t }: { checklist: Vista["checklist"]
   );
 }
 
-function Improvements({ checklist, clientView, t }: { checklist: Vista["checklist"]; clientView: boolean; t: Translate }) {
+function Improvements({ checklist, clientView, t }: { checklist: PreAnalysisView["checklist"]; clientView: boolean; t: Translate }) {
   const good = checklist.filter((item) => item.level === "good");
   return (
     <div className="cx-pre-improve">
@@ -76,7 +76,7 @@ function Improvements({ checklist, clientView, t }: { checklist: Vista["checklis
 }
 
 export function PreAnalysisResult({
-  vista,
+  view,
   t,
   titleIdValue,
   charged,
@@ -87,7 +87,7 @@ export function PreAnalysisResult({
   googleMap = null,
   ref,
 }: {
-  vista: Vista;
+  view: PreAnalysisView;
   t: Translate;
   titleIdValue: string;
   charged: boolean;
@@ -101,18 +101,18 @@ export function PreAnalysisResult({
   const saved = "href" in pdf;
   const hidden = saved && clientView;
   return (
-    <section ref={ref} className="oml-card cx-pre-analysis-result" tabIndex={-1} aria-labelledby={titleIdValue} data-depth={vista.profundidade}>
+    <section ref={ref} className="oml-card cx-pre-analysis-result" tabIndex={-1} aria-labelledby={titleIdValue} data-depth={view.depth}>
       <header className="cx-pre-analysis-result-top">
         <div className="cx-pre-analysis-result-title">
           <div className="cx-pre-analysis-result-name">
-            <p className="oml-s">{[vista.profundidade === "rapida" ? t("quickResult") : t("fullResult"), vista.readAt].filter(Boolean).join(" · ")}</p>
-            <h2 id={titleIdValue} className="oml-h2 oml-h2-lg cx-pre-analysis-name">{vista.nome}</h2>
-            <p className="oml-s">{[vista.categoria, vista.endereco, hidden && !vista.claimed ? null : vista.reivindicado].filter(Boolean).join(" · ")}</p>
-            {charged && !vista.sampleNotice ? (
+            <p className="oml-s">{[view.depth === "rapida" ? t("quickResult") : t("fullResult"), view.readAt].filter(Boolean).join(" · ")}</p>
+            <h2 id={titleIdValue} className="oml-h2 oml-h2-lg cx-pre-analysis-name">{view.nome}</h2>
+            <p className="oml-s">{[view.category, view.address, hidden && !view.claimed ? null : view.reivindicado].filter(Boolean).join(" · ")}</p>
+            {charged && !view.sampleNotice ? (
               <WhenBilling uses="data">
                 <p className="oml-s cx-pre-analysis-receipt">
-                  {t("charged", { n: vista.cobranca })}
-                  {vista.priceNotice ? <span className="oml-warn cx-pre-analysis-notice">{vista.priceNotice}</span> : null}
+                  {t("charged", { n: view.charge })}
+                  {view.priceNotice ? <span className="oml-warn cx-pre-analysis-notice">{view.priceNotice}</span> : null}
                 </p>
               </WhenBilling>
             ) : null}
@@ -143,17 +143,17 @@ export function PreAnalysisResult({
         </div>
       </header>
 
-      {vista.profileOnly ? <p className="oml-notice">{t("history.profileOnlyNotice")}</p> : null}
-      {vista.sampleNotice ? <p className="oml-s">{vista.sampleNotice}</p> : null}
+      {view.profileOnly ? <p className="oml-notice">{t("history.profileOnlyNotice")}</p> : null}
+      {view.sampleNotice ? <p className="oml-s">{view.sampleNotice}</p> : null}
 
       <div className="cx-pre-overview">
-        <ScoreBlock score={vista.score} label={t("report.scoreLabel")} clientView={hidden} />
-        <FactStrip facts={factsFor(vista.facts, hidden)} />
+        <ScoreBlock score={view.score} label={t("report.scoreLabel")} clientView={hidden} />
+        <FactStrip facts={factsFor(view.facts, hidden)} />
       </div>
 
-      <Improvements checklist={vista.checklist} clientView={hidden} t={t} />
+      <Improvements checklist={view.checklist} clientView={hidden} t={t} />
 
-      {vista.segment ? <SegmentBlock segment={vista.segment} googleMap={googleMap} t={t} /> : null}
+      {view.segment ? <SegmentBlock segment={view.segment} googleMap={googleMap} t={t} /> : null}
     </section>
   );
 }

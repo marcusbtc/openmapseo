@@ -7,7 +7,7 @@ import type { Status } from "@/features/engines/flow";
 import type { Motor } from "@/features/engines/prices";
 import { listAnalyses } from "@/features/engines/store";
 import { readTarget } from "@/features/extension/target";
-import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
+import { gerarDeLeituras, requestFrom } from "@/features/pre-analysis";
 import { BUSINESS_SEARCH_LIMIT } from "@/features/pre-analysis/business-search";
 import { resolvePlace, searchAccountBusinesses, writeAccountPreAnalysis } from "@/features/pre-analysis/store";
 import { documentBrand } from "@/features/reports/brand/brand";
@@ -22,7 +22,7 @@ import { accountProfile, fail, flag, idempotencyKey, isoDate, isOn, keyOf, profi
 const ENGINES = { reviews: "avaliacoes", posts: "postagens", hotel: "hotel", categories_keyword: "categorias-palavra", categories_profile: "categorias-perfil" } as const satisfies Record<string, Motor>;
 type EngineName = keyof typeof ENGINES;
 const ENGINE_NAMES = Object.keys(ENGINES) as [EngineName, ...EngineName[]];
-const ENGINE_NAME = Object.fromEntries(Object.entries(ENGINES).map(([name, motor]) => [motor, name])) as Record<Motor, EngineName>;
+const ENGINE_NAME = Object.fromEntries(Object.entries(ENGINES).map(([name, engine]) => [engine, name])) as Record<Motor, EngineName>;
 const STATUS = { rodando: "running", pronta: "ready", falhou: "failed" } as const satisfies Record<Status, string>;
 const STATUS_NAMES = ["running", "ready", "failed"] as const;
 
@@ -75,7 +75,7 @@ const runAnalysis = defineAction({
   output: z.object({ id: z.string().describe("Analysis id for get_analysis."), status: z.enum(STATUS_NAMES), creditsCharged: z.number(), fromCache: z.boolean().describe("true when a result newer than 7 days was reused at no cost.") }),
   async run({ accountId }, args) {
     const kind = args.kind as EngineName;
-    const motor = ENGINES[kind];
+    const engine = ENGINES[kind];
     const target = readTarget({
       link: String(args.maps_link),
       ...(typeof args.keyword === "string" ? { q: args.keyword } : {}),
@@ -83,7 +83,7 @@ const runAnalysis = defineAction({
       ...(kind === "hotel" ? { hotel: "1" } : {}),
       ...(kind === "categories_keyword" ? { mode: "keyword" } : kind === "categories_profile" ? { mode: "profile" } : {}),
     });
-    const done = unwrap(await startAccountEngine(accountId, motor, target, keyOf(args), quotedEngineCost(motor, target)));
+    const done = unwrap(await startAccountEngine(accountId, engine, target, keyOf(args), quotedEngineCost(engine, target)));
     return { id: done.id, status: STATUS[done.status], creditsCharged: done.charged, fromCache: done.doCache };
   },
 });
@@ -130,22 +130,22 @@ const runPreAnalysis = defineAction({
     if (!typed) throw new AccountApiError(400, "invalid_params", "Send place: a Google Maps link, a Place ID or a CID.");
     const place = await resolvePlace(typed);
     if (!place.ok) throw PLACE_ERRORS[place.code];
-    const request = pedidoDe({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
-    if (!request.ok) throw new AccountApiError(400, "invalid_params", request.mensagem);
+    const request = requestFrom({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
+    if (!request.ok) throw new AccountApiError(400, "invalid_params", request.message);
     const done = unwrap(
       await writeAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en", async (readings) => gerarDeLeituras(request.pedido, readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined)),
     );
-    const view = done.document.vista;
+    const view = done.document.view;
     return {
       creditsCharged: done.charged,
       preAnalysisId: done.snapshotId,
       name: view.nome,
-      category: view.categoria,
-      address: view.endereco,
-      rating: view.nota,
+      category: view.category,
+      address: view.address,
+      rating: view.rating,
       claimed: view.reivindicado,
       score: view.score.value,
-      checklist: view.checklist.map((item) => ({ label: item.rotulo, ready: item.estado === "pronto", level: item.level, detail: item.detalhe })),
+      checklist: view.checklist.map((item) => ({ label: item.label, ready: item.state === "pronto", level: item.level, detail: item.detail })),
       posts: view.postsSummary,
       reviews: view.reviewsSummary,
       competitors: view.competitorsSummary,

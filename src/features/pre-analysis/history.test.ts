@@ -17,7 +17,7 @@ import type { Depth, Readings } from "./types";
 
 const COPY = preAnalysisCopy("en");
 const BRAND = { name: "Agency", footer: null, credit: null };
-const FULL: Readings = { ficha: FIXTURE.ficha, posts: FIXTURE.posts, avaliacoes: FIXTURE.avaliacoes, concorrentes: FIXTURE.concorrentes, segment: FIXTURE.segment, readAt: FIXTURE.readAt };
+const FULL: Readings = { listing: FIXTURE.listing, posts: FIXTURE.posts, avaliacoes: FIXTURE.reviews, concorrentes: FIXTURE.competitors, segment: FIXTURE.segment, readAt: FIXTURE.readAt };
 
 let serial = 0;
 
@@ -31,10 +31,10 @@ function savedBeforeFullReadings(change: Partial<SavedRow> = {}): SavedRow {
   return row({ dataJson: JSON.stringify(older), ...change });
 }
 
-function freshVista(depth: Depth) {
+function freshView(depth: Depth) {
   const read = requestOf({ placeId: SAMPLE_PLACE_ID, profundidade: depth, esconderPendencias: false });
-  if (!read.ok) throw new Error(read.mensagem);
-  return generateFromReadings(read.pedido, FULL, undefined, COPY).vista;
+  if (!read.ok) throw new Error(read.message);
+  return generateFromReadings(read.pedido, FULL, undefined, COPY).view;
 }
 
 function pdfText(pdf: Uint8Array): string {
@@ -52,29 +52,29 @@ function pdfText(pdf: Uint8Array): string {
 
 test("a saved full pre-analysis opens with the same score, items, facts and region as the day it ran", () => {
   const opened = openedPreAnalysis(row(), COPY);
-  const fresh = freshVista("completa");
+  const fresh = freshView("completa");
   assert.ok(opened);
   assert.equal(opened.depth, "completa");
-  assert.equal(opened.vista.profileOnly, false);
-  for (const field of ["score", "checklist", "facts", "segment", "readAt", "nome"] as const) assert.deepEqual(opened.vista[field], fresh[field], field);
+  assert.equal(opened.view.profileOnly, false);
+  for (const field of ["score", "checklist", "facts", "segment", "readAt", "nome"] as const) assert.deepEqual(opened.view[field], fresh[field], field);
 });
 
 test("a full pre-analysis saved before the readings were kept opens with the profile items and says so", () => {
   const opened = openedPreAnalysis(savedBeforeFullReadings(), COPY);
   assert.ok(opened);
-  assert.equal(opened.vista.profileOnly, true);
-  assert.equal(opened.vista.profundidade, "completa");
-  assert.equal(opened.vista.score.value, freshVista("rapida").score.value);
-  assert.equal(opened.vista.segment, null);
-  assert.deepEqual(opened.vista.facts.map((fact) => fact.id), ["rating", "reviews", "photos"]);
+  assert.equal(opened.view.profileOnly, true);
+  assert.equal(opened.view.depth, "completa");
+  assert.equal(opened.view.score.value, freshView("rapida").score.value);
+  assert.equal(opened.view.segment, null);
+  assert.deepEqual(opened.view.facts.map((fact) => fact.id), ["rating", "reviews", "photos"]);
 });
 
 test("an older quick pre-analysis is complete, because it only ever read the profile", () => {
-  assert.equal(openedPreAnalysis(savedBeforeFullReadings({ depth: "rapida" }), COPY)?.vista.profileOnly, false);
+  assert.equal(openedPreAnalysis(savedBeforeFullReadings({ depth: "rapida" }), COPY)?.view.profileOnly, false);
 });
 
 test("the history compares a reading only with the previous one of the same business and type", () => {
-  const worse = { ...FULL, ficha: { ...FULL.ficha, telefone: null, site: null } };
+  const worse = { ...FULL, listing: { ...FULL.listing, telefone: null, site: null } };
   const entries = historyOf([row(), row({ depth: "rapida" }), row({ placeId: "ChIJ-another-place" }), savedBeforeFullReadings(), row({}, worse)], "en");
   assert.equal(entries.length, 5);
   assert.ok((entries[0].change ?? 0) > 0);
@@ -101,7 +101,7 @@ function screen(clientView: boolean): string {
   const opened = openedPreAnalysis(row(), COPY);
   assert.ok(opened);
   const actions = { pdf: { href: "/pdf" }, presentHref: "/present?from=pre%3As1" };
-  return renderToStaticMarkup(createElement(PreAnalysisResult, { vista: opened.vista, t: COPY.t, titleIdValue: "title", charged: false, clientView, setClientView: () => {}, ...actions }));
+  return renderToStaticMarkup(createElement(PreAnalysisResult, { view: opened.view, t: COPY.t, titleIdValue: "title", charged: false, clientView, setClientView: () => {}, ...actions }));
 }
 
 test("hiding what to fix keeps the score and the good items and drops every open item from the screen", () => {

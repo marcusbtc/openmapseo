@@ -3,14 +3,14 @@ import type { Review, Competitor, Listing, Post, SegmentReading, Weekday } from 
 export const SAMPLE_PLACE_ID = "ChIJpetshopdolago";
 
 export const FIXTURE: {
-  ficha: Listing;
+  listing: Listing;
   posts: Post[];
-  avaliacoes: Review[];
-  concorrentes: Competitor[];
+  reviews: Review[];
+  competitors: Competitor[];
   segment: SegmentReading;
   readAt: string;
 } = {
-  ficha: {
+  listing: {
     nome: "Pet Shop do Lago",
     endereco: "Rua das Cataratas, 120, Foz do Iguaçu",
     telefone: "(45) 3521-0140",
@@ -29,11 +29,11 @@ export const FIXTURE: {
     hasLogo: true,
   },
   posts: [{ data: "2026-11-12T15:00:00.000Z", tipo: "Novidade", texto: "Horário especial na semana da ponte." }],
-  avaliacoes: [
+  reviews: [
     { data: "2026-11-02T15:00:00.000Z", nota: 5, texto: "Tosa calma com o Thor.", respondida: true },
     { data: "2026-10-18T15:00:00.000Z", nota: 2, texto: "Esperei quarenta minutos.", respondida: false },
   ],
-  concorrentes: [
+  competitors: [
     { posicao: 1, nome: "Pet Center Três Fronteiras", categoria: "Pet shop", nota: 4.8 },
     { posicao: 2, nome: "Banho e Tosa Iguaçu", categoria: "Tosador de animais", nota: 4.4 },
   ],

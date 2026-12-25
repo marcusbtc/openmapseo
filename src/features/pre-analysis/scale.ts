@@ -16,7 +16,7 @@ const TREND_MIN = 3;
 type Judged = ItemAsk | null;
 
 function item(id: ItemAskId, level: Level, values: Record<string, number> = {}): ItemAsk {
-  return { id, level, estado: level === "good" ? "pronto" : "pendente", values };
+  return { id, level, state: level === "good" ? "pronto" : "pendente", values };
 }
 
 function filled(value: string | null): boolean {
@@ -103,11 +103,11 @@ function segmentItems(readings: Readings): Judged[] {
   ];
 }
 
-export function checklistDe(readings: Readings, now: Date = new Date()): ItemAsk[] {
+export function checklistOf(readings: Readings, now: Date = new Date()): ItemAsk[] {
   const read = readings.readAt ? Date.parse(readings.readAt) : now.getTime();
   return [
-    ...listingItems(readings.ficha),
-    ...reviewItems(readings.avaliacoes ?? [], readings.ficha.nota),
+    ...listingItems(readings.listing),
+    ...reviewItems(readings.avaliacoes ?? [], readings.listing.nota),
     readings.posts === null ? null : lastPost(readings.posts, read),
     ...segmentItems(readings),
   ]

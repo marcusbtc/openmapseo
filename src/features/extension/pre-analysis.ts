@@ -22,7 +22,7 @@ export function summarizePreAnalysis(raw: unknown) {
   if (!read) return { ok: false as const, code: "body" };
   const { request, depth } = read;
   const openUrl = `/app/pre-analysis?placeId=${encodeURIComponent(request.placeId)}&depth=${depth}`;
-  const price = charge(request.profundidade).creditos;
+  const price = charge(request.profundidade).credits;
   if (request.placeId !== SAMPLE_PLACE_ID) {
     return {
       ok: true as const,
@@ -43,22 +43,22 @@ export function summarizePreAnalysis(raw: unknown) {
       openUrl,
     };
   }
-  const { vista } = generate(request);
+  const { view } = generate(request);
   return {
     ok: true as const,
     sample: true,
     price,
     charged: 0,
     view: {
-      name: vista.nome,
-      category: vista.categoria,
-      rating: vista.nota,
-      claimed: vista.reivindicado,
-      charge: vista.cobranca,
-      notice: vista.sampleNotice,
-      posts: vista.postsSummary,
-      reviews: vista.reviewsSummary,
-      competitors: vista.competitorsSummary,
+      name: view.nome,
+      category: view.category,
+      rating: view.rating,
+      claimed: view.reivindicado,
+      charge: view.charge,
+      notice: view.sampleNotice,
+      posts: view.postsSummary,
+      reviews: view.reviewsSummary,
+      competitors: view.competitorsSummary,
     },
     openUrl,
   };

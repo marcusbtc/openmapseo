@@ -1,7 +1,7 @@
 "use server";
 
 import { hasPermission } from "@/features/team/scope";
-import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
+import { gerarDeLeituras, requestFrom } from "@/features/pre-analysis";
 import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 import { preAnalysisCopy } from "@/features/pre-analysis/copy";
 import { searchLanguageOf } from "@/features/pre-analysis/dataforseo";
@@ -40,33 +40,33 @@ export async function generatePreAnalysis(raw: unknown, key: unknown): Promise<G
   const user = await requireUser();
   const copy = preAnalysisCopy(await currentLanguage());
   const { t } = copy;
-  if (!(await hasPermission("escrever"))) return { ok: false, mensagem: t("errors.role") };
+  if (!(await hasPermission("escrever"))) return { ok: false, message: t("errors.role") };
   const fields = fieldsOf(raw);
   const place = await resolvePlace(placeText(fields));
-  if (!place.ok) return { ok: false, mensagem: t(PLACE_ERRORS[place.code]) };
-  const read = pedidoDe({ placeId: place.id, profundidade: fields.profundidade, esconderPendencias: fields.esconderPendencias });
-  if (!read.ok) return { ok: false, mensagem: t("errors.placeId") };
-  if (typeof key !== "string") return { ok: false, mensagem: t(ERROR_KEYS.invalido) };
+  if (!place.ok) return { ok: false, message: t(PLACE_ERRORS[place.code]) };
+  const read = requestFrom({ placeId: place.id, profundidade: fields.profundidade, esconderPendencias: fields.esconderPendencias });
+  if (!read.ok) return { ok: false, message: t("errors.placeId") };
+  if (typeof key !== "string") return { ok: false, message: t(ERROR_KEYS.invalido) };
   const r = await writeAccountPreAnalysis(user.accountId, read.pedido, key, searchLanguageOf(copy.locale), async (readings) => gerarDeLeituras(read.pedido, readings, await documentBrand(user.accountId, copy.locale), copy));
   if (!r.ok) {
-    if (r.codigo === "saldo") return { ok: false, mensagem: t("errors.balance", { price: r.preco, balance: r.saldo }) };
-    return { ok: false, mensagem: t(ERROR_KEYS[r.codigo]) };
+    if (r.codigo === "saldo") return { ok: false, message: t("errors.balance", { price: r.preco, balance: r.saldo }) };
+    return { ok: false, message: t(ERROR_KEYS[r.codigo]) };
   }
-  return { ok: true, vista: r.document.vista, pdfBase64: pdfBase64(r.document.pdf), ...(r.snapshotId ? { snapshotId: r.snapshotId } : {}) };
+  return { ok: true, view: r.document.view, pdfBase64: pdfBase64(r.document.pdf), ...(r.snapshotId ? { snapshotId: r.snapshotId } : {}) };
 }
 
-export type BusinessSearchAnswer = { ok: true; matches: BusinessMatch[]; charged: number } | { ok: false; mensagem: string };
+export type BusinessSearchAnswer = { ok: true; matches: BusinessMatch[]; charged: number } | { ok: false; message: string };
 
 const SEARCH_ERRORS = { invalid: "search.errors.invalid", no_access: "errors.noAccess", api: "errors.api" } as const;
 
 export async function searchPreAnalysisBusinesses(raw: unknown, key: unknown): Promise<BusinessSearchAnswer> {
   const user = await requireUser();
   const { t } = preAnalysisCopy(await currentLanguage());
-  if (!(await hasPermission("escrever"))) return { ok: false, mensagem: t("errors.role") };
+  if (!(await hasPermission("escrever"))) return { ok: false, message: t("errors.role") };
   const fields = fieldsOf(raw);
   const text = (v: unknown) => (typeof v === "string" ? v : "");
   const found = await searchAccountBusinesses(user.accountId, { name: text(fields.name), city: text(fields.city), country: text(fields.country) }, text(key));
   if (found.ok) return found;
-  if (found.code === "balance") return { ok: false, mensagem: t("search.errors.balance", { price: found.price, balance: found.balance }) };
-  return { ok: false, mensagem: t(SEARCH_ERRORS[found.code]) };
+  if (found.code === "balance") return { ok: false, message: t("search.errors.balance", { price: found.price, balance: found.balance }) };
+  return { ok: false, message: t(SEARCH_ERRORS[found.code]) };
 }

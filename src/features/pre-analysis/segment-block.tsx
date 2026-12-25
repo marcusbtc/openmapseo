@@ -3,12 +3,12 @@ import { useCallback, useState } from "react";
 import { BusinessPin } from "@/features/grid/plan/business-pin";
 import { GoogleSegmentMap } from "@/features/pre-analysis/google-segment-map";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
-import type { SegmentVista } from "@/features/pre-analysis/segment-view";
+import type { SegmentView } from "@/features/pre-analysis/segment-view";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
-type SegmentMapVista = NonNullable<SegmentVista["map"]>;
+type SegmentMapView = NonNullable<SegmentView["map"]>;
 
-function TileMap({ map, t }: { map: SegmentMapVista; t: Translate }) {
+function TileMap({ map, t }: { map: SegmentMapView; t: Translate }) {
   const { mosaic, places } = map;
   return (
     <div className="gr-map" role="group" aria-label={t("report.segment.mapLabel")} style={{ aspectRatio: `${mosaic.width} / ${mosaic.height}` }}>
@@ -34,7 +34,7 @@ function TileMap({ map, t }: { map: SegmentMapVista; t: Translate }) {
   );
 }
 
-function SegmentMap({ map, googleMap, t }: { map: SegmentMapVista; googleMap: GoogleMapAccess | null; t: Translate }) {
+function SegmentMap({ map, googleMap, t }: { map: SegmentMapView; googleMap: GoogleMapAccess | null; t: Translate }) {
   const [failed, setFailed] = useState(false);
   const onFail = useCallback(() => setFailed(true), []);
   const google = failed ? null : googleMap;
@@ -64,7 +64,7 @@ function SegmentMap({ map, googleMap, t }: { map: SegmentMapVista; googleMap: Go
   );
 }
 
-export function SegmentBlock({ segment, googleMap, t }: { segment: SegmentVista; googleMap: GoogleMapAccess | null; t: Translate }) {
+export function SegmentBlock({ segment, googleMap, t }: { segment: SegmentView; googleMap: GoogleMapAccess | null; t: Translate }) {
   return (
     <div className="cx-pre-segment">
       <div className="cx-pre-segment-head">
