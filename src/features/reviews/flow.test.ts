@@ -27,9 +27,9 @@ const SAMPLE_WRITER = sampleWriter();
 
 const signalsOf = (state: State) => state.avaliacoes.map((a) => a.sinal);
 
-function stateAfter(r: { ok: boolean; estado: State }): State {
+function stateAfter(r: { ok: boolean; state: State }): State {
   assert.equal(r.ok, true);
-  return r.estado;
+  return r.state;
 }
 
 test("a real-source draft costs 0 with the client's key and 1 with ours", () => {
@@ -103,7 +103,7 @@ test("a draft waits for approval and approving does not publish on Google", () =
   const early = approve(state, "fic-bruno");
   assert.equal(early.ok, false);
   if (!early.ok) assert.equal(early.error, "fase_errada");
-  assert.equal(early.estado.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo, "sem_rascunho");
+  assert.equal(early.state.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo, "sem_rascunho");
 
   state = stateAfter(requestDraft(state, "fic-bruno", "nossa", TEST_AI));
   assert.equal(state.creditos, 1);

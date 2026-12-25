@@ -15,7 +15,7 @@ const KEY: Record<VisualState, string> = { ok: "ok", parcial: "partial", falta: 
 
 const ORDER: VisualState[] = ["falta", "parcial", "desconhecido", "ok"];
 
-export function StateIcon({ estado: state, tamanho: size = 16 }: { estado: VisualState; tamanho?: number }) {
+export function StateIcon({ state, size: size = 16 }: { state: VisualState; size?: number }) {
   const Icon = ICON[state];
   return (
     <span className="state-icon" data-state={STATE_ATTR[state]} aria-hidden="true">
@@ -34,7 +34,7 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
       <ul className="state-counts">
         {presentItems.map((e) => (
           <li key={e} data-state={STATE_ATTR[e]}>
-            <StateIcon estado={e} tamanho={14} />
+            <StateIcon state={e} size={14} />
             <strong>{count[e]}</strong>
             <span>{ts(KEY[e])}</span>
           </li>
@@ -49,7 +49,7 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
   );
 }
 
-export function More({ resumo: summary, children }: { resumo: ReactNode; children: ReactNode }) {
+export function More({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
     <details className="state-more">
       <summary>{summary}</summary>

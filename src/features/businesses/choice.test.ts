@@ -22,7 +22,7 @@ const opened = async (asked?: string) => {
 async function colleague(accountId: string, role: string, profiles: string[] = []): Promise<{ id: string; signIn: () => void }> {
   const user = await db.user.create({ data: { accountId, name: "Bea", email: `bea-${accountId}-${role}@example.com`, passwordHash: "x", role } });
   for (const profileId of profiles) await db.profileAccess.create({ data: { userId: user.id, profileId } });
-  return { id: user.id, signIn: () => signInAs({ id: user.id, nome: "Bea", email: user.email, accountId }) };
+  return { id: user.id, signIn: () => signInAs({ id: user.id, name: "Bea", email: user.email, accountId }) };
 }
 
 describe("the business each person chose", () => {

@@ -133,7 +133,7 @@ export function Notice({ state, site, t }: { state: Exclude<SearchConsoleState, 
     </a>
   );
   const preview = <Preview t={t} />;
-  switch (state.tipo) {
+  switch (state.type) {
     case "desconectado":
       return (
         <NoticeHero title={t("connectTitle")} text={t("connectText")} action={appButton("/app/connections", t("openConnections"))}>
@@ -174,7 +174,7 @@ export function Notice({ state, site, t }: { state: Exclude<SearchConsoleState, 
       );
     case "erro":
       return (
-        <NoticeHero title={t("errorTitle")} text={t(`error.${isKnownError(state.codigo) ? state.codigo : "outro"}`)} action={appButton("/app/search-console", t("tryAgain"))}>
+        <NoticeHero title={t("errorTitle")} text={t(`error.${isKnownError(state.code) ? state.code : "outro"}`)} action={appButton("/app/search-console", t("tryAgain"))}>
           {preview}
         </NoticeHero>
       );

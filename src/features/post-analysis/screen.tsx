@@ -79,8 +79,8 @@ async function GoogleProblem({ google }: { google: GoogleView }) {
   const texts = await editorTexts();
   const { state } = google;
   return (
-    <div className="oml-notice pa-notice" data-tone="warn" data-editor-google={state.tipo}>
-      <p>{state.tipo === "erro" ? (texts.errors[state.codigo] ?? texts.errors.indisponivel) : texts.dropped}</p>
+    <div className="oml-notice pa-notice" data-tone="warn" data-editor-google={state.type}>
+      <p>{state.type === "erro" ? (texts.errors[state.code] ?? texts.errors.indisponivel) : texts.dropped}</p>
       <a className="oml-btn2 oml-sm" href={state.oauth ? CONNECT : "/app/connections"} data-connect-google="">
         {state.oauth ? texts.connect : texts.openConnections}
       </a>

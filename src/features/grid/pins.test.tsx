@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ClientBrand } from "@/features/reports/brand/brand-base";
-import { gradeDoMes } from "@/features/reports/monthly/monthly";
+import { monthGrid } from "@/features/reports/monthly/monthly";
 import { gridChange, type GridHistoryPoint } from "@/features/tracking/model";
 
 import en from "../../../messages/en.json";
@@ -386,8 +386,8 @@ describe("comparing readings", () => {
     const end = new Date(Date.UTC(2026, 11, 1));
     const plain = shapeKey(7, null, 1000);
     const custom = shapeKey(7, TEN, 2000);
-    assert.equal(gradeDoMes([row(20, 5, custom), row(2, 9, plain)], start, end)!.keywords[0]!.previous, null);
-    assert.equal(gradeDoMes([row(20, 5, custom), row(2, 9, plain), row(1, 7, custom)], start, end)!.keywords[0]!.previous, 7);
+    assert.equal(monthGrid([row(20, 5, custom), row(2, 9, plain)], start, end)!.keywords[0]!.previous, null);
+    assert.equal(monthGrid([row(20, 5, custom), row(2, 9, plain), row(1, 7, custom)], start, end)!.keywords[0]!.previous, 7);
   });
 });
 

@@ -27,7 +27,7 @@ async function changeProducts(profileId: unknown, change: (accountId: string, pr
     revalidatePath("/app/products");
     return { ok: true };
   } catch (error) {
-    if (error instanceof TranslatableError && error.ns === "servidor.acesso") return { ok: false, error: error.chave === "plano" ? "plano" : "acesso" };
+    if (error instanceof TranslatableError && error.ns === "servidor.acesso") return { ok: false, error: error.key === "plano" ? "plano" : "acesso" };
     return { ok: false, error: "falhou" };
   }
 }

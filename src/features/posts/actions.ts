@@ -26,8 +26,8 @@ const ROUTE = "/app/posts";
 
 function actionError(error: unknown): "noAccess" | "plan" | "save" {
   if (error instanceof TranslatableError && error.ns === "servidor.acesso") {
-    if (error.chave === "semConta") return "noAccess";
-    if (error.chave === "plano") return "plan";
+    if (error.key === "semConta") return "noAccess";
+    if (error.key === "plano") return "plan";
   }
   return "save";
 }

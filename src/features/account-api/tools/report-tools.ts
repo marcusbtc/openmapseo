@@ -165,7 +165,7 @@ const listAlertsAction = defineAction({
   async run({ accountId }, args) {
     const [alerts, summary] = await Promise.all([listAlerts(accountId, Number(args.limit)), alertsSummary(accountId)]);
     return {
-      last30Days: { total: summary.recentes, critical: summary.critical },
+      last30Days: { total: summary.recent, critical: summary.critical },
       alerts: alerts.map((a) => ({ id: a.id, kind: ALERT_KIND[a.kind] ?? "other", severity: SEVERITY[a.severity] ?? "info", title: a.title, detail: alertDetail(a.detail), sentVia: a.sentVia, sendError: a.sendError, read: a.read, createdAt: a.createdAt })),
     };
   },

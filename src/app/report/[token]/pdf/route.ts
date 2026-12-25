@@ -14,7 +14,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ token: str
   const finding = await reportByToken(token);
   if (!finding) return new Response("Not found", { status: 404, headers: PRIVATE });
   if (!(await reportUnlocked(finding.rel))) return new Response(null, { status: 303, headers: { ...PRIVATE, location: reportPath(token) } });
-  const { dados: data, brand, language, hideNext } = finding;
+  const { data, brand, language, hideNext } = finding;
   const pdf = reportPdf(data, brand, reportTranslator(language), language, { hideNext });
   const name = `${data.client.name}-${data.period}`.normalize("NFD").replace(/[^\w-]+/g, "-").replace(/-+/g, "-").toLowerCase();
   return new Response(pdf as BodyInit, {

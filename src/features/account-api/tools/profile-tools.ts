@@ -113,8 +113,8 @@ const listLocations = defineAction({
         category: row.categoria,
         group: row.grupo,
         main: row.principal,
-        rating: row.nota,
-        reviewCount: row.avaliacoes,
+        rating: row.rating,
+        reviewCount: row.reviewCount,
         healthScore: row.saude,
         readyItems: row.prontos,
         totalItems: row.total,
@@ -199,7 +199,7 @@ const getGoogleListing = defineAction({
     const state = await listingState(accountId, business, String(args.language));
     requireLink(state);
     const connected = googleConnection(state);
-    if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, listing: null };
+    if (state.type !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, listing: null };
     const listing = state.listing;
     return {
       connection: connected,
@@ -259,7 +259,7 @@ const getProfileInsights = defineAction({
     const state = await insightsState(accountId, business, readInsightsPeriod(args.days));
     requireLink(state);
     const connected = googleConnection(state);
-    if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, insights: null };
+    if (state.type !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, insights: null };
     return { connection: connected, location: state.local, insights: insightsView(state.insights) };
   },
 });

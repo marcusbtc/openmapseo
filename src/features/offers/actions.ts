@@ -16,7 +16,7 @@ const ROUTE = { products: "/app/products", services: "/app/services" } as const;
 
 function accountError(error: unknown): OfferError {
   if (error instanceof TranslatableError && error.ns === "servidor.acesso") {
-    if (error.chave === "plano") return "plano";
+    if (error.key === "plano") return "plano";
     return "acesso";
   }
   return "falhou";

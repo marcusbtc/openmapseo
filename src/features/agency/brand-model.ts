@@ -1,4 +1,4 @@
-import { contrast, accessibleColor, hexParaRgb } from "@/ui/accessible-color";
+import { contrast, accessibleColor, hexToRgb } from "@/ui/accessible-color";
 
 export const DEFAULT_COLOR = "#1F6FEB";
 export const DEFAULT_NAME = "Open Map SEO";
@@ -35,7 +35,7 @@ const clean = (v: string | null | undefined, max: number) => {
 
 export function validColor(v: string | null | undefined): string | null {
   const t = (v ?? "").trim();
-  return /^#[0-9a-fA-F]{6}$/.test(t) && hexParaRgb(t) ? t.toUpperCase() : null;
+  return /^#[0-9a-fA-F]{6}$/.test(t) && hexToRgb(t) ? t.toUpperCase() : null;
 }
 
 export function validSite(v: string | null | undefined): string | null {
@@ -91,7 +91,7 @@ export function brandForReport(saved: SavedBrand | null, accountName: string | n
     nome: name,
     logoUrl: saved?.logoUrl ?? null,
     cor: color,
-    colorOnWhite: adjustment.cor,
+    colorOnWhite: adjustment.color,
     textOnColor: contrast(color, "#FFFFFF") >= contrast(color, "#111111") ? "#FFFFFF" : "#111111",
     site,
     email,

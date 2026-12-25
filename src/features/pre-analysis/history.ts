@@ -1,7 +1,7 @@
 import { formatDate } from "@/platform/i18n/dates";
 
 import type { PreAnalysisCopy } from "./copy";
-import { pdfDe, type PdfBrand } from "./pdf";
+import { pdfOf, type PdfBrand } from "./pdf";
 import { buildReport } from "./report";
 import { requestOf } from "./request";
 import { scoreLevel } from "./scale";
@@ -45,7 +45,7 @@ export function openedPreAnalysis(row: SavedRow, copy: PreAnalysisCopy): OpenedP
 
 export function savedPdf(row: SavedRow, hideOpenItems: boolean, brand: PdfBrand, copy: PreAnalysisCopy): { pdf: Uint8Array; fileName: string } | null {
   const saved = savedReport(row, hideOpenItems);
-  return saved ? { pdf: pdfDe(saved.report, brand, copy), fileName: viewOf(saved.report, copy).fileName } : null;
+  return saved ? { pdf: pdfOf(saved.report, brand, copy), fileName: viewOf(saved.report, copy).fileName } : null;
 }
 
 export function historyOf(newestFirst: readonly SavedRow[], locale: string): HistoryEntry[] {

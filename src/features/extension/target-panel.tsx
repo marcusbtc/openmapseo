@@ -5,7 +5,7 @@ import { searchLink, type Target } from "@/features/extension/target";
 
 import "./target-panel.css";
 
-export async function ExtensionTarget({ alvo: target, custo: cost, doLink = false, own = false, children }: { alvo: Target; custo?: string; doLink?: boolean; own?: boolean; children?: ReactNode }) {
+export async function ExtensionTarget({ target, cost, doLink = false, own = false, children }: { target: Target; cost?: string; doLink?: boolean; own?: boolean; children?: ReactNode }) {
   const t = await getTranslations("app.alvo");
   const title = target.name ?? target.keyword;
   const keyword = target.name && target.keyword ? target.keyword : null;

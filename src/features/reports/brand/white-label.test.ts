@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { brandForReport, validateBrand } from "@/features/agency/brand-model";
-import { pdfDe } from "@/features/pre-analysis/pdf";
+import { pdfOf } from "@/features/pre-analysis/pdf";
 import { generate } from "@/features/pre-analysis/report";
 import { SAMPLE_PLACE_ID } from "@/features/pre-analysis/fixtures";
 import { requestOf } from "@/features/pre-analysis/request";
@@ -110,17 +110,17 @@ describe("white label on the pre-analysis PDF", () => {
   const report = request.ok ? generate(request.request).report : never();
 
   it("without a brand it stays as it was, with no product name", () => {
-    assert.doesNotMatch(text(pdfDe(report)), PRODUCT);
+    assert.doesNotMatch(text(pdfOf(report)), PRODUCT);
   });
 
   it("off: the agency name leads and the product line closes it", () => {
-    const pdf = text(pdfDe(report, { name: "Pin Agency", footer: "Pin Agency · pin.example", credit: "Made with Open Map SEO" }));
+    const pdf = text(pdfOf(report, { name: "Pin Agency", footer: "Pin Agency · pin.example", credit: "Made with Open Map SEO" }));
     assert.ok(pdf.indexOf("(Pin Agency) Tj") > 0 && pdf.indexOf("(Pin Agency) Tj") < pdf.indexOf("pre-analysis) Tj"));
     assert.match(pdf, /\(Made with Open Map SEO\) Tj/);
   });
 
   it("on: the agency name and footer, and no product name", () => {
-    const pdf = text(pdfDe(report, { name: "Pin Agency", footer: "Pin Agency · pin.example", credit: null }));
+    const pdf = text(pdfOf(report, { name: "Pin Agency", footer: "Pin Agency · pin.example", credit: null }));
     assert.match(pdf, /\(Pin Agency\) Tj/);
     assert.match(pdf, /pin\.example/);
     assert.doesNotMatch(pdf, PRODUCT);

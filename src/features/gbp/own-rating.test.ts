@@ -108,8 +108,8 @@ describe("own rating: competitors and the client report read the known rating", 
     const { locationsCsv } = await import("@/features/agency/locations");
     const rows = await readAccountLocations(account.id, false, {});
     const row = rows.find((r) => r.id === profile.id);
-    assert.equal(row?.nota, 4.2);
-    assert.equal(row?.avaliacoes, 66);
+    assert.equal(row?.rating, 4.2);
+    assert.equal(row?.reviewCount, 66);
     const line = locationsCsv(rows, ["name"]).trim().split("\n")[1] ?? "";
     assert.match(line, /,4\.2,66,/);
   });
@@ -124,15 +124,15 @@ describe("own rating: competitors and the client report read the known rating", 
 
   it("keeps a report built before the reading as built, and puts 4.2 and 66 reviews in a rebuilt one", async () => {
     const { reportByToken } = await import("@/features/reports/shared-report/load-shared");
-    const early = await buildReport({ accountId: account.id, perfilId: profile.id, periodo: "2026-12", language: "en", agora: new Date("2026-12-10T12:00:00Z") });
+    const early = await buildReport({ accountId: account.id, profileId: profile.id, period: "2026-12", language: "en", now: new Date("2026-12-10T12:00:00Z") });
     assert.ok(early);
-    assert.equal((await reportByToken(early.token))?.dados.reviews, null);
-    const report = await buildReport({ accountId: account.id, perfilId: profile.id, periodo: "2026-12", language: "en", agora: new Date("2026-12-16T23:53:00Z") });
+    assert.equal((await reportByToken(early.token))?.data.reviews, null);
+    const report = await buildReport({ accountId: account.id, profileId: profile.id, period: "2026-12", language: "en", now: new Date("2026-12-16T23:53:00Z") });
     assert.ok(report);
     assert.equal(report.token, early.token);
     const data = readData(report.dataJson);
     assert.equal(data?.reviews?.rating, 4.2);
     assert.equal(data?.reviews?.total, 66);
-    assert.equal((await reportByToken(report.token))?.dados.reviews?.rating, 4.2);
+    assert.equal((await reportByToken(report.token))?.data.reviews?.rating, 4.2);
   });
 });

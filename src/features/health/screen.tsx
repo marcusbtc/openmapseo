@@ -55,7 +55,7 @@ function HealthRow({ state, label, detail, ts, item }: { state: VisualState | "m
       <span className="health-state">
         {state === "manual" ? null : (
           <>
-            <StateIcon estado={state} tamanho={14} />
+            <StateIcon state={state} size={14} />
             <span className="state-word">{ts(KEYWORD[state])}</span>
           </>
         )}
@@ -163,7 +163,7 @@ export function HealthScreenContent({
         </h2>
         {fixes.length > 0 ? <FixList fixes={fixes} actions={!past} t={t} ts={ts} /> : null}
         {closedItems > 0 ? (
-          <More resumo={screen.unknown.length > 0 ? ts("showDoneUnknown", { n: closedItems }) : ts("showDone", { n: closedItems })}>
+          <More summary={screen.unknown.length > 0 ? ts("showDoneUnknown", { n: closedItems }) : ts("showDone", { n: closedItems })}>
             <ul className="state-list" data-health="closed">
               {upToDate.map((item) => (
                 <HealthRow key={item.id} state="ok" ts={ts} label={t(`item.${item.id}`)} detail={t(`detail.${item.detail.key}`, item.detail.values)} item={item.id} />

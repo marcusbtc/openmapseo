@@ -158,11 +158,11 @@ describe("reviews left to a person", () => {
       const google = world();
       await place.turnOn();
       const review = await arrives(place, google, "r1");
-      await applyAccount(place.accountId, (state) => ingest(state, [google.reviews.get(review)!]).estado);
+      await applyAccount(place.accountId, (state) => ingest(state, [google.reviews.get(review)!]).state);
       const draft = "A draft that nobody approved yet.";
       google.hooks.ask = async (call) => {
         if (call !== 1) return;
-        await applyAccount(place.accountId, (state) => requestDraft(state, review, "nossa", { source: "real", write: () => draft }).estado);
+        await applyAccount(place.accountId, (state) => requestDraft(state, review, "nossa", { source: "real", write: () => draft }).state);
         if (outcome === "the run dies") throw new Error("killed");
       };
       google.answerWith(() => ({ ok: false, failure: "unavailable", detail: "http 529" }));
@@ -185,7 +185,7 @@ describe("reviews left to a person", () => {
     const google = world();
     await place.turnOn();
     const review = await arrives(place, google, "r1");
-    await applyAccount(place.accountId, (state) => ingest(state, [google.reviews.get(review)!]).estado);
+    await applyAccount(place.accountId, (state) => ingest(state, [google.reviews.get(review)!]).state);
     delete process.env.ANTHROPIC_API_KEY;
     assert.equal((await draftReply(await accountReviewsContext(place.accountId, "en"), review, "screen")).ok, true);
     await rejectReply(place.accountId, review);

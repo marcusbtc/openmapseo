@@ -125,8 +125,8 @@ async function panelLocations(accountId: string, profileIds: readonly string[]):
         city: row.cidade,
         category: row.categoria,
         health: row.saude,
-        rating: row.nota,
-        reviews: row.avaliacoes,
+        rating: row.rating,
+        reviews: row.reviewCount,
         map: map ? { keyword: map.keyword, percent: map.readings[0].top3Percent, readAt: map.readings[0].readAt } : null,
       };
     })
@@ -167,7 +167,7 @@ export async function clientCards(accountId: string): Promise<ClientCardData[]> 
   const ids = [...new Set(clients.flatMap((client) => client.locations.map((location) => location.id)))];
   if (!ids.length) return clients.map((client) => ({ client, summary: summaryOf([]), map: null }));
   const [rows, readings] = await Promise.all([readAccountLocations(accountId, false, { id: { in: ids } }), latestReadings(accountId, ids)]);
-  const scores = new Map(rows.map((row) => [row.id, { health: row.saude, rating: row.nota, reviews: row.avaliacoes }]));
+  const scores = new Map(rows.map((row) => [row.id, { health: row.saude, rating: row.rating, reviews: row.reviewCount }]));
   const newest = new Map(clients.map((client) => [client.id, readings.find((reading) => client.locations.some((location) => location.id === reading.profileId))]));
   const maps = await readLatestMaps(accountId, [...new Set([...newest.values()].filter((reading) => reading !== undefined))]);
   return clients.map((client) => ({

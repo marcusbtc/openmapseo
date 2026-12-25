@@ -12,7 +12,7 @@ const AT = "2026-12-13T00:00:00.000Z";
 
 function after(r: Result): State {
   assert.equal(r.ok, true);
-  return r.estado;
+  return r.state;
 }
 
 function withApproved(): State {

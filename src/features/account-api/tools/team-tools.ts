@@ -142,7 +142,7 @@ const saveBrandAction = defineAction({
       },
       logoChange(args),
     );
-    if (!saved.ok) return "field" in saved ? fail(`marca_${saved.field}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.chave] ?? "logo_formato") : "logo_formato");
+    if (!saved.ok) return "field" in saved ? fail(`marca_${saved.field}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.key] ?? "logo_formato") : "logo_formato");
     const brand = brandForReport(saved.brand, account?.name ?? null);
     return { name: brand.nome, logoUrl: brand.logoUrl, color: brand.cor, site: brand.site, email: brand.email, phone: brand.telefone, footer: brand.rodape, showsOpenMapSeo: brand.showOpenMap };
   },

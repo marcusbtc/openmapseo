@@ -21,5 +21,5 @@ export async function sendBugReport(_: BugResult | null, f: FormData): Promise<B
   if (!screenshot.ok) return screenshot;
 
   const requestHeaders = await headers();
-  return deliverBugReport({ id: user.id, email: user.email, name: user.nome || null, accountId: user.accountId }, read.bugReport, requestHeaders.get("user-agent"), screenshot.image);
+  return deliverBugReport({ id: user.id, email: user.email, name: user.name || null, accountId: user.accountId }, read.bugReport, requestHeaders.get("user-agent"), screenshot.image);
 }

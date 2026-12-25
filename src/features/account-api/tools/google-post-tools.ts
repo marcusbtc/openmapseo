@@ -46,7 +46,7 @@ const listGooglePosts = defineAction({
     await checkGoogleProfile(accountId, args);
     const state = await editState(accountId, String(args.language));
     const connection = googleConnection(state);
-    if (state.tipo !== "conectado") return { connection, location: "local" in state ? state.local : null, posts: [] };
+    if (state.type !== "conectado") return { connection, location: "local" in state ? state.local : null, posts: [] };
     return {
       connection,
       location: state.local,

@@ -9,8 +9,8 @@ export type LocationRow = {
   categoria: string | null;
   grupo: string | null;
   principal: boolean;
-  nota: number | null;
-  avaliacoes: number | null;
+  rating: number | null;
+  reviewCount: number | null;
   saude: number | null;
   prontos: number | null;
   total: number | null;
@@ -70,9 +70,9 @@ export function sortLocations(rows: readonly LocationRow[], order: LocationsOrde
     case "saude":
       return list.sort((a, b) => desc(a.saude, b.saude) || name(a, b));
     case "nota":
-      return list.sort((a, b) => desc(a.nota, b.nota) || name(a, b));
+      return list.sort((a, b) => desc(a.rating, b.rating) || name(a, b));
     case "avaliacoes":
-      return list.sort((a, b) => desc(a.avaliacoes, b.avaliacoes) || name(a, b));
+      return list.sort((a, b) => desc(a.reviewCount, b.reviewCount) || name(a, b));
     case "leitura":
       return list.sort((a, b) => desc(a.lidaEm?.getTime() ?? null, b.lidaEm?.getTime() ?? null) || name(a, b));
     default:
@@ -93,16 +93,16 @@ export function summarizeLocations(rows: readonly LocationRow[]): LocationsSumma
   const byState: Record<LocationState, number> = { sem_leitura: 0, ruim: 0, atencao: 0, ok: 0 };
   for (const l of rows) byState[l.state] += 1;
   const readItems = rows.filter((l) => l.saude !== null);
-  const withRating = rows.filter((l) => l.nota !== null);
-  const weights = withRating.map((l) => Math.max(1, l.avaliacoes ?? 0));
+  const withRating = rows.filter((l) => l.rating !== null);
+  const weights = withRating.map((l) => Math.max(1, l.reviewCount ?? 0));
   const weightSum = weights.reduce((s, p) => s + p, 0);
   return {
     total: rows.length,
     byState,
     averageHealth: readItems.length ? Math.round(readItems.reduce((s, l) => s + (l.saude ?? 0), 0) / readItems.length) : null,
     readCount: readItems.length,
-    averageRating: withRating.length ? Math.round((withRating.reduce((s, l, i) => s + (l.nota ?? 0) * weights[i], 0) / weightSum) * 10) / 10 : null,
-    reviews: rows.reduce((s, l) => s + (l.avaliacoes ?? 0), 0),
+    averageRating: withRating.length ? Math.round((withRating.reduce((s, l, i) => s + (l.rating ?? 0) * weights[i], 0) / weightSum) * 10) / 10 : null,
+    reviews: rows.reduce((s, l) => s + (l.reviewCount ?? 0), 0),
   };
 }
 
@@ -142,7 +142,7 @@ export function locationsCsv(rows: readonly LocationRow[], header: readonly stri
     return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   const body = rows.map((l) =>
-    [l.nome, l.cidade, l.categoria, l.grupo, stateLabel(l.state), l.saude, l.nota, l.avaliacoes, l.lidaEm ? isoInZone(l.lidaEm) : null, l.owners.join("; ")].map(field).join(","),
+    [l.nome, l.cidade, l.categoria, l.grupo, stateLabel(l.state), l.saude, l.rating, l.reviewCount, l.lidaEm ? isoInZone(l.lidaEm) : null, l.owners.join("; ")].map(field).join(","),
   );
   return [header.map(field).join(","), ...body].join("\n") + "\n";
 }

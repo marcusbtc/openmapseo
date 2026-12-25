@@ -1,4 +1,4 @@
-import { contrast, hexParaRgb } from "@/ui/accessible-color";
+import { contrast, hexToRgb } from "@/ui/accessible-color";
 
 export type ReportBrand = {
   name: string;
@@ -23,7 +23,7 @@ const DEFAULT_COLOR = "#D1E231";
 
 export function normalizeBrand(m: Partial<ReportBrand> & { name?: string | null }, defaultName: string): ReportBrand {
   const name = m.name?.trim() || defaultName;
-  const color = m.color && hexParaRgb(m.color) && /^#[0-9a-f]{6}$/i.test(m.color) ? m.color.toUpperCase() : DEFAULT_COLOR;
+  const color = m.color && hexToRgb(m.color) && /^#[0-9a-f]{6}$/i.test(m.color) ? m.color.toUpperCase() : DEFAULT_COLOR;
   const logoUrl = typeof m.logoUrl === "string" && /^https:\/\/\S+$/i.test(m.logoUrl) ? m.logoUrl : null;
   const footer = m.footer?.trim() || null;
   const logoName = logoUrl ? m.logoName?.trim().slice(0, 120) : undefined;

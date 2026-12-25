@@ -86,15 +86,15 @@ export function LocationsTable({
                 )}
               </td>
               <td data-label={t("colRating")} className="lc-num">
-                {l.nota === null ? (
+                {l.rating === null ? (
                   <span className="oml-s">–</span>
                 ) : (
                   <span className="oml-col">
                     <span className="lc-strong lc-rating">
                       <Star size={13} fill="var(--color-star)" stroke="var(--color-star)" aria-hidden="true" />
-                      {num.format(l.nota)}
+                      {num.format(l.rating)}
                     </span>
-                    <span className="oml-s">{t("reviews", { n: (l.avaliacoes ?? 0).toLocaleString(locale) })}</span>
+                    <span className="oml-s">{t("reviews", { n: (l.reviewCount ?? 0).toLocaleString(locale) })}</span>
                   </span>
                 )}
               </td>

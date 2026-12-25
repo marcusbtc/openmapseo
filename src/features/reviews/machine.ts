@@ -40,7 +40,7 @@ export type Filter = {
 
 type FlowError = "nao_encontrada" | "fase_errada";
 
-export type Result = { ok: true; estado: State } | { ok: false; error: FlowError; estado: State };
+export type Result = { ok: true; state: State } | { ok: false; error: FlowError; state: State };
 
 export const EMPTY_STATE: State = { avaliacoes: [], creditos: 0 };
 
@@ -139,7 +139,7 @@ export function ingest(state: State, inputs: readonly ReviewInput[]): Result {
       fase: phase,
     };
   }
-  return { ok: true, estado: { avaliacoes: reviews, creditos: state.creditos } };
+  return { ok: true, state: { avaliacoes: reviews, creditos: state.creditos } };
 }
 
 function find(state: State, id: string): Review | undefined {
@@ -148,14 +148,14 @@ function find(state: State, id: string): Review | undefined {
 
 function swap(state: State, id: string, updated: Review, extraCredits = 0): Result {
   const reviews = state.avaliacoes.map((a) => (a.id === id ? updated : a));
-  return { ok: true, estado: { avaliacoes: reviews, creditos: state.creditos + extraCredits } };
+  return { ok: true, state: { avaliacoes: reviews, creditos: state.creditos + extraCredits } };
 }
 
 export function requestDraft(state: State, id: string, origin: AiOrigin, writer: Writer): Result {
   const current = find(state, id);
-  if (!current) return { ok: false, error: "nao_encontrada", estado: state };
-  if (current.fase.tipo === "aguardando") return { ok: true, estado: state };
-  if (current.fase.tipo !== "sem_rascunho") return { ok: false, error: "fase_errada", estado: state };
+  if (!current) return { ok: false, error: "nao_encontrada", state };
+  if (current.fase.tipo === "aguardando") return { ok: true, state };
+  if (current.fase.tipo !== "sem_rascunho") return { ok: false, error: "fase_errada", state };
   const credits = draftCost(origin, writer);
   return swap(
     state,
@@ -170,9 +170,9 @@ export function requestDraft(state: State, id: string, origin: AiOrigin, writer:
 
 export function approve(state: State, id: string): Result {
   const current = find(state, id);
-  if (!current) return { ok: false, error: "nao_encontrada", estado: state };
-  if (current.fase.tipo === "aprovada") return { ok: true, estado: state };
-  if (current.fase.tipo !== "aguardando") return { ok: false, error: "fase_errada", estado: state };
+  if (!current) return { ok: false, error: "nao_encontrada", state };
+  if (current.fase.tipo === "aprovada") return { ok: true, state };
+  if (current.fase.tipo !== "aguardando") return { ok: false, error: "fase_errada", state };
   return swap(state, id, {
     ...current,
     fase: { tipo: "aprovada", texto: current.fase.texto, creditos: current.fase.creditos, origem: current.fase.origem },
@@ -181,17 +181,17 @@ export function approve(state: State, id: string): Result {
 
 export function reject(state: State, id: string): Result {
   const current = find(state, id);
-  if (!current) return { ok: false, error: "nao_encontrada", estado: state };
-  if (current.fase.tipo !== "aguardando") return { ok: false, error: "fase_errada", estado: state };
+  if (!current) return { ok: false, error: "nao_encontrada", state };
+  if (current.fase.tipo !== "aguardando") return { ok: false, error: "fase_errada", state };
   return swap(state, id, { ...current, fase: { tipo: "sem_rascunho" } });
 }
 
 export function publish(state: State, id: string, text: string, at: string): Result {
   const current = find(state, id);
-  if (!current) return { ok: false, error: "nao_encontrada", estado: state };
-  if (current.fase.tipo === "publicada" && current.fase.texto === text) return { ok: true, estado: state };
-  if (current.fase.tipo !== "aprovada") return { ok: false, error: "fase_errada", estado: state };
-  if (current.fase.texto !== text) return { ok: false, error: "fase_errada", estado: state };
+  if (!current) return { ok: false, error: "nao_encontrada", state };
+  if (current.fase.tipo === "publicada" && current.fase.texto === text) return { ok: true, state };
+  if (current.fase.tipo !== "aprovada") return { ok: false, error: "fase_errada", state };
+  if (current.fase.texto !== text) return { ok: false, error: "fase_errada", state };
   return swap(state, id, {
     ...current,
     respostaGoogle: text,
@@ -210,7 +210,7 @@ export function markSeen(state: State, ids?: readonly string[]): Result {
     if (want && !want.has(a.id)) return a;
     return { ...a, sinal: "visto" as const };
   });
-  return { ok: true, estado: { avaliacoes: reviews, creditos: state.creditos } };
+  return { ok: true, state: { avaliacoes: reviews, creditos: state.creditos } };
 }
 
 export function analyzeState(raw: unknown): State {

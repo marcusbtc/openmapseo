@@ -197,7 +197,7 @@ describe("a client sees no link or form for system settings", () => {
 
   it("the Settings tab disappears for clients and the Extension tab stays", () => {
     const tabs = (admin: boolean) =>
-      renderToStaticMarkup(createElement(AccountTabs, { atual: "/app/account", conta: "Account", ajustes: "Ajustes", extensao: "Extensão", aria: "Abas", admin }));
+      renderToStaticMarkup(createElement(AccountTabs, { current: "/app/account", account: "Account", settings: "Ajustes", extension: "Extensão", aria: "Abas", admin }));
     assert.match(tabs(false), /href="\/app\/account"/);
     assert.match(tabs(false), /href="\/app\/extension"/);
     assert.doesNotMatch(tabs(false), /href="\/app\/settings"/);

@@ -54,7 +54,7 @@ export async function worldOf(shape: Shape): Promise<World> {
   const chosen = own[shape.chosen % own.length]!.id;
   const user = await db.user.create({ data: { accountId: account.id, name: "Ada", email: `ada-${account.id}@example.com`, passwordHash: "x", role: shape.role, chosenProfileId: chosen } });
   for (const [index, business] of shape.businesses.entries()) if (business.granted) await db.profileAccess.create({ data: { userId: user.id, profileId: own[index]!.id } });
-  signInAs({ id: user.id, nome: "Ada", email: user.email, accountId: account.id });
+  signInAs({ id: user.id, name: "Ada", email: user.email, accountId: account.id });
   const sees = ({ granted, active }: Shape["businesses"][number]) => SEES_EVERYTHING.includes(shape.role) || (granted && active);
   return { accountId: account.id, targets: [...own.map((business, index) => ({ ...business, active: shape.businesses[index]!.active, visible: sees(shape.businesses[index]!) })), { ...outsider, active: true, visible: false }] };
 }

@@ -12,8 +12,8 @@ const base: LocationRow = {
   categoria: null,
   grupo: null,
   principal: false,
-  nota: null,
-  avaliacoes: null,
+  rating: null,
+  reviewCount: null,
   saude: null,
   prontos: null,
   total: null,
@@ -24,8 +24,8 @@ const base: LocationRow = {
 const L = (p: Partial<LocationRow>): LocationRow => ({ ...base, ...p });
 
 const rows = [
-  L({ id: "a", nome: "Padaria São João", cidade: "Curitiba", grupo: "Rede Pão", nota: 4.8, avaliacoes: 300, saude: 90, state: "ok", lidaEm: new Date("2026-12-01") }),
-  L({ id: "b", nome: "Oficina Norte", cidade: "Londrina", nota: 3.9, avaliacoes: 10, saude: 40, state: "ruim", lidaEm: new Date("2026-12-10") }),
+  L({ id: "a", nome: "Padaria São João", cidade: "Curitiba", grupo: "Rede Pão", rating: 4.8, reviewCount: 300, saude: 90, state: "ok", lidaEm: new Date("2026-12-01") }),
+  L({ id: "b", nome: "Oficina Norte", cidade: "Londrina", rating: 3.9, reviewCount: 10, saude: 40, state: "ruim", lidaEm: new Date("2026-12-10") }),
   L({ id: "c", nome: "Clínica Sul", cidade: "Curitiba", grupo: "Rede Pão", state: "sem_leitura" }),
 ];
 

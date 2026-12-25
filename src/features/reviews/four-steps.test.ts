@@ -12,10 +12,10 @@ const TEST_AI: Writer = { source: "real", write: draftText };
 
 test("two real-source drafts at the same time charge both", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "avaliacoes-paralelo-"));
-  await store(root, "conta-1", ingest(EMPTY_STATE, FICTIONAL_REVIEWS).estado);
+  await store(root, "conta-1", ingest(EMPTY_STATE, FICTIONAL_REVIEWS).state);
   await Promise.all([
-    update(root, "conta-1", (state) => requestDraft(state, "fic-ana", "nossa", TEST_AI).estado),
-    update(root, "conta-1", (state) => requestDraft(state, "fic-bruno", "nossa", TEST_AI).estado),
+    update(root, "conta-1", (state) => requestDraft(state, "fic-ana", "nossa", TEST_AI).state),
+    update(root, "conta-1", (state) => requestDraft(state, "fic-bruno", "nossa", TEST_AI).state),
   ]);
   const end = await update(root, "conta-1", (state) => state);
   const phases = Object.fromEntries(end.avaliacoes.map((a) => [a.id, a.fase.tipo]));
@@ -33,9 +33,9 @@ test("a line break in the reply neither hides the change nor swaps the text", ()
     createdAt: "2026-11-20T12:00:00.000Z",
     googleReply: "Obrigado",
   };
-  let state = ingest(EMPTY_STATE, [base]).estado;
-  state = markSeen(state).estado;
-  state = ingest(state, [{ ...base, text: "Bom atendimento", googleReply: "Voltarei\nObrigado" }]).estado;
+  let state = ingest(EMPTY_STATE, [base]).state;
+  state = markSeen(state).state;
+  state = ingest(state, [{ ...base, text: "Bom atendimento", googleReply: "Voltarei\nObrigado" }]).state;
   const saved = state.avaliacoes[0];
   assert.equal(saved.texto, "Bom atendimento");
   assert.equal(saved.respostaGoogle, "Voltarei\nObrigado");

@@ -8,7 +8,7 @@ import { METRICS, type Series } from "@/platform/google-business/performance-api
 
 import { textColor, readBrand, normalizeBrand } from "../brand/brand-base";
 import {
-  gradeDoMes,
+  monthGrid,
   monthWindows,
   buildData,
   buildPlan,
@@ -188,7 +188,7 @@ function series(values: Partial<Record<(typeof METRICS)[number], Record<string, 
 
 describe("monthly report: grid, Google Business, AI and plan", () => {
   it("the grid takes the latest of each keyword in the month and compares with the same keyword before", () => {
-    const g = gradeDoMes(
+    const g = monthGrid(
       [
         { keyword: "pet shop", size: 7, nearAverage: 4.26, inTop3: 20, total: 49, readAt: day("2026-11-20") },
         { keyword: "Pet Shop ", size: 7, nearAverage: 6, inTop3: 10, total: 49, readAt: day("2026-11-05") },
@@ -206,8 +206,8 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
         { keyword: "banho e tosa", size: 5, average: 2, inTop3: 20, total: 25, previous: null, readAt: "2026-11-10T10:00:00.000Z" },
       ],
     });
-    assert.equal(gradeDoMes([{ keyword: "x", size: 3, nearAverage: 1, inTop3: 9, total: 9, readAt: day("2026-10-01") }], NOV.start, NOV.until), null);
-    const otherSize = gradeDoMes(
+    assert.equal(monthGrid([{ keyword: "x", size: 3, nearAverage: 1, inTop3: 9, total: 9, readAt: day("2026-10-01") }], NOV.start, NOV.until), null);
+    const otherSize = monthGrid(
       [
         { keyword: "pet shop", size: 7, nearAverage: 6.5, inTop3: 5, total: 49, readAt: day("2026-11-20") },
         { keyword: "pet shop", size: 3, nearAverage: 2, inTop3: 9, total: 9, readAt: day("2026-10-10") },
@@ -223,10 +223,10 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
     const read = (readAt: string, inTop3: number, pins: ReturnType<typeof area>) => ({ keyword: "pet shop", size: 3, nearAverage: 2, inTop3, total: 3, readAt: day(readAt), area: pins });
     const now = area([1, 2, 9]);
     const before = area([3, 8, null]);
-    const same = gradeDoMes([read("2026-11-20", 2, now), read("2026-10-20", 1, before)], NOV.start, NOV.until)!.keywords[0]!;
+    const same = monthGrid([read("2026-11-20", 2, now), read("2026-10-20", 1, before)], NOV.start, NOV.until)!.keywords[0]!;
     assert.deepEqual(same.area, now);
     assert.deepEqual(same.before, { inTop3: 1, total: 3, readAt: "2026-10-20T10:00:00.000Z", pins: before.pins });
-    const moved = gradeDoMes([read("2026-11-20", 2, now), read("2026-10-20", 1, area([3, 8, null], -25.9))], NOV.start, NOV.until)!.keywords[0]!;
+    const moved = monthGrid([read("2026-11-20", 2, now), read("2026-10-20", 1, area([3, 8, null], -25.9))], NOV.start, NOV.until)!.keywords[0]!;
     assert.equal(moved.before, undefined);
     assert.equal(moved.previous, null);
   });
@@ -383,7 +383,7 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
 
 describe("monthly report: grid level", () => {
   it("keeps the level of a premium or ultra grid", () => {
-    const g = gradeDoMes(
+    const g = monthGrid(
       [
         { keyword: "pet shop", size: 7, level: "ultra", nearAverage: 4, inTop3: 20, total: 49, readAt: day("2026-11-20") },
         { keyword: "banho e tosa", size: 5, level: "premium", nearAverage: 2, inTop3: 20, total: 25, readAt: day("2026-11-10") },

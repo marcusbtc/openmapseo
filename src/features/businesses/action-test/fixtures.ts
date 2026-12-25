@@ -15,7 +15,7 @@ export async function twoBusinesses(role = "dono", allowed: "all" | "second" = "
   const foreign = await add(other.id, `Foreign bakery ${serial}`);
   const user = await db.user.create({ data: { accountId: account.id, name: "Ada", email: `ada-${serial}@example.com`, passwordHash: "x", role } });
   if (allowed === "second") await db.profileAccess.create({ data: { userId: user.id, profileId: second.id } });
-  signInAs({ id: user.id, nome: "Ada", email: user.email, accountId: account.id });
+  signInAs({ id: user.id, name: "Ada", email: user.email, accountId: account.id });
   return { accountId: account.id, main: main.id, second: second.id, foreign: foreign.id, userId: user.id };
 }
 

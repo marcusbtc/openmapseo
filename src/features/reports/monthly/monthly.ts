@@ -103,7 +103,7 @@ export function buildData(e: ReportInput): ReportData {
     };
   }
 
-  const grid = gradeDoMes(e.grids ?? [], start, until);
+  const grid = monthGrid(e.grids ?? [], start, until);
   const aiOverview = monthAiOverview(e.aiChecks ?? [], start, until);
   const insights = e.insights ?? null;
   const aiVisibility = e.aiGrids ? aiVisibilityOf(e.aiGrids, until) : null;
@@ -182,7 +182,7 @@ const oneHouse = (n: number) => Math.round(n * 10) / 10;
 
 const centerOf = ({ area }: GridReadingInput) => (area?.center ? `${area.center.latitude},${area.center.longitude}` : "");
 
-export function gradeDoMes(grids: readonly GridReadingInput[], start: Date, until: Date): ReportData["grid"] {
+export function monthGrid(grids: readonly GridReadingInput[], start: Date, until: Date): ReportData["grid"] {
   const sorted = [...grids].sort((a, b) => b.readAt.getTime() - a.readAt.getTime());
   const key = (p: string) => p.trim().toLowerCase();
   const inMonth = sorted.filter((g) => g.readAt.getTime() >= start.getTime() && g.readAt.getTime() < until.getTime());

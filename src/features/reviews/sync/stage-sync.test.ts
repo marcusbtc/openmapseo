@@ -69,7 +69,7 @@ async function account() {
 
 async function mainListAccount() {
   const accountId = await account();
-  await applyAccount(accountId, (state) => ingest(state, REVIEWS).estado);
+  await applyAccount(accountId, (state) => ingest(state, REVIEWS).state);
   const profiles = await inboxProfiles(accountId);
   await listInbox(accountId, profiles, EMPTY_FILTER, { offset: 0, limit: 50 });
   return { accountId, profiles };
@@ -138,7 +138,7 @@ describe("review stages between the main list and the all-profiles list", () => 
     const accountId = await account();
     const synced = await syncInbox(accountId, {}, { open: mockGoogle(REVIEWS).open, pace: instantPace, now });
     assert.ok(synced.ok);
-    const state = ingest({ avaliacoes: [], creditos: 0 }, REVIEWS).estado;
+    const state = ingest({ avaliacoes: [], creditos: 0 }, REVIEWS).state;
     const drafted = { ...state, avaliacoes: state.avaliacoes.map((item) => (item.id === name("r1") ? { ...item, fase: { tipo: "aguardando" as const, texto: "Draft written before the fix.", creditos: 0 as const, origem: "nossa" as const } } : item)) };
     await store(accountReviewsRoot(), accountId, drafted);
     assert.deepEqual((await allProfilesRows(accountId)).r1, { state: "awaiting", draft: "Draft written before the fix." });

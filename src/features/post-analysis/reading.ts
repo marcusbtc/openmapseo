@@ -66,8 +66,8 @@ function liveReading(posts: GooglePost[]): LiveReading {
 export async function googleView(accountId: string, locale: string, business: ScopedBusiness): Promise<GoogleView> {
   if (!business.googleLocation) return { kind: "unlinked" };
   const state = await editState(accountId, locale, business.googleLocation, MAX_POSTS_PER_PAGE);
-  if (state.tipo === "conectado") return { kind: "live", reading: liveReading(state.posts) };
-  return state.tipo === "desconectado" ? { kind: "unlinked" } : { kind: "problem", state };
+  if (state.type === "conectado") return { kind: "live", reading: liveReading(state.posts) };
+  return state.type === "desconectado" ? { kind: "unlinked" } : { kind: "problem", state };
 }
 
 export async function nextScheduledPost(accountId: string, profileId: string): Promise<Date | null> {

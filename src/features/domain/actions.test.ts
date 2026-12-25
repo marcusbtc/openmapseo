@@ -36,7 +36,7 @@ describe("the domain analysis belongs to the business the page shows", () => {
   it("still runs for an account without a business", async () => {
     const account = await db.account.create({ data: { name: "No business yet" } });
     const user = await db.user.create({ data: { accountId: account.id, name: "Bo", email: "bo@example.com", passwordHash: "x", role: "dono" } });
-    signInAs({ id: user.id, nome: "Bo", email: user.email, accountId: account.id });
+    signInAs({ id: user.id, name: "Bo", email: user.email, accountId: account.id });
     assert.deepEqual(await analyzeDomainAction(null, "example.com", "BR", "dom-12345678"), { ok: false, codigo: "sem_acesso" });
   });
 });

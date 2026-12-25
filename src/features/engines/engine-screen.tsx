@@ -49,9 +49,9 @@ function Result({ engine, result }: { engine: ScreenEngine; result: unknown }) {
   return <HotelResultView r={result as HotelResult} />;
 }
 
-type Props = { motor: ScreenEngine; alvo: Target | null; doLink?: boolean; businessId?: string | null; own?: boolean; withoutResult?: ReactNode };
+type Props = { engine: ScreenEngine; target: Target | null; doLink?: boolean; businessId?: string | null; own?: boolean; withoutResult?: ReactNode };
 
-export async function EngineScreen({ motor: engine, alvo: target, doLink = false, businessId = null, own = false, withoutResult: withoutResultData }: Props) {
+export async function EngineScreen({ engine, target, doLink = false, businessId = null, own = false, withoutResult: withoutResultData }: Props) {
   const user = await requireUser();
   const [t, ta, locale] = await Promise.all([getTranslations("app.motores"), getTranslations("app.alvo"), getLocale()]);
   if (!targetMatches(engine, target)) {
@@ -59,7 +59,7 @@ export async function EngineScreen({ motor: engine, alvo: target, doLink = false
     const otherCost = target ? engineCost(engine, target) : 0;
     return (
       <>
-        {target ? <ExtensionTarget alvo={target} doLink={doLink} own={own} custo={otherCost > 0 ? ta("cost", { n: otherCost }) : undefined} /> : null}
+        {target ? <ExtensionTarget target={target} doLink={doLink} own={own} cost={otherCost > 0 ? ta("cost", { n: otherCost }) : undefined} /> : null}
         <TargetForm engine={engine} target={target} businessId={businessId} />
         {withoutResult}
       </>
@@ -77,7 +77,7 @@ export async function EngineScreen({ motor: engine, alvo: target, doLink = false
   const address = { ...(own ? (target.hotel ? { hotel: "1" } : {}) : params), ...(businessId ? { [BUSINESS_PARAM]: businessId } : {}) };
   return (
     <>
-      <ExtensionTarget alvo={target} doLink={doLink} own={own}>
+      <ExtensionTarget target={target} doLink={doLink} own={own}>
         <div className="cx-engine" data-engine={engine}>
           {engine === "avaliacoes" && !ready ? (
             <div className="cx-engine-limit">

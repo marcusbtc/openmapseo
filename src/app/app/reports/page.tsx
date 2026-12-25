@@ -42,7 +42,7 @@ export default async function ReportsPage() {
           <ReportRows rows={rows} month={month} emailOn={emailOn} />
         </>
       ) : (
-        <EmptyCard titulo={t("noClientsTitle")} texto={t("noClientsText")} acao={{ href: "/app/profile", rotulo: t("noClientsAction"), principal: true }} />
+        <EmptyCard title={t("noClientsTitle")} text={t("noClientsText")} action={{ href: "/app/profile", label: t("noClientsAction"), principal: true }} />
       )}
 
       {!emailOn ? (
