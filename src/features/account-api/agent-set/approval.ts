@@ -24,11 +24,11 @@ const FREE_RUNS = new Set(["preview_google_listing", "preview_google_services"])
 const REACHES_OTHERS = new Set([
   "cancel_subscription", "check_alerts", "invite_team_member", "keep_profile_change", "restore_profile_change", "save_report_schedule", "send_report", "send_test_alert", "update_alert_settings", "update_team_member",
 ]);
-const CONFIRM_FIELD = z.string().max(100).optional().describe("Leave it out first: the answer then says what the call does and costs, does nothing, and gives this code. Send the same call with it only after the person says yes to that.");
+const CONFIRM_FIELD = z.string().max(100).optional().describe("Leave it out first. The answer gives it, with what to ask the person.");
 
 export class NeedsApproval extends AccountApiError {
-  constructor(readonly question: string, readonly pass: string, way: ApprovalWay) {
-    super(409, "confirmation_required", way === "dialog" ? `Nothing was done yet. ${question}` : `Nothing was done yet. ${question}\nTell the person this and wait for the answer. If they already said yes to exactly this, or once they do, send the same call again with ${CONFIRM_CODE} "${pass}". It works once, for ${CODE_MINUTES} minutes.`);
+  constructor(readonly question: string, readonly pass: string, way: ApprovalWay, wrongCode: boolean) {
+    super(409, "confirmation_required", way === "dialog" ? `Nothing was done yet. ${question}` : `${wrongCode ? "This confirm_code is not for this call as it is now, or it is too old. " : ""}Nothing was done yet. ${question}\nTell the person this and wait for the answer. If they already said yes to exactly this, or once they do, send the same call again with ${CONFIRM_CODE} "${pass}". It works once, for ${CODE_MINUTES} minutes.`);
   }
 }
 
@@ -83,7 +83,7 @@ export function withApproval(action: AccountAction, way: ApprovalWay): AccountAc
       const call = { context, action, args, what: await whatItDoes(context, action, args) };
       const code = way === "dialog" ? context.approval : written;
       if (typeof code === "string" && codeHolds(call, code)) return replayOnce(databaseReplayStore, { accountId: context.accountId, action: `approved:${action.name}`, key: code }, run);
-      throw new NeedsApproval(await withBalance(context, call.what), approvalCode(call), way);
+      throw new NeedsApproval(await withBalance(context, call.what), approvalCode(call), way, typeof written === "string");
     },
   };
 }

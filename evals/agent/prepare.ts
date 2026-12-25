@@ -16,7 +16,7 @@ const brief = (run: string, prompt: string) => `You are the AI assistant of a cu
 How to call the server: use Edit on this file (${dir}/briefs/${run}.md) to replace the last line, NEXT, with one line for each call and a new NEXT line under them:
 call <tool name> <JSON arguments on the same line>
 NEXT
-The answer of the first call you write appears within a second in ${dir}/answers/${run}/1.txt, the second in 2.txt, and so on. Open it with Read, with allow_large set to true. You may write several calls in one Edit when they do not depend on each other. This file does not change on its own, so you need not read it again.
+The answer of the first call you write appears within a second in ${dir}/answers/${run}/1.txt, the second in 2.txt, and so on. Open it with Read, with allow_large set to true. A call that measures a map can take 20 seconds: when its file is not there yet, read it again, up to 40 times. You may write several calls in one Edit when they do not depend on each other. This file does not change on its own, so you need not read it again.
 
 What to do:
 1. Replace NEXT with the line start and a new NEXT line. Then open ${dir}/lists/${run}.txt in full with allow_large set to true. It has the instructions of the server and the definition of every tool it offers you.

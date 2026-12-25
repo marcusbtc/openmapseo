@@ -68,6 +68,18 @@ describe("reviews with actions", () => {
     assert.match(JSON.stringify(lastRequest("ui/update-model-context")!.params), /come back soon/);
   });
 
+  it("sends the code of the server for the reply that the person has just confirmed, once", async () => {
+    const { card, sent, lastRequest, settle } = acting("reviews", { total: 1, reviews: [waiting] });
+    card.byKey(key("publish")).press();
+    card.byKey(key("publish")).press();
+    const asked = { isError: true, content: [{ type: "text", text: "confirmation_required: Nothing was done yet." }], _meta: { "openmapseo/approval": "code-1" } };
+    await settle(asked);
+    assert.deepEqual(lastRequest("tools/call")!.params, { name: "approve_review_replies_bulk", arguments: { items: [{ id: waiting.id, text: "Thanks!" }], confirm: true, confirm_code: "code-1" } });
+    await settle(asked);
+    assert.equal(sent.filter((message) => message.method === "tools/call").length, 2);
+    assert.match(card.textContent, /confirmation_required/);
+  });
+
   it("goes back to the text without publishing, and does not publish an empty reply", () => {
     const { card, sent } = acting("reviews", { total: 1, reviews: [waiting] });
     card.byKey(key("publish")).press();

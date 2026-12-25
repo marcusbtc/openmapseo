@@ -4624,6 +4624,7 @@ Input:
 | `cta_url` | string | no | https address for learn_more, book and order. |
 | `image_url` | string | no | https address of a photo for the post: one from list_profile_photos, or the url that upload_post_photo returns. Google fetches it when the post is published. |
 | `id` | string | no | Your own id for the post. Omit to get one. |
+| `profile_id` | string | no | Profile the post is for, from list_profiles. Omit to choose it when you schedule or publish. |
 | `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
 
 Returns:

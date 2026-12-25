@@ -24,6 +24,7 @@ export type AccountAction = {
   output: z.ZodType;
   idempotency?: Idempotency;
   destructive?: boolean;
+  open?: boolean;
   format?: "csv";
   image?: (data: unknown) => string | null;
   card?: (context: AccountContext, answer: unknown) => Promise<unknown>;

@@ -39,7 +39,7 @@ function conform(action: AccountAction, data: unknown): unknown {
 
 export async function runAccountAction(context: AccountContext, action: AccountAction, raw: unknown, replayStore: ReplayStore = databaseReplayStore): Promise<unknown> {
   await Promise.all([checkPerson(context, action.permission), currentHostedState()]);
-  if (context.locked && !actionOpenWhileLocked(action.name)) throw new AccountApiError(PAYMENT_REQUIRED.status, PAYMENT_REQUIRED.code, PAYMENT_REQUIRED.message);
+  if (context.locked && !action.open && !actionOpenWhileLocked(action.name)) throw new AccountApiError(PAYMENT_REQUIRED.status, PAYMENT_REQUIRED.code, PAYMENT_REQUIRED.message);
   if (!canUse(context.key, action)) throw new AccountApiError(403, "missing_scope", `This key lacks the "${action.scope}" scope for ${action.name}.`);
   if (rateLimitExceeded(RATE_BUCKET, context.key.id, CALLS_PER_MINUTE, MINUTE_MS)) {
     throw new AccountApiError(429, "rate_limited", `Limit of ${CALLS_PER_MINUTE} calls per minute. Try again shortly.`, secondsUntilReset(RATE_BUCKET, context.key.id) ?? MINUTE_MS / 1000);

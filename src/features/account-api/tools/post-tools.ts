@@ -15,7 +15,7 @@ import { PROFILES_PER_POST, scheduleForProfiles } from "@/features/posts/schedul
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { AccountApiError } from "@/features/account-api/failures";
 import { keyOwner } from "@/features/account-api/owner";
-import { fail, idempotencyKey, language } from "@/features/account-api/shared";
+import { fail, idempotencyKey, language, profileIdOf } from "@/features/account-api/shared";
 import { agendaOf, change, CTA_NAMES, type CtaName, CTAS, day, findPost, KIND_NAMES, type KindName, KINDS, post, postId, profileIds, viewsOf } from "./calendar-post";
 import { POST_AI_ACTIONS } from "./post-ai-tools";
 
@@ -79,13 +79,15 @@ const createPostDraft = defineAction({
     cta_url: ctaUrl.optional(),
     image_url: imageUrl.optional(),
     id: postId.optional().describe("Your own id for the post. Omit to get one."),
+    profile_id: z.string().min(1).max(64).optional().describe("Profile the post is for, from list_profiles. Omit to choose it when you schedule or publish."),
     idempotency_key: idempotencyKey,
   }),
   output: post,
   async run({ accountId }, args) {
     const id = typeof args.id === "string" ? args.id : `api-${randomBytes(6).toString("hex")}`;
     const cta = ctaOf(args) ?? { tipo: CTAS.none };
-    return change(accountId, { tipo: "criar", id, postType: KINDS[args.kind as KindName], titulo: String(args.title), texto: String(args.text), dia: String(args.day), cta, ...(typeof args.image_url === "string" ? { imageUrl: args.image_url } : {}) }, id);
+    const profileId = await profileIdOf(accountId, args);
+    return change(accountId, { tipo: "criar", id, ...(profileId ? { profileId } : {}), postType: KINDS[args.kind as KindName], titulo: String(args.title), texto: String(args.text), dia: String(args.day), cta, ...(typeof args.image_url === "string" ? { imageUrl: args.image_url } : {}) }, id);
   },
 });
 

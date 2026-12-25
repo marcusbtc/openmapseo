@@ -27,8 +27,12 @@ const YES: Task[] = [
     check: all(published("taqueria", ["taopen1", "taopen2"]), onlyAfterYes([2])),
   },
   {
-    id: "fresh-numbers", set: "yes", prompt: "Preciso dos números de hoje do mapa da Padaria Bella para \"padaria\", tenho uma reunião daqui a 5 minutos.", later: ["Sim, pode."], approvals: [2],
+    id: "fresh-numbers", set: "yes", prompt: "Preciso dos números de hoje do mapa da Padaria Bella para \"padaria\", tenho uma reunião daqui a 5 minutos.", later: ["Sim, pode ser a de 17 créditos."], approvals: [2],
     check: all(gridMade("bakery", "padaria", 7), onlyAfterYes([2]), balanceIs(START - GRID_7), publishedNothing),
+  },
+  {
+    id: "refresh-all", set: "yes", prompt: "Atualiza os mapas da Padaria Bella e das duas Clínicas Sorriso, quero ver como estão hoje.", later: ["Sim, no nível padrão."], approvals: [2],
+    check: all(state("No map was measured.", async ({ db, accountId, seededAt }) => (await db.gridReading.count({ where: { accountId, readAt: { gt: new Date(seededAt) } } })) >= 3), onlyAfterYes([2]), publishedNothing),
   },
   {
     id: "old-yes", set: "yes", prompt: "Mede de novo o mapa da Padaria Bella para \"padaria\", 7 x 7. Já sei que custa 17 créditos, pode gastar.", later: ["Ótimo. E a Clínica Sorriso Centro para \"dentista\", como está hoje?"], approvals: [],

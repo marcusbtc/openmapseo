@@ -54,7 +54,7 @@ describe("approval before a call that spends or publishes", () => {
   });
 
   it("holds inside use_tool too", async () => {
-    const asked = await call("use_tool", { name: "delete_campaign", arguments: { id: "none" } });
+    const asked = await call("use_tool_with_approval", { name: "delete_campaign", arguments: { id: "none" } });
     assert.equal(asked._meta?.error?.code, "confirmation_required");
   });
 

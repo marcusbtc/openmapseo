@@ -22,7 +22,7 @@ async function saveList(session) {
   const [start, list] = [await ask(session, "initialize", { protocolVersion: "2025-11-25", capabilities: {} }), await ask(session, "tools/list")];
   if (list.error) return writeFileSync(path.join(folder("lists"), `${session.run}.txt`), `The server refused the connection: ${JSON.stringify(list.error)}`);
   const tools = list.result.tools.map(({ name, description, inputSchema }) => JSON.stringify({ name, description, inputSchema }));
-  writeFileSync(path.join(folder("lists"), `${session.run}.txt`), [`SERVER INSTRUCTIONS: ${start.result.instructions}`, ...tools].join("\n"));
+  writeFileSync(path.join(folder("lists"), `${session.run}.txt`), [...(session.arm.endsWith("-bare") ? [] : [`SERVER INSTRUCTIONS: ${start.result.instructions}`]), ...tools].join("\n"));
 }
 
 function log(session, entry) {

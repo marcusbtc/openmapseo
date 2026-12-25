@@ -2,10 +2,16 @@ import { z } from "zod";
 
 import { defineAction, type AccountAction } from "../action";
 import { inputJsonSchema } from "../tools";
+import { needsApproval } from "./approval";
 
 export const FIND_TOOLS = "find_tools";
 export const USE_TOOL = "use_tool";
 export const USE_READ_TOOL = "use_read_tool";
+export const USE_TOOL_WITH_APPROVAL = "use_tool_with_approval";
+export const RUNNERS = [USE_READ_TOOL, USE_TOOL, USE_TOOL_WITH_APPROVAL] as const;
+type Runner = (typeof RUNNERS)[number];
+
+export const runnerOf = (action: AccountAction): Runner => (action.method === "GET" ? USE_READ_TOOL : needsApproval(action) ? USE_TOOL_WITH_APPROVAL : USE_TOOL);
 
 const SHOWN = 8;
 const NAME_WEIGHT = 4;
@@ -40,20 +46,21 @@ export function searchActions(actions: readonly AccountAction[], query: string):
     .map(({ action }) => action);
 }
 
-const definition = z.object({ name: z.string(), description: z.string(), use: z.enum([USE_TOOL, USE_READ_TOOL]), inputSchema: z.record(z.string(), z.unknown()) });
+const definition = z.object({ name: z.string(), description: z.string(), use: z.enum(RUNNERS), inputSchema: z.record(z.string(), z.unknown()) });
 
 export function findToolsAction(actionsOf: (context: Parameters<AccountAction["run"]>[0]) => Promise<AccountAction[]>, topics: string): AccountAction {
   return defineAction({
     name: FIND_TOOLS,
-    description: `Search the other tools of this server when no listed tool does the job. ${topics} Send a few English words for the action and the thing, such as "pause campaign". Answers the ${SHOWN} closest tools with their input; run one with use_read_tool when it only reads, or use_tool when it changes something.`,
+    description: `Search the other tools of this server when no listed tool does the job. ${topics} Send a few English words for the action and the thing, such as "pause campaign". Answers the ${SHOWN} closest tools with their input; run one with the tool that its use field names.`,
     scope: "any",
     method: "GET",
+    open: true,
     path: "/tools",
     input: z.object({ query: z.string().min(2).max(200) }),
     output: z.object({ tools: z.array(definition), hint: z.string().optional() }),
     async run(context, args) {
       const found = searchActions(await actionsOf(context), String(args.query));
-      const tools = found.map((action) => ({ name: action.name, description: action.description, use: action.method === "GET" ? (USE_READ_TOOL as typeof USE_READ_TOOL) : (USE_TOOL as typeof USE_TOOL), inputSchema: inputJsonSchema(action) }));
+      const tools = found.map((action) => ({ name: action.name, description: action.description, use: runnerOf(action), inputSchema: inputJsonSchema(action) }));
       return tools.length ? { tools } : { tools, hint: "Nothing matched. Try other English words for the action and the thing." };
     },
   });
@@ -75,12 +82,25 @@ export const useReadToolAction = defineAction({
 
 export const useToolAction = defineAction({
   name: USE_TOOL,
-  description: "Run a tool found with find_tools that changes something, spends credits or publishes. The rules in the description of that tool hold: say what it costs and wait for a yes before it spends credits.",
+  description: "Run a tool found with find_tools that changes something inside the account, such as a client, a draft or a pause. It spends nothing, publishes nothing and deletes nothing.",
   scope: "any",
   method: "POST",
   path: "/tools/run",
+  input: useInput,
+  output: z.object({}),
+  run: runByTheServer,
+});
+
+export const useToolWithApprovalAction = defineAction({
+  name: USE_TOOL_WITH_APPROVAL,
+  description: "Run a tool found with find_tools that spends credits, publishes on Google, writes to other people or deletes. The person approves each call: it does nothing until they do.",
+  scope: "any",
+  method: "POST",
+  path: "/tools/approved",
   destructive: true,
   input: useInput,
   output: z.object({}),
   run: runByTheServer,
 });
+
+export const RUNNER_ACTIONS = [useReadToolAction, useToolAction, useToolWithApprovalAction];

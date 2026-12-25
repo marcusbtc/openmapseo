@@ -23,17 +23,18 @@ const CAPABILITIES = { tools: { listChanged: false }, resources: { listChanged: 
 const mcpResult = (id: McpId, result: unknown) => ({ jsonrpc: "2.0", id: id ?? null, result });
 export const mcpError = (id: McpId, code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
 
-function initialize(message: McpMessage, set: AgentSet) {
+function initialize(context: AccountContext, message: McpMessage, set: AgentSet) {
   const requested = String(message.params?.protocolVersion ?? "");
   return mcpResult(message.id, {
     protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
     capabilities: CAPABILITIES,
     serverInfo: SERVER_INFO,
-    instructions: set.instructions,
+    instructions: set.instructions(context.locked),
   });
 }
 
 const CARD_DATA = "openmapseo/card";
+const CARD_APPROVAL = "openmapseo/approval";
 const LONG_TEXT_LENGTH = 500;
 
 const enforcedOnlyByServer = (keyword: string, value: unknown) =>
@@ -83,7 +84,7 @@ async function callTool(context: AccountContext, message: McpMessage, set: Agent
     if (error instanceof NeedsApproval && canAskPerson(message)) return mcpResult(message.id, approvalWindow(error));
     if (!(error instanceof AccountApiError)) console.error("[account-mcp]", error);
     const body = errorBody(error instanceof AccountApiError ? error : INTERNAL_ERROR);
-    return mcpResult(message.id, { content: [{ type: "text", text: `${body.code}: ${body.message}` }], _meta: { error: body }, isError: true });
+    return mcpResult(message.id, { content: [{ type: "text", text: `${body.code}: ${body.message}` }], _meta: { error: body, ...(error instanceof NeedsApproval ? { [CARD_APPROVAL]: error.pass } : {}) }, isError: true });
   }
 }
 
@@ -97,9 +98,9 @@ async function handleMessage(context: AccountContext, message: McpMessage, set: 
   const isNotification = message.id === undefined;
   switch (message.method) {
     case "initialize":
-      return initialize(message, set);
+      return initialize(context, message, set);
     case "server/discover":
-      return mcpResult(message.id, discovered({ capabilities: CAPABILITIES, instructions: set.instructions, serverInfo: SERVER_INFO }));
+      return mcpResult(message.id, discovered({ capabilities: CAPABILITIES, instructions: set.instructions(context.locked), serverInfo: SERVER_INFO }));
     case "ping":
       return isNotification ? null : mcpResult(message.id, {});
     case "tools/list":
