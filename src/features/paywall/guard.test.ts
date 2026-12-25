@@ -109,7 +109,7 @@ describe("the paywall guard sits where every signed-in read passes", () => {
     const session = read("platform/auth/session.ts");
     const guard = topLevel(session).find((chunk) => chunk.name === ROOT_GUARD);
     assert.ok(guard, "sessionUser");
-    assert.match(guard.body, /accountLocked\(user\.accountId\)\)\) redirect\(PAYWALL_PATH\)/);
+    assert.match(guard.body, /accountLocked\(user\.accountId\)\)\) redirect\(LOCKED_PATH\)/);
     assert.deepEqual(everyFile.filter((file) => /\.getSession\(/.test(read(file))), ["platform/auth/session.ts"]);
     assert.deepEqual(everyFile.filter((file) => read(file).includes("app_sessao")), ["features/access/cookies.ts"]);
   });

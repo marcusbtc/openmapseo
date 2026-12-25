@@ -28,7 +28,7 @@ describe("offer chosen before sign-up", () => {
   });
 
   it("the middleware remembers the choice and /activate preselects it", () => {
-    assert.match(read("../../middleware.ts"), /route === SIGNUP_PATH \? chosenPackParam\(request\.nextUrl\.searchParams\.get\("pack"\)\)/);
+    assert.match(read("../../platform/selling/visit.ts"), /route === SIGNUP_PATH \? chosenPackParam\(request\.nextUrl\.searchParams\.get\("pack"\)\)/);
     const activate = read("../../app/activate/page.tsx");
     assert.match(activate, /chosenOffer\(\(await cookies\(\)\)\.get\(CHOSEN_PACK_COOKIE\)\?\.value \?\? ""\)/);
     assert.match(read("./screen.tsx"), /chosen=\{chosen\}/);

@@ -6,8 +6,7 @@ import { cache } from "react";
 
 import { isInstalled } from "@/platform/config";
 import { db } from "@/platform/db/db";
-import { PAYWALL_PATH } from "@/features/paywall/rule";
-import { accountLocked } from "@/features/paywall/store";
+import { accountLocked, LOCKED_PATH } from "@/platform/selling/account";
 
 import { authServer } from "./server";
 
@@ -25,7 +24,7 @@ export const signedInUser = cache(async (): Promise<SignedInUser | null> => {
 
 export const sessionUser = cache(async () => {
   const user = await signedInUser();
-  if (user && (await accountLocked(user.accountId))) redirect(PAYWALL_PATH);
+  if (user && (await accountLocked(user.accountId))) redirect(LOCKED_PATH);
   return user;
 });
 

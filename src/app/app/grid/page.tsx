@@ -22,7 +22,7 @@ import { GridTabs } from "@/features/grid/tabs";
 import { publicUrl } from "@/platform/config";
 import { DEFAULT_SIZE, DEFAULT_SPACING, oddSize, oddSizes, readKeyword, readSize } from "@/features/grid/model";
 
-import { regularPriceTemplate } from "@/features/billing/discount-note";
+import { regularPriceTemplate } from "@/platform/selling/screens";
 
 import "@/features/grid/grid.css";
 import type { PageQuery } from "@/features/businesses/address";
