@@ -5,8 +5,10 @@ import path from "node:path";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
 import type { CallFn } from "@/features/engines/flow";
-import { quote, type PriceItem } from "@/features/gbp/prices";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { chargedWork } from "@/features/gbp/charged-work";
+import { repeatableCharge } from "@/features/gbp/credit-charge";
+import { quote } from "@/features/gbp/prices";
+import { refundCharge } from "@/features/gbp/record";
 import { reviewsOf, type OwnsReview } from "@/features/reviews/review-scope";
 import type { AiAnswer, AiRequest } from "@/platform/ai/text";
 import { db } from "@/platform/db/db";
@@ -67,8 +69,53 @@ function viewOf(row: Row): SentimentView {
   };
 }
 
-async function refund(accountId: string, credits: number, reference: string, item: PriceItem): Promise<void> {
-  await refundCharge(accountId, item, credits, `reembolso:${reference}`);
+type NewAnalysis = {
+  accountId: string;
+  profileId: string;
+  subject: SentimentView["subject"];
+  placeId?: string;
+  name: string;
+  status: "running" | "reading";
+  reference: `sentiment:${string}`;
+  reviewCount?: number;
+  credits: number;
+  createdAt: Date;
+};
+
+const itemOf = (subject: string) => (subject === "competitor" ? COMPETITOR_ITEM : OWN_ITEM);
+
+function paidAnalysis(units: number, analysis: NewAnalysis, work: (row: Row, charged: number) => Promise<SentimentStart>): Promise<SentimentStart> {
+  const { accountId, subject, reference, credits } = analysis;
+  return chargedWork(
+    repeatableCharge({ accountId, item: itemOf(subject), quantity: units, reference }),
+    (): SentimentStart => ({ ok: false, code: "balance", credits }),
+    async ({ charged }): Promise<SentimentStart> => {
+      let row: Row;
+      try {
+        row = await db.reviewSentiment.create({ data: analysis });
+      } catch (error) {
+        const first = await existing(accountId, reference);
+        if (!first) throw error;
+        return { ok: true, analysis: viewOf(first), charged: 0 };
+      }
+      return work(row, charged);
+    },
+  );
+}
+
+async function fail(row: Row, error: string): Promise<Row> {
+  await refundCharge(row.accountId, itemOf(row.subject), row.credits, `reembolso:${row.reference}`);
+  return db.reviewSentiment.update({ where: { id: row.id }, data: { status: "failed", error, credits: 0 } });
+}
+
+async function analyze(row: Row, reviews: readonly ReviewInput[], ask: SentimentDeps["ask"]): Promise<Row> {
+  const themes = await classify(reviews, ask);
+  if (!themes) return fail(row, "model");
+  try {
+    return await db.reviewSentiment.update({ where: { id: row.id }, data: { status: "ready", reviewCount: reviews.length, themesJson: JSON.stringify(themes) } });
+  } catch {
+    return fail(row, "save");
+  }
 }
 
 async function classify(reviews: readonly ReviewInput[], ask: SentimentDeps["ask"]): Promise<ThemeShare[] | null> {
@@ -129,7 +176,7 @@ async function existing(accountId: string, reference: string): Promise<Row | nul
 }
 
 export async function runOwnSentiment(accountId: string, profileId: string, request: { confirmedCost: number; key: string }, deps: SentimentDeps): Promise<SentimentStart> {
-  const reference = `sentiment:${request.key}`;
+  const reference = `sentiment:${request.key}` as const;
   const repeated = await existing(accountId, reference);
   if (repeated) return { ok: true, analysis: viewOf(repeated), charged: 0 };
   const profile = await profileOf(accountId, profileId);
@@ -140,47 +187,34 @@ export async function runOwnSentiment(accountId: string, profileId: string, requ
   if (!reviews.length) return { ok: false, code: "empty", credits };
   if (!deps.aiOn) return { ok: false, code: "off", credits };
   if (request.confirmedCost !== credits) return { ok: false, code: "confirm", credits };
-  const spent = await spendCredits(accountId, OWN_ITEM, units, reference, { source: "real" });
-  if (!spent.ok) return { ok: false, code: "balance", credits };
-  const row = await db.reviewSentiment.create({ data: { accountId, profileId, subject: "own", name: profile.name, status: "running", reference, reviewCount: reviews.length, credits: spent.charged, createdAt: deps.now() } });
-  const themes = await classify(reviews.slice(0, OWN_MAX_REVIEWS), deps.ask);
-  if (!themes) {
-    await refund(accountId, spent.charged, reference, OWN_ITEM);
-    await db.reviewSentiment.update({ where: { id: row.id }, data: { status: "failed", error: "model", credits: 0 } });
-    return { ok: false, code: "failed", credits };
-  }
-  const done = await db.reviewSentiment.update({ where: { id: row.id }, data: { status: "ready", themesJson: JSON.stringify(themes) } });
-  return { ok: true, analysis: viewOf(done), charged: spent.charged };
+  const analysis: NewAnalysis = { accountId, profileId, subject: "own", name: profile.name, status: "running", reference, reviewCount: reviews.length, credits, createdAt: deps.now() };
+  return paidAnalysis(units, analysis, async (row, charged) => {
+    const done = await analyze(row, reviews, deps.ask);
+    return done.status === "ready" ? { ok: true, analysis: viewOf(done), charged } : { ok: false, code: "failed", credits };
+  });
 }
 
 const record = (value: unknown): Record<string, unknown> => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
 const firstTask = (body: unknown) => record((record(body).tasks as unknown[] | undefined)?.[0]);
 
 export async function startCompetitorSentiment(accountId: string, profileId: string, target: CompetitorTarget, request: { confirmedCost: number; key: string }, deps: SentimentDeps): Promise<SentimentStart> {
-  const reference = `sentiment:${request.key}`;
+  const reference = `sentiment:${request.key}` as const;
   const repeated = await existing(accountId, reference);
   if (repeated) return { ok: true, analysis: viewOf(repeated), charged: 0 };
   const credits = competitorQuote();
   if (!(await profileOf(accountId, profileId))) return { ok: false, code: "profile", credits };
   if (!deps.aiOn || !deps.readerOn) return { ok: false, code: "off", credits };
   if (request.confirmedCost !== credits) return { ok: false, code: "confirm", credits };
-  const spent = await spendCredits(accountId, COMPETITOR_ITEM, 1, reference, { source: "real" });
-  if (!spent.ok) return { ok: false, code: "balance", credits };
-  const row = await db.reviewSentiment.create({ data: { accountId, profileId, subject: "competitor", placeId: target.placeId, name: target.name.slice(0, 200), status: "reading", reference, credits: spent.charged, createdAt: deps.now() } });
-  const location = target.latitude !== null && target.longitude !== null ? { location_coordinate: `${target.latitude.toFixed(7)},${target.longitude.toFixed(7)},200` } : {};
-  const answer = await deps.call(READ_POST, [{ place_id: target.placeId, ...location, language_code: "en", depth: COMPETITOR_READ, sort_by: "newest" }]).catch(() => null);
-  const task = firstTask(answer?.body);
-  if (!answer?.ok || typeof task.id !== "string" || !WAITING.has(Number(task.status_code))) {
-    const failed = await fail(row, "read");
-    return { ok: true, analysis: viewOf(failed), charged: 0 };
-  }
-  const reading = await db.reviewSentiment.update({ where: { id: row.id }, data: { taskId: task.id } });
-  return { ok: true, analysis: viewOf(reading), charged: spent.charged };
-}
-
-async function fail(row: Row, error: string): Promise<Row> {
-  await refund(row.accountId, row.credits, row.reference, row.subject === "competitor" ? COMPETITOR_ITEM : OWN_ITEM);
-  return db.reviewSentiment.update({ where: { id: row.id }, data: { status: "failed", error, credits: 0 } });
+  const analysis: NewAnalysis = { accountId, profileId, subject: "competitor", placeId: target.placeId, name: target.name.slice(0, 200), status: "reading", reference, credits, createdAt: deps.now() };
+  return paidAnalysis(1, analysis, async (row, charged) => {
+    const location = target.latitude !== null && target.longitude !== null ? { location_coordinate: `${target.latitude.toFixed(7)},${target.longitude.toFixed(7)},200` } : {};
+    const answer = await deps.call(READ_POST, [{ place_id: target.placeId, ...location, language_code: "en", depth: COMPETITOR_READ, sort_by: "newest" }]).catch(() => null);
+    const task = firstTask(answer?.body);
+    const accepted = answer?.ok && typeof task.id === "string" && WAITING.has(Number(task.status_code)) ? task.id : null;
+    const reading = accepted && (await db.reviewSentiment.update({ where: { id: row.id }, data: { taskId: accepted } }).catch(() => null));
+    if (!reading) return { ok: true, analysis: viewOf(await fail(row, "read")), charged: 0 };
+    return { ok: true, analysis: viewOf(reading), charged };
+  });
 }
 
 function reviewTexts(result: unknown): ReviewInput[] {
@@ -210,9 +244,7 @@ export async function advanceSentiment(accountId: string, id: string, deps: Sent
   if (!claimed.count) return viewOf((await db.reviewSentiment.findUniqueOrThrow({ where: { id: row.id } })));
   const reviews = code === NO_RESULTS ? [] : reviewTexts((task.result as unknown[] | undefined)?.[0]);
   if (!reviews.length) return viewOf(await fail(row, "empty"));
-  const themes = await classify(reviews, deps.ask);
-  if (!themes) return viewOf(await fail(row, "model"));
-  return viewOf(await db.reviewSentiment.update({ where: { id: row.id }, data: { status: "ready", reviewCount: reviews.length, themesJson: JSON.stringify(themes) } }));
+  return viewOf(await analyze(row, reviews, deps.ask));
 }
 
 export type LatestSentiments = { own: SentimentView | null; competitors: SentimentView[] };
