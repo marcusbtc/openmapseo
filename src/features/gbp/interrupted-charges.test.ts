@@ -20,7 +20,7 @@ const agoFrom = (ms: number) => new Date(NOW.getTime() - ms);
 const account = async () => (await payingAccount(START)).accountId;
 
 async function charge(accountId: string, reference: ChargeReference, ageMs = INTERRUPTED_AFTER_MS + 60_000) {
-  const spent = await bookCharge(accountId, "saude", PRICE, reference);
+  const spent = await bookCharge(accountId, "saude", PRICE, reference, { source: "real" });
   assert.ok(spent.ok && spent.charged > 0, reference);
   await db.creditMovement.updateMany({ where: { accountId, reference: { startsWith: reference }, type: "gasto" }, data: { createdAt: agoFrom(ageMs) } });
   await db.apiIdempotency.updateMany({ where: { accountId, key: reference }, data: { createdAt: agoFrom(ageMs) } });
@@ -138,7 +138,7 @@ describe("credits of a read that the server never finished", () => {
     const reference = "grade:p1:key-retried";
     const spent = await charge(accountId, reference);
     await refundCharge(accountId, "saude", spent, `reembolso:${reference}`);
-    const retried = await bookCharge(accountId, "saude", PRICE, reference);
+    const retried = await bookCharge(accountId, "saude", PRICE, reference, { source: "real" });
     assert.ok(retried.ok && retried.charged === spent);
     await db.creditMovement.updateMany({ where: { accountId, reference: `${reference}#2` }, data: { createdAt: agoFrom(60_000) } });
     assert.deepEqual(await refundInterruptedCharges(NOW), NOTHING);

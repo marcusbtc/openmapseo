@@ -100,7 +100,7 @@ async function draftOne(accountId: string, row: DraftRow, business: string, lang
     return { ...base, status: "drafted", text, code: null };
   }
   const done = await chargedWork(
-    creditCharge({ accountId, item: BULK_DRAFT_ITEM, reference: `review-bulk:${key.slice(0, 64)}:${row.id}` }),
+    creditCharge({ accountId, item: BULK_DRAFT_ITEM, reference: `review-bulk:${key.slice(0, 64)}:${row.id}`, source: "real" }),
     ({ code }) => (code === "repeat" ? ({ ok: false, status: "skipped", code: "repetida", refunded: 0 } as const) : ({ ok: false, status: "failed", code: "saldo", refunded: 0 } as const)),
     async ({ charged }) => {
       const answer = await askForReply(config, row, business, language, deps.ask);

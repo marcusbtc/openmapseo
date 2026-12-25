@@ -56,7 +56,7 @@ export async function runRecommendations(accountId: string, profileId: string, l
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };
   return chargedWork(
-    creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `recommendations:${key.slice(0, 80)}` }),
+    creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `recommendations:${key.slice(0, 80)}`, source: "real" }),
     ({ code }) => ({ ok: false, error: code }),
     async ({ charged }) => {
       const answer = await deps.ask(config, { ...recommendationPrompt(readings, language), maxTokens: RECOMMENDATIONS_MAX_TOKENS });

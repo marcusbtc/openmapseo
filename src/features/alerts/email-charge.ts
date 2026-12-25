@@ -30,7 +30,7 @@ export async function sendPaidEmails(accountId: string, recipients: readonly str
   if (!(await deps.ready())) return { ...outcome, errors: [reasonOf(new EmailUnavailable())] };
   for (const [index, to] of recipients.entries()) {
     const done = await chargedWork(
-      repeatableCharge({ accountId, item: ALERT_EMAIL_ITEM, reference: `alert-email:${email.reference}:${index + 1}` }),
+      repeatableCharge({ accountId, item: ALERT_EMAIL_ITEM, reference: `alert-email:${email.reference}:${index + 1}`, source: "real" }),
       () => ({ ok: false as const, failure: null }),
       async ({ charged }) => {
         const failure = await deps.send(to, email.subject, email.html).then(() => null, reasonOf);

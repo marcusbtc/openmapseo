@@ -49,7 +49,7 @@ export async function writeDescriptionOptions(accountId: string, profileId: stri
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };
   return chargedWork(
-    creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `description-draft:${key.slice(0, 80)}` }),
+    creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `description-draft:${key.slice(0, 80)}`, source: "real" }),
     ({ code }) => ({ ok: false, error: code }),
     async ({ charged }) => {
       const answer = await deps.ask(config, { ...descriptionPrompt(facts, request.language, request.notes), maxTokens: DESCRIPTION_MAX_TOKENS });

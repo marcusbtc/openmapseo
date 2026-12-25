@@ -136,7 +136,7 @@ export async function researchKeywords(accountId: string | null, request: Keywor
   };
   const answered = (answer: KeywordsResult) => ({ ok: answer.tipo === "real", answer });
   const { answer } = await chargedWork(
-    repeatableCharge({ accountId, item: PRICE_ITEM, reference: chargeReference("keywords", key) }),
+    repeatableCharge({ accountId, item: PRICE_ITEM, reference: chargeReference("keywords", key), source: "real" }),
     ({ balance }) => answered({ tipo: "falha", motivo: "saldo", balance }),
     async ({ charged }) => {
       try {
@@ -185,7 +185,7 @@ export async function researchRelated(accountId: string, request: KeywordRequest
   if (base.related) return { ok: true, research, level, related: base.related, charged: 0 };
 
   return chargedWork(
-    repeatableCharge({ accountId, item: MORE_ITEM, reference: chargeReference("keywords-more", key) }),
+    repeatableCharge({ accountId, item: MORE_ITEM, reference: chargeReference("keywords-more", key), source: "real" }),
     ({ balance }) => ({ ok: false, code: "balance", balance }),
     async ({ charged, giveBack }) => {
       try {
@@ -250,7 +250,7 @@ export async function deliverKeywordVolumes<Outcome extends { ok: boolean }>(
     return citySource(call, (found) => (level = found)).volume({ palavras: accepted, cidade: place });
   };
   return chargedWork(
-    creditCharge({ accountId, item: VOLUME_ITEM, reference: `keyword-volume:${key.slice(0, 80)}` }),
+    creditCharge({ accountId, item: VOLUME_ITEM, reference: `keyword-volume:${key.slice(0, 80)}`, source: "real" }),
     (refusal): VolumeFailure => refusal,
     async ({ charged }): Promise<Outcome | VolumeFailure> => {
       let answer: Awaited<ReturnType<typeof read>>;

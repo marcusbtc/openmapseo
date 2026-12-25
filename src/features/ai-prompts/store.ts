@@ -61,7 +61,7 @@ async function liveDeps(): Promise<ResearchDeps> {
     config: await textAi(),
     ask: (config, request) => askAi(config, request),
     facts,
-    charge: (accountId, reference) => creditCharge({ accountId, item: PROMPT_ITEM, reference }),
+    charge: (accountId, reference) => creditCharge({ accountId, item: PROMPT_ITEM, reference, source: "real" }),
     async save(accountId, profileId, prompts) {
       await savePromptSet(accountId, profileId, prompts, "ai");
     },

@@ -129,7 +129,7 @@ export async function clusterListWithAi(accountId: string, id: string, businessI
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };
   return chargedWork(
-    creditCharge({ accountId, item: AI_DRAFT_ITEM, quantity: aiClusterUnits(list.items.length), reference: `keyword-clusters:${key.slice(0, 80)}` }),
+    creditCharge({ accountId, item: AI_DRAFT_ITEM, quantity: aiClusterUnits(list.items.length), reference: `keyword-clusters:${key.slice(0, 80)}`, source: "real" }),
     ({ code }) => ({ ok: false, error: code }),
     async ({ charged }) => {
       const answer = await deps.ask(config, { ...clusterPrompt(list.items, language), maxTokens: AI_CLUSTER_MAX_TOKENS });

@@ -188,11 +188,11 @@ export async function connectProfile(
 export type Spent = { ok: true; balance: number; charged: number } | { ok: false; codigo: "insuficiente"; balance: number; requested: number };
 
 export async function spendCredits<I extends PriceItem>(accountId: string, item: I, quantity: number, reference: DirectReference<I>, charge: Chargeable): Promise<Spent> {
-  if (charge.source !== "real") throw new TypeError("source");
-  return bookCharge(accountId, item, quote(item, quantity), reference);
+  return bookCharge(accountId, item, quote(item, quantity), reference, charge);
 }
 
-export async function bookCharge(accountId: string, item: string, credits: number, reference: ChargeReference): Promise<Spent> {
+export async function bookCharge(accountId: string, item: string, credits: number, reference: ChargeReference, charge: Chargeable): Promise<Spent> {
+  if (charge.source !== "real") throw new TypeError("source");
   return db.$transaction(async (tx) => {
     const balanceRow = await tx.creditBalance.upsert({
       where: { accountId },

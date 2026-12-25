@@ -111,7 +111,7 @@ export async function paidPostImage<Outcome extends { ok: boolean }>(
   const [references, logo] = await Promise.all([referenceImages(accountId, profileId, chosen), order.logo ? brandLogo(accountId, profileId) : null]);
   if ((chosen && references.length < chosen.length) || (recipe === PHOTO_RECIPE && !references.length)) return { ok: false, erro: "reference" };
   if (order.logo && !logo) return { ok: false, erro: "logo" };
-  return chargedWork(creditCharge({ accountId, item: POST_IMAGE_ITEM, reference: `post-image:${key.slice(0, 80)}` }), notPaid, async ({ charged }) => {
+  return chargedWork(creditCharge({ accountId, item: POST_IMAGE_ITEM, reference: `post-image:${key.slice(0, 80)}`, source: "real" }), notPaid, async ({ charged }) => {
     const made = await makeImage({ ...deps, config }, { prompt: checked.prompt, recipe, category: facts.category, references, logo });
     if (!made.ok) return { ok: false as const, erro: made.erro };
     await saveToLibrary(accountId, profileId, made.url, recipe).catch(() => undefined);

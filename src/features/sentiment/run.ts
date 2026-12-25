@@ -87,7 +87,7 @@ const itemOf = (subject: string) => (subject === "competitor" ? COMPETITOR_ITEM 
 function paidAnalysis(units: number, analysis: NewAnalysis, work: (row: Row, charged: number) => Promise<SentimentStart>): Promise<SentimentStart> {
   const { accountId, subject, reference, credits } = analysis;
   return chargedWork(
-    repeatableCharge({ accountId, item: itemOf(subject), quantity: units, reference }),
+    repeatableCharge({ accountId, item: itemOf(subject), quantity: units, reference, source: "real" }),
     (): SentimentStart => ({ ok: false, code: "balance", credits }),
     async ({ charged }): Promise<SentimentStart> => {
       let row: Row;

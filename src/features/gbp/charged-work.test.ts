@@ -14,7 +14,7 @@ type Work<T> = (paid: Paid) => Promise<T>;
 const PRICE = quote("postImage");
 const LATER = new Date("2100-01-01T00:00:00Z");
 
-const image = (accountId: string, key: string) => ({ accountId, item: "postImage", reference: `post-image:${key}` }) as const;
+const image = (accountId: string, key: string) => ({ accountId, item: "postImage", reference: `post-image:${key}`, source: "real" }) as const;
 const paidImage = <T extends { ok: boolean }>(accountId: string, key: string, work: Work<T>) => chargedWork(creditCharge(image(accountId, key)), (refusal) => refusal, work);
 const repeatableImage = <T extends { ok: boolean }>(accountId: string, key: string, work: Work<T>) => chargedWork(repeatableCharge(image(accountId, key)), (refusal) => refusal, work);
 const openRuns = async (accountId: string) => (await runsOpenedBefore(LATER)).filter((run) => run.accountId === accountId).map((run) => run.reference);
@@ -60,6 +60,14 @@ describe("work paid with credits", () => {
     let works = 0;
     const refused = await paidImage(accountId, "poor", async () => ({ ok: true as const, turn: ++works }));
     assert.deepEqual([refused, works], [{ ok: false, code: "balance", balance: PRICE - 1 }, 0]);
+  });
+
+  it("is not charged for sample data", async () => {
+    const { accountId } = await payingAccount();
+    // @ts-expect-error
+    const sample = creditCharge({ ...image(accountId, "sample"), source: "exemplo" });
+    await assert.rejects(chargedWork(sample, (refusal) => refusal, async () => ({ ok: true as const })), TypeError);
+    assert.deepEqual([await balanceOf(accountId), await movementsOf(accountId)], [START_BALANCE, []]);
   });
 
   it("keeps an open run from the charge to the end of the work", async () => {

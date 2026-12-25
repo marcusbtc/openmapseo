@@ -102,7 +102,7 @@ export async function paidPostDraft<Outcome extends { ok: boolean }>(
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
   const facts = await businessFacts(accountId, profileId);
-  return chargedWork(creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `post-draft:${key.slice(0, 80)}` }), notPaid, async ({ charged }) => {
+  return chargedWork(creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `post-draft:${key.slice(0, 80)}`, source: "real" }), notPaid, async ({ charged }) => {
     const written = await writeOne({ ...deps, config }, facts, { ...request, topic: topic.topic });
     return written.ok ? deliver({ draft: written.post, charged }) : { ok: false as const, erro: written.erro };
   });
@@ -190,9 +190,9 @@ export async function fillMonth(accountId: string, profileId: string | null, req
   if (!days.length) return { ok: false, erro: "days" };
   const order: MonthOrder = { accountId, profileId, request: { ...request, topic: topic.topic }, days, facts: await businessFacts(accountId, profileId), ai: { ...deps, config } };
   const monthOf = key.slice(0, 80);
-  return chargedWork(creditCharge({ accountId, item: AI_DRAFT_ITEM, quantity: days.length, reference: `post-month:${monthOf}` }), notPaid, (drafts) => {
+  return chargedWork(creditCharge({ accountId, item: AI_DRAFT_ITEM, quantity: days.length, reference: `post-month:${monthOf}`, source: "real" }), notPaid, (drafts) => {
     if (!imageConfig) return writeMonth(order, drafts, null);
-    const images = creditCharge({ accountId, item: POST_IMAGE_ITEM, quantity: days.length, reference: `post-month-image:${monthOf}` });
+    const images = creditCharge({ accountId, item: POST_IMAGE_ITEM, quantity: days.length, reference: `post-month-image:${monthOf}`, source: "real" });
     return chargedWork(images, notPaid, (paid) => writeMonth(order, drafts, { paid, ai: { ...imageDeps, config: imageConfig } }));
   });
 }

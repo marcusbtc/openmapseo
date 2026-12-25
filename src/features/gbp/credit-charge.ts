@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Chargeable } from "@/features/billing/credits/source";
 import type { ChargeReference } from "@/features/gbp/charge-kinds";
 import type { Charge } from "@/features/gbp/charged-work";
 import { closeRun } from "@/features/gbp/open-runs";
@@ -7,15 +8,15 @@ import { quote, type PriceItem } from "@/features/gbp/prices";
 import { bookCharge, refundCharge } from "@/features/gbp/record";
 import { db } from "@/platform/db/db";
 
-type Order<I extends PriceItem> = { accountId: string; item: I; quantity?: number; reference: ChargeReference<I> };
+type Order<I extends PriceItem> = Chargeable & { accountId: string; item: I; quantity?: number; reference: ChargeReference<I> };
 type ShortBalance = { ok: false; code: "balance"; balance: number };
 type AlreadyPaid = { ok: false; code: "repeat" };
 
-export function repeatableCharge<I extends PriceItem>({ accountId, item, quantity, reference }: Order<I>): Charge<ShortBalance> {
+export function repeatableCharge<I extends PriceItem>({ accountId, item, quantity, reference, source }: Order<I>): Charge<ShortBalance> {
   return {
     reference,
     async book() {
-      const spent = await bookCharge(accountId, item, quote(item, quantity), reference);
+      const spent = await bookCharge(accountId, item, quote(item, quantity), reference, { source });
       return spent.ok ? { ok: true, charged: spent.charged } : { ok: false, code: "balance", balance: spent.balance };
     },
     refund: (credits, refundReference) => refundCharge(accountId, item, credits, refundReference),

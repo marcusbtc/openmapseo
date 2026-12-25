@@ -36,7 +36,7 @@ export async function draftReply(ctx: ReviewsContext, id: string, key: string = 
   }
   const review = (await readAccount(ctx.accountId)).avaliacoes.find((a) => a.id === id);
   if (!review || review.fase.tipo !== "sem_rascunho") return { ok: false, codigo: "fase" };
-  const charge = repeatableCharge({ accountId: ctx.accountId, item: "rascunhoIaNossa", reference: `rascunho:${id.slice(0, 80)}:${key}` });
+  const charge = repeatableCharge({ accountId: ctx.accountId, item: "rascunhoIaNossa", reference: `rascunho:${id.slice(0, 80)}:${key}`, source: "real" });
   return chargedWork(charge, (): DraftResult => ({ ok: false, codigo: "saldo" }), async ({ charged }): Promise<DraftResult> => {
     const profile = await reviewOwner(ctx.accountId, id);
     const prompt = draftPrompt({ business: profile?.name ?? null, author: review.autor, stars: review.estrelas, text: originalReviewText(review.texto), language: ctx.language });

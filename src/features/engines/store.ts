@@ -113,7 +113,7 @@ export function storeDeps(accountId: string): FlowDeps {
       });
       return fromRow(l);
     },
-    debit: (account, credits, reference, engine) => bookCharge(account, `motor:${engine}`, credits, reference),
+    debit: (account, credits, reference, engine) => bookCharge(account, `motor:${engine}`, credits, reference, { source: "real" }),
     async adjustCallCost(account, taskId, costMicroUsd) {
       await db.providerCall.updateMany({ where: { accountId: account, provider: "dataforseo", taskId }, data: { costMicroUsd } });
     },

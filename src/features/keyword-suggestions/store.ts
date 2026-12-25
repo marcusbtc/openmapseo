@@ -106,7 +106,7 @@ export async function keywordIdeas(accountId: string, profileId: string, languag
   const input = await suggestionInput(accountId, profile, []);
   const taken = [...known, ...pickSuggestions(input).map((s) => s.keyword)];
   return chargedWork(
-    creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `keyword-ideas:${key.slice(0, 80)}` }),
+    creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `keyword-ideas:${key.slice(0, 80)}`, source: "real" }),
     ({ code }) => ({ ok: false, error: code }),
     async ({ charged }) => {
       const prompt = ideasPrompt({ name: profile.name, category: profile.category, city: profile.city, services: input.services, known: taken }, language);
