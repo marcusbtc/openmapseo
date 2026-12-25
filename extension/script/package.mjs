@@ -1,19 +1,11 @@
 import { createWriteStream, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { crc32 } from "node:zlib";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SKIP = new Set(["test", "node_modules", "sample", "script", "dist"]);
 const SKIP_FILE = new Set(["package.json", "package-lock.json", "tsconfig.json", "chrome-types.d.ts"]);
-
-export function crc32(buf) {
-  let c = ~0;
-  for (const byte of buf) {
-    c ^= byte;
-    for (let i = 0; i < 8; i += 1) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
-}
 
 export function list(dir = ROOT, base = "") {
   const output = [];

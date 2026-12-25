@@ -32,7 +32,6 @@ const listAnalysesAction = defineAction({
   name: "list_analyses",
   description: "The latest analyses of the account: review analysis, post analysis, category analysis and hotel reviews, with their status.",
   scope: "read",
-  method: "GET",
   path: "/analyses",
   input: z.object({}),
   output: z.object({ analyses: z.array(z.object(analysisSummary)) }),
@@ -46,7 +45,6 @@ const getAnalysis = defineAction({
   name: "get_analysis",
   description: "One analysis with its result. While the status is running, call again every few seconds: each call checks whether the data is ready. A failed analysis gives its credits back.",
   scope: "read",
-  method: "GET",
   path: "/analyses/{id}",
   input: z.object({ id: z.string().min(1).max(64).describe("Analysis id from run_analysis or list_analyses.") }),
   output: z.object({ ...analysisSummary, result: analysisResult }),
@@ -62,7 +60,6 @@ const runAnalysis = defineAction({
   description:
     `Analyse any business from its Google Maps link. reviews reads up to limit reviews (${priceOf("avaliacoesPor100")} per 100); posts reads its Google posts (${priceOf("posts")}); categories_profile compares its categories with the businesses around it and categories_keyword does it for a keyword (${priceOf("categoriasPalavra")}); hotel reads hotel reviews (${priceOf("hotelAvaliacoes")}). ${PRICE_NOTE} A result newer than 7 days is reused at no cost. Returns an id; read it with get_analysis.`,
   scope: "run",
-  method: "POST",
   path: "/analyses",
   idempotency: "native",
   input: z.object({
@@ -98,7 +95,6 @@ const runPreAnalysis = defineAction({
   name: "run_pre_analysis",
   description: `Read any business and return a pre-sale score with each profile item rated weak, fair or good. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs ${priceOf("preAnaliseRapida")} and reads the listing; full costs ${priceOf("preAnaliseCompleta")} and adds posts, reviews and a comparison with the businesses around it. ${PRICE_NOTE} Set include_pdf to get the PDF as base64.`,
   scope: "run",
-  method: "POST",
   path: "/pre-analyses",
   idempotency: "native",
   input: z.object({
@@ -159,7 +155,6 @@ const findBusiness = defineAction({
   name: "find_business",
   description: `Find a business on Google Maps by name and city, to pick the one to pass to run_pre_analysis as place. Returns up to ${BUSINESS_SEARCH_LIMIT} matches. Costs ${priceOf("businessSearch")} when it finds at least one match; an empty search is free. ${PRICE_NOTE}`,
   scope: "run",
-  method: "POST",
   path: "/businesses/find",
   idempotency: "native",
   input: z.object({
@@ -195,7 +190,6 @@ const getSiteAudit = defineAction({
   name: "get_site_audit",
   description: "The latest audit of a profile's website: score from 0 to 100 and each check with what to fix.",
   scope: "read",
-  method: "GET",
   path: "/site-audit",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -214,7 +208,6 @@ const runSiteAudit = defineAction({
   name: "run_site_audit",
   description: "Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Also checks product pages when the site sells online. Free. Once every two minutes.",
   scope: "write",
-  method: "POST",
   path: "/site-audit",
   input: z.object({ profile_id: profileId }),
   output: z.object(auditFields),

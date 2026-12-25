@@ -31,7 +31,6 @@ export const getSearchConsole = defineAction({
   name: "get_search_console",
   description: "Search Console data for a profile's website: clicks, impressions, top searches and pages. Needs Google Business connected with Search Console access.",
   scope: "read",
-  method: "GET",
   path: "/search-console",
   input: z.object({ profile_id: profileId }),
   output: z.object({

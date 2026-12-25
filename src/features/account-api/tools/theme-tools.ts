@@ -47,7 +47,6 @@ const getReviewThemes = defineAction({
   name: "get_review_themes",
   description: "The latest review themes of a profile and of the competitors it was compared with: for each theme, how many reviews mention it and the positive and negative share. Analyses still reading move forward on this call. Also returns what run_review_themes would cost now. Free.",
   scope: "read",
-  method: "GET",
   path: "/review-themes",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -70,7 +69,6 @@ const runReviewThemes = defineAction({
   name: "run_review_themes",
   description: `Group a profile's stored reviews into themes (${THEMES.join(", ")}) with the AI model, each marked positive or negative. Reads up to ${OWN_MAX_REVIEWS} of the newest reviews with text. Costs ${priceOf(OWN_ITEM)} for every ${REVIEWS_PER_UNIT} reviews, rounded up (reviewDraft in get_credits); get_review_themes has nextRun.credits. ${PRICE_NOTE} A failed analysis is refunded.`,
   scope: "run",
-  method: "POST",
   path: "/review-themes",
   idempotency: "native",
   input: z.object({ profile_id: profileId, max_credits: z.coerce.number().int().min(0).max(100_000).optional().describe("Refuse with confirmation_failed when the analysis would cost more than this."), idempotency_key: idempotencyKey }),
@@ -89,7 +87,6 @@ const runCompetitorReviewThemes = defineAction({
   name: "run_competitor_review_themes",
   description: `Compare review themes with up to ${COMPETITORS_PER_RUN} competitors from the latest get_competitors read: reads each competitor's ${COMPETITOR_READ} newest reviews and analyses up to ${COMPETITOR_ANALYZED} with text. Costs ${priceOf(COMPETITOR_ITEM)} per competitor (competitorReviewThemes in get_credits). ${PRICE_NOTE} A read or analysis that fails is refunded. Reading takes a few minutes; poll get_review_themes.`,
   scope: "run",
-  method: "POST",
   path: "/review-themes/competitors",
   idempotency: "native",
   input: z.object({

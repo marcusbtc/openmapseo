@@ -148,7 +148,6 @@ const updateProfileFields = defineAction({
   description:
     "Change the name, primary phone, website, categories, description, address, service areas or attributes of a Google Business Profile that the account's Google connection manages. Free. Start with dry_run true to see each change next to the value on Google now; then send the same fields with confirm true to write them. A name or address change can make Google ask the owner to verify the business again. When profile protection is on, the new values become the approved version, so protection keeps them. Every write is logged in list_profile_edits.",
   scope: "write",
-  method: "POST",
   path: "/profile/fields",
   idempotency: "replay",
   destructive: true,
@@ -209,7 +208,6 @@ const listProfileEditsAction = defineAction({
   name: "list_profile_edits",
   description: "Edits of the name, phone, website, categories, description, address, service areas and attributes made from the app or with update_profile_fields: who made each one, when, and the value before and after. Newest first.",
   scope: "read",
-  method: "GET",
   path: "/profile/edits",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -230,7 +228,6 @@ const searchGoogleCategories = defineAction({
   name: "search_google_categories",
   description: "Find Google category ids by name for update_profile_fields, in the profile's country. Free.",
   scope: "read",
-  method: "GET",
   path: "/profile/categories",
   input: z.object({
     profile_id: profileId,
@@ -255,7 +252,6 @@ const getProfileAddress = defineAction({
   name: "get_profile_address",
   description: "The storefront address and service areas of a profile, read live from Google, as update_profile_fields takes them. Free.",
   scope: "read",
-  method: "GET",
   path: "/profile/address",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -288,7 +284,6 @@ const listProfileAttributes = defineAction({
   name: "list_profile_attributes",
   description: "Attributes Google offers for a profile's category, such as Wi-Fi, wheelchair access or a menu link, in the profile's language, with the value set now. Free. Change them with update_profile_fields and attributes.",
   scope: "read",
-  method: "GET",
   path: "/profile/attributes",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -328,7 +323,6 @@ const writeBusinessDescription = defineAction({
   name: "write_business_description",
   description: `Write a profile's Google description. Without text, AI writes 3 options from name, categories, services, products and city in the profile's language, under Google's rules (${DESCRIPTION_MAX} characters, no links, phones, prices or promotions); costs ${priceOf(AI_DRAFT_ITEM)} (reviewDraft in get_credits), refunded on failure, nothing written. ${PRICE_NOTE} With text: dry_run true compares with Google, confirm true writes it, both free; the edit is logged and protection approves it.`,
   scope: "write",
-  method: "POST",
   path: "/profile/description",
   idempotency: "replay",
   destructive: true,

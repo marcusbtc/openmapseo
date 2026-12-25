@@ -29,7 +29,6 @@ const listKeywords = defineAction({
   name: "list_keywords",
   description: "The keywords the account already follows for a profile: keywords with rank grids, keywords with organic rank readings, and keywords on a tracking schedule.",
   scope: "read",
-  method: "GET",
   path: "/keywords",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -121,7 +120,6 @@ const researchKeywordsAction = defineAction({
   name: "research_keywords",
   description: "Research keywords for a service or product: monthly searches, 12-month trend, cost per click and ad competition. market local searches the city of a profile; market online searches a whole country, for an online store, and needs country but no profile. When unsure which one fits, ask the user before the call. Costs the localKeywords price in get_credits. Repeating it the same day is free; a failed or empty one is refunded. Daily limit per account. more finds up to 400 related keywords and is expensive (moreKeywords price): offer it with the price, and use it only when the user agrees.",
   scope: "run",
-  method: "POST",
   path: "/keywords/research",
   input: z.object({
     service: z.string().min(1).max(80).describe("What the business sells, for example dog grooming or running shoes."),
@@ -181,7 +179,6 @@ const getRankings = defineAction({
   name: "get_rankings",
   description: "Organic Google rank of a profile's website for each keyword read so far, with the page that ranks, the best rank seen, the history and the sites ahead.",
   scope: "read",
-  method: "GET",
   path: "/rankings",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -237,7 +234,6 @@ const runRankings = defineAction({
   name: "run_rankings",
   description: `Read the organic Google rank of a profile's website for up to 10 keywords. Costs ${priceOf("posicaoOrganica")} per keyword; keywords that fail are returned. ${PRICE_NOTE} Read the result with get_rankings.`,
   scope: "run",
-  method: "POST",
   path: "/rankings",
   idempotency: "native",
   input: z.object({
@@ -262,7 +258,6 @@ const getAiOverview = defineAction({
   name: "get_ai_overview",
   description: "AI answer checks of a profile: for each search and engine, whether an AI answer showed up, whether the business was cited, and whether its website was a source.",
   scope: "read",
-  method: "GET",
   path: "/ai-overview",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -322,7 +317,6 @@ const runAiOverview = defineAction({
   name: "run_ai_overview",
   description: `Check whether AI answers cite a profile for up to 5 searches on the chosen engines. Costs ${priceOf("visaoIaBusca")} per search on Google's AI answer, AI Mode, ChatGPT and Gemini; Claude takes ${priceOf("aiAnswerClaude")} and Perplexity ${priceOf("aiAnswerPerplexity")} per search. Checks that fail are returned. ${PRICE_NOTE} Read the result with get_ai_overview.`,
   scope: "run",
-  method: "POST",
   path: "/ai-overview",
   idempotency: "native",
   input: z.object({

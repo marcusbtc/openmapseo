@@ -20,7 +20,6 @@ const findGridCenter = defineAction({
   name: "find_grid_center",
   description: `Where a rank grid centres, as the map in the grid and campaign screens shows it. Without address: the business position of the profile, the default centre of run_grid and create_campaign. With address: its coordinates, to pass as center to run_grid or create_campaign, and whether it is within the ${CENTER_REACH_KM} km a grid centre may move from the business. Free.`,
   scope: "read",
-  method: "GET",
   path: "/grid-center",
   input: z.object({
     address: z.string().trim().min(3).max(300).optional().describe("Street address, neighbourhood or place to centre on. Omit for the business itself."),

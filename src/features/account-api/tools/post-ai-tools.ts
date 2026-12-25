@@ -27,7 +27,6 @@ const writePostDraftAction = defineAction({
   name: "write_post_draft",
   description: `Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs ${priceOf(AI_DRAFT_ITEM)} (reviewDraft in get_credits). with_image also generates an image for the draft, ${priceOf(POST_IMAGE_ITEM)} more (postImage in get_credits), charged only when the image is made. ${PRICE_NOTE} A refused or failed draft is not charged. Nothing is sent to Google.`,
   scope: "run",
-  method: "POST",
   path: "/posts/write",
   idempotency: "replay",
   input: z.object({
@@ -71,7 +70,6 @@ const fillPostMonth = defineAction({
   name: "fill_post_month",
   description: `Write 1 to ${FILL_MONTH_MAX} post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs ${priceOf(AI_DRAFT_ITEM)} per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, ${priceOf(POST_IMAGE_ITEM)} more per image (postImage in get_credits); images that fail are not charged. ${PRICE_NOTE} Nothing is sent to Google.`,
   scope: "run",
-  method: "POST",
   path: "/posts/fill-month",
   idempotency: "replay",
   input: z.object({
@@ -121,7 +119,6 @@ const generatePostImageTool = defineAction({
   name: "generate_post_image",
   description: `Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs ${priceOf(POST_IMAGE_ITEM)} per image (postImage in get_credits); a blocked or failed image is not charged. ${PRICE_NOTE} Needs a Gemini key on the server.`,
   scope: "run",
-  method: "POST",
   path: "/posts/images",
   idempotency: "replay",
   input: z.object({

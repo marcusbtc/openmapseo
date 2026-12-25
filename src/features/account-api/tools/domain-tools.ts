@@ -71,7 +71,6 @@ const getDomain = defineAction({
   name: "get_domain",
   description: "The latest domain analysis: organic traffic and keywords, top pages, authority and backlinks, plus the history and the domains analysed recently. Omit domain for the latest one.",
   scope: "read",
-  method: "GET",
   path: "/domain",
   input: z.object({ domain: z.string().min(1).max(200).optional().describe("A domain analysed before, for example example.com."), profile_id: profileId }),
   output: z.object({
@@ -102,7 +101,6 @@ const runDomainAnalysis = defineAction({
   name: "run_domain_analysis",
   description: `Analyse any domain: organic overview (${priceOf("dominioVisao")}) and backlinks (${priceOf("dominioBacklinks")}). ${PRICE_NOTE} A part that cannot be read is not charged: overviewRead and backlinksRead say which parts were read. The analysis is stored under the profile; read it with get_domain.`,
   scope: "run",
-  method: "POST",
   path: "/domain",
   idempotency: "native",
   input: z.object({ domain: z.string().min(1).max(200).describe("Domain or address, for example example.com."), country, profile_id: profileId, idempotency_key: idempotencyKey }),
@@ -143,7 +141,6 @@ const getKeywordGap = defineAction({
   name: "get_keyword_gap",
   description: "The latest keyword gap of a profile: keywords a competitor's website ranks for and the profile's website does not. Also lists the competitors that can be compared, taken from the latest competitor read.",
   scope: "read",
-  method: "GET",
   path: "/keyword-gap",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -171,7 +168,6 @@ const runKeywordGap = defineAction({
   name: "run_keyword_gap",
   description: `Compare a profile's website with one competitor's website and list the keywords the competitor ranks for. Costs ${priceOf("lacunaPalavras")}. ${PRICE_NOTE} Run run_competitors first; get_keyword_gap lists the competitors.`,
   scope: "run",
-  method: "POST",
   path: "/keyword-gap",
   idempotency: "native",
   input: z.object({ competitor_place_id: z.string().min(1).max(200).describe("placeId of a competitor from get_keyword_gap."), profile_id: profileId, idempotency_key: idempotencyKey }),
