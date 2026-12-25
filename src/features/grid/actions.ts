@@ -21,15 +21,15 @@ export async function findGridCenterAction(address: string): Promise<CenterLooku
   return answer.status === "found" ? { status: "found", center: { latitude: answer.center.latitude, longitude: answer.center.longitude } } : { status: answer.status };
 }
 
-export async function runGridAction(input: { profileId: string; palavra: string; tamanho: number; chave: string; level?: string; pins?: ReadonlyArray<readonly [number, number]>; spacingKm?: number; center?: Center }): Promise<GridActionResult> {
+export async function runGridAction(input: { profileId: string; keyword: string; size: number; key: string; level?: string; pins?: ReadonlyArray<readonly [number, number]>; spacingKm?: number; center?: Center }): Promise<GridActionResult> {
   await requireUser();
   const scoped = await businessForAction(input?.profileId, "escrever").catch(() => null);
   if (!scoped) return { ok: false, codigo: "sem_permissao" };
   const language = searchLanguage(await getLocale());
   const result = await runProfileGrid(scoped.accountId, scoped.business.id, {
-    palavra: String(input?.palavra ?? ""),
-    tamanho: Number(input?.tamanho),
-    chave: String(input?.chave ?? ""),
+    palavra: String(input?.keyword ?? ""),
+    tamanho: Number(input?.size),
+    chave: String(input?.key ?? ""),
     idioma: language,
     level: input?.level,
     pins: input?.pins,

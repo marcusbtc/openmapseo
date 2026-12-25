@@ -20,9 +20,9 @@ export async function reviewsOf(accountId: string, business: ReviewBusiness, lim
 }
 
 export function stateOf(state: State, owns: OwnsReview): State {
-  const avaliacoes = state.avaliacoes.filter((review) => owns(review.id));
-  if (avaliacoes.length === state.avaliacoes.length) return state;
-  return { avaliacoes, creditos: avaliacoes.reduce((sum, { fase }) => sum + (fase.tipo === "sem_rascunho" ? 0 : fase.creditos), 0) };
+  const reviews = state.avaliacoes.filter((review) => owns(review.id));
+  if (reviews.length === state.avaliacoes.length) return state;
+  return { avaliacoes: reviews, creditos: reviews.reduce((sum, { fase: phase }) => sum + (phase.tipo === "sem_rascunho" ? 0 : phase.creditos), 0) };
 }
 
 export async function reviewOwner(accountId: string, id: string): Promise<{ name: string } | null> {

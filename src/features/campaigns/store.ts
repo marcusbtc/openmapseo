@@ -167,7 +167,7 @@ async function activeProfile(accountId: string, profileId: string): Promise<{ id
   return db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true } });
 }
 
-export type SaveResult = { ok: true; campaign: CampaignView } | { ok: false; codigo: "sem_perfil" | "nao_achou" | "center_too_far" };
+export type SaveResult = { ok: true; campaign: CampaignView } | { ok: false; code: "sem_perfil" | "nao_achou" | "center_too_far" };
 
 function centerData(center: Center | null) {
   return { centerLatitude: center?.latitude ?? null, centerLongitude: center?.longitude ?? null };
@@ -181,8 +181,8 @@ async function centerFits(accountId: string, profileId: string, center: Center |
 
 export async function createCampaign(accountId: string, profileId: string, input: CampaignInput, options: { runNow: boolean }, now = new Date()): Promise<SaveResult> {
   const profile = await activeProfile(accountId, profileId);
-  if (!profile) return { ok: false, codigo: "sem_perfil" };
-  if (!(await centerFits(accountId, profile.id, input.center))) return { ok: false, codigo: "center_too_far" };
+  if (!profile) return { ok: false, code: "sem_perfil" };
+  if (!(await centerFits(accountId, profile.id, input.center))) return { ok: false, code: "center_too_far" };
   const row = await db.gridCampaign.create({
     data: {
       accountId,
@@ -207,11 +207,11 @@ function sameSchedule(a: CampaignSchedule, b: CampaignSchedule): boolean {
 
 export async function updateCampaign(accountId: string, id: string, patch: CampaignPatch, now = new Date()): Promise<SaveResult> {
   const row = await db.gridCampaign.findFirst({ where: { id, accountId } });
-  if (!row) return { ok: false, codigo: "nao_achou" };
+  if (!row) return { ok: false, code: "nao_achou" };
   const profile = patch.profileId ? await activeProfile(accountId, patch.profileId) : await db.googleProfile.findFirst({ where: { id: row.profileId, accountId }, select: { id: true, name: true } });
-  if (!profile) return { ok: false, codigo: "sem_perfil" };
+  if (!profile) return { ok: false, code: "sem_perfil" };
   const center = patch.center === undefined ? storedGridCenter(row) : patch.center;
-  if (!(await centerFits(accountId, profile.id, center))) return { ok: false, codigo: "center_too_far" };
+  if (!(await centerFits(accountId, profile.id, center))) return { ok: false, code: "center_too_far" };
   const schedule = patch.schedule ?? scheduleFromRow(row);
   const moved = !sameSchedule(schedule, scheduleFromRow(row));
   const updated = await db.gridCampaign.update({
@@ -231,9 +231,9 @@ export async function updateCampaign(accountId: string, id: string, patch: Campa
 
 export async function setCampaignActive(accountId: string, id: string, active: boolean, now = new Date()): Promise<SaveResult> {
   const row = await db.gridCampaign.findFirst({ where: { id, accountId } });
-  if (!row) return { ok: false, codigo: "nao_achou" };
+  if (!row) return { ok: false, code: "nao_achou" };
   const profile = await db.googleProfile.findFirst({ where: { id: row.profileId, accountId }, select: { name: true } });
-  if (!profile) return { ok: false, codigo: "sem_perfil" };
+  if (!profile) return { ok: false, code: "sem_perfil" };
   if (row.active === active) return { ok: true, campaign: campaignView(row, profile.name) };
   const updated = await db.$transaction(async (tx) => {
     if (!active) {
@@ -252,28 +252,28 @@ export async function deleteCampaign(accountId: string, id: string): Promise<boo
 
 export type SlotResult =
   | { ok: true; slotAt: Date; queued: number; credits: number }
-  | { ok: false; codigo: "saldo"; saldo: number; pedido: number; slotAt: Date }
-  | { ok: false; codigo: "taken" | "vazia" };
+  | { ok: false; code: "saldo"; balance: number; requested: number; slotAt: Date }
+  | { ok: false; code: "taken" | "vazia" };
 
 export async function openSlot(row: CampaignRow, slotAt: Date, now: Date, mode: { advance: boolean; shortBalance: "skip" | "refuse" }): Promise<SlotResult> {
   const keywords = storedKeywords(row.keywordsJson);
   const shape = shapeFromRow(row);
   const cost = campaignCost(shape, keywords.length, scheduleFromRow(row).frequency);
-  if (!keywords.length) return { ok: false, codigo: "vazia" };
+  if (!keywords.length) return { ok: false, code: "vazia" };
   return db.$transaction(async (tx): Promise<SlotResult> => {
     if (mode.advance) {
       const moved = await tx.gridCampaign.updateMany({ where: { id: row.id, active: true, nextAt: row.nextAt }, data: { nextAt: slotAfter(scheduleFromRow(row), slotAt, now) } });
-      if (moved.count !== 1) return { ok: false, codigo: "taken" };
+      if (moved.count !== 1) return { ok: false, code: "taken" };
     }
     const existing = await tx.gridCampaignRun.count({ where: { campaignId: row.id, slotAt } });
-    if (existing) return { ok: false, codigo: "taken" };
+    if (existing) return { ok: false, code: "taken" };
     const [balance, reserved] = await Promise.all([
       readBalance(row.accountId, tx),
       tx.gridCampaignRun.aggregate({ where: { accountId: row.accountId, status: { in: [...OPEN_STATUSES] } }, _sum: { quotedCredits: true } }),
     ]);
     const free = balance - (reserved._sum.quotedCredits ?? 0);
     const enough = cost.perRun === 0 || free >= cost.perRun;
-    if (!enough && mode.shortBalance === "refuse") return { ok: false, codigo: "saldo", saldo: Math.max(0, free), pedido: cost.perRun, slotAt };
+    if (!enough && mode.shortBalance === "refuse") return { ok: false, code: "saldo", balance: Math.max(0, free), requested: cost.perRun, slotAt };
     for (const keyword of keywords) {
       await tx.gridCampaignRun.create({
         data: {
@@ -289,7 +289,7 @@ export async function openSlot(row: CampaignRow, slotAt: Date, now: Date, mode: 
         },
       });
     }
-    if (!enough) return { ok: false, codigo: "saldo", saldo: Math.max(0, free), pedido: cost.perRun, slotAt };
+    if (!enough) return { ok: false, code: "saldo", balance: Math.max(0, free), requested: cost.perRun, slotAt };
     return { ok: true, slotAt, queued: keywords.length, credits: cost.perRun };
   });
 }

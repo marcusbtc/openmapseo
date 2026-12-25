@@ -108,8 +108,8 @@ describe("Google accounts on the businesses page", () => {
 
   it("after Refresh list, expired access says so and offers to reconnect instead of trying again", () => {
     const t = translator("en", "app.empresas");
-    assert.deepEqual(refreshNotice({ ok: false, codigo: "expirado" }, t), { tone: "bad", text: "Access to Google expired. Reconnect Google to read the list.", reconnect: true });
-    assert.deepEqual(refreshNotice({ ok: false, codigo: "espere" }, t).reconnect, undefined);
+    assert.deepEqual(refreshNotice({ ok: false, code: "expirado" }, t), { tone: "bad", text: "Access to Google expired. Reconnect Google to read the list.", reconnect: true });
+    assert.deepEqual(refreshNotice({ ok: false, code: "espere" }, t).reconnect, undefined);
   });
 
   it("after Refresh list on a login without businesses, says so in the three languages", () => {

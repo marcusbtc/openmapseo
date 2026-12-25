@@ -18,7 +18,7 @@ export type GooglePostEditor = ReturnType<typeof useGooglePostEditor>;
 
 export function useGooglePostEditor(texts: EditorTexts, profileId: string) {
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>({ tipo: "lista" });
+  const [phase, setPhase] = useState<Phase>({ type: "lista" });
   const [pending, begin] = useTransition();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const errorOf = (code: string) => texts.errors[code] ?? texts.errors.indisponivel;
@@ -26,20 +26,20 @@ export function useGooglePostEditor(texts: EditorTexts, profileId: string) {
   const viewPreview = (target: string, fields: Fields) =>
     begin(async () => {
       const r = await prepareGooglePost(profileId, target, fields).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-      if (!r.ok) return setPhase({ tipo: "editando", alvo: target, campos: fields, erro: errorOf(r.erro) });
-      setPhase({ tipo: "previa", alvo: target, campos: fields, rascunho: r.rascunho, assinatura: r.assinatura });
+      if (!r.ok) return setPhase({ type: "editando", target, fields, error: errorOf(r.erro) });
+      setPhase({ type: "previa", target, fields, draft: r.rascunho, signature: r.assinatura });
     });
 
-  const publish = (f: Extract<Phase, { tipo: "previa" }>) =>
+  const publish = (f: Extract<Phase, { type: "previa" }>) =>
     begin(async () => {
-      const r = await publishGooglePost(profileId, f.alvo, f.rascunho, f.assinatura, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
-      if (!r.ok) return setPhase({ ...f, erro: errorOf(r.erro) });
-      setPhase({ tipo: "lista", aviso: { ok: true, texto: texts.published } });
+      const r = await publishGooglePost(profileId, f.target, f.draft, f.signature, true).catch(() => ({ ok: false as const, erro: "indisponivel" as const }));
+      if (!r.ok) return setPhase({ ...f, error: errorOf(r.erro) });
+      setPhase({ type: "lista", notice: { ok: true, text: texts.published } });
       router.refresh();
     });
 
   const close = () => {
-    if (!pending) setPhase({ tipo: "lista" });
+    if (!pending) setPhase({ type: "lista" });
   };
   return { phase, setPhase, pending, uploadingPhoto, setUploadingPhoto, viewPreview, publish, close };
 }

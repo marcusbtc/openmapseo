@@ -8,12 +8,12 @@ import { searchConsoleClient, scCode, highlights, SearchConsoleError, chooseProp
 
 const TOKEN = "ya29.token-de-teste-nao-real";
 const TODAY = new Date("2026-12-13T15:00:00Z");
-const row = (key: string | null, cliques: number, impressions: number, rank = 5): ScRow => ({
+const row = (key: string | null, clicks: number, impressions: number, position = 5): ScRow => ({
   keys: key === null ? [] : [key],
-  cliques,
+  clicks,
   impressions,
-  ctr: impressions ? cliques / impressions : 0,
-  posicao: rank,
+  ctr: impressions ? clicks / impressions : 0,
+  position,
 });
 
 describe("Search Console: login Google", () => {
@@ -29,16 +29,16 @@ describe("Search Console: login Google", () => {
 
 describe("Search Console: site property", () => {
   const props = [
-    { url: "https://outro.com/", permissao: "siteOwner" },
-    { url: "http://www.petshop.com.br/", permissao: "siteFullUser" },
-    { url: "https://www.petshop.com.br/", permissao: "siteRestrictedUser" },
-    { url: "sc-domain:naoverificado.com", permissao: "siteUnverifiedUser" },
+    { url: "https://outro.com/", permission: "siteOwner" },
+    { url: "http://www.petshop.com.br/", permission: "siteFullUser" },
+    { url: "https://www.petshop.com.br/", permission: "siteRestrictedUser" },
+    { url: "sc-domain:naoverificado.com", permission: "siteUnverifiedUser" },
   ];
 
   it("prefers the domain one, then https, then http; ignores an unverified one", () => {
     assert.equal(chooseProperty(props, "https://petshop.com.br/contato")?.url, "https://www.petshop.com.br/");
-    assert.equal(chooseProperty([...props, { url: "sc-domain:petshop.com.br", permissao: "siteOwner" }], "petshop.com.br")?.url, "sc-domain:petshop.com.br");
-    assert.equal(chooseProperty([{ url: "sc-domain:petshop.com.br", permissao: "siteOwner" }], "loja.petshop.com.br")?.url, "sc-domain:petshop.com.br");
+    assert.equal(chooseProperty([...props, { url: "sc-domain:petshop.com.br", permission: "siteOwner" }], "petshop.com.br")?.url, "sc-domain:petshop.com.br");
+    assert.equal(chooseProperty([{ url: "sc-domain:petshop.com.br", permission: "siteOwner" }], "loja.petshop.com.br")?.url, "sc-domain:petshop.com.br");
     assert.equal(chooseProperty(props, "naoverificado.com"), null);
     assert.equal(chooseProperty(props, null), null);
     assert.equal(chooseProperty(props, "petshop.com"), null);
@@ -48,8 +48,8 @@ describe("Search Console: site property", () => {
 describe("Search Console: periods and math", () => {
   it("28 days up to 3 days ago, the previous 28 and 12 weeks", () => {
     assert.deepEqual(scWindows(TODAY), {
-      inicio: "2026-11-13",
-      fim: "2026-12-10",
+      start: "2026-11-13",
+      end: "2026-12-10",
       previousStart: "2026-10-16",
       previousEnd: "2026-11-12",
       weeksStart: "2026-09-18",
@@ -59,9 +59,9 @@ describe("Search Console: periods and math", () => {
   it("groups the days into 12 weeks; a day outside the window does not count", () => {
     const s = weeks([row("2026-09-18", 2, 10), row("2026-09-24", 3, 10), row("2026-09-25", 7, 20), row("2026-12-10", 1, 1), row("2026-12-11", 99, 99)], "2026-09-18");
     assert.equal(s.length, 12);
-    assert.deepEqual(s[0], { inicio: "2026-09-18", cliques: 5, impressions: 20 });
-    assert.deepEqual(s[1], { inicio: "2026-09-25", cliques: 7, impressions: 20 });
-    assert.equal(s[11].cliques, 1);
+    assert.deepEqual(s[0], { start: "2026-09-18", clicks: 5, impressions: 20 });
+    assert.deepEqual(s[1], { start: "2026-09-25", clicks: 7, impressions: 20 });
+    assert.equal(s[11].clicks, 1);
   });
 
   it("worth a look: many impressions with few clicks and whoever dropped 3+ positions", () => {
@@ -72,7 +72,7 @@ describe("Search Console: periods and math", () => {
     assert.equal(b[3].positionBefore, null);
     const d = highlights(b);
     assert.deepEqual(
-      d.map((x) => [x.tipo, x.busca]),
+      d.map((x) => [x.type, x.query]),
       [
         ["pouco_clique", "banho e tosa"],
         ["perdeu_posicao", "ração"],
@@ -83,10 +83,10 @@ describe("Search Console: periods and math", () => {
 
 describe("Search Console: calls to Google", () => {
   it("lists properties and queries with the token, without anything going to the real Google", async () => {
-    const requests: Array<{ metodo: string; url: string; corpo: Record<string, unknown> | null; auth: string }> = [];
+    const requests: Array<{ method: string; url: string; body: Record<string, unknown> | null; auth: string }> = [];
     const f = async (url: string, init: RequestInit) => {
       const body = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null;
-      requests.push({ metodo: init.method ?? "GET", url, corpo: body, auth: (init.headers as Record<string, string>).Authorization });
+      requests.push({ method: init.method ?? "GET", url, body, auth: (init.headers as Record<string, string>).Authorization });
       if (url.endsWith("/sites")) return new Response(JSON.stringify({ siteEntry: [{ siteUrl: "sc-domain:petshop.com.br", permissionLevel: "siteOwner" }, { permissionLevel: "x" }] }));
       const dims = (body?.dimensions as string[] | undefined) ?? [];
       const rows =
@@ -103,16 +103,16 @@ describe("Search Console: calls to Google", () => {
       return new Response(JSON.stringify({ rows }));
     };
     const c = searchConsoleClient({ token: TOKEN, fetch: f });
-    assert.deepEqual(await c.properties(), [{ url: "sc-domain:petshop.com.br", permissao: "siteOwner" }]);
+    assert.deepEqual(await c.properties(), [{ url: "sc-domain:petshop.com.br", permission: "siteOwner" }]);
     const data = await readSearchConsole(c, "sc-domain:petshop.com.br", TODAY);
-    assert.equal(data.totals.cliques, 10);
-    assert.equal(data.anterior.cliques, 8);
-    assert.equal(data.weeks.reduce((s, x) => s + x.cliques, 0), 4);
-    assert.equal(data.buscas[0].busca, "pet shop");
+    assert.equal(data.totals.clicks, 10);
+    assert.equal(data.previous.clicks, 8);
+    assert.equal(data.weeks.reduce((s, x) => s + x.clicks, 0), 4);
+    assert.equal(data.searches[0].query, "pet shop");
     assert.equal(data.pagesWithImpressions, 1);
-    const query = requests.find((p) => p.metodo === "POST")!;
+    const query = requests.find((p) => p.method === "POST")!;
     assert.equal(query.url, `${SC}/sites/sc-domain%3Apetshop.com.br/searchAnalytics/query`);
-    assert.equal(query.corpo?.dataState, "final");
+    assert.equal(query.body?.dataState, "final");
     assert.ok(requests.every((p) => p.auth === `Bearer ${TOKEN}`));
     assert.equal(requests.length, 8);
   });
@@ -125,7 +125,7 @@ describe("Search Console: calls to Google", () => {
     assert.equal(scCode(401, body), "token");
     const c = searchConsoleClient({ token: TOKEN, fetch: async () => new Response(JSON.stringify(body), { status: 403 }) });
     await assert.rejects(c.properties(), (e: unknown) => e instanceof SearchConsoleError && e.code === "escopo");
-    const caida = searchConsoleClient({ token: TOKEN, fetch: async () => { throw new Error("rede"); } });
-    await assert.rejects(caida.properties(), (e: unknown) => e instanceof SearchConsoleError && e.code === "indisponivel");
+    const offlineClient = searchConsoleClient({ token: TOKEN, fetch: async () => { throw new Error("rede"); } });
+    await assert.rejects(offlineClient.properties(), (e: unknown) => e instanceof SearchConsoleError && e.code === "indisponivel");
   });
 });

@@ -14,7 +14,7 @@ import { TrackRank } from "@/features/organic-rank/track-button";
 import { screenTitle } from "@/demo/health";
 import { discountInForce, rateFor } from "@/features/gbp/prices";
 import { readRankState } from "@/features/organic-rank/store";
-import { clearKeywords, ehPais, DEPTH, suggestKeywords, type Device, type Pais } from "@/features/organic-rank/read";
+import { clearKeywords, isCountry, DEPTH, suggestKeywords, type Device, type Country } from "@/features/organic-rank/read";
 import { RankTable } from "@/features/organic-rank/rank-table";
 import { RankTrend } from "@/features/organic-rank/rank-trend";
 import { currentScope } from "@/features/team/scope";
@@ -30,7 +30,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_TREND_CHECKS = 8;
 
-const LANGUAGE_COUNTRY: Record<string, Pais> = { "pt-BR": "BR", es: "MX", en: "US" };
+const LANGUAGE_COUNTRY: Record<string, Country> = { "pt-BR": "BR", es: "MX", en: "US" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -45,33 +45,33 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
   if (!scope) return null;
   const [t, locale] = await Promise.all([getTranslations("app.rankings"), getLocale()]);
   const state = await readRankState(scope.accountId, screen.business?.id ?? null);
-  const profile = state.perfil;
+  const profile = state.profile;
   const city = profile?.city?.trim() || null;
-  const settings = settingsOf(state.linhas);
+  const settings = settingsOf(state.rows);
   const setting = settings.find((option) => settingKey(option) === query.view) ?? settings[0];
-  const rows = setting ? rowsOfSetting(state.linhas, setting) : [];
-  const runs = setting ? state.runs.filter((run) => settingKey({ country: run.pais, device: run.dispositivo }) === settingKey(setting)).slice(-MAX_TREND_CHECKS) : [];
+  const rows = setting ? rowsOfSetting(state.rows, setting) : [];
+  const runs = setting ? state.runs.filter((run) => settingKey({ country: run.country, device: run.device }) === settingKey(setting)).slice(-MAX_TREND_CHECKS) : [];
   const day = dateFormatter(locale, { day: "numeric", month: "short", year: "numeric" });
   const shortDay = dateFormatter(locale, { day: "numeric", month: "short" });
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const settingName = (option: { country: Pais; device: Device }) => `${t(`countries.${option.country}`)} · ${t(`devices.${option.device}`)}`;
+  const settingName = (option: { country: Country; device: Device }) => `${t(`countries.${option.country}`)} · ${t(`devices.${option.device}`)}`;
 
-  const savedKeywords = state.ultimas.palavras.length
-    ? state.ultimas.palavras
+  const savedKeywords = state.latest.keywords.length
+    ? state.latest.keywords
     : suggestKeywords([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, city);
-  const initialKeywords = typeof query.q === "string" ? clearKeywords([query.q, ...(state.ultimas.palavras.length ? savedKeywords : [])]) : savedKeywords;
-  const initialCountry: Pais = state.ultimas.pais ?? (ehPais(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
+  const initialKeywords = typeof query.q === "string" ? clearKeywords([query.q, ...(state.latest.keywords.length ? savedKeywords : [])]) : savedKeywords;
+  const initialCountry: Country = state.latest.country ?? (isCountry(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
 
   const checkForm = {
-    perfilId: profile?.id ?? "",
+    profileId: profile?.id ?? "",
     initialKeywords,
     initialCountry,
-    initialDevice: state.ultimas.dispositivo ?? "mobile",
+    initialDevice: state.latest.device ?? "mobile",
     unitPrice: rateFor("posicaoOrganica"),
     discount: discountInForce(),
-    saldo: state.saldo,
+    balance: state.balance,
     configured: state.configured,
-    dominio: state.dominio ?? "",
+    domain: state.domain ?? "",
   };
 
   return (
@@ -82,7 +82,7 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
 
       {!profile ? (
         <EmptyCard titulo={t("noProfileTitle")} texto={t("noProfileText")} acao={{ href: "/app/profile", rotulo: t("noProfileAction"), principal: true }} />
-      ) : !state.dominio ? (
+      ) : !state.domain ? (
         <EmptyCard
           titulo={state.sharedSite ? t("sharedSiteTitle") : t("noSiteTitle")}
           texto={state.sharedSite ? t("sharedSiteText", { site: state.sharedSite }) : t("noSiteText")} acao={{ href: "/app/profile", rotulo: t("noSiteAction"), principal: true }} />
@@ -100,7 +100,7 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
 
           {setting ? (
             <>
-              <StandingHero rows={rows} domain={state.dominio} lastCheck={day.format(Math.max(...rows.map((row) => row.feitaEm.getTime())))} number={number} t={t}>
+              <StandingHero rows={rows} domain={state.domain} lastCheck={day.format(Math.max(...rows.map((row) => row.checkedAt.getTime())))} number={number} t={t}>
                 <CheckDialog key={profile.id} {...checkForm} startOpen={typeof query.q === "string"} />
               </StandingHero>
               <div className={runs.length > 1 ? "rk-pair" : undefined}>

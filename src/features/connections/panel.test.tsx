@@ -32,7 +32,7 @@ const GOOGLE: AccountsCardData = {
   accounts: [{ id: "a", name: "Shops", type: "LOCATION_GROUP", count: 3, shared: 0, listed: 3, inUse: 1, readAt: "23 Dec, 09:00", error: null }],
   invitations: [],
 };
-const LOCATIONS = ["Ash Cafe", "Birch Gym", "Cedar Books"].map((title, index) => ({ contaGoogle: "a", contaNome: "Shops", contaTipo: "LOCATION_GROUP", title, selecionada: index === 0 }));
+const LOCATIONS = ["Ash Cafe", "Birch Gym", "Cedar Books"].map((title, index) => ({ googleAccount: "a", accountName: "Shops", accountType: "LOCATION_GROUP", title, selected: index === 0 }));
 
 const done = async () => ({ ok: true, message: "" });
 const refreshed = async () => ({ ok: true as const });

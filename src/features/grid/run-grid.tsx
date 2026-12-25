@@ -65,36 +65,36 @@ type RunPlan = {
 export type RunGridProps = {
   profileId: string;
   t: RunTexts;
-  palavra: string;
-  tamanho: number;
+  keyword: string;
+  size: number;
   spacing: SpacingMeters;
   sizes: readonly number[];
   spacings: readonly SpacingOption[];
   levels: readonly LevelOption[];
   regularText?: string;
-  saldo: number;
+  balance: number;
   plan?: RunPlan;
   suggest?: SuggestConfig;
 };
 
-export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", saldo, plan, suggest }: RunGridProps) {
+export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", balance, plan, suggest }: RunGridProps) {
   const router = useRouter();
   const [pending, begin] = useTransition();
   const [keyword, setKeyword] = useState(initialKeyword);
   const [ownSize, setOwnSize] = useState(initialSize);
   const [ownSpacing, setOwnSpacing] = useState<SpacingMeters>(initialSpacing);
-  const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string; saldo?: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string; balance?: boolean } | null>(null);
   const key = useRef<string | null>(null);
   const [level, setLevel] = useState<GridLevel>(levels[0].id);
   const size = plan?.size ?? ownSize;
   const spacing = plan?.spacing ?? ownSpacing;
   const chosenSpacing = spacings.find((option) => option.meters === spacing) ?? spacings[0]!;
-  const request: PlanRequest = plan?.request ?? { tamanho: size, spacingKm: spacing / 1000 };
+  const request: PlanRequest = plan?.request ?? { size, spacingKm: spacing / 1000 };
   const count = plan?.count ?? size * size;
   const chosen = levels.find((option) => option.id === level) ?? levels[0];
   const cost = chosen.costByCount[count] ?? 0;
   const regularCost = chosen.regularByCount?.[count] ?? cost;
-  const lowBalance = saldo < cost;
+  const lowBalance = balance < cost;
   const sizeText = fill(t.sizeValue, { n: size, step: chosenSpacing.km });
 
   function pickSize(n: number) {
@@ -110,7 +110,7 @@ export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initia
   function run(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!keyword.trim()) {
-      setNotice({ tom: "erro", texto: t.errInvalid });
+      setNotice({ tone: "erro", text: t.errInvalid });
       return;
     }
     key.current ??= newKey();
@@ -120,16 +120,16 @@ export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initia
     begin(async () => {
       let r: Awaited<ReturnType<typeof runGridAction>>;
       try {
-        r = await runGridAction({ profileId, palavra: keyword, chave: used, level, ...request });
+        r = await runGridAction({ profileId, keyword, key: used, level, ...request });
       } catch {
-        setNotice({ tom: "erro", texto: t.errDropped });
+        setNotice({ tone: "erro", text: t.errDropped });
         plan?.onPending?.(false);
         return;
       }
       plan?.onPending?.(false);
       key.current = null;
       if (r.ok) {
-        setNotice({ tom: "ok", texto: r.repetida ? t.repeated : t.done });
+        setNotice({ tone: "ok", text: r.repeated ? t.repeated : t.done });
         router.push(withBusiness("/app/grid", profileId));
         router.refresh();
         return;
@@ -145,14 +145,14 @@ export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initia
         sem_permissao: t.errNoPermission,
         center_too_far: t.errCenterFar,
       };
-      if (r.codigo === "saldo") setNotice({ tom: "erro", texto: fill(t.errBalance, { balance: r.saldo, requested: r.pedido }), saldo: true });
-      else setNotice({ tom: "erro", texto: texts[r.codigo] ?? t.errApi });
+      if (r.codigo === "saldo") setNotice({ tone: "erro", text: fill(t.errBalance, { balance: r.saldo, requested: r.pedido }), balance: true });
+      else setNotice({ tone: "erro", text: texts[r.codigo] ?? t.errApi });
     });
   }
 
   return (
     <form className="gr-form" onSubmit={run} aria-busy={pending} data-grid="run-form">
-      <input type="hidden" name="n" value={request.tamanho} />
+      <input type="hidden" name="n" value={request.size} />
       <input type="hidden" name="spacing" value={request.spacingKm} />
       <input type="hidden" name="pins" value={request.pins ? JSON.stringify(request.pins) : ""} />
       <label className="oml-lb gr-field gr-field--keyword">
@@ -172,7 +172,7 @@ export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initia
             <span className="gr-cost-pill">{fill(t.credits, { n: cost })}</span>
             {cost < regularCost && regularText ? <span className="gr-regular-pill">{fill(regularText, { n: regularCost })}</span> : null}
             <span className="gr-balance" data-low={lowBalance ? "true" : undefined}>
-              {fill(t.balance, { balance: saldo })}
+              {fill(t.balance, { balance })}
             </span>
             {lowBalance ? (
               <Link className="gr-add-credits" href={PURCHASE_PATH}>
@@ -184,8 +184,8 @@ export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initia
       </div>
       <LevelChoice title={t.levelTitle} levels={levels} level={level} disabled={pending} onPick={setLevel} />
       {notice ? (
-        <p className="oml-notice oml-inline gr-notice" data-tone={notice.tom === "erro" ? "bad" : "ok"} role="status">
-          {notice.texto} {notice.saldo ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
+        <p className="oml-notice oml-inline gr-notice" data-tone={notice.tone === "erro" ? "bad" : "ok"} role="status">
+          {notice.text} {notice.balance ? <Link href={PURCHASE_PATH}>{t.topUp}</Link> : null}
         </p>
       ) : null}
     </form>

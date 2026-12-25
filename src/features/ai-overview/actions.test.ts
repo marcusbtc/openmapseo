@@ -22,16 +22,16 @@ describe("AI overview checks act on the business the page shows", () => {
   it("runs the check for the page's business", async () => {
     const ids = await twoBusinesses();
     await db.aiOverviewCheck.create({ data: { accountId: ids.accountId, profileId: ids.second, round: `${ids.second}:${KEY}`, query: "bakery", engine: "google", country: "BR", status: "ok" } });
-    const result = await verifyAiOverviewAction({ profileId: ids.second, buscas: ["bakery"], motores: ["google"], pais: "BR", chave: KEY, confirmedCost: 0 });
-    assert.deepEqual(result, { ok: true, feitas: 1, falharam: 0, citado: 0, charged: 0, repetida: true });
+    const result = await verifyAiOverviewAction({ profileId: ids.second, searches: ["bakery"], engines: ["google"], country: "BR", key: KEY, confirmedCost: 0 });
+    assert.deepEqual(result, { ok: true, checked: 1, failed: 0, citado: 0, charged: 0, repeated: true });
   });
 
   it("refuses a business the person may not see before any charge", async () => {
     const ids = await twoBusinesses();
-    await assert.rejects(verifyAiOverviewAction({ profileId: ids.foreign, buscas: ["bakery"], motores: ["google"], pais: "BR", chave: KEY, confirmedCost: 0 }), refused("clienteFora"));
+    await assert.rejects(verifyAiOverviewAction({ profileId: ids.foreign, searches: ["bakery"], engines: ["google"], country: "BR", key: KEY, confirmedCost: 0 }), refused("clienteFora"));
     const member = await twoBusinesses("analista", "second");
-    await assert.rejects(verifyAiOverviewAction({ profileId: member.main, buscas: ["bakery"], motores: ["google"], pais: "BR", chave: KEY, confirmedCost: 0 }), refused("clienteFora"));
-    assert.deepEqual(await verifyAiOverviewAction({ profileId: member.second, buscas: ["bakery"], motores: ["google"], pais: "BR", chave: KEY, confirmedCost: 0 }), { ok: false, codigo: "sem_acesso" });
+    await assert.rejects(verifyAiOverviewAction({ profileId: member.main, searches: ["bakery"], engines: ["google"], country: "BR", key: KEY, confirmedCost: 0 }), refused("clienteFora"));
+    assert.deepEqual(await verifyAiOverviewAction({ profileId: member.second, searches: ["bakery"], engines: ["google"], country: "BR", key: KEY, confirmedCost: 0 }), { ok: false, codigo: "sem_acesso" });
   });
 
   it("saves, pauses, runs and deletes the schedule of the page's business only", async () => {

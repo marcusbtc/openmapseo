@@ -7,8 +7,8 @@ import type { RankTexts } from "@/features/organic-rank/texts";
 const ICONS: Record<Focus["kind"], LucideIcon> = { near: TrendingUp, dropped: TrendingDown, left: TrendingDown, missing: SearchX };
 
 function reason({ kind, row }: Focus, t: RankTexts): string {
-  const rank = row.atual.rank ?? 0;
-  const before = row.anterior ?? 0;
+  const rank = row.current.rank ?? 0;
+  const before = row.previous ?? 0;
   if (kind === "near") return t("focus.near", { rank, places: rank - 10 });
   if (kind === "dropped") return t("focus.dropped", { before, rank });
   if (kind === "left") return t("focus.left", { before, max: DEPTH });
@@ -26,14 +26,14 @@ export function FocusList({ rows, t }: { rows: RankRow[]; t: RankTexts }) {
         <ul className="rk-focus">
           {focus.map((item) => {
             const Icon = ICONS[item.kind];
-            const { url } = item.row.atual;
+            const { url } = item.row.current;
             return (
-              <li key={item.row.palavra}>
+              <li key={item.row.keyword}>
                 <span className="rk-focus-icon" data-kind={item.kind}>
                   <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div className="rk-focus-text">
-                  <h3 className="oml-h3">{item.row.palavra}</h3>
+                  <h3 className="oml-h3">{item.row.keyword}</h3>
                   <p className="oml-p">
                     {reason(item, t)} {t(`focusStep.${item.kind}`)}
                   </p>

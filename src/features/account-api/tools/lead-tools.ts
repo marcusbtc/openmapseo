@@ -87,8 +87,8 @@ const runLeadSearch = defineAction({
   }),
   async run({ accountId }, args) {
     const result = await executeSearch(accountId, { term: args.term, city: args.city, country: String(args.country).toUpperCase(), limite: Number(args.limit), chave: leadSearchKey(args) });
-    if (!result.ok) throw failure({ ok: false, codigo: result.erro, saldo: result.saldo });
-    return { searchId: result.searchId, found: result.found, truncated: result.truncated, balance: result.saldo, items: result.items, creditsCharged: result.custo, repeated: result.repetido };
+    if (!result.ok) throw failure({ ok: false, codigo: result.erro, saldo: result.balance });
+    return { searchId: result.searchId, found: result.found, truncated: result.truncated, balance: result.balance, items: result.items, creditsCharged: result.cost, repeated: result.repeated };
   },
 });
 

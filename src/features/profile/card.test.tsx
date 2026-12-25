@@ -106,7 +106,7 @@ describe("profile screen", () => {
   });
 
   it("identifiers stay folded", () => {
-    const ids = renderToStaticMarkup(<Identifiers cartao={buildCard(profile(), null)} t={translator("en")} locale="en" />);
+    const ids = renderToStaticMarkup(<Identifiers card={buildCard(profile(), null)} t={translator("en")} locale="en" />);
     assert.match(ids, /^<details class="profile-fold" data-profile="ids"><summary>Identifiers<\/summary>/);
     assert.match(ids, /ChIJexemplo0001/);
   });

@@ -1,13 +1,13 @@
 import { preAnalysisCopy, type PreAnalysisCopy } from "./copy";
 import { charge } from "./price";
-import { checklistDe, scoreOf } from "./scale";
+import { checklistOf, scoreOf } from "./scale";
 import { readStub } from "./stubs";
 import { SOURCES_BY_DEPTH, type Listing, type Readings, type ReadSource, type ReadingOrigin, type Request, type Depth, type Report } from "./types";
 import { pdfDe, type PdfBrand } from "./pdf";
-import { vistaDe } from "./view";
+import { viewOf } from "./view";
 
 class UnexpectedSource extends Error {
-  readonly codigo = "fonte-inesperada";
+  readonly code = "fonte-inesperada";
 
   constructor(source: string) {
     super(source);
@@ -26,20 +26,20 @@ export function mergeReadings(request: Request, read: ReadSource): Readings {
 
   for (const source of sources) {
     const datum = read(source, request.placeId);
-    if (datum.fonte !== source) throw new UnexpectedSource(source);
-    switch (datum.fonte) {
+    if (datum.source !== source) throw new UnexpectedSource(source);
+    switch (datum.source) {
       case "business-info":
-        listing = datum.ficha;
+        listing = datum.listing;
         readAt = datum.readAt;
         break;
       case "updates":
         posts = datum.posts;
         break;
       case "reviews":
-        reviews = datum.avaliacoes;
+        reviews = datum.reviews;
         break;
       case "listings":
-        competitors = datum.concorrentes;
+        competitors = datum.competitors;
         segment = datum.segment ?? null;
         break;
       default: {
@@ -50,7 +50,7 @@ export function mergeReadings(request: Request, read: ReadSource): Readings {
   }
 
   if (!listing) throw new UnexpectedSource("business-info");
-  return filter(request.profundidade, { ficha: listing, posts, avaliacoes: reviews, concorrentes: competitors, segment, readAt });
+  return filter(request.profundidade, { listing, posts, avaliacoes: reviews, concorrentes: competitors, segment, readAt });
 }
 
 function filter(depth: Depth, readings: Readings): Readings {
@@ -60,13 +60,13 @@ function filter(depth: Depth, readings: Readings): Readings {
   return readings;
 }
 
-export function buildReport(input: { pedido: Request; readings: Readings; origem?: ReadingOrigin }): Report {
-  const readings = filter(input.pedido.profundidade, input.readings);
-  const checklist = checklistDe(readings);
+export function buildReport(input: { request: Request; readings: Readings; origin?: ReadingOrigin }): Report {
+  const readings = filter(input.request.profundidade, input.readings);
+  const checklist = checklistOf(readings);
   return {
-    pedido: input.pedido,
-    origem: input.origem ?? "exemplo",
-    cobranca: charge(input.pedido.profundidade),
+    request: input.request,
+    origin: input.origin ?? "exemplo",
+    charge: charge(input.request.profundidade),
     readings,
     checklist,
     score: scoreOf(checklist),
@@ -74,13 +74,13 @@ export function buildReport(input: { pedido: Request; readings: Readings; origem
 }
 
 function deliver(report: Report, copy: PreAnalysisCopy, brand?: PdfBrand) {
-  return { report, pdf: pdfDe(report, brand, copy), vista: vistaDe(report, copy) };
+  return { report, pdf: pdfDe(report, brand, copy), view: viewOf(report, copy) };
 }
 
 export function generate(request: Request, read: ReadSource = readStub, copy: PreAnalysisCopy = preAnalysisCopy()) {
-  return deliver(buildReport({ pedido: request, readings: mergeReadings(request, read) }), copy);
+  return deliver(buildReport({ request, readings: mergeReadings(request, read) }), copy);
 }
 
 export function generateFromReadings(request: Request, readings: Readings, brand?: PdfBrand, copy: PreAnalysisCopy = preAnalysisCopy()) {
-  return deliver(buildReport({ pedido: request, readings, origem: "real" }), copy, brand);
+  return deliver(buildReport({ request, readings, origin: "real" }), copy, brand);
 }

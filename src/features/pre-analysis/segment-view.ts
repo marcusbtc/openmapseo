@@ -8,7 +8,7 @@ type Bar = { position: number; name: string; reviews: string; share: number; own
 
 export type SegmentPlace = { name: string; own: boolean; left: number; topo: number; latitude: number; longitude: number };
 
-export type SegmentVista = {
+export type SegmentView = {
   summary: string;
   average: string;
   averageShare: number;
@@ -18,14 +18,14 @@ export type SegmentVista = {
   map: { mosaic: Mosaic; places: SegmentPlace[] } | null;
 };
 
-function mapVista(readings: Readings): SegmentVista["map"] {
+function mapView(readings: Readings): SegmentView["map"] {
   const points = mapPointsOf(readings);
   if (points.length === 0) return null;
   const mosaic = osmMosaic(points);
   return { mosaic, places: points.map((point) => ({ name: point.name, own: point.own, latitude: point.latitude, longitude: point.longitude, ...mosaicSlot(point, mosaic) })) };
 }
 
-export function segmentVista(readings: Readings, copy: PreAnalysisCopy): SegmentVista | null {
+export function segmentView(readings: Readings, copy: PreAnalysisCopy): SegmentView | null {
   const segment = segmentOf(readings);
   if (!segment) return null;
   const most = Math.max(1, segment.ranked[0].reviewCount);
@@ -38,12 +38,12 @@ export function segmentVista(readings: Readings, copy: PreAnalysisCopy): Segment
     reviews: copy.t("report.segment.reviews", { n: reviewCount }),
   });
   return {
-    summary: copy.t("report.segment.summary", { analysed: segment.analysed, category: readings.ficha.categoria ?? copy.t("report.noCategory") }),
+    summary: copy.t("report.segment.summary", { analysed: segment.analysed, category: readings.listing.categoria ?? copy.t("report.noCategory") }),
     average: copy.t("report.segment.average", { n: segment.average }),
     averageShare: share(segment.average),
-    barsLabel: copy.t("report.segment.barsLabel", { name: readings.ficha.nome, position: segment.ownPosition, total: segment.ranked.length }),
+    barsLabel: copy.t("report.segment.barsLabel", { name: readings.listing.nome, position: segment.ownPosition, total: segment.ranked.length }),
     top: topOf(segment).map(bar),
     bars: segment.ranked.map(bar),
-    map: mapVista(readings),
+    map: mapView(readings),
   };
 }

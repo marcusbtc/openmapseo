@@ -28,7 +28,7 @@ export async function draftReply(ctx: ReviewsContext, id: string, key: string = 
   if (!ai) {
     let ok = false;
     const state = await applyAccount(ctx.accountId, (current) => {
-      const r = requestDraft(current, id, ctx.origem, ctx.writer);
+      const r = requestDraft(current, id, ctx.origin, ctx.writer);
       ok = r.ok;
       return r.estado;
     });
@@ -45,7 +45,7 @@ export async function draftReply(ctx: ReviewsContext, id: string, key: string = 
     if (!text) return { ok: false, codigo: "ia" };
     let stored = false;
     await applyAccount(ctx.accountId, (state) => {
-      const r = requestDraft(state, id, ctx.origem, { source: "real", escrever: () => text });
+      const r = requestDraft(state, id, ctx.origin, { source: "real", write: () => text });
       stored = r.ok;
       return r.estado;
     });
@@ -59,7 +59,7 @@ async function step(accountId: string, change: (state: State) => Result): Promis
   let outcome: StepResult = { ok: true };
   await applyAccount(accountId, (state) => {
     const r = change(state);
-    outcome = r.ok ? { ok: true } : { ok: false, codigo: r.erro };
+    outcome = r.ok ? { ok: true } : { ok: false, codigo: r.error };
     return r.estado;
   });
   return outcome;

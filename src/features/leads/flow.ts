@@ -7,13 +7,13 @@ import type { Finding, LeadsQuery, QueryError, LeadBusiness } from "./types";
 export type SearchRequest = LeadsQuery & { chave: string };
 
 export type SearchResponse =
-  | { ok: false; erro: QueryError | "consulta_invalida" | "sem_acesso" | "sem_permissao" | "api"; saldo?: number }
-  | { ok: false; erro: "saldo_insuficiente"; saldo: number }
+  | { ok: false; erro: QueryError | "consulta_invalida" | "sem_acesso" | "sem_permissao" | "api"; balance?: number }
+  | { ok: false; erro: "saldo_insuficiente"; balance: number }
   | {
       ok: true;
-      repetido: boolean;
-      custo: number;
-      saldo: number | null;
+      repeated: boolean;
+      cost: number;
+      balance: number | null;
       found: number;
       truncated: boolean;
       items: LeadBusiness[];
@@ -38,9 +38,9 @@ export type SearchDeps = {
 function fromSaved(b: SavedSearch, balance: number | null): SearchResponse {
   return {
     ok: true,
-    repetido: true,
-    custo: 0,
-    saldo: balance,
+    repeated: true,
+    cost: 0,
+    balance,
     found: b.found,
     truncated: b.found > b.refunded,
     items: b.items,
@@ -57,17 +57,17 @@ export async function replySearch(accountId: string, request: SearchRequest, dep
 
   if (!deps.credentials()) return { ok: false, erro: "sem_acesso" };
   const balance = await deps.saldo(accountId);
-  if (balance < deps.custo) return { ok: false, erro: "saldo_insuficiente", saldo: balance };
+  if (balance < deps.custo) return { ok: false, erro: "saldo_insuficiente", balance };
 
   const center = deps.cityCenter ? await deps.cityCenter(request.country, request.city.trim()) : null;
   const cityCode = !center && deps.cityCode ? await deps.cityCode(request.country, request.city.trim()) : null;
-  const { endpoint, corpo } = mapsRequest(request, cityCode, center);
-  const r = await deps.chamar(endpoint, corpo);
+  const { endpoint, body } = mapsRequest(request, cityCode, center);
+  const r = await deps.chamar(endpoint, body);
   if (!r.ok || taskFailed(r.corpo)) return { ok: false, erro: "api" };
 
   const read = businessesFromBody(r.corpo, request.limite);
   if (read.found === 0) {
-    return { ok: true, repetido: false, custo: 0, saldo: balance, found: 0, truncated: false, items: [], searchId: null };
+    return { ok: true, repeated: false, cost: 0, balance, found: 0, truncated: false, items: [], searchId: null };
   }
 
   const finding: Finding & Chargeable = { source: "real", ...read };
@@ -75,13 +75,13 @@ export async function replySearch(accountId: string, request: SearchRequest, dep
   const spend = await deps.debitar(accountId, request.chave, finding);
   if (!spend.ok) {
     await deps.apagar(accountId, search.id);
-    return { ok: false, erro: "saldo_insuficiente", saldo: spend.saldo };
+    return { ok: false, erro: "saldo_insuficiente", balance: spend.saldo };
   }
   return {
     ok: true,
-    repetido: spend.charged === 0 && deps.custo > 0,
-    custo: spend.charged,
-    saldo: spend.saldo,
+    repeated: spend.charged === 0 && deps.custo > 0,
+    cost: spend.charged,
+    balance: spend.saldo,
     found: finding.found,
     truncated: finding.truncated,
     items: finding.items,

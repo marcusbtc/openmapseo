@@ -43,32 +43,32 @@ const listingOutput = z.object({
   mapsLink: z.string().nullable(),
 });
 
-const servicesView = (items: readonly GoogleService[]) => items.map((s) => ({ name: s.nome, description: s.descricao }));
+const servicesView = (items: readonly GoogleService[]) => items.map((s) => ({ name: s.name, description: s.description }));
 
 function editInput(args: Record<string, unknown>): Edit {
   const edit: Edit = {};
   if (typeof args.description === "string") edit.descricao = args.description;
-  if (Array.isArray(args.hours)) edit.horario = (args.hours as Array<z.infer<typeof hourPeriod>>).map((p) => ({ dia: p.day, abre: p.opens, fecha: p.closes }));
-  if (Array.isArray(args.services)) edit.servicos = (args.services as Array<z.infer<typeof service>>).map((s) => ({ nome: s.name, descricao: s.description }));
+  if (Array.isArray(args.hours)) edit.horario = (args.hours as Array<z.infer<typeof hourPeriod>>).map((p) => ({ day: p.day, opens: p.opens, closes: p.closes }));
+  if (Array.isArray(args.services)) edit.servicos = (args.services as Array<z.infer<typeof service>>).map((s) => ({ name: s.name, description: s.description }));
   return edit;
 }
 
 function editView(edit: Edit) {
   return {
     ...(edit.descricao !== undefined ? { description: edit.descricao } : {}),
-    ...(edit.horario ? { hours: edit.horario.map((p) => ({ day: p.dia, opens: p.abre, closes: p.fecha })) } : {}),
+    ...(edit.horario ? { hours: edit.horario.map((p) => ({ day: p.day, opens: p.opens, closes: p.closes })) } : {}),
     ...(edit.servicos ? { services: servicesView(edit.servicos) } : {}),
   };
 }
 
 function listingView(listing: GoogleListing) {
   return {
-    title: listing.titulo,
-    description: listing.descricao,
-    category: listing.categoria,
-    hours: listing.horario.map((p) => ({ day: p.dia, opens: p.abre, closes: p.fecha })),
-    services: servicesView(listing.servicos),
-    structuredServices: listing.estruturados,
+    title: listing.title,
+    description: listing.description,
+    category: listing.category,
+    hours: listing.hours.map((p) => ({ day: p.day, opens: p.opens, closes: p.closes })),
+    services: servicesView(listing.services),
+    structuredServices: listing.structuredCount,
     servicesEditable: listing.canServices,
     mapsLink: listing.linkMaps,
   };
@@ -88,16 +88,16 @@ async function writerOn(context: AccountContext, args: Record<string, unknown>):
 }
 
 async function requireConnection(accountId: string, business: LinkedBusiness): Promise<void> {
-  if ((await listingConnection(accountId)).tipo !== "conectado") fail("g_token");
+  if ((await listingConnection(accountId)).type !== "conectado") fail("g_token");
   if (!business.googleLocation) fail("sem_vinculo");
 }
 
 async function saveEdit(context: AccountContext, args: Record<string, unknown>, edit: Edit) {
   const business = await writerOn(context, args);
-  const saved = await saveListing(context.accountId, business, String(args.language), { input: edit, assinatura: args.signature, confirmed: args.confirm, local: business.googleLocation });
-  if (!saved.ok && saved.erro === "indisponivel" && (await listingConnection(context.accountId)).tipo !== "conectado") return fail("g_token");
-  if (!saved.ok) return listingFailure(saved.erro);
-  return { listing: listingView(saved.ficha) };
+  const saved = await saveListing(context.accountId, business, String(args.language), { input: edit, signature: args.signature, confirmed: args.confirm, local: business.googleLocation });
+  if (!saved.ok && saved.error === "indisponivel" && (await listingConnection(context.accountId)).type !== "conectado") return fail("g_token");
+  if (!saved.ok) return listingFailure(saved.error);
+  return { listing: listingView(saved.listing) };
 }
 
 const previewGoogleListing = defineAction({
@@ -110,8 +110,8 @@ const previewGoogleListing = defineAction({
   async run(context, args) {
     const business = await writerOn(context, args);
     const preview = prepareListing(context.accountId, business, editInput(args));
-    if (!preview.ok) return listingFailure(preview.erro);
-    return { edit: editView(preview.edit), signature: preview.assinatura };
+    if (!preview.ok) return listingFailure(preview.error);
+    return { edit: editView(preview.edit), signature: preview.signature };
   },
 });
 
@@ -147,7 +147,7 @@ const importGoogleServices = defineAction({
     const business = await writerOn(context, args);
     await requireConnection(context.accountId, business);
     const done = await readServicesFromGoogle(context.accountId, business, String(args.language), () => randomBytes(8).toString("hex"));
-    if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "cheio" ? done.erro : `g_${done.erro}`);
+    if (!done.ok) return fail(done.error === "ilegivel" || done.error === "cheio" ? done.error : `g_${done.error}`);
     return { added: done.added, onGoogle: done.onGoogle };
   },
 });
@@ -169,8 +169,8 @@ const previewGoogleServices = defineAction({
     const business = await writerOn(context, args);
     await requireConnection(context.accountId, business);
     const preview = await prepareServicesSubmit(context.accountId, business, String(args.language));
-    if (!preview.ok) return preview.erro === "nada" ? fail("servicos_nada") : listingFailure(preview.erro);
-    return { newServices: servicesView(preview.novos), onGoogle: preview.onGoogle, structuredServices: preview.estruturados, services: servicesView(preview.servicos), signature: preview.assinatura };
+    if (!preview.ok) return preview.error === "nada" ? fail("servicos_nada") : listingFailure(preview.error);
+    return { newServices: servicesView(preview.newServices), onGoogle: preview.onGoogle, structuredServices: preview.structuredCount, services: servicesView(preview.services), signature: preview.signature };
   },
 });
 

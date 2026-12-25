@@ -16,10 +16,10 @@ const validHttps = (u: string) => {
   }
 };
 
-export function ImageField({ valor, changes, texts, busy }: { valor: string; changes: (v: string) => void; texts: EditorTexts; busy: (v: boolean) => void }) {
-  const [vista, setVista] = useState(valor.trim());
+export function ImageField({ value, changes, texts, busy }: { value: string; changes: (v: string) => void; texts: EditorTexts; busy: (v: boolean) => void }) {
+  const [preview, setPreview] = useState(value.trim());
   const [local, setLocal] = useState<string | null>(null);
-  const [state, setState] = useState<{ tipo: "parado" } | { tipo: "enviando" } | { tipo: "erro"; codigo: string }>({ tipo: "parado" });
+  const [state, setState] = useState<{ type: "parado" } | { type: "enviando" } | { type: "erro"; code: string }>({ type: "parado" });
   const [about, setAbout] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const open = useRef(true);
@@ -31,18 +31,18 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
     };
   }, [busy]);
   useEffect(() => {
-    const t = setTimeout(() => setVista(valor.trim()), 400);
+    const t = setTimeout(() => setPreview(value.trim()), 400);
     return () => clearTimeout(t);
-  }, [valor]);
+  }, [value]);
   useEffect(() => {
-    if (local && state.tipo !== "enviando" && vista === valor.trim() && vista) {
+    if (local && state.type !== "enviando" && preview === value.trim() && preview) {
       const t = setTimeout(() => {
         URL.revokeObjectURL(local);
         setLocal(null);
       }, 1500);
       return () => clearTimeout(t);
     }
-  }, [local, state, vista, valor]);
+  }, [local, state, preview, value]);
 
   const send = async (f: File | undefined) => {
     if (!f) return;
@@ -51,14 +51,14 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
         if (before) URL.revokeObjectURL(before);
         return null;
       });
-      setState({ tipo: "erro", codigo: code });
+      setState({ type: "erro", code });
       busy(false);
     };
     if (!PHOTO_TYPES.includes(f.type)) return error("foto_tipo");
     if (f.size > PHOTO_ORIGINAL_MAX) return error("foto_tamanho");
     if (local) URL.revokeObjectURL(local);
     setLocal(URL.createObjectURL(f));
-    setState({ tipo: "enviando" });
+    setState({ type: "enviando" });
     busy(true);
     try {
       const form = new FormData();
@@ -67,16 +67,16 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
       if (!open.current) return;
       if (!r.ok) return error(r.erro);
       changes(r.url);
-      setState({ tipo: "parado" });
+      setState({ type: "parado" });
       busy(false);
     } catch (e) {
       if (open.current) error(e instanceof Error && e.message.startsWith("foto_") ? e.message : "foto_falhou");
     }
   };
 
-  const ok = validHttps(vista);
-  const notice = !vista ? texts.sumNoImage : ok ? texts.imageFailed : texts.errors.imagem_url;
-  const status = state.tipo === "enviando" ? "enviando" : state.tipo === "erro" ? "erro" : local ? "arquivo" : !vista ? "vazia" : ok ? "link" : "invalida";
+  const ok = validHttps(preview);
+  const notice = !preview ? texts.sumNoImage : ok ? texts.imageFailed : texts.errors.imagem_url;
+  const status = state.type === "enviando" ? "enviando" : state.type === "erro" ? "erro" : local ? "arquivo" : !preview ? "vazia" : ok ? "link" : "invalida";
   return (
     <div
       className={`cx-post-editor-image${about ? " cx-post-editor-image--about" : ""}`}
@@ -100,9 +100,9 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
           // eslint-disable-next-line @next/next/no-img-element
           <img className="cx-post-img" src={local} alt={texts.imageThumbAlt} />
         ) : (
-          <PostImage key={ok ? vista : `x-${vista ? 1 : 0}`} src={ok ? vista : null} alt={texts.imageThumbAlt} aviso={notice} />
+          <PostImage key={ok ? preview : `x-${preview ? 1 : 0}`} src={ok ? preview : null} alt={texts.imageThumbAlt} aviso={notice} />
         )}
-        {state.tipo === "enviando" ? (
+        {state.type === "enviando" ? (
           <span className="cx-post-editor-mini-state" role="status">
             {texts.uploading}
           </span>
@@ -111,17 +111,17 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
       <div className="cx-post-editor-image-fields">
         <span className="oml-lb">{texts.imageSection}</span>
         <div className="cx-post-editor-image-actions">
-          <button type="button" className="oml-btn2 oml-sm cx-post-choose" disabled={state.tipo === "enviando"} onClick={() => file.current?.click()} data-post-choose="">
-            {valor ? texts.replaceImage : texts.chooseImage}
+          <button type="button" className="oml-btn2 oml-sm cx-post-choose" disabled={state.type === "enviando"} onClick={() => file.current?.click()} data-post-choose="">
+            {value ? texts.replaceImage : texts.chooseImage}
           </button>
           <span className="cx-post-hint">{texts.dropHint}</span>
-          {valor && state.tipo !== "enviando" ? (
+          {value && state.type !== "enviando" ? (
             <button
               type="button"
               className="cx-link cx-post-remove"
               onClick={() => {
                 changes("");
-                setState({ tipo: "parado" });
+                setState({ type: "parado" });
               }}
             >
               {texts.removeImage}
@@ -139,9 +139,9 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
             }}
           />
         </div>
-        {state.tipo === "erro" ? (
+        {state.type === "erro" ? (
           <p className="oml-notice" data-tone="bad" role="alert">
-            {texts.errors[state.codigo] ?? texts.errors.foto_falhou}
+            {texts.errors[state.code] ?? texts.errors.foto_falhou}
           </p>
         ) : null}
         <label className="oml-lb">
@@ -152,9 +152,9 @@ export function ImageField({ valor, changes, texts, busy }: { valor: string; cha
             inputMode="url"
             placeholder="https://"
             maxLength={2000}
-            value={valor}
+            value={value}
             onChange={(e) => {
-              setState({ tipo: "parado" });
+              setState({ type: "parado" });
               changes(e.target.value);
             }}
           />

@@ -10,17 +10,17 @@ type T = Awaited<ReturnType<typeof getTranslations<"app.motores">>>;
 
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
-function Bars({ linhas, ruim }: { linhas: Array<{ rotulo: string; valor: number; texto?: string }>; ruim?: (n: number) => boolean }) {
-  const max = Math.max(1, ...linhas.map((l) => l.valor));
+function Bars({ rows, bad }: { rows: Array<{ label: string; value: number; text?: string }>; bad?: (n: number) => boolean }) {
+  const max = Math.max(1, ...rows.map((l) => l.value));
   return (
     <ul className="cx-result-bars">
-      {linhas.map((l, n) => (
-        <li key={`${l.rotulo}-${n}`}>
-          <span className="cx-result-bars-label">{l.rotulo}</span>
-          <span className={`cx-result-track${ruim?.(n) ? " cx-result-track--bad" : ""}`} aria-hidden="true">
-            <i style={{ ["--part" as string]: pct(l.valor, max) }} />
+      {rows.map((l, n) => (
+        <li key={`${l.label}-${n}`}>
+          <span className="cx-result-bars-label">{l.label}</span>
+          <span className={`cx-result-track${bad?.(n) ? " cx-result-track--bad" : ""}`} aria-hidden="true">
+            <i style={{ ["--part" as string]: pct(l.value, max) }} />
           </span>
-          <span className="cx-result-bars-value">{l.texto ?? l.valor}</span>
+          <span className="cx-result-bars-value">{l.text ?? l.value}</span>
         </li>
       ))}
     </ul>
@@ -46,16 +46,16 @@ type Fact = { label: string; value: string; note?: string | null };
 
 const share = (t: T, label: string, p: number, whole: number): Fact => ({ label, value: `${pct(p, whole)}%`, note: t("ofTotal", { part: p, whole }) });
 
-function NumberHeader({ titulo, resumo, numero, rotulo }: { titulo: string | null; resumo: string; numero: string; rotulo: string }) {
+function NumberHeader({ title, summary, number, label }: { title: string | null; summary: string; number: string; label: string }) {
   return (
     <section className="oml-card cx-reviews-header" data-summary="">
       <div className="oml-col cx-reviews-header-text">
-        {titulo ? <h2 className="oml-h2">{titulo}</h2> : null}
-        <p className="oml-s">{resumo}</p>
+        {title ? <h2 className="oml-h2">{title}</h2> : null}
+        <p className="oml-s">{summary}</p>
       </div>
       <div className="cx-reviews-header-number">
-        <p className="oml-num oml-num-xl">{numero}</p>
-        <p className="oml-s">{rotulo}</p>
+        <p className="oml-num oml-num-xl">{number}</p>
+        <p className="oml-s">{label}</p>
       </div>
     </section>
   );
@@ -79,10 +79,10 @@ function MapTiles({ facts }: { facts: Array<Fact | null> }) {
   );
 }
 
-function Card({ titulo, children, wide }: { titulo: string; children: ReactNode; wide?: boolean }) {
+function Card({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
     <section className={`oml-card cx-reviews-card${wide ? " cx-reviews-card--wide" : ""}`}>
-      <h3 className="oml-h3">{titulo}</h3>
+      <h3 className="oml-h3">{title}</h3>
       {children}
     </section>
   );
@@ -90,16 +90,16 @@ function Card({ titulo, children, wide }: { titulo: string; children: ReactNode;
 
 export async function ReviewsResultView({ r }: { r: ReviewsResult }) {
   const t = await getTranslations("app.motores");
-  const mes = await monthFormat();
+  const month = await monthFormat();
   const rating = await ratingFormat();
   const n = r.coletadas;
   return (
     <div className="cx-result cx-reviews" data-result-kind="reviews">
       <NumberHeader
-        titulo={r.nome}
-        resumo={t("rSummary", { collected: n, total: r.total })}
-        numero={r.nota === null ? String(n) : rating(r.nota)}
-        rotulo={r.nota === null ? t("rRead") : t("avgRating")}
+        title={r.nome}
+        summary={t("rSummary", { collected: n, total: r.total })}
+        number={r.nota === null ? String(n) : rating(r.nota)}
+        label={r.nota === null ? t("rRead") : t("avgRating")}
       />
       <MapTiles
         facts={[
@@ -111,22 +111,22 @@ export async function ReviewsResultView({ r }: { r: ReviewsResult }) {
         ]}
       />
       <div className="oml-g2 cx-reviews-grid">
-        <Card titulo={t("rStars")}>
-          <Bars linhas={(["5", "4", "3", "2", "1"] as const).map((k) => ({ rotulo: `${k}★`, valor: r.porEstrela[k] }))} ruim={(i) => i >= 3} />
+        <Card title={t("rStars")}>
+          <Bars rows={(["5", "4", "3", "2", "1"] as const).map((k) => ({ label: `${k}★`, value: r.porEstrela[k] }))} bad={(i) => i >= 3} />
         </Card>
         {r.termos.length ? (
-          <Card titulo={t("rTerms")}>
-            <Bars linhas={r.termos.map((x) => ({ rotulo: x.termo, valor: x.n }))} />
+          <Card title={t("rTerms")}>
+            <Bars rows={r.termos.map((x) => ({ label: x.termo, value: x.n }))} />
           </Card>
         ) : null}
         {r.porMes.length ? (
-          <Card titulo={t("rPerMonth")}>
-            <Bars linhas={r.porMes.map((m) => ({ rotulo: mes(m.mes), valor: m.n }))} />
+          <Card title={t("rPerMonth")}>
+            <Bars rows={r.porMes.map((m) => ({ label: month(m.mes), value: m.n }))} />
           </Card>
         ) : null}
         {r.porMes.length ? (
-          <Card titulo={t("rAvgMonth")}>
-            <Bars linhas={r.porMes.map((m) => ({ rotulo: mes(m.mes), valor: m.media, texto: rating(m.media) }))} />
+          <Card title={t("rAvgMonth")}>
+            <Bars rows={r.porMes.map((m) => ({ label: month(m.mes), value: m.media, text: rating(m.media) }))} />
           </Card>
         ) : null}
       </div>
@@ -142,25 +142,25 @@ export async function HotelResultView({ r }: { r: HotelResult }) {
   return (
     <div className="cx-result cx-reviews" data-result-kind="hotel">
       <NumberHeader
-        titulo={r.nome}
-        resumo={r.nota === null || !r.estrelas ? summary : `${summary} · ${t("hSummary", { n: integer(r.avaliacoes ?? 0) })}`}
-        numero={r.nota === null ? integer(r.avaliacoes ?? 0) : rating(r.nota)}
-        rotulo={r.nota === null ? t("hReviews") : t("avgRating")}
+        title={r.nome}
+        summary={r.nota === null || !r.estrelas ? summary : `${summary} · ${t("hSummary", { n: integer(r.avaliacoes ?? 0) })}`}
+        number={r.nota === null ? integer(r.avaliacoes ?? 0) : rating(r.nota)}
+        label={r.nota === null ? t("hReviews") : t("avgRating")}
       />
       <MapTiles
         facts={r.otherSites.map((o) => (o.nota === null ? null : { label: o.site, value: rating(o.nota), note: o.votes ? t("hVotes", { n: integer(o.votes) }) : null }))}
       />
       <div className="oml-g2 cx-reviews-grid">
-        <Card titulo={t("hDist")}>
-          <Bars linhas={[...r.distribution].reverse().map((d) => ({ rotulo: `${d.estrelas}★`, valor: d.parte }))} ruim={(i) => i >= 3} />
+        <Card title={t("hDist")}>
+          <Bars rows={[...r.distribution].reverse().map((d) => ({ label: `${d.estrelas}★`, value: d.parte }))} bad={(i) => i >= 3} />
         </Card>
-        <Card titulo={t("hAspects")}>
+        <Card title={t("hAspects")}>
           {r.aspects.length ? (
             <Bars
-              linhas={r.aspects.map((a) => ({
-                rotulo: a.titulo,
-                valor: pct(a.positivas, a.total),
-                texto: t("hAspectLine", { pct: pct(a.positivas, a.total), neg: a.negativas }),
+              rows={r.aspects.map((a) => ({
+                label: a.titulo,
+                value: pct(a.positivas, a.total),
+                text: t("hAspectLine", { pct: pct(a.positivas, a.total), neg: a.negativas }),
               }))}
             />
           ) : (

@@ -8,7 +8,7 @@ export type MapsHint = {
 
 const EMPTY_LIST: MapsHint = { cid: null, placeId: null, name: null, latitude: null, longitude: null };
 
-function ehGoogle(host: string): boolean {
+function isGoogle(host: string): boolean {
   return /^(?:[a-z0-9-]+\.)*google\.(?:com|com\.[a-z]{2}|[a-z]{2})$/.test(host);
 }
 
@@ -18,7 +18,7 @@ function hostMaps(url: URL): boolean {
   if (host === "maps.app.goo.gl" || host === "g.page" || host.endsWith(".g.page")) return true;
   if ((host === "goo.gl" || host.endsWith(".goo.gl")) && path.startsWith("/maps")) return true;
   if (/^maps\.google\.(?:com|com\.[a-z]{2}|[a-z]{2})$/.test(host)) return true;
-  if (!ehGoogle(host)) return false;
+  if (!isGoogle(host)) return false;
   return path === "/maps" || path.startsWith("/maps/") || url.searchParams.has("cid");
 }
 

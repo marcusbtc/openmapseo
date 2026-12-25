@@ -19,7 +19,7 @@ export default async function Install({ searchParams }: { searchParams: Promise<
   const t = await getTranslations("acesso");
   if (await isInstalled()) redirect("/login");
   return (
-    <AccessScreen sobrelinha={t("setupStep")} titulo={t("setupTitle")} sub={t("setupSub")} rodape={<p className="ac-footer ac-footer--left">{t("setupNext")}</p>}>
+    <AccessScreen eyebrow={t("setupStep")} title={t("setupTitle")} sub={t("setupSub")} footer={<p className="ac-footer ac-footer--left">{t("setupNext")}</p>}>
       <GoogleSignIn intent={{ kind: "setup" }} error={(await searchParams).error} />
       <p className="ac-note">{isSqlite() ? t("dbLocal") : t("dbPg")}</p>
     </AccessScreen>

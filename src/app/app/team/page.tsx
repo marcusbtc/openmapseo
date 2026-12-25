@@ -26,15 +26,15 @@ export default async function TeamPage() {
   if (lockout) return lockout;
   const scope = await currentScope();
   if (!scope) return null;
-  const [{ membros, invites, clients }, keys, locale] = await Promise.all([readTeam(scope.accountId), listActiveKeys(scope.accountId), getLocale()]);
+  const [{ members, invites, clients }, keys, locale] = await Promise.all([readTeam(scope.accountId), listActiveKeys(scope.accountId), getLocale()]);
   const day = dateFormatter(locale, { day: "numeric", month: "short" });
   return (
     <TeamScreen
       me={scope.userId}
-      members={membros
-        .map((m) => ({ id: m.id, name: m.name, email: m.email, photo: m.foto, role: m.papel, clientIds: m.perfis, keyCount: keys.filter((key) => key.createdById === m.id).length }))
+      members={members
+        .map((m) => ({ id: m.id, name: m.name, email: m.email, photo: m.photo, role: m.role, clientIds: m.profiles, keyCount: keys.filter((key) => key.createdById === m.id).length }))
         .sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role))}
-      invites={invites.map((i) => ({ id: i.id, email: i.email, role: i.papel, clientIds: i.perfis, expired: i.estado === "vencido", until: day.format(i.expiresAt) }))}
+      invites={invites.map((i) => ({ id: i.id, email: i.email, role: i.role, clientIds: i.profiles, expired: i.state === "vencido", until: day.format(i.expiresAt) }))}
       clients={clients}
       actions={{ invite: inviteAction, update: updateMemberAction, remove: removeMemberAction, revoke: revokeInviteAction, resend: resendInviteAction }}
     />

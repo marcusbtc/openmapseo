@@ -9,7 +9,7 @@ import Link from "@/ui/app/link";
 
 import { MonthsChart } from "./months-chart";
 import styles from "./overview.module.css";
-import { hrefDe, LIST_ANCHOR, um, type Search } from "./profile-search";
+import { hrefOf, LIST_ANCHOR, firstValue, type Search } from "./profile-search";
 import { themeSides, type ReviewsSummary } from "./summary";
 
 type Shared = { summary: ReviewsSummary; t: Translate; locale: string };
@@ -27,7 +27,7 @@ function RatingCard({ summary, own, sp, t, locale }: Shared & { own: OwnRating; 
   const rating = own.rating ?? summary.average;
   const goal = own.rating !== null && own.reviewCount ? nextTenth(own.rating, own.reviewCount) : null;
   const partial = own.reviewCount !== null && own.reviewCount > summary.total;
-  const chosen = um(sp.e);
+  const chosen = firstValue(sp.e);
   return (
     <section className={`oml-card ${styles.rating}`} aria-labelledby="reviews-rating-title">
       <h2 id="reviews-rating-title" className="oml-h2">
@@ -47,7 +47,7 @@ function RatingCard({ summary, own, sp, t, locale }: Shared & { own: OwnRating; 
           const current = chosen === String(stars);
           return (
             <li key={stars}>
-              <Link className={styles.ratingRow} href={`${hrefDe(sp, { e: current ? null : String(stars) })}${LIST_ANCHOR}`} aria-current={current ? "true" : undefined} aria-label={t("overview.ratingRow", { stars, n: count, percent })}>
+              <Link className={styles.ratingRow} href={`${hrefOf(sp, { e: current ? null : String(stars) })}${LIST_ANCHOR}`} aria-current={current ? "true" : undefined} aria-label={t("overview.ratingRow", { stars, n: count, percent })}>
                 <span className={styles.ratingName}>
                   {stars}
                   <Star size={12} strokeWidth={1.5} fill="var(--color-star)" color="var(--color-star)" aria-hidden="true" />
@@ -85,9 +85,9 @@ function PaceCard({ summary, t, locale }: Shared) {
 function RepliesCard({ summary, main, t, locale }: Shared & { main: boolean }) {
   const { waiting, waitingLow, drafts, approved } = summary;
   const lines = [
-    { key: "waitingLow", n: waitingLow, href: hrefDe({}, { s: "1", e: "low" }) },
-    { key: "drafts", n: drafts, href: hrefDe({}, { f: "aguardando" }) },
-    { key: "approved", n: approved, href: hrefDe({}, { f: "aprovada" }) },
+    { key: "waitingLow", n: waitingLow, href: hrefOf({}, { s: "1", e: "low" }) },
+    { key: "drafts", n: drafts, href: hrefOf({}, { f: "aguardando" }) },
+    { key: "approved", n: approved, href: hrefOf({}, { f: "aprovada" }) },
   ].filter((line) => line.n > 0);
   return (
     <section className={`oml-card ${styles.replies}`} aria-labelledby="reviews-replies-title">
@@ -117,7 +117,7 @@ function RepliesCard({ summary, main, t, locale }: Shared & { main: boolean }) {
         </ul>
       ) : null}
       {waiting ? (
-        <Link className={`${main ? "oml-btn" : "oml-btn2"} ${styles.reply}`} href={`${hrefDe({}, { s: "1" })}${LIST_ANCHOR}`}>
+        <Link className={`${main ? "oml-btn" : "oml-btn2"} ${styles.reply}`} href={`${hrefOf({}, { s: "1" })}${LIST_ANCHOR}`}>
           {t("overview.reply")}
         </Link>
       ) : null}

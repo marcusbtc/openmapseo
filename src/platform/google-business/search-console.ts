@@ -17,12 +17,12 @@ export type SearchConsoleState =
   | { tipo: "sem_escopo"; oauth: boolean; local: string }
   | { tipo: "sem_site"; local: string }
   | { tipo: "sem_propriedade"; local: string; site: string; properties: string[] }
-  | { tipo: "conectado"; local: string; dados: ScData }
+  | { tipo: "conectado"; local: string; data: ScData }
   | { tipo: "erro"; oauth: boolean; local: string; codigo: ScErrorCode };
 
 const dropped = (e: unknown) => isTokenFailure(e) || (e instanceof SearchConsoleError && e.code === "token");
 
-type Reading = { tipo: "sem_propriedade"; properties: string[] } | { tipo: "ok"; dados: ScData };
+type Reading = { type: "sem_propriedade"; properties: string[] } | { type: "ok"; data: ScData };
 
 export async function searchConsoleState(accountId: string, site: string | null): Promise<SearchConsoleState> {
   const oauth = isOAuthEnabled("google-empresa");
@@ -42,23 +42,23 @@ export async function searchConsoleState(accountId: string, site: string | null)
           const c = searchConsoleClient({ token: con.token });
           const props = await c.properties();
           const p = chooseProperty(props, site);
-          if (!p) return { tipo: "sem_propriedade", properties: props.map((x) => x.url).slice(0, 20) };
-          return { tipo: "ok", dados: await readSearchConsole(c, p.url) };
+          if (!p) return { type: "sem_propriedade", properties: props.map((x) => x.url).slice(0, 20) };
+          return { type: "ok", data: await readSearchConsole(c, p.url) };
         },
         dropped,
       );
-      writeCache(key, reading, reading.tipo === "ok" ? CACHE_MS : 10 * 60_000);
+      writeCache(key, reading, reading.type === "ok" ? CACHE_MS : 10 * 60_000);
     }
   } catch (e) {
     if (dropped(e) || (e instanceof ConnectionError && e.failure === "expiredToken")) return { tipo: "caiu", oauth, local: l.displayName };
     if (e instanceof SearchConsoleError && (e.code === "escopo" || e.code === "permissao")) return { tipo: "sem_escopo", oauth, local: l.displayName };
     return { tipo: "erro", oauth, local: l.displayName, codigo: e instanceof SearchConsoleError ? e.code : "indisponivel" };
   }
-  if (reading.tipo === "sem_propriedade") return { tipo: "sem_propriedade", local: l.displayName, site, properties: reading.properties };
-  return { tipo: "conectado", local: l.displayName, dados: reading.dados };
+  if (reading.type === "sem_propriedade") return { tipo: "sem_propriedade", local: l.displayName, site, properties: reading.properties };
+  return { tipo: "conectado", local: l.displayName, data: reading.data };
 }
 
 export async function pagesWithImpressions(accountId: string, site: string | null): Promise<number | null> {
   const e = await searchConsoleState(accountId, site).catch(() => null);
-  return e?.tipo === "conectado" ? e.dados.pagesWithImpressions : null;
+  return e?.tipo === "conectado" ? e.data.pagesWithImpressions : null;
 }

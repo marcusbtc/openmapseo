@@ -26,8 +26,8 @@ describe("server messages", () => {
   it("the error comes out in English and translates in the requested language", async () => {
     const e = new TranslatableError("servidor.redes", "limiteTempo", { time: "5 min" }, "X: ");
     assert.equal(e.message, "X: API limit reached. Try again in 5 min.");
-    assert.equal(e.traduzido(translator("pt-BR", "servidor.redes")), "X: limite da API atingido. Tente de novo em 5 min.");
-    assert.equal(e.traduzido(translator("es", "servidor.redes")), "X: se alcanzó el límite de la API. Inténtalo de nuevo en 5 min.");
+    assert.equal(e.translated(translator("pt-BR", "servidor.redes")), "X: limite da API atingido. Tente de novo em 5 min.");
+    assert.equal(e.translated(translator("es", "servidor.redes")), "X: se alcanzó el límite de la API. Inténtalo de nuevo en 5 min.");
   });
 
   it("outside a request uses English", async () => {

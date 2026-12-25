@@ -110,20 +110,20 @@ const getGrid = defineAction({
   async run({ accountId }, args) {
     const owner = await db.gridReading.findFirst({ where: { id: String(args.id), accountId }, select: { profileId: true } });
     if (!owner) throw failure({ ok: false, codigo: "nao_achou" });
-    const { leitura: grid, profile } = await readGridState(accountId, String(args.id), owner.profileId);
+    const { reading: grid, profile } = await readGridState(accountId, String(args.id), owner.profileId);
     if (!profile || !grid || grid.id !== args.id) throw failure({ ok: false, codigo: "nao_achou" });
-    const summary = summarizeGrid(grid.pontos, grid.tamanho);
+    const summary = summarizeGrid(grid.pontos, grid.size);
     return {
       id: grid.id,
       profileId: owner.profileId,
       profileName: profile.name,
       keyword: grid.palavra,
-      size: grid.tamanho,
-      radiusKm: radiusKm(grid.pontos, grid.tamanho, grid.spacing),
+      size: grid.size,
+      radiusKm: radiusKm(grid.pontos, grid.size, grid.spacing),
       level: grid.level,
       center: grid.center,
       gridCenter: grid.gridCenter,
-      credits: grid.creditos,
+      credits: grid.credits,
       readAt: grid.lidaEm.toISOString(),
       average: summary.media,
       nearbyAverage: summary.nearbyAverage,
@@ -131,7 +131,7 @@ const getGrid = defineAction({
       total: summary.total,
       top3Percent: summary.top3Percent,
       ...metricsOutput(gridMetrics(grid.pontos, LEVEL_DEPTH[grid.level])),
-      pins: cellOffsets(grid.pontos, grid.tamanho)?.map(([row, col]): [number, number] => [row, col]) ?? null,
+      pins: cellOffsets(grid.pontos, grid.size)?.map(([row, col]): [number, number] => [row, col]) ?? null,
       spacingKm: spacingKm(grid.spacing),
       points: grid.pontos.map((p) => ({ row: p.row, column: p.column, latitude: p.latitude, longitude: p.longitude, rank: p.rank })),
       competitors: grid.concorrentes.map((c) => ({ key: c.key, name: c.name, category: c.category, rating: c.rating, reviews: c.reviews, ranks: c.ranks })),
@@ -227,7 +227,7 @@ const runGridAction = defineAction({
     const request = { palavra: String(args.keyword), tamanho: Number(args.size), chave: keyOf(args), idioma: String(args.language), level: args.level, pins: args.pins, spacingKm: args.spacing_km, center: args.center };
     const result = await runProfileGrid(accountId, typeof args.profile_id === "string" ? args.profile_id : await mainBusinessId(accountId), { ...request, trackingId: null });
     const done = unwrap(result);
-    return { id: done.id, creditsCharged: done.charged, repeated: done.repetida };
+    return { id: done.id, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 

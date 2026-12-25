@@ -184,11 +184,11 @@ const runNow = defineAction({
     await requireKeyWriter(context, current.profileId);
     const done = await runAiScheduleNow(context.accountId, current.profileId, current.cost.perRun);
     if (!done.ok) {
-      if (done.codigo === "saldo") return fail("saldo");
-      if (done.codigo === "nao_achou" || done.codigo === "sem_perfil") return fail(done.codigo);
-      return fail(done.codigo === "confirmar" ? "api" : done.codigo);
+      if (done.code === "saldo") return fail("saldo");
+      if (done.code === "nao_achou" || done.code === "sem_perfil") return fail(done.code);
+      return fail(done.code === "confirmar" ? "api" : done.code);
     }
-    return { schedule: view(done.schedule), checked: done.result.feitas, failed: done.result.falharam, cited: done.result.citado, creditsCharged: done.result.charged };
+    return { schedule: view(done.schedule), checked: done.result.checked, failed: done.result.failed, cited: done.result.citado, creditsCharged: done.result.charged };
   },
 });
 

@@ -17,7 +17,7 @@ export type SavedSchedule = { active: boolean; emails: string[]; day: number; la
 
 export async function saveReportSchedule(accountId: string, profileId: string, input: ScheduleInput): Promise<{ ok: true; schedule: SavedSchedule } | { ok: false; codigo: ScheduleError }> {
   const emails = readEmails(input.emails);
-  if (!emails.ok && (input.active || emails.erro !== "vazio")) return { ok: false, codigo: emails.erro };
+  if (!emails.ok && (input.active || emails.error !== "vazio")) return { ok: false, codigo: emails.error };
   const day = readDay(input.day);
   if (day === null) return { ok: false, codigo: "dia" };
   if (!isLanguage(input.language)) return { ok: false, codigo: "idioma" };
@@ -67,5 +67,5 @@ export async function sendReportNow(accountId: string, profileId: string, report
   if (!report) return { ok: false, codigo: "semRelatorio" };
   if (limitExceeded("relatorio-cliente", senderId, MAX_SENDS_PER_HOUR, HOUR)) return { ok: false, codigo: "limite" };
   const r = await sendReport(report, emails);
-  return r.ok ? { ok: true, sent: r.sent } : { ok: false, codigo: r.codigo === "semEmail" ? "semEmail" : "falhou" };
+  return r.ok ? { ok: true, sent: r.sent } : { ok: false, codigo: r.code === "semEmail" ? "semEmail" : "falhou" };
 }

@@ -14,7 +14,7 @@ const { refreshList } = await import("./locations-refresh");
 
 const NOW = Date.UTC(2026, 11, 23, 12);
 const WAIT = 90_000;
-const NOTHING: BusinessList = { contas: [], total: 0, calls: 1, invitations: [], invitationsReadFor: [] };
+const NOTHING: BusinessList = { accounts: [], total: 0, calls: 1, invitations: [], invitationsReadFor: [] };
 
 after(async () => {
   await db.$disconnect();

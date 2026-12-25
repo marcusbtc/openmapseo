@@ -19,7 +19,7 @@ export type AdCompetition = "baixa" | "media" | "alta" | "sem_dado";
 
 export type TrendDirection = "sobe" | "cai" | "estavel";
 
-export type Serie12 = readonly [
+export type Series12 = readonly [
   number,
   number,
   number,
@@ -37,7 +37,7 @@ export type Serie12 = readonly [
 export type YearTrend =
   | {
       readonly tipo: "serie";
-      readonly meses: Serie12;
+      readonly meses: Series12;
       readonly heading: TrendDirection;
       readonly variationPct: number | null;
       readonly peakMonth: number;
@@ -93,7 +93,7 @@ export type ResearchReady = {
 
 type ResearchRejected = {
   readonly ok: false;
-  readonly motivo: "servico_vazio";
+  readonly reason: "servico_vazio";
 };
 
 export type KeywordResearch = ResearchReady | ResearchRejected;
@@ -105,7 +105,7 @@ export type RelatedKeywords = {
 
 export type GoogleAdsSource = {
   volume(input: { readonly palavras: readonly string[]; readonly cidade: City; readonly neighborhoods?: readonly string[] }): unknown | Promise<unknown>;
-  ideas(input: { readonly service: string; readonly cidade: City }): unknown | Promise<unknown>;
+  ideas(input: { readonly service: string; readonly city: City }): unknown | Promise<unknown>;
 };
 
 export function spaces(text: string): string {

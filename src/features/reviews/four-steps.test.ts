@@ -8,7 +8,7 @@ import { FICTIONAL_REVIEWS } from "./fiction";
 import { update, store } from "./store";
 import { EMPTY_STATE, ingest, markSeen, requestDraft, draftText, type Writer } from "./machine";
 
-const TEST_AI: Writer = { source: "real", escrever: draftText };
+const TEST_AI: Writer = { source: "real", write: draftText };
 
 test("two real-source drafts at the same time charge both", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "avaliacoes-paralelo-"));

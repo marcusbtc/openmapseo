@@ -5,7 +5,7 @@ import { readGoogleAdsResult, measureTrend } from "./google-ads";
 import { startGridHref } from "./grid";
 import { mergeFolded, sort, runResearch, volumeLookups } from "./search";
 import { googleAdsSourceStub } from "./stub";
-import { termKey, cityOf, type ResearchRequest, type Serie12 } from "./types";
+import { termKey, cityOf, type ResearchRequest, type Series12 } from "./types";
 import { addressNeighborhood, commaSeparatedList, MAX_NEIGHBORHOODS, buildVariants } from "./variations";
 
 const city = cityOf("Foz do Iguaçu");
@@ -162,23 +162,23 @@ test("twelve zeros do not become a trend", () => {
   const metrics = readGoogleAdsResult([
     { keyword: "banho e tosa", search_volume: 0, competition: "LOW", monthly_searches: zeros },
   ]);
-  assert.equal(metrics[0]?.tendencia.tipo, "sem_tendencia");
+  assert.equal(metrics[0]?.trend.tipo, "sem_tendencia");
   assert.equal(metrics[0]?.volume.tipo, "pouca_busca");
 });
 
 test("an empty service does not search", async () => {
   const research = await runResearch({ ...request, service: "   " }, googleAdsSourceStub());
-  assert.deepEqual(research, { ok: false, motivo: "servico_vazio" });
+  assert.deepEqual(research, { ok: false, reason: "servico_vazio" });
 });
 
 test("the grid link takes the phrase to /app/grid", () => {
-  const href = startGridHref({ palavra: "banho e tosa Foz do Iguaçu" });
+  const href = startGridHref({ keyword: "banho e tosa Foz do Iguaçu" });
   const url = new URL(href, "http://local");
   assert.equal(url.pathname, "/app/grid");
   assert.equal(url.searchParams.get("q"), "banho e tosa Foz do Iguaçu");
 });
 
-const pure = (neighborhoods: string[], service = "banho e tosa", synonyms: string[] = []) => buildVariants({ service, perfil: { cidade: city, neighborhoods }, synonyms }).map((v) => v.texto);
+const pure = (neighborhoods: string[], service = "banho e tosa", synonyms: string[] = []) => buildVariants({ service, perfil: { cidade: city, neighborhoods }, synonyms }).map((v) => v.text);
 
 test("the phrases cover city, 'in city', 'best', neighborhood, modifier and synonym", () => {
   assert.deepEqual(pure(["Centro"], "banho e tosa", ["pet shop"]), [
@@ -221,15 +221,15 @@ test("the neighborhood comes from the address in Google Maps format, and only th
 });
 
 test("the trend compares the 3-month average, not two loose months", () => {
-  const light: Serie12 = [120, 130, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140];
+  const light: Series12 = [120, 130, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140];
   assert.equal(measureTrend(light).heading, "estavel");
-  const flat: Serie12 = [140, 142, 138, 141, 139, 140, 143, 137, 140, 141, 139, 142];
+  const flat: Series12 = [140, 142, 138, 141, 139, 140, 143, 137, 140, 141, 139, 142];
   assert.deepEqual(measureTrend(flat).heading, "estavel");
-  const rises: Serie12 = [80, 90, 100, 110, 120, 140, 160, 180, 200, 240, 300, 420];
+  const rises: Series12 = [80, 90, 100, 110, 120, 140, 160, 180, 200, 240, 300, 420];
   assert.deepEqual(measureTrend(rises), { heading: "sobe", variationPct: 256 });
-  const drops: Serie12 = [400, 380, 360, 340, 320, 300, 280, 260, 240, 220, 200, 180];
+  const drops: Series12 = [400, 380, 360, 340, 320, 300, 280, 260, 240, 220, 200, 180];
   assert.deepEqual(measureTrend(drops), { heading: "cai", variationPct: -47 });
-  const peakOf: Serie12 = [10, 10, 10, 10, 10, 10, 10, 10, 500, 10, 10, 10];
+  const peakOf: Series12 = [10, 10, 10, 10, 10, 10, 10, 10, 500, 10, 10, 10];
   assert.equal(measureTrend(peakOf).heading, "estavel");
   assert.deepEqual(measureTrend([0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5]), { heading: "sobe", variationPct: null });
 });
