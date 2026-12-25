@@ -1,8 +1,9 @@
 import { shareCredits, sharesOf } from "@/features/credits/share";
 import { chargedWork } from "@/features/gbp/charged-work";
 import { quote } from "@/features/gbp/prices";
+import { firstTaskStatus } from "@/platform/dataforseo/queue";
 
-import { readSerp, clearKeywords, serpTask, taskStatus, type Device, type RankReading, type Pais } from "./read";
+import { readSerp, clearKeywords, serpTask, type Device, type RankReading, type Pais } from "./read";
 
 export type RankProfile = { id: string; site: string };
 
@@ -91,7 +92,7 @@ async function readKeyword(base: Omit<StoredRow, "ok" | "leitura" | "erro" | "cr
   } catch (e) {
     return { ...base, ok: false, leitura: null, erro: e instanceof Error ? e.message.slice(0, 200) : "falha", creditos: 0, costMicroUsd: 0 };
   }
-  const status = taskStatus(r.corpo);
+  const status = firstTaskStatus(r.corpo);
   const reading = r.ok && (status === null || status === 20000) ? readSerp(r.corpo, base.dominio) : null;
   if (!reading) {
     const error = r.erro ?? (status !== null && status !== 20000 ? `tarefa ${status}` : "sem resultado");

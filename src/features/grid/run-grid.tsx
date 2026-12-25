@@ -13,6 +13,7 @@ import type { PlanRequest } from "@/features/grid/plan/plan";
 import { LevelChoice, SizeMenu, SpacingChoice, type LevelOption, type SpacingOption } from "@/features/grid/plan/shape-controls";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { KeywordSuggestions, type SuggestConfig } from "@/features/keyword-suggestions/chips";
+import { fill } from "@/platform/i18n/fill";
 
 export type { LevelOption, SpacingOption };
 
@@ -46,10 +47,6 @@ export type RunTexts = {
   addCredits?: string;
   levelTitle: string;
 };
-
-function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (integer, key: string) => (key in values ? String(values[key]) : integer));
-}
 
 function newKey(): string {
   return `g${crypto.randomUUID().replace(/-/g, "")}`;

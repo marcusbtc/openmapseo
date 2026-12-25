@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { foldKey } from "@/features/keywords/types";
+import { fill } from "@/platform/i18n/fill";
 
 import { keywordIdeasAction, keywordSuggestionsAction, keywordVolumeAction } from "./actions";
 import type { Suggestion, SuggestionSource } from "./model";
@@ -39,10 +40,6 @@ export type SuggestConfig = {
 };
 
 const SOURCE_ATTR: Record<SuggestionSource, string> = { category: "category", searchTerm: "search-term", service: "service", product: "product", tracked: "tracked", list: "list", ai: "ai" };
-
-function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
-}
 
 const newKey = () => `k${crypto.randomUUID().replace(/-/g, "")}`;
 

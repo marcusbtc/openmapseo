@@ -1,6 +1,7 @@
 import { chargedWork } from "@/features/gbp/charged-work";
 import { taskFailed } from "@/platform/dataforseo/queue";
 import { resultHost } from "@/platform/dataforseo/serp-item";
+import { list, obj } from "@/platform/json";
 
 import { urlDirectory, countryDirectories, type Directory, type Country } from "./directories";
 import { checkAddress, checkPhone, firstPhone, nameMatches, businessCountry, nationalPhone, type AddressState, type PhoneState } from "./nap";
@@ -39,9 +40,6 @@ export function checkRequests(nap: NapBase, country: Country): SearchRequest[] {
 
 export type OrganicResult = { url: string; titulo: string; trecho: string; host?: string | null };
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 export function organicFromBody(body: unknown): OrganicResult[] {

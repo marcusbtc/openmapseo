@@ -8,6 +8,7 @@ import { WhenBilling } from "@/features/credits/when-billing";
 import { withBusiness } from "@/features/businesses/address";
 import { analyzeDomainAction } from "@/features/domain/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { fill } from "@/platform/i18n/fill";
 
 export type AnalyzeTexts = {
   domainLabel: string;
@@ -28,10 +29,6 @@ export type AnalyzeTexts = {
   erroApi: string;
   erroInvalido: string;
 };
-
-function fill(text: string, values: Record<string, number>): string {
-  return text.replace(/\{(\w+)\}/g, (integer, key: string) => (key in values ? String(values[key]) : integer));
-}
 
 export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisInicial }: { profileId: string | null; t: AnalyzeTexts; configured: boolean; dominioInicial: string; paisInicial: string }) {
   const router = useRouter();

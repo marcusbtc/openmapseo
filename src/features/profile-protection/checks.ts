@@ -7,6 +7,7 @@ import { fieldKey, type ProtectedField } from "@/platform/google-business/locati
 import type { LiveProfile } from "@/platform/google-business/location-fields-api";
 import { reportJobError } from "@/platform/observability/jobs";
 import type { ProtectionNotice } from "@/features/alerts/service";
+import { shortHash } from "@/platform/crypto/short-hash";
 
 import { liveDeps, problemOf, type ProtectionDeps } from "./deps";
 import { googleReady, managedProfile } from "./managed-profiles";
@@ -16,15 +17,6 @@ import { spendIn, type Spent, type Tx } from "./spend";
 
 const MAX_AUTO_ATTEMPTS = 3;
 const CHECK_NOW_WAIT_MS = 60_000;
-
-function shortHash(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(36);
-}
 
 export type CheckSummary = { checked: boolean; changes: number; restored: number; failed: number; paused: boolean; charged: number; error: string | null };
 

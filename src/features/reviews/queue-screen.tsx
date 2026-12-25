@@ -11,7 +11,7 @@ import type { Translate } from "@/features/health/types";
 import { approveSelectedAction, discardSelectedAction } from "./inbox/inbox-actions";
 import { APPROVE_MAX, PUBLISH_PER_RUN } from "./bulk-publish";
 import { PendingButton } from "./inbox/inbox-client";
-import { profileInInbox, QUEUE_STATES, type InboxRow, type InboxSearch } from "./inbox/inbox";
+import { profileInInbox, QUEUE_STATES, one, type InboxRow, type InboxSearch } from "./inbox/inbox";
 import type { InboxAccess } from "./inbox/inbox-access";
 import { queueRows, recentlyPublished } from "./inbox/inbox-store";
 import { countParam, inboxErrorKey, reasonKey } from "./inbox/inbox-view";
@@ -22,10 +22,6 @@ import { whenLabel } from "./ui";
 import styles from "./inbox/inbox.module.css";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-function one(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 function QueueItem({ row, t, now, locale, editable }: { row: InboxRow; t: Translate; now: Date; locale: string; editable: boolean }) {
   const text = originalReviewText(row.text);

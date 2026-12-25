@@ -1,7 +1,7 @@
 import type { ReviewInput } from "@/features/reviews/machine";
 
 import { loopbackBase, type Fetch } from "./google-request";
-import { list, obj, str } from "./json";
+import { list, obj, str } from "@/platform/json";
 import { LocalPostsError, myBusinessCaller, V4 } from "./local-posts-api";
 
 export const RESPONSE_MAX_BYTES = 4096;

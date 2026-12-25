@@ -1,6 +1,7 @@
 import { chargedWork } from "@/features/gbp/charged-work";
 import { itemFromBody, sameProfile, readingRequest, type ReadingTarget } from "@/features/health/reading";
 import { firstTaskStatus, NO_RESULTS, PROVIDER_DOWN, QUEUE_TIMEOUT, TASK_READY, type QueuedTask } from "@/platform/dataforseo/queue";
+import { list, num, obj } from "@/platform/json";
 
 import {
   gridCost,
@@ -42,12 +43,7 @@ export function competitorsLimit(level: GridLevel): number {
   return Math.max(COMPETITORS_LIMIT, LEVEL_DEPTH[level]);
 }
 
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" && Number.isFinite(v) ? String(v) : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 function normalizeName(name: string): string {
   return name

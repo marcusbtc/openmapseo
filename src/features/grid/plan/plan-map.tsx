@@ -5,6 +5,7 @@ import { useId, useRef, type ReactNode } from "react";
 import { BusinessPin } from "@/features/grid/plan/business-pin";
 import { densePlan, inView, isCenterPin, pinKey, type PlanPreview, type PlanTexts } from "@/features/grid/plan/plan";
 import { useCenterDrag, usePinFocus, type CenterDrag } from "@/features/grid/plan/plan-map-gestures";
+import { fill } from "@/platform/i18n/fill";
 
 export type { PlanTexts } from "@/features/grid/plan/plan";
 
@@ -20,10 +21,6 @@ export type PlanTools = {
 };
 
 const TAP = 44;
-
-function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
-}
 
 export function pinLabel(texts: PlanTexts, row: number, column: number, on: boolean): string {
   const parts = [

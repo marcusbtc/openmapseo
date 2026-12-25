@@ -4,6 +4,7 @@ import { createHash } from "crypto";
 
 import type { ConnectableNetwork } from "@/features/connections/catalog";
 import { ConnectionError } from "@/features/connections/types";
+import { parseJson } from "@/platform/json";
 
 export type JsonResponse = { status: number; body: unknown; headers: Headers };
 
@@ -21,15 +22,6 @@ export function redactTokens(text: unknown, secrets: Array<string | null | undef
 
 export function tokenFingerprint(token: string): string {
   return createHash("sha256").update(token).digest("hex").slice(0, 16);
-}
-
-function parseJson(text: string): unknown {
-  if (!text) return null;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
 }
 
 export async function requestJson(

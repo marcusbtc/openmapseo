@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { WhenBilling } from "@/features/credits/when-billing";
 import { readHealthAction } from "@/features/health/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { fill } from "@/platform/i18n/fill";
 
 export type ReadTexts = {
   botao: string;
@@ -23,10 +24,6 @@ export type ReadTexts = {
   erroInvalido: string;
   erroSemPerfil: string;
 };
-
-function fill(text: string, values: Record<string, number>): string {
-  return text.replace(/\{(\w+)\}/g, (integer, key: string) => (key in values ? String(values[key]) : integer));
-}
 
 function newKey(): string {
   return `l${crypto.randomUUID().replace(/-/g, "")}`;
