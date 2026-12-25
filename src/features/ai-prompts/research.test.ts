@@ -9,17 +9,20 @@ function deps(answer: string | null, balance = 10) {
     config: { provider: "anthropic" as const, apiKey: "k", model: "m" },
     ask: async () => (answer === null ? { ok: false, failure: "unavailable", detail: "x" } : { ok: true, text: answer, inputTokens: 1, outputTokens: 1 }),
     facts: async () => ({ name: "Fetalmed", categories: ["Clínica de ultrassom"], services: [], city: "Curitiba", keywords: [] }),
-    charge: async (_a, ref) => {
-      if (state.charges.includes(ref)) return { ok: false, code: "repeat" };
-      if (balance < 1) return { ok: false, code: "balance" };
-      state.charges.push(ref);
-      state.balance -= 1;
-      return { ok: true, charged: 1 };
-    },
-    refund: async (_a, credits, ref) => {
-      state.balance += credits;
-      state.refunds.push(ref);
-    },
+    charge: (_a, reference) => ({
+      reference,
+      book: async () => {
+        if (state.charges.includes(reference)) return { ok: false, code: "repeat" };
+        if (balance < 1) return { ok: false, code: "balance" };
+        state.charges.push(reference);
+        state.balance -= 1;
+        return { ok: true, charged: 1 };
+      },
+      refund: async (credits, refundReference) => {
+        state.balance += credits;
+        state.refunds.push(refundReference);
+      },
+    }),
     save: async (_a, _p, prompts) => {
       state.saved.push(prompts);
     },
