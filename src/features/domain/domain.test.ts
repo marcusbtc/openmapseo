@@ -307,6 +307,14 @@ describe("domain: ledger races and failures", () => {
     assert.deepEqual(doneItems, ["dominioBacklinks"]);
   });
 
+  it("a missing part that cannot be given back now does not lose the part that came", async () => {
+    const failure = { ok: false, corpo: null, costMicroUsd: 0, erro: "HTTP 500" };
+    const { d, log } = deps({ resumo: failure }, { refund: async () => Promise.reject(new Error("banco")) });
+    const r = await analyzeDomain(INPUT, d);
+    assert.equal(r.ok && r.visao && !r.backlinks, true);
+    assert.equal(log.storedItems[0]?.creditos, quote("dominioVisao"));
+  });
+
   it("a missing subscription in the general response code also counts", async () => {
     const overall = { status_code: NO_SIGNATURE_STATUS, status_message: "Access denied.", tasks: null };
     const { d } = deps({ resumo: { ok: false, corpo: overall, costMicroUsd: 0, erro: "HTTP 402" }, lista: { ok: false, corpo: overall, costMicroUsd: 0, erro: "HTTP 402" } });

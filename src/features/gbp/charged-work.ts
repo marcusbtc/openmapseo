@@ -16,6 +16,8 @@ export type Paid = {
   settle: () => Promise<void>;
 };
 
+export const logFailedRefund = (reference: string) => (error: unknown) => logError(error, { metodo: "REFUND", rota: "credits", tipo: "credits", tags: { reference } });
+
 function paidWith(charge: Charge<Refusal>, charged: number): Paid & { giveBackTheRest: () => Promise<void> } {
   const reasons = new Set<RefundReason>(REFUND_REASONS);
   let left = charged;
@@ -40,13 +42,13 @@ function paidWith(charge: Charge<Refusal>, charged: number): Paid & { giveBackTh
       settled = true;
       left = 0;
     },
-    giveBackTheRest: () => giveBack(left).catch((error: unknown) => logError(error, { metodo: "REFUND", rota: "credits", tipo: "credits", tags: { reference: charge.reference } })),
+    giveBackTheRest: () => giveBack(left).catch(logFailedRefund(charge.reference)),
   };
 }
 
 export async function chargedWork<No extends Refusal, Refused extends { ok: boolean }, Outcome extends { ok: boolean }>(
   charge: Charge<No>,
-  refused: (refusal: No) => Refused,
+  refused: (refusal: No) => Refused | Promise<Refused>,
   deliver: (paid: Paid) => Promise<Outcome>,
 ): Promise<Refused | Outcome> {
   const booked = await charge.book();
