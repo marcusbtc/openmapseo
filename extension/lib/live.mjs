@@ -1,3 +1,23 @@
+export function pairing({ wait = 1500, now = Date.now } = {}) {
+  const confirmedNames = new Map();
+  let current = "";
+  let since = 0;
+
+  return ({ place, name, confirmed }) => {
+    if (confirmed) {
+      confirmedNames.set(place, name);
+      return "match";
+    }
+    if (confirmedNames.has(place)) return "stale";
+    const pair = JSON.stringify([place, name]);
+    if (pair !== current) {
+      current = pair;
+      since = now();
+    }
+    return now() - since >= wait ? "match" : "settling";
+  };
+}
+
 export function watch({ window, doc, own, onChange, wait = 300, interval = 800 }) {
   let lastUrl = doc.location?.href ?? "";
   let pending = null;
