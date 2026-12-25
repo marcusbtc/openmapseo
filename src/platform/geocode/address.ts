@@ -47,11 +47,6 @@ export async function addressLookup(address: string, deps?: Partial<Deps>): Prom
   }
 }
 
-export async function addressCenter(address: string, deps?: Partial<Deps>): Promise<CityCenter | null> {
-  const answer = await addressLookup(address, deps);
-  return answer.status === "found" ? answer.center : null;
-}
-
 export function forgetAddresses(): void {
   KNOWN.clear();
 }
