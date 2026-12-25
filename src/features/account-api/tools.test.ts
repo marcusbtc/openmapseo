@@ -10,7 +10,8 @@ registerHooks({
 
 const { ACCOUNT_ACTIONS, actionByName, actionForRoute, canUse, inputJsonSchema, methodsForRoute, outputJsonSchema, parseInput } = await import("./tools");
 const { portugueseInSchema, portugueseWord } = await import("./english-check");
-const { PRICE_NAMES, priceList, priceUnitList } = await import("./price-names");
+const { priceList, priceUnitList } = await import("./price-names");
+const { PRICE_NAMES } = await import("@/platform/hosted/price-names");
 const { PRICE_ITEMS, listPrice } = await import("@/features/gbp/prices");
 const { runAccountAction } = await import("./run");
 const { AccountApiError } = await import("./failures");

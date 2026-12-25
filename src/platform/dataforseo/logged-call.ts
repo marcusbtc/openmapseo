@@ -1,9 +1,8 @@
 import "server-only";
 
-import { callDataForSeo } from "@/platform/dataforseo/client";
+import { callDataForSeo, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
 import { microUsd } from "@/platform/money";
-import { dataForSeoCredentials } from "@/features/engines/store";
 
 type LoggedCallRequest = { endpoint: string; corpo: unknown };
 

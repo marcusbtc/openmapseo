@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { TranslatableError } from "@/platform/i18n/error";
 import { db } from "@/platform/db/db";
+import { getAppSession } from "@/platform/auth/app-session";
 import { sessionUser } from "@/platform/auth/session";
 
 import { sees, readRole, visibleProfiles, can, restricted, type TeamRole, type Permission } from "@/platform/auth/roles";
@@ -64,4 +65,11 @@ export async function requirePermission(permission: Permission): Promise<Scope> 
   const e = await currentScope();
   if (!e || !can(e.papel, permission)) throw new TranslatableError("servidor.acesso", "semPermissao");
   return e;
+}
+
+export async function writerAccount(): Promise<{ accountId: string }> {
+  const { accountId } = await getAppSession();
+  if (!accountId) throw new TranslatableError("servidor.acesso", "semConta");
+  await requirePermission("escrever");
+  return { accountId };
 }

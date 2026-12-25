@@ -11,7 +11,7 @@ const GUARD_HOMES: Record<string, string> = {
   requireUser: "platform/auth/session.ts",
   auth: "platform/auth/auth.ts",
   getAppSession: "platform/auth/app-session.ts",
-  writerAccount: "platform/auth/app-session.ts",
+  writerAccount: "features/team/scope.ts",
   context: "platform/app-context.ts",
   currentScope: "features/team/scope.ts",
   profilesFilter: "features/team/scope.ts",
