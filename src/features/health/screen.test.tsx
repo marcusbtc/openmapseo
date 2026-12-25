@@ -33,10 +33,10 @@ function profile(partial: Record<string, unknown> = {}) {
   return parsed.profile;
 }
 
-function screen(loc: keyof typeof MSG, extra: { origem?: "leitura" | "exemplo"; evolucao?: { em: string; nota: number }[]; profile?: Record<string, unknown> } = {}) {
-  const origin = extra.origem ?? "leitura";
-  const t = buildScreen(profile(extra.profile), extra.evolucao ?? [{ em: "2026-12-02", nota: 74 }], origin);
-  return renderToStaticMarkup(<HealthScreenContent tela={t} t={translator(loc)} ts={statusTranslator(loc)} locale={loc} lidaEm={origin === "leitura" ? new Date("2026-12-02T17:30:00Z") : null} leitura={<p data-test="button">botao</p>} storage="x" />);
+function screen(loc: keyof typeof MSG, extra: { origin?: "leitura" | "exemplo"; progress?: { at: string; score: number }[]; profile?: Record<string, unknown> } = {}) {
+  const origin = extra.origin ?? "leitura";
+  const t = buildScreen(profile(extra.profile), extra.progress ?? [{ at: "2026-12-02", score: 74 }], origin);
+  return renderToStaticMarkup(<HealthScreenContent screen={t} t={translator(loc)} ts={statusTranslator(loc)} locale={loc} readAt={origin === "leitura" ? new Date("2026-12-02T17:30:00Z") : null} reading={<p data-test="button">botao</p>} storage="x" />);
 }
 
 describe("health messages", () => {
@@ -83,7 +83,7 @@ describe("visual health status", () => {
     const html = screen("pt-BR");
     const counts = [...html.matchAll(/<li data-state="(ok|partial|missing)"><span class="state-icon"[^>]*>.*?<\/span><strong>(\d+)<\/strong>/g)].map((m) => [m[1], Number(m[2])]);
     assert.deepEqual(counts.map((c) => c[0]), ["missing", "partial", "ok"]);
-    assert.equal(counts.reduce((soma, c) => soma + (c[1] as number), 0), 11);
+    assert.equal(counts.reduce((sum, c) => sum + (c[1] as number), 0), 11);
     assert.match(html, /<div class="state-bar" role="img" aria-label="Ok: \d+\. Parcial: \d+\. Faltando: \d+\. Desconhecido: 0\."/);
     assert.equal((html.match(/data-state-summary/g) ?? []).length, 1);
   });
@@ -114,7 +114,7 @@ describe("visual health status", () => {
   });
 
   it("a past reading lists what was missing without buttons to fix it", () => {
-    const html = renderToStaticMarkup(<HealthScreenContent tela={buildScreen(profile(), [], "leitura")} t={translator("en")} ts={statusTranslator("en")} locale="en" lidaEm={null} leitura={null} storage="x" past />);
+    const html = renderToStaticMarkup(<HealthScreenContent screen={buildScreen(profile(), [], "leitura")} t={translator("en")} ts={statusTranslator("en")} locale="en" readAt={null} reading={null} storage="x" past />);
     assert.match(html, /What was missing in this reading/);
     assert.doesNotMatch(html, /class="oml-btn2?"/);
   });
@@ -183,14 +183,14 @@ describe("health screen", () => {
   });
 
   it("several points draw the line and state the change", () => {
-    const html = screen("pt-BR", { evolucao: [{ em: "2026-11-10", nota: 60 }, { em: "2026-12-02", nota: 74 }] });
+    const html = screen("pt-BR", { progress: [{ at: "2026-11-10", score: 60 }, { at: "2026-12-02", score: 74 }] });
     assert.match(html, /data-health="history"/);
     assert.match(html, /<polyline/);
     assert.match(html, /\+14 pontos desde 10 de nov\./);
   });
 
   it("sample: says it is a sample and does not show 'read on'", () => {
-    const html = screen("pt-BR", { origem: "exemplo", evolucao: [...SAMPLE_HISTORY] });
+    const html = screen("pt-BR", { origin: "exemplo", progress: [...SAMPLE_HISTORY] });
     assert.match(html, /data-health="sample"/);
     assert.match(html, /não o seu perfil/);
     assert.match(html, /Histórico de exemplo</);
@@ -213,7 +213,7 @@ describe("health screen", () => {
     }
     assert.match(screen("en"), /No services listed</);
     assert.match(screen("es"), /Sin servicios listados</);
-    assert.match(screen("en", { origem: "exemplo" }), /This is an example, not your profile/);
+    assert.match(screen("en", { origin: "exemplo" }), /This is an example, not your profile/);
   });
 
   it("the Google rating shows and says it stays out of the score", () => {
@@ -227,7 +227,7 @@ describe("health screen", () => {
     assert.match(withoutProfile, /data-health="no-profile"/);
     assert.match(withoutProfile, /href="\/app\/profile"/);
     assert.doesNotMatch(withoutProfile, /\/app\/card/);
-    const withoutReading = renderToStaticMarkup(<NoReading nome="Pet Shop Exemplo" t={translator("es")} leitura={<p>botão</p>} />);
+    const withoutReading = renderToStaticMarkup(<NoReading name="Pet Shop Exemplo" t={translator("es")} reading={<p>botão</p>} />);
     assert.match(withoutReading, /data-health="no-reading"/);
     assert.match(withoutReading, /La lectura consulta Pet Shop Exemplo en Google/);
     assert.equal((withoutReading.match(/health-slot-blank/g) ?? []).length, 8);
@@ -247,14 +247,14 @@ describe("health screen", () => {
       const texts = readTexts(translator(loc), 11, true);
       for (const [key, value] of Object.entries(texts)) assert.equal(typeof value, "string", `${loc} ${key}`);
       assert.deepEqual(JSON.parse(JSON.stringify(texts)), texts);
-      assert.match(texts.feito, /\{rating\}/);
-      assert.match(texts.repetido, /\{rating\}/);
-      assert.match(texts.repetido, /10/);
-      assert.match(texts.erroSaldo, /\{balance\}/);
-      assert.match(texts.saldo, /11/);
-      assert.match(texts.custo, /3/);
+      assert.match(texts.done, /\{rating\}/);
+      assert.match(texts.repeated, /\{rating\}/);
+      assert.match(texts.repeated, /10/);
+      assert.match(texts.errorBalance, /\{balance\}/);
+      assert.match(texts.balance, /11/);
+      assert.match(texts.cost, /3/);
     }
-    assert.equal(readTexts(translator("pt-BR"), 0, false).botao, "Ler o perfil agora");
-    assert.equal(readTexts(translator("pt-BR"), 0, true).botao, "Ler de novo");
+    assert.equal(readTexts(translator("pt-BR"), 0, false).button, "Ler o perfil agora");
+    assert.equal(readTexts(translator("pt-BR"), 0, true).button, "Ler de novo");
   });
 });

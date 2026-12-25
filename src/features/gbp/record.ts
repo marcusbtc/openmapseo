@@ -25,9 +25,9 @@ export type WarningCode = "consulta_falhou";
 
 export type ConnectResult =
   | { ok: true; profile: ProfileView; warning: string | null; warningCode: WarningCode | null; credits: Credits }
-  | { ok: false; mensagem: string; codigo: ConnectCode };
+  | { ok: false; message: string; codigo: ConnectCode };
 
-function vista(row: {
+function profileView(row: {
   id: string;
   name: string;
   city: string | null;
@@ -83,7 +83,7 @@ async function currentBalance(accountId: string): Promise<number> {
 
 export async function readPanel(accountId: string, profileId: string | null): Promise<{ balance: number; profile: ProfileView | null }> {
   const [balance, row] = await Promise.all([currentBalance(accountId), profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true } }) : null]);
-  return { balance, profile: row ? vista(row) : null };
+  return { balance, profile: row ? profileView(row) : null };
 }
 
 export async function connectProfile(
@@ -94,9 +94,9 @@ export async function connectProfile(
   const name = input.nome.trim();
   const city = input.cidade.trim();
   const link = input.link.trim();
-  if (name.length < 2 && !link) return { ok: false, mensagem: "Enter a name or paste a Maps link.", codigo: "vazio" };
+  if (name.length < 2 && !link) return { ok: false, message: "Enter a name or paste a Maps link.", codigo: "vazio" };
   const mapsHint = link ? readMapsLink(link) : null;
-  if (link && !mapsHint) return { ok: false, mensagem: "That link is not a Google Maps link.", codigo: "link" };
+  if (link && !mapsHint) return { ok: false, message: "That link is not a Google Maps link.", codigo: "link" };
 
   let identity = manualIdentity({
     nome: name,
@@ -181,8 +181,8 @@ export async function connectProfile(
     });
   });
 
-  if (!profile) return { ok: false, mensagem: "Not enough credits.", codigo: "saldo" };
-  return { ok: true, profile: vista(profile), warning, warningCode, credits: charged };
+  if (!profile) return { ok: false, message: "Not enough credits.", codigo: "saldo" };
+  return { ok: true, profile: profileView(profile), warning, warningCode, credits: charged };
 }
 
 export type Spent = { ok: true; balance: number; charged: number } | { ok: false; codigo: "insuficiente"; balance: number; requested: number };

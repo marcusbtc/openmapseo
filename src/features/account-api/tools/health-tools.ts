@@ -41,7 +41,7 @@ const getHealth = defineAction({
     const state = await readHealthState(accountId, await profileOrMain(accountId, args));
     return {
       profile: state.profile ? { id: state.profile.id, name: state.profile.name } : null,
-      readings: state.readings.slice(-12).map((r) => ({ readAt: r.readAt.toISOString(), score: r.nota, data: r.profile })),
+      readings: state.readings.slice(-12).map((r) => ({ readAt: r.readAt.toISOString(), score: r.score, data: r.profile })),
     };
   },
 });
@@ -59,7 +59,7 @@ const runHealth = defineAction({
     const key = keyOf(args);
     const chosen = (await profileOrMain(accountId, args)) ?? fail("sem_perfil");
     const done = unwrap(await readProfileById(accountId, chosen, key));
-    return { score: done.nota, creditsCharged: done.charged, repeated: done.repetida };
+    return { score: done.score, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 
