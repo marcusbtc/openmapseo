@@ -12,16 +12,32 @@ import type { ProfilePhoto } from "@/platform/google-business/media";
 import { STATE_ATTR, type VisualState } from "@/ui/state/state";
 
 import { isUnread, weekOf, type Board, type Field, type OpeningHours } from "./board";
+import { GOOGLE, type EditableItem } from "./panel";
+import type { BoardEdits } from "./use-board-edits";
 
 const PHOTOS_SHOWN = 5;
 const CHIPS_SHOWN = 12;
 const ALBUM = Array.from({ length: MIN_PHOTOS }, (_, index) => index);
-const GOOGLE_PHOTOS = "https://business.google.com/";
 const STATE_WORD: Record<VisualState, "partial" | "missing" | null> = { ok: null, parcial: "partial", falta: "missing", desconhecido: null };
 
-export function BoardCard({ id, title, state, actions, children }: { id: IdItem; title: string; state: VisualState; actions?: ReactNode; children: ReactNode }) {
+function EditButton({ item, title, edits }: { item: EditableItem; title: string; edits: BoardEdits }) {
+  const t = useTranslations("app.profile");
+  const listing = useTranslations("app.fichaGoogle");
+  const busy = edits.busy !== null;
+  const opening = edits.busy === item;
+  return (
+    <button type="button" className="oml-btn2 oml-sm" onClick={busy ? undefined : () => edits.open(item)} aria-disabled={busy} aria-busy={opening} aria-label={opening ? undefined : t("editField", { field: title })}>
+      {opening ? t("reading") : listing("edit")}
+    </button>
+  );
+}
+
+export function BoardCard({ id, state, edits, action, children }: { id: IdItem; state: VisualState; edits: BoardEdits; action?: ReactNode; children: ReactNode }) {
+  const t = useTranslations("app.profile");
   const status = useTranslations("app.status");
   const word = STATE_WORD[state];
+  const title = t(`${ITEM_ATTR[id]}Title`);
+  const edit = edits.can(id) ? <EditButton item={id} title={title} edits={edits} /> : null;
   return (
     <section className="oml-card bp-card" id={ITEM_ATTR[id]} aria-labelledby={`bp-${ITEM_ATTR[id]}`} data-state={STATE_ATTR[state]}>
       <div className="oml-row oml-sp bp-card-head">
@@ -36,7 +52,12 @@ export function BoardCard({ id, title, state, actions, children }: { id: IdItem;
             </span>
           ) : null}
         </h2>
-        {actions ? <div className="oml-row bp-card-actions">{actions}</div> : null}
+        {action || edit ? (
+          <div className="oml-row bp-card-actions">
+            {action}
+            {edit}
+          </div>
+        ) : null}
       </div>
       {children}
     </section>
@@ -147,7 +168,7 @@ export function Photos({ fields: { fotos, capa }, photos }: { fields: Board["fie
 export function GooglePhotosLink() {
   const t = useTranslations("app.profile");
   return (
-    <a className="oml-btn2 oml-sm" href={GOOGLE_PHOTOS} target="_blank" rel="noopener noreferrer">
+    <a className="oml-btn2 oml-sm" href={GOOGLE} target="_blank" rel="noopener noreferrer">
       {t("openGoogle")}
       <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
     </a>
