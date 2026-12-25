@@ -39,14 +39,14 @@ export type AnalysisDeps = {
   credentials: () => boolean;
   chamar: (request: DomainRequest) => Promise<CallResponse>;
   alreadyStored: (accountId: string, reference: string) => Promise<boolean>;
-  debitar: (accountId: string, item: Item, reference: DomainReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, item: Item, reference: DomainReference) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
   refund: (accountId: string, item: Item, credits: number, reference: string) => Promise<void>;
   gravar: (a: StoredAnalysis) => Promise<void>;
 };
 
 export type AnalysisResult =
   | { ok: true; domain: string; overview: boolean; backlinks: boolean; withoutSignature: boolean; charged: number; repeated: boolean }
-  | { ok: false; codigo: "saldo"; saldo: number; custo: number }
+  | { ok: false; codigo: "saldo"; balance: number; cost: number }
   | { ok: false; codigo: "sem_assinatura" }
   | { ok: false; codigo: "sem_acesso" | "dominio" | "invalido" | "api" };
 
@@ -78,16 +78,16 @@ export async function analyzeDomain(
   if (await deps.alreadyStored(accountId, reference)) return { ok: true, domain, overview: true, backlinks: true, withoutSignature: false, charged: 0, repeated: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
-  const charge = (item: Item, part: DomainReference): Charge<{ ok: false; saldo: number }> => ({
+  const charge = (item: Item, part: DomainReference): Charge<{ ok: false; balance: number }> => ({
     reference: part,
     book: () => deps.debitar(accountId, item, part),
     refund: (credits, refundReference) => deps.refund(accountId, item, credits, refundReference),
   });
-  const short = (balance: number): AnalysisResult => ({ ok: false, codigo: "saldo", saldo: balance, custo: analysisCost() });
-  return chargedWork(charge("dominioVisao", `${reference}:visao`), ({ saldo: balance }) => short(balance), (overview) =>
+  const short = (balance: number): AnalysisResult => ({ ok: false, codigo: "saldo", balance, cost: analysisCost() });
+  return chargedWork(charge("dominioVisao", `${reference}:visao`), ({ balance }) => short(balance), (overview) =>
     chargedWork(
       charge("dominioBacklinks", `${reference}:backlinks`),
-      ({ saldo: balance }) => short(balance + overview.charged),
+      ({ balance }) => short(balance + overview.charged),
       (backlinks) => readAndStore({ accountId, profileId, domain, country, reference }, { overview, backlinks }, deps),
     ).catch((): AnalysisResult => ({ ok: false, codigo: "api" })),
   );

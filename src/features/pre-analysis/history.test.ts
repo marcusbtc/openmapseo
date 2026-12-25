@@ -34,7 +34,7 @@ function savedBeforeFullReadings(change: Partial<SavedRow> = {}): SavedRow {
 function freshView(depth: Depth) {
   const read = requestOf({ placeId: SAMPLE_PLACE_ID, profundidade: depth, esconderPendencias: false });
   if (!read.ok) throw new Error(read.message);
-  return generateFromReadings(read.pedido, FULL, undefined, COPY).view;
+  return generateFromReadings(read.request, FULL, undefined, COPY).view;
 }
 
 function pdfText(pdf: Uint8Array): string {

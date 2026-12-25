@@ -40,7 +40,7 @@ function fakeCheck(answer: "ok" | "saldo" = "ok") {
   let cited = 0;
   const check: Check = async (accountId, profileId, request) => {
     calls.push({ accountId, profileId, key: request.key, confirmedCost: request.confirmedCost });
-    if (answer === "saldo") return { ok: false, codigo: "saldo", saldo: 0, cost: request.confirmedCost };
+    if (answer === "saldo") return { ok: false, codigo: "saldo", balance: 0, cost: request.confirmedCost };
     const round = `${profileId}:${request.key}`;
     if (await db.aiOverviewCheck.count({ where: { accountId, round } })) return { ok: true, checked: 4, failed: 0, cited: 0, charged: 0, repeated: true };
     cited += 1;

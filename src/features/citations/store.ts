@@ -61,7 +61,7 @@ function storeDeps(accountId: string): CheckDeps {
     },
     async debitar(account, reference) {
       const r = await spendCredits(account, "citacoes", 1, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, credits, reference) => refundCharge(account, "citacoes", credits, reference),
     gravar: (v) =>

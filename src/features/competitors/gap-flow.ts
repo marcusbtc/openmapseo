@@ -8,7 +8,7 @@ export type GapTarget = { id: string; site: string | null };
 export type GapResult =
   | { ok: true; repeated: boolean; reading: GapReading; charged: number }
   | { ok: false; codigo: "invalido" | "sem_perfil" | "sem_site" | "sem_concorrente" | "indisponivel" | "busca" | "vazio" }
-  | { ok: false; codigo: "saldo"; saldo: number; preco: number };
+  | { ok: false; codigo: "saldo"; balance: number; price: number };
 
 export type GapDeps = {
   price: number;
@@ -16,7 +16,7 @@ export type GapDeps = {
   balance(accountId: string): Promise<number>;
   saved(accountId: string, reference: string): Promise<GapReading | null>;
   search(competitor: string, you: string): Promise<{ total: number; palavras: GapKeyword[] } | null>;
-  debit(accountId: string, reference: GapReference): Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debit(accountId: string, reference: GapReference): Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
   refund(accountId: string, credits: number, reference: string): Promise<void>;
   save(l: { accountId: string; profileId: string; reference: string; reading: GapReading; credits: number }): Promise<void>;
 };
@@ -45,7 +45,7 @@ export async function searchGap(
   if (!competitor) return { ok: false, codigo: "sem_concorrente" };
 
   const balance = await deps.balance(accountId);
-  if (balance < deps.price) return { ok: false, codigo: "saldo", saldo: balance, preco: deps.price };
+  if (balance < deps.price) return { ok: false, codigo: "saldo", balance, price: deps.price };
 
   let finding: { total: number; palavras: GapKeyword[] } | null;
   try {
@@ -67,7 +67,7 @@ export async function searchGap(
   };
   return chargedWork(
     { reference, book: () => deps.debit(accountId, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ saldo: balance }) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.price }),
+    ({ balance }) => ({ ok: false, codigo: "saldo", balance, price: deps.price }),
     async ({ charged }) => {
       await deps.save({ accountId, profileId: target.id, reference, reading, credits: charged });
       return { ok: true, repeated: false, reading, charged };

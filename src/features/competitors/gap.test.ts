@@ -145,7 +145,7 @@ describe("gap: search now", () => {
       },
       async debit(_account, reference) {
         calls.debit.push(reference);
-        if (balance < 5) return { ok: false, saldo: balance };
+        if (balance < 5) return { ok: false, balance };
         balance -= 5;
         return { ok: true, charged: 5 };
       },
@@ -195,7 +195,7 @@ describe("gap: search now", () => {
 
   it("no balance: stops before searching", async () => {
     const { d, calls } = deps({ balance: 4 });
-    assert.deepEqual(await searchGap(request(), d), { ok: false, codigo: "saldo", saldo: 4, preco: 5 });
+    assert.deepEqual(await searchGap(request(), d), { ok: false, codigo: "saldo", balance: 4, price: 5 });
     assert.equal(calls.search.length, 0);
   });
 

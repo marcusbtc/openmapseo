@@ -36,7 +36,7 @@ export type VerifyDeps = {
 
 export type VerifyResult =
   | { ok: true; checked: number; failed: number; cited: number; charged: number; repeated: boolean }
-  | { ok: false; codigo: "saldo"; saldo: number; cost: number }
+  | { ok: false; codigo: "saldo"; balance: number; cost: number }
   | { ok: false; codigo: "confirmar"; cost: number }
   | { ok: false; codigo: "sem_acesso" | "sem_buscas" | "sem_motor" | "invalido" | "api" };
 
@@ -70,7 +70,7 @@ export async function verify(input: VerifyInput, deps: VerifyDeps): Promise<Veri
   return chargedGroups(
     { accountId, groups, reference },
     deps,
-    (saldo): VerifyResult => ({ ok: false, codigo: "saldo", saldo, cost }),
+    (balance): VerifyResult => ({ ok: false, codigo: "saldo", balance, cost }),
     (paid) => askAndStore({ ...input, run, searches, engines }, paid, deps),
   );
 }

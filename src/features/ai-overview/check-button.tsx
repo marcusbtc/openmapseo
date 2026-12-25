@@ -113,7 +113,7 @@ export function VerifyAi({
     }
     switch (r.codigo) {
       case "saldo":
-        return { tone: "erro", text: t("errorBalance", { balance: r.saldo, cost: r.cost }), balance: true };
+        return { tone: "erro", text: t("errorBalance", { balance: r.balance, cost: r.cost }), balance: true };
       case "confirmar":
         return { tone: "erro", text: t("errorPrice", { cost: r.cost }) };
       case "sem_acesso":

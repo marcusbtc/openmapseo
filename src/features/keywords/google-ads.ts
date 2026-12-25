@@ -56,16 +56,16 @@ export function measureTrend(months: Series12): { heading: TrendDirection; varia
 }
 
 function trendOf(months: z.infer<typeof monthSchema>[] | null | undefined): YearTrend {
-  if (!months) return { tipo: "sem_tendencia" };
+  if (!months) return { type: "sem_tendencia" };
   const sorted = [...months].sort((a, b) => a.year - b.year || a.month - b.month);
   const values: number[] = [];
   for (const month of sorted) {
-    if (month.search_volume == null || !Number.isFinite(month.search_volume)) return { tipo: "sem_tendencia" };
+    if (month.search_volume == null || !Number.isFinite(month.search_volume)) return { type: "sem_tendencia" };
     values.push(month.search_volume);
   }
-  if (!isSeries12(values) || values.every((value) => value === 0)) return { tipo: "sem_tendencia" };
+  if (!isSeries12(values) || values.every((value) => value === 0)) return { type: "sem_tendencia" };
   const peak = values.indexOf(Math.max(...values));
-  return { tipo: "serie", meses: values, ...measureTrend(values), peakMonth: sorted[peak]?.month ?? 1 };
+  return { type: "serie", months: values, ...measureTrend(values), peakMonth: sorted[peak]?.month ?? 1 };
 }
 
 export function readGoogleAdsResult(raw: unknown): readonly GoogleAdsMetric[] {

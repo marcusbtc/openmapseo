@@ -185,7 +185,7 @@ describe("competitors: search now", () => {
       async debitar(_account, reference) {
         calls.debit.push(reference);
         if (booked.has(reference)) return { ok: true, charged: 0 };
-        if (balance < 15) return { ok: false, saldo: balance };
+        if (balance < 15) return { ok: false, balance };
         balance -= 15;
         booked.add(reference);
         return { ok: true, charged: 15 };
@@ -226,7 +226,7 @@ describe("competitors: search now", () => {
   it("no balance: stops before searching", async () => {
     const { d, calls } = deps({ balance: 3 });
     const r = await searchCompetitors({ accountId: "a", alvo: TARGET, chave: "c1234567890" }, d);
-    assert.deepEqual(r, { ok: false, codigo: "saldo", saldo: 3, preco: 15 });
+    assert.deepEqual(r, { ok: false, codigo: "saldo", balance: 3, price: 15 });
     assert.equal(calls.search, 0);
     assert.deepEqual(calls.debit, []);
   });

@@ -88,7 +88,7 @@ function storeDeps(accountId: string): TrackDeps {
     },
     async debitar(account, quantity, reference) {
       const r = await spendCredits(account, "posicaoOrganica", quantity, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, credits, reference) => refundCharge(account, "posicaoOrganica", credits, reference),
     async gravar(rows) {

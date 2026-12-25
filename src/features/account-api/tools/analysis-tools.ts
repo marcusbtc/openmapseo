@@ -129,7 +129,7 @@ const runPreAnalysis = defineAction({
     const request = requestOf({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
     if (!request.ok) throw new AccountApiError(400, "invalid_params", request.message);
     const done = unwrap(
-      await writeAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en", async (readings) => generateFromReadings(request.pedido, readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined)),
+      await writeAccountPreAnalysis(accountId, request.request, keyOf(args), "en", async (readings) => generateFromReadings(request.request, readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined)),
     );
     const view = done.document.view;
     return {

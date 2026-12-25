@@ -59,9 +59,9 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   const failure = FAILURES.find((reason) => reason === failed) ?? null;
   const result = prepared.request && !failure ? storedResearch(prepared.request) : null;
   const related = result?.type === "real" ? result.related : null;
-  const terms = result?.type === "real" ? (related ? sort([...result.research.termos, ...related.terms]) : result.research.termos) : null;
+  const terms = result?.type === "real" ? (related ? sort([...result.research.terms, ...related.terms]) : result.research.terms) : null;
   const moreFailure = MORE_FAILURES.find((reason) => reason === text(sp.more)) ?? null;
-  const origin = result?.type === "real" ? result.nivel : "cidade";
+  const origin = result?.type === "real" ? result.level : "cidade";
   const waiting = Boolean(prepared.request) && !failure && !result;
   const balance = await readBalance(scope.accountId);
 
@@ -76,7 +76,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
           newName: [service, place].filter(Boolean).join(" · ").slice(0, 80),
           texts: { label: listTexts.saveLabel, newList: listTexts.saveNew, save: listTexts.saveShown, saving: listTexts.saving, saved: listTexts.savedTo, open: listTexts.openList, errors: listTexts.errors },
         }}
-        items={terms.map((x) => ({ keyword: x.texto, volume: x.volume.tipo === "numero" ? x.volume.valor : 0, cpc: x.cpc }))}
+        items={terms.map((x) => ({ keyword: x.text, volume: x.volume.tipo === "numero" ? x.volume.valor : 0, cpc: x.cpc }))}
       />
     ) : undefined;
 

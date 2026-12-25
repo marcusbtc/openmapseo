@@ -104,7 +104,7 @@ const storeDeps = (): CompetitorsDeps => ({
   search: searchMaps,
   async debitar(accountId, reference) {
     const r = await spendCredits(accountId, "concorrentes", 1, reference, { source: "real" });
-    return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+    return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
   },
   refund: (accountId, credits, reference) => refundCharge(accountId, "concorrentes", credits, reference),
   gravar: (l) =>
@@ -131,6 +131,6 @@ export async function searchAccountCompetitors(accountId: string, key: string, p
     "concorrentes",
     keyReference(key),
     () => searchCompetitors({ accountId, alvo: target, chave: key }, deps),
-    (balance) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.preco }),
+    (balance) => ({ ok: false, codigo: "saldo", balance, price: deps.preco }),
   );
 }

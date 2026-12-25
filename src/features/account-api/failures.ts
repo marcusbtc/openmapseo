@@ -11,7 +11,7 @@ export class AccountApiError extends Error {
   }
 }
 
-type Amounts = { saldo?: number; balance?: number; pedido?: number; request?: number; preco?: number; price?: number; custo?: number; cost?: number };
+type Amounts = { balance?: number; request?: number; price?: number; cost?: number };
 
 export type Failed = { ok: false; codigo: string } & Amounts;
 
@@ -262,8 +262,8 @@ function amountText(label: string, amounts: ReadonlyArray<number | undefined>): 
 
 export function failure(result: Failed): AccountApiError {
   const known = (Object.hasOwn(KNOWN, result.codigo) ? KNOWN[result.codigo] : undefined) ?? { status: 422, code: "failed", message: "The read could not be completed." };
-  const balance = amountText("Balance", [result.saldo, result.balance]);
-  const needed = amountText("Needed", [result.pedido, result.request, result.preco, result.price, result.custo, result.cost]);
+  const balance = amountText("Balance", [result.balance]);
+  const needed = amountText("Needed", [result.request, result.price, result.cost]);
   const retryAfter = known.status === 429 ? (known.retryAfter?.() ?? DEFAULT_RETRY_SECONDS) : null;
   return new AccountApiError(known.status, known.code, `${known.message}${balance}${needed}`, retryAfter);
 }

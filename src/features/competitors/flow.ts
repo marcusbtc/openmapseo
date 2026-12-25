@@ -13,14 +13,14 @@ export type CompetitorsTarget = BaseProfile & {
 export type CompetitorsSearchResult =
   | { ok: true; repeated: boolean; reading: CompetitorsReading; charged: number }
   | { ok: false; codigo: "invalido" | "sem_perfil" | "sem_segmento" | "sem_cidade" | "busca" | "vazio" }
-  | { ok: false; codigo: "saldo"; saldo: number; preco: number };
+  | { ok: false; codigo: "saldo"; balance: number; price: number };
 
 export type CompetitorsDeps = {
   preco: number;
   saldo(accountId: string): Promise<number>;
   saved(accountId: string, reference: string): Promise<CompetitorsReading | null>;
   search(search: { accountId: string; term: string; city: string; center: Center | null }): Promise<MapsPlace[]>;
-  debitar(accountId: string, reference: CompetitorsReference): Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar(accountId: string, reference: CompetitorsReference): Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
   refund(accountId: string, credits: number, reference: string): Promise<void>;
   gravar(l: { accountId: string; profileId: string; reference: string; reading: CompetitorsReading; credits: number }): Promise<void>;
 };
@@ -50,7 +50,7 @@ export async function searchCompetitors(
   if (existing) return { ok: true, repeated: true, reading: existing, charged: 0 };
 
   const balance = await deps.saldo(accountId);
-  if (balance < deps.preco) return { ok: false, codigo: "saldo", saldo: balance, preco: deps.preco };
+  if (balance < deps.preco) return { ok: false, codigo: "saldo", balance, price: deps.preco };
 
   let places: MapsPlace[];
   try {
@@ -63,7 +63,7 @@ export async function searchCompetitors(
 
   return chargedWork(
     { reference, book: () => deps.debitar(accountId, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ saldo: balance }) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.preco }),
+    ({ balance }) => ({ ok: false, codigo: "saldo", balance, price: deps.preco }),
     async ({ charged }) => {
       await deps.gravar({ accountId, profileId: target.id, reference, reading, credits: charged });
       return { ok: true, repeated: false, reading, charged };

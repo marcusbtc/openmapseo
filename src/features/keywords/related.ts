@@ -36,23 +36,23 @@ export async function findRelated(request: KeywordRequest, known: readonly Searc
   const sameSubject = sharesWord(names);
   const measured = async (seeds: readonly string[]) => readGoogleAdsResult(await ask(seeds)).filter((metric) => volumeOf(metric) > 0);
 
-  const firstSeeds = distinct([...names, ...known.map((term) => term.texto)]).slice(0, MAX_SEEDS);
+  const firstSeeds = distinct([...names, ...known.map((term) => term.text)]).slice(0, MAX_SEEDS);
   const first = [...(await measured(firstSeeds))].sort(byVolume);
   const close = first.filter((metric) => sameSubject(metric.keyword));
   const nextSeeds = distinct(close.map((metric) => metric.keyword), new Set(firstSeeds.map(foldKey))).slice(0, MAX_SEEDS * SECOND_ROUND_CALLS);
   const second = (await Promise.all(groups(nextSeeds, MAX_SEEDS).map(measured))).flat().filter((metric) => sameSubject(metric.keyword));
 
   const ranked = [...[...close, ...second].sort(byVolume), ...first.filter((metric) => !sameSubject(metric.keyword))];
-  const alreadyListed = new Set(known.map((term) => foldKey(term.texto)));
-  const localIntent = (text: string) => (isOnline(request) ? mentionsNearby(text) : ideaIntent(text, request.perfil));
+  const alreadyListed = new Set(known.map((term) => foldKey(term.text)));
+  const localIntent = (text: string) => (isOnline(request) ? mentionsNearby(text) : ideaIntent(text, request.profile));
   const candidates = mergeFolded(
-    ranked.filter((metric) => !alreadyListed.has(foldKey(metric.keyword))).map((metric): Candidate => ({ texto: spaces(metric.keyword), origem: "related", localIntent: localIntent(metric.keyword) })),
+    ranked.filter((metric) => !alreadyListed.has(foldKey(metric.keyword))).map((metric): Candidate => ({ text: spaces(metric.keyword), origin: "related", localIntent: localIntent(metric.keyword) })),
   ).slice(0, RELATED_MAX);
   const volumes = volumesByFold(ranked);
   return sort(
     candidates.map((candidate) => {
-      const term = { ...candidate, ...termFields(candidate.texto, volumes) };
-      return isOnline(request) ? { ...term, boaParaGrade: false } : withBadge(term);
+      const term = { ...candidate, ...termFields(candidate.text, volumes) };
+      return isOnline(request) ? { ...term, goodForGrid: false } : withBadge(term);
     }),
   );
 }

@@ -107,7 +107,7 @@ describe("white label on the monthly report PDF and email", () => {
 
 describe("white label on the pre-analysis PDF", () => {
   const request = requestOf({ placeId: SAMPLE_PLACE_ID, profundidade: "completa", esconderPendencias: false });
-  const report = request.ok ? generate(request.pedido).report : never();
+  const report = request.ok ? generate(request.request).report : never();
 
   it("without a brand it stays as it was, with no product name", () => {
     assert.doesNotMatch(text(pdfDe(report)), PRODUCT);

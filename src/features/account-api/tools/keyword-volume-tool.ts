@@ -24,7 +24,7 @@ const VOLUME_ERRORS: Record<string, AccountApiError> = {
 };
 
 export function volumeFailure(code: string, balance?: number): never {
-  if (code === "balance") throw failure({ ok: false, codigo: "saldo", saldo: balance });
+  if (code === "balance") throw failure({ ok: false, codigo: "saldo", balance });
   if (code === "limit" || code === "local" || code === "no_city") return fail(code === "no_city" ? "sem_cidade" : `kw_${code === "limit" ? "limite" : "local"}`);
   throw VOLUME_ERRORS[code] ?? VOLUME_ERRORS.provider!;
 }

@@ -33,7 +33,7 @@ function savedReport(row: SavedRow, hideOpenItems = false): SavedReport | null {
   const request = requestOf({ placeId: row.placeId, profundidade: profileOnly ? "rapida" : depth, esconderPendencias: hideOpenItems });
   if (!data || !request.ok) return null;
   const readings = { posts: null, avaliacoes: null, concorrentes: null, ...data.reading, listing: data.listing, readAt: data.reading?.readAt ?? row.createdAt.toISOString() };
-  const report = buildReport({ request: request.pedido, readings, origin: "real" });
+  const report = buildReport({ request: request.request, readings, origin: "real" });
   return { report: { ...report, charge: { depth: "rapida", credits: 0, pendingIncrease: null } }, depth, profileOnly };
 }
 

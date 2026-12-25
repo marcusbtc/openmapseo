@@ -267,7 +267,7 @@ describe("citations: verifyNow", () => {
   });
 
   it("no balance, no key, invalid key or no name: does not search", async () => {
-    const withoutBalance = deps({ debitar: async () => ({ ok: false, saldo: 1 }) });
+    const withoutBalance = deps({ debitar: async () => ({ ok: false, balance: 1 }) });
     assert.deepEqual(await verifyNow(INPUT, withoutBalance.d), { ok: false, codigo: "saldo", balance: 1 });
     assert.equal(withoutBalance.log.searches.length, 0);
     const withoutKey = deps({ credentials: () => false });

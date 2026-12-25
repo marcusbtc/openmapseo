@@ -53,7 +53,7 @@ export function ReadNow({ profileId, t, highlight }: { profileId: string; t: Rea
       }
       switch (r.codigo) {
         case "saldo":
-          setNotice({ tone: "erro", text: fill(t.errorBalance, { balance: r.saldo }), balance: true });
+          setNotice({ tone: "erro", text: fill(t.errorBalance, { balance: r.balance }), balance: true });
           break;
         case "sem_acesso":
           setNotice({ tone: "erro", text: t.errorNoAccess });

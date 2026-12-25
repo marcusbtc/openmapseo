@@ -207,14 +207,14 @@ export type GridDeps = {
   queue: (tasks: unknown[], level: GridLevel) => Promise<QueuedTask[]>;
   same: (accountId: string, reference: string) => Promise<{ id: string } | null>;
   storedCenter: (accountId: string, profileId: string) => Promise<ProfileCenter | null>;
-  debitar: (accountId: string, points: number, reference: GridReference, level: GridLevel) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, points: number, reference: GridReference, level: GridLevel) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
   refund: (accountId: string, credits: number, reference: string, level: GridLevel) => Promise<void>;
   gravar: (reading: NewGridReading) => Promise<{ id: string }>;
 };
 
 export type GridResult =
   | { ok: true; id: string; charged: number; repeated: boolean }
-  | { ok: false; codigo: "saldo"; saldo: number; pedido: number }
+  | { ok: false; codigo: "saldo"; balance: number; request: number }
   | { ok: false; codigo: "sem_acesso" | "api" | "nao_achou" | "outro_perfil" | "sem_local" | "invalido" | "em_andamento" | "center_too_far" };
 
 export type GridInput = {
@@ -259,7 +259,7 @@ export async function runGrid(input: GridInput, deps: GridDeps): Promise<GridRes
       book: () => deps.debitar(accountId, pinCount, reference, level),
       refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, level),
     },
-    ({ saldo: balance }): GridResult => ({ ok: false, codigo: "saldo", saldo: balance, pedido: cost }),
+    ({ balance }): GridResult => ({ ok: false, codigo: "saldo", balance, request: cost }),
     async ({ charged }): Promise<GridResult> => {
       if (charged === 0 && cost > 0) {
         const other = await deps.same(accountId, reference);

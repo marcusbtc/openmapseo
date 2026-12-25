@@ -144,7 +144,7 @@ function deps(responses: Record<string, unknown>, balance = 100) {
     async debitar(_c, item, q, ref) {
       const cost = q * CURRENT_PRICE[item];
       if (state.debits.some((x) => x.ref === ref)) return { ok: true, charged: 0 };
-      if (cost > state.balance) return { ok: false, saldo: state.balance };
+      if (cost > state.balance) return { ok: false, balance: state.balance };
       state.balance -= cost;
       state.debits.push({ q, ref });
       return { ok: true, charged: cost };
@@ -215,7 +215,7 @@ describe("AI overview: run", () => {
 
   it("does not charge without balance, with a cost different from the confirmed one or without credentials", async () => {
     const little = deps({}, 5);
-    assert.deepEqual(await verify({ ...INPUT, confirmedCost: cost }, little.d), { ok: false, codigo: "saldo", saldo: 5, cost: 12 });
+    assert.deepEqual(await verify({ ...INPUT, confirmedCost: cost }, little.d), { ok: false, codigo: "saldo", balance: 5, cost: 12 });
     assert.equal(little.state.calls, 0);
     const other = deps({});
     assert.deepEqual(await verify({ ...INPUT, confirmedCost: 6 }, other.d), { ok: false, codigo: "confirmar", cost: 12 });

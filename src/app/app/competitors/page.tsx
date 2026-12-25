@@ -69,9 +69,9 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const { target, balance, price, latest: last } = state;
+  const { target, balance, price, latest } = state;
   const missing = !target.categoria?.trim() || !target.cidade?.trim();
-  if (missing && !last) {
+  if (missing && !latest) {
     return (
       <div className="oml-page cc">
         <PageHeader title={t("title")} lede={t("lede")}>
@@ -87,11 +87,11 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const gap = last ? await readGapState(scope.accountId, target.id, target.site, last.reading) : null;
+  const gap = latest ? await readGapState(scope.accountId, target.id, target.site, latest.reading) : null;
   const canRun = can(scope.role, "escrever");
-  const button = canRun ? <SearchCompetitors key={target.id} profileId={target.id} t={searchTexts(t, price, balance, last !== null)} disabled={missing} lowBalance={balance < price} /> : null;
+  const button = canRun ? <SearchCompetitors key={target.id} profileId={target.id} t={searchTexts(t, price, balance, latest !== null)} disabled={missing} lowBalance={balance < price} /> : null;
 
-  if (!last) {
+  if (!latest) {
     return (
       <div className="oml-page cc">
         <PageHeader title={t("title")} lede={t("lede")}>
@@ -105,7 +105,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const { reading, readAt } = last;
+  const { reading, readAt } = latest;
   const date = readAt ? dateFormatter(locale, { dateStyle: "medium" }).format(readAt) : null;
   const lede = (
     <>

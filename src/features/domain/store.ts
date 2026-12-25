@@ -129,7 +129,7 @@ function storeDeps(accountId: string): AnalysisDeps {
     },
     async debitar(account, item, reference) {
       const r = await spendCredits(account, item, 1, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, item, credits, reference) => refundCharge(account, item, credits, reference),
     async gravar(a) {

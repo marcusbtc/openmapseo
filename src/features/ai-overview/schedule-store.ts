@@ -172,7 +172,7 @@ export async function runAiScheduleNow(accountId: string, profileId: string, con
   const cost = rowCost(row);
   if (confirmedCost !== cost) return { ok: false, code: "confirmar", cost };
   const result = await runOnce(row, new Date(Math.floor(now.getTime() / 1000) * 1000), check, runGrid, now);
-  if (!result.ok) return { ok: false, code: result.codigo, ...("cost" in result ? { cost: result.cost } : {}), ...("saldo" in result ? { balance: result.saldo } : {}) };
+  if (!result.ok) return { ok: false, code: result.codigo, ...("cost" in result ? { cost: result.cost } : {}), ...("balance" in result ? { balance: result.balance } : {}) };
   const schedule = await readAiSchedule(accountId, profileId);
   if (!schedule) return { ok: false, code: "nao_achou" };
   return { ok: true, result, schedule };

@@ -49,7 +49,7 @@ export async function runKeywordResearchAction(form: FormData): Promise<void> {
   const { accountId, request, query } = await preparedSearch(form);
   if (request) {
     const result = await researchKeywords(accountId, request);
-    if (result.type === "falha") query.set("failed", result.motivo);
+    if (result.type === "falha") query.set("failed", result.reason);
     if (result.type === "vazio") query.set("failed", "vazio");
   }
   openResult(query);

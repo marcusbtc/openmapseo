@@ -86,7 +86,7 @@ function depsOf(accountId: string): GapDeps {
     },
     async debit(account, reference) {
       const r = await spendCredits(account, "lacunaPalavras", 1, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, credits, reference) => refundCharge(account, "lacunaPalavras", credits, reference),
     save: (l) =>
@@ -109,5 +109,5 @@ export async function searchAccountGap(accountId: string, placeId: string, key: 
   const state = await readCompetitorsState(accountId, profileId);
   const deps = depsOf(accountId);
   const request = { accountId, target: state.target ? { id: state.target.id, site: state.target.site } : null, competitors: state.latest?.reading ?? null, placeId, key };
-  return askThenPay(accountId, "lacunaPalavras", gapReference(key), () => searchGap(request, deps), (balance) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.price }));
+  return askThenPay(accountId, "lacunaPalavras", gapReference(key), () => searchGap(request, deps), (balance) => ({ ok: false, codigo: "saldo", balance, price: deps.price }));
 }

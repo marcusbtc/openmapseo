@@ -242,7 +242,7 @@ export function storeDeps(accountId: string, trackingId: string | null = null): 
     },
     async debitar(account, points, reference, level) {
       const r = await spendCredits(account, LEVEL_PRICE_ITEM[level], points, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, credits, reference, level) => refundCharge(account, LEVEL_PRICE_ITEM[level], credits, reference),
     async gravar(l) {

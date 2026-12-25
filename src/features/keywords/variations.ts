@@ -68,7 +68,7 @@ function ends(base: string, end: string): boolean {
 export function buildVariants(request: ResearchRequest): Variation[] {
   const service = spaces(request.service);
   if (!service) return [];
-  const city = request.perfil.cidade;
+  const city = request.profile.city;
   const alreadyHasCity = containsPhrase(service, city);
   const phrases: Variation[] = [];
   if (alreadyHasCity) {
@@ -78,7 +78,7 @@ export function buildVariants(request: ResearchRequest): Variation[] {
     phrases.push({ id: "servico-em-cidade", text: `${service} em ${city}`, localIntent: true });
     phrases.push({ id: "melhor-cidade", text: `melhor ${service} ${city}`, localIntent: true });
   }
-  for (const neighborhood of unique(request.perfil.neighborhoods).slice(0, MAX_NEIGHBORHOODS)) {
+  for (const neighborhood of unique(request.profile.neighborhoods).slice(0, MAX_NEIGHBORHOODS)) {
     if (containsPhrase(service, neighborhood)) continue;
     phrases.push({ id: "servico-bairro", text: `${service} ${neighborhood}`, localIntent: true });
   }

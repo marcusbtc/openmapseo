@@ -43,7 +43,7 @@ export function useMapReading({ businessId, size, spacingKm }: { businessId: str
         router.refresh();
         return;
       }
-      if (result.codigo === "saldo") setProblem(grid("errBalance", { balance: result.saldo, requested: result.pedido }));
+      if (result.codigo === "saldo") setProblem(grid("errBalance", { balance: result.balance, requested: result.request }));
       else setProblem(grid(result.codigo in REFUSALS ? REFUSALS[result.codigo as keyof typeof REFUSALS] : "errApi", { km: CENTER_REACH_KM }));
     });
   }

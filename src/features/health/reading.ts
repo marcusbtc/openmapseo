@@ -114,7 +114,7 @@ type HealthReference = `saude:${string}`;
 
 export type ReadingResult =
   | { ok: true; score: number; charged: number; repeated: boolean }
-  | { ok: false; codigo: "saldo"; saldo: number }
+  | { ok: false; codigo: "saldo"; balance: number }
   | { ok: false; codigo: "sem_acesso" | "api" | "nao_achou" | "outro_perfil" | "invalido" };
 
 export async function readNow(input: { accountId: string; target: ReadingTarget; key: string }, deps: ReadingDeps): Promise<ReadingResult> {
@@ -129,7 +129,7 @@ export async function readNow(input: { accountId: string; target: ReadingTarget;
 
   return chargedWork(
     { reference, book: () => deps.debit(accountId, healthCredits(), reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ balance }): ReadingResult => ({ ok: false, codigo: "saldo", saldo: balance }),
+    ({ balance }): ReadingResult => ({ ok: false, codigo: "saldo", balance }),
     async ({ charged }): Promise<ReadingResult> => {
       try {
         const response = await deps.call(readingRequest(target));

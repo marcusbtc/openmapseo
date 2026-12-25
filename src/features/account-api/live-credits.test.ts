@@ -22,7 +22,7 @@ describe("the price of a read", () => {
     const accountId = context.accountId;
     const city = cityOf("Curitiba");
     assert.ok(city);
-    const request = { service: `test service ${Date.now()}`, perfil: { cidade: city, neighborhoods: [] }, synonyms: [] };
+    const request = { service: `test service ${Date.now()}`, profile: { city, neighborhoods: [] }, synonyms: [] };
     const original = (await db.creditBalance.findUnique({ where: { accountId } }))?.balance ?? 0;
     const credentials = { login: process.env.DATAFORSEO_LOGIN, password: process.env.DATAFORSEO_PASSWORD };
     process.env.DATAFORSEO_LOGIN = "test";
@@ -32,7 +32,7 @@ describe("the price of a read", () => {
       const price = keywordResearchCredits();
       assert.equal(price, 72);
       await db.creditBalance.upsert({ where: { accountId }, update: { balance: price - 1 }, create: { accountId, balance: price - 1 } });
-      assert.deepEqual(await researchKeywords(accountId, request), { type: "falha", motivo: "saldo", balance: price - 1 });
+      assert.deepEqual(await researchKeywords(accountId, request), { type: "falha", reason: "saldo", balance: price - 1 });
       assert.equal(await db.creditMovement.count({ where: { accountId, reference: { startsWith: "keywords:" } } }), 0);
       await db.creditBalance.update({ where: { accountId }, data: { balance: 100 } });
       const failed = await researchKeywords(accountId, request);

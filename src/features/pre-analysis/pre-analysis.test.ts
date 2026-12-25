@@ -35,7 +35,7 @@ function request(depth: "rapida" | "completa", hidePending: boolean) {
   const read = requestOf({ placeId: PLACE, profundidade: depth, esconderPendencias: hidePending });
   assert.equal(read.ok, true);
   if (!read.ok) throw new Error("request");
-  return read.pedido;
+  return read.request;
 }
 
 test("the quick one charges 2 credits and the full one charges 5, with 6 only pending", () => {

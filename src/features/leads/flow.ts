@@ -28,7 +28,7 @@ export type SearchDeps = {
   saldo: (accountId: string) => Promise<number>;
   saved: (accountId: string, key: string) => Promise<SavedSearch | null>;
   chamar: (endpoint: string, body: unknown[]) => Promise<{ ok: boolean; corpo: unknown }>;
-  debitar: (accountId: string, key: string, finding: Finding & Chargeable) => Promise<{ ok: true; saldo: number; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, key: string, finding: Finding & Chargeable) => Promise<{ ok: true; balance: number; charged: number } | { ok: false; balance: number }>;
   gravar: (accountId: string, request: SearchRequest, finding: Finding & Chargeable) => Promise<{ id: string }>;
   apagar: (accountId: string, id: string) => Promise<void>;
   cityCode?: (country: string, city: string) => Promise<number | null>;
@@ -75,13 +75,13 @@ export async function replySearch(accountId: string, request: SearchRequest, dep
   const spend = await deps.debitar(accountId, request.chave, finding);
   if (!spend.ok) {
     await deps.apagar(accountId, search.id);
-    return { ok: false, erro: "saldo_insuficiente", balance: spend.saldo };
+    return { ok: false, erro: "saldo_insuficiente", balance: spend.balance };
   }
   return {
     ok: true,
     repeated: spend.charged === 0 && deps.custo > 0,
     cost: spend.charged,
-    balance: spend.saldo,
+    balance: spend.balance,
     found: finding.found,
     truncated: finding.truncated,
     items: finding.items,
