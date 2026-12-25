@@ -15,6 +15,7 @@ type FindRow = (accountId: string, reference: string, now: Date) => Promise<{ id
 
 const byReference = (accountId: string, reference: string) => ({ where: { accountId_reference: { accountId, reference } }, select: { id: true } });
 const segments = (reference: string, from: number, to: number) => reference.split(":").slice(from, to).join(":");
+const answeredRound = (accountId: string, reference: string) => ({ where: { accountId, round: segments(reference, 1, 3), status: "ok" }, select: { id: true } });
 
 const ROW_THAT_KEEPS_THE_CHARGE: Readonly<Record<StoredKind, FindRow>> = {
   grade: (accountId, reference) => db.gridReading.findUnique(byReference(accountId, reference)),
@@ -24,8 +25,8 @@ const ROW_THAT_KEEPS_THE_CHARGE: Readonly<Record<StoredKind, FindRow>> = {
     const part = reference.endsWith(":visao") ? { overviewJson: { not: null } } : { backlinksJson: { not: null } };
     return db.domainAnalysis.findFirst({ where: { accountId, reference: segments(reference, 0, 2), ...part }, select: { id: true } });
   },
-  posicao: (accountId, reference) => db.organicRank.findFirst({ where: { accountId, round: segments(reference, 1, 3) }, select: { id: true } }),
-  "visao-ia": (accountId, reference) => db.aiOverviewCheck.findFirst({ where: { accountId, round: segments(reference, 1, 3) }, select: { id: true } }),
+  posicao: (accountId, reference) => db.organicRank.findFirst(answeredRound(accountId, reference)),
+  "visao-ia": (accountId, reference) => db.aiOverviewCheck.findFirst(answeredRound(accountId, reference)),
   "ai-grid": (accountId, reference) => db.aiGridRun.findUnique(byReference(accountId, segments(reference, 0, 3))),
   concorrentes: (accountId, reference) => db.competitorReading.findUnique(byReference(accountId, reference)),
   lacuna: (accountId, reference) => db.keywordGapReading.findUnique(byReference(accountId, reference)),

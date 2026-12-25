@@ -32,6 +32,12 @@ const openRuns = async () => (await runsOpenedBefore(new Date("2100-01-01T00:00:
 const domainRow = (accountId: string, parts: { overviewJson?: string; backlinksJson?: string }) =>
   db.domainAnalysis.create({ data: { accountId, reference: "dominio:key-00001", domain: "example.test", country: "BR", ...parts } });
 
+const rankRow = (accountId: string, status: string) =>
+  db.organicRank.create({ data: { accountId, profileId: "p1", round: "p1:key-00001", keyword: "dentist", country: "BR", device: "mobile", domain: "example.test", status } });
+
+const aiCheckRow = (accountId: string, status: string) =>
+  db.aiOverviewCheck.create({ data: { accountId, profileId: "p1", round: "p1:key-00001", query: "best dentist", engine: "google", country: "BR", status } });
+
 const engineRow = (accountId: string, status: string, taskJson: string | null = null, ageMs = INTERRUPTED_AFTER_MS + 60_000) =>
   db.engineAnalysis.create({ data: { accountId, engine: "avaliacoes", key: "key-00001", status, taskJson, targetKey: "place", targetJson: "{}", credits: PRICE, createdAt: agoFrom(ageMs) } });
 
@@ -59,11 +65,11 @@ const STORED: Record<StoredKind, Stored> = {
   },
   posicao: {
     references: ["posicao:p1:key-00001"],
-    store: (accountId) => db.organicRank.create({ data: { accountId, profileId: "p1", round: "p1:key-00001", keyword: "dentist", country: "BR", device: "mobile", domain: "example.test", status: "ok" } }),
+    store: (accountId) => rankRow(accountId, "ok"),
   },
   "visao-ia": {
     references: ["visao-ia:p1:key-00001", "visao-ia:p1:key-00001:aiAnswerClaude"],
-    store: (accountId) => db.aiOverviewCheck.create({ data: { accountId, profileId: "p1", round: "p1:key-00001", query: "best dentist", engine: "google", country: "BR", status: "ok" } }),
+    store: (accountId) => aiCheckRow(accountId, "ok"),
   },
   "ai-grid": {
     references: ["ai-grid:p1:key-00001", "ai-grid:p1:key-00001:aiAnswerClaude"],
@@ -174,6 +180,14 @@ describe("a read that stores its row before its result", () => {
     await domainRow(accountId, { overviewJson: "{}" });
     assert.deepEqual(await refundInterruptedCharges(NOW), { charges: 1, credits: PRICE });
     assert.ok((await movementsOf(accountId)).some((movement) => movement.reference === "reembolso:dominio:key-00001:backlinks"));
+  });
+
+  it("returns a round of searches that stored only failures", async () => {
+    const accountId = await account();
+    for (const reference of ["posicao:p1:key-00001", "visao-ia:p1:key-00001"] as const) await charge(accountId, reference);
+    await rankRow(accountId, "falhou");
+    await aiCheckRow(accountId, "falhou");
+    assert.deepEqual(await refundInterruptedCharges(NOW), { charges: 2, credits: 2 * PRICE });
   });
 
   for (const status of ["rodando", "falhou"]) {
