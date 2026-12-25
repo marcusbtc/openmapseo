@@ -13,7 +13,8 @@ import { stageOf } from "@/features/home/street-map";
 import { listingState, type ListingState } from "@/platform/google-business/google-listing";
 import { profilePhotos } from "@/platform/google-business/posts";
 
-import type { GoogleLink, LiveGoogle } from "./board";
+import type { LiveGoogle } from "./board";
+import type { GoogleLink } from "./panel";
 
 const STREET_SPACING = 500;
 const MAP_SIZE = 2;

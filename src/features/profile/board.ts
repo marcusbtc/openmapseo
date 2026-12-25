@@ -151,18 +151,6 @@ export function buildBoard({ card, reading, live, labelsOf }: { card: Card; read
 
 export const isUnread = (field: Field<unknown>): boolean => field.state === "desconhecido";
 
-export type GoogleLink = { kind: "on" } | { kind: "connect" | "renew"; oauth: boolean } | { kind: "link" } | { kind: "error"; code: string };
-
-export type NextStep = { kind: "connect" | "renew"; oauth: boolean } | { kind: "link" | "read" | "done" } | { kind: "fix"; item: IdItem };
-
-export function nextStep(board: Board, link: GoogleLink, canWrite: boolean): NextStep | null {
-  if (!canWrite || link.kind === "error") return null;
-  if (link.kind !== "on") return link;
-  const [item] = board.gaps;
-  if (item) return { kind: "fix", item };
-  return { kind: Object.values(board.fields).some(isUnread) ? "read" : "done" };
-}
-
 export type WeekDay = { day: Period["dia"]; bars: { start: number; end: number }[]; periods: Period[] };
 
 const HOUR_MINUTES = 60;

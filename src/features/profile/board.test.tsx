@@ -9,8 +9,9 @@ import type { ProfileView } from "@/features/gbp/record";
 import { parseProfile, type PublicProfile } from "@/features/health/health";
 import { DAYS, type GoogleListing, type Period } from "@/platform/google-business/listing";
 
-import { attributeIds, buildBoard, nextStep, weekOf, type Board, type LiveGoogle } from "./board";
+import { attributeIds, buildBoard, weekOf, type Board, type LiveGoogle } from "./board";
 import { Hours, Photos } from "./board-cards";
+import { panelOf, type GoogleLink } from "./panel";
 import { PlaceCard } from "./place-card";
 
 const NOTHING_LIVE: LiveGoogle = { listing: null, fields: null, photos: null };
@@ -103,6 +104,7 @@ describe("business profile board", () => {
 
   it("offers one next step: the connection first, then the gap that costs the most", () => {
     const now = board(live);
+    const nextStep = (source: Board, link: GoogleLink, canEdit: boolean) => panelOf({ board: source, link, live, canEdit, writerPrice: null }).next;
     assert.deepEqual(nextStep(now, { kind: "connect", oauth: true }, true), { kind: "connect", oauth: true });
     assert.deepEqual(nextStep(now, { kind: "link" }, true), { kind: "link" });
     assert.deepEqual(nextStep(now, { kind: "on" }, true), { kind: "fix", item: now.gaps[0] });
