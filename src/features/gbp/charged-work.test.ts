@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { balanceOf, db, movementsOf, payingAccount, START_BALANCE, whileTableRefuses } from "@/features/gbp/test-ledger";
 
 const { chargedWork } = await import("./charged-work");
-const { creditCharge } = await import("./credit-charge");
+const { creditCharge, repeatableCharge } = await import("./credit-charge");
 const { runsOpenedBefore } = await import("./open-runs");
 const { quote } = await import("./prices");
 
@@ -14,9 +14,9 @@ type Work<T> = (paid: Paid) => Promise<T>;
 const PRICE = quote("postImage");
 const LATER = new Date("2100-01-01T00:00:00Z");
 
-const chargeFor = (accountId: string, key: string, repeatsForFree: boolean) => creditCharge({ accountId, item: "postImage", reference: `post-image:${key}`, repeatsForFree });
-const paidImage = <T extends { ok: boolean }>(accountId: string, key: string, work: Work<T>) => chargedWork(chargeFor(accountId, key, false), (refusal) => refusal, work);
-const repeatableImage = <T extends { ok: boolean }>(accountId: string, key: string, work: Work<T>) => chargedWork(chargeFor(accountId, key, true), (refusal) => refusal, work);
+const image = (accountId: string, key: string) => ({ accountId, item: "postImage", reference: `post-image:${key}` }) as const;
+const paidImage = <T extends { ok: boolean }>(accountId: string, key: string, work: Work<T>) => chargedWork(creditCharge(image(accountId, key)), (refusal) => refusal, work);
+const repeatableImage = <T extends { ok: boolean }>(accountId: string, key: string, work: Work<T>) => chargedWork(repeatableCharge(image(accountId, key)), (refusal) => refusal, work);
 const openRuns = async (accountId: string) => (await runsOpenedBefore(LATER)).filter((run) => run.accountId === accountId).map((run) => run.key);
 const referencesOf = async (accountId: string) => (await movementsOf(accountId)).map((movement) => movement.reference);
 
@@ -99,7 +99,7 @@ describe("two requests with the same reference at once", () => {
 
   it("close the run of a request that never ended when a free repeat of its key delivers", async () => {
     const { accountId } = await payingAccount();
-    assert.deepEqual(await chargeFor(accountId, "crashed", true).book(), { ok: true, charged: PRICE });
+    assert.deepEqual(await repeatableCharge(image(accountId, "crashed")).book(), { ok: true, charged: PRICE });
     assert.deepEqual(await openRuns(accountId), ["post-image:crashed"]);
     assert.deepEqual(await repeatableImage(accountId, "crashed", async ({ charged }) => ({ ok: true as const, charged })), { ok: true, charged: 0 });
     assert.deepEqual([await openRuns(accountId), await balanceOf(accountId)], [[], START_BALANCE - PRICE]);

@@ -42,13 +42,14 @@ export async function movementsOf(accountId: string): Promise<Array<{ reference:
   return db.creditMovement.findMany({ where: { accountId }, orderBy: { createdAt: "asc" }, select: { reference: true, credits: true } });
 }
 
-export async function whileTableRefuses<T>(table: string, run: () => Promise<T>): Promise<T> {
-  const writes = ["INSERT", "UPDATE"];
-  for (const write of writes) await db.$executeRawUnsafe(`CREATE TRIGGER refuse_${write} BEFORE ${write} ON ${table} BEGIN SELECT RAISE(ABORT, 'the disk is full'); END`);
+export type Writes = { on?: ReadonlyArray<"INSERT" | "UPDATE">; when?: string };
+
+export async function whileTableRefuses<T>(table: string, run: () => Promise<T>, { on = ["INSERT", "UPDATE"], when = "TRUE" }: Writes = {}): Promise<T> {
+  for (const write of on) await db.$executeRawUnsafe(`CREATE TRIGGER refuse_${write} BEFORE ${write} ON ${table} WHEN ${when} BEGIN SELECT RAISE(ABORT, 'the disk is full'); END`);
   try {
     return await run();
   } finally {
-    for (const write of writes) await db.$executeRawUnsafe(`DROP TRIGGER refuse_${write}`);
+    for (const write of on) await db.$executeRawUnsafe(`DROP TRIGGER refuse_${write}`);
   }
 }
 
