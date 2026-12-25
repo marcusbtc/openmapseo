@@ -35,10 +35,8 @@ export function differences(approved: FieldValues, live: LiveProfile): Differenc
     const wanted = approved[field] ?? null;
     if (live.googleFields.includes(field)) {
       const suggested = live.google[field] ?? null;
-      if (!sameValue(field, suggested, wanted)) {
-        out.push({ field, source: "google", after: suggested });
-        continue;
-      }
+      if (!sameValue(field, suggested, wanted)) out.push({ field, source: "google", after: suggested });
+      continue;
     }
     const current = live.values[field] ?? null;
     if (!sameValue(field, current, wanted)) out.push({ field, source: "manager", after: current });
