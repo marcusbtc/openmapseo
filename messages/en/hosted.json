@@ -1,0 +1,19 @@
+{
+  "app": {
+    "hosted": {
+      "notice": {
+        "adminOnly": "Only the administrator of this install can change this.",
+        "off": "This server sells its own credits, so it cannot use an openmapseo.com account.",
+        "useKey": "openmapseo.com can only send you back to an https address or to this computer. Connect with an API key instead.",
+        "down": "openmapseo.com did not answer. Try again in a moment.",
+        "cancelled": "You cancelled the sign-in. Nothing was connected.",
+        "expired": "The sign-in expired or came from another browser. Connect again.",
+        "refused": "openmapseo.com did not accept the connection. Connect again and approve the access.",
+        "key": "openmapseo.com refused this key. Copy the whole key again. Nothing was saved.",
+        "permission": "This key cannot spend credits for an install. Create a key with that permission on openmapseo.com. Nothing was saved.",
+        "connected": "openmapseo.com connected: {account}.",
+        "chosen": "Saved."
+      }
+    }
+  }
+}

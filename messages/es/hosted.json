@@ -1,0 +1,19 @@
+{
+  "app": {
+    "hosted": {
+      "notice": {
+        "adminOnly": "Solo el administrador de esta instalación puede cambiar esto.",
+        "off": "Este servidor vende sus propios créditos, así que no puede usar una cuenta de openmapseo.com.",
+        "useKey": "openmapseo.com solo te devuelve a una dirección https o a este equipo. Conecta con una clave de API.",
+        "down": "openmapseo.com no respondió. Inténtalo de nuevo en un momento.",
+        "cancelled": "Cancelaste el inicio de sesión. No se conectó nada.",
+        "expired": "El inicio de sesión venció o vino de otro navegador. Conecta de nuevo.",
+        "refused": "openmapseo.com no aceptó la conexión. Conecta de nuevo y aprueba el acceso.",
+        "key": "openmapseo.com rechazó esta clave. Copia de nuevo la clave completa. No se guardó nada.",
+        "permission": "Esta clave no puede gastar créditos para una instalación. Crea en openmapseo.com una clave con ese permiso. No se guardó nada.",
+        "connected": "openmapseo.com conectado: {account}.",
+        "chosen": "Guardado."
+      }
+    }
+  }
+}
