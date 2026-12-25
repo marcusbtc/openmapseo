@@ -1,7 +1,7 @@
 .shelf-hero {
   --focus-ring: var(--color-accent);
   display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-columns: 276px minmax(0, 1fr);
   gap: var(--space-4-5);
   min-width: 0;
   padding: var(--space-3-5);
@@ -9,7 +9,7 @@
   background: radial-gradient(circle at 62% 20%, var(--color-navy) 0, var(--color-navy-side) 70%);
   color: var(--color-ghost);
 }
-.shelf-hero[data-queue] { grid-template-columns: 264px minmax(0, 1fr) 232px; }
+.shelf-hero[data-queue] { grid-template-columns: 276px minmax(0, 1fr) 232px; }
 .shelf-panel {
   display: flex;
   flex-direction: column;
@@ -125,7 +125,7 @@
 .shelf-copy dd > img { display: block; width: 72px; height: 54px; border-radius: var(--radius-xs); object-fit: cover; }
 
 @container conteudo (max-width: 1040px) {
-  .shelf-hero[data-queue] { grid-template-columns: 264px minmax(0, 1fr); }
+  .shelf-hero[data-queue] { grid-template-columns: 276px minmax(0, 1fr); }
   .shelf-queue { grid-column: 1 / -1; }
   .shelf-queue > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 }

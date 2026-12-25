@@ -10,13 +10,13 @@ import { PHOTO_TYPES } from "@/features/posts/images/photo-shrink";
 import { GooglePreview } from "./google-preview";
 import { ProductPhoto } from "./product-photo";
 import { ProductProblem } from "./product-problem";
-import { useOpenDialog } from "./use-open-dialog";
+import { useModal } from "../use-modal";
 import type { ProductDraft, ProductsState } from "./use-products";
 
 export function ProductDialog({ products, businessName }: { products: ProductsState; businessName: string }) {
   const { draft, busy, closeDraft } = products;
   const titleId = useId();
-  const panel = useOpenDialog(Boolean(draft));
+  const panel = useModal(Boolean(draft));
   return (
     <dialog ref={panel} className="oml-dialog shelf-dialog" aria-labelledby={titleId} onClose={closeDraft} onCancel={(event) => busy && event.preventDefault()}>
       {draft ? <ProductForm draft={draft} products={products} businessName={businessName} titleId={titleId} /> : null}

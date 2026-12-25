@@ -10,7 +10,7 @@ import { CopyButton } from "@/ui/app/copy-button";
 import { photoFileName } from "./overview";
 import { ProductPhoto } from "./product-photo";
 import { ProductProblem } from "./product-problem";
-import { useOpenDialog } from "./use-open-dialog";
+import { useModal } from "../use-modal";
 import type { ProductsState } from "./use-products";
 
 const GOOGLE_PROFILE = "https://business.google.com/";
@@ -18,7 +18,7 @@ const GOOGLE_PROFILE = "https://business.google.com/";
 export function PublishGuide({ products }: { products: ProductsState }) {
   const { guide, busy, closeGuide } = products;
   const titleId = useId();
-  const panel = useOpenDialog(Boolean(guide));
+  const panel = useModal(Boolean(guide));
   return (
     <dialog ref={panel} className="oml-dialog shelf-guide" aria-labelledby={titleId} onClose={closeGuide} onCancel={(event) => busy && event.preventDefault()}>
       {guide ? <GuideSteps item={guide} products={products} titleId={titleId} /> : null}

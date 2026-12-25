@@ -206,6 +206,17 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - A field nobody read says so and is never called missing. When nothing was read, one line in the place card says it and the cards below stay out.
 - What another screen owns stays there: the score in Profile health, the edit history in Profile protection, the credits in the top bar.
 
+## Services
+
+`/app/services` answers one question: which services customers see on Google, and which are only in the app. `src/features/offers/services/services.css` holds its layout and `src/features/offers/services/model.ts` its rules.
+
+- The navy card holds one number, how many services of the list are on Google, with one block per service. Beside it, the white card reads like the Services tab of the Google profile. A service that Google does not have is a dashed outline on the navy, and it opens its form.
+- Without a Google connection nobody knows what is on the profile, so the number is the size of the list and no card shows a Google state.
+- The only pear button is the next step, in this order: read from Google, connect or link the profile, send the missing ones, write a missing description, add a service.
+- Each service is one light card. A missing description is a dashed amber button in the place of the text.
+- "What may be missing" lists at most six ideas from stored data, with no paid read: services of the last profile reading, then the words people searched. A word that a service already covers stays out.
+- The form counts the 300 characters that Google keeps. The price stays in the app.
+
 ## Account menu
 
 The person's name at the foot of the navy menu opens it. `src/ui/app/account-menu.tsx` holds it.

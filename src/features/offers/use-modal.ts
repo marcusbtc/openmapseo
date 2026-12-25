@@ -1,6 +1,8 @@
+"use client";
+
 import { useEffect, useRef } from "react";
 
-export function useOpenDialog(open: boolean) {
+export function useModal(open: boolean) {
   const panel = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = panel.current;
