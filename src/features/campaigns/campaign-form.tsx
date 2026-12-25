@@ -5,7 +5,8 @@ import { KeywordSuggestions } from "@/features/keyword-suggestions/chips";
 import { WhenBilling } from "@/features/credits/when-billing";
 import Link from "@/ui/app/link";
 
-import { fill, type CampaignSetup } from "./campaign-form-setup";
+import { fill } from "@/platform/i18n/fill";
+import type { CampaignSetup } from "./campaign-form-setup";
 import { CampaignSchedule } from "./campaign-schedule";
 import { CampaignShape } from "./campaign-shape";
 import { KEYWORDS_MAX } from "./keywords";

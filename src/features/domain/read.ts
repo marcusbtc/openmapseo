@@ -1,3 +1,5 @@
+import { obj, type Obj } from "@/platform/json";
+
 const DOMAIN_COUNTRIES = {
   BR: { codigo: 2076, lingua: "pt" },
   PY: { codigo: 2600, lingua: "es" },
@@ -78,8 +80,6 @@ export function backlinksRequests(domain: string): DomainRequest[] {
   ];
 }
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
 const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter((x): x is Obj => Boolean(x) && typeof x === "object" && !Array.isArray(x)) : []);
 const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const numberOrNull = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);

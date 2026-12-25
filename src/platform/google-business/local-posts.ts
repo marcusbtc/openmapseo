@@ -1,4 +1,4 @@
-import { list, obj, str, type Obj } from "./json";
+import { list, obj, str, type Obj } from "@/platform/json";
 
 export const CTA_KINDS = ["LEARN_MORE", "BOOK", "ORDER", "SHOP", "SIGN_UP", "CALL"] as const;
 export type CtaKind = (typeof CTA_KINDS)[number];

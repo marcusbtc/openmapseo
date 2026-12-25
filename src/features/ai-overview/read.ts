@@ -1,12 +1,7 @@
 import type { PriceItem } from "@/features/gbp/prices";
+import { obj, objects, str, type Obj } from "@/platform/json";
 
 import type { Sentiment } from "./mentions";
-
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 export const AI_ENGINES = ["google", "ai_mode", "chatgpt", "gemini", "claude", "perplexity"] as const;
 export type MotorIa = (typeof AI_ENGINES)[number];
@@ -217,25 +212,20 @@ export function negritos(markdown: string): string[] {
 
 const truncate = (t: string) => (t.length > MAX_TEXT ? `${t.slice(0, MAX_TEXT).trimEnd()}…` : t);
 
-function resultado0(body: unknown): Obj | null {
-  const task = list(obj(body).tasks)[0];
-  const r = task ? list(task.result)[0] : undefined;
+export function resultado0(body: unknown): Obj | null {
+  const task = objects(obj(body).tasks)[0];
+  const r = task ? objects(task.result)[0] : undefined;
   return r ?? null;
-}
-
-export function taskStatus(body: unknown): number | null {
-  const task = list(obj(body).tasks)[0];
-  return task && typeof task.status_code === "number" ? task.status_code : null;
 }
 
 export function readGoogle(body: unknown, profile: Profile): AiReading | null {
   const r = resultado0(body);
   if (!r) return null;
-  const aio = list(r.items).find((i) => i.type === "ai_overview");
+  const aio = objects(r.items).find((i) => i.type === "ai_overview");
   if (!aio) return { hasAnswer: false, text: "", sources: [], others: [], cited: false, siteIsSource: false };
-  const elements = list(aio.items);
+  const elements = objects(aio.items);
   const markdown = str(aio.markdown) ?? elements.map((e) => str(e.markdown) ?? [str(e.title), str(e.text)].filter(Boolean).join("\n")).filter(Boolean).join("\n\n");
-  const refs = [...list(aio.references), ...elements.flatMap((e) => list(e.references))];
+  const refs = [...objects(aio.references), ...elements.flatMap((e) => objects(e.references))];
   const sources = sourcesOf(refs);
   return {
     hasAnswer: markdown.length > 0 || sources.length > 0,
@@ -250,16 +240,16 @@ export function readGoogle(body: unknown, profile: Profile): AiReading | null {
 export function readAssistant(body: unknown, profile: Profile): AiReading | null {
   const r = resultado0(body);
   if (!r) return null;
-  const items = list(r.items);
+  const items = objects(r.items);
   const markdown =
     str(r.markdown) ??
     items
       .map((i) => str(i.markdown) ?? str(i.text))
       .filter((t): t is string => t !== null)
       .join("\n\n");
-  const sources = sourcesOf([...list(r.sources), ...items.flatMap((i) => list(i.sources))]);
-  const brands = [...list(r.brand_entities), ...items.flatMap((i) => list(i.brand_entities))].map((b) => str(b.title));
-  const locations = items.filter((i) => typeof i.type === "string" && /local_business/.test(i.type)).flatMap((i) => list(i.items).map((e) => str(e.title)));
+  const sources = sourcesOf([...objects(r.sources), ...items.flatMap((i) => objects(i.sources))]);
+  const brands = [...objects(r.brand_entities), ...items.flatMap((i) => objects(i.brand_entities))].map((b) => str(b.title));
+  const locations = items.filter((i) => typeof i.type === "string" && /local_business/.test(i.type)).flatMap((i) => objects(i.items).map((e) => str(e.title)));
   const named = [...brands, ...locations].some((n) => n !== null && mentionsName(n, profile.name));
   return {
     hasAnswer: markdown.length > 0,
@@ -274,15 +264,15 @@ export function readAssistant(body: unknown, profile: Profile): AiReading | null
 function readModelAnswer(body: unknown, profile: Profile): AiReading | null {
   const r = resultado0(body);
   if (!r) return null;
-  const sections = list(r.items)
+  const sections = objects(r.items)
     .filter((i) => i.type === "message")
-    .flatMap((i) => list(i.sections))
+    .flatMap((i) => objects(i.sections))
     .filter((s) => s.type === "text");
   const markdown = sections
     .map((s) => str(s.text))
     .filter((t): t is string => t !== null)
     .join("\n\n");
-  const sources = sourcesOf(sections.flatMap((s) => list(s.annotations)));
+  const sources = sourcesOf(sections.flatMap((s) => objects(s.annotations)));
   return {
     hasAnswer: markdown.length > 0,
     text: truncate(markdown),
@@ -302,7 +292,7 @@ export function readResponse(motor: MotorIa, body: unknown, profile: Profile): A
 export function parseReading(v: unknown): AiReading | null {
   const o = obj(v);
   if (typeof o.hasAnswer !== "boolean" || typeof o.text !== "string" || typeof o.cited !== "boolean" || typeof o.siteIsSource !== "boolean") return null;
-  const sources = list(o.sources).flatMap((f) => {
+  const sources = objects(o.sources).flatMap((f) => {
     const domain = str(f.domain);
     return domain ? [{ domain, url: str(f.url), title: str(f.title) }] : [];
   });

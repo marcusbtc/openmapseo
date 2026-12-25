@@ -7,6 +7,7 @@ import { useRef, useState, useTransition } from "react";
 import { WhenBilling } from "@/features/credits/when-billing";
 import { searchCompetitorsAction } from "@/features/competitors/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { fill } from "@/platform/i18n/fill";
 
 export type SearchTexts = {
   botao: string;
@@ -23,10 +24,6 @@ export type SearchTexts = {
   missingError: string;
   erroOutro: string;
 };
-
-function fill(text: string, values: Record<string, number>): string {
-  return text.replace(/\{(\w+)\}/g, (integer, key: string) => (key in values ? String(values[key]) : integer));
-}
 
 function newKey(): string {
   return `c${crypto.randomUUID().replace(/-/g, "")}`;

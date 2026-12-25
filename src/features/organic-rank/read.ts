@@ -1,13 +1,9 @@
-import { domainOf, sameSite, normal, AI_COUNTRIES, type AiCountry } from "@/features/ai-overview/read";
+import { domainOf, sameSite, normal, resultado0, AI_COUNTRIES, type AiCountry } from "@/features/ai-overview/read";
 import { resultHost } from "@/platform/dataforseo/serp-item";
+import { obj, objects, str } from "@/platform/json";
 
 export { isAiCountry as ehPais, AI_COUNTRIES as PAISES, type AiCountry as Pais } from "@/features/ai-overview/read";
 
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const integer = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null);
 
 export const ORGANIC_QUEUE = { post: "serp/google/organic/task_post", get: "serp/google/organic/task_get/advanced/" } as const;
@@ -87,21 +83,10 @@ export type RankReading = {
   ahead: Front[];
 };
 
-function resultado0(body: unknown): Obj | null {
-  const task = list(obj(body).tasks)[0];
-  const r = task ? list(task.result)[0] : undefined;
-  return r ?? null;
-}
-
-export function taskStatus(body: unknown): number | null {
-  const task = list(obj(body).tasks)[0];
-  return task && typeof task.status_code === "number" ? task.status_code : null;
-}
-
 export function readSerp(body: unknown, site: string): RankReading | null {
   const r = resultado0(body);
   if (!r) return null;
-  const organicItems = list(r.items)
+  const organicItems = objects(r.items)
     .filter((i) => i.type === "organic")
     .map((i, index) => ({
       posicao: integer(i.rank_group) ?? index + 1,
@@ -125,7 +110,7 @@ export function readSerp(body: unknown, site: string): RankReading | null {
 
 export function parseExtra(v: unknown): { title: string | null; ahead: Front[] } {
   const o = obj(v);
-  const ahead = list(o.ahead).flatMap((f) => {
+  const ahead = objects(o.ahead).flatMap((f) => {
     const domain = str(f.domain);
     const rank = integer(f.rank);
     return domain && rank ? [{ domain, rank }] : [];

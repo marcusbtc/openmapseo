@@ -7,6 +7,7 @@ import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { addressLookup } from "@/platform/geocode/address";
 import { cityCenter } from "@/platform/geocode/city";
+import { parseJson } from "@/platform/json";
 
 import {
   gridSummary,
@@ -70,14 +71,6 @@ export type GridState = {
   previous: GridReadingSummary[];
 };
 
-function json(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}
-
 function readPoints(raw: unknown): GridPoint[] | null {
   if (!Array.isArray(raw)) return null;
   const points: GridPoint[] = [];
@@ -110,7 +103,7 @@ function readCompetitors(raw: unknown, total: number): Competitor[] {
 }
 
 export function storedPoints(pointsJson: string): GridPoint[] {
-  return readPoints(json(pointsJson)) ?? [];
+  return readPoints(parseJson(pointsJson)) ?? [];
 }
 
 export function storedRanks(pointsJson: string): Array<{ rank: number | null }> {
@@ -121,7 +114,7 @@ export type GridRow = NonNullable<Awaited<ReturnType<typeof db.gridReading.findF
 
 function storedPins(raw: string | null): PinOffset[] | null | undefined {
   if (raw === null) return null;
-  return readOffsets(json(raw)) ?? undefined;
+  return readOffsets(parseJson(raw)) ?? undefined;
 }
 
 export function readingShapeKey(row: { size: number; pinsJson: string | null; spacingMeters: number | null }): string {
@@ -134,7 +127,7 @@ function samePlaces(points: readonly GridPoint[], cells: ReadonlyArray<{ row: nu
 
 export function rowView(l: GridRow): GridReadingView | null {
   const size = gridSize(l.size);
-  const points = readPoints(json(l.pointsJson));
+  const points = readPoints(parseJson(l.pointsJson));
   const pins = storedPins(l.pinsJson);
   if (!size || !points || pins === undefined || l.latitude === null || l.longitude === null) return null;
   if (pins ? !samePlaces(points, shapeCells({ size, pins })) : points.length !== size * size) return null;
@@ -148,7 +141,7 @@ export function rowView(l: GridRow): GridReadingView | null {
     center: { latitude: l.latitude, longitude: l.longitude },
     gridCenter: storedGridCenter(l),
     pontos: points,
-    concorrentes: readCompetitors(json(l.competitorsJson), points.length),
+    concorrentes: readCompetitors(parseJson(l.competitorsJson), points.length),
     creditos: l.credits,
     lidaEm: l.readAt,
   };

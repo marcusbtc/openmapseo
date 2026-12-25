@@ -1,5 +1,5 @@
 import { loopbackBase, type Fetch } from "./google-request";
-import { list, obj, str } from "./json";
+import { list, obj, str } from "@/platform/json";
 import { LocalPostsError, myBusinessCaller, V4 } from "./local-posts-api";
 
 export type ReviewInput = {
