@@ -54,22 +54,22 @@ export type FlowDeps = {
   call: CallFn;
   byKey: (accountId: string, key: string) => Promise<LogEntry | null>;
   porId: (accountId: string, id: string) => Promise<LogEntry | null>;
-  emCache: (accountId: string, motor: Motor, targetKey: string, since: Date) => Promise<LogEntry | null>;
+  emCache: (accountId: string, engine: Motor, targetKey: string, since: Date) => Promise<LogEntry | null>;
   create: (data: Omit<LogEntry, "id">) => Promise<LogEntry>;
   update: (id: string, patch: Partial<LogEntry>) => Promise<LogEntry>;
-  debit: (accountId: string, credits: number, reference: EngineReference, motor: Motor, target: Target) => Promise<{ ok: true; charged: number } | { ok: false; balance: number; requested: number }>;
+  debit: (accountId: string, credits: number, reference: EngineReference, engine: Motor, target: Target) => Promise<{ ok: true; charged: number } | { ok: false; balance: number; requested: number }>;
   adjustCallCost: (accountId: string, taskId: string, costMicroUsd: number) => Promise<void>;
-  refund: (accountId: string, credits: number, reference: string, motor: Motor) => Promise<void>;
+  refund: (accountId: string, credits: number, reference: string, engine: Motor) => Promise<void>;
 };
 
 export type HomeResult =
   | { ok: true; registro: LogEntry; charged: number; doCache: boolean }
-  | { ok: false; codigo: "alvo" | "confirmar"; custo: number }
-  | { ok: false; codigo: "saldo"; custo: number; saldo: number };
+  | { ok: false; code: "alvo" | "confirmar"; cost: number }
+  | { ok: false; code: "saldo"; cost: number; balance: number };
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-const tarefa0 = (body: unknown) => obj((obj(body).tasks as unknown[] | undefined)?.[0]);
-const resultado0 = (body: unknown) => (tarefa0(body).result as unknown[] | undefined)?.[0] ?? null;
+const firstTask = (body: unknown) => obj((obj(body).tasks as unknown[] | undefined)?.[0]);
+const firstResult = (body: unknown) => (firstTask(body).result as unknown[] | undefined)?.[0] ?? null;
 
 function place(target: Target) {
   return target.placeId ? { place_id: target.placeId } : { cid: target.cid };
@@ -86,7 +86,7 @@ class ApiFailure extends Error {}
 async function callOrFail(call: CallFn, endpoint: string, body: unknown, spend: { micro: number }) {
   const r = await call(endpoint, body);
   spend.micro += r.costMicroUsd;
-  const code = tarefa0(r.body).status_code;
+  const code = firstTask(r.body).status_code;
   if (!r.ok || (code !== 20000 && code !== 20100)) throw new ApiFailure(r.error ?? `tarefa ${String(code ?? "?")}`);
   return r.body;
 }
@@ -95,36 +95,36 @@ function normal(t: string) {
   return t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-async function runLive(motor: Motor, target: Target, call: CallFn, spend: { micro: number }): Promise<unknown> {
-  if (motor === "categorias-palavra") {
+async function runLive(engine: Motor, target: Target, call: CallFn, spend: { micro: number }): Promise<unknown> {
+  if (engine === "categorias-palavra") {
     const body = await callOrFail(call, ENDPOINTS.maps, [{ keyword: target.keyword, location_coordinate: zoom(target, 14), language_code: "en", depth: 20 }], spend);
-    return aggregateCategories(obj(resultado0(body)).items, null, target.keyword);
+    return aggregateCategories(obj(firstResult(body)).items, null, target.keyword);
   }
-  if (motor === "categorias-perfil") {
+  if (engine === "categorias-perfil") {
     const info = await callOrFail(call, ENDPOINTS.info, [{ keyword: placeKeyword(target), location_coordinate: radius(target), language_code: "en" }], spend);
-    const profile = readProfile(resultado0(info));
+    const profile = readProfile(firstResult(info));
     if (!profile?.principal) throw new ApiFailure("perfil sem categoria");
     const map = await callOrFail(call, ENDPOINTS.maps, [{ keyword: profile.principal, location_coordinate: zoom(target, 15), language_code: "en", depth: 20 }], spend);
-    return aggregateCategories(obj(resultado0(map)).items, { ...profile, cid: profile.cid ?? target.cid }, profile.principal);
+    return aggregateCategories(obj(firstResult(map)).items, { ...profile, cid: profile.cid ?? target.cid }, profile.principal);
   }
-  if (motor === "hotel") {
+  if (engine === "hotel") {
     const search = await callOrFail(call, ENDPOINTS.hotelSearch, [{ keyword: target.name, location_coordinate: point(target), language_code: "en" }], spend);
-    const items = (obj(resultado0(search)).items as unknown[] | undefined)?.map(obj).filter((i) => typeof i.hotel_identifier === "string") ?? [];
+    const items = (obj(firstResult(search)).items as unknown[] | undefined)?.map(obj).filter((i) => typeof i.hotel_identifier === "string") ?? [];
     const targetName = normal(target.name ?? "");
     const finding = items.find((i) => normal(String(i.title ?? "")) === targetName) ?? items.find((i) => targetName && normal(String(i.title ?? "")).includes(targetName)) ?? items[0];
     if (!finding) throw new ApiFailure("hotel não encontrado");
     const info = await callOrFail(call, ENDPOINTS.hotelInfo, [{ hotel_identifier: finding.hotel_identifier, location_coordinate: point(target), language_code: "en" }], spend);
-    return readHotel(resultado0(info));
+    return readHotel(firstResult(info));
   }
-  throw new Error(`engine without live mode: ${motor}`);
+  throw new Error(`engine without live mode: ${engine}`);
 }
 
-function taskBody(motor: Motor, target: Target) {
-  if (motor === "avaliacoes") {
-    return { endpoint: ENDPOINTS.reviewsPost, leitura: ENDPOINTS.reviewsGet, corpo: [{ ...place(target), location_coordinate: radius(target), language_code: "en", depth: reviewsLimit(target), sort_by: "newest" }] };
+function taskBody(engine: Motor, target: Target) {
+  if (engine === "avaliacoes") {
+    return { endpoint: ENDPOINTS.reviewsPost, readEndpoint: ENDPOINTS.reviewsGet, body: [{ ...place(target), location_coordinate: radius(target), language_code: "en", depth: reviewsLimit(target), sort_by: "newest" }] };
   }
-  if (motor === "postagens") {
-    return { endpoint: ENDPOINTS.updatesPost, leitura: ENDPOINTS.updatesGet, corpo: [{ keyword: placeKeyword(target), location_coordinate: radius(target), language_code: "en", depth: POSTS_READ }] };
+  if (engine === "postagens") {
+    return { endpoint: ENDPOINTS.updatesPost, readEndpoint: ENDPOINTS.updatesGet, body: [{ keyword: placeKeyword(target), location_coordinate: radius(target), language_code: "en", depth: POSTS_READ }] };
   }
   return null;
 }
@@ -140,27 +140,27 @@ export async function start(
   input: { accountId: string; motor: Motor; alvo: Target | null; chave: string; confirmedCost: number },
   deps: FlowDeps,
 ): Promise<HomeResult> {
-  const { accountId, motor, alvo, chave } = input;
-  if (!targetMatches(motor, alvo) || !/^[A-Za-z0-9_-]{2,64}$/.test(chave)) return { ok: false, codigo: "alvo", custo: alvo ? engineCost(motor, alvo) : 0 };
-  const cost = engineCost(motor, alvo);
-  const repeated = await deps.byKey(accountId, chave);
+  const { accountId, motor: engine, alvo: target, chave: key } = input;
+  if (!targetMatches(engine, target) || !/^[A-Za-z0-9_-]{2,64}$/.test(key)) return { ok: false, code: "alvo", cost: target ? engineCost(engine, target) : 0 };
+  const cost = engineCost(engine, target);
+  const repeated = await deps.byKey(accountId, key);
   if (repeated) return { ok: true, registro: repeated, charged: 0, doCache: false };
-  const keyOfTarget = targetKey(motor, alvo);
+  const keyOfTarget = targetKey(engine, target);
   const since = new Date(deps.now().getTime() - CACHE_TTL_DAYS * 86_400_000);
-  const cache = await deps.emCache(accountId, motor, keyOfTarget, since);
+  const cache = await deps.emCache(accountId, engine, keyOfTarget, since);
   if (cache) return { ok: true, registro: cache, charged: 0, doCache: true };
-  if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", custo: cost };
+  if (input.confirmedCost !== cost) return { ok: false, code: "confirmar", cost: cost };
 
-  const paid = reference({ engine: motor, key: chave });
+  const paid = reference({ engine: engine, key: key });
   return chargedWork(
-    { reference: paid, book: () => deps.debit(accountId, cost, paid, motor, alvo), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, motor) },
-    ({ balance }): HomeResult => ({ ok: false, codigo: "saldo", custo: cost, saldo: balance }),
+    { reference: paid, book: () => deps.debit(accountId, cost, paid, engine, target), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, engine) },
+    ({ balance }): HomeResult => ({ ok: false, code: "saldo", cost: cost, balance: balance }),
     async ({ charged }): Promise<HomeResult> => {
       let reg: LogEntry;
       try {
-        reg = await deps.create({ accountId, engine: motor, targetKey: keyOfTarget, target: alvo, key: chave, status: "rodando", task: null, result: null, credits: cost, costMicroUsd: 0, error: null, createdAt: deps.now() });
+        reg = await deps.create({ accountId, engine: engine, targetKey: keyOfTarget, target: target, key: key, status: "rodando", task: null, result: null, credits: cost, costMicroUsd: 0, error: null, createdAt: deps.now() });
       } catch {
-        const other = await deps.byKey(accountId, chave);
+        const other = await deps.byKey(accountId, key);
         if (other) return { ok: true, registro: other, charged: 0, doCache: false };
         throw new Error("could not record the analysis");
       }
@@ -170,19 +170,19 @@ export async function start(
 }
 
 async function run(reg: LogEntry, deps: FlowDeps): Promise<LogEntry> {
-  const { engine: motor, target: alvo } = reg;
+  const { engine: engine, target: target } = reg;
   const spend = { micro: 0 };
-  const task = taskBody(motor, alvo);
+  const task = taskBody(engine, target);
   try {
     if (task) {
-      const body = await callOrFail(deps.call, task.endpoint, task.corpo, spend);
-      const id = tarefa0(body).id;
+      const body = await callOrFail(deps.call, task.endpoint, task.body, spend);
+      const id = firstTask(body).id;
       if (typeof id !== "string") throw new ApiFailure("tarefa sem id");
-      const waiting = await deps.update(reg.id, { task: { endpoint: task.leitura, id }, costMicroUsd: spend.micro });
+      const waiting = await deps.update(reg.id, { task: { endpoint: task.readEndpoint, id }, costMicroUsd: spend.micro });
       keepRunOpen(reference(reg));
       return waiting;
     }
-    const result = await runLive(motor, alvo, deps.call, spend);
+    const result = await runLive(engine, target, deps.call, spend);
     return await deps.update(reg.id, { status: "pronta", result, costMicroUsd: spend.micro });
   } catch (e) {
     return fail(reg, e instanceof Error ? e.message : "falha", spend.micro, deps);
@@ -194,11 +194,11 @@ export async function advance(accountId: string, id: string, deps: FlowDeps): Pr
   if (!reg || reg.status !== "rodando" || !reg.task) return reg;
   if (deps.now().getTime() - reg.createdAt.getTime() > TASK_TIMEOUT_MS) return fail(reg, "prazo da tarefa", reg.costMicroUsd, deps);
   const r = await deps.call(`${reg.task.endpoint}${encodeURIComponent(reg.task.id)}`);
-  const code = tarefa0(r.body).status_code;
+  const code = firstTask(r.body).status_code;
   if (r.ok && (code === 40601 || code === 40602 || code === 20100)) return reg;
   const empty = r.ok && code === NO_RESULTS;
   if (!empty && (!r.ok || code !== 20000)) return fail(reg, r.error ?? `tarefa ${String(code ?? "?")}`, reg.costMicroUsd, deps);
-  const raw = empty ? { items: [] } : resultado0(r.body);
+  const raw = empty ? { items: [] } : firstResult(r.body);
   if (reg.engine === "avaliacoes") return deps.update(reg.id, { status: "pronta", result: analyzeReviews(raw) });
   const items = obj(raw).items;
   const costMicroUsd = livePostsCostMicro(Array.isArray(items) ? items.length : 0);

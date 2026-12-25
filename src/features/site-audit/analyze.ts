@@ -22,10 +22,10 @@ export type Problem = (typeof PROBLEMS)[number];
 
 export type ParsedPage = { url: string; status: number; html: string; ms: number };
 export type AuditedProfile = {
-  nome: string;
-  telefone: string | null;
-  endereco: string | null;
-  cidade: string | null;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
   placeId: string | null;
   cid: string | null;
 };
@@ -134,9 +134,9 @@ export function choosePages(html: string, base: string, max = 6): string[] {
     seenItems.add(key);
     internalItems.push(l);
   }
-  const prioritarios = internalItems.filter((l) => PRIORITY.test(new URL(l).pathname));
+  const priorityLinks = internalItems.filter((l) => PRIORITY.test(new URL(l).pathname));
   const rest = internalItems.filter((l) => !PRIORITY.test(new URL(l).pathname));
-  return [...prioritarios, ...rest].slice(0, max);
+  return [...priorityLinks, ...rest].slice(0, max);
 }
 
 export function stateFromFraction(findings: number, total: number): CheckState {
@@ -152,20 +152,20 @@ export function checkNap(profile: AuditedProfile, pages: ParsedPage[]): CheckRes
   const missingItems: string[] = [];
   let total = 0;
 
-  const name = normalize(profile.nome);
+  const name = normalize(profile.name);
   if (name) {
     total++;
     const keywords = name.split(" ").filter((p) => p.length >= 3);
     if (!(text.includes(name) || (keywords.length && keywords.every((p) => text.includes(p))))) missingItems.push("name");
   }
 
-  const tel = so(profile.telefone ?? "");
+  const tel = so(profile.phone ?? "");
   if (tel.length >= 7) {
     total++;
     if (!digits.includes(tel.slice(-8))) missingItems.push("phone");
   }
 
-  const street = normalize((profile.endereco ?? "").split(/[,–-]/)[0] ?? "");
+  const street = normalize((profile.address ?? "").split(/[,–-]/)[0] ?? "");
   if (street) {
     total++;
     const keywords = street.split(" ").filter((p) => p.length >= 3 || /^\d+$/.test(p));
@@ -319,31 +319,31 @@ export function pointsBack(checks: readonly CheckResult[], view: AuditView = "lo
 
 export function audit(input: {
   site: string;
-  perfil: AuditedProfile;
-  servicos: string[];
-  paginas: ParsedPage[];
-  velocidade: Speed | null;
-  indexadas: number | null;
+  profile: AuditedProfile;
+  services: string[];
+  pages: ParsedPage[];
+  speed: Speed | null;
+  indexed: number | null;
 }): AuditResult {
-  const { paginas } = input;
-  const validItems = paginas.filter((p) => p.status > 0 && p.status < 400);
+  const { pages } = input;
+  const validItems = pages.filter((p) => p.status > 0 && p.status < 400);
   const checks: CheckResult<LocalCheckId>[] = [
-    checkNap(input.perfil, validItems),
+    checkNap(input.profile, validItems),
     checkSchema(validItems),
-    checkMap(input.perfil, validItems),
-    checkServices(input.servicos, validItems),
-    checkSpeed(input.velocidade),
-    checkHttps(paginas[0]),
+    checkMap(input.profile, validItems),
+    checkServices(input.services, validItems),
+    checkSpeed(input.speed),
+    checkHttps(pages[0]),
   ];
-  const withProblem = paginas.map((p) => ({ url: p.url, problems: pageProblems(p) })).filter((p) => p.problems.length);
+  const withProblem = pages.map((p) => ({ url: p.url, problems: pageProblems(p) })).filter((p) => p.problems.length);
   const toFix = checks.filter((c) => c.state === "falta" || c.state === "parcial").length + withProblem.reduce((s, p) => s + p.problems.length, 0);
   return {
     site: input.site,
     score: rating(checks),
     checks,
     pages: withProblem,
-    speed: input.velocidade,
-    indexed: input.indexadas,
+    speed: input.speed,
+    indexed: input.indexed,
     toFix,
   };
 }

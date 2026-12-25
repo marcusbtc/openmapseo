@@ -40,12 +40,12 @@ async function editorTexts(): Promise<EditorTexts> {
 async function RunReading({ accountId, target, running }: { accountId: string; target: Target; running: string | null }) {
   const cost = engineCost(ENGINE, target);
   const balance = await readBalance(accountId);
-  return <EnginePanel motor={ENGINE} key={targetKey(ENGINE, target)} params={targetParams(target)} custo={cost} saldo={balance} rodando={running} texts={await panelTexts(cost, balance)} />;
+  return <EnginePanel engine={ENGINE} key={targetKey(ENGINE, target)} params={targetParams(target)} cost={cost} balance={balance} running={running} texts={await panelTexts(cost, balance)} />;
 }
 
 async function SavedSource({ reading }: { reading: SavedReading }) {
   const t = await getTranslations("app.motores");
-  return <SavedAt modelo={t.raw("saved") as string} criadaEm={reading.readAt.toISOString()} ate={reading.freeUntil.toISOString()} />;
+  return <SavedAt model={t.raw("saved") as string} createdAt={reading.readAt.toISOString()} until={reading.freeUntil.toISOString()} />;
 }
 
 function PostsTitle({ t }: { t: PostTexts }) {

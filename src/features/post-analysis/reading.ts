@@ -80,8 +80,8 @@ export async function nextScheduledPost(accountId: string, profileId: string): P
 }
 
 export async function rivalRows(accountId: string, businessId: string): Promise<RivalRow[]> {
-  const { ultima } = await readCompetitorsState(accountId, businessId);
-  const targets = (ultima?.leitura.competitors ?? []).map(({ name, placeId, latitude, longitude }): Target => ({ mode: null, placeId, cid: null, featureId: null, keyword: null, latitude, longitude, name, hotel: false, limit: null }));
+  const { ultima: latest } = await readCompetitorsState(accountId, businessId);
+  const targets = (latest?.leitura.competitors ?? []).map(({ name, placeId, latitude, longitude }): Target => ({ mode: null, placeId, cid: null, featureId: null, keyword: null, latitude, longitude, name, hotel: false, limit: null }));
   const readable = targets.filter((target) => targetMatches(ENGINE, target));
   const entries = await readyForTargets(accountId, ENGINE, readable.map((target) => targetKey(ENGINE, target)), freshSince());
   const pulses = new Map(entries.map((entry) => [entry.targetKey, savedPulse(entry.result as PostsResult)]));
