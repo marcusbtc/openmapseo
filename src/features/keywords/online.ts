@@ -86,13 +86,13 @@ export function closestIdeas<T extends { readonly keyword: string }>(ideas: read
 
 export async function runOnlineResearch(request: OnlineRequest, language: OnlineLanguage | null, source: CountrySource): Promise<KeywordResearch> {
   const product = spaces(request.product);
-  if (acceptedKeywords([product]).length === 0) return { ok: false, motivo: "servico_vazio" };
+  if (acceptedKeywords([product]).length === 0) return { ok: false, reason: "servico_vazio" };
   const synonyms = request.synonyms.map(spaces).filter(Boolean);
   const seeds = [product, ...synonyms];
   const phrases = onlinePhrases(product, synonyms, language);
   const ideas = closestIdeas(readGoogleAdsResult(await source.ideas(seeds)), seeds);
   const candidates = mergeFolded([
-    ...phrases.map((texto): Candidate => ({ texto, origem: "variacao", localIntent: mentionsNearby(texto) })),
+    ...phrases.map((text): Candidate => ({ texto: text, origem: "variacao", localIntent: mentionsNearby(text) })),
     ...ideas.map((idea): Candidate => ({ texto: spaces(idea.keyword), origem: "ideia_google", localIntent: mentionsNearby(idea.keyword) })),
   ]);
   const lookups = volumeLookups([...phrases, ...ideas.map((idea) => idea.keyword)]);

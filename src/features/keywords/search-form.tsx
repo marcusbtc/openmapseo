@@ -17,7 +17,7 @@ const CHOICES: Record<SearchMarket, { icon: typeof MapPin; name: string; hint: s
   online: { icon: ShoppingBag, name: "marketOnline", hint: "marketOnlineHint" },
 };
 
-export type SearchFormValues = { market: SearchMarket; cidade: string | null; country: string; service: string; synonyms: string; neighborhoods: string };
+export type SearchFormValues = { market: SearchMarket; city: string | null; country: string; service: string; synonyms: string; neighborhoods: string };
 
 export type CountryChoice = { id: string; name: string };
 
@@ -113,7 +113,7 @@ export function SearchForm({
   const [service, setService] = useState(values.service);
   const [country, setCountry] = useState(values.country);
   const online = market === "online";
-  const blocked = !online && !values.cidade;
+  const blocked = !online && !values.city;
 
   return (
     <form className="oml-card pk-form" {...(action ? { action } : { method: "get", action: "/app/keywords" })} aria-label={t.search}>
@@ -149,7 +149,7 @@ export function SearchForm({
           </div>
           {online ? null : (
             <p className="oml-s pk-city">
-              {t.cityLabel}: <strong>{values.cidade}</strong> ·{" "}
+              {t.cityLabel}: <strong>{values.city}</strong> ·{" "}
               <Link className="pk-link" href={PROFILE}>
                 {t.cityEdit}
               </Link>

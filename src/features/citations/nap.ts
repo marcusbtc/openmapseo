@@ -41,9 +41,9 @@ function phoneMatches(text: string): Map<string, string> {
   for (const m of withoutPostalCode.matchAll(/\+?\(?\d[\d\s().-]{6,18}\d/g)) {
     const raw = m[0];
     const d = digits(raw);
-    const comDdd = d.length >= 10 && d.length <= 13;
+    const withAreaCode = d.length >= 10 && d.length <= 13;
     const local = (d.length === 8 || d.length === 9) && /\d{4,5}[-\s]\d{4}$/.test(raw);
-    if (!comDdd && !local) continue;
+    if (!withAreaCode && !local) continue;
     const key = phoneKey(d);
     if (key && !findings.has(key)) findings.set(key, raw.replace(/\s+/g, " ").trim());
   }
@@ -73,25 +73,25 @@ const STREET_WORDS = new Set([
   "sala", "loja", "andar", "conjunto", "bloco", "centro", "bairro", "esq", "esquina", "casi", "entre",
 ]);
 
-export function addressParts(address: string): { numero: string | null; cep: string | null; street: string[] } {
-  const cepMatch = address.match(/\b\d{5}-?\d{3}\b/);
-  const cep = cepMatch ? digits(cepMatch[0]) : null;
-  const withoutPostalCode = cepMatch ? address.replace(cepMatch[0], " ") : address;
+export function addressParts(address: string): { number: string | null; postalCode: string | null; street: string[] } {
+  const postalCodeMatch = address.match(/\b\d{5}-?\d{3}\b/);
+  const postalCode = postalCodeMatch ? digits(postalCodeMatch[0]) : null;
+  const withoutPostalCode = postalCodeMatch ? address.replace(postalCodeMatch[0], " ") : address;
   const first = withoutPostalCode.split(/[,\n]/)[0] ?? withoutPostalCode;
   const numberMatch = withoutPostalCode.match(/\b\d{1,5}\b/);
   const street = significantTokens(first).filter((t) => !STREET_WORDS.has(t) && !/^\d+$/.test(t));
-  return { numero: numberMatch ? numberMatch[0] : null, cep, street };
+  return { number: numberMatch ? numberMatch[0] : null, postalCode, street };
 }
 
 export type AddressState = "confere" | "ausente";
 
 export function checkAddress(address: string | null, text: string): AddressState {
   if (!address) return "ausente";
-  const { numero, cep, street } = addressParts(address);
-  if (cep && new RegExp(`(^|\\D)${cep.slice(0, 5)}[-.\\s]?${cep.slice(5)}(\\D|$)`).test(text)) return "confere";
-  if (!numero || street.length === 0) return "ausente";
+  const { number, postalCode, street } = addressParts(address);
+  if (postalCode && new RegExp(`(^|\\D)${postalCode.slice(0, 5)}[-.\\s]?${postalCode.slice(5)}(\\D|$)`).test(text)) return "confere";
+  if (!number || street.length === 0) return "ausente";
   const keywords = new Set(normalize(text).split(" "));
-  return keywords.has(numero) && street.some((t) => keywords.has(t)) ? "confere" : "ausente";
+  return keywords.has(number) && street.some((t) => keywords.has(t)) ? "confere" : "ausente";
 }
 
 const DDI: ReadonlyArray<[string, Country]> = [
