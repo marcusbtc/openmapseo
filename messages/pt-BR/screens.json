@@ -112,7 +112,7 @@
             "name": "IA",
             "powers": "Posts, respostas a avaliações e descrições",
             "offTitle": "A IA está desligada",
-            "offBody": "Rascunhos de posts, descrições e ideias precisam da chave de uma IA.",
+            "offBody": "Rascunhos de posts, descrições e ideias precisam de uma IA.",
             "turnOn": "Ligar uma IA"
           },
           "email": {
@@ -312,6 +312,8 @@
         "scopeRunHint": "Iniciar leituras que gastam créditos e publicar respostas e posts no Google",
         "scopeBilling": "Cobrança",
         "scopeBillingHint": "Criar links de pagamento e gerenciar o plano mensal",
+        "scopeInstall": "Instalação própria",
+        "scopeInstallHint": "Para um Open Map SEO que roda no seu servidor. Ele usa nossos dados e nossa IA e gasta os créditos desta conta",
         "automationLede": "Mande eventos ao Zapier, ao Make ou ao n8n, ou dê ao seu agente a skill que explica estas ferramentas.",
         "automationLink": "Usar com Zapier, Make ou n8n",
         "agentSkill": "Baixar a skill para agentes",

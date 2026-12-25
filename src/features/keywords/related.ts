@@ -27,8 +27,12 @@ function groups(items: readonly string[], size: number): string[][] {
   return Array.from({ length: Math.ceil(items.length / size) }, (_, index) => items.slice(index * size, (index + 1) * size));
 }
 
+export function namesOf(request: KeywordRequest): string[] {
+  return [isOnline(request) ? request.product : request.service, ...request.synonyms].map(spaces).filter(Boolean);
+}
+
 export async function findRelated(request: KeywordRequest, known: readonly SearchTerm[], ask: AskIdeas): Promise<SearchTerm[]> {
-  const names = [isOnline(request) ? request.product : request.service, ...request.synonyms].map(spaces).filter(Boolean);
+  const names = namesOf(request);
   const sameSubject = sharesWord(names);
   const measured = async (seeds: readonly string[]) => readGoogleAdsResult(await ask(seeds)).filter((metric) => volumeOf(metric) > 0);
 

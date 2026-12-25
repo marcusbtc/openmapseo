@@ -3,7 +3,8 @@ import "server-only";
 import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
 import type { Center } from "@/features/grid/model";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { askThenPay, refundCharge, spendCredits } from "@/features/gbp/charges";
 import { quote } from "@/features/gbp/prices";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { microUsd } from "@/features/gbp/money";
@@ -11,7 +12,7 @@ import { fillOwnRating } from "@/features/gbp/own-rating";
 import { knownOwnRating } from "@/features/gbp/own-rating-store";
 import { callDataForSeo } from "@/platform/dataforseo/client";
 
-import { searchCompetitors, type CompetitorsTarget, type CompetitorsDeps, type CompetitorsSearchResult } from "./flow";
+import { keyReference, searchCompetitors, type CompetitorsTarget, type CompetitorsDeps, type CompetitorsSearchResult } from "./flow";
 import { cityLocationCode } from "@/features/keywords/city-location";
 import { cityCenter } from "@/platform/geocode/city";
 import { mapsSearchRequest, MAPS_SEARCH_COST_MICRO_USD, placesOfFinishedSearch } from "./maps-search";
@@ -46,9 +47,9 @@ async function accountTarget(accountId: string, profileId: string | null): Promi
 }
 
 export async function readCompetitorsState(accountId: string, profileId: string | null): Promise<CompetitorsState> {
-  const [target, balance] = await Promise.all([accountTarget(accountId, profileId), db.creditBalance.findUnique({ where: { accountId } })]);
+  const [target, balance] = await Promise.all([accountTarget(accountId, profileId), readBalance(accountId)]);
   const price = quote("concorrentes");
-  if (!target) return { alvo: target, saldo: balance?.balance ?? 0, preco: price, ultima: null };
+  if (!target) return { alvo: target, saldo: balance, preco: price, ultima: null };
   const rows = await db.competitorReading.findMany({
     where: { accountId, profileId: target.id },
     orderBy: { readAt: "desc" },
@@ -63,7 +64,7 @@ export async function readCompetitorsState(accountId: string, profileId: string 
       break;
     }
   }
-  return { alvo: target, saldo: balance?.balance ?? 0, preco: price, ultima: latest };
+  return { alvo: target, saldo: balance, preco: price, ultima: latest };
 }
 
 async function searchMaps(search: { accountId: string; term: string; city: string; center: Center | null }): Promise<MapsPlace[]> {
@@ -92,12 +93,9 @@ async function searchMaps(search: { accountId: string; term: string; city: strin
   return placesOfFinishedSearch(response.body);
 }
 
-const deps: CompetitorsDeps = {
+const storeDeps = (): CompetitorsDeps => ({
   preco: quote("concorrentes"),
-  async saldo(accountId) {
-    const s = await db.creditBalance.findUnique({ where: { accountId } });
-    return s?.balance ?? 0;
-  },
+  saldo: readBalance,
   async saved(accountId, reference) {
     const l = await db.competitorReading.findUnique({ where: { accountId_reference: { accountId, reference } }, select: { dataJson: true } });
     return l ? readReadingJson(l.dataJson) : null;
@@ -122,9 +120,16 @@ const deps: CompetitorsDeps = {
         },
       }),
     ),
-};
+});
 
 export async function searchAccountCompetitors(accountId: string, key: string, profileId: string | null): Promise<CompetitorsSearchResult> {
   const target = await accountTarget(accountId, profileId);
-  return searchCompetitors({ accountId, alvo: target, chave: key }, deps);
+  const deps = storeDeps();
+  return askThenPay(
+    accountId,
+    "concorrentes",
+    keyReference(key),
+    () => searchCompetitors({ accountId, alvo: target, chave: key }, deps),
+    (saldo) => ({ ok: false, codigo: "saldo", saldo, preco: deps.preco }),
+  );
 }

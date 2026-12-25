@@ -1,7 +1,7 @@
 import "server-only";
 
 import { chargeState } from "@/features/gbp/ledger";
-import { refundCharge } from "@/features/gbp/record";
+import { refundCharge } from "@/features/gbp/charges";
 import { db } from "@/platform/db/db";
 
 export async function refundDraft(accountId: string, credits: number, reference: string): Promise<void> {

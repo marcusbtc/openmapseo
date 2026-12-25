@@ -107,14 +107,14 @@ Coverage:
 | `/app/brand/profile` | What logo, colors and image style does this client use? | The brand you save | Open business |
 | `/app/account` | How do I change my name, photo and notices? | Your user | You |
 | `/app/extension` | How do I install and use the browser extension? | Nothing | You |
-| `/app/purchase` | How do I get more credits? | The credit balance and the price list. With `BILLING=off` it says nothing is charged | Account |
-| `/app/credits` | Where did my credits go? | The credit ledger | Account |
+| `/app/purchase` | How do I get more credits? | The credit balance and the price list. With `BILLING=off` it says nothing is charged, or shows the credits of the connected openmapseo.com account and where to buy more | Account |
+| `/app/credits` | Where did my credits go? | The credit ledger. What runs on an openmapseo.com account is listed there, and the screen links to it | Account |
 | `/app/report-bug` | How do I tell someone this broke? | Nothing. The menu link carries the screen you were on | You |
 
 ## Server and helpers
 
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
-| `/app/settings` | Which services does this install run on, and which one is missing? | Saved settings and environment | Server, administrators only |
+| `/app/settings` | Which services does this install run on, and which one is missing? | Saved settings, environment and the connected openmapseo.com account | Server, administrators only |
 | `/app/account/configuracoes` | None. It redirects to `/app/settings` | Nothing | Server |
 | `/app/[...missing]` | None. It shows the not found page inside the app | Nothing | You |

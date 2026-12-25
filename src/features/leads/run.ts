@@ -6,7 +6,8 @@ import { leadsSearchCost } from "@/features/billing/credits/debit";
 import { callDataForSeo } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
 import { microUsd } from "@/features/gbp/money";
-import { spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { askThenPay, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { cityLocationCode } from "@/features/keywords/city-location";
 import { cityCenter } from "@/platform/geocode/city";
@@ -62,11 +63,6 @@ function sourceOf(value: string): LeadSource {
 function readItems(result: unknown): LeadBusiness[] {
   const read = z.array(businessSchema).safeParse(result);
   return read.success ? read.data : [];
-}
-
-export async function readBalance(accountId: string): Promise<number> {
-  const balance = await db.creditBalance.findUnique({ where: { accountId } });
-  return balance?.balance ?? 0;
 }
 
 export function searchEnabled(): boolean {
@@ -200,5 +196,6 @@ function storeDeps(accountId: string): SearchDeps {
 export async function executeSearch(accountId: string, input: unknown): Promise<SearchResponse> {
   const request = requestSchema.safeParse(input);
   if (!request.success) return { ok: false, erro: "consulta_invalida" };
-  return replySearch(accountId, request.data, storeDeps(accountId));
+  const { data } = request;
+  return askThenPay(accountId, "leads", `leads:${data.chave}`, () => replySearch(accountId, data, storeDeps(accountId)), (saldo) => ({ ok: false, erro: "saldo_insuficiente", saldo }));
 }

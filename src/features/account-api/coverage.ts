@@ -1,4 +1,4 @@
-export const APP_ONLY_LIMIT = 14;
+export const APP_ONLY_LIMIT = 17;
 
 export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = {
   "features/account-api/actions#revokeAccountKeyAction": ["revoke_api_key"],
@@ -161,6 +161,9 @@ export const APP_ONLY_SERVER_ACTIONS: Readonly<Record<string, string>> = {
   "features/mcp-auth/consent-actions#declineAgent": "OAuth consent must come from the person in the browser, never from an agent.",
   "features/offers/products/actions#markProductAction": "A person confirms that they published the product on Google by hand. Google has no API for products, so an agent cannot know it.",
   "features/reports/shared-report/unlock-action#unlockReport": "A client opens a shared report page with its password; there is no account or key on that page.",
+  "features/hosted/actions#connectHostedKeyAction": "Server administrator credentials for the openmapseo.com account of the install, not an account setting.",
+  "features/hosted/actions#chooseHostedServicesAction": "Server administrator setting (which services of the install spend credits of openmapseo.com), not an account setting.",
+  "features/hosted/actions#disconnectHostedAction": "Server administrator credentials for the openmapseo.com account of the install, not an account setting.",
   "features/settings/actions#saveSystemAction": "Server administrator setting (the public address of the server), not an account setting.",
   "features/settings/integration-actions#saveIntegrationAction": "Server administrator credentials for email and AI, not an account setting.",
   "features/settings/integration-actions#removeIntegrationAction": "Server administrator credentials for email and AI, not an account setting.",

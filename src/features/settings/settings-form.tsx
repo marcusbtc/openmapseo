@@ -50,13 +50,13 @@ export function SettingsField({ label, hint, className, ...props }: { label: str
   );
 }
 
-export function RemoveButton({ action, name, confirm }: { action: () => Promise<void>; name: string; confirm?: string }) {
+export function RemoveButton({ action, name, label, confirm }: { action: () => Promise<void>; name: string; label?: string; confirm?: string }) {
   const [confirming, setConfirming] = useState(false);
   const t = useTranslations("app.telas.settings");
   if (!confirming) {
     return (
       <button type="button" className="oml-btn3 oml-sm st-danger" onClick={() => setConfirming(true)}>
-        {t("remove")}
+        {label ?? t("remove")}
       </button>
     );
   }

@@ -1,0 +1,95 @@
+{
+  "app": {
+    "hosted": {
+      "title": "openmapseo.com account",
+      "service": {
+        "data": {
+          "name": "Map and search data",
+          "powers": "Rank grid, keywords, competitors and reviews"
+        },
+        "text": {
+          "name": "AI texts",
+          "powers": "Posts, review replies, descriptions and ideas"
+        },
+        "image": {
+          "name": "AI images",
+          "powers": "Images for your posts"
+        }
+      },
+      "card": {
+        "off": "Use the map data and the AI of openmapseo.com with your account there. What you run spends its credits. Your own keys stay in use until you choose otherwise.",
+        "unavailable": "This install charges credits of its own, so it can't use an openmapseo.com account. To use one, set BILLING=\"off\" in the .env file of your server and restart it.",
+        "connect": "Connect",
+        "connectAgain": "Connect again",
+        "change": "Change",
+        "account": "Account",
+        "credits": "Credits",
+        "balance": "{n, plural, one {# credit} other {# credits}}",
+        "buy": "Buy credits",
+        "runs": "Runs on it",
+        "nothing": "Nothing yet. Choose what runs on it in Change.",
+        "noCredits": "This account has no credits left. What runs on it stops until you buy more.",
+        "noPurchase": "This account has not bought credits yet. Buy some to start.",
+        "ended": "openmapseo.com ended this connection. What runs on it is stopped until you connect again.",
+        "down": "openmapseo.com did not answer just now. These numbers are from <time></time>."
+      },
+      "dialog": {
+        "signInBody": "Sign in on openmapseo.com and approve this install. You can end its access at any time, here or there.",
+        "signIn": "Sign in to openmapseo.com",
+        "noReturn": "openmapseo.com can only send you back to an https address or to this computer. This install has another address, so connect it with an API key.",
+        "useKey": "Use an API key instead",
+        "keyBody": "On openmapseo.com, create an API key with only the permission “{permission}” and paste it here.",
+        "createKey": "Create a key on openmapseo.com",
+        "keyLabel": "API key",
+        "connectKey": "Connect",
+        "choose": "Choose what runs on this account. The rest uses the keys of this install.",
+        "spends": "All of it spends credits, also your schedules and automatic replies. Each screen shows the price before you run it.",
+        "own": "When off, your own key runs it",
+        "noKey": "When off, it stops: this install has no key for it",
+        "save": "Save",
+        "disconnect": "Disconnect",
+        "disconnectConfirm": "Disconnect openmapseo.com",
+        "revokeKey": "Disconnecting only forgets the key here. To end the key, revoke it on openmapseo.com, in Connections, API and MCP."
+      },
+      "offer": {
+        "title": "With your openmapseo.com account",
+        "body": "No key to create. What you run spends the credits of that account.",
+        "connect": "Connect account",
+        "choose": "Choose what runs on it",
+        "ownData": "With your own DataForSEO account",
+        "ownAi": "With your own AI key",
+        "aiInUse": "openmapseo.com writes the texts now. A key saved here takes its place."
+      },
+      "shell": {
+        "ended": "openmapseo.com ended the connection of this install. What runs on it is stopped.",
+        "price": "openmapseo.com changed a price, so the last read did not run and cost nothing. Check the new price and run it again.",
+        "limit": "openmapseo.com is not taking more reads from this install right now. The last one cost nothing. Try again later.",
+        "down": "openmapseo.com did not answer, so the last read did not run and cost nothing. Try again in a few minutes.",
+        "kept": "openmapseo.com delivered the last read, but this install could not use it. {n, plural, one {# credit was} other {# credits were}} spent.",
+        "connectAgain": "Connect again",
+        "askAdmin": "Ask the administrator of this install to connect it again."
+      },
+      "credits": {
+        "title": "Credits",
+        "lede": "This install spends the credits of an openmapseo.com account",
+        "buy": "Buy credits on openmapseo.com",
+        "history": "See each movement there",
+        "askAdmin": "Ask the administrator of this install to buy credits.",
+        "historyFree": "What runs on openmapseo.com spends the credits of an account there. This list has only the credits of this install."
+      },
+      "notice": {
+        "adminOnly": "Only the administrator of this install can change this.",
+        "off": "This server sells its own credits, so it cannot use an openmapseo.com account.",
+        "useKey": "openmapseo.com can only send you back to an https address or to this computer. Connect with an API key instead.",
+        "down": "openmapseo.com did not answer. Try again in a moment.",
+        "cancelled": "You cancelled the sign-in. Nothing was connected.",
+        "expired": "The sign-in expired or came from another browser. Connect again.",
+        "refused": "openmapseo.com did not accept the connection. Connect again and approve the access.",
+        "key": "openmapseo.com refused this key. Copy the whole key again. Nothing was saved.",
+        "permission": "This key cannot spend credits for an install. Create a key with that permission on openmapseo.com. Nothing was saved.",
+        "connected": "openmapseo.com connected: {account}.",
+        "chosen": "Saved."
+      }
+    }
+  }
+}

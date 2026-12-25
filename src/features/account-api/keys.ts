@@ -5,7 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { AccountApiKey as AccountKey, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/platform/db/prisma";
 
-import { isAccountScope } from "./scopes";
+import { offeredScopes } from "./scopes";
 
 const ACCOUNT_KEY_PREFIX = "oms_";
 export const MAX_ACTIVE_KEYS = 10;
@@ -33,7 +33,7 @@ export type CreatedKey = { ok: true; key: string; prefix: string } | { ok: false
 export async function createAccountKey(accountId: string, userId: string, rawName: unknown, rawScopes: unknown[]): Promise<CreatedKey> {
   const name = String(rawName ?? "").trim().slice(0, 60);
   if (name.length < 2) return { ok: false, code: "name" };
-  const scopes = [...new Set(rawScopes.map(String))].filter(isAccountScope);
+  const scopes = offeredScopes().filter((scope) => rawScopes.includes(scope));
   if (scopes.length === 0) return { ok: false, code: "scopes" };
   if ((await listActiveKeys(accountId)).length >= MAX_ACTIVE_KEYS) return { ok: false, code: "max" };
   const { key, prefix, hash } = generateAccountKey();

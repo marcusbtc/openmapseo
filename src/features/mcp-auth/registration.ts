@@ -1,4 +1,4 @@
-import { withOfflineScope } from "./agent-rules";
+import { AGENT_SCOPES, withOfflineScope } from "./agent-rules";
 import { redirectUriProblem } from "./redirect-uri";
 
 export type Registration = { metadata: Record<string, unknown> };
@@ -36,6 +36,15 @@ function supported(value: unknown, allowed: readonly string[], needed: string): 
 
 function given(metadata: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(metadata).filter(([, value]) => value !== undefined && value !== null && value !== ""));
+}
+
+export function answeredScope(kept: string, asked: unknown): string {
+  const named = typeof asked === "string" ? asked.split(" ") : [];
+  const answered = new Set<string>([...AGENT_SCOPES, ...named]);
+  return kept
+    .split(" ")
+    .filter((scope) => answered.has(scope))
+    .join(" ");
 }
 
 export function parseRegistration(body: unknown): Registration | RegistrationFailure {

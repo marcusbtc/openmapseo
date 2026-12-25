@@ -62,13 +62,13 @@ export function CampaignForm(setup: CampaignSetup) {
       <CampaignSchedule setup={setup} form={form} />
 
       <div className="oml-card cp-section cp-save">
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="oml-p cp-cost" data-campaign="cost" data-per-run={perRun} data-per-month={perMonth}>
             {fill(t.costPerRun, { credits: perRun, grids: keywords.length, each: perGrid, pins: count })}
             {perGrid < regularGrid ? ` (${fill(t.costRegular, { n: regularGrid * keywords.length })})` : ""}
           </p>
         </WhenBilling>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="oml-s">
             {fill(t.costPerMonth, { credits: perMonth })} · {balance}
           </p>

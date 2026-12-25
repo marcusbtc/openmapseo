@@ -1,4 +1,3 @@
-import { activeDiscount } from "@/features/billing/discount";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -21,6 +20,7 @@ import { readAiOverviewState } from "@/features/ai-overview/store";
 import { clearSearches, MAX_SEARCHES, ehMotorIa, isAiCountry, suggestSearches, type AiCountry } from "@/features/ai-overview/read";
 import { readPromptSet } from "@/features/ai-prompts/store";
 import { enginePrices } from "@/features/ai-overview/charges";
+import { discountInForce } from "@/features/gbp/prices";
 
 import "@/features/reports/reports.css";
 import "@/features/reports/tools.css";
@@ -73,7 +73,7 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
     initialEngines,
     initialCountry,
     enginePrice,
-    discount: activeDiscount(new Date()),
+    discount: discountInForce(),
     saldo: state.balance,
     configured: state.configured,
   };

@@ -1,5 +1,6 @@
 import type { Target } from "@/features/extension/target";
 import { chargedWork } from "@/features/gbp/charged-work";
+import { keepRunOpen } from "@/platform/hosted/paid-scope";
 
 import { aggregateCategories, analyzeReviews, analyzePosts, readHotel, readProfile } from "./analyses";
 import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "./prices";
@@ -56,7 +57,7 @@ export type FlowDeps = {
   emCache: (accountId: string, motor: Motor, targetKey: string, since: Date) => Promise<LogEntry | null>;
   create: (data: Omit<LogEntry, "id">) => Promise<LogEntry>;
   update: (id: string, patch: Partial<LogEntry>) => Promise<LogEntry>;
-  debit: (accountId: string, credits: number, reference: EngineReference, motor: Motor) => Promise<{ ok: true; charged: number } | { ok: false; balance: number; requested: number }>;
+  debit: (accountId: string, credits: number, reference: EngineReference, motor: Motor, target: Target) => Promise<{ ok: true; charged: number } | { ok: false; balance: number; requested: number }>;
   adjustCallCost: (accountId: string, taskId: string, costMicroUsd: number) => Promise<void>;
   refund: (accountId: string, credits: number, reference: string, motor: Motor) => Promise<void>;
 };
@@ -152,7 +153,7 @@ export async function start(
 
   const paid = reference({ engine: motor, key: chave });
   return chargedWork(
-    { reference: paid, book: () => deps.debit(accountId, cost, paid, motor), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, motor) },
+    { reference: paid, book: () => deps.debit(accountId, cost, paid, motor, alvo), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, motor) },
     ({ balance }): HomeResult => ({ ok: false, codigo: "saldo", custo: cost, saldo: balance }),
     async ({ charged }): Promise<HomeResult> => {
       let reg: LogEntry;
@@ -177,7 +178,9 @@ async function run(reg: LogEntry, deps: FlowDeps): Promise<LogEntry> {
       const body = await callOrFail(deps.call, task.endpoint, task.corpo, spend);
       const id = tarefa0(body).id;
       if (typeof id !== "string") throw new ApiFailure("tarefa sem id");
-      return await deps.update(reg.id, { task: { endpoint: task.leitura, id }, costMicroUsd: spend.micro });
+      const waiting = await deps.update(reg.id, { task: { endpoint: task.leitura, id }, costMicroUsd: spend.micro });
+      keepRunOpen(reference(reg));
+      return waiting;
     }
     const result = await runLive(motor, alvo, deps.call, spend);
     return await deps.update(reg.id, { status: "pronta", result, costMicroUsd: spend.micro });

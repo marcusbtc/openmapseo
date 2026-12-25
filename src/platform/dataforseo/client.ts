@@ -1,4 +1,6 @@
 import { dollarsToMicroUsd, microUsd, type MicroUsd } from "@/features/gbp/money";
+import type { DataHints } from "@/platform/hosted/providers";
+import { hostedState, usesHosted } from "@/platform/hosted/state";
 
 const DIRECT_TIMEOUT_MS = 120_000;
 
@@ -10,6 +12,7 @@ export type DataForSeoCall = {
   body: unknown;
   quotedCostMicroUsd: MicroUsd;
   metodo?: "GET" | "POST";
+  hints?: DataHints;
 };
 
 type CallEntry = {
@@ -26,17 +29,23 @@ export type CallResponse = {
   body: unknown;
 };
 
-export type DataForSeoAccess = { login: string; password: string };
+type OwnAccess = { login: string; password: string };
+export type DataForSeoAccess = OwnAccess | { hosted: true };
 
 type Deps = {
   fetch: typeof fetch;
   access: DataForSeoAccess;
 };
 
-export function dataForSeoCredentials(): DataForSeoAccess | null {
+export function ownDataForSeoCredentials(): OwnAccess | null {
   const login = process.env.DATAFORSEO_LOGIN?.trim() ?? "";
   const password = process.env.DATAFORSEO_PASSWORD?.trim() ?? "";
   return login && password ? { login, password } : null;
+}
+
+export function dataForSeoCredentials(): DataForSeoAccess | null {
+  if (!usesHosted("data")) return ownDataForSeoCredentials();
+  return hostedState().link === "on" ? { hosted: true } : null;
 }
 
 export const BUSINESS_INFO_LOCATION = 2840;
@@ -77,7 +86,9 @@ function statusApi(body: unknown): number | null {
   return typeof code === "number" ? code : null;
 }
 
-async function send(call: DataForSeoCall, fetcher: typeof fetch, { login, password }: DataForSeoAccess): Promise<{ httpStatus: number; body: unknown }> {
+async function send(call: DataForSeoCall, fetcher: typeof fetch, access: DataForSeoAccess): Promise<{ httpStatus: number; body: unknown }> {
+  if ("hosted" in access) return (await import("@/platform/hosted/providers")).askHostedData(call, fetcher);
+  const { login, password } = access;
   const auth = Buffer.from(`${login}:${password}`).toString("base64");
   const get = call.metodo === "GET";
   const response = await fetcher(`https://api.dataforseo.com/v3/${call.endpoint}`, {
@@ -109,7 +120,7 @@ export async function callDataForSeo(call: DataForSeoCall, deps: Deps): Promise<
       registro: {
         endpoint: call.endpoint,
         statusHttp: reply.httpStatus,
-        costMicroUsd: bodyCost(reply.body, call.quotedCostMicroUsd, ok),
+        costMicroUsd: "hosted" in deps.access ? microUsd(0) : bodyCost(reply.body, call.quotedCostMicroUsd, ok),
         taskId: taskId(reply.body),
         ok,
         error: ok ? null : `HTTP ${reply.httpStatus}`,

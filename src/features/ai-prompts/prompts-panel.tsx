@@ -67,7 +67,7 @@ export function PromptsPanel({ profileId, initial, researchOn, price, balance, l
             </button>
             <p className="oml-s">
               {t("researchNote")}
-              <WhenBilling> · {ta("balance", { balance })}</WhenBilling>
+              <WhenBilling uses="text"> · {ta("balance", { balance })}</WhenBilling>
             </p>
           </div>
         ) : (

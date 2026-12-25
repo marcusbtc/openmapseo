@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 import { ExtensionTarget } from "@/features/extension/target-panel";
 import { targetParams, type Target } from "@/features/extension/target";
 import type { ReviewsResult, HotelResult } from "@/features/engines/analyses";
-import { balanceOf, latestForTarget } from "@/features/engines/store";
+import { latestForTarget } from "@/features/engines/store";
 import { CACHE_TTL_DAYS } from "@/features/engines/flow";
 import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "@/features/engines/prices";
 import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { readBalance } from "@/features/gbp/balance";
 import { requireUser } from "@/platform/auth/session";
 
 import { EnginePanel } from "./engine-panel";
@@ -68,7 +69,7 @@ export async function EngineScreen({ motor, alvo, doLink = false, businessId = n
   const now = new Date();
   const [entry, balance] = await Promise.all([
     latestForTarget(user.accountId, motor, targetKey(motor, alvo), new Date(now.getTime() - CACHE_TTL_DAYS * DAY)),
-    balanceOf(user.accountId),
+    readBalance(user.accountId),
   ]);
   const ready = entry?.status === "pronta" ? entry : null;
   const withoutResult = withoutResultData ?? null;

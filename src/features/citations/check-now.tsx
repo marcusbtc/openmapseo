@@ -52,7 +52,7 @@ export function VerifyNow({ profileId, credits, balance, freeRepeatMinutes, last
           {notice.text} {notice.topUp ? <Link href={PURCHASE_PATH}>{t("topUp")}</Link> : null}
         </p>
       ) : null}
-      <WhenBilling>
+      <WhenBilling uses="data">
         <p className="cit-quiet">
           {t("cost", { credits })} · {t("balance", { balance })}
         </p>

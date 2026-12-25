@@ -1,6 +1,7 @@
 import "server-only";
 
 import { MAIN_FIRST } from "@/features/businesses/main-id";
+import { readBalance } from "@/features/gbp/balance";
 import { profilesFilter } from "@/features/team/scope";
 import { prisma } from "@/platform/db/prisma";
 import { auditProfile, parseProfile } from "@/features/health/health";
@@ -40,7 +41,7 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
       orderBy: MAIN_FIRST,
       select: { id: true, name: true, city: true, category: true, favorite: true, ratingHundredths: true, reviewCount: true, updatedAt: true },
     }),
-    prisma.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }),
+    readBalance(accountId),
     prisma.connectedAccount.count({ where: { accountId, network: "GOOGLE_BUSINESS" } }),
   ]);
 
@@ -84,5 +85,5 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
     }),
   );
 
-  return { perfis: profiles, comGoogle: google > 0, saldo: balance?.balance ?? 0, agora: now };
+  return { perfis: profiles, comGoogle: google > 0, saldo: balance, agora: now };
 }

@@ -110,6 +110,8 @@ Los datos de mapa, posiciones y palabras vienen de [DataForSEO](https://datafors
 
 Una instalación propia no necesita cuenta de Stripe ni cuenta con nosotros. Docker arranca con `BILLING=off`: toda lectura cuesta 0 créditos, no se cobra nada, y pagas a DataForSEO y a Google directamente, con tus propias claves.
 
+¿Prefieres no abrir cuentas en los proveedores? Conecta una cuenta de openmapseo.com en **Ajustes → Cuenta de openmapseo.com** y elige qué funciona con ella: datos de mapa y búsqueda, textos con IA o imágenes con IA. Esas lecturas gastan los créditos prepagos de esa cuenta a los precios de la nube, que aparecen antes de cada clic. El resto sigue con tus propias claves. Esto necesita `BILLING=off`.
+
 ### Sin Docker
 
 Necesitas [Node.js 22.23.4 o más nuevo](https://nodejs.org). Clona el repositorio como arriba y ejecuta estos pasos dentro de su carpeta.
@@ -154,7 +156,7 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 | `APP_SECRET` | Cifra las claves y los tokens guardados. 32 o más caracteres aleatorios. Vacío: la app escribe uno aleatorio en `dados/.segredo`. |
 | `APP_URL` | Dirección pública, usada en los retornos de OAuth y los enlaces canónicos |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Datos reales, cobrados por llamada desde tu saldo en DataForSEO. Cada llamada registra su costo. |
-| `BILLING` | `off` hace gratis toda lectura; la app muestra "lecturas ilimitadas" en vez del saldo. Docker usa `off` si no lo defines. |
+| `BILLING` | `off` hace gratis toda lectura; la app muestra "lecturas ilimitadas" en vez del saldo. Docker usa `off` si no lo defines. Solo con `off` se puede conectar una cuenta de openmapseo.com. |
 | `OPENMAPSEO_ADMINS` | Correos de los admins, separados por comas. Ven las pantallas de admin y reciben los reportes de errores. |
 | `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Opcional. A dónde llega "Informar un error": correos separados por comas (vacío: `OPENMAPSEO_ADMINS`) y un grupo de Telegram. El bot debe estar en el grupo, y el id del grupo empieza con `-`. |
 | `CRON_SECRET` | Protege las rutas programadas de abajo |
@@ -196,8 +198,8 @@ Open Map SEO es abierto bajo la [AGPL-3.0](LICENSE). Las dos versiones ejecutan 
 | | Nube | Instalación propia |
 | --- | --- | --- |
 | Instalación | Crea la cuenta y úsalo | Docker o Node.js en tu servidor |
-| Datos de mapa, posiciones y palabras | Incluidos, pagados por lectura con créditos prepagos | Tu cuenta de DataForSEO, cobrada por llamada |
-| Créditos y cobro | Paquetes de créditos prepagos | Apagados con `BILLING=off` (el valor por defecto de Docker): toda lectura es gratis en la app |
+| Datos de mapa, posiciones y palabras | Incluidos, pagados por lectura con créditos prepagos | Tu cuenta de DataForSEO, cobrada por llamada, o una cuenta de openmapseo.com |
+| Créditos y cobro | Paquetes de créditos prepagos | Apagados con `BILLING=off` (el valor por defecto de Docker): toda lectura con tus propias claves es gratis en la app |
 | Registro, correo y login con Google | Listos | Tú configuras el correo y la app OAuth de Google |
 | Rondas programadas, alertas e informes | Listos | Incluidos en Docker, o con tu cron |
 | Actualizaciones y copias de seguridad | Las hacemos nosotros | Tú actualizas y haces las copias |

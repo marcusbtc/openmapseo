@@ -2,12 +2,13 @@ import "server-only";
 
 import { callDataForSeo, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
+import { usesHosted } from "@/platform/hosted/state";
 import type { Target } from "@/features/extension/target";
 import { microUsd } from "@/features/gbp/money";
-import { bookCharge, refundCharge } from "@/features/gbp/record";
+import { bookCharge, refundCharge } from "@/features/gbp/charges";
 
 import type { CallFn, FlowDeps, LogEntry, Status } from "./flow";
-import { ehMotor, type Motor } from "./prices";
+import { ehMotor, enginePurchase, type Motor } from "./prices";
 
 type AnalysisRow = Awaited<ReturnType<typeof db.engineAnalysis.findFirst>>;
 
@@ -113,8 +114,9 @@ export function storeDeps(accountId: string): FlowDeps {
       });
       return fromRow(l);
     },
-    debit: (account, credits, reference, engine) => bookCharge(account, `motor:${engine}`, credits, reference, { source: "real" }),
+    debit: (account, credits, reference, engine, target) => bookCharge(account, `motor:${engine}`, credits, reference, { source: "real" }, enginePurchase(engine, target)),
     async adjustCallCost(account, taskId, costMicroUsd) {
+      if (usesHosted("data")) return;
       await db.providerCall.updateMany({ where: { accountId: account, provider: "dataforseo", taskId }, data: { costMicroUsd } });
     },
     refund: (account, credits, reference, engine) => refundCharge(account, `motor:${engine}`, credits, reference),
@@ -131,10 +133,6 @@ export async function listAnalyses(accountId: string, limit = 50): Promise<Analy
     select: { id: true, engine: true, status: true, credits: true, error: true, createdAt: true },
   });
   return rows.flatMap((l) => (ehMotor(l.engine) ? [{ id: l.id, engine: l.engine, status: l.status as Status, credits: l.credits, error: l.error, createdAt: l.createdAt }] : []));
-}
-
-export async function balanceOf(accountId: string): Promise<number> {
-  return (await db.creditBalance.findUnique({ where: { accountId } }))?.balance ?? 0;
 }
 
 export async function readyForTargets(accountId: string, engine: Motor, targetKeys: readonly string[], since: Date): Promise<LogEntry[]> {

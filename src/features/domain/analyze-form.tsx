@@ -125,7 +125,7 @@ export function AnalyzeDomain({ profileId, t, configured, dominioInicial, paisIn
         <button type="submit" className="oml-btn" disabled={pending || !configured} aria-busy={pending}>
           {pending ? t.analyzing : t.botao}
         </button>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="oml-s">
             {t.custo} · {t.saldo}
           </p>

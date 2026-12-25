@@ -11,7 +11,7 @@ import { MORE_FAILURES } from "@/features/keywords/more-form";
 import { keywordForm } from "@/features/keywords/request";
 import { sort } from "@/features/keywords/search";
 import { keywordResearchCredits, moreKeywordsCredits, storedResearch } from "@/features/keywords/store";
-import { prisma } from "@/platform/db/prisma";
+import { readBalance } from "@/features/gbp/balance";
 import { listKeywordLists } from "@/features/keyword-lists/store";
 import { SaveToList } from "@/features/keyword-lists/save-research";
 import type { PageQuery } from "@/features/businesses/address";
@@ -63,7 +63,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   const moreFailure = MORE_FAILURES.find((reason) => reason === text(sp.more)) ?? null;
   const origin = result?.tipo === "real" ? result.nivel : "cidade";
   const waiting = Boolean(prepared.request) && !failure && !result;
-  const balance = (await prisma.creditBalance.findUnique({ where: { accountId: scope.accountId }, select: { balance: true } }))?.balance ?? 0;
+  const balance = await readBalance(scope.accountId);
 
   const listTexts = (messages as unknown as { app: { keywordLists: { saveLabel: string; saveNew: string; saveShown: string; saving: string; savedTo: string; openList: string; errors: Record<string, string> } } }).app.keywordLists;
   const save =

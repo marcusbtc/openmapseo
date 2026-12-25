@@ -3,7 +3,8 @@ import "server-only";
 import { businessCountry } from "@/features/citations/nap";
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { measurableDomain } from "@/features/organic-rank/read";
 import { siteDomain } from "@/features/reports/format";
@@ -62,7 +63,7 @@ const MAX_HISTORY = 12;
 export async function readDomainState(accountId: string, request: string | null, profileId: string | null, { ownFirst = false }: { ownFirst?: boolean } = {}): Promise<DomainState> {
   const [profile, balance] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, site: true, phone: true, address: true } }) : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
   const fromClient = { accountId, profileId: profile?.id ?? null };
   const latestItems = await db.domainAnalysis.findMany({ where: fromClient, orderBy: { doneAt: "desc" }, take: 60, select: { domain: true, doneAt: true } });
@@ -90,7 +91,7 @@ export async function readDomainState(accountId: string, request: string | null,
     profileId: profile?.id ?? null,
     profileDomain,
     profileCountry,
-    saldo: balance?.balance ?? 0,
+    saldo: balance,
     configured: dataForSeoCredentials() !== null,
     atual: views[0] ?? null,
     history: views.map((v) => ({

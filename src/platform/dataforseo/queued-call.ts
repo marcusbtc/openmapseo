@@ -2,7 +2,7 @@ import "server-only";
 
 import { callDataForSeo } from "@/platform/dataforseo/client";
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
-import { runQueuedTasks, type QueueEndpoints, type QueuedTask } from "@/platform/dataforseo/queue";
+import { runHeldTasks, runQueuedTasks, type QueueEndpoints, type QueuedTask } from "@/platform/dataforseo/queue";
 import { microUsd } from "@/features/gbp/money";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
@@ -17,11 +17,13 @@ export async function runQueuedDataForSeo(
 ): Promise<QueuedTask[]> {
   const cred = dataForSeoCredentials();
   if (!cred) return bodies.map(() => ({ ok: false, corpo: null, costMicroUsd: 0, erro: "DataForSEO not configured" }));
+  const post = (endpoint: string, tasks: unknown[]) => callDataForSeoLogged(accountId, { endpoint, corpo: tasks }, quotedMicroUsdPerTask * tasks.length, { ignoreLogFailure: true });
+  if ("hosted" in cred) return runHeldTasks(bodies, (tasks) => post(endpoints.post, tasks));
   return runQueuedTasks(
     endpoints,
     bodies,
     {
-      post: (endpoint, tasks) => callDataForSeoLogged(accountId, { endpoint, corpo: tasks }, quotedMicroUsdPerTask * tasks.length, { ignoreLogFailure: true }),
+      post,
       async get(endpoint) {
         const r = await callDataForSeo({ endpoint, body: null, quotedCostMicroUsd: microUsd(0), metodo: "GET" }, { fetch, access: cred });
         return { ok: r.registro.ok, corpo: r.body, costMicroUsd: 0 };

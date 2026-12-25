@@ -78,7 +78,7 @@ function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (dep
                   )}
                   <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
                 </span>
-                <WhenBilling>
+                <WhenBilling uses="data">
                   <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
                 </WhenBilling>
               </span>
@@ -161,7 +161,7 @@ function FormActions({
         <span>{pending ? t("generating") : t("generate")}</span>
       </button>
       {typeof balance === "number" ? (
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="oml-s cx-pre-analysis-balance" data-low={insufficient ? "true" : undefined}>
             <span>{t("balanceLabel", { n: balance })}</span>
             {insufficient ? (

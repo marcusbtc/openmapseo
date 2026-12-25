@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { provider as integrationProvider, type GroupId, type Provider } from "@/features/settings/integration-catalog";
 import { userIsAdmin } from "@/features/admin/admin-access";
+import { preferOwnAi } from "@/features/hosted/connect";
 import { serverTranslation } from "@/platform/i18n/server";
 import { askAi, isTextAi, textAiConfig } from "@/platform/ai/text";
 import { readIntegration, removeIntegration, saveIntegration, type ConfigValues } from "@/platform/config";
@@ -45,6 +46,7 @@ export async function saveIntegrationAction(group: GroupId, providerId: string, 
   const problem = group === "ai" ? await testAi(definition, input) : null;
   if (problem) return { ok: false, message: problem };
   await saveIntegration(group, providerId, input);
+  if (group === "ai") await preferOwnAi(providerId);
   revalidatePath("/", "layout");
   return { ok: true, message: group === "ai" ? t("testado", { name: definition.name }) : t("salvo") };
 }

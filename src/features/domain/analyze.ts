@@ -93,6 +93,16 @@ export async function analyzeDomain(
   );
 }
 
+async function keptOf(part: Paid, delivered: boolean, reference: string): Promise<number> {
+  if (delivered) return part.charged;
+  try {
+    return part.charged - (await part.giveBack(part.charged));
+  } catch (error) {
+    logFailedRefund(reference)(error);
+    return 0;
+  }
+}
+
 async function readAndStore(
   { accountId, perfilId, domain, pais, reference }: { accountId: string; perfilId: string | null; domain: string; pais: DomainCountry; reference: string },
   paid: { overview: Paid; backlinks: Paid },
@@ -113,10 +123,7 @@ async function readAndStore(
   const withoutSignature = !backlinks && [by.resumo, by.lista].some((r) => taskStatus(r.corpo) === NO_SIGNATURE_STATUS || overallStatus(r.corpo) === NO_SIGNATURE_STATUS);
 
   if (!overview && !backlinks) return withoutSignature ? { ok: false, codigo: "sem_assinatura" } : { ok: false, codigo: "api" };
-  if (!overview) await paid.overview.giveBack(paid.overview.charged).catch(logFailedRefund(reference));
-  if (!backlinks) await paid.backlinks.giveBack(paid.backlinks.charged).catch(logFailedRefund(reference));
-
-  const credits = (overview ? paid.overview.charged : 0) + (backlinks ? paid.backlinks.charged : 0);
+  const credits = (await keptOf(paid.overview, overview !== null, reference)) + (await keptOf(paid.backlinks, backlinks !== null, reference));
   try {
     await deps.gravar({ accountId, perfilId, reference, dominio: domain, pais, visao: overview, backlinks, withoutSignature, creditos: credits, costMicroUsd, feitaEm: deps.agora() });
   } catch {

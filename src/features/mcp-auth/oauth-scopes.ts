@@ -1,20 +1,24 @@
-import { ACCOUNT_SCOPES, isAccountScope, type AccountScope } from "@/features/account-api/scopes";
+import { ACCOUNT_SCOPES, GRANT_SCOPES, grantScopesOf, isAccountScope, offeredScopes, type AccountScope, type GrantScope } from "@/features/account-api/scopes";
 
 export const OFFLINE_SCOPE = "offline_access";
 
 const IGNORED_SCOPES = new Set(["offline_access", "openid", "profile", "email"]);
 
-export function requestedScopes(raw: string | null | undefined): AccountScope[] | null {
+export function requestedScopes(raw: string | null | undefined, offered: readonly GrantScope[] = offeredScopes()): GrantScope[] | null {
   const words = (raw ?? "").split(/\s+/).filter(Boolean);
-  const known = ACCOUNT_SCOPES.filter((scope) => words.includes(scope));
+  const known = offered.filter((scope) => words.includes(scope));
   if (known.length > 0) return known;
   if (words.every((word) => IGNORED_SCOPES.has(word))) return [...ACCOUNT_SCOPES];
   return null;
 }
 
+export function shownScopes(value: unknown): GrantScope[] {
+  const stored = grantScopesOf(value);
+  return GRANT_SCOPES.filter((scope) => stored.includes(scope));
+}
+
 export function storedScopes(value: unknown): AccountScope[] {
-  if (!Array.isArray(value)) return [];
-  return ACCOUNT_SCOPES.filter((scope) => value.some((item) => typeof item === "string" && isAccountScope(item) && item === scope));
+  return shownScopes(value).filter(isAccountScope);
 }
 
 export function scopeSubset(raw: string | null | undefined, granted: readonly AccountScope[]): boolean {

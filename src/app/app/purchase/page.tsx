@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
+import { userIsAdmin } from "@/features/admin/admin-access";
 import { discountNoteText } from "@/features/billing/discount-note";
 import { isBillingOn } from "@/features/billing/mode";
 import { PAY_AS_YOU_GO } from "@/features/billing/offer";
@@ -13,9 +14,12 @@ import { stripeKeyFromEnv } from "@/features/billing/stripe/key";
 import { usd } from "@/features/billing/usd";
 import { creditedForSession, currentSubscription } from "@/features/billing/stripe/subscription-store";
 import { SubscriptionStatus } from "@/features/billing/subscription-status";
+import { readBalance, spendsCredits } from "@/features/gbp/balance";
+import { HostedCredits } from "@/features/hosted/credits";
 import { userHasPermission } from "@/features/team/scope";
 import { requireUser } from "@/platform/auth/session";
 import { db } from "@/platform/db/db";
+import { freshHostedState } from "@/platform/hosted/account";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/billing/purchase.css";
@@ -42,7 +46,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("purchase")) }, robots: { index: false, follow: false } };
 }
 
-async function FreeServer() {
+async function WithoutCheckout() {
+  if (spendsCredits()) return <HostedCredits state={await freshHostedState()} admin={await userIsAdmin()} />;
   const [t, credits] = await Promise.all([getTranslations("app.titles"), getTranslations("app.credits")]);
   return (
     <div className="oml-page">
@@ -53,13 +58,13 @@ async function FreeServer() {
 
 export default async function PurchasePage({ searchParams }: { searchParams: Promise<Search> }) {
   const user = await requireUser();
-  if (!isBillingOn()) return <FreeServer />;
+  if (!isBillingOn()) return <WithoutCheckout />;
   const [query, t, offerT, locale, discountNote] = await Promise.all([searchParams, getTranslations("app.purchase"), getTranslations("offer"), getLocale(), discountNoteText()]);
   const sessionId = readSessionId(query.session);
   const startedAt = readStartedAt(query.at);
   const [credited, balance, profiles, subscription, manages] = await Promise.all([
     sessionId ? creditedForSession(db, sessionId) : null,
-    db.creditBalance.findUnique({ where: { accountId: user.accountId }, select: { balance: true } }),
+    readBalance(user.accountId),
     db.googleProfile.count({ where: { accountId: user.accountId, active: true } }),
     currentSubscription(db, user.accountId),
     userHasPermission(user.id, "gerirConta"),
@@ -68,7 +73,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Pro
     sessionId,
     accountId: user.accountId,
     credited,
-    balance: balance?.balance ?? 0,
+    balance,
     startedAt,
     now: new Date().getTime(),
   });
@@ -81,7 +86,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Pro
         t={translate}
         offerT={offer}
         locale={locale}
-        balance={balance?.balance ?? 0}
+        balance={balance}
         feePercent={feePercent()}
         canPay={stripeKeyFromEnv().tipo === "pronta"}
         canBuy={manages}

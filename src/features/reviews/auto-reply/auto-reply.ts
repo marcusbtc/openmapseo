@@ -1,6 +1,7 @@
 import "server-only";
 
 import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
+import { readBalance } from "@/features/gbp/balance";
 import { textAi } from "@/platform/ai/saved";
 import { db } from "@/platform/db/db";
 
@@ -41,8 +42,8 @@ export async function googleConnected(accountId: string): Promise<boolean> {
 
 async function canPay(accountId: string, price: number): Promise<boolean> {
   if (price === 0) return true;
-  const [balance, held] = await Promise.all([db.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }), paymentsHeld(db, accountId)]);
-  return !held && (balance?.balance ?? 0) >= price;
+  const [balance, held] = await Promise.all([readBalance(accountId), paymentsHeld(db, accountId)]);
+  return !held && balance >= price;
 }
 
 async function deniedLocations(accountId: string, locations: readonly string[]): Promise<Set<string>> {

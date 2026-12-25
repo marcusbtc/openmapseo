@@ -7,6 +7,8 @@ import { execute, issuePairing, tokenFromHeader, HOURLY_LIMITS, type Entry, type
 import { accountLabel } from "./label";
 import { openToken, envKey } from "./token";
 import { readCache, writeCache } from "@/features/connections/cache";
+import { readBalance } from "@/features/gbp/balance";
+import { withFreeLookup } from "@/features/gbp/charges";
 import { accountHasPaid } from "@/features/paywall/store";
 import { saveExtensionList } from "@/features/leads/run";
 import { can, readRole } from "@/features/team/roles";
@@ -58,7 +60,7 @@ async function readListing(request: ProfileRequest): Promise<ExtensionListing> {
   const key = `extension-listing:${JSON.stringify(request)}`;
   const recent = readCache<ExtensionListing>(key);
   if (recent) return recent;
-  const listing = await queryProfile(request, { fetch, access: dataForSeoCredentials() });
+  const listing = await withFreeLookup(() => queryProfile(request, { fetch, access: dataForSeoCredentials() }));
   if (listing.source === "dataforseo") writeCache(key, listing, RECENT_LISTING_MS);
   return listing;
 }
@@ -88,14 +90,13 @@ export async function executeRequest(method: "GET" | "POST", action: string, req
         where: { id: accountId },
         select: {
           name: true,
-          creditBalance: { select: { balance: true } },
           users: { select: { name: true, lastName: true }, orderBy: { createdAt: "asc" }, take: 1 },
         },
       });
       if (!row) return null;
       const person = row.users[0];
       const personName = [person?.name, person?.lastName].filter(Boolean).join(" ");
-      return { name: accountLabel(row.name, personName), balance: row.creditBalance?.balance ?? 0 };
+      return { name: accountLabel(row.name, personName), balance: await readBalance(accountId) };
     },
     mayWrite,
     secondsToWait,

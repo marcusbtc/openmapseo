@@ -1,5 +1,6 @@
-import { chargedGroups, groupsCost, keptTotal, priceGroups, refundKept, settlePieces, type Debit, type PaidGroup, type Refund } from "@/features/ai-overview/charges";
+import { chargedGroups, keptTotal, refundKept, settlePieces, type Debit, type PaidGroup, type Refund } from "@/features/ai-overview/charges";
 import { withAnalysis } from "@/features/ai-overview/mentions";
+import { groupsCost, priceGroups } from "@/features/ai-overview/price-groups";
 import { aiRequest, ENGINE_PRICE_ITEM, isAiCountry, readResponse, taskStatus, type AiCountry, type GridEngine, type MotorIa } from "@/features/ai-overview/read";
 import type { Center, SpacingMeters } from "@/features/grid/lattice";
 import { inBatches } from "@/platform/dataforseo/queue";

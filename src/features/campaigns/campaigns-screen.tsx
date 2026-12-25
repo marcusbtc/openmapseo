@@ -111,7 +111,7 @@ function ScheduleCard({ t, campaign: c, locale, canEdit, elsewhere, number }: { 
             {shapeText(t, c, locale)} · {t(`level.${c.shape.level}`)}
           </dd>
         </div>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <div>
             <dt>{t("colCredits")}</dt>
             <dd data-campaign="credits">{t("creditsPerRun", { credits: number.format(c.cost.perRun) })}</dd>
@@ -151,7 +151,7 @@ export function CampaignsScreen({ t, picker, tabs, campaigns, openBusiness = nul
         <>
           <p className="oml-s cp-summary" data-campaigns="summary">
             <span>{t("summaryGrids", { active: active.length, grids })}</span>
-            <WhenBilling>
+            <WhenBilling uses="data">
               <span data-campaigns="monthly">{t("costPerMonth", { credits: number.format(monthly) })}</span>
               <span>{balance}</span>
             </WhenBilling>

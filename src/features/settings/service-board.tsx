@@ -1,7 +1,7 @@
 import { ChartNoAxesColumn, Check, Mail, Sparkles, Store, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { firstMissing, isServerService, type Service, type ServiceId } from "@/features/settings/services";
+import { firstMissing, HOSTED_DIALOG, isServerService, type Service, type ServiceId } from "@/features/settings/services";
 import { OpenDialog } from "@/features/settings/settings-dialog";
 
 const ICON: Record<ServiceId, LucideIcon> = { google: Store, data: ChartNoAxesColumn, ai: Sparkles, email: Mail };
@@ -13,7 +13,7 @@ async function ServiceCard({ service }: { service: Service }) {
   const Icon = ICON[service.id];
   const name = t(`service.${service.id}.name`);
   const action = service.on ? t("change") : isServerService(service.id) ? t("howTo") : t("connect");
-  const locked = service.on && isServerService(service.id);
+  const locked = service.on && !service.hosted && isServerService(service.id);
   return (
     <li className="set-service" data-on={service.on || undefined}>
       <div className="set-service-top">
@@ -32,7 +32,7 @@ async function ServiceCard({ service }: { service: Service }) {
       <div className="set-service-foot">
         <span className="set-service-detail">{service.detail ?? (locked ? t("onServer") : null)}</span>
         {locked ? null : (
-          <OpenDialog dialog={serviceDialog(service.id)} className="oml-btn2 oml-sm" label={`${action}: ${name}`}>
+          <OpenDialog dialog={service.hosted && isServerService(service.id) ? HOSTED_DIALOG : serviceDialog(service.id)} className="oml-btn2 oml-sm" label={`${action}: ${name}`}>
             {action}
           </OpenDialog>
         )}

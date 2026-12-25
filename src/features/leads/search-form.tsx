@@ -101,7 +101,7 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
           {pending ? null : <Search size={14} strokeWidth={2} aria-hidden="true" />}
           <span>{pending ? t("searching") : t("search")}</span>
         </button>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="oml-s cx-leads-cost" aria-live="polite">
             {t("cost", { n: custo })} · {t("balance", { n: balance })}
           </p>

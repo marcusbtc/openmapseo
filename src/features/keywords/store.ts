@@ -13,7 +13,8 @@ import { dataForSeoCredentials } from "@/features/engines/store";
 import { ENDPOINT_VOLUME, SourceFailure, acceptedKeywords, dataForSeoSource, type Call, type LocalAds } from "./dataforseo";
 import { readGoogleAdsResult } from "./google-ads";
 import { countrySource, onlineMarket, runOnlineResearch, type OnlineMarket } from "./online";
-import { findRelated, RELATED_MIN } from "./related";
+import { ideasInTurn, type HintedCall } from "./ideas-in-turn";
+import { findRelated, namesOf, RELATED_MIN } from "./related";
 import { runResearch } from "./search";
 import { foldKey, termKey, type City, type KeywordRequest, type KeywordResearch, isOnline, type RelatedKeywords, type ResearchReady } from "./types";
 
@@ -61,10 +62,10 @@ function keep(key: string, value: Stored) {
   }
 }
 
-function callFrom(accountId: string, access: DataForSeoAccess): Call {
-  return async (endpoint, body) => {
+function callFrom(accountId: string, access: DataForSeoAccess): HintedCall {
+  return async (endpoint, body, hints) => {
     const r = await callDataForSeo(
-      { endpoint, body, quotedCostMicroUsd: microUsd(0), metodo: body === undefined ? "GET" : "POST" },
+      { endpoint, body, hints, quotedCostMicroUsd: microUsd(0), metodo: body === undefined ? "GET" : "POST" },
       { fetch, access },
     );
     if (body !== undefined) {
@@ -163,6 +164,11 @@ export function moreKeywordsCredits(): number {
   return quote(MORE_ITEM);
 }
 
+function callForIdeas(accountId: string, access: DataForSeoAccess, request: KeywordRequest, known: ResearchReady["termos"]): Call {
+  const call = callFrom(accountId, access);
+  return "hosted" in access ? ideasInTurn(call, { known: known.map((term) => term.texto), names: namesOf(request) }) : call;
+}
+
 function relatedIdeas(call: Call, request: KeywordRequest, market: OnlineMarket | null) {
   if (!isOnline(request)) {
     const city = citySource(call, () => undefined);
@@ -189,12 +195,11 @@ export async function researchRelated(accountId: string, request: KeywordRequest
     ({ balance }) => ({ ok: false, code: "balance", balance }),
     async ({ charged, giveBack }) => {
       try {
-        const terms = await findRelated(request, research.termos, relatedIdeas(callFrom(accountId, cred), request, market));
-        const refunded = terms.length < RELATED_MIN;
-        if (refunded) await giveBack(charged);
-        const related = { terms, refunded };
+        const terms = await findRelated(request, research.termos, relatedIdeas(callForIdeas(accountId, cred, request, research.termos), request, market));
+        const kept = terms.length < RELATED_MIN ? charged - (await giveBack(charged)) : charged;
+        const related = { terms, refunded: terms.length < RELATED_MIN && kept === 0 };
         keep(key, { ...base, em: Date.now(), related });
-        return { ok: true, research, level, related, charged: refunded ? 0 : charged };
+        return { ok: true, research, level, related, charged: kept };
       } catch (e) {
         if (!(e instanceof SourceFailure)) throw e;
         console.error(`[keywords] DataForSEO related: ${e.message}`);

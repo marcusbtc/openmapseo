@@ -1,6 +1,8 @@
-import { activeDiscount, discounted } from "@/features/billing/discount";
+import { activeDiscount, discounted, type Discount } from "@/features/billing/discount";
 import { isBillingOn } from "@/features/billing/mode";
+import { runsOnHosted } from "@/features/gbp/hosted-items";
 import { credits, type Credits } from "@/features/gbp/money";
+import { hostedState } from "@/platform/hosted/state";
 
 export const PRICE_ITEMS = [
   "conectar",
@@ -117,22 +119,43 @@ export function unitsPerPrice(item: PriceItem): number {
   return PRICE_UNITS[item] ?? 1;
 }
 
-export function regularPrice(item: PriceItem, quantity = 1): Credits {
+type Rate = { credits: number; units: number };
+
+const catalogRate = (item: PriceItem): Rate => ({ credits: CURRENT_PRICE[item], units: unitsPerPrice(item) });
+
+function priceAt(rate: Rate, quantity: number): Credits {
   if (!Number.isInteger(quantity) || quantity < 1) throw new TypeError("quantidade");
-  return credits(Math.ceil((CURRENT_PRICE[item] * quantity) / unitsPerPrice(item)));
+  return credits(Math.ceil((rate.credits * quantity) / rate.units));
+}
+
+export function regularPrice(item: PriceItem, quantity = 1): Credits {
+  return priceAt(catalogRate(item), quantity);
 }
 
 export function listPrice(item: PriceItem, quantity = 1, now: Date = new Date()): Credits {
   return credits(discounted(regularPrice(item, quantity), activeDiscount(now)));
 }
 
+export function rateInForce(item: PriceItem): Rate {
+  if (isBillingOn()) return catalogRate(item);
+  if (runsOnHosted(item)) return hostedState().rates[item] ?? catalogRate(item);
+  return { credits: 0, units: unitsPerPrice(item) };
+}
+
 export function rateFor(item: PriceItem): number {
-  return isBillingOn() ? CURRENT_PRICE[item] : 0;
+  return rateInForce(item).credits;
+}
+
+export function discountInForce(now: Date = new Date()): Discount | null {
+  return isBillingOn() ? activeDiscount(now) : hostedState().discount;
+}
+
+export function regularQuote(item: PriceItem, quantity = 1): Credits {
+  return priceAt(rateInForce(item), quantity);
 }
 
 export function quote(item: PriceItem, quantity = 1): Credits {
-  const price = listPrice(item, quantity);
-  return isBillingOn() ? price : credits(0);
+  return credits(discounted(regularQuote(item, quantity), discountInForce()));
 }
 
 export function packById(id: string): ApprovedPack | null {

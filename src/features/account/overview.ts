@@ -6,6 +6,7 @@ import { isBillingOn } from "@/features/billing/mode";
 import { hasCancellablePlan } from "@/features/billing/stripe/cancel-plans";
 import { readCreditUsage } from "@/features/credit-history/store";
 import type { CreditUsage } from "@/features/credit-history/usage";
+import { readBalance } from "@/features/gbp/balance";
 import { can } from "@/features/team/roles";
 import { profilesFilter, type Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
@@ -44,8 +45,8 @@ async function readGoogleLink(accountId: string): Promise<GoogleLink> {
 }
 
 async function readCredits(accountId: string, now: Date): Promise<AccountCredits> {
-  const [row, usage] = await Promise.all([db.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }), readCreditUsage(accountId, now)]);
-  return { balance: row?.balance ?? 0, usage };
+  const [balance, usage] = await Promise.all([readBalance(accountId), readCreditUsage(accountId, now)]);
+  return { balance, usage };
 }
 
 async function readAlertEmails(accountId: string): Promise<AlertEmailRoute> {

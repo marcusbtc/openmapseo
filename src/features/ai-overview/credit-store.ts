@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { PriceItem } from "@/features/gbp/prices";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 
 import type { AiReference } from "./charges";
 

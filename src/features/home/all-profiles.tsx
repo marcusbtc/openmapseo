@@ -2,10 +2,10 @@ import { Activity, Plus, Star } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { isBillingOn } from "@/features/billing/mode";
 import { PURCHASE_PATH } from "@/features/billing/purchase";
 import { reconnectHref } from "@/features/businesses/google-accounts-section";
 import { PinPreview } from "@/features/clients/pin-preview";
+import { spendsCredits } from "@/features/gbp/balance";
 import { hasPermission } from "@/features/team/scope";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
@@ -89,7 +89,7 @@ function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { 
 function AccountNotice({ connected, balance, home }: { connected: boolean; balance: number; home: Texts["home"] }) {
   const missing = !connected
     ? { title: home("focusConnect"), body: home("focusConnectBody"), action: home("actConnect"), href: reconnectHref() }
-    : isBillingOn() && balance <= 0
+    : spendsCredits() && balance <= 0
       ? { title: home("focusCredits"), body: home("focusCreditsBody"), action: home("actCredits"), href: PURCHASE_PATH }
       : null;
   if (!missing) return null;

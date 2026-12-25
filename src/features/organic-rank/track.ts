@@ -71,15 +71,15 @@ export async function track(
       const rows = await Promise.all(keywords.map((keyword, index) => readKeyword({ ...base, palavra: keyword }, shares[index] ?? 0, deps)));
       const failed = rows.filter((l) => !l.ok).length;
       const unread = Math.min(charged, sharesOf(shares, (index) => !rows[index]?.ok));
-      await giveBack(unread);
+      const kept = charged - (await giveBack(unread));
       try {
         await deps.gravar(rows);
       } catch {
-        await giveBack(charged - unread, "reembolso-gravar");
+        await giveBack(kept, "reembolso-gravar");
         return { ok: false, codigo: "api" };
       }
       if (failed === rows.length) return { ok: false, codigo: "api" };
-      return { ok: true, feitas: rows.length - failed, falharam: failed, achadas: rows.filter((l) => l.leitura?.rank != null).length, charged: charged - unread, repetida: false };
+      return { ok: true, feitas: rows.length - failed, falharam: failed, achadas: rows.filter((l) => l.leitura?.rank != null).length, charged: kept, repetida: false };
     },
   );
 }

@@ -1,6 +1,6 @@
 # Architecture
 
-This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file. `activeDiscount` in `src/features/billing/discount.ts` answers `null` here: only the hosted service sells credits at a discount, and it replaces that file. With `BILLING=off` every price is 0.
+This page describes the code that runs today. Credit prices are the catalog in `src/features/gbp/prices.ts` (`CURRENT_PRICE`). Every charge and every shown price goes through `listPrice` and `quote` in that file. `activeDiscount` in `src/features/billing/discount.ts` answers `null` here: only the hosted service sells credits at a discount, and it replaces that file. With `BILLING=off` every price is 0, except for what runs on an openmapseo.com account (see [An openmapseo.com account instead of own keys](#an-openmapseocom-account-instead-of-own-keys)).
 
 ## Overview
 
@@ -20,6 +20,7 @@ flowchart LR
   stripe["Stripe, test or live mode"]
   mail["Resend or the outbox folder"]
   ai["Anthropic, OpenAI or Gemini"]
+  hosted["openmapseo.com, when the owner connects an account"]
   cron["Cron: docker agenda service or your crontab"]
 
   browser --> next
@@ -36,6 +37,7 @@ flowchart LR
   app --> google
   app --> stripe
   app --> ai
+  app --> hosted
   app --> mail
 ```
 
@@ -53,7 +55,7 @@ A request to an address that a person typed or a page linked, as in webhooks, th
 
 ## Provider calls
 
-Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/client.ts`. Calls go to `https://api.dataforseo.com/v3/` with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the DataForSEO endpoint, the HTTP status, the task id and the cost the provider reported.
+Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/client.ts`. With the keys of the install, calls go to `https://api.dataforseo.com/v3/` with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the DataForSEO endpoint, the HTTP status, the task id and the cost the provider reported.
 
 Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When DataForSEO access is set (`DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`) and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
 
@@ -68,9 +70,49 @@ AI texts (post drafts, review replies, descriptions, recommendations, keyword id
 
 AI post images call Google's Gemini image model through `generateImage` in `src/platform/ai/image.ts` (`POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, header `x-goog-api-key`, 4:3 frame, 60-second timeout) with the Gemini key saved in Settings, or `GEMINI_API_KEY`, and `GEMINI_IMAGE_MODEL` (default `gemini-3.1-flash-image`). Without a key the action is hidden. `generatePostImage` in `src/features/posts/images/ai-image.ts` checks the prompt, charges `postImage`, stores the image like an uploaded post photo and refunds a blocked, failed or timed-out image.
 
+### An openmapseo.com account instead of own keys
+
+An install runs on the keys of its owner. An admin can also connect an openmapseo.com account in Settings and choose what runs on it: map and search data, AI texts, AI images, each on its own. Those reads then run on openmapseo.com and spend the credits of that account. The first connection turns it on only for the services without a key, and nothing in the app needs it. It works with `BILLING=off` only, because an install that sells credits of its own would charge twice. `SERVES_INSTALLS` in `src/platform/hosted/role.ts` is true only on openmapseo.com, so that server never offers the connection to itself.
+
+`src/platform/hosted/` holds the client:
+
+| File | What it holds |
+| --- | --- |
+| `state.ts` | What the server knows without asking: connected or ended, the chosen services, the balance and the prices. `usesHosted("data")` picks the provider in `dataForSeoCredentials`, `textAi` and `imageAi`, and there is no silent way back to an own key |
+| `connection.ts` | Three rows of `Config`: `hosted.connection` with the tokens, encrypted, `hosted.services` and `hosted.account` |
+| `sign-in.ts` | The sign-in with OAuth and PKCE. It needs an `https` or loopback address to come back to. Any other install pastes an API key of the account that has the permission `install` |
+| `request.ts` | One request with the token. It renews the access token once for all callers, never follows a redirect, and uses a token only at the address it was made for |
+| `account.ts` | Reads the name, the balance, the prices and the discount when a screen opens, at most every 30 seconds, and every hour in `scheduled-runs` |
+| `runs.ts`, `paid-scope.ts` | The paid runs, below |
+| `providers.ts` | The data, text and image calls |
+
+`src/features/hosted/` holds the connection, the choice and the screens. The address is `https://openmapseo.com`, and `OPENMAPSEO_HOSTED_URL` changes it only to a server on the same machine.
+
+**A paid run.** openmapseo.com charges for a function, not for a call. The install opens a run (item, quantity, the price that the person saw, and a reference), sends the calls with the id of that run, and closes it. openmapseo.com decides the price, which calls the item covers and how many, and the credits that go back when nothing useful arrived. The install cannot ask for credits back.
+
+`src/features/gbp/charges.ts` decides where a charge goes. `chargedWork` opens a scope (`AsyncLocalStorage`), `bookCharge` opens the run in it, the provider clients take the run from it, and the end of the scope closes the run. Two requests at the same time never see the run of each other. `askThenPay` is for a function that pays after its answer: the first provider call opens the run. Work that ends in a later request keeps its run open with `keepRunOpen` and goes on with `resumeCharge`. No movement is written to the credits of the install.
+
+The reference of a run is the SHA-256 of the account and the charge reference, so it says nothing about the business. A repeated request with an open reference pays nothing again.
+
+A run that cannot open (the service is down, a limit, a price that nobody saw) ends the read like a provider that did not answer, and costs nothing. `noteProblem` in `account.ts` keeps the reason, and the app layout shows it above the screen for 15 minutes. `redraw.ts` draws the screen again when an answer changes that notice or the balance.
+
+**The HTTP contract.** The base is `https://openmapseo.com/api/gateway/v1`, with `Authorization: Bearer` and an OAuth access token or an account API key that has the `install` permission.
+
+| Call | What it does |
+| --- | --- |
+| `GET /account` | Name, email, balance, `active`, `buy_credits_url`, the prices and the discount |
+| `POST /runs` | Opens a run: `item` (a name of the price list in [`account-api.md`](account-api.md)), `quantity`, `reference`, `credits`, `again`, and `purpose` for a text |
+| `POST /runs/resume` | Finds the open run of a `reference` |
+| `POST /runs/<id>/close` | Ends a run and says how many credits stayed (`charged`) and came back (`returned`) |
+| `POST /data/<endpoint>` | A DataForSEO endpoint with its task list. The answer has the DataForSEO form |
+| `GET /data/<endpoint>/task_get/<id>` | The result of a task that this account posted |
+| `POST /text`, `POST /image` | One AI text (`system`, `user`, `max_tokens`) or image (`prompt`, `references`) |
+
+The provider calls name their run in the header `X-Gateway-Run`. An error is `{"error": {"code", "message"}}`, also under a 200, because a long answer starts before its result is known.
+
 ## Credits
 
-`bookCharge` in `src/features/gbp/record.ts` is the debit of every paid read, and `spendCredits` calls it with the catalog price. It refuses anything that is not a real read (`source: "real"`), locks the balance row, and writes one `CreditMovement` per reference, so a repeated request is not charged twice. Sample data never calls it. Only connecting a profile and profile protection debit inside a transaction of their own.
+Every charge and refund goes through `src/features/gbp/charges.ts`, which sends it to openmapseo.com when the read runs there and to the ledger of the install otherwise. `bookCharge` in `src/features/gbp/record.ts` is that ledger. It refuses anything that is not a real read (`source: "real"`), locks the balance row, and writes one `CreditMovement` per reference, so a repeated request is not charged twice. Sample data never calls it. Only connecting a profile and profile protection debit inside a transaction of their own.
 
 | Read | Price item | Credits |
 | --- | --- | --- |
@@ -97,7 +139,7 @@ AI post images call Google's Gemini image model through `generateImage` in `src/
 
 ### Results that do not arrive
 
-The credits of a result that was not delivered go back to the balance. `chargedWork` in `src/features/gbp/charged-work.ts` owns the steps: it books the charge, runs the work that reads and stores the result, and gives the credits back when that work throws or answers `ok: false`. A request whose reference is already paid is charged 0, so it never gives back the charge of another request. `src/features/gbp/credit-charge.ts` has the two usual charges: `creditCharge` refuses a key that is already paid, and `repeatableCharge` runs the work again for free.
+The credits of a result that was not delivered go back to the balance. This part is about the ledger of the install; openmapseo.com decides on its own runs. `chargedWork` in `src/features/gbp/charged-work.ts` owns the steps: it books the charge, runs the work that reads and stores the result, and gives the credits back when that work throws or answers `ok: false`. A request whose reference is already paid is charged 0, so it never gives back the charge of another request. `src/features/gbp/credit-charge.ts` has the two usual charges: `creditCharge` refuses a key that is already paid, and `repeatableCharge` runs the work again for free.
 
 When the server stops in the middle of a read, nobody is left to give the credits back. `refundInterruptedCharges` in `src/features/gbp/interrupted-charges.ts` does it every hour, for charges that are more than an hour old. The first part of a reference is the kind of the charge, and `RECOVERY` in `src/features/gbp/charge-kinds.ts` says what the job does with each kind:
 

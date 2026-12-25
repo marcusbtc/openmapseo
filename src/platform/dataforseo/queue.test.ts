@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { inBatches, runLiveTasks, runQueuedTasks, type QueueDeps, type QueueResponse, type QueuedTask } from "./queue";
+import { inBatches, runHeldTasks, runLiveTasks, runQueuedTasks, type QueueDeps, type QueueResponse, type QueuedTask } from "./queue";
 
 const ENDPOINTS = { post: "serp/google/maps/task_post", get: "serp/google/maps/task_get/advanced/" };
 const TIMING = { timeoutMs: 60_000, intervalMs: 10_000 };
@@ -185,5 +185,30 @@ describe("DataForSEO live tasks", () => {
       return { ok: answered, corpo: answered ? taskBody(20000, []) : null, costMicroUsd: 0, erro: answered ? null : "HTTP 500" };
     });
     assert.equal(calls, 49);
+  });
+});
+
+describe("DataForSEO tasks that openmapseo.com waits for", () => {
+  const bodies = Array.from({ length: 25 }, (_, index) => ({ keyword: `k${index}` }));
+  const answered = (tasks: unknown[]) => ({ ok: true, corpo: { status_code: 20000, tasks: tasks.map((task) => ({ status_code: 20000, result: [task] })) } });
+
+  it("sends ten at a time, and returns each result in the order of the points", async () => {
+    const posts: unknown[][] = [];
+    const results = await runHeldTasks(bodies, async (tasks) => {
+      posts.push(tasks);
+      await new Promise((resolve) => setTimeout(resolve, 30 - posts.length * 10));
+      return answered(tasks);
+    });
+    assert.deepEqual(posts.map((tasks) => tasks.length), [10, 10, 5]);
+    assert.deepEqual(results.map(({ ok, corpo }) => [ok, (corpo as { tasks: Array<{ result: unknown[] }> }).tasks[0]!.result[0]]), bodies.map((body) => [true, body]));
+  });
+
+  it("tells a place with no results from a task that failed, one that took too long and a call that was lost", async () => {
+    const statuses = [40102, 40501, 40602];
+    const some = await runHeldTasks([0, 1, 2], async () => ({ ok: true, corpo: { status_code: 20000, tasks: statuses.map((status_code) => ({ status_code })) } }));
+    assert.deepEqual(some.map(({ ok, erro }) => [ok, erro]), [[true, null], [false, "task 40501"], [false, "timeout"]]);
+    const lost = await runHeldTasks([0, 1], () => Promise.reject(new Error("network")));
+    assert.deepEqual(lost.map(({ ok, corpo, erro }) => [ok, corpo, erro]), [[false, null, "post failed"], [false, null, "post failed"]]);
+    assert.deepEqual(await runHeldTasks([], () => Promise.reject(new Error("never"))), []);
   });
 });

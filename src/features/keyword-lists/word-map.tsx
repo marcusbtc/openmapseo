@@ -155,7 +155,7 @@ function Measure({ setup, reading }: { setup: ListSetup; reading: WordReading })
           {reading.reading ? dashboard("firstReading") : t("measure")}
         </button>
       )}
-      <WhenBilling>
+      <WhenBilling uses="data">
         <p className="db-quiet db-price">{dashboard("firstPrice", { credits, balance })}</p>
       </WhenBilling>
     </>

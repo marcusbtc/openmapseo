@@ -179,7 +179,7 @@ export function GridScreen({
               <button className="oml-btn" type="submit">
                 {texts.show}
               </button>
-              <WhenBilling>
+              <WhenBilling uses="data">
                 <p className="oml-s gr-cost">
                   <span className="gr-sr">{texts.cost}: </span>
                   {fill(texts.credits, { n: vista.creditos })}

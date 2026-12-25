@@ -6,7 +6,6 @@ import { can } from "@/features/team/roles";
 import { formatDate } from "@/platform/i18n/dates";
 
 import { revokeAgentAction } from "./agents-actions";
-import { storedScopes } from "./oauth-scopes";
 import { redirectHost } from "./redirect-uri";
 import { activeAgents } from "./store";
 
@@ -52,7 +51,7 @@ export async function ConnectedAgents({ accountId }: { accountId: string | null 
                   {hosts.length > 0 ? <p className="cx-api-meta oml-mono">{hosts.join(", ")}</p> : null}
                 </div>
                 <ul className="cx-api-scopes" aria-label={t("access")}>
-                  {storedScopes(agent.scopes).map((item) => (
+                  {agent.scopes.map((item) => (
                     <li key={item}>{t(`scope.${item}`)}</li>
                   ))}
                 </ul>

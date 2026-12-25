@@ -25,7 +25,7 @@ import {
   type TopicProblem,
   type WritingLanguage,
 } from "../ai-writer";
-import { defaultImagePrompt, imageFacts, makeImage, notPaid, POST_IMAGE_ITEM, realImageDeps, type ImageDeps } from "../images/ai-image";
+import { canStoreImages, defaultImagePrompt, imageFacts, makeImage, notPaid, POST_IMAGE_ITEM, realImageDeps, type ImageDeps } from "../images/ai-image";
 import { saveToLibrary } from "../images/image-library";
 import { checkImagePrompt } from "../images/image-prompt";
 import { referenceImages } from "../images/image-sources";
@@ -179,7 +179,7 @@ export async function fillMonth(accountId: string, profileId: string | null, req
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
   const imageConfig = request.withImage ? imageDeps.config : null;
-  if (request.withImage && !imageConfig) return { ok: false, erro: "imagesOff" };
+  if (request.withImage && !(imageConfig && (await canStoreImages(imageDeps)))) return { ok: false, erro: "imagesOff" };
   const count = Math.max(1, Math.min(FILL_MONTH_MAX, Math.trunc(request.count)));
   const reading = await readAccountSchedule(accountId);
   if (!reading.ok) return { ok: false, erro: "calendar" };
@@ -197,6 +197,10 @@ export async function fillMonth(accountId: string, profileId: string | null, req
   });
 }
 
+async function keepFor(paid: Paid, price: number): Promise<number> {
+  return paid.charged - (await paid.giveBack(paid.charged - Math.min(paid.charged, price)));
+}
+
 type MonthOrder = { accountId: string; profileId: string | null; request: MonthRequest; days: string[]; facts: BusinessFacts; ai: WritingAi };
 
 async function writeMonth({ accountId, profileId, request, days, facts, ai }: MonthOrder, drafts: Paid, images: { paid: Paid; ai: DrawingAi } | null): Promise<MonthOutcome> {
@@ -204,8 +208,7 @@ async function writeMonth({ accountId, profileId, request, days, facts, ai }: Mo
   const answers = await inPool(days, PARALLEL, (day, index) => writeOne(ai, facts, { topic, kind, language, tone, day, angle: angleFor(index, facts) }));
   const written = answers.flatMap((answer, index) => (answer.ok ? [{ day: days[index], kind, post: answer.post }] : []));
   if (!written.length) return { ok: false, erro: answers.every((answer) => !answer.ok && answer.erro === "refused") ? "refused" : "ia" };
-  const draftsKept = Math.min(drafts.charged, priceOf(AI_DRAFT_ITEM, written.length));
-  await drafts.giveBack(drafts.charged - draftsKept);
+  const draftsKept = await keepFor(drafts, priceOf(AI_DRAFT_ITEM, written.length));
   let createdIds: string[] = [];
   const stored = await changeAccountScheduleWith(accountId, (current: Agenda) => {
     const next = addDrafts(current, written, request.unassigned ? null : profileId);
@@ -220,7 +223,6 @@ async function writeMonth({ accountId, profileId, request, days, facts, ai }: Mo
   if (!images) return { ok: true, created: createdIn(stored), charged: draftsKept, failed, imagesFailed: 0 };
   const illustrated = await addImages(accountId, profileId, createdIn(stored), language, images.ai);
   const imagesMade = imageCount(illustrated, createdIds);
-  const imagesKept = Math.min(images.paid.charged, priceOf(POST_IMAGE_ITEM, imagesMade));
-  await images.paid.giveBack(images.paid.charged - imagesKept);
+  const imagesKept = await keepFor(images.paid, priceOf(POST_IMAGE_ITEM, imagesMade));
   return { ok: true, created: createdIn(illustrated ?? stored), charged: draftsKept + imagesKept, failed, imagesFailed: createdIds.length - imagesMade };
 }
