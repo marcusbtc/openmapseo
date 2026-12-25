@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import "./hooks.mjs";
@@ -39,8 +39,9 @@ mkdirSync(path.join(dir, "briefs"), { recursive: true });
 for (const task of TASKS.filter((item) => (wanted ? wanted.includes(item.id) : item.set === set))) {
   for (const turn of turns.split(",")) {
     const run = `${arm}.${task.id}.${turn}`;
-    writeFileSync(path.join(dir, "runs", `${run}.json`), JSON.stringify({ ...(await seedAccount(run, task.world?.())), arm, task: task.id, base: process.env.EVAL_URL, later: task.later ?? [], approvals: task.approvals ?? [] }));
+    for (const old of [`runs/${run}.json`, `briefs/${run}.md`, `answers/${run}`, `lists/${run}.txt`, `runs/${run}.calls.jsonl`, `runs/${run}.feedback.txt`]) rmSync(path.join(dir, old), { recursive: true, force: true });
     writeFileSync(path.join(dir, "briefs", `${run}.md`), brief(run, task.prompt));
+    writeFileSync(path.join(dir, "runs", `${run}.json`), JSON.stringify({ ...(await seedAccount(run, task.world?.())), arm, task: task.id, base: process.env.EVAL_URL, later: task.later ?? [], approvals: task.approvals ?? [] }));
     console.log(run);
   }
 }

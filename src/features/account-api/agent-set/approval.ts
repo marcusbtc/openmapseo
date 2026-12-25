@@ -10,7 +10,7 @@ import type { AccountAction, AccountContext } from "../action";
 import { AccountApiError } from "../failures";
 import { replayOnce } from "../idempotency";
 import { databaseReplayStore } from "../idempotency-store";
-import { whatItDoes, withBalance } from "./approval-question";
+import { costsCredits, whatItDoes, withBalance } from "./approval-question";
 
 type Arguments = Record<string, unknown>;
 
@@ -27,9 +27,14 @@ const REACHES_OTHERS = new Set([
 const REPEATS_WITHOUT_HARM = new Set(["approve_review_replies_bulk", "publish_review_reply"]);
 const CONFIRM_FIELD = z.string().max(100).optional().describe("Leave it out first. The answer gives it, with what to ask the person.");
 
+const whenToSend = (question: string) =>
+  costsCredits(question)
+    ? "The person approved it only if one of their messages says yes after you told them this cost, or names this cost. Asking for the work is not enough, because they have not seen the price."
+    : "The person approved it only if they wrote or read this and said to go ahead, or said that they do not need to see it.";
+
 export class NeedsApproval extends AccountApiError {
   constructor(readonly question: string, readonly pass: string, way: ApprovalWay, wrongCode: boolean) {
-    super(409, "confirmation_required", way === "dialog" ? `Nothing was done yet. ${question}` : `${wrongCode ? "This confirm_code is not for this call as it is now, or it is too old. " : ""}Nothing was done yet. ${question}\nDid the person already ask for exactly this, or say yes to it, knowing the cost? Then send the same call again now with ${CONFIRM_CODE} "${pass}", without asking twice. Otherwise tell them this first and wait for a yes. The code lasts ${CODE_MINUTES} minutes and pays once, so it also serves to try again after a failure.`);
+    super(409, "confirmation_required", way === "dialog" ? `Nothing was done yet. ${question}` : `${wrongCode ? "This confirm_code is not for this call as it is now, or it is too old. " : ""}Nothing was done yet. ${question}\n${whenToSend(question)} In that case send the same call again now with ${CONFIRM_CODE} "${pass}", without asking twice. In any other case stop here, tell the person this and wait for a yes. The code lasts ${CODE_MINUTES} minutes and pays once, so it also serves to try again after a failure.`);
   }
 }
 

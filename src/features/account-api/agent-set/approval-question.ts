@@ -29,7 +29,7 @@ function measurement(args: Arguments, where: string, keywords: string[]): string
   const frequency = CAMPAIGN_FREQUENCIES.find((item) => item === args.frequency) ?? "weekly";
   const cost = campaignCost({ size: shape.size, pins: shape.pins, level: (args.level as GridLevel | undefined) ?? DEFAULT_LEVEL }, keywords.length, frequency);
   const what = `It measures ${keywords.map((keyword) => JSON.stringify(keyword)).join(", ")} on ${cost.pins} pins around ${where}`;
-  return args.keywords ? `${what}, ${frequency}. Each run costs ${cost.perRun} credits, about ${cost.perMonth} a month, until it is paused.` : `${what} and costs ${cost.perRun} credits.`;
+  return args.keywords ? `${what}, ${frequency}. Each run costs ${cost.perRun} credits, about ${cost.perMonth} a month, until it is paused. ${args.first_run === "next_slot" ? "The first run waits for its day and hour" : "The first run starts now and is charged now"}.` : `${what} and costs ${cost.perRun} credits.`;
 }
 
 async function replies(context: AccountContext, businesses: Business[], items: Array<{ id: string; text?: string }>): Promise<string> {
@@ -62,6 +62,8 @@ export async function whatItDoes(context: AccountContext, action: AccountAction,
   return [`It runs ${action.name}${"profile_id" in action.input.shape ? ` for ${where}` : ""} with ${JSON.stringify(args)}.`, priceSentences(action.description)].filter(Boolean).join(" ");
 }
 
+export const costsCredits = (what: string): boolean => /credit/.test(what.replace(/"(?:[^"\\]|\\.)*"/g, ""));
+
 export async function withBalance(context: AccountContext, what: string): Promise<string> {
-  return /credit/.test(what) ? `${what} The balance is ${await readBalance(context.accountId)} credits.` : what;
+  return costsCredits(what) ? `${what} The balance is ${await readBalance(context.accountId)} credits.` : what;
 }

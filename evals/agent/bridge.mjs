@@ -98,8 +98,9 @@ async function look() {
     const settings = path.join(folder("runs"), `${run}.json`);
     if (!existsSync(settings)) continue;
     if (!sessions.has(run) && existsSync(path.join(folder("runs"), `${run}.calls.jsonl`))) continue;
-    const known = sessions.get(run);
-    const session = known ?? { ...JSON.parse(readFileSync(settings, "utf8")), file, line: 0, done: [], calls: 0, answers: 0, at: 0, seen: 0, busy: false };
+    const prepared = statSync(settings).mtimeMs;
+    const known = sessions.get(run)?.prepared === prepared ? sessions.get(run) : null;
+    const session = known ?? { ...JSON.parse(readFileSync(settings, "utf8")), prepared, file, line: 0, done: [], calls: 0, answers: 0, at: 0, seen: 0, busy: false };
     sessions.set(run, session);
     if (!known) saveList(session).catch((error) => console.error(run, error));
     const changed = statSync(file).mtimeMs;

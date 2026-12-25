@@ -5,6 +5,7 @@ import { context, db, secondProfileId, type Json } from "../live-test-account";
 
 const { handleMcpMessages } = await import("../mcp");
 const { ACCOUNT_ACTIONS } = await import("../tools");
+const { costsCredits } = await import("./approval-question");
 const { approvalCode, codeHolds, needsApproval } = await import("./approval");
 
 type Answer = { isError?: boolean; resultType?: string; requestState?: string; inputRequests?: Record<string, { params: { message: string } }>; content: Array<{ text: string }>; structuredContent: Json; _meta?: { error?: { code: string } } };
@@ -74,5 +75,10 @@ describe("approval before a call that spends or publishes", () => {
   it("covers every tool that can spend credits", () => {
     const loose = ACCOUNT_ACTIONS.filter((action) => action.method === "POST" && !needsApproval(action) && /(costs?|charges?) .*credit/i.test(action.description)).map((action) => action.name);
     assert.deepEqual(loose.filter((name) => !FREE_TOOLS_THAT_MENTION_CREDITS.includes(name)), []);
+  });
+
+  it("does not take a text of the person for the cost of the call", () => {
+    assert.equal(costsCredits('It publishes on Google: "We take credit cards, \\"always\\""'), false);
+    assert.equal(costsCredits('It measures "padaria" on 49 pins and costs 17 credits.'), true);
   });
 });
