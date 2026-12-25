@@ -18,7 +18,7 @@ export function ownBusiness(post: Post | null, { businessId, profiles }: Pick<Ca
 
 export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarState) {
   const { canStore, schedules, profiles } = setup;
-  const { agenda, post, fields, setError, setNotice, start, messageOf, applyCommand } = calendar;
+  const { schedule: agenda, post, fields, setError, setNotice, start, messageOf, applyCommand } = calendar;
   const router = useRouter();
   const t = useTranslations("app.calendario");
   const locale = useLocale();
@@ -35,7 +35,7 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
     start(async () => {
       const result = await schedulePostAction({ id: item.id, day: plan.day, time: plan.time, timeZone: schedule?.timeZone });
       if (!result.ok) {
-        setError(result.erro);
+        setError(result.error);
         return;
       }
       setNotice(t("views.rescheduled", { title: item.titulo, day: shortDay(plan.day, locale), time: plan.time }));
@@ -49,7 +49,7 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
     const profileId = targets[0]?.profileId ?? ownBusiness(post, setup);
     let edit: Command | null = null;
     if (post.fase === "rascunho" && !sameFields(post, fields)) {
-      edit = { tipo: "editar", id: post.id, postType: fields.tipo, titulo: fields.titulo, texto: fields.texto, dia: fields.dia, cta: ctaFromFields(fields), imageUrl: fields.imageUrl };
+      edit = { tipo: "editar", id: post.id, postType: fields.type, titulo: fields.title, texto: fields.text, dia: fields.day, cta: ctaFromFields(fields), imageUrl: fields.imageUrl };
       const edited = apply(agenda, edit);
       if (!edited.ok) {
         setError(messageOf(edited.erro));
@@ -61,8 +61,8 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
     start(async () => {
       if (edit) {
         const stored = await changePostAction(edit);
-        if (stored.erro) {
-          setError(stored.erro);
+        if (stored.error) {
+          setError(stored.error);
           router.refresh();
           return;
         }
@@ -70,7 +70,7 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
       if (many) {
         const result = await scheduleProfilesAction({ id: post.id, time, timeZone, targets });
         if (!result.ok) {
-          setError(result.erro);
+          setError(result.error);
           router.refresh();
           return;
         }
@@ -82,7 +82,7 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
       }
       const result = await schedulePostAction({ id: post.id, time, timeZone, ...(profileId ? { profileId } : {}) });
       if (!result.ok) {
-        setError(result.erro);
+        setError(result.error);
         router.refresh();
         return;
       }
@@ -98,7 +98,7 @@ export function usePostScheduling(setup: CalendarSetup, calendar: PostCalendarSt
     start(async () => {
       const result = await cancelScheduleAction(post.id);
       if (!result.ok) {
-        setError(result.erro);
+        setError(result.error);
         return;
       }
       setNotice(t("schedule.cancelled"));

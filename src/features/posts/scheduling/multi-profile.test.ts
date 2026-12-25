@@ -24,7 +24,7 @@ const { db } = await import("@/platform/db/db");
 const { postTargets, scheduleForProfiles } = await import("./multi-profile");
 const { runDuePosts } = await import("./scheduler");
 const { changeAccountSchedule, readAccountSchedule } = await import("./schedule");
-const { agendaDe, apply } = await import("../model");
+const { scheduleOf, apply } = await import("../model");
 const { inboxProfiles } = await import("@/features/reviews/inbox/inbox-store");
 const { profileLocation } = await import("@/platform/google-business/posts");
 
@@ -63,9 +63,9 @@ describe("one post for many profiles", () => {
     assert.ok(done.ok);
     assert.equal(done.results.length, 3);
     assert.ok(done.results.every((item) => item.ok));
-    const agenda = await readAccountSchedule(accountId);
-    assert.ok(agenda.ok);
-    const posts = agenda.agenda.posts;
+    const schedule = await readAccountSchedule(accountId);
+    assert.ok(schedule.ok);
+    const posts = schedule.schedule.posts;
     assert.equal(posts.length, 3);
     assert.deepEqual(posts.map((post) => post.profileId), profiles.map((profile) => profile.id));
     assert.ok(posts.every((post) => post.fase === "aprovado" && post.dia === "2027-03-12"));
@@ -109,8 +109,8 @@ describe("one post for many profiles", () => {
     const many = Array.from({ length: 21 }, (_, index) => ({ profileId: `p${index}` }));
     assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", language: "en", targets: many }, NOW, deps()), { ok: false, erro: "muitos" });
     assert.deepEqual(await scheduleForProfiles(accountId, { id, time: "09:30", day: "2027-02-01", timeZone: "UTC", language: "en", targets: [{ profileId: profiles[0]!.id }] }, NOW, deps()), { ok: false, erro: "passado" });
-    const agenda = await readAccountSchedule(accountId);
-    assert.ok(agenda.ok && agenda.agenda.posts.length === 1, "no copy is left behind after a refusal");
+    const schedule = await readAccountSchedule(accountId);
+    assert.ok(schedule.ok && schedule.schedule.posts.length === 1, "no copy is left behind after a refusal");
   });
 
   it("a restricted role can only target the profiles released to it", async () => {
@@ -120,18 +120,18 @@ describe("one post for many profiles", () => {
   });
 
   it("keeps the profile of a post through edits, reopening and the stored calendar", () => {
-    const agenda = agendaDe({ telefone: "", posts: [{ id: "abc", tipo: "novidade", titulo: "Hi", texto: "Hello there", dia: "2027-03-01", cta: { tipo: "nenhum" }, profileId: "prof_1" }] });
-    assert.ok(agenda);
-    assert.equal(agenda.posts[0]!.profileId, "prof_1");
-    const edited = apply(agenda, { tipo: "editar", id: "abc", texto: "Hello again" });
+    const schedule = scheduleOf({ telefone: "", posts: [{ id: "abc", tipo: "novidade", titulo: "Hi", texto: "Hello there", dia: "2027-03-01", cta: { tipo: "nenhum" }, profileId: "prof_1" }] });
+    assert.ok(schedule);
+    assert.equal(schedule.posts[0]!.profileId, "prof_1");
+    const edited = apply(schedule, { tipo: "editar", id: "abc", texto: "Hello again" });
     assert.ok(edited.ok);
-    assert.equal(edited.agenda.posts[0]!.profileId, "prof_1");
-    const approved = apply(edited.agenda, { tipo: "aprovar", id: "abc", agora: "2027-03-01T00:00:00.000Z" });
+    assert.equal(edited.schedule.posts[0]!.profileId, "prof_1");
+    const approved = apply(edited.schedule, { tipo: "aprovar", id: "abc", now: "2027-03-01T00:00:00.000Z" });
     assert.ok(approved.ok);
-    const reopened = apply(approved.agenda, { tipo: "reabrir", id: "abc" });
+    const reopened = apply(approved.schedule, { tipo: "reabrir", id: "abc" });
     assert.ok(reopened.ok);
-    assert.equal(reopened.agenda.posts[0]!.profileId, "prof_1");
-    assert.equal(agendaDe({ telefone: "", posts: [{ id: "abc", tipo: "novidade", titulo: "Hi", texto: "Hello", dia: "2027-03-01", cta: { tipo: "nenhum" }, profileId: "bad id!" }] })?.posts[0]!.profileId, undefined);
+    assert.equal(reopened.schedule.posts[0]!.profileId, "prof_1");
+    assert.equal(scheduleOf({ telefone: "", posts: [{ id: "abc", tipo: "novidade", titulo: "Hi", texto: "Hello", dia: "2027-03-01", cta: { tipo: "nenhum" }, profileId: "bad id!" }] })?.posts[0]!.profileId, undefined);
   });
 
   it("gives every copy the photo of the post", async () => {
@@ -140,8 +140,8 @@ describe("one post for many profiles", () => {
     assert.ok((await changeAccountSchedule(accountId, { tipo: "editar", id, imageUrl: photo })).ok);
     const done = await scheduleForProfiles(accountId, { id, time: "09:30", timeZone: "UTC", language: "en", targets: profiles.map((profile) => ({ profileId: profile.id })) }, NOW, deps());
     assert.ok(done.ok);
-    const agenda = await readAccountSchedule(accountId);
-    assert.ok(agenda.ok);
-    assert.deepEqual(agenda.agenda.posts.map((post) => post.imageUrl), [photo, photo, photo]);
+    const schedule = await readAccountSchedule(accountId);
+    assert.ok(schedule.ok);
+    assert.deepEqual(schedule.schedule.posts.map((post) => post.imageUrl), [photo, photo, photo]);
   });
 });

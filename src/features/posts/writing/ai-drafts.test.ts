@@ -94,11 +94,11 @@ describe("write a post draft with AI", () => {
   it("gives the credit back when the model fails or refuses", async () => {
     const { accountId, profileId } = await account(10);
     const down = await writePostDraft(accountId, profileId, { topic: "new coffee blend", kind: "novidade", language: "en", tone: "plain" }, "key-two", deps(() => ({ ok: false, failure: "unavailable", detail: "http 529" })).deps);
-    assert.deepEqual(down, { ok: false, erro: "ia" });
+    assert.deepEqual(down, { ok: false, error: "ia" });
     const refused = await writePostDraft(accountId, profileId, { topic: "insult the bakery across the street", kind: "novidade", language: "en", tone: "plain" }, "key-three", deps(() => text({ refused: true, reason: "abusive" })).deps);
-    assert.deepEqual(refused, { ok: false, erro: "refused" });
+    assert.deepEqual(refused, { ok: false, error: "refused" });
     const garbled = await writePostDraft(accountId, profileId, { topic: "new coffee blend", kind: "novidade", language: "en", tone: "plain" }, "key-four", deps(() => ({ ok: true, text: "Sure!", inputTokens: 1, outputTokens: 1 })).deps);
-    assert.deepEqual(garbled, { ok: false, erro: "ia" });
+    assert.deepEqual(garbled, { ok: false, error: "ia" });
     assert.equal(await balanceOf(accountId), 10);
     const types = (await movements(accountId)).map((movement) => `${movement.type}:${movement.credits}`);
     assert.deepEqual(types, ["gasto:-1", "reembolso:1", "gasto:-1", "reembolso:1", "gasto:-1", "reembolso:1"]);
@@ -107,9 +107,9 @@ describe("write a post draft with AI", () => {
   it("refuses nonsense before charging or calling the model, and needs credits and a configured model", async () => {
     const { accountId, profileId } = await account(0);
     const model = deps(() => draftAnswer("never"));
-    assert.deepEqual(await writePostDraft(accountId, profileId, { topic: "xkcd zxcvb qwrtp", kind: "novidade", language: "en", tone: "plain" }, "key-five", model.deps), { ok: false, erro: "nonsense" });
-    assert.deepEqual(await writePostDraft(accountId, profileId, { topic: "fresh bread", kind: "novidade", language: "en", tone: "plain" }, "key-six", model.deps), { ok: false, erro: "saldo" });
-    assert.deepEqual(await writePostDraft(accountId, profileId, { topic: "fresh bread", kind: "novidade", language: "en", tone: "plain" }, "key-seven", { ...model.deps, config: null }), { ok: false, erro: "off" });
+    assert.deepEqual(await writePostDraft(accountId, profileId, { topic: "xkcd zxcvb qwrtp", kind: "novidade", language: "en", tone: "plain" }, "key-five", model.deps), { ok: false, error: "nonsense" });
+    assert.deepEqual(await writePostDraft(accountId, profileId, { topic: "fresh bread", kind: "novidade", language: "en", tone: "plain" }, "key-six", model.deps), { ok: false, error: "saldo" });
+    assert.deepEqual(await writePostDraft(accountId, profileId, { topic: "fresh bread", kind: "novidade", language: "en", tone: "plain" }, "key-seven", { ...model.deps, config: null }), { ok: false, error: "off" });
     assert.equal(model.calls.length, 0);
     assert.deepEqual(await movements(accountId), []);
   });
@@ -118,7 +118,7 @@ describe("write a post draft with AI", () => {
     const { accountId, profileId } = await account(10);
     const model = deps(() => draftAnswer("Cakes on Friday"));
     assert.ok((await writePostDraft(accountId, profileId, { topic: "cakes on friday", kind: "novidade", language: "en", tone: "plain" }, "same-key", model.deps)).ok);
-    assert.deepEqual(await writePostDraft(accountId, profileId, { topic: "cakes on friday", kind: "novidade", language: "en", tone: "plain" }, "same-key", model.deps), { ok: false, erro: "repeat" });
+    assert.deepEqual(await writePostDraft(accountId, profileId, { topic: "cakes on friday", kind: "novidade", language: "en", tone: "plain" }, "same-key", model.deps), { ok: false, error: "repeat" });
     assert.equal(model.calls.length, 1);
     assert.equal(await balanceOf(accountId), 9);
   });
@@ -135,9 +135,9 @@ describe("fill the month with AI drafts", () => {
     assert.deepEqual(result.created.map((post) => post.dia).sort(), ["2027-02-01", "2027-02-03", "2027-02-08", "2027-02-10"]);
     const reading = await readAccountSchedule(accountId);
     assert.ok(reading.ok);
-    assert.equal(reading.agenda.posts.length, 4);
-    assert.ok(reading.agenda.posts.every((post) => post.fase === "rascunho"));
-    assert.deepEqual(new Set(reading.agenda.posts.map((post) => post.titulo)).size, 4);
+    assert.equal(reading.schedule.posts.length, 4);
+    assert.ok(reading.schedule.posts.every((post) => post.fase === "rascunho"));
+    assert.deepEqual(new Set(reading.schedule.posts.map((post) => post.titulo)).size, 4);
     assert.equal(await balanceOf(accountId), 6);
     assert.equal(model.calls.length, 4);
     assert.equal(new Set(model.calls.map((call) => /Angle: (.+)/.exec(call.user)?.[1])).size, 4);
@@ -177,7 +177,7 @@ describe("fill the month with AI drafts", () => {
   it("refunds everything when the model refuses every draft", async () => {
     const { accountId, profileId } = await account(10);
     const result = await fillMonth(accountId, profileId, { count: 2, weekdays: [0, 6], topic: "spam spam spam buy followers", language: "en", tone: "plain", start: "2027-02-01", timeZone: "UTC" }, "month-four", deps(() => text({ refused: true, reason: "unrelated" })).deps);
-    assert.deepEqual(result, { ok: false, erro: "refused" });
+    assert.deepEqual(result, { ok: false, error: "refused" });
     assert.equal(await balanceOf(accountId), 10);
   });
 });

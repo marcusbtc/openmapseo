@@ -28,7 +28,7 @@ const EVERYONE = { now: NOW, allowed: null, main: null };
 const connected = async () => true;
 let serial = 0;
 
-const create = (id: string, dia = "2027-03-10") => ({ tipo: "criar", id, postType: "novidade", titulo: `Post ${id}`, texto: "Fresh bread every morning.", dia, cta: { tipo: "nenhum" } });
+const create = (id: string, day = "2027-03-10") => ({ tipo: "criar", id, postType: "novidade", titulo: `Post ${id}`, texto: "Fresh bread every morning.", dia: day, cta: { tipo: "nenhum" } });
 
 async function account() {
   serial += 1;
@@ -40,7 +40,7 @@ async function account() {
 async function ids(accountId: string): Promise<string[]> {
   const reading = await readAccountSchedule(accountId);
   assert.ok(reading.ok);
-  return reading.agenda.posts.map((post) => post.id);
+  return reading.schedule.posts.map((post) => post.id);
 }
 
 after(async () => {
@@ -73,11 +73,11 @@ describe("the calendar sends one change at a time", () => {
   it("refuses a whole calendar, an unknown change and a change to a post another writer approved", async () => {
     const { accountId } = await account();
     assert.ok((await changeCalendar(accountId, create("kept"), EVERYONE)).ok);
-    assert.deepEqual(await changeCalendar(accountId, { posts: [] }, EVERYONE), { ok: false, erro: "shape" });
-    assert.deepEqual(await changeCalendar(accountId, { tipo: "replace", posts: [] }, EVERYONE), { ok: false, erro: "shape" });
-    assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "kept", agora: NOW.toISOString() })).ok);
-    assert.deepEqual(await changeCalendar(accountId, { tipo: "editar", id: "kept", titulo: "Stale edit" }, EVERYONE), { ok: false, erro: "reabrirAntes" });
-    assert.deepEqual(await changeCalendar(accountId, { tipo: "editar", id: "missing", titulo: "Ghost" }, EVERYONE), { ok: false, erro: "fora" });
+    assert.deepEqual(await changeCalendar(accountId, { posts: [] }, EVERYONE), { ok: false, error: "shape" });
+    assert.deepEqual(await changeCalendar(accountId, { tipo: "replace", posts: [] }, EVERYONE), { ok: false, error: "shape" });
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "kept", now: NOW.toISOString() })).ok);
+    assert.deepEqual(await changeCalendar(accountId, { tipo: "editar", id: "kept", titulo: "Stale edit" }, EVERYONE), { ok: false, error: "reabrirAntes" });
+    assert.deepEqual(await changeCalendar(accountId, { tipo: "editar", id: "missing", titulo: "Ghost" }, EVERYONE), { ok: false, error: "fora" });
     assert.deepEqual(await ids(accountId), ["kept"]);
   });
 
@@ -86,18 +86,18 @@ describe("the calendar sends one change at a time", () => {
     const member = { now: NOW, allowed: ["south"], main: profileId };
     assert.ok((await changeCalendar(accountId, { ...create("north-post"), profileId }, EVERYONE)).ok);
     for (const change of [{ tipo: "editar", id: "north-post", titulo: "Taken" }, { tipo: "mover", id: "north-post", dia: "2027-03-15" }, { tipo: "aprovar", id: "north-post" }, { tipo: "apagar", id: "north-post" }, { ...create("new-north"), profileId }]) {
-      assert.deepEqual(await changeCalendar(accountId, change, member), { ok: false, erro: "fora" });
+      assert.deepEqual(await changeCalendar(accountId, change, member), { ok: false, error: "fora" });
     }
-    assert.deepEqual(await changeCalendar(accountId, create("for-the-main-one"), member), { ok: false, erro: "fora" });
+    assert.deepEqual(await changeCalendar(accountId, create("for-the-main-one"), member), { ok: false, error: "fora" });
     assert.ok((await changeCalendar(accountId, { ...create("south-post"), profileId: "south" }, member)).ok);
     assert.ok((await changeCalendar(accountId, { tipo: "editar", id: "south-post", titulo: "Own post" }, member)).ok);
     const reading = await readAccountSchedule(accountId);
     assert.ok(reading.ok);
-    assert.deepEqual(reading.agenda.posts.map((post) => [post.id, post.titulo, post.dia]), [["north-post", "Post north-post", "2027-03-10"], ["south-post", "Own post", "2027-03-10"]]);
+    assert.deepEqual(reading.schedule.posts.map((post) => [post.id, post.titulo, post.dia]), [["north-post", "Post north-post", "2027-03-10"], ["south-post", "Own post", "2027-03-10"]]);
   });
 
   it("approves with the server clock and reads only the fields of each change", () => {
-    assert.deepEqual(calendarChangeOf({ tipo: "aprovar", id: "a1", agora: "1999-01-01T00:00:00.000Z" }, NOW), { tipo: "aprovar", id: "a1", agora: NOW.toISOString() });
+    assert.deepEqual(calendarChangeOf({ tipo: "aprovar", id: "a1", agora: "1999-01-01T00:00:00.000Z" }, NOW), { tipo: "aprovar", id: "a1", now: NOW.toISOString() });
     assert.deepEqual(calendarChangeOf({ tipo: "mover", id: "a1", dia: "2027-03-02", extra: true }, NOW), { tipo: "mover", id: "a1", dia: "2027-03-02" });
     assert.deepEqual(calendarChangeOf({ tipo: "editar", id: "a1", imageUrl: null, profileId: "other" }, NOW), { tipo: "editar", id: "a1", imageUrl: null });
     assert.deepEqual(calendarChangeOf({ ...create("a2"), profileId: "biz_1" }, NOW), { ...create("a2"), profileId: "biz_1" });

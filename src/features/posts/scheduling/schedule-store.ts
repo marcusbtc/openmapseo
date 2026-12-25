@@ -2,7 +2,7 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 
-import type { Agenda } from "../model";
+import type { PostSchedule } from "../model";
 import { isScheduleState, type ScheduleView } from "../schedule-rules";
 
 const RELEASABLE = ["scheduled", "failed", "published", "paused"];
@@ -49,8 +49,8 @@ export async function readSchedules(accountId: string, postIds: readonly string[
   return views;
 }
 
-export async function dropStaleSchedules(accountId: string, agenda: Agenda): Promise<number> {
-  const approved = agenda.posts.filter((post) => post.fase === "aprovado").map((post) => post.id);
+export async function dropStaleSchedules(accountId: string, schedule: PostSchedule): Promise<number> {
+  const approved = schedule.posts.filter((post) => post.fase === "aprovado").map((post) => post.id);
   const dropped = await db.scheduledPost.deleteMany({ where: { accountId, status: { in: RELEASABLE }, postId: { notIn: approved } } });
   return dropped.count;
 }

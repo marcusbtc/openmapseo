@@ -20,14 +20,14 @@ type Defaulted = "imageAi" | "profiles" | "calendarView";
 
 export function PostCalendar({ imageAi = null, profiles = [], calendarView = "month", ...page }: Omit<CalendarSetup, Defaulted> & Partial<Pick<CalendarSetup, Defaulted>>) {
   const setup: CalendarSetup = { ...page, imageAi, profiles, calendarView };
-  const { canStore, aviso, aiOn, aiPrice, defaultLanguage, businessId, connected, hoje } = setup;
+  const { canStore, notice: aviso, aiOn, aiPrice, defaultLanguage, businessId, connected, today } = setup;
   const t = useTranslations("app.calendario");
   const calendar = usePostCalendar(setup);
   const scheduling = usePostScheduling(setup, calendar);
   const fill = useRef<HTMLDialogElement>(null);
-  const { vista, agenda, post, empty, savedZone, statusFor, error, notice, setNotice, irPara } = calendar;
-  const writing = vista === "escrever";
-  const overview = postsOverview({ posts: agenda.posts, statusFor, today: hoje, connected });
+  const { view, schedule, post, empty, savedZone, statusFor, error, notice, setNotice, goTo } = calendar;
+  const writing = view === "escrever";
+  const overview = postsOverview({ posts: schedule.posts, statusFor, today: today, connected });
   const openFill = () => fill.current?.showModal();
 
   return (
@@ -35,7 +35,7 @@ export function PostCalendar({ imageAi = null, profiles = [], calendarView = "mo
       <PageHeader title={writing ? (post ? t("editPost") : t("newPost")) : t("title")} lede={writing ? undefined : t("subCalendar")}>
         <BusinessSelect />
         {writing ? (
-          <button type="button" className="oml-btn2" onClick={() => irPara("calendario", null)}>
+          <button type="button" className="oml-btn2" onClick={() => goTo("calendario", null)}>
             {t("back")}
           </button>
         ) : (
@@ -43,7 +43,7 @@ export function PostCalendar({ imageAi = null, profiles = [], calendarView = "mo
             <Link className="oml-btn3" href="/app/posts/analyze">
               {t("analyze")}
             </Link>
-            <button type="button" className="oml-btn2" onClick={() => irPara("escrever", null)}>
+            <button type="button" className="oml-btn2" onClick={() => goTo("escrever", null)}>
               {t("newPost")}
             </button>
           </>

@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { dirPosts } from "@/features/posts/archive";
-import type { Agenda, Command, Post, PostError } from "@/features/posts/model";
+import type { PostSchedule, Command, Post, PostError } from "@/features/posts/model";
 import { readPublications, type Publications } from "@/features/posts/published";
 import { changeAccountSchedule, readAccountSchedule, type ScheduleFailure } from "@/features/posts/scheduling/schedule";
 import { MAX_ATTEMPTS, POST_STATUSES, statusOf, type ScheduleView } from "@/features/posts/schedule-rules";
@@ -93,18 +93,18 @@ export async function viewsOf(accountId: string) {
   return (item: Post) => view(item, publications, schedules);
 }
 
-export function agendaOf(result: { ok: true; agenda: Agenda } | PostError | ScheduleFailure): Agenda {
-  if (result.ok) return result.agenda;
+export function scheduleOrFail(result: { ok: true; schedule: PostSchedule } | PostError | ScheduleFailure): PostSchedule {
+  if (result.ok) return result.schedule;
   return fail(result.erro === "ilegivel" || result.erro === "conta" ? result.erro : `post_${result.erro}`);
 }
 
 export async function findPost(accountId: string, id: string): Promise<Post> {
-  const agenda = agendaOf(await readAccountSchedule(accountId));
-  return agenda.posts.find((p) => p.id === id) ?? fail("post_fora");
+  const schedule = scheduleOrFail(await readAccountSchedule(accountId));
+  return schedule.posts.find((p) => p.id === id) ?? fail("post_fora");
 }
 
 export async function change(accountId: string, command: Command, id: string) {
-  const agenda = agendaOf(await changeAccountSchedule(accountId, command));
-  const changed = agenda.posts.find((p) => p.id === id);
+  const schedule = scheduleOrFail(await changeAccountSchedule(accountId, command));
+  const changed = schedule.posts.find((p) => p.id === id);
   return changed ? (await viewsOf(accountId))(changed) : fail("post_fora");
 }

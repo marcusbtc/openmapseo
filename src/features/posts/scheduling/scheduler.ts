@@ -7,7 +7,7 @@ import { reportJobError } from "@/platform/observability/jobs";
 
 import { dirPosts } from "../archive";
 import { googleInputOf } from "../google-post/google-input";
-import { apply, dayOf, type Agenda, type Post, type PostErrorCode } from "../model";
+import { apply, dayOf, type PostSchedule, type Post, type PostErrorCode } from "../model";
 import { businessForSchedule, businessTarget, pauseSchedule, soleLinkedBusiness } from "../post-business";
 import { readPublications, recordPublication } from "../published";
 import { readAccountSchedule, serialized, storeAccountSchedule } from "./schedule";
@@ -47,42 +47,42 @@ export type ScheduleRequest = { id: string; day?: string; time: string; timeZone
 
 export type ScheduleProblem = PostErrorCode | WhenProblem | "ilegivel" | "conta" | "google" | "ocupado" | "publicado" | "perfil";
 
-export type ScheduleOutcome = { ok: true; agenda: Agenda; post: Post } | { ok: false; erro: ScheduleProblem };
+export type ScheduleOutcome = { ok: true; schedule: PostSchedule; post: Post } | { ok: false; error: ScheduleProblem };
 
-function movedApproved(agenda: Agenda, post: Post, day: string): { ok: true; agenda: Agenda } | { ok: false; erro: PostErrorCode } {
+function movedApproved(schedule: PostSchedule, post: Post, day: string): { ok: true; schedule: PostSchedule } | { ok: false; erro: PostErrorCode } {
   const target = dayOf(day);
   if (!target) return { ok: false, erro: "dia" };
-  return { ok: true, agenda: { ...agenda, posts: agenda.posts.map((item) => (item.id === post.id ? { ...item, dia: target } : item)) } };
+  return { ok: true, schedule: { ...schedule, posts: schedule.posts.map((item) => (item.id === post.id ? { ...item, dia: target } : item)) } };
 }
 
-function approvedOn(agenda: Agenda, id: string, day: string | undefined, nowIso: string, waiting: boolean): { ok: true; agenda: Agenda } | { ok: false; erro: PostErrorCode } {
-  const post = agenda.posts.find((item) => item.id === id);
+function approvedOn(schedule: PostSchedule, id: string, day: string | undefined, nowIso: string, waiting: boolean): { ok: true; schedule: PostSchedule } | { ok: false; erro: PostErrorCode } {
+  const post = schedule.posts.find((item) => item.id === id);
   if (!post) return { ok: false, erro: "fora" };
-  let current = agenda;
+  let current = schedule;
   if (day && day !== post.dia) {
     if (post.fase === "aprovado") return waiting ? movedApproved(current, post, day) : { ok: false, erro: "reabrirAntes" };
     const moved = apply(current, { tipo: "mover", id, dia: day });
     if (!moved.ok) return moved;
-    current = moved.agenda;
+    current = moved.schedule;
   }
-  const approved = apply(current, { tipo: "aprovar", id, agora: nowIso });
-  return approved.ok ? { ok: true, agenda: approved.agenda } : approved;
+  const approved = apply(current, { tipo: "aprovar", id, now: nowIso });
+  return approved.ok ? { ok: true, schedule: approved.schedule } : approved;
 }
 
 export async function schedulePost(accountId: string, request: ScheduleRequest, now: Date = new Date(), connected: (accountId: string) => Promise<boolean> = googleConnected): Promise<ScheduleOutcome> {
-  if (!isClockTime(request.time)) return { ok: false, erro: "hora" };
-  if (!(await connected(accountId))) return { ok: false, erro: "google" };
+  if (!isClockTime(request.time)) return { ok: false, error: "hora" };
+  if (!(await connected(accountId))) return { ok: false, error: "google" };
   return serialized(accountId, async () => {
     const reading = await readAccountSchedule(accountId);
     if (!reading.ok) return reading;
-    const timeZone = request.timeZone ?? reading.agenda.timeZone;
+    const timeZone = request.timeZone ?? reading.schedule.timeZone;
     if (!isTimeZone(timeZone)) return { ok: false, erro: "fuso" };
     const existing = await db.scheduledPost.findUnique({ where: { accountId_postId: { accountId, postId: request.id } } });
     if (existing?.status === "publishing") return { ok: false, erro: "ocupado" };
     if (existing?.status === "published") return { ok: false, erro: "publicado" };
-    const approved = approvedOn(reading.agenda, request.id, request.day, now.toISOString(), existing?.status === "scheduled" || existing?.status === "paused");
+    const approved = approvedOn(reading.schedule, request.id, request.day, now.toISOString(), existing?.status === "scheduled" || existing?.status === "paused");
     if (!approved.ok) return approved;
-    const found = approved.agenda.posts.find((item) => item.id === request.id)!;
+    const found = approved.schedule.posts.find((item) => item.id === request.id)!;
     const profileId = await scheduleBusiness(accountId, request, found, existing?.profileId ?? null);
     if (!profileId.ok) return profileId;
     const post: Post = { ...found, profileId: profileId.id };
@@ -90,8 +90,8 @@ export async function schedulePost(accountId: string, request: ScheduleRequest, 
     if (!publishAt) return { ok: false, erro: "hora" };
     const when = checkWhen(publishAt, now);
     if (when) return { ok: false, erro: when };
-    const agenda: Agenda = { ...approved.agenda, timeZone, posts: approved.agenda.posts.map((item) => (item.id === post.id ? post : item)) };
-    await storeAccountSchedule(accountId, agenda);
+    const schedule: PostSchedule = { ...approved.schedule, timeZone, posts: approved.schedule.posts.map((item) => (item.id === post.id ? post : item)) };
+    await storeAccountSchedule(accountId, schedule);
     const data = {
       profileId: profileId.id,
       publishAt,
@@ -109,7 +109,7 @@ export async function schedulePost(accountId: string, request: ScheduleRequest, 
       publishedAt: null,
     };
     await db.scheduledPost.upsert({ where: { accountId_postId: { accountId, postId: request.id } }, create: { accountId, postId: request.id, ...data }, update: data });
-    return { ok: true, agenda, post };
+    return { ok: true, schedule, post };
   });
 }
 
@@ -121,13 +121,13 @@ async function scheduleBusiness(accountId: string, request: ScheduleRequest, pos
   return { ok: true, id: chosen };
 }
 
-export type CancelOutcome = { ok: true } | { ok: false; erro: "fora" | "ocupado" };
+export type CancelOutcome = { ok: true } | { ok: false; error: "fora" | "ocupado" };
 
 export async function cancelSchedule(accountId: string, postId: string): Promise<CancelOutcome> {
   const row = await db.scheduledPost.findUnique({ where: { accountId_postId: { accountId, postId } }, select: { status: true } });
-  if (!row || row.status === "published") return { ok: false, erro: "fora" };
+  if (!row || row.status === "published") return { ok: false, error: "fora" };
   const dropped = await db.scheduledPost.deleteMany({ where: { accountId, postId, status: { in: ["scheduled", "failed", "paused"] } } });
-  return dropped.count ? { ok: true } : { ok: false, erro: "ocupado" };
+  return dropped.count ? { ok: true } : { ok: false, error: "ocupado" };
 }
 
 export type RunSummary = { due: number; published: number; retried: number; failed: number; dropped: number; stopped: number; paused: number };
@@ -158,7 +158,7 @@ async function releaseStopped(now: Date, deps: PublishDeps): Promise<number> {
 async function notifySafely(deps: PublishDeps, accountId: string, postId: string, code: string, detail: string | null): Promise<void> {
   try {
     const reading = await readAccountSchedule(accountId);
-    const title = reading.ok ? (reading.agenda.posts.find((post) => post.id === postId)?.titulo ?? postId) : postId;
+    const title = reading.ok ? (reading.schedule.posts.find((post) => post.id === postId)?.titulo ?? postId) : postId;
     await deps.notify(accountId, { postId, title, code, detail });
   } catch (error) {
     await reportJobError("scheduled-posts", error, { accountId });
@@ -169,7 +169,7 @@ type ClaimedRow = { id: string; accountId: string; postId: string; profileId: st
 
 async function publishClaimed(row: ClaimedRow, now: Date, deps: PublishDeps): Promise<"published" | "retried" | "failed" | "dropped" | "paused"> {
   const reading = await readAccountSchedule(row.accountId);
-  const post = reading.ok ? reading.agenda.posts.find((item) => item.id === row.postId) : undefined;
+  const post = reading.ok ? reading.schedule.posts.find((item) => item.id === row.postId) : undefined;
   if (!post || post.fase !== "aprovado") {
     await db.scheduledPost.deleteMany({ where: { id: row.id, status: "publishing" } });
     return "dropped";
