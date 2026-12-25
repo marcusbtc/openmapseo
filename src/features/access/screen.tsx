@@ -8,17 +8,17 @@ import { Logo } from "@/ui/app/logo";
 import { DotField } from "./dot-field";
 
 export async function AccessScreen({
-  titulo,
+  title,
   sub,
-  sobrelinha,
-  rodape,
+  eyebrow,
+  footer: rodape,
   legal,
   children,
 }: {
-  titulo: string;
+  title: string;
   sub?: ReactNode;
-  sobrelinha?: string;
-  rodape?: ReactNode;
+  eyebrow?: string;
+  footer?: ReactNode;
   legal?: ReactNode;
   children: ReactNode;
 }) {
@@ -36,8 +36,8 @@ export async function AccessScreen({
       <main className="ac-panel">
         <div className="ac-inner">
           <div className="ac-head">
-            {sobrelinha ? <p className="ac-overline">{sobrelinha}</p> : null}
-            <h1 className="ac-title">{titulo}</h1>
+            {eyebrow ? <p className="ac-overline">{eyebrow}</p> : null}
+            <h1 className="ac-title">{title}</h1>
             {sub ? <p className="ac-sub">{sub}</p> : null}
           </div>
           {children}

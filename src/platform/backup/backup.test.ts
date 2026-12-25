@@ -26,20 +26,20 @@ function prepare(dir: string) {
     CREATE TABLE recargas_credito (id TEXT PRIMARY KEY, account_id TEXT NOT NULL, creditos INTEGER NOT NULL);
     INSERT INTO saldos_credito VALUES ('c1', 0);
     INSERT INTO recargas_credito VALUES ('r1', 'c1', 350);`);
-  const mover = db.transaction((credits: number) => {
+  const move = db.transaction((credits: number) => {
     db.prepare("INSERT INTO movimentos_credito (account_id, creditos, obs) VALUES ('c1', ?, ?)").run(credits, "x".repeat(2000));
     db.prepare("UPDATE saldos_credito SET saldo = saldo + ? WHERE account_id = 'c1'").run(credits);
   });
-  for (let i = 0; i < 300; i += 1) mover(1);
-  return { url: `file:${file}`, arquivo: file, db, mover };
+  for (let i = 0; i < 300; i += 1) move(1);
+  return { url: `file:${file}`, file: file, db, move };
 }
 
-const pasta = () => mkdtempSync(path.join(tmpdir(), "backup-"));
+const temporaryFolder = () => mkdtempSync(path.join(tmpdir(), "backup-"));
 
 describe("backup do SQLite", () => {
   it("a backup taken during writes opens intact and from a single instant", async () => {
-    const dir = pasta();
-    const { url, db, mover } = prepare(dir);
+    const dir = temporaryFolder();
+    const { url, db, move } = prepare(dir);
     try {
       let steps = 0;
       let writtenItems = 0;
@@ -49,7 +49,7 @@ describe("backup do SQLite", () => {
         onProgress: () => {
           steps += 1;
           if (writtenItems < 40) {
-            mover(1);
+            move(1);
             writtenItems += 1;
           }
           return 20;
@@ -82,7 +82,7 @@ describe("backup do SQLite", () => {
   });
 
   it("the name carries date and time, and rotation removes only the surplus", async () => {
-    const dir = pasta();
+    const dir = temporaryFolder();
     const { url, db } = prepare(dir);
     try {
       const bk = path.join(dir, "bk");
@@ -110,7 +110,7 @@ describe("backup do SQLite", () => {
   });
 
   it("rotation keeps the backup just written when the clock is behind the newest backups", async () => {
-    const dir = pasta();
+    const dir = temporaryFolder();
     const { url, db } = prepare(dir);
     try {
       const bk = path.join(dir, "bk");
@@ -127,7 +127,7 @@ describe("backup do SQLite", () => {
   });
 
   it("the check flags a truncated backup, one from another database and one without the credit tables", async () => {
-    const dir = pasta();
+    const dir = temporaryFolder();
     const { url, db } = prepare(dir);
     try {
       const { file } = await createBackup({ url, destination: path.join(dir, "bk") });
@@ -157,7 +157,7 @@ describe("backup do SQLite", () => {
   });
 
   it("with Postgres exits with a clear error and creates nothing", async () => {
-    const dir = pasta();
+    const dir = temporaryFolder();
     try {
       const destination = path.join(dir, "bk");
       await assert.rejects(createBackup({ url: "postgresql://u:s@host:5432/db", destination }), /only handles SQLite.*Nothing was done/);
@@ -176,19 +176,19 @@ describe("backup do SQLite", () => {
     const b = new Database(file, { readonly: true });
     try {
       const balance = (b.prepare("SELECT saldo FROM saldos_credito WHERE account_id = 'c1'").get() as { saldo: number }).saldo;
-      const soma = (b.prepare("SELECT SUM(creditos) AS soma FROM movimentos_credito").get() as { soma: number }).soma;
-      return { integrity: b.pragma("integrity_check", { simple: true }), saldo: balance, soma };
+      const sum = (b.prepare("SELECT SUM(creditos) AS soma FROM movimentos_credito").get() as { soma: number }).soma;
+      return { integrity: b.pragma("integrity_check", { simple: true }), balance: balance, sum };
     } finally {
       b.close();
     }
   };
 
   it("restoring brings the database back to the backup balance, intact, and keeps the previous database", async () => {
-    const dir = pasta();
-    const { url, arquivo: live, db, mover } = prepare(dir);
+    const dir = temporaryFolder();
+    const { url, file: live, db, move } = prepare(dir);
     try {
       const { file } = await createBackup({ url, destination: path.join(dir, "bk") });
-      for (let i = 0; i < 25; i += 1) mover(2);
+      for (let i = 0; i < 25; i += 1) move(2);
       assert.equal(existsSync(`${live}-wal`), true, "o banco do teste está em WAL, com o app aberto");
 
       await assert.rejects(restoreBackup({ url, file }), /--app-stopped.*Nothing was done/);
@@ -196,14 +196,14 @@ describe("backup do SQLite", () => {
       await assert.rejects(restoreBackup({ url, file, appStopped: true }), /in use.*Nothing was done/);
       db.exec("COMMIT");
       db.close();
-      assert.deepEqual(state(live), { integrity: "ok", saldo: 350, soma: 350 });
+      assert.deepEqual(state(live), { integrity: "ok", balance: 350, sum: 350 });
       assert.deepEqual(readdirSync(dir).filter((n) => n.includes("restaura")), []);
 
       const r = await restoreBackup({ url, file, appStopped: true, now: new Date("2026-12-08T10:00:00Z") });
       assert.equal(r.database, live);
       assert.equal(r.keptAt, `${live}.before-restore-20261208-100000`);
-      assert.deepEqual(state(live), { integrity: "ok", saldo: 300, soma: 300 });
-      assert.deepEqual(state(r.keptAt ?? ""), { integrity: "ok", saldo: 350, soma: 350 });
+      assert.deepEqual(state(live), { integrity: "ok", balance: 300, sum: 300 });
+      assert.deepEqual(state(r.keptAt ?? ""), { integrity: "ok", balance: 350, sum: 350 });
       assert.deepEqual(readdirSync(dir).filter((n) => n.startsWith("vivo.db")).sort(), ["vivo.db", "vivo.db.before-restore-20261208-100000"]);
       assert.equal(existsSync(file), true);
       const after = new Database(live);
@@ -211,19 +211,19 @@ describe("backup do SQLite", () => {
       after.close();
 
       const back = await restoreBackup({ url, file: r.keptAt ?? "", appStopped: true, now: new Date("2026-12-08T10:05:00Z") });
-      assert.deepEqual(state(live), { integrity: "ok", saldo: 350, soma: 350 });
-      assert.deepEqual(state(back.keptAt ?? ""), { integrity: "ok", saldo: 300, soma: 300 });
+      assert.deepEqual(state(live), { integrity: "ok", balance: 350, sum: 350 });
+      assert.deepEqual(state(back.keptAt ?? ""), { integrity: "ok", balance: 300, sum: 300 });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
   it("a truncated backup replaces nothing, and Postgres exits with an error", async () => {
-    const dir = pasta();
-    const { url, arquivo: live, db, mover } = prepare(dir);
+    const dir = temporaryFolder();
+    const { url, file: live, db, move } = prepare(dir);
     try {
       const { file } = await createBackup({ url, destination: path.join(dir, "bk") });
-      mover(50);
+      move(50);
       db.close();
       truncateSync(file, Math.floor(statSync(file).size / 2));
       const before = readdirSync(dir).sort();
@@ -234,7 +234,7 @@ describe("backup do SQLite", () => {
       await assert.rejects(restoreBackup({ url: "postgresql://u:s@host:5432/db", file, appStopped: true }), /only handles SQLite.*Nothing was done/);
 
       assert.deepEqual(readdirSync(dir).sort(), before);
-      assert.deepEqual(state(live), { integrity: "ok", saldo: 350, soma: 350 });
+      assert.deepEqual(state(live), { integrity: "ok", balance: 350, sum: 350 });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

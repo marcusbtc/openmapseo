@@ -29,9 +29,9 @@ function canonicalRedirect(request: NextRequest): NextResponse | null {
 
 function route(request: NextRequest, policy: ScriptPolicy) {
   const path = request.nextUrl.pathname;
-  const cabecalhos = new Headers(request.headers);
-  cabecalhos.delete(LANGUAGE_HEADER);
-  tellPage(cabecalhos, policy);
+  const headers = new Headers(request.headers);
+  headers.delete(LANGUAGE_HEADER);
+  tellPage(headers, policy);
   const forward = { path, search: request.nextUrl.search, signedIn: hasSessionCookie((name) => request.cookies.has(name)) };
 
   const saved = savedLocale((name) => request.cookies.get(name)?.value);
@@ -45,11 +45,11 @@ function route(request: NextRequest, policy: ScriptPolicy) {
   const separated = splitLanguage(path);
   if (separated) {
     if (!localizedRoute(separated.rest)) return redirectTo(request, separated.rest, 307);
-    cabecalhos.set(LANGUAGE_HEADER, separated.locale);
+    headers.set(LANGUAGE_HEADER, separated.locale);
     const url = request.nextUrl.clone();
     url.pathname = separated.rest;
-    forwardToSite(cabecalhos, forward);
-    const response = NextResponse.rewrite(url, { request: { headers: cabecalhos } });
+    forwardToSite(headers, forward);
+    const response = NextResponse.rewrite(url, { request: { headers: headers } });
     if (!isLocale(request.cookies.get(LOCALE_COOKIE)?.value)) {
       response.cookies.set(LOCALE_COOKIE, separated.locale, laxCookie(ONE_YEAR));
     }
@@ -63,10 +63,10 @@ function route(request: NextRequest, policy: ScriptPolicy) {
       response.headers.set("Cache-Control", "private, no-store");
       return response;
     }
-    cabecalhos.set(LANGUAGE_HEADER, DEFAULT_LOCALE);
+    headers.set(LANGUAGE_HEADER, DEFAULT_LOCALE);
   }
-  forwardToSite(cabecalhos, forward);
-  return rememberChosenOffer(request, path, NextResponse.next({ request: { headers: cabecalhos } }));
+  forwardToSite(headers, forward);
+  return rememberChosenOffer(request, path, NextResponse.next({ request: { headers: headers } }));
 }
 
 function mirrorSignedIn(request: NextRequest, response: NextResponse) {

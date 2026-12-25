@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!s) return NextResponse.json({ error: t("entreDeNovo") }, { status: 401 });
   const bytes = Buffer.from(await req.arrayBuffer());
   const v = validateProfilePhotoFile({ type: req.headers.get(PROFILE_PHOTO_MIME_HEADER) ?? "", size: bytes.length });
-  if (!v.ok) return NextResponse.json({ error: t(v.codigo) }, { status: 400 });
+  if (!v.ok) return NextResponse.json({ error: t(v.code) }, { status: 400 });
   if (bytes.length > MAX_PROFILE_PHOTO_SIZE) return NextResponse.json({ error: t("tamanho") }, { status: 400 });
   try {
     const url = await saveImageBuffer(bytes, "perfil", "foto", { maxWidth: 512 });

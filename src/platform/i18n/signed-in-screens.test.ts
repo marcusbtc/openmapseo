@@ -78,9 +78,9 @@ describe("signed-in screens", () => {
   it("leaves no Portuguese on the EN route of these screens", () => {
     const leftovers = FILES.flatMap((file) => (PORTUGUESE.test(visible(read(file))) ? [file] : []));
     assert.deepEqual(leftovers, []);
-    const catalogo = texts((en as { app?: { telas?: unknown } }).app?.telas);
-    assert.ok(catalogo.length > 0);
-    const pt = catalogo.filter((row) => PORTUGUESE.test(row));
+    const catalog = texts((en as { app?: { telas?: unknown } }).app?.telas);
+    assert.ok(catalog.length > 0);
+    const pt = catalog.filter((row) => PORTUGUESE.test(row));
     assert.deepEqual(pt, []);
   });
 });

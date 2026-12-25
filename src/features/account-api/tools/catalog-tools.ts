@@ -122,8 +122,8 @@ const listTeamMembers = defineAction({
   async run({ accountId }) {
     const team = await readTeam(accountId);
     return {
-      members: team.membros.map((m) => ({ id: m.id, name: m.name, email: m.email, role: ROLE[m.papel], profileIds: m.perfis, since: m.desde.toISOString() })),
-      invites: team.invites.map((i) => ({ id: i.id, email: i.email, role: ROLE[i.papel], profileIds: i.perfis, state: INVITE_STATE[i.estado], expiresAt: i.expiresAt.toISOString() })),
+      members: team.members.map((m) => ({ id: m.id, name: m.name, email: m.email, role: ROLE[m.role], profileIds: m.profiles, since: m.since.toISOString() })),
+      invites: team.invites.map((i) => ({ id: i.id, email: i.email, role: ROLE[i.role], profileIds: i.profiles, state: INVITE_STATE[i.state], expiresAt: i.expiresAt.toISOString() })),
     };
   },
 });

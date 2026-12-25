@@ -92,11 +92,11 @@ function bodyOf(file: string, name: string): string {
 
 describe("system settings are admin only", () => {
   function world(admin: boolean) {
-    const stored = { conta: "Empresa antiga", appUrl: "https://certo.example" };
+    const stored = { account: "Empresa antiga", appUrl: "https://certo.example" };
     const deps = {
       isAdmin: async () => admin,
       renameAccount: async (name: string) => {
-        stored.conta = name;
+        stored.account = name;
       },
       saveGeneralConfig: async (c: { appUrl: string }) => {
         stored.appUrl = c.appUrl;
@@ -109,17 +109,17 @@ describe("system settings are admin only", () => {
     const m = world(false);
     const r = await saveSystem({ company: "Do cliente", appUrl: "https://do-atacante.example" }, m.deps);
     assert.deepEqual(r, { ok: false, message: "Only the system administrator can change this." });
-    assert.deepEqual(m.stored, { conta: "Empresa antiga", appUrl: "https://certo.example" });
+    assert.deepEqual(m.stored, { account: "Empresa antiga", appUrl: "https://certo.example" });
   });
 
   it("an admin succeeds, and invalid input is not stored", async () => {
     const m = world(true);
     assert.deepEqual(await saveSystem({ company: "x", appUrl: "" }, m.deps), { ok: false, message: "Enter the company name." });
     assert.equal((await saveSystem({ company: "Empresa", appUrl: "nao-e-url" }, m.deps)).ok, false);
-    assert.deepEqual(m.stored, { conta: "Empresa antiga", appUrl: "https://certo.example" });
+    assert.deepEqual(m.stored, { account: "Empresa antiga", appUrl: "https://certo.example" });
     const r = await saveSystem({ company: " Empresa nova ", appUrl: "https://novo.example//" }, m.deps);
     assert.deepEqual(r, { ok: true, message: "Saved." });
-    assert.deepEqual(m.stored, { conta: "Empresa nova", appUrl: "https://novo.example" });
+    assert.deepEqual(m.stored, { account: "Empresa nova", appUrl: "https://novo.example" });
   });
 
   it("the form action goes through the rule, with the admin read from the server session", () => {

@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NotFound() {
   const t = await getTranslations("acesso");
   return (
-    <AccessScreen titulo={t("missing")} sub={t("missingBody")}>
+    <AccessScreen title={t("missing")} sub={t("missingBody")}>
       <NotFoundLinks home={t("back")} app={t("missingApp")} />
     </AccessScreen>
   );

@@ -45,7 +45,7 @@ function Outcome({ result }: { result: NonNullable<TeamResult> }) {
   const tone = !result.ok ? "bad" : result.link && !result.emailed ? "warn" : "ok";
   return (
     <div className="oml-notice team-outcome" data-tone={tone} role={result.ok ? "status" : "alert"}>
-      <span>{result.mensagem}</span>
+      <span>{result.message}</span>
       {result.link ? <InviteLink key={result.link} link={result.link} /> : null}
     </div>
   );

@@ -7,7 +7,7 @@ export type ErrorContext = {
   tags?: Record<string, string>;
 };
 
-export type Dsn = { url: string; chave: string };
+export type Dsn = { url: string; key: string };
 
 export function readDsn(dsn: string | undefined): Dsn | null {
   if (!dsn) return null;
@@ -15,7 +15,7 @@ export function readDsn(dsn: string | undefined): Dsn | null {
     const u = new URL(dsn);
     const project = u.pathname.replace(/^\/+|\/+$/g, "");
     if (!u.username || !project) return null;
-    return { url: `${u.protocol}//${u.host}/api/${project}/envelope/`, chave: u.username };
+    return { url: `${u.protocol}//${u.host}/api/${project}/envelope/`, key: u.username };
   } catch {
     return null;
   }
@@ -38,9 +38,9 @@ function maskSecrets(text: string): string {
 function describe(error: unknown) {
   if (error instanceof Error) {
     const digest = "digest" in error ? String((error as { digest: unknown }).digest) : undefined;
-    return { tipo: error.name, mensagem: maskSecrets(error.message), pilha: error.stack === undefined ? undefined : maskSecrets(error.stack), digest };
+    return { tipo: error.name, message: maskSecrets(error.message), stack: error.stack === undefined ? undefined : maskSecrets(error.stack), digest };
   }
-  return { tipo: "Error", mensagem: maskSecrets(String(error)), pilha: undefined, digest: undefined };
+  return { tipo: "Error", message: maskSecrets(String(error)), stack: undefined, digest: undefined };
 }
 
 export function logLine(error: unknown, ctx: ErrorContext, now = new Date()) {
@@ -53,9 +53,9 @@ export function logLine(error: unknown, ctx: ErrorContext, now = new Date()) {
     origem: ctx.tipo,
     ...(ctx.tags ? { tags: ctx.tags } : {}),
     tipo: d.tipo,
-    mensagem: d.mensagem,
+    mensagem: d.message,
     digest: d.digest,
-    pilha: d.pilha,
+    pilha: d.stack,
   });
 }
 
@@ -69,8 +69,8 @@ export function envelopeSentry(error: unknown, ctx: ErrorContext, dsn: string, n
     environment: process.env.NODE_ENV ?? "production",
     transaction: `${ctx.metodo} ${ctx.rota}`,
     tags: { origem: ctx.tipo, ...ctx.tags, ...(d.digest ? { digest: d.digest } : {}) },
-    exception: { values: [{ type: d.tipo, value: d.mensagem }] },
-    extra: { pilha: d.pilha },
+    exception: { values: [{ type: d.tipo, value: d.message }] },
+    extra: { pilha: d.stack },
   };
   return [
     JSON.stringify({ event_id: id, sent_at: now.toISOString(), dsn }),
@@ -89,7 +89,7 @@ export async function logError(error: unknown, ctx: ErrorContext, delivery: type
       method: "POST",
       headers: {
         "Content-Type": "application/x-sentry-envelope",
-        "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${dsn.chave}, sentry_client=openmapseo/1.0`,
+        "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${dsn.key}, sentry_client=openmapseo/1.0`,
       },
       body: envelopeSentry(error, ctx, raw),
       signal: AbortSignal.timeout(3000),

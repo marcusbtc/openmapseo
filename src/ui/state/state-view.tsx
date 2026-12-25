@@ -15,11 +15,11 @@ const KEY: Record<VisualState, string> = { ok: "ok", parcial: "partial", falta: 
 
 const ORDER: VisualState[] = ["falta", "parcial", "desconhecido", "ok"];
 
-export function StateIcon({ estado, tamanho = 16 }: { estado: VisualState; tamanho?: number }) {
-  const Icon = ICON[estado];
+export function StateIcon({ estado: state, tamanho: size = 16 }: { estado: VisualState; tamanho?: number }) {
+  const Icon = ICON[state];
   return (
-    <span className="state-icon" data-state={STATE_ATTR[estado]} aria-hidden="true">
-      <Icon size={tamanho} strokeWidth={2.5} aria-hidden="true" />
+    <span className="state-icon" data-state={STATE_ATTR[state]} aria-hidden="true">
+      <Icon size={size} strokeWidth={2.5} aria-hidden="true" />
     </span>
   );
 }

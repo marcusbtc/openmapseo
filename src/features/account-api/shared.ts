@@ -63,8 +63,8 @@ export function unwrap<R extends { ok: boolean }>(result: R): Extract<R, { ok: t
   throw failure(result as unknown as Failed);
 }
 
-export function fail(codigo: string): never {
-  throw failure({ ok: false, codigo });
+export function fail(code: string): never {
+  throw failure({ ok: false, codigo: code });
 }
 
 export type AccountProfile = { id: string; name: string; city: string | null; address: string | null; site: string | null; placeId: string | null };

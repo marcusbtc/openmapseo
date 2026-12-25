@@ -24,30 +24,30 @@ after(async () => {
 });
 
 const schema = readBaseSchema(root);
-const models = [...schema.matchAll(/model (\w+) \{([\s\S]*?)\n\}/g)].map(([, name, body]) => ({ nome: name, corpo: body }));
+const models = [...schema.matchAll(/model (\w+) \{([\s\S]*?)\n\}/g)].map(([, name, body]) => ({ name: name, body: body }));
 const delegated = (name: string) => name[0].toLowerCase() + name.slice(1);
 
 describe("delete account", () => {
   it("every model with accountId cascades or is on the list", () => {
     const missingItems = models
-      .filter((m) => /^\s+accountId\s/m.test(m.corpo))
-      .filter((m) => !/\bAccount\s+@relation\([^)]*onDelete: Cascade/.test(m.corpo))
-      .map((m) => delegated(m.nome))
+      .filter((m) => /^\s+accountId\s/m.test(m.body))
+      .filter((m) => !/\bAccount\s+@relation\([^)]*onDelete: Cascade/.test(m.body))
+      .map((m) => delegated(m.name))
       .filter((d) => !(MODELS_WITHOUT_RELATION as readonly string[]).includes(d));
     assert.deepEqual(missingItems, []);
   });
 
   it("the list only has models that exist and store accountId", () => {
     for (const d of MODELS_WITHOUT_RELATION) {
-      const m = models.find((x) => delegated(x.nome) === d);
+      const m = models.find((x) => delegated(x.name) === d);
       assert.ok(m, d);
-      assert.match(m.corpo, /^\s+accountId\s/m, d);
+      assert.match(m.body, /^\s+accountId\s/m, d);
     }
   });
 
   it("models tied to the user go with it", () => {
-    for (const m of models.filter((x) => /^\s+userId\s/m.test(x.corpo))) {
-      assert.match(m.corpo, /\bUser\??\s+@relation\([^)]*onDelete: Cascade/, m.nome);
+    for (const m of models.filter((x) => /^\s+userId\s/m.test(x.body))) {
+      assert.match(m.body, /\bUser\??\s+@relation\([^)]*onDelete: Cascade/, m.name);
     }
   });
 
