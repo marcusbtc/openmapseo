@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { balanceOf, db, movementsOf, payingAccount, START_BALANCE, whileTableRefuses } from "@/features/gbp/test-ledger";
+import { balanceOf, movementsOf, payingAccount, START_BALANCE, whileRefundsAreRefused, whileTableRefuses } from "@/features/gbp/test-ledger";
 
 const { chargedWork } = await import("./charged-work");
 const { creditCharge, repeatableCharge } = await import("./credit-charge");
@@ -152,10 +152,7 @@ describe("a charge that is only partly delivered", () => {
 describe("a database that stops answering", () => {
   it("leaves the run open when the refund cannot be written, and still tells the caller what happened", async () => {
     const { accountId } = await payingAccount();
-    const failure = await paidImage(accountId, "no-refund", async () => {
-      await db.$executeRawUnsafe("CREATE TRIGGER no_refund BEFORE INSERT ON movimentos_credito WHEN NEW.tipo = 'reembolso' BEGIN SELECT RAISE(ABORT, 'the disk is full'); END");
-      return { ok: false as const, code: "blocked" };
-    }).finally(() => db.$executeRawUnsafe("DROP TRIGGER no_refund"));
+    const failure = await whileRefundsAreRefused(() => paidImage(accountId, "no-refund", async () => ({ ok: false as const, code: "blocked" })));
     assert.deepEqual(failure, { ok: false, code: "blocked" });
     assert.deepEqual([await balanceOf(accountId), await openRuns(accountId)], [START_BALANCE - PRICE, ["post-image:no-refund"]]);
   });
