@@ -6,7 +6,7 @@ import { GridMap } from "@/features/grid/grid-map";
 import { fill, GRID_TEXTS_EN, type GridTexts } from "@/features/grid/grid-texts";
 import type { VistaGrade } from "@/features/grid/grid-view";
 import { WhoSection } from "@/features/grid/who-section";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
 import { dateFormatter } from "@/platform/i18n/dates";
 

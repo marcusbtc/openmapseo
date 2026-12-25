@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { COUNTRIES } from "@/features/leads/maps";
 import { LIMIT_MAX } from "@/features/leads/types";
 

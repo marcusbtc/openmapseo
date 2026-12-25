@@ -92,6 +92,20 @@
       "priceList": "Ver cuánto cuesta cada lectura",
       "historyLink": "Ver el historial de créditos"
     },
+    "ownCredits": {
+      "title": "Créditos",
+      "lede": "Cada lectura de pago descuenta créditos del saldo de tu cuenta",
+      "balance": "{n, plural, one {# crédito} other {# créditos}}",
+      "ask": "Para tener más créditos, habla con quien administra esta instalación.",
+      "addTitle": "Agregar créditos",
+      "add": "Ejecuta el comando en tu servidor, en la carpeta de la app. Cambia el correo para agregar créditos a la cuenta de otra persona.",
+      "withoutDocker": "Sin Docker",
+      "withDocker": "Con Docker",
+      "copy": "Copiar comando",
+      "once": "Cada motivo (--reason) agrega créditos a una cuenta una sola vez. Para agregar más el mismo día, cambia el motivo.",
+      "freeTitle": "Dejar de contar créditos",
+      "free": "Pon BILLING=\"off\" en el archivo .env de tu servidor y reinicia la app (con Docker, docker compose up -d). Las lecturas dejan de costar créditos aquí, y pagas solo a tus proveedores de datos y de IA."
+    },
     "credits": {
       "title": "Historial de créditos",
       "lede": "Cada crédito que entró o salió de la cuenta, con el saldo después de cada uno",

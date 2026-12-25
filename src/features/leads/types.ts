@@ -1,4 +1,4 @@
-import type { WithSource } from "@/features/billing/credits/source";
+import type { WithSource } from "@/features/credits/source";
 
 export type LeadBusiness = {
   id: string;

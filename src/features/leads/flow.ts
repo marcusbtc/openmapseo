@@ -1,4 +1,4 @@
-import type { Chargeable } from "@/features/billing/credits/source";
+import type { Chargeable } from "@/features/credits/source";
 import { taskFailed } from "@/platform/dataforseo/queue";
 
 import { checkQuery, businessesFromBody, mapsRequest } from "./maps";

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Chargeable } from "@/features/billing/credits/source";
+import type { Chargeable } from "@/features/credits/source";
 import { joinsAsMain } from "@/features/businesses/new-business";
 import { callDataForSeo, businessInfoRequest, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db, isSqlite } from "@/platform/db/db";
@@ -11,7 +11,7 @@ import { chargeState, decideSpend, decideTopUp, LOCK_BALANCE_ROW, REFUND_REASONS
 import { readMapsLink, queryName } from "@/features/gbp/maps";
 import { closeRun, openRun } from "@/features/gbp/open-runs";
 import { quote, type PriceItem } from "@/features/gbp/prices";
-import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
+import { paymentsHeld } from "@/platform/selling/account";
 
 export type ProfileView = ProfileIdentity & {
   id: string;

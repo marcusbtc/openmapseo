@@ -1,14 +1,14 @@
 "use client";
 
-import { WhenBilling } from "@/features/billing/when-billing";
-import { discounted, type Discount } from "@/features/billing/discount";
+import { WhenBilling } from "@/features/credits/when-billing";
+import { discounted, type Discount } from "@/platform/selling/discount";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import { trackRankAction, type TrackActionResult } from "@/features/organic-rank/actions";
 import { DEVICES, clearKeywords, MAX_KEYWORDS, MAX_KEYWORD_LENGTH, PAISES, DEPTH, type Device, type Pais } from "@/features/organic-rank/read";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 
 function newKey(): string {
   return `p${crypto.randomUUID().replace(/-/g, "")}`;
