@@ -9,7 +9,8 @@ import type { ProfileView } from "@/features/gbp/record";
 import { parseProfile, type PublicProfile } from "@/features/health/health";
 import { DAYS, type GoogleListing, type Period } from "@/platform/google-business/listing";
 
-import { attributeIds, buildBoard, weekOf, type Board, type LiveGoogle } from "./board";
+import { attributeIds, buildBoard, type Board, type LiveGoogle } from "./board";
+import { weekOf } from "./board-reading";
 import { Hours, Photos } from "./board-cards";
 import { panelOf, type GoogleLink } from "./panel";
 import { PlaceCard } from "./place-card";
