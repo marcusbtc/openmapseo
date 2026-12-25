@@ -68,7 +68,7 @@ AI post images call Google's Gemini image model through `generateImage` in `src/
 | Read | Price item | Credits |
 | --- | --- | --- |
 | Connect a profile | `conectar` | 0 |
-| Profile health | `saude` | 2 |
+| Profile health | `saude` | 3 |
 | Ranking grid, standard level | `gradePonto` | 1 for every 3 points, rounded up once per grid, so a 7 by 7 grid is 17 |
 | Ranking grid, premium level | `gradePontoPremium` | 2 per point, so a 7 by 7 grid is 98 |
 | Ranking grid, ultra level | `gradePontoUltra` | 4 per point, so a 7 by 7 grid is 196 |
@@ -77,7 +77,7 @@ AI post images call Google's Gemini image model through `generateImage` in `src/
 | Business search by name and city, charged only when it finds a match | `businessSearch` | 1 |
 | Competitors | `concorrentes` | 15 |
 | Keyword gap | `lacunaPalavras` | 5 |
-| Citations | `citacoes` | 3 |
+| Citations | `citacoes` | 8 |
 | Google ranking | `posicaoOrganica` | 3, times the quantity read |
 | Domain overview | `dominioVisao` | 7 |
 | Domain backlinks | `dominioBacklinks` | 15 |
