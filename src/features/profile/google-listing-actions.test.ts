@@ -32,8 +32,8 @@ describe("the Google listing editor acts on the business the page shows", () => 
     await linkToGoogle(world);
     const preview = await prepareGoogleListing(world.second, edit);
     assert.ok(preview.ok);
-    assert.deepEqual([preview.negocio.id, preview.negocio.local], [world.second, locationOf(world.second)]);
-    await saveGoogleListing(world.second, preview.negocio.local, edit, preview.assinatura, true);
+    assert.deepEqual([preview.business.id, preview.business.local], [world.second, locationOf(world.second)]);
+    await saveGoogleListing(world.second, preview.business.local, edit, preview.signature, true);
     assert.ok(sent.some((call) => call.startsWith("PATCH ")), sent.join("\n"));
     for (const call of sent) {
       assert.ok(call.includes(`locations/${world.second}`), call);
@@ -46,15 +46,15 @@ describe("the Google listing editor acts on the business the page shows", () => 
     await linkToGoogle(world);
     const preview = await prepareGoogleListing(world.second, edit);
     assert.ok(preview.ok);
-    assert.equal((await saveGoogleListing(world.main, preview.negocio.local, edit, preview.assinatura, true)).ok, false);
-    assert.equal((await saveGoogleListing(world.main, locationOf(world.main), edit, preview.assinatura, true)).ok, false);
+    assert.equal((await saveGoogleListing(world.main, preview.business.local, edit, preview.signature, true)).ok, false);
+    assert.equal((await saveGoogleListing(world.main, locationOf(world.main), edit, preview.signature, true)).ok, false);
     assert.deepEqual(sent, []);
   });
 
   it("is refused for a business the person may not see", async () => {
     const world = await twoBusinesses("analista", "second");
     await linkToGoogle(world);
-    for (const id of [world.main, world.foreign, ""]) assert.deepEqual(await prepareGoogleListing(id, edit), { ok: false, erro: "fora" });
+    for (const id of [world.main, world.foreign, ""]) assert.deepEqual(await prepareGoogleListing(id, edit), { ok: false, error: "fora" });
     assert.deepEqual(sent, []);
   });
 });
