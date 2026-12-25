@@ -10,10 +10,10 @@ import { offeredScopes } from "@/features/account-api/scopes";
 
 import { NEW_PERSON_STEPS } from "./instructions";
 import { withOfflineScope } from "./agent-rules";
-import { requestedScopes, scopeSubset, shownScopes, storedScopes } from "./oauth-scopes";
+import { OFFLINE_SCOPE, requestedScopes, scopeSubset, shownScopes, storedScopes } from "./oauth-scopes";
 import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
-import { parseRegistration } from "./registration";
 import { acceptedResources, canonicalResource, resourceAccepted } from "./resource";
+import { answeredScope, parseRegistration } from "./registration";
 import { safeReturnPath, signInDestination } from "./return-rule";
 
 function keyPaths(value: unknown, prefix = ""): string[] {
@@ -121,8 +121,15 @@ describe("scopes", () => {
   });
 
   it("do not know the permission of another install on a server that answers none", () => {
-    assert.equal(requestedScopes("install"), null);
-    assert.deepEqual(requestedScopes("install read"), ["read"]);
+    const offered = offeredScopes(false);
+    assert.equal(requestedScopes("install", offered), null);
+    assert.deepEqual(requestedScopes("install read", offered), ["read"]);
+  });
+
+  it("are answered to a new client without the permission of another install, unless its registration names it", () => {
+    const kept = [...offeredScopes(true), OFFLINE_SCOPE].join(" ");
+    for (const asked of [undefined, "read offline_access"]) assert.equal(answeredScope(kept, asked), "read write run billing offline_access");
+    assert.equal(answeredScope(kept, "install offline_access"), "read write run billing install offline_access");
   });
 
   it("are shown whole and used only for what an account tool may do", () => {
