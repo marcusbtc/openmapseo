@@ -1,7 +1,7 @@
 import "server-only";
 
 import { changeReading, noteProblem, readHostedAccount } from "./account";
-import { paidScope, runOfCharge, scopesInReach, withinScope, type Ended, type Opened, type Plan, type Run, type RunOrder, type Scope } from "./paid-scope";
+import { paidScope, runOfCharge, scopesInReach, startWork, withinScope, type Ended, type Opened, type Plan, type Run, type RunOrder, type Scope } from "./paid-scope";
 import { redrawScreen } from "./redraw";
 import { askHosted, type HostedAnswer, type HostedFailure } from "./request";
 import { hostedState, type HostedProblem } from "./state";
@@ -126,6 +126,7 @@ export function payWhenAsked<T>(order: RunOrder | null, work: () => Promise<T>, 
   if (!order) return work();
   const plan: Plan = { charge: order.charge, start: () => open(order), paid: false };
   return withinScope(plan, async () => {
+    startWork(order.reference);
     const done = await work();
     const found = await plan.opening;
     if (found?.kind === "short") return short(found.balance, done);
@@ -155,6 +156,7 @@ export async function payForRun(order: RunOrder, { again }: { again: boolean }):
   if (planned?.plan) return payPlanned(planned, planned.plan);
   const scope = paidScope();
   if (!scope) throw new Error(`The charge ${order.charge} needs a paid scope around it.`);
+  startWork(order.reference);
   const found = await open(order, again);
   if (found.kind === "short") return { ok: false, balance: found.balance };
   if (found.kind === "spent") return { ok: true, charged: 0, balance: hostedState().balance };

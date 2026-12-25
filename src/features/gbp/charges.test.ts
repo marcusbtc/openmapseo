@@ -37,6 +37,7 @@ function readHealth({ reference = nextKey(), repeatable = false, work = ask }: R
   return repeatable ? chargedWork(repeatableCharge(order), (refusal) => refusal, deliver) : chargedWork(creditCharge(order), (refusal) => refusal, deliver);
 }
 
+const answers = hosted.provider;
 const providerDown = () => ({ status: 502, body: { error: { code: "provider_unavailable", message: "Fake." } } });
 
 beforeEach(async () => {
@@ -122,6 +123,24 @@ describe("a paid function of an install that uses openmapseo.com", () => {
     assert.deepEqual([used.every((ids) => ids.length === 1), new Set(used.flat()).size, hosted.balance], [true, 2, 94]);
   });
 
+  it("does equal requests of the same moment once, and gives both the same answer", async () => {
+    for (const [index, repeatable] of [false, true].entries()) {
+      const reference = nextKey();
+      hosted.seen = [];
+      assert.deepEqual(await Promise.all([readHealth({ reference, repeatable }), readHealth({ reference, repeatable })]), [{ ok: true, charged: 3 }, { ok: true, charged: 3 }]);
+      assert.deepEqual([paths(), hosted.balance], [["runs", `data/${INFO}`, "runs/ID/close"], 97 - 3 * index]);
+    }
+  });
+
+  it("gives equal requests the same failure, and the next one starts again", async () => {
+    const reference = nextKey();
+    hosted.provider = providerDown;
+    const failed = await Promise.all([readHealth({ reference }), readHealth({ reference })]);
+    assert.deepEqual([failed.map(({ ok }) => ok), hosted.balance, hosted.runs.length], [[false, false], 100, 1]);
+    hosted.provider = answers;
+    assert.deepEqual(await readHealth({ reference }), { ok: true, charged: 3 });
+  });
+
   it("sends no provider call without a run", async () => {
     await readHealth();
     hosted.seen = [];
@@ -140,6 +159,12 @@ describe("a function that pays after it asked", () => {
     assert.deepEqual(paths(), []);
     await search(async () => String((await ask()).ok));
     assert.deepEqual(paths(), ["runs", `data/${INFO}`, "runs/ID/close"]);
+  });
+
+  it("does equal requests of the same moment once", async () => {
+    const same = "concorrentes:profile:same" as const;
+    const ask15 = () => askThenPay(accountId, order[0], same, async () => String((await ask()).ok), (balance) => `short ${balance}`);
+    assert.deepEqual([await Promise.all([ask15(), ask15()]), paths()], [["true", "true"], ["runs", `data/${INFO}`, "runs/ID/close"]]);
   });
 
   it("answers with the balance when it is short, before a provider is asked", async () => {
