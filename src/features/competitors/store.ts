@@ -2,7 +2,7 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 import type { Center } from "@/features/grid/model";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { quote } from "@/features/gbp/prices";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { microUsd } from "@/features/gbp/money";
@@ -112,6 +112,7 @@ const deps: CompetitorsDeps = {
     const r = await spendCredits(accountId, "concorrentes", 1, reference, { source: "real" });
     return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
   },
+  refund: (accountId, credits, reference) => refundCharge(accountId, "concorrentes", credits, reference),
   async gravar(l) {
     try {
       await db.competitorReading.create({

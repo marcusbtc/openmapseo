@@ -3,7 +3,7 @@ import "server-only";
 import { callDataForSeo } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
 import { microUsd } from "@/features/gbp/money";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { quote } from "@/features/gbp/prices";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { taskResult } from "@/features/keywords/dataforseo";
@@ -94,6 +94,7 @@ function depsDa(accountId: string): GapDeps {
       const r = await spendCredits(account, "lacunaPalavras", 1, reference, { source: "real" });
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
     },
+    refund: (account, credits, reference) => refundCharge(account, "lacunaPalavras", credits, reference),
     async gravar(l) {
       try {
         await db.keywordGapReading.create({

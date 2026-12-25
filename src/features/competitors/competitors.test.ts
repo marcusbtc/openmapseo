@@ -190,6 +190,9 @@ describe("competitors: search now", () => {
         lancadas.add(reference);
         return { ok: true, charged: 15 };
       },
+      async refund(_account, credits) {
+        balance += credits;
+      },
       async gravar() {
         calls.gravar++;
       },
