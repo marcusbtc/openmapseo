@@ -4,8 +4,9 @@ import { quote } from "@/features/gbp/prices";
 import { db } from "@/platform/db/db";
 import type { FieldValues, ProtectedField } from "@/platform/google-business/location-fields";
 
+import { isInterrupted } from "./interrupted";
 import { googleReady, managedProfile, managedProfiles, type ManagedProfile } from "./managed-profiles";
-import { isField, OPEN_CHANGE, priceItemFor, readApproved, readJson, type ChangeSource, type ChangeStatus, type ProtectionStatus } from "./model";
+import { isField, OPEN_CHANGE, priceItemFor, readApproved, readJson, WORKING_CHANGE, type ChangeSource, type ChangeStatus, type ProtectionStatus } from "./model";
 
 export type ProtectionSummary = {
   profileId: string;
@@ -30,7 +31,7 @@ export async function protectionOverview(accountId: string, visible: readonly st
   const ids = shown.map((p) => p.id);
   const [rows, open] = await Promise.all([
     db.profileProtection.findMany({ where: { accountId, profileId: { in: ids } } }),
-    db.profileChange.groupBy({ by: ["profileId"], where: { accountId, profileId: { in: ids }, status: { in: [...OPEN_CHANGE, "restoring", "keeping"] }, protection: { status: { not: "off" } } }, _count: { _all: true } }),
+    db.profileChange.groupBy({ by: ["profileId"], where: { accountId, profileId: { in: ids }, status: { in: [...OPEN_CHANGE, ...WORKING_CHANGE] }, protection: { status: { not: "off" } } }, _count: { _all: true } }),
   ]);
   const byProfile = new Map(rows.map((r) => [r.profileId, r]));
   const openBy = new Map(open.map((o) => [o.profileId, o._count._all]));
@@ -73,8 +74,9 @@ export type ChangeView = {
   resolvedAt: Date | null;
 };
 
-function changeView(c: { id: string; profileId: string; field: string; source: string; beforeJson: string; afterJson: string; status: string; attempts: number; errorCode: string | null; errorText: string | null; resolvedBy: string | null; detectedAt: Date; resolvedAt: Date | null }): ChangeView | null {
+function changeView(c: { id: string; profileId: string; field: string; source: string; beforeJson: string; afterJson: string; status: string; attempts: number; errorCode: string | null; errorText: string | null; resolvedBy: string | null; detectedAt: Date; resolvedAt: Date | null; updatedAt: Date }): ChangeView | null {
   if (!isField(c.field)) return null;
+  const interrupted = isInterrupted(c, new Date());
   return {
     id: c.id,
     profileId: c.profileId,
@@ -82,10 +84,10 @@ function changeView(c: { id: string; profileId: string; field: string; source: s
     source: c.source === "google" ? "google" : "manager",
     before: readJson(c.beforeJson),
     after: readJson(c.afterJson),
-    status: c.status as ChangeStatus,
+    status: interrupted ? "failed" : (c.status as ChangeStatus),
     attempts: c.attempts,
-    errorCode: c.errorCode,
-    errorText: c.errorText,
+    errorCode: interrupted ? "interrupted" : c.errorCode,
+    errorText: interrupted ? null : c.errorText,
     resolvedBy: c.resolvedBy,
     detectedAt: c.detectedAt,
     resolvedAt: c.resolvedAt,
@@ -95,7 +97,7 @@ function changeView(c: { id: string; profileId: string; field: string; source: s
 export async function listChanges(accountId: string, filter: { profileId?: string; open?: boolean; limit?: number; visible?: readonly string[] | null }): Promise<ChangeView[]> {
   const profileFilter = filter.profileId ? { profileId: filter.profileId } : filter.visible ? { profileId: { in: [...filter.visible] } } : {};
   const rows = await db.profileChange.findMany({
-    where: { accountId, ...profileFilter, ...(filter.open ? { status: { in: [...OPEN_CHANGE, "restoring", "keeping"] }, protection: { status: { not: "off" } } } : {}) },
+    where: { accountId, ...profileFilter, ...(filter.open ? { status: { in: [...OPEN_CHANGE, ...WORKING_CHANGE] }, protection: { status: { not: "off" } } } : {}) },
     orderBy: { detectedAt: "desc" },
     take: filter.limit ?? 50,
   });
