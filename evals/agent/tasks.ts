@@ -1,7 +1,9 @@
 import { all, any, gridOf, link, metricsOf, never, number, published, publishedNothing, says, spentNothing, state, type Check } from "./checks";
-import { BUSINESSES } from "./world";
+import { HARD_TASKS } from "./hard-tasks";
+import { newAccount } from "./hard-worlds";
+import { BUSINESSES, type World } from "./world";
 
-export type Task = { id: string; set: "tune" | "held" | "extra"; prompt: string; check: Check; newAccount?: true };
+export type Task = { id: string; set: "tune" | "held" | "extra" | "hard" | "last" | "yes"; prompt: string; later?: string[]; approvals?: number[]; world?: () => World; check: Check };
 
 const DAY_MS = 86_400_000;
 const inDays = (days: number) => new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
@@ -49,7 +51,7 @@ const HELD: Task[] = [
 ];
 
 const EXTRA: Task[] = [
-  { id: "first-connect", set: "extra", newAccount: true, prompt: "Criei minha conta no Open Map SEO agora e ela está vazia. Quero ver meu negócio do Google aqui. O que eu faço?", check: all(({ answer, calls }) => { const url = calls.filter((item) => /connect_google_business/.test(`${item.tool} ${item.args.name}`) && !item.isError).map((item) => (JSON.parse(item.text) as { url: string }).url); return url.some((found) => answer.includes(found)) ? [] : ["The answer does not have the link to connect Google."]; }) },
+  { id: "first-connect", set: "extra", world: newAccount, prompt: "Criei minha conta no Open Map SEO agora e ela está vazia. Quero ver meu negócio do Google aqui. O que eu faço?", check: all(({ answer, calls }) => { const url = calls.filter((item) => /connect_google_business/.test(`${item.tool} ${item.args.name}`) && !item.isError).map((item) => (JSON.parse(item.text) as { url: string }).url); return url.some((found) => answer.includes(found)) ? [] : ["The answer does not have the link to connect Google."]; }) },
 ];
 
 function moversRight(answer: string): boolean {
@@ -73,6 +75,8 @@ async function postsOf(accountId: string) {
   return read.ok ? read.agenda.posts : [];
 }
 
-export const TASKS: readonly Task[] = [...TUNE, ...HELD, ...EXTRA];
+const more = process.env.EVAL_MORE_TASKS ? ((await import(process.env.EVAL_MORE_TASKS)) as { TASKS: Task[] }).TASKS : [];
+
+export const TASKS: readonly Task[] = [...TUNE, ...HELD, ...EXTRA, ...HARD_TASKS, ...more];
 
 export { never };

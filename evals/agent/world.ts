@@ -11,7 +11,8 @@ export type RivalSpec = { name: string; rating: number; reviews: number };
 export type BusinessKey = "centro" | "zonaSul" | "bakery" | "taqueria" | "plumber" | "dallas";
 
 export type BusinessSpec = {
-  key: BusinessKey;
+  key: string;
+  googleAccount?: string;
   name: string;
   city: string;
   category: string;
@@ -26,6 +27,15 @@ export type BusinessSpec = {
   ownRank: number;
 };
 
+export type World = {
+  businesses: BusinessSpec[];
+  balance?: number;
+  neverPaid?: true;
+  scopes?: string[];
+  holder?: "dono" | "analista";
+  onlySees?: string[];
+};
+
 export const GRID_SIDE = 7;
 
 const cells = Array.from({ length: GRID_SIDE * GRID_SIDE }, (_, i) => ({ row: Math.floor(i / GRID_SIDE), column: i % GRID_SIDE }));
@@ -37,7 +47,7 @@ export function ranksWhere(rank: (cell: { row: number; column: number; ring: num
 
 const FILLER = ["Alfa", "Vila", "Real", "Prime Plus", "Central", "Nova", "Ideal", "Max", "Point", "União", "Global", "Aurora", "Estrela", "Capital"];
 
-function rivalField(trade: string, named: RivalMap[]): RivalMap[] {
+export function rivalField(trade: string, named: RivalMap[]): RivalMap[] {
   const extra = FILLER.map((word, at) => ({ name: `${trade} ${word}`, rating: 3.8 + (at % 11) / 10, reviews: 20 + at * 17, ranks: ranksWhere(({ row, column }) => ((row * 3 + column * 5 + at * 7) % 16) + 5) }));
   return [...named, ...extra];
 }

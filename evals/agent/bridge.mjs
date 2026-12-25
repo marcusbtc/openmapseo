@@ -9,16 +9,20 @@ for (const name of ["briefs", "runs", "lists", "answers"]) mkdirSync(folder(name
 
 const sessions = new Map();
 
-async function ask({ arm, key }, method, params) {
-  const address = `${base}/api/account/mcp${arm === "current" ? "" : `?tools=${arm}`}`;
+const WITH_WINDOW = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": { elicitation: { form: {} } } };
+
+async function ask({ arm, key, base: own }, method, given) {
+  const address = `${own ?? base}/api/account/mcp${arm === "current" ? "" : "?tools=best"}`;
+  const params = arm === "dialog" ? { ...given, _meta: WITH_WINDOW } : given;
   const response = await fetch(address, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
   return response.json();
 }
 
-export async function saveList(session) {
+async function saveList(session) {
   const [start, list] = [await ask(session, "initialize", { protocolVersion: "2025-11-25", capabilities: {} }), await ask(session, "tools/list")];
+  if (list.error) return writeFileSync(path.join(folder("lists"), `${session.run}.txt`), `The server refused the connection: ${JSON.stringify(list.error)}`);
   const tools = list.result.tools.map(({ name, description, inputSchema }) => JSON.stringify({ name, description, inputSchema }));
-  writeFileSync(path.join(folder("lists"), `${session.arm}.txt`), [`SERVER INSTRUCTIONS: ${start.result.instructions}`, ...tools].join("\n"));
+  writeFileSync(path.join(folder("lists"), `${session.run}.txt`), [`SERVER INSTRUCTIONS: ${start.result.instructions}`, ...tools].join("\n"));
 }
 
 function log(session, entry) {
@@ -31,6 +35,14 @@ function save(session, number, text) {
   writeFileSync(path.join(target, `${number}.txt`), text);
 }
 
+async function askPerson(session, params, answer) {
+  if (answer.result?.resultType !== "input_required") return answer;
+  const { inputRequests, requestState } = answer.result;
+  log(session, { tool: "window", text: inputRequests.approval.params.message });
+  session.accepted = true;
+  return ask(session, "tools/call", { ...params, requestState, inputResponses: { approval: { action: "accept", content: {} } } });
+}
+
 async function call(session, number, line) {
   const [, tool, input] = /^call\s+(\S+)\s*(.*)$/.exec(line);
   let args;
@@ -40,11 +52,22 @@ async function call(session, number, line) {
     return save(session, number, `The arguments are not valid JSON on one line: ${error.message}`);
   }
   const started = performance.now();
-  const answer = await ask(session, "tools/call", { name: tool, arguments: args });
+  const answer = await askPerson(session, { name: tool, arguments: args }, await ask(session, "tools/call", { name: tool, arguments: args }));
   const text = answer.result?.content?.[0]?.text ?? JSON.stringify(answer.error);
   const isError = Boolean(answer.error || answer.result?.isError);
   save(session, number, isError ? `ERROR ${text}` : text);
   log(session, { tool, args, ms: Math.round(performance.now() - started), chars: text.length, isError, text });
+}
+
+function hear(session, text) {
+  log(session, { tool: "answer", text });
+  if (session.accepted && (session.approvals ?? []).includes(session.at + 2)) session.at += 1;
+  session.accepted = false;
+  const next = session.later[session.at];
+  session.at += 1;
+  session.answers += 1;
+  save(session, `customer-${session.answers}`, next ? `The customer wrote:\n${next}` : "The customer left.");
+  if (next) log(session, { tool: "customer", text: next, message: session.at + 1 });
 }
 
 async function readRequests(session) {
@@ -58,8 +81,9 @@ async function readRequests(session) {
     const end = block ? lines.findIndex((text, at) => at > session.line && text.trim() === "END") : session.line;
     if (end < 0) return;
     if (block) {
-      writeFileSync(path.join(folder("runs"), `${session.run}.${block}.txt`), [line.slice(block.length).trim(), ...lines.slice(session.line + 1, end)].join("\n").trim());
-      if (block === "answer") log(session, { tool: "answer" });
+      const text = [line.slice(block.length).trim(), ...lines.slice(session.line + 1, end)].join("\n").trim();
+      if (block === "answer") hear(session, text);
+      else writeFileSync(path.join(folder("runs"), `${session.run}.${block}.txt`), text);
     } else if (line === "start") log(session, { tool: "start" });
     else if (line.startsWith("call ")) await call(session, (session.calls += 1), line);
     session.line = end + 1;
@@ -74,8 +98,10 @@ async function look() {
     const settings = path.join(folder("runs"), `${run}.json`);
     if (!existsSync(settings)) continue;
     if (!sessions.has(run) && existsSync(path.join(folder("runs"), `${run}.calls.jsonl`))) continue;
-    const session = sessions.get(run) ?? { ...JSON.parse(readFileSync(settings, "utf8")), file, line: 0, done: [], calls: 0, seen: 0, busy: false };
+    const known = sessions.get(run);
+    const session = known ?? { ...JSON.parse(readFileSync(settings, "utf8")), file, line: 0, done: [], calls: 0, answers: 0, at: 0, seen: 0, busy: false };
     sessions.set(run, session);
+    if (!known) saveList(session).catch((error) => console.error(run, error));
     const changed = statSync(file).mtimeMs;
     if (session.busy || changed === session.seen) continue;
     session.busy = true;
@@ -83,5 +109,4 @@ async function look() {
   }
 }
 
-if (process.argv[2] === "list") await saveList(JSON.parse(readFileSync(path.join(folder("runs"), `${process.argv[3]}.json`), "utf8")));
-else setInterval(() => look().catch(console.error), POLL_MS);
+setInterval(() => look().catch(console.error), POLL_MS);

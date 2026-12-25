@@ -1,9 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import type { AccountContext } from "@/features/account-api/action";
+
 import "./hooks.mjs";
 
-import { BUSINESSES, GRID_SIDE, SPENDING, type BusinessSpec } from "./world";
+import { BUSINESSES, GRID_SIDE, SPENDING, type BusinessSpec, type World } from "./world";
 
 const DAY_MS = 86_400_000;
 const START_BALANCE = 400;
@@ -19,7 +21,7 @@ const { auditProfile, parseProfile } = await import("@/features/health/health");
 const { accountReviewsRoot } = await import("@/features/reviews/store");
 
 const ago = (days: number) => new Date(Date.now() - days * DAY_MS);
-const placeIdOf = (accountId: string, name: string) => `ChIJ${Buffer.from(`${accountId}${name}`).toString("base64url").slice(0, 40)}`;
+const placeIdOf = (key: string) => `ChIJ${key}`;
 
 function healthProfile(spec: BusinessSpec, placeId: string, missing: readonly string[]) {
   const lacks = (item: string) => missing.includes(item);
@@ -67,11 +69,11 @@ async function addGrids(accountId: string, profileId: string, spec: BusinessSpec
 }
 
 async function addBusiness(accountId: string, spec: BusinessSpec, main: boolean) {
-  const placeId = placeIdOf(accountId, spec.key);
+  const placeId = placeIdOf(spec.key);
   const row = await db.googleProfile.create({
     data: { accountId, name: spec.name, city: spec.city, category: spec.category, placeId, site: `https://${spec.key.toLowerCase()}.example.com`, phone: "+1 555 010 0199", ratingHundredths: Math.round(spec.rating * 100), reviewCount: spec.reviewCount, source: "manual", favorite: main, latitude: spec.latitude, longitude: spec.longitude, positionSource: "exact" },
   });
-  const location = `accounts/9/locations/${row.id}`;
+  const location = `accounts/${spec.googleAccount ?? "9"}/locations/${row.id}`;
   await db.googleProfile.update({ where: { id: row.id }, data: { googleLocation: location } });
   await addGrids(accountId, row.id, spec, placeId);
   for (const [at, reading] of spec.health.entries()) {
@@ -95,8 +97,8 @@ function saveMainReviews(accountId: string, spec: BusinessSpec, location: string
   writeFileSync(path.join(accountReviewsRoot(), `${accountId}.json`), JSON.stringify({ avaliacoes, creditos: 0 }));
 }
 
-async function addCredits(accountId: string, profileId: string) {
-  let balance = START_BALANCE - SPENDING.reduce((sum, item) => sum + item.credits, 0);
+async function addCredits(accountId: string, profileId: string, last: number) {
+  let balance = last - SPENDING.reduce((sum, item) => sum + item.credits, 0);
   await db.creditMovement.create({ data: { accountId, type: "recarga", credits: balance, item: "recarga", reference: `recarga:${accountId}`, balanceAfter: balance, createdAt: ago(45) } });
   for (const [at, item] of SPENDING.entries()) {
     balance += item.credits;
@@ -110,28 +112,21 @@ const CHARGE_REFERENCE = { gradePonto: "grade", concorrentes: "concorrentes", sa
 
 const dayText = (days: number) => ago(-days).toISOString().slice(0, 10);
 
-export async function seedAccount(run: string, isNew = false): Promise<{ run: string; accountId: string; key: string; profiles: Record<string, string> }> {
-  const account = await db.account.create({ data: { name: "Agência Norte" } });
-  const owner = await db.user.create({ data: { accountId: account.id, name: "Rafa Norte", email: `${run}.${Date.now()}@example.com`, role: "dono" } });
-  const profiles: Record<string, string> = {};
-  const createKey = async () => {
-    const { key, prefix, hash } = generateAccountKey();
-    return { key, apiKey: await db.accountApiKey.create({ data: { accountId: account.id, name: "agent", prefix, hash, scopes: ["read", "write", "run", "billing"], createdById: owner.id } }) };
-  };
-  if (isNew) return { run, accountId: account.id, key: (await createKey()).key, profiles };
-  for (const [at, spec] of BUSINESSES.entries()) {
-    const added = await addBusiness(account.id, spec, at === 0);
-    profiles[spec.key] = added.id;
-    if (at === 0) {
-      saveMainReviews(account.id, spec, added.location);
-      await db.connectedAccount.create({ data: { accountId: account.id, network: "GOOGLE_BUSINESS", encryptedToken: encryptSecret("ya29.eval-token"), externalAccountId: added.location, displayName: spec.name, validatedAt: new Date(), expiresAt: ago(-30) } });
-    }
-  }
-  await addCredits(account.id, profiles.centro!);
-  const { key, apiKey } = await createKey();
+export type Seeded = { run: string; accountId: string; key: string; profiles: Record<string, string>; seededAt: string };
+
+const ALL_SCOPES = ["read", "write", "run", "billing"];
+
+async function addHolder(accountId: string, run: string, world: World, profiles: Record<string, string>) {
+  const role = world.holder ?? "dono";
+  const user = await db.user.create({ data: { accountId, name: "Rafa Norte", email: `${run}.${Date.now()}@example.com`, role } });
+  if (world.onlySees) await db.profileAccess.createMany({ data: world.onlySees.map((key) => ({ userId: user.id, profileId: profiles[key]! })) });
+  return user;
+}
+
+async function addWork(context: AccountContext, profiles: Record<string, string>) {
   const act = (name: string, args: Record<string, unknown>) => {
     const action = actionByName(name)!;
-    return runAccountAction({ accountId: account.id, key: { ...apiKey, id: `${apiKey.id}-${name}` }, locked: false }, action, action.input.parse(args));
+    return runAccountAction({ ...context, key: { ...context.key, id: `${context.key.id}-${name}` } }, action, action.input.parse(args));
   };
   await act("create_campaign", { profile_id: profiles.taqueria, keywords: ["tacos al pastor", "taquería cerca de mí"], size: 7, frequency: "weekly", weekday: "monday", hour: 9, first_run: "next_slot" });
   await act("create_campaign", { profile_id: profiles.dallas, keywords: ["emergency dentist"], size: 7, frequency: "monthly", weekday: "friday", hour: 8, first_run: "next_slot" });
@@ -139,7 +134,29 @@ export async function seedAccount(run: string, isNew = false): Promise<{ run: st
   await act("create_post_draft", { id: "clareamento", title: "Clareamento com desconto", text: "Em janeiro o clareamento tem 20% de desconto. Agende sua avaliação.", day: dayText(6), kind: "offer" });
   await act("create_post_draft", { id: "plantao", title: "Plantão de fim de ano", text: "Atendemos urgências nos dias 30 e 31. Ligue antes de vir.", day: dayText(5) });
   await act("schedule_post", { id: "plantao", time: "09:00", time_zone: "America/Sao_Paulo", profile_ids: [profiles.centro] });
-  return { run, accountId: account.id, key, profiles };
+}
+
+export async function seedAccount(run: string, world: World = { businesses: BUSINESSES }): Promise<Seeded> {
+  const account = await db.account.create({ data: { name: "Agência Norte" } });
+  const profiles: Record<string, string> = {};
+  for (const [at, spec] of world.businesses.entries()) {
+    const added = await addBusiness(account.id, spec, at === 0);
+    profiles[spec.key] = added.id;
+    if (at > 0) continue;
+    saveMainReviews(account.id, spec, added.location);
+    await db.connectedAccount.create({ data: { accountId: account.id, network: "GOOGLE_BUSINESS", encryptedToken: encryptSecret("ya29.eval-token"), externalAccountId: added.location, displayName: spec.name, validatedAt: new Date(), expiresAt: ago(-30) } });
+  }
+  const main = profiles[world.businesses[0]?.key ?? ""];
+  if (main && !world.neverPaid) await addCredits(account.id, main, world.balance ?? START_BALANCE);
+  const owner = await db.user.create({ data: { accountId: account.id, name: "Nina Norte", email: `owner.${run}.${Date.now()}@example.com`, role: "dono" } });
+  const createKey = async (createdById: string, scopes: string[]) => {
+    const { key, prefix, hash } = generateAccountKey();
+    return { key, row: await db.accountApiKey.create({ data: { accountId: account.id, name: "agent", prefix, hash, scopes, createdById } }) };
+  };
+  if (profiles.taqueria) await addWork({ accountId: account.id, key: (await createKey(owner.id, ALL_SCOPES)).row, locked: false }, profiles);
+  const holder = await addHolder(account.id, run, world, profiles);
+  const { key } = await createKey(holder.id, world.scopes ?? ALL_SCOPES);
+  return { run, accountId: account.id, key, profiles, seededAt: new Date().toISOString() };
 }
 
 if (process.argv[1]?.endsWith("seed.ts")) {
