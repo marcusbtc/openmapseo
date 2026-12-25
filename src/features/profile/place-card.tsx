@@ -9,8 +9,6 @@ import { STATE_ATTR } from "@/ui/state/state";
 
 import { isUnread, type Board } from "./board";
 
-export type PlaceEdits = { contact: () => void; address: () => void; pending: boolean };
-
 const CONTACT_ICONS = { endereco: MapPin, telefone: Phone, site: Globe } satisfies Partial<Record<keyof Board["fields"], LucideIcon>>;
 
 export function EditIcon({ label, onClick, disabled }: { label: string; onClick: () => void; disabled: boolean }) {
@@ -23,11 +21,21 @@ export function EditIcon({ label, onClick, disabled }: { label: string; onClick:
 
 const hostOf = (site: string) => site.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "");
 
-export function PlaceCard({ board, cover, edits, children }: { board: Board; cover: string | null; edits: PlaceEdits | null; children: ReactNode }) {
+function Rating({ value, total }: { value: number; total: number }) {
   const t = useTranslations("app.profile");
   const home = useTranslations("app.home");
-  const locale = useLocale();
-  const stars = board.rating?.value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? "";
+  const stars = value.toLocaleString(useLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (
+    <>
+      <strong>{stars}</strong>
+      <Stars nota={value} aria={home("stars", { rating: stars })} />
+      <span>{t("reviewsCount", { n: total })}</span>
+    </>
+  );
+}
+
+export function PlaceCard({ board, cover, edits, children }: { board: Board; cover: string | null; edits: { contact: () => void; address: () => void; pending: boolean } | null; children: ReactNode }) {
+  const t = useTranslations("app.profile");
   const { endereco, telefone, site, reivindicado } = board.fields;
   const place = endereco.value && ("areas" in endereco.value ? t("servesAreas", { areas: endereco.value.areas.join(", ") }) : endereco.value.address);
 
@@ -57,15 +65,7 @@ export function PlaceCard({ board, cover, edits, children }: { board: Board; cov
           {edits ? <EditIcon label={t("editField", { field: t("rowName") })} onClick={edits.contact} disabled={edits.pending} /> : null}
         </div>
         <p className="bp-rating">
-          {board.rating && board.rating.value > 0 ? (
-            <>
-              <strong>{stars}</strong>
-              <Stars nota={board.rating.value} aria={home("stars", { rating: stars })} />
-              <span>{t("reviewsCount", { n: board.rating.total })}</span>
-            </>
-          ) : (
-            <span>{t("noRating")}</span>
-          )}
+          {board.rating && board.rating.value > 0 ? <Rating {...board.rating} /> : <span>{t("noRating")}</span>}
           {reivindicado.value ? (
             <span className="bp-claimed">
               <BadgeCheck size={16} strokeWidth={1.75} aria-hidden="true" />
