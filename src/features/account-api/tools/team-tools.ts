@@ -6,7 +6,7 @@ import { saveBrand, LOGO_MAX_BYTES, type LogoChange } from "@/features/agency/br
 import { brandForReport } from "@/features/agency/brand-model";
 import { readSavedBrand } from "@/features/agency/brand";
 import { inviteMember } from "@/features/team/invite-mail";
-import type { TeamRole } from "@/features/team/roles";
+import type { TeamRole } from "@/platform/auth/roles";
 import { removeMember, revokeInvite, updateMember } from "@/features/team/team";
 import { TranslatableError } from "@/platform/i18n/error";
 import { translator } from "@/platform/i18n/translator";

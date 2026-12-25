@@ -11,7 +11,7 @@ import type { LevelOption, SpacingOption } from "@/features/grid/plan/shape-cont
 import { previewPlace } from "@/features/grid/store";
 import { searchLanguage } from "@/features/grid/scan";
 import { suggestConfig } from "@/features/keyword-suggestions/config";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";

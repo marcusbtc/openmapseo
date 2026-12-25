@@ -22,7 +22,7 @@ import { knownRatingOf } from "@/features/gbp/own-rating-store";
 import { latestSentiments } from "@/features/sentiment/run";
 import { readBusinessReviews, reviewsContext } from "@/features/reviews/account";
 import "@/ui/app/reviews-posts.css";
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { ConnectGoogle, ReviewsWithoutBusiness } from "@/features/reviews/connect-google";

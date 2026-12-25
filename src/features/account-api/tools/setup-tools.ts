@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { roleOf } from "@/features/admin/role";
+import { roleOf } from "@/platform/auth/admin-role";
 import { locationsCsv, sortLocations } from "@/features/agency/locations";
 import { readLocations } from "@/features/agency/locations-store";
 import { extensionOpen } from "@/features/extension/access";
@@ -15,7 +15,7 @@ import { readBugReportFields } from "@/features/reports/bug-report/bug";
 import { deliverBugReport } from "@/features/reports/bug-report/bug-send";
 import { publicUrl } from "@/platform/config";
 import { prisma } from "@/platform/db/prisma";
-import { setPrimary } from "@/platform/google-business/locations-store";
+import { setPrimary } from "@/features/businesses/locations-store";
 import { englishTranslator } from "@/platform/i18n/translator";
 import { accountHasPaid } from "@/platform/selling/account";
 

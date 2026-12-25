@@ -1,6 +1,6 @@
 import { LOCALES, parseLocale, type Locale } from "@/platform/i18n/locale";
 
-import { localizedPath } from "./locale-route";
+import { localizedPath } from "@/platform/i18n/locale-route";
 
 export function publicOrigin(): string {
   for (const raw of [process.env.NEXT_PUBLIC_SITE_URL, process.env.APP_URL]) {

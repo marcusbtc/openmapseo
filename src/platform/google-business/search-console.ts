@@ -1,10 +1,10 @@
 import "server-only";
 
 import { prisma } from "@/platform/db/prisma";
-import { writeCache, readCache } from "@/features/connections/cache";
-import { withConnection } from "@/features/connections/accounts";
-import { isOAuthEnabled } from "@/features/connections/oauth";
-import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import { writeCache, readCache } from "@/platform/google-connection/cache";
+import { withConnection } from "@/platform/google-connection/connection";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
+import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 
 import { searchConsoleClient, SearchConsoleError, chooseProperty, readSearchConsole, type ScErrorCode, type ScData } from "./search-console-api";
 

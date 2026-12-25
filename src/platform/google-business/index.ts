@@ -1,10 +1,10 @@
 import "server-only";
 
-import { googleApiError, hasScope, googleAccessToken } from "@/features/connections/google";
-import { connectionErrorText, networkText } from "@/features/connections/messages";
-import { requestJson, tokenFingerprint } from "@/features/connections/http";
-import { reserveRequest } from "@/features/connections/limits";
-import { ConnectionError, withStatus, type ConnectionCheck } from "@/features/connections/types";
+import { googleApiError, hasScope, googleAccessToken } from "@/platform/google-connection/google";
+import { connectionErrorText, networkText } from "@/platform/google-connection/messages";
+import { requestJson, tokenFingerprint } from "@/platform/google-connection/http";
+import { reserveRequest } from "@/platform/google-connection/limits";
+import { ConnectionError, withStatus, type ConnectionCheck } from "@/platform/google-connection/types";
 import { serverTranslation } from "@/platform/i18n/server";
 import type { Translate } from "@/platform/i18n/translator";
 

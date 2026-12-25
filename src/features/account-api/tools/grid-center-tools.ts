@@ -5,7 +5,7 @@ import { z } from "zod";
 import { POSITION_SOURCES } from "@/features/grid/center";
 import { CENTER_REACH_KM, centerDistanceKm, withinReach } from "@/features/grid/grid-center";
 import { previewPlace } from "@/features/grid/store";
-import { sees } from "@/features/team/roles";
+import { sees } from "@/platform/auth/roles";
 import { addressLookup } from "@/platform/geocode/address";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";

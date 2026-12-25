@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { removeIntegrationAction } from "@/features/settings/integration-actions";
 import { IntegrationForm } from "@/features/settings/integration-form";
-import type { Provider } from "@/features/settings/integration-catalog";
+import type { Provider } from "@/platform/integration-catalog";
 import { RemoveButton } from "@/features/settings/settings-form";
 import type { AiConfig } from "@/platform/ai/text";
 import type { IntegrationSummary } from "@/platform/config";

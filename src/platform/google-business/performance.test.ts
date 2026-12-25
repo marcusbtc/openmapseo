@@ -220,7 +220,7 @@ describe("profile insights (Performance API, phase 1)", () => {
   });
 
   it("the screen is in the normal menu", () => {
-    const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
+    const menu = readFileSync(new URL("../../features/shell/sidebar.tsx", import.meta.url), "utf8");
     const normal = menu.slice(menu.indexOf("function navGroups"), menu.indexOf("export function Sidebar"));
     assert.match(normal, /href: "\/app\/insights"/);
   });

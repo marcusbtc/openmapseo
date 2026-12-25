@@ -25,7 +25,7 @@ import { defineAction, type AccountAction, type AccountContext } from "@/feature
 import { AccountApiError } from "@/features/account-api/failures";
 import { requireKeyWriter, keyOwner } from "@/features/account-api/owner";
 import { priceOf, PRICE_NOTE } from "@/features/account-api/price-text";
-import { scopesOf } from "@/features/account-api/scopes";
+import { scopesOf } from "@/platform/auth/agents/account-scopes";
 import { accountProfile, fail, flag, idempotencyKey, isOn, isoDate, keyOf, profileId } from "@/features/account-api/shared";
 
 const REFUSAL_TEXT: Record<RefusalKind, string> = {

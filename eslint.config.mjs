@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 
 import { ALLOWED_COMMENT } from "./scripts/allowed-comments.mjs";
+import { layersRule } from "./scripts/layers-rule.mjs";
 import { mainBusinessRule, MAY_USE_THE_MAIN_BUSINESS } from "./scripts/main-business-rule.mjs";
 import { noSellingRule } from "./scripts/no-selling-rule.mjs";
 
@@ -34,13 +35,17 @@ const eslintConfig = defineConfig([
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     ignores: ["src/generated/**"],
-    plugins: { local: { rules: { "no-comments": noComments, "main-business": mainBusinessRule, "no-selling": noSellingRule } } },
+    plugins: { local: { rules: { "no-comments": noComments, layers: layersRule, "main-business": mainBusinessRule, "no-selling": noSellingRule } } },
     rules: { "local/no-comments": "error", "no-restricted-syntax": ["error", EMPTY_UPSERT] },
   },
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}", ...Object.keys(MAY_USE_THE_MAIN_BUSINESS)],
     rules: { "local/main-business": "error" },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: { "local/layers": "error" },
   },
   {
     files: ["src/**/*.{ts,tsx}", "scripts/**/*.{mjs,mts}"],

@@ -24,7 +24,7 @@ import { discountInForce } from "@/features/gbp/prices";
 
 import "@/features/reports/reports.css";
 import "@/features/reports/tools.css";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { currentScope } from "@/features/team/scope";

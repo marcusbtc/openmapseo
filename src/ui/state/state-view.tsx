@@ -1,7 +1,7 @@
 import { Check, CircleHelp, Minus, X } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 
-import type { Translate } from "@/features/health/types";
+import type { Translate } from "@/platform/i18n/translator";
 import { STATE_ATTR, sum, type Count, type VisualState } from "@/ui/state/state";
 
 const ICON: Record<VisualState, ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?: boolean | "true" | "false" }>> = {

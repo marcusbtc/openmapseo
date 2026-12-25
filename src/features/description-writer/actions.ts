@@ -2,7 +2,7 @@
 
 import { readEditableFields } from "@/features/profile-edit/service";
 import { isWritingLanguage } from "@/features/posts/ai-writer";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { currentLanguage } from "@/platform/i18n/server";
 

@@ -1,5 +1,5 @@
-import { dollarsToMicroUsd } from "@/features/gbp/money";
 import { list, obj, type Obj } from "@/platform/json";
+import { dollarsToMicroUsd } from "@/platform/money";
 
 export const TASK_READY = 20000;
 export const TASK_CREATED = 20100;

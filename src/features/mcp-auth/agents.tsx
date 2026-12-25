@@ -2,11 +2,11 @@ import { Bot } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { currentScope } from "@/features/team/scope";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { formatDate } from "@/platform/i18n/dates";
 
 import { revokeAgentAction } from "./agents-actions";
-import { redirectHost } from "./redirect-uri";
+import { redirectHost } from "@/platform/auth/agents/redirect-uri";
 import { activeAgents } from "./store";
 
 import "./agents.css";

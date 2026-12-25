@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import { z } from "zod";
 
-import { listingConnection, prepareListing, prepareServicesSubmit, readServicesFromGoogle, saveListing } from "@/platform/google-business/google-listing";
+import { listingConnection, prepareListing, prepareServicesSubmit, readServicesFromGoogle, saveListing } from "@/features/profile/google-listing";
 import { DAYS, type Edit, type GoogleListing, type GoogleService } from "@/platform/google-business/listing";
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";

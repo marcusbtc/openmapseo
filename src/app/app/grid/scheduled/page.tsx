@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { listedBusinesses } from "@/features/campaigns/campaign-business";
@@ -10,7 +10,7 @@ import { CampaignsScreen, type Translate } from "@/features/campaigns/campaigns-
 import { listCampaigns, withLastResults } from "@/features/campaigns/store";
 import { readBalance } from "@/features/gbp/balance";
 import { GridTabs } from "@/features/grid/tabs";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 
 import "@/features/grid/grid.css";

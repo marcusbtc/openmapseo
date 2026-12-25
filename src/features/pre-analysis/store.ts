@@ -3,7 +3,7 @@ import "server-only";
 import { fetchPage } from "@/features/site-audit/fetch-page";
 import { callDataForSeo, type DataForSeoCall } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { readBalance } from "@/features/gbp/balance";
 import { askThenPay, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";

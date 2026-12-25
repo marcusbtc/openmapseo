@@ -16,7 +16,7 @@ import { googleFailure, realPublishDeps, type PublishDeps } from "../bulk-publis
 import { storedReviewText } from "../inbox/inbox-seed";
 import { copyFromAccountReviews, releaseStale, storeReviews } from "../inbox/inbox-store";
 import { unexpected } from "../inbox/inbox-sync";
-import type { ReviewInput } from "../machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 import { IN_FLIGHT } from "../stages";
 
 const JOB = "review-auto-reply";

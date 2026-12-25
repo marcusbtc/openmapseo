@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { runGridAction } from "@/features/grid/actions";
 import type { SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";

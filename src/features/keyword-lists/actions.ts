@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 
 import { scopedBusiness } from "@/features/businesses/scoped-business";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope, type Scope } from "@/features/team/scope";
 
 import { ITEMS_MAX, mergeItems, parseKeywordPaste, readCpc, readVolume, type KeywordItem } from "./model";

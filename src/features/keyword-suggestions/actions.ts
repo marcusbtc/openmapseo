@@ -3,7 +3,7 @@
 import { getLocale } from "next-intl/server";
 
 import { cleanKeyword } from "@/features/campaigns/keywords";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 
 import { VOLUME_KEYWORDS_MAX, type Suggestion } from "./model";

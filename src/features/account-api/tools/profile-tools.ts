@@ -8,9 +8,9 @@ import { reviewCard } from "@/features/extension/target";
 import { readPanel } from "@/features/gbp/record";
 import { readLatestReading } from "@/features/health/store";
 import { readHome } from "@/features/home/data";
-import { listingState } from "@/platform/google-business/google-listing";
+import { listingState } from "@/features/profile/google-listing";
 import { DAYS } from "@/platform/google-business/listing";
-import { insightsState } from "@/platform/google-business/performance";
+import { insightsState } from "@/features/insights/live-state";
 import { readInsightsPeriod, PERIODS } from "@/platform/google-business/performance-api";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";

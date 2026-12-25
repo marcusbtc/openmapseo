@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { provider as integrationProvider, type GroupId, type Provider } from "@/features/settings/integration-catalog";
+import { provider as integrationProvider, type GroupId, type Provider } from "@/platform/integration-catalog";
 import { userIsAdmin } from "@/features/admin/admin-access";
 import { preferOwnAi } from "@/features/hosted/connect";
 import { serverTranslation } from "@/platform/i18n/server";

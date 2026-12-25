@@ -1,6 +1,6 @@
 import { Briefcase, Eye, KeyRound, PencilLine, type LucideIcon } from "lucide-react";
 
-import type { TeamRole } from "./roles";
+import type { TeamRole } from "@/platform/auth/roles";
 
 const ICONS: Record<TeamRole, LucideIcon> = { dono: KeyRound, gerente: Briefcase, analista: PencilLine, leitor: Eye };
 

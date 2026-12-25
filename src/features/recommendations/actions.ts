@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { writingLanguageOf } from "@/features/posts/ai-writer";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { currentLanguage } from "@/platform/i18n/server";
 

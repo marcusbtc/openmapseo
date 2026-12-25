@@ -12,7 +12,7 @@ import {
   validateProfilePhotoFile,
 } from "@/features/account/profile-client";
 import { ProtectedEmailText } from "@/features/site/protected-email";
-import { Avatar, type MenuUser } from "@/ui/app/account-menu";
+import { Avatar, type MenuUser } from "@/features/shell/account-menu";
 
 type Outcome = { ok: boolean; text: string };
 

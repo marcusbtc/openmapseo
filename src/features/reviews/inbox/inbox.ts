@@ -1,4 +1,4 @@
-import { can, type TeamRole } from "@/features/team/roles";
+import { can, type TeamRole } from "@/platform/auth/roles";
 
 import { autoProgress, type AutoProgress, type AutoRecord } from "../auto-reply/auto-reply-model";
 

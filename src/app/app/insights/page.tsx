@@ -9,7 +9,7 @@ import { RefreshButton } from "@/features/insights/refresh-button";
 import { storedInsightsState } from "@/features/insights/stored-state";
 import { hasPermission } from "@/features/team/scope";
 import { requireUser } from "@/platform/auth/session";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 

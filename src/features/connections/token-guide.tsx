@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { BrandLogo, NETWORK_BRANDS } from "@/features/connections/brands";
-import { networkCatalog, type CredentialField, type ConnectableNetwork } from "@/features/connections/catalog";
+import { networkCatalog, type CredentialField } from "@/features/connections/catalog";
+import type { ConnectableNetwork } from "@/platform/google-connection/network";
 import { GuideSteps } from "@/features/connections/guide-steps";
 import type { Translate } from "@/platform/i18n/translator";
 import type { ConnectionResult, ConnectionSummary, ConnectionTestResult } from "@/features/connections/accounts";

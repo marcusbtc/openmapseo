@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { db } from "@/features/gbp/test-ledger";
+import { db } from "@/platform/credits/test-ledger";
 import type { AccountContext } from "@/features/account-api/action";
 
 import { keywordList } from "./readings";

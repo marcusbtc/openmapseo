@@ -1,4 +1,4 @@
-import { db } from "@/features/gbp/test-ledger";
+import { db } from "@/platform/credits/test-ledger";
 import type { PlaceId } from "@/features/pre-analysis/types";
 
 import { aiAnswers, AUSTIN, RIVAL, table, type Business, type PaidFeature, type Save } from "./world";

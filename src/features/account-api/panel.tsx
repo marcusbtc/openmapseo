@@ -7,7 +7,7 @@ import { useId, useState, useTransition, type ReactNode } from "react";
 import type { NewKeyResult, RevokeResult } from "@/features/account-api/actions";
 import { ConnectCard } from "@/features/account-api/connect-card";
 import { CopyButton } from "@/features/account-api/copy-button";
-import { offeredScopes, type AccountScope, type GrantScope } from "@/features/account-api/scopes";
+import { offeredScopes, type AccountScope, type GrantScope } from "@/platform/auth/agents/account-scopes";
 import { formatDate } from "@/platform/i18n/dates";
 
 type AccountKeySummary = {

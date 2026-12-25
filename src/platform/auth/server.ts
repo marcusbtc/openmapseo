@@ -1,9 +1,9 @@
 import "server-only";
 
-import { createEmailCode } from "@/features/access/email-code";
-import { readGoogleSignInEnv } from "@/features/access/google-sign-in";
-import { createProvisioning } from "@/features/access/provisioning";
-import { agentRules } from "@/features/mcp-auth/agent-rules";
+import { createEmailCode } from "@/platform/auth/email-code";
+import { readGoogleSignInEnv } from "@/platform/auth/google-sign-in";
+import { createProvisioning } from "@/platform/auth/provisioning";
+import { agentRules } from "@/platform/auth/agents/agent-rules";
 import { db } from "@/platform/db/db";
 
 import { createAuth, type Auth } from "./better-auth";

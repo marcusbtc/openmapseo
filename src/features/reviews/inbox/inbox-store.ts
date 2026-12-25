@@ -6,7 +6,7 @@ import { addReview, STORED_REVIEW } from "../add-review";
 import { correction, leaveToPerson, takeOver, WORKING } from "../auto-reply/auto-reply-rows";
 import { inboxRow, inboxWhere, locationsOf, visibleProfiles, type InboxFilter, type InboxProfile, type InboxRow, type InboxState } from "./inbox";
 import { reviewLocation, seedRows, storedReviewText } from "./inbox-seed";
-import type { ReviewInput } from "../machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 import { dropAccountDrafts, storedStages } from "../sync/stage-sync";
 import { IN_FLIGHT, isInFlight, rowRank } from "../stages";
 import { accountReviewsRoot, readFrom } from "../store";
