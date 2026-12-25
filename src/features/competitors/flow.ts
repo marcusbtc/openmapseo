@@ -58,7 +58,7 @@ export async function searchCompetitors(
   } catch {
     return { ok: false, codigo: "busca" };
   }
-  const reading = buildReading({ perfil: target, termo: term, cidade: city, fonte: "dataforseo", places });
+  const reading = buildReading({ profile: target, term, city, source: "dataforseo", places });
   if (reading.competitors.length === 0) return { ok: false, codigo: "vazio" };
 
   return chargedWork(

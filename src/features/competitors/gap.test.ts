@@ -24,10 +24,10 @@ function place(i: number, site: string | null): MapsPlace {
 const PROFILE = { nome: "Barbearia do Zé", placeId: "voce", linkMaps: null, nota: 4.2, totalAvaliacoes: 30, site: "https://www.ze.com.br" };
 
 const READING = buildReading({
-  perfil: PROFILE,
-  termo: "Barbearia",
-  cidade: "São Paulo",
-  fonte: "google",
+  profile: PROFILE,
+  term: "Barbearia",
+  city: "São Paulo",
+  source: "google",
   places: [
     place(1, "https://www.corte.com.br/agendar"),
     place(2, "https://instagram.com/barbearia2"),

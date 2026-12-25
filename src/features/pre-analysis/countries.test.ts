@@ -34,7 +34,7 @@ test("finds a country by part of its name, without accents, or by its short name
 test("keeps the location and language that lead search already uses", () => {
   for (const country of COUNTRIES) {
     assert.equal(countryLocation(country.id), country.local, country.id);
-    assert.equal(countryLanguage(country.id), country.idioma, country.id);
+    assert.equal(countryLanguage(country.id), country.language, country.id);
   }
   assert.equal(countryLocation("ZZ"), null);
   assert.equal(countryLocation("toString"), null);

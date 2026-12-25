@@ -58,10 +58,10 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   const failed = text(sp.failed);
   const failure = FAILURES.find((reason) => reason === failed) ?? null;
   const result = prepared.request && !failure ? storedResearch(prepared.request) : null;
-  const related = result?.tipo === "real" ? result.related : null;
-  const terms = result?.tipo === "real" ? (related ? sort([...result.research.termos, ...related.terms]) : result.research.termos) : null;
+  const related = result?.type === "real" ? result.related : null;
+  const terms = result?.type === "real" ? (related ? sort([...result.research.termos, ...related.terms]) : result.research.termos) : null;
   const moreFailure = MORE_FAILURES.find((reason) => reason === text(sp.more)) ?? null;
-  const origin = result?.tipo === "real" ? result.nivel : "cidade";
+  const origin = result?.type === "real" ? result.nivel : "cidade";
   const waiting = Boolean(prepared.request) && !failure && !result;
   const balance = await readBalance(scope.accountId);
 

@@ -12,11 +12,11 @@ export async function trackRankAction(request: { profileId: string; keywords: st
   const { accountId, business } = await businessForAction(request?.profileId);
   const keywords = Array.isArray(request?.keywords) ? request.keywords.map(String) : [];
   const result = await trackAccount(accountId, {
-    perfilId: business.id,
-    palavras: keywords,
-    pais: String(request?.country ?? ""),
-    dispositivo: String(request?.device ?? ""),
-    chave: String(request?.key ?? ""),
+    profileId: business.id,
+    keywords,
+    country: String(request?.country ?? ""),
+    device: String(request?.device ?? ""),
+    key: String(request?.key ?? ""),
     confirmedCost: Number(request?.confirmedCost),
   });
   if (result.ok) revalidatePath("/app/rankings");

@@ -23,7 +23,7 @@ async function analysisOwner(profileId: string | null): Promise<{ accountId: str
 
 export async function analyzeDomainAction(profileId: string | null, domain: string, country: string, key: string): Promise<AnalysisResult> {
   const owner = await analysisOwner(profileId);
-  const result = await analyzeAccountDomain(owner.accountId, { dominio: String(domain), pais: String(country), chave: String(key) }, owner.profileId);
+  const result = await analyzeAccountDomain(owner.accountId, { domain: String(domain), country: String(country), key: String(key) }, owner.profileId);
   if (result.ok) revalidatePath("/app/domain");
   return result;
 }

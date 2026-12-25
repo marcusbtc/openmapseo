@@ -53,7 +53,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
   const t = tt as unknown as Translate;
 
   const state = await readCompetitorsState(scope.accountId, screen.business?.id ?? null);
-  if (!state.alvo) {
+  if (!state.target) {
     return (
       <div className="oml-page cc">
         <PageHeader title={t("title")} lede={t("lede")}>
@@ -69,7 +69,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const { alvo: target, balance, price, ultima: last } = state;
+  const { target, balance, price, latest: last } = state;
   const missing = !target.categoria?.trim() || !target.cidade?.trim();
   if (missing && !last) {
     return (
@@ -87,7 +87,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const gap = last ? await readGapState(scope.accountId, target.id, target.site, last.leitura) : null;
+  const gap = last ? await readGapState(scope.accountId, target.id, target.site, last.reading) : null;
   const canRun = can(scope.role, "escrever");
   const button = canRun ? <SearchCompetitors key={target.id} profileId={target.id} t={searchTexts(t, price, balance, last !== null)} disabled={missing} lowBalance={balance < price} /> : null;
 
@@ -105,7 +105,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const { leitura: reading, readAt } = last;
+  const { reading, readAt } = last;
   const date = readAt ? dateFormatter(locale, { dateStyle: "medium" }).format(readAt) : null;
   const lede = (
     <>

@@ -86,7 +86,7 @@ describe("related keywords of a search", () => {
     globalThis.fetch = googleAds(50, calls);
     const accountId = await accountWith(START);
     const base = await researchKeywords(accountId, search("backpacks"));
-    assert.ok(base.tipo === "real" && PRICE > base.charged);
+    assert.ok(base.type === "real" && PRICE > base.charged);
     const more = await researchRelated(accountId, search("backpacks"));
     assert.ok(more.ok);
     assert.deepEqual([more.charged, more.related.refunded], [PRICE, false]);
@@ -97,7 +97,7 @@ describe("related keywords of a search", () => {
     assert.equal(calls.length, callsMade);
     assert.equal(await balanceOf(accountId), START - base.charged - PRICE);
     const stored = storedResearch(search("backpacks"));
-    assert.equal(stored?.tipo === "real" && stored.related?.terms.length, more.related.terms.length);
+    assert.equal(stored?.type === "real" && stored.related?.terms.length, more.related.terms.length);
   });
 
   it("gives the credits back when fewer than 20 new keywords come, and still shows them", async () => {
@@ -105,7 +105,7 @@ describe("related keywords of a search", () => {
     const accountId = await accountWith(START);
     const base = await researchKeywords(accountId, search("kettles"));
     const more = await researchRelated(accountId, search("kettles"));
-    assert.ok(more.ok && base.tipo === "real");
+    assert.ok(more.ok && base.type === "real");
     assert.deepEqual([more.charged, more.related.refunded], [0, true]);
     assert.ok(more.related.terms.length > 0);
     assert.equal(await balanceOf(accountId), START - base.charged);
@@ -117,9 +117,9 @@ describe("related keywords of a search", () => {
     const base = await researchKeywords(accountId, search("lamps"));
     globalThis.fetch = async () => new Response("down", { status: 500 });
     assert.deepEqual(await researchRelated(accountId, search("lamps")), { ok: false, code: "provider" });
-    assert.ok(base.tipo === "real");
+    assert.ok(base.type === "real");
     assert.equal(await balanceOf(accountId), START - base.charged);
-    assert.equal(storedResearch(search("lamps"))?.tipo, "real");
+    assert.equal(storedResearch(search("lamps"))?.type, "real");
   });
 
   it("is refused without enough credits, before any read", async () => {
@@ -127,7 +127,7 @@ describe("related keywords of a search", () => {
     globalThis.fetch = googleAds(50, calls);
     const accountId = await accountWith(PRICE);
     const base = await researchKeywords(accountId, search("mugs"));
-    assert.ok(base.tipo === "real" && base.charged > 0);
+    assert.ok(base.type === "real" && base.charged > 0);
     const before = calls.length;
     assert.deepEqual(await researchRelated(accountId, search("mugs")), { ok: false, code: "balance", balance: PRICE - base.charged });
     assert.equal(calls.length, before);

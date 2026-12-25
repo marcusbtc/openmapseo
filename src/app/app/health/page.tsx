@@ -82,7 +82,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   const latest = past.shown?.profile ? { profile: past.shown.profile, readAt: past.shown.readAt, id: past.shown.id } : null;
   const reading = <ReadNow key={profile.id} profileId={profile.id} t={readTexts(t, balance, latest !== null)} highlight={latest === null || openFixes(auditProfile(latest.profile).items).length === 0} />;
 
-  const automatic = <HealthTracking accountId={accountId} perfilId={profile.id} />;
+  const automatic = <HealthTracking accountId={accountId} profileId={profile.id} />;
   const nextSteps = <RecommendationsPanel accountId={accountId} profileId={profile.id} canRun={scope ? can(scope.role, "escrever") : false} />;
   const back = <Link className="oml-btn" href={past.latestHref}>{t("history.openLatest")}</Link>;
   const storage = `openmapseo:saude:manual:${profile.id}`;

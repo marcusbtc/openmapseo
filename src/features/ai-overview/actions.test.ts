@@ -23,7 +23,7 @@ describe("AI overview checks act on the business the page shows", () => {
     const ids = await twoBusinesses();
     await db.aiOverviewCheck.create({ data: { accountId: ids.accountId, profileId: ids.second, round: `${ids.second}:${KEY}`, query: "bakery", engine: "google", country: "BR", status: "ok" } });
     const result = await verifyAiOverviewAction({ profileId: ids.second, searches: ["bakery"], engines: ["google"], country: "BR", key: KEY, confirmedCost: 0 });
-    assert.deepEqual(result, { ok: true, checked: 1, failed: 0, citado: 0, charged: 0, repeated: true });
+    assert.deepEqual(result, { ok: true, checked: 1, failed: 0, cited: 0, charged: 0, repeated: true });
   });
 
   it("refuses a business the person may not see before any charge", async () => {

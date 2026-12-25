@@ -32,11 +32,11 @@ describe("the price of a read", () => {
       const price = keywordResearchCredits();
       assert.equal(price, 72);
       await db.creditBalance.upsert({ where: { accountId }, update: { balance: price - 1 }, create: { accountId, balance: price - 1 } });
-      assert.deepEqual(await researchKeywords(accountId, request), { tipo: "falha", motivo: "saldo", balance: price - 1 });
+      assert.deepEqual(await researchKeywords(accountId, request), { type: "falha", motivo: "saldo", balance: price - 1 });
       assert.equal(await db.creditMovement.count({ where: { accountId, reference: { startsWith: "keywords:" } } }), 0);
       await db.creditBalance.update({ where: { accountId }, data: { balance: 100 } });
       const failed = await researchKeywords(accountId, request);
-      assert.equal(failed.tipo, "falha");
+      assert.equal(failed.type, "falha");
       const rows = await db.creditMovement.findMany({ where: { accountId, reference: { contains: "keywords:" } }, orderBy: { createdAt: "asc" } });
       assert.deepEqual(rows.map((row) => [row.type, row.credits, row.item]), [["gasto", -price, "palavrasLocal"], ["reembolso", price, "palavrasLocal"]]);
       assert.equal((await db.creditBalance.findUnique({ where: { accountId } }))?.balance, 100);

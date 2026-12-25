@@ -160,9 +160,9 @@ const researchKeywordsAction = defineAction({
     const about = { market: isOnline(request) ? ("online" as const) : ("local" as const), country: isOnline(request) ? request.country : null };
     if (args.more) return { ...about, ...(await relatedPage(accountId, request, Number(args.offset))) };
     const result = await researchKeywords(accountId, request);
-    if (result.tipo === "falha" && result.motivo === "saldo") throw failure({ ok: false, codigo: "saldo", saldo: result.balance });
-    if (result.tipo === "falha") return fail(`kw_${result.motivo}`);
-    if (result.tipo === "vazio") return fail("invalido");
+    if (result.type === "falha" && result.motivo === "saldo") throw failure({ ok: false, codigo: "saldo", saldo: result.balance });
+    if (result.type === "falha") return fail(`kw_${result.motivo}`);
+    if (result.type === "vazio") return fail("invalido");
     return {
       ...about,
       city: result.research.cidade,
@@ -248,7 +248,7 @@ const runRankings = defineAction({
     const profile = await accountProfile(accountId, args.profile_id);
     const keywords = args.keywords as string[];
     const done = unwrap(
-      await trackAccount(accountId, { perfilId: profile.id, palavras: keywords, pais: upper(args.country), dispositivo: args.device, chave: keyOf(args), confirmedCost: rankCost(clearKeywords(keywords).length) }),
+      await trackAccount(accountId, { profileId: profile.id, keywords, country: upper(args.country), device: args.device, key: keyOf(args), confirmedCost: rankCost(clearKeywords(keywords).length) }),
     );
     return { read: done.feitas, failed: done.falharam, found: done.achadas, creditsCharged: done.charged, repeated: done.repetida };
   },
@@ -331,9 +331,9 @@ const runAiOverview = defineAction({
     const searches = args.searches as string[];
     const engines = [...new Set(args.engines as string[])];
     const done = unwrap(
-      await verifyAccount(accountId, { buscas: searches, motores: engines, pais: upper(args.country), chave: keyOf(args), confirmedCost: aiOverviewCost(clearSearches(searches).length, clearEngines(engines)) }, await profileOrMain(accountId, args)),
+      await verifyAccount(accountId, { searches, engines, country: upper(args.country), key: keyOf(args), confirmedCost: aiOverviewCost(clearSearches(searches).length, clearEngines(engines)) }, await profileOrMain(accountId, args)),
     );
-    return { checked: done.checked, failed: done.failed, cited: done.citado, creditsCharged: done.charged, repeated: done.repeated };
+    return { checked: done.checked, failed: done.failed, cited: done.cited, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 

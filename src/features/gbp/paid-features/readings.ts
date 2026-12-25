@@ -77,13 +77,13 @@ export const READINGS = {
   dominio: {
     price: quote("dominioVisao") + quote("dominioBacklinks"),
     saves: [table("analises_dominio")],
-    ready: async ({ accountId, profileId }, key) => async () => (await analyzeAccountDomain(accountId, { dominio: "bella.example", pais: "US", chave: key }, profileId)).ok,
+    ready: async ({ accountId, profileId }, key) => async () => (await analyzeAccountDomain(accountId, { domain: "bella.example", country: "US", key }, profileId)).ok,
   },
   posicao: {
     price: quote("posicaoOrganica"),
     saves: [table("posicoes_organicas")],
     ready: async ({ accountId, profileId }, key) => async () => {
-      const done = await trackAccount(accountId, { perfilId: profileId, palavras: ["bakery austin"], pais: "US", dispositivo: "mobile", chave: key, confirmedCost: quote("posicaoOrganica") });
+      const done = await trackAccount(accountId, { profileId, keywords: ["bakery austin"], country: "US", device: "mobile", key, confirmedCost: quote("posicaoOrganica") });
       return done.ok && done.achadas === 1;
     },
   },
@@ -91,8 +91,8 @@ export const READINGS = {
     price: quote("visaoIaBusca") + quote("aiAnswerClaude"),
     saves: [table("verificacoes_ia")],
     ready: async ({ accountId, profileId }, key) => async () => {
-      const done = await verifyAccount(accountId, { buscas: ["best bakery in austin"], motores: ["google", "claude"], pais: "US", chave: key, confirmedCost: quote("visaoIaBusca") + quote("aiAnswerClaude") }, profileId);
-      return done.ok && done.citado > 0;
+      const done = await verifyAccount(accountId, { searches: ["best bakery in austin"], engines: ["google", "claude"], country: "US", key, confirmedCost: quote("visaoIaBusca") + quote("aiAnswerClaude") }, profileId);
+      return done.ok && done.cited > 0;
     },
   },
   "ai-grid": {
@@ -137,7 +137,7 @@ export const READINGS = {
   keywords: {
     price: quote("palavrasLocal"),
     saves: [table("chamadas_provedor")],
-    ready: async ({ accountId }, key) => async () => (await researchKeywords(accountId, online(key))).tipo === "real",
+    ready: async ({ accountId }, key) => async () => (await researchKeywords(accountId, online(key))).type === "real",
   },
   "keywords-more": {
     price: quote("moreKeywords"),

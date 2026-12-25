@@ -27,10 +27,10 @@ export const VOLUME_ITEM = "palavrasVolume" as const;
 export const VOLUME_READ_MAX = 500;
 
 export type KeywordsResult =
-  | { readonly tipo: "real"; readonly research: ResearchReady; readonly nivel: LocalAds["level"]; readonly charged: number; readonly related: RelatedKeywords | null }
-  | { readonly tipo: "falha"; readonly motivo: "limite" | "provedor" | "local" }
-  | { readonly tipo: "falha"; readonly motivo: "saldo"; readonly balance: number }
-  | { readonly tipo: "vazio" };
+  | { readonly type: "real"; readonly research: ResearchReady; readonly nivel: LocalAds["level"]; readonly charged: number; readonly related: RelatedKeywords | null }
+  | { readonly type: "falha"; readonly motivo: "limite" | "provedor" | "local" }
+  | { readonly type: "falha"; readonly motivo: "saldo"; readonly balance: number }
+  | { readonly type: "vazio" };
 
 type Stored = { readonly at: number; readonly research: ResearchReady; readonly level: LocalAds["level"]; readonly related: RelatedKeywords | null };
 
@@ -97,7 +97,7 @@ function fresh(key: string): Stored | null {
 }
 
 function alreadyRead({ research, level, related }: Stored): KeywordsResult {
-  return { tipo: "real", research, nivel: level, related, charged: 0 };
+  return { type: "real", research, nivel: level, related, charged: 0 };
 }
 
 function chargeReference<Kind extends "keywords" | "keywords-more">(kind: Kind, key: string): `${Kind}:${string}` {
@@ -116,9 +116,9 @@ export function keywordResearchCredits(): number {
 
 export async function researchKeywords(accountId: string | null, request: KeywordRequest): Promise<KeywordsResult> {
   const cred = dataForSeoCredentials();
-  if (!cred || !accountId) return { tipo: "falha", motivo: "provedor" };
+  if (!cred || !accountId) return { type: "falha", motivo: "provedor" };
   const market = isOnline(request) ? onlineMarket(request.country) : null;
-  if (isOnline(request) && !market) return { tipo: "falha", motivo: "local" };
+  if (isOnline(request) && !market) return { type: "falha", motivo: "local" };
 
   const cfg = configuration();
   const key = cacheKey(request, cfg.country, cfg.language);
@@ -128,7 +128,7 @@ export async function researchKeywords(accountId: string | null, request: Keywor
   const doneItems = await db.providerCall.count({
     where: { accountId, provider: "dataforseo", endpoint: ENDPOINT_VOLUME, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
   });
-  if (doneItems >= cfg.dailyLimit) return { tipo: "falha", motivo: "limite" };
+  if (doneItems >= cfg.dailyLimit) return { type: "falha", motivo: "limite" };
 
   let level: LocalAds["level"] = "pais";
   const call = callFrom(accountId, cred);
@@ -136,20 +136,20 @@ export async function researchKeywords(accountId: string | null, request: Keywor
     if (isOnline(request)) return runOnlineResearch(request, market!.language, countrySource(call, market!));
     return runResearch(request, citySource(call, (found) => (level = found)));
   };
-  const answered = (answer: KeywordsResult) => ({ ok: answer.tipo === "real", answer });
+  const answered = (answer: KeywordsResult) => ({ ok: answer.type === "real", answer });
   const { answer } = await chargedWork(
     repeatableCharge({ accountId, item: PRICE_ITEM, reference: chargeReference("keywords", key), source: "real" }),
-    ({ balance }) => answered({ tipo: "falha", motivo: "saldo", balance }),
+    ({ balance }) => answered({ type: "falha", motivo: "saldo", balance }),
     async ({ charged }) => {
       try {
         const research = await run();
-        if (!research.ok) return answered({ tipo: "vazio" });
+        if (!research.ok) return answered({ type: "vazio" });
         keep(key, { at: Date.now(), research, level, related: null });
-        return answered({ tipo: "real", research, nivel: level, related: null, charged });
+        return answered({ type: "real", research, nivel: level, related: null, charged });
       } catch (e) {
         if (!(e instanceof SourceFailure)) throw e;
         console.error(`[keywords] DataForSEO: ${e.message}`);
-        return answered({ tipo: "falha", motivo: e.motivo });
+        return answered({ type: "falha", motivo: e.motivo });
       }
     },
   );

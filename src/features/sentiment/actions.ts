@@ -43,7 +43,7 @@ export async function runCompetitorThemesAction(requested: string, placeIds: str
   if (!scoped) return { ok: false, message: t("err.noAccess") };
   const { account, profileId } = scoped;
   const state = await readCompetitorsState(account, profileId);
-  const chosen = (state.ultima?.leitura.competitors ?? []).filter((competitor) => placeIds.includes(competitor.placeId)).slice(0, COMPETITORS_PER_RUN);
+  const chosen = (state.latest?.reading.competitors ?? []).filter((competitor) => placeIds.includes(competitor.placeId)).slice(0, COMPETITORS_PER_RUN);
   if (!chosen.length) return { ok: false, message: t("err.pickCompetitor") };
   const deps = await liveSentimentDeps(account);
   const each = confirmedCost / chosen.length;

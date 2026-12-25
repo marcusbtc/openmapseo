@@ -377,7 +377,7 @@ describe("comparing readings", () => {
     const plain = shapeKey(7, null, 1000);
     const custom = shapeKey(7, TEN, 1000);
     assert.equal(gridChange([point(1, 9, plain), point(2, 3, custom)]), null);
-    assert.deepEqual(gridChange([point(1, 9, plain), point(2, 4, custom), point(3, 5, plain)]), { nearbyAverage: 4, noTopo3: 0 });
+    assert.deepEqual(gridChange([point(1, 9, plain), point(2, 4, custom), point(3, 5, plain)]), { nearbyAverage: 4, inTop3: 0 });
   });
 
   it("the monthly report compares a keyword only with an earlier month of the same pins and spacing", () => {

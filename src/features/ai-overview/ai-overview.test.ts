@@ -179,7 +179,7 @@ describe("AI overview: run", () => {
       "ai_optimization/gemini/llm_scraper/live/advanced": chatgpt,
     });
     const r = await verify({ ...INPUT, confirmedCost: cost }, d);
-    assert.deepEqual(r, { ok: true, checked: 6, failed: 0, citado: 6, charged: 12, repeated: false });
+    assert.deepEqual(r, { ok: true, checked: 6, failed: 0, cited: 6, charged: 12, repeated: false });
     assert.equal(state.balance, 88);
     assert.equal(state.storedItems.length, 6);
     assert.ok(state.storedItems.every((g) => g.credits === 2 && g.run === "p1:chave-12345"));
@@ -196,7 +196,7 @@ describe("AI overview: run", () => {
       "ai_optimization/gemini/llm_scraper/live/advanced": "erro",
     });
     const r = await verify({ ...INPUT, confirmedCost: cost }, d);
-    assert.deepEqual(r, { ok: true, checked: 4, failed: 2, citado: 2, charged: 8, repeated: false });
+    assert.deepEqual(r, { ok: true, checked: 4, failed: 2, cited: 2, charged: 8, repeated: false });
     assert.equal(state.balance, 92);
     assert.deepEqual(state.refunds, [{ c: 4, ref: "reembolso:visao-ia:p1:chave-12345" }]);
     assert.equal(state.storedItems.filter((g) => !g.ok).length, 2);

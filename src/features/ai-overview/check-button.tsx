@@ -108,7 +108,7 @@ export function VerifyAi({
   function message(r: VerifyActionResult): Notice {
     if (r.ok) {
       if (r.repeated) return { tone: "ok", text: t("doneRepeated") };
-      const base = t("done", { done: r.checked, cited: r.citado, credits: r.charged });
+      const base = t("done", { done: r.checked, cited: r.cited, credits: r.charged });
       return { tone: "ok", text: r.failed > 0 ? `${base} ${t("donePartial", { failed: r.failed })}` : base };
     }
     switch (r.codigo) {

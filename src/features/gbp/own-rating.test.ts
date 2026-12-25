@@ -86,10 +86,10 @@ describe("own rating: competitors and the client report read the known rating", 
 
   it("shows 4.2 and 66 reviews in a competitor reading that was saved without them", async () => {
     const saved = buildReading({
-      perfil: { nome: profile.name, placeId: profile.placeId, linkMaps: null, nota: null, totalAvaliacoes: null, site: null },
-      termo: "fetal ultrasound",
-      cidade: "Goiania",
-      fonte: "dataforseo",
+      profile: { nome: profile.name, placeId: profile.placeId, linkMaps: null, nota: null, totalAvaliacoes: null, site: null },
+      term: "fetal ultrasound",
+      city: "Goiania",
+      source: "dataforseo",
       places: [],
     });
     assert.equal(saved.you.rating, null);
@@ -97,10 +97,10 @@ describe("own rating: competitors and the client report read the known rating", 
       data: { accountId: account.id, profileId: profile.id, reference: "competitors-1", term: "fetal ultrasound", city: "Goiania", dataJson: JSON.stringify(saved), readAt: new Date("2026-12-16T23:52:00Z") },
     });
     const state = await readCompetitorsState(account.id, profile.id);
-    assert.equal(state.alvo?.nota, 4.2);
-    assert.equal(state.alvo?.totalAvaliacoes, 66);
-    assert.equal(state.ultima?.leitura.you.rating, 4.2);
-    assert.equal(state.ultima?.leitura.you.reviewCount, 66);
+    assert.equal(state.target?.nota, 4.2);
+    assert.equal(state.target?.totalAvaliacoes, 66);
+    assert.equal(state.latest?.reading.you.rating, 4.2);
+    assert.equal(state.latest?.reading.you.reviewCount, 66);
   });
 
   it("shows 4.2 and 66 reviews on the Locations row and in its CSV", async () => {

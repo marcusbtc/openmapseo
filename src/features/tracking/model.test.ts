@@ -162,10 +162,10 @@ describe("gridChange", () => {
     total: size * size,
   });
   it("a lower nearby average is a positive improvement", () => {
-    assert.deepEqual(gridChange([p(1, 8, 5), p(8, 6.5, 9)]), { nearbyAverage: 1.5, noTopo3: 4 });
+    assert.deepEqual(gridChange([p(1, 8, 5), p(8, 6.5, 9)]), { nearbyAverage: 1.5, inTop3: 4 });
   });
   it("compares only readings with the same grid size", () => {
-    assert.deepEqual(gridChange([p(1, 12, 1, 5), p(8, 8, 3), p(15, 7, 4)]), { nearbyAverage: 1, noTopo3: 1 });
+    assert.deepEqual(gridChange([p(1, 12, 1, 5), p(8, 8, 3), p(15, 7, 4)]), { nearbyAverage: 1, inTop3: 1 });
   });
   it("a single reading has no change", () => {
     assert.equal(gridChange([p(1, 8, 5)]), null);

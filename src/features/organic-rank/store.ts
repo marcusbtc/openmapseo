@@ -121,18 +121,18 @@ function storeDeps(accountId: string): TrackDeps {
 
 export async function trackAccount(
   accountId: string,
-  request: { perfilId: string; palavras: readonly unknown[]; pais: unknown; dispositivo: unknown; chave: string; confirmedCost: number },
+  request: { profileId: string; keywords: readonly unknown[]; country: unknown; device: unknown; key: string; confirmedCost: number },
 ): Promise<TrackResult | { ok: false; codigo: "sem_perfil" | "sem_site" }> {
   const profile = await db.googleProfile.findFirst({
-    where: { accountId, active: true, id: request.perfilId },
+    where: { accountId, active: true, id: request.profileId },
     select: { id: true, site: true },
   });
   if (!profile) return { ok: false, codigo: "sem_perfil" };
   const domain = measurableDomain(profile.site);
   if (!domain) return { ok: false, codigo: "sem_site" };
-  if (!isCountry(request.pais) || !isDevice(request.dispositivo)) return { ok: false, codigo: "invalido" };
+  if (!isCountry(request.country) || !isDevice(request.device)) return { ok: false, codigo: "invalido" };
   return track(
-    { accountId, perfil: { id: profile.id, site: domain }, palavras: request.palavras, pais: request.pais, dispositivo: request.dispositivo, chave: request.chave, confirmedCost: request.confirmedCost },
+    { accountId, perfil: { id: profile.id, site: domain }, palavras: request.keywords, pais: request.country, dispositivo: request.device, chave: request.key, confirmedCost: request.confirmedCost },
     storeDeps(accountId),
   );
 }

@@ -29,7 +29,7 @@ export type AiScheduleView = {
   history: ScheduleRun[];
 };
 
-type CheckRequest = { buscas: string[]; motores: string[]; pais: string; chave: string; confirmedCost: number };
+type CheckRequest = { searches: string[]; engines: string[]; country: string; key: string; confirmedCost: number };
 export type RunCheck = (accountId: string, profileId: string, request: CheckRequest) => Promise<VerifyResult | { ok: false; codigo: "sem_perfil" }>;
 
 export type RunGrid = (accountId: string, profileId: string, grid: ScheduleGrid, country: string, key: string, scheduleId: string) => Promise<AccountAiGridResult>;
@@ -146,7 +146,7 @@ function rowCost(row: Row): number {
 async function runOnce(row: Row, slotAt: Date, check: RunCheck, runGrid: RunGrid, now: Date) {
   const key = scheduleRunKey(row.id, slotAt);
   const searches = list(row.searchesJson);
-  const request: CheckRequest = { buscas: searches, motores: list(row.enginesJson), pais: row.country, chave: key, confirmedCost: runCost(searches.length, rowEngines(row)) };
+  const request: CheckRequest = { searches, engines: list(row.enginesJson), country: row.country, key, confirmedCost: runCost(searches.length, rowEngines(row)) };
   let result: VerifyResult | { ok: false; codigo: "sem_perfil" };
   try {
     result = await check(row.accountId, row.profileId, request);

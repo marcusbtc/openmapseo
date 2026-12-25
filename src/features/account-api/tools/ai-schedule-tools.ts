@@ -188,7 +188,7 @@ const runNow = defineAction({
       if (done.code === "nao_achou" || done.code === "sem_perfil") return fail(done.code);
       return fail(done.code === "confirmar" ? "api" : done.code);
     }
-    return { schedule: view(done.schedule), checked: done.result.checked, failed: done.result.failed, cited: done.result.citado, creditsCharged: done.result.charged };
+    return { schedule: view(done.schedule), checked: done.result.checked, failed: done.result.failed, cited: done.result.cited, creditsCharged: done.result.charged };
   },
 });
 

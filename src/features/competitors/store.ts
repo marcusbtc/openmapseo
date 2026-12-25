@@ -19,10 +19,10 @@ import { mapsSearchRequest, MAPS_SEARCH_COST_MICRO_USD, placesOfFinishedSearch }
 import { addressCity, PLACES_IN_SEARCH, readReadingJson, type CompetitorsReading, type MapsPlace } from "./model";
 
 export type CompetitorsState = {
-  alvo: CompetitorsTarget | null;
+  target: CompetitorsTarget | null;
   balance: number;
   price: number;
-  ultima: { readAt: Date; leitura: CompetitorsReading } | null;
+  latest: { readAt: Date; reading: CompetitorsReading } | null;
 };
 
 async function accountTarget(accountId: string, profileId: string | null): Promise<CompetitorsTarget | null> {
@@ -49,22 +49,22 @@ async function accountTarget(accountId: string, profileId: string | null): Promi
 export async function readCompetitorsState(accountId: string, profileId: string | null): Promise<CompetitorsState> {
   const [target, balance] = await Promise.all([accountTarget(accountId, profileId), readBalance(accountId)]);
   const price = quote("concorrentes");
-  if (!target) return { alvo: target, balance, price, ultima: null };
+  if (!target) return { target, balance, price, latest: null };
   const rows = await db.competitorReading.findMany({
     where: { accountId, profileId: target.id },
     orderBy: { readAt: "desc" },
     take: 3,
     select: { readAt: true, dataJson: true },
   });
-  let latest: CompetitorsState["ultima"] = null;
+  let latest: CompetitorsState["latest"] = null;
   for (const l of rows) {
     const reading = readReadingJson(l.dataJson);
     if (reading) {
-      latest = { readAt: l.readAt, leitura: { ...reading, you: fillOwnRating(reading.you, { rating: target.nota, reviewCount: target.totalAvaliacoes }) } };
+      latest = { readAt: l.readAt, reading: { ...reading, you: fillOwnRating(reading.you, { rating: target.nota, reviewCount: target.totalAvaliacoes }) } };
       break;
     }
   }
-  return { alvo: target, balance, price, ultima: latest };
+  return { target, balance, price, latest };
 }
 
 async function searchMaps(search: { accountId: string; term: string; city: string; center: Center | null }): Promise<MapsPlace[]> {
