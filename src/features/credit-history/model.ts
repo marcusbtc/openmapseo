@@ -1,6 +1,5 @@
 import { MOVEMENT_TYPE_LIST, movementItemName, PRICE_NAME_LIST, type MovementType } from "@/features/account-api/price-names";
-import { PAYG_ITEM, planById } from "@/features/billing/offer";
-import { REVERSAL_ITEMS, REVERSAL_MOVEMENT } from "@/features/billing/stripe/reversal";
+import { REVERSAL_ITEMS, REVERSAL_MOVEMENT, topUpKind } from "@/features/credits/movements";
 import { APP_TIME_ZONE, isoInZone } from "@/platform/i18n/dates";
 
 export const CREDIT_PAGE_SIZE = 25;
@@ -9,17 +8,13 @@ export const MOVEMENT_TYPES = MOVEMENT_TYPE_LIST;
 
 const STORED_TYPE: Record<Exclude<MovementType, "other">, string> = { spend: "gasto", refund: "reembolso", top_up: "recarga", adjustment: "ajuste", payment_reversal: REVERSAL_MOVEMENT };
 
-const EXTRA_LABELS = ["reviewsAnalysis", "monthlyPlan", "payAsYouGo", "creditPack", "adjustment", ...Object.values(REVERSAL_ITEMS), "other"] as const;
+const EXTRA_LABELS = ["reviewsAnalysis", "monthlyPlan", "payAsYouGo", "creditPack", "adjustment", ...REVERSAL_ITEMS, "other"] as const;
 
 export const LABEL_KEYS: readonly string[] = [...new Set<string>([...PRICE_NAME_LIST, ...EXTRA_LABELS])];
 
 export function labelKey(type: string, item: string): string {
+  if (type === "recarga") return topUpKind(item);
   const name = movementItemName(type, item);
-  if (type === "recarga") {
-    if (planById(item)) return "monthlyPlan";
-    if (name === PAYG_ITEM) return "payAsYouGo";
-    return "creditPack";
-  }
   return LABEL_KEYS.includes(name) ? name : "other";
 }
 
