@@ -61,14 +61,14 @@ export function readReadingJson(text: string): CompetitorsReading | null {
 
 export type MapsPlace = {
   placeId: string;
-  nome: string;
-  endereco: string | null;
-  nota: number | null;
-  totalAvaliacoes: number | null;
+  name: string;
+  address: string | null;
+  rating: number | null;
+  reviewCount: number | null;
   site: string | null;
-  telefone: string | null;
+  phone: string | null;
   linkMaps: string | null;
-  categoria: string | null;
+  category: string | null;
   latitude: number | null;
   longitude: number | null;
 };
@@ -93,7 +93,7 @@ export function comparableName(name: string): string {
 
 function isYou(place: MapsPlace, profile: BaseProfile): boolean {
   if (profile.placeId && place.placeId === profile.placeId) return true;
-  const a = comparableName(place.nome);
+  const a = comparableName(place.name);
   return a.length > 0 && a === comparableName(profile.nome);
 }
 
@@ -104,27 +104,27 @@ export function buildReading(input: {
   fonte: CompetitorsSource;
   places: MapsPlace[];
 }): CompetitorsReading {
-  const { perfil, places } = input;
-  const ownIndex = places.findIndex((l) => isYou(l, perfil));
+  const { perfil: profile, places } = input;
+  const ownIndex = places.findIndex((l) => isYou(l, profile));
   const finding = ownIndex >= 0 ? places[ownIndex] : null;
-  const doLink = coordinatesFromMapsLink(perfil.linkMaps);
+  const doLink = coordinatesFromMapsLink(profile.linkMaps);
   const seenItems = new Set<string>();
   const competitors: Competitor[] = [];
   places.forEach((l, i) => {
-    if (i === ownIndex || isYou(l, perfil)) return;
-    const key = l.placeId || comparableName(l.nome);
+    if (i === ownIndex || isYou(l, profile)) return;
+    const key = l.placeId || comparableName(l.name);
     if (seenItems.has(key)) return;
     seenItems.add(key);
     if (competitors.length >= MAX_COMPETITORS) return;
     competitors.push({
       placeId: l.placeId,
-      name: l.nome,
-      address: l.endereco,
-      category: l.categoria,
-      rating: l.nota,
-      reviewCount: l.totalAvaliacoes,
+      name: l.name,
+      address: l.address,
+      category: l.category,
+      rating: l.rating,
+      reviewCount: l.reviewCount,
       site: l.site,
-      phone: l.telefone,
+      phone: l.phone,
       mapsLink: l.linkMaps,
       latitude: l.latitude,
       longitude: l.longitude,
@@ -138,11 +138,11 @@ export function buildReading(input: {
     source: input.fonte,
     searched: places.length,
     you: {
-      name: perfil.nome,
+      name: profile.nome,
       rank: finding ? ownIndex + 1 : null,
-      rating: finding?.nota ?? perfil.nota,
-      reviewCount: finding?.totalAvaliacoes ?? perfil.totalAvaliacoes,
-      hasSite: Boolean(finding?.site ?? perfil.site),
+      rating: finding?.rating ?? profile.nota,
+      reviewCount: finding?.reviewCount ?? profile.totalAvaliacoes,
+      hasSite: Boolean(finding?.site ?? profile.site),
       latitude: finding?.latitude ?? doLink?.latitude ?? null,
       longitude: finding?.longitude ?? doLink?.longitude ?? null,
     },
@@ -152,10 +152,10 @@ export function buildReading(input: {
 
 export type SegmentAverage = {
   total: number;
-  nota: number | null;
-  avaliacoes: number | null;
+  rating: number | null;
+  reviews: number | null;
   medianReviews: number | null;
-  comSite: number;
+  withSite: number;
   withPhone: number;
 };
 
@@ -175,66 +175,66 @@ export function segmentAverage(competitors: readonly Competitor[]): SegmentAvera
   const reviews = numbers(competitors.map((c) => c.reviewCount));
   return {
     total: competitors.length,
-    nota: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : null,
-    avaliacoes: reviews.length ? Math.round(reviews.reduce((a, b) => a + b, 0) / reviews.length) : null,
+    rating: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : null,
+    reviews: reviews.length ? Math.round(reviews.reduce((a, b) => a + b, 0) / reviews.length) : null,
     medianReviews: median(reviews),
-    comSite: competitors.filter((c) => !!c.site).length,
+    withSite: competitors.filter((c) => !!c.site).length,
     withPhone: competitors.filter((c) => !!c.phone).length,
   };
 }
 
-export type Tom = "ok" | "aviso" | "ruim";
+export type Tone = "ok" | "aviso" | "ruim";
 
 export type Comparison =
-  | { chave: "posicao"; tom: Tom; posicao: number | null; buscados: number }
-  | { chave: "nota"; tom: Tom; voce: number | null; media: number | null; difference: number | null }
-  | { chave: "avaliacoes"; tom: Tom; voce: number | null; media: number | null; difference: number | null }
-  | { chave: "site"; tom: Tom; temSite: boolean; comSite: number; total: number };
+  | { key: "posicao"; tone: Tone; rank: number | null; searched: number }
+  | { key: "nota"; tone: Tone; you: number | null; media: number | null; difference: number | null }
+  | { key: "avaliacoes"; tone: Tone; you: number | null; media: number | null; difference: number | null }
+  | { key: "site"; tone: Tone; hasSite: boolean; withSite: number; total: number };
 
 export function compare(reading: CompetitorsReading, media: SegmentAverage): Comparison[] {
-  const { you: voce } = reading;
+  const { you: you } = reading;
   const rank: Comparison = {
-    chave: "posicao",
-    posicao: voce.rank,
-    buscados: reading.searched,
-    tom: voce.rank === null ? "ruim" : voce.rank <= 3 ? "ok" : voce.rank <= 10 ? "aviso" : "ruim",
+    key: "posicao",
+    rank: you.rank,
+    searched: reading.searched,
+    tone: you.rank === null ? "ruim" : you.rank <= 3 ? "ok" : you.rank <= 10 ? "aviso" : "ruim",
   };
 
-  const ratingDelta = voce.rating !== null && media.nota !== null ? Math.round((voce.rating - media.nota) * 10) / 10 : null;
+  const ratingDelta = you.rating !== null && media.rating !== null ? Math.round((you.rating - media.rating) * 10) / 10 : null;
   const rating: Comparison = {
-    chave: "nota",
-    voce: voce.rating,
-    media: media.nota,
+    key: "nota",
+    you: you.rating,
+    media: media.rating,
     difference: ratingDelta,
-    tom: ratingDelta === null ? "aviso" : ratingDelta >= 0 ? "ok" : ratingDelta >= -0.3 ? "aviso" : "ruim",
+    tone: ratingDelta === null ? "aviso" : ratingDelta >= 0 ? "ok" : ratingDelta >= -0.3 ? "aviso" : "ruim",
   };
 
-  const ruler = media.medianReviews ?? media.avaliacoes;
-  const reviewDelta = voce.reviewCount !== null && ruler !== null ? voce.reviewCount - ruler : null;
+  const ruler = media.medianReviews ?? media.reviews;
+  const reviewDelta = you.reviewCount !== null && ruler !== null ? you.reviewCount - ruler : null;
   const reviews: Comparison = {
-    chave: "avaliacoes",
-    voce: voce.reviewCount,
+    key: "avaliacoes",
+    you: you.reviewCount,
     media: ruler,
     difference: reviewDelta,
-    tom: reviewDelta === null ? "aviso" : reviewDelta >= 0 ? "ok" : ruler && voce.reviewCount !== null && voce.reviewCount >= ruler / 2 ? "aviso" : "ruim",
+    tone: reviewDelta === null ? "aviso" : reviewDelta >= 0 ? "ok" : ruler && you.reviewCount !== null && you.reviewCount >= ruler / 2 ? "aviso" : "ruim",
   };
 
   const site: Comparison = {
-    chave: "site",
-    temSite: voce.hasSite,
-    comSite: media.comSite,
+    key: "site",
+    hasSite: you.hasSite,
+    withSite: media.withSite,
     total: media.total,
-    tom: voce.hasSite ? "ok" : media.total > 0 && media.comSite / media.total >= 0.5 ? "ruim" : "aviso",
+    tone: you.hasSite ? "ok" : media.total > 0 && media.withSite / media.total >= 0.5 ? "ruim" : "aviso",
   };
 
   return [rank, rating, reviews, site];
 }
 
 type MapPin = {
-  chave: string;
-  voce: boolean;
-  posicao: number | null;
-  nome: string;
+  key: string;
+  you: boolean;
+  rank: number | null;
+  name: string;
   left: number;
   topo: number;
 };
@@ -264,13 +264,13 @@ export function readingMap(reading: CompetitorsReading): CompetitorsMap | null {
   const points: Center[] = [...(you ? [you] : []), ...near.map((c) => ({ latitude: c.latitude, longitude: c.longitude }))];
   const mosaic = osmMosaic(points);
   const pins: MapPin[] = near.map((c) => ({
-    chave: c.placeId || `${c.rank}`,
-    voce: false,
-    posicao: c.rank,
-    nome: c.name,
+    key: c.placeId || `${c.rank}`,
+    you: false,
+    rank: c.rank,
+    name: c.name,
     ...mosaicSlot(c, mosaic),
   }));
-  if (you) pins.push({ chave: "voce", voce: true, posicao: reading.you.rank, nome: reading.you.name, ...mosaicSlot(you, mosaic) });
+  if (you) pins.push({ key: "voce", you: true, rank: reading.you.rank, name: reading.you.name, ...mosaicSlot(you, mosaic) });
   return { mosaic, pins, noPlace: reading.competitors.length - near.length };
 }
 
@@ -285,14 +285,14 @@ function near(northM: number, eastM: number): { latitude: number; longitude: num
 function sample(name: string, rating: number, total: number, site: boolean, north: number, east: number): MapsPlace {
   return {
     placeId: `exemplo-${comparableName(name).replace(/ /g, "-")}`,
-    nome: name,
-    endereco: null,
-    nota: rating,
-    totalAvaliacoes: total,
+    name: name,
+    address: null,
+    rating: rating,
+    reviewCount: total,
     site: site ? "https://exemplo.invalid" : null,
-    telefone: "(45) 0000-0000",
+    phone: "(45) 0000-0000",
     linkMaps: null,
-    categoria: "Pet shop",
+    category: "Pet shop",
     ...near(north, east),
   };
 }
@@ -324,5 +324,5 @@ export function addressCity(address: string | null): string | null {
     ?.split(",")
     .map((part) => part.trim())
     .find((part) => CITY_WITH_STATE.test(part));
-  return snippet?.match(CITY_WITH_STATE)?.groups?.cidade.trim() ?? null;
+  return snippet?.match(CITY_WITH_STATE)?.groups?.city.trim() ?? null;
 }

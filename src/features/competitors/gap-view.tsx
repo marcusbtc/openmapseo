@@ -10,31 +10,31 @@ import { dateFormatter } from "@/platform/i18n/dates";
 
 function texts(t: Translate, price: number, balance: number): GapSearchTexts {
   return {
-    rotulo: t("gapPick"),
-    botao: t("gapSearch"),
+    label: t("gapPick"),
+    button: t("gapSearch"),
     searching: t("gapSearching"),
-    custo: t("cost", { n: price }),
-    saldo: t("balance", { balance }),
+    cost: t("cost", { n: price }),
+    balance: t("balance", { balance }),
     topUp: t("topUp"),
     addCredits: t("addCredits"),
-    feito: t("gapDone", { total: "{total}" }),
-    repetido: t("repeated"),
-    erroSaldo: t("gapErrBalance", { price: "{price}", balance: "{balance}" }),
+    done: t("gapDone", { total: "{total}" }),
+    repeated: t("repeated"),
+    errorCredits: t("gapErrBalance", { price: "{price}", balance: "{balance}" }),
     searchError: t("gapErrSearch"),
-    erroVazio: t("gapErrEmpty"),
+    errorEmpty: t("gapErrEmpty"),
     unavailableError: t("gapErrUnavailable"),
-    erroOutro: t("errOther"),
+    errorOther: t("errOther"),
     connectionError: t("gapErrConnection"),
   };
 }
 
 const VISIBLE = 20;
 
-function Table({ leitura, lidaEm, t, locale }: { leitura: GapReading; lidaEm: Date; t: Translate; locale: string }) {
+function Table({ reading, readAt, t, locale }: { reading: GapReading; readAt: Date; t: Translate; locale: string }) {
   const integer = new Intl.NumberFormat(locale);
-  const date = dateFormatter(locale, { dateStyle: "medium" }).format(lidaEm);
-  const largest = Math.max(1, ...leitura.keywords.map((p) => p.volume ?? 0));
-  const rest = leitura.keywords.length - VISIBLE;
+  const date = dateFormatter(locale, { dateStyle: "medium" }).format(readAt);
+  const largest = Math.max(1, ...reading.keywords.map((p) => p.volume ?? 0));
+  const rest = reading.keywords.length - VISIBLE;
   const header = (
     <thead>
       <tr>
@@ -89,18 +89,18 @@ function Table({ leitura, lidaEm, t, locale }: { leitura: GapReading; lidaEm: Da
   return (
     <div className="cc-gap-result">
       <div className="cc-gap-meta">
-        <h3 id="cc-lacuna-vs" className="oml-h3 cc-gap-vs">{t("gapVs", { competitor: leitura.competitorDomain, you: leitura.yourDomain })}</h3>
+        <h3 id="cc-lacuna-vs" className="oml-h3 cc-gap-vs">{t("gapVs", { competitor: reading.competitorDomain, you: reading.yourDomain })}</h3>
         <p className="oml-s cc-gap-count">
-          {t("gapCount", { n: leitura.keywords.length, total: leitura.total })} · {t("readAt", { date })}
+          {t("gapCount", { n: reading.keywords.length, total: reading.total })} · {t("readAt", { date })}
         </p>
       </div>
-      <GapPanel leitura={leitura} t={t} locale={locale} />
+      <GapPanel reading={reading} t={t} locale={locale} />
       <h4 className="cc-gap-subtitle">{t("gapTableTitle")}</h4>
       <div className="oml-t-scroll">
         <table className="oml-t oml-t-tabular oml-t-open oml-t-stack oml-t-stack-3 cc-table cc-gap-table" aria-labelledby="cc-lacuna-vs">
           {header}
           <tbody>
-            {leitura.keywords.slice(0, VISIBLE).map(row)}
+            {reading.keywords.slice(0, VISIBLE).map(row)}
           </tbody>
         </table>
       </div>
@@ -110,7 +110,7 @@ function Table({ leitura, lidaEm, t, locale }: { leitura: GapReading; lidaEm: Da
           <div className="oml-t-scroll">
             <table className="oml-t oml-t-tabular oml-t-open oml-t-stack oml-t-stack-3 cc-table cc-gap-table" aria-label={t("gapTableRest")}>
               {header}
-              <tbody>{leitura.keywords.slice(VISIBLE).map(row)}</tbody>
+              <tbody>{reading.keywords.slice(VISIBLE).map(row)}</tbody>
             </table>
           </div>
         </details>
@@ -139,26 +139,26 @@ export function KeywordGap({
   t,
   locale,
   available,
-  preco,
-  saldo,
-  dominioVoce,
+  price,
+  balance,
+  yourDomain,
   options,
-  ultima,
+  last,
 }: {
   profileId: string | null;
   t: Translate;
   locale: string;
   available: boolean;
-  preco: number;
-  saldo: number;
-  dominioVoce: string | null;
+  price: number;
+  balance: number;
+  yourDomain: string | null;
   options: CompetitorWithSite[];
-  ultima: { lidaEm: Date; leitura: GapReading } | null;
+  last: { readAt: Date; reading: GapReading } | null;
 }) {
   let body: ReactNode = null;
   if (!available) {
     body = null;
-  } else if (!dominioVoce) {
+  } else if (!yourDomain) {
     body = (
       <div className="cc-gap-notice">
         <p className="oml-s">{t("gapNoSite")}</p>
@@ -170,14 +170,14 @@ export function KeywordGap({
   } else if (options.length === 0) {
     body = <p className="oml-s">{t("gapNoCompetitor")}</p>;
   } else if (profileId) {
-    const initial = ultima ? (options.find((o) => o.dominio === ultima.leitura.competitorDomain)?.placeId ?? null) : null;
+    const initial = last ? (options.find((o) => o.domain === last.reading.competitorDomain)?.placeId ?? null) : null;
     body = (
       <SearchGap
         profileId={profileId}
-        t={texts(t, preco, saldo)}
+        t={texts(t, price, balance)}
         initial={initial}
-        lowBalance={saldo < preco}
-        options={options.map((o) => ({ placeId: o.placeId, rotulo: t("gapOption", { n: o.posicao, name: o.nome, domain: o.dominio }) }))}
+        lowBalance={balance < price}
+        options={options.map((o) => ({ placeId: o.placeId, label: t("gapOption", { n: o.rank, name: o.name, domain: o.domain }) }))}
       />
     );
   }
@@ -187,10 +187,10 @@ export function KeywordGap({
         <h2 id="cc-lacuna-titulo" className="oml-h2 cc-gap-title">
           {t("gapTitle")}
         </h2>
-        <p className="oml-s cc-gap-lede">{dominioVoce ? t("gapLede", { you: dominioVoce }) : t("gapLedeNoSite")}</p>
+        <p className="oml-s cc-gap-lede">{yourDomain ? t("gapLede", { you: yourDomain }) : t("gapLedeNoSite")}</p>
       </div>
       {body}
-      {ultima ? <Table leitura={ultima.leitura} lidaEm={ultima.lidaEm} t={t} locale={locale} /> : null}
+      {last ? <Table reading={last.reading} readAt={last.readAt} t={t} locale={locale} /> : null}
     </section>
   );
 }

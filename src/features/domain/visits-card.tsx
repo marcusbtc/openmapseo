@@ -46,16 +46,16 @@ function Pages({ pages, domain, highest, number, t }: { pages: readonly DomainPa
 }
 
 export function VisitsCard({ analysis, previous, line, number, t }: { analysis: AnalysisView; previous: Previous; line: readonly number[]; number: Intl.NumberFormat; t: DomainTexts }) {
-  const reading = analysis.visao;
+  const reading = analysis.overview;
   const highest = Math.max(1, ...(reading?.pages ?? []).map((page) => page.traffic));
-  const list = { domain: analysis.dominio, highest, number, t };
+  const list = { domain: analysis.domain, highest, number, t };
   return (
     <section className="oml-card" aria-labelledby="dom-visits">
       <div className="dom-title">
         <h2 id="dom-visits" className="oml-h2">
           {t("visitsTitle")}
         </h2>
-        <p className="oml-s">{t("visitsLede", { country: t(`countries.${analysis.pais}`) })}</p>
+        <p className="oml-s">{t("visitsLede", { country: t(`countries.${analysis.country}`) })}</p>
       </div>
       {!reading ? (
         <p className="oml-p">{t("partFailed")}</p>

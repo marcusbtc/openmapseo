@@ -5,7 +5,7 @@ import { quote } from "@/features/gbp/prices";
 
 import { analyzeDomain, analysisCost, type StoredAnalysis, type AnalysisDeps } from "./analyze";
 import {
-  dataDaApi,
+  apiDate,
   DOMAIN_ENDPOINTS,
   readBacklinksList,
   readPages,
@@ -110,31 +110,31 @@ describe("domain: reading", () => {
   });
 
   it("reads the API date", () => {
-    assert.equal(dataDaApi("2019-03-08 11:34:12 +00:00")?.toISOString(), "2019-03-08T11:34:12.000Z");
-    assert.equal(dataDaApi("não"), null);
-    assert.equal(dataDaApi(null), null);
+    assert.equal(apiDate("2019-03-08 11:34:12 +00:00")?.toISOString(), "2019-03-08T11:34:12.000Z");
+    assert.equal(apiDate("não"), null);
+    assert.equal(apiDate(null), null);
   });
 });
 
 type Resp = { ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null };
 const ok = (body: unknown, cost = 10_000): Resp => ({ ok: true, corpo: body, costMicroUsd: cost, erro: null });
-const ANSWERS: Record<DomainRequest["parte"], Resp> = { visao: ok(OVERVIEW), paginas: ok(PAGES), resumo: ok(SUMMARY, 20_000), lista: ok(LIST, 21_500) };
+const ANSWERS: Record<DomainRequest["part"], Resp> = { visao: ok(OVERVIEW), paginas: ok(PAGES), resumo: ok(SUMMARY, 20_000), lista: ok(LIST, 21_500) };
 const NO_SIGNATURE = { status_code: 20000, tasks: [{ status_code: NO_SIGNATURE_STATUS, status_message: "Access denied.", result: null }] };
 
-function deps(responses: Partial<Record<DomainRequest["parte"], Resp | Error>> = {}, over: Partial<AnalysisDeps> = {}) {
-  const log = { debitos: [] as Array<[string, string]>, refunds: [] as Array<[string, number, string]>, storedItems: [] as StoredAnalysis[], calls: [] as string[] };
+function deps(responses: Partial<Record<DomainRequest["part"], Resp | Error>> = {}, over: Partial<AnalysisDeps> = {}) {
+  const log = { debits: [] as Array<[string, string]>, refunds: [] as Array<[string, number, string]>, storedItems: [] as StoredAnalysis[], calls: [] as string[] };
   const d: AnalysisDeps = {
     agora: () => new Date("2026-12-13T12:00:00Z"),
     credentials: () => true,
     chamar: async (p) => {
-      log.calls.push(p.parte);
-      const r = p.parte in responses ? responses[p.parte]! : ANSWERS[p.parte];
+      log.calls.push(p.part);
+      const r = p.part in responses ? responses[p.part]! : ANSWERS[p.part];
       if (r instanceof Error) throw r;
       return r;
     },
     alreadyStored: async () => false,
     debitar: async (_c, item, ref) => {
-      log.debitos.push([item, ref]);
+      log.debits.push([item, ref]);
       return { ok: true, charged: quote(item) };
     },
     refund: async (_c, item, credits, ref) => {
@@ -154,17 +154,17 @@ describe("domain: analyzeDomain", () => {
   it("charges both parts, calls the four APIs and stores everything", async () => {
     const { d, log } = deps();
     const r = await analyzeDomain(INPUT, d);
-    assert.deepEqual(r, { ok: true, dominio: "exemplo.com.br", visao: true, backlinks: true, withoutSignature: false, charged: analysisCost(), repetida: false });
-    assert.deepEqual(log.debitos, [
+    assert.deepEqual(r, { ok: true, domain: "exemplo.com.br", overview: true, backlinks: true, withoutSignature: false, charged: analysisCost(), repeated: false });
+    assert.deepEqual(log.debits, [
       ["dominioVisao", "dominio:chave-de-teste-123:visao"],
       ["dominioBacklinks", "dominio:chave-de-teste-123:backlinks"],
     ]);
     assert.deepEqual([...log.calls].sort(), ["lista", "paginas", "resumo", "visao"]);
     const g = log.storedItems[0]!;
-    assert.equal(g.dominio, "exemplo.com.br");
+    assert.equal(g.domain, "exemplo.com.br");
     assert.equal(g.costMicroUsd, 61_500);
-    assert.equal(g.creditos, analysisCost());
-    assert.equal(g.visao?.pages.length, 2);
+    assert.equal(g.credits, analysisCost());
+    assert.equal(g.overview?.pages.length, 2);
     assert.equal(g.backlinks?.items.length, 2);
     assert.equal(log.refunds.length, 0);
   });
@@ -172,18 +172,18 @@ describe("domain: analyzeDomain", () => {
   it("without the backlinks subscription: stores the overview and refunds the backlinks credits", async () => {
     const { d, log } = deps({ resumo: ok(NO_SIGNATURE, 0), lista: ok(NO_SIGNATURE, 0) });
     const r = await analyzeDomain(INPUT, d);
-    assert.deepEqual(r, { ok: true, dominio: "exemplo.com.br", visao: true, backlinks: false, withoutSignature: true, charged: quote("dominioVisao"), repetida: false });
+    assert.deepEqual(r, { ok: true, domain: "exemplo.com.br", overview: true, backlinks: false, withoutSignature: true, charged: quote("dominioVisao"), repeated: false });
     assert.deepEqual(log.refunds, [["dominioBacklinks", quote("dominioBacklinks"), "reembolso:dominio:chave-de-teste-123:backlinks"]]);
     assert.equal(log.storedItems[0]?.backlinks, null);
     assert.equal(log.storedItems[0]?.withoutSignature, true);
-    assert.equal(log.storedItems[0]?.creditos, quote("dominioVisao"));
+    assert.equal(log.storedItems[0]?.credits, quote("dominioVisao"));
   });
 
   it("a failing list does not break the backlinks; failing pages do not break the overview", async () => {
     const { d, log } = deps({ lista: new Error("rede"), paginas: { ok: false, corpo: null, costMicroUsd: 0, erro: "HTTP 500" } });
     const r = await analyzeDomain(INPUT, d);
-    assert.equal(r.ok && r.visao && r.backlinks, true);
-    assert.deepEqual(log.storedItems[0]?.visao?.pages, []);
+    assert.equal(r.ok && r.overview && r.backlinks, true);
+    assert.deepEqual(log.storedItems[0]?.overview?.pages, []);
     assert.deepEqual(log.storedItems[0]?.backlinks?.items, []);
     assert.equal(log.refunds.length, 0);
   });
@@ -191,7 +191,7 @@ describe("domain: analyzeDomain", () => {
   it("a failing overview refunds only its part", async () => {
     const { d, log } = deps({ visao: ok({ tasks: [{ status_code: 40501, result: null }] }, 0) });
     const r = await analyzeDomain(INPUT, d);
-    assert.equal(r.ok && !r.visao && r.backlinks, true);
+    assert.equal(r.ok && !r.overview && r.backlinks, true);
     assert.deepEqual(log.refunds, [["dominioVisao", quote("dominioVisao"), "reembolso:dominio:chave-de-teste-123:visao"]]);
   });
 
@@ -217,18 +217,18 @@ describe("domain: analyzeDomain", () => {
   it("double click, no key, bad domain or no balance: does not call the API", async () => {
     const repeated = deps({}, { alreadyStored: async () => true });
     const r = await analyzeDomain(INPUT, repeated.d);
-    assert.equal(r.ok && r.repetida, true);
-    assert.equal(repeated.log.debitos.length, 0);
+    assert.equal(r.ok && r.repeated, true);
+    assert.equal(repeated.log.debits.length, 0);
 
     const withoutKey = deps({}, { credentials: () => false });
     assert.deepEqual(await analyzeDomain(INPUT, withoutKey.d), { ok: false, codigo: "sem_acesso" });
-    assert.equal(withoutKey.log.debitos.length, 0);
+    assert.equal(withoutKey.log.debits.length, 0);
 
     assert.deepEqual(await analyzeDomain({ ...INPUT, chave: "x" }, deps().d), { ok: false, codigo: "invalido" });
     assert.deepEqual(await analyzeDomain({ ...INPUT, dominio: "localhost" }, deps().d), { ok: false, codigo: "dominio" });
 
     const withoutBalance = deps({}, { debitar: async () => ({ ok: false, saldo: 2 }) });
-    assert.deepEqual(await analyzeDomain(INPUT, withoutBalance.d), { ok: false, codigo: "saldo", saldo: 2, custo: analysisCost() });
+    assert.deepEqual(await analyzeDomain(INPUT, withoutBalance.d), { ok: false, codigo: "saldo", balance: 2, cost: analysisCost() });
     assert.equal(withoutBalance.log.calls.length, 0);
   });
 
@@ -237,12 +237,12 @@ describe("domain: analyzeDomain", () => {
       {},
       {
         debitar: async (_c, item, ref) => {
-          log.debitos.push([item, ref]);
+          log.debits.push([item, ref]);
           return item === "dominioVisao" ? { ok: true, charged: 7 } : { ok: false, saldo: 1 };
         },
       },
     );
-    assert.deepEqual(await analyzeDomain(INPUT, d), { ok: false, codigo: "saldo", saldo: 8, custo: analysisCost() });
+    assert.deepEqual(await analyzeDomain(INPUT, d), { ok: false, codigo: "saldo", balance: 8, cost: analysisCost() });
     assert.deepEqual(log.refunds, [["dominioVisao", 7, "reembolso:dominio:chave-de-teste-123:visao"]]);
     assert.equal(log.calls.length, 0);
   });
@@ -258,7 +258,7 @@ describe("domain: ledger races and failures", () => {
   it("the same key in two requests: the second neither charges nor calls the API", async () => {
     const { d, log } = deps({}, { debitar: async () => ({ ok: true, charged: 0 }) });
     const r = await analyzeDomain(INPUT, d);
-    assert.equal(r.ok && r.repetida, true);
+    assert.equal(r.ok && r.repeated, true);
     assert.equal(log.calls.length, 0);
     assert.equal(log.storedItems.length, 0);
   });
@@ -268,7 +268,7 @@ describe("domain: ledger races and failures", () => {
     process.env.BILLING = "off";
     try {
       const { d, log } = deps({}, { debitar: async () => ({ ok: true, charged: 0 }) });
-      assert.deepEqual(await analyzeDomain(INPUT, d), { ok: true, dominio: "exemplo.com.br", visao: true, backlinks: true, withoutSignature: false, charged: 0, repetida: false });
+      assert.deepEqual(await analyzeDomain(INPUT, d), { ok: true, domain: "exemplo.com.br", overview: true, backlinks: true, withoutSignature: false, charged: 0, repeated: false });
       assert.equal(log.storedItems.length, 1);
     } finally {
       if (before === undefined) delete process.env.BILLING;
@@ -311,8 +311,8 @@ describe("domain: ledger races and failures", () => {
     const failure = { ok: false, corpo: null, costMicroUsd: 0, erro: "HTTP 500" };
     const { d, log } = deps({ resumo: failure }, { refund: async () => Promise.reject(new Error("banco")) });
     const r = await analyzeDomain(INPUT, d);
-    assert.equal(r.ok && r.visao && !r.backlinks, true);
-    assert.equal(log.storedItems[0]?.creditos, quote("dominioVisao"));
+    assert.equal(r.ok && r.overview && !r.backlinks, true);
+    assert.equal(log.storedItems[0]?.credits, quote("dominioVisao"));
   });
 
   it("a missing subscription in the general response code also counts", async () => {
@@ -325,6 +325,6 @@ describe("domain: ledger races and failures", () => {
   it("stores the primary profile", async () => {
     const { d, log } = deps();
     await analyzeDomain(INPUT, d);
-    assert.equal(log.storedItems[0]?.perfilId, "perfil1");
+    assert.equal(log.storedItems[0]?.profileId, "perfil1");
   });
 });

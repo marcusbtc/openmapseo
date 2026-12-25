@@ -36,21 +36,21 @@ function analyzeTexts(t: DomainTexts, balance: number, alreadyAnalyzed: boolean)
   return {
     domainLabel: t("domainLabel"),
     countryLabel: t("countryLabel"),
-    countries: DOMAIN_COUNTRY_LIST.map((p) => ({ valor: p, rotulo: t(`countries.${p}`) })),
-    botao: alreadyAnalyzed ? t("analyzeAgain") : t("analyze"),
+    countries: DOMAIN_COUNTRY_LIST.map((p) => ({ value: p, label: t(`countries.${p}`) })),
+    button: alreadyAnalyzed ? t("analyzeAgain") : t("analyze"),
     analyzing: t("analyzing"),
-    custo: t("cost", { credits: analysisCost() }),
-    saldo: t("balance", { balance }),
+    cost: t("cost", { credits: analysisCost() }),
+    balance: t("balance", { balance }),
     topUp: t("topUp"),
-    feito: t("done"),
+    done: t("done"),
     doneWithoutBacklinks: t("doneNoBacklinks"),
-    repetido: t("repeated"),
-    erroSaldo: t("errorBalance", { balance: "{balance}", cost: "{cost}" }),
-    erroSemAcesso: t("errorNoAccess"),
+    repeated: t("repeated"),
+    errorCredits: t("errorBalance", { balance: "{balance}", cost: "{cost}" }),
+    errorNoAccess: t("errorNoAccess"),
     noSubscriptionError: t("errorNoSubscription"),
     domainError: t("errorDomain"),
-    erroApi: t("errorApi"),
-    erroInvalido: t("errorInvalid"),
+    errorApi: t("errorApi"),
+    errorInvalid: t("errorInvalid"),
   };
 }
 
@@ -59,12 +59,12 @@ type Reading = DomainState["history"][number];
 function previousOf(history: readonly Reading[], value: (reading: Reading) => number | null, locale: string): Previous {
   const before = history.slice(1).find((reading) => value(reading) !== null);
   if (!before) return null;
-  const sameYear = before.feitaEm.getUTCFullYear() === history[0]!.feitaEm.getUTCFullYear();
+  const sameYear = before.checkedAt.getUTCFullYear() === history[0]!.checkedAt.getUTCFullYear();
   const day = dateFormatter(locale, { day: "numeric", month: "short", year: sameYear ? undefined : "numeric" });
-  return { value: value(before)!, when: day.format(before.feitaEm) };
+  return { value: value(before)!, when: day.format(before.checkedAt) };
 }
 
-const siteOf = ({ dominio, backlinks }: AnalysisView) => ({ domain: dominio, backlinks });
+const siteOf = ({ domain, backlinks }: AnalysisView) => ({ domain: domain, backlinks });
 
 export default async function DomainPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
   const query = await searchParams;
@@ -75,10 +75,10 @@ export default async function DomainPage({ searchParams }: { searchParams: Promi
   const [t, locale] = await Promise.all([getTranslations("app.domain"), getLocale()]);
   const request = typeof query.d === "string" ? query.d : null;
   const { state, own, compared } = await readDomainBoard(scope.accountId, request, screen.business?.id ?? null);
-  const current = state.atual;
+  const current = state.current;
   const number = new Intl.NumberFormat(locale);
   const day = dateFormatter(locale, { dateStyle: "medium" });
-  const form = { profileId: state.profileId, configured: state.configured, paisInicial: current?.pais ?? state.profileCountry };
+  const form = { profileId: state.profileId, configured: state.configured, initialCountry: current?.country ?? state.profileCountry };
   const dialog = { ...form, title: t("formTitle"), close: t("close") };
 
   const header = (
@@ -106,7 +106,7 @@ export default async function DomainPage({ searchParams }: { searchParams: Promi
               </h2>
               <p className="oml-p">{t("startText")}</p>
             </div>
-            <AnalyzeDomain key={state.profileId} {...form} dominioInicial={domain} t={analyzeTexts(t, state.saldo, false)} />
+            <AnalyzeDomain key={state.profileId} {...form} initialDomain={domain} t={analyzeTexts(t, state.balance, false)} />
           </section>
           <OrbitGuide domain={domain || t("yourSite")} t={t} />
         </div>
@@ -114,38 +114,38 @@ export default async function DomainPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const ownAnalysis = compared.find((site) => site.dominio === own) ?? null;
-  const isRival = own !== null && current.dominio !== own;
-  const others = compared.filter((site) => site.dominio !== current.dominio).map(siteOf);
+  const ownAnalysis = compared.find((site) => site.domain === own) ?? null;
+  const isRival = own !== null && current.domain !== own;
+  const others = compared.filter((site) => site.domain !== current.domain).map(siteOf);
   const missing = isRival && ownAnalysis ? missingSites(siteOf(ownAnalysis), [siteOf(current)]).map((link) => link.domain) : [];
   const rivalFocus: Focus[] = missing.length ? [{ kind: "gap", sites: missing }] : [];
   const compareOwn = isRival && !ownAnalysis;
-  const readAt = current.feitaEm.getTime();
+  const readAt = current.checkedAt.getTime();
 
   return (
     <div className="oml-page">
       {header}
       {notConfigured}
-      <SiteHero analysis={current} previous={previousOf(state.history, (reading) => reading.autoridade, locale)} readAt={day.format(current.feitaEm)} number={number} t={t}>
-        <AnalyzeDialog key={`${current.dominio}-${readAt}`} {...dialog} className="oml-btn" label={t("analyzeAgain")} dominioInicial={current.dominio} t={analyzeTexts(t, state.saldo, true)} />
+      <SiteHero analysis={current} previous={previousOf(state.history, (reading) => reading.authority, locale)} readAt={day.format(current.checkedAt)} number={number} t={t}>
+        <AnalyzeDialog key={`${current.domain}-${readAt}`} {...dialog} className="oml-btn" label={t("analyzeAgain")} initialDomain={current.domain} t={analyzeTexts(t, state.balance, true)} />
       </SiteHero>
 
       <div className="dom-pair">
         <FocusCard
           title={t(isRival ? "focusRivalTitle" : "focusTitle")}
-          focus={isRival ? rivalFocus : focusOf({ own: siteOf(current), others, organic: current.visao?.organic ?? null })}
+          focus={isRival ? rivalFocus : focusOf({ own: siteOf(current), others, organic: current.overview?.organic ?? null })}
           empty={t(!isRival ? "focusNone" : ownAnalysis ? "focusRivalNone" : "focusRivalNoOwn")}
           locale={locale}
           t={t}
         />
-        <CompareCard sites={compared} own={own} current={current.dominio} number={number} t={t}>
-          <AnalyzeDialog key={`${current.dominio}-${readAt}`} {...dialog} className="oml-btn2" label={t(compareOwn ? "compareOwn" : "compareAdd")} dominioInicial={compareOwn ? own : ""} t={analyzeTexts(t, state.saldo, false)} />
+        <CompareCard sites={compared} own={own} current={current.domain} number={number} t={t}>
+          <AnalyzeDialog key={`${current.domain}-${readAt}`} {...dialog} className="oml-btn2" label={t(compareOwn ? "compareOwn" : "compareAdd")} initialDomain={compareOwn ? own : ""} t={analyzeTexts(t, state.balance, false)} />
         </CompareCard>
       </div>
 
       <div className="dom-pair">
         <LinksCard analysis={current} month={dateFormatter(locale, { month: "short", year: "numeric" })} t={t} />
-        <VisitsCard analysis={current} previous={previousOf(state.history, (reading) => reading.trafego, locale)} line={state.history.flatMap((reading) => reading.trafego ?? []).reverse()} number={number} t={t} />
+        <VisitsCard analysis={current} previous={previousOf(state.history, (reading) => reading.traffic, locale)} line={state.history.flatMap((reading) => reading.traffic ?? []).reverse()} number={number} t={t} />
       </div>
 
       <div className="oml-folds">

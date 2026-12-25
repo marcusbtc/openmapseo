@@ -59,7 +59,7 @@ describe("a competitor search acts on the business the page shows", () => {
     const { main, foreign } = await world("analista", "second");
     for (const id of [main, foreign, ""]) {
       assert.deepEqual(await searchCompetitorsAction(id, KEY), { ok: false, codigo: "sem_perfil" });
-      assert.deepEqual(await searchGapAction(id, `rival-${id}`, KEY), { ok: false, codigo: "sem_perfil" });
+      assert.deepEqual(await searchGapAction(id, `rival-${id}`, KEY), { ok: false, code: "sem_perfil" });
     }
     assert.deepEqual(asked, []);
   });

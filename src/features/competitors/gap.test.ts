@@ -8,14 +8,14 @@ import { buildReading, type MapsPlace } from "./model";
 function place(i: number, site: string | null): MapsPlace {
   return {
     placeId: `p${i}`,
-    nome: `Lugar ${i}`,
-    endereco: null,
-    nota: 4.5,
-    totalAvaliacoes: 10,
+    name: `Lugar ${i}`,
+    address: null,
+    rating: 4.5,
+    reviewCount: 10,
     site,
-    telefone: null,
+    phone: null,
     linkMaps: null,
-    categoria: "Barbearia",
+    category: "Barbearia",
     latitude: null,
     longitude: null,
   };
@@ -69,7 +69,7 @@ describe("gap: site domain", () => {
 describe("gap: competitors with a site", () => {
   it("one per domain, no platforms, not yours and in Maps order", () => {
     assert.deepEqual(
-      competitorsWithSite(READING, "ze.com.br").map((c) => [c.placeId, c.dominio, c.posicao]),
+      competitorsWithSite(READING, "ze.com.br").map((c) => [c.placeId, c.domain, c.rank]),
       [
         ["p1", "corte.com.br", 1],
         ["p5", "navalha.net", 5],
@@ -83,7 +83,7 @@ describe("gap: DataForSEO request and response", () => {
     assert.equal(localLabs("br"), 2076);
     assert.equal(localLabs("ZZ"), null);
     assert.deepEqual(["BR", "us", "PY"].map(defaultLanguage), ["pt", "en", "es"]);
-    const [body] = gapRequest({ concorrente: "corte.com.br", voce: "ze.com.br", local: 2076, idioma: "pt" }) as Array<Record<string, unknown>>;
+    const [body] = gapRequest({ competitor: "corte.com.br", you: "ze.com.br", local: 2076, language: "pt" }) as Array<Record<string, unknown>>;
     assert.equal(body!.target1, "corte.com.br");
     assert.equal(body!.target2, "ze.com.br");
     assert.equal(body!.intersections, false);
@@ -125,13 +125,13 @@ describe("gap: search now", () => {
   const KEYWORDS: GapKeyword[] = [{ keyword: "barbearia 24h", volume: 320, cpc: null, difficulty: 10, rank: 2, url: null }];
   const TARGET = { id: "perfil1", site: PROFILE.site };
 
-  function deps(options: { saldo?: number; fail?: boolean; palavras?: GapKeyword[] | null; saved?: GapReading } = {}) {
-    const calls = { search: [] as Array<[string, string]>, debitar: [] as string[], gravar: 0 };
-    let balance = options.saldo ?? 100;
+  function deps(options: { balance?: number; fail?: boolean; keywords?: GapKeyword[] | null; saved?: GapReading } = {}) {
+    const calls = { search: [] as Array<[string, string]>, debit: [] as string[], save: 0 };
+    let balance = options.balance ?? 100;
     const d: GapDeps = {
-      preco: 5,
-      pais: "BR",
-      async saldo() {
+      price: 5,
+      country: "BR",
+      async balance() {
         return balance;
       },
       async saved() {
@@ -140,11 +140,11 @@ describe("gap: search now", () => {
       async search(competitor, you) {
         calls.search.push([competitor, you]);
         if (options.fail) throw new Error("fora do ar");
-        const keywords = options.palavras === undefined ? KEYWORDS : options.palavras;
+        const keywords = options.keywords === undefined ? KEYWORDS : options.keywords;
         return keywords ? { total: keywords.length, palavras: keywords } : null;
       },
-      async debitar(_account, reference) {
-        calls.debitar.push(reference);
+      async debit(_account, reference) {
+        calls.debit.push(reference);
         if (balance < 5) return { ok: false, saldo: balance };
         balance -= 5;
         return { ok: true, charged: 5 };
@@ -152,64 +152,64 @@ describe("gap: search now", () => {
       async refund(_account, credits) {
         balance += credits;
       },
-      async gravar() {
-        calls.gravar++;
+      async save() {
+        calls.save++;
       },
     };
     return { d, calls };
   }
 
-  const request = (extra: Partial<Parameters<typeof searchGap>[0]> = {}) => ({ accountId: "a", alvo: TARGET, concorrentes: READING, placeId: "p5", chave: "l1234567890", ...extra });
+  const request = (extra: Partial<Parameters<typeof searchGap>[0]> = {}) => ({ accountId: "a", target: TARGET, competitors: READING, placeId: "p5", key: "l1234567890", ...extra });
 
   it("uses the stored domain of the competitor and of the profile, charges once and stores", async () => {
     const { d, calls } = deps();
     const r = await searchGap(request(), d);
     assert.equal(r.ok, true);
-    assert.equal(r.ok && r.leitura.competitorDomain, "navalha.net");
-    assert.equal(r.ok && r.leitura.yourDomain, "ze.com.br");
+    assert.equal(r.ok && r.reading.competitorDomain, "navalha.net");
+    assert.equal(r.ok && r.reading.yourDomain, "ze.com.br");
     assert.equal(r.ok && r.charged, 5);
     assert.deepEqual(calls.search, [["navalha.net", "ze.com.br"]]);
-    assert.deepEqual(calls.debitar, [gapReference("l1234567890")]);
-    assert.equal(calls.gravar, 1);
-    assert.ok(r.ok && readGapJson(JSON.stringify(r.leitura)), "a leitura volta do banco igual");
+    assert.deepEqual(calls.debit, [gapReference("l1234567890")]);
+    assert.equal(calls.save, 1);
+    assert.ok(r.ok && readGapJson(JSON.stringify(r.reading)), "a leitura volta do banco igual");
   });
 
   it("rejects a competitor outside the search, without its own site or with your domain", async () => {
     for (const placeId of ["p99", "p2", "p3", "p6"]) {
       const { d, calls } = deps();
-      assert.deepEqual(await searchGap(request({ placeId }), d), { ok: false, codigo: "sem_concorrente" }, placeId);
+      assert.deepEqual(await searchGap(request({ placeId }), d), { ok: false, code: "sem_concorrente" }, placeId);
       assert.equal(calls.search.length, 0);
     }
     const { d } = deps();
-    assert.deepEqual(await searchGap(request({ concorrentes: null }), d), { ok: false, codigo: "sem_concorrente" });
+    assert.deepEqual(await searchGap(request({ competitors: null }), d), { ok: false, code: "sem_concorrente" });
   });
 
   it("no profile, no site or an odd key: stops before anything", async () => {
     const { d, calls } = deps();
-    assert.deepEqual(await searchGap(request({ alvo: null }), d), { ok: false, codigo: "sem_perfil" });
-    assert.deepEqual(await searchGap(request({ alvo: { id: "perfil1", site: "https://instagram.com/ze" } }), d), { ok: false, codigo: "sem_site" });
-    assert.deepEqual(await searchGap(request({ chave: "x" }), d), { ok: false, codigo: "invalido" });
-    assert.deepEqual(await searchGap(request({ placeId: "" }), d), { ok: false, codigo: "invalido" });
+    assert.deepEqual(await searchGap(request({ target: null }), d), { ok: false, code: "sem_perfil" });
+    assert.deepEqual(await searchGap(request({ target: { id: "perfil1", site: "https://instagram.com/ze" } }), d), { ok: false, code: "sem_site" });
+    assert.deepEqual(await searchGap(request({ key: "x" }), d), { ok: false, code: "invalido" });
+    assert.deepEqual(await searchGap(request({ placeId: "" }), d), { ok: false, code: "invalido" });
     assert.equal(calls.search.length, 0);
   });
 
   it("no balance: stops before searching", async () => {
-    const { d, calls } = deps({ saldo: 4 });
-    assert.deepEqual(await searchGap(request(), d), { ok: false, codigo: "saldo", saldo: 4, preco: 5 });
+    const { d, calls } = deps({ balance: 4 });
+    assert.deepEqual(await searchGap(request(), d), { ok: false, code: "saldo", balance: 4, price: 5 });
     assert.equal(calls.search.length, 0);
   });
 
   it("a search that fails, comes back empty or is not enabled does not charge", async () => {
     const cases: Array<[Parameters<typeof deps>[0], string]> = [
       [{ fail: true }, "busca"],
-      [{ palavras: [] }, "vazio"],
-      [{ palavras: null }, "indisponivel"],
+      [{ keywords: [] }, "vazio"],
+      [{ keywords: null }, "indisponivel"],
     ];
     for (const [options, code] of cases) {
       const { d, calls } = deps(options);
-      assert.deepEqual(await searchGap(request(), d), { ok: false, codigo: code });
-      assert.deepEqual(calls.debitar, []);
-      assert.equal(calls.gravar, 0);
+      assert.deepEqual(await searchGap(request(), d), { ok: false, code: code });
+      assert.deepEqual(calls.debit, []);
+      assert.equal(calls.save, 0);
     }
   });
 
@@ -217,11 +217,11 @@ describe("gap: search now", () => {
     const saved: GapReading = { version: 1, yourDomain: "ze.com.br", competitorDomain: "navalha.net", competitorName: "Lugar 5", country: "BR", total: 1, keywords: KEYWORDS };
     const { d, calls } = deps({ saved });
     const r = await searchGap(request(), d);
-    assert.equal(r.ok && r.repetida, true);
+    assert.equal(r.ok && r.repeated, true);
     assert.equal(calls.search.length, 0);
-    assert.deepEqual(calls.debitar, []);
-    const after = await searchGap(request({ concorrentes: null, alvo: { id: "perfil1", site: null } }), d);
-    assert.equal(after.ok && after.repetida, true, "a chave paga vale mesmo se a lista ou o site mudaram");
+    assert.deepEqual(calls.debit, []);
+    const after = await searchGap(request({ competitors: null, target: { id: "perfil1", site: null } }), d);
+    assert.equal(after.ok && after.repeated, true, "a chave paga vale mesmo se a lista ou o site mudaram");
   });
 });
 
@@ -229,17 +229,17 @@ describe("gap: chart summary", () => {
   const p = (keyword: string, volume: number | null, difficulty: number | null, rank: number | null): GapKeyword => ({ keyword: keyword, volume, cpc: null, difficulty: difficulty, rank: rank, url: null });
   it("sums searches, splits difficulty and rank bands and sorts the largest", () => {
     const r = summarizeGap([p("a", 100, 10, 1), p("b", 900, 45, 5), p("c", null, null, null), p("d", 300, 29, 15), p("e", 50, 80, 40)], 3);
-    assert.equal(r.buscas, 1350);
+    assert.equal(r.searches, 1350);
     assert.equal(r.easy, 2);
     assert.equal(r.easySearches, 400);
-    assert.deepEqual(r.dificuldade, { facil: 2, media: 1, dificil: 1, semDado: 1 });
-    assert.deepEqual(r.posicoes, { top3: 1, top10: 1, top20: 1, depois: 1 });
+    assert.deepEqual(r.difficulty, { facil: 2, media: 1, dificil: 1, semDado: 1 });
+    assert.deepEqual(r.ranks, { top3: 1, top10: 1, top20: 1, depois: 1 });
     assert.deepEqual(r.largestItems.map((x) => x.keyword), ["b", "d", "a"]);
     assert.equal(r.highestVolume, 900);
   });
   it("an empty list does not break", () => {
     const r = summarizeGap([]);
-    assert.equal(r.buscas, 0);
+    assert.equal(r.searches, 0);
     assert.equal(r.highestVolume, 0);
     assert.deepEqual(r.largestItems, []);
   });

@@ -20,14 +20,14 @@ import {
 function place(i: number, extra: Partial<MapsPlace> = {}): MapsPlace {
   return {
     placeId: `p${i}`,
-    nome: `Lugar ${i}`,
-    endereco: null,
-    nota: 4 + (i % 10) / 10,
-    totalAvaliacoes: i * 10,
+    name: `Lugar ${i}`,
+    address: null,
+    rating: 4 + (i % 10) / 10,
+    reviewCount: i * 10,
     site: i % 2 ? "https://x.invalid" : null,
-    telefone: i % 3 ? "1" : null,
+    phone: i % 3 ? "1" : null,
     linkMaps: null,
-    categoria: "Barbearia",
+    category: "Barbearia",
     latitude: -23.55 + i / 1000,
     longitude: -46.63 + i / 1000,
     ...extra,
@@ -55,7 +55,7 @@ describe("competitors: coordinates from the Maps link", () => {
 describe("competitors: building the reading", () => {
   it("finds you by placeId, keeps the rank and takes the first 10 that are not you", () => {
     const places = Array.from({ length: 15 }, (_, i) => place(i + 1));
-    places.splice(3, 0, place(99, { placeId: "voce", nome: "Barbearia do Zé", nota: 4.5, totalAvaliacoes: 41, site: "https://ze.invalid" }));
+    places.splice(3, 0, place(99, { placeId: "voce", name: "Barbearia do Zé", rating: 4.5, reviewCount: 41, site: "https://ze.invalid" }));
     const l = buildReading({ perfil: PROFILE, termo: "Barbearia", cidade: "São Paulo", fonte: "google", places });
     assert.equal(l.you.rank, 4);
     assert.equal(l.you.rating, 4.5, "o Maps de agora vence o que o app guardou");
@@ -77,7 +77,7 @@ describe("competitors: building the reading", () => {
       termo: "Barbearia",
       cidade: "São Paulo",
       fonte: "reach",
-      places: [place(1), place(2, { nome: "BARBEARIA DO ZE" })],
+      places: [place(1), place(2, { name: "BARBEARIA DO ZE" })],
     });
     assert.equal(l.you.rank, 2);
     assert.equal(l.competitors.length, 1);
@@ -105,30 +105,30 @@ describe("competitors: segment average and comparison", () => {
     cidade: "São Paulo",
     fonte: "google",
     places: [
-      place(1, { nota: 4.0, totalAvaliacoes: 10, site: "s" }),
-      place(2, { nota: 5.0, totalAvaliacoes: 20, site: null }),
-      place(3, { nota: null, totalAvaliacoes: 1000, site: "s" }),
-      place(4, { nota: 4.6, totalAvaliacoes: null, site: "s", telefone: null }),
+      place(1, { rating: 4.0, reviewCount: 10, site: "s" }),
+      place(2, { rating: 5.0, reviewCount: 20, site: null }),
+      place(3, { rating: null, reviewCount: 1000, site: "s" }),
+      place(4, { rating: 4.6, reviewCount: null, site: "s", phone: null }),
     ],
   });
 
   it("ignores those without a rating, uses the median so one giant does not pull", () => {
     const m = segmentAverage(base.competitors);
     assert.equal(m.total, 4);
-    assert.equal(m.nota, 4.5);
-    assert.equal(m.avaliacoes, 343);
+    assert.equal(m.rating, 4.5);
+    assert.equal(m.reviews, 343);
     assert.equal(m.medianReviews, 20);
-    assert.equal(m.comSite, 3);
+    assert.equal(m.withSite, 3);
   });
 
   it("says whether you are above or below on each number", () => {
     const [rank, rating, reviews, site] = compare(base, segmentAverage(base.competitors));
-    assert.deepEqual(rank, { chave: "posicao", posicao: null, buscados: 4, tom: "ruim" });
-    assert.equal(rating.chave === "nota" && rating.difference, -0.3);
-    assert.equal(rating.tom, "aviso");
-    assert.equal(reviews.chave === "avaliacoes" && reviews.difference, 10);
-    assert.equal(reviews.tom, "ok");
-    assert.equal(site.tom, "ruim", "3 de 4 têm site e você não");
+    assert.deepEqual(rank, { key: "posicao", rank: null, searched: 4, tone: "ruim" });
+    assert.equal(rating.key === "nota" && rating.difference, -0.3);
+    assert.equal(rating.tone, "aviso");
+    assert.equal(reviews.key === "avaliacoes" && reviews.difference, 10);
+    assert.equal(reviews.tone, "ok");
+    assert.equal(site.tone, "ruim", "3 de 4 têm site e você não");
   });
 });
 
@@ -137,10 +137,10 @@ describe("competitors: map", () => {
     const map = readingMap(SAMPLE_READING);
     assert.ok(map);
     assert.equal(map.pins.length, SAMPLE_READING.competitors.length + 1);
-    assert.equal(map.pins.filter((p) => p.voce).length, 1);
+    assert.equal(map.pins.filter((p) => p.you).length, 1);
     for (const p of map.pins) {
-      assert.ok(p.left > 0 && p.left < 100, `${p.nome} dentro do mapa`);
-      assert.ok(p.topo > 0 && p.topo < 100, `${p.nome} dentro do mapa`);
+      assert.ok(p.left > 0 && p.left < 100, `${p.name} dentro do mapa`);
+      assert.ok(p.topo > 0 && p.topo < 100, `${p.name} dentro do mapa`);
     }
     assert.equal(map.noPlace, 0);
   });
@@ -165,10 +165,10 @@ describe("competitors: map", () => {
 describe("competitors: search now", () => {
   const TARGET: CompetitorsTarget = { ...PROFILE, id: "perfil1", categoria: "Barbearia", cidade: "São Paulo" };
 
-  function deps(options: { saldo?: number; fail?: boolean; places?: MapsPlace[]; saved?: CompetitorsReading } = {}) {
-    const calls = { search: 0, debitar: [] as string[], gravar: 0 };
-    let balance = options.saldo ?? 100;
-    const lancadas = new Set<string>();
+  function deps(options: { balance?: number; fail?: boolean; places?: MapsPlace[]; saved?: CompetitorsReading } = {}) {
+    const calls = { search: 0, debit: [] as string[], save: 0 };
+    let balance = options.balance ?? 100;
+    const booked = new Set<string>();
     const d: CompetitorsDeps = {
       preco: 15,
       async saldo() {
@@ -183,18 +183,18 @@ describe("competitors: search now", () => {
         return options.places ?? [place(1), place(2)];
       },
       async debitar(_account, reference) {
-        calls.debitar.push(reference);
-        if (lancadas.has(reference)) return { ok: true, charged: 0 };
+        calls.debit.push(reference);
+        if (booked.has(reference)) return { ok: true, charged: 0 };
         if (balance < 15) return { ok: false, saldo: balance };
         balance -= 15;
-        lancadas.add(reference);
+        booked.add(reference);
         return { ok: true, charged: 15 };
       },
       async refund(_account, credits) {
         balance += credits;
       },
       async gravar() {
-        calls.gravar++;
+        calls.save++;
       },
     };
     return { d, calls };
@@ -205,8 +205,8 @@ describe("competitors: search now", () => {
     const r = await searchCompetitors({ accountId: "a", alvo: TARGET, chave: "c1234567890" }, d);
     assert.equal(r.ok, true);
     assert.equal(r.ok && r.charged, 15);
-    assert.deepEqual(calls.debitar, [keyReference("c1234567890")]);
-    assert.equal(calls.gravar, 1);
+    assert.deepEqual(calls.debit, [keyReference("c1234567890")]);
+    assert.equal(calls.save, 1);
   });
 
   it("searches Maps around the profile and stores the reading as DataForSEO", async () => {
@@ -220,15 +220,15 @@ describe("competitors: search now", () => {
     const target = { ...TARGET, linkMaps: "https://www.google.com/maps/@-25.51,-54.58,15z" };
     const r = await searchCompetitors({ accountId: "a", alvo: target, chave: "c1234567890" }, d);
     assert.deepEqual(seen, { accountId: "a", term: "Barbearia", city: "São Paulo", center: { latitude: -25.51, longitude: -54.58 } });
-    assert.equal(r.ok && r.leitura.source, "dataforseo");
+    assert.equal(r.ok && r.reading.source, "dataforseo");
   });
 
   it("no balance: stops before searching", async () => {
-    const { d, calls } = deps({ saldo: 3 });
+    const { d, calls } = deps({ balance: 3 });
     const r = await searchCompetitors({ accountId: "a", alvo: TARGET, chave: "c1234567890" }, d);
-    assert.deepEqual(r, { ok: false, codigo: "saldo", saldo: 3, preco: 15 });
+    assert.deepEqual(r, { ok: false, codigo: "saldo", balance: 3, price: 15 });
     assert.equal(calls.search, 0);
-    assert.deepEqual(calls.debitar, []);
+    assert.deepEqual(calls.debit, []);
   });
 
   it("a search that fails or comes back empty does not charge", async () => {
@@ -236,17 +236,17 @@ describe("competitors: search now", () => {
       const { d, calls } = deps(options);
       const r = await searchCompetitors({ accountId: "a", alvo: TARGET, chave: "c1234567890" }, d);
       assert.equal(r.ok, false);
-      assert.deepEqual(calls.debitar, []);
-      assert.equal(calls.gravar, 0);
+      assert.deepEqual(calls.debit, []);
+      assert.equal(calls.save, 0);
     }
   });
 
   it("the same key again returns the stored reading without searching", async () => {
     const { d, calls } = deps({ saved: SAMPLE_READING });
     const r = await searchCompetitors({ accountId: "a", alvo: TARGET, chave: "c1234567890" }, d);
-    assert.equal(r.ok && r.repetida, true);
+    assert.equal(r.ok && r.repeated, true);
     assert.equal(calls.search, 0);
-    assert.deepEqual(calls.debitar, []);
+    assert.deepEqual(calls.debit, []);
   });
 
   it("rejects an odd key, an account without a profile and a profile without category or city", async () => {

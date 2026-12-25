@@ -58,7 +58,7 @@ export function siteDomain(site: string | null | undefined): string | null {
   return host;
 }
 
-export type CompetitorWithSite = { placeId: string; nome: string; posicao: number; dominio: string };
+export type CompetitorWithSite = { placeId: string; name: string; rank: number; domain: string };
 
 export function competitorsWithSite(reading: CompetitorsReading, ownDomain: string | null): CompetitorWithSite[] {
   const seenItems = new Set<string>(ownDomain ? [ownDomain] : []);
@@ -67,7 +67,7 @@ export function competitorsWithSite(reading: CompetitorsReading, ownDomain: stri
     const domain = siteDomain(c.site);
     if (!domain || seenItems.has(domain)) continue;
     seenItems.add(domain);
-    output.push({ placeId: c.placeId, nome: c.name, posicao: c.rank, dominio: domain });
+    output.push({ placeId: c.placeId, name: c.name, rank: c.rank, domain: domain });
   }
   return output;
 }
@@ -99,15 +99,15 @@ export function defaultLanguage(country: string): string {
   return "es";
 }
 
-export function gapRequest(input: { concorrente: string; voce: string; local: number; idioma: string }): unknown[] {
+export function gapRequest(input: { competitor: string; you: string; local: number; language: string }): unknown[] {
   return [
     {
-      target1: input.concorrente,
-      target2: input.voce,
+      target1: input.competitor,
+      target2: input.you,
       intersections: false,
       item_types: ["organic"],
       location_code: input.local,
-      language_code: input.idioma,
+      language_code: input.language,
       limit: MAX_GAP_KEYWORDS,
       order_by: ["keyword_data.keyword_info.search_volume,desc"],
     },
@@ -212,11 +212,11 @@ function rankBand(p: number): RankBand {
 }
 
 export type GapSummary = {
-  buscas: number;
+  searches: number;
   easy: number;
   easySearches: number;
-  dificuldade: Record<DifficultyBand, number>;
-  posicoes: Record<RankBand, number>;
+  difficulty: Record<DifficultyBand, number>;
+  ranks: Record<RankBand, number>;
   largestItems: GapKeyword[];
   highestVolume: number;
 };
@@ -236,11 +236,11 @@ export function summarizeGap(keywords: readonly GapKeyword[], howMany = 10): Gap
   }
   const largestItems = [...keywords].filter((p) => (p.volume ?? 0) > 0).sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0)).slice(0, howMany);
   return {
-    buscas: searches,
+    searches: searches,
     easy: difficulty.facil,
     easySearches,
-    dificuldade: difficulty,
-    posicoes: ranks,
+    difficulty: difficulty,
+    ranks: ranks,
     largestItems,
     highestVolume: largestItems[0]?.volume ?? 0,
   };

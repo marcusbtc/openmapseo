@@ -10,7 +10,7 @@ import { businessForAction } from "@/features/businesses/scoped-business";
 import { requireUser } from "@/platform/auth/session";
 
 export type CompetitorsActionResult =
-  | { ok: true; repetida: boolean; total: number; charged: number }
+  | { ok: true; repeated: boolean; total: number; charged: number }
   | Exclude<CompetitorsSearchResult, { ok: true }>;
 
 async function pageBusiness(profileId: unknown) {
@@ -24,18 +24,18 @@ export async function searchCompetitorsAction(profileId: string, key: string): P
   const r = await searchAccountCompetitors(scoped.accountId, String(key), scoped.business.id);
   if (!r.ok) return r;
   revalidatePath("/app/competitors");
-  return { ok: true, repetida: r.repetida, total: r.leitura.competitors.length, charged: r.charged };
+  return { ok: true, repeated: r.repeated, total: r.reading.competitors.length, charged: r.charged };
 }
 
 export type GapActionResult =
-  | { ok: true; repetida: boolean; total: number; charged: number }
+  | { ok: true; repeated: boolean; total: number; charged: number }
   | Exclude<GapResult, { ok: true }>;
 
 export async function searchGapAction(profileId: string, placeId: string, key: string): Promise<GapActionResult> {
   const scoped = await pageBusiness(profileId);
-  if (!scoped) return { ok: false, codigo: "sem_perfil" };
+  if (!scoped) return { ok: false, code: "sem_perfil" };
   const r = await searchAccountGap(scoped.accountId, String(placeId), String(key), scoped.business.id);
   if (!r.ok) return r;
   revalidatePath("/app/competitors");
-  return { ok: true, repetida: r.repetida, total: r.leitura.keywords.length, charged: r.charged };
+  return { ok: true, repeated: r.repeated, total: r.reading.keywords.length, charged: r.charged };
 }

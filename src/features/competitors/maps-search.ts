@@ -59,14 +59,14 @@ export function placesFromMapsSearch(body: unknown): MapsPlace[] {
     const score = finite(rating.value);
     places.push({
       placeId: id,
-      nome: name,
-      endereco: text(item.address),
-      nota: score !== null && score > 0 ? score : null,
-      totalAvaliacoes: finite(rating.votes_count),
+      name: name,
+      address: text(item.address),
+      rating: score !== null && score > 0 ? score : null,
+      reviewCount: finite(rating.votes_count),
       site: websiteOf(item),
-      telefone: text(item.phone),
+      phone: text(item.phone),
       linkMaps: mapsLinkOf(item, name, placeId),
-      categoria: text(item.category),
+      category: text(item.category),
       latitude: finite(item.latitude),
       longitude: finite(item.longitude),
     });
