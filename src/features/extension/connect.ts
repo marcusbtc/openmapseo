@@ -36,7 +36,7 @@ const dbStore: Store = {
   },
 };
 
-export async function issueForAccount(accountId: string, userId: string | null = null) {
+export async function issueForAccount(accountId: string, userId: string | null) {
   const key = envKey(process.env.OPENMAPSEO_EXTENSION_PRIVATE_KEY);
   if (!key) return { ok: false as const, code: "no-key" as const };
   const jti = randomBytes(16).toString("base64url");
