@@ -5,7 +5,7 @@ import { db } from "@/platform/db/db";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
 import { engineQuotedMicro, ehMotorIa, isAiCountry, parseReading, type VerifiedRow, type AiCountry } from "./read";
-import { verify, type VerifyDeps, type VerifyResult } from "./check";
+import { verify, type StoredRow, type VerifyDeps, type VerifyResult } from "./check";
 import { knownBusinesses } from "./known-store";
 import { debitAiCredits, refundAiCredits } from "./credit-store";
 
@@ -93,29 +93,32 @@ function storeDeps(accountId: string): VerifyDeps {
     debitar: debitAiCredits,
     refund: refundAiCredits,
     async gravar(rows) {
-      await db.$transaction(
-        rows.map((l) =>
-          db.aiOverviewCheck.create({
-            data: {
-              accountId: l.accountId,
-              profileId: l.perfilId,
-              round: l.run,
-              query: l.busca,
-              engine: l.motor,
-              country: l.pais,
-              status: l.ok ? "ok" : "falhou",
-              hasAnswer: l.leitura?.hasAnswer ?? false,
-              cited: l.leitura?.cited ?? false,
-              sourceSite: l.leitura?.siteIsSource ?? false,
-              resultJson: l.leitura ? JSON.stringify(l.leitura) : null,
-              error: l.erro,
-              credits: l.creditos,
-              costMicroUsd: l.costMicroUsd,
-              doneAt: l.feitaEm,
-            },
-          }),
-        ),
-      );
+      const create = (l: StoredRow) =>
+        db.aiOverviewCheck.create({
+          data: {
+            accountId: l.accountId,
+            profileId: l.perfilId,
+            round: l.run,
+            query: l.busca,
+            engine: l.motor,
+            country: l.pais,
+            status: l.ok ? "ok" : "falhou",
+            hasAnswer: l.leitura?.hasAnswer ?? false,
+            cited: l.leitura?.cited ?? false,
+            sourceSite: l.leitura?.siteIsSource ?? false,
+            resultJson: l.leitura ? JSON.stringify(l.leitura) : null,
+            error: l.erro,
+            credits: l.creditos,
+            costMicroUsd: l.costMicroUsd,
+            doneAt: l.feitaEm,
+          },
+        });
+      try {
+        await db.$transaction(rows.map(create));
+      } catch (error) {
+        const stored = await db.aiOverviewCheck.findMany({ where: { accountId, round: rows[0]?.run }, select: { status: true } });
+        if (!stored.length || stored.some(({ status }) => status !== "ok")) throw error;
+      }
     },
   };
 }

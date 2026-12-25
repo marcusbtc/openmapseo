@@ -1,9 +1,10 @@
 import "server-only";
 
 import { callDataForSeo } from "@/platform/dataforseo/client";
+import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
 import { microUsd } from "@/features/gbp/money";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { quote } from "@/features/gbp/prices";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { taskResult } from "@/features/keywords/dataforseo";
@@ -50,12 +51,6 @@ export async function readGapState(accountId: string, profileId: string, site: s
   };
 }
 
-function single(e: unknown): boolean {
-  if (e && typeof e === "object" && "code" in e && (e as { code: unknown }).code === "P2002") return true;
-  const msg = e instanceof Error ? e.message : "";
-  return /unique/i.test(msg);
-}
-
 function depsDa(accountId: string): GapDeps {
   const cfg = configuration();
   return {
@@ -94,9 +89,10 @@ function depsDa(accountId: string): GapDeps {
       const r = await spendCredits(account, "lacunaPalavras", 1, reference, { source: "real" });
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
     },
-    async gravar(l) {
-      try {
-        await db.keywordGapReading.create({
+    refund: (account, credits, reference) => refundCharge(account, "lacunaPalavras", credits, reference),
+    gravar: (l) =>
+      createOnce(() =>
+        db.keywordGapReading.create({
           data: {
             accountId: l.accountId,
             profileId: l.perfilId,
@@ -105,11 +101,8 @@ function depsDa(accountId: string): GapDeps {
             dataJson: JSON.stringify(l.leitura),
             credits: l.creditos,
           },
-        });
-      } catch (e) {
-        if (!single(e)) throw e;
-      }
-    },
+        }),
+      ),
   };
 }
 

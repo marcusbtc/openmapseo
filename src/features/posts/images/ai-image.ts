@@ -1,8 +1,7 @@
 import "server-only";
 
-import { quote } from "@/features/gbp/prices";
-import { spendCredits } from "@/features/gbp/record";
-import { refundCredits } from "@/features/reviews/draft-charge";
+import { chargedWork } from "@/features/gbp/charged-work";
+import { creditCharge } from "@/features/gbp/credit-charge";
 import { generateImage, type GeminiImageAnswer, type GeminiImageConfig, type ReferenceImage } from "@/platform/ai/image";
 import { imageAi } from "@/platform/ai/saved";
 import { readProfileBrand } from "@/features/profile-brand/store";
@@ -37,7 +36,8 @@ export async function aiImagesOn(): Promise<boolean> {
 
 export type ImageFailure = ImagePromptProblem | "blocked" | "ia" | "timeout" | "saldo" | "repeat" | "off" | "store" | "reference" | "logo";
 
-export type ImageOutcome = { ok: true; url: string; imageId: string; charged: number; prompt: string } | { ok: false; erro: ImageFailure };
+export type PaidImage = { url: string; imageId: string; prompt: string; charged: number };
+export type ImageOutcome = ({ ok: true } & PaidImage) | { ok: false; erro: ImageFailure };
 
 export async function imageFacts(accountId: string, profileId: string | null): Promise<ImageFacts> {
   const [profile, account, brand] = await Promise.all([
@@ -85,20 +85,22 @@ export async function makeImage(deps: ImageDeps & { config: GeminiImageConfig },
   return { ok: true, url: stored.url, imageId: imageIdOf(stored.url) };
 }
 
-export async function chargeImages(accountId: string, quantity: number, reference: string): Promise<{ ok: true; charged: number } | { ok: false; erro: "saldo" | "repeat" }> {
-  const spent = await spendCredits(accountId, POST_IMAGE_ITEM, quantity, reference, { source: "real" });
-  if (!spent.ok) return { ok: false, erro: "saldo" };
-  if (spent.charged === 0 && quote(POST_IMAGE_ITEM, quantity) > 0) return { ok: false, erro: "repeat" };
-  return { ok: true, charged: spent.charged };
-}
-
-export async function refundImages(accountId: string, credits: number, reference: string): Promise<void> {
-  await refundCredits(accountId, POST_IMAGE_ITEM, credits, reference);
-}
+export const notPaid = ({ code }: { code: "balance" | "repeat" }) => ({ ok: false, erro: code === "balance" ? "saldo" : "repeat" }) as const;
 
 export type ImageOrder = { prompt: string; recipe?: ImageRecipe; references?: readonly string[] | null; logo?: boolean };
 
-export async function generatePostImage(accountId: string, profileId: string | null, order: ImageOrder, key: string, given?: ImageDeps): Promise<ImageOutcome> {
+export function generatePostImage(accountId: string, profileId: string | null, order: ImageOrder, key: string, given?: ImageDeps): Promise<ImageOutcome> {
+  return paidPostImage(accountId, profileId, order, key, async (image) => ({ ok: true as const, ...image }), given);
+}
+
+export async function paidPostImage<Outcome extends { ok: boolean }>(
+  accountId: string,
+  profileId: string | null,
+  order: ImageOrder,
+  key: string,
+  deliver: (image: PaidImage) => Promise<Outcome>,
+  given?: ImageDeps,
+): Promise<Outcome | { ok: false; erro: ImageFailure }> {
   const { recipe = "auto", references: chosen = null } = order;
   const facts = await imageFacts(accountId, profileId);
   const checked = checkImagePrompt(order.prompt, facts.name);
@@ -109,14 +111,10 @@ export async function generatePostImage(accountId: string, profileId: string | n
   const [references, logo] = await Promise.all([referenceImages(accountId, profileId, chosen), order.logo ? brandLogo(accountId, profileId) : null]);
   if ((chosen && references.length < chosen.length) || (recipe === PHOTO_RECIPE && !references.length)) return { ok: false, erro: "reference" };
   if (order.logo && !logo) return { ok: false, erro: "logo" };
-  const reference = `post-image:${key.slice(0, 80)}`;
-  const paid = await chargeImages(accountId, 1, reference);
-  if (!paid.ok) return paid;
-  const made = await makeImage({ ...deps, config }, { prompt: checked.prompt, recipe, category: facts.category, references, logo });
-  if (!made.ok) {
-    await refundImages(accountId, paid.charged, reference);
-    return { ok: false, erro: made.erro };
-  }
-  await saveToLibrary(accountId, profileId, made.url, recipe).catch(() => undefined);
-  return { ok: true, url: made.url, imageId: made.imageId, charged: paid.charged, prompt: checked.prompt };
+  return chargedWork(creditCharge({ accountId, item: POST_IMAGE_ITEM, reference: `post-image:${key.slice(0, 80)}`, source: "real" }), notPaid, async ({ charged }) => {
+    const made = await makeImage({ ...deps, config }, { prompt: checked.prompt, recipe, category: facts.category, references, logo });
+    if (!made.ok) return { ok: false as const, erro: made.erro };
+    await saveToLibrary(accountId, profileId, made.url, recipe).catch(() => undefined);
+    return deliver({ url: made.url, imageId: made.imageId, prompt: checked.prompt, charged });
+  });
 }

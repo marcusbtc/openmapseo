@@ -11,7 +11,7 @@ import { openCharge, refundDraft } from "../draft-charge";
 
 export type AutoDraftResult = "drafted" | "refused" | "busy" | "turned_off" | "price_changed" | "no_credits" | "ai_unavailable";
 
-async function chargeOnce(accountId: string, reference: string): Promise<number | null> {
+async function chargeOnce(accountId: string, reference: ReturnType<typeof autoReference>): Promise<number | null> {
   const spent = await spendCredits(accountId, BULK_DRAFT_ITEM, 1, reference, { source: "real" });
   if (!spent.ok) return null;
   return spent.charged > 0 ? spent.charged : openCharge(accountId, reference);

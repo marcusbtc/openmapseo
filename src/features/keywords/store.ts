@@ -4,9 +4,10 @@ import { createHash } from "node:crypto";
 
 import { callDataForSeo, type DataForSeoAccess } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
+import { chargedWork } from "@/features/gbp/charged-work";
+import { creditCharge, repeatableCharge } from "@/features/gbp/credit-charge";
 import { microUsd } from "@/features/gbp/money";
 import { quote } from "@/features/gbp/prices";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
 import { ENDPOINT_VOLUME, SourceFailure, acceptedKeywords, dataForSeoSource, type Call, type LocalAds } from "./dataforseo";
@@ -88,10 +89,6 @@ function citySource(call: Call, onLevel: (level: LocalAds["nivel"]) => void) {
   return dataForSeoSource({ chamar: call, pais, idioma, locationsCache: LOCATIONS, onResolveLocation: (local) => onLevel(local.nivel) });
 }
 
-function refund(accountId: string, credits: number, reference: string, item: typeof PRICE_ITEM | typeof MORE_ITEM | typeof VOLUME_ITEM = PRICE_ITEM): Promise<void> {
-  return refundCharge(accountId, item, credits, `reembolso:${reference}`);
-}
-
 function fresh(key: string): Stored | null {
   const stored = CACHE.get(key);
   return stored && Date.now() - stored.em < DAY_MS ? stored : null;
@@ -101,7 +98,7 @@ function alreadyRead({ research, nivel, related }: Stored): KeywordsResult {
   return { tipo: "real", research, nivel, related, charged: 0 };
 }
 
-function chargeReference(kind: string, key: string): string {
+function chargeReference<Kind extends "keywords" | "keywords-more">(kind: Kind, key: string): `${Kind}:${string}` {
   return `${kind}:${createHash("sha256").update(key).digest("hex").slice(0, 24)}:${new Date().toISOString().slice(0, 10)}`;
 }
 
@@ -131,32 +128,30 @@ export async function researchKeywords(accountId: string | null, request: Keywor
   });
   if (doneItems >= cfg.dailyLimit) return { tipo: "falha", motivo: "limite" };
 
-  const reference = chargeReference("keywords", key);
-  const spent = await spendCredits(accountId, PRICE_ITEM, 1, reference, { source: "real" });
-  if (!spent.ok) return { tipo: "falha", motivo: "saldo", balance: spent.balance };
-
   let level: LocalAds["nivel"] = "pais";
   const call = callFrom(accountId, cred);
   const run = (): Promise<KeywordResearch> => {
     if (isOnline(request)) return runOnlineResearch(request, market!.language, countrySource(call, market!));
     return runResearch(request, citySource(call, (found) => (level = found)));
   };
-  try {
-    const research = await run();
-    if (!research.ok) {
-      await refund(accountId, spent.charged, reference);
-      return { tipo: "vazio" };
-    }
-    keep(key, { em: Date.now(), research, nivel: level, related: null });
-    return { tipo: "real", research, nivel: level, related: null, charged: spent.charged };
-  } catch (e) {
-    await refund(accountId, spent.charged, reference);
-    if (e instanceof SourceFailure) {
-      console.error(`[keywords] DataForSEO: ${e.message}`);
-      return { tipo: "falha", motivo: e.motivo };
-    }
-    throw e;
-  }
+  const answered = (answer: KeywordsResult) => ({ ok: answer.tipo === "real", answer });
+  const { answer } = await chargedWork(
+    repeatableCharge({ accountId, item: PRICE_ITEM, reference: chargeReference("keywords", key), source: "real" }),
+    ({ balance }) => answered({ tipo: "falha", motivo: "saldo", balance }),
+    async ({ charged }) => {
+      try {
+        const research = await run();
+        if (!research.ok) return answered({ tipo: "vazio" });
+        keep(key, { em: Date.now(), research, nivel: level, related: null });
+        return answered({ tipo: "real", research, nivel: level, related: null, charged });
+      } catch (e) {
+        if (!(e instanceof SourceFailure)) throw e;
+        console.error(`[keywords] DataForSEO: ${e.message}`);
+        return answered({ tipo: "falha", motivo: e.motivo });
+      }
+    },
+  );
+  return answer;
 }
 
 export type RelatedResult =
@@ -189,24 +184,24 @@ export async function researchRelated(accountId: string, request: KeywordRequest
   const { research, nivel: level } = base;
   if (base.related) return { ok: true, research, level, related: base.related, charged: 0 };
 
-  const reference = chargeReference("keywords-more", key);
-  const spent = await spendCredits(accountId, MORE_ITEM, 1, reference, { source: "real" });
-  if (!spent.ok) return { ok: false, code: "balance", balance: spent.balance };
-  try {
-    const terms = await findRelated(request, research.termos, relatedIdeas(callFrom(accountId, cred), request, market));
-    const refunded = terms.length < RELATED_MIN;
-    if (refunded) await refund(accountId, spent.charged, reference, MORE_ITEM);
-    const related = { terms, refunded };
-    keep(key, { ...base, em: Date.now(), related });
-    return { ok: true, research, level, related, charged: refunded ? 0 : spent.charged };
-  } catch (e) {
-    await refund(accountId, spent.charged, reference, MORE_ITEM);
-    if (e instanceof SourceFailure) {
-      console.error(`[keywords] DataForSEO related: ${e.message}`);
-      return { ok: false, code: e.motivo === "local" ? "place" : "provider" };
-    }
-    throw e;
-  }
+  return chargedWork(
+    repeatableCharge({ accountId, item: MORE_ITEM, reference: chargeReference("keywords-more", key), source: "real" }),
+    ({ balance }) => ({ ok: false, code: "balance", balance }),
+    async ({ charged, giveBack }) => {
+      try {
+        const terms = await findRelated(request, research.termos, relatedIdeas(callFrom(accountId, cred), request, market));
+        const refunded = terms.length < RELATED_MIN;
+        if (refunded) await giveBack(charged);
+        const related = { terms, refunded };
+        keep(key, { ...base, em: Date.now(), related });
+        return { ok: true, research, level, related, charged: refunded ? 0 : charged };
+      } catch (e) {
+        if (!(e instanceof SourceFailure)) throw e;
+        console.error(`[keywords] DataForSEO related: ${e.message}`);
+        return { ok: false, code: e.motivo === "local" ? "place" : "provider" };
+      }
+    },
+  );
 }
 
 export function keywordVolumeCredits(): number {
@@ -219,14 +214,24 @@ export function keywordVolumeOn(): boolean {
 
 export type VolumeRow = { keyword: string; volume: number | null; cpc: number | null };
 
-export type VolumeResult =
-  | { ok: true; rows: VolumeRow[]; level: "city" | "country"; charged: number }
-  | { ok: false; code: "off" | "empty" | "limit" | "provider" | "local" | "repeat" }
-  | { ok: false; code: "balance"; balance: number };
+type VolumeFailure = { ok: false; code: "off" | "empty" | "limit" | "provider" | "local" | "repeat" } | { ok: false; code: "balance"; balance: number };
+type VolumeReading = { ok: true; rows: VolumeRow[]; level: "city" | "country"; charged: number };
+
+export type VolumeResult = VolumeReading | VolumeFailure;
 
 export type VolumePlace = City | { readonly country: string };
 
-export async function readKeywordVolumes(accountId: string, place: VolumePlace, keywords: readonly string[], key: string): Promise<VolumeResult> {
+export function readKeywordVolumes(accountId: string, place: VolumePlace, keywords: readonly string[], key: string): Promise<VolumeResult> {
+  return deliverKeywordVolumes(accountId, place, keywords, key, async (reading) => reading);
+}
+
+export async function deliverKeywordVolumes<Outcome extends { ok: boolean }>(
+  accountId: string,
+  place: VolumePlace,
+  keywords: readonly string[],
+  key: string,
+  deliver: (reading: VolumeReading) => Promise<Outcome>,
+): Promise<Outcome | VolumeFailure> {
   const cred = dataForSeoCredentials();
   if (!cred) return { ok: false, code: "off" };
   const market = typeof place === "string" ? null : onlineMarket(place.country);
@@ -238,30 +243,30 @@ export async function readKeywordVolumes(accountId: string, place: VolumePlace, 
     where: { accountId, provider: "dataforseo", endpoint: ENDPOINT_VOLUME, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
   });
   if (doneItems >= cfg.dailyLimit) return { ok: false, code: "limit" };
-  const reference = `keyword-volume:${key.slice(0, 80)}`;
-  const spent = await spendCredits(accountId, VOLUME_ITEM, 1, reference, { source: "real" });
-  if (!spent.ok) return { ok: false, code: "balance", balance: spent.balance };
-  if (spent.charged === 0 && quote(VOLUME_ITEM) > 0) return { ok: false, code: "repeat" };
   let level = "pais" as LocalAds["nivel"];
   const call = callFrom(accountId, cred);
   const read = () => {
     if (typeof place !== "string") return countrySource(call, market!).volume(accepted);
     return citySource(call, (found) => (level = found)).volume({ palavras: accepted, cidade: place });
   };
-  try {
-    const metrics = readGoogleAdsResult(await read());
-    const byKey = new Map(metrics.map((m) => [foldKey(m.keyword), m]));
-    const rows = accepted.map((keyword) => {
-      const metric = byKey.get(foldKey(keyword));
-      return { keyword, volume: metric && metric.volume.tipo === "numero" ? metric.volume.valor : null, cpc: metric?.cpc ?? null };
-    });
-    return { ok: true, rows, level: level === "cidade" ? "city" : "country", charged: spent.charged };
-  } catch (e) {
-    await refund(accountId, spent.charged, reference, VOLUME_ITEM);
-    if (e instanceof SourceFailure) {
-      console.error(`[keywords] DataForSEO volume: ${e.message}`);
-      return { ok: false, code: e.motivo === "local" ? "local" : "provider" };
-    }
-    throw e;
-  }
+  return chargedWork(
+    creditCharge({ accountId, item: VOLUME_ITEM, reference: `keyword-volume:${key.slice(0, 80)}`, source: "real" }),
+    (refusal): VolumeFailure => refusal,
+    async ({ charged }): Promise<Outcome | VolumeFailure> => {
+      let answer: Awaited<ReturnType<typeof read>>;
+      try {
+        answer = await read();
+      } catch (e) {
+        if (!(e instanceof SourceFailure)) throw e;
+        console.error(`[keywords] DataForSEO volume: ${e.message}`);
+        return { ok: false, code: e.motivo === "local" ? "local" : "provider" };
+      }
+      const byKey = new Map(readGoogleAdsResult(answer).map((m) => [foldKey(m.keyword), m]));
+      const rows = accepted.map((keyword) => {
+        const metric = byKey.get(foldKey(keyword));
+        return { keyword, volume: metric && metric.volume.tipo === "numero" ? metric.volume.valor : null, cpc: metric?.cpc ?? null };
+      });
+      return deliver({ ok: true, rows, level: level === "cidade" ? "city" : "country", charged });
+    },
+  );
 }

@@ -1,12 +1,12 @@
 import "server-only";
 
+import { chargedWork } from "@/features/gbp/charged-work";
+import { creditCharge } from "@/features/gbp/credit-charge";
 import { quote } from "@/features/gbp/prices";
-import { spendCredits } from "@/features/gbp/record";
 import { profileCity } from "@/features/keyword-suggestions/store";
 import { onlineMarket } from "@/features/keywords/online";
-import { readKeywordVolumes, type VolumeResult } from "@/features/keywords/store";
+import { deliverKeywordVolumes, type VolumeResult } from "@/features/keywords/store";
 import { AI_DRAFT_ITEM, realAiDeps, type AiDeps } from "@/features/posts/writing/ai-drafts";
-import { refundCredits } from "@/features/reviews/draft-charge";
 import { db } from "@/platform/db/db";
 
 import { AI_CLUSTER_MAX_TOKENS, aiClusterUnits, clusterKeywords, clusterPrompt, INTENTS, readAiClusters, type Cluster, type Intent } from "./cluster";
@@ -128,19 +128,18 @@ export async function clusterListWithAi(accountId: string, id: string, businessI
   const deps = given ?? (await realAiDeps());
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };
-  const reference = `keyword-clusters:${key.slice(0, 80)}`;
-  const spent = await spendCredits(accountId, AI_DRAFT_ITEM, aiClusterUnits(list.items.length), reference, { source: "real" });
-  if (!spent.ok) return { ok: false, error: "balance" };
-  if (spent.charged === 0 && aiClusterCredits(list.items.length) > 0) return { ok: false, error: "repeat" };
-  const answer = await deps.ask(config, { ...clusterPrompt(list.items, language), maxTokens: AI_CLUSTER_MAX_TOKENS });
-  const clusters = answer.ok ? readAiClusters(answer.text, list.items, { city: list.city }) : null;
-  if (!clusters) {
-    await refundCredits(accountId, AI_DRAFT_ITEM, spent.charged, reference);
-    return { ok: false, error: "ai" };
-  }
-  const builtAt = new Date();
-  await db.keywordList.update({ where: { id: list.id }, data: { clustersJson: JSON.stringify({ key: itemsKey(list.items), language, builtAt: builtAt.toISOString(), credits: spent.charged, clusters }) } });
-  return { ok: true, list: { ...list, aiClusters: { clusters, language, builtAt, credits: spent.charged } }, clusters, charged: spent.charged };
+  return chargedWork(
+    creditCharge({ accountId, item: AI_DRAFT_ITEM, quantity: aiClusterUnits(list.items.length), reference: `keyword-clusters:${key.slice(0, 80)}`, source: "real" }),
+    ({ code }) => ({ ok: false, error: code }),
+    async ({ charged }) => {
+      const answer = await deps.ask(config, { ...clusterPrompt(list.items, language), maxTokens: AI_CLUSTER_MAX_TOKENS });
+      const clusters = answer.ok ? readAiClusters(answer.text, list.items, { city: list.city }) : null;
+      if (!clusters) return { ok: false, error: "ai" };
+      const builtAt = new Date();
+      await db.keywordList.update({ where: { id: list.id }, data: { clustersJson: JSON.stringify({ key: itemsKey(list.items), language, builtAt: builtAt.toISOString(), credits: charged, clusters }) } });
+      return { ok: true, list: { ...list, aiClusters: { clusters, language, builtAt, credits: charged } }, clusters, charged };
+    },
+  );
 }
 
 export type ListVolumeOutcome = { ok: true; list: ListDetail; charged: number; level: "city" | "country" } | Exclude<VolumeResult, { ok: true }> | { ok: false; code: "not_found" | "no_city" };
@@ -151,10 +150,10 @@ export async function addListVolumes(accountId: string, id: string, businessId: 
   if (!list.items.length) return { ok: false, code: "empty" };
   const place = list.country ? { country: list.country } : await profileCity(accountId, list.profileId ?? businessId);
   if (!place) return { ok: false, code: "no_city" };
-  const read = await readKeywordVolumes(accountId, place, list.items.map((i) => i.keyword), key);
-  if (!read.ok) return read;
-  const row = await db.keywordList.findFirst({ where: { id: list.id, accountId } });
-  if (!row) return { ok: false, code: "not_found" };
-  const saved = await db.keywordList.update({ where: { id: row.id }, data: { itemsJson: JSON.stringify(withVolumes(storedItems(row.itemsJson), read.rows)) } });
-  return { ok: true, list: await detail(accountId, saved, businessId), charged: read.charged, level: read.level };
+  return deliverKeywordVolumes(accountId, place, list.items.map((i) => i.keyword), key, async (read) => {
+    const row = await db.keywordList.findFirst({ where: { id: list.id, accountId } });
+    if (!row) return { ok: false, code: "not_found" };
+    const saved = await db.keywordList.update({ where: { id: row.id }, data: { itemsJson: JSON.stringify(withVolumes(storedItems(row.itemsJson), read.rows)) } });
+    return { ok: true, list: await detail(accountId, saved, businessId), charged: read.charged, level: read.level };
+  });
 }

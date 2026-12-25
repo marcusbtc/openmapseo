@@ -108,14 +108,14 @@ async function reversals(accountId: string) {
   return db.creditMovement.findMany({ where: { accountId, type: "reversal" }, orderBy: { createdAt: "asc" }, select: { credits: true, item: true, reference: true, balanceAfter: true } });
 }
 
-async function spendOne(accountId: string, reference: string) {
-  return spendCredits(accountId, "saude", 1, reference, { source: "real" });
+async function spendOne(accountId: string, key: string) {
+  return spendCredits(accountId, "saude", 1, `saude:${key}`, { source: "real" });
 }
 
 describe("Stripe refunds take back the unused credits of the purchase", () => {
   it("a partial refund takes its share once per event, and a later full refund takes the rest down to zero", async () => {
     const purchase = await buy("refund");
-    const spent = await spendOne(purchase.accountId, "spend:refund:1");
+    const spent = await spendOne(purchase.accountId, "refund:1");
     assert.ok(spent.ok);
     const left = 625 - spent.charged;
 
@@ -124,7 +124,7 @@ describe("Stripe refunds take back the unused credits of the purchase", () => {
     assert.deepEqual((await deliver(refunded(purchase, "evt_refund_half", 540))).corpo, { creditado: false, saldo: left - 312, motivo: "already_reversed" });
     assert.equal(await balance(purchase.accountId), left - 312);
 
-    await spendOne(purchase.accountId, "spend:refund:2");
+    await spendOne(purchase.accountId, "refund:2");
     await deliver(refunded(purchase, "evt_refund_full", CHARGE_CENTS));
     assert.equal(await balance(purchase.accountId), 0);
     const rows = await reversals(purchase.accountId);
@@ -166,7 +166,7 @@ describe("Stripe disputes take back the credits and hold paid runs", () => {
     assert.equal(await paymentsHeld(db, purchase.accountId), true);
 
     await grant(purchase.accountId, 50, "ajuste:won");
-    const refused = await spendOne(purchase.accountId, "spend:won:1");
+    const refused = await spendOne(purchase.accountId, "won:1");
     assert.equal(refused.ok, false);
     assert.equal(await balance(purchase.accountId), 50);
 
@@ -174,7 +174,7 @@ describe("Stripe disputes take back the credits and hold paid runs", () => {
     await deliver(dispute(purchase, "evt_dispute_won", "charge.dispute.closed", "won"));
     assert.equal(await balance(purchase.accountId), 675);
     assert.equal(await paymentsHeld(db, purchase.accountId), false);
-    assert.equal((await spendOne(purchase.accountId, "spend:won:2")).ok, true);
+    assert.equal((await spendOne(purchase.accountId, "won:2")).ok, true);
     assert.deepEqual((await reversals(purchase.accountId)).map((row) => [row.item, row.credits]), [
       ["stripe_dispute", -625],
       ["stripe_dispute_won", 625],
@@ -187,7 +187,7 @@ describe("Stripe disputes take back the credits and hold paid runs", () => {
     await deliver(dispute(purchase, "evt_dispute_lost", "charge.dispute.closed", "lost"));
     await grant(purchase.accountId, 50, "ajuste:lost");
     assert.equal(await paymentsHeld(db, purchase.accountId), true);
-    assert.equal((await spendOne(purchase.accountId, "spend:lost:1")).ok, false);
+    assert.equal((await spendOne(purchase.accountId, "lost:1")).ok, false);
     assert.equal(await balance(purchase.accountId), 50);
     assert.deepEqual((await reversals(purchase.accountId)).map((row) => [row.item, row.credits]), [["stripe_dispute", -625]]);
   });

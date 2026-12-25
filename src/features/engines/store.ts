@@ -4,9 +4,7 @@ import { callDataForSeo, dataForSeoCredentials } from "@/platform/dataforseo/cli
 import { db } from "@/platform/db/db";
 import type { Target } from "@/features/extension/target";
 import { microUsd } from "@/features/gbp/money";
-import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
-import { decideSpend, LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
-import { refundCharge } from "@/features/gbp/record";
+import { bookCharge, refundCharge } from "@/features/gbp/record";
 
 import type { CallFn, FlowDeps, LogEntry, Status } from "./flow";
 import { ehMotor, type Motor } from "./prices";
@@ -115,20 +113,7 @@ export function storeDeps(accountId: string): FlowDeps {
       });
       return fromRow(l);
     },
-    async debit(account, credits, reference, engine) {
-      return db.$transaction(async (tx) => {
-        const balanceRow = await tx.creditBalance.upsert({ where: { accountId: account }, update: LOCK_BALANCE_ROW, create: { accountId: account, balance: 0 } });
-        const existing = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
-        const d = decideSpend({ balance: balanceRow.balance, referenceExists: Boolean(existing), credits, held: await paymentsHeld(tx, account) });
-        if (d.kind === "insuficiente") return { ok: false as const, balance: d.balance, requested: d.requested };
-        if (d.kind === "ja_lancado") return { ok: true as const, charged: 0 };
-        await tx.creditBalance.update({ where: { accountId: account }, data: { balance: d.balanceAfter } });
-        await tx.creditMovement.create({
-          data: { accountId: account, type: "gasto", credits: -d.credits, item: `motor:${engine}`, reference, balanceAfter: d.balanceAfter },
-        });
-        return { ok: true as const, charged: d.credits };
-      });
-    },
+    debit: (account, credits, reference, engine) => bookCharge(account, `motor:${engine}`, credits, reference, { source: "real" }),
     async adjustCallCost(account, taskId, costMicroUsd) {
       await db.providerCall.updateMany({ where: { accountId: account, provider: "dataforseo", taskId }, data: { costMicroUsd } });
     },

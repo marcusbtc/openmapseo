@@ -1,8 +1,9 @@
 import "server-only";
 
+import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
 import type { Center } from "@/features/grid/model";
-import { spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { quote } from "@/features/gbp/prices";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { microUsd } from "@/features/gbp/money";
@@ -65,12 +66,6 @@ export async function readCompetitorsState(accountId: string, profileId: string 
   return { alvo: target, saldo: balance?.balance ?? 0, preco: price, ultima: latest };
 }
 
-function single(e: unknown): boolean {
-  if (e && typeof e === "object" && "code" in e && (e as { code: unknown }).code === "P2002") return true;
-  const msg = e instanceof Error ? e.message : "";
-  return /unique/i.test(msg);
-}
-
 async function searchMaps(search: { accountId: string; term: string; city: string; center: Center | null }): Promise<MapsPlace[]> {
   const credentials = dataForSeoCredentials();
   if (!credentials) throw new Error("DataForSEO credentials are not set");
@@ -112,9 +107,10 @@ const deps: CompetitorsDeps = {
     const r = await spendCredits(accountId, "concorrentes", 1, reference, { source: "real" });
     return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
   },
-  async gravar(l) {
-    try {
-      await db.competitorReading.create({
+  refund: (accountId, credits, reference) => refundCharge(accountId, "concorrentes", credits, reference),
+  gravar: (l) =>
+    createOnce(() =>
+      db.competitorReading.create({
         data: {
           accountId: l.accountId,
           profileId: l.perfilId,
@@ -124,11 +120,8 @@ const deps: CompetitorsDeps = {
           dataJson: JSON.stringify(l.leitura),
           credits: l.creditos,
         },
-      });
-    } catch (e) {
-      if (!single(e)) throw e;
-    }
-  },
+      }),
+    ),
 };
 
 export async function searchAccountCompetitors(accountId: string, key: string, profileId: string | null): Promise<CompetitorsSearchResult> {

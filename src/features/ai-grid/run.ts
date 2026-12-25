@@ -1,4 +1,4 @@
-import { chargeGroups, groupsCost, keptTotal, priceGroups, refundKept, settlePieces, type Debit, type Refund } from "@/features/ai-overview/charges";
+import { chargedGroups, groupsCost, keptTotal, priceGroups, refundKept, settlePieces, type Debit, type PaidGroup, type Refund } from "@/features/ai-overview/charges";
 import { withAnalysis } from "@/features/ai-overview/mentions";
 import { aiRequest, ENGINE_PRICE_ITEM, isAiCountry, readResponse, taskStatus, type AiCountry, type GridEngine, type MotorIa } from "@/features/ai-overview/read";
 import type { Center, SpacingMeters } from "@/features/grid/lattice";
@@ -33,7 +33,7 @@ export type AiGridDeps = {
   now: () => Date;
   credentials: () => boolean;
   call: (request: { endpoint: string; corpo: unknown }, engine: MotorIa) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
-  existing: (accountId: string, reference: string) => Promise<string | null>;
+  existing: (accountId: string, reference: string) => Promise<{ id: string; failed: number } | null>;
   debitar: Debit;
   refund: Refund;
   save: (record: AiGridRecord) => Promise<string>;
@@ -61,7 +61,7 @@ export type AiGridResult =
   | { ok: false; code: "confirm"; cost: number }
   | { ok: false; code: "invalid" | "no_prompt" | "no_engine" | "no_access" | "api" };
 
-export function aiGridReference(profileId: string, key: string): string {
+export function aiGridReference(profileId: string, key: string): `ai-grid:${string}` {
   return `ai-grid:${profileId}:${key}`;
 }
 
@@ -77,16 +77,25 @@ export async function runAiGrid(input: AiGridInput, deps: AiGridDeps): Promise<A
 
   const reference = aiGridReference(input.profile.id, input.key);
   const done = await deps.existing(input.accountId, reference);
-  if (done) return { ok: true, id: done, repeated: true, charged: 0, answers: 0, failed: 0, saiv: 0 };
+  if (done) return { ok: true, id: done.id, repeated: true, charged: 0, answers: 0, failed: 0, saiv: 0 };
   if (!deps.credentials()) return { ok: false, code: "no_access" };
 
-  const points = gridPoints(input.center, size, spacing);
-  const groups = priceGroups(points.length, engines);
+  const groups = priceGroups(gridPoints(input.center, size, spacing).length, engines);
   const cost = groupsCost(groups);
   if (input.confirmedCost !== cost) return { ok: false, code: "confirm", cost };
-  const charged = await chargeGroups(input.accountId, groups, reference, deps);
-  if (!charged.ok) return { ok: false, code: "balance", balance: charged.saldo, cost };
+  return chargedGroups(
+    { accountId: input.accountId, groups, reference },
+    deps,
+    (balance): AiGridResult => ({ ok: false, code: "balance", balance, cost }),
+    (paid) => askAndSave({ ...input, prompt, engines, country, size, spacing, reference }, paid, deps),
+  );
+}
 
+type AskedGrid = Omit<AiGridInput, "prompt" | "engines" | "country" | "size" | "spacing"> & { prompt: string; engines: GridEngine[]; country: AiCountry; size: AiGridSize; spacing: SpacingMeters; reference: string };
+
+async function askAndSave(input: AskedGrid, paid: readonly PaidGroup[], deps: AiGridDeps): Promise<AiGridResult> {
+  const { prompt, engines, country, size, spacing, reference } = input;
+  const points = gridPoints(input.center, size, spacing);
   const known = await deps.known(input.accountId, input.profile.id).catch(() => []);
   const jobs = points.flatMap((point) => engines.map((engine) => ({ point, engine })));
   let spent = 0;
@@ -119,10 +128,8 @@ export async function runAiGrid(input: AiGridInput, deps: AiGridDeps): Promise<A
 
   const failed = cells.filter((c) => !c.ok).length;
   const settled = await settlePieces(
-    input.accountId,
-    charged.charges,
+    paid,
     cells.map((c) => ({ item: ENGINE_PRICE_ITEM[c.engine], ok: c.ok })),
-    deps.refund,
   );
   if (failed === cells.length) return { ok: false, code: "api" };
 
@@ -145,11 +152,13 @@ export async function runAiGrid(input: AiGridInput, deps: AiGridDeps): Promise<A
     costMicroUsd: spent,
     doneAt: deps.now(),
   };
+  const stored = (id: string): AiGridResult => ({ ok: true, id, repeated: false, charged: record.credits, answers: summary.answers, failed, saiv: summary.saiv });
   try {
-    const id = await deps.save(record);
-    return { ok: true, id, repeated: false, charged: record.credits, answers: summary.answers, failed, saiv: summary.saiv };
+    return stored(await deps.save(record));
   } catch {
-    await refundKept(input.accountId, settled, deps.refund);
+    const first = await deps.existing(input.accountId, reference);
+    if (first?.failed === 0) return stored(first.id);
+    await refundKept(settled);
     return { ok: false, code: "api" };
   }
 }
