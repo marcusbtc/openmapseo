@@ -7,6 +7,7 @@ import { LANGUAGE_HEADER, legacyRedirect, localizedPath, localizedRoute, splitLa
 import { CHOSEN_PACK_COOKIE, CHOSEN_PACK_SECONDS, SIGNUP_PATH, chosenPackParam } from "@/features/paywall/chosen-pack";
 import { LEGACY_SESSION_COOKIE } from "@/features/access/cookies";
 import { publicOrigin } from "@/features/site/public";
+import { type ScriptPolicy, scriptPolicy, tellBrowser, tellPage } from "@/features/site/script-policy";
 import { laxCookie } from "@/platform/auth/secure-cookies";
 import { SIGNED_IN_COOKIE, SIGNED_IN_SECONDS, hasSessionCookie, signedInHint } from "@/platform/auth/session-cookie";
 import { forwardToSite } from "@/platform/public-site/forward";
@@ -32,10 +33,11 @@ function canonicalRedirect(request: NextRequest): NextResponse | null {
   return address ? NextResponse.redirect(address, 308) : null;
 }
 
-function route(request: NextRequest) {
+function route(request: NextRequest, policy: ScriptPolicy) {
   const path = request.nextUrl.pathname;
   const cabecalhos = new Headers(request.headers);
   cabecalhos.delete(LANGUAGE_HEADER);
+  tellPage(cabecalhos, policy);
   const forward = { path, search: request.nextUrl.search, signedIn: hasSessionCookie((name) => request.cookies.has(name)) };
 
   const saved = savedLocale((name) => request.cookies.get(name)?.value);
@@ -82,12 +84,14 @@ function mirrorSignedIn(request: NextRequest, response: NextResponse) {
 export function middleware(request: NextRequest) {
   const canonical = canonicalRedirect(request);
   if (canonical) return canonical;
-  const response = route(request);
+  const policy = scriptPolicy();
+  const response = route(request, policy);
+  tellBrowser(response.headers, policy);
   mirrorSignedIn(request, response);
   if (request.cookies.has(LEGACY_SESSION_COOKIE)) response.cookies.delete(LEGACY_SESSION_COOKIE);
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)", "/app/:path*"],
 };

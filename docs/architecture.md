@@ -47,11 +47,29 @@ This repository has no marketing pages. `/` redirects to `/setup` when there is 
 
 With Docker Compose, the one-shot `prepare` service pushes the schema (`scripts/db.mjs --no-generate`) before the app starts. Compose stops and recreates the old `sistema` container before it starts `prepare`, so every deploy has a short window with no app, and the push cannot run while the old container still serves. Plain Compose has no start-first update, so this window stays until deploys move to a rolling update. The app depends on `prepare` with `required: false`. When the push fails, for example on a change that would lose data, `prepare` exits 1, `scripts/report-failure.mjs` sends one event tagged `job: prepare` to the error tracker, and Compose logs a warning and starts the new app anyway. The site stays up, but the database keeps the previous schema, so a screen that reads a new table or column fails, and those errors also reach the tracker, until the schema change is fixed and deployed again. `docker compose logs prepare` shows the cause.
 
+The container starts as root for a moment and the app runs as the user `node` (1000:1000). `docker/entrypoint.sh` gives `dados/` and `/segredos` to that user, only the files that it does not own yet, and then starts the command as that user, without capabilities and without a way to get them back. So a volume with files of root works without a manual step, and an earlier image still opens the volume after a rollback. The code in `/srv` belongs to root, except `.next`, where Next.js writes its cache. Four cases differ:
+
+- **A folder on the server** instead of the volume also changes owner to 1000:1000.
+- **A `user:` in the compose file** wins. The script then changes nothing, and that user needs write access to `dados/`.
+- **A database, `BACKUP_DIR` or `EMAIL_OUTBOX_DIR` outside `dados/`** keeps its owner. While 1000:1000 cannot write there, the app runs as root as before and says so in its log. To change it, run `chown -R 1000:1000` on that folder and restart.
+- **`docker compose exec`** still opens a root shell. A file it leaves in `dados/` belongs to root until the next start. Add `--user node` to avoid that.
+
 Background jobs report failures through `reportJobError` in `src/platform/observability/jobs.ts`, which sends them to the same tracker as request errors (`SENTRY_DSN`) with the job name and the account id as tags. Each cron route also reports a run that throws and answers 500. Tokens, keys and email addresses are masked in the message and the stack before they leave the server.
 
 Secrets saved in the app (API keys, OAuth tokens) are encrypted with a key derived from `APP_SECRET`. When `APP_SECRET` is empty or shorter than 16 characters, `src/platform/crypto/secret.ts` writes a random secret to `dados/.segredo` and uses it. A short `APP_SECRET` also gets a warning, in the log at start (`register` in `src/instrumentation.ts`) and in Settings. To set it right and keep the saved secrets, the person copies the content of `dados/.segredo` into `APP_SECRET`.
 
 A request to an address that a person typed or a page linked, as in webhooks, the site audit, the site crawler and the listing pages of citations, goes through `src/platform/outside/`. `checkOutsideUrl` refuses private hosts, passwords and other ports than 80 and 443, and runs again for each redirect. `guardedConnection` refuses a host when one of its DNS answers is private, and gives the socket only the addresses it checked. `requestPage` makes one GET with that connection and reads at most 1.5 MB of text.
+
+## Which scripts a page runs
+
+The browser runs the files of the app and the inline scripts of the page it just got, and refuses the rest. `src/middleware.ts` makes one nonce for each request with `scriptPolicy` in `src/features/site/script-policy.ts` and writes it in two places: the `Content-Security-Policy` of the answer, and the same header of the request, where Next.js reads it and puts the nonce on its own scripts. Every page is rendered on request, so none of them loses a static version.
+
+- An inline `<script>` in the code needs `nonce={…}`, read from that request header. A test fails without it. Data (`application/ld+json`) does not run and needs none.
+- A library that calls `eval` or `new Function` in the browser is refused too. Keep `zod` and Node modules out of client components.
+- `'self'` is the address in the browser, so another domain or a proxy in front changes nothing. `SCRIPT_HOSTS` lists the scripts that a proxy adds, and `SCRIPT_POLICY=report-only` stops the refusal and only reports.
+- Google Maps is in the list only when `GOOGLE_MAPS_BROWSER_KEY` is set.
+- `src/platform/public-site/inline-scripts.ts` holds the hashes of the inline scripts of a public site next to the app. Here it is empty.
+- The answers that the middleware does not see (files, and unknown addresses with a dot outside `/app`) carry the base policy without a script list.
 
 ## Provider calls
 
