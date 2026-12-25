@@ -437,7 +437,7 @@ test("with billing off a reading runs, charges 0 and has nothing to refund", asy
     assert.equal(done.daily.storedItems[0].creditos, 0);
     const failed = deps({ center: true, map: () => "falha" });
     assert.deepEqual(await runGrid(INPUT, failed.d), { ok: false, codigo: "api" });
-    assert.deepEqual(failed.daily.refunds, [[0, "reembolso:grade:perfil1:chave-12345"]]);
+    assert.deepEqual(failed.daily.refunds, []);
   } finally {
     if (before === undefined) delete process.env.BILLING;
     else process.env.BILLING = before;

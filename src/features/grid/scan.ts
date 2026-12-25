@@ -1,3 +1,4 @@
+import { chargedWork } from "@/features/gbp/charged-work";
 import { itemFromBody, sameProfile, readingRequest, type ReadingTarget } from "@/features/health/reading";
 import { firstTaskStatus, NO_RESULTS, PROVIDER_DOWN, QUEUE_TIMEOUT, TASK_READY, type QueuedTask } from "@/platform/dataforseo/queue";
 
@@ -201,6 +202,8 @@ export type NewGridReading = {
 
 type ApiResponse = { ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null };
 
+type GridReference = `grade:${string}`;
+
 export type DepsGrade = {
   agora: () => Date;
   credentials: () => boolean;
@@ -208,7 +211,7 @@ export type DepsGrade = {
   queue: (tasks: unknown[], level: GridLevel) => Promise<QueuedTask[]>;
   same: (accountId: string, reference: string) => Promise<{ id: string } | null>;
   storedCenter: (accountId: string, profileId: string) => Promise<ProfileCenter | null>;
-  debitar: (accountId: string, points: number, reference: string, level: GridLevel) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, points: number, reference: GridReference, level: GridLevel) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
   refund: (accountId: string, credits: number, reference: string, level: GridLevel) => Promise<void>;
   gravar: (reading: NewGridReading) => Promise<{ id: string }>;
 };
@@ -233,7 +236,7 @@ export type GridInput = {
 
 const KEYWORD_LIMIT = 80;
 
-type FailCode = "api" | "nao_achou" | "outro_perfil" | "sem_local" | "center_too_far";
+const fail = (codigo: "api" | "nao_achou" | "outro_perfil" | "sem_local" | "center_too_far"): GridResult => ({ ok: false, codigo });
 
 export async function runGrid(input: GridInput, deps: DepsGrade): Promise<GridResult> {
   const { accountId, alvo, chave } = input;
@@ -245,7 +248,7 @@ export async function runGrid(input: GridInput, deps: DepsGrade): Promise<GridRe
   if (!shape || !keyword || !level || chosenCenter === "invalid") return { ok: false, codigo: "invalido" };
   const pinCount = shapeCells(shape).length;
 
-  const reference = `grade:${alvo.id}:${chave}`;
+  const reference: GridReference = `grade:${alvo.id}:${chave}`;
   const same = await deps.same(accountId, reference);
   if (same) return { ok: true, id: same.id, charged: 0, repetida: true };
 
@@ -254,28 +257,26 @@ export async function runGrid(input: GridInput, deps: DepsGrade): Promise<GridRe
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
   const cost = gridCost(level, pinCount);
-  const debit = await deps.debitar(accountId, pinCount, reference, level);
-  if (!debit.ok) return { ok: false, codigo: "saldo", saldo: debit.saldo, pedido: cost };
-  if (debit.charged === 0 && cost > 0) {
-    const other = await deps.same(accountId, reference);
-    return other ? { ok: true, id: other.id, charged: 0, repetida: true } : { ok: false, codigo: "em_andamento" };
-  }
-  const fail = async <C extends FailCode>(code: C) => {
-    await deps.refund(accountId, debit.charged, `reembolso:${reference}`, level);
-    return { ok: false as const, codigo: code };
-  };
-
-  try {
-    return await fetchAndStore({ ...input, palavra: keyword, shape, level, reference, stored, chosenCenter, charged: debit.charged }, deps, fail);
-  } catch {
-    return fail("api");
-  }
+  return chargedWork(
+    {
+      reference,
+      book: () => deps.debitar(accountId, pinCount, reference, level),
+      refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, level),
+    },
+    ({ saldo }): GridResult => ({ ok: false, codigo: "saldo", saldo, pedido: cost }),
+    async ({ charged }): Promise<GridResult> => {
+      if (charged === 0 && cost > 0) {
+        const other = await deps.same(accountId, reference);
+        return other ? { ok: true, id: other.id, charged: 0, repetida: true } : { ok: false, codigo: "em_andamento" };
+      }
+      return fetchAndStore({ ...input, palavra: keyword, shape, level, reference, stored, chosenCenter, charged }, deps).catch(() => fail("api"));
+    },
+  );
 }
 
 async function fetchAndStore(
   e: GridInput & { palavra: string; shape: GridShape; level: GridLevel; reference: string; stored: ProfileCenter | null; chosenCenter: Center | null; charged: number },
   deps: DepsGrade,
-  fail: (code: FailCode) => Promise<GridResult>,
 ): Promise<GridResult> {
   const { accountId, alvo, palavra, shape, level, reference } = e;
   const tamanho = shape.size;
