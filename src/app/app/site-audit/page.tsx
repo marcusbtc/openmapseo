@@ -60,17 +60,6 @@ export default async function SiteAuditPage({ searchParams }: { searchParams: Pr
   const hasCopy = fixes.length > 0 || groups.length > 0;
   const pitch = view === "local" ? { title: t("firstTitle"), text: t("firstText") } : latest?.result.shop === null ? { title: t("shopNoneTitle"), text: t("shopNoneText") } : { title: t("shopFirstTitle"), text: t("shopFirstText") };
   const preview = { site: site ?? "", checks: reading?.checks ?? [], fixes, t, language };
-  const errors = {
-    sem_perfil: t("errors.sem_perfil"),
-    sem_site: t("errors.sem_site"),
-    endereco: t("errors.endereco"),
-    fora_do_ar: t("errors.fora_do_ar"),
-    site_bloqueado: t("blocked.title"),
-    sem_leitura: t("errors.sem_leitura"),
-    plano: t("errors.plano"),
-    espera: t("errors.espera"),
-    falhou: t("errors.falhou"),
-  };
 
   return (
     <div className="oml-page">
@@ -89,12 +78,7 @@ export default async function SiteAuditPage({ searchParams }: { searchParams: Pr
             pitch={pitch}
             preview={view === "shop" ? <ShopPreview {...preview} sample={latest?.result.shop?.sample ?? null} /> : <SitePreview {...preview} business={{ name: profile.name, address: profile.address, phone: profile.phone }} />}
             action={canRun ? (
-              <RunAuditButton key={profile.id}
-                profileId={profile.id}
-                texts={{ run: latest ? t("rerun") : t("run"), running: t("running"), wait: t("runWait"), free: t("runFree") }}
-                errors={errors}
-                blocked={{ title: t("blocked.title"), text: t("blocked.text"), fix: t("blocked.fix", { agent: "OpenMapSEO-Audit" }) }}
-              />
+              <RunAuditButton key={profile.id} profileId={profile.id} first={!latest} />
             ) : null}
             t={t}
             ts={ts}
