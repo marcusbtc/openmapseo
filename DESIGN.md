@@ -206,6 +206,17 @@ Stylesheets read these tokens directly. The only aliases left are context colors
 - A field nobody read says so and is never called missing. When nothing was read, one line in the place card says it and the cards below stay out.
 - What another screen owns stays there: the score in Profile health, the edit history in Profile protection, the credits in the top bar.
 
+## Services
+
+`/app/services` answers one question: which services customers see on Google, and which are only in the app. `src/features/offers/services/services.css` holds its layout and `src/features/offers/services/model.ts` its rules.
+
+- The navy card holds one number, how many services of the list are on Google, with one block per service. Beside it, the white card reads like the Services tab of the Google profile. A service that Google does not have is a dashed outline on the navy, and it opens its form.
+- Without a Google connection nobody knows what is on the profile, so the number is the size of the list and no card shows a Google state.
+- The only pear button is the next step, in this order: read from Google, connect or link the profile, send the missing ones, write a missing description, add a service.
+- Each service is one light card. A missing description is a dashed amber button in the place of the text.
+- "What may be missing" lists at most six ideas from stored data, with no paid read: services of the last profile reading, then the words people searched. A word that a service already covers stays out.
+- The form counts the 300 characters that Google keeps. The price stays in the app.
+
 ## Account menu
 
 The person's name at the foot of the navy menu opens it. `src/ui/app/account-menu.tsx` holds it.
@@ -343,6 +354,17 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 - Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
 - Add the screen to `APP_ROUTES` in `src/ui/app/routes.ts`, so the top bar can name it. `src/ui/app/routes.test.ts` fails on a screen without a name.
 - New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.
+
+## Products
+
+`/app/products` answers one question: which products are on the Google profile, and which one comes next. `src/features/offers/products/products.css` holds its layout and `overview.ts` its numbers.
+
+- Google has no API for products. The screen prepares each one, a guide gives the photo and texts to copy, and the person marks it when it is on Google. The number counts those marks, never a reading.
+- The navy card holds that number, the preview of one product and the line of the products still off Google. The ones with nothing missing come first, and a click on another one moves the preview and the next step to it.
+- The only pear button is the next step of the product in the preview: add the photo, write the description or put it on Google. With everything on Google it adds another product.
+- A product is ready with a photo and a description. A missing price shows but never holds it back.
+- The products are photo cards, and rows with a small photo on phones. A click on a card edits it, with the same preview beside the form.
+- A change to a product that is already on Google says that Google still shows the old version.
 
 ## Search Console
 

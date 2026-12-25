@@ -67,8 +67,8 @@ One pull request does one thing. When it needs another one first, use that branc
 Every merge to `main` runs the checks on GitHub and deploys openmapseo.com. So work collects in `dev`, and one pull request takes about 20 of them to `main` together.
 
 - Never open a pull request into `main`, except the batch and an urgent fix that the owner asked to publish alone. The urgent one has the label `urgent`.
-- `node scripts/repository-standards.mjs batch` prints how many pull requests wait in `dev`. At 20, or when the owner asks, open the batch: from `dev` into `main`, with the description that the command prints.
-- Do not merge into `dev` while a batch is open, because each push runs the checks again.
+- `node scripts/repository-standards.mjs batch` prints how many pull requests wait in `dev`. At 20, or when the owner asks, open the batch: copy `dev` with `git fetch origin dev && git push origin origin/dev:refs/heads/release/$(date +%F)`, and open the pull request from that branch into `main`, with the description that the command prints.
+- Never open the batch from `dev` itself. GitHub deletes the branch of a merged pull request, and `dev` would go with it.
 - After the batch or an urgent fix is merged, bring `main` back into `dev`: `git fetch origin main dev && git switch --detach origin/dev && git merge --no-edit origin/main && git push origin HEAD:dev`.
 - Never delete `dev`.
 

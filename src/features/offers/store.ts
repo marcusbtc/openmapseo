@@ -2,6 +2,7 @@ import "server-only";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
 import { prisma } from "@/platform/db/prisma";
+import { removeUploadedImage } from "@/platform/uploads";
 
 import { offersOf, removeItem, saveItem, type Input, type OfferItem, type Offers, type OfferKind } from "./model";
 
@@ -66,11 +67,19 @@ export async function saveAccountOffer(accountId: string, profileId: string, kin
   return { ok: true, items };
 }
 
+export async function dropUnusedPhoto(accountId: string, photo: string | undefined): Promise<void> {
+  if (!photo) return;
+  const lists = await prisma.businessOffers.findMany({ where: { accountId }, select: { products: true } });
+  if (lists.some((list) => JSON.stringify(list.products).includes(photo))) return;
+  await removeUploadedImage(photo).catch(() => undefined);
+}
+
 export async function removeAccountOffer(accountId: string, profileId: string, kind: OfferKind, id: string): Promise<OfferChange> {
   const reading = await readOffers(accountId, profileId);
   if (!reading.ok) return { ok: false, erro: "ilegivel" };
   const items = removeItem(reading.offers[kind], id);
   if (!items) return { ok: false, erro: "nao_achado" };
   await storeList(accountId, profileId, kind, items);
+  await dropUnusedPhoto(accountId, reading.offers[kind].find((item) => item.id === id)?.photo);
   return { ok: true, items };
 }

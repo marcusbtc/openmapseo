@@ -70,8 +70,12 @@ describe("pull request standards", () => {
   it("sends every change to dev, except a batch and an urgent fix", () => {
     assert.match(pullRequestProblems(pullRequest({ base: "main" })).join("\n"), /base is main; change it to dev/);
     assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", labels: ["type: fix", "area: platform", "urgent"] })), []);
-    assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", branch: "dev", labels: ["type: fix", "area: platform", "skip release notes"] })), []);
+    assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", branch: "release/2026-12-24", labels: ["type: fix", "area: platform", "skip release notes"] })), []);
     assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", merged: true })), []);
+  });
+
+  it("keeps dev alive: the batch comes from a copy of it", () => {
+    assert.match(pullRequestProblems(pullRequest({ base: "main", branch: "dev" })).join("\n"), /open the batch from a copy named release/);
   });
 
   it("writes a batch that lists each pull request and closes its issues once", () => {
@@ -81,7 +85,7 @@ describe("pull request standards", () => {
     ]);
     assert.match(body, /^- #40 fix\(grid\): keep the zoom$/m);
     assert.deepEqual(body.match(/^- fixes #\d+$/gm), ["- fixes #7", "- fixes #9"]);
-    assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", branch: "dev", labels: ["type: fix", "area: platform", "skip release notes"], body })), ['"## Verification" is empty']);
+    assert.deepEqual(pullRequestProblems(pullRequest({ base: "main", branch: "release/2026-12-24", labels: ["type: fix", "area: platform", "skip release notes"], body })), ['"## Verification" is empty']);
   });
 
   it("accepts a release branch", () => {

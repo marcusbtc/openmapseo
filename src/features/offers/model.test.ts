@@ -44,6 +44,12 @@ describe("offers: input", () => {
 });
 
 describe("offers: what is stored", () => {
+  it("keeps the address of a stored product photo and drops any other", () => {
+    const photo = "/api/uploads/products/photo-1.jpg";
+    assert.equal(itemDe(item("a", { photo }))?.photo, photo);
+    for (const other of ["https://example.com/a.jpg", "/api/uploads/products/../posts/a.jpg", "javascript:alert(1)"]) assert.equal(itemDe(item("a", { photo: other }))?.photo, undefined);
+  });
+
   it("reads the lists and rejects what it does not understand", () => {
     assert.deepEqual(offersOf({}), { products: [], services: [] });
     assert.deepEqual(offersOf({ products: [item("a")] })?.products.map((i) => i.id), ["a"]);
