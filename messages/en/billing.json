@@ -92,6 +92,20 @@
       "priceList": "See what each run costs",
       "historyLink": "See the credit history"
     },
+    "ownCredits": {
+      "title": "Credits",
+      "lede": "Each paid read takes credits from the balance of your account",
+      "balance": "{n, plural, one {# credit} other {# credits}}",
+      "ask": "To get more credits, ask the person who runs this install.",
+      "addTitle": "Add credits",
+      "add": "Run the command on your server, in the folder of the app. Change the email to add credits to the account of somebody else.",
+      "withoutDocker": "Without Docker",
+      "withDocker": "With Docker",
+      "copy": "Copy command",
+      "once": "Each reason (--reason) adds credits to an account only once. To add more on the same day, change the reason.",
+      "freeTitle": "Stop counting credits",
+      "free": "Set BILLING=\"off\" in the .env file of your server and restart the app (with Docker, docker compose up -d). Reads then cost no credits here, and you pay only your own data and AI providers."
+    },
     "credits": {
       "title": "Credit history",
       "lede": "Every credit that came into or left the account, with the balance after each one",

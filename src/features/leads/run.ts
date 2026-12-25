@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { leadsSearchCost } from "@/features/billing/credits/debit";
+import { quote } from "@/features/gbp/prices";
 import { callDataForSeo } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
 import { microUsd } from "@/features/gbp/money";
@@ -131,7 +131,7 @@ function single(error: unknown): boolean {
 
 function storeDeps(accountId: string): SearchDeps {
   return {
-    custo: leadsSearchCost(),
+    custo: quote("leads"),
     credentials: searchEnabled,
     cityCode: cityLocationCode,
     cityCenter,
@@ -179,7 +179,7 @@ function storeDeps(accountId: string): SearchDeps {
             limit: request.limite,
             found: finding.found,
             refunded: finding.items.length,
-            cost: leadsSearchCost(),
+            cost: quote("leads"),
             result: finding.items,
           },
           select: { id: true },

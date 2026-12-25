@@ -3,9 +3,9 @@
 import Link from "@/ui/app/link";
 import { useRef, useState, useTransition } from "react";
 
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { readHealthAction } from "@/features/health/actions";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 
 export type ReadTexts = {
   botao: string;

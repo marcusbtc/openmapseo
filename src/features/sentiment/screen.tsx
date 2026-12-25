@@ -1,6 +1,6 @@
 "use client";
 
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "@/ui/app/link";
 import { useTranslations } from "next-intl";

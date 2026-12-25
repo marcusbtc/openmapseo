@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 
+import { MAY_READ_ANY_ACCOUNT, OPEN_WHILE_LOCKED } from "./guard-exceptions";
+
 const src = path.resolve(import.meta.dirname, "../..");
 
 const GUARD_HOMES: Record<string, string> = {
@@ -28,27 +30,6 @@ const GUARD_HOMES: Record<string, string> = {
 
 const ROOT_GUARD = "sessionUser";
 const GUARDS = [ROOT_GUARD, ...Object.keys(GUARD_HOMES)];
-
-const OPEN_WHILE_LOCKED = [
-  "features/access/actions.ts",
-  "features/account-api/activate-actions.ts",
-  "features/account/actions.ts",
-  "features/billing/pricing-actions.ts",
-  "features/mcp-auth/consent-actions.ts",
-  "features/reports/shared-report/unlock-action.ts",
-];
-
-const MAY_READ_ANY_ACCOUNT = [
-  "app/activate/account/page.tsx",
-  "app/activate/page.tsx",
-  "features/access/landing.ts",
-  "features/account-api/activate-actions.ts",
-  "features/account/actions.ts",
-  "features/billing/pricing-actions.ts",
-  "features/businesses/action-test/session-stub.ts",
-  "features/mcp-auth/person.ts",
-  "platform/auth/session.ts",
-];
 
 type Chunk = { name: string; exportedFunction: boolean; body: string };
 
@@ -104,12 +85,12 @@ function unguardedExports(file: string): string[] {
 
 const everyFile = sourceFiles(".").map((file) => file.replace(/^\.\//, ""));
 
-describe("the paywall guard sits where every signed-in read passes", () => {
+describe("the guard of a locked account sits where every signed-in read passes", () => {
   it("locks inside sessionUser, and session.ts is the only reader of the Better Auth session", () => {
     const session = read("platform/auth/session.ts");
     const guard = topLevel(session).find((chunk) => chunk.name === ROOT_GUARD);
     assert.ok(guard, "sessionUser");
-    assert.match(guard.body, /accountLocked\(user\.accountId\)\)\) redirect\(PAYWALL_PATH\)/);
+    assert.match(guard.body, /accountLocked\(user\.accountId\)\)\) redirect\(LOCKED_PATH\)/);
     assert.deepEqual(everyFile.filter((file) => /\.getSession\(/.test(read(file))), ["platform/auth/session.ts"]);
     assert.deepEqual(everyFile.filter((file) => read(file).includes("app_sessao")), ["features/access/cookies.ts"]);
   });

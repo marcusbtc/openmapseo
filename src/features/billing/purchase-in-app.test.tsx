@@ -59,16 +59,6 @@ describe("buying credits inside the app", () => {
     assert.match(page, /canBuy=\{manages\}/);
   });
 
-  it("app screens send a buyer to the in-app purchase page, not to the public pricing page", () => {
-    assert.doesNotMatch(readFileSync(new URL("../../app/app/profile/page.tsx", import.meta.url), "utf8"), /href="\/pricing"/);
-    const files = ["features/health/read-now.tsx", "features/citations/check-now.tsx", "features/organic-rank/track-button.tsx", "features/domain/analyze-form.tsx", "features/competitors/search.tsx", "features/competitors/gap-search.tsx", "features/ai-overview/check-button.tsx", "features/grid/run-grid.tsx"];
-    for (const file of files) {
-      const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
-      assert.doesNotMatch(source, /href="\/pricing"/, file);
-      assert.match(source, /href=\{PURCHASE_PATH\}/, file);
-    }
-  });
-
   it("no longer redirects /app/purchase to the public pricing page", () => {
     assert.doesNotMatch(page, /redirect\("\/pricing"\)/);
     assert.match(page, /<OffersScreen\s/);

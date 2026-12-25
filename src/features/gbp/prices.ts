@@ -1,5 +1,5 @@
-import { activeDiscount, discounted, type Discount } from "@/features/billing/discount";
-import { isBillingOn } from "@/features/billing/mode";
+import { activeDiscount, discounted, type Discount } from "@/platform/selling/discount";
+import { isBillingOn } from "@/platform/credits/mode";
 import { runsOnHosted } from "@/features/gbp/hosted-items";
 import { credits, type Credits } from "@/features/gbp/money";
 import { hostedState } from "@/platform/hosted/state";

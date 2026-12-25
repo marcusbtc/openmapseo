@@ -4,14 +4,14 @@ import Link from "@/ui/app/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { withBusiness } from "@/features/businesses/address";
 import { runGridAction } from "@/features/grid/actions";
 import type { SpacingMeters } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
 import type { PlanRequest } from "@/features/grid/plan/plan";
 import { LevelChoice, SizeMenu, SpacingChoice, type LevelOption, type SpacingOption } from "@/features/grid/plan/shape-controls";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { KeywordSuggestions, type SuggestConfig } from "@/features/keyword-suggestions/chips";
 
 export type { LevelOption, SpacingOption };

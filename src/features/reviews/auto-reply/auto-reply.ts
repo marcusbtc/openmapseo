@@ -1,6 +1,6 @@
 import "server-only";
 
-import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
+import { paymentsHeld } from "@/platform/selling/account";
 import { readBalance } from "@/features/gbp/balance";
 import { textAi } from "@/platform/ai/saved";
 import { db } from "@/platform/db/db";

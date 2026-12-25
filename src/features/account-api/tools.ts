@@ -3,8 +3,8 @@ import "server-only";
 import { z } from "zod";
 
 import { MAIN_FIRST } from "@/features/businesses/main-id";
-import { actionOpenWhileLocked, LOCKED_STEPS } from "@/features/paywall/rule";
 import { prisma } from "@/platform/db/prisma";
+import { actionOpenWhileLocked, LOCKED_STEPS } from "@/platform/selling/account";
 
 import { defineAction, type AccountAction, type AccountContext } from "./action";
 import { AccountApiError } from "./failures";

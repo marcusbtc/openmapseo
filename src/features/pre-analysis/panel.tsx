@@ -14,8 +14,8 @@ import { presentHref } from "@/features/present/link";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
 import type { HistoryEntry, OpenedPreAnalysis } from "@/features/pre-analysis/history";
 import type { Vista } from "@/features/pre-analysis/view";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { WhenBilling } from "@/features/credits/when-billing";
 
 import { generatePreAnalysis } from "./actions";
 import { BusinessLookupFields, useBusinessLookup, type SearchDefaults } from "./business-lookup";

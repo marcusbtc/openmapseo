@@ -1,8 +1,8 @@
 "use client";
 
 import { Bot, Play, Search, Sparkles } from "lucide-react";
-import { WhenBilling } from "@/features/billing/when-billing";
-import type { Discount } from "@/features/billing/discount";
+import { WhenBilling } from "@/features/credits/when-billing";
+import type { Discount } from "@/platform/selling/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -11,7 +11,7 @@ import { useRef, useState, useTransition } from "react";
 import { verifyAiOverviewAction, type VerifyActionResult } from "@/features/ai-overview/actions";
 import { clearSearches, MAX_SEARCHES, MAX_SEARCH_LENGTH, AI_ENGINES, AI_COUNTRIES, type MotorIa, type AiCountry } from "@/features/ai-overview/read";
 import { BoardPreview } from "@/features/ai-overview/board-preview";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 
 function newKey(): string {
   return `v${crypto.randomUUID().replace(/-/g, "")}`;

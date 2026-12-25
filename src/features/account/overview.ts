@@ -2,8 +2,7 @@ import "server-only";
 
 import { alertEmailPrice } from "@/features/alerts/email-charge";
 import { readAccountPreferences } from "@/features/alerts/service";
-import { isBillingOn } from "@/features/billing/mode";
-import { hasCancellablePlan } from "@/features/billing/stripe/cancel-plans";
+import { isBillingOn } from "@/platform/credits/mode";
 import { readCreditUsage } from "@/features/credit-history/store";
 import type { CreditUsage } from "@/features/credit-history/usage";
 import { readBalance } from "@/features/gbp/balance";
@@ -11,6 +10,7 @@ import { can } from "@/features/team/roles";
 import { profilesFilter, type Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { emailReady } from "@/platform/email";
+import { hasLivePlan } from "@/platform/selling/account";
 
 export type AlertEmailRoute = "own" | "listed" | "off" | "serverOff";
 export type GoogleLink = { state: "connected"; email: string | null; name: string } | { state: "expired" } | { state: "none" };
@@ -66,7 +66,7 @@ export async function readAccountOverview(scope: Scope, now: Date = new Date()):
     manages ? readGoogleLink(accountId) : null,
     billing && manages ? readCredits(accountId, now) : null,
     readAlertEmails(accountId),
-    hasCancellablePlan(db, accountId),
+    hasLivePlan(accountId),
   ]);
   return { billing, profiles, team, google, credits, alertEmails, alertEmailPrice: alertEmailPrice(), plan };
 }

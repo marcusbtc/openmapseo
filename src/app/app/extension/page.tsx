@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import Link from "next/link";
-
 import { userIsAdmin } from "@/features/admin/admin-access";
 import { extensionOpen } from "@/features/extension/access";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { accountHasPaid } from "@/features/paywall/store";
+import { accountHasPaid } from "@/platform/selling/account";
+import { LockedExtension } from "@/platform/selling/screens";
 import { requireUser } from "@/platform/auth/session";
 import { screenTitle } from "@/demo/health";
 
@@ -31,15 +29,7 @@ export default async function ExtensionPage() {
         <PageHeader title={t("title")} lede={t("lede")}>
           {tabs}
         </PageHeader>
-        <section className="oml-card cx-extension-install" aria-labelledby="extension-locked-title">
-          <h2 className="oml-h2" id="extension-locked-title">
-            {t("lockedTitle")}
-          </h2>
-          <p className="oml-p">{t("lockedLede")}</p>
-          <Link className="oml-btn" href={PURCHASE_PATH}>
-            {t("lockedButton")}
-          </Link>
-        </section>
+        <LockedExtension />
       </div>
     );
   }

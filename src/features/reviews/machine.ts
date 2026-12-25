@@ -1,6 +1,6 @@
 import { translator } from "@/platform/i18n/translator";
 
-import type { Chargeable, WithSource } from "@/features/billing/credits/source";
+import type { Chargeable, WithSource } from "@/features/credits/source";
 
 export type Stars = 1 | 2 | 3 | 4 | 5;
 export type AiOrigin = "chave_cliente" | "nossa";

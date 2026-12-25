@@ -6,10 +6,10 @@ import { listActiveKeys } from "@/features/account-api/keys";
 import { grantScopesOf } from "@/features/account-api/scopes";
 import { createAccountKeyAction, revokeAccountKeyAction } from "@/features/account-api/actions";
 import { createActivationKeyAction, revokeActivationKeyAction } from "@/features/account-api/activate-actions";
-import { actionOpenWhileLocked } from "@/features/paywall/rule";
 import { auth } from "@/platform/auth/auth";
 import { publicUrl } from "@/platform/config";
 import { nowMs } from "@/platform/app-context";
+import { actionOpenWhileLocked } from "@/platform/selling/account";
 
 const TOOLS = ACCOUNT_ACTIONS.map(({ name, scope, description }) => ({ name, scope, description }));
 const ACTIONS = { create: createAccountKeyAction, revoke: revokeAccountKeyAction };

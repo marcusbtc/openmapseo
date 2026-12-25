@@ -1,3 +1,1 @@
-export function isBillingOn(): boolean {
-  return process.env.BILLING?.trim().toLowerCase() !== "off";
-}
+export { isBillingOn } from "@/platform/credits/mode";
