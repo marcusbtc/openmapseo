@@ -240,6 +240,37 @@ describe("the campaign scheduler", () => {
     assert.equal(await db.gridCampaignRun.count({ where: { accountId, status: "pending" } }), 4 - summary.claimed);
   });
 
+  async function hourlyRunOf60Scans() {
+    const { accountId, profileId } = await account(2_000);
+    for (let index = 0; index < 6; index += 1) await campaign(accountId, profileId, Array.from({ length: 10 }, (_, keyword) => `hour ${index} ${keyword}`));
+    const { deps } = fakeData();
+    const [scanMs, atOnce] = [55_000, 4];
+    let elapsed = 0;
+    const { done, stoppedBy } = await runCampaigns({
+      ...deps,
+      clock: () => elapsed,
+      runGrid: (request) => {
+        elapsed += scanMs / atOnce;
+        return deps.runGrid(request);
+      },
+    });
+    await db.gridCampaign.updateMany({ where: { accountId }, data: { active: false } });
+    return { done, stoppedBy };
+  }
+
+  it("finishes in one hourly run the scans of many campaigns that are due together", async () => {
+    assert.deepEqual(await hourlyRunOf60Scans(), { done: 60, stoppedBy: "empty" });
+  });
+
+  it("stops early on Vercel, before the host ends the request", async () => {
+    process.env.VERCEL = "1";
+    try {
+      assert.deepEqual(await hourlyRunOf60Scans(), { done: 4, stoppedBy: "budget" });
+    } finally {
+      delete process.env.VERCEL;
+    }
+  });
+
   it("skips the whole run with an alert when the balance does not cover it", async () => {
     const { accountId, profileId } = await account(4);
     const c = await campaign(accountId, profileId, ["x1", "x2"]);
