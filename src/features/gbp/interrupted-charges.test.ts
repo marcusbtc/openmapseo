@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
 import type { ChargeReference, StoredKind } from "@/features/gbp/charge-kinds";
-import { balanceOf, db, movementsOf, payingAccount, whileTableRefuses } from "@/features/gbp/test-ledger";
+import { balanceOf, db, movementsOf, payingAccount, whileTableRefuses } from "@/platform/credits/test-ledger";
 
 const { bookCharge, refundCharge } = await import("./record");
 const { quote } = await import("./prices");

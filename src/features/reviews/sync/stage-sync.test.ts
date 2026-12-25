@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReviewInput } from "../machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>

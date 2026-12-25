@@ -1,6 +1,6 @@
 import "server-only";
 
-import { requestIp } from "@/features/access/signup";
+import { requestIp } from "@/platform/auth/signup";
 import { limitExceeded, secondsUntilReset } from "@/platform/rate-limit";
 
 export type Limit = { bucket: string; max: number; windowMs: number };

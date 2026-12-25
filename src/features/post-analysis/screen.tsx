@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { EnginePanel } from "@/features/engines/engine-panel";
 import { panelTexts } from "@/features/engines/panel-texts";

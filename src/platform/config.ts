@@ -1,7 +1,7 @@
 import "server-only";
 
 import { encrypt, decrypt } from "@/platform/crypto/crypto";
-import { GROUPS, group, provider, type Field, type GroupId } from "@/features/settings/integration-catalog";
+import { GROUPS, group, provider, type Field, type GroupId } from "@/platform/integration-catalog";
 import { db } from "@/platform/db/db";
 
 export type ConfigValues = Record<string, string>;

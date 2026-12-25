@@ -8,8 +8,6 @@ registerHooks({
 });
 
 const { NextRequest, NextResponse } = await import("next/server");
-const { CHECKOUT_ACTIONS, PORTAL_ACTIONS, PURCHASE_ACTIONS } = await import("@/features/account-api/tools/purchase-tools");
-const { MCP_INSTRUCTIONS, NEW_PERSON_STEPS } = await import("@/features/mcp-auth/instructions");
 const { db } = await import("@/platform/db/db");
 const { LOCKED_PATH, LOCKED_STEPS, accountHasPaid, accountLocked, actionOpenWhileLocked, endLivePlans, hasLivePlan, paymentsHeld, warnAboutUnusedSalesSettings } = await import("./account");
 const { activeDiscount, discounted } = await import("./discount");
@@ -81,12 +79,6 @@ describe("an app that sells nothing", () => {
     const response = NextResponse.next();
     assert.equal(rememberChosenOffer(new NextRequest("http://localhost/signup?pack=payg"), "/signup", response), response);
     assert.deepEqual(response.cookies.getAll(), []);
-  });
-
-  it("gives an agent no tool and no step to buy", () => {
-    assert.deepEqual([...PURCHASE_ACTIONS, ...CHECKOUT_ACTIONS, ...PORTAL_ACTIONS], []);
-    assert.doesNotMatch(NEW_PERSON_STEPS, /\bbuy\b/i);
-    assert.doesNotMatch(MCP_INSTRUCTIONS, /\bbuy\b|checkout|credit pack/i);
   });
 
   it("warns at the start about a payment key that nobody reads", () => {

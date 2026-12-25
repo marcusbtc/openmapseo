@@ -19,7 +19,7 @@ import {
 } from "./monthly";
 import { readData, type ReportData, type ReportInput } from "../report-data";
 import { readDay, readEmails, nextSend } from "./schedule-inputs";
-import { periodBounds, monthName, previousPeriod, periodOf } from "./report-period";
+import { periodBounds, monthName, previousPeriod, periodOf, shortDate, shortDay } from "./report-period";
 import { buildEmail } from "./report-email";
 import { reportStory } from "../shared-report/report-story";
 import { reportPdf } from "./monthly-pdf";
@@ -110,6 +110,11 @@ describe("monthly report: period and schedule", () => {
     assert.equal(readDay("29"), null);
     assert.equal(readDay("0"), null);
     assert.equal(readDay("1.5"), null);
+  });
+
+  it("dates client reports by the reading time in the app time zone and by the calendar day for day values", () => {
+    assert.equal(shortDate("2026-12-17T02:43:00Z", "en"), "Dec 16, 2026");
+    assert.equal(shortDay("2026-12-17", "en"), "Dec 17, 2026");
   });
 });
 

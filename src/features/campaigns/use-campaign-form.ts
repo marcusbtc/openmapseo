@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { withBusiness } from "@/features/businesses/address";
-import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { withBusiness } from "@/ui/app/business-address";
+import { useCurrentBusiness } from "@/ui/app/business-context";
 import type { Center } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
 import { planFrom, planRequest, type PlanState } from "@/features/grid/plan/plan";

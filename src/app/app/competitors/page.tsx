@@ -10,10 +10,10 @@ import { readGapState } from "@/features/competitors/gap-store";
 import { screenTitle } from "@/demo/health";
 
 import "@/features/competitors/competitors.css";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";

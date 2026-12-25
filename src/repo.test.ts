@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, "..");
 
 test("the toll screen is gone and the credit line is English", () => {
   assert.equal(existsSync(path.join(root, "src/app/app/toll/page.tsx")), false);
-  const bar = readFileSync(path.join(root, "src/ui/app/sidebar.tsx"), "utf8");
+  const bar = readFileSync(path.join(root, "src/features/shell/sidebar.tsx"), "utf8");
   const screen = readFileSync(path.join(root, "src/features/access/screen.tsx"), "utf8");
   assert.equal(bar.includes("/app/toll"), false);
   assert.equal(bar.includes("Pedágio"), false);

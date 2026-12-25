@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { requestIp } from "@/features/access/signup";
+import { requestIp } from "@/platform/auth/signup";
 import { signValue, verifyPassword } from "@/platform/crypto/crypto";
 import { db } from "@/platform/db/db";
 import { limitExceeded } from "@/platform/rate-limit";

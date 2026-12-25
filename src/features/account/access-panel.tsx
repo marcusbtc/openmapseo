@@ -1,7 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { can, type Permission, type TeamRole } from "@/features/team/roles";
+import { can, type Permission, type TeamRole } from "@/platform/auth/roles";
 
 const ABILITIES = [
   { key: "write", permission: "escrever" },

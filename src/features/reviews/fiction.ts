@@ -1,4 +1,4 @@
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 
 export const FICTIONAL_REVIEWS: readonly ReviewInput[] = [
   {

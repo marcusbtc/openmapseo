@@ -2,9 +2,9 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { INSTALL_SCOPE } from "@/features/account-api/scopes";
-import { OFFLINE_SCOPE } from "@/features/mcp-auth/oauth-scopes";
-import { redirectUriProblem } from "@/features/mcp-auth/redirect-uri";
+import { INSTALL_SCOPE } from "@/platform/auth/agents/account-scopes";
+import { OFFLINE_SCOPE } from "@/platform/auth/agents/oauth-scopes";
+import { redirectUriProblem } from "@/platform/auth/agents/redirect-uri";
 import { randomToken } from "@/platform/crypto/crypto";
 
 import { hostedAddress } from "./address";

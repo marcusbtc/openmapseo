@@ -1,6 +1,6 @@
 import "server-only";
 
-import { roleOf } from "@/features/admin/role";
+import { roleOf } from "@/platform/auth/admin-role";
 import { sessionUser } from "@/platform/auth/session";
 
 export type AuthSession = {

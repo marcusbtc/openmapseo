@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { ProfileReviews } from "@/features/alerts/service";
-import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-business/local-posts-api";
 import { withLocationsGoogle, type LocationsGoogle } from "@/platform/google-business/replies";
 import { reportJobError } from "@/platform/observability/jobs";

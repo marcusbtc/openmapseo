@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import Link from "@/ui/app/link";
 
 import { standingAmong, type Rival } from "./pulse";

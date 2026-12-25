@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 
 import { serverTranslation } from "@/platform/i18n/server";
 import { publicUrl } from "@/platform/config";
-import { authorizationUrl, isOAuthEnabled, isOAuthTarget, newOAuthState } from "@/features/connections/oauth";
-import { canonicalHostRedirect } from "@/features/connections/oauth-targets";
+import { authorizationUrl, isOAuthEnabled, isOAuthTarget, newOAuthState } from "@/platform/google-connection/oauth";
+import { canonicalHostRedirect } from "@/platform/google-connection/oauth-targets";
 import { redirectWithNotice, saveOAuthState, sessionOwner } from "@/features/connections/connect-route";
 
 export const dynamic = "force-dynamic";

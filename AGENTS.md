@@ -29,8 +29,8 @@ This repository is the complete app that a person installs on their own server: 
 
 - `src/app/` holds Next.js routes only: `page`, `layout`, `route`, `template`, `not-found`, `opengraph-image`. Anything else a route needs lives in a feature.
 - `src/features/<feature>/` holds one product feature: its screens, server actions (`actions.ts`), logic, database access (`store.ts`), styles and tests. Add a new feature as a new folder.
-- `src/platform/` holds shared infrastructure (auth, db, i18n, secret encryption, Google Business client, DataForSEO client, email, uploads, config). `src/ui/` holds the app shell, shared UI states and global styles. `src/demo/` holds the browser title helper of the screens. The public website of openmapseo.com is not in this repository; `src/platform/public-site/` tells the app whether an install has one.
-- Import with the `@/` alias. A feature may import from `platform/`, `ui/` and other features. Only tests may read files under `src/app/`.
+- `src/platform/` holds shared infrastructure (auth, db, i18n, secret encryption, Google Business client, DataForSEO client, sign-in rules, email, uploads, config). `src/ui/` holds the shared pieces of a screen (links, icons, page header, mobile tabs), shared UI states and global styles. The app shell with the sidebar and the top bar is the feature `src/features/shell/`. `src/demo/` holds the browser title helper of the screens. The public website of openmapseo.com is not in this repository; `src/platform/public-site/` tells the app whether an install has one.
+- Import with the `@/` alias. Imports point down: `app/`, then `features/`, then `ui/`, then `platform/`. A feature may import from `platform/`, `ui/` and other features. `platform/` and `ui/` never import from `features/`, and the lint rule `local/layers` fails when they do, tests included. When shared code needs something of a feature, move that part down, or move the file up into the feature. Only tests may read files under `src/app/`.
 - Put tests next to the code as `*.test.ts` or `*.test.tsx`. `npm test` runs every test under `src/` plus the extension tests, so there is no list to update.
 
 ### Nothing here sells

@@ -3,7 +3,7 @@ export const MAY_USE_THE_MAIN_BUSINESS = {
   "src/features/businesses/scoped-business.ts": "a person who chose no business starts on the main one",
   "src/features/businesses/new-business.ts": "the first business of an account becomes the main one",
   "src/platform/google-business/locations-selection.ts": "picks the next main business when the current one leaves the list",
-  "src/platform/google-business/locations-store.ts": "keeps exactly one main business when the Google list changes",
+  "src/features/businesses/locations-store.ts": "keeps exactly one main business when the Google list changes",
   "src/app/app/layout.tsx": "marks the main business in the menu",
   "src/features/account-api/**": "a call without profile_id works on the main business",
   "src/features/onboarding/store.ts": "the setup replaces the main business only when it created it",

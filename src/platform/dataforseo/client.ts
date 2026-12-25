@@ -1,4 +1,4 @@
-import { dollarsToMicroUsd, microUsd, type MicroUsd } from "@/features/gbp/money";
+import { dollarsToMicroUsd, microUsd, type MicroUsd } from "@/platform/money";
 import type { DataHints } from "@/platform/hosted/providers";
 import { hostedState, usesHosted } from "@/platform/hosted/state";
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { dataForSeoCredentials } from "@/features/engines/store";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { callDataForSeo } from "@/platform/dataforseo/client";
 
 import { chooseLocation } from "./dataforseo";

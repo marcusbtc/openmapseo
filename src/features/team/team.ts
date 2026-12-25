@@ -5,7 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { randomToken, sha256 } from "@/platform/crypto/crypto";
 import { db } from "@/platform/db/db";
 
-import { inviteState, readRole, readProfilesJson, asksClients, rejectChange, INVITE_TTL_MS, type InviteState, type RejectionReason, type TeamRole } from "./roles";
+import { inviteState, readRole, readProfilesJson, asksClients, rejectChange, INVITE_TTL_MS, type InviteState, type RejectionReason, type TeamRole } from "@/platform/auth/roles";
 
 export type Member = {
   id: string;

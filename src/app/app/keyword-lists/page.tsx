@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
-import { withBusiness, type PageQuery } from "@/features/businesses/address";
+import { withBusiness, type PageQuery } from "@/ui/app/business-address";
 import { itemScreen } from "@/features/businesses/business-screen";
 import { MAIN_FIRST } from "@/features/businesses/main-id";
 import { readBalance } from "@/features/gbp/balance";
@@ -19,7 +19,7 @@ import { topicGroups } from "@/features/keyword-lists/overview";
 import { readPositions, scheduledWords } from "@/features/keyword-lists/positions";
 import { aiClusterCredits, freeClusters, listBusiness, listKeywordLists, readKeywordList, type ListDetail } from "@/features/keyword-lists/store";
 import { keywordVolumeCredits, keywordVolumeOn } from "@/features/keywords/store";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope, type Scope } from "@/features/team/scope";
 import { canSchedule } from "@/features/tracking/schedule-right";
 import { db } from "@/platform/db/db";

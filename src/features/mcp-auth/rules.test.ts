@@ -6,13 +6,13 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
-import { offeredScopes } from "@/features/account-api/scopes";
+import { offeredScopes } from "@/platform/auth/agents/account-scopes";
 
 import { MCP_INSTRUCTIONS, NEW_PERSON_STEPS } from "./instructions";
-import { withOfflineScope } from "./agent-rules";
-import { OFFLINE_SCOPE, requestedScopes, scopeSubset, shownScopes, storedScopes } from "./oauth-scopes";
-import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
-import { acceptedResources, canonicalResource, resourceAccepted } from "./resource";
+import { withOfflineScope } from "@/platform/auth/agents/agent-rules";
+import { OFFLINE_SCOPE, requestedScopes, scopeSubset, shownScopes, storedScopes } from "@/platform/auth/agents/oauth-scopes";
+import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "@/platform/auth/agents/redirect-uri";
+import { acceptedResources, canonicalResource, resourceAccepted } from "@/platform/auth/agents/resource";
 import { answeredScope, parseRegistration } from "./registration";
 import { safeReturnPath, signInDestination } from "./return-rule";
 

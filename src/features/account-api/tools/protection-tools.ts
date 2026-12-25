@@ -7,7 +7,7 @@ import { AUTO_RESTORE_DAILY_CAP, CHANGE_SOURCES, CHANGE_STATUSES, PERIOD_DAYS } 
 import { disableProtection, enableProtection, keepChange, restoreChange, type EnableResult } from "@/features/profile-protection/service";
 import { checkProtectionNow } from "@/features/profile-protection/checks";
 import { listChanges, protectionOverview, type ChangeView } from "@/features/profile-protection/overview";
-import { sees } from "@/features/team/roles";
+import { sees } from "@/platform/auth/roles";
 import { PROTECTED_FIELDS, displayLines } from "@/platform/google-business/location-fields";
 import { prisma } from "@/platform/db/prisma";
 

@@ -8,7 +8,7 @@ import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { AiAnswer } from "@/platform/ai/text";
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>

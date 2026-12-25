@@ -1,6 +1,6 @@
 import "server-only";
 
-import { can, sees, type Permission } from "@/features/team/roles";
+import { can, sees, type Permission } from "@/platform/auth/roles";
 import { currentScope, type Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { TranslatableError } from "@/platform/i18n/error";

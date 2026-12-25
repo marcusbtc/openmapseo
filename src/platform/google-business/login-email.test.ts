@@ -7,8 +7,8 @@ registerHooks({
     nextResolve(specifier, specifier === "server-only" ? { ...context, conditions: [...context.conditions, "react-server"] } : context),
 });
 
-const { emailFromTokenBody } = await import("@/features/connections/google");
-const { googleScopes } = await import("@/features/connections/oauth");
+const { emailFromTokenBody } = await import("@/platform/google-connection/google");
+const { googleScopes } = await import("@/platform/google-connection/oauth");
 const { firstBusiness } = await import("./index");
 const { translator } = await import("@/platform/i18n/translator");
 

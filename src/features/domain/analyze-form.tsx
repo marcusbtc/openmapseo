@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { analyzeDomainAction } from "@/features/domain/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 

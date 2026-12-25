@@ -7,7 +7,7 @@ import { z } from "zod";
 import { inviteMember, resendInvite, type InviteSent } from "@/features/team/invite-mail";
 import { updateMember, removeMember, revokeInvite } from "@/features/team/team";
 import { requirePermission } from "@/features/team/scope";
-import { ROLES } from "@/features/team/roles";
+import { ROLES } from "@/platform/auth/roles";
 
 export type TeamResult = { ok: boolean; mensagem: string; link?: string; emailed?: boolean } | null;
 

@@ -85,4 +85,9 @@ describe("what a read is charged", () => {
     process.env.BILLING = "off";
     for (const item of PRICE_ITEMS) assert.equal(quote(item, 7), 0, item);
   });
+
+  it("still rejects a bad quantity with billing off", () => {
+    process.env.BILLING = "off";
+    assert.throws(() => quote("saude", 0), TypeError);
+  });
 });

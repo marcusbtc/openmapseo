@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import type { Permission } from "@/features/team/roles";
+import type { Permission } from "@/platform/auth/roles";
 import type { AccountApiKey as AccountKey } from "@/generated/prisma/client";
 
-import type { AccountScope } from "./scopes";
+import type { AccountScope } from "@/platform/auth/agents/account-scopes";
 
 export type AccountContext = { accountId: string; key: AccountKey; locked: boolean };
 

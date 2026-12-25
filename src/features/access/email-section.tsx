@@ -2,9 +2,9 @@ import { getTranslations } from "next-intl/server";
 
 import type { Locale } from "@/platform/i18n/locale";
 
-import { emailSignInAvailable } from "./email-code";
+import { emailSignInAvailable } from "@/platform/auth/email-code";
 import { EmailSignIn } from "./email-form";
-import { signupOpen } from "./signup";
+import { signupOpen } from "@/platform/auth/signup";
 
 export async function EmailSection({ locale }: { locale: Locale }) {
   if (!(await emailSignInAvailable())) return null;

@@ -5,7 +5,7 @@ import { joinsAsMain } from "@/features/businesses/new-business";
 import { callDataForSeo, businessInfoRequest, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db, isSqlite } from "@/platform/db/db";
 import type { ChargeReference, DirectReference } from "@/features/gbp/charge-kinds";
-import type { Credits } from "@/features/gbp/money";
+import type { Credits } from "@/platform/money";
 import { identityFromDataForSeo, manualIdentity, type ProfileIdentity } from "@/features/gbp/identity";
 import { chargeState, decideSpend, decideTopUp, LOCK_BALANCE_ROW, REFUND_REASONS, refundTarget, type LedgerEntry } from "@/features/gbp/ledger";
 import { readMapsLink, queryName } from "@/features/gbp/maps";

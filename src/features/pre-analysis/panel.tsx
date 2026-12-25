@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useRef, useState, useTransition, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 
-import { BUSINESS_PARAM, withBusiness } from "@/features/businesses/address";
+import { BUSINESS_PARAM, withBusiness } from "@/ui/app/business-address";
 import { useStart } from "@/features/businesses/use-start";
 import { CLIENT_VIEW, forView, savedHref, savedPdfHref, VIEW_PARAM } from "@/features/pre-analysis/address";
 import { placeOfAddress, type Depth } from "@/features/pre-analysis/types";

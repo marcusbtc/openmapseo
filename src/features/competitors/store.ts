@@ -7,7 +7,7 @@ import { readBalance } from "@/features/gbp/balance";
 import { askThenPay, refundCharge, spendCredits } from "@/features/gbp/charges";
 import { quote } from "@/features/gbp/prices";
 import { dataForSeoCredentials } from "@/features/engines/store";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { fillOwnRating } from "@/features/gbp/own-rating";
 import { knownOwnRating } from "@/features/gbp/own-rating-store";
 import { callDataForSeo } from "@/platform/dataforseo/client";

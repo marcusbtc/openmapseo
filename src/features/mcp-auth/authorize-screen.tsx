@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
 
-import { INSTALL_SCOPE } from "@/features/account-api/scopes";
+import { INSTALL_SCOPE } from "@/platform/auth/agents/account-scopes";
 
 import { approveAgent, declineAgent } from "./consent-actions";
 import { searchQuery, type Search } from "./consent-query";
 import { OAuthFrame, OAuthMessage } from "./frame";
-import { shownScopes } from "./oauth-scopes";
-import { SIGN_IN_HANDOFF_PATH } from "./paths";
+import { shownScopes } from "@/platform/auth/agents/oauth-scopes";
+import { SIGN_IN_HANDOFF_PATH } from "@/platform/auth/agents/paths";
 import { signedInPerson, type Person } from "./person";
-import { isLocalRedirect, redirectHost } from "./redirect-uri";
+import { isLocalRedirect, redirectHost } from "@/platform/auth/agents/redirect-uri";
 import { agentClient } from "./store";
 import { oauthTexts, type Translate } from "./texts";
 

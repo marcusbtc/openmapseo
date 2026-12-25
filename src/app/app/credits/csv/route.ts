@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { readCreditFilter } from "@/features/credit-history/model";
 import { creditMovementsCsv } from "@/features/credit-history/store";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 
 export const dynamic = "force-dynamic";
