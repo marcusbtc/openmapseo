@@ -1,3 +1,4 @@
+import { jsonObject } from "@/platform/json";
 import { TEXT_LIMIT, TITLE_LIMIT, type PostKind } from "./model";
 import { addDays, weekdayOf } from "./scheduling/time-zone";
 
@@ -142,18 +143,6 @@ export function postPrompt(request: WriteRequest): { system: string; user: strin
   if (request.angle) lines.push(`Angle: ${request.angle}`);
   lines.push("Owner's note:", "<note>", request.topic.slice(0, TOPIC_MAX) || "(no note: pick a subject from the business facts and the angle)", "</note>");
   return { system, user: lines.join("\n") };
-}
-
-function jsonObject(raw: string): Record<string, unknown> | null {
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try {
-    const value: unknown = JSON.parse(raw.slice(start, end + 1));
-    return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
 }
 
 function cleanLine(value: string): string {

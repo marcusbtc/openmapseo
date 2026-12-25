@@ -7,16 +7,9 @@ import { ownersByProfile } from "@/features/team/team";
 import { profilesFilter } from "@/features/team/scope";
 import { auditProfile, parseProfile } from "@/features/health/health";
 import { ownRating } from "@/features/gbp/own-rating";
+import { parseJson } from "@/platform/json";
 
 import type { LocationRow } from "./locations";
-
-function readJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}
 
 export async function readLocations(accountId: string, withTeam: boolean): Promise<LocationRow[]> {
   return readAccountLocations(accountId, withTeam, await profilesFilter());
@@ -49,16 +42,16 @@ export async function readAccountLocations(accountId: string, withTeam: boolean,
   const latest = new Map<string, { readAt: Date; profileJson: string }>();
   for (const l of readings) latest.set(l.profileId, l);
   for (const [profileId, l] of latest) {
-    if (parseProfile(readJson(l.profileJson)).ok) continue;
+    if (parseProfile(parseJson(l.profileJson)).ok) continue;
     const oldOnes = await db.healthReading.findMany({ where: { accountId, profileId, readAt: { lt: l.readAt } }, orderBy: { readAt: "desc" }, take: 4, select: { readAt: true, profileJson: true } });
-    const good = oldOnes.find((x) => parseProfile(readJson(x.profileJson)).ok);
+    const good = oldOnes.find((x) => parseProfile(parseJson(x.profileJson)).ok);
     if (good) latest.set(profileId, good);
   }
   const groupOf = new Map(locations.map((l) => [`${l.googleAccount}/${l.location}`, l.accountName]));
 
   return profiles.map((p): LocationRow => {
     const l = latest.get(p.id);
-    const read = l ? parseProfile(readJson(l.profileJson)) : null;
+    const read = l ? parseProfile(parseJson(l.profileJson)) : null;
     const a = read?.ok ? auditProfile(read.profile) : null;
     const readyItems = a ? a.items.filter((i) => i.estado === "ok").length : null;
     const rating = ownRating(p, read?.ok && l ? { readAt: l.readAt, googleRating: read.profile.googleRating, reviewCount: read.profile.reviewCount } : null);

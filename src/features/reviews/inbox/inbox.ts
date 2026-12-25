@@ -101,7 +101,7 @@ export function dayAfter(value: unknown): Date | null {
   return start ? new Date(start.getTime() + 24 * 60 * 60 * 1000) : null;
 }
 
-function one(value: string | string[] | undefined): string | undefined {
+export function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 

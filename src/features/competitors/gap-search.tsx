@@ -7,6 +7,7 @@ import { useRef, useState, useTransition } from "react";
 import { WhenBilling } from "@/features/credits/when-billing";
 import { searchGapAction } from "@/features/competitors/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { fill } from "@/platform/i18n/fill";
 
 export type GapSearchTexts = {
   rotulo: string;
@@ -27,10 +28,6 @@ export type GapSearchTexts = {
 };
 
 export type GapOption = { placeId: string; rotulo: string };
-
-function fill(text: string, values: Record<string, number>): string {
-  return text.replace(/\{(\w+)\}/g, (integer, key: string) => (key in values ? String(values[key]) : integer));
-}
 
 function newKey(): string {
   return `l${crypto.randomUUID().replace(/-/g, "")}`;

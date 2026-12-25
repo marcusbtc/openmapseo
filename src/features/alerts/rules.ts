@@ -1,5 +1,6 @@
 import { emailButton } from "@/platform/email-content";
 import { englishTranslator, type Translate } from "@/platform/i18n/translator";
+import { shortHash } from "@/platform/crypto/short-hash";
 
 import type { Preferences } from "./preferences";
 
@@ -76,15 +77,6 @@ export function listingChanges(before: Listing, after: Listing): Change[] {
     if (!sameField(before, after, c)) output.push({ field: c, before: show(before[c]), after: show(after[c]) });
   }
   return output;
-}
-
-function shortHash(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(36);
 }
 
 const RUINS: ReadonlySet<Status> = new Set(["suspensa", "desativada", "conflito", "verificar"]);

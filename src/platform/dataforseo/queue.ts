@@ -1,3 +1,4 @@
+import { list, obj, type Obj } from "@/platform/json";
 import { dollarsToMicroUsd } from "@/platform/money";
 
 export const TASK_READY = 20000;
@@ -11,11 +12,6 @@ const GETS_IN_PARALLEL = 10;
 const LIVE_IN_PARALLEL = 10;
 const TASKS_PER_HELD_POST = 10;
 const HELD_POSTS_IN_PARALLEL = 8;
-
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 export type QueueEndpoints = { post: string; get: string };
 

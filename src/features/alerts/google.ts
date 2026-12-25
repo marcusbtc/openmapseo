@@ -1,4 +1,4 @@
-import { field, list, str } from "@/platform/google-business/json";
+import { field, list, str } from "@/platform/json";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import type { ParsedReview, Listing, Snapshot, Status } from "./rules";
 

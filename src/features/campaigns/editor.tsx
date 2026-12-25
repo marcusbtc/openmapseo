@@ -25,13 +25,10 @@ import { readCampaign } from "./store";
 
 import "@/features/grid/grid.css";
 import "@/features/keyword-suggestions/suggestions.css";
+import { fill } from "@/features/grid/grid-texts";
 import "./campaigns.css";
 
 const FORM_ERRORS = ["keywords", "too_many_keywords", "shape", "level", "frequency", "weekday", "hour", "time_zone", "language", "center", "center_too_far", "sessao", "papel", "sem_perfil", "nao_achou", "falhou"] as const;
-
-function fill(model: string, values: Record<string, string | number>) {
-  return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), model);
-}
 
 export async function CampaignEditor({ id, business, keyword, size, keywords: listKeywords }: { id?: string; business: ScopedBusiness | null; keyword?: string; size?: number; keywords?: readonly string[] }) {
   const scope = await currentScope();

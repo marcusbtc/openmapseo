@@ -8,7 +8,8 @@ import { addRing, canAddRing, fullPlan, isFullSquare, planPreview, planSpanKm, r
 import { PlanMap } from "@/features/grid/plan/plan-map";
 import { LevelChoice, SizeMenu, SpacingChoice } from "@/features/grid/plan/shape-controls";
 
-import { fill, type CampaignSetup } from "./campaign-form-setup";
+import { fill } from "@/platform/i18n/fill";
+import type { CampaignSetup } from "./campaign-form-setup";
 import type { CampaignFormState } from "./use-campaign-form";
 
 export function CampaignShape({ setup, form }: { setup: CampaignSetup; form: CampaignFormState }) {

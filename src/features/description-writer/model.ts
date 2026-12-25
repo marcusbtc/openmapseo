@@ -1,4 +1,5 @@
 import { fitText, writingLanguageOf, type WritingLanguage } from "@/features/posts/ai-writer";
+import { jsonObject } from "@/platform/json";
 
 export const DESCRIPTION_MAX = 750;
 const DESCRIPTION_OPTIONS = 3;
@@ -83,18 +84,6 @@ export function descriptionPrompt(facts: DescriptionFacts, language: WritingLang
   ].join(" ");
   const user = ["Business:", "<business>", factsBlock(facts), "</business>", "Owner's note:", "<note>", notes.trim().slice(0, NOTES_MAX) || "(no note)", "</note>"].join("\n");
   return { system, user };
-}
-
-function jsonObject(raw: string): Record<string, unknown> | null {
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try {
-    const value: unknown = JSON.parse(raw.slice(start, end + 1));
-    return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
 }
 
 function cleanOption(value: string): string {
