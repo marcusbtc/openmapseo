@@ -271,7 +271,7 @@ const clusterKeywordList = defineAction({
     const [perfis, main] = await Promise.all([visibleProfiles(context), mainBusinessId(context.accountId)]);
     const t = englishTranslator("app.keywordLists");
     const csvOf = (list: ListDetail, clusters: Cluster[]) =>
-      keywordListCsv(list.items, new Map(clusters.flatMap((c) => c.keywords.map((k) => [k, { cluster: c.name || t("clusterOther"), intent: c.intent }] as const))), { keyword: "keyword", volume: "monthly_searches", cpc: "cpc", cluster: "group", intent: "intent" }, (intent) => intent);
+      keywordListCsv(list.items, new Map(clusters.flatMap((c) => c.keywords.map((k) => [k, { cluster: c.name || t("topicOther"), intent: c.intent }] as const))), { keyword: "keyword", volume: "monthly_searches", cpc: "cpc", cluster: "group", intent: "intent" }, (intent) => intent);
     if (args.method !== "ai") {
       const list = await readKeywordList(context.accountId, String(args.id), main, perfis);
       if (!list) return fail("nao_achado");
