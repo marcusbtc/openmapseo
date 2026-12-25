@@ -2,8 +2,8 @@ import "server-only";
 
 import { prisma } from "@/platform/db/prisma";
 import { withConnection } from "@/features/connections/accounts";
-import { isOAuthEnabled } from "@/features/connections/oauth";
-import { ConnectionError, isTokenFailure, type Connection } from "@/features/connections/types";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
+import { ConnectionError, isTokenFailure, type Connection } from "@/platform/google-connection/types";
 import { systemSecret } from "@/platform/crypto/secret";
 
 import type { GooglePost } from "./local-posts";

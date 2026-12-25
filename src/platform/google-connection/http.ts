@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "crypto";
 
 import type { ConnectableNetwork } from "@/features/connections/catalog";
-import { ConnectionError } from "@/features/connections/types";
+import { ConnectionError } from "./types";
 
 export type JsonResponse = { status: number; body: unknown; headers: Headers };
 

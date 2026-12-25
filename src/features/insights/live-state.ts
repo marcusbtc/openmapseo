@@ -2,13 +2,13 @@ import "server-only";
 
 import { prisma } from "@/platform/db/prisma";
 import { withConnection } from "@/features/connections/accounts";
-import { isOAuthEnabled } from "@/features/connections/oauth";
-import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
+import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 
 import { readInsightsWithHistory, type InsightsWithHistory } from "@/features/insights/history-store";
 
-import { performanceClient, PerformanceError, type InsightsPeriod } from "./performance-api";
-import type { GoogleErrorCode } from "./local-posts-api";
+import { performanceClient, PerformanceError, type InsightsPeriod } from "@/platform/google-business/performance-api";
+import type { GoogleErrorCode } from "@/platform/google-business/local-posts-api";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 

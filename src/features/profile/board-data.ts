@@ -10,7 +10,7 @@ import { readEditableFields } from "@/features/profile-edit/service";
 import { db } from "@/platform/db/db";
 import type { StageView } from "@/features/home/street-map";
 import { stageOf } from "@/features/home/street-map";
-import { listingState, type ListingState } from "@/platform/google-business/google-listing";
+import { listingState, type ListingState } from "@/features/profile/google-listing";
 import { profilePhotos } from "@/platform/google-business/posts";
 
 import type { LiveGoogle } from "./board";

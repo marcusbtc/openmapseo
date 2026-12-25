@@ -5,7 +5,7 @@ import { screenTitle } from "@/demo/health";
 import { AccountTabs } from "@/features/account/tabs";
 import { blockUnlessAdmin } from "@/features/admin/admin-access";
 import { readNotice } from "@/features/connections/connect-route";
-import { isOAuthEnabled } from "@/features/connections/oauth";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { HostedCard } from "@/features/hosted/card";
 import { OrHosted } from "@/features/hosted/offer";
 import { readHostedView } from "@/features/hosted/view";

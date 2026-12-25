@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { isGoogleSignInEnabled } from "@/features/access/google-sign-in";
 import { signupOpen } from "@/features/access/signup";
-import { isOAuthEnabled } from "@/features/connections/oauth";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { publicUrl } from "@/platform/config";
 
 import { authorizeParams } from "./consent-query";

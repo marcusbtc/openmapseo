@@ -3,8 +3,8 @@ import "server-only";
 import type { ReviewInput } from "@/features/reviews/machine";
 import { prisma } from "@/platform/db/prisma";
 import { withConnection } from "@/features/connections/accounts";
-import { isOAuthEnabled } from "@/features/connections/oauth";
-import { ConnectionError, isTokenFailure, type Connection } from "@/features/connections/types";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
+import { ConnectionError, isTokenFailure, type Connection } from "@/platform/google-connection/types";
 
 import { LocalPostsError, type GoogleErrorCode } from "./local-posts-api";
 import { reviewsClient, type ReviewsClient } from "./replies-api";

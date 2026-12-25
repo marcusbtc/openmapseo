@@ -2,7 +2,7 @@ import { codeOf, googleCaller, lacksScope, type Fetch, type GoogleFailureCode } 
 import { mostShownPages, searchFocus, type SearchFocus } from "./search-focus";
 
 export const SC = "https://www.googleapis.com/webmasters/v3";
-export { SEARCH_CONSOLE_SCOPE } from "@/features/connections/oauth-targets";
+export { SEARCH_CONSOLE_SCOPE } from "@/platform/google-connection/oauth-targets";
 
 export type ScErrorCode = GoogleFailureCode | "escopo";
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { withConnection } from "@/features/connections/accounts";
-import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 import type { ProtectionNotice } from "@/features/alerts/service";
 import { LocationFieldsError, locationFieldsClient, type LocationFieldsClient, type LocationFieldsErrorCode } from "@/platform/google-business/location-fields-api";
 

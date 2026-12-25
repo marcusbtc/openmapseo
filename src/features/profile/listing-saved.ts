@@ -4,8 +4,8 @@ import { rememberAppEdit } from "@/features/alerts/app-changes";
 import type { ListingField } from "@/features/alerts/rules";
 import { approveAppEdit, closeAppEditChanges, undoAppEdit } from "@/features/profile-protection/app-edits";
 
-import { maskFields, readFieldValues, type FieldValues, type ProtectedField } from "./location-fields";
-import type { SavedListing, SentListing } from "./listing-api";
+import { maskFields, readFieldValues, type FieldValues, type ProtectedField } from "@/platform/google-business/location-fields";
+import type { SavedListing, SentListing } from "@/platform/google-business/listing-api";
 
 const ALERT_FIELDS: Partial<Record<ProtectedField, ListingField>> = { description: "description", hours: "hours" };
 

@@ -3,7 +3,7 @@ import "server-only";
 import QRCode from "qrcode";
 import { z } from "zod";
 
-import { isOAuthEnabled } from "@/features/connections/oauth";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { connectTicket } from "@/features/mcp-auth/connect-ticket";
 import { GOOGLE_BUSINESSES_PATH, GOOGLE_CONNECT_PATH, GOOGLE_TARGET } from "@/features/mcp-auth/paths";
 import { publicUrl } from "@/platform/config";

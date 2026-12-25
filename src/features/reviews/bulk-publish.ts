@@ -1,6 +1,6 @@
 import "server-only";
 
-import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/platform/db/db";
 import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-business/local-posts-api";

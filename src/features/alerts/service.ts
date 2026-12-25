@@ -7,7 +7,7 @@ import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
 import { withConnection } from "@/features/connections/accounts";
 import { get as getGoogle } from "@/platform/google-business";
-import { isTokenFailure } from "@/features/connections/types";
+import { isTokenFailure } from "@/platform/google-connection/types";
 
 import { sendPaidEmails, type EmailOutcome } from "./email-charge";
 import { guardListing, protectionView } from "./protected-listing";

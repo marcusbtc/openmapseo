@@ -3,8 +3,8 @@ import "server-only";
 import { z } from "zod";
 
 import { disconnectNetwork, testConnection } from "@/features/connections/accounts";
-import { refreshList } from "@/platform/google-business/locations-refresh";
-import { readList, saveSelection } from "@/platform/google-business/locations-store";
+import { refreshList } from "@/features/businesses/locations-refresh";
+import { readList, saveSelection } from "@/features/businesses/locations-store";
 import { prisma } from "@/platform/db/prisma";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";

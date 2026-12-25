@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Values } from "@/platform/i18n/error";
 import { errorText, serverTranslation } from "@/platform/i18n/server";
-import { ConnectionError } from "@/features/connections/types";
+import { ConnectionError } from "./types";
 
 export async function networkText(key: string, values?: Values): Promise<string> {
   return (await serverTranslation("servidor.redes"))(key, values);

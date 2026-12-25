@@ -6,8 +6,8 @@ import { getAppSession } from "@/platform/auth/app-session";
 import { auth } from "@/platform/auth/auth";
 import { scopedBusiness, saveChoice } from "@/features/businesses/scoped-business";
 import { canViewProfile, currentScope, hasPermission } from "@/features/team/scope";
-import { refreshIfStale, refreshList, type UpdateResult } from "@/platform/google-business/locations-refresh";
-import { setPrimary, saveSelection } from "@/platform/google-business/locations-store";
+import { refreshIfStale, refreshList, type UpdateResult } from "@/features/businesses/locations-refresh";
+import { setPrimary, saveSelection } from "@/features/businesses/locations-store";
 
 export type BusinessesResult =
   | { ok: true; usedItems?: number; total?: number; withError?: number }

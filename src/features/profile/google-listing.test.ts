@@ -7,9 +7,9 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { bakery, fakeGoogle } from "./listing-world";
+import { bakery, fakeGoogle } from "@/platform/google-business/listing-world";
 
-const requestStub = new URL("../../features/account-api/request-stub.ts", import.meta.url).href;
+const requestStub = new URL("../account-api/request-stub.ts", import.meta.url).href;
 
 registerHooks({
   resolve: (specifier, context, nextResolve) => {
@@ -30,7 +30,7 @@ globalThis.fetch = ((url: string | URL | Request, init?: RequestInit) => google.
 const { db } = await import("@/platform/db/db");
 const { encryptSecret } = await import("@/platform/ai/vault");
 const listing = await import("./google-listing");
-const { insightsState } = await import("./performance");
+const { insightsState } = await import("@/features/insights/live-state");
 const { actionByName } = await import("@/features/account-api/tools");
 const { runAccountAction } = await import("@/features/account-api/run");
 const { AccountApiError } = await import("@/features/account-api/failures");

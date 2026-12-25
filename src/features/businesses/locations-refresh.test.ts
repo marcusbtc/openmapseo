@@ -18,13 +18,13 @@ process.env.DATABASE_URL = `file:${path.join(directory, "accounts.db")}`;
 execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd: root, env: process.env, stdio: "ignore" });
 
 const { db } = await import("@/platform/db/db");
-const { ConnectionError, withStatus } = await import("@/features/connections/types");
+const { ConnectionError, withStatus } = await import("@/platform/google-connection/types");
 const { refreshList, refreshIfStale } = await import("./locations-refresh");
-const { readAccountStatus } = await import("./account-status-store");
+const { readAccountStatus } = await import("@/platform/google-business/account-status-store");
 const { readList, saveSelection } = await import("./locations-store");
-const { collectBusinesses } = await import("./locations-api");
+const { collectBusinesses } = await import("@/platform/google-business/locations-api");
 
-import type { AccountRead, BusinessList } from "./locations-api";
+import type { AccountRead, BusinessList } from "@/platform/google-business/locations-api";
 
 const HOUR = 60 * 60_000;
 const NOW = Date.UTC(2026, 11, 23, 12);

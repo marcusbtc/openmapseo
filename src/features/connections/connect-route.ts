@@ -6,7 +6,7 @@ import { auth } from "@/platform/auth/auth";
 import { hasPermission } from "@/features/team/scope";
 import { decryptSecret, encryptSecret } from "@/platform/ai/vault";
 import { publicUrl } from "@/platform/config";
-import { isOAuthTarget, type OAuthState } from "@/features/connections/oauth";
+import { isOAuthTarget, type OAuthState } from "@/platform/google-connection/oauth";
 
 export const OAUTH_COOKIE = "app_oauth";
 const OAUTH_COOKIE_PATH = "/api/app/connect";

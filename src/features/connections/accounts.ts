@@ -1,14 +1,14 @@
 import "server-only";
 
 import { decryptSecret, encryptSecret } from "@/platform/ai/vault";
-import { clearCache } from "@/features/connections/cache";
-import { googleAccessToken, isRefreshToken, type OAuthClient } from "@/features/connections/google";
+import { clearCache } from "@/platform/google-connection/cache";
+import { googleAccessToken, isRefreshToken, type OAuthClient } from "@/platform/google-connection/google";
 import { NETWORK_LABELS, isConnectableNetwork, type ConnectableNetwork } from "@/features/connections/catalog";
 import * as googleBusiness from "@/platform/google-business";
-import { storeList, clearLocations, locationsSummary } from "@/platform/google-business/locations-store";
-import { connectionErrorText, networkText } from "@/features/connections/messages";
-import type { NetworkTokens } from "@/features/connections/oauth";
-import { ConnectionError, isTokenFailure, type Connection, type ConnectionCheck } from "@/features/connections/types";
+import { storeList, clearLocations, locationsSummary } from "@/features/businesses/locations-store";
+import { connectionErrorText, networkText } from "@/platform/google-connection/messages";
+import type { NetworkTokens } from "@/platform/google-connection/oauth";
+import { ConnectionError, isTokenFailure, type Connection, type ConnectionCheck } from "@/platform/google-connection/types";
 import { prisma } from "@/platform/db/prisma";
 import { failedAccountsText } from "@/platform/google-business/account-failures";
 import { serverTranslation } from "@/platform/i18n/server";

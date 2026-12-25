@@ -1,4 +1,4 @@
-import type { OAuthTarget } from "@/features/connections/oauth-targets";
+import type { OAuthTarget } from "@/platform/google-connection/oauth-targets";
 
 export const MCP_PATH = "/api/account/mcp";
 export const AUTHORIZE_PATH = "/oauth/authorize";

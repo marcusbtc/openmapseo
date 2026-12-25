@@ -1,10 +1,10 @@
 import "server-only";
 
 import type { ConnectableNetwork } from "@/features/connections/catalog";
-import { readCache, writeCache } from "@/features/connections/cache";
-import { asArray, nonEmptyString, pick, redactTokens, requestJson, tokenFingerprint, type JsonResponse } from "@/features/connections/http";
-import { blockUntil } from "@/features/connections/limits";
-import { ConnectionError, withStatus } from "@/features/connections/types";
+import { readCache, writeCache } from "./cache";
+import { asArray, nonEmptyString, pick, redactTokens, requestJson, tokenFingerprint, type JsonResponse } from "./http";
+import { blockUntil } from "./limits";
+import { ConnectionError, withStatus } from "./types";
 
 const QUOTA_BLOCK_MS = 10 * 60_000;
 const TOKEN_INFO_URL = "https://oauth2.googleapis.com/tokeninfo";

@@ -8,7 +8,7 @@ import { EmailUnavailable, sendEmail } from "@/platform/email";
 import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
 import { withConnection } from "@/features/connections/accounts";
 import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";
-import { isTokenFailure } from "@/features/connections/types";
+import { isTokenFailure } from "@/platform/google-connection/types";
 import { auditProfile, parseProfile } from "@/features/health/health";
 import { storedGridCenter } from "@/features/grid/grid-center";
 import { storedSpacing } from "@/features/grid/lattice";

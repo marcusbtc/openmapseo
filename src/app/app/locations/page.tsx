@@ -9,7 +9,7 @@ import { LocationsStats } from "@/features/agency/locations-stats";
 import { readLocations } from "@/features/agency/locations-store";
 import { LocationsTable } from "@/features/agency/locations-table";
 import { NotInUseNotice } from "@/features/businesses/not-in-use";
-import { locationsSummary } from "@/platform/google-business/locations-store";
+import { locationsSummary } from "@/features/businesses/locations-store";
 import { screenTitle } from "@/demo/health";
 import { currentScope } from "@/features/team/scope";
 import { can } from "@/features/team/roles";

@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { ConnectableNetwork } from "@/features/connections/catalog";
-import { ConnectionError } from "@/features/connections/types";
+import { ConnectionError } from "./types";
 
 const recentRequests = new Map<string, number[]>();
 const blockedUntil = new Map<string, number>();

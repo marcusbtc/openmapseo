@@ -12,7 +12,7 @@ import type { ConnectionResult, ConnectionSummary, ConnectionTestResult } from "
 import type { ConnectableNetwork } from "@/features/connections/catalog";
 import { GoogleHub } from "@/features/connections/google-hub";
 import { hubState, type HubAccounts } from "@/features/connections/hub";
-import { TARGET_FOR_NETWORK } from "@/features/connections/oauth-targets";
+import { TARGET_FOR_NETWORK } from "@/platform/google-connection/oauth-targets";
 import { TokenGuide, tokenStatus, type TokenHealth } from "@/features/connections/token-guide";
 import type { Translate } from "@/platform/i18n/translator";
 

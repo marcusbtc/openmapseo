@@ -3,17 +3,17 @@ import "server-only";
 import { createHash, randomBytes } from "crypto";
 
 import type { ConnectableNetwork } from "@/features/connections/catalog";
-import { nonEmptyString, pick, requestJson } from "@/features/connections/http";
-import { ConnectionError } from "@/features/connections/types";
+import { nonEmptyString, pick, requestJson } from "./http";
+import { ConnectionError } from "./types";
 import {
   BUSINESS_PROFILE_SCOPE,
   callbackPath,
   NETWORK_FOR_TARGET,
   SEARCH_CONSOLE_SCOPE,
   type OAuthTarget,
-} from "@/features/connections/oauth-targets";
+} from "./oauth-targets";
 
-export { isOAuthTarget, NETWORK_FOR_TARGET, OAUTH_TARGETS, TARGET_FOR_NETWORK, type OAuthTarget } from "@/features/connections/oauth-targets";
+export { isOAuthTarget, NETWORK_FOR_TARGET, OAUTH_TARGETS, TARGET_FOR_NETWORK, type OAuthTarget } from "./oauth-targets";
 
 type OAuthApp = { clientId: string; clientSecret: string };
 

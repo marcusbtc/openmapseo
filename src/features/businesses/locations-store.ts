@@ -2,7 +2,7 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 import { MAIN_FIRST } from "@/features/businesses/main-id";
-import { clearCache } from "@/features/connections/cache";
+import { clearCache } from "@/platform/google-connection/cache";
 import { giveAccountListToMain } from "@/features/offers/store";
 import type { BusinessList, BusinessLocation } from "@/platform/google-business/locations-api";
 import { choosePrimary, type ListedLocation } from "@/platform/google-business/locations-selection";

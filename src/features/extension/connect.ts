@@ -6,7 +6,7 @@ import { queryProfile, type ExtensionListing, type ProfileRequest } from "./prof
 import { execute, issuePairing, tokenFromHeader, HOURLY_LIMITS, type Entry, type ExtensionAnswer, type LimitedAction, type Store } from "./service";
 import { accountLabel } from "./label";
 import { openToken, envKey } from "./token";
-import { readCache, writeCache } from "@/features/connections/cache";
+import { readCache, writeCache } from "@/platform/google-connection/cache";
 import { readBalance } from "@/features/gbp/balance";
 import { withFreeLookup } from "@/features/gbp/charges";
 import { accountHasPaid } from "@/platform/selling/account";

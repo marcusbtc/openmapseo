@@ -4,12 +4,12 @@ import { storeList, readOffers } from "@/features/offers/store";
 import { ITEMS_MAX } from "@/features/offers/model";
 import { prisma } from "@/platform/db/prisma";
 import { withConnection } from "@/features/connections/accounts";
-import { isOAuthEnabled } from "@/features/connections/oauth";
-import { ConnectionError, isTokenFailure, type Connection } from "@/features/connections/types";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
+import { ConnectionError, isTokenFailure, type Connection } from "@/platform/google-connection/types";
 import { systemSecret } from "@/platform/crypto/secret";
 
-import { isOnGoogle, mergeServices, type EditError, type GoogleListing, type GoogleService } from "./listing";
-import { listingClient, GoogleListingError, prepareEdit, saveConfirmed, type ListingClient, type ListingErrorCode, type ListingPreview, type ListingTarget } from "./listing-api";
+import { isOnGoogle, mergeServices, type EditError, type GoogleListing, type GoogleService } from "@/platform/google-business/listing";
+import { listingClient, GoogleListingError, prepareEdit, saveConfirmed, type ListingClient, type ListingErrorCode, type ListingPreview, type ListingTarget } from "@/platform/google-business/listing-api";
 import { listingApproval } from "./listing-saved";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;

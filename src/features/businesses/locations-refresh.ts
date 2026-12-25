@@ -2,13 +2,13 @@ import "server-only";
 
 import { db } from "@/platform/db/db";
 import { withConnection } from "@/features/connections/accounts";
-import { googleAccessToken } from "@/features/connections/google";
-import { isTokenFailure } from "@/features/connections/types";
+import { googleAccessToken } from "@/platform/google-connection/google";
+import { isTokenFailure } from "@/platform/google-connection/types";
 import { listBusinesses } from "@/platform/google-business";
 import { autoRefreshDue, recordListFailure, saveLoginEmail } from "@/platform/google-business/account-status-store";
 import { failureOf, type BusinessList } from "@/platform/google-business/locations-api";
-import { storeList } from "@/platform/google-business/locations-store";
-import { connectionErrorText, networkText } from "@/features/connections/messages";
+import { storeList } from "./locations-store";
+import { connectionErrorText, networkText } from "@/platform/google-connection/messages";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 const LIST_WAIT_MS = 90_000;

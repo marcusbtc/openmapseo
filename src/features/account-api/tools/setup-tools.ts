@@ -15,7 +15,7 @@ import { readBugReportFields } from "@/features/reports/bug-report/bug";
 import { deliverBugReport } from "@/features/reports/bug-report/bug-send";
 import { publicUrl } from "@/platform/config";
 import { prisma } from "@/platform/db/prisma";
-import { setPrimary } from "@/platform/google-business/locations-store";
+import { setPrimary } from "@/features/businesses/locations-store";
 import { englishTranslator } from "@/platform/i18n/translator";
 import { accountHasPaid } from "@/platform/selling/account";
 
