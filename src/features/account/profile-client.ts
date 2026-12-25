@@ -11,7 +11,7 @@ export const PROFILE_PHOTO_MIME_HEADER = "x-app-mime";
 
 export type ProfilePhotoValidation =
   | { ok: true; mimeType: string }
-  | { ok: false; codigo: ProfilePhotoError };
+  | { ok: false; code: ProfilePhotoError };
 
 type ProfilePhotoError = "vazia" | "tipo" | "tamanho";
 
@@ -44,16 +44,16 @@ export function validateProfilePhotoFile(file: {
   size: number;
 }): ProfilePhotoValidation {
   if (!file || file.size <= 0) {
-    return { ok: false, codigo: "vazia" };
+    return { ok: false, code: "vazia" };
   }
 
   const mimeType = resolveProfilePhotoMime(file);
   if (!mimeType) {
-    return { ok: false, codigo: "tipo" };
+    return { ok: false, code: "tipo" };
   }
 
   if (file.size > MAX_PROFILE_PHOTO_SIZE) {
-    return { ok: false, codigo: "tamanho" };
+    return { ok: false, code: "tamanho" };
   }
 
   return { ok: true, mimeType };

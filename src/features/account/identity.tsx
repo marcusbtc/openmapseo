@@ -65,7 +65,7 @@ export function Identity({ user, children }: { user: MenuUser; children: ReactNo
 
   function sendPhoto(chosen: File) {
     const checked = validateProfilePhotoFile(chosen);
-    if (!checked.ok) return setOutcome({ ok: false, text: t(`photoErr.${checked.codigo}`) });
+    if (!checked.ok) return setOutcome({ ok: false, text: t(`photoErr.${checked.code}`) });
     const headers = { "Content-Type": checked.mimeType, [PROFILE_PHOTO_MIME_HEADER]: checked.mimeType, [PROFILE_PHOTO_FILENAME_HEADER]: encodeURIComponent(chosen.name) };
     return changePhoto("sending", { method: "POST", headers, body: chosen }, t("photoUpdated"));
   }
@@ -73,7 +73,7 @@ export function Identity({ user, children }: { user: MenuUser; children: ReactNo
   function saveName(form: FormData) {
     startSaving(async () => {
       const result = await saveProfile(form);
-      setOutcome({ ok: result.ok, text: result.mensagem });
+      setOutcome({ ok: result.ok, text: result.message });
       if (!result.ok) return;
       setEditing(false);
       router.refresh();

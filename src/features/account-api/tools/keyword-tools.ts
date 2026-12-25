@@ -268,17 +268,17 @@ const clusterKeywordList = defineAction({
   }),
   output: z.object({ id: z.string(), method: z.enum(["free", "ai"]), clusters: z.array(cluster), creditsCharged: z.number(), csv: z.string().describe("The list as CSV: keyword, volume, CPC, group and intent.") }),
   async run(context, args) {
-    const [perfis, main] = await Promise.all([visibleProfiles(context), mainBusinessId(context.accountId)]);
+    const [profiles, main] = await Promise.all([visibleProfiles(context), mainBusinessId(context.accountId)]);
     const t = englishTranslator("app.keywordLists");
     const csvOf = (list: ListDetail, clusters: Cluster[]) =>
       keywordListCsv(list.items, new Map(clusters.flatMap((c) => c.keywords.map((k) => [k, { cluster: c.name || t("topicOther"), intent: c.intent }] as const))), { keyword: "keyword", volume: "monthly_searches", cpc: "cpc", cluster: "group", intent: "intent" }, (intent) => intent);
     if (args.method !== "ai") {
-      const list = await readKeywordList(context.accountId, String(args.id), main, perfis);
+      const list = await readKeywordList(context.accountId, String(args.id), main, profiles);
       if (!list) return fail("nao_achado");
       const clusters = freeClusters(list);
       return { id: list.id, method: "free" as const, clusters: clusters.map(clusterView), creditsCharged: 0, csv: csvOf(list, clusters) };
     }
-    const done = await clusterListWithAi(context.accountId, String(args.id), main, String(args.language), keyOf(args), perfis);
+    const done = await clusterListWithAi(context.accountId, String(args.id), main, String(args.language), keyOf(args), profiles);
     if (!done.ok) {
       if (done.error === "balance") return fail("saldo");
       throw CLUSTER_ERRORS[done.error] ?? CLUSTER_ERRORS.ai!;
@@ -325,13 +325,13 @@ const getPresentLink = defineAction({
     slides: z.array(z.enum(["cover", "rivals", "health", "grid", "reviews", "actions"])).describe("Slides in order. A slide without data is left out."),
   }),
   async run(context, args) {
-    const perfis = await visibleProfiles(context);
+    const profiles = await visibleProfiles(context);
     const source =
       typeof args.pre_analysis_id === "string"
         ? { kind: "pre" as const, id: args.pre_analysis_id }
         : { kind: "profile" as const, id: (await accountProfile(context.accountId, args.profile_id)).id };
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(source.id)) return fail("nao_achado");
-    const deck = await loadDeck(context.accountId, perfis, source, args.language as (typeof LANGUAGES)[number]);
+    const deck = await loadDeck(context.accountId, profiles, source, args.language as (typeof LANGUAGES)[number]);
     if (!deck) return source.kind === "profile" ? fail("sem_perfil") : fail("nao_achado");
     return {
       url: `${await publicUrl()}${presentHref(source)}`,

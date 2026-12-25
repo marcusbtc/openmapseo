@@ -103,7 +103,7 @@ function TeamForm({ action, submitLabel, onDone, children }: { action: FormActio
     startTransition(async () => {
       const result = await action(null, form);
       if (result?.ok) onDone(result);
-      else setError(result?.mensagem ?? t("errGeneric"));
+      else setError(result?.message ?? t("errGeneric"));
     });
   }
   return (
