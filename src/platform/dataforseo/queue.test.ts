@@ -200,7 +200,7 @@ describe("DataForSEO tasks that openmapseo.com waits for", () => {
       return answered(tasks);
     });
     assert.deepEqual(posts.map((tasks) => tasks.length), [10, 10, 5]);
-    assert.deepEqual(results.map(({ ok, corpo }) => [ok, (corpo as { tasks: Array<{ result: unknown[] }> }).tasks[0]!.result[0]]), bodies.map((body) => [true, body]));
+    assert.deepEqual(results.map(({ ok, corpo: answer }) => [ok, (answer as { tasks: Array<{ result: unknown[] }> }).tasks[0]!.result[0]]), bodies.map((body) => [true, body]));
   });
 
   it("tells a place with no results from a task that failed, one that took too long and a call that was lost", async () => {
@@ -208,7 +208,7 @@ describe("DataForSEO tasks that openmapseo.com waits for", () => {
     const some = await runHeldTasks([0, 1, 2], async () => ({ ok: true, corpo: { status_code: 20000, tasks: statuses.map((status_code) => ({ status_code })) } }));
     assert.deepEqual(some.map(({ ok, erro: error }) => [ok, error]), [[true, null], [false, "task 40501"], [false, "timeout"]]);
     const lost = await runHeldTasks([0, 1], () => Promise.reject(new Error("network")));
-    assert.deepEqual(lost.map(({ ok, corpo, erro: error }) => [ok, corpo, error]), [[false, null, "post failed"], [false, null, "post failed"]]);
+    assert.deepEqual(lost.map(({ ok, corpo: answer, erro: error }) => [ok, answer, error]), [[false, null, "post failed"], [false, null, "post failed"]]);
     assert.deepEqual(await runHeldTasks([], () => Promise.reject(new Error("never"))), []);
   });
 });

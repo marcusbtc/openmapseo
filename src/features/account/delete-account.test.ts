@@ -24,7 +24,7 @@ after(async () => {
 });
 
 const schema = readBaseSchema(root);
-const models = [...schema.matchAll(/model (\w+) \{([\s\S]*?)\n\}/g)].map(([, name, body]) => ({ name: name, body: body }));
+const models = [...schema.matchAll(/model (\w+) \{([\s\S]*?)\n\}/g)].map(([, name, body]) => ({ name, body }));
 const delegated = (name: string) => name[0].toLowerCase() + name.slice(1);
 
 describe("delete account", () => {

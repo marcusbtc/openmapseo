@@ -11,7 +11,7 @@ export async function AccessScreen({
   title,
   sub,
   eyebrow,
-  footer: rodape,
+  footer,
   legal,
   children,
 }: {
@@ -41,7 +41,7 @@ export async function AccessScreen({
             {sub ? <p className="ac-sub">{sub}</p> : null}
           </div>
           {children}
-          {rodape ? <div className="ac-footer">{rodape}</div> : null}
+          {footer ? <div className="ac-footer">{footer}</div> : null}
         </div>
       </main>
       <footer className="ac-base">

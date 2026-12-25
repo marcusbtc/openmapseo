@@ -11,7 +11,9 @@ export class AccountApiError extends Error {
   }
 }
 
-export type Failed = { ok: false; codigo: string; saldo?: number; pedido?: number; preco?: number; custo?: number };
+type Amounts = { saldo?: number; balance?: number; pedido?: number; request?: number; preco?: number; price?: number; custo?: number; cost?: number };
+
+export type Failed = { ok: false; codigo: string } & Amounts;
 
 type Known = { status: number; code: string; message: string; retryAfter?: () => number };
 
@@ -253,10 +255,15 @@ export function errorBody(error: AccountApiError): { code: string; status: numbe
 
 export const INTERNAL_ERROR = new AccountApiError(500, "internal", "Something failed on our side. Try again.");
 
+function amountText(label: string, amounts: ReadonlyArray<number | undefined>): string {
+  const amount = amounts.find((value) => typeof value === "number");
+  return amount === undefined ? "" : ` ${label}: ${amount}.`;
+}
+
 export function failure(result: Failed): AccountApiError {
   const known = (Object.hasOwn(KNOWN, result.codigo) ? KNOWN[result.codigo] : undefined) ?? { status: 422, code: "failed", message: "The read could not be completed." };
-  const balance = typeof result.saldo === "number" ? ` Balance: ${result.saldo}.` : "";
-  const needed = typeof result.pedido === "number" ? ` Needed: ${result.pedido}.` : typeof result.preco === "number" ? ` Needed: ${result.preco}.` : typeof result.custo === "number" ? ` Needed: ${result.custo}.` : "";
+  const balance = amountText("Balance", [result.saldo, result.balance]);
+  const needed = amountText("Needed", [result.pedido, result.request, result.preco, result.price, result.custo, result.cost]);
   const retryAfter = known.status === 429 ? (known.retryAfter?.() ?? DEFAULT_RETRY_SECONDS) : null;
   return new AccountApiError(known.status, known.code, `${known.message}${balance}${needed}`, retryAfter);
 }

@@ -138,8 +138,8 @@ describe("system settings are admin only", () => {
       const body = bodyOf(file, name);
       const lock = body.search(/requireAdmin\(\)|userIsAdmin\(\)/);
       const written = body.search(stores);
-      assert.ok(lock >= 0, `${name} sem trava de admin`);
-      assert.ok(written > lock, `${name} grava antes da trava`);
+      assert.ok(lock >= 0, `${name} has no admin check`);
+      assert.ok(written > lock, `${name} stores before the admin check`);
     }
   });
 

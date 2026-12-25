@@ -136,7 +136,7 @@ export function accessibleColor(
 
   return {
     cor: rgbToHex(current),
-    text: text,
+    text,
     contrast: Math.round(rgbContrast(current, backgroundRgb) * 100) / 100,
     adjusted,
   };

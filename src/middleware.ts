@@ -49,7 +49,7 @@ function route(request: NextRequest, policy: ScriptPolicy) {
     const url = request.nextUrl.clone();
     url.pathname = separated.rest;
     forwardToSite(headers, forward);
-    const response = NextResponse.rewrite(url, { request: { headers: headers } });
+    const response = NextResponse.rewrite(url, { request: { headers } });
     if (!isLocale(request.cookies.get(LOCALE_COOKIE)?.value)) {
       response.cookies.set(LOCALE_COOKIE, separated.locale, laxCookie(ONE_YEAR));
     }
@@ -66,7 +66,7 @@ function route(request: NextRequest, policy: ScriptPolicy) {
     headers.set(LANGUAGE_HEADER, DEFAULT_LOCALE);
   }
   forwardToSite(headers, forward);
-  return rememberChosenOffer(request, path, NextResponse.next({ request: { headers: headers } }));
+  return rememberChosenOffer(request, path, NextResponse.next({ request: { headers } }));
 }
 
 function mirrorSignedIn(request: NextRequest, response: NextResponse) {

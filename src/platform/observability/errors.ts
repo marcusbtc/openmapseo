@@ -38,9 +38,9 @@ function maskSecrets(text: string): string {
 function describe(error: unknown) {
   if (error instanceof Error) {
     const digest = "digest" in error ? String((error as { digest: unknown }).digest) : undefined;
-    return { tipo: error.name, message: maskSecrets(error.message), stack: error.stack === undefined ? undefined : maskSecrets(error.stack), digest };
+    return { type: error.name, message: maskSecrets(error.message), stack: error.stack === undefined ? undefined : maskSecrets(error.stack), digest };
   }
-  return { tipo: "Error", message: maskSecrets(String(error)), stack: undefined, digest: undefined };
+  return { type: "Error", message: maskSecrets(String(error)), stack: undefined, digest: undefined };
 }
 
 export function logLine(error: unknown, ctx: ErrorContext, now = new Date()) {
@@ -52,7 +52,7 @@ export function logLine(error: unknown, ctx: ErrorContext, now = new Date()) {
     rota: ctx.rota,
     origem: ctx.tipo,
     ...(ctx.tags ? { tags: ctx.tags } : {}),
-    tipo: d.tipo,
+    tipo: d.type,
     mensagem: d.message,
     digest: d.digest,
     pilha: d.stack,
@@ -69,7 +69,7 @@ export function envelopeSentry(error: unknown, ctx: ErrorContext, dsn: string, n
     environment: process.env.NODE_ENV ?? "production",
     transaction: `${ctx.metodo} ${ctx.rota}`,
     tags: { origem: ctx.tipo, ...ctx.tags, ...(d.digest ? { digest: d.digest } : {}) },
-    exception: { values: [{ type: d.tipo, value: d.message }] },
+    exception: { values: [{ type: d.type, value: d.message }] },
     extra: { pilha: d.stack },
   };
   return [

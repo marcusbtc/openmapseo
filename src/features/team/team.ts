@@ -40,7 +40,7 @@ export async function readTeam(accountId: string): Promise<{ members: Member[]; 
         name: [u.name, u.lastName].filter(Boolean).join(" "),
         email: u.email,
         photo: u.profilePhoto,
-        role: role,
+        role,
         profiles: asksClients(role) ? u.profileAccesses.map((a) => a.profileId) : [],
         since: u.createdAt,
       };
@@ -101,7 +101,7 @@ function lockAccount(tx: Prisma.TransactionClient, accountId: string) {
 
 async function teamSummary(tx: Prisma.TransactionClient, accountId: string) {
   const rows = await tx.user.findMany({ where: { accountId }, select: { id: true, role: true } });
-  return rows.map((l) => ({ id: l.id, papel: readRole(l.role) }));
+  return rows.map((l) => ({ id: l.id, role: readRole(l.role) }));
 }
 
 function changeTeam(accountId: string, who: string, target: string, role: TeamRole | null, write: (tx: Prisma.TransactionClient) => Promise<MemberResult>): Promise<MemberResult> {

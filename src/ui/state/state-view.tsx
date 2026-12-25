@@ -49,10 +49,10 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
   );
 }
 
-export function More({ resumo, children }: { resumo: ReactNode; children: ReactNode }) {
+export function More({ resumo: summary, children }: { resumo: ReactNode; children: ReactNode }) {
   return (
     <details className="state-more">
-      <summary>{resumo}</summary>
+      <summary>{summary}</summary>
       {children}
     </details>
   );

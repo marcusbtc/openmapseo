@@ -40,10 +40,10 @@ export async function inviteAction(_: TeamResult, f: FormData): Promise<TeamResu
   const e = await lock();
   if (!e) return { ok: false, message: t("errOwnerOnly") };
   const r = z
-    .object({ email: z.string().trim().toLowerCase().email(t("errEmail")).max(200), papel: z.enum(ROLES) })
-    .safeParse({ email: f.get("email"), papel: f.get("papel") });
+    .object({ email: z.string().trim().toLowerCase().email(t("errEmail")).max(200), role: z.enum(ROLES) })
+    .safeParse({ email: f.get("email"), role: f.get("papel") });
   if (!r.success) return { ok: false, message: r.error.issues[0]?.message ?? t("errGeneric") };
-  const sent = await inviteMember(e.accountId, e.userId, r.data.email, r.data.papel, profilesOf(f), t as unknown as MailTranslate);
+  const sent = await inviteMember(e.accountId, e.userId, r.data.email, r.data.role, profilesOf(f), t as unknown as MailTranslate);
   if (sent.ok) revalidatePath("/app/team");
   return inviteOutcome(t, r.data.email, sent);
 }
@@ -69,9 +69,9 @@ export async function updateMemberAction(_: TeamResult, f: FormData): Promise<Te
   const t = await getTranslations("app.equipe");
   const e = await lock();
   if (!e) return { ok: false, message: t("errOwnerOnly") };
-  const r = z.object({ alvo: z.string().min(1).max(64), papel: z.enum(ROLES) }).safeParse({ alvo: f.get("alvo"), papel: f.get("papel") });
+  const r = z.object({ target: z.string().min(1).max(64), role: z.enum(ROLES) }).safeParse({ target: f.get("alvo"), role: f.get("papel") });
   if (!r.success) return { ok: false, message: t("errGeneric") };
-  const res = await updateMember(e.accountId, e.userId, r.data.alvo, r.data.papel, profilesOf(f));
+  const res = await updateMember(e.accountId, e.userId, r.data.target, r.data.role, profilesOf(f));
   if (!res.ok) return { ok: false, message: t(`err.${res.codigo}`) };
   revalidatePath("/app", "layout");
   return { ok: true, message: t("saved") };

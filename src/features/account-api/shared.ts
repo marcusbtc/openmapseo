@@ -58,9 +58,9 @@ export function leadSearchKey(args: Record<string, unknown>): string {
   return typeof args.idempotency_key === "string" ? uuidFromKey(args.idempotency_key) : randomUUID();
 }
 
-export function unwrap<R extends { ok: boolean }>(result: R): Extract<R, { ok: true }> {
+export function unwrap<R extends { ok: true } | Failed>(result: R): Extract<R, { ok: true }> {
   if (result.ok) return result as Extract<R, { ok: true }>;
-  throw failure(result as unknown as Failed);
+  throw failure(result as Failed);
 }
 
 export function fail(code: string): never {

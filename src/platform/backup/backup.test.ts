@@ -31,7 +31,7 @@ function prepare(dir: string) {
     db.prepare("UPDATE saldos_credito SET saldo = saldo + ? WHERE account_id = 'c1'").run(credits);
   });
   for (let i = 0; i < 300; i += 1) move(1);
-  return { url: `file:${file}`, file: file, db, move };
+  return { url: `file:${file}`, file, db, move };
 }
 
 const temporaryFolder = () => mkdtempSync(path.join(tmpdir(), "backup-"));
@@ -177,7 +177,7 @@ describe("backup do SQLite", () => {
     try {
       const balance = (b.prepare("SELECT saldo FROM saldos_credito WHERE account_id = 'c1'").get() as { saldo: number }).saldo;
       const sum = (b.prepare("SELECT SUM(creditos) AS soma FROM movimentos_credito").get() as { soma: number }).soma;
-      return { integrity: b.pragma("integrity_check", { simple: true }), balance: balance, sum };
+      return { integrity: b.pragma("integrity_check", { simple: true }), balance, sum };
     } finally {
       b.close();
     }
