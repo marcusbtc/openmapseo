@@ -33,7 +33,7 @@ export type AiGridDeps = {
   now: () => Date;
   credentials: () => boolean;
   call: (request: { endpoint: string; corpo: unknown }, engine: MotorIa) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
-  existing: (accountId: string, reference: string) => Promise<string | null>;
+  existing: (accountId: string, reference: string) => Promise<{ id: string; failed: number } | null>;
   debitar: Debit;
   refund: Refund;
   save: (record: AiGridRecord) => Promise<string>;
@@ -77,7 +77,7 @@ export async function runAiGrid(input: AiGridInput, deps: AiGridDeps): Promise<A
 
   const reference = aiGridReference(input.profile.id, input.key);
   const done = await deps.existing(input.accountId, reference);
-  if (done) return { ok: true, id: done, repeated: true, charged: 0, answers: 0, failed: 0, saiv: 0 };
+  if (done) return { ok: true, id: done.id, repeated: true, charged: 0, answers: 0, failed: 0, saiv: 0 };
   if (!deps.credentials()) return { ok: false, code: "no_access" };
 
   const groups = priceGroups(gridPoints(input.center, size, spacing).length, engines);
@@ -157,7 +157,7 @@ async function askAndSave(input: AskedGrid, paid: readonly PaidGroup[], deps: Ai
     return stored(await deps.save(record));
   } catch {
     const first = await deps.existing(input.accountId, reference);
-    if (first) return stored(first);
+    if (first?.failed === 0) return stored(first.id);
     await refundKept(settled);
     return { ok: false, code: "api" };
   }

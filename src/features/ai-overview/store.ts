@@ -1,7 +1,6 @@
 import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
-import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
@@ -114,7 +113,12 @@ function storeDeps(accountId: string): VerifyDeps {
             doneAt: l.feitaEm,
           },
         });
-      await createOnce(() => db.$transaction(rows.map(create)));
+      try {
+        await db.$transaction(rows.map(create));
+      } catch (error) {
+        const stored = await db.aiOverviewCheck.findMany({ where: { accountId, round: rows[0]?.run }, select: { status: true } });
+        if (!stored.length || stored.some(({ status }) => status !== "ok")) throw error;
+      }
     },
   };
 }

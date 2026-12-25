@@ -123,7 +123,7 @@ function liveDeps(accountId: string): AiGridDeps {
     now: () => new Date(),
     credentials: () => dataForSeoCredentials() !== null,
     call: (request, engine) => callDataForSeoLogged(accountId, request, engineQuotedMicro(engine)),
-    existing: async (account, reference) => (await db.aiGridRun.findFirst({ where: { accountId: account, reference }, select: { id: true } }))?.id ?? null,
+    existing: (account, reference) => db.aiGridRun.findFirst({ where: { accountId: account, reference }, select: { id: true, failed: true } }),
     debitar: debitAiCredits,
     refund: refundAiCredits,
     known: knownBusinesses,

@@ -22,7 +22,10 @@ function deps(answer: (point: string, engine: string) => unknown, balance = 100)
       if (reply === "fail") return { ok: false, corpo: null, costMicroUsd: 0, erro: "HTTP 500" };
       return { ok: true, corpo: reply, costMicroUsd: 4_000, erro: null };
     },
-    existing: async (_a, reference) => state.records.find((r) => r.reference === reference)?.id ?? null,
+    existing: async (_a, reference) => {
+      const record = state.records.find((r) => r.reference === reference);
+      return record ? { id: record.id, failed: record.summary.failed } : null;
+    },
     debitar: async (_a, item, quantity, ref) => {
       const cost = quantity * CURRENT_PRICE[item];
       if (state.debits.includes(ref)) return { ok: true, charged: 0 };
