@@ -27,7 +27,7 @@ Coverage:
 | `/app/profile-protection` | Is anyone changing my profiles? | Saved comparisons with the approved version | All businesses |
 | `/app/profile-protection/[profileId]` | What changed on this profile, and is it back to normal? | Saved comparisons with the approved version | The business in the address |
 | `/app/products` | Which products can reply and post drafts mention? | The list you type here. Google has no API for products | Open business |
-| `/app/services` | Which services do I offer, and are they on Google? | The list you type here, and Google when connected | Open business |
+| `/app/services` | Which services do I offer, and are they on Google? | The list you type here, and Google when connected. The ideas come from the last profile reading and the saved search terms | Open business |
 | `/app/categories` | None. It redirects to `/app/profile` | Nothing | Server |
 
 ## Prospecting
