@@ -49,7 +49,7 @@ Background jobs report failures through `reportJobError` in `src/platform/observ
 
 Secrets saved in the app (API keys, OAuth tokens) are encrypted with a key derived from `APP_SECRET`. When `APP_SECRET` is empty, `src/platform/crypto/secret.ts` writes a random secret to `dados/.segredo` and uses it.
 
-A request to an address that a person typed or a page linked, as in webhooks, the site audit, the site crawler and the citation tracker, goes through `src/platform/outside/`. `checkOutsideUrl` refuses private hosts, passwords and other ports than 80 and 443, and runs again for each redirect. `guardedConnection` refuses a host when one of its DNS answers is private, and gives the socket only the addresses it checked.
+A request to an address that a person typed or a page linked, as in webhooks, the site audit, the site crawler and the listing pages of citations, goes through `src/platform/outside/`. `checkOutsideUrl` refuses private hosts, passwords and other ports than 80 and 443, and runs again for each redirect. `guardedConnection` refuses a host when one of its DNS answers is private, and gives the socket only the addresses it checked. `requestPage` makes one GET with that connection and reads at most 1.5 MB of text.
 
 ## Provider calls
 
