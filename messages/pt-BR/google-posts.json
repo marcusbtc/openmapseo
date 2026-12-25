@@ -4,6 +4,7 @@
       "connect": "Conectar com Google",
       "openConnections": "Conectar em Conexões",
       "dropped": "A conexão com o Google parou de funcionar. Conecte de novo para editar.",
+      "connectLede": "Conecte seu perfil do Google para escolher uma foto dele",
       "new": "Publicar agora",
       "edit": "Editar",
       "notEditable": "Eventos e ofertas são editados no Google",
