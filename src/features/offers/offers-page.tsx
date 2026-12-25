@@ -8,6 +8,7 @@ import { businessScreen } from "@/features/businesses/business-screen";
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { listingConnection } from "@/platform/google-business/google-listing";
 
+import { ProductsScreen } from "./products/products-screen";
 import type { GoogleOffers } from "./use-google-services";
 
 import { OffersScreen } from "./offers-screen";
@@ -28,12 +29,19 @@ async function googleOffers(accountId: string, business: ScopedBusiness | null):
   return { tipo: connection.tipo, negocio };
 }
 
+async function Products({ accountId, business }: { accountId: string | null; business: ScopedBusiness | null }) {
+  const businessName = business?.name ?? (await getTranslations("app.ofertas"))("yourBusiness");
+  const reading = accountId ? await readOffers(accountId, business?.id ?? null) : null;
+  return <ProductsScreen key={business?.id} products={reading?.ok ? reading.offers.products : []} businessId={business?.id ?? null} businessName={businessName} sample={!accountId} unreadable={reading?.ok === false} />;
+}
+
 export async function OffersPage({ tipo, query }: { tipo: OfferKind; query: PageQuery }) {
   const screen = await businessScreen(ROUTE[tipo], query);
   if (screen.notice) return screen.notice;
   const c = await context();
   if (!c) return null;
   const { business } = screen;
+  if (tipo === "products") return <Products accountId={c.accountId} business={business} />;
   const businessName = business?.name ?? (await getTranslations("app.ofertas"))("yourBusiness");
   if (!c.accountId) return <OffersScreen tipo={tipo} items={[]} businessId={null} businessName={businessName} exemplo />;
   const [reading, google] = await Promise.all([readOffers(c.accountId, business?.id ?? null), tipo === "services" ? googleOffers(c.accountId, business) : null]);

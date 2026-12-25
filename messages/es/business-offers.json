@@ -45,7 +45,7 @@
       },
       "products": {
         "title": "Productos",
-        "lede": "Lo que vende {name}. Los borradores de respuestas y publicaciones usan esta lista.",
+        "lede": "Lo que vende {name}, listo para poner en Google. Los borradores de respuestas y publicaciones también usan esta lista.",
         "add": "Agregar producto",
         "count": "{n, plural, one {# producto} other {# productos}}",
         "search": "Buscar productos",
@@ -55,7 +55,87 @@
         "priceHint": "Déjalo vacío si varía",
         "sendHint": "Agrega los productos que todavía no están en el perfil",
         "noResults": "Ningún producto con esta búsqueda",
-        "googleNote": "Google no tiene API para productos, así que esta lista queda en la app. Para mostrarlos en el perfil, cárgalos en el propio Google."
+        "googleNote": "Google no tiene API para productos, así que esta lista queda en la app. Para mostrarlos en el perfil, cárgalos en el propio Google.",
+        "scoreOf": "de {total}",
+        "scoreText": "{total, plural, =0 {productos en Google. Agrega el primero para empezar.} one {producto en tu perfil de Google} other {productos en tu perfil de Google}}",
+        "ofTotal": "{n} de {total}",
+        "factPhoto": "Con foto",
+        "factDescription": "Con descripción",
+        "factPrice": "Con precio",
+        "step": {
+          "first": "Agregar el primer producto",
+          "publish": "Poner en Google",
+          "photo": "Agregar la foto",
+          "description": "Escribir la descripción",
+          "more": "Agregar otro producto"
+        },
+        "why": {
+          "first": "Basta con una foto, un nombre y una descripción corta.",
+          "publish": "{name} está listo para tu perfil.",
+          "photo": "Falta la foto de {name}.",
+          "description": "Falta la descripción de {name}.",
+          "more": "Todos los productos de aquí están en Google."
+        },
+        "stage": "Cómo puede verse en Google",
+        "queueTitle": "{n} aún fuera de Google",
+        "queueMore": "y {n} más",
+        "gap": {
+          "photo": "Sin foto",
+          "description": "Sin descripción"
+        },
+        "state": {
+          "published": "En Google",
+          "ready": "Listo"
+        },
+        "filterLabel": "Filtrar productos",
+        "filter": {
+          "all": "Todos {n}",
+          "incomplete": "Por completar {n}",
+          "ready": "Listos {n}",
+          "published": "En Google {n}"
+        },
+        "showAll": "Mostrar los {n}",
+        "openGuide": "Poner en Google",
+        "openCopy": "Copiar de nuevo",
+        "guideLabel": "{name}: pasos para ponerlo en Google",
+        "previewTitle": "En Google",
+        "previewPhoto": "Aún sin foto",
+        "previewName": "Nombre del producto",
+        "previewDescription": "Aún sin descripción",
+        "photoAdd": "Agregar foto",
+        "photoChange": "Cambiar la foto",
+        "photoRemove": "Quitar foto",
+        "photoHint": "JPG, PNG o WebP, de al menos 250 × 250 px",
+        "descriptionCount": "{n} de {max} caracteres",
+        "photoErrors": {
+          "foto_tipo": "Usa una foto JPG, PNG o WebP",
+          "foto_tamanho": "La foto es demasiado grande",
+          "foto_pequena": "La foto debe tener al menos 250 × 250 px",
+          "foto_falhou": "No se pudo abrir esta foto. Prueba con otra."
+        },
+        "notice": {
+          "published": "{name} está marcado como en Google.",
+          "outdated": "{name} se guardó aquí. Google todavía muestra la versión anterior.",
+          "open": "Copiar los cambios"
+        },
+        "guide": {
+          "title": "Poner {name} en Google",
+          "titleOn": "{name} en Google",
+          "lede": "Google no deja que ninguna app envíe productos, así que los pegas allí tú mismo.",
+          "openTitle": "Abre tu perfil en Google",
+          "openText": "Elige Editar perfil, luego Productos y Agregar producto.",
+          "openTextOn": "Elige Editar perfil, luego Productos, y abre este producto.",
+          "openLink": "Abrir Google",
+          "copyTitle": "Copia cada parte",
+          "photo": "Foto",
+          "download": "Descargar",
+          "copy": "Copiar",
+          "empty": "Vacío",
+          "markTitle": "Publica allí y vuelve",
+          "markText": "Márcalo aquí para que la cuenta quede bien.",
+          "mark": "Ya está en Google",
+          "unmark": "Ya no está en Google"
+        }
       },
       "services": {
         "title": "Servicios",

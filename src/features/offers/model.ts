@@ -13,6 +13,7 @@ export type OfferItem = {
   price: string;
   photos: number;
   onGoogle: boolean;
+  photo?: string;
 };
 
 export type Offers = Record<OfferKind, OfferItem[]>;
@@ -26,6 +27,7 @@ const row = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, "
 const paragraph = (v: unknown): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "");
 const account = (s: string) => [...s].length;
 const ID = /^[a-z0-9_-]{1,40}$/i;
+const STORED_PHOTO = /^\/api\/uploads\/products\/[\w.-]+$/;
 
 export function isOfferKind(v: unknown): v is OfferKind {
   return typeof v === "string" && (OFFER_KINDS as readonly string[]).includes(v);
@@ -49,7 +51,8 @@ export function itemDe(raw: unknown): OfferItem | null {
   const r = readInput(o);
   if (!r.ok) return null;
   const photos = typeof o.photos === "number" && Number.isInteger(o.photos) && o.photos >= 0 && o.photos <= 1000 ? o.photos : 0;
-  return { id: o.id, ...r.input, photos, onGoogle: o.onGoogle === true };
+  const photo = typeof o.photo === "string" && STORED_PHOTO.test(o.photo) ? o.photo : null;
+  return { id: o.id, ...r.input, photos, onGoogle: o.onGoogle === true, ...(photo ? { photo } : {}) };
 }
 
 function listOf(v: unknown): OfferItem[] | null {

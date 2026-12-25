@@ -45,7 +45,7 @@
       },
       "products": {
         "title": "Products",
-        "lede": "What {name} sells. Reply and post drafts use this list.",
+        "lede": "What {name} sells, ready to put on Google. Reply and post drafts use this list too.",
         "add": "Add a product",
         "count": "{n, plural, one {# product} other {# products}}",
         "search": "Search products",
@@ -55,7 +55,87 @@
         "priceHint": "Leave empty if it varies",
         "sendHint": "Adds the products that are not on the profile yet",
         "noResults": "No product matches this search",
-        "googleNote": "Google has no API for products, so this list stays in the app. To show them on the profile, add the products on Google itself."
+        "googleNote": "Google has no API for products, so this list stays in the app. To show them on the profile, add the products on Google itself.",
+        "scoreOf": "of {total}",
+        "scoreText": "{total, plural, =0 {products on Google. Add the first one to start.} one {product on your Google profile} other {products on your Google profile}}",
+        "ofTotal": "{n} of {total}",
+        "factPhoto": "With a photo",
+        "factDescription": "With a description",
+        "factPrice": "With a price",
+        "step": {
+          "first": "Add the first product",
+          "publish": "Put it on Google",
+          "photo": "Add the photo",
+          "description": "Write the description",
+          "more": "Add another product"
+        },
+        "why": {
+          "first": "A photo, a name and a short description are enough.",
+          "publish": "{name} is ready for your profile.",
+          "photo": "{name} still needs a photo.",
+          "description": "{name} still needs a description.",
+          "more": "Every product here is on Google."
+        },
+        "stage": "How it can look on Google",
+        "queueTitle": "{n} not on Google yet",
+        "queueMore": "and {n} more",
+        "gap": {
+          "photo": "No photo",
+          "description": "No description"
+        },
+        "state": {
+          "published": "On Google",
+          "ready": "Ready"
+        },
+        "filterLabel": "Filter products",
+        "filter": {
+          "all": "All {n}",
+          "incomplete": "To finish {n}",
+          "ready": "Ready {n}",
+          "published": "On Google {n}"
+        },
+        "showAll": "Show all {n}",
+        "openGuide": "Put on Google",
+        "openCopy": "Copy again",
+        "guideLabel": "{name}: steps to put it on Google",
+        "previewTitle": "On Google",
+        "previewPhoto": "No photo yet",
+        "previewName": "Product name",
+        "previewDescription": "No description yet",
+        "photoAdd": "Add a photo",
+        "photoChange": "Change the photo",
+        "photoRemove": "Remove photo",
+        "photoHint": "JPG, PNG or WebP, at least 250 × 250 px",
+        "descriptionCount": "{n} of {max} characters",
+        "photoErrors": {
+          "foto_tipo": "Use a JPG, PNG or WebP photo",
+          "foto_tamanho": "The photo is too large",
+          "foto_pequena": "The photo needs to be at least 250 × 250 px",
+          "foto_falhou": "Could not open this photo. Try another one."
+        },
+        "notice": {
+          "published": "{name} is marked as on Google.",
+          "outdated": "{name} is saved here. Google still shows the old version.",
+          "open": "Copy the changes"
+        },
+        "guide": {
+          "title": "Put {name} on Google",
+          "titleOn": "{name} on Google",
+          "lede": "Google does not let any app send products, so you paste them there yourself.",
+          "openTitle": "Open your profile on Google",
+          "openText": "Choose Edit profile, then Products, then Add product.",
+          "openTextOn": "Choose Edit profile, then Products, and open this product.",
+          "openLink": "Open Google",
+          "copyTitle": "Copy each part",
+          "photo": "Photo",
+          "download": "Download",
+          "copy": "Copy",
+          "empty": "Empty",
+          "markTitle": "Publish there and come back",
+          "markText": "Mark it here, so the count stays right.",
+          "mark": "It is on Google",
+          "unmark": "It is no longer on Google"
+        }
       },
       "services": {
         "title": "Services",

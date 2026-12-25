@@ -344,6 +344,17 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 - Add the screen to `APP_ROUTES` in `src/ui/app/routes.ts`, so the top bar can name it. `src/ui/app/routes.test.ts` fails on a screen without a name.
 - New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.
 
+## Products
+
+`/app/products` answers one question: which products are on the Google profile, and which one comes next. `src/features/offers/products/products.css` holds its layout and `overview.ts` its numbers.
+
+- Google has no API for products. The screen prepares each one, a guide gives the photo and texts to copy, and the person marks it when it is on Google. The number counts those marks, never a reading.
+- The navy card holds that number, the preview of one product and the line of the products still off Google. The ones with nothing missing come first, and a click on another one moves the preview and the next step to it.
+- The only pear button is the next step of the product in the preview: add the photo, write the description or put it on Google. With everything on Google it adds another product.
+- A product is ready with a photo and a description. A missing price shows but never holds it back.
+- The products are photo cards, and rows with a small photo on phones. A click on a card edits it, with the same preview beside the form.
+- A change to a product that is already on Google says that Google still shows the old version.
+
 ## Search Console
 
 `/app/search-console` answers three questions in order: how many clicks Google Search brought, what to improve first, and which searches and pages they came through. `src/features/search-console/search-console.css` holds its layout, and the navy card, the panel and the icons come from `rankings.css`.
