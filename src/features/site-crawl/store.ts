@@ -214,11 +214,6 @@ export async function crawlStatus(accountId: string, id: string, allowed: readon
   return found && (!allowed || allowed.includes(found.profileId)) ? { status: found.status, pages: found.pages } : null;
 }
 
-export async function latestCrawl(accountId: string, profileId: string): Promise<CrawlDetail | null> {
-  const row = await db.siteCrawl.findFirst({ where: { accountId, profileId }, orderBy: { createdAt: "desc" }, select: { id: true } });
-  return row ? crawlDetail(accountId, row.id) : null;
-}
-
 export async function crawlsLeftToday(accountId: string): Promise<number> {
   const used = await db.siteCrawl.count({ where: { accountId, createdAt: { gte: new Date(Date.now() - 24 * 3_600_000) } } });
   return Math.max(0, CRAWLS_PER_DAY - used);

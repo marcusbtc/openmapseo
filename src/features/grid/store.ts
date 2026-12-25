@@ -2,14 +2,12 @@ import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
-import type { Prisma } from "@/generated/prisma/client";
 import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { addressLookup } from "@/platform/geocode/address";
 import { cityCenter } from "@/platform/geocode/city";
 
 import {
-  DEFAULT_SPACING,
   gridSummary,
   gridSize,
   readOffsets,
@@ -192,8 +190,6 @@ export async function readGridState(accountId: string, readingId: string | null,
 }
 
 const CITY_COUNTRY = "BR";
-
-export const PLAIN_SHAPE: Prisma.GridReadingWhereInput = { pinsJson: null, OR: [{ spacingMeters: null }, { spacingMeters: DEFAULT_SPACING }] };
 
 async function latestReadingCenter(accountId: string, profileId: string) {
   return db.gridReading.findFirst({
