@@ -4,6 +4,8 @@ const PAYMENT_SETTING = /^STRIPE_/;
 
 export const MAY_NAME_A_PAYMENT_SETTING = "src/platform/selling/account.ts";
 
+const isForgotten = (node) => node.parent?.type === "UnaryExpression" && node.parent.operator === "delete";
+
 const isEnvironment = (node) => node?.type === "MemberExpression" && node.object.name === "process" && node.property.name === "env";
 
 export const noSellingRule = {
@@ -31,7 +33,7 @@ export const noSellingRule = {
       ExportAllDeclaration: checkSource,
       ImportExpression: checkSource,
       MemberExpression(node) {
-        if (file === MAY_NAME_A_PAYMENT_SETTING || !isEnvironment(node.object)) return;
+        if (file === MAY_NAME_A_PAYMENT_SETTING || isForgotten(node) || !isEnvironment(node.object)) return;
         if (PAYMENT_SETTING.test(String(node.property.name ?? node.property.value))) context.report({ node, messageId: "setting" });
       },
     };

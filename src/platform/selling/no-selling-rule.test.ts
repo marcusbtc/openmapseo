@@ -30,6 +30,7 @@ const SELLS: Record<string, string> = {
 const FINE: Record<string, string> = {
   "the neutral modules": `import { accountLocked } from "@/platform/selling/account"; export const a = accountLocked;`,
   "the credit ledger": `import { isBillingOn } from "@/platform/credits/mode"; import { WhenBilling } from "@/features/credits/when-billing"; export const a = [isBillingOn, WhenBilling];`,
+  "a test that forgets a payment setting": `delete process.env.STRIPE_SECRET_KEY;`,
   "another setting": `export const a = process.env.BILLING;`,
 };
 
