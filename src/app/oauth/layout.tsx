@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { ClientTexts } from "@/platform/i18n/client-texts/client-texts";
+import { parseLocale } from "@/platform/i18n/locale";
 import "@/ui/styles/app.css";
 import "@/ui/styles/panels.css";
 import "@/ui/styles/oml.css";
@@ -18,13 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OAuthLayout({ children }: { children: ReactNode }) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const locale = parseLocale(await getLocale());
   return (
     <div className="app cx-onboarding">
       <div className="cx-background" aria-hidden="true" />
-      <NextIntlClientProvider locale={locale} messages={messages}>
+      <ClientTexts locale={locale}>
         {children}
-      </NextIntlClientProvider>
+      </ClientTexts>
     </div>
   );
 }
