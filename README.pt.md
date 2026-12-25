@@ -142,7 +142,7 @@ npm start
 
 Abra http://localhost:3000. Numa instalação nova, `/` e `/login` levam para `/setup`, que cria a conta do dono com "Continuar com o Google"; então defina antes `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET` (URI de redirecionamento `APP_URL` + `/api/auth/callback/google`). Para usar outra porta, rode `npm start -- -p 3143`. Sem as credenciais da DataForSEO nenhuma leitura paga roda, e telas como a grade de posições e a saúde do perfil mostram dados de exemplo, então dá para explorar de graça.
 
-Para mexer no código, rode `npm run dev` no lugar dos passos 3 e 4. O `npm run setup` é uma alternativa interativa ao passo 2: pergunta se é SQLite ou Postgres e o endereço público, grava o `.env` com um `APP_SECRET` novo e cria o banco.
+Para mexer no código, rode `npm run dev` no lugar dos passos 3 e 4. O `npm run setup` é uma alternativa interativa ao passo 2: pergunta se é SQLite ou Postgres e o endereço público, grava o `.env` com um `APP_SECRET` novo e cria o banco. Quando já existe um `.env`, ele muda só as respostas que você der e mantém o segredo em uso e todas as outras linhas.
 
 ### Configuração
 

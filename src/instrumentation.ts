@@ -3,7 +3,9 @@ import type { Instrumentation } from "next";
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { warnIfAppSecretIgnored } = await import("@/platform/crypto/secret");
+    const { warnIfAuthSecretIgnored } = await import("@/platform/auth/secret");
     warnIfAppSecretIgnored();
+    warnIfAuthSecretIgnored();
   }
 }
 
