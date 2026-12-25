@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { describe, it } from "node:test";
 
 import type { ExtensionListing } from "./profile";
-import { issuePairing, execute, type Store, type Entry } from "./service";
+import { issuePairing, execute, type Deps, type Store, type Entry } from "./service";
 import { seedPair } from "./token";
 
 function memory(): Store & { data: Map<string, Entry> } {
@@ -30,6 +30,7 @@ describe("paired account", () => {
       publicKey,
       store,
       account: async () => ({ name: "Pet Shop do Lago", balance: 350 }),
+      secondsToWait: () => null,
       profile: async (): Promise<ExtensionListing> => {
         throw new Error("should not query");
       },
@@ -63,6 +64,7 @@ describe("Maps list sent to Leads", () => {
       publicKey,
       store,
       account: async () => ({ name: "Pet Shop do Lago", balance: 0 }),
+      secondsToWait: () => null,
       profile: async (): Promise<ExtensionListing> => {
         throw new Error("should not query");
       },
@@ -96,5 +98,53 @@ describe("Maps list sent to Leads", () => {
     const wrongMethod = await execute("GET", "leads", token, null, deps);
     assert.equal(wrongMethod.status, 404);
     assert.equal(saved.length, 0);
+  });
+});
+
+const NOW = 1_700_000_000_000;
+
+async function pairedBrowser(answers: Partial<Deps> = {}) {
+  const { privateKey, publicKey } = seedPair(randomBytes(32));
+  const store = memory();
+  const { token } = await issuePairing("account-1", { now: NOW, privateKey, store, jti: "test-token-1" });
+  const refused = (work: string) => async () => {
+    throw new Error(`should not ${work}`);
+  };
+  const deps: Deps = {
+    now: NOW,
+    publicKey,
+    store,
+    account: async () => ({ name: "Pet Shop do Lago", balance: 350 }),
+    secondsToWait: () => null,
+    profile: refused("query"),
+    annotate: refused("annotate"),
+    saveLeads: refused("save"),
+    ...answers,
+  };
+  return { token, store, deps };
+}
+
+describe("hourly limits", () => {
+  const item = { name: "Odonto Oriente", rating: 5, reviewCount: 199, category: "Dentista", address: "Av. T-63, 1", phone: "", website: "", mapsLink: "", cid: "48047445637603071", placeId: null };
+  const BODIES = {
+    profile: { cid: "99887766" },
+    leads: { search: "dentista", items: [item] },
+    report: { url: "https://www.google.com/maps", selector: "h1", message: "no button", version: "0.3.0" },
+  };
+
+  it("over the limit, answers 429 with the seconds to wait and does no work", async () => {
+    const counted: string[] = [];
+    const { token, deps } = await pairedBrowser({
+      secondsToWait: (action, accountId) => {
+        counted.push(`${action}:${accountId}`);
+        return 1800;
+      },
+    });
+    for (const [action, body] of Object.entries(BODIES)) {
+      assert.deepEqual(await execute("POST", action, token, body, deps), { status: 429, body: { ok: false, code: "rate_limited" }, retryAfter: 1800 }, action);
+      assert.equal((await execute("POST", action, token, { html: "<div>" }, deps)).status, 400, action);
+    }
+    assert.deepEqual(counted, ["profile:account-1", "leads:account-1", "report:account-1"]);
+    assert.equal((await execute("GET", "account", token, null, deps)).status, 200);
   });
 });

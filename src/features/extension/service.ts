@@ -13,15 +13,24 @@ export type Store = {
   write(jti: string, entry: Entry): Promise<void>;
 };
 
+export const HOURLY_LIMITS = { profile: 120, leads: 60, report: 10 } as const;
+
+export type LimitedAction = keyof typeof HOURLY_LIMITS;
+
 export type Deps = {
   now: number;
   publicKey: Uint8Array;
   store: Store;
   account: (accountId: string) => Promise<{ name: string; balance: number } | null>;
+  secondsToWait: (action: LimitedAction, accountId: string) => number | null;
   profile: (request: ProfileRequest) => Promise<ExtensionListing>;
   annotate: (bugReport: { url: string; selector: string; message: string; version: string }) => Promise<void>;
   saveLeads: (accountId: string, list: Extract<ExtensionList, { ok: true }>) => Promise<{ id: string; repeated: boolean }>;
 };
+
+type AnswerBody = { ok: boolean; [field: string]: unknown };
+
+export type ExtensionAnswer = { status: number; body: AnswerBody; retryAfter?: number };
 
 const BUG_REPORT_KEYS = new Set(["url", "selector", "message", "version"]);
 
@@ -40,19 +49,19 @@ export async function issuePairing(
   return { ok: true as const, token, exp };
 }
 
-async function pairedEntry(token: string, deps: Pick<Deps, "now" | "publicKey" | "store">) {
+async function pairedEntry(token: string, deps: Deps) {
   const open = openToken(token, deps.publicKey, deps.now);
   if (!open.ok) return open;
   const entry = await deps.store.read(open.jti);
   if (!entry || entry.revokedAt != null) return { ok: false as const, code: "revoked" as const };
   if (entry.exp * 1000 <= deps.now) return { ok: false as const, code: "expired" as const };
-  return { ok: true as const, accountId: entry.accountId };
+  return { ok: true as const, jti: open.jti, entry };
 }
 
-async function resolveAccount(token: string, deps: Pick<Deps, "now" | "publicKey" | "store" | "account">) {
-  const paired = await pairedEntry(token, deps);
-  if (!paired.ok) return paired;
-  return accountView(await deps.account(paired.accountId));
+async function withinLimit(action: LimitedAction, accountId: string, deps: Deps, work: () => Promise<AnswerBody>): Promise<ExtensionAnswer> {
+  const retryAfter = deps.secondsToWait(action, accountId);
+  if (retryAfter !== null) return { status: 429, body: { ok: false, code: "rate_limited" }, retryAfter };
+  return { status: 200, body: await work() };
 }
 
 function readBugReport(raw: unknown) {
@@ -84,26 +93,22 @@ export function tokenFromHeader(value: string | null): string | null {
   return token;
 }
 
-export async function execute(method: "GET" | "POST", action: string, token: string | null, body: unknown, deps: Deps) {
-  if (!token) return { status: 401, body: { ok: false as const, code: "malformed" } };
-  if (action === "account" && method === "GET") {
-    const result = await resolveAccount(token, deps);
-    return { status: result.ok ? 200 : 401, body: result };
-  }
-  const session = await resolveAccount(token, deps);
-  if (!session.ok) return { status: 401, body: session };
+export async function execute(method: "GET" | "POST", action: string, token: string | null, body: unknown, deps: Deps): Promise<ExtensionAnswer> {
+  if (!token) return { status: 401, body: { ok: false, code: "malformed" } };
+  const paired = await pairedEntry(token, deps);
+  if (!paired.ok) return { status: 401, body: paired };
+  const { accountId } = paired.entry;
+  const account = accountView(await deps.account(accountId));
+  if (!account.ok) return { status: 401, body: account };
+  if (action === "account" && method === "GET") return { status: 200, body: account };
   if (action === "revoke" && method === "POST") {
-    const open = openToken(token, deps.publicKey, deps.now);
-    if (!open.ok) return { status: 401, body: open };
-    const entry = await deps.store.read(open.jti);
-    if (!entry) return { status: 401, body: { ok: false as const, code: "revoked" } };
-    await deps.store.write(open.jti, { ...entry, revokedAt: deps.now });
-    return { status: 200, body: { ok: true as const } };
+    await deps.store.write(paired.jti, { ...paired.entry, revokedAt: deps.now });
+    return { status: 200, body: { ok: true } };
   }
   if (action === "profile" && method === "POST") {
     const read = readProfileBody(body);
     if (!read.ok) return { status: 400, body: read };
-    return { status: 200, body: { ok: true as const, ...(await deps.profile(read.request)) } };
+    return withinLimit("profile", accountId, deps, async () => ({ ok: true, ...(await deps.profile(read.request)) }));
   }
   if (action === "pre-analysis" && method === "POST") {
     const summary = summarizePreAnalysis(body);
@@ -112,19 +117,18 @@ export async function execute(method: "GET" | "POST", action: string, token: str
   if (action === "leads" && method === "POST") {
     const list = readExtensionList(body);
     if (!list.ok) return { status: 400, body: list };
-    const paired = await pairedEntry(token, deps);
-    if (!paired.ok) return { status: 401, body: paired };
-    const stored = await deps.saveLeads(paired.accountId, list);
-    return {
-      status: 200,
-      body: { ok: true as const, listId: stored.id, url: `/app/leads?list=${encodeURIComponent(stored.id)}`, saved: list.items.length, duplicates: list.duplicates, repeated: stored.repeated },
-    };
+    return withinLimit("leads", accountId, deps, async () => {
+      const stored = await deps.saveLeads(accountId, list);
+      return { ok: true, listId: stored.id, url: `/app/leads?list=${encodeURIComponent(stored.id)}`, saved: list.items.length, duplicates: list.duplicates, repeated: stored.repeated };
+    });
   }
   if (action === "report" && method === "POST") {
     const read = readBugReport(body);
     if (!read.ok) return { status: 400, body: read };
-    await deps.annotate(read.bugReport);
-    return { status: 200, body: { ok: true as const } };
+    return withinLimit("report", accountId, deps, async () => {
+      await deps.annotate(read.bugReport);
+      return { ok: true };
+    });
   }
-  return { status: 404, body: { ok: false as const, code: "route" } };
+  return { status: 404, body: { ok: false, code: "route" } };
 }
