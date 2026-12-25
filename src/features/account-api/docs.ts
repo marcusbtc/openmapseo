@@ -37,8 +37,6 @@ const SAMPLES: Record<string, unknown> = {
   maps_link: "https://www.google.com/maps/place/Example/@30.26,-97.74,17z",
   place_id: "ChIJN1t_tDeuEmsRUsoyG83frY4",
   competitor_place_id: "ChIJN1t_tDeuEmsRUsoyG83frY4",
-  plan_id: "omseo_sub_1250_monthly",
-  amount_usd: 10,
   id: "ID",
 };
 
@@ -215,25 +213,13 @@ An old key, or one that was not created in the app, can have no person on record
 | \`read\` | Read stored data and read live data from the connected Google account. Spends nothing and changes nothing. |
 | \`write\` | Change what is stored in the account without spending credits and without changing anything on Google: drafts, approvals, the post calendar, products, services, reports, alert settings. Also the two free reads that fetch from outside: \`sync_reviews\` (reads from Google) and \`run_site_audit\` (reads the profile's website). Alert emails that the account has turned on are still charged, one price per address. |
 | \`run\` | Anything that spends credits or changes what the public sees on Google, including schedules that spend credits later. |
-| \`billing\` | Create a checkout link for a monthly plan or a pay-as-you-go amount, read the monthly plan and cancel it. |
+| \`billing\` | Kept for older keys. No action here uses it. openmapseo.com has more actions, which [buy credits](https://openmapseo.com/docs/buy-credits). |
 
 \`get_account\` needs no scope and lists the actions that the key can reach. MCP \`tools/list\` lists the same actions.
 
 ## Profiles
 
 An action that works on a profile takes an optional \`profile_id\`. Omit it for the account's main profile; \`list_profiles\` has the ids and marks the main one, and \`set_main_profile\` changes it, the same way as **Make main** in Locations. The business a person opens in the app is their own choice and changes nothing here. A \`profile_id\` that is not in the account answers \`404 no_profile\`.\n\nActions that read from or write to Google work on the one Google business the connection follows, which is the main profile when it is linked to Google. They take \`profile_id\` as a safety check: a profile that is not that business answers \`409 other_business\` instead of reaching another business; call \`set_main_profile\` first. The Google listing, services and performance actions are different: they go to the Google business linked to the profile, and a profile with no Google link answers \`409 no_google_link\`. The post calendar belongs to the account, and the product and service lists are those of the main profile, so those actions take no \`profile_id\`.\n\nReviews of every connected profile live in one list: \`sync_reviews\` and \`list_reviews\` with \`all_profiles\` fetch and read it, each review names its profile, and \`draft_review_replies_bulk\` and \`approve_review_replies_bulk\` draft and publish many replies at once, each to its own profile. \`schedule_post\` and \`publish_google_post\` take \`profile_ids\` to publish one post to several connected profiles.
-
-## Buy credits from an agent
-
-A new account opens after its first payment, a monthly plan or pay as you go, and an agent can do the whole purchase:
-
-1. The owner creates a key on the activation page the app shows before the first purchase (or later under **Connections → API and MCP**) and gives it to the agent.
-2. \`get_account\` answers \`locked: true\` and lists the next steps. Until the first purchase the key reaches only \`get_account\`, \`list_credit_packs\`, \`create_checkout\`, \`get_checkout\` and \`get_credits\`; every other action answers \`402 payment_required\`.
-3. \`list_credit_packs\` has the monthly plans and the pay-as-you-go rule. \`create_checkout\` with a \`plan_id\` or an \`amount_usd\` returns the Stripe payment link, a QR code of it (\`qrSvg\`, and \`qrPngDataUrl\`, which MCP also sends as an image), the total with the processing fee and when the link expires.
-4. A person opens the link or scans the QR code and pays. The agent never sees card details.
-5. \`get_checkout\` with the \`sessionId\` answers \`open\`, \`paid\` or \`expired\`, the credits added and the balance. Send \`wait_seconds\` (up to 30) to wait for the payment instead of polling.
-6. Once it is paid, the same key reaches every action its scopes allow. No new key is needed.
-7. A monthly plan adds its credits on every paid month, and they add up. \`get_subscription\` has its status and the end of the paid month; \`cancel_subscription\` stops it at the end of that month, and credits already added stay. A person can also change the card or cancel in **Manage subscription** in the app.
 
 ## Paying once
 
@@ -295,16 +281,16 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | --- | --- | --- |
 | 400 | \`invalid_params\`, \`invalid_json\` | The input is not valid, or it has a field the action does not accept. The message names the field. |
 | 401 | \`invalid_key\` | The key is missing, wrong or revoked, or the person who created it left the account. |
-| 402 | \`insufficient_credits\`, \`payment_required\` | Not enough credits; the message has the balance and the price. Or, on a server that sells credits, the account has not paid for the first time yet: until it does, every action answers \`payment_required\` except \`get_account\`, \`list_credit_packs\`, \`create_checkout\`, \`get_checkout\` and \`get_credits\`. |
+| 402 | \`insufficient_credits\` | Not enough credits; the message has the balance and the price. |
 | 403 | \`missing_scope\`, \`owner_only\`, \`manager_only\`, \`no_person\`, \`forbidden\`, \`google_forbidden\` | The key lacks the scope of the action, the person who created the key lacks the role or is not on record, or the account or the connected Google account may not do this. |
-| 404 | \`not_found\`, \`no_profile\`, \`route_not_found\`, \`unknown_pack\`, \`unknown_competitor\`, \`no_subscription\` | The item, the profile or the route does not exist in this account. |
+| 404 | \`not_found\`, \`no_profile\`, \`route_not_found\`, \`unknown_competitor\` | The item, the profile or the route does not exist in this account. |
 | 405 | \`method_not_allowed\` | The route exists with another method. The \`Allow\` header names it. |
-| 409 | \`wrong_phase\`, \`duplicate\`, \`in_progress\`, \`confirmation_failed\`, \`already_charged\`, \`list_full\`, \`unreadable\`, \`nothing_changed\`, \`other_business\`, \`no_google_link\`, \`no_recipients\`, \`already_member\`, \`email_in_use\`, \`last_owner\`, \`own_user\`, \`already_subscribed\` | The step does not fit the current state. |
+| 409 | \`wrong_phase\`, \`duplicate\`, \`in_progress\`, \`confirmation_failed\`, \`already_charged\`, \`list_full\`, \`unreadable\`, \`nothing_changed\`, \`other_business\`, \`no_google_link\`, \`no_recipients\`, \`already_member\`, \`email_in_use\`, \`last_owner\`, \`own_user\` | The step does not fit the current state. |
 | 422 | \`no_website\`, \`no_city\`, \`no_location\`, \`no_category\`, \`no_place_id\`, \`no_name\`, \`no_results\`, \`site_not_allowed\`, \`profile_mismatch\`, \`not_editable\`, \`google_rejected\`, \`unreadable_image\`, \`failed\` | The profile lacks what the read needs, the read found nothing, or Google refused the content. |
 | 429 | \`rate_limited\`, \`daily_limit\`, \`too_soon\`, \`google_rate_limited\` | 60 calls per minute per key (on MCP only \`tools/call\` counts); some actions have their own limit. Wait for \`Retry-After\`. |
 | 500 | \`internal\` | Something failed on the server. |
 | 502 | \`provider_failed\`, \`google_unavailable\`, \`ai_failed\`, \`site_unreachable\`, \`email_failed\` | An upstream service failed. No credit was spent. |
-| 503 | \`not_configured\`, \`google_not_connected\`, \`google_api_off\`, \`billing_off\`, \`email_off\` | The server has no data provider for this read, Google Business Profile is not connected, the server does not sell credits, or it has no email provider. |
+| 503 | \`not_configured\`, \`google_not_connected\`, \`google_api_off\`, \`email_off\` | The server has no data provider for this read, Google Business Profile is not connected, or the server has no email provider. |
 | 504 | \`provider_timeout\` | The data provider took too long. No credit was spent. |
 
 Outside \`tools/call\`, MCP uses JSON-RPC errors: \`-32602\` for an unknown tool, \`-32002\` for an unknown resource, \`-32601\` for a method the server does not have, \`-32700\` with HTTP 400 for a body that is not JSON, and \`-32001\` with HTTP 401 for a key that is missing, wrong or no longer works.

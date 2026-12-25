@@ -144,17 +144,6 @@
       "chaveRecusada": "{name} refused this key. Copy it again and check that nothing is missing. Nothing was saved.",
       "modeloDesconhecido": "{name} did not find the model {model} for this key. Nothing was saved.",
       "testeFalhou": "{name} did not pass the test ({detail}). Check the balance and the limits of your account there, then try again. Nothing was saved."
-    },
-    "receipt": {
-      "subject": "Receipt: {credits} credits added",
-      "hello": "Hi {name}.",
-      "body": "Your payment went through and the credits are in your account.",
-      "credits": "Credits added: {credits}",
-      "paid": "Amount paid: {amount}",
-      "balance": "Balance now: {balance} credits",
-      "date": "Date: {date}",
-      "reference": "Reference: {reference}",
-      "link": "Open the app"
     }
   }
 }

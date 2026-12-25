@@ -97,22 +97,6 @@ export const PENDING_INCREASES = [
   { item: "categoriasGradeReserva", atual: 3, proposto: 6 },
 ] as const satisfies ReadonlyArray<{ item: PriceItem; atual: number; proposto: number }>;
 
-export const APPROVED_PACKS = [
-  { id: "opengbp_credits_350", usdCents: 700, credits: credits(350) },
-  { id: "opengbp_credits_1250", usdCents: 2000, credits: credits(1250) },
-  { id: "opengbp_credits_4000", usdCents: 5000, credits: credits(4000) },
-  { id: "opengbp_credits_10000", usdCents: 10000, credits: credits(10000) },
-] as const;
-
-export type ApprovedPack = (typeof APPROVED_PACKS)[number];
-
-export const PENDING_CLOUD_PROPOSAL = {
-  monthlyCents: 900,
-  extraLocationCents: 300,
-  agencyMonthlyCents: 4900,
-  cobra: false,
-} as const;
-
 export const PRICE_UNITS: Partial<Record<PriceItem, number>> = { gradePonto: 3 };
 
 export function unitsPerPrice(item: PriceItem): number {
@@ -156,8 +140,4 @@ export function regularQuote(item: PriceItem, quantity = 1): Credits {
 
 export function quote(item: PriceItem, quantity = 1): Credits {
   return credits(discounted(regularQuote(item, quantity), discountInForce()));
-}
-
-export function packById(id: string): ApprovedPack | null {
-  return APPROVED_PACKS.find((pack) => pack.id === id) ?? null;
 }

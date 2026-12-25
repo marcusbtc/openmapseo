@@ -5,7 +5,6 @@ import { describe, it } from "node:test";
 const tokens = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 const app = readFileSync(new URL("./app.css", import.meta.url), "utf8");
 const popup = readFileSync(new URL("../../../extension/popup.css", import.meta.url), "utf8");
-const prices = readFileSync(new URL("../../features/gbp/prices.ts", import.meta.url), "utf8");
 
 function hex(name: string, css: string): string {
   const finding = css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
@@ -63,12 +62,5 @@ describe("tokens ceu", () => {
     assert.match(app, /var\(--color-mist\)/);
     assert.equal(hex("--action", popup), hex("--color-accent", tokens));
     assert.equal(hex("--mist", popup), hex("--color-mist", tokens));
-  });
-
-  it("keeps the four approved packs", () => {
-    assert.match(prices, /usdCents: 700,\s*credits: credits\(350\)/);
-    assert.match(prices, /usdCents: 2000,\s*credits: credits\(1250\)/);
-    assert.match(prices, /usdCents: 5000,\s*credits: credits\(4000\)/);
-    assert.match(prices, /usdCents: 10000,\s*credits: credits\(10000\)/);
   });
 });

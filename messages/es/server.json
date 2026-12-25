@@ -144,17 +144,6 @@
       "chaveRecusada": "{name} rechazó esta clave. Cópiala de nuevo y revisa que no falte nada. No se guardó nada.",
       "modeloDesconhecido": "{name} no encontró el modelo {model} para esta clave. No se guardó nada.",
       "testeFalhou": "{name} no pasó la prueba ({detail}). Revisa el saldo y los límites de tu cuenta allí e inténtalo de nuevo. No se guardó nada."
-    },
-    "receipt": {
-      "subject": "Recibo: {credits} créditos agregados",
-      "hello": "Hola, {name}.",
-      "body": "El pago fue aprobado y los créditos ya están en tu cuenta.",
-      "credits": "Créditos agregados: {credits}",
-      "paid": "Monto pagado: {amount}",
-      "balance": "Saldo ahora: {balance} créditos",
-      "date": "Fecha: {date}",
-      "reference": "Referencia: {reference}",
-      "link": "Abrir la app"
     }
   }
 }
