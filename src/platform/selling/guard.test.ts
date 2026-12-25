@@ -92,7 +92,7 @@ describe("the guard of a locked account sits where every signed-in read passes",
     assert.ok(guard, "sessionUser");
     assert.match(guard.body, /accountLocked\(user\.accountId\)\)\) redirect\(LOCKED_PATH\)/);
     assert.deepEqual(everyFile.filter((file) => /\.getSession\(/.test(read(file))), ["platform/auth/session.ts"]);
-    assert.deepEqual(everyFile.filter((file) => read(file).includes("app_sessao")), ["features/access/cookies.ts"]);
+    assert.deepEqual(everyFile.filter((file) => read(file).includes("app_sessao")), ["platform/auth/cookies.ts"]);
   });
 
   it("every other way to learn who is signed in goes through sessionUser", () => {

@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { roleOf } from "@/features/admin/role";
+import { roleOf } from "@/platform/auth/admin-role";
 import { locationsCsv, sortLocations } from "@/features/agency/locations";
 import { readLocations } from "@/features/agency/locations-store";
 import { extensionOpen } from "@/features/extension/access";

@@ -14,7 +14,7 @@ const { PRICE_NAMES, priceList, priceUnitList } = await import("./price-names");
 const { PRICE_ITEMS, listPrice } = await import("@/features/gbp/prices");
 const { runAccountAction } = await import("./run");
 const { AccountApiError } = await import("./failures");
-const { ACCOUNT_SCOPES } = await import("./scopes");
+const { ACCOUNT_SCOPES } = await import("@/platform/auth/agents/account-scopes");
 const { renderAccountApiDocs } = await import("./docs");
 const { CHECKOUT_ACTIONS, PORTAL_ACTIONS, PURCHASE_ACTIONS } = await import("./tools/purchase-tools");
 

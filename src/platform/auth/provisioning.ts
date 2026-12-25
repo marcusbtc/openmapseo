@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { asksClients, inviteState, readProfilesJson, readRole } from "@/features/team/roles";
+import { asksClients, inviteState, readProfilesJson, readRole } from "./roles";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { SIGN_IN_ERRORS, type NewPerson, type Placement, type Provisioning } from "@/platform/auth/better-auth";
 

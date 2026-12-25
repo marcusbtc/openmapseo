@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 
 import { checkCode, explainWrongCode, requestCode, type CheckOutcome, type SendOutcome } from "./email-code-client";
-import { EMAIL_CODE_LENGTH, readCode, readEmail } from "./email-sign-in";
+import { EMAIL_CODE_LENGTH, readCode, readEmail } from "@/platform/auth/email-sign-in";
 import { SIGNED_IN_PATH } from "./intent";
 
 type AddressProblem = Exclude<SendOutcome, "sent">;

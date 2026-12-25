@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { BUSINESS_PARAM } from "@/features/businesses/address";
 import { hasBusiness } from "@/features/businesses/main-id";
 import { businessForAction } from "@/features/businesses/scoped-business";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 
 import { isOnlineSearch, keywordForm } from "./request";

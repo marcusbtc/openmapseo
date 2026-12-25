@@ -13,7 +13,7 @@ process.env.APP_URL = "https://maps.example";
 
 const { ACCOUNT_ACTIONS } = await import("@/features/account-api/tools");
 const { handleMcpMessages } = await import("@/features/account-api/mcp");
-const { ACCOUNT_SCOPES } = await import("@/features/account-api/scopes");
+const { ACCOUNT_SCOPES } = await import("@/platform/auth/agents/account-scopes");
 const { widgetHtml } = await import("./document");
 const { WIDGETS, widgetUri } = await import("./widgets");
 

@@ -11,7 +11,7 @@ import { readBalance } from "@/features/gbp/balance";
 import { withFreeLookup } from "@/features/gbp/charges";
 import { accountHasPaid } from "@/platform/selling/account";
 import { saveExtensionList } from "@/features/leads/run";
-import { can, readRole } from "@/features/team/roles";
+import { can, readRole } from "@/platform/auth/roles";
 import { dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { limitExceeded, secondsUntilReset } from "@/platform/rate-limit";
 

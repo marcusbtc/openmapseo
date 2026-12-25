@@ -12,7 +12,7 @@ import { readHostedView } from "@/features/hosted/view";
 import { AiConnection } from "@/features/settings/ai-connection";
 import { ElsewhereCard } from "@/features/settings/elsewhere-card";
 import { InstallCard } from "@/features/settings/install-card";
-import { group, provider } from "@/features/settings/integration-catalog";
+import { group, provider } from "@/platform/integration-catalog";
 import { IntegrationForm } from "@/features/settings/integration-form";
 import { ServerSetup } from "@/features/settings/server-setup";
 import { ServiceBoard, serviceDialog } from "@/features/settings/service-board";

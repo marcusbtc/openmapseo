@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { connectTicket } from "@/features/mcp-auth/connect-ticket";
-import { GOOGLE_BUSINESSES_PATH, GOOGLE_CONNECT_PATH, GOOGLE_TARGET } from "@/features/mcp-auth/paths";
+import { GOOGLE_BUSINESSES_PATH, GOOGLE_CONNECT_PATH, GOOGLE_TARGET } from "@/platform/auth/agents/paths";
 import { publicUrl } from "@/platform/config";
 import { prisma } from "@/platform/db/prisma";
 

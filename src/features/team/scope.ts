@@ -6,7 +6,7 @@ import { TranslatableError } from "@/platform/i18n/error";
 import { db } from "@/platform/db/db";
 import { sessionUser } from "@/platform/auth/session";
 
-import { sees, readRole, visibleProfiles, can, restricted, type TeamRole, type Permission } from "./roles";
+import { sees, readRole, visibleProfiles, can, restricted, type TeamRole, type Permission } from "@/platform/auth/roles";
 
 export type Scope = {
   userId: string;

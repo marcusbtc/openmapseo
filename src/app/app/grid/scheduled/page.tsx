@@ -10,7 +10,7 @@ import { CampaignsScreen, type Translate } from "@/features/campaigns/campaigns-
 import { listCampaigns, withLastResults } from "@/features/campaigns/store";
 import { readBalance } from "@/features/gbp/balance";
 import { GridTabs } from "@/features/grid/tabs";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 
 import "@/features/grid/grid.css";

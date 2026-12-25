@@ -3,7 +3,7 @@ import "server-only";
 import { callDataForSeo } from "@/platform/dataforseo/client";
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { runHeldTasks, runQueuedTasks, type QueueEndpoints, type QueuedTask } from "@/platform/dataforseo/queue";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
 const QUEUE_TIMEOUT_MS = 4 * 60_000;

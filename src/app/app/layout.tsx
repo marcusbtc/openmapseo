@@ -13,7 +13,7 @@ import { currentScope, profilesFilter } from "@/features/team/scope";
 import { BusinessProvider } from "@/features/businesses/current-business";
 import { readBalance, spendsCredits } from "@/features/gbp/balance";
 import { HostedNotice } from "@/features/hosted/shell-notice";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { mainBusinessFor, requestedBusiness } from "@/features/businesses/scoped-business";
 import { prisma } from "@/platform/db/prisma";
 import { ClientTexts } from "@/platform/i18n/client-texts/client-texts";

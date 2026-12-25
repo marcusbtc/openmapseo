@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
 import { RECOVERY, type ChargeKind } from "@/features/gbp/charge-kinds";
-import { balanceOf, db, payingAccount, whileRefundsAreRefused } from "@/features/gbp/test-ledger";
+import { balanceOf, db, payingAccount, whileRefundsAreRefused } from "@/platform/credits/test-ledger";
 
 import { serverStopsDuring, whileProvidersAreDown, whileTheFirstAnswerIsLate, type Ask, type PaidFeature } from "./world";
 

@@ -11,7 +11,7 @@ import { authServer } from "@/platform/auth/server";
 import { endSession } from "@/platform/auth/session";
 import { LOCALE_COOKIE, parseLocale } from "@/platform/i18n/locale";
 
-import { INVITE_COOKIE, INVITE_COOKIE_SECONDS } from "./cookies";
+import { INVITE_COOKIE, INVITE_COOKIE_SECONDS } from "@/platform/auth/cookies";
 import { SIGNED_IN_PATH, signInIntent, signInErrorPage } from "./intent";
 
 const LOCALE_SECONDS = 60 * 60 * 24 * 365;

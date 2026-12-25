@@ -8,7 +8,7 @@ import { ProtectedEmailText } from "@/features/site/protected-email";
 import { Avatar } from "@/ui/app/account-menu";
 
 import { RoleIcon } from "./role-icon";
-import { asksClients, type TeamRole } from "./roles";
+import { asksClients, type TeamRole } from "@/platform/auth/roles";
 import type { ClientView, InviteRow, MemberView } from "./view";
 
 function Row({ avatar, title, detail, role, clients, children }: { avatar: ReactNode; title: ReactNode; detail: ReactNode; role: TeamRole; clients: string; children: ReactNode }) {

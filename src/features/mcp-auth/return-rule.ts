@@ -1,4 +1,4 @@
-import { AUTHORIZE_PATH, GOOGLE_CONNECT_PATH } from "./paths";
+import { AUTHORIZE_PATH, GOOGLE_CONNECT_PATH } from "@/platform/auth/agents/paths";
 
 const RETURN_PATHS = [AUTHORIZE_PATH, GOOGLE_CONNECT_PATH];
 const MAX_RETURN_LENGTH = 6000;

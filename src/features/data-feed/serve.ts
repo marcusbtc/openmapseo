@@ -1,6 +1,6 @@
 import "server-only";
 
-import { requestIp } from "@/features/access/signup";
+import { requestIp } from "@/platform/auth/signup";
 import { limitExceeded, secondsUntilReset } from "@/platform/rate-limit";
 
 import { feedCsv, feedJson, feedRows, isFeedTable } from "./tables";

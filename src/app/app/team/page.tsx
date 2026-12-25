@@ -5,7 +5,7 @@ import { screenTitle } from "@/demo/health";
 import { listActiveKeys } from "@/features/account-api/keys";
 import { inviteAction, removeMemberAction, resendInviteAction, revokeInviteAction, updateMemberAction } from "@/features/team/actions";
 import { routeGuard } from "@/features/team/guard";
-import { ROLES } from "@/features/team/roles";
+import { ROLES } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { TeamScreen } from "@/features/team/screen";
 import { readTeam } from "@/features/team/team";

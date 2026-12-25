@@ -5,11 +5,11 @@ import { authenticateAccount } from "@/features/account-api/run";
 import { accountLocked } from "@/platform/selling/account";
 import type { AccountApiKey } from "@/generated/prisma/client";
 
-import { AGENT_TOKEN_PREFIXES } from "./agent-rules";
+import { AGENT_TOKEN_PREFIXES } from "@/platform/auth/agents/agent-rules";
 import { oauthBase } from "./base";
-import { bearerChallenge } from "./metadata";
+import { bearerChallenge } from "@/platform/auth/agents/metadata";
 import { mayConnectAgents } from "./person";
-import { resourceAccepted } from "./resource";
+import { resourceAccepted } from "@/platform/auth/agents/resource";
 import { accessGrant, type AgentAccess } from "./store";
 
 export type McpAuthentication = { ok: true; context: AccountContext } | { ok: false; message: string; challenge: string };

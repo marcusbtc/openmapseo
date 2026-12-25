@@ -9,7 +9,7 @@ import { readProfileReadings } from "@/features/recommendations/readings";
 import { storedRecommendations } from "@/features/recommendations/service";
 import { clientBrand } from "@/features/reports/brand/brand";
 import type { ClientBrand } from "@/features/reports/brand/brand-base";
-import { sees } from "@/features/team/roles";
+import { sees } from "@/platform/auth/roles";
 import { db } from "@/platform/db/db";
 
 import { findingsFromPreAnalysis, findingsFromReadings, withoutOpenItems, type Findings, type PresentLanguage } from "./findings";

@@ -1,4 +1,4 @@
-import { ACCOUNT_SCOPES } from "@/features/account-api/scopes";
+import { ACCOUNT_SCOPES } from "./account-scopes";
 import { AUTH_BASE_PATH } from "@/platform/auth/better-auth";
 
 import { OFFLINE_SCOPE } from "./oauth-scopes";

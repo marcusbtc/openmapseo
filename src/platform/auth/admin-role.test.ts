@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { roleOf } from "./role";
+import { roleOf } from "./admin-role";
 
 describe("admin flag", () => {
   let previous: string | undefined;

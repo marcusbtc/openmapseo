@@ -5,7 +5,7 @@ import type { PageQuery } from "@/features/businesses/address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { SiteAuditScreen } from "@/features/site-audit/screen";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { screenTitle } from "@/demo/health";
 import { PageHeader } from "@/ui/app/page-header";

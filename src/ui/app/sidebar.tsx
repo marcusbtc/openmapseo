@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 import Link from "@/ui/app/link";
 import { adminRoute } from "@/features/admin/admin";
-import { allowedRoute, can, type TeamRole } from "@/features/team/roles";
+import { allowedRoute, can, type TeamRole } from "@/platform/auth/roles";
 import { REPORT_BUG_PATH, reportBugHref } from "@/features/reports/bug-report/bug-options";
 import { AppIcon } from "@/ui/app/icons";
 import { Logo } from "@/ui/app/logo";

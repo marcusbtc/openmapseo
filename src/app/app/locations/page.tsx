@@ -12,7 +12,7 @@ import { NotInUseNotice } from "@/features/businesses/not-in-use";
 import { locationsSummary } from "@/features/businesses/locations-store";
 import { screenTitle } from "@/demo/health";
 import { currentScope } from "@/features/team/scope";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 

@@ -1,4 +1,4 @@
-import { ACCOUNT_SCOPES, GRANT_SCOPES, grantScopesOf, isAccountScope, offeredScopes, type AccountScope, type GrantScope } from "@/features/account-api/scopes";
+import { ACCOUNT_SCOPES, GRANT_SCOPES, grantScopesOf, isAccountScope, offeredScopes, type AccountScope, type GrantScope } from "./account-scopes";
 
 export const OFFLINE_SCOPE = "offline_access";
 

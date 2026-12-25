@@ -8,7 +8,7 @@ import { AccountTabs } from "@/features/account/tabs";
 
 import { roleLinks, PUBLIC_ROUTES, adminRoute } from "./admin";
 import { accountWithAdmin } from "@/features/extension/admin";
-import { roleOf } from "./role";
+import { roleOf } from "@/platform/auth/admin-role";
 import { saveSystem } from "./system";
 
 describe("admin gate", () => {
