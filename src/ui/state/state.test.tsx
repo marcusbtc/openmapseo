@@ -5,7 +5,7 @@ import { createTranslator, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { count, sum } from "./state";
-import type { Translate } from "@/features/health/types";
+import type { Translate } from "@/platform/i18n/translator";
 import { StateIcon, More, Summary } from "./state-view";
 
 const read = (c: string) => readFileSync(new URL(c, import.meta.url), "utf8");
