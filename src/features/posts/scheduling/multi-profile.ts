@@ -20,7 +20,7 @@ export { PROFILES_PER_POST };
 
 export type ProfileTarget = { profileId: string; title?: string | null; text?: string | null };
 
-export type ProfileSchedule = { profileId: string; postId: string; ok: boolean; erro: ScheduleProblem | null };
+type ProfileSchedule = { profileId: string; postId: string; ok: boolean; erro: ScheduleProblem | null };
 
 export type MultiProblem = ScheduleProblem | "perfil" | "muitos";
 
@@ -32,7 +32,7 @@ export type MultiDeps = {
   newId: () => string;
 };
 
-export const realMultiDeps = (): MultiDeps => ({ connected: googleConnected, profiles: inboxProfiles, newId: () => `p${randomBytes(6).toString("hex")}` });
+const realMultiDeps = (): MultiDeps => ({ connected: googleConnected, profiles: inboxProfiles, newId: () => `p${randomBytes(6).toString("hex")}` });
 
 export async function postTargets(accountId: string, allowed: readonly string[] | null, first: string | null): Promise<InboxProfile[]> {
   const profiles = await inboxProfiles(accountId, allowed);

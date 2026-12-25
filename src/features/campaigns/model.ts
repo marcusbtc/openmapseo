@@ -26,7 +26,7 @@ export type CampaignFrequency = (typeof CAMPAIGN_FREQUENCIES)[number];
 
 export const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
 
-export type WeekdayName = (typeof WEEKDAYS)[number];
+type WeekdayName = (typeof WEEKDAYS)[number];
 
 export { KEYWORDS_MAX } from "./keywords";
 
@@ -36,13 +36,13 @@ export const DEFAULT_HOUR = 9;
 
 export const DEFAULT_WEEKDAY = 1;
 
-export const RUN_STATUSES = ["pending", "running", "done", "skipped_balance", "failed", "cancelled"] as const;
+const RUN_STATUSES = ["pending", "running", "done", "skipped_balance", "failed", "cancelled"] as const;
 
 export type RunStatus = (typeof RUN_STATUSES)[number];
 
 export const OPEN_STATUSES: readonly RunStatus[] = ["pending", "running"];
 
-export const CAMPAIGN_STATUSES = ["waiting", "running", "ok", "partial", "balance", "failed"] as const;
+const CAMPAIGN_STATUSES = ["waiting", "running", "ok", "partial", "balance", "failed"] as const;
 
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
 
@@ -50,7 +50,7 @@ const DAY_MS = 24 * 60 * 60_000;
 
 const RUNS_PER_MONTH: Record<CampaignFrequency, number> = { weekly: 52 / 12, biweekly: 26 / 12, monthly: 1 };
 
-export function isFrequency(raw: unknown): raw is CampaignFrequency {
+function isFrequency(raw: unknown): raw is CampaignFrequency {
   return typeof raw === "string" && (CAMPAIGN_FREQUENCIES as readonly string[]).includes(raw);
 }
 
@@ -66,7 +66,7 @@ export function storedKeywords(raw: string): string[] {
   }
 }
 
-export function isTimeZone(raw: unknown): raw is string {
+function isTimeZone(raw: unknown): raw is string {
   if (typeof raw !== "string" || !raw || raw.length > 64) return false;
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: raw });
@@ -108,7 +108,7 @@ export function readSchedule(input: { frequency?: unknown; weekday?: unknown; ho
   return { frequency: input.frequency, weekday, hour: input.hour, timeZone };
 }
 
-export function readLanguage(raw: unknown): string | null {
+function readLanguage(raw: unknown): string | null {
   if (raw === undefined || raw === null || raw === "") return "pt";
   return typeof raw === "string" && /^[a-z]{2}$/.test(raw) ? raw : null;
 }
@@ -140,7 +140,7 @@ export function readCampaignInput(input: {
   return { keywords, shape, schedule, language, center };
 }
 
-export function pinCount(shape: Pick<CampaignShape, "size" | "pins">): number {
+function pinCount(shape: Pick<CampaignShape, "size" | "pins">): number {
   return shapeCells({ size: shape.size as GridShape["size"], pins: shape.pins }).length;
 }
 
@@ -192,7 +192,7 @@ export function zonedParts(date: Date, timeZone: string): Zoned {
   return { year: Number(parts.year), month: Number(parts.month), day: Number(parts.day), hour: Number(parts.hour) % 24, minute: Number(parts.minute), second: Number(parts.second) };
 }
 
-export function zonedTime(year: number, month: number, day: number, hour: number, timeZone: string): Date {
+function zonedTime(year: number, month: number, day: number, hour: number, timeZone: string): Date {
   const wanted = Date.UTC(year, month - 1, day, hour);
   let guess = wanted;
   for (let i = 0; i < 3; i += 1) {
@@ -215,7 +215,7 @@ function calendarDay(year: number, month: number, day: number): { year: number; 
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate(), weekday: date.getUTCDay() };
 }
 
-export function weeklyAfter(after: Date, schedule: Pick<CampaignSchedule, "weekday" | "hour" | "timeZone">): Date {
+function weeklyAfter(after: Date, schedule: Pick<CampaignSchedule, "weekday" | "hour" | "timeZone">): Date {
   const local = zonedParts(after, schedule.timeZone);
   for (let offset = 0; offset <= 8; offset += 1) {
     const day = calendarDay(local.year, local.month, local.day + offset);
@@ -226,7 +226,7 @@ export function weeklyAfter(after: Date, schedule: Pick<CampaignSchedule, "weekd
   return new Date(after.getTime() + 7 * DAY_MS);
 }
 
-export function monthlyAfter(after: Date, schedule: Pick<CampaignSchedule, "weekday" | "hour" | "timeZone">): Date {
+function monthlyAfter(after: Date, schedule: Pick<CampaignSchedule, "weekday" | "hour" | "timeZone">): Date {
   const local = zonedParts(after, schedule.timeZone);
   for (let offset = 0; offset <= 2; offset += 1) {
     const first = calendarDay(local.year, local.month + offset, 1);
@@ -283,7 +283,7 @@ export type GridOutcome =
 
 export const SOURCE_ERRORS = new Set(["api", "sem_acesso", "em_andamento"]);
 
-export const BALANCE_ERRORS = new Set(["saldo"]);
+const BALANCE_ERRORS = new Set(["saldo"]);
 
 export type RunDecision =
   | { status: "done"; gridReadingId: string; credits: number }

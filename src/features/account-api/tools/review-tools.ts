@@ -26,7 +26,7 @@ const NEEDS_SYNC_HINT = "No review of these profiles has been fetched from Googl
 
 const reviewId = z.string().min(1).max(300).describe("Review id from list_reviews.");
 
-export async function visibleTo(context: AccountContext): Promise<string[] | null> {
+async function visibleTo(context: AccountContext): Promise<string[] | null> {
   return (await keyOwner(context))?.profiles ?? null;
 }
 

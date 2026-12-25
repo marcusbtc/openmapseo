@@ -11,7 +11,7 @@ import { isUnread, type Board } from "./board";
 
 const CONTACT_ICONS = { endereco: MapPin, telefone: Phone, site: Globe } satisfies Partial<Record<keyof Board["fields"], LucideIcon>>;
 
-export function EditIcon({ label, onClick, disabled }: { label: string; onClick: () => void; disabled: boolean }) {
+function EditIcon({ label, onClick, disabled }: { label: string; onClick: () => void; disabled: boolean }) {
   return (
     <button type="button" className="bp-pencil" aria-label={label} title={label} onClick={disabled ? undefined : onClick} aria-disabled={disabled}>
       <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />

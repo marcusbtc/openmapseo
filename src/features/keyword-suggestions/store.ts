@@ -46,7 +46,7 @@ export async function searchTerms(accountId: string, location: string | null) {
   return searchTermTotals(rows);
 }
 
-export async function trackedKeywords(accountId: string, profileId: string): Promise<string[]> {
+async function trackedKeywords(accountId: string, profileId: string): Promise<string[]> {
   const [grids, campaigns, ranks] = await Promise.all([
     db.gridReading.findMany({ where: { accountId, profileId, source: "real" }, orderBy: { readAt: "desc" }, take: TRACKED_ROWS, select: { keyword: true } }),
     db.gridCampaign.findMany({ where: { accountId, profileId }, select: { keywordsJson: true } }),

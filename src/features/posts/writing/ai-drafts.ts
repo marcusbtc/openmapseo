@@ -56,7 +56,7 @@ export type DraftOutcome = ({ ok: true } & PaidDraft) | { ok: false; erro: AiFai
 
 export type DraftRequest = { topic: string; kind: PostKind; language: WritingLanguage; tone: Tone; day?: string };
 
-export async function businessFacts(accountId: string, profileId: string | null): Promise<BusinessFacts> {
+async function businessFacts(accountId: string, profileId: string | null): Promise<BusinessFacts> {
   const [profile, account, offers] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { name: true, category: true, city: true, site: true, phone: true } }) : null,
     db.account.findUnique({ where: { id: accountId }, select: { name: true } }),

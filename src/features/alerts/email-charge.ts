@@ -6,14 +6,14 @@ import { quote } from "@/features/gbp/prices";
 import { db } from "@/platform/db/db";
 import { emailReady, EmailUnavailable, sendEmail } from "@/platform/email";
 
-export const ALERT_EMAIL_ITEM = "alertEmail" as const;
+const ALERT_EMAIL_ITEM = "alertEmail" as const;
 export const NO_CREDITS = "no_credits";
 const SPEND_WINDOW_MS = 30 * 86_400_000;
 
 export type EmailDeps = { ready: () => Promise<boolean>; send: (to: string, subject: string, html: string) => Promise<unknown> };
 export type EmailOutcome = { sent: number; charged: number; unpaid: number; errors: string[] };
 
-export const liveEmailDeps: EmailDeps = {
+const liveEmailDeps: EmailDeps = {
   ready: emailReady,
   send: (to, subject, html) => sendEmail(to, subject, html, { requireProvider: true }),
 };

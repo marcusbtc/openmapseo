@@ -36,7 +36,7 @@ async function notifyWithAlerts(accountId: string, failure: { postId: string; ti
   await alertPostFailed(accountId, failure);
 }
 
-export const realPublishDeps = (): PublishDeps => ({ publish: publishWithGoogle, notify: notifyWithAlerts });
+const realPublishDeps = (): PublishDeps => ({ publish: publishWithGoogle, notify: notifyWithAlerts });
 
 export async function googleConnected(accountId: string): Promise<boolean> {
   const row = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { validatedAt: true } });

@@ -12,7 +12,7 @@ import { AUTH_COOKIE_PREFIX } from "./session-cookie";
 
 export const AUTH_BASE_PATH = "/api/auth";
 export const GOOGLE_PROVIDER = "google";
-export const SIGN_IN_PAGE = "/oauth/sign-in";
+const SIGN_IN_PAGE = "/oauth/sign-in";
 export const CONSENT_PAGE = "/oauth/consent";
 
 const SESSION_SECONDS = 60 * 60 * 24 * 30;

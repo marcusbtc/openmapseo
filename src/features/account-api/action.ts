@@ -7,7 +7,7 @@ import type { AccountScope } from "./scopes";
 
 export type AccountContext = { accountId: string; key: AccountKey; locked: boolean };
 
-export type Idempotency = "native" | "replay";
+type Idempotency = "native" | "replay";
 
 export type KeyPermission = Exclude<Permission, "escrever" | "verTodos">;
 

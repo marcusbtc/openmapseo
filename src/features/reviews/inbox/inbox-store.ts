@@ -13,7 +13,7 @@ import { accountReviewsRoot, readFrom } from "../store";
 import type { SyncMark } from "../sync/throttle";
 
 export const CLAIM_MS = 2 * 60_000;
-export const STOPPED = "interrompido";
+const STOPPED = "interrompido";
 
 const inNameOrder = <T,>(items: readonly T[], nameOf: (item: T) => string): T[] => [...items].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 

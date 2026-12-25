@@ -37,7 +37,7 @@ export function bulkDraftCost(count: number, aiOn: boolean): number {
   return aiOn && count > 0 ? quote(BULK_DRAFT_ITEM, count) : 0;
 }
 
-export type DraftItemResult = { id: string; status: "drafted" | "skipped" | "failed"; text: string | null; charged: number; code: string | null };
+type DraftItemResult = { id: string; status: "drafted" | "skipped" | "failed"; text: string | null; charged: number; code: string | null };
 
 export type BulkDraftResult = { ok: true; results: DraftItemResult[]; drafted: number; failed: number; skipped: number; charged: number; refunded: number } | { ok: false; codigo: "vazio" | "muitos" | "confirmar" };
 

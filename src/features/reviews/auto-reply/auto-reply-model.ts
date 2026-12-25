@@ -13,7 +13,7 @@ export const AUTO_REPLY_MIN_STARS = 3;
 export const AUTO_REPLY_REASONS = ["price_changed", "google_access", "ai_unavailable", "no_credits"] as const;
 export type AutoReplyReason = (typeof AUTO_REPLY_REASONS)[number];
 
-export const AUTO_REPLY_PROBLEMS = ["google_access", "ai_unavailable"] as const;
+const AUTO_REPLY_PROBLEMS = ["google_access", "ai_unavailable"] as const;
 export type AutoReplyProblem = (typeof AUTO_REPLY_PROBLEMS)[number];
 
 export type AutoReplyStatus =

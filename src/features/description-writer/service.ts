@@ -25,7 +25,7 @@ function storedList(json: string): string[] {
   }
 }
 
-export async function descriptionFacts(accountId: string, profileId: string): Promise<DescriptionFacts | null> {
+async function descriptionFacts(accountId: string, profileId: string): Promise<DescriptionFacts | null> {
   const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true, name: true, city: true, category: true, categoriesJson: true } });
   if (!profile) return null;
   const [offers, latest] = await Promise.all([readOffers(accountId, profile.id), readLatestReading(accountId, profile.id)]);

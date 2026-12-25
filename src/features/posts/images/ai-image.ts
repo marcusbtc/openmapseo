@@ -49,7 +49,7 @@ export async function imageFacts(accountId: string, profileId: string | null): P
   return { name: profile?.name || account?.name || "", category: profile?.category ?? null, city: profile?.city ?? null, colors, look: brand?.imageStyle ?? null };
 }
 
-export function promptPartsFor(language: WritingLanguage, facts: ImageFacts): ImagePromptParts {
+function promptPartsFor(language: WritingLanguage, facts: ImageFacts): ImagePromptParts {
   return imagePromptParts(translator(language, PROMPT_NAMESPACE), facts);
 }
 

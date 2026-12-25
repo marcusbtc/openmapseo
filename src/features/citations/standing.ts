@@ -22,7 +22,7 @@ export function standingOf(latest: Pick<CheckOutcome, "citations" | "totalDirect
   return { matching: now, total: latest.totalDirectories, change: previous ? now - matching(previous) : null };
 }
 
-export type FixReason = "otherPhone" | "otherPhoneShown" | "otherName" | "phoneAndAddressUnseen" | "phoneUnseen" | "addressUnseen";
+type FixReason = "otherPhone" | "otherPhoneShown" | "otherName" | "phoneAndAddressUnseen" | "phoneUnseen" | "addressUnseen";
 export type Fix = { citation: Citation; lane: "different" | "confirm"; reasons: FixReason[] };
 
 function reasonsOf(c: Citation, ours: { address: string | null; phone: string | null }): FixReason[] {

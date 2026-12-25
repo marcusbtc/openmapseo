@@ -40,7 +40,7 @@ export type Actor = { label: string; via: "app" | "api" };
 
 type EditableProfile = { id: string; name: string; googleLocation: string };
 
-export async function editableProfile(accountId: string, profileId: string): Promise<EditableProfile | null> {
+async function editableProfile(accountId: string, profileId: string): Promise<EditableProfile | null> {
   const row = await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true, googleLocation: { not: null } }, select: { id: true, name: true, googleLocation: true } });
   return row?.googleLocation ? { id: row.id, name: row.name, googleLocation: row.googleLocation } : null;
 }
@@ -74,7 +74,7 @@ function editableValues(live: LiveProfile): EditValues {
   return values;
 }
 
-export const DEFAULT_ATTRIBUTE_LANGUAGE = "en";
+const DEFAULT_ATTRIBUTE_LANGUAGE = "en";
 
 function languageOf(live: LiveProfile, fallback = DEFAULT_ATTRIBUTE_LANGUAGE): string {
   return live.languageCode || fallback;
@@ -367,7 +367,7 @@ export async function findEditCategory(accountId: string, profileId: string, nam
   }
 }
 
-export type AttributeOption = AttributeMeta & { current: AttributeValue };
+type AttributeOption = AttributeMeta & { current: AttributeValue };
 export type AttributeOptions = { ok: true; language: string; options: AttributeOption[] } | Missing | GoogleFailure | { ok: false; code: "attributes_unreadable" };
 
 function currentAttribute(raw: unknown, meta: AttributeMeta): AttributeValue {

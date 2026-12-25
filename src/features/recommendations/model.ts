@@ -23,8 +23,8 @@ export const ACTION_SCREENS = {
 
 export type ActionScreen = keyof typeof ACTION_SCREENS;
 
-export const ACTIONS_MIN = 3;
-export const ACTIONS_MAX = 8;
+const ACTIONS_MIN = 3;
+const ACTIONS_MAX = 8;
 export const RECOMMENDATIONS_MAX_TOKENS = 1600;
 const TITLE_MAX = 100;
 const DETAIL_MAX = 300;
@@ -41,7 +41,7 @@ export type ProfileReadings = {
   competitors: { term: string; yourRank: number | null; top: Array<{ name: string; rank: number; rating: number | null; reviewCount: number | null }> } | null;
 };
 
-export function isActionScreen(value: unknown): value is ActionScreen {
+function isActionScreen(value: unknown): value is ActionScreen {
   return typeof value === "string" && Object.hasOwn(ACTION_SCREENS, value);
 }
 

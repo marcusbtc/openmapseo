@@ -118,7 +118,7 @@ export function storedRanks(pointsJson: string): Array<{ rank: number | null }> 
 
 export type GridRow = NonNullable<Awaited<ReturnType<typeof db.gridReading.findFirst>>>;
 
-export function storedPins(raw: string | null): PinOffset[] | null | undefined {
+function storedPins(raw: string | null): PinOffset[] | null | undefined {
   if (raw === null) return null;
   return readOffsets(json(raw)) ?? undefined;
 }

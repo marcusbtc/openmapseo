@@ -83,7 +83,7 @@ type Rule = {
 export const MIN_DESCRIPTION = 80;
 export const MIN_PHOTOS = 10;
 export const MIN_SERVICES = 3;
-export const MIN_HOURS_DAYS = 5;
+const MIN_HOURS_DAYS = 5;
 
 function text(value: string | null): string {
   return (value ?? "").trim();

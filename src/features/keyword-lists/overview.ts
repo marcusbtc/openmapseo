@@ -6,7 +6,7 @@ import type { StageArea } from "@/features/home/street-map";
 import type { Cluster } from "./cluster";
 import type { KeywordItem } from "./model";
 
-export type WordMap = StageArea & { pins: MapPin[] };
+type WordMap = StageArea & { pins: MapPin[] };
 export type WordPosition = {
   readingId: string;
   rank: number | null;
@@ -39,11 +39,11 @@ export function bandCounts(pins: readonly MapPin[]): Record<RankBand, number> {
   return bands;
 }
 
-export function bySearches(items: readonly KeywordItem[]): KeywordItem[] {
+function bySearches(items: readonly KeywordItem[]): KeywordItem[] {
   return [...items].sort((a, b) => (b.volume ?? -1) - (a.volume ?? -1) || a.keyword.localeCompare(b.keyword));
 }
 
-export function filterOf(position: WordPosition | null): Exclude<WordFilter, "all"> {
+function filterOf(position: WordPosition | null): Exclude<WordFilter, "all"> {
   if (!position) return "unmeasured";
   return position.rank !== null && position.rank <= TOP ? "top3" : "behind";
 }

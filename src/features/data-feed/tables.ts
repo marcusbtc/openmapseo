@@ -10,7 +10,7 @@ import { toCsv, type CsvValue } from "@/platform/csv";
 export const FEED_TABLES = ["grids", "campaign-runs", "reviews-daily", "insights-daily", "health", "credits"] as const;
 export type FeedTable = (typeof FEED_TABLES)[number];
 
-export const FEED_DAYS = 400;
+const FEED_DAYS = 400;
 const MAX_ROWS = 10_000;
 
 export type FeedRows = { columns: readonly string[]; rows: CsvValue[][] };

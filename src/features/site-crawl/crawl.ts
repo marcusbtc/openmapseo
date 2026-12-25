@@ -4,8 +4,8 @@ import type { RobotsRules } from "./robots";
 export const CRAWL_DEFAULT_PAGES = 50;
 export const CRAWL_MAX_PAGES = 200;
 export const CRAWL_MIN_PAGES = 5;
-export const CRAWL_CONCURRENCY = 2;
-export const CRAWL_DEADLINE_MS = 10 * 60_000;
+const CRAWL_CONCURRENCY = 2;
+const CRAWL_DEADLINE_MS = 10 * 60_000;
 const DEFAULT_GAP_MS = 250;
 const MAX_GAP_MS = 5_000;
 
@@ -28,7 +28,7 @@ export type CrawlOutcome = { pages: CrawledPage[]; robotsBlocked: number; leftIn
 
 const FILE = /\.(pdf|jpe?g|png|gif|webp|avif|svg|ico|zip|rar|7z|gz|mp4|mov|webm|mp3|wav|docx?|xlsx?|pptx?|csv|txt|xml|json|css|js|woff2?|ttf|eot)$/i;
 
-export const hostKey = (host: string) => host.toLowerCase().replace(/^www\./, "");
+const hostKey = (host: string) => host.toLowerCase().replace(/^www\./, "");
 
 export function pageKey(url: string): string {
   const u = new URL(url);

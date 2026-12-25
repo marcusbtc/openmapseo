@@ -15,7 +15,7 @@ export function mcpResource(base: string): string {
   return `${trimBase(base)}${MCP_PATH}`;
 }
 
-export function agentIssuer(base: string): string {
+function agentIssuer(base: string): string {
   return `${trimBase(base)}${AUTH_BASE_PATH}`;
 }
 

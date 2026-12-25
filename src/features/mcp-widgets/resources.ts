@@ -5,7 +5,7 @@ import { publicUrl } from "@/platform/config";
 import { widgetHtml } from "./document";
 import { WIDGETS, widgetUri, type Widget } from "./widgets";
 
-export const WIDGET_MIME_TYPE = "text/html;profile=mcp-app";
+const WIDGET_MIME_TYPE = "text/html;profile=mcp-app";
 
 const GOOGLE_PHOTOS = "https://lh3.googleusercontent.com";
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { MAX_SCREENSHOT_BYTES } from "./bug-options";
 
-export type ScreenshotError = "screenshotSize" | "screenshotFormat";
+type ScreenshotError = "screenshotSize" | "screenshotFormat";
 
 export function firstImage(files: FileList | null | undefined): File | null {
   return [...(files ?? [])].find((file) => file.type.startsWith("image/")) ?? null;

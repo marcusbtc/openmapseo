@@ -5,7 +5,7 @@ import { LOGO_COLOR, LOGO_PIN } from "@/ui/app/logo";
 const OG_DOT = "#D1E231";
 const OG_BACKGROUND = "#FEFFFA";
 
-export const OG_SIZE = { width: 1200, height: 630 };
+const OG_SIZE = { width: 1200, height: 630 };
 
 export const OG_INK = "#092742";
 

@@ -1,7 +1,7 @@
 import { normal } from "@/features/ai-overview/read";
 
 export const MAX_PROMPTS = 30;
-export const RESEARCH_COUNT = 20;
+const RESEARCH_COUNT = 20;
 export const PROMPT_LENGTH = 200;
 export const PROMPT_ITEM = "rascunhoIaNossa" as const;
 export const RESEARCH_MAX_TOKENS = 1_500;

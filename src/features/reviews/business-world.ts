@@ -20,7 +20,7 @@ export function savedReview(id: string, author: string, fase: Phase = { tipo: "s
 
 export const waiting = (texto: string): Phase => ({ tipo: "aguardando", texto, origem: "nossa", creditos: 1 });
 export const approved = (texto: string): Phase => ({ tipo: "aprovada", texto, origem: "nossa", creditos: 1 });
-export const published = (texto: string): Phase => ({ tipo: "publicada", texto, origem: "nossa", creditos: 1, em: new Date().toISOString() });
+const published = (texto: string): Phase => ({ tipo: "publicada", texto, origem: "nossa", creditos: 1, em: new Date().toISOString() });
 
 export async function linkToGoogle({ accountId, main, second }: Pick<TwoBusinesses, "accountId" | "main" | "second">): Promise<void> {
   for (const id of [main, second]) await db.googleProfile.update({ where: { id }, data: { googleLocation: locationOf(id) } });

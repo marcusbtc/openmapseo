@@ -94,7 +94,7 @@ const URL = /^https:\/\/\S{3,300}$/;
 const IMAGE_URL = /^https:\/\/\S{3,2000}$/;
 const PROFILE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-export function isProfileId(value: unknown): value is string {
+function isProfileId(value: unknown): value is string {
   return typeof value === "string" && PROFILE_ID.test(value);
 }
 
@@ -153,7 +153,7 @@ function bodyOf(input: PostInput): Ok<Body> | PostError {
   return { ok: true, valor: { id, tipo: input.tipo, titulo: title, texto: text, dia: day, cta, ...(input.profileId ? { profileId: input.profileId } : {}), ...(imageUrl ? { imageUrl } : {}) } };
 }
 
-export function isImageUrl(value: unknown): value is string {
+function isImageUrl(value: unknown): value is string {
   if (typeof value !== "string" || !IMAGE_URL.test(value)) return false;
   try {
     return new globalThis.URL(value).protocol === "https:";

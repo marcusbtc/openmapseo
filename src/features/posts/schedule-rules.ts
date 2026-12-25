@@ -7,7 +7,7 @@ const BACKOFF_FACTOR = 3;
 const MAX_AHEAD_MS = 366 * 24 * 60 * 60 * 1000;
 const RETRYABLE = new Set(["indisponivel", "limite"]);
 
-export const SCHEDULE_STATES = ["scheduled", "publishing", "published", "failed", "paused"] as const;
+const SCHEDULE_STATES = ["scheduled", "publishing", "published", "failed", "paused"] as const;
 export type ScheduleState = (typeof SCHEDULE_STATES)[number];
 
 export const POST_STATUSES = ["draft", "approved", "scheduled", "published", "failed", "paused"] as const;
@@ -29,7 +29,7 @@ export type ScheduleView = {
 
 export type Publication = { at: string; googleName: string } | null;
 
-export const BUSINESS_PAUSES = ["business_missing", "business_inactive", "business_unlinked", "business_choose"] as const;
+const BUSINESS_PAUSES = ["business_missing", "business_inactive", "business_unlinked", "business_choose"] as const;
 export type BusinessPause = (typeof BUSINESS_PAUSES)[number];
 
 export function isScheduleState(value: string): value is ScheduleState {
@@ -49,7 +49,7 @@ export function backoffMs(attempt: number): number {
   return FIRST_BACKOFF_MS * BACKOFF_FACTOR ** Math.max(0, attempt - 1);
 }
 
-export function isRetryable(code: string): boolean {
+function isRetryable(code: string): boolean {
   return RETRYABLE.has(code);
 }
 

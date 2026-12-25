@@ -1,6 +1,6 @@
 import { mentionsName } from "./read";
 
-export type AnswerPiece = { text: string; strong: boolean };
+type AnswerPiece = { text: string; strong: boolean };
 export type AnswerParagraph = { pieces: AnswerPiece[]; you: boolean };
 
 const CITATION = /\[\[?\d+\]?\](?:\([^)\s]*\))?/g;

@@ -7,7 +7,7 @@ import { isPeriod } from "./monthly/report-period";
 
 export type ReportPin = [row: number, column: number, rank: number | null];
 export type ReportArea = { center: Center | null; business: Center | null; spacing: SpacingMeters; pins: ReportPin[] };
-export type EarlierReading = { inTop3: number; total: number; readAt: string; pins?: ReportPin[] };
+type EarlierReading = { inTop3: number; total: number; readAt: string; pins?: ReportPin[] };
 export type ContactMonth = { month: string; contacts: number };
 
 export type ReportData = {
@@ -89,7 +89,7 @@ export type AiVisibilityReport = {
   trend: Array<{ readAt: string; saiv: number }>;
 };
 
-export type NextSteps = { builtAt: string; actions: Array<{ title: string; detail: string }> };
+type NextSteps = { builtAt: string; actions: Array<{ title: string; detail: string }> };
 
 export type RankRun = { readAt: string; arp: number | null; atrp: number; solv: number; depth: number; total: number; best: number | null; worst: number | null; missing: number };
 export type RankKeyword = { keyword: string; latest: RankRun | null; previous: RankRun | null };

@@ -2,10 +2,10 @@ import { shiftDay, weekOf } from "./calendar/calendar-views";
 import type { Day, Post } from "./model";
 import type { PostStatus } from "./schedule-rules";
 
-export const WEEKS_AHEAD = 4;
+const WEEKS_AHEAD = 4;
 
 export type PostWeek = { start: Day; end: Day; posts: Post[]; covered: boolean };
-export type NextStep = "fix" | "first" | "connect" | "review" | "fill" | "write";
+type NextStep = "fix" | "first" | "connect" | "review" | "fill" | "write";
 
 export type PostsOverview = {
   weeks: PostWeek[];

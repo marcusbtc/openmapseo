@@ -27,7 +27,7 @@ const KIND_RULES: Record<PostKind, string> = {
   evento: "an event: something happening at or with the business. The title names the event. Mention a date or time only if the owner gave it.",
 };
 
-export const ANGLES = [
+const ANGLES = [
   "a spotlight on one service or product",
   "a practical tip customers can use",
   "a look behind the scenes of the business",
@@ -59,7 +59,7 @@ export type WriteRequest = {
 
 export type TopicProblem = "short" | "long" | "nonsense";
 
-export type AiCta = { tipo: "nenhum" } | { tipo: "ligar" } | { tipo: "saber_mais" | "reservar" | "pedir"; url: string };
+type AiCta = { tipo: "nenhum" } | { tipo: "ligar" } | { tipo: "saber_mais" | "reservar" | "pedir"; url: string };
 
 export type AiPost = { titulo: string; texto: string; cta: AiCta };
 
@@ -179,7 +179,7 @@ export function fitText(text: string, limit: number): string {
   return `${cut.slice(0, space > 0 ? space : limit - 1).trim()}…`;
 }
 
-export function fitTitle(title: string): string {
+function fitTitle(title: string): string {
   const chars = [...title];
   if (chars.length <= TITLE_LIMIT) return title;
   const cut = chars.slice(0, TITLE_LIMIT - 1).join("");

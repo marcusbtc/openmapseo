@@ -2,7 +2,7 @@ import { quote, type PriceItem } from "@/features/gbp/prices";
 
 import type { Charge, Depth } from "./types";
 
-export const DEPTH_PRICE_ITEM: Record<Depth, PriceItem> = { rapida: "preAnaliseRapida", completa: "preAnaliseCompleta" };
+const DEPTH_PRICE_ITEM: Record<Depth, PriceItem> = { rapida: "preAnaliseRapida", completa: "preAnaliseCompleta" };
 
 export function charge(depth: Depth): Charge {
   const creditos = quote(DEPTH_PRICE_ITEM[depth]);

@@ -39,7 +39,7 @@ const TYPE_TOOL: Partial<Record<BusinessType, PlanTool>> = {
 
 const NEEDS_NO_BUSINESS: readonly PlanTool[] = ["leads", "preAnalysis", "rivalSite"];
 
-export function planGoal(answers: Answers): Goal {
+function planGoal(answers: Answers): Goal {
   return answers.goal ?? (isShop(answers) ? "nearby" : "rank");
 }
 

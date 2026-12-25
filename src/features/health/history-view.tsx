@@ -9,7 +9,7 @@ import type { Translate } from "./types";
 
 export type Address = { business?: string };
 
-export const STATE_WORD: Record<CheckState, string> = { ok: "ok", parcial: "partial", falta: "missing", unknown: "unknown" };
+const STATE_WORD: Record<CheckState, string> = { ok: "ok", parcial: "partial", falta: "missing", unknown: "unknown" };
 const STATE_ATTR: Record<CheckState, string> = { ok: "ok", parcial: "partial", falta: "missing", unknown: "unknown" };
 
 export function checkNames(ids: readonly IdItem[], t: Translate): string {
@@ -34,7 +34,7 @@ export function PastReadingNotice({ readAt, latestHref, locale, t }: { readAt: D
   );
 }
 
-export function StoredShapeNotice({ reading, t }: { reading: StoredReading; t: Translate }) {
+function StoredShapeNotice({ reading, t }: { reading: StoredReading; t: Translate }) {
   if (reading.unreadable) return <p className="oml-notice" data-health="unreadable">{t("history.unreadable")}</p>;
   if (reading.missing.length === 0) return null;
   return (

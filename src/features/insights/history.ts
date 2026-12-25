@@ -1,13 +1,13 @@
 import { METRICAS, REPORT_DELAY_DAYS, isoDay, type Metrica, type Serie, type Term } from "@/platform/google-business/performance-api";
 
-export const GOOGLE_DAYS = 540;
+const GOOGLE_DAYS = 540;
 export const TREND_MONTHS = 3;
-export const TRENDS_SHOWN = 10;
+const TRENDS_SHOWN = 10;
 
 const DAY = 86_400_000;
 
 export const DAY_FIELDS = ["searchMobile", "searchDesktop", "mapsMobile", "mapsDesktop", "calls", "directions", "website", "messages", "bookings"] as const;
-export type DayField = (typeof DAY_FIELDS)[number];
+type DayField = (typeof DAY_FIELDS)[number];
 export type DayRow = { day: string } & Record<DayField, number>;
 
 const FIELD_METRIC: Record<DayField, Metrica> = {
@@ -22,7 +22,7 @@ const FIELD_METRIC: Record<DayField, Metrica> = {
   bookings: "BUSINESS_BOOKINGS",
 };
 
-export function emptySerie(): Serie {
+function emptySerie(): Serie {
   return Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Serie;
 }
 

@@ -13,7 +13,7 @@ export const TYPES = {
   chore: "type: maintenance",
 };
 
-export const AREAS = [
+const AREAS = [
   { label: "area: site", paths: ["src/app/page.tsx", "src/features/site/", "src/platform/public-site/"] },
   { label: "area: api", paths: ["src/features/account-api/", "src/features/mcp-auth/", "docs/account-api.md"] },
   { label: "area: billing", paths: ["src/features/billing/", "src/features/gbp/ledger", "src/features/gbp/record", "src/features/gbp/prices"] },
@@ -49,13 +49,13 @@ export const LABELS = [
 
 export const BODY_SECTIONS = ["Why", "What changed", "Verification"];
 export const TITLE_MAX = 80;
-export const AREA_SHARE = 0.2;
-export const FIRST_ENFORCED_PULL_REQUEST = 14;
-export const DEV_BRANCH = "dev";
-export const URGENT_LABEL = "urgent";
-export const BATCH_SIZE = 20;
+const AREA_SHARE = 0.2;
+const FIRST_ENFORCED_PULL_REQUEST = 14;
+const DEV_BRANCH = "dev";
+const URGENT_LABEL = "urgent";
+const BATCH_SIZE = 20;
 const BATCH_BRANCH = /^release\/\d{4}-\d{2}-\d{2}(-\d+)?$/;
-export const OUTCOME_HEADING = "## Outcome";
+const OUTCOME_HEADING = "## Outcome";
 
 const TYPE_NAMES = Object.keys(TYPES).join("|");
 const TITLE = new RegExp(`^(${TYPE_NAMES})(\\([a-z0-9-]+\\))?(!)?: \\S.*[^.\\s]$`);
@@ -65,7 +65,7 @@ const CLOSING = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+((?:#\d+(?:,\s*
 const VERSION = /^v(\d+)\.(\d+)\.(\d+)$/;
 const GENERATED = new Set(["package-lock.json"]);
 
-export function parseTitle(title) {
+function parseTitle(title) {
   const match = TITLE.exec(title);
   return match ? { type: match[1], breaking: Boolean(match[3]) } : null;
 }
@@ -83,7 +83,7 @@ export function areaLabels(files) {
   return ranked.filter(([, count], index) => index === 0 || count / total >= AREA_SHARE).map(([label]) => label);
 }
 
-export function expectedLabels(pullRequest) {
+function expectedLabels(pullRequest) {
   const title = parseTitle(pullRequest.title);
   const type = title?.type ?? BRANCH.exec(pullRequest.branch)?.[1];
   return [
@@ -176,12 +176,12 @@ export function issueProblems(issue) {
   return problems;
 }
 
-export function parseVersion(tag) {
+function parseVersion(tag) {
   const match = VERSION.exec(tag);
   return match ? match.slice(1).map(Number) : null;
 }
 
-export function compareVersions(a, b) {
+function compareVersions(a, b) {
   const index = a.findIndex((part, position) => part !== b[position]);
   return index < 0 ? 0 : a[index] - b[index];
 }

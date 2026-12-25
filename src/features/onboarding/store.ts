@@ -10,7 +10,7 @@ import { db } from "@/platform/db/db";
 import { PLAN_TOOLS, type PlanTool } from "./plan";
 import { isShop, NO_ANSWERS, nextStep, prospecting, readKeywords, readStep, settle, type AnswerError, type Answers, type Progress, type QuizStep } from "./quiz";
 
-export type BusinessSummary = { id: string; name: string; city: string | null; address: string | null; site: string | null; found: boolean };
+type BusinessSummary = { id: string; name: string; city: string | null; address: string | null; site: string | null; found: boolean };
 
 export type Onboarding = {
   answers: Answers;

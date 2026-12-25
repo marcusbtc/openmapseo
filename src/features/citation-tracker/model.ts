@@ -18,7 +18,7 @@ export function isStatus(v: unknown): v is ListingStatus {
   return typeof v === "string" && (LISTING_STATUSES as readonly string[]).includes(v);
 }
 
-export function webAddress(raw: unknown): string | null {
+function webAddress(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const t = raw.trim();
   if (!t || t.length > URL_MAX || /\s/.test(t)) return null;

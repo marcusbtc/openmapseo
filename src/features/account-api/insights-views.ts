@@ -32,7 +32,7 @@ export const searchTermTrends = z
   })
   .describe("Rising and falling search terms: the last 3 full months against the 3 before.");
 
-export function historyView(c: Coverage) {
+function historyView(c: Coverage) {
   return { storedSince: c.since, dataFrom: c.from, complete: c.complete, previousComplete: c.previousComplete };
 }
 

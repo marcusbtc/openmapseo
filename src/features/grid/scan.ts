@@ -22,9 +22,9 @@ import {
 import { movedCenter, readCenterInput, withinReach } from "./grid-center";
 
 export const MAPS_QUEUE = { post: "serp/google/maps/task_post", get: "serp/google/maps/task_get/advanced/" } as const;
-export const MAPS_QUEUE_COST_MICRO = 600;
+const MAPS_QUEUE_COST_MICRO = 600;
 export const MAPS_LIVE = "serp/google/maps/live/advanced";
-export const MAPS_LIVE_COST_MICRO = 2_000;
+const MAPS_LIVE_COST_MICRO = 2_000;
 const POINT_ZOOM = 14;
 const COMPETITORS_LIMIT = 30;
 

@@ -29,7 +29,7 @@ export type AiScheduleView = {
   history: ScheduleRun[];
 };
 
-export type CheckRequest = { buscas: string[]; motores: string[]; pais: string; chave: string; confirmedCost: number };
+type CheckRequest = { buscas: string[]; motores: string[]; pais: string; chave: string; confirmedCost: number };
 export type RunCheck = (accountId: string, profileId: string, request: CheckRequest) => Promise<VerifyResult | { ok: false; codigo: "sem_perfil" }>;
 
 export type RunGrid = (accountId: string, profileId: string, grid: ScheduleGrid, country: string, key: string, scheduleId: string) => Promise<AccountAiGridResult>;

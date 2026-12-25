@@ -2,7 +2,7 @@ import { chargedGroups, groupsCost, keptTotal, priceGroups, refundKept, settlePi
 import { withAnalysis } from "./mentions";
 import { readResponse, clearSearches, aiRequest, taskStatus, AI_ENGINES, ENGINE_PRICE_ITEM, type AiReading, type MotorIa, type AiCountry } from "./read";
 
-export type AiProfile = { id: string; name: string; site: string | null; city?: string | null };
+type AiProfile = { id: string; name: string; site: string | null; city?: string | null };
 
 export type StoredRow = {
   accountId: string;
@@ -19,7 +19,7 @@ export type StoredRow = {
   feitaEm: Date;
 };
 
-export type AiCall = (request: { endpoint: string; corpo: unknown }, motor: MotorIa) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
+type AiCall = (request: { endpoint: string; corpo: unknown }, motor: MotorIa) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
 
 export type VerifyDeps = {
   agora: () => Date;

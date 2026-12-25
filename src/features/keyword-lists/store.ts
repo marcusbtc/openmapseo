@@ -15,7 +15,7 @@ import { LISTS_MAX, mergeItems, readListName, removeItems, storedItems, withVolu
 
 export type ListSummary = { id: string; name: string; profileId: string | null; country: string | null; count: number; withVolume: number; createdAt: Date; updatedAt: Date };
 
-export type AiClusters = { clusters: Cluster[]; language: string; builtAt: Date; credits: number };
+type AiClusters = { clusters: Cluster[]; language: string; builtAt: Date; credits: number };
 
 export type ListDetail = ListSummary & { items: KeywordItem[]; aiClusters: AiClusters | null; city: string | null };
 
@@ -73,7 +73,7 @@ export async function listBusiness(accountId: string, id: string, perfis: readon
   return row?.profileId && (await profileOk(accountId, row.profileId)) ? row.profileId : null;
 }
 
-export type ListFailure = "name" | "country" | "limit" | "no_profile" | "not_found";
+type ListFailure = "name" | "country" | "limit" | "no_profile" | "not_found";
 
 export type ListChange = { ok: true; list: ListDetail; added: number; skipped: number } | { ok: false; code: ListFailure };
 

@@ -38,7 +38,7 @@ export type SentimentDeps = {
   readerOn: boolean;
 };
 
-export type SentimentStatus = "running" | "reading" | "ready" | "failed";
+type SentimentStatus = "running" | "reading" | "ready" | "failed";
 export type SentimentView = { id: string; subject: "own" | "competitor"; placeId: string | null; name: string; status: SentimentStatus; reviewCount: number; themes: ThemeShare[]; credits: number; error: string | null; createdAt: string };
 export type SentimentFailure = { ok: false; code: "confirm" | "balance" | "empty" | "off" | "failed" | "profile"; credits: number };
 export type SentimentStart = { ok: true; analysis: SentimentView; charged: number } | SentimentFailure;

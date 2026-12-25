@@ -2,7 +2,7 @@ import { hasOptions, isShop, prospecting, type Answers, type Goal, type QuizStep
 
 export type QuizTranslate = ((key: string, values?: Record<string, string | number>) => string) & { raw: (key: string) => unknown };
 
-export function lensOf(answers: Answers): string {
+function lensOf(answers: Answers): string {
   return prospecting(answers) ? "prospect" : (answers.audience ?? "own");
 }
 

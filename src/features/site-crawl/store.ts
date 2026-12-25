@@ -20,7 +20,7 @@ const HISTORY = 12;
 
 export type CrawlStart = { ok: true; id: string; maxPages: number } | { ok: false; code: "no_profile" | "no_site" | "site_address" | "running" | "daily_limit" | "wait" };
 
-export type PageRow = { url: string; status: number; title: string | null; description: string | null; h1: string | null; ms: number };
+type PageRow = { url: string; status: number; title: string | null; description: string | null; h1: string | null; ms: number };
 
 export type CrawlView = {
   id: string;
@@ -142,7 +142,7 @@ function pageRow(p: CrawledPage): PageRow {
   return { url: p.url, status: p.status, title: p.title, description: p.description, h1: p.h1[0] ?? null, ms: p.ms };
 }
 
-export async function runCrawl(id: string, deps: CrawlDeps = {}): Promise<void> {
+async function runCrawl(id: string, deps: CrawlDeps = {}): Promise<void> {
   const row = await db.siteCrawl.findUnique({ where: { id } });
   if (!row) return;
   const profile = await profileOf(row.accountId, row.profileId);

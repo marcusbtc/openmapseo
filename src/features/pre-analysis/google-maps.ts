@@ -1,8 +1,8 @@
 type LatLng = { lat: number; lng: number };
 type Pixel = { x: number; y: number };
 
-export type GoogleBounds = { extend(point: LatLng): GoogleBounds };
-export type GoogleMapHandle = { fitBounds(bounds: GoogleBounds, padding?: number): void };
+type GoogleBounds = { extend(point: LatLng): GoogleBounds };
+type GoogleMapHandle = { fitBounds(bounds: GoogleBounds, padding?: number): void };
 
 export type GoogleOverlay = {
   onAdd: () => void;

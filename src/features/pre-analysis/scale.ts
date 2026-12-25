@@ -1,10 +1,10 @@
 import { segmentOf } from "./segment";
 import type { ItemAsk, ItemAskId, Level, Listing, Post, Readings, Review } from "./types";
 
-export const NAME_MAX = 98;
-export const DESCRIPTION_MIN = 50;
-export const PHOTOS_MIN = 3;
-export const REVIEWS_MIN = 3;
+const NAME_MAX = 98;
+const DESCRIPTION_MIN = 50;
+const PHOTOS_MIN = 3;
+const REVIEWS_MIN = 3;
 export const POST_DAYS_MAX = 30;
 
 const POINTS: Record<Level, number> = { weak: 0, fair: 50, good: 100 };

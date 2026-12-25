@@ -93,7 +93,7 @@ export type Competitor = { posicao: number; nome: string; categoria: string | nu
 
 export type Coordinate = { latitude: number; longitude: number };
 
-export type SegmentPlace = { name: string; rating: number | null; reviewCount: number; coordinate: Coordinate | null };
+type SegmentPlace = { name: string; rating: number | null; reviewCount: number; coordinate: Coordinate | null };
 
 export type SegmentReading = { own: Coordinate | null; places: SegmentPlace[] };
 

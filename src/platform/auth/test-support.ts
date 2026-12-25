@@ -47,7 +47,7 @@ function base64url(value: unknown): string {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
 }
 
-export function fakeIdToken(profile: GoogleProfile): string {
+function fakeIdToken(profile: GoogleProfile): string {
   const now = Math.floor(Date.now() / 1000);
   const claims = { iss: "https://accounts.google.com", aud: GOOGLE_CLIENT_ID, iat: now, exp: now + 3600, ...profile };
   return `${base64url({ alg: "RS256", kid: "test", typ: "JWT" })}.${base64url(claims)}.signature`;

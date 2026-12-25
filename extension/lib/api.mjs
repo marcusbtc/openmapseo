@@ -12,7 +12,7 @@ export function validOrigin(appOrigin) {
   return url.origin === appOrigin && !/(^|\.)(google|googleapis)\./.test(url.hostname);
 }
 
-export function analysisAddress(origin, { place, depth }) {
+function analysisAddress(origin, { place, depth }) {
   return `${origin}${SCREEN}?${new URLSearchParams({ placeId: place, depth })}`;
 }
 

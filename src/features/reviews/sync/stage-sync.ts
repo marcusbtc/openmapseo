@@ -34,7 +34,7 @@ export async function withStoredStages(accountId: string, state: State): Promise
   return mergeStages(state, await storedStages(accountId, state.avaliacoes.map((review) => review.id)));
 }
 
-export async function writeStages(accountId: string, before: State, after: State): Promise<number> {
+async function writeStages(accountId: string, before: State, after: State): Promise<number> {
   let written = 0;
   for (const review of changedPhases(before, after)) {
     const fields = stageFields(review);
