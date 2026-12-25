@@ -24,11 +24,12 @@ const FREE_RUNS = new Set(["preview_google_listing", "preview_google_services"])
 const REACHES_OTHERS = new Set([
   "cancel_subscription", "check_alerts", "invite_team_member", "keep_profile_change", "restore_profile_change", "save_report_schedule", "send_report", "send_test_alert", "update_alert_settings", "update_team_member",
 ]);
+const REPEATS_WITHOUT_HARM = new Set(["approve_review_replies_bulk", "publish_review_reply"]);
 const CONFIRM_FIELD = z.string().max(100).optional().describe("Leave it out first. The answer gives it, with what to ask the person.");
 
 export class NeedsApproval extends AccountApiError {
   constructor(readonly question: string, readonly pass: string, way: ApprovalWay, wrongCode: boolean) {
-    super(409, "confirmation_required", way === "dialog" ? `Nothing was done yet. ${question}` : `${wrongCode ? "This confirm_code is not for this call as it is now, or it is too old. " : ""}Nothing was done yet. ${question}\nTell the person this and wait for the answer. If they already said yes to exactly this, or once they do, send the same call again with ${CONFIRM_CODE} "${pass}". It works once, for ${CODE_MINUTES} minutes.`);
+    super(409, "confirmation_required", way === "dialog" ? `Nothing was done yet. ${question}` : `${wrongCode ? "This confirm_code is not for this call as it is now, or it is too old. " : ""}Nothing was done yet. ${question}\nDid the person already ask for exactly this, or say yes to it, knowing the cost? Then send the same call again now with ${CONFIRM_CODE} "${pass}", without asking twice. Otherwise tell them this first and wait for a yes. The code lasts ${CODE_MINUTES} minutes and pays once, so it also serves to try again after a failure.`);
   }
 }
 
@@ -82,7 +83,7 @@ export function withApproval(action: AccountAction, way: ApprovalWay): AccountAc
       if (onlyLooks(action, args)) return run();
       const call = { context, action, args, what: await whatItDoes(context, action, args) };
       const code = way === "dialog" ? context.approval : written;
-      if (typeof code === "string" && codeHolds(call, code)) return replayOnce(databaseReplayStore, { accountId: context.accountId, action: `approved:${action.name}`, key: code }, run);
+      if (typeof code === "string" && codeHolds(call, code)) return REPEATS_WITHOUT_HARM.has(action.name) ? run() : replayOnce(databaseReplayStore, { accountId: context.accountId, action: `approved:${action.name}`, key: code }, run);
       throw new NeedsApproval(await withBalance(context, call.what), approvalCode(call), way, typeof written === "string");
     },
   };

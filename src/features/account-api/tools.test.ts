@@ -197,7 +197,7 @@ describe("account action input rules", () => {
       "list_tracking_schedules", "set_tracking_schedule", "get_search_console", "get_review_card", "list_reports", "build_report",
       "get_google_listing", "get_profile_insights", "list_google_posts", "publish_google_post", "sync_reviews", "publish_review_reply", "get_review_auto_reply", "set_review_auto_reply",
       "preview_google_listing", "save_google_listing", "import_google_services", "preview_google_services", "send_google_services", "get_report_schedule", "save_report_schedule",
-      "list_campaigns", "create_campaign", "update_campaign", "list_reviews", "draft_review_replies_bulk", "enable_protection", "disable_protection", "list_profile_changes",
+      "list_campaigns", "create_campaign", "update_campaign", "create_post_draft", "list_reviews", "draft_review_replies_bulk", "enable_protection", "disable_protection", "list_profile_changes",
       "list_profile_photos", "get_review_themes", "run_review_themes", "run_competitor_review_themes",
       "get_insights_history", "list_ai_visibility_schedules", "save_ai_visibility_schedule", "pause_ai_visibility_schedule", "resume_ai_visibility_schedule",
       "run_ai_visibility_schedule_now", "delete_ai_visibility_schedule", "run_ai_grid", "list_ai_grids", "get_ai_grid", "get_ai_prompts", "save_ai_prompts", "research_ai_prompts",

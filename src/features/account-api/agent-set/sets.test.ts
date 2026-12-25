@@ -114,8 +114,8 @@ describe("an account with many businesses", () => {
   });
 
   it("finds one by the words of its name and city", async () => {
-    const answer = (await run("list_locations", { query: "curitiba aurora" })).structuredContent as { total: number; locations: Array<Json> };
-    assert.deepEqual([answer.total, answer.locations[0]!.city, answer.locations[0]!.unansweredByStars], [1, "Curitiba", [1, 0, 0, 0, 1]]);
+    const answer = (await run("list_locations", { query: "Aurora Centro de Curitiba" })).structuredContent as { total: number; locations: Array<Json> };
+    assert.deepEqual([answer.total, answer.locations[0]!.city, answer.locations[0]!.unansweredByStars], [1, "Curitiba", { 1: 1, 5: 1 }]);
   });
 
   it("puts the most one-star reviews without a reply first and gives a page at a time", async () => {

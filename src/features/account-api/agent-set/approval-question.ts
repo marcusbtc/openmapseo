@@ -46,7 +46,7 @@ async function scheduledPost(context: AccountContext, businesses: Business[], ar
   const post = await findPost(context.accountId, String(args.id));
   const targets = Array.isArray(args.profile_ids) ? (args.profile_ids as string[]) : post.profileId ? [post.profileId] : [];
   const where = targets.length ? targets.map((id) => nameOf(businesses.find((business) => business.id === id))).join("; ") : "the only connected business of the account";
-  return `It publishes this post on Google at ${where}, on ${args.day ?? post.dia} at ${args.time}, without asking again: ${JSON.stringify(post.titulo)} ${JSON.stringify(post.texto)}`;
+  return `It publishes this post on Google at ${where}, on ${args.day ?? post.dia} at ${args.time}, by itself: ${JSON.stringify(post.titulo)} ${JSON.stringify(post.texto)}`;
 }
 
 export async function whatItDoes(context: AccountContext, action: AccountAction, args: Arguments): Promise<string> {

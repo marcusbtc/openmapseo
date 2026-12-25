@@ -12,15 +12,17 @@ type Named = { id: string; name: string; city: string | null };
 
 export const plainText = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
-const words = (text: string) => plainText(text).split(/[\s,]+/).filter(Boolean);
+const LINKING_WORDS = new Set(["de", "do", "da", "dos", "das", "del", "la", "el", "e", "y", "em", "en", "no", "na", "in", "of", "the", "and"]);
+
+export function inPlace(profile: { name: string; city: string | null }, wanted: string): boolean {
+  const place = plainText(`${profile.name} ${profile.city ?? ""}`);
+  return plainText(wanted).split(/[\s,]+/).filter((word) => !LINKING_WORDS.has(word)).every((word) => place.includes(word));
+}
 
 function matching(profiles: Named[], wanted: string): Named[] {
   const exact = profiles.filter((profile) => profile.id === wanted || plainText(profile.name) === plainText(wanted));
   if (exact.length) return exact;
-  return profiles.filter((profile) => {
-    const place = plainText(`${profile.name} ${profile.city ?? ""}`);
-    return words(wanted).every((word) => place.includes(word));
-  });
+  return profiles.filter((profile) => inPlace(profile, wanted));
 }
 
 export async function profileNamed(context: AccountContext, wanted: string): Promise<string> {

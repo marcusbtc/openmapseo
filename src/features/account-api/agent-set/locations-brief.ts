@@ -11,7 +11,7 @@ import { db } from "@/platform/db/db";
 import { defineAction } from "../action";
 import { keyOwner } from "../owner";
 import { actionByName } from "../tools";
-import { plainText } from "./names";
+import { inPlace } from "./names";
 
 const STARS = [1, 2, 3, 4, 5] as const;
 const PAGE = 25;
@@ -52,6 +52,8 @@ async function unansweredByProfile(accountId: string, allowed: string[] | null):
 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
 
+const byStars = (counts: number[] | undefined) => counts ? Object.fromEntries(STARS.flatMap((stars, at) => (counts[at] ? [[`${stars}`, counts[at]!] as const] : []))) : null;
+
 function inOrder(locations: Location[], sort: Sort, unanswered: Unanswered): Location[] {
   if (sort === "main") return locations;
   if (sort === "name") return [...locations].sort((a, b) => a.name.localeCompare(b.name));
@@ -62,12 +64,6 @@ function inOrder(locations: Location[], sort: Sort, unanswered: Unanswered): Loc
     unanswered_1_star: ({ id }) => -(unanswered.get(id)?.[0] ?? 0),
   };
   return [...locations].sort((a, b) => worstFirst[sort](a) - worstFirst[sort](b) || 0);
-}
-
-function matches(location: Location, query: unknown): boolean {
-  if (typeof query !== "string") return true;
-  const place = plainText(`${location.name} ${location.city ?? ""}`);
-  return plainText(query).split(/[\s,]+/).every((word) => place.includes(word));
 }
 
 const locationsBase = actionByName("list_locations")!;
@@ -92,7 +88,7 @@ export const locationsBrief = defineAction({
     locations: z.array(
       locationShape.extend({
         unansweredReviews: z.number().nullable().describe("Reviews without a reply on Google. null when the location is not connected to Google."),
-        unansweredByStars: z.array(z.number()).nullable().describe("The same reviews by rating: 1, 2, 3, 4 and 5 stars."),
+        unansweredByStars: z.record(z.string(), z.number()).nullable().describe("The same reviews by rating, 1 to 5 stars. Only the ratings that have some."),
         maps: z.array(map),
       }),
     ),
@@ -101,7 +97,7 @@ export const locationsBrief = defineAction({
     const { accountId } = context;
     const allowed = (await keyOwner(context))?.profiles ?? null;
     const [answer, unanswered] = await Promise.all([locationsBase.run(context, {}) as Promise<{ locations: Location[] }>, unansweredByProfile(accountId, allowed)]);
-    const found = inOrder(answer.locations.filter((location) => matches(location, args.query)), args.sort as Sort, unanswered);
+    const found = inOrder(answer.locations.filter((location) => typeof args.query !== "string" || inPlace(location, args.query)), args.sort as Sort, unanswered);
     const page = found.slice(Number(args.offset), Number(args.offset) + Number(args.limit));
     const ids = page.map((location) => location.id);
     const [maps, campaigns] = await Promise.all([mapsByProfile(accountId, ids), db.gridCampaign.findMany({ where: { accountId, active: true, profileId: { in: ids } }, select: { profileId: true, keywordsJson: true } })]);
@@ -111,7 +107,7 @@ export const locationsBrief = defineAction({
       locations: page.map((location) => ({
         ...location,
         unansweredReviews: unanswered.has(location.id) ? sum(unanswered.get(location.id)!) : null,
-        unansweredByStars: unanswered.get(location.id) ?? null,
+        unansweredByStars: byStars(unanswered.get(location.id)),
         maps: [...(maps.get(location.id) ?? [])]
           .sort(([one, ones], [other, others]) => Number(followed.has(`${location.id} ${other}`)) - Number(followed.has(`${location.id} ${one}`)) || others.length - ones.length)
           .map(([keyword, [latest, before]]) => ({ keyword, ...latest!, previousReadAt: before?.readAt ?? null, previousSolv: before?.solv ?? null, previousAverageRank: before?.averageRank ?? null })),
