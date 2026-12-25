@@ -84,7 +84,7 @@ describe("a custom pin set through the real store and ledger", () => {
     try {
       const { accountId, profile } = await account(100);
       const run = deps(accountId);
-      const input = { accountId, alvo: profile, palavra: "padaria", tamanho: 15, chave: "pins-key-0001", idioma: "pt", level: "premium", pins: PINS, spacingKm: 0.5, cost: 0, creditos: 0 };
+      const input = { accountId, alvo: profile, palavra: "padaria", tamanho: 15, chave: "pins-key-0001", idioma: "pt", level: "premium", pins: PINS, spacingKm: 0.5, cost: 0, credits: 0 };
       const result = await runGrid(input, run.deps);
       assert.ok(result.ok);
       assert.equal(result.charged, gridCost("premium", 7));
@@ -103,8 +103,8 @@ describe("a custom pin set through the real store and ledger", () => {
         PINS.map(([r, c]) => [r, c]),
       );
       const state = await readGridState(accountId, null, profile.id);
-      assert.equal(state.leitura?.id, result.id);
-      assert.deepEqual(state.leitura?.pins, PINS);
+      assert.equal(state.reading?.id, result.id);
+      assert.deepEqual(state.reading?.pins, PINS);
       assert.deepEqual([state.previous[0]?.custom, state.previous[0]?.spacing, state.previous[0]?.total], [true, 500, 7]);
       assert.equal(row.inTop3, 6);
     } finally {
@@ -144,11 +144,11 @@ describe("a custom pin set through the real store and ledger", () => {
 
     const retried = await runGrid(input, run.deps);
     assert.ok(retried.ok, JSON.stringify(retried));
-    assert.equal(retried.repetida, false);
+    assert.equal(retried.repeated, false);
     assert.equal(retried.charged, gridCost("standard", 9));
     assert.equal(await balanceOf(accountId), 100 - retried.charged);
 
-    assert.deepEqual(await runGrid(input, run.deps), { ok: true, id: retried.id, charged: 0, repetida: true });
+    assert.deepEqual(await runGrid(input, run.deps), { ok: true, id: retried.id, charged: 0, repeated: true });
     assert.equal(await balanceOf(accountId), 100 - retried.charged);
   });
 

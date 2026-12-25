@@ -216,7 +216,7 @@ export function activeOffsets(state: PlanState): PinOffset[] {
   return [...state.active].map((key) => key.split(",").map(Number) as unknown as PinOffset).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
 
-export type PlanRequest = { tamanho: number; pins?: PinOffset[]; spacingKm: number; center?: Center };
+export type PlanRequest = { size: number; pins?: PinOffset[]; spacingKm: number; center?: Center };
 
 export function inView(place: Place): boolean {
   return place.left >= 0 && place.left <= 100 && place.topo >= 0 && place.topo <= 100;
@@ -233,7 +233,7 @@ export function planRequest(state: PlanState): PlanRequest {
   const pins = activeOffsets(state);
   const side = offsetsSide(pins);
   const square = pins.length === side * side;
-  return { tamanho: side, spacingKm: spacingKm(state.spacing), ...(square ? {} : { pins }) };
+  return { size: side, spacingKm: spacingKm(state.spacing), ...(square ? {} : { pins }) };
 }
 
 export function planSpanKm(state: PlanState): number {

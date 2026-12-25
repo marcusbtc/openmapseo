@@ -16,7 +16,7 @@ import {
   mapItems,
   pointTask,
   runGrid,
-  type DepsGrade,
+  type GridDeps,
   type NewGridReading,
 } from "./scan";
 
@@ -44,26 +44,26 @@ test("mapItems reads only the organic results, in order, up to 20", () => {
   ]);
   const items = mapItems(body);
   assert.deepEqual(
-    items.map((i) => [i.rank, i.nome, i.cid, i.placeId]),
+    items.map((i) => [i.rank, i.name, i.cid, i.placeId]),
     [
       [1, "A", null, "PA"],
       [2, "B", "22", null],
     ],
   );
-  assert.equal(items[1].nota, 4.5);
-  assert.equal(items[1].avaliacoes, 10);
-  assert.equal(items[1].categoria, "Pet shop");
+  assert.equal(items[1].rating, 4.5);
+  assert.equal(items[1].reviews, 10);
+  assert.equal(items[1].category, "Pet shop");
   assert.deepEqual(mapItems(null), []);
   assert.deepEqual(mapItems({ tasks: [{ result: [{ items: null }] }] }), []);
 });
 
 test("isProfiles uses cid or place id and only falls back to the name when the profile has neither", () => {
-  const base = { rank: 1, categoria: null, nota: null, avaliacoes: null };
-  assert.equal(isProfiles({ ...base, nome: "X", cid: "1", placeId: null }, { nome: "Y", cid: "1", placeId: null }), true);
-  assert.equal(isProfiles({ ...base, nome: "Y", cid: "2", placeId: null }, { nome: "Y", cid: "1", placeId: null }), false);
-  assert.equal(isProfiles({ ...base, nome: "Y", cid: null, placeId: "P" }, { nome: "Z", cid: "1", placeId: "P" }), true);
-  assert.equal(isProfiles({ ...base, nome: "Pet Shop do Largo", cid: null, placeId: null }, { nome: "Z", cid: "1", placeId: null }), false);
-  assert.equal(isProfiles({ ...base, nome: "Pét  Shop do LARGO!", cid: "9", placeId: null }, { nome: "Pet Shop do Largo", cid: null, placeId: null }), true);
+  const base = { rank: 1, category: null, rating: null, reviews: null };
+  assert.equal(isProfiles({ ...base, name: "X", cid: "1", placeId: null }, { name: "Y", cid: "1", placeId: null }), true);
+  assert.equal(isProfiles({ ...base, name: "Y", cid: "2", placeId: null }, { name: "Y", cid: "1", placeId: null }), false);
+  assert.equal(isProfiles({ ...base, name: "Y", cid: null, placeId: "P" }, { name: "Z", cid: "1", placeId: "P" }), true);
+  assert.equal(isProfiles({ ...base, name: "Pet Shop do Largo", cid: null, placeId: null }, { name: "Z", cid: "1", placeId: null }), false);
+  assert.equal(isProfiles({ ...base, name: "Pét  Shop do LARGO!", cid: "9", placeId: null }, { name: "Pet Shop do Largo", cid: null, placeId: null }), true);
 });
 
 test("infoCenter reads latitude, longitude and ids from my_business_info", () => {
@@ -80,16 +80,16 @@ test("pointTask searches the keyword at the point's coordinate, up to 20 results
 });
 
 test("aggregateCompetitors joins each business across points, without the profile, best nearby average first", () => {
-  const profile = { nome: "Eu", cid: "1", placeId: null };
-  const base = { categoria: null, nota: null, avaliacoes: null, placeId: null };
+  const profile = { name: "Eu", cid: "1", placeId: null };
+  const base = { category: null, rating: null, reviews: null, placeId: null };
   const points = [0, 1, 2].flatMap((row) =>
     [0, 1, 2].map((column) => ({
       row: row,
       column: column,
       items: [
-        { ...base, rank: 1, nome: "Eu", cid: "1" },
-        { ...base, rank: 2, nome: "Forte", cid: "2" },
-        ...(row === 0 ? [{ ...base, rank: 3, nome: "Fraco", cid: "3" }] : []),
+        { ...base, rank: 1, name: "Eu", cid: "1" },
+        { ...base, rank: 2, name: "Forte", cid: "2" },
+        ...(row === 0 ? [{ ...base, rank: 3, name: "Fraco", cid: "3" }] : []),
       ],
     })),
   );
@@ -105,7 +105,7 @@ test("aggregateCompetitors joins each business across points, without the profil
 const MAPS_TASK = "maps task";
 
 type Daily = {
-  debitos: Array<[number, string]>;
+  debits: Array<[number, string]>;
   refunds: Array<[number, string]>;
   calls: string[];
   storedItems: NewGridReading[];
@@ -114,11 +114,11 @@ type Daily = {
   queued: Array<{ level: GridLevel; tasks: unknown[] }>;
 };
 
-function deps(options: { saldo?: number; center?: boolean; map?: (index: number, attempt: number) => unknown; credentials?: boolean; same?: boolean } = {}) {
-  const daily: Daily = { debitos: [], refunds: [], calls: [], storedItems: [], debitLevels: [], refundLevels: [], queued: [] };
+function deps(options: { balance?: number; center?: boolean; map?: (index: number, attempt: number) => unknown; credentials?: boolean; same?: boolean } = {}) {
+  const daily: Daily = { debits: [], refunds: [], calls: [], storedItems: [], debitLevels: [], refundLevels: [], queued: [] };
   const attempts = new Map<string, number>();
   let index = 0;
-  const d: DepsGrade = {
+  const d: GridDeps = {
     agora: () => new Date("2026-12-13T00:00:00Z"),
     credentials: () => options.credentials ?? true,
     async chamar(request) {
@@ -146,8 +146,8 @@ function deps(options: { saldo?: number; center?: boolean; map?: (index: number,
     },
     async debitar(_account, points, reference, level) {
       const charged = gridCost(level, points);
-      if ((options.saldo ?? 1000) < charged) return { ok: false, saldo: options.saldo ?? 0 };
-      daily.debitos.push([points, reference]);
+      if ((options.balance ?? 1000) < charged) return { ok: false, saldo: options.balance ?? 0 };
+      daily.debits.push([points, reference]);
       daily.debitLevels.push(level);
       return { ok: true, charged };
     },
@@ -169,24 +169,24 @@ const INPUT = { accountId: "conta", alvo: TARGET, palavra: "  banho   e tosa ", 
 test("runGrid charges one credit for every 3 points, searches each point and stores the profile's rank", async () => {
   const { d, daily } = deps();
   const r = await runGrid(INPUT, d);
-  assert.deepEqual(r, { ok: true, id: "nova", charged: 3, repetida: false });
-  assert.deepEqual(daily.debitos, [[9, "grade:perfil1:chave-12345"]]);
+  assert.deepEqual(r, { ok: true, id: "nova", charged: 3, repeated: false });
+  assert.deepEqual(daily.debits, [[9, "grade:perfil1:chave-12345"]]);
   assert.equal(daily.refunds.length, 0);
   assert.equal(daily.calls.length, 10);
   const g = daily.storedItems[0];
-  assert.equal(g.palavra, "banho e tosa");
-  assert.equal(g.tamanho, gridSize(3));
+  assert.equal(g.keyword, "banho e tosa");
+  assert.equal(g.size, gridSize(3));
   assert.deepEqual(
-    g.pontos.map((p) => p.rank),
+    g.points.map((p) => p.rank),
     [2, 2, 2, 2, 2, 2, 2, 2, 2],
   );
   assert.equal(g.center.cid, "111");
   assert.deepEqual(
-    g.concorrentes.map((c) => c.name),
+    g.competitors.map((c) => c.name),
     ["Outro"],
   );
   assert.equal(g.costMicroUsd, 5400 + 9 * 600);
-  assert.deepEqual([g.pontos[4].latitude, g.pontos[4].longitude], [-25.5, -54.6]);
+  assert.deepEqual([g.points[4].latitude, g.points[4].longitude], [-25.5, -54.6]);
 });
 
 test("with a stored center it does not query my_business_info again", async () => {
@@ -198,7 +198,7 @@ test("with a stored center it does not query my_business_info again", async () =
 });
 
 test("without balance it searches nothing and says how much it costs", async () => {
-  const { d, daily } = deps({ saldo: 2 });
+  const { d, daily } = deps({ balance: 2 });
   const r = await runGrid(INPUT, d);
   assert.deepEqual(r, { ok: false, codigo: "saldo", saldo: 2, pedido: 3 });
   assert.equal(daily.calls.length, 0);
@@ -215,14 +215,14 @@ test("no credentials, invalid key, empty keyword or out-of-range size do not cha
     const { d, daily } = deps(options);
     const r = await runGrid(input, d);
     assert.deepEqual(r, { ok: false, codigo: code });
-    assert.equal(daily.debitos.length, 0);
+    assert.equal(daily.debits.length, 0);
   }
 });
 
 test("the same key returns the stored reading without charging again", async () => {
   const { d, daily } = deps({ same: true });
-  assert.deepEqual(await runGrid(INPUT, d), { ok: true, id: "antiga", charged: 0, repetida: true });
-  assert.equal(daily.debitos.length, 0);
+  assert.deepEqual(await runGrid(INPUT, d), { ok: true, id: "antiga", charged: 0, repeated: true });
+  assert.equal(daily.debits.length, 0);
 });
 
 test("a failing point is retried; if it fails twice, the grid does not close and the credit comes back", async () => {
@@ -258,7 +258,7 @@ test("a point without results (40102) counts as outside, not as a failure", asyn
   const { d, daily } = deps({ center: true, map: () => ({ status_code: 20000, tasks: [{ status_code: 40102, result: null }] }) });
   const r = await runGrid(INPUT, d);
   assert.equal(r.ok, true);
-  assert.ok(daily.storedItems[0].pontos.every((p) => p.rank === null));
+  assert.ok(daily.storedItems[0].points.every((p) => p.rank === null));
 });
 
 test("a profile Google cannot find, or that comes back swapped, refunds the credit", async () => {
@@ -303,7 +303,7 @@ test("if another call stored first with the same key, that one wins and the cred
     throw new Error("P2002");
   };
   d.same = async () => (stored ? { id: "outra" } : null);
-  assert.deepEqual(await runGrid(INPUT, d), { ok: true, id: "outra", charged: 0, repetida: true });
+  assert.deepEqual(await runGrid(INPUT, d), { ok: true, id: "outra", charged: 0, repeated: true });
   assert.equal(daily.refunds.length, 0);
 });
 
@@ -313,7 +313,7 @@ test("a database error before the debit does not charge; after the debit, it ref
     throw new Error("banco");
   };
   await assert.rejects(runGrid(INPUT, before.d));
-  assert.equal(before.daily.debitos.length, 0);
+  assert.equal(before.daily.debits.length, 0);
 
   const after = deps({ center: true });
   after.d.agora = () => {
@@ -368,14 +368,14 @@ test("runGrid charges, searches and stores by level", async () => {
   ] as const) {
     const { d, daily } = deps({ center: true });
     const r = await runGrid({ ...INPUT, level }, d);
-    assert.deepEqual(r, { ok: true, id: "nova", charged, repetida: false }, level);
-    assert.deepEqual(daily.debitos, [[9, "grade:perfil1:chave-12345"]], level);
+    assert.deepEqual(r, { ok: true, id: "nova", charged, repeated: false }, level);
+    assert.deepEqual(daily.debits, [[9, "grade:perfil1:chave-12345"]], level);
     assert.deepEqual(daily.debitLevels, [level]);
     assert.deepEqual(daily.queued.map((q) => q.level), [level]);
     assert.equal(daily.queued[0].tasks.length, 9);
     assert.ok(daily.queued[0].tasks.every((task) => (task as { depth: number }).depth === depth), level);
     assert.equal(daily.storedItems[0].level, level);
-    assert.equal(daily.storedItems[0].creditos, charged);
+    assert.equal(daily.storedItems[0].credits, charged);
     assert.equal(daily.refunds.length, 0);
   }
 });
@@ -407,11 +407,11 @@ test("the amount charged is the quoted cost for every size and level, and a fail
       const cost = gridCost(level, side * side);
       if (level === "standard") assert.equal(cost, standard);
       const done = deps({ center: true });
-      assert.deepEqual(await runGrid({ ...INPUT, tamanho: side, level }, done.d), { ok: true, id: "nova", charged: cost, repetida: false });
-      assert.equal(done.daily.storedItems[0].creditos, cost);
+      assert.deepEqual(await runGrid({ ...INPUT, tamanho: side, level }, done.d), { ok: true, id: "nova", charged: cost, repeated: false });
+      assert.equal(done.daily.storedItems[0].credits, cost);
       assert.equal(done.daily.refunds.length, 0);
 
-      const short = deps({ saldo: cost - 1 });
+      const short = deps({ balance: cost - 1 });
       assert.deepEqual(await runGrid({ ...INPUT, tamanho: side, level }, short.d), { ok: false, codigo: "saldo", saldo: cost - 1, pedido: cost });
 
       const failed = deps({ center: true, map: () => "falha" });
@@ -433,8 +433,8 @@ test("with billing off a reading runs, charges 0 and has nothing to refund", asy
   process.env.BILLING = "off";
   try {
     const done = deps({ center: true });
-    assert.deepEqual(await runGrid({ ...INPUT, level: "ultra" }, done.d), { ok: true, id: "nova", charged: 0, repetida: false });
-    assert.equal(done.daily.storedItems[0].creditos, 0);
+    assert.deepEqual(await runGrid({ ...INPUT, level: "ultra" }, done.d), { ok: true, id: "nova", charged: 0, repeated: false });
+    assert.equal(done.daily.storedItems[0].credits, 0);
     const failed = deps({ center: true, map: () => "falha" });
     assert.deepEqual(await runGrid(INPUT, failed.d), { ok: false, codigo: "api" });
     assert.deepEqual(failed.daily.refunds, []);
@@ -445,7 +445,7 @@ test("with billing off a reading runs, charges 0 and has nothing to refund", asy
 });
 
 test("without balance the request quotes the price of the level", async () => {
-  const { d, daily } = deps({ saldo: 20 });
+  const { d, daily } = deps({ balance: 20 });
   assert.deepEqual(await runGrid({ ...INPUT, level: "ultra" }, d), { ok: false, codigo: "saldo", saldo: 20, pedido: 36 });
   assert.equal(daily.calls.length, 0);
 });
@@ -454,7 +454,7 @@ test("an unknown level is invalid input and does not charge", async () => {
   for (const level of ["turbo", "", "ULTRA", 3, {}, false]) {
     const { d, daily } = deps({ center: true });
     assert.deepEqual(await runGrid({ ...INPUT, level }, d), { ok: false, codigo: "invalido" });
-    assert.equal(daily.debitos.length, 0);
+    assert.equal(daily.debits.length, 0);
     assert.equal(daily.calls.length, 0);
   }
 });
@@ -463,13 +463,13 @@ test("ultra reads ranks up to 100 and keeps up to 100 other businesses", async (
   const many = Array.from({ length: 100 }, (_, i) => (i === 44 ? item(45, "Pet Shop do Largo", { cid: "111" }) : item(i + 1, `Business ${i + 1}`, { cid: String(1000 + i) })));
   const ultra = deps({ center: true, map: () => mapBody(many) });
   await runGrid({ ...INPUT, level: "ultra" }, ultra.d);
-  assert.ok(ultra.daily.storedItems[0].pontos.every((p) => p.rank === 45));
-  assert.equal(ultra.daily.storedItems[0].concorrentes.length, 99);
+  assert.ok(ultra.daily.storedItems[0].points.every((p) => p.rank === 45));
+  assert.equal(ultra.daily.storedItems[0].competitors.length, 99);
 
   const premium = deps({ center: true, map: () => mapBody(many) });
   await runGrid({ ...INPUT, level: "premium" }, premium.d);
-  assert.ok(premium.daily.storedItems[0].pontos.every((p) => p.rank === null));
-  assert.equal(premium.daily.storedItems[0].concorrentes.length, 20);
+  assert.ok(premium.daily.storedItems[0].points.every((p) => p.rank === null));
+  assert.equal(premium.daily.storedItems[0].competitors.length, 20);
 });
 
 const BUSINESS_PIN = { latitude: -25.5, longitude: -54.6 };
@@ -482,7 +482,7 @@ test("a moved centre lays every pin around it and keeps the business position", 
   const stored = daily.storedItems[0];
   assert.deepEqual(stored.gridCenter, center);
   assert.deepEqual([stored.center.latitude, stored.center.longitude], [BUSINESS_PIN.latitude, BUSINESS_PIN.longitude]);
-  assert.deepEqual([stored.pontos[4].latitude, stored.pontos[4].longitude], [center.latitude, center.longitude]);
+  assert.deepEqual([stored.points[4].latitude, stored.points[4].longitude], [center.latitude, center.longitude]);
   const tasks = daily.queued[0]!.tasks as Array<{ location_coordinate: string }>;
   assert.equal(tasks[4]!.location_coordinate, `${center.latitude.toFixed(7)},${center.longitude.toFixed(7)},14z`);
 });
@@ -491,7 +491,7 @@ test("without a centre the grid stays on the business pin", async () => {
   const { d, daily } = deps({ center: true });
   await runGrid(INPUT, d);
   assert.equal(daily.storedItems[0].gridCenter, null);
-  assert.deepEqual([daily.storedItems[0].pontos[4].latitude, daily.storedItems[0].pontos[4].longitude], [BUSINESS_PIN.latitude, BUSINESS_PIN.longitude]);
+  assert.deepEqual([daily.storedItems[0].points[4].latitude, daily.storedItems[0].points[4].longitude], [BUSINESS_PIN.latitude, BUSINESS_PIN.longitude]);
 });
 
 test("a centre on the business pin is stored as no moved centre", async () => {
@@ -504,7 +504,7 @@ test("a malformed centre is invalid input and charges nothing", async () => {
   for (const center of [{ latitude: 200, longitude: 0 }, { latitude: "x", longitude: 1 }, [1, 2], "1,2"]) {
     const { d, daily } = deps({ center: true });
     assert.deepEqual(await runGrid({ ...INPUT, center }, d), { ok: false, codigo: "invalido" });
-    assert.equal(daily.debitos.length, 0);
+    assert.equal(daily.debits.length, 0);
   }
 });
 
@@ -512,7 +512,7 @@ test("a centre more than 50 km from a known business is refused before any charg
   const { d, daily } = deps({ center: true });
   const far = shiftCenter(BUSINESS_PIN, 51_000, 0);
   assert.deepEqual(await runGrid({ ...INPUT, center: far }, d), { ok: false, codigo: "center_too_far" });
-  assert.equal(daily.debitos.length, 0);
+  assert.equal(daily.debits.length, 0);
   assert.equal(daily.calls.length, 0);
 });
 
@@ -520,7 +520,7 @@ test("a far centre found only after reading the business returns the credits", a
   const { d, daily } = deps();
   const far = shiftCenter(BUSINESS_PIN, 0, 60_000);
   assert.deepEqual(await runGrid({ ...INPUT, center: far }, d), { ok: false, codigo: "center_too_far" });
-  assert.equal(daily.debitos.length, 1);
+  assert.equal(daily.debits.length, 1);
   assert.deepEqual(daily.refunds, [[3, "reembolso:grade:perfil1:chave-12345"]]);
   assert.equal(daily.storedItems.length, 0);
 });

@@ -24,7 +24,7 @@ const score = ({ profile }: ProfileCardData) => profile.saude?.nota ?? -1;
 
 export function profilesOverview(readings: readonly ProfileReadings[]): ProfilesOverview {
   const cards = readings
-    .map((reading): ProfileCardData => ({ profile: reading.profile, map: reading.map, step: cardStep(reading), needsYou: reading.reviews !== null || reading.profile.estado === "ruim" }))
+    .map((reading): ProfileCardData => ({ profile: reading.profile, map: reading.map, step: cardStep(reading), needsYou: reading.reviews !== null || reading.profile.state === "ruim" }))
     .sort((a, b) => urgency(a) - urgency(b) || score(a) - score(b));
   return {
     cards: cards.slice(0, CARDS_SHOWN),

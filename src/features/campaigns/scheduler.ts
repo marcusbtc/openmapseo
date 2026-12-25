@@ -118,10 +118,10 @@ async function openDueSlots(deps: SchedulerDeps, limit: number, campaignId?: str
       if (!profile) await refreshSummary(row.id, result.slotAt);
       continue;
     }
-    if (result.codigo === "saldo") {
+    if (result.code === "saldo") {
       skipped += 1;
       await refreshSummary(row.id, result.slotAt);
-      await deps.alertBalance(row.accountId, await noticeFor(row, result.slotAt, result.pedido, result.saldo)).catch((error: unknown) => reportFailure(error, row.accountId));
+      await deps.alertBalance(row.accountId, await noticeFor(row, result.slotAt, result.requested, result.balance)).catch((error: unknown) => reportFailure(error, row.accountId));
     }
   }
   return { opened, skipped };
@@ -305,18 +305,18 @@ export async function runCampaigns(deps: SchedulerDeps = liveDeps(), options: Pa
 
 export type RunNowResult =
   | { ok: true; slotAt: Date }
-  | { ok: false; codigo: "saldo"; saldo: number; pedido: number }
-  | { ok: false; codigo: "nao_achou" | "pausada" | "sem_perfil" | "taken" | "vazia" };
+  | { ok: false; code: "saldo"; balance: number; requested: number }
+  | { ok: false; code: "nao_achou" | "pausada" | "sem_perfil" | "taken" | "vazia" };
 
 export async function queueCampaignNow(accountId: string, id: string, now: Date): Promise<RunNowResult> {
   const row = await db.gridCampaign.findFirst({ where: { id, accountId } });
-  if (!row) return { ok: false, codigo: "nao_achou" };
-  if (!row.active) return { ok: false, codigo: "pausada" };
+  if (!row) return { ok: false, code: "nao_achou" };
+  if (!row.active) return { ok: false, code: "pausada" };
   const profile = await db.googleProfile.findFirst({ where: { id: row.profileId, accountId, active: true }, select: { id: true } });
-  if (!profile) return { ok: false, codigo: "sem_perfil" };
+  if (!profile) return { ok: false, code: "sem_perfil" };
   const slotAt = new Date(Math.floor(now.getTime() / 1000) * 1000);
   const opened = await openSlot(row, slotAt, now, { advance: false, shortBalance: "refuse" });
   if (opened.ok) return { ok: true, slotAt };
-  if (opened.codigo === "saldo") return { ok: false, codigo: "saldo", saldo: opened.saldo, pedido: opened.pedido };
-  return { ok: false, codigo: opened.codigo };
+  if (opened.code === "saldo") return { ok: false, code: "saldo", balance: opened.balance, requested: opened.requested };
+  return { ok: false, code: opened.code };
 }

@@ -30,14 +30,14 @@ import { keepExactCenter, profileCenter, storedPosition, type CenterDeps, type P
 import { storedGridCenter } from "./grid-center";
 import { gridMetrics, type GridMetrics } from "./metrics";
 import { runPointsQueue } from "./points-queue";
-import { runGrid, type Competitor, type DepsGrade, type GridResult } from "./scan";
+import { runGrid, type Competitor, type GridDeps, type GridResult } from "./scan";
 
 type GridProfile = { id: string; name: string; city: string | null; placeId: string | null; cid: string | null; category: string | null };
 
 export type GridReadingView = {
   id: string;
   palavra: string;
-  tamanho: GridSize;
+  size: GridSize;
   level: GridLevel;
   pins: PinOffset[] | null;
   spacing: SpacingMeters;
@@ -45,7 +45,7 @@ export type GridReadingView = {
   gridCenter: { latitude: number; longitude: number } | null;
   pontos: GridPoint[];
   concorrentes: Competitor[];
-  creditos: number;
+  credits: number;
   lidaEm: Date;
 };
 
@@ -67,7 +67,7 @@ type GridReadingSummary = {
 export type GridState = {
   profile: GridProfile | null;
   balance: number;
-  leitura: GridReadingView | null;
+  reading: GridReadingView | null;
   previous: GridReadingSummary[];
 };
 
@@ -134,7 +134,7 @@ export function rowView(l: GridRow): GridReadingView | null {
   return {
     id: l.id,
     palavra: l.keyword,
-    tamanho: size,
+    size,
     level: storedLevel(l.level),
     pins,
     spacing: storedSpacing(l.spacingMeters),
@@ -155,7 +155,7 @@ export async function readGridState(accountId: string, readingId: string | null,
     readBalance(accountId),
   ]);
   const base = { profile, balance };
-  if (!profile) return { ...base, leitura: null, previous: [] };
+  if (!profile) return { ...base, reading: null, previous: [] };
   const [previous, chosen] = await Promise.all([
     db.gridReading.findMany({
       where: { accountId, profileId: profile.id, source: "real" },
@@ -168,7 +168,7 @@ export async function readGridState(accountId: string, readingId: string | null,
   const row = chosen ?? (previous[0] ? await db.gridReading.findUnique({ where: { id: previous[0].id } }) : null);
   return {
     ...base,
-    leitura: row ? rowView(row) : null,
+    reading: row ? rowView(row) : null,
     previous: previous.map(({ pinsJson, spacingMeters, pointsJson, centerLatitude, centerLongitude, ...reading }) => {
       const level = storedLevel(reading.level);
       return {
@@ -227,7 +227,7 @@ export async function previewPlace(accountId: string, profileId: string): Promis
   return { position: await profileCenter(profile, centerDeps), address: profile.address, city: profile.city };
 }
 
-export function storeDeps(accountId: string, trackingId: string | null = null): DepsGrade {
+export function storeDeps(accountId: string, trackingId: string | null = null): GridDeps {
   return {
     agora: () => new Date(),
     credentials: () => dataForSeoCredentials() !== null,
@@ -246,39 +246,39 @@ export function storeDeps(accountId: string, trackingId: string | null = null): 
     },
     refund: (account, credits, reference, level) => refundCharge(account, LEVEL_PRICE_ITEM[level], credits, reference),
     async gravar(l) {
-      const summary = gridSummary(l.pontos, l.tamanho);
+      const summary = gridSummary(l.points, l.size);
       const created = await db.gridReading.create({
         data: {
           accountId: l.accountId,
-          profileId: l.perfilId,
+          profileId: l.profileId,
           scheduledRunId: trackingId,
           reference: l.reference,
-          keyword: l.palavra,
-          size: l.tamanho,
+          keyword: l.keyword,
+          size: l.size,
           level: l.level,
           source: "real",
           latitude: l.center.latitude,
           longitude: l.center.longitude,
           placeId: l.center.placeId,
           cid: l.center.cid,
-          pointsJson: JSON.stringify(l.pontos),
+          pointsJson: JSON.stringify(l.points),
           pinsJson: l.pins ? JSON.stringify(l.pins) : null,
           spacingMeters: l.spacing,
           centerLatitude: l.gridCenter?.latitude ?? null,
           centerLongitude: l.gridCenter?.longitude ?? null,
-          competitorsJson: JSON.stringify(l.concorrentes),
+          competitorsJson: JSON.stringify(l.competitors),
           average: summary.media,
           nearAverage: summary.nearbyAverage,
           inTop3: summary.noTopo3,
-          inTop20: summary.noTopo20,
+          inTop20: summary.inTop20,
           total: summary.total,
-          credits: l.creditos,
+          credits: l.credits,
           costMicroUsd: l.costMicroUsd,
-          readAt: l.lidaEm,
+          readAt: l.readAt,
         },
         select: { id: true },
       });
-      await keepExactCenter(l.perfilId, l.center, { save: saveProfilePosition });
+      await keepExactCenter(l.profileId, l.center, { save: saveProfilePosition });
       return created;
     },
   };
@@ -293,6 +293,6 @@ export async function runProfileGrid(
 ): Promise<GridResult | { ok: false; codigo: "sem_perfil" }> {
   const profile = profileId ? await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: PROFILE }) : null;
   if (!profile) return { ok: false, codigo: "sem_perfil" };
-  const { trackingId, ...resto } = request;
-  return runGrid({ accountId, alvo: profile, ...resto }, storeDeps(accountId, trackingId));
+  const { trackingId, ...rest } = request;
+  return runGrid({ accountId, alvo: profile, ...rest }, storeDeps(accountId, trackingId));
 }

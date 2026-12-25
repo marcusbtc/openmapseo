@@ -30,11 +30,11 @@ import {
 
 function haversineDistanceMeters(aLat: number, aLon: number, bLat: number, bLon: number) {
   const R = 6_378_137;
-  const paraRad = (g: number) => (g * Math.PI) / 180;
-  const dLat = paraRad(bLat - aLat);
-  const dLon = paraRad(bLon - aLon);
-  const lat1 = paraRad(aLat);
-  const lat2 = paraRad(bLat);
+  const toRadians = (g: number) => (g * Math.PI) / 180;
+  const dLat = toRadians(bLat - aLat);
+  const dLon = toRadians(bLon - aLon);
+  const lat1 = toRadians(aLat);
+  const lat2 = toRadians(bLat);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
@@ -128,11 +128,11 @@ test("reading the URL rejects an invalid size and trims the keyword", () => {
   assert.equal(readSize(undefined, defaultValue), 7);
   assert.equal(readSize("3x3", defaultValue), 7);
   assert.equal(readKeyword("  tosa fina  "), "tosa fina");
-  assert.equal(readKeyword(""), SAMPLE_GRID.palavra);
-  assert.equal(readKeyword(undefined), SAMPLE_GRID.palavra);
+  assert.equal(readKeyword(""), SAMPLE_GRID.keyword);
+  assert.equal(readKeyword(undefined), SAMPLE_GRID.keyword);
   assert.equal(readKeyword("a".repeat(200)).length, 80);
   assert.equal(readKeyword(["tosa", "banho"]), "tosa");
-  assert.equal(readKeyword([]), SAMPLE_GRID.palavra);
+  assert.equal(readKeyword([]), SAMPLE_GRID.keyword);
   const cut = readKeyword("a".repeat(79) + "🐶");
   assert.equal([...cut].length, 80);
   assert.equal(cut.endsWith("🐶"), true);
@@ -148,20 +148,20 @@ test("the sample grid does not hit the network and charges one credit per point"
   };
   try {
     const result = searchMaps({
-      palavra: SAMPLE_GRID.palavra,
+      keyword: SAMPLE_GRID.keyword,
       center: SAMPLE_GRID.center,
-      tamanho: size,
+      size,
     });
-    assert.equal(result.fonte, "exemplo");
-    assert.equal(result.pontos.length, 49);
-    assert.equal(result.creditos, 17);
-    assert.equal(result.creditos, gridListCost("standard", result.pontos.length));
+    assert.equal(result.source, "exemplo");
+    assert.equal(result.points.length, 49);
+    assert.equal(result.credits, 17);
+    assert.equal(result.credits, gridListCost("standard", result.points.length));
     const again = searchMaps({
-      palavra: SAMPLE_GRID.palavra,
+      keyword: SAMPLE_GRID.keyword,
       center: SAMPLE_GRID.center,
-      tamanho: size,
+      size,
     });
-    assert.deepEqual(again.pontos, result.pontos);
+    assert.deepEqual(again.points, result.points);
   } finally {
     globalThis.fetch = original;
   }
@@ -170,13 +170,13 @@ test("the sample grid does not hit the network and charges one credit per point"
 test("the middle of an odd grid sits at the center and each step is 1 km", () => {
   const size = gridSize(5);
   assert.ok(size);
-  const { pontos } = searchMaps({
-    palavra: "banho e tosa",
+  const { points } = searchMaps({
+    keyword: "banho e tosa",
     center: SAMPLE_GRID.center,
-    tamanho: size,
+    size,
   });
-  const middle = pontos.find((p) => p.row === 2 && p.column === 2);
-  const north = pontos.find((p) => p.row === 1 && p.column === 2);
+  const middle = points.find((p) => p.row === 2 && p.column === 2);
+  const north = points.find((p) => p.row === 1 && p.column === 2);
   assert.ok(middle && north);
   assert.equal(middle.rank, 1);
   assert.ok(Math.abs(middle.latitude - SAMPLE_GRID.center.latitude) < 1e-6);
@@ -189,16 +189,16 @@ test("the middle of an odd grid sits at the center and each step is 1 km", () =>
 test("15×15 lists 75 credits for 225 points and leaves points outside the top 20", () => {
   const size = gridSize(15);
   assert.ok(size);
-  const { pontos, creditos } = searchMaps({
-    palavra: SAMPLE_GRID.palavra,
+  const { points, credits } = searchMaps({
+    keyword: SAMPLE_GRID.keyword,
     center: SAMPLE_GRID.center,
-    tamanho: size,
+    size,
   });
-  assert.equal(pontos.length, 225);
-  assert.equal(creditos, 75);
-  assert.ok(pontos.some((p) => p.rank === null));
-  assert.equal(pontos.find((p) => p.row === 7 && p.column === 7)?.rank, 1);
-  for (const p of pontos) {
+  assert.equal(points.length, 225);
+  assert.equal(credits, 75);
+  assert.ok(points.some((p) => p.rank === null));
+  assert.equal(points.find((p) => p.row === 7 && p.column === 7)?.rank, 1);
+  for (const p of points) {
     assert.ok(p.rank === null || (Number.isInteger(p.rank) && p.rank >= 1 && p.rank <= 20));
   }
 });
@@ -206,14 +206,14 @@ test("15×15 lists 75 credits for 225 points and leaves points outside the top 2
 test("an even grid stays centered on the business", () => {
   const size = gridSize(4);
   assert.ok(size);
-  const { pontos, creditos } = searchMaps({
-    palavra: SAMPLE_GRID.palavra,
+  const { points, credits } = searchMaps({
+    keyword: SAMPLE_GRID.keyword,
     center: SAMPLE_GRID.center,
-    tamanho: size,
+    size,
   });
-  assert.equal(creditos, 6);
-  const lat = pontos.reduce((s, p) => s + p.latitude, 0) / pontos.length;
-  const lon = pontos.reduce((s, p) => s + p.longitude, 0) / pontos.length;
+  assert.equal(credits, 6);
+  const lat = points.reduce((s, p) => s + p.latitude, 0) / points.length;
+  const lon = points.reduce((s, p) => s + p.longitude, 0) / points.length;
   assert.ok(Math.abs(lat - SAMPLE_GRID.center.latitude) < 1e-4);
   assert.ok(Math.abs(lon - SAMPLE_GRID.center.longitude) < 1e-4);
 });
@@ -231,23 +231,23 @@ test("the rank bands are the ones the screen paints", () => {
 test("the OSM mosaic covers each point and points to the public tiles", () => {
   const size = gridSize(9);
   assert.ok(size);
-  const { pontos } = searchMaps({
-    palavra: SAMPLE_GRID.palavra,
+  const { points } = searchMaps({
+    keyword: SAMPLE_GRID.keyword,
     center: SAMPLE_GRID.center,
-    tamanho: size,
+    size,
   });
-  const mosaic = osmMosaic(pontos);
+  const mosaic = osmMosaic(points);
   assert.ok(mosaic.tiles.length >= 1);
   assert.ok(mosaic.tiles.length <= 25);
   for (const tile of mosaic.tiles) {
     assert.equal(tile.url, `https://tile.openstreetmap.org/${mosaic.zoom}/${tile.x}/${tile.y}.png`);
   }
-  for (const point of pontos) {
+  for (const point of points) {
     const place = mosaicSlot(point, mosaic);
     assert.ok(place.left > 0 && place.left < 100);
     assert.ok(place.topo > 0 && place.topo < 100);
   }
-  const middle = pontos.find((p) => p.row === 4 && p.column === 4);
+  const middle = points.find((p) => p.row === 4 && p.column === 4);
   assert.ok(middle);
   const middlePlace = mosaicSlot(middle, mosaic);
   assert.ok(Math.abs(middlePlace.left - 50) < 15);
@@ -270,15 +270,15 @@ test("the summary counts bands and averages and weighs points near the address m
   assert.equal(r.total, 9);
   assert.deepEqual(r.bands, { topo: 4, meio: 2, fundo: 2, fora: 1 });
   assert.equal(r.noTopo3, 4);
-  assert.equal(r.noTopo20, 8);
+  assert.equal(r.inTop20, 8);
   assert.equal(r.media, (4 + 2 + 21 + 12 + 1 + 3 + 8 + 2 + 20) / 9);
   assert.equal(r.nearbyAverage, r.media);
   assert.equal(pointRing({ row: 0, column: 6 }, 7), 3);
   assert.equal(pointRing({ row: 3, column: 3 }, 7), 0);
   assert.deepEqual([0, 1, 2, 3, 4].map(ringWeight), [3, 3, 2, 1, 1]);
-  const grande = gridSummary(searchMaps({ palavra: "x", center: SAMPLE_GRID.center, tamanho: readSize("7", readSize(undefined, gridSizes()[0])) }).pontos, 7);
-  assert.equal(grande.total, 49);
-  assert.ok(grande.nearbyAverage < grande.media);
+  const large = gridSummary(searchMaps({ keyword: "x", center: SAMPLE_GRID.center, size: readSize("7", readSize(undefined, gridSizes()[0])) }).points, 7);
+  assert.equal(large.total, 49);
+  assert.ok(large.nearbyAverage < large.media);
 });
 
 test("the level is standard when missing and null when unknown", () => {
@@ -313,7 +313,7 @@ test("a rank past 20 stays outside the top 20 in the bands and the averages, and
     2,
   );
   assert.deepEqual(r.bands, { topo: 1, meio: 0, fundo: 0, fora: 3 });
-  assert.equal(r.noTopo20, 1);
+  assert.equal(r.inTop20, 1);
   assert.equal(r.found, 3);
   assert.equal(r.media, (1 + 21 + 21 + 21) / 4);
 });

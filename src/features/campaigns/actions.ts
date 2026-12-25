@@ -27,7 +27,7 @@ export type CampaignFormInput = {
   runNow?: boolean;
 };
 
-export type CampaignActionResult = { ok: true; id: string } | { ok: false; codigo: "sessao" | "papel" | "sem_perfil" | "nao_achou" | "falhou" | "center_too_far" | CampaignInputError };
+export type CampaignActionResult = { ok: true; id: string } | { ok: false; code: "sessao" | "papel" | "sem_perfil" | "nao_achou" | "falhou" | "center_too_far" | CampaignInputError };
 
 async function editor(): Promise<Scope | null> {
   const scope = await currentScope();
@@ -41,8 +41,8 @@ function refresh() {
 
 export async function saveCampaignAction(input: CampaignFormInput): Promise<CampaignActionResult> {
   const scope = await editor();
-  if (!scope) return { ok: false, codigo: (await currentScope()) ? "papel" : "sessao" };
-  if (typeof input?.profileId !== "string" || !sees(scope.perfis, input.profileId)) return { ok: false, codigo: "sem_perfil" };
+  if (!scope) return { ok: false, code: (await currentScope()) ? "papel" : "sessao" };
+  if (typeof input?.profileId !== "string" || !sees(scope.perfis, input.profileId)) return { ok: false, code: "sem_perfil" };
   const parsed = readCampaignInput({
     keywords: input.keywords,
     size: Number(input.size),
@@ -56,30 +56,30 @@ export async function saveCampaignAction(input: CampaignFormInput): Promise<Camp
     language: input.language,
     center: input.center ?? null,
   });
-  if (typeof parsed === "string") return { ok: false, codigo: parsed };
+  if (typeof parsed === "string") return { ok: false, code: parsed };
   try {
     if (input.id) {
       const current = await readCampaign(scope.accountId, String(input.id));
-      if (!current || !sees(scope.perfis, current.profileId)) return { ok: false, codigo: "nao_achou" };
+      if (!current || !sees(scope.perfis, current.profileId)) return { ok: false, code: "nao_achou" };
       const saved = await updateCampaign(scope.accountId, current.id, { ...parsed, center: parsed.center ?? null, ...(input.profileId === current.profileId ? {} : { profileId: input.profileId }) });
       if (!saved.ok) return saved;
       refresh();
       return { ok: true, id: saved.campaign.id };
     }
     const saved = await createCampaign(scope.accountId, input.profileId, parsed, { runNow: input.runNow === true });
-    if (!saved.ok) return { ok: false, codigo: saved.codigo };
+    if (!saved.ok) return { ok: false, code: saved.code };
     refresh();
     return { ok: true, id: saved.campaign.id };
   } catch {
-    return { ok: false, codigo: "falhou" };
+    return { ok: false, code: "falhou" };
   }
 }
 
-async function owned(id: string): Promise<{ scope: Scope; id: string } | { ok: false; codigo: "sessao" | "papel" | "nao_achou" }> {
+async function owned(id: string): Promise<{ scope: Scope; id: string } | { ok: false; code: "sessao" | "papel" | "nao_achou" }> {
   const scope = await editor();
-  if (!scope) return { ok: false, codigo: (await currentScope()) ? "papel" : "sessao" };
+  if (!scope) return { ok: false, code: (await currentScope()) ? "papel" : "sessao" };
   const current = await readCampaign(scope.accountId, String(id));
-  if (!current || !sees(scope.perfis, current.profileId)) return { ok: false, codigo: "nao_achou" };
+  if (!current || !sees(scope.perfis, current.profileId)) return { ok: false, code: "nao_achou" };
   return { scope, id: current.id };
 }
 
@@ -95,7 +95,7 @@ export async function setCampaignActiveAction(id: string, active: boolean): Prom
 export async function deleteCampaignAction(id: string): Promise<CampaignActionResult> {
   const found = await owned(id);
   if (!("scope" in found)) return found;
-  if (!(await deleteCampaign(found.scope.accountId, found.id))) return { ok: false, codigo: "nao_achou" };
+  if (!(await deleteCampaign(found.scope.accountId, found.id))) return { ok: false, code: "nao_achou" };
   refresh();
   return { ok: true, id: found.id };
 }

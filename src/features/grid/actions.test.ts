@@ -11,7 +11,7 @@ const { gridsOfBoth } = await import("./business-world");
 const { runGridAction } = await import("./actions");
 
 const KEY = "grid-12345678";
-const request = (profileId: string) => ({ profileId, palavra: "bakery", tamanho: 3, chave: KEY });
+const request = (profileId: string) => ({ profileId, keyword: "bakery", size: 3, key: KEY });
 
 describe("a grid scan acts on the business the page shows", () => {
   after(async () => {
