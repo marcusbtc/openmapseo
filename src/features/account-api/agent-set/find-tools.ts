@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { defineAction, type AccountAction } from "../action";
+import { defineAction, type AccountAction, type AccountContext } from "../action";
 import { inputJsonSchema } from "../tools";
 import { needsApproval } from "./approval";
 
@@ -48,7 +48,7 @@ export function searchActions(actions: readonly AccountAction[], query: string):
 
 const definition = z.object({ name: z.string(), description: z.string(), use: z.enum(RUNNERS), inputSchema: z.record(z.string(), z.unknown()) });
 
-export function findToolsAction(actionsOf: (context: Parameters<AccountAction["run"]>[0]) => Promise<AccountAction[]>, topics: string): AccountAction {
+export function findToolsAction(actionsOf: (context: AccountContext) => Promise<AccountAction[]>, topics: string, limitsOf: (context: AccountContext) => string[]): AccountAction {
   return defineAction({
     name: FIND_TOOLS,
     description: `Search the other tools of this server when no listed tool does the job. ${topics} Send a few English words for the action and the thing, such as "pause campaign". Answers the ${SHOWN} closest tools with their input; run one with the tool that its use field names.`,
@@ -61,7 +61,8 @@ export function findToolsAction(actionsOf: (context: Parameters<AccountAction["r
     async run(context, args) {
       const found = searchActions(await actionsOf(context), String(args.query));
       const tools = found.map((action) => ({ name: action.name, description: action.description, use: runnerOf(action), inputSchema: inputJsonSchema(action) }));
-      return tools.length ? { tools } : { tools, hint: "Nothing matched. Try other English words for the action and the thing." };
+      const hints = [...(tools.length ? [] : ["Nothing matched. Try other English words for the action and the thing."]), ...limitsOf(context)];
+      return hints.length ? { tools, hint: hints.join(" ") } : { tools };
     },
   });
 }

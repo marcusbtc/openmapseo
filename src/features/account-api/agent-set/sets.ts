@@ -4,6 +4,7 @@ import type { z } from "zod";
 
 import { MCP_INSTRUCTIONS } from "@/features/mcp-auth/instructions";
 import { actionOpenWhileLocked, LOCKED_STEPS } from "@/platform/selling/account";
+import { ACCOUNT_SCOPES, scopesOf, type AccountScope } from "@/platform/auth/agents/account-scopes";
 
 import type { AccountAction, AccountContext } from "../action";
 import { ACCOUNT_ACTIONS, actionByName, usableActions } from "../tools";
@@ -16,7 +17,7 @@ import { suggestReplies } from "./suggest-replies";
 type Arguments = Record<string, unknown>;
 
 export type AgentSet = {
-  instructions: (locked: boolean) => string;
+  instructions: (context: AccountContext) => string;
   listed: (context: AccountContext) => Promise<AccountAction[]>;
   named: (name: string) => AccountAction | undefined;
   prepared: (context: AccountContext, args: Arguments) => Promise<Arguments>;
@@ -37,6 +38,16 @@ const APPROVAL: Record<ApprovalWay, string> = {
   code: "A call that spends credits, publishes on Google, writes to other people or deletes does nothing the first time: it answers confirmation_required with what it does, what it costs and a code. Money: send the same call with confirm_code only when a message of the person says yes after you told them the cost, or already names that cost. A request alone, such as to refresh the maps, is not a yes to a cost that they have not seen. The rest: send it when the person told you to publish, send or delete exactly those items, or said yes to the text; a vague request, such as to take care of the reviews, is not enough. When it is approved do not ask twice. Otherwise tell them first and wait for a yes.",
   dialog: "A call that spends credits, publishes on Google, writes to other people or deletes makes the app show the person what it does and what it costs, with a button to accept. Make the call when it is what they asked for: that window is the question, so do not ask the same thing in the chat first. When they decline, nothing was done.",
 };
+
+const LIMITS: Partial<Record<AccountScope, string>> = {
+  write: "change anything in the account",
+  run: "spend credits or publish on Google",
+};
+
+function limitsOf(context: AccountContext): string[] {
+  const missing = ACCOUNT_SCOPES.filter((scope) => LIMITS[scope] && !scopesOf(context.key).includes(scope)).map((scope) => LIMITS[scope]);
+  return missing.length ? [`The person connected this assistant without permission to ${missing.join(" or to ")}. When they ask for that, say that this connection has no permission for it, and that they can connect again and allow it, or do it in the app. A search does not find those tools.`] : [];
+}
 
 const NAME_OR_ID = "Name of the business, or its id. Omit for the main location of the account.";
 const PROFILE_FIELD: Record<string, string> = {
@@ -71,14 +82,16 @@ function everydaySet(way: ApprovalWay): AgentSet {
     const allowed = new Set((await usableActions(context, [...ACCOUNT_ACTIONS, suggestReplies])).map((action) => action.name));
     return pool.filter((action) => allowed.has(action.name));
   };
-  const search = [findToolsAction(async (context) => (await usable(context)).filter((action) => !EVERYDAY.includes(action.name)), OTHERS), ...RUNNER_ACTIONS];
+  const others = async (context: AccountContext) => (await usable(context)).filter((action) => !EVERYDAY.includes(action.name));
+  const search = [findToolsAction(others, OTHERS, limitsOf), ...RUNNER_ACTIONS];
   const byName = new Map([...pool, ...search].map((action) => [action.name, action]));
   return {
-    instructions: (locked) => [...(locked ? LOCKED_STEPS : []), INSTRUCTIONS, APPROVAL[way]].join(" "),
+    instructions: (context) => [...(context.locked ? LOCKED_STEPS : []), ...limitsOf(context), INSTRUCTIONS, APPROVAL[way]].join(" "),
     async listed(context) {
       const allowed = await usable(context);
+      const runners = new Set<string>((await others(context)).map(runnerOf));
       const opens = context.locked ? allowed.filter((action) => actionOpenWhileLocked(action.name) && !EVERYDAY.includes(action.name)) : [];
-      return [...opens, ...EVERYDAY.flatMap((name) => allowed.find((action) => action.name === name) ?? []), ...search];
+      return [...opens, ...EVERYDAY.flatMap((name) => allowed.find((action) => action.name === name) ?? []), ...search.filter((action) => !RUNNER_ACTIONS.includes(action) || runners.has(action.name))];
     },
     named: (name) => byName.get(name),
     prepared: withProfileId,

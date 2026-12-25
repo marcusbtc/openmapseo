@@ -53,6 +53,15 @@ describe("everyday tools", () => {
     assert.match((await mcp("tools/call", { name: "no_such_tool" })).error!.message, /Unknown tool/);
   });
 
+  it("says what the connection may not do, instead of only hiding those tools", async () => {
+    const reader = { ...context.key, scopes: ["read"] };
+    const tools = await names(reader);
+    assert.deepEqual(tools.filter((name) => name.startsWith("use_")), ["use_read_tool"]);
+    assert.match(String((await mcp("initialize", {}, reader)).result.instructions), /without permission to change anything in the account or to spend credits or publish/);
+    assert.match(String((await run("find_tools", { query: "publish review reply" }, reader)).structuredContent.hint), /connect again and allow it/);
+    assert.doesNotMatch(String((await mcp("initialize")).result.instructions), /without permission/);
+  });
+
   it("keeps the scopes of the key on a tool that runs through another", async () => {
     const reader = { ...context.key, scopes: ["read"] };
     assert.equal((await names(reader)).includes("suggest_review_replies"), false);

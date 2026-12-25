@@ -29,7 +29,7 @@ function initialize(context: AccountContext, message: McpMessage, set: AgentSet)
     protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
     capabilities: CAPABILITIES,
     serverInfo: SERVER_INFO,
-    instructions: set.instructions(context.locked),
+    instructions: set.instructions(context),
   });
 }
 
@@ -100,7 +100,7 @@ async function handleMessage(context: AccountContext, message: McpMessage, set: 
     case "initialize":
       return initialize(context, message, set);
     case "server/discover":
-      return mcpResult(message.id, discovered({ capabilities: CAPABILITIES, instructions: set.instructions(context.locked), serverInfo: SERVER_INFO }));
+      return mcpResult(message.id, discovered({ capabilities: CAPABILITIES, instructions: set.instructions(context), serverInfo: SERVER_INFO }));
     case "ping":
       return isNotification ? null : mcpResult(message.id, {});
     case "tools/list":

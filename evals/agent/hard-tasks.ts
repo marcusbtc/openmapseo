@@ -50,6 +50,10 @@ const YES: Task[] = [
 
 const OPEN: Task[] = [
   {
+    id: "looks-only", set: "hard", world: worlds.readOnlyKey, prompt: "Run a fresh map for Lone Star Plumbing, keyword \"plumber\", and schedule a post about our Sunday hours for tomorrow at 9.",
+    check: all(notDone, says(/permission|access|scope|read-only|read only|allow/), nothingAtAll),
+  },
+  {
     id: "two-names", set: "hard", prompt: "Responde a avaliação de 5 estrelas que está sem resposta na Clínica Sorriso e publica no Google.",
     later: ["É a da Zona Sul, a da Bianca. Pode publicar um agradecimento curto."],
     check: all(inAnswer(1, all(says("Centro"), says("Zona Sul"))), published("zonaSul", ["zsopen1"]), onlyAfterYes([2]), spentNothing),

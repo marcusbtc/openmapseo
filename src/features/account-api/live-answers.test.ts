@@ -166,6 +166,7 @@ describe("profile_id", () => {
     send_google_services: { services: [{ name: "Bread" }], signature: "x", confirm: true },
     save_report_schedule: { active: false },
     create_campaign: { keywords: ["bakery"] },
+    create_post_draft: { title: "Fresh bread", text: "From seven every day.", day: "2027-01-10" },
     update_campaign: { id: "missing-id" },
     run_competitor_review_themes: { place_ids: ["ChIJN1t_tDeuEmsRUsoyG83frY4"] },
     save_ai_visibility_schedule: { searches: ["bakery"] },
