@@ -3,8 +3,8 @@
 import Link from "@/ui/app/link";
 import { useTranslations } from "next-intl";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { WhenBilling } from "@/features/credits/when-billing";
 
 import type { AiCountry, MotorIa } from "./read";
 import { deleteAiScheduleAction, runAiScheduleNowAction, setAiScheduleActiveAction } from "./schedule-actions";

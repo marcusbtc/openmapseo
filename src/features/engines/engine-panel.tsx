@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { advanceEngine, startEngine } from "@/features/engines/actions";
 
 export type PanelTexts = {

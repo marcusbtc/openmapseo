@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { isBillingOn } from "@/features/billing/mode";
+import { isBillingOn } from "@/platform/credits/mode";
 import { spendsCredits } from "@/features/gbp/balance";
 import type { Translate } from "@/features/health/types";
 import { HostedMovementsNote } from "@/features/hosted/credits";

@@ -4,8 +4,8 @@ import Link from "@/ui/app/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
-import { WhenBilling } from "@/features/billing/when-billing";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { WhenBilling } from "@/features/credits/when-billing";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 
 import { researchPromptsAction, savePromptsAction } from "./actions";
 import { cleanPrompts, MAX_PROMPTS } from "./model";

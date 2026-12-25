@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-import { adjustCredits, parseAdjustArgs } from "../../../../scripts/adjust-credits.mjs";
+import { adjustCredits, parseAdjustArgs } from "../../../scripts/adjust-credits.mjs";
 
 function prepare(dir: string) {
   const file = path.join(dir, "c.db");

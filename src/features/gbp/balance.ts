@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isBillingOn } from "@/features/billing/mode";
+import { isBillingOn } from "@/platform/credits/mode";
 import { db } from "@/platform/db/db";
 import { HOSTED_SERVICES, hostedState, usesHosted, type HostedService } from "@/platform/hosted/state";
 

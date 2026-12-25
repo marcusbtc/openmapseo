@@ -1,4 +1,4 @@
-import { shareCredits, sharesOf } from "@/features/billing/credits/share";
+import { shareCredits, sharesOf } from "@/features/credits/share";
 import { chargedWork, type Paid } from "@/features/gbp/charged-work";
 import { rateFor, type PriceItem } from "@/features/gbp/prices";
 
