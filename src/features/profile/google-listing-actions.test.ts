@@ -11,7 +11,7 @@ const { twoBusinesses } = await import("@/features/businesses/action-test/fixtur
 const { linkToGoogle, locationOf } = await import("@/features/reviews/business-world");
 const { prepareGoogleListing, saveGoogleListing } = await import("./google-listing-actions");
 
-const edit = { description: "A neighborhood bakery with fresh bread every morning." };
+const edit = { descricao: "A neighborhood bakery with fresh bread every morning." };
 const closed = globalThis.fetch;
 const sent: string[] = [];
 globalThis.fetch = async (url, init) => {

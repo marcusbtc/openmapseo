@@ -18,9 +18,9 @@ const ROUTE = { products: "/app/products", services: "/app/services" } as const;
 
 async function googleOffers(accountId: string, business: ScopedBusiness | null): Promise<GoogleOffers> {
   const connection = await listingConnection(accountId);
-  const negocio = business ? { id: business.id, name: business.name } : null;
-  if (connection.type === "conectado" && !business?.googleLocation) return { type: "sem_vinculo", business: negocio };
-  return { type: connection.type, business: negocio };
+  const linked = business ? { id: business.id, name: business.name } : null;
+  if (connection.type === "conectado" && !business?.googleLocation) return { type: "sem_vinculo", business: linked };
+  return { type: connection.type, business: linked };
 }
 
 async function ProductsPage({ accountId, business, businessName }: { accountId: string | null; business: ScopedBusiness | null; businessName: string }) {

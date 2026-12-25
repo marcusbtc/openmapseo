@@ -77,16 +77,16 @@ describe("the Google listing follows the business on screen", () => {
     const state = await listing.listingState(accountId, typed, "en");
     assert.equal(state.tipo, "sem_vinculo");
     assert.equal("local" in state && state.local, "Typed Bakery");
-    assert.deepEqual(listing.prepareListing(accountId, typed, { description: "New text" }), { ok: false, error: "sem_vinculo" });
+    assert.deepEqual(listing.prepareListing(accountId, typed, { descricao: "New text" }), { ok: false, error: "sem_vinculo" });
     assert.deepEqual(await listing.prepareServicesSubmit(accountId, typed, "en"), { ok: false, error: "sem_vinculo" });
     assert.deepEqual(await listing.readServicesFromGoogle(accountId, typed, "en", () => "id"), { ok: false, error: "sem_vinculo" });
-    assert.deepEqual(await listing.saveListing(accountId, typed, "en", { input: { description: "New text" }, signature: "x", confirmed: true, local: SECOND }), { ok: false, error: "sem_vinculo" });
+    assert.deepEqual(await listing.saveListing(accountId, typed, "en", { input: { descricao: "New text" }, signature: "x", confirmed: true, local: SECOND }), { ok: false, error: "sem_vinculo" });
     assert.deepEqual(google.state.calls, []);
   });
 
   it("sends a confirmed edit to the business that was previewed", async () => {
     const { accountId, second } = await world();
-    const preview = listing.prepareListing(accountId, second, { description: "Norte opens at six." });
+    const preview = listing.prepareListing(accountId, second, { descricao: "Norte opens at six." });
     assert.ok(preview.ok);
     const saved = await listing.saveListing(accountId, second, "en", { input: preview.edit, signature: preview.signature, confirmed: true, local: SECOND });
     assert.equal(saved.ok, true);
@@ -100,7 +100,7 @@ describe("the Google listing follows the business on screen", () => {
 
   it("refuses a preview used on another business or after the business changed its Google link", async () => {
     const { accountId, main, second } = await world();
-    const preview = listing.prepareListing(accountId, second, { description: "Norte opens at six." });
+    const preview = listing.prepareListing(accountId, second, { descricao: "Norte opens at six." });
     assert.ok(preview.ok);
     const send = (business: typeof second, local: string) => listing.saveListing(accountId, business, "en", { input: preview.edit, signature: preview.signature, confirmed: true, local });
     assert.deepEqual(await send(main, CONNECTED), { ok: false, error: "confirmar" });
@@ -119,10 +119,10 @@ describe("the Google listing follows the business on screen", () => {
     assert.ok(preview.ok);
     assert.equal(preview.local, SECOND);
     assert.deepEqual(
-      preview.created.map((s) => s.name),
+      preview.newServices.map((s) => s.name),
       ["Cakes"],
     );
-    const saved = await listing.saveListing(accountId, second, "en", { input: { services: preview.services }, signature: preview.signature, confirmed: true, local: preview.local });
+    const saved = await listing.saveListing(accountId, second, "en", { input: { servicos: preview.services }, signature: preview.signature, confirmed: true, local: preview.local });
     assert.equal(saved.ok, true);
     assert.deepEqual(
       google.patches().map((c) => c.path),

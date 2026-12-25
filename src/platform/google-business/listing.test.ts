@@ -32,7 +32,7 @@ const LOCATION = {
   metadata: { canModifyServiceList: true, mapsUri: "https://maps.google.com/?cid=1" },
 };
 
-describe("lerFicha", () => {
+describe("readListing", () => {
   it("reads description, hours (with day rollover and 24 h) and only the free-text services", () => {
     const f = readListing(LOCATION);
     assert.equal(f.title, "Pet Shop Exemplo");
@@ -58,9 +58,9 @@ describe("lerFicha", () => {
   });
 });
 
-describe("lerEdicao", () => {
+describe("readEdit", () => {
   it("accepts only the parts sent and sorts the hours", () => {
-    const r = readEdit({ hours: [{ day: "TUESDAY", opens: "09:00", closes: "17:00" }, { day: "MONDAY", opens: "09:00", closes: "17:00" }] });
+    const r = readEdit({ horario: [{ day: "TUESDAY", opens: "09:00", closes: "17:00" }, { day: "MONDAY", opens: "09:00", closes: "17:00" }] });
     assert.ok(r.ok);
     assert.deepEqual(Object.keys(r.edit), ["horario"]);
     assert.equal(r.edit.horario?.[0].day, "MONDAY");
@@ -72,26 +72,26 @@ describe("lerEdicao", () => {
       return r.ok ? null : r.error;
     };
     assert.equal(error({}), "nada");
-    assert.equal(error({ description: "a".repeat(751) }), "descricao_longa");
-    assert.equal(error({ hours: [{ day: "MONDAY", opens: "9:00", closes: "17:00" }] }), "horario_invalido");
-    assert.equal(error({ hours: [{ day: "FUNDAY", opens: "09:00", closes: "17:00" }] }), "horario_invalido");
-    assert.equal(error({ hours: [{ day: "MONDAY", opens: "09:00", closes: "09:00" }] }), "horario_invalido");
+    assert.equal(error({ descricao: "a".repeat(751) }), "descricao_longa");
+    assert.equal(error({ horario: [{ day: "MONDAY", opens: "9:00", closes: "17:00" }] }), "horario_invalido");
+    assert.equal(error({ horario: [{ day: "FUNDAY", opens: "09:00", closes: "17:00" }] }), "horario_invalido");
+    assert.equal(error({ horario: [{ day: "MONDAY", opens: "09:00", closes: "09:00" }] }), "horario_invalido");
     assert.equal(
-      error({ hours: [{ day: "MONDAY", opens: "08:00", closes: "12:00" }, { day: "MONDAY", opens: "11:00", closes: "18:00" }] }),
+      error({ horario: [{ day: "MONDAY", opens: "08:00", closes: "12:00" }, { day: "MONDAY", opens: "11:00", closes: "18:00" }] }),
       "horario_sobreposto",
     );
-    assert.equal(error({ services: [{ name: " " }] }), "servico_vazio");
-    assert.equal(error({ services: [{ name: "Banho" }, { name: "banho " }] }), "servico_repetido");
-    assert.equal(error({ services: [{ name: "Banho", description: "x".repeat(301) }] }), "servico_descricao_longa");
+    assert.equal(error({ servicos: [{ name: " " }] }), "servico_vazio");
+    assert.equal(error({ servicos: [{ name: "Banho" }, { name: "banho " }] }), "servico_repetido");
+    assert.equal(error({ servicos: [{ name: "Banho", description: "x".repeat(301) }] }), "servico_descricao_longa");
   });
 
   it("accepts open 24 hours and the midnight rollover", () => {
-    const r = readEdit({ hours: [{ day: "FRIDAY", opens: "18:00", closes: "02:00" }, { day: "SUNDAY", opens: "00:00", closes: "24:00" }] });
+    const r = readEdit({ horario: [{ day: "FRIDAY", opens: "18:00", closes: "02:00" }, { day: "SUNDAY", opens: "00:00", closes: "24:00" }] });
     assert.ok(r.ok);
   });
 });
 
-describe("periodoGoogle", () => {
+describe("googlePeriod", () => {
   it("rolls the day when closing after midnight and uses 24:00 for the whole day", () => {
     assert.deepEqual(googlePeriod({ day: "SUNDAY", opens: "18:00", closes: "02:00" }), {
       openDay: "SUNDAY",
@@ -103,31 +103,31 @@ describe("periodoGoogle", () => {
   });
 });
 
-describe("corpoFicha", () => {
+describe("listingBody", () => {
   it("only sends what changed", () => {
     const r = listingBody(LOCATION, { descricao: "Banho e tosa em Asunción.", horario: readListing(LOCATION).hours }, "pt-BR");
     assert.ok(r.ok);
-    assert.deepEqual(r.mascara, []);
+    assert.deepEqual(r.mask, []);
   });
 
   it("a new description goes in profile.description", () => {
     const r = listingBody(LOCATION, { descricao: "Nova" }, "pt-BR");
     assert.ok(r.ok);
-    assert.deepEqual(r.mascara, ["profile.description"]);
+    assert.deepEqual(r.mask, ["profile.description"]);
     assert.deepEqual(r.body, { profile: { description: "Nova" } });
   });
 
   it("empty hours erase (in the mask, out of the body)", () => {
     const r = listingBody(LOCATION, { horario: [] }, "pt-BR");
     assert.ok(r.ok);
-    assert.deepEqual(r.mascara, ["regularHours"]);
+    assert.deepEqual(r.mask, ["regularHours"]);
     assert.equal("regularHours" in r.body, false);
   });
 
   it("services: keeps the structured ones and the price, swaps the description and creates the new one in the primary category", () => {
     const r = listingBody(LOCATION, { servicos: [{ name: "banho", description: "" }, { name: "Hotel para gatos", description: "Diária" }] }, "pt-BR");
     assert.ok(r.ok);
-    assert.deepEqual(r.mascara, ["serviceItems"]);
+    assert.deepEqual(r.mask, ["serviceItems"]);
     assert.deepEqual(r.body.serviceItems, [
       { structuredServiceItem: { serviceTypeId: "job_type_id:dog_grooming" } },
       { price: { currencyCode: "PYG", units: "120000" }, freeFormServiceItem: { category: "categories/gcid:pet_groomer", label: { displayName: "banho", languageCode: "pt-BR" } } },
@@ -143,14 +143,14 @@ describe("corpoFicha", () => {
   });
 });
 
-describe("juntarServicos", () => {
+describe("mergeServices", () => {
   it("keeps Google's and adds only what is missing, cut at Google's limits", () => {
     const r = mergeServices([{ name: "Banho", description: "a" }], [
       { name: "BANHO", description: "outra" },
       { name: "Entrega", description: "x".repeat(400) },
     ]);
-    assert.deepEqual(r.created.map((s) => s.name), ["Entrega"]);
-    assert.equal(r.created[0].description.length, 300);
+    assert.deepEqual(r.newServices.map((s) => s.name), ["Entrega"]);
+    assert.equal(r.newServices[0].description.length, 300);
     assert.deepEqual(r.services.map((s) => s.name), ["Banho", "Entrega"]);
   });
 });
@@ -165,7 +165,7 @@ function fakeGoogleClient(routes: Record<string, Array<{ status?: number; body: 
     requests.push({ method, url, body: init.body ? JSON.parse(String(init.body)) : null, auth: headers.Authorization ?? null });
     const queue = routes[`${method} ${url}`];
     const r = queue?.length ? (queue.length > 1 ? queue.shift() : queue[0]) : undefined;
-    if (!r) throw new Error(`rota não esperada: ${method} ${url}`);
+    if (!r) throw new Error(`unexpected route: ${method} ${url}`);
     return new Response(JSON.stringify(r.body), { status: r.status ?? 200 });
   };
   return { f, requests };
@@ -173,7 +173,7 @@ function fakeGoogleClient(routes: Record<string, Array<{ status?: number; body: 
 
 const READ = `GET ${INFO}/locations/222?readMask=${READ_LISTING}`;
 
-describe("clienteFicha", () => {
+describe("listingClient", () => {
   it("reads with the owner's token and the location's v1 name", async () => {
     const g = fakeGoogleClient({ [READ]: [{ body: LOCATION }] });
     const f = await listingClient({ token: TOKEN, local: LOCAL, fetch: g.f }).read();
@@ -189,7 +189,7 @@ describe("clienteFicha", () => {
     });
     const f = await listingClient({ token: TOKEN, local: LOCAL, fetch: g.f }).save({ descricao: "Nova" });
     assert.equal(f.listing.description, "Nova");
-    assert.deepEqual(f.mascara, ["profile.description"]);
+    assert.deepEqual(f.mask, ["profile.description"]);
     assert.deepEqual(g.requests.map((p) => p.method), ["GET", "PATCH", "GET"]);
     assert.deepEqual(g.requests[1].body, { profile: { description: "Nova" } });
   });
@@ -206,24 +206,24 @@ describe("clienteFicha", () => {
   });
 });
 
-describe("salvarConfirmado", () => {
+describe("saveConfirmed", () => {
   const useFake = (calls: string[]) => async (fn: (c: ListingClient) => Promise<SavedListing>) =>
     fn({
       read: async () => readListing(LOCATION),
       save: async () => {
         calls.push("salvar");
-        return { listing: readListing(LOCATION), raw: LOCATION, mascara: ["profile.description"] };
+        return { listing: readListing(LOCATION), raw: LOCATION, mask: ["profile.description"] };
       },
     });
 
   it("without confirmation or with the edit swapped after the preview, Google is not even called", async () => {
     const calls: string[] = [];
     const target = { profileId: "business-1", location: LOCAL };
-    const preview = prepareEdit(SECRET, "conta-1", target, { description: "Nova" });
+    const preview = prepareEdit(SECRET, "conta-1", target, { descricao: "Nova" });
     assert.ok(preview.ok);
     const base = { secret: SECRET, accountId: "conta-1", target, use: useFake(calls) };
     assert.deepEqual(await saveConfirmed({ ...base, input: preview.edit, signature: preview.signature, confirmed: false }), { ok: false, error: "confirmar" });
-    assert.deepEqual(await saveConfirmed({ ...base, input: { description: "Outra" }, signature: preview.signature, confirmed: true }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await saveConfirmed({ ...base, input: { descricao: "Outra" }, signature: preview.signature, confirmed: true }), { ok: false, error: "confirmar" });
     assert.deepEqual(await saveConfirmed({ ...base, accountId: "conta-2", input: preview.edit, signature: preview.signature, confirmed: true }), { ok: false, error: "confirmar" });
     assert.deepEqual(calls, []);
     const ok = await saveConfirmed({ ...base, input: preview.edit, signature: preview.signature, confirmed: true });
@@ -231,10 +231,17 @@ describe("salvarConfirmado", () => {
     assert.deepEqual(calls, ["salvar"]);
   });
 
+  it("signs the same text as earlier versions, so a preview made before an update still saves", () => {
+    const target = { profileId: "business-1", location: LOCAL };
+    const edit = { descricao: "Pão", horario: [{ day: "MONDAY", opens: "08:00", closes: "18:00" }], servicos: [{ name: "Banho", description: "Curto" }] };
+    const preview = prepareEdit("k", "conta-1", target, edit);
+    assert.equal(preview.ok && preview.signature, "yoQOP4u7Zkn6uO-oPM2DyRTEHHPYVSPMDomI2UAser0");
+  });
+
   it("a preview made for one business or location does not save on another", async () => {
     const calls: string[] = [];
     const target = { profileId: "business-1", location: LOCAL };
-    const preview = prepareEdit(SECRET, "conta-1", target, { description: "Nova" });
+    const preview = prepareEdit(SECRET, "conta-1", target, { descricao: "Nova" });
     assert.ok(preview.ok);
     const base = { secret: SECRET, accountId: "conta-1", input: preview.edit, signature: preview.signature, confirmed: true, use: useFake(calls) };
     assert.deepEqual(await saveConfirmed({ ...base, target: { profileId: "business-2", location: LOCAL } }), { ok: false, error: "confirmar" });

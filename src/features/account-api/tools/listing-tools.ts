@@ -174,7 +174,7 @@ const previewGoogleServices = defineAction({
     await requireConnection(context.accountId, business);
     const preview = await prepareServicesSubmit(context.accountId, business, String(args.language));
     if (!preview.ok) return preview.error === "nada" ? fail("servicos_nada") : listingFailure(preview.error);
-    return { newServices: servicesView(preview.created), onGoogle: preview.onGoogle, structuredServices: preview.structuredCount, services: servicesView(preview.services), signature: preview.signature };
+    return { newServices: servicesView(preview.newServices), onGoogle: preview.onGoogle, structuredServices: preview.structuredCount, services: servicesView(preview.services), signature: preview.signature };
   },
 });
 

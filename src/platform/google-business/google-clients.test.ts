@@ -72,7 +72,7 @@ const answersOf = (call: Call, tested: Answer): Answer[] => call.answers?.(teste
 
 const POST = `${LOCATION}/localPosts/p1`;
 const post = { name: POST, summary: "Open on Sunday", state: "LIVE" };
-const readPost = { name: POST, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, text: "Open on Sunday", cta: null, ctaUrl: null, image: null };
+const readPost = { name: POST, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: null, link: null, texto: "Open on Sunday", cta: null, ctaUrl: null, imagem: null };
 const draft = { texto: "Open on Sunday", cta: null, ctaUrl: null, imagem: null };
 const NO_POST = new LocalPostsError("indisponivel", "response without a post");
 const posts = (fetch: Fetch) => localPostsClient({ token: TOKEN, local: LOCATION, language: "en", fetch });
@@ -126,7 +126,7 @@ const reviewsAndPhotos: Client = {
       run: (fetch) => reviews(fetch).list(),
       sends: [{ method: "GET", url: `${V4}/${LOCATION}/reviews?pageSize=50&orderBy=updateTime+desc`, body: null }],
       answer: { reviews: [{ name: REVIEW, starRating: "FIVE", createTime: "2026-12-01T10:00:00Z", comment: "Good bread", reviewer: { displayName: "Ana" } }] },
-      gives: [{ id: REVIEW, author: "Ana", stars: 5, text: "Good bread", createdAt: "2026-12-01T10:00:00Z", googleReply: null }],
+      gives: [{ id: REVIEW, autor: "Ana", estrelas: 5, texto: "Good bread", criadaEm: "2026-12-01T10:00:00Z", respostaGoogle: null }],
       givesWithoutBody: [],
     },
     {
@@ -206,8 +206,8 @@ const googleListing: Client = {
       answers: (tested) => [good(LISTING), tested, good(LISTING)],
       sends: [READ_REQUEST, { method: "PATCH", url: `${INFO}/locations/222?updateMask=profile.description`, body: { profile: { description: "Bread at dawn" } } }, READ_REQUEST],
       answer: {},
-      gives: { listing: readFields, raw: LISTING, mascara: ["profile.description"] },
-      givesWithoutBody: { listing: readFields, raw: LISTING, mascara: ["profile.description"] },
+      gives: { listing: readFields, raw: LISTING, mask: ["profile.description"] },
+      givesWithoutBody: { listing: readFields, raw: LISTING, mask: ["profile.description"] },
     },
   ],
 };
@@ -245,7 +245,7 @@ const performanceNumbers: Client = {
         },
       ],
       answer: { searchKeywordsCounts: [{ searchKeyword: "bakery", insightsValue: { value: "12" } }] },
-      gives: [{ term: "bakery", value: 12, below: null }],
+      gives: [{ termo: "bakery", valor: 12, below: null }],
       givesWithoutBody: [],
     },
   ],
@@ -264,7 +264,7 @@ const searchConsole: Client = {
       run: (fetch) => searchConsoleOf(fetch).properties(),
       sends: [{ method: "GET", url: `${SC}/sites`, body: null }],
       answer: { siteEntry: [{ siteUrl: "sc-domain:bakery.example", permissionLevel: "siteOwner" }] },
-      gives: [{ url: "sc-domain:bakery.example", permission: "siteOwner" }],
+      gives: [{ url: "sc-domain:bakery.example", permissao: "siteOwner" }],
       givesWithoutBody: [],
     },
     {
@@ -278,7 +278,7 @@ const searchConsole: Client = {
         },
       ],
       answer: { rows: [{ keys: ["bread"], clicks: 2, impressions: 40, ctr: 0.05, position: 3.5 }] },
-      gives: [{ keys: ["bread"], clicks: 2, impressions: 40, ctr: 0.05, rank: 3.5 }],
+      gives: [{ keys: ["bread"], cliques: 2, impressions: 40, ctr: 0.05, posicao: 3.5 }],
       givesWithoutBody: [],
     },
   ],
@@ -394,7 +394,7 @@ describe("requests to Google: steps around a refusal", () => {
     for (const failed of [answer(500, ""), unreachable, late, cut(200)]) {
       const google = fakeGoogle([good(LISTING), good({}), failed]);
       const sent = { ...LISTING, profile: { description: "Bread at dawn" } };
-      await expectOutcome(listing(google.fetch).save({ descricao: "Bread at dawn" }), { listing: { ...readFields, description: "Bread at dawn" }, raw: sent, mascara: ["profile.description"] }, "save");
+      await expectOutcome(listing(google.fetch).save({ descricao: "Bread at dawn" }), { listing: { ...readFields, description: "Bread at dawn" }, raw: sent, mask: ["profile.description"] }, "save");
     }
   });
 

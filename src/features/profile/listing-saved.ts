@@ -11,7 +11,7 @@ const ALERT_FIELDS: Partial<Record<ProtectedField, ListingField>> = { descriptio
 
 export function sentValues(sent: SentListing): FieldValues {
   const values = readFieldValues(sent.body);
-  return Object.fromEntries(maskFields(sent.mascara.join(",")).map((f) => [f, values[f] ?? null]));
+  return Object.fromEntries(maskFields(sent.mask.join(",")).map((f) => [f, values[f] ?? null]));
 }
 
 export function listingApproval(accountId: string, profileId: string, now: Date) {

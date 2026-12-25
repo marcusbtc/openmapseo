@@ -29,15 +29,15 @@ export function useListingEdit(listing: GoogleListing | null, businessId: string
   const open = (part: EditPart) => {
     if (!listing) return;
     const fields: Fields =
-      part === "descricao" ? { part: part, description: listing.description } : part === "horario" ? { part: part, days: daysOf(listing.hours) } : { part: part, services: listing.services.map((s) => ({ ...s })) };
-    setPhase({ type: "editando", fields: fields });
+      part === "descricao" ? { part, description: listing.description } : part === "horario" ? { part, days: daysOf(listing.hours) } : { part, services: listing.services.map((s) => ({ ...s })) };
+    setPhase({ type: "editando", fields });
   };
 
   const viewPreview = (fields: Fields) =>
     begin(async () => {
       const r = await prepareGoogleListing(businessId, inputOf(fields)).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
-      if (!r.ok) return setPhase({ type: "editando", fields: fields, error: errorOf(r.error) });
-      setPhase({ type: "previa", fields: fields, edit: r.edit, signature: r.signature, business: r.business });
+      if (!r.ok) return setPhase({ type: "editando", fields, error: errorOf(r.error) });
+      setPhase({ type: "previa", fields, edit: r.edit, signature: r.signature, business: r.business });
     });
 
   const send = (f: Extract<Phase, { type: "previa" }>) =>
@@ -54,7 +54,7 @@ export function useListingEdit(listing: GoogleListing | null, businessId: string
 
   let window: ReactNode = null;
   if (phase.type === "editando") {
-    window = <GoogleListingForm fields={phase.fields} error={phase.error} pending={pending} changes={(fields) => setPhase({ type: "editando", fields: fields })} preview={viewPreview} close={close} />;
+    window = <GoogleListingForm fields={phase.fields} error={phase.error} pending={pending} changes={(fields) => setPhase({ type: "editando", fields })} preview={viewPreview} close={close} />;
   }
   if (phase.type === "previa" && listing) {
     window = (

@@ -88,7 +88,7 @@ async function protect(accountId: string, profileId: string, autoRestore: boolea
 }
 
 async function sendDescription(accountId: string, business: { id: string; name: string; googleLocation: string | null }, text: string) {
-  const preview = listing.prepareListing(accountId, business, { description: text });
+  const preview = listing.prepareListing(accountId, business, { descricao: text });
   assert.ok(preview.ok);
   return listing.saveListing(accountId, business, "en", { input: preview.edit, signature: preview.signature, confirmed: true, local: business.googleLocation });
 }

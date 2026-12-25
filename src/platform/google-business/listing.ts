@@ -39,7 +39,7 @@ export type EditError =
   | "servico_repetido"
   | "servicos_demais";
 
-const account = (s: string) => [...s].length;
+const characterCount = (s: string) => [...s].length;
 const row = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 const paragraph = (v: unknown): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "");
 const nameKey = (s: string) => s.normalize("NFC").toLocaleLowerCase("pt-BR").replace(/\s+/g, " ").trim();
@@ -85,7 +85,7 @@ function readPrice(v: unknown): ServicePrice | null {
   const units = Number(p.units ?? 0);
   const nanos = typeof p.nanos === "number" ? p.nanos : 0;
   const value = units + nanos / 1e9;
-  return Number.isFinite(value) ? { currency: currency, value: value } : null;
+  return Number.isFinite(value) ? { currency, value } : null;
 }
 
 export function readListing(raw: unknown): GoogleListing {
@@ -95,7 +95,7 @@ export function readListing(raw: unknown): GoogleListing {
     if (!isDay(p.openDay)) continue;
     let closes = hhmm(p.closeTime);
     if (closes === "00:00" && p.closeDay !== p.openDay) closes = "24:00";
-    hours.push({ day: p.openDay, opens: hhmm(p.openTime), closes: closes });
+    hours.push({ day: p.openDay, opens: hhmm(p.openTime), closes });
   }
   const services: GoogleService[] = [];
   let structured = 0;
@@ -108,14 +108,14 @@ export function readListing(raw: unknown): GoogleListing {
     const name = row(label.displayName);
     if (!name) continue;
     const price = readPrice(item.price);
-    services.push(price ? { name: name, description: paragraph(label.description), price: price } : { name: name, description: paragraph(label.description) });
+    services.push(price ? { name, description: paragraph(label.description), price } : { name, description: paragraph(label.description) });
   }
   const meta = obj(l.metadata);
   return {
     title: str(l.title) ?? "",
     description: paragraph(obj(l.profile).description),
     hours: sortHours(hours),
-    services: services,
+    services,
     structuredCount: structured,
     category: str(obj(obj(l.categories).primaryCategory).name),
     canServices: meta.canModifyServiceList !== false,
@@ -128,10 +128,10 @@ function readHours(v: unknown): { ok: true; hours: Period[] } | { ok: false; err
   const hours: Period[] = [];
   for (const raw of v) {
     const p = obj(raw);
-    const opens = typeof p.abre === "string" ? p.abre.trim() : "";
-    const closes = typeof p.fecha === "string" ? p.fecha.trim() : "";
-    if (!isDay(p.dia) || !HOUR.test(opens) || !HOUR.test(closes) || opens === "24:00" || opens === closes) return { ok: false, error: "horario_invalido" };
-    hours.push({ day: p.dia, opens: opens, closes: closes });
+    const opens = typeof p.opens === "string" ? p.opens.trim() : "";
+    const closes = typeof p.closes === "string" ? p.closes.trim() : "";
+    if (!isDay(p.day) || !HOUR.test(opens) || !HOUR.test(closes) || opens === "24:00" || opens === closes) return { ok: false, error: "horario_invalido" };
+    hours.push({ day: p.day, opens, closes });
   }
   const sorted = sortHours(hours);
   for (const day of DAYS) {
@@ -155,17 +155,17 @@ function readServices(v: unknown): { ok: true; services: GoogleService[] } | { o
   const seenItems = new Set<string>();
   for (const raw of v) {
     const s = obj(raw);
-    const name = row(s.nome);
-    const description = paragraph(s.descricao);
+    const name = row(s.name);
+    const description = paragraph(s.description);
     if (!name) return { ok: false, error: "servico_vazio" };
-    if (account(name) > SERVICE_NAME_MAX) return { ok: false, error: "servico_longo" };
-    if (account(description) > SERVICE_DESCRIPTION_MAX) return { ok: false, error: "servico_descricao_longa" };
+    if (characterCount(name) > SERVICE_NAME_MAX) return { ok: false, error: "servico_longo" };
+    if (characterCount(description) > SERVICE_DESCRIPTION_MAX) return { ok: false, error: "servico_descricao_longa" };
     const key = nameKey(name);
     if (seenItems.has(key)) return { ok: false, error: "servico_repetido" };
     seenItems.add(key);
-    services.push({ name: name, description: description });
+    services.push({ name, description });
   }
-  return { ok: true, services: services };
+  return { ok: true, services };
 }
 
 export function readEdit(input: unknown): { ok: true; edit: Edit } | { ok: false; error: EditError } {
@@ -173,16 +173,16 @@ export function readEdit(input: unknown): { ok: true; edit: Edit } | { ok: false
   const edit: Edit = {};
   if (e.descricao !== undefined) {
     const d = paragraph(e.descricao);
-    if (account(d) > DESCRIPTION_MAX) return { ok: false, error: "descricao_longa" };
+    if (characterCount(d) > DESCRIPTION_MAX) return { ok: false, error: "descricao_longa" };
     edit.descricao = d;
   }
-  if (e.hours !== undefined) {
-    const h = readHours(e.hours);
+  if (e.horario !== undefined) {
+    const h = readHours(e.horario);
     if (!h.ok) return h;
     edit.horario = h.hours;
   }
-  if (e.services !== undefined) {
-    const s = readServices(e.services);
+  if (e.servicos !== undefined) {
+    const s = readServices(e.servicos);
     if (!s.ok) return s;
     edit.servicos = s.services;
   }
@@ -201,16 +201,16 @@ const sameServices = (a: readonly GoogleService[], b: readonly GoogleService[]) 
 
 export type BodyError = "sem_categoria" | "servicos_bloqueados";
 
-export function listingBody(raw: unknown, edit: Edit, language: string): { ok: true; mascara: string[]; body: Obj } | { ok: false; error: BodyError } {
+export function listingBody(raw: unknown, edit: Edit, language: string): { ok: true; mask: string[]; body: Obj } | { ok: false; error: BodyError } {
   const current = readListing(raw);
-  const mascara: string[] = [];
+  const mask: string[] = [];
   const body: Obj = {};
   if (edit.descricao !== undefined && edit.descricao !== current.description) {
-    mascara.push("profile.description");
+    mask.push("profile.description");
     body.profile = { description: edit.descricao };
   }
   if (edit.horario !== undefined && !sameHours(edit.horario, current.hours)) {
-    mascara.push("regularHours");
+    mask.push("regularHours");
     if (edit.horario.length) body.regularHours = { periods: sortHours(edit.horario).map(googlePeriod) };
   }
   if (edit.servicos !== undefined && !sameServices(edit.servicos, current.services)) {
@@ -234,14 +234,14 @@ export function listingBody(raw: unknown, edit: Edit, language: string): { ok: t
       if (before) output.push({ ...before, freeFormServiceItem: { ...obj(before.freeFormServiceItem), label } });
       else output.push({ freeFormServiceItem: { category: current.category, label } });
     }
-    mascara.push("serviceItems");
+    mask.push("serviceItems");
     body.serviceItems = output;
   }
-  return { ok: true, mascara, body: body };
+  return { ok: true, mask, body };
 }
 
-export function mergeServices(noGoogle: readonly GoogleService[], fromApp: readonly { name: string; description: string }[]): { services: GoogleService[]; created: GoogleService[] } {
-  const seenItems = new Set(noGoogle.map((s) => nameKey(s.name)));
+export function mergeServices(listed: readonly GoogleService[], fromApp: readonly { name: string; description: string }[]): { services: GoogleService[]; newServices: GoogleService[] } {
+  const seenItems = new Set(listed.map((s) => nameKey(s.name)));
   const newItems: GoogleService[] = [];
   for (const s of fromApp) {
     const name = row(s.name);
@@ -249,12 +249,12 @@ export function mergeServices(noGoogle: readonly GoogleService[], fromApp: reado
     seenItems.add(nameKey(name));
     newItems.push({ name: [...name].slice(0, SERVICE_NAME_MAX).join(""), description: [...paragraph(s.description)].slice(0, SERVICE_DESCRIPTION_MAX).join("") });
   }
-  return { services: [...noGoogle, ...newItems], created: newItems };
+  return { services: [...listed, ...newItems], newServices: newItems };
 }
 
-export function isOnGoogle(name: string, noGoogle: readonly GoogleService[]): boolean {
+export function isOnGoogle(name: string, listed: readonly GoogleService[]): boolean {
   const k = nameKey(name);
-  return noGoogle.some((s) => nameKey(s.name) === k);
+  return listed.some((s) => nameKey(s.name) === k);
 }
 
 export type ServiceChange = { type: "novo" | "alterado" | "removido"; before: GoogleService | null; after: GoogleService | null };
@@ -273,5 +273,5 @@ export function serviceChanges(before: readonly GoogleService[], after: readonly
     else same += 1;
   }
   for (const s of before) if (!kept.has(nameKey(s.name))) changes.push({ type: "removido", before: s, after: null });
-  return { changes: changes, unchanged: same };
+  return { changes, unchanged: same };
 }

@@ -10,7 +10,7 @@ import type { GoogleService } from "@/platform/google-business/listing";
 
 export type GoogleOffers = { type: "desconectado" | "caiu" | "conectado" | "sem_vinculo"; business: { id: string; name: string } | null } | null;
 
-export type Delivery = { created: GoogleService[]; services: GoogleService[]; subscription: string; structuredCount: number; business: PreviewBusiness };
+export type Delivery = { newServices: GoogleService[]; services: GoogleService[]; signature: string; structuredCount: number; business: PreviewBusiness };
 
 export type GoogleServices = ReturnType<typeof useGoogleServices>;
 
@@ -47,16 +47,16 @@ export function useGoogleServices({ type, sample, google, canStore }: { type: Of
         if (r.error === "nada") router.refresh();
         return setGoogleNotice({ ok: r.error === "nada", text: googleError(r.error) });
       }
-      setDelivery({ created: r.created, services: r.services, subscription: r.signature, structuredCount: r.structuredCount, business: r.business });
+      setDelivery({ newServices: r.newServices, services: r.services, signature: r.signature, structuredCount: r.structuredCount, business: r.business });
     });
   }
 
   function confirmSend(e: Delivery) {
     startGoogle(async () => {
-      const r = await saveGoogleListing(e.business.id, e.business.local, { servicos: e.services }, e.subscription, true).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
+      const r = await saveGoogleListing(e.business.id, e.business.local, { servicos: e.services }, e.signature, true).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
       if (!r.ok) return setGoogleNotice({ ok: false, text: googleError(r.error) });
       setDelivery(null);
-      setGoogleNotice({ ok: true, text: t("sendDone", { n: e.created.length }) });
+      setGoogleNotice({ ok: true, text: t("sendDone", { n: e.newServices.length }) });
       router.refresh();
     });
   }

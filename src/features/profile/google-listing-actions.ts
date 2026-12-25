@@ -59,7 +59,7 @@ export async function prepareGoogleListing(profileId: string, input: unknown): P
 export async function saveGoogleListing(profileId: string, local: string, input: unknown, signature: string, confirmed: boolean): Promise<ListingResult | NoOwner> {
   const d = await owner(profileId);
   if ("error" in d) return d;
-  const r = await saveListing(d.accountId, d.business, await getLocale(), { input, signature: signature, confirmed, local });
+  const r = await saveListing(d.accountId, d.business, await getLocale(), { input, signature, confirmed, local });
   if (r.ok) {
     revalidatePath("/app/profile");
     revalidatePath("/app/services");

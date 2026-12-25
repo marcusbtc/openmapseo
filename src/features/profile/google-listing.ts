@@ -32,7 +32,7 @@ export type ListingResult = { ok: true; listing: GoogleListing } | { ok: false; 
 const droppedOnGoogle = (e: unknown) => isTokenFailure(e) || (e instanceof GoogleListingError && e.code === "token");
 
 function client(con: Connection, language: string, location: string): ListingClient {
-  return listingClient({ token: con.token, local: location, language: language });
+  return listingClient({ token: con.token, local: location, language });
 }
 
 function targetOf(business: ListingBusiness): ListingTarget | null {
@@ -64,7 +64,7 @@ export async function listingState(accountId: string, business: ListingBusiness,
   if (c.type === "caiu") return { tipo: "caiu", oauth: c.oauth, local };
   try {
     const listing = await readOn(accountId, location, language, (l) => l.read());
-    return { tipo: "conectado", local, listing: listing };
+    return { tipo: "conectado", local, listing };
   } catch (e) {
     const code = errorCode(e);
     if (code === "caiu") return { tipo: "caiu", oauth: c.oauth, local };
@@ -78,11 +78,11 @@ export function prepareListing(accountId: string, business: ListingBusiness, inp
   return prepareEdit(systemSecret(), accountId, target, input);
 }
 
-async function syncBadges(accountId: string, profileId: string, noGoogle: readonly GoogleService[]): Promise<void> {
+async function syncBadges(accountId: string, profileId: string, listed: readonly GoogleService[]): Promise<void> {
   const reading = await readOffers(accountId, profileId);
   if (!reading.ok || !reading.exists) return;
   const current = reading.offers.services;
-  const updated = current.map((i) => ({ ...i, onGoogle: isOnGoogle(i.name, noGoogle) }));
+  const updated = current.map((i) => ({ ...i, onGoogle: isOnGoogle(i.name, listed) }));
   if (updated.some((i, n) => i.onGoogle !== current[n].onGoogle)) await storeList(accountId, profileId, "services", updated);
 }
 
@@ -121,7 +121,7 @@ export async function saveListing(accountId: string, business: ListingBusiness, 
 }
 
 export type ServicesSubmitPreview =
-  | { ok: true; created: GoogleService[]; onGoogle: number; structuredCount: number; services: GoogleService[]; signature: string; local: string }
+  | { ok: true; newServices: GoogleService[]; onGoogle: number; structuredCount: number; services: GoogleService[]; signature: string; local: string }
   | { ok: false; error: ListingErrorCode | "nada" | "ilegivel" | "servicos_demais" | "sem_vinculo" };
 
 export async function prepareServicesSubmit(accountId: string, business: ListingBusiness, language: string): Promise<ServicesSubmitPreview> {
@@ -138,14 +138,14 @@ export async function prepareServicesSubmit(accountId: string, business: Listing
   }
   if (!listing.canServices) return { ok: false, error: "servicos_bloqueados" };
   if (!listing.category) return { ok: false, error: "sem_categoria" };
-  const { services, created } = mergeServices(listing.services, reading.offers.services);
-  if (!created.length) {
+  const { services, newServices } = mergeServices(listing.services, reading.offers.services);
+  if (!newServices.length) {
     await syncBadges(accountId, business.id, listing.services).catch(() => {});
     return { ok: false, error: "nada" };
   }
-  const preview = prepareEdit(systemSecret(), accountId, target, { services });
+  const preview = prepareEdit(systemSecret(), accountId, target, { servicos: services });
   if (!preview.ok) return { ok: false, error: preview.error === "servicos_demais" ? "servicos_demais" : "recusado" };
-  return { ok: true, created, onGoogle: listing.services.length, structuredCount: listing.structuredCount, services: preview.edit.servicos ?? [], signature: preview.signature, local: target.location };
+  return { ok: true, newServices, onGoogle: listing.services.length, structuredCount: listing.structuredCount, services: preview.edit.servicos ?? [], signature: preview.signature, local: target.location };
 }
 
 export type ReadServicesResult = { ok: true; added: number; onGoogle: number } | { ok: false; error: ListingErrorCode | "ilegivel" | "cheio" | "sem_vinculo" };

@@ -32,8 +32,8 @@ export function ServicesScreen({ items: saved, businessId, businessName, sample,
   const t = useTranslations("app.ofertas");
   const ts = useTranslations("app.ofertas.services");
   const titleId = useId();
-  const offers = useOffers({ businessId, type: "services", items: saved, sample: sample, unreadable: unreadable });
-  const services = useGoogleServices({ type: "services", sample: sample, google, canStore: offers.canStore });
+  const offers = useOffers({ businessId, type: "services", items: saved, sample, unreadable });
+  const services = useGoogleServices({ type: "services", sample, google, canStore: offers.canStore });
   const { notice, canStore, open, setEditing } = offers;
   const items = sample ? offers.items : saved;
   const status = googleStatus(google, sample);

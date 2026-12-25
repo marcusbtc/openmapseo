@@ -25,7 +25,7 @@ type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : null);
 const row = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 const paragraph = (v: unknown): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "");
-const account = (s: string) => [...s].length;
+const characterCount = (s: string) => [...s].length;
 const ID = /^[a-z0-9_-]{1,40}$/i;
 const STORED_PHOTO = /^\/api\/uploads\/products\/[\w.-]+$/;
 
@@ -39,10 +39,10 @@ export function readInput(raw: unknown): { ok: true; input: Input } | { ok: fals
   const description = paragraph(e.description);
   const price = row(e.price);
   if (!name) return { ok: false, erro: "nome_vazio" };
-  if (account(name) > NAME_MAX) return { ok: false, erro: "nome_longo" };
-  if (account(description) > DESCRIPTION_MAX) return { ok: false, erro: "descricao_longa" };
-  if (account(price) > PRICE_MAX) return { ok: false, erro: "preco_longo" };
-  return { ok: true, input: { name: name, description: description, price: price } };
+  if (characterCount(name) > NAME_MAX) return { ok: false, erro: "nome_longo" };
+  if (characterCount(description) > DESCRIPTION_MAX) return { ok: false, erro: "descricao_longa" };
+  if (characterCount(price) > PRICE_MAX) return { ok: false, erro: "preco_longo" };
+  return { ok: true, input: { name, description, price } };
 }
 
 export function itemOf(raw: unknown): OfferItem | null {

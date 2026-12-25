@@ -33,25 +33,27 @@ export function listingClient({ token, local, language = "pt-BR", fetch }: { tok
       const before = await readRaw();
       const c = listingBody(before, edit, language);
       if (!c.ok) throw new GoogleListingError(c.error);
-      if (!c.mascara.length) throw new GoogleListingError("nada_mudou");
-      await beforeWrite({ body: c.body, mascara: c.mascara });
-      await ask("PATCH", `${url}?updateMask=${c.mascara.join(",")}`, c.body);
+      if (!c.mask.length) throw new GoogleListingError("nada_mudou");
+      await beforeWrite({ body: c.body, mask: c.mask });
+      await ask("PATCH", `${url}?updateMask=${c.mask.join(",")}`, c.body);
       const raw = await readRaw().catch(() => ({ ...(before && typeof before === "object" ? before : {}), ...c.body }));
-      return { listing: readListing(raw), raw, mascara: c.mascara };
+      return { listing: readListing(raw), raw, mask: c.mask };
     },
   };
 }
 
 export type ListingClient = ReturnType<typeof listingClient>;
 
-export type SavedListing = { listing: GoogleListing; raw: unknown; mascara: string[] };
+export type SavedListing = { listing: GoogleListing; raw: unknown; mask: string[] };
 
-export type SentListing = { body: Record<string, unknown>; mascara: string[] };
+export type SentListing = { body: Record<string, unknown>; mask: string[] };
 
 export type ListingTarget = { profileId: string; location: string };
 
 function signEdit(secret: Buffer | string, accountId: string, target: ListingTarget, e: Edit): string {
-  const data = JSON.stringify([accountId, "ficha", target.profileId, target.location, e.descricao ?? null, e.horario ?? null, e.servicos ?? null]);
+  const hours = e.horario?.map((p) => ({ dia: p.day, abre: p.opens, fecha: p.closes })) ?? null;
+  const services = e.servicos?.map((s) => ({ nome: s.name, descricao: s.description })) ?? null;
+  const data = JSON.stringify([accountId, "ficha", target.profileId, target.location, e.descricao ?? null, hours, services]);
   return createHmac("sha256", secret).update(data).digest("base64url");
 }
 

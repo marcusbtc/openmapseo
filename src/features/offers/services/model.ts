@@ -71,7 +71,7 @@ export function serviceIdeas(facts: IdeaFacts): ServiceIdea[] {
   const ideas: ServiceIdea[] = [];
   for (const raw of facts.profileServices) {
     const name = cleanKeyword(raw);
-    if (!name || isOnGoogle(name, [...facts.listed, ...ideas.map((i) => i.name)].map((nome) => ({ name: nome, descricao: "" })))) continue;
+    if (!name || isOnGoogle(name, [...facts.listed, ...ideas.map((i) => i.name)].map((listed) => ({ name: listed, description: "" })))) continue;
     ideas.push({ name, source: "profile" });
     covered.push(new Set(words(name)));
   }

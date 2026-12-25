@@ -23,8 +23,8 @@ function hoursOf(days: Record<Day, EditedDay>): Period[] {
   return DAYS.flatMap((day) => {
     const d = days[day];
     if (!d.open) return [];
-    if (d.allDay) return [{ day: day, opens: "00:00", closes: "24:00" }];
-    return d.intervals.map((i) => ({ dia: day, opens: i.opens, closes: i.closes }));
+    if (d.allDay) return [{ day, opens: "00:00", closes: "24:00" }];
+    return d.intervals.map((i) => ({ day, opens: i.opens, closes: i.closes }));
   });
 }
 

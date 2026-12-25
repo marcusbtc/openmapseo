@@ -138,10 +138,10 @@ export function Chips({ names: { value: values, state }, checked = false }: { na
   );
 }
 
-export function Photos({ fields: { fotos, capa: cover }, photos }: { fields: Board["fields"]; photos: ProfilePhoto[] }) {
+export function Photos({ fields: { fotos: photoCount, capa: cover }, photos }: { fields: Board["fields"]; photos: ProfilePhoto[] }) {
   const t = useTranslations("app.profile");
-  if (isUnread(fotos)) return <Nothing state={fotos.state} />;
-  const count = fotos.value ?? 0;
+  if (isUnread(photoCount)) return <Nothing state={photoCount.state} />;
+  const count = photoCount.value ?? 0;
   const shown = photos.slice(0, PHOTOS_SHOWN);
   return (
     <>

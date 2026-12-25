@@ -55,9 +55,9 @@ export function localPostsClient({ token, local, language = "pt-BR", fetch, base
       const url = doLocal(name);
       const before = read(await ask("GET", url));
       if (!before.editavel) throw new LocalPostsError("nao_editavel");
-      const { mascara, body } = editBody(before, r);
-      if (!mascara.length) throw new LocalPostsError("nada_mudou");
-      return read(await ask("PATCH", `${url}?updateMask=${mascara.join(",")}`, body));
+      const { mask, body } = editBody(before, r);
+      if (!mask.length) throw new LocalPostsError("nada_mudou");
+      return read(await ask("PATCH", `${url}?updateMask=${mask.join(",")}`, body));
     },
   };
 }
