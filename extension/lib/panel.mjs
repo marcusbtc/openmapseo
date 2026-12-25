@@ -1,35 +1,30 @@
 const SVG = "http://www.w3.org/2000/svg";
 const DEPTHS = ["quick", "full"];
 
-export function draw(host, { business, texts, server, busy, stylesheet, onAnalyze }) {
+export function draw(host, { texts, server, busy, stylesheet, onAnalyze }) {
   const doc = host.ownerDocument;
   const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
   const link = shadow.querySelector("link") ?? styles(doc, stylesheet);
   const panel = element(doc, "section", "panel");
   panel.setAttribute("aria-label", texts.name);
-  const brand = element(doc, "p", "brand");
-  brand.append(mark(doc), element(doc, "span", "", texts.name));
-  panel.append(brand);
-  if (business.name) panel.append(element(doc, "p", "business", business.name));
   for (const depth of DEPTHS) {
     const button = element(doc, "button", depth);
     button.type = "button";
     button.disabled = busy !== null;
-    button.append(element(doc, "span", "label", busy === depth ? texts.opening : texts[depth]));
-    if (server[depth] !== null) button.append(element(doc, "span", "price", texts.credits(server[depth])));
+    const words = element(doc, "span", "words");
+    words.append(element(doc, "span", "label", busy === depth ? texts.opening : texts[depth]));
+    if (server[depth] !== null) words.append(element(doc, "span", "price", texts.credits(server[depth])));
+    button.append(mark(doc), words);
     button.addEventListener("click", () => onAnalyze(depth));
     panel.append(button);
   }
   shadow.replaceChildren(link, panel);
 }
 
-export function placeHost(doc, host, business) {
-  const side = business.where === "search" ? doc.querySelector("#rhs") : null;
-  host.dataset.place = side ? "side" : "edge";
-  const parent = side ?? doc.documentElement;
-  if (host.parentNode === parent && (!side || side.firstChild === host)) return;
-  if (side) side.prepend(host);
-  else parent.append(host);
+export function placeHost(host, { where, before }) {
+  host.dataset.where = where;
+  if (host.isConnected && host.nextSibling === before) return;
+  before.before(host);
 }
 
 function styles(doc, href) {

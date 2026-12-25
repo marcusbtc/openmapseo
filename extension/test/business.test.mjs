@@ -9,26 +9,51 @@ const PLACE = "cid:43598336603127540";
 const TITLE = '<div data-attrid="title">Mercado Municipal</div>';
 const SEARCH = "https://www.google.com/search?q=mercado+municipal";
 
-test("a Maps profile gives the CID of the open place and its name", () => {
-  const url = `https://www.google.com/maps/place/Mercado+Municipal+de+S%C3%A3o+Paulo/@-23.54,-46.62,17z/data=!3m1!4b1!4m6!3m5!1s${FID}!8m2!3d-23.54!4d-46.62`;
-  assert.deepEqual(readBusiness(at(url)), { where: "maps", place: PLACE, name: "Mercado Municipal de São Paulo" });
-  assert.equal(readBusiness(at(url.replace("www.google.com/maps", "maps.google.com.br/maps")))?.place, PLACE);
+const CATEGORY = '<button jsaction="pane.x.category">Mercado</button>';
+const profile = (name, sign = CATEGORY) => `<div role="main"><div id="scroll"><div id="photo"><button></button></div><div id="header"><div><h1><span></span>${name}</h1></div>${sign.includes("data-item-id") ? "" : sign}</div><div role="tablist"></div><div role="region">${sign.includes("data-item-id") ? sign : ""}</div></div></div>`;
+const placeUrl = (name) => `https://www.google.com/maps/place/${name}/@-23.54,-46.62,17z/data=!3m1!4b1!4m6!3m5!1s${FID}!8m2!3d-23.54!4d-46.62`;
+const read = (url, body) => {
+  const { before, ...business } = readBusiness(at(url, body)) ?? {};
+  return { ...business, before: before?.id };
+};
+
+test("a Maps profile gives the CID, the name on the screen and the place above that name", () => {
+  const url = placeUrl("Mercado+Municipal+de+S%C3%A3o+Paulo");
+  const body = profile("Mercado Municipal de São Paulo");
+  assert.deepEqual(read(url, body), { where: "maps", place: PLACE, name: "Mercado Municipal de São Paulo", confirmed: true, before: "header" });
+  assert.equal(read(url.replace("www.google.com/maps", "maps.google.com.br/maps"), body).place, PLACE);
 });
 
-test("a Maps address with a Place ID or a cid also works, and a missing name stays empty", () => {
-  assert.equal(readBusiness(at("https://www.google.com/maps/place/Loja/data=!4m2!3m1!1sChIJN1t_tDeuEmsRUsoyG83frY4"))?.place, "ChIJN1t_tDeuEmsRUsoyG83frY4");
-  assert.deepEqual(readBusiness(at(`https://www.google.com/maps/place/data=!4m2!3m1!1s${FID}`)), { where: "maps", place: PLACE, name: "" });
+test("a Maps address with a Place ID or without a name also works", () => {
+  assert.equal(read("https://www.google.com/maps/place/Loja/data=!4m2!3m1!1sChIJN1t_tDeuEmsRUsoyG83frY4", profile("Loja")).place, "ChIJN1t_tDeuEmsRUsoyG83frY4");
+  const nameless = read(`https://www.google.com/maps/place/data=!4m2!3m1!1s${FID}`, profile("Loja"));
+  assert.deepEqual([nameless.place, nameless.confirmed], [PLACE, false]);
 });
 
-test("a Maps list, a plain map and a city have no business to analyze", () => {
-  for (const path of ["maps", "maps/search/dentista/@-25.4,-49.2,14z", "maps/place/Curitiba/@-25.4,-49.2,11z"]) {
-    assert.equal(readBusiness(at(`https://www.google.com/${path}`)), null, path);
-  }
+test("a phone, a website, opening hours or an unclaimed profile also mark a business", () => {
+  for (const id of ["phone:tel:0800", "authority", "oh", "merchant"]) assert.equal(read(placeUrl("Loja"), profile("Loja", `<button data-item-id="${id}"></button>`)).before, "header", id);
+});
+
+test("a Maps list, a plain map, a city, a street and a profile that has not loaded show nothing", () => {
+  const feed = '<div role="main"><h1>Resultados</h1><div role="feed"></div></div>';
+  for (const path of ["maps", "maps/search/dentista/@-25.4,-49.2,14z", "maps/dir/A/B"]) assert.equal(readBusiness(at(`https://www.google.com/${path}`, feed + profile("Loja"))), null, path);
+  assert.equal(readBusiness(at(placeUrl("Curitiba"), profile("Curitiba", ""))), null);
+  assert.equal(readBusiness(at(placeUrl("Rua+A,+10"), profile("Rua A, 10", '<button data-item-id="address"></button>'))), null);
+  assert.equal(readBusiness(at(placeUrl("Loja"))), null);
+  assert.equal(readBusiness(at(placeUrl("Loja"), feed)), null);
+});
+
+test("next to a result list, the open profile is the one that counts", () => {
+  const feed = '<div role="main"><h1>Resultados</h1><div role="feed"></div></div>';
+  assert.equal(read(placeUrl("Loja"), feed + profile("Loja")).name, "Loja");
+  assert.equal(read(placeUrl("Loja+Nova"), profile("Loja Nova") + profile("Loja Antiga")).name, "Loja Nova");
+  assert.equal(read(placeUrl("Loja+Nova"), profile("Loja Antiga")).confirmed, false);
 });
 
 test("Search gives the business of the side panel", () => {
   const side = `<div id="rhs">${TITLE}<div data-fid="${FID}"></div><div data-fid="${FID}"></div></div>`;
-  assert.deepEqual(readBusiness(at(SEARCH, side)), { where: "search", place: PLACE, name: "Mercado Municipal" });
+  assert.deepEqual(read(SEARCH, side.replace("<div data-attrid", '<div id="title" data-attrid')), { where: "search", place: PLACE, name: "Mercado Municipal", confirmed: true, before: "title" });
+  assert.equal(read(SEARCH, side.replace('<div id="rhs">', '<div id="rhs"><div id="openmapseo-panel"></div>').replace("<div data-attrid", '<div id="title" data-attrid')).before, "title");
   const linked = `<div id="rhs">${TITLE}<a href="/search?ludocid=43598336603127540">Avaliações</a></div>`;
   assert.equal(readBusiness(at(SEARCH, linked))?.place, PLACE);
 });
