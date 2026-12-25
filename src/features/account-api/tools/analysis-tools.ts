@@ -9,7 +9,7 @@ import { listAnalyses } from "@/features/engines/store";
 import { readTarget } from "@/features/extension/target";
 import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
 import { BUSINESS_SEARCH_LIMIT } from "@/features/pre-analysis/business-search";
-import { readAccountPreAnalysis, resolvePlace, searchAccountBusinesses } from "@/features/pre-analysis/store";
+import { resolvePlace, searchAccountBusinesses, writeAccountPreAnalysis } from "@/features/pre-analysis/store";
 import { documentBrand } from "@/features/reports/brand/brand";
 import { latestAudit, runLimitedAudit } from "@/features/site-audit/run";
 
@@ -132,12 +132,13 @@ const runPreAnalysis = defineAction({
     if (!place.ok) throw PLACE_ERRORS[place.code];
     const request = pedidoDe({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
     if (!request.ok) throw new AccountApiError(400, "invalid_params", request.mensagem);
-    const done = unwrap(await readAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en"));
-    const generated = gerarDeLeituras(request.pedido, done.readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined);
-    const view = generated.vista;
+    const done = unwrap(
+      await writeAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en", async (readings) => gerarDeLeituras(request.pedido, readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined)),
+    );
+    const view = done.document.vista;
     return {
       creditsCharged: done.charged,
-      preAnalysisId: done.snapshotId ?? null,
+      preAnalysisId: done.snapshotId,
       name: view.nome,
       category: view.categoria,
       address: view.endereco,
@@ -149,7 +150,7 @@ const runPreAnalysis = defineAction({
       reviews: view.reviewsSummary,
       competitors: view.competitorsSummary,
       fileName: view.fileName,
-      ...(isOn(args.include_pdf) ? { pdfBase64: Buffer.from(generated.pdf).toString("base64") } : {}),
+      ...(isOn(args.include_pdf) ? { pdfBase64: Buffer.from(done.document.pdf).toString("base64") } : {}),
     };
   },
 });

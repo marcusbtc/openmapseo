@@ -9,7 +9,7 @@ import { dataForSeoCredentials } from "@/features/engines/store";
 import { cityCenter } from "@/platform/geocode/city";
 
 import { searchBusinesses, type BusinessQuery, type BusinessSearchResult } from "./business-search";
-import { readLivePreAnalysis, type DepsPreReal, type LivePreAnalysisResult } from "./real";
+import { paidPreAnalysis, type DepsPreReal } from "./real";
 import { snapshotFromPreAnalysis } from "./snapshot";
 import { resolvePlaceInput, type ResolvedPlace } from "./target";
 import type { Readings, Request } from "./types";
@@ -69,11 +69,11 @@ async function saveSnapshot(accountId: string, request: Request, readings: Readi
   return row.id;
 }
 
-export async function readAccountPreAnalysis(accountId: string, request: Request, key: string, language: string): Promise<LivePreAnalysisResult & { snapshotId?: string }> {
-  const result = await readLivePreAnalysis({ accountId, pedido: request, chave: key, language }, storeDeps(accountId));
+export async function writeAccountPreAnalysis<Document extends object>(accountId: string, request: Request, key: string, language: string, write: (readings: Readings) => Promise<Document>) {
+  const result = await paidPreAnalysis({ accountId, pedido: request, chave: key, language }, storeDeps(accountId), async (readings) => ({ readings, document: await write(readings) }));
   if (!result.ok) return result;
-  const snapshotId = await saveSnapshot(accountId, request, result.readings).catch(() => undefined);
-  return snapshotId ? { ...result, snapshotId } : result;
+  const snapshotId = await saveSnapshot(accountId, request, result.readings).catch(() => null);
+  return { ok: true as const, charged: result.charged, document: result.document, snapshotId };
 }
 
 export async function searchAccountBusinesses(accountId: string, query: BusinessQuery, key: string): Promise<BusinessSearchResult> {

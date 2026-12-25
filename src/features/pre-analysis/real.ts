@@ -21,6 +21,8 @@ import type { Readings, Request } from "./types";
 export const TASKS_TIMEOUT_MS = 60_000;
 const TASKS_INTERVAL_MS = 3_000;
 
+type PreAnalysisReference = `pre-analise:${string}`;
+
 type ApiResponse = { ok: boolean; corpo: unknown; erro: string | null };
 
 export type DepsPreReal = {
@@ -31,19 +33,18 @@ export type DepsPreReal = {
   readSite: (url: string) => Promise<string | null>;
   agora: () => number;
   wait: (ms: number) => Promise<void>;
-  debitar: (accountId: string, request: Request, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, request: Request, reference: PreAnalysisReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
 };
 
 export type LivePreAnalysisCode = "invalido" | "repetida" | "sem_acesso" | "nao_achou" | "api" | "demorou";
 
-export type LivePreAnalysisResult =
-  | { ok: true; readings: Readings; charged: number }
-  | { ok: false; codigo: LivePreAnalysisCode }
-  | { ok: false; codigo: "saldo"; saldo: number; preco: number };
+type LivePreAnalysisFailure = { ok: false; codigo: LivePreAnalysisCode } | { ok: false; codigo: "saldo"; saldo: number; preco: number };
+
+export type LivePreAnalysisResult = { ok: true; readings: Readings; charged: number } | LivePreAnalysisFailure;
 
 const KEY = /^[A-Za-z0-9_-]{8,80}$/;
 
-export function preAnalysisReference(request: Request, key: string): string {
+export function preAnalysisReference(request: Request, key: string): PreAnalysisReference {
   return `pre-analise:${request.profundidade}:${request.placeId}:${key}`;
 }
 
@@ -89,16 +90,37 @@ async function faqDoSite(deps: DepsPreReal, site: string | null): Promise<boolea
   }
 }
 
-export async function readLivePreAnalysis(
-  input: { accountId: string; pedido: Request; chave: string; language: string },
+type Input = { accountId: string; pedido: Request; chave: string; language: string };
+
+export function readLivePreAnalysis(input: Input, deps: DepsPreReal): Promise<LivePreAnalysisResult> {
+  return paidPreAnalysis(input, deps, async (readings) => ({ readings }));
+}
+
+export async function paidPreAnalysis<Document extends object>(
+  input: Input,
   deps: DepsPreReal,
-): Promise<LivePreAnalysisResult> {
-  const { accountId, pedido, chave, language } = input;
+  write: (readings: Readings) => Promise<Document>,
+): Promise<({ ok: true; charged: number } & Document) | LivePreAnalysisFailure> {
+  const { accountId, pedido, chave } = input;
   if (!KEY.test(chave)) return { ok: false, codigo: "invalido" };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
   const price = charge(pedido.profundidade).creditos;
   const reference = preAnalysisReference(pedido, chave);
+  const read = await takeReadings(input, { reference, price }, deps);
+  if (!read.ok) return read;
+  const document = await write(read.readings);
+  const spend = await deps.debitar(accountId, pedido, reference).catch(() => null);
+  if (!spend) return { ok: false, codigo: "api" };
+  if (!spend.ok) return { ok: false, codigo: "saldo", saldo: spend.saldo, preco: price };
+  if (spend.charged === 0 && price > 0) return { ok: false, codigo: "repetida" };
+  return { ok: true, charged: spend.charged, ...document };
+}
 
+async function takeReadings(
+  { accountId, pedido, language }: Input,
+  { reference, price }: { reference: PreAnalysisReference; price: number },
+  deps: DepsPreReal,
+): Promise<{ ok: true; readings: Readings } | LivePreAnalysisFailure> {
   try {
     if (await deps.alreadyCharged(accountId, reference)) return { ok: false, codigo: "repetida" };
     const balance = await deps.saldo(accountId);
@@ -152,10 +174,7 @@ export async function readLivePreAnalysis(
     }
 
     const readings: Readings = { ficha: { ...read.ficha, faqNoSite: await faq }, ...rest, readAt: new Date(deps.agora()).toISOString() };
-    const spend = await deps.debitar(accountId, pedido, reference);
-    if (!spend.ok) return { ok: false, codigo: "saldo", saldo: spend.saldo, preco: price };
-    if (spend.charged === 0 && price > 0) return { ok: false, codigo: "repetida" };
-    return { ok: true, readings, charged: spend.charged };
+    return { ok: true, readings };
   } catch (e) {
     if (e instanceof Failure) return { ok: false, codigo: e.code };
     return { ok: false, codigo: "api" };

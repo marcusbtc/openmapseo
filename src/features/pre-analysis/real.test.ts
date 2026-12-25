@@ -16,7 +16,7 @@ import {
 } from "./dataforseo";
 import { charge } from "./price";
 import { requestOf } from "./request";
-import { readLivePreAnalysis, TASKS_TIMEOUT_MS, preAnalysisReference, type DepsPreReal } from "./real";
+import { paidPreAnalysis, readLivePreAnalysis, TASKS_TIMEOUT_MS, preAnalysisReference, type DepsPreReal } from "./real";
 import type { Request } from "./types";
 
 const PLACE = "ChIJN1t_tDeuEmsRUsoyG83frY4";
@@ -306,6 +306,16 @@ test("a debit that comes back without charging (another tab took the same key) d
   const m = build();
   m.deps.debitar = async () => ({ ok: true, charged: 0 });
   assert.deepEqual(await readLivePreAnalysis({ accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" }, m.deps), { ok: false, codigo: "repetida" });
+});
+
+test("the document is ready before the charge, and one that cannot be written costs nothing", async () => {
+  const input = { accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" };
+  const broken = build();
+  await assert.rejects(paidPreAnalysis(input, broken.deps, () => Promise.reject(new Error("no font for this name"))), /no font/);
+  assert.deepEqual(broken.debitos, []);
+  const m = build();
+  const written = await paidPreAnalysis(input, m.deps, async ({ ficha }) => ({ title: ficha.nome, chargedBefore: m.debitos.length }));
+  assert.deepEqual(written, { ok: true, charged: 2, title: "Padaria Aurora", chargedBefore: 0 });
 });
 
 test("a server that charges nothing reads with an empty balance and shows no price", async (t) => {
