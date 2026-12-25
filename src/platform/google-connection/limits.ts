@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { ConnectableNetwork } from "@/features/connections/catalog";
+import type { ConnectableNetwork } from "./network";
 import { ConnectionError } from "./types";
 
 const recentRequests = new Map<string, number[]>();

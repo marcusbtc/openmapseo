@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import type { AiAnswer, AiConfig } from "@/platform/ai/text";
 import type { LocationsGoogle } from "@/platform/google-business/replies";
 
-import type { ReviewInput } from "../machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>

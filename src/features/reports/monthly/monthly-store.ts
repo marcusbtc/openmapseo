@@ -6,7 +6,7 @@ import { db } from "@/platform/db/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { EmailUnavailable, sendEmail } from "@/platform/email";
 import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
-import { withConnection } from "@/features/connections/accounts";
+import { withConnection } from "@/platform/google-connection/connection";
 import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";
 import { isTokenFailure } from "@/platform/google-connection/types";
 import { auditProfile, parseProfile } from "@/features/health/health";

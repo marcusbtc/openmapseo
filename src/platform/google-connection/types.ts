@@ -1,6 +1,6 @@
 import { TranslatableError, type Values } from "@/platform/i18n/error";
 import type { BusinessList } from "@/platform/google-business/locations-api";
-import { NETWORK_LABELS, type ConnectableNetwork } from "@/features/connections/catalog";
+import { NETWORK_LABELS, type ConnectableNetwork } from "./network";
 
 export type ConnectionFailure =
   | "invalidToken"

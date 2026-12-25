@@ -1,4 +1,4 @@
-import type { ConnectableNetwork } from "@/features/connections/catalog";
+import type { ConnectableNetwork } from "./network";
 
 export const OAUTH_TARGETS = ["google-empresa"] as const;
 export type OAuthTarget = (typeof OAUTH_TARGETS)[number];

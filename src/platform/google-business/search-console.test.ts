@@ -2,22 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { BUSINESS_PROFILE_SCOPE } from "@/platform/google-connection/oauth-targets";
+import { BUSINESS_PROFILE_SCOPE, SEARCH_CONSOLE_SCOPE } from "@/platform/google-connection/oauth-targets";
 
-import {
-  searchConsoleClient,
-  scCode,
-  highlights,
-  SearchConsoleError,
-  SEARCH_CONSOLE_SCOPE,
-  chooseProperty,
-  scWindows,
-  mergeSearches,
-  readSearchConsole,
-  SC,
-  weeks,
-  type ScRow,
-} from "./search-console-api";
+import { searchConsoleClient, scCode, highlights, SearchConsoleError, chooseProperty, scWindows, mergeSearches, readSearchConsole, SC, weeks, type ScRow } from "./search-console-api";
 
 const TOKEN = "ya29.token-de-teste-nao-real";
 const TODAY = new Date("2026-12-13T15:00:00Z");

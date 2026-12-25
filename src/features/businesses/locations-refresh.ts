@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db } from "@/platform/db/db";
-import { withConnection } from "@/features/connections/accounts";
+import { withConnection } from "@/platform/google-connection/connection";
 import { googleAccessToken } from "@/platform/google-connection/google";
 import { isTokenFailure } from "@/platform/google-connection/types";
 import { listBusinesses } from "@/platform/google-business";

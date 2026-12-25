@@ -1,8 +1,15 @@
-import type { ReviewInput } from "@/features/reviews/machine";
-
 import { loopbackBase, type Fetch } from "./google-request";
 import { list, obj, str } from "./json";
 import { LocalPostsError, myBusinessCaller, V4 } from "./local-posts-api";
+
+export type ReviewInput = {
+  id: string;
+  autor: string;
+  estrelas: number;
+  texto: string;
+  criadaEm: string;
+  respostaGoogle: string | null;
+};
 
 export const RESPONSE_MAX_BYTES = 4096;
 const PAGES_MAX = 4;

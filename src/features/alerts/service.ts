@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { translator } from "@/platform/i18n/translator";
 import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
-import { withConnection } from "@/features/connections/accounts";
+import { withConnection } from "@/platform/google-connection/connection";
 import { get as getGoogle } from "@/platform/google-business";
 import { isTokenFailure } from "@/platform/google-connection/types";
 
@@ -32,7 +32,7 @@ import {
 } from "./rules";
 import { readPreferences, enabledKind, type Preferences } from "./preferences";
 import { publishErrorKey } from "@/features/posts/publish-errors";
-import type { ReviewInput } from "@/features/reviews/machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import { forwardAlerts } from "@/features/webhooks/alerts-bridge";
 import { reportJobError } from "@/platform/observability/jobs";

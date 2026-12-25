@@ -3,7 +3,7 @@ import "server-only";
 import { storeList, readOffers } from "@/features/offers/store";
 import { ITEMS_MAX } from "@/features/offers/model";
 import { prisma } from "@/platform/db/prisma";
-import { withConnection } from "@/features/connections/accounts";
+import { withConnection } from "@/platform/google-connection/connection";
 import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { ConnectionError, isTokenFailure, type Connection } from "@/platform/google-connection/types";
 import { systemSecret } from "@/platform/crypto/secret";

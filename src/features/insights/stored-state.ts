@@ -1,6 +1,6 @@
 import "server-only";
 
-import { withConnection } from "@/features/connections/accounts";
+import { withConnection } from "@/platform/google-connection/connection";
 import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 import { db } from "@/platform/db/db";

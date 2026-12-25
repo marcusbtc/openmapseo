@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash, randomBytes } from "crypto";
 
-import type { ConnectableNetwork } from "@/features/connections/catalog";
+import type { ConnectableNetwork } from "./network";
 import { nonEmptyString, pick, requestJson } from "./http";
 import { ConnectionError } from "./types";
 import {

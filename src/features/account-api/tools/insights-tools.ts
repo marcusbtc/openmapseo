@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { withConnection } from "@/features/connections/accounts";
+import { withConnection } from "@/platform/google-connection/connection";
 import { isTokenFailure } from "@/platform/google-connection/types";
 import { readLocationHistory, readStoredTrends, syncLocation } from "@/features/insights/history-store";
 import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";

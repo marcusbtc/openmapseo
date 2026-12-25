@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { ConnectableNetwork } from "@/features/connections/catalog";
+import type { ConnectableNetwork } from "./network";
 import { readCache, writeCache } from "./cache";
 import { asArray, nonEmptyString, pick, redactTokens, requestJson, tokenFingerprint, type JsonResponse } from "./http";
 import { blockUntil } from "./limits";

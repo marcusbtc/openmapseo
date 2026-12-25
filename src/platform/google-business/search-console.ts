@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/platform/db/prisma";
 import { writeCache, readCache } from "@/platform/google-connection/cache";
-import { withConnection } from "@/features/connections/accounts";
+import { withConnection } from "@/platform/google-connection/connection";
 import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 
