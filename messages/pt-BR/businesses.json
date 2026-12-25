@@ -154,23 +154,6 @@
       "pageOf": "Página {n} de {total}",
       "openNote": "Abrir mostra a empresa só para você. A principal é a que as tarefas automáticas e a API usam quando ninguém informa outra."
     },
-    "categoriasExemplo": {
-      "onOnePoint": "em 1 ponto",
-      "onPoints": "em {part} de {total} pontos",
-      "sentenceEmpty": "{points, plural, one {Em # ponto} other {Em # pontos}}, o top 3 veio vazio.",
-      "sentenceStart": "{points, plural, one {Em # ponto} other {Em # pontos}}, o top 3 usa ''{name}'' como principal {times, plural, one {# vez} other {# vezes}}",
-      "sentenceWithAdditional": "{start}. Usa ''{name}'' como adicional {times, plural, one {# vez} other {# vezes}}.",
-      "sentenceEnd": "{start}.",
-      "stepOpen": "Abra o perfil em business.google.com.",
-      "stepEdit": "Escolha Editar perfil e depois Categoria da empresa.",
-      "stepKeepOld": "Passe {name} para as categorias adicionais para manter uma categoria que aparece {where}.",
-      "stepSetPrimary": "Defina a categoria principal como {name} e salve.",
-      "stepAdd": "Em categorias adicionais, adicione {name} e salve.",
-      "switchTitle": "Troque a principal para {name}",
-      "switchWhy": "{n, plural, one {# empresa do top 3 usa} other {# empresas do top 3 usam}} {name} como principal, {where}.",
-      "addTitle": "Adicione {name}",
-      "addWhy": "Aparece no top 3 {where}."
-    },
     "business": {
       "picker": "Empresa desta tela",
       "pick": "Escolha uma empresa",

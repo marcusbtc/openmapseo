@@ -1,7 +1,5 @@
 import QRCode from "qrcode";
 
-import { price } from "@/features/categories/price";
-
 export type Target = {
   mode: "keyword" | "profile" | null;
   placeId: string | null;
@@ -18,16 +16,9 @@ export type Target = {
 type Search = Record<string, string | string[] | undefined>;
 
 export const COST = {
-  categories: price("palavra").charge,
-  reviewsPer100: 2,
   reviewsLimit: 1000,
-  posts: 5,
   card: 0,
 } as const;
-
-export function reviewsCost(limit: number): number {
-  return Math.ceil(limit / 100) * COST.reviewsPer100;
-}
 
 function single(value: string | string[] | undefined): string | null {
   const text = (Array.isArray(value) ? value[0] : value)?.trim();
