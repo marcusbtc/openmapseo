@@ -21,11 +21,11 @@ export function hoursAsText(regular: unknown): string | null {
   const periods = list(field(regular, "periods"))
     .map((p) => {
       const day = str(field(p, "openDay")) ?? "";
-      return { dia: day, ordem: days.indexOf(day), linha: `${day} ${hour(field(p, "openTime"))}-${hour(field(p, "closeTime"))}` };
+      return { day: day, order: days.indexOf(day), line: `${day} ${hour(field(p, "openTime"))}-${hour(field(p, "closeTime"))}` };
     })
-    .filter((p) => p.dia)
-    .sort((a, b) => a.ordem - b.ordem || a.linha.localeCompare(b.linha));
-  return periods.length ? periods.map((p) => p.linha).join("; ") : null;
+    .filter((p) => p.day)
+    .sort((a, b) => a.order - b.order || a.line.localeCompare(b.line));
+  return periods.length ? periods.map((p) => p.line).join("; ") : null;
 }
 
 function categoryId(c: unknown): string | null {

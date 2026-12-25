@@ -16,7 +16,7 @@ import { mirrorAccountSync } from "./inbox/inbox-store";
 import { approve, ingest, markSeen, publish, publishableText, reject, requestDraft, type Result, type State } from "./machine";
 import { reviewOwner } from "./review-scope";
 
-export type DraftResult = { ok: true; text: string; charged: number } | { ok: false; codigo: "fase" | "saldo" | "ia" };
+export type DraftResult = { ok: true; text: string; charged: number } | { ok: false; code: "fase" | "saldo" | "ia" };
 
 function draftTextOf(state: State, id: string): string {
   const phase = state.avaliacoes.find((a) => a.id === id)?.fase;
@@ -28,38 +28,38 @@ export async function draftReply(ctx: ReviewsContext, id: string, key: string = 
   if (!ai) {
     let ok = false;
     const state = await applyAccount(ctx.accountId, (current) => {
-      const r = requestDraft(current, id, ctx.origem, ctx.writer);
+      const r = requestDraft(current, id, ctx.source, ctx.writer);
       ok = r.ok;
       return r.estado;
     });
-    return ok ? { ok: true, text: draftTextOf(state, id), charged: 0 } : { ok: false, codigo: "fase" };
+    return ok ? { ok: true, text: draftTextOf(state, id), charged: 0 } : { ok: false, code: "fase" };
   }
   const review = (await readAccount(ctx.accountId)).avaliacoes.find((a) => a.id === id);
-  if (!review || review.fase.tipo !== "sem_rascunho") return { ok: false, codigo: "fase" };
+  if (!review || review.fase.tipo !== "sem_rascunho") return { ok: false, code: "fase" };
   const charge = repeatableCharge({ accountId: ctx.accountId, item: "rascunhoIaNossa", reference: `rascunho:${id.slice(0, 80)}:${key}`, source: "real" });
-  return chargedWork(charge, (): DraftResult => ({ ok: false, codigo: "saldo" }), async ({ charged }): Promise<DraftResult> => {
+  return chargedWork(charge, (): DraftResult => ({ ok: false, code: "saldo" }), async ({ charged }): Promise<DraftResult> => {
     const profile = await reviewOwner(ctx.accountId, id);
     const prompt = draftPrompt({ business: profile?.name ?? null, author: review.autor, stars: review.estrelas, text: originalReviewText(review.texto), language: ctx.language });
     const answer = await askAi(ai, { ...prompt, maxTokens: DRAFT_MAX_TOKENS });
     const text = answer.ok ? cleanDraft(answer.text) : null;
-    if (!text) return { ok: false, codigo: "ia" };
+    if (!text) return { ok: false, code: "ia" };
     let stored = false;
     await applyAccount(ctx.accountId, (state) => {
-      const r = requestDraft(state, id, ctx.origem, { source: "real", escrever: () => text });
+      const r = requestDraft(state, id, ctx.source, { source: "real", write: () => text });
       stored = r.ok;
       return r.estado;
     });
-    return stored ? { ok: true, text, charged } : { ok: false, codigo: "fase" };
+    return stored ? { ok: true, text, charged } : { ok: false, code: "fase" };
   });
 }
 
-export type StepResult = { ok: true } | { ok: false; codigo: "nao_encontrada" | "fase_errada" };
+export type StepResult = { ok: true } | { ok: false; code: "nao_encontrada" | "fase_errada" };
 
 async function step(accountId: string, change: (state: State) => Result): Promise<StepResult> {
   let outcome: StepResult = { ok: true };
   await applyAccount(accountId, (state) => {
     const r = change(state);
-    outcome = r.ok ? { ok: true } : { ok: false, codigo: r.erro };
+    outcome = r.ok ? { ok: true } : { ok: false, code: r.error };
     return r.estado;
   });
   return outcome;
@@ -83,23 +83,23 @@ export async function markReviewsSeen(accountId: string, ids?: readonly string[]
   return changed;
 }
 
-export type GoogleStepFailure = { ok: false; codigo: `g_${GoogleErrorCode}` };
+export type GoogleStepFailure = { ok: false; code: `g_${GoogleErrorCode}` };
 
 export async function syncGoogleReviews(accountId: string, location: string | null): Promise<{ ok: true; total: number; fetched: number } | GoogleStepFailure> {
   const r = await fetchGoogleReviews(accountId, location);
-  if (!r.ok) return { ok: false, codigo: `g_${r.erro}` };
+  if (!r.ok) return { ok: false, code: `g_${r.erro}` };
   const state = await applyAccount(accountId, (current) => ingest(current, r.valor).estado);
   await mirrorAccountSync(accountId, r.valor).catch((error: unknown) => console.error("[reviews] mirror into the all-profiles list failed", error));
   return { ok: true, total: state.avaliacoes.length, fetched: r.valor.length };
 }
 
-export async function publishReply(accountId: string, location: string | null, id: string, seen: string): Promise<{ ok: true; text: string } | { ok: false; codigo: "fase" } | GoogleStepFailure> {
-  if (!isGoogleReview(id)) return { ok: false, codigo: "fase" };
+export async function publishReply(accountId: string, location: string | null, id: string, seen: string): Promise<{ ok: true; text: string } | { ok: false; code: "fase" } | GoogleStepFailure> {
+  if (!isGoogleReview(id)) return { ok: false, code: "fase" };
   const current = (await readAccount(accountId)).avaliacoes.find((a) => a.id === id);
   const text = current ? publishableText(current) : null;
-  if (!text || text !== seen) return { ok: false, codigo: "fase" };
+  if (!text || text !== seen) return { ok: false, code: "fase" };
   const r = await replyOnGoogle(accountId, location, id, text);
-  if (!r.ok) return { ok: false, codigo: `g_${r.erro}` };
+  if (!r.ok) return { ok: false, code: `g_${r.erro}` };
   const done = await step(accountId, (state) => publish(state, id, text, new Date().toISOString()));
-  return done.ok ? { ok: true, text } : { ok: false, codigo: "fase" };
+  return done.ok ? { ok: true, text } : { ok: false, code: "fase" };
 }

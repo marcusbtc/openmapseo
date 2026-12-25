@@ -80,7 +80,7 @@ export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; a
   const profiles = business ? profileInInbox(business) : [];
   const now = new Date();
   const [rows, recent] = await Promise.all([queueRows(access.accountId, profiles, QUEUE_STATES, 100), recentlyPublished(access.accountId, profiles, new Date(now.getTime() - DAY_MS))]);
-  const errorKey = inboxErrorKey(one(sp.erro));
+  const errorKey = inboxErrorKey(one(sp.error));
   const published = countParam(sp, "published");
   const discarded = countParam(sp, "discarded");
 

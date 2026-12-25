@@ -93,8 +93,8 @@ const listReviews = defineAction({
     const state = await readAccount(context.accountId);
     const phase = typeof args.phase === "string" && args.phase in PHASES ? PHASES[args.phase as PhaseName] : null;
     const found = filter(state.avaliacoes, {
-      estrelas: typeof args.stars === "number" ? [args.stars as Stars] : null,
-      fase: phase,
+      stars: typeof args.stars === "number" ? [args.stars as Stars] : null,
+      phase: phase,
       changeOnly: isOn(args.changed),
       onlyUnansweredGoogle: isOn(args.unanswered),
     });

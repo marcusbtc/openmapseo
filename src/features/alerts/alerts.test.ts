@@ -10,7 +10,7 @@ import {
   htmlEmail,
   listingChanges,
   nextSnapshot,
-  rankDropAlerts as quedasDePosicaoEm,
+  rankDropAlerts as rankDropsAt,
   type Listing,
   type Snapshot,
   type StoredSnapshot,
@@ -26,7 +26,7 @@ import {
 
 const pt = translator("pt-BR", "alertas");
 const compareSnapshots = (...a: Parameters<typeof compareSnapshotsIn>) => compareSnapshotsIn(a[0], a[1], a[2], a[3], a[4], a[5], pt);
-const rankDrops = (...a: Parameters<typeof quedasDePosicaoEm>) => quedasDePosicaoEm(a[0], a[1], a[2], a[3], a[4], pt);
+const rankDrops = (...a: Parameters<typeof rankDropsAt>) => rankDropsAt(a[0], a[1], a[2], a[3], a[4], pt);
 
 const listing = (m: Partial<Listing> = {}): Listing => ({
   title: "Pet Shop do Largo",
@@ -140,10 +140,10 @@ describe("compare snapshots", () => {
 
   it("the next snapshot keeps the new views in front and keeps listing and status when the reading failed", () => {
     const before: StoredSnapshot = { listing: listing(), seenReviews: ["r1", "r0"], status: "suspensa" };
-    const prox = nextSnapshot(before, { listing: null, reviews: [av("r2", 5), av("r1", 4)], status: "desconhecida" });
-    assert.deepEqual(prox.seenReviews, ["r2#5", "r1#4", "r0"]);
-    assert.deepEqual(prox.listing, listing());
-    assert.equal(prox.status, "suspensa");
+    const next = nextSnapshot(before, { listing: null, reviews: [av("r2", 5), av("r1", 4)], status: "desconhecida" });
+    assert.deepEqual(next.seenReviews, ["r2#5", "r1#4", "r0"]);
+    assert.deepEqual(next.listing, listing());
+    assert.equal(next.status, "suspensa");
   });
 });
 

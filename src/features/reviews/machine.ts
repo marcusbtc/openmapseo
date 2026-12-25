@@ -31,8 +31,8 @@ export type State = {
 };
 
 export type Filter = {
-  estrelas: Stars[] | null;
-  fase: PhaseKind | null;
+  stars: Stars[] | null;
+  phase: PhaseKind | null;
   changeOnly: boolean;
   onlyUnansweredGoogle: boolean;
   onlyAnsweredGoogle?: boolean;
@@ -40,11 +40,11 @@ export type Filter = {
 
 type FlowError = "nao_encontrada" | "fase_errada";
 
-export type Result = { ok: true; estado: State } | { ok: false; erro: FlowError; estado: State };
+export type Result = { ok: true; estado: State } | { ok: false; error: FlowError; estado: State };
 
 export const EMPTY_STATE: State = { avaliacoes: [], creditos: 0 };
 
-export type Writer = WithSource & { escrever: (a: { autor: string; estrelas: Stars }) => string };
+export type Writer = WithSource & { write: (a: { autor: string; estrelas: Stars }) => string };
 
 export function draftPrice(origin: AiOrigin, by: Chargeable): 0 | 1 {
   if (by.source !== "real") throw new TypeError("fonte");
@@ -64,13 +64,13 @@ export function draftText(a: { autor: string; estrelas: Stars }, language?: stri
 }
 
 export function sampleWriter(language?: string): Writer {
-  return { source: "exemplo", escrever: (a) => draftText(a, language) };
+  return { source: "exemplo", write: (a) => draftText(a, language) };
 }
 
 export function filter(list: readonly Review[], activeFilter: Filter): Review[] {
   return list.filter((a) => {
-    if (activeFilter.estrelas && !activeFilter.estrelas.includes(a.estrelas)) return false;
-    if (activeFilter.fase && a.fase.tipo !== activeFilter.fase) return false;
+    if (activeFilter.stars && !activeFilter.stars.includes(a.estrelas)) return false;
+    if (activeFilter.phase && a.fase.tipo !== activeFilter.phase) return false;
     if (activeFilter.changeOnly && a.sinal === "visto") return false;
     if (activeFilter.onlyUnansweredGoogle && a.respostaGoogle) return false;
     if (activeFilter.onlyAnsweredGoogle && !a.respostaGoogle) return false;
@@ -113,28 +113,28 @@ export function ingest(state: State, inputs: readonly ReviewInput[]): Result {
   const reviews = state.avaliacoes.slice();
   const byId = new Map(reviews.map((a, i) => [a.id, i]));
   for (const raw of inputs) {
-    const nova = validInput(raw);
-    if (!nova) continue;
-    const index = byId.get(nova.id);
+    const updated = validInput(raw);
+    if (!updated) continue;
+    const index = byId.get(updated.id);
     if (index === undefined) {
-      byId.set(nova.id, reviews.length);
-      reviews.push(nova);
+      byId.set(updated.id, reviews.length);
+      reviews.push(updated);
       continue;
     }
     const current = reviews[index];
     if (!current) continue;
-    if (print(current) === print(nova)) {
-      reviews[index] = { ...current, autor: nova.autor, criadaEm: nova.criadaEm };
+    if (print(current) === print(updated)) {
+      reviews[index] = { ...current, autor: updated.autor, criadaEm: updated.criadaEm };
       continue;
     }
     const phase = current.fase.tipo === "publicada" ? ({ tipo: "sem_rascunho" } as const) : current.fase;
     reviews[index] = {
       ...current,
-      autor: nova.autor,
-      estrelas: nova.estrelas,
-      texto: nova.texto,
-      criadaEm: nova.criadaEm,
-      respostaGoogle: nova.respostaGoogle,
+      autor: updated.autor,
+      estrelas: updated.estrelas,
+      texto: updated.texto,
+      criadaEm: updated.criadaEm,
+      respostaGoogle: updated.respostaGoogle,
       sinal: "mudou",
       fase: phase,
     };
@@ -146,23 +146,23 @@ function find(state: State, id: string): Review | undefined {
   return state.avaliacoes.find((a) => a.id === id);
 }
 
-function swap(state: State, id: string, nova: Review, extraCredits = 0): Result {
-  const reviews = state.avaliacoes.map((a) => (a.id === id ? nova : a));
+function swap(state: State, id: string, updated: Review, extraCredits = 0): Result {
+  const reviews = state.avaliacoes.map((a) => (a.id === id ? updated : a));
   return { ok: true, estado: { avaliacoes: reviews, creditos: state.creditos + extraCredits } };
 }
 
 export function requestDraft(state: State, id: string, origin: AiOrigin, writer: Writer): Result {
   const current = find(state, id);
-  if (!current) return { ok: false, erro: "nao_encontrada", estado: state };
+  if (!current) return { ok: false, error: "nao_encontrada", estado: state };
   if (current.fase.tipo === "aguardando") return { ok: true, estado: state };
-  if (current.fase.tipo !== "sem_rascunho") return { ok: false, erro: "fase_errada", estado: state };
+  if (current.fase.tipo !== "sem_rascunho") return { ok: false, error: "fase_errada", estado: state };
   const credits = draftCost(origin, writer);
   return swap(
     state,
     id,
     {
       ...current,
-      fase: { tipo: "aguardando", texto: writer.escrever(current), creditos: credits, origem: origin },
+      fase: { tipo: "aguardando", texto: writer.write(current), creditos: credits, origem: origin },
     },
     credits,
   );
@@ -170,9 +170,9 @@ export function requestDraft(state: State, id: string, origin: AiOrigin, writer:
 
 export function approve(state: State, id: string): Result {
   const current = find(state, id);
-  if (!current) return { ok: false, erro: "nao_encontrada", estado: state };
+  if (!current) return { ok: false, error: "nao_encontrada", estado: state };
   if (current.fase.tipo === "aprovada") return { ok: true, estado: state };
-  if (current.fase.tipo !== "aguardando") return { ok: false, erro: "fase_errada", estado: state };
+  if (current.fase.tipo !== "aguardando") return { ok: false, error: "fase_errada", estado: state };
   return swap(state, id, {
     ...current,
     fase: { tipo: "aprovada", texto: current.fase.texto, creditos: current.fase.creditos, origem: current.fase.origem },
@@ -181,21 +181,21 @@ export function approve(state: State, id: string): Result {
 
 export function reject(state: State, id: string): Result {
   const current = find(state, id);
-  if (!current) return { ok: false, erro: "nao_encontrada", estado: state };
-  if (current.fase.tipo !== "aguardando") return { ok: false, erro: "fase_errada", estado: state };
+  if (!current) return { ok: false, error: "nao_encontrada", estado: state };
+  if (current.fase.tipo !== "aguardando") return { ok: false, error: "fase_errada", estado: state };
   return swap(state, id, { ...current, fase: { tipo: "sem_rascunho" } });
 }
 
-export function publish(state: State, id: string, text: string, em: string): Result {
+export function publish(state: State, id: string, text: string, at: string): Result {
   const current = find(state, id);
-  if (!current) return { ok: false, erro: "nao_encontrada", estado: state };
+  if (!current) return { ok: false, error: "nao_encontrada", estado: state };
   if (current.fase.tipo === "publicada" && current.fase.texto === text) return { ok: true, estado: state };
-  if (current.fase.tipo !== "aprovada") return { ok: false, erro: "fase_errada", estado: state };
-  if (current.fase.texto !== text) return { ok: false, erro: "fase_errada", estado: state };
+  if (current.fase.tipo !== "aprovada") return { ok: false, error: "fase_errada", estado: state };
+  if (current.fase.texto !== text) return { ok: false, error: "fase_errada", estado: state };
   return swap(state, id, {
     ...current,
     respostaGoogle: text,
-    fase: { tipo: "publicada", texto: text, creditos: current.fase.creditos, origem: current.fase.origem, em },
+    fase: { tipo: "publicada", texto: text, creditos: current.fase.creditos, origem: current.fase.origem, em: at },
   });
 }
 
@@ -250,9 +250,9 @@ function readPhase(raw: unknown): Phase | null {
   if (typeof text !== "string" || (credits !== 0 && credits !== 1)) return null;
   if (origin !== "chave_cliente" && origin !== "nossa") return null;
   if (kind === "publicada") {
-    const em = (raw as { em?: unknown }).em;
-    if (typeof em !== "string" || !em) return null;
-    return { tipo: "publicada", texto: text, creditos: credits, origem: origin, em };
+    const at = (raw as { em?: unknown }).em;
+    if (typeof at !== "string" || !at) return null;
+    return { tipo: "publicada", texto: text, creditos: credits, origem: origin, em: at };
   }
   return { tipo: kind, texto: text, creditos: credits, origem: origin };
 }

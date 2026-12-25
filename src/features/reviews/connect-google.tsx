@@ -5,7 +5,7 @@ import { PageHeader } from "@/ui/app/page-header";
 
 const CONNECT = "/api/app/connect/google-empresa";
 
-type NotConnected = Exclude<GoogleLink, { tipo: "conectado" }>;
+type NotConnected = Exclude<GoogleLink, { type: "conectado" }>;
 
 export function ConnectGoogle({ google, t }: { google: NotConnected; t: Translate }) {
   return (

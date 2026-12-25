@@ -60,7 +60,7 @@ export async function syncAllAction(form: FormData) {
   if (!access.canReply) redirect(withParams(back, { erro: "dono" }));
   const done = await syncInbox(access.accountId, { allowed: access.allowed });
   revalidatePath(INBOX);
-  if (!done.ok) redirect(withParams(back, { erro: done.codigo }));
+  if (!done.ok) redirect(withParams(back, { erro: done.code }));
   redirect(withParams(back, { sync: "1", synced: done.synced, waiting: done.locations.filter((item) => item.status !== "synced").length }));
 }
 
@@ -78,7 +78,7 @@ export async function bulkDraftAction(form: FormData) {
   revalidatePath(INBOX);
   revalidatePath(QUEUE);
   revalidatePath(MAIN);
-  if (!done.ok) redirect(withParams(back, { erro: done.codigo }));
+  if (!done.ok) redirect(withParams(back, { erro: done.code }));
   redirect(withParams(back, { drafted: done.drafted, failed: done.failed, skipped: done.skipped, charged: done.charged, refunded: done.refunded }));
 }
 
@@ -95,7 +95,7 @@ export async function approveSelectedAction(form: FormData) {
   revalidatePath(INBOX);
   revalidatePath(QUEUE);
   revalidatePath(MAIN);
-  if (!done.ok) redirect(withParams(back, { erro: done.codigo }));
+  if (!done.ok) redirect(withParams(back, { erro: done.code }));
   redirect(withParams(back, { published: done.published, failed: done.failed, skipped: done.skipped, queued: done.queued }));
 }
 
@@ -135,7 +135,7 @@ export async function turnOnAutoReplyAction(form: FormData) {
   if (form.get("confirm") !== "yes") redirect(withParams(back, { erro: "other" }));
   const done = await turnOnAutoReply(accountId, profile, { language: await currentLanguage(), expectedCredits: Number(form.get("expected") ?? Number.NaN) });
   revalidatePath(INBOX);
-  redirect(withParams(back, done.ok ? { reply: "on" } : { erro: done.codigo }));
+  redirect(withParams(back, done.ok ? { reply: "on" } : { erro: done.code }));
 }
 
 export async function turnOffAutoReplyAction(form: FormData) {

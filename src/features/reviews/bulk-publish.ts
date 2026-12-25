@@ -25,7 +25,7 @@ export type PublishItemResult = { id: string; status: PublishStatus; text: strin
 
 export type ApproveResult =
   | { ok: true; results: PublishItemResult[]; published: number; failed: number; skipped: number; queued: number }
-  | { ok: false; codigo: "vazio" | "muitos" | `g_${GoogleErrorCode}` };
+  | { ok: false; code: "vazio" | "muitos" | `g_${GoogleErrorCode}` };
 
 export type PublishDeps = { open: OpenGoogle; pace: Pacer; now: () => Date; perRun: number };
 
@@ -43,10 +43,10 @@ export const realPublishDeps = (): PublishDeps => ({ open: realSyncDeps().open, 
 
 type TextProblem = "vazio" | "longo";
 
-function cleanReply(text: string): { ok: true; text: string } | { ok: false; codigo: TextProblem } {
+function cleanReply(text: string): { ok: true; text: string } | { ok: false; code: TextProblem } {
   const clean = text.replace(/\r\n/g, "\n").trim();
-  if (!clean) return { ok: false, codigo: "vazio" };
-  if (Buffer.byteLength(clean, "utf8") > RESPONSE_MAX_BYTES) return { ok: false, codigo: "longo" };
+  if (!clean) return { ok: false, code: "vazio" };
+  if (Buffer.byteLength(clean, "utf8") > RESPONSE_MAX_BYTES) return { ok: false, code: "longo" };
   return { ok: true, text: clean };
 }
 
@@ -66,7 +66,7 @@ async function approveOne(accountId: string, locations: readonly string[], item:
   if (row.state !== "awaiting" && row.state !== "approved" && row.state !== "failed") return result(item.id, "skipped", { code: "fase" });
   const source = typeof item.text === "string" ? item.text : (row.draft ?? "");
   const text = cleanReply(source);
-  if (!text.ok) return result(item.id, "skipped", { code: `texto_${text.codigo}` });
+  if (!text.ok) return result(item.id, "skipped", { code: `texto_${text.code}` });
   const done = await db.profileReview.updateMany({
     where: { id: row.id, state: { in: ["awaiting", "approved", "failed"] }, googleReply: null, ...owns },
     data: { state: "approved", draft: text.text },
@@ -83,8 +83,8 @@ async function claim(id: string, now: Date, owns: PublishGuard["owns"]): Promise
 
 export async function approveMany(accountId: string, profiles: readonly InboxProfile[], items: readonly ApproveItem[], deps: PublishDeps = realPublishDeps(), guard?: PublishGuard): Promise<ApproveResult> {
   const unique = [...new Map(items.filter((item) => typeof item.id === "string" && item.id.length > 0 && item.id.length <= 300).map((item) => [item.id, item])).values()];
-  if (!unique.length) return { ok: false, codigo: "vazio" };
-  if (unique.length > APPROVE_MAX) return { ok: false, codigo: "muitos" };
+  if (!unique.length) return { ok: false, code: "vazio" };
+  if (unique.length > APPROVE_MAX) return { ok: false, code: "muitos" };
   await releaseStale(accountId, deps.now());
   const owns = guard?.owns ?? {};
   const locations = locationsOf(profiles, { profileId: null });
@@ -146,7 +146,7 @@ export async function approveMany(accountId: string, profiles: readonly InboxPro
     } catch (error) {
       const failure = googleFailure(error);
       for (const name of batch) if (!results.has(name)) results.set(name, result(name, "queued", { code: failure.code }));
-      if (![...results.values()].some((item) => item.status === "published" || item.status === "failed")) return { ok: false, codigo: `g_${failure.code}` };
+      if (![...results.values()].some((item) => item.status === "published" || item.status === "failed")) return { ok: false, code: `g_${failure.code}` };
     }
   }
   const ordered = unique.map((item) => results.get(item.id) ?? result(item.id, "queued"));

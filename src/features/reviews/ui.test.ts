@@ -50,7 +50,7 @@ test("the reply draft follows the language, English by default", () => {
 
 test("with a sample writer the draft is free, and the price shows once, on the button that spends", () => {
   for (const origin of ["chave_cliente", "nossa"] as const) assert.equal(draftCost(origin, sampleWriter()), 0);
-  const real: Writer = { source: "real", escrever: draftText };
+  const real: Writer = { source: "real", write: draftText };
   assert.equal(draftCost("chave_cliente", real), 0);
   assert.equal(draftCost("nossa", real), 1);
 

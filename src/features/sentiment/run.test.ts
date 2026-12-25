@@ -134,8 +134,8 @@ describe("reviews saved on the reviews screen", () => {
     const { accountId, profileId } = await account(100, 0);
     const { mkdirSync, writeFileSync } = await import("node:fs");
     mkdirSync(path.join(directory, "dados", "avaliacoes"), { recursive: true });
-    const saved = Array.from({ length: 16 }, (_, index) => ({ id: `s${index}`, autor: "A", estrelas: 4, texto: index === 0 ? "" : "Lovely staff", criadaEm: `2026-12-${String(index + 1).padStart(2, "0")}T10:00:00Z`, respostaGoogle: null, sinal: "visto", fase: { tipo: "sem_rascunho" } }));
-    writeFileSync(path.join(directory, "dados", "avaliacoes", `${accountId}.json`), JSON.stringify({ avaliacoes: saved, creditos: 0 }));
+    const saved = Array.from({ length: 16 }, (_, index) => ({ id: `s${index}`, author: "A", stars: 4, text: index === 0 ? "" : "Lovely staff", createdAt: `2026-12-${String(index + 1).padStart(2, "0")}T10:00:00Z`, googleReply: null, signal: "visto", phase: { type: "sem_rascunho" } }));
+    writeFileSync(path.join(directory, "dados", "avaliacoes", `${accountId}.json`), JSON.stringify({ reviews: saved, credits: 0 }));
     assert.deepEqual(await run.ownQuote(accountId, profileId), { reviews: 15, units: 1, credits: quote("rascunhoIaNossa", 1) });
   });
 });

@@ -55,6 +55,6 @@ function sendGuard(target: AutoReplyTarget, reviewedAt: Date, deps: Omit<Publish
 
 export async function publishAutoReply(target: AutoReplyTarget, review: { reviewName: string; reviewedAt: Date }, deps: Omit<PublishDeps, "perRun">): Promise<Pick<PublishItemResult, "status" | "code">> {
   const done = await approveMany(target.accountId, [target.profile], [{ id: review.reviewName }], { ...deps, perRun: 1 }, sendGuard(target, review.reviewedAt, deps));
-  if (!done.ok) return { status: "queued", code: done.codigo.replace(/^g_/, "") };
+  if (!done.ok) return { status: "queued", code: done.code.replace(/^g_/, "") };
   return done.results[0] ?? { status: "skipped", code: null };
 }
