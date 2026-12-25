@@ -96,6 +96,7 @@ model ProviderCall {
   costMicroUsd Int      @map("custo_micro_usd")
   credits      Int      @default(0) @map("creditos")
   httpStatus   Int      @map("status_http")
+  durationMs   Int?     @map("duration_ms")
   taskId       String?  @map("tarefa_id")
   error        String?  @map("erro")
   createdAt    DateTime @default(now()) @map("criada_em")
