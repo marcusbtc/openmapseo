@@ -2,8 +2,8 @@ import { asksClients, type TeamRole } from "./roles";
 
 export type MapMember = { id: string; name: string; photo: string | null; role: TeamRole; clientIds: readonly string[] };
 export type MapClient = { id: string; name: string; city: string | null };
-export type MapPerson = MapMember & { total: number };
-export type MapLink = { from: number; to: number; role: TeamRole | "all" };
+type MapPerson = MapMember & { total: number };
+type MapLink = { from: number; to: number; role: TeamRole | "all" };
 
 export type AccessMap = {
   seesAll: MapMember[];
@@ -14,7 +14,7 @@ export type AccessMap = {
   hiddenClients: number;
 };
 
-export const MAP_LIMITS = { people: 5, clients: 7 };
+const MAP_LIMITS = { people: 5, clients: 7 };
 
 function pickClients(people: readonly MapPerson[], clients: readonly MapClient[], limit: number): MapClient[] {
   const byId = new Map(clients.map((client) => [client.id, client]));

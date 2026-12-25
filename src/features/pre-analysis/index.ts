@@ -1,5 +1,2 @@
 export { requestOf as pedidoDe } from "./request";
-export { charge as cobrar, buttonLabel as rotuloBotao } from "./price";
-export { generate as gerar, generateFromReadings as gerarDeLeituras, mergeReadings as juntarLeituras } from "./report";
-export { readStub as lerStub } from "./stubs";
-export { SOURCES as FONTES } from "./types";
+export { generateFromReadings as gerarDeLeituras } from "./report";

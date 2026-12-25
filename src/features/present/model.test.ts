@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { withoutOpenItems, type Findings } from "./findings";
-import { buildDeck, gridCells, readPresentSource, presentHref, reviewTarget } from "./model";
+import { presentHref } from "./link";
+import { buildDeck, gridCells, readPresentSource, reviewTarget } from "./model";
 
 const findings: Findings = {
   business: { name: "Padaria do Largo", city: "Campinas", category: "Padaria" },

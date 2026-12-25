@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/ui/app/page-header";
 import Link from "@/ui/app/link";
 import { currentScope, type Scope } from "@/features/team/scope";
+import { freshHostedState } from "@/platform/hosted/account";
 
 import { addressWith, BUSINESS_PARAM, type PageQuery } from "./address";
 import { hasBusiness } from "./main-id";
@@ -15,7 +16,7 @@ export type BusinessScreen = { notice: ReactNode; business: null } | { notice: n
 const WITHOUT_BUSINESS: BusinessScreen = { notice: null, business: null };
 
 async function openedScreen(scope: Scope, pathname: string, query: PageQuery, asked: string | string[] | undefined): Promise<BusinessScreen> {
-  const found = await requestedBusiness(scope, asked);
+  const [found] = await Promise.all([requestedBusiness(scope, asked), freshHostedState()]);
   if (found.state === "refused") return { notice: <RefusedBusiness pathname={pathname} />, business: null };
   if (found.state === "none") return WITHOUT_BUSINESS;
   if (query[BUSINESS_PARAM] === undefined) redirect(addressWith(pathname, query, found.business.id));
@@ -38,13 +39,13 @@ export async function businessScreen(pathname: string, query: PageQuery, asked =
 export async function itemScreen(pathname: string, query: PageQuery, businessOf: ((accountId: string) => Promise<string | null>) | null, instead = pathname): Promise<BusinessScreen> {
   const scope = businessOf ? await currentScope() : null;
   if (!businessOf || !scope) return businessScreen(pathname, query);
-  const business = await scopedBusiness(scope, await businessOf(scope.accountId));
+  const [business] = await Promise.all([businessOf(scope.accountId).then((id) => scopedBusiness(scope, id)), freshHostedState()]);
   if (!business) return { notice: <MissingItem pathname={instead} />, business: null };
   if (query[BUSINESS_PARAM] !== business.id) redirect(addressWith(pathname, query, business.id));
   return { notice: null, business };
 }
 
-export async function MissingItem({ pathname }: { pathname: string }) {
+async function MissingItem({ pathname }: { pathname: string }) {
   const t = await getTranslations("app.business");
   return (
     <div className="oml-page" data-business="missing">

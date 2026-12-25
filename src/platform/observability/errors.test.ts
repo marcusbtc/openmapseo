@@ -23,6 +23,12 @@ describe("error logging", () => {
     assert.equal(l.em, "2026-12-13T00:00:00.000Z");
   });
 
+  it("leaves the keys and tokens of openmapseo.com out of the message and the stack", () => {
+    const line = logLine(new Error("refused omsat_abc-123 and omsrt_def_456, key oms_ghi789"), ctx);
+    assert.equal(JSON.parse(line).mensagem, "refused [openmapseo-token] and [openmapseo-token], key [openmapseo-token]");
+    assert.equal(/omsat_|omsrt_|oms_/.test(line), false);
+  });
+
   it("builds the envelope in three lines", () => {
     const e = envelopeSentry(new TypeError("x"), ctx, "https://k@h/1", new Date(0), "id1").split("\n");
     assert.equal(e.length, 3);

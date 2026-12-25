@@ -1,3 +1,5 @@
+import { field, list, str } from "./json";
+
 export const ACCOUNTS_URL = "https://mybusinessaccountmanagement.googleapis.com/v1/accounts";
 export const INFO_URL = "https://mybusinessbusinessinformation.googleapis.com/v1";
 
@@ -44,41 +46,37 @@ export type BusinessList = {
 
 export type Fetcher = (url: string) => Promise<unknown>;
 
-const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const field = (o: unknown, ...c: string[]): unknown => c.reduce<unknown>((a, k) => (a && typeof a === "object" ? (a as Record<string, unknown>)[k] : undefined), o);
-
 const KINDS: readonly AccountKind[] = ["PERSONAL", "LOCATION_GROUP", "ORGANIZATION", "USER_GROUP"];
 
 export function readAccount(raw: unknown): BusinessAccount | null {
-  const id = text(field(raw, "name"));
+  const id = str(field(raw, "name"));
   if (!id || !/^accounts\/[\w-]+$/.test(id)) return null;
-  const kind = text(field(raw, "type"));
-  return { id, nome: text(field(raw, "accountName")) ?? id, tipo: KINDS.find((t) => t === kind) ?? "OUTRO" };
+  const kind = str(field(raw, "type"));
+  return { id, nome: str(field(raw, "accountName")) ?? id, tipo: KINDS.find((t) => t === kind) ?? "OUTRO" };
 }
 
 export function readLocation(raw: unknown, account: string): BusinessLocation | null {
-  const local = text(field(raw, "name"))?.match(/(locations\/[\w-]+)$/)?.[1];
+  const local = str(field(raw, "name"))?.match(/(locations\/[\w-]+)$/)?.[1];
   if (!local) return null;
   const end = field(raw, "storefrontAddress");
   const rows = list(field(end, "addressLines")).filter((x): x is string => typeof x === "string" && x.trim().length > 0);
-  const city = text(field(end, "locality"));
-  const address = [...rows, text(field(end, "sublocality")), city, text(field(end, "administrativeArea"))].filter(Boolean).join(", ");
+  const city = str(field(end, "locality"));
+  const address = [...rows, str(field(end, "sublocality")), city, str(field(end, "administrativeArea"))].filter(Boolean).join(", ");
   const voice = field(raw, "metadata", "hasVoiceOfMerchant");
-  const status = text(field(raw, "openInfo", "status"));
+  const status = str(field(raw, "openInfo", "status"));
   return {
     id: `${account}/${local}`,
     conta: account,
     location: local,
-    title: text(field(raw, "title")) ?? "Sem nome",
+    title: str(field(raw, "title")) ?? "Sem nome",
     address: address || null,
     city,
-    phone: text(field(raw, "phoneNumbers", "primaryPhone")),
-    site: text(field(raw, "websiteUri")),
-    category: text(field(raw, "categories", "primaryCategory", "displayName")),
-    additionalCategories: [...new Set(list(field(raw, "categories", "additionalCategories")).map((c) => text(field(c, "displayName"))).filter((c) => c !== null))],
-    placeId: text(field(raw, "metadata", "placeId")),
-    mapsLink: text(field(raw, "metadata", "mapsUri")),
+    phone: str(field(raw, "phoneNumbers", "primaryPhone")),
+    site: str(field(raw, "websiteUri")),
+    category: str(field(raw, "categories", "primaryCategory", "displayName")),
+    additionalCategories: [...new Set(list(field(raw, "categories", "additionalCategories")).map((c) => str(field(c, "displayName"))).filter((c) => c !== null))],
+    placeId: str(field(raw, "metadata", "placeId")),
+    mapsLink: str(field(raw, "metadata", "mapsUri")),
     verified: typeof voice === "boolean" ? voice : null,
     closed: status === "CLOSED_PERMANENTLY",
   };
@@ -105,7 +103,7 @@ async function paginate(ask: Fetcher, base: string, size: number | null, counter
     counter.n += 1;
     const page: unknown = await ask(url);
     pages.push(page);
-    token = text(field(page, "nextPageToken"));
+    token = str(field(page, "nextPageToken"));
     if (!token) break;
   }
   return pages;
@@ -146,18 +144,18 @@ async function readAccountLocations(ask: Fetcher, account: BusinessAccount, list
 }
 
 export function readInvitation(raw: unknown, account: string): PendingInvitation | null {
-  const name = text(field(raw, "name"));
+  const name = str(field(raw, "name"));
   if (!name || !/^accounts\/[\w-]+\/invitations\/[\w-]+$/.test(name)) return null;
   const location = field(raw, "targetLocation");
   const target = field(raw, "targetAccount");
-  const targetName = location ? text(field(location, "locationName")) : text(field(target, "accountName"));
+  const targetName = location ? str(field(location, "locationName")) : str(field(target, "accountName"));
   return {
     name,
     googleAccount: account,
     targetType: location ? "LOCATION" : "ACCOUNT",
     targetName: (targetName ?? name).slice(0, 200),
-    address: location ? text(field(location, "address")) : null,
-    role: text(field(raw, "role")),
+    address: location ? str(field(location, "address")) : null,
+    role: str(field(raw, "role")),
   };
 }
 

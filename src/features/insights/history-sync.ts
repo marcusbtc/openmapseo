@@ -26,7 +26,7 @@ export type BackfillSummary = { accounts: number; locations: number; days: numbe
 
 const dropped = (e: unknown) => isTokenFailure(e) || (e instanceof PerformanceError && e.code === "token");
 
-export function liveBackfillDeps(): BackfillDeps {
+function liveBackfillDeps(): BackfillDeps {
   return {
     now: () => new Date(),
     clock: () => Date.now(),

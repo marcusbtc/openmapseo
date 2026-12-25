@@ -226,6 +226,14 @@ The person's name at the foot of the navy menu opens it. `src/ui/app/account-men
 - The language row shows the current language and opens the list in the same panel.
 - Opened with the pointer, no row is marked. Opened with the keyboard, the first row takes the focus ring.
 
+## Credits of an openmapseo.com account
+
+On an install with `BILLING=off` nothing has a price, except what runs on a connected openmapseo.com account. `src/features/hosted/` holds these pieces.
+
+- The top bar shows the balance of that account, and opens `/app/purchase`, which has the balance and the way to buy more there.
+- A price shows before the click. `<WhenBilling uses="data">` (or `"text"`, `"image"`) wraps it in a client component, and `spendsCredits("data")` answers the same on the server.
+- When a read did not run because a price changed, a limit was reached or openmapseo.com did not answer, one `oml-notice` says so above every screen for 15 minutes. A connection that ended keeps its notice until an administrator connects again.
+
 ## Report a bug
 
 `/app/report-bug` asks one question, what happened, and fills in the rest. `src/features/reports/bug-report/bug-report.css` holds its layout.
@@ -246,6 +254,8 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 - The navy card (`set-hero`) counts the services that are on. A service that is on is a light card; one that is off is a dashed outline on the navy.
 - The pear button turns on the first missing service: Google, ranking data, AI, then email. With everything on there is no pear button.
 - Every form opens in a dialog. AI and email take their key there. Google and ranking data live in the server setup, so their dialog lists the steps and the lines to copy.
+- An openmapseo.com account can run the ranking data and the AI instead of own keys. Its card, above "This install", shows the account, its credits, where to buy more and what runs on it. A service on it counts as on, and says `openmapseo.com` where an own key shows its provider.
+- The dialog of that card connects the account. Once connected, it has one checkbox tile for each service, and each tile says what happens when it is off: the own key takes over, or it stops. The dialogs of ranking data and AI offer the account above the own key.
 - Name, photo and people are not here. They live in My account and Team, and the card on the right links to them.
 
 ## Google rankings

@@ -1,7 +1,7 @@
 import type { CategoriesResult } from "@/features/engines/analyses";
 import type { Competitor } from "@/features/grid/scan";
 
-export type CategoryRole = "primary" | "additional";
+type CategoryRole = "primary" | "additional";
 
 export type OwnCategory = { label: string; names: string[]; role: CategoryRole };
 
@@ -11,13 +11,13 @@ export type SavedCategories = { principal: string; extras: readonly string[] } |
 
 export type RowState = CategoryRole | "missing" | "unknown";
 
-export type TopBusiness = { name: string; category: string | null; points: number };
+type TopBusiness = { name: string; category: string | null; points: number };
 
-export type CategoryRow = { category: string; businesses: number; points: number; state: RowState; suggested: boolean };
+type CategoryRow = { category: string; businesses: number; points: number; state: RowState; suggested: boolean };
 
 type Leader = { leader: string; leaderPoints: number };
 
-export type Verdict = { kind: "empty" } | { kind: "all" } | { kind: "ahead" } | ({ kind: "add" | "have"; category: string } & Leader) | ({ kind: "unclear" } & Leader);
+type Verdict = { kind: "empty" } | { kind: "all" } | { kind: "ahead" } | ({ kind: "add" | "have"; category: string } & Leader) | ({ kind: "unclear" } & Leader);
 
 export type Comparison = { own: number; total: number; businesses: TopBusiness[]; rows: CategoryRow[]; verdict: Verdict };
 

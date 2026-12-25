@@ -93,7 +93,6 @@
       "commandEmpty": "No se encontró ninguna página o negocio",
       "commandGroupPages": "Páginas",
       "commandGroupBusinesses": "Negocios",
-      "commandGroupActions": "Acciones rápidas",
       "commandClose": "Cerrar",
       "commandHint": "Navega con las flechas y pulsa Enter",
       "betaBadge": "Beta"
@@ -112,7 +111,6 @@
       "connections": "Conexiones",
       "account": "Mi cuenta",
       "settings": "Ajustes",
-      "sales": "Reputación",
       "planOpen": "Abierto",
       "reviewAnalysis": "Análisis de reseñas",
       "postsAnalysis": "Análisis de publicaciones",

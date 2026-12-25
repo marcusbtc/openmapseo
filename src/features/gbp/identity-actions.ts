@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 
 import { saveChoice } from "@/features/businesses/scoped-business";
-import { connectProfile, type ConnectResult } from "@/features/gbp/record";
+import { connectProfile } from "@/features/gbp/charges";
+import type { ConnectResult } from "@/features/gbp/record";
 import { requirePermission } from "@/features/team/scope";
 import { requireUser } from "@/platform/auth/session";
 

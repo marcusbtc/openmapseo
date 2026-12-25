@@ -68,7 +68,7 @@ export type CrawlSummary = {
   speed: Speed | null;
 };
 
-export const SEVERITY: Record<IssueCode, Severity> = {
+const SEVERITY: Record<IssueCode, Severity> = {
   broken_page: "high",
   missing_title: "high",
   duplicate_title: "medium",
@@ -109,7 +109,7 @@ const SITE_WIDE = new Set<IssueCode>(["schema_missing", "nap_name_missing", "nap
 const TITLE_MAX = 65;
 const GEO_MAX_METERS = 500;
 
-export function normalizeText(s: string): string {
+function normalizeText(s: string): string {
   return s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -331,7 +331,7 @@ export function analyzeCrawl(input: { start: string; pages: readonly CrawledPage
   };
 }
 
-export function issueKey(i: Pick<Issue, "code" | "url" | "detail">): string {
+function issueKey(i: Pick<Issue, "code" | "url" | "detail">): string {
   const detail = i.code === "service_page_missing" || i.code === "city_page_missing" || !i.url ? (i.detail ?? "") : "";
   return `${i.code}|${i.url ?? ""}|${normalizeText(detail)}`;
 }

@@ -5,8 +5,8 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
-import { AI_DRAFT_ITEM, fillMonth, writePostDraft } from "@/features/posts/writing/ai-drafts";
-import { aiImagesOn, defaultImagePrompt, generatePostImage, POST_IMAGE_ITEM } from "@/features/posts/images/ai-image";
+import { AI_DRAFT_ITEM, fillMonth, paidPostDraft } from "@/features/posts/writing/ai-drafts";
+import { aiImagesOn, defaultImagePrompt, paidPostImage, POST_IMAGE_ITEM } from "@/features/posts/images/ai-image";
 import { IMAGE_PROMPT_MAX } from "@/features/posts/images/image-prompt";
 import { IMAGE_RECIPES, IMAGE_REFERENCES_MAX, type ImageRecipe } from "@/features/posts/images/image-recipes";
 import { FILL_MONTH_MAX, TONES, TOPIC_MAX, WRITING_LANGUAGES, type Tone, type WritingLanguage } from "@/features/posts/ai-writer";
@@ -53,15 +53,17 @@ const writePostDraftAction = defineAction({
     const key = keyOf(args);
     const writing = args.language as WritingLanguage;
     const business = await mainBusinessId(accountId);
-    const written = await writePostDraft(accountId, business, { topic: String(args.topic), kind, language: writing, tone: args.tone as Tone }, key);
-    if (!written.ok) return fail(written.erro === "saldo" ? "saldo" : `post_${written.erro}`);
     const id = `ai-${randomBytes(6).toString("hex")}`;
-    const created = await change(accountId, { tipo: "criar", id, postType: kind, titulo: written.draft.titulo, texto: written.draft.texto, dia: target, cta: written.draft.cta }, id);
-    if (!withImage) return { post: created, creditsCharged: written.charged, imageError: null };
-    const image = await generatePostImage(accountId, business, { prompt: await defaultImagePrompt(accountId, business, writing, written.draft) }, `${key}:image`);
-    if (!image.ok) return { post: created, creditsCharged: written.charged, imageError: `image_${image.erro}` };
-    const withPhoto = await change(accountId, { tipo: "editar", id, imageUrl: image.url }, id);
-    return { post: withPhoto, creditsCharged: written.charged + image.charged, imageError: null };
+    const written = await paidPostDraft(accountId, business, { topic: String(args.topic), kind, language: writing, tone: args.tone as Tone }, key, async ({ draft, charged }) => {
+      const { titulo, texto, cta } = draft;
+      return { ok: true as const, draft, charged, post: await change(accountId, { tipo: "criar", id, postType: kind, titulo, texto, dia: target, cta }, id) };
+    });
+    if (!written.ok) return fail(written.erro === "saldo" ? "saldo" : `post_${written.erro}`);
+    if (!withImage) return { post: written.post, creditsCharged: written.charged, imageError: null };
+    const prompt = await defaultImagePrompt(accountId, business, writing, written.draft);
+    const image = await paidPostImage(accountId, business, { prompt }, `${key}:image`, async ({ url, charged }) => ({ ok: true as const, charged, post: await change(accountId, { tipo: "editar", id, imageUrl: url }, id) }));
+    if (!image.ok) return { post: written.post, creditsCharged: written.charged, imageError: `image_${image.erro}` };
+    return { post: image.post, creditsCharged: written.charged + image.charged, imageError: null };
   },
 });
 
@@ -150,10 +152,14 @@ const generatePostImageTool = defineAction({
     if (!given && !source) return fail("image_source");
     const business = target?.profileId ?? (await mainBusinessId(accountId));
     const prompt = given ?? (await defaultImagePrompt(accountId, business, writing, source!));
-    const image = await generatePostImage(accountId, business, { prompt, recipe: args.style as ImageRecipe, references: (args.reference_urls as string[] | undefined) ?? null, logo: args.use_logo === true || args.use_logo === "true" }, keyOf(args));
+    const order = { prompt, recipe: args.style as ImageRecipe, references: (args.reference_urls as string[] | undefined) ?? null, logo: args.use_logo === true || args.use_logo === "true" };
+    const image = await paidPostImage(accountId, business, order, keyOf(args), async (made) => ({
+      ok: true as const,
+      ...made,
+      post: attach ? await change(accountId, { tipo: "editar", id: target.id, imageUrl: made.url }, target.id) : null,
+    }));
     if (!image.ok) return fail(image.erro === "saldo" ? "saldo" : `image_${image.erro}`);
-    const changed = attach ? await change(accountId, { tipo: "editar", id: target.id, imageUrl: image.url }, target.id) : null;
-    return { imageId: image.imageId, url: image.url, prompt: image.prompt, creditsCharged: image.charged, post: changed };
+    return { imageId: image.imageId, url: image.url, prompt: image.prompt, creditsCharged: image.charged, post: image.post };
   },
 });
 

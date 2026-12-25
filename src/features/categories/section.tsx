@@ -6,7 +6,8 @@ import type { CategoriesResult } from "@/features/engines/analyses";
 import { CACHE_TTL_DAYS } from "@/features/engines/flow";
 import { panelTexts } from "@/features/engines/panel-texts";
 import { engineCost, targetKey, targetMatches } from "@/features/engines/prices";
-import { balanceOf, latestForTarget } from "@/features/engines/store";
+import { latestForTarget } from "@/features/engines/store";
+import { readBalance } from "@/features/gbp/balance";
 import { readTarget, targetParams } from "@/features/extension/target";
 import { DEFAULT_LEVEL, gridCost } from "@/features/grid/model";
 import type { GridReadingView } from "@/features/grid/store";
@@ -38,7 +39,7 @@ async function othersOf(accountId: string, reading: GridReadingView, own: OwnCat
 
 export async function CategoriesSection({ accountId, profileId, businessName, saved, canEdit }: { accountId: string; profileId: string; businessName: string; saved: SavedCategories; canEdit: boolean }) {
   const locale = await getLocale();
-  const [google, readings, balance] = await Promise.all([readOwnCategories(accountId, profileId, locale), latestGridByKeyword(accountId, profileId), balanceOf(accountId)]);
+  const [google, readings, balance] = await Promise.all([readOwnCategories(accountId, profileId, locale), latestGridByKeyword(accountId, profileId), readBalance(accountId)]);
   const managed = google.ok || google.code !== "no_profile";
   const connected = managed && (google.ok || google.code !== "no_google");
   const own = google.ok ? google.own : storedCategories(saved, managed);

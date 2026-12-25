@@ -4,7 +4,6 @@
     "period": "{month}",
     "periodPartial": "{month}, até agora",
     "downloadPdf": "Baixar PDF",
-    "healthGaps": "{gaps, plural, one {# item faltando} other {# itens faltando}} e {partials, plural, one {# incompleto} other {# incompletos}} no perfil.",
     "postsTitle": "Posts no Google",
     "insightsTitle": "Resultados no Google",
     "insightsViews": "Visualizações do perfil: {search} na Busca e {maps} no Maps.",

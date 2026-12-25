@@ -1,6 +1,6 @@
 import { readSchedule, runsPerMonth, type CampaignSchedule } from "@/features/campaigns/model";
 
-import { runCost } from "./check";
+import { groupsCost, priceGroups } from "./price-groups";
 import { AI_ENGINES, clearSearches, isAiCountry, type AiCountry, type MotorIa } from "./read";
 
 export const AI_FREQUENCIES = ["weekly", "monthly"] as const;
@@ -30,7 +30,7 @@ export function readAiScheduleInput(raw: { searches?: unknown; engines?: unknown
 }
 
 export function aiScheduleCost(searches: number, engines: readonly MotorIa[], frequency: AiFrequency, extraPerRun = 0): { perRun: number; perMonth: number } {
-  const perRun = runCost(searches, engines) + extraPerRun;
+  const perRun = groupsCost(priceGroups(searches, engines)) + extraPerRun;
   return { perRun, perMonth: Math.ceil(perRun * runsPerMonth(frequency)) };
 }
 

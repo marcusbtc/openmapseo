@@ -100,8 +100,7 @@
       "empty": "Nenhum alerta ainda. A primeira conferência só registra como cada perfil está hoje.",
       "severity": {
         "critico": "Crítico",
-        "alto": "Importante",
-        "info": "Info"
+        "alto": "Importante"
       },
       "checking": "Conferindo…",
       "sending": "Enviando…",

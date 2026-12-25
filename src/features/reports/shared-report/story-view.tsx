@@ -13,7 +13,7 @@ import { StoryMap, type StoryPlaceView, type StoryReadingView } from "./story-ma
 const ICONS: Record<FigureId, LucideIcon> = { contacts: Users, views: Eye, rating: Star, health: Activity };
 const LOWEST_BAR = 0.03;
 
-export function ChangeLine({ change, t }: { change: Change; t: Translate }) {
+function ChangeLine({ change, t }: { change: Change; t: Translate }) {
   const Arrow = change.direction === "up" ? ArrowUp : change.direction === "down" ? ArrowDown : null;
   return (
     <span className="cr-change" data-direction={change.direction}>

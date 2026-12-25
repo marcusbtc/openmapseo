@@ -1,5 +1,6 @@
 import { gridMetrics } from "@/features/grid/metrics";
-import { gridSummary, LEVEL_DEPTH, radiusKm, spacingFromKm, type GridLevel } from "@/features/grid/model";
+import { spacingFromKm } from "@/features/grid/lattice";
+import { gridSummary, LEVEL_DEPTH, radiusKm, type GridLevel } from "@/features/grid/model";
 
 export const HOSTILE_NAME = `<img src=x onerror="globalThis.hacked=1"> & Sons </script><script>globalThis.hacked=1</script>`;
 export const HOSTILE_TEXT = `Great <b>pizza</b>!\n<iframe src="javascript:alert(1)"></iframe>\u202E{n} \${total} </main>`;

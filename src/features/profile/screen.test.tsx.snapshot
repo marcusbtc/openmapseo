@@ -1,0 +1,575 @@
+exports[`business profile screen: what each state shows > Google does not answer 1`] = `
+<div data-profile="board" data-link="error" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 9 Old Road, Austin
+<div data-state="ok"> | Phone | +1 512 555 0199
+<div data-state="ok"> | Website | old.corner.example
+<p data-tone="warn" role="status">The Google quota ran out for now. Try again later. The last saved details are below.
+<section id="hours" aria-labelledby="bp-hours" data-state="partial">
+<h2 id="bp-hours">Opening hours
+<span data-tone="warn">Partial | Hours set on 4 of 7 days
+<section id="photos" aria-labelledby="bp-photos" data-state="partial">
+<h2 id="bp-photos">Photos
+<span data-tone="warn">Partial | 6 photos · No cover photo · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="partial">
+<h2 id="bp-description">Description
+<span data-tone="warn">Partial | Bread and cakes. | 16 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="partial">
+<h2 id="bp-services">Services
+<span data-tone="warn">Partial | Birthday cakes
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes | Wi-Fi | Outdoor seating
+`;
+
+exports[`business profile screen: what each state shows > Google sends the contact and the photos, but not the listing 1`] = `
+<div data-profile="board" data-link="error" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<img src="https://photos.example/0.jpg"/>
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 1 Sample St, Austin
+<div data-state="ok"> | Phone | +1 512 555 0100
+<div data-state="ok"> | Website | corner.example
+<p data-tone="warn" role="status">Google did not answer. Try again. The last saved details are below.
+<section id="hours" aria-labelledby="bp-hours" data-state="partial">
+<h2 id="bp-hours">Opening hours
+<span data-tone="warn">Partial | Hours set on 4 of 7 days
+<section id="photos" aria-labelledby="bp-photos" data-state="partial">
+<h2 id="bp-photos">Photos
+<span data-tone="warn">Partial
+<div data-count="2">
+<img src="https://photos.example/1.jpg"/>
+<img src="https://photos.example/2.jpg"/> | 6 photos · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="partial">
+<h2 id="bp-description">Description
+<span data-tone="warn">Partial | Bread and cakes. | 16 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="partial">
+<h2 id="bp-services">Services
+<span data-tone="warn">Partial | Birthday cakes
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes | Wi-Fi
+`;
+
+exports[`business profile screen: what each state shows > account connected, business without a Google profile 1`] = `
+<div data-profile="board" data-link="link" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 9 Old Road, Austin
+<div data-state="ok"> | Phone | +1 512 555 0199
+<div data-state="ok"> | Website | old.corner.example | Link this business to its Google profile to edit it here.
+<a href="/app/connections">Link the profile
+<section id="hours" aria-labelledby="bp-hours" data-state="partial">
+<h2 id="bp-hours">Opening hours
+<span data-tone="warn">Partial | Hours set on 4 of 7 days
+<section id="photos" aria-labelledby="bp-photos" data-state="partial">
+<h2 id="bp-photos">Photos
+<span data-tone="warn">Partial | 6 photos · No cover photo · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="partial">
+<h2 id="bp-description">Description
+<span data-tone="warn">Partial | Bread and cakes. | 16 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="partial">
+<h2 id="bp-services">Services
+<span data-tone="warn">Partial | Birthday cakes
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes | Wi-Fi | Outdoor seating
+`;
+
+exports[`business profile screen: what each state shows > connected and complete, with the AI writer on 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<img src="https://photos.example/0.jpg"/>
+<h2 id="bp-name">Corner Bakery
+<button aria-label="Edit: Name" title="Edit: Name" aria-disabled="false"> | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 1 Sample St, Austin
+<button aria-label="Edit: Address" title="Edit: Address" aria-disabled="false">
+<div data-state="ok"> | Phone | +1 512 555 0100
+<button aria-label="Edit: Phone" title="Edit: Phone" aria-disabled="false">
+<div data-state="ok"> | Website | corner.example
+<button aria-label="Edit: Website" title="Edit: Website" aria-disabled="false"> | Your profile is complete.
+<section id="hours" aria-labelledby="bp-hours" data-state="ok">
+<h2 id="bp-hours">Opening hours
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Opening hours">Edit | Monday | 08:00 – 18:00 | Tuesday | 08:00 – 18:00 | Wednesday | 08:00 – 18:00 | Thursday | 08:00 – 18:00 | Friday | 08:00 – 18:00 | Saturday | 08:00 – 18:00 | Sunday | 08:00 – 18:00
+<section id="photos" aria-labelledby="bp-photos" data-state="ok">
+<h2 id="bp-photos">Photos
+<a href="https://business.google.com/">Open Google
+<div data-count="5">
+<img src="https://photos.example/1.jpg"/>
+<img src="https://photos.example/2.jpg"/>
+<img src="https://photos.example/3.jpg"/>
+<img src="https://photos.example/4.jpg"/>
+<img src="https://photos.example/5.jpg"/> | 12 photos
+<section id="description" aria-labelledby="bp-description" data-state="ok">
+<h2 id="bp-description">Description | Write with AI
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Description">Edit | Bread baked every morning with local flour, cakes made to order and coffee served all day long. | 95 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="ok">
+<h2 id="bp-services">Services
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Services">Edit | Service 1 | Service 2 | Service 3 | Service 4 | Service 5 | Service 6 | Service 7 | Service 8 | Service 9 | Service 10 | Service 11 | Service 12 | +2
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Attributes">Edit | Wi-Fi
+`;
+
+exports[`business profile screen: what each state shows > connected, a business that goes to the customer 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<img src="https://photos.example/0.jpg"/>
+<h2 id="bp-name">Corner Bakery
+<button aria-label="Edit: Name" title="Edit: Name" aria-disabled="false"> | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | Serves Austin, Round Rock
+<button aria-label="Edit: Address" title="Edit: Address" aria-disabled="false">
+<div data-state="ok"> | Phone | +1 512 555 0100
+<button aria-label="Edit: Phone" title="Edit: Phone" aria-disabled="false">
+<div data-state="ok"> | Website | corner.example
+<button aria-label="Edit: Website" title="Edit: Website" aria-disabled="false"> | Your profile is complete.
+<section id="hours" aria-labelledby="bp-hours" data-state="ok">
+<h2 id="bp-hours">Opening hours
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Opening hours">Edit | Monday | 08:00 – 18:00 | Tuesday | 08:00 – 18:00 | Wednesday | 08:00 – 18:00 | Thursday | 08:00 – 18:00 | Friday | 08:00 – 18:00 | Saturday | 08:00 – 18:00 | Sunday | 08:00 – 18:00
+<section id="photos" aria-labelledby="bp-photos" data-state="ok">
+<h2 id="bp-photos">Photos
+<a href="https://business.google.com/">Open Google
+<div data-count="5">
+<img src="https://photos.example/1.jpg"/>
+<img src="https://photos.example/2.jpg"/>
+<img src="https://photos.example/3.jpg"/>
+<img src="https://photos.example/4.jpg"/>
+<img src="https://photos.example/5.jpg"/> | 12 photos
+<section id="description" aria-labelledby="bp-description" data-state="ok">
+<h2 id="bp-description">Description
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Description">Edit | Bread baked every morning with local flour, cakes made to order and coffee served all day long. | 95 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="ok">
+<h2 id="bp-services">Services
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Services">Edit | Birthday cakes | Coffee | Bread subscription
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Attributes">Edit | Wi-Fi
+`;
+
+exports[`business profile screen: what each state shows > connected, and empty on Google 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery
+<button aria-label="Edit: Name" title="Edit: Name" aria-disabled="false"> | 4.6 | 128 reviews | Claimed
+<div data-state="missing"> | Address | Address missing on Google
+<button aria-label="Edit: Address" title="Edit: Address" aria-disabled="false">
+<div data-state="missing"> | Phone | Phone missing on Google
+<button aria-label="Edit: Phone" title="Edit: Phone" aria-disabled="false">
+<div data-state="missing"> | Website | Website missing on Google
+<button aria-label="Edit: Website" title="Edit: Website" aria-disabled="false"> | Choose the main category. It decides which searches show you.
+<a href="#categories">Choose the category
+<section id="hours" aria-labelledby="bp-hours" data-state="missing">
+<h2 id="bp-hours">Opening hours
+<span data-tone="bad">Missing
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Opening hours">Edit | Empty on Google
+<section id="photos" aria-labelledby="bp-photos" data-state="missing">
+<h2 id="bp-photos">Photos
+<span data-tone="bad">Missing
+<a href="https://business.google.com/">Open Google | 0 photos · No cover photo · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="missing">
+<h2 id="bp-description">Description
+<span data-tone="bad">Missing
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Description">Edit | Empty on Google
+<section id="services" aria-labelledby="bp-services" data-state="missing">
+<h2 id="bp-services">Services
+<span data-tone="bad">Missing
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Services">Edit | Empty on Google
+<section id="attributes" aria-labelledby="bp-attributes" data-state="missing">
+<h2 id="bp-attributes">Attributes
+<span data-tone="bad">Missing
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Attributes">Edit | Empty on Google
+`;
+
+exports[`business profile screen: what each state shows > connected, but Google does not send the contact 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<img src="https://photos.example/0.jpg"/>
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 9 Old Road, Austin
+<div data-state="ok"> | Phone | +1 512 555 0199
+<div data-state="ok"> | Website | old.corner.example | Read the photos and the rating to complete this screen.
+<a href="/app/health">Read the profile
+<section id="hours" aria-labelledby="bp-hours" data-state="ok">
+<h2 id="bp-hours">Opening hours
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Opening hours">Edit | Monday | 08:00 – 18:00 | Tuesday | 08:00 – 18:00 | Wednesday | 08:00 – 18:00 | Thursday | 08:00 – 18:00 | Friday | 08:00 – 18:00 | Saturday | 08:00 – 18:00 | Sunday | 08:00 – 18:00
+<section id="photos" aria-labelledby="bp-photos" data-state="ok">
+<h2 id="bp-photos">Photos
+<a href="https://business.google.com/">Open Google
+<div data-count="5">
+<img src="https://photos.example/1.jpg"/>
+<img src="https://photos.example/2.jpg"/>
+<img src="https://photos.example/3.jpg"/>
+<img src="https://photos.example/4.jpg"/>
+<img src="https://photos.example/5.jpg"/> | 12 photos
+<section id="description" aria-labelledby="bp-description" data-state="ok">
+<h2 id="bp-description">Description
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Description">Edit | Bread baked every morning with local flour, cakes made to order and coffee served all day long. | 95 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="ok">
+<h2 id="bp-services">Services
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Services">Edit | Birthday cakes | Coffee | Bread subscription
+<section id="attributes" aria-labelledby="bp-attributes" data-state="unknown">
+<h2 id="bp-attributes">Attributes | Not read from Google yet
+`;
+
+exports[`business profile screen: what each state shows > connected, for a person who only reads 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<img src="https://photos.example/0.jpg"/>
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 1 Sample St, Austin
+<div data-state="ok"> | Phone | +1 512 555 0100
+<div data-state="ok"> | Website | corner.example | Your role can see the profile on Google but not edit it.
+<section id="hours" aria-labelledby="bp-hours" data-state="ok">
+<h2 id="bp-hours">Opening hours | Monday | 08:00 – 18:00 | Tuesday | 08:00 – 18:00 | Wednesday | 08:00 – 18:00 | Thursday | 08:00 – 18:00 | Friday | 08:00 – 18:00 | Saturday | 08:00 – 18:00 | Sunday | 08:00 – 18:00
+<section id="photos" aria-labelledby="bp-photos" data-state="partial">
+<h2 id="bp-photos">Photos
+<span data-tone="warn">Partial
+<a href="https://business.google.com/">Open Google
+<div data-count="2">
+<img src="https://photos.example/1.jpg"/>
+<img src="https://photos.example/2.jpg"/> | 6 photos · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="ok">
+<h2 id="bp-description">Description | Bread baked every morning with local flour, cakes made to order and coffee served all day long. | 95 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="ok">
+<h2 id="bp-services">Services | Birthday cakes | Coffee | Bread subscription
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes | Wi-Fi
+`;
+
+exports[`business profile screen: what each state shows > connected, with photos that nobody read 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery
+<button aria-label="Edit: Name" title="Edit: Name" aria-disabled="false"> | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 1 Sample St, Austin
+<button aria-label="Edit: Address" title="Edit: Address" aria-disabled="false">
+<div data-state="ok"> | Phone | +1 512 555 0100
+<button aria-label="Edit: Phone" title="Edit: Phone" aria-disabled="false">
+<div data-state="ok"> | Website | corner.example
+<button aria-label="Edit: Website" title="Edit: Website" aria-disabled="false"> | Read the photos and the rating to complete this screen.
+<a href="/app/health">Read the profile
+<section id="hours" aria-labelledby="bp-hours" data-state="ok">
+<h2 id="bp-hours">Opening hours
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Opening hours">Edit | Monday | 08:00 – 18:00 | Tuesday | 08:00 – 18:00 | Wednesday | 08:00 – 18:00 | Thursday | 08:00 – 18:00 | Friday | 08:00 – 18:00 | Saturday | 08:00 – 18:00 | Sunday | 08:00 – 18:00
+<section id="photos" aria-labelledby="bp-photos" data-state="unknown">
+<h2 id="bp-photos">Photos
+<a href="https://business.google.com/">Open Google | Not read from Google yet
+<section id="description" aria-labelledby="bp-description" data-state="ok">
+<h2 id="bp-description">Description
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Description">Edit | Bread baked every morning with local flour, cakes made to order and coffee served all day long. | 95 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="ok">
+<h2 id="bp-services">Services
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Services">Edit | Birthday cakes | Coffee | Bread subscription
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Attributes">Edit | Wi-Fi
+`;
+
+exports[`business profile screen: what each state shows > connected, with services only from Google's own list 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<img src="https://photos.example/0.jpg"/>
+<h2 id="bp-name">Corner Bakery
+<button aria-label="Edit: Name" title="Edit: Name" aria-disabled="false"> | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 1 Sample St, Austin
+<button aria-label="Edit: Address" title="Edit: Address" aria-disabled="false">
+<div data-state="ok"> | Phone | +1 512 555 0100
+<button aria-label="Edit: Phone" title="Edit: Phone" aria-disabled="false">
+<div data-state="ok"> | Website | corner.example
+<button aria-label="Edit: Website" title="Edit: Website" aria-disabled="false"> | Your profile is complete.
+<section id="hours" aria-labelledby="bp-hours" data-state="ok">
+<h2 id="bp-hours">Opening hours
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Opening hours">Edit | Monday | 08:00 – 18:00 | Tuesday | 08:00 – 18:00 | Wednesday | 08:00 – 18:00 | Thursday | 08:00 – 18:00 | Friday | 08:00 – 18:00 | Saturday | 08:00 – 18:00 | Sunday | 08:00 – 18:00
+<section id="photos" aria-labelledby="bp-photos" data-state="ok">
+<h2 id="bp-photos">Photos
+<a href="https://business.google.com/">Open Google
+<div data-count="5">
+<img src="https://photos.example/1.jpg"/>
+<img src="https://photos.example/2.jpg"/>
+<img src="https://photos.example/3.jpg"/>
+<img src="https://photos.example/4.jpg"/>
+<img src="https://photos.example/5.jpg"/> | 12 photos
+<section id="description" aria-labelledby="bp-description" data-state="ok">
+<h2 id="bp-description">Description
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Description">Edit | Bread baked every morning with local flour, cakes made to order and coffee served all day long. | 95 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="ok">
+<h2 id="bp-services">Services
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Services">Edit | Empty on Google
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Attributes">Edit | Wi-Fi
+`;
+
+exports[`business profile screen: what each state shows > connected, with services that Google locks 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<img src="https://photos.example/0.jpg"/>
+<h2 id="bp-name">Corner Bakery
+<button aria-label="Edit: Name" title="Edit: Name" aria-disabled="false"> | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 1 Sample St, Austin
+<button aria-label="Edit: Address" title="Edit: Address" aria-disabled="false">
+<div data-state="ok"> | Phone | +1 512 555 0100
+<button aria-label="Edit: Phone" title="Edit: Phone" aria-disabled="false">
+<div data-state="ok"> | Website | corner.example
+<button aria-label="Edit: Website" title="Edit: Website" aria-disabled="false"> | List more services so customers find what they need.
+<section id="hours" aria-labelledby="bp-hours" data-state="ok">
+<h2 id="bp-hours">Opening hours
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Opening hours">Edit | Monday | 08:00 – 18:00 | Tuesday | 08:00 – 18:00 | Wednesday | 08:00 – 18:00 | Thursday | 08:00 – 18:00 | Friday | 08:00 – 18:00 | Saturday | 08:00 – 18:00 | Sunday | 08:00 – 18:00
+<section id="photos" aria-labelledby="bp-photos" data-state="ok">
+<h2 id="bp-photos">Photos
+<a href="https://business.google.com/">Open Google
+<div data-count="5">
+<img src="https://photos.example/1.jpg"/>
+<img src="https://photos.example/2.jpg"/>
+<img src="https://photos.example/3.jpg"/>
+<img src="https://photos.example/4.jpg"/>
+<img src="https://photos.example/5.jpg"/> | 12 photos
+<section id="description" aria-labelledby="bp-description" data-state="ok">
+<h2 id="bp-description">Description
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Description">Edit | Bread baked every morning with local flour, cakes made to order and coffee served all day long. | 95 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="missing">
+<h2 id="bp-services">Services
+<span data-tone="bad">Missing | Empty on Google | Google does not allow changing this profile&#x27;s service list through the API
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Attributes">Edit | Wi-Fi
+`;
+
+exports[`business profile screen: what each state shows > connected, with something to fix here 1`] = `
+<div data-profile="board" data-link="on" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<img src="https://photos.example/0.jpg"/>
+<h2 id="bp-name">Corner Bakery
+<button aria-label="Edit: Name" title="Edit: Name" aria-disabled="false"> | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 1 Sample St, Austin
+<button aria-label="Edit: Address" title="Edit: Address" aria-disabled="false">
+<div data-state="ok"> | Phone | +1 512 555 0100
+<button aria-label="Edit: Phone" title="Edit: Phone" aria-disabled="false">
+<div data-state="ok"> | Website | corner.example
+<button aria-label="Edit: Website" title="Edit: Website" aria-disabled="false"> | Fill in the hours so customers know when to come.
+<button aria-disabled="false" aria-busy="false">Fill in the hours
+<section id="hours" aria-labelledby="bp-hours" data-state="partial">
+<h2 id="bp-hours">Opening hours
+<span data-tone="warn">Partial
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Opening hours">Edit | Monday | 08:00 – 12:00 | 14:00 – 20:00 | Tuesday | Open 24 hours
+<div data-closed=""> | Wednesday | Closed
+<div data-closed=""> | Thursday | Closed
+<div data-closed=""> | Friday | Closed
+<div data-closed=""> | Saturday | Closed
+<div data-closed=""> | Sunday | Closed
+<section id="photos" aria-labelledby="bp-photos" data-state="ok">
+<h2 id="bp-photos">Photos
+<a href="https://business.google.com/">Open Google
+<div data-count="5">
+<img src="https://photos.example/1.jpg"/>
+<img src="https://photos.example/2.jpg"/>
+<img src="https://photos.example/3.jpg"/>
+<img src="https://photos.example/4.jpg"/>
+<img src="https://photos.example/5.jpg"/> | 12 photos
+<section id="description" aria-labelledby="bp-description" data-state="ok">
+<h2 id="bp-description">Description
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Description">Edit | Bread baked every morning with local flour, cakes made to order and coffee served all day long. | 95 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="ok">
+<h2 id="bp-services">Services
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Services">Edit | Birthday cakes | Coffee | Bread subscription
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes
+<button aria-disabled="false" aria-busy="false" aria-label="Edit: Attributes">Edit | Wi-Fi
+`;
+
+exports[`business profile screen: what each state shows > connection expired 1`] = `
+<div data-profile="board" data-link="renew" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 9 Old Road, Austin
+<div data-state="ok"> | Phone | +1 512 555 0199
+<div data-state="ok"> | Website | old.corner.example | The Google connection stopped working. Connect again to edit.
+<a href="/api/app/connect/google-empresa">Connect again
+<section id="hours" aria-labelledby="bp-hours" data-state="partial">
+<h2 id="bp-hours">Opening hours
+<span data-tone="warn">Partial | Hours set on 4 of 7 days
+<section id="photos" aria-labelledby="bp-photos" data-state="partial">
+<h2 id="bp-photos">Photos
+<span data-tone="warn">Partial | 6 photos · No cover photo · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="partial">
+<h2 id="bp-description">Description
+<span data-tone="warn">Partial | Bread and cakes. | 16 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="partial">
+<h2 id="bp-services">Services
+<span data-tone="warn">Partial | Birthday cakes
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes | Wi-Fi | Outdoor seating
+`;
+
+exports[`business profile screen: what each state shows > connection expired, for a person who only reads 1`] = `
+<div data-profile="board" data-link="renew" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 9 Old Road, Austin
+<div data-state="ok"> | Phone | +1 512 555 0199
+<div data-state="ok"> | Website | old.corner.example
+<section id="hours" aria-labelledby="bp-hours" data-state="partial">
+<h2 id="bp-hours">Opening hours
+<span data-tone="warn">Partial | Hours set on 4 of 7 days
+<section id="photos" aria-labelledby="bp-photos" data-state="partial">
+<h2 id="bp-photos">Photos
+<span data-tone="warn">Partial | 6 photos · No cover photo · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="partial">
+<h2 id="bp-description">Description
+<span data-tone="warn">Partial | Bread and cakes. | 16 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="partial">
+<h2 id="bp-services">Services
+<span data-tone="warn">Partial | Birthday cakes
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes | Wi-Fi | Outdoor seating
+`;
+
+exports[`business profile screen: what each state shows > not connected, with the Google sign-in set up 1`] = `
+<div data-profile="board" data-link="connect" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 9 Old Road, Austin
+<div data-state="ok"> | Phone | +1 512 555 0199
+<div data-state="ok"> | Website | old.corner.example | Connect Google to see your photos and edit everything here.
+<a href="/api/app/connect/google-empresa">Connect Google
+<section id="hours" aria-labelledby="bp-hours" data-state="partial">
+<h2 id="bp-hours">Opening hours
+<span data-tone="warn">Partial | Hours set on 4 of 7 days
+<section id="photos" aria-labelledby="bp-photos" data-state="partial">
+<h2 id="bp-photos">Photos
+<span data-tone="warn">Partial | 6 photos · No cover photo · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="partial">
+<h2 id="bp-description">Description
+<span data-tone="warn">Partial | Bread and cakes. | 16 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="partial">
+<h2 id="bp-services">Services
+<span data-tone="warn">Partial | Birthday cakes
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes | Wi-Fi | Outdoor seating
+`;
+
+exports[`business profile screen: what each state shows > not connected, without the Google sign-in, and nothing read yet 1`] = `
+<div data-profile="board" data-link="connect" aria-busy="false">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery | No Google rating yet | Not read from Google yet | Connect Google to see your photos and edit everything here.
+<a href="/app/connections">Connect Google
+`;
+
+exports[`business profile screen: what each state shows > the next step when only one field is missing 1`] = `
+claimed
+Claim the profile so that only you control it.
+<a href="https://business.google.com/">Open Google
+
+category
+Choose the main category. It decides which searches show you.
+<a href="#categories">Choose the category
+
+description
+Write a full description. It tells customers what you do.
+<button aria-disabled="false" aria-busy="false">Edit the description
+
+phone
+Add the phone so customers can call you from Maps.
+<button aria-disabled="false" aria-busy="false">Add the phone
+
+website
+Add the website so customers can learn more.
+<button aria-disabled="false" aria-busy="false">Add the website
+
+hours
+Fill in the hours so customers know when to come.
+<button aria-disabled="false" aria-busy="false">Fill in the hours
+
+address
+Add the address so customers can find you.
+<button aria-disabled="false" aria-busy="false">Add the address
+
+cover
+Choose a cover photo. It is the first thing people see.
+<a href="https://business.google.com/">Open Google
+
+photos
+Add more photos of the place, the team and the work.
+<a href="https://business.google.com/">Open Google
+
+services
+List more services so customers find what they need.
+<button aria-disabled="false" aria-busy="false">Edit the services
+
+attributes
+Mark the attributes, such as Wi-Fi and accessibility.
+<button aria-disabled="false" aria-busy="false">Mark attributes
+`;
+
+exports[`business profile screen: what each state shows > while Google answers 1`] = `
+<div data-profile="board" data-link="reading" aria-busy="true">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery | 4.6 | 128 reviews | Claimed
+<div data-state="ok"> | Address | 9 Old Road, Austin
+<div data-state="ok"> | Phone | +1 512 555 0199
+<div data-state="ok"> | Website | old.corner.example | Reading Google…
+<section id="hours" aria-labelledby="bp-hours" data-state="partial">
+<h2 id="bp-hours">Opening hours
+<span data-tone="warn">Partial | Hours set on 4 of 7 days
+<section id="photos" aria-labelledby="bp-photos" data-state="partial">
+<h2 id="bp-photos">Photos
+<span data-tone="warn">Partial | 6 photos · No cover photo · aim for at least 10
+<section id="description" aria-labelledby="bp-description" data-state="partial">
+<h2 id="bp-description">Description
+<span data-tone="warn">Partial | Bread and cakes. | 16 of 750 characters
+<section id="services" aria-labelledby="bp-services" data-state="partial">
+<h2 id="bp-services">Services
+<span data-tone="warn">Partial | Birthday cakes
+<section id="attributes" aria-labelledby="bp-attributes" data-state="ok">
+<h2 id="bp-attributes">Attributes | Wi-Fi | Outdoor seating
+`;
+
+exports[`business profile screen: what each state shows > while Google answers, with nothing read before 1`] = `
+<div data-profile="board" data-link="reading" aria-busy="true">
+<section aria-label="Corner Bakery">
+<div role="img" aria-label="Map of the streets around Corner Bakery">
+<article aria-labelledby="bp-name">
+<h2 id="bp-name">Corner Bakery | No Google rating yet | Not read from Google yet | Reading Google…
+<section id="hours" aria-labelledby="bp-hours" data-state="unknown">
+<h2 id="bp-hours">Opening hours | Not read from Google yet
+<section id="photos" aria-labelledby="bp-photos" data-state="unknown">
+<h2 id="bp-photos">Photos | Not read from Google yet
+<section id="description" aria-labelledby="bp-description" data-state="unknown">
+<h2 id="bp-description">Description | Not read from Google yet
+<section id="services" aria-labelledby="bp-services" data-state="unknown">
+<h2 id="bp-services">Services | Not read from Google yet
+<section id="attributes" aria-labelledby="bp-attributes" data-state="unknown">
+<h2 id="bp-attributes">Attributes | Not read from Google yet
+`;

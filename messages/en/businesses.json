@@ -154,23 +154,6 @@
       "pageOf": "Page {n} of {total}",
       "openNote": "Open shows that business only to you. The main business is the one automatic tasks and the API use when no other is named."
     },
-    "categoriasExemplo": {
-      "onOnePoint": "on 1 point",
-      "onPoints": "on {part} of {total} points",
-      "sentenceEmpty": "{points, plural, one {Across # point} other {Across # points}}, the top 3 was empty.",
-      "sentenceStart": "{points, plural, one {Across # point} other {Across # points}}, the top 3 lists ''{name}'' as primary {times, plural, one {# time} other {# times}}",
-      "sentenceWithAdditional": "{start}. It lists ''{name}'' as an additional {times, plural, one {# time} other {# times}}.",
-      "sentenceEnd": "{start}.",
-      "stepOpen": "Open the profile at business.google.com.",
-      "stepEdit": "Choose Edit profile, then Business category.",
-      "stepKeepOld": "Move {name} to additional categories so you keep a category that appears {where}.",
-      "stepSetPrimary": "Set the primary category to {name} and save.",
-      "stepAdd": "Under additional categories, add {name} and save.",
-      "switchTitle": "Switch the primary to {name}",
-      "switchWhy": "{n, plural, one {# top-3 business uses} other {# top-3 businesses use}} {name} as primary, {where}.",
-      "addTitle": "Add {name}",
-      "addWhy": "It appears in the top 3 {where}."
-    },
     "business": {
       "picker": "Business on this screen",
       "pick": "Pick a business",

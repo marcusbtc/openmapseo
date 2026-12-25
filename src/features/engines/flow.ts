@@ -1,10 +1,12 @@
 import type { Target } from "@/features/extension/target";
+import { chargedWork } from "@/features/gbp/charged-work";
+import { keepRunOpen } from "@/platform/hosted/paid-scope";
 
 import { aggregateCategories, analyzeReviews, analyzePosts, readHotel, readProfile } from "./analyses";
 import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "./prices";
 
 export const CACHE_TTL_DAYS = 7;
-const TASK_TIMEOUT_MS = 3 * 60 * 60 * 1000;
+export const TASK_TIMEOUT_MS = 3 * 60 * 60 * 1000;
 
 const NO_RESULTS = 40102;
 export const POSTS_READ = 40;
@@ -45,6 +47,8 @@ export type LogEntry = {
   createdAt: Date;
 };
 
+type EngineReference = `motor:${string}`;
+
 export type FlowDeps = {
   now: () => Date;
   call: CallFn;
@@ -53,7 +57,7 @@ export type FlowDeps = {
   emCache: (accountId: string, motor: Motor, targetKey: string, since: Date) => Promise<LogEntry | null>;
   create: (data: Omit<LogEntry, "id">) => Promise<LogEntry>;
   update: (id: string, patch: Partial<LogEntry>) => Promise<LogEntry>;
-  debit: (accountId: string, credits: number, reference: string, motor: Motor) => Promise<{ ok: true; charged: number } | { ok: false; balance: number; requested: number }>;
+  debit: (accountId: string, credits: number, reference: EngineReference, motor: Motor, target: Target) => Promise<{ ok: true; charged: number } | { ok: false; balance: number; requested: number }>;
   adjustCallCost: (accountId: string, taskId: string, costMicroUsd: number) => Promise<void>;
   refund: (accountId: string, credits: number, reference: string, motor: Motor) => Promise<void>;
 };
@@ -125,7 +129,7 @@ function taskBody(motor: Motor, target: Target) {
   return null;
 }
 
-const reference = (r: { engine: Motor; key: string }) => `motor:${r.engine}:${r.key}`;
+const reference = (r: { engine: Motor; key: string }): EngineReference => `motor:${r.engine}:${r.key}`;
 
 async function fail(reg: LogEntry, error: string, costMicroUsd: number, deps: FlowDeps) {
   await deps.refund(reg.accountId, reg.credits, `reembolso:${reference(reg)}`, reg.engine);
@@ -147,18 +151,26 @@ export async function start(
   if (cache) return { ok: true, registro: cache, charged: 0, doCache: true };
   if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", custo: cost };
 
-  const debit = await deps.debit(accountId, cost, reference({ engine: motor, key: chave }), motor);
-  if (!debit.ok) return { ok: false, codigo: "saldo", custo: cost, saldo: debit.balance };
+  const paid = reference({ engine: motor, key: chave });
+  return chargedWork(
+    { reference: paid, book: () => deps.debit(accountId, cost, paid, motor, alvo), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, motor) },
+    ({ balance }): HomeResult => ({ ok: false, codigo: "saldo", custo: cost, saldo: balance }),
+    async ({ charged }): Promise<HomeResult> => {
+      let reg: LogEntry;
+      try {
+        reg = await deps.create({ accountId, engine: motor, targetKey: keyOfTarget, target: alvo, key: chave, status: "rodando", task: null, result: null, credits: cost, costMicroUsd: 0, error: null, createdAt: deps.now() });
+      } catch {
+        const other = await deps.byKey(accountId, chave);
+        if (other) return { ok: true, registro: other, charged: 0, doCache: false };
+        throw new Error("could not record the analysis");
+      }
+      return { ok: true, registro: await run(reg, deps), charged, doCache: false };
+    },
+  );
+}
 
-  let reg: LogEntry;
-  try {
-    reg = await deps.create({ accountId, engine: motor, targetKey: keyOfTarget, target: alvo, key: chave, status: "rodando", task: null, result: null, credits: cost, costMicroUsd: 0, error: null, createdAt: deps.now() });
-  } catch {
-    const other = await deps.byKey(accountId, chave);
-    if (other) return { ok: true, registro: other, charged: 0, doCache: false };
-    throw new Error("could not record the analysis");
-  }
-
+async function run(reg: LogEntry, deps: FlowDeps): Promise<LogEntry> {
+  const { engine: motor, target: alvo } = reg;
   const spend = { micro: 0 };
   const task = taskBody(motor, alvo);
   try {
@@ -166,15 +178,15 @@ export async function start(
       const body = await callOrFail(deps.call, task.endpoint, task.corpo, spend);
       const id = tarefa0(body).id;
       if (typeof id !== "string") throw new ApiFailure("tarefa sem id");
-      reg = await deps.update(reg.id, { task: { endpoint: task.leitura, id }, costMicroUsd: spend.micro });
-    } else {
-      const result = await runLive(motor, alvo, deps.call, spend);
-      reg = await deps.update(reg.id, { status: "pronta", result, costMicroUsd: spend.micro });
+      const waiting = await deps.update(reg.id, { task: { endpoint: task.leitura, id }, costMicroUsd: spend.micro });
+      keepRunOpen(reference(reg));
+      return waiting;
     }
+    const result = await runLive(motor, alvo, deps.call, spend);
+    return await deps.update(reg.id, { status: "pronta", result, costMicroUsd: spend.micro });
   } catch (e) {
-    reg = await fail(reg, e instanceof Error ? e.message : "falha", spend.micro, deps);
+    return fail(reg, e instanceof Error ? e.message : "falha", spend.micro, deps);
   }
-  return { ok: true, registro: reg, charged: debit.charged, doCache: false };
 }
 
 export async function advance(accountId: string, id: string, deps: FlowDeps): Promise<LogEntry | null> {

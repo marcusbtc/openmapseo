@@ -6,7 +6,7 @@ import Link from "@/ui/app/link";
 
 import { createKeywordListAction, updateKeywordListAction, type ListAnswer } from "./actions";
 
-export type SaveTexts = { label: string; newList: string; save: string; saving: string; saved: string; open: string; errors: Readonly<Record<string, string>> };
+type SaveTexts = { label: string; newList: string; save: string; saving: string; saved: string; open: string; errors: Readonly<Record<string, string>> };
 
 type SaveTarget = { id: string; name: string; profileId: string | null };
 

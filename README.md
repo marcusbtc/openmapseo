@@ -110,6 +110,8 @@ Map, ranking and keyword data comes from [DataForSEO](https://dataforseo.com), w
 
 A self-hosted install needs no Stripe account and no account with us. Docker starts with `BILLING=off`: every read costs 0 credits, nothing is charged, and you pay DataForSEO and Google directly with your own keys.
 
+Prefer no provider accounts? Connect an openmapseo.com account in **Settings → openmapseo.com account** and choose what runs on it: map and search data, AI texts or AI images. Those reads spend the prepaid credits of that account at the cloud prices, shown before each click. The rest stays on your own keys. This needs `BILLING=off`.
+
 ### Without Docker
 
 Requires [Node.js 22.23.4 or newer](https://nodejs.org). Clone the repository as above and run these steps inside its folder.
@@ -142,7 +144,7 @@ npm start
 
 Open http://localhost:3000. On a new install `/` and `/login` go to `/setup`, which creates the owner account with "Continue with Google", so set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` first (redirect URI `APP_URL` + `/api/auth/callback/google`). To use another port, run `npm start -- -p 3143`. Without DataForSEO credentials no paid read runs, and screens such as the ranking grid and profile health show sample data, so you can look around for free.
 
-To work on the code, run `npm run dev` instead of steps 3 and 4. `npm run setup` is an interactive alternative to step 2: it asks for SQLite or Postgres and the public address, writes `.env` with a new `APP_SECRET` and creates the database.
+To work on the code, run `npm run dev` instead of steps 3 and 4. `npm run setup` is an interactive alternative to step 2: it asks for SQLite or Postgres and the public address, writes `.env` with a new `APP_SECRET` and creates the database. When there is a `.env` already, it changes only the answers you give, and keeps the secret in use and every other line.
 
 ### Configuration
 
@@ -154,7 +156,7 @@ Every variable is documented in [`.env.example`](.env.example). The ones that ma
 | `APP_SECRET` | Encrypts saved keys and tokens. 32+ random characters. Empty: the app writes a random one to `dados/.segredo`. |
 | `APP_URL` | Public address, used for OAuth callbacks and canonical links |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Real data, billed per call from your DataForSEO balance. Each call writes its cost. |
-| `BILLING` | `off` makes every read free; the app shows "unlimited reads" instead of a balance. Docker uses `off` unless you set it. |
+| `BILLING` | `off` makes every read free; the app shows "unlimited reads" instead of a balance. Docker uses `off` unless you set it. An openmapseo.com account can be connected only with `off`. |
 | `OPENMAPSEO_ADMINS` | Comma-separated admin emails. They see the admin screens and get bug reports. |
 | `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Optional. Where "Report a bug" goes: comma-separated emails (empty: `OPENMAPSEO_ADMINS`) and a Telegram group. The bot must be a member of the group, whose id starts with `-`. |
 | `CRON_SECRET` | Protects the scheduled routes below |
@@ -196,8 +198,8 @@ Open Map SEO is open source under the [AGPL-3.0](LICENSE). Both versions run the
 | | Cloud | Self-hosted |
 | --- | --- | --- |
 | Setup | Sign up and go | Docker or Node.js on your own server |
-| Map, ranking and keyword data | Included, paid per read with prepaid credits | Your own DataForSEO account, billed per call |
-| Credits and billing | Prepaid credit packs | Off with `BILLING=off` (the Docker default): every read is free in the app |
+| Map, ranking and keyword data | Included, paid per read with prepaid credits | Your own DataForSEO account, billed per call, or an openmapseo.com account |
+| Credits and billing | Prepaid credit packs | Off with `BILLING=off` (the Docker default): every read on your own keys is free in the app |
 | Sign-up, email and Google sign-in | Ready | You configure email and the Google OAuth app |
 | Scheduled runs, alerts and reports | Ready | Included in Docker, or your own cron |
 | Updates and backups | Done for you | You upgrade and back up |

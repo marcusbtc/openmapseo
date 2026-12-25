@@ -62,15 +62,15 @@ describe("the price of a read", () => {
     try {
       const quoted = quote("gradePonto", 49);
       assert.equal(quoted, 17);
-      const spent = await spendCredits(accountId, "gradePonto", 49, "price-test:grid", { source: "real" });
+      const spent = await spendCredits(accountId, "gradePonto", 49, "grade:price-test", { source: "real" });
       assert.deepEqual(spent, { ok: true, balance: 83, charged: quoted });
-      const row = await db.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference: "price-test:grid" } } });
+      const row = await db.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference: "grade:price-test" } } });
       assert.equal(row?.credits, -17);
       assert.equal(row?.balanceAfter, 83);
-      const again = await spendCredits(accountId, "gradePonto", 49, "price-test:grid", { source: "real" });
+      const again = await spendCredits(accountId, "gradePonto", 49, "grade:price-test", { source: "real" });
       assert.deepEqual(again, { ok: true, balance: 83, charged: 0 });
     } finally {
-      await db.creditMovement.deleteMany({ where: { accountId, reference: { startsWith: "price-test:" } } });
+      await db.creditMovement.deleteMany({ where: { accountId, reference: { startsWith: "grade:price-test" } } });
       await db.creditBalance.update({ where: { accountId }, data: { balance: original } });
     }
   });

@@ -2,7 +2,7 @@ export const KEYWORDS_MIN = 1;
 
 export const KEYWORDS_MAX = 20;
 
-export const KEYWORD_LENGTH_MAX = 80;
+const KEYWORD_LENGTH_MAX = 80;
 
 export function cleanKeyword(raw: unknown): string {
   if (typeof raw !== "string") return "";

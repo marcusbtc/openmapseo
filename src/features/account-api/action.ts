@@ -1,17 +1,23 @@
 import { z } from "zod";
 
+import type { Permission } from "@/features/team/roles";
 import type { AccountApiKey as AccountKey } from "@/generated/prisma/client";
 
 import type { AccountScope } from "./scopes";
 
 export type AccountContext = { accountId: string; key: AccountKey; locked: boolean };
 
-export type Idempotency = "native" | "replay";
+type Idempotency = "native" | "replay";
+
+export type KeyPermission = Exclude<Permission, "escrever" | "verTodos">;
+
+export const KEY_HOLDER_PERMISSION: KeyPermission = "gerirConta";
 
 export type AccountAction = {
   name: string;
   description: string;
   scope: AccountScope | "any";
+  permission: KeyPermission;
   method: "GET" | "POST";
   path: string;
   input: z.ZodObject;
@@ -23,11 +29,12 @@ export type AccountAction = {
   run: (context: AccountContext, args: Record<string, unknown>) => Promise<unknown>;
 };
 
-type Definition<O extends z.ZodType> = Omit<AccountAction, "output" | "run"> & {
+type Definition<O extends z.ZodType> = Omit<AccountAction, "output" | "run" | "permission"> & {
+  permission?: KeyPermission;
   output: O;
   run: (context: AccountContext, args: Record<string, unknown>) => Promise<z.input<O>>;
 };
 
 export function defineAction<O extends z.ZodType>(definition: Definition<O>): AccountAction {
-  return { ...definition, input: definition.input.strict() };
+  return { ...definition, permission: definition.permission ?? KEY_HOLDER_PERMISSION, input: definition.input.strict() };
 }

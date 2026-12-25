@@ -3,8 +3,6 @@
     "fichaGoogle": {
       "ownerOnly": "Seu papel pode ver a ficha no Google, mas não editar.",
       "description": "Descrição",
-      "hours": "Horário de funcionamento",
-      "services": "Serviços",
       "servicesLocked": "O Google não deixa mudar a lista de serviços deste perfil pela API",
       "empty": "Vazio no Google",
       "edit": "Editar",

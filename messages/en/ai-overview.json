@@ -123,8 +123,6 @@
           "time_zone": "Your time zone could not be read. Reload the page.",
           "no_profile": "Connect a profile first",
           "missing": "This schedule no longer exists. Reload the page.",
-          "price": "The price changed. Check it and click again.",
-          "balance": "Not enough credits",
           "failed": "The lookup failed. Nothing was charged. Try again in a few minutes."
         },
         "gridLine": "Each run also reads the AI grid for “{prompt}” ({size}×{size}).",

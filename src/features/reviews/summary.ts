@@ -4,14 +4,14 @@ import { isoInZone } from "@/platform/i18n/dates";
 import type { Review, Stars } from "./machine";
 
 export const MONTHS_SHOWN = 12;
-export const LOW_STARS = 3;
+const LOW_STARS = 3;
 const THEMES_PER_SIDE = 3;
 const WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const RATINGS: readonly Stars[] = [5, 4, 3, 2, 1];
 
 export type ReviewStatus = "waiting" | "draft" | "approved" | "answered";
 export type MonthCount = { month: string; good: number; low: number };
-export type RatingCount = { stars: Stars; count: number; percent: number };
+type RatingCount = { stars: Stars; count: number; percent: number };
 
 export type ReviewsSummary = {
   total: number;

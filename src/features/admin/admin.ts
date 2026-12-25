@@ -1,4 +1,4 @@
-export const ADMIN_ROUTES = ["/api/app/image"] as const;
+const ADMIN_ROUTES = ["/api/app/image"] as const;
 
 export const PUBLIC_ROUTES = [
   "/app",
@@ -41,7 +41,7 @@ export function roleLinks<T extends { href: string }>(items: readonly T[], admin
   return items.filter((item) => !adminRoute(item.href) && !(SYSTEM_SCREENS as readonly string[]).includes(cleanPath(item.href)));
 }
 
-export function cleanPath(path: string): string {
+function cleanPath(path: string): string {
   const withoutQuery = path.split("?")[0]?.split("#")[0] ?? path;
   if (withoutQuery.length > 1 && withoutQuery.endsWith("/")) return withoutQuery.slice(0, -1);
   return withoutQuery;

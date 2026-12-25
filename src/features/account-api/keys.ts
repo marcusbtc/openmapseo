@@ -2,10 +2,10 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 
-import type { AccountApiKey as AccountKey } from "@/generated/prisma/client";
+import type { AccountApiKey as AccountKey, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/platform/db/prisma";
 
-import { isAccountScope } from "./scopes";
+import { offeredScopes } from "./scopes";
 
 const ACCOUNT_KEY_PREFIX = "oms_";
 export const MAX_ACTIVE_KEYS = 10;
@@ -30,13 +30,12 @@ function recordUse(key: AccountKey) {
 
 export type CreatedKey = { ok: true; key: string; prefix: string } | { ok: false; code: "name" | "scopes" | "max" };
 
-export async function createAccountKey(accountId: string, userId: string | null, rawName: unknown, rawScopes: unknown[]): Promise<CreatedKey> {
+export async function createAccountKey(accountId: string, userId: string, rawName: unknown, rawScopes: unknown[]): Promise<CreatedKey> {
   const name = String(rawName ?? "").trim().slice(0, 60);
   if (name.length < 2) return { ok: false, code: "name" };
-  const scopes = [...new Set(rawScopes.map(String))].filter(isAccountScope);
+  const scopes = offeredScopes().filter((scope) => rawScopes.includes(scope));
   if (scopes.length === 0) return { ok: false, code: "scopes" };
-  const activeKeys = await prisma.accountApiKey.count({ where: { accountId, revokedAt: null } });
-  if (activeKeys >= MAX_ACTIVE_KEYS) return { ok: false, code: "max" };
+  if ((await listActiveKeys(accountId)).length >= MAX_ACTIVE_KEYS) return { ok: false, code: "max" };
   const { key, prefix, hash } = generateAccountKey();
   await prisma.accountApiKey.create({ data: { accountId, name, prefix, hash, scopes, createdById: userId } });
   return { ok: true, key, prefix };
@@ -50,12 +49,21 @@ export async function revokeAccountKey(accountId: string, keyId: string): Promis
   return count > 0;
 }
 
-export function listActiveKeys(accountId: string) {
-  return prisma.accountApiKey.findMany({
-    where: { accountId, revokedAt: null },
-    orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, prefix: true, scopes: true, createdAt: true, lastUsedAt: true },
-  });
+export async function revokeKeysOfPerson(tx: Prisma.TransactionClient, accountId: string, userId: string): Promise<void> {
+  await tx.accountApiKey.updateMany({ where: { accountId, createdById: userId, revokedAt: null }, data: { revokedAt: new Date() } });
+}
+
+export async function listActiveKeys(accountId: string) {
+  const [keys, people] = await Promise.all([
+    prisma.accountApiKey.findMany({
+      where: { accountId, revokedAt: null },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, name: true, prefix: true, scopes: true, createdAt: true, lastUsedAt: true, createdById: true },
+    }),
+    prisma.user.findMany({ where: { accountId }, select: { id: true } }),
+  ]);
+  const present = new Set(people.map((person) => person.id));
+  return keys.filter((key) => !key.createdById || present.has(key.createdById));
 }
 
 export async function accountKeyFromHeader(authorization: string | null): Promise<AccountKey | null> {

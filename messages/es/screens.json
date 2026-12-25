@@ -112,7 +112,7 @@
             "name": "IA",
             "powers": "Publicaciones, respuestas a reseñas y descripciones",
             "offTitle": "La IA está inactiva",
-            "offBody": "Los borradores, las descripciones y las ideas necesitan la clave de una IA.",
+            "offBody": "Los borradores, las descripciones y las ideas necesitan una IA.",
             "turnOn": "Conectar una IA"
           },
           "email": {
@@ -127,6 +127,7 @@
         "returnAddresses": "Autoriza estas dos direcciones de regreso en el cliente:",
         "addToServer": "Completa estas dos líneas en el archivo .env de tu servidor y reinícialo:",
         "emailFromServer": "Los correos salen con la clave definida en la instalación del servidor. Una clave guardada aquí ocupa su lugar.",
+        "shortSecret": "APP_SECRET tiene menos de 16 caracteres, así que la app usa en su lugar el secreto del archivo dados/.segredo. Para corregirlo, copia el contenido de ese archivo en APP_SECRET y reinicia el servidor. Con cualquier otro valor, no se pueden leer las claves ni las conexiones con Google ya guardadas.",
         "install": "Esta instalación",
         "elsewhere": "En otras pantallas",
         "aboutAccount": "Tu nombre, foto y correo",
@@ -311,6 +312,8 @@
         "scopeRunHint": "Iniciar lecturas que gastan créditos y publicar respuestas y publicaciones en Google",
         "scopeBilling": "Cobro",
         "scopeBillingHint": "Crear enlaces de pago y administrar el plan mensual",
+        "scopeInstall": "Instalación propia",
+        "scopeInstallHint": "Para un Open Map SEO que se ejecuta en tu servidor. Usa nuestros datos y nuestra IA y gasta los créditos de esta cuenta",
         "automationLede": "Manda eventos a Zapier, Make o n8n, o dale a tu agente la skill que explica estas herramientas.",
         "automationLink": "Usar con Zapier, Make o n8n",
         "agentSkill": "Descargar la skill para agentes",

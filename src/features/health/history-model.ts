@@ -14,7 +14,7 @@ export type CheckState = ItemState | "unknown";
 
 type ProfileField = keyof typeof profileShape;
 
-export const CHECK_FIELDS: Readonly<Record<IdItem, readonly ProfileField[]>> = {
+const CHECK_FIELDS: Readonly<Record<IdItem, readonly ProfileField[]>> = {
   reivindicado: ["claimed"],
   categoria: ["primaryCategory", "additionalCategories"],
   descricao: ["description"],
@@ -28,7 +28,7 @@ export const CHECK_FIELDS: Readonly<Record<IdItem, readonly ProfileField[]>> = {
   atributos: ["attributes"],
 };
 
-export const CHECKS = Object.keys(CHECK_FIELDS) as IdItem[];
+const CHECKS = Object.keys(CHECK_FIELDS) as IdItem[];
 
 export type StoredRow = { id: string; readAt: Date; score: number; profileJson: string };
 
@@ -103,7 +103,7 @@ export function storedReading(row: StoredRow): StoredReading {
   return { id: row.id, readAt: row.readAt, score: row.score, profile: null, checks: {}, lost: {}, missing: [...CHECKS], unreadable: true };
 }
 
-export type CheckChange = { id: IdItem; before: CheckState; after: CheckState };
+type CheckChange = { id: IdItem; before: CheckState; after: CheckState };
 
 export type Comparison = {
   from: StoredReading;

@@ -10,7 +10,8 @@ import { readPackCheckout } from "@/features/billing/stripe/pack-checkout";
 import { creditedForSession } from "@/features/billing/stripe/subscription-store";
 import { extensionOpen } from "@/features/extension/access";
 import { issueForAccount } from "@/features/extension/connect";
-import { connectProfile } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { connectProfile } from "@/features/gbp/charges";
 import { paraCsv } from "@/features/leads/csv";
 import { readSearch } from "@/features/leads/run";
 import { accountHasPaid } from "@/features/paywall/store";
@@ -23,7 +24,7 @@ import { setPrimary } from "@/platform/google-business/locations-store";
 import { englishTranslator } from "@/platform/i18n/translator";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
-import { keyOwner, requireAccountManager, requireKeyWriter } from "@/features/account-api/owner";
+import { keyOwner } from "@/features/account-api/owner";
 import { fail, idempotencyKey, isoDate } from "@/features/account-api/shared";
 
 const setMainProfile = defineAction({
@@ -38,7 +39,6 @@ const setMainProfile = defineAction({
     const id = String(args.id);
     const profile = await prisma.googleProfile.findFirst({ where: { id, accountId: context.accountId, active: true }, select: { id: true, name: true, googleLocation: true } });
     if (!profile) return fail("sem_perfil");
-    await requireAccountManager(context);
     const done = await setPrimary(context.accountId, profile.id);
     if (!done.ok) return fail("sem_perfil");
     return { id: profile.id, name: profile.name, main: true as const, googleLinked: profile.googleLocation !== null };
@@ -73,7 +73,6 @@ const connectProfileAction = defineAction({
     creditsCharged: z.number(),
   }),
   async run(context, args) {
-    await requireKeyWriter(context);
     const done = await connectProfile(context.accountId, { nome: String(args.name), cidade: String(args.city), link: String(args.maps_link) }, { makeMain: false });
     if (!done.ok) return fail(done.codigo === "saldo" ? "saldo" : `conectar_${done.codigo}`);
     const p = done.profile;
@@ -93,7 +92,7 @@ const getExtensionCode = defineAction({
     const owner = await keyOwner(context);
     const admin = owner !== null && roleOf(owner.email) === "SUPER_ADMIN";
     if (!extensionOpen({ admin, paid: await accountHasPaid(context.accountId) })) return fail("extensao_fechada");
-    const issued = await issueForAccount(context.accountId);
+    const issued = await issueForAccount(context.accountId, owner?.userId ?? null);
     if (!issued.ok) return fail("extensao_chave");
     return { code: issued.token, expiresAt: new Date(issued.exp * 1000).toISOString(), downloadUrl: `${(await publicUrl()).replace(/\/+$/, "")}/api/extension-download` };
   },
@@ -169,8 +168,7 @@ const getCheckout = defineAction({
       await new Promise((resolve) => setTimeout(resolve, WAIT_STEP_MS));
       state = await checkoutStatus(accountId, sessionId);
     }
-    const balance = await prisma.creditBalance.findUnique({ where: { accountId }, select: { balance: true } });
-    return { id: sessionId, ...state, balance: balance?.balance ?? 0 };
+    return { id: sessionId, ...state, balance: await readBalance(accountId) };
   },
 });
 

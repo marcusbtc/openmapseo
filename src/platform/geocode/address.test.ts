@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
-import { addressCenter, addressLookup, forgetAddresses } from "./address";
+import { addressLookup, forgetAddresses } from "./address";
 import { nominatimTurn } from "./pace";
 
 const noWait = async () => {};
@@ -33,16 +33,16 @@ describe("address position", () => {
   it("asks once per address, however it is typed, and remembers an empty answer too", async () => {
     const found = answering([{ lat: "-16.68", lon: "-49.27" }]);
     const deps = { fetch: found.fake, contact: "x", turn: noWait };
-    const first = await addressCenter("Rua 3A 211, Goiânia, GO", deps);
-    const second = await addressCenter("rua 3a 211,  goiânia, go", deps);
-    assert.deepEqual(first, { latitude: -16.68, longitude: -49.27 });
+    const first = await addressLookup("Rua 3A 211, Goiânia, GO", deps);
+    const second = await addressLookup("rua 3a 211,  goiânia, go", deps);
+    assert.deepEqual(first, { status: "found", center: { latitude: -16.68, longitude: -49.27 } });
     assert.deepEqual(second, first);
     assert.equal(found.calls.length, 1);
 
     const empty = answering([]);
     const emptyDeps = { fetch: empty.fake, contact: "x", turn: noWait };
     assert.deepEqual(await addressLookup("Nowhere Street 1", emptyDeps), { status: "empty" });
-    assert.equal(await addressCenter("Nowhere Street 1", emptyDeps), null);
+    assert.deepEqual(await addressLookup("Nowhere Street 1", emptyDeps), { status: "empty" });
     assert.equal(empty.calls.length, 1);
   });
 
@@ -52,7 +52,7 @@ describe("address position", () => {
       calls += 1;
       return calls === 1 ? new Response("busy", { status: 503 }) : new Response(JSON.stringify([{ lat: "-3.1", lon: "-60.0" }]), { status: 200 });
     }) as unknown as typeof fetch;
-    assert.deepEqual(await addressCenter("Av. Eduardo Ribeiro 100, Manaus", { fetch: flaky, contact: "x", turn: noWait }), { latitude: -3.1, longitude: -60 });
+    assert.deepEqual(await addressLookup("Av. Eduardo Ribeiro 100, Manaus", { fetch: flaky, contact: "x", turn: noWait }), { status: "found", center: { latitude: -3.1, longitude: -60 } });
     assert.equal(calls, 2);
   });
 
@@ -63,9 +63,9 @@ describe("address position", () => {
     const broken = (async () => {
       throw new Error("network down");
     }) as unknown as typeof fetch;
-    assert.equal(await addressCenter("Rua do Sol 5, Olinda", { fetch: broken, contact: "x", turn: noWait }), null);
+    assert.deepEqual(await addressLookup("Rua do Sol 5, Olinda", { fetch: broken, contact: "x", turn: noWait }), { status: "failed" });
     const working = answering([{ lat: "-8.05", lon: "-34.9" }]);
-    assert.deepEqual(await addressCenter("Rua da Aurora 10, Recife", { fetch: working.fake, contact: "x", turn: noWait }), { latitude: -8.05, longitude: -34.9 });
+    assert.deepEqual(await addressLookup("Rua da Aurora 10, Recife", { fetch: working.fake, contact: "x", turn: noWait }), { status: "found", center: { latitude: -8.05, longitude: -34.9 } });
   });
 
   it("does not ask for an empty address", async () => {

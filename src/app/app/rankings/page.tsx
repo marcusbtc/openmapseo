@@ -1,4 +1,3 @@
-import { activeDiscount } from "@/features/billing/discount";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -13,7 +12,7 @@ import { rowsOfSetting, settingKey, settingsOf } from "@/features/organic-rank/s
 import { StandingHero } from "@/features/organic-rank/standing-hero";
 import { TrackRank } from "@/features/organic-rank/track-button";
 import { screenTitle } from "@/demo/health";
-import { rateFor } from "@/features/gbp/prices";
+import { discountInForce, rateFor } from "@/features/gbp/prices";
 import { readRankState } from "@/features/organic-rank/store";
 import { clearKeywords, ehPais, DEPTH, suggestKeywords, type Device, type Pais } from "@/features/organic-rank/read";
 import { RankTable } from "@/features/organic-rank/rank-table";
@@ -69,7 +68,7 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
     initialCountry,
     initialDevice: state.ultimas.dispositivo ?? "mobile",
     unitPrice: rateFor("posicaoOrganica"),
-    discount: activeDiscount(new Date()),
+    discount: discountInForce(),
     saldo: state.saldo,
     configured: state.configured,
     dominio: state.dominio ?? "",

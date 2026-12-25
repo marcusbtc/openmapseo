@@ -19,7 +19,7 @@ export { APPROVE_MAX, PUBLISH_PER_RUN };
 
 export type ApproveItem = { id: string; text?: string | null };
 
-export type PublishStatus = "published" | "failed" | "skipped" | "queued";
+type PublishStatus = "published" | "failed" | "skipped" | "queued";
 
 export type PublishItemResult = { id: string; status: PublishStatus; text: string | null; code: string | null; message: string | null };
 
@@ -41,9 +41,9 @@ export type PublishGuard = {
 
 export const realPublishDeps = (): PublishDeps => ({ open: realSyncDeps().open, pace: sharedPacer(), now: () => new Date(), perRun: PUBLISH_PER_RUN });
 
-export type TextProblem = "vazio" | "longo";
+type TextProblem = "vazio" | "longo";
 
-export function cleanReply(text: string): { ok: true; text: string } | { ok: false; codigo: TextProblem } {
+function cleanReply(text: string): { ok: true; text: string } | { ok: false; codigo: TextProblem } {
   const clean = text.replace(/\r\n/g, "\n").trim();
   if (!clean) return { ok: false, codigo: "vazio" };
   if (Buffer.byteLength(clean, "utf8") > RESPONSE_MAX_BYTES) return { ok: false, codigo: "longo" };

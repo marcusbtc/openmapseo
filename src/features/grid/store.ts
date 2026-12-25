@@ -2,14 +2,13 @@ import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
-import type { Prisma } from "@/generated/prisma/client";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 import { addressLookup } from "@/platform/geocode/address";
 import { cityCenter } from "@/platform/geocode/city";
 
 import {
-  DEFAULT_SPACING,
   gridSummary,
   gridSize,
   readOffsets,
@@ -120,7 +119,7 @@ export function storedRanks(pointsJson: string): Array<{ rank: number | null }> 
 
 export type GridRow = NonNullable<Awaited<ReturnType<typeof db.gridReading.findFirst>>>;
 
-export function storedPins(raw: string | null): PinOffset[] | null | undefined {
+function storedPins(raw: string | null): PinOffset[] | null | undefined {
   if (raw === null) return null;
   return readOffsets(json(raw)) ?? undefined;
 }
@@ -160,9 +159,9 @@ export async function readGridState(accountId: string, readingId: string | null,
     profileId
       ? db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true, name: true, city: true, placeId: true, cid: true, category: true } })
       : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
-  const base = { profile, balance: balance?.balance ?? 0 };
+  const base = { profile, balance };
   if (!profile) return { ...base, leitura: null, previous: [] };
   const [previous, chosen] = await Promise.all([
     db.gridReading.findMany({
@@ -192,8 +191,6 @@ export async function readGridState(accountId: string, readingId: string | null,
 }
 
 const CITY_COUNTRY = "BR";
-
-export const PLAIN_SHAPE: Prisma.GridReadingWhereInput = { pinsJson: null, OR: [{ spacingMeters: null }, { spacingMeters: DEFAULT_SPACING }] };
 
 async function latestReadingCenter(accountId: string, profileId: string) {
   return db.gridReading.findFirst({

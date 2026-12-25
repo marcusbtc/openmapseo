@@ -20,7 +20,7 @@ export function localizedCanonical(route: string, locale: string): string {
 
 const OG_LOCALES: Record<Locale, string> = { en: "en_US", "pt-BR": "pt_BR", es: "es_ES" };
 
-export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
+const OG_IMAGE_SIZE = { width: 1200, height: 630 };
 
 export function ogImagePath(route: string, locale: string): string {
   return `/og/${parseLocale(locale)}${route === "/" ? "" : route}`;

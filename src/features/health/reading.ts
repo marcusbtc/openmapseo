@@ -1,3 +1,4 @@
+import { chargedWork } from "@/features/gbp/charged-work";
 import { BUSINESS_INFO_LIVE, BUSINESS_INFO_LOCATION, businessKeyword } from "@/platform/dataforseo/client";
 import { taskFailed } from "@/platform/dataforseo/queue";
 
@@ -109,10 +110,12 @@ export type ReadingDeps = {
   credentials: () => boolean;
   call: (request: { endpoint: string; corpo: unknown }) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
   recente: (accountId: string, profileId: string, reference: string, since: Date) => Promise<{ nota: number } | null>;
-  debit: (accountId: string, credits: number, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
+  debit: (accountId: string, credits: number, reference: HealthReference) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
   refund: (accountId: string, credits: number, reference: string) => Promise<void>;
   save: (reading: StoredReading) => Promise<void>;
 };
+
+type HealthReference = `saude:${string}`;
 
 export type ReadingResult =
   | { ok: true; nota: number; charged: number; repetida: boolean }
@@ -122,58 +125,41 @@ export type ReadingResult =
 export async function readNow(input: { accountId: string; target: ReadingTarget; key: string }, deps: ReadingDeps): Promise<ReadingResult> {
   const { accountId, target, key } = input;
   if (!/^[A-Za-z0-9_-]{8,64}$/.test(key)) return { ok: false, codigo: "invalido" };
-  const reference = `saude:${target.id}:${key}`;
+  const reference: HealthReference = `saude:${target.id}:${key}`;
   const now = deps.now();
   const since = new Date(now.getTime() - READING_TTL_MIN * 60_000);
   const recent = await deps.recente(accountId, target.id, reference, since);
   if (recent) return { ok: true, nota: recent.nota, charged: 0, repetida: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
-  const debit = await deps.debit(accountId, healthCredits(), reference);
-  if (!debit.ok) return { ok: false, codigo: "saldo", saldo: debit.balance };
-  const giveBack = () => deps.refund(accountId, debit.charged, `reembolso:${reference}`);
-
-  let response: Awaited<ReturnType<ReadingDeps["call"]>>;
-  try {
-    response = await deps.call(readingRequest(target));
-  } catch {
-    await giveBack();
-    return { ok: false, codigo: "api" };
-  }
-  if (!response.ok || taskFailed(response.corpo)) {
-    await giveBack();
-    return { ok: false, codigo: "api" };
-  }
-  if (!itemFromBody(response.corpo)) {
-    await giveBack();
-    return { ok: false, codigo: "nao_achou" };
-  }
-  if (!sameProfile(target, response.corpo)) {
-    await giveBack();
-    return { ok: false, codigo: "outro_perfil" };
-  }
-  const read = parseProfile(profileFromInfo(response.corpo));
-  if (!read.ok) {
-    await giveBack();
-    return { ok: false, codigo: "invalido" };
-  }
-  const audit = auditProfile(read.profile);
-  try {
-    await deps.save({
-      accountId,
-      profileId: target.id,
-      reference,
-      nota: audit.nota,
-      faltas: audit.items.filter((i) => i.estado === "falta").length,
-      parciais: audit.items.filter((i) => i.estado === "parcial").length,
-      profile: read.profile,
-      credits: debit.charged,
-      costMicroUsd: response.costMicroUsd,
-      readAt: now,
-    });
-  } catch {
-    await giveBack();
-    return { ok: false, codigo: "api" };
-  }
-  return { ok: true, nota: audit.nota, charged: debit.charged, repetida: false };
+  return chargedWork(
+    { reference, book: () => deps.debit(accountId, healthCredits(), reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
+    ({ balance }): ReadingResult => ({ ok: false, codigo: "saldo", saldo: balance }),
+    async ({ charged }): Promise<ReadingResult> => {
+      try {
+        const response = await deps.call(readingRequest(target));
+        if (!response.ok || taskFailed(response.corpo)) return { ok: false, codigo: "api" };
+        if (!itemFromBody(response.corpo)) return { ok: false, codigo: "nao_achou" };
+        if (!sameProfile(target, response.corpo)) return { ok: false, codigo: "outro_perfil" };
+        const read = parseProfile(profileFromInfo(response.corpo));
+        if (!read.ok) return { ok: false, codigo: "invalido" };
+        const audit = auditProfile(read.profile);
+        await deps.save({
+          accountId,
+          profileId: target.id,
+          reference,
+          nota: audit.nota,
+          faltas: audit.items.filter((i) => i.estado === "falta").length,
+          parciais: audit.items.filter((i) => i.estado === "parcial").length,
+          profile: read.profile,
+          credits: charged,
+          costMicroUsd: response.costMicroUsd,
+          readAt: now,
+        });
+        return { ok: true, nota: audit.nota, charged, repetida: false };
+      } catch {
+        return { ok: false, codigo: "api" };
+      }
+    },
+  );
 }

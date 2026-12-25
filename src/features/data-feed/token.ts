@@ -9,7 +9,7 @@ const VISIBLE = PREFIX.length + 6;
 const TOKEN = /^omf_[A-Za-z0-9_-]{30,80}$/;
 const LAST_USED_RESOLUTION_MS = 60_000;
 
-export function hashFeedToken(token: string): string {
+function hashFeedToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");
 }
 

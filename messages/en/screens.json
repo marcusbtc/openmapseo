@@ -112,7 +112,7 @@
             "name": "AI",
             "powers": "Posts, review replies and descriptions",
             "offTitle": "AI is off",
-            "offBody": "Post drafts, descriptions and ideas need the key of an AI.",
+            "offBody": "Post drafts, descriptions and ideas need an AI.",
             "turnOn": "Connect an AI"
           },
           "email": {
@@ -127,6 +127,7 @@
         "returnAddresses": "Allow these two return addresses in the client:",
         "addToServer": "Fill in these two lines in the .env file of your server and restart it:",
         "emailFromServer": "Email goes out with the key set in the server setup. A key saved here takes its place.",
+        "shortSecret": "APP_SECRET has fewer than 16 characters, so the app uses the secret in the file dados/.segredo instead. To set it right, copy the content of that file into APP_SECRET and restart the server. With any other value, the keys and Google connections already saved can't be read.",
         "install": "This install",
         "elsewhere": "On other screens",
         "aboutAccount": "Your name, photo and email",
@@ -311,6 +312,8 @@
         "scopeRunHint": "Start reads that spend credits, and publish replies and posts on Google",
         "scopeBilling": "Billing",
         "scopeBillingHint": "Create checkout links and manage the monthly plan",
+        "scopeInstall": "Own install",
+        "scopeInstallHint": "For an Open Map SEO that runs on your own server. It uses our data and AI and spends the credits of this account",
         "automationLede": "Send events to Zapier, Make or n8n, or give your agent the skill that explains these tools.",
         "automationLink": "Use with Zapier, Make or n8n",
         "agentSkill": "Download the agent skill",

@@ -1,3 +1,4 @@
+import { chargedWork } from "@/features/gbp/charged-work";
 import type { Center } from "@/features/grid/model";
 
 import { coordinatesFromMapsLink } from "./coordinates";
@@ -19,13 +20,16 @@ export type CompetitorsDeps = {
   saldo(accountId: string): Promise<number>;
   saved(accountId: string, reference: string): Promise<CompetitorsReading | null>;
   search(search: { accountId: string; term: string; city: string; center: Center | null }): Promise<MapsPlace[]>;
-  debitar(accountId: string, reference: string): Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar(accountId: string, reference: CompetitorsReference): Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  refund(accountId: string, credits: number, reference: string): Promise<void>;
   gravar(l: { accountId: string; perfilId: string; reference: string; leitura: CompetitorsReading; creditos: number }): Promise<void>;
 };
 
 const KEY = /^[A-Za-z0-9_-]{8,80}$/;
 
-export function keyReference(key: string): string {
+type CompetitorsReference = `concorrentes:${string}`;
+
+export function keyReference(key: string): CompetitorsReference {
   return `concorrentes:${key}`;
 }
 
@@ -57,9 +61,12 @@ export async function searchCompetitors(
   const reading = buildReading({ perfil: alvo, termo: term, cidade: city, fonte: "dataforseo", places });
   if (reading.competitors.length === 0) return { ok: false, codigo: "vazio" };
 
-  const spend = await deps.debitar(accountId, reference);
-  if (!spend.ok) return { ok: false, codigo: "saldo", saldo: spend.saldo, preco: deps.preco };
-
-  await deps.gravar({ accountId, perfilId: alvo.id, reference, leitura: reading, creditos: spend.charged });
-  return { ok: true, repetida: false, leitura: reading, charged: spend.charged };
+  return chargedWork(
+    { reference, book: () => deps.debitar(accountId, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
+    ({ saldo }) => ({ ok: false, codigo: "saldo", saldo, preco: deps.preco }),
+    async ({ charged }) => {
+      await deps.gravar({ accountId, perfilId: alvo.id, reference, leitura: reading, creditos: charged });
+      return { ok: true, repetida: false, leitura: reading, charged };
+    },
+  );
 }

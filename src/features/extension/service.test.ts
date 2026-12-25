@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { describe, it } from "node:test";
 
 import type { ExtensionListing } from "./profile";
-import { issuePairing, execute, type Store, type Entry } from "./service";
+import { issuePairing, execute, type Deps, type Store, type Entry } from "./service";
 import { seedPair } from "./token";
 
 function memory(): Store & { data: Map<string, Entry> } {
@@ -24,12 +24,14 @@ describe("paired account", () => {
     const { privateKey, publicKey } = seedPair(randomBytes(32));
     const store = memory();
     const now = 1_700_000_000_000;
-    const issued = await issuePairing("account-1", { now, privateKey, store, jti: "test-token-1" });
+    const issued = await issuePairing({ accountId: "account-1", userId: "person-1" }, { now, privateKey, store, jti: "test-token-1" });
     const deps = {
       now,
       publicKey,
       store,
       account: async () => ({ name: "Pet Shop do Lago", balance: 350 }),
+      mayWrite: async () => true,
+      secondsToWait: () => null,
       profile: async (): Promise<ExtensionListing> => {
         throw new Error("should not query");
       },
@@ -56,13 +58,15 @@ describe("Maps list sent to Leads", () => {
     const { privateKey, publicKey } = seedPair(randomBytes(32));
     const store = memory();
     const now = 1_700_000_000_000;
-    const issued = await issuePairing("account-7", { now, privateKey, store, jti: "test-token-7" });
+    const issued = await issuePairing({ accountId: "account-7", userId: "person-7" }, { now, privateKey, store, jti: "test-token-7" });
     const saved: Array<{ accountId: string; search: string; ids: string[]; key: string }> = [];
     const deps = {
       now,
       publicKey,
       store,
       account: async () => ({ name: "Pet Shop do Lago", balance: 0 }),
+      mayWrite: async () => true,
+      secondsToWait: () => null,
       profile: async (): Promise<ExtensionListing> => {
         throw new Error("should not query");
       },
@@ -96,5 +100,90 @@ describe("Maps list sent to Leads", () => {
     const wrongMethod = await execute("GET", "leads", token, null, deps);
     assert.equal(wrongMethod.status, 404);
     assert.equal(saved.length, 0);
+  });
+});
+
+const PERSON = { accountId: "account-1", userId: "person-1" };
+const NOW = 1_700_000_000_000;
+
+async function pairedBrowser(person: { accountId: string; userId: string | null }, answers: Partial<Deps> = {}) {
+  const { privateKey, publicKey } = seedPair(randomBytes(32));
+  const store = memory();
+  const { token } = await issuePairing(person, { now: NOW, privateKey, store, jti: "test-token-1" });
+  const refused = (work: string) => async () => {
+    throw new Error(`should not ${work}`);
+  };
+  const deps: Deps = {
+    now: NOW,
+    publicKey,
+    store,
+    account: async () => ({ name: "Pet Shop do Lago", balance: 350 }),
+    mayWrite: async () => true,
+    secondsToWait: () => null,
+    profile: refused("query"),
+    annotate: refused("annotate"),
+    saveLeads: refused("save"),
+    ...answers,
+  };
+  return { token, store, deps };
+}
+
+describe("person behind the code", () => {
+  const ACTIONS = [["GET", "account"], ["POST", "profile"], ["POST", "leads"], ["POST", "report"], ["POST", "pre-analysis"], ["POST", "revoke"]] as const;
+
+  it("asks at each use whether the person who paired may still write", async () => {
+    const asked: string[] = [];
+    let allowed = true;
+    const { token, deps } = await pairedBrowser(PERSON, {
+      mayWrite: async (accountId, userId) => {
+        asked.push(`${accountId}:${userId}`);
+        return allowed;
+      },
+    });
+    assert.equal((await execute("GET", "account", token, null, deps)).status, 200);
+    allowed = false;
+    for (const [method, action] of ACTIONS) {
+      assert.deepEqual(await execute(method, action, token, {}, deps), { status: 401, body: { ok: false, code: "revoked" } }, action);
+    }
+    allowed = true;
+    assert.equal((await execute("GET", "account", token, null, deps)).status, 200);
+    assert.deepEqual([...new Set(asked)], ["account-1:person-1"]);
+  });
+
+  it("a code stored without a person works until it expires, at most 7 days", async () => {
+    const { token, deps, store } = await pairedBrowser({ accountId: "account-1", userId: null }, { mayWrite: async () => false });
+    const { userId, ...before } = store.data.get("test-token-1")!;
+    assert.equal(userId, null);
+    for (const entry of [{ ...before, userId }, before]) {
+      store.data.set("test-token-1", entry);
+      assert.equal((await execute("GET", "account", token, null, deps)).status, 200);
+      const later = await execute("GET", "account", token, null, { ...deps, now: NOW + 7 * 24 * 60 * 60 * 1000 });
+      assert.deepEqual(later, { status: 401, body: { ok: false, code: "expired" } });
+    }
+  });
+});
+
+describe("hourly limits", () => {
+  const item = { name: "Odonto Oriente", rating: 5, reviewCount: 199, category: "Dentista", address: "Av. T-63, 1", phone: "", website: "", mapsLink: "", cid: "48047445637603071", placeId: null };
+  const BODIES = {
+    profile: { cid: "99887766" },
+    leads: { search: "dentista", items: [item] },
+    report: { url: "https://www.google.com/maps", selector: "h1", message: "no button", version: "0.3.0" },
+  };
+
+  it("over the limit, answers 429 with the seconds to wait and does no work", async () => {
+    const counted: string[] = [];
+    const { token, deps } = await pairedBrowser(PERSON, {
+      secondsToWait: (action, accountId) => {
+        counted.push(`${action}:${accountId}`);
+        return 1800;
+      },
+    });
+    for (const [action, body] of Object.entries(BODIES)) {
+      assert.deepEqual(await execute("POST", action, token, body, deps), { status: 429, body: { ok: false, code: "rate_limited" }, retryAfter: 1800 }, action);
+      assert.equal((await execute("POST", action, token, { html: "<div>" }, deps)).status, 400, action);
+    }
+    assert.deepEqual(counted, ["profile:account-1", "leads:account-1", "report:account-1"]);
+    assert.equal((await execute("GET", "account", token, null, deps)).status, 200);
   });
 });

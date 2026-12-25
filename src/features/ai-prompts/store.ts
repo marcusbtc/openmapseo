@@ -1,8 +1,6 @@
 import "server-only";
 
-import { refundAiCredits } from "@/features/ai-overview/credit-store";
-import { quote } from "@/features/gbp/prices";
-import { spendCredits } from "@/features/gbp/record";
+import { creditCharge } from "@/features/gbp/credit-charge";
 import { readOffers } from "@/features/offers/store";
 import { textAi } from "@/platform/ai/saved";
 import { askAi } from "@/platform/ai/text";
@@ -63,13 +61,7 @@ async function liveDeps(): Promise<ResearchDeps> {
     config: await textAi(),
     ask: (config, request) => askAi(config, request),
     facts,
-    async charge(accountId, reference) {
-      const spent = await spendCredits(accountId, PROMPT_ITEM, 1, reference, { source: "real" });
-      if (!spent.ok) return { ok: false, code: "balance" };
-      if (spent.charged === 0 && quote(PROMPT_ITEM) > 0) return { ok: false, code: "repeat" };
-      return { ok: true, charged: spent.charged };
-    },
-    refund: (accountId, credits, reference) => refundAiCredits(accountId, credits, `reembolso:${reference}`, PROMPT_ITEM),
+    charge: (accountId, reference) => creditCharge({ accountId, item: PROMPT_ITEM, reference, source: "real" }),
     async save(accountId, profileId, prompts) {
       await savePromptSet(accountId, profileId, prompts, "ai");
     },

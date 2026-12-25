@@ -2,8 +2,6 @@ import { readMapsLink } from "@/features/gbp/maps";
 
 import { isPlaceId } from "./types";
 
-export { isCid } from "./types";
-
 export type PlaceInput = { kind: "id"; id: string } | { kind: "short"; url: string } | { kind: "no_id" } | { kind: "invalid" };
 
 export type ResolvedPlace = { ok: true; id: string } | { ok: false; code: "invalid" | "unresolved" | "no_id" };

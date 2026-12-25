@@ -80,7 +80,7 @@ export function timeAtHour(time: string, hour: number): string {
   return `${String(hour).padStart(2, "0")}:${minutes}`;
 }
 
-export function movableSchedule(post: Post, schedule: ScheduleView | null): schedule is ScheduleView {
+function movableSchedule(post: Post, schedule: ScheduleView | null): schedule is ScheduleView {
   return post.fase === "aprovado" && schedule?.state === "scheduled";
 }
 

@@ -15,7 +15,7 @@ import { signedInPerson } from "./person";
 import { rememberReturn } from "./return-path";
 import { safeReturnPath, signInDestination } from "./return-rule";
 
-export const AGENT_CONNECT_COOKIE = "oms_agent_google_connect";
+const AGENT_CONNECT_COOKIE = "oms_agent_google_connect";
 const AGENT_CONNECT_COOKIE_PATH = "/api/app/connect";
 const AGENT_CONNECT_SECONDS = 15 * 60;
 

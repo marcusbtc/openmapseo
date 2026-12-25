@@ -7,12 +7,15 @@ const { db } = await import("@/platform/db/db");
 const { twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
 const { signInAs } = await import("@/features/businesses/action-test/session-stub");
 const { mainBusinessId } = await import("./main-id");
-const { businessForPage, saveChoice } = await import("./scoped-business");
+const { requestedBusiness, saveChoice } = await import("./scoped-business");
+const { currentScope } = await import("@/features/team/scope");
 const { chooseBusinessAction, setPrimaryAction } = await import("./actions");
 
 const favorites = async (accountId: string) => (await db.googleProfile.findMany({ where: { accountId, favorite: true }, select: { id: true } })).map((p) => p.id);
-const opened = async () => {
-  const page = await businessForPage(undefined);
+const opened = async (asked?: string) => {
+  const scope = await currentScope();
+  assert.ok(scope);
+  const page = await requestedBusiness(scope, asked);
   return page.state === "found" ? page.business.id : page.state;
 };
 
@@ -73,8 +76,7 @@ describe("the business each person chose", () => {
   it("the address wins over the choice", async () => {
     const { main, second } = await twoBusinesses();
     await chooseBusinessAction(second);
-    const page = await businessForPage(main);
-    assert.equal(page.state === "found" && page.business.id, main);
+    assert.equal(await opened(main), main);
   });
 
   it("makes a business the main one only through the separate action", async () => {

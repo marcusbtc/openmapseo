@@ -2,12 +2,14 @@ import "server-only";
 
 import { PAYMENT_REQUIRED, actionOpenWhileLocked } from "@/features/paywall/rule";
 import { accountLocked } from "@/features/paywall/store";
+import { currentHostedState } from "@/platform/hosted/account";
 import { limitExceeded as rateLimitExceeded, secondsUntilReset, usedInWindow } from "@/platform/rate-limit";
 
 import type { AccountAction, AccountContext } from "./action";
 import { databaseReplayStore } from "./idempotency-store";
 import { replayOnce, type ReplayStore } from "./idempotency";
 import { accountKeyFromHeader } from "./keys";
+import { checkPerson } from "./owner";
 import { CALLS_PER_MINUTE } from "./rate";
 import { AccountApiError, canUse, parseInput } from "./tools";
 
@@ -19,6 +21,7 @@ export async function authenticateAccount(request: Request): Promise<AccountCont
   if (!key) {
     throw new AccountApiError(401, "invalid_key", "Send the account key in Authorization: Bearer oms_… (Open Map SEO › Connections › API and MCP).");
   }
+  await checkPerson({ accountId: key.accountId, key });
   return { accountId: key.accountId, key, locked: await accountLocked(key.accountId) };
 }
 
@@ -36,6 +39,7 @@ function conform(action: AccountAction, data: unknown): unknown {
 }
 
 export async function runAccountAction(context: AccountContext, action: AccountAction, raw: unknown, replayStore: ReplayStore = databaseReplayStore): Promise<unknown> {
+  await Promise.all([checkPerson(context, action.permission), currentHostedState()]);
   if (context.locked && !actionOpenWhileLocked(action.name)) throw new AccountApiError(PAYMENT_REQUIRED.status, PAYMENT_REQUIRED.code, PAYMENT_REQUIRED.message);
   if (!canUse(context.key, action)) throw new AccountApiError(403, "missing_scope", `This key lacks the "${action.scope}" scope for ${action.name}.`);
   if (rateLimitExceeded(RATE_BUCKET, context.key.id, CALLS_PER_MINUTE, MINUTE_MS)) {

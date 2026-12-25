@@ -83,7 +83,7 @@ type Rule = {
 export const MIN_DESCRIPTION = 80;
 export const MIN_PHOTOS = 10;
 export const MIN_SERVICES = 3;
-export const MIN_HOURS_DAYS = 5;
+const MIN_HOURS_DAYS = 5;
 
 function text(value: string | null): string {
   return (value ?? "").trim();
@@ -249,12 +249,6 @@ export function askRows(items: readonly HealthItem[]): AskRow[] {
 }
 
 export type ProgressPoint = { em: string; nota: number };
-
-export function dailyProgress(readings: readonly { em: string; nota: number }[]): ProgressPoint[] {
-  const perDay = new Map<string, { em: string; nota: number }>();
-  for (const reading of [...readings].sort((a, b) => a.em.localeCompare(b.em))) perDay.set(reading.em.slice(0, 10), reading);
-  return [...perDay].map(([day, reading]) => ({ em: day, nota: reading.nota }));
-}
 
 export type Origin = "leitura" | "exemplo";
 

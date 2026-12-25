@@ -2,10 +2,10 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 
+import { chargedWork, type Paid } from "@/features/gbp/charged-work";
+import { creditCharge } from "@/features/gbp/credit-charge";
 import { quote } from "@/features/gbp/prices";
-import { spendCredits } from "@/features/gbp/record";
 import { readOffers } from "@/features/offers/store";
-import { refundDraft } from "@/features/reviews/draft-charge";
 import { textAi } from "@/platform/ai/saved";
 import { askAi, type AiAnswer, type AiConfig, type AiRequest } from "@/platform/ai/text";
 import { db } from "@/platform/db/db";
@@ -25,7 +25,7 @@ import {
   type TopicProblem,
   type WritingLanguage,
 } from "../ai-writer";
-import { chargeImages, defaultImagePrompt, imageFacts, makeImage, POST_IMAGE_ITEM, realImageDeps, refundImages, type ImageDeps } from "../images/ai-image";
+import { canStoreImages, defaultImagePrompt, imageFacts, makeImage, notPaid, POST_IMAGE_ITEM, realImageDeps, type ImageDeps } from "../images/ai-image";
 import { saveToLibrary } from "../images/image-library";
 import { checkImagePrompt } from "../images/image-prompt";
 import { referenceImages } from "../images/image-sources";
@@ -51,11 +51,12 @@ export async function aiWritingOn(): Promise<boolean> {
 
 export type AiFailure = TopicProblem | "refused" | "saldo" | "ia" | "off" | "repeat" | "days" | "calendar" | "imagesOff";
 
-export type DraftOutcome = { ok: true; draft: AiPost; charged: number } | { ok: false; erro: AiFailure };
+export type PaidDraft = { draft: AiPost; charged: number };
+export type DraftOutcome = ({ ok: true } & PaidDraft) | { ok: false; erro: AiFailure };
 
 export type DraftRequest = { topic: string; kind: PostKind; language: WritingLanguage; tone: Tone; day?: string };
 
-export async function businessFacts(accountId: string, profileId: string | null): Promise<BusinessFacts> {
+async function businessFacts(accountId: string, profileId: string | null): Promise<BusinessFacts> {
   const [profile, account, offers] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { name: true, category: true, city: true, site: true, phone: true } }) : null,
     db.account.findUnique({ where: { id: accountId }, select: { name: true } }),
@@ -72,14 +73,9 @@ export async function businessFacts(accountId: string, profileId: string | null)
   };
 }
 
-async function charge(accountId: string, quantity: number, reference: string): Promise<{ ok: true; charged: number } | { ok: false; erro: "saldo" | "repeat" }> {
-  const spent = await spendCredits(accountId, AI_DRAFT_ITEM, quantity, reference, { source: "real" });
-  if (!spent.ok) return { ok: false, erro: "saldo" };
-  if (spent.charged === 0 && quote(AI_DRAFT_ITEM, quantity) > 0) return { ok: false, erro: "repeat" };
-  return { ok: true, charged: spent.charged };
-}
+type WritingAi = AiDeps & { config: AiConfig };
 
-async function writeOne(deps: AiDeps & { config: AiConfig }, facts: BusinessFacts, request: DraftRequest & { angle?: string }): Promise<{ ok: true; post: AiPost } | { ok: false; erro: "refused" | "ia" }> {
+async function writeOne(deps: WritingAi, facts: BusinessFacts, request: DraftRequest & { angle?: string }): Promise<{ ok: true; post: AiPost } | { ok: false; erro: "refused" | "ia" }> {
   const prompt = postPrompt({ facts, topic: request.topic, kind: request.kind, language: request.language, tone: request.tone, day: request.day, angle: request.angle });
   const answer = await deps.ask(deps.config, { ...prompt, maxTokens: POST_DRAFT_MAX_TOKENS });
   if (!answer.ok) return { ok: false, erro: "ia" };
@@ -88,22 +84,28 @@ async function writeOne(deps: AiDeps & { config: AiConfig }, facts: BusinessFact
   return { ok: true, post: reading.post };
 }
 
-export async function writePostDraft(accountId: string, profileId: string | null, request: DraftRequest, key: string, given?: AiDeps): Promise<DraftOutcome> {
+export function writePostDraft(accountId: string, profileId: string | null, request: DraftRequest, key: string, given?: AiDeps): Promise<DraftOutcome> {
+  return paidPostDraft(accountId, profileId, request, key, async (written) => ({ ok: true as const, ...written }), given);
+}
+
+export async function paidPostDraft<Outcome extends { ok: boolean }>(
+  accountId: string,
+  profileId: string | null,
+  request: DraftRequest,
+  key: string,
+  deliver: (written: PaidDraft) => Promise<Outcome>,
+  given?: AiDeps,
+): Promise<Outcome | { ok: false; erro: AiFailure }> {
   const topic = checkTopic(request.topic);
   if (!topic.ok) return { ok: false, erro: topic.erro };
   const deps = given ?? (await realAiDeps());
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
   const facts = await businessFacts(accountId, profileId);
-  const reference = `post-draft:${key.slice(0, 80)}`;
-  const paid = await charge(accountId, 1, reference);
-  if (!paid.ok) return paid;
-  const written = await writeOne({ ...deps, config }, facts, { ...request, topic: topic.topic });
-  if (!written.ok) {
-    await refundDraft(accountId, paid.charged, reference);
-    return { ok: false, erro: written.erro };
-  }
-  return { ok: true, draft: written.post, charged: paid.charged };
+  return chargedWork(creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `post-draft:${key.slice(0, 80)}`, source: "real" }), notPaid, async ({ charged }) => {
+    const written = await writeOne({ ...deps, config }, facts, { ...request, topic: topic.topic });
+    return written.ok ? deliver({ draft: written.post, charged }) : { ok: false as const, erro: written.erro };
+  });
 }
 
 export type MonthRequest = { count: number; weekdays: number[]; topic: string; language: WritingLanguage; tone: Tone; kind?: PostKind; start?: string; timeZone: string; withImage?: boolean; unassigned?: boolean };
@@ -141,7 +143,9 @@ function addDrafts(agenda: Agenda, drafts: Array<{ day: string; kind: PostKind; 
   return { agenda: current, created };
 }
 
-async function addImages(accountId: string, profileId: string | null, posts: Post[], language: WritingLanguage, deps: ImageDeps & { config: NonNullable<ImageDeps["config"]> }): Promise<Agenda | null> {
+type DrawingAi = ImageDeps & { config: NonNullable<ImageDeps["config"]> };
+
+async function addImages(accountId: string, profileId: string | null, posts: Post[], language: WritingLanguage, deps: DrawingAi): Promise<Agenda | null> {
   const [facts, references] = await Promise.all([imageFacts(accountId, profileId), referenceImages(accountId, profileId, null)]);
   const made = await inPool(posts, PARALLEL, async (post) => {
     const checked = checkImagePrompt(await defaultImagePrompt(accountId, profileId, language, post, facts), facts.name);
@@ -166,6 +170,8 @@ function imageCount(agenda: Agenda | null, ids: readonly string[]): number {
   return agenda ? agenda.posts.filter((post) => ids.includes(post.id) && post.imageUrl).length : 0;
 }
 
+const priceOf = (item: typeof AI_DRAFT_ITEM | typeof POST_IMAGE_ITEM, count: number) => (count ? quote(item, count) : 0);
+
 export async function fillMonth(accountId: string, profileId: string | null, request: MonthRequest, key: string, givenAi?: AiDeps, givenImages?: ImageDeps): Promise<MonthOutcome> {
   const topic = checkTopic(request.topic, true);
   if (!topic.ok) return { ok: false, erro: topic.erro };
@@ -173,7 +179,7 @@ export async function fillMonth(accountId: string, profileId: string | null, req
   const config = deps.config;
   if (!config) return { ok: false, erro: "off" };
   const imageConfig = request.withImage ? imageDeps.config : null;
-  if (request.withImage && !imageConfig) return { ok: false, erro: "imagesOff" };
+  if (request.withImage && !(imageConfig && (await canStoreImages(imageDeps)))) return { ok: false, erro: "imagesOff" };
   const count = Math.max(1, Math.min(FILL_MONTH_MAX, Math.trunc(request.count)));
   const reading = await readAccountSchedule(accountId);
   if (!reading.ok) return { ok: false, erro: "calendar" };
@@ -182,50 +188,41 @@ export async function fillMonth(accountId: string, profileId: string | null, req
   const taken = new Set(planned.posts.map((post) => post.dia));
   const days = fillDays(start, request.weekdays, count, taken);
   if (!days.length) return { ok: false, erro: "days" };
-  const facts = await businessFacts(accountId, profileId);
-  const reference = `post-month:${key.slice(0, 80)}`;
-  const imageReference = `post-month-image:${key.slice(0, 80)}`;
-  const paid = await charge(accountId, days.length, reference);
-  if (!paid.ok) return paid;
-  let imagesPaid = 0;
-  if (imageConfig) {
-    const images = await chargeImages(accountId, days.length, imageReference);
-    if (!images.ok) {
-      await refundDraft(accountId, paid.charged, reference);
-      return images;
-    }
-    imagesPaid = images.charged;
-  }
-  const kind = request.kind ?? "novidade";
-  const written = await inPool(days, PARALLEL, (day, index) =>
-    writeOne({ ...deps, config }, facts, { topic: topic.topic, kind, language: request.language, tone: request.tone, day, angle: angleFor(index, facts) }),
-  );
-  const drafts = written.flatMap((result, index) => (result.ok ? [{ day: days[index], kind, post: result.post }] : []));
-  const refusedAll = drafts.length === 0 && written.every((result) => !result.ok && result.erro === "refused");
+  const order: MonthOrder = { accountId, profileId, request: { ...request, topic: topic.topic }, days, facts: await businessFacts(accountId, profileId), ai: { ...deps, config } };
+  const monthOf = key.slice(0, 80);
+  return chargedWork(creditCharge({ accountId, item: AI_DRAFT_ITEM, quantity: days.length, reference: `post-month:${monthOf}`, source: "real" }), notPaid, (drafts) => {
+    if (!imageConfig) return writeMonth(order, drafts, null);
+    const images = creditCharge({ accountId, item: POST_IMAGE_ITEM, quantity: days.length, reference: `post-month-image:${monthOf}`, source: "real" });
+    return chargedWork(images, notPaid, (paid) => writeMonth(order, drafts, { paid, ai: { ...imageDeps, config: imageConfig } }));
+  });
+}
+
+async function keepFor(paid: Paid, price: number): Promise<number> {
+  return paid.charged - (await paid.giveBack(paid.charged - Math.min(paid.charged, price)));
+}
+
+type MonthOrder = { accountId: string; profileId: string | null; request: MonthRequest; days: string[]; facts: BusinessFacts; ai: WritingAi };
+
+async function writeMonth({ accountId, profileId, request, days, facts, ai }: MonthOrder, drafts: Paid, images: { paid: Paid; ai: DrawingAi } | null): Promise<MonthOutcome> {
+  const { topic, language, tone, kind = "novidade" } = request;
+  const answers = await inPool(days, PARALLEL, (day, index) => writeOne(ai, facts, { topic, kind, language, tone, day, angle: angleFor(index, facts) }));
+  const written = answers.flatMap((answer, index) => (answer.ok ? [{ day: days[index], kind, post: answer.post }] : []));
+  if (!written.length) return { ok: false, erro: answers.every((answer) => !answer.ok && answer.erro === "refused") ? "refused" : "ia" };
+  const draftsKept = await keepFor(drafts, priceOf(AI_DRAFT_ITEM, written.length));
   let createdIds: string[] = [];
-  let stored: Agenda | null = null;
-  if (drafts.length) {
-    const changed = await changeAccountScheduleWith(accountId, (current: Agenda) => {
-      const next = addDrafts(current, drafts, request.unassigned ? null : profileId);
-      if (!next) return null;
-      createdIds = next.created;
-      return next.agenda;
-    });
-    stored = changed;
-  }
-  const keptCount = stored ? createdIds.length : 0;
-  const owed = paid.charged - (keptCount ? quote(AI_DRAFT_ITEM, keptCount) : 0);
-  if (owed > 0) await refundDraft(accountId, Math.min(owed, paid.charged), reference);
-  let imagesMade = 0;
-  if (imageConfig && stored && keptCount) {
-    const withImages = await addImages(accountId, profileId, stored.posts.filter((post) => createdIds.includes(post.id)), request.language, { ...imageDeps, config: imageConfig });
-    if (withImages) stored = withImages;
-    imagesMade = imageCount(withImages, createdIds);
-  }
-  const imagesOwed = imagesPaid - (imagesMade ? quote(POST_IMAGE_ITEM, imagesMade) : 0);
-  if (imagesOwed > 0) await refundImages(accountId, Math.min(imagesOwed, imagesPaid), imageReference);
-  if (!keptCount) return { ok: false, erro: drafts.length ? "calendar" : refusedAll ? "refused" : "ia" };
-  const created = stored!.posts.filter((post) => createdIds.includes(post.id));
-  const charged = paid.charged - Math.max(0, owed) + imagesPaid - Math.max(0, imagesOwed);
-  return { ok: true, created, charged, failed: days.length - keptCount, imagesFailed: imageConfig ? keptCount - imagesMade : 0 };
+  const stored = await changeAccountScheduleWith(accountId, (current: Agenda) => {
+    const next = addDrafts(current, written, request.unassigned ? null : profileId);
+    if (!next) return null;
+    createdIds = next.created;
+    return next.agenda;
+  });
+  if (!stored) return { ok: false, erro: "calendar" };
+  await drafts.settle();
+  const createdIn = (agenda: Agenda) => agenda.posts.filter((post) => createdIds.includes(post.id));
+  const failed = days.length - createdIds.length;
+  if (!images) return { ok: true, created: createdIn(stored), charged: draftsKept, failed, imagesFailed: 0 };
+  const illustrated = await addImages(accountId, profileId, createdIn(stored), language, images.ai);
+  const imagesMade = imageCount(illustrated, createdIds);
+  const imagesKept = await keepFor(images.paid, priceOf(POST_IMAGE_ITEM, imagesMade));
+  return { ok: true, created: createdIn(illustrated ?? stored), charged: draftsKept + imagesKept, failed, imagesFailed: createdIds.length - imagesMade };
 }

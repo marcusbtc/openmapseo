@@ -4,7 +4,6 @@
     "period": "{month}",
     "periodPartial": "{month}, so far",
     "downloadPdf": "Download PDF",
-    "healthGaps": "{gaps, plural, one {# item missing} other {# items missing}} and {partials, plural, one {# incomplete} other {# incomplete}} on the profile.",
     "postsTitle": "Google posts",
     "insightsTitle": "Results on Google",
     "insightsViews": "Profile views: {search} on Search and {maps} on Maps.",

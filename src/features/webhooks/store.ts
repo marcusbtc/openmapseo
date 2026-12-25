@@ -22,10 +22,10 @@ const CLAIM_MS = 60_000;
 const BATCH = 50;
 
 export type DeliveryDeps = { send: Sender; now: () => Date };
-export const liveDeliveryDeps = (): DeliveryDeps => ({ send: pinnedSender(), now: () => new Date() });
+const liveDeliveryDeps = (): DeliveryDeps => ({ send: pinnedSender(), now: () => new Date() });
 
 export type EndpointView = { id: string; kind: WebhookKind; name: string; urlHint: string; events: WebhookEvent[]; active: boolean; createdAt: string };
-export type DeliveryStatus = "pending" | "delivered" | "failed";
+type DeliveryStatus = "pending" | "delivered" | "failed";
 export type DeliveryView = { id: string; event: string; status: DeliveryStatus; attempts: number; responseCode: number | null; error: string | null; nextAttemptAt: string | null; deliveredAt: string | null; createdAt: string };
 export type { EventContent };
 

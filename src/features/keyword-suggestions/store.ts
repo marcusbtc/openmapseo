@@ -2,11 +2,11 @@ import "server-only";
 
 import { readKeywordVolumes, type VolumeResult } from "@/features/keywords/store";
 import { cityOf } from "@/features/keywords/types";
+import { chargedWork } from "@/features/gbp/charged-work";
+import { creditCharge } from "@/features/gbp/credit-charge";
 import { quote } from "@/features/gbp/prices";
-import { spendCredits } from "@/features/gbp/record";
 import { readOffers } from "@/features/offers/store";
 import { AI_DRAFT_ITEM, aiWritingOn, realAiDeps, type AiDeps } from "@/features/posts/writing/ai-drafts";
-import { refundDraft } from "@/features/reviews/draft-charge";
 import { db } from "@/platform/db/db";
 
 import { ideasPrompt, IDEAS_MAX_TOKENS, pickSuggestions, readIdeas, searchTermTotals, type Suggestion, type SuggestionInput } from "./model";
@@ -46,7 +46,7 @@ export async function searchTerms(accountId: string, location: string | null) {
   return searchTermTotals(rows);
 }
 
-export async function trackedKeywords(accountId: string, profileId: string): Promise<string[]> {
+async function trackedKeywords(accountId: string, profileId: string): Promise<string[]> {
   const [grids, campaigns, ranks] = await Promise.all([
     db.gridReading.findMany({ where: { accountId, profileId, source: "real" }, orderBy: { readAt: "desc" }, take: TRACKED_ROWS, select: { keyword: true } }),
     db.gridCampaign.findMany({ where: { accountId, profileId }, select: { keywordsJson: true } }),
@@ -105,18 +105,17 @@ export async function keywordIdeas(accountId: string, profileId: string, languag
   if (!config) return { ok: false, error: "off" };
   const input = await suggestionInput(accountId, profile, []);
   const taken = [...known, ...pickSuggestions(input).map((s) => s.keyword)];
-  const reference = `keyword-ideas:${key.slice(0, 80)}`;
-  const spent = await spendCredits(accountId, AI_DRAFT_ITEM, 1, reference, { source: "real" });
-  if (!spent.ok) return { ok: false, error: "balance" };
-  if (spent.charged === 0 && quote(AI_DRAFT_ITEM) > 0) return { ok: false, error: "repeat" };
-  const prompt = ideasPrompt({ name: profile.name, category: profile.category, city: profile.city, services: input.services, known: taken }, language);
-  const answer = await deps.ask(config, { ...prompt, maxTokens: IDEAS_MAX_TOKENS });
-  const ideas = answer.ok ? readIdeas(answer.text, taken) : [];
-  if (!ideas.length) {
-    await refundDraft(accountId, spent.charged, reference);
-    return { ok: false, error: "ai" };
-  }
-  return { ok: true, ideas: ideas.map((keyword) => ({ keyword, source: "ai" as const, searches: null, below: null })), charged: spent.charged };
+  return chargedWork(
+    creditCharge({ accountId, item: AI_DRAFT_ITEM, reference: `keyword-ideas:${key.slice(0, 80)}`, source: "real" }),
+    ({ code }) => ({ ok: false, error: code }),
+    async ({ charged }) => {
+      const prompt = ideasPrompt({ name: profile.name, category: profile.category, city: profile.city, services: input.services, known: taken }, language);
+      const answer = await deps.ask(config, { ...prompt, maxTokens: IDEAS_MAX_TOKENS });
+      const ideas = answer.ok ? readIdeas(answer.text, taken) : [];
+      if (!ideas.length) return { ok: false, error: "ai" };
+      return { ok: true, ideas: ideas.map((keyword) => ({ keyword, source: "ai" as const, searches: null, below: null })), charged };
+    },
+  );
 }
 
 export async function profileCity(accountId: string, profileId: string | null) {

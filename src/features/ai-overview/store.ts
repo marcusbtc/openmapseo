@@ -3,9 +3,10 @@ import "server-only";
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { db } from "@/platform/db/db";
 import { dataForSeoCredentials } from "@/features/engines/store";
+import { readBalance } from "@/features/gbp/balance";
 
 import { engineQuotedMicro, ehMotorIa, isAiCountry, parseReading, type VerifiedRow, type AiCountry } from "./read";
-import { verify, type VerifyDeps, type VerifyResult } from "./check";
+import { verify, type StoredRow, type VerifyDeps, type VerifyResult } from "./check";
 import { knownBusinesses } from "./known-store";
 import { debitAiCredits, refundAiCredits } from "./credit-store";
 
@@ -27,10 +28,10 @@ const MAX_ROWS = 400;
 export async function readAiOverviewState(accountId: string, profileId: string | null): Promise<AiOverviewState> {
   const [profile, balance] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, site: true, category: true } }) : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
   const configured = dataForSeoCredentials() !== null;
-  const empty = { profile, balance: balance?.balance ?? 0, linhas: [], runs: [], ultimas: { buscas: [], motores: [], country: null }, configured };
+  const empty = { profile, balance, linhas: [], runs: [], ultimas: { buscas: [], motores: [], country: null }, configured };
   if (!profile) return empty;
 
   const rawItems = await db.aiOverviewCheck.findMany({ where: { accountId, profileId: profile.id }, orderBy: { doneAt: "desc" }, take: MAX_ROWS });
@@ -69,7 +70,7 @@ export async function readAiOverviewState(accountId: string, profileId: string |
   const fromLatest = rawItems.filter((b) => b.round === latest.round);
   return {
     profile,
-    balance: balance?.balance ?? 0,
+    balance,
     linhas: [...latestOf.values()],
     runs: [...perRun.values()].filter((r) => r.verificadas > 0).slice(0, 12).reverse(),
     ultimas: {
@@ -93,29 +94,32 @@ function storeDeps(accountId: string): VerifyDeps {
     debitar: debitAiCredits,
     refund: refundAiCredits,
     async gravar(rows) {
-      await db.$transaction(
-        rows.map((l) =>
-          db.aiOverviewCheck.create({
-            data: {
-              accountId: l.accountId,
-              profileId: l.perfilId,
-              round: l.run,
-              query: l.busca,
-              engine: l.motor,
-              country: l.pais,
-              status: l.ok ? "ok" : "falhou",
-              hasAnswer: l.leitura?.hasAnswer ?? false,
-              cited: l.leitura?.cited ?? false,
-              sourceSite: l.leitura?.siteIsSource ?? false,
-              resultJson: l.leitura ? JSON.stringify(l.leitura) : null,
-              error: l.erro,
-              credits: l.creditos,
-              costMicroUsd: l.costMicroUsd,
-              doneAt: l.feitaEm,
-            },
-          }),
-        ),
-      );
+      const create = (l: StoredRow) =>
+        db.aiOverviewCheck.create({
+          data: {
+            accountId: l.accountId,
+            profileId: l.perfilId,
+            round: l.run,
+            query: l.busca,
+            engine: l.motor,
+            country: l.pais,
+            status: l.ok ? "ok" : "falhou",
+            hasAnswer: l.leitura?.hasAnswer ?? false,
+            cited: l.leitura?.cited ?? false,
+            sourceSite: l.leitura?.siteIsSource ?? false,
+            resultJson: l.leitura ? JSON.stringify(l.leitura) : null,
+            error: l.erro,
+            credits: l.creditos,
+            costMicroUsd: l.costMicroUsd,
+            doneAt: l.feitaEm,
+          },
+        });
+      try {
+        await db.$transaction(rows.map(create));
+      } catch (error) {
+        const stored = await db.aiOverviewCheck.findMany({ where: { accountId, round: rows[0]?.run }, select: { status: true } });
+        if (!stored.length || stored.some(({ status }) => status !== "ok")) throw error;
+      }
     },
   };
 }

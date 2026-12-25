@@ -1,3 +1,4 @@
+import { chargedWork } from "@/features/gbp/charged-work";
 import { taskFailed } from "@/platform/dataforseo/queue";
 import { resultHost } from "@/platform/dataforseo/serp-item";
 
@@ -171,13 +172,15 @@ export type StoredCheck = {
 
 type SearchResponse = { ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null };
 
+type CitationsReference = `citacoes:${string}`;
+
 export type CheckDeps = {
   agora: () => Date;
   credentials: () => boolean;
   search: (request: SearchRequest) => Promise<SearchResponse>;
   pagina: (url: string) => Promise<string | null>;
   recente: (accountId: string, profileId: string, reference: string, since: Date) => Promise<{ consistencia: number | null } | null>;
-  debitar: (accountId: string, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, reference: CitationsReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
   refund: (accountId: string, credits: number, reference: string) => Promise<void>;
   gravar: (v: StoredCheck) => Promise<void>;
 };
@@ -191,52 +194,30 @@ export async function verifyNow(input: { accountId: string; perfilId: string; na
   const { accountId, perfilId, nap, chave } = input;
   if (!/^[A-Za-z0-9_-]{8,64}$/.test(chave)) return { ok: false, codigo: "invalido" };
   if (!nap.name.trim()) return { ok: false, codigo: "sem_nap" };
-  const reference = `citacoes:${perfilId}:${chave}`;
+  const reference: CitationsReference = `citacoes:${perfilId}:${chave}`;
   const now = deps.agora();
   const since = new Date(now.getTime() - CHECK_TTL_MIN * 60_000);
   const recent = await deps.recente(accountId, perfilId, reference, since);
   if (recent) return { ok: true, achadas: 0, divergentes: 0, charged: 0, repetida: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
-  const debit = await deps.debitar(accountId, reference);
-  if (!debit.ok) return { ok: false, codigo: "saldo", saldo: debit.saldo };
-  const giveBack = () => deps.refund(accountId, debit.charged, `reembolso:${reference}`);
-
-  const country = businessCountry(nap.phone, nap.address);
-  let responses: SearchResponse[];
-  try {
-    responses = await Promise.all(checkRequests(nap, country).map((p) => deps.search(p)));
-  } catch {
-    await giveBack();
-    return { ok: false, codigo: "api" };
-  }
-  if (responses.some((r) => !r.ok || taskFailed(r.corpo))) {
-    await giveBack();
-    return { ok: false, codigo: "api" };
-  }
-  const found = candidates(responses.flatMap((r) => organicFromBody(r.corpo)), country);
-  const pages = await Promise.all(found.map((c, i) => (i < MAX_PAGES ? deps.pagina(c.result.url).catch(() => null) : Promise.resolve(null))));
-  const result = buildResult(nap, country, found.map((c, i) => checkCitation(nap, c, pages[i] ?? null)));
-  try {
-    await deps.gravar({
-      accountId,
-      perfilId,
-      reference,
-      result,
-      creditos: debit.charged,
-      costMicroUsd: responses.reduce((s, r) => s + r.costMicroUsd, 0),
-      feitaEm: now,
-    });
-  } catch {
-    await giveBack();
-    return { ok: false, codigo: "api" };
-  }
-  return {
-    ok: true,
-    achadas: result.citations.length,
-    divergentes: result.citations.filter((c) => c.state === "divergente").length,
-    charged: debit.charged,
-    repetida: false,
-  };
+  return chargedWork(
+    { reference, book: () => deps.debitar(accountId, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
+    ({ saldo }): CitationsActionResult => ({ ok: false, codigo: "saldo", saldo }),
+    async ({ charged }): Promise<CitationsActionResult> => {
+      try {
+        const country = businessCountry(nap.phone, nap.address);
+        const responses = await Promise.all(checkRequests(nap, country).map((p) => deps.search(p)));
+        if (responses.some((r) => !r.ok || taskFailed(r.corpo))) return { ok: false, codigo: "api" };
+        const found = candidates(responses.flatMap((r) => organicFromBody(r.corpo)), country);
+        const pages = await Promise.all(found.map((c, i) => (i < MAX_PAGES ? deps.pagina(c.result.url).catch(() => null) : Promise.resolve(null))));
+        const result = buildResult(nap, country, found.map((c, i) => checkCitation(nap, c, pages[i] ?? null)));
+        await deps.gravar({ accountId, perfilId, reference, result, creditos: charged, costMicroUsd: responses.reduce((s, r) => s + r.costMicroUsd, 0), feitaEm: now });
+        return { ok: true, achadas: result.citations.length, divergentes: result.citations.filter((c) => c.state === "divergente").length, charged, repetida: false };
+      } catch {
+        return { ok: false, codigo: "api" };
+      }
+    },
+  );
 }
 

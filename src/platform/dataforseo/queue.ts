@@ -9,6 +9,8 @@ const STILL_QUEUED = new Set([40601, 40602]);
 const TASKS_PER_POST = 100;
 const GETS_IN_PARALLEL = 10;
 const LIVE_IN_PARALLEL = 10;
+const TASKS_PER_HELD_POST = 10;
+const HELD_POSTS_IN_PARALLEL = 8;
 
 type Obj = Record<string, unknown>;
 
@@ -111,6 +113,23 @@ export async function runQueuedTasks(endpoints: QueueEndpoints, bodies: readonly
     pending = still.filter((p): p is Pending => p !== null);
   }
   return results;
+}
+
+function heldTask(task: Obj | undefined): QueuedTask {
+  const status = typeof task?.status_code === "number" ? task.status_code : null;
+  const done = status === TASK_READY || status === NO_RESULTS;
+  const failure = status === null ? "post failed" : STILL_QUEUED.has(status) ? QUEUE_TIMEOUT : `task ${status}`;
+  return { ok: done, corpo: task ? { status_code: TASK_READY, tasks: [task] } : null, costMicroUsd: 0, erro: done ? null : failure };
+}
+
+export async function runHeldTasks(bodies: readonly unknown[], post: (tasks: unknown[]) => Promise<{ ok: boolean; corpo: unknown }>): Promise<QueuedTask[]> {
+  const chunks = Array.from({ length: Math.ceil(bodies.length / TASKS_PER_HELD_POST) }, (_, index) => bodies.slice(index * TASKS_PER_HELD_POST, (index + 1) * TASKS_PER_HELD_POST));
+  const answers = await inBatches(chunks, HELD_POSTS_IN_PARALLEL, async (chunk) => {
+    const response = await post(chunk).catch(() => null);
+    const tasks = response?.ok ? list(obj(response.corpo).tasks).map(obj) : [];
+    return chunk.map((_, index) => heldTask(tasks[index]));
+  });
+  return answers.flat();
 }
 
 export type LiveCall = (endpoint: string, tasks: unknown[]) => Promise<QueuedTask>;

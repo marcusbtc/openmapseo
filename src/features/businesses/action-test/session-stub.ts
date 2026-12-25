@@ -10,6 +10,10 @@ export async function sessionUser(): Promise<SignedInUser | null> {
   return current;
 }
 
+export async function signedInUser(): Promise<SignedInUser | null> {
+  return current;
+}
+
 export async function requireUser(): Promise<SignedInUser> {
   if (!current) throw new Error("Signed out.");
   return current;

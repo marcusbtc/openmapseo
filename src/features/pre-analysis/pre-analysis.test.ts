@@ -10,9 +10,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PENDING_INCREASES, CURRENT_PRICE } from "@/features/gbp/prices";
 import { preAnalysisCopy } from "./copy";
-import { printable } from "./pdf";
+import { gerarDeLeituras, pedidoDe } from "./index";
+import { printable } from "./pdf-text";
+import { charge } from "./price";
+import { generate, mergeReadings } from "./report";
 import { PreAnalysisResult } from "./result";
-import { cobrar, FONTES, gerar, gerarDeLeituras, juntarLeituras, lerStub, pedidoDe, rotuloBotao } from "./index";
+import { readStub } from "./stubs";
+import { SOURCES } from "./types";
 
 const PLACE = "ChIJpetshopdolago";
 
@@ -24,7 +28,7 @@ function pdfText(pdf: Uint8Array): string {
 }
 
 function real(p: ReturnType<typeof request>) {
-  return gerarDeLeituras(p, juntarLeituras(p, lerStub));
+  return gerarDeLeituras(p, mergeReadings(p, readStub));
 }
 
 function request(depth: "rapida" | "completa", hidePending: boolean) {
@@ -35,11 +39,11 @@ function request(depth: "rapida" | "completa", hidePending: boolean) {
 }
 
 test("the quick one charges 2 credits and the full one charges 5, with 6 only pending", () => {
-  const fast = cobrar("rapida");
+  const fast = charge("rapida");
   assert.equal(fast.creditos, 2);
   assert.equal(fast.aumentoPendente, null);
 
-  const complete = cobrar("completa");
+  const complete = charge("completa");
   assert.equal(complete.creditos, 5);
   assert.equal(complete.aumentoPendente?.creditos, 6);
   assert.equal(complete.aumentoPendente?.charged, false);
@@ -52,20 +56,15 @@ test("the quick one charges 2 credits and the full one charges 5, with 6 only pe
   assert.notEqual(complete.creditos, increase?.proposto);
 });
 
-test("the button shows the current price before the click", () => {
-  assert.equal(rotuloBotao("rapida"), "Generate PDF for 2 credits");
-  assert.equal(rotuloBotao("completa"), "Generate PDF for 5 credits");
-});
-
 test("there is no questions source", () => {
-  assert.deepEqual(FONTES, ["business-info", "updates", "reviews", "listings"]);
+  assert.deepEqual(SOURCES, ["business-info", "updates", "reviews", "listings"]);
 });
 
 test("the quick one only reads the listing", () => {
   const calls: string[] = [];
-  const readings = juntarLeituras(request("rapida", false), (source) => {
+  const readings = mergeReadings(request("rapida", false), (source) => {
     calls.push(source);
-    return lerStub(source, request("rapida", false).placeId);
+    return readStub(source, request("rapida", false).placeId);
   });
   assert.deepEqual(calls, ["business-info"]);
   assert.equal(readings.posts, null);
@@ -75,15 +74,15 @@ test("the quick one only reads the listing", () => {
 
 test("the full one reads listing, posts, reviews and competitors", () => {
   const calls: string[] = [];
-  juntarLeituras(request("completa", false), (source, placeId) => {
+  mergeReadings(request("completa", false), (source, placeId) => {
     calls.push(source);
-    return lerStub(source, placeId);
+    return readStub(source, placeId);
   });
   assert.deepEqual(calls, ["business-info", "updates", "reviews", "listings"]);
 });
 
 test("the stub returns Pet Shop do Lago without another source", () => {
-  const listing = lerStub("business-info", request("rapida", false).placeId);
+  const listing = readStub("business-info", request("rapida", false).placeId);
   assert.equal(listing.fonte, "business-info");
   if (listing.fonte !== "business-info") return;
   assert.equal(listing.ficha.nome, "Pet Shop do Lago");
@@ -140,7 +139,7 @@ test("the quick PDF charges 2 and does not charge 6", () => {
 });
 
 test("hiding pending items removes the open items only from the PDF", () => {
-  const { pdf, vista } = gerar(request("rapida", true));
+  const { pdf, vista } = generate(request("rapida", true));
   const text = pdfText(pdf);
   assert.match(text, /Banho, tosa e ração para cães e gatos/);
   assert.doesNotMatch(text, /No attributes on the profile/);
@@ -174,7 +173,7 @@ test("the sample reading result comes with the notice", () => {
   const messages = JSON.parse(readFileSync(new URL("../../../messages/en.json", import.meta.url), "utf8")) as Messages;
   const t = createTranslator({ locale: "en", messages, namespace: "app.pre" }) as unknown as (key: string, values?: Record<string, string | number>) => string;
   for (const depth of ["rapida", "completa"] as const) {
-    const { vista } = gerar(request(depth, false));
+    const { vista } = generate(request(depth, false));
     const html = renderToStaticMarkup(createElement(PreAnalysisResult, { vista, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
     assert.ok(html.includes(vista.sampleNotice ?? "sem aviso"));
     assert.ok(html.includes(vista.nome));
@@ -185,7 +184,7 @@ test("the sample reading does not say it charged; the receipt only comes with a 
   const messages = JSON.parse(readFileSync(new URL("../../../messages/en.json", import.meta.url), "utf8")) as Messages;
   const t = createTranslator({ locale: "en", messages, namespace: "app.pre" }) as unknown as (key: string, values?: Record<string, string | number>) => string;
   for (const depth of ["rapida", "completa"] as const) {
-    const { vista } = gerar(request(depth, false));
+    const { vista } = generate(request(depth, false));
     const screen = (v: typeof vista) => renderToStaticMarkup(createElement(PreAnalysisResult, { vista: v, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
     assert.ok(vista.sampleNotice, "o Place ID de exemplo usa o stub");
     assert.doesNotMatch(screen(vista), /Charged/);
@@ -198,7 +197,7 @@ test("the sample reading does not say it charged; the receipt only comes with a 
 
 test("the sample PDF says nothing was charged; the paid one says it came from Google", () => {
   for (const depth of ["rapida", "completa"] as const) {
-    const sample = pdfText(gerar(request(depth, false)).pdf);
+    const sample = pdfText(generate(request(depth, false)).pdf);
     assert.match(sample, /Nothing was charged/);
     assert.doesNotMatch(sample, /Charged for this/);
     const paid = pdfText(real(request(depth, false)).pdf);
@@ -209,7 +208,7 @@ test("the sample PDF says nothing was charged; the paid one says it came from Go
 
 test("the paid PDF shows accents from other languages, curly quotes and ellipses", () => {
   const p = request("completa", false);
-  const readings = juntarLeituras(p, lerStub);
+  const readings = mergeReadings(p, readStub);
   const name = "Peluquería Muñoz Größe";
   const { pdf, vista } = gerarDeLeituras(p, {
     ...readings,
@@ -233,7 +232,7 @@ for (const [language, expected] of [
   test(`${language}: the paid result and its PDF speak the person's language`, () => {
     const p = request("completa", false);
     const copy = preAnalysisCopy(language);
-    const { vista, pdf } = gerarDeLeituras(p, juntarLeituras(p, lerStub), undefined, copy);
+    const { vista, pdf } = gerarDeLeituras(p, mergeReadings(p, readStub), undefined, copy);
     assert.equal(vista.cobranca, expected.charged);
     assert.equal(vista.reviewsSummary, expected.reviews);
     assert.match(vista.checklist.find((item) => /Hor/.test(item.rotulo))?.detalhe ?? "", expected.hours);
@@ -255,7 +254,7 @@ test("emoji leave the PDF cleanly instead of printing question marks", () => {
   assert.equal(printable("🔎 Procurando por ultrassom? 👶🏽 Olá, futuros pais! ✨1️⃣"), "Procurando por ultrassom? Olá, futuros pais! 1");
   assert.equal(printable("Café “ótimo” — 5★ ©"), "Café “ótimo” — 5 ©");
   const p = request("completa", false);
-  const readings = juntarLeituras(p, lerStub);
+  const readings = mergeReadings(p, readStub);
   const { pdf } = gerarDeLeituras(p, { ...readings, posts: [{ data: null, tipo: null, texto: "🎉 Novidade na clínica 👶" }] }, undefined, preAnalysisCopy("pt-BR"));
   const text = pdfText(pdf);
   assert.match(text, /Sem data\. Novidade\. Novidade na clínica/);
@@ -264,7 +263,7 @@ test("emoji leave the PDF cleanly instead of printing question marks", () => {
 
 test("known attribute ids are translated and the hint keys exist in every language", () => {
   const p = request("rapida", false);
-  const readings = juntarLeituras(p, lerStub);
+  const readings = mergeReadings(p, readStub);
   const withAttributes = { ...readings, ficha: { ...readings.ficha, atributos: ["has_wheelchair_accessible_entrance", "has_some_new_thing"] } };
   const pt = gerarDeLeituras(p, withAttributes, undefined, preAnalysisCopy("pt-BR")).vista;
   assert.equal(pt.checklist.find((item) => item.rotulo === "Atributos")?.detalhe, "Entrada acessível para cadeirantes, Some new thing");

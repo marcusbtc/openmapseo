@@ -1,9 +1,11 @@
 import "server-only";
 
 import type { PriceItem } from "@/features/gbp/prices";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 
-export async function debitAiCredits(accountId: string, item: PriceItem, quantity: number, reference: string): Promise<{ ok: true; charged: number } | { ok: false; saldo: number }> {
+import type { AiReference } from "./charges";
+
+export async function debitAiCredits(accountId: string, item: PriceItem, quantity: number, reference: AiReference): Promise<{ ok: true; charged: number } | { ok: false; saldo: number }> {
   const r = await spendCredits(accountId, item, quantity, reference, { source: "real" });
   return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
 }

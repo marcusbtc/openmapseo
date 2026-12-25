@@ -250,7 +250,7 @@ export function monthWindows(period: string, now: Date): { de: string; ate: stri
 const TERMS_IN_REPORT = 5;
 const MONTHS_IN_REPORT = 6;
 
-export function monthsAgo(period: string, months: number): string {
+function monthsAgo(period: string, months: number): string {
   const { inicio } = periodBounds(period);
   return isoDay(new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() - months, 1)));
 }

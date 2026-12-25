@@ -1,4 +1,4 @@
-import { CURRENT_PRICE, listPrice, quote, regularPrice, unitsPerPrice, type PriceItem } from "@/features/gbp/prices";
+import { CURRENT_PRICE, listPrice, quote, rateInForce, regularQuote, unitsPerPrice, type PriceItem } from "@/features/gbp/prices";
 
 import {
   DEFAULT_SPACING,
@@ -25,15 +25,12 @@ export {
   radiusKm,
   readOffsets,
   shapeKey,
-  spacingFromKm,
   spacingKm,
-  squareOffsets,
   storedSpacing,
   type Center,
   type LatticeCell,
   type Mosaic,
   type PinOffset,
-  type Place,
   type SpacingMeters,
 } from "./lattice";
 
@@ -88,7 +85,7 @@ export function levelRate(level: GridLevel = DEFAULT_LEVEL): LevelRate {
 
 export function listLevelRate(level: GridLevel = DEFAULT_LEVEL): LevelRate {
   const item = LEVEL_PRICE_ITEM[level];
-  const points = unitsPerPrice(item);
+  const points = rateInForce(item).units;
   return { credits: quote(item, points), points };
 }
 
@@ -101,7 +98,7 @@ export function gridCost(level: GridLevel, points: number): number {
 }
 
 export function gridRegularCost(level: GridLevel, points: number): number {
-  return quote(LEVEL_PRICE_ITEM[level], points) === 0 ? 0 : regularPrice(LEVEL_PRICE_ITEM[level], points);
+  return regularQuote(LEVEL_PRICE_ITEM[level], points);
 }
 
 export const STEP_METERS = DEFAULT_SPACING;

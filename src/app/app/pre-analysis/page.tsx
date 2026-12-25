@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { startingScreen } from "@/features/businesses/business-screen";
 import { businessPlace } from "@/features/businesses/region-store";
 import { ticketKey } from "@/features/extension/ticket";
-import { readBalance } from "@/features/leads/run";
+import { readBalance } from "@/features/gbp/balance";
 import { businessSearchPrice } from "@/features/pre-analysis/business-search";
 import { SAVED_PARAM } from "@/features/pre-analysis/address";
 import { countryOptions } from "@/features/pre-analysis/countries";

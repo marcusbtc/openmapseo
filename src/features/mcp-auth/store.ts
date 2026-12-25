@@ -1,6 +1,6 @@
 import "server-only";
 
-import { storedScopes } from "./oauth-scopes";
+import { shownScopes, storedScopes } from "./oauth-scopes";
 import { AGENT_TOKEN_PREFIXES, hashAgentToken } from "./agent-rules";
 import { db } from "@/platform/db/db";
 import type { AccountScope } from "@/features/account-api/scopes";
@@ -80,7 +80,7 @@ export async function activeAgents(accountId: string) {
     .map((consent) => ({
       id: consent.id,
       userId: consent.user!.id,
-      scopes: storedScopes(storedList(consent.scopes)),
+      scopes: shownScopes(storedList(consent.scopes)),
       createdAt: consent.createdAt,
       lastUsedAt: consent.lastUsedAt,
       client: { name: consent.client.name ?? consent.client.clientId, redirectUris: storedList(consent.client.redirectUris) },

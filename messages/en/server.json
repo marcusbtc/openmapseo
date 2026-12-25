@@ -111,7 +111,6 @@
       "soDonoTestar": "Only the account owner tests the Google token.",
       "soGerenteTestar": "Only the owner or a team manager tests the Google token.",
       "testarFalhou": "Couldn't test right now. Try again in a moment.",
-      "semAcesso": "No access to Open Map SEO.",
       "plano": "Choose a monthly plan or pay as you go to continue.",
       "semPermissao": "Your team role doesn't allow this. Talk to the account owner.",
       "clienteFora": "This client isn't available to you. Choose one of your clients on Home."

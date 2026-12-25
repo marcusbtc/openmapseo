@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { pointsBack, resultOf, SHOP_CHECKS, type AuditResult, type CheckState, type ParsedPage, type ShopCheckId } from "./analyze";
-import { pickView, readingOf } from "./reading";
+import { auditSide } from "./reading";
 import { readProductPage } from "./product-page";
 import { readProducts, type SitePage } from "./read-site";
 import type { LatestAudit } from "./run";
@@ -129,17 +129,17 @@ describe("online store: which side of the audit opens", () => {
   const latest: LatestAudit = { em: new Date(0), result, anterior: null, history: [{ at: new Date(0), score: 40 }], shopHistory: [{ at: new Date(0), score: shop!.score }] };
 
   it("opens on the store when the business has no address", () => {
-    assert.equal(pickView(undefined, latest, null), "shop");
-    assert.equal(pickView(undefined, latest, "Rua Augusta, 100"), "local");
-    assert.equal(pickView("local", latest, null), "local");
-    assert.equal(pickView("shop", null, null), "local");
-    assert.equal(pickView(undefined, { ...latest, result: { ...result, shop: null } }, null), "local");
+    assert.equal(auditSide(latest, undefined, null).view, "shop");
+    assert.equal(auditSide(latest, undefined, "Rua Augusta, 100").view, "local");
+    assert.equal(auditSide(latest, "local", null).view, "local");
+    assert.equal(auditSide(null, "shop", null).view, "local");
+    assert.equal(auditSide({ ...latest, result: { ...result, shop: null } }, undefined, null).view, "local");
   });
 
   it("keeps each score with its own checks and history", () => {
-    assert.equal(readingOf(latest, "local")?.score, 40);
-    assert.deepEqual(readingOf(latest, "shop")?.history.map((point) => point.score), [shop!.score]);
-    assert.equal(readingOf({ ...latest, result: { ...result, shop: null } }, "shop"), null);
+    assert.equal(auditSide(latest, "local", null).reading?.score, 40);
+    assert.deepEqual(auditSide(latest, "shop", null).reading?.history.map((point) => point.score), [shop!.score]);
+    assert.equal(auditSide({ ...latest, result: { ...result, shop: null } }, "shop", null).reading, null);
   });
 
   it("reads the stored result back, and an older one without a store", () => {

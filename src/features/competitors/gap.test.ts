@@ -149,6 +149,9 @@ describe("gap: search now", () => {
         balance -= 5;
         return { ok: true, charged: 5 };
       },
+      async refund(_account, credits) {
+        balance += credits;
+      },
       async gravar() {
         calls.gravar++;
       },

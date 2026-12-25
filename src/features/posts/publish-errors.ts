@@ -1,4 +1,4 @@
-export const PUBLISH_ERRORS = [
+const PUBLISH_ERRORS = [
   "token",
   "permissao",
   "api_desligada",

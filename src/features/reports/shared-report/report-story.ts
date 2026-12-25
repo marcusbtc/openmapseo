@@ -13,10 +13,10 @@ const ENGINES: Record<string, string> = { google: "Google AI Overview", ai_mode:
 export type Direction = "up" | "down" | "same";
 export type Change = { direction: Direction; text: string };
 export type FigureId = "contacts" | "views" | "rating" | "health";
-export type Figure = { id: FigureId; label: string; value: string; change: Change | null; note: string };
+type Figure = { id: FigureId; label: string; value: string; change: Change | null; note: string };
 export type SearchPlace = { keyword: string; percent: number; before: number | null; change: Change; readAt: string };
 export type SearchMap = SearchPlace & { size: number; area: ReportArea; beforePins: ReportPin[] | null; beforeAt: string | null };
-export type MonthBar = { label: string; value: number; text: string; current: boolean };
+type MonthBar = { label: string; value: number; text: string; current: boolean };
 export type Step = { title: string; detail: string | null };
 export type DetailGroup = { title: string; lines: string[] };
 
@@ -183,7 +183,7 @@ export function reportStory(d: ReportData, t: Translate, language: ReportLanguag
   };
 }
 
-export const REPORT_PARTS = ["insights", "grid", "reviews", "health", "posts", "ai"] as const;
+const REPORT_PARTS = ["insights", "grid", "reviews", "health", "posts", "ai"] as const;
 export type ReportPart = (typeof REPORT_PARTS)[number];
 
 export function missingParts(d: ReportData): ReportPart[] {

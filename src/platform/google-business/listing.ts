@@ -1,3 +1,5 @@
+import { list, obj, str, type Obj } from "./json";
+
 export const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
 export type Day = (typeof DAYS)[number];
 
@@ -37,10 +39,6 @@ export type EditError =
   | "servico_repetido"
   | "servicos_demais";
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const account = (s: string) => [...s].length;
 const row = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 const paragraph = (v: unknown): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "");

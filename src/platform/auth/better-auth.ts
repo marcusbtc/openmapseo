@@ -12,7 +12,7 @@ import { AUTH_COOKIE_PREFIX } from "./session-cookie";
 
 export const AUTH_BASE_PATH = "/api/auth";
 export const GOOGLE_PROVIDER = "google";
-export const SIGN_IN_PAGE = "/oauth/sign-in";
+const SIGN_IN_PAGE = "/oauth/sign-in";
 export const CONSENT_PAGE = "/oauth/consent";
 
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
@@ -130,13 +130,15 @@ export function createAuth(setup: AuthSetup) {
       oauthProvider({
         loginPage: SIGN_IN_PAGE,
         consentPage: CONSENT_PAGE,
-        scopes: [...AGENT_SCOPES],
+        scopes: agents.scopes,
+        advertisedMetadata: { scopes_supported: [...AGENT_SCOPES] },
         grantTypes: ["authorization_code", "refresh_token"],
         disableJwtPlugin: true,
         allowDynamicClientRegistration: true,
         allowUnauthenticatedClientRegistration: true,
         clientRegistrationDefaultApplicationType: "infer",
         clientRegistrationDefaultScopes: [...AGENT_SCOPES],
+        clientRegistrationAllowedScopes: agents.scopes,
         resources: agents.resources.map((identifier) => ({ identifier, name: "Open Map SEO" })),
         clientRegistrationDefaultResources: agents.resources,
         validateRedirectUri: (uri, registered) => agents.redirectAllowed(registered, uri),

@@ -1,15 +1,16 @@
-import type { ReactNode } from "react";
-
 import { signed, toneOf } from "@/features/health/change";
 import type { Translate } from "@/features/health/types";
 import { dateFormatter } from "@/platform/i18n/dates";
 import { count } from "@/ui/state/state";
 import { Summary } from "@/ui/state/state-view";
 
-import { VIEW_CHECKS } from "./analyze";
+import { VIEW_CHECKS, type AuditView } from "./analyze";
 import { visualState } from "./fixes";
-import type { AuditReading } from "./reading";
+import type { AuditReading, AuditSide, SiteAudit } from "./reading";
 import type { AuditPoint } from "./run";
+import { RunAuditButton } from "./run-button";
+import { ShopPreview } from "./shop-preview";
+import { SitePreview } from "./site-preview";
 import type { AuditTranslator } from "./words";
 
 function ScoreTrend({ points, day, t }: { points: readonly AuditPoint[]; day: Intl.DateTimeFormat; t: AuditTranslator }) {
@@ -28,46 +29,63 @@ function ScoreTrend({ points, day, t }: { points: readonly AuditPoint[]; day: In
 
 const TREND_SHOWN = 5;
 
-export type HeroPitch = { title: string; text: string };
-
-export function AuditHero({ reading, lastRun, pitch, preview, action, t, ts, language }: { reading: AuditReading | null; lastRun: Date | null; pitch: HeroPitch; preview: ReactNode; action: ReactNode; t: AuditTranslator; ts: Translate; language: string }) {
+function Score({ view, reading, t, ts, language }: { view: AuditView; reading: AuditReading; t: AuditTranslator; ts: Translate; language: string }) {
+  const { score, checks, fixes, history } = reading;
   const day = dateFormatter(language, { day: "numeric", month: "short" });
-  const before = reading?.history.at(-2) ?? null;
-  const delta = reading && before ? reading.score - before.score : null;
+  const before = history.at(-2);
   return (
-    <section className="site-hero" aria-labelledby="site-score-title" data-audit={reading ? "summary" : "first"}>
+    <>
+      <h2 className="site-hero-label" id="site-score-title">
+        {t(view === "shop" ? "shopScoreLabel" : "scoreLabel")}
+      </h2>
+      <p className="site-hero-score">
+        <strong>{score}</strong> <span>{t("scoreNote")}</span>
+      </p>
+      <p className="site-hero-verdict">{t(view === "shop" ? "shopVerdict" : "verdict", { n: fixes.length })}</p>
+      {before ? (
+        <p className="site-hero-change" data-tone={toneOf(score - before.score)}>
+          {t(score === before.score ? "changeNone" : "change", { delta: signed(score - before.score), date: day.format(before.at) })}
+        </p>
+      ) : null}
+      <Summary count={count(VIEW_CHECKS[view].map((id) => visualState(checks.find((check) => check.id === id))))} ts={ts} />
+      {before ? <ScoreTrend points={history.slice(-TREND_SHOWN)} day={day} t={t} /> : null}
+    </>
+  );
+}
+
+function Pitch({ kind, t }: { kind: Exclude<AuditSide["kind"], "read">; t: AuditTranslator }) {
+  return (
+    <>
+      <h2 className="site-hero-pitch" id="site-score-title">
+        {t(`${kind}Title`)}
+      </h2>
+      <p className="site-hero-verdict">{t(`${kind}Text`)}</p>
+    </>
+  );
+}
+
+function Preview({ audit, t, language }: { audit: SiteAudit; t: AuditTranslator; language: string }) {
+  const drawn = { site: audit.site, reading: audit.reading, t, language };
+  return audit.view === "shop" ? <ShopPreview {...drawn} sample={audit.latest.result.shop?.sample ?? null} /> : <SitePreview {...drawn} business={audit.profile} />;
+}
+
+export function AuditHero({ audit, canRun, t, ts, language }: { audit: SiteAudit; canRun: boolean; t: AuditTranslator; ts: Translate; language: string }) {
+  const { latest, profile } = audit;
+  const when = dateFormatter(language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return (
+    <section className="site-hero" aria-labelledby="site-score-title" data-audit={audit.kind === "read" ? "summary" : "first"}>
       <div className="site-hero-text">
-        {reading ? (
-          <>
-            <h2 className="site-hero-label" id="site-score-title">
-              {t(reading.view === "shop" ? "shopScoreLabel" : "scoreLabel")}
-            </h2>
-            <p className="site-hero-score">
-              <strong>{reading.score}</strong> <span>{t("scoreNote")}</span>
-            </p>
-            <p className="site-hero-verdict">{t(reading.view === "shop" ? "shopVerdict" : "verdict", { n: reading.fixes.length })}</p>
-            {delta !== null && before ? (
-              <p className="site-hero-change" data-tone={toneOf(delta)}>
-                {delta === 0 ? t("changeNone", { date: day.format(before.at) }) : t("change", { delta: signed(delta), date: day.format(before.at) })}
-              </p>
-            ) : null}
-            <Summary count={count(VIEW_CHECKS[reading.view].map((id) => visualState(reading.checks.find((check) => check.id === id))))} ts={ts} />
-            {reading.history.length > 1 ? <ScoreTrend points={reading.history.slice(-TREND_SHOWN)} day={day} t={t} /> : null}
-          </>
-        ) : (
-          <>
-            <h2 className="site-hero-pitch" id="site-score-title">
-              {pitch.title}
-            </h2>
-            <p className="site-hero-verdict">{pitch.text}</p>
-          </>
-        )}
+        {audit.kind === "read" ? <Score view={audit.view} reading={audit.reading} t={t} ts={ts} language={language} /> : <Pitch kind={audit.kind} t={t} />}
         <div className="site-hero-foot">
-          {lastRun ? <p className="site-hero-date">{t("lastRun", { date: dateFormatter(language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(lastRun) })}</p> : null}
-          {action}
+          {latest ? <p className="site-hero-date">{t("lastRun", { date: when.format(latest.em) })}</p> : null}
+          {canRun ? (
+            <RunAuditButton key={profile.id} profileId={profile.id} first={!latest} />
+          ) : null}
         </div>
       </div>
-      <div className="site-stage">{preview}</div>
+      <div className="site-stage">
+        <Preview audit={audit} t={t} language={language} />
+      </div>
     </section>
   );
 }

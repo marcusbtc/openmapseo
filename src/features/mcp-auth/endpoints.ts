@@ -8,7 +8,7 @@ import { publicUrl } from "@/platform/config";
 
 import { withOfflineScope } from "./agent-rules";
 import { AUTHORIZE_LIMIT, clientIp, CORS, oauthError, overLimit, rateLimited, REGISTER_LIMIT, TOKEN_LIMIT, type Limit } from "./http";
-import { parseRegistration } from "./registration";
+import { answeredScope, parseRegistration } from "./registration";
 
 export const PLUGIN_PATHS = {
   authorize: "/oauth2/authorize",
@@ -74,14 +74,23 @@ function parsedJson(body: Uint8Array): unknown {
   }
 }
 
-async function checkedRegistration(request: Request): Promise<Request | Response> {
+async function withAnsweredScope(response: Response, asked: unknown): Promise<Response> {
+  const client = (await response.clone().json().catch(() => null)) as Record<string, unknown> | null;
+  if (typeof client?.scope !== "string") return response;
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(JSON.stringify({ ...client, scope: answeredScope(client.scope, asked) }), { status: response.status, headers });
+}
+
+async function registerClient(request: Request): Promise<Response> {
   const body = await cappedBody(request, REGISTRATION_MAX_BYTES);
   if (!body) return tooLarge();
   const parsed = parseRegistration(parsedJson(body));
   if ("error" in parsed) return oauthError(parsed.error, parsed.description);
   const headers = new Headers(request.headers);
   headers.delete("content-length");
-  return new Request(request.url, { method: request.method, headers, body: JSON.stringify(parsed.metadata) });
+  const checked = new Request(request.url, { method: request.method, headers, body: JSON.stringify(parsed.metadata) });
+  return withAnsweredScope(await authServer().handler(checked), parsed.metadata.scope);
 }
 
 async function limited(request: Request, path: string): Promise<Response | null> {
@@ -103,13 +112,7 @@ export async function authHandler(request: Request): Promise<Response> {
   const path = new URL(request.url).pathname.slice(AUTH_BASE_PATH.length);
   const refused = await limited(request, path);
   if (refused) return refused;
-  let forwardedRequest = request;
-  if (path === PLUGIN_PATHS.register && request.method === "POST") {
-    const checked = await checkedRegistration(request);
-    if (checked instanceof Response) return checked;
-    forwardedRequest = checked;
-  }
-  const answered = await authServer().handler(forwardedRequest);
+  const answered = path === PLUGIN_PATHS.register && request.method === "POST" ? await registerClient(request) : await authServer().handler(request);
   const response = path === PLUGIN_PATHS.revoke ? await unknownTokenRevoked(answered) : answered;
   return CORS_PATHS.has(path) ? withCors(response) : response;
 }

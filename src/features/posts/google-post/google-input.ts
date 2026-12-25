@@ -3,7 +3,7 @@ import type { CtaKind } from "@/platform/google-business/local-posts";
 import { googleTextOf } from "../ai-writer";
 import type { Post } from "../model";
 
-export const GOOGLE_CTA: Record<Post["cta"]["tipo"], CtaKind | "none"> = { nenhum: "none", ligar: "CALL", saber_mais: "LEARN_MORE", reservar: "BOOK", pedir: "ORDER" };
+const GOOGLE_CTA: Record<Post["cta"]["tipo"], CtaKind | "none"> = { nenhum: "none", ligar: "CALL", saber_mais: "LEARN_MORE", reservar: "BOOK", pedir: "ORDER" };
 
 export type GoogleInput = { texto: unknown; cta: unknown; ctaUrl: unknown; imagem: unknown };
 

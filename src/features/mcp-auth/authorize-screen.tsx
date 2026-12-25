@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 
+import { INSTALL_SCOPE } from "@/features/account-api/scopes";
+
 import { approveAgent, declineAgent } from "./consent-actions";
 import { searchQuery, type Search } from "./consent-query";
 import { OAuthFrame, OAuthMessage } from "./frame";
-import { storedScopes } from "./oauth-scopes";
+import { shownScopes } from "./oauth-scopes";
 import { SIGN_IN_HANDOFF_PATH } from "./paths";
 import { signedInPerson, type Person } from "./person";
 import { isLocalRedirect, redirectHost } from "./redirect-uri";
@@ -31,13 +33,14 @@ function Decision({ signed, t, approve }: { signed: string; t: Translate; approv
 function Consent({ t, request, person }: { t: Translate; request: ConsentRequest; person: Person }) {
   const local = isLocalRedirect(request.redirectUri);
   const host = redirectHost(request.redirectUri);
+  const words = request.scopes.includes(INSTALL_SCOPE) ? "consent.install" : "consent";
   return (
     <section className="oml-card ma-card" aria-labelledby="ma-title">
       <div className="oml-col ma-head">
         <h1 className="oml-h1 ma-title" id="ma-title">
           {t("consent.title", { client: request.clientName })}
         </h1>
-        <p className="oml-p">{t("consent.lede", { client: request.clientName })}</p>
+        <p className="oml-p">{t(`${words}.lede`, { client: request.clientName })}</p>
       </div>
       <dl className="ma-facts">
         <div>
@@ -54,18 +57,18 @@ function Consent({ t, request, person }: { t: Translate; request: ConsentRequest
       </dl>
       {local ? (
         <p className="oml-notice" data-tone="warn">
-          {t("consent.localWarning")}
+          {t(`${words}.localWarning`)}
         </p>
       ) : null}
       <div className="oml-col ma-scopes">
         <h2 className="oml-h3">{t("consent.canTitle")}</h2>
         <ul>
-          {storedScopes(request.scopes).map((scope) => (
+          {shownScopes(request.scopes).map((scope) => (
             <li key={scope}>{t(`consent.scope.${scope}`)}</li>
           ))}
         </ul>
       </div>
-      <p className="oml-s">{t("consent.revokeNote")}</p>
+      <p className="oml-s">{t(`${words}.revokeNote`)}</p>
       <Decision signed={request.signed} t={t} approve />
     </section>
   );

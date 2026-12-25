@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { isBillingOn } from "@/features/billing/mode";
 import { DEFAULT_LEVEL, DEFAULT_SIZE, DEFAULT_SPACING, gridCost } from "@/features/grid/model";
 import { spacingKm } from "@/features/grid/lattice";
 
@@ -18,7 +17,7 @@ import { stageOf } from "./street-map";
 
 type Rights = { write: boolean; schedule: boolean };
 
-export const FIRST_READING_COST = gridCost(DEFAULT_LEVEL, DEFAULT_SIZE * DEFAULT_SIZE);
+export const firstReadingCost = () => gridCost(DEFAULT_LEVEL, DEFAULT_SIZE * DEFAULT_SIZE);
 
 function nextOf(map: KeywordMap, t: DashboardT, { connectHref, scheduled, rights }: { connectHref: string | null; scheduled: ReadonlySet<string>; rights: Rights }): RankMapView["next"] {
   if (connectHref) return { text: t("nextConnect"), action: t("connect"), href: connectHref };
@@ -29,6 +28,7 @@ function nextOf(map: KeywordMap, t: DashboardT, { connectHref, scheduled, rights
 
 function FirstMap({ businessId, first, balance, canWrite, t }: { businessId: string; first: FirstReadingData; balance: number; canWrite: boolean; t: DashboardT }) {
   const points = DEFAULT_SIZE * DEFAULT_SIZE;
+  const credits = firstReadingCost();
   return (
     <section className="db-hero" aria-labelledby="db-first-title">
       <MapStage stage={stageOf({ center: first.center, business: first.center, spacing: DEFAULT_SPACING, size: DEFAULT_SIZE })} pins={null} label={t("mapOpenAria", { n: points })} />
@@ -43,9 +43,9 @@ function FirstMap({ businessId, first, balance, canWrite, t }: { businessId: str
             keyword={first.keyword}
             size={DEFAULT_SIZE}
             spacingKm={spacingKm(DEFAULT_SPACING)}
-            credits={FIRST_READING_COST}
+            credits={credits}
             balance={balance}
-            mustAddCredits={isBillingOn() && balance < FIRST_READING_COST}
+            mustAddCredits={balance < credits}
           />
         ) : (
           <p className="db-panel-text">{t("firstReadOnly")}</p>

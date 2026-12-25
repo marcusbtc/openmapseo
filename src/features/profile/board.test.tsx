@@ -9,8 +9,9 @@ import type { ProfileView } from "@/features/gbp/record";
 import { parseProfile, type PublicProfile } from "@/features/health/health";
 import { DAYS, type GoogleListing, type Period } from "@/platform/google-business/listing";
 
-import { attributeIds, buildBoard, nextStep, weekOf, type Board, type LiveGoogle } from "./board";
+import { attributeIds, buildBoard, weekOf, type Board, type LiveGoogle } from "./board";
 import { Hours, Photos } from "./board-cards";
+import { panelOf, type GoogleLink } from "./panel";
 import { PlaceCard } from "./place-card";
 
 const NOTHING_LIVE: LiveGoogle = { listing: null, fields: null, photos: null };
@@ -46,29 +47,54 @@ const render = (node: React.ReactNode) =>
     </NextIntlClientProvider>,
   );
 
-const board = (source: LiveGoogle = NOTHING_LIVE, read: PublicProfile | null = reading(), profile: ProfileView = saved): Board => buildBoard({ card: buildCard(profile, null), reading: read, live: source });
+const board = (source: LiveGoogle = NOTHING_LIVE, read: PublicProfile | null = reading(), profile: ProfileView = saved): Board => buildBoard({ card: buildCard(profile, null), reading: read, live: source, labelsOf: (names) => names });
 
 describe("business profile board", () => {
   it("shows one value per field: the live one from Google when there is one, else the last reading", () => {
-    const stored = board();
-    assert.equal(stored.description, "Stored text.");
-    assert.equal(stored.days, 7);
-    assert.deepEqual(stored.services, ["Coffee"]);
-    const now = board(live);
-    assert.equal(now.name, "Live Cafe");
-    assert.equal(now.description, "Live text.");
-    assert.equal(now.days, 1);
-    assert.deepEqual(now.services, ["Brunch", "Coffee"]);
-    assert.equal(now.phone, null);
-    assert.equal(now.states.telefone, "falta");
+    const stored = board().fields;
+    assert.equal(stored.descricao.value, "Stored text.");
+    assert.deepEqual(stored.horario.value, { days: 7 });
+    assert.deepEqual(stored.servicos.value, ["Coffee"]);
+    const now = board(live).fields;
+    assert.equal(board(live).name, "Live Cafe");
+    assert.equal(now.descricao.value, "Live text.");
+    assert.deepEqual(now.horario, { state: "parcial", value: { week: [monday] } });
+    assert.deepEqual(now.servicos.value, ["Brunch", "Coffee"]);
+    assert.deepEqual(now.telefone, { state: "falta", value: null });
   });
 
   it("never calls a field missing when nobody read it", () => {
     const unread = board(NOTHING_LIVE, null);
     for (const item of ["descricao", "horario", "servicos", "fotos", "capa", "atributos"] as const) {
-      assert.equal(unread.states[item], "desconhecido", item);
+      assert.deepEqual(unread.fields[item], { state: "desconhecido", value: null }, item);
       assert.ok(!unread.gaps.includes(item), item);
     }
+  });
+
+  it("counts the days with hours, not the periods of a split day", () => {
+    const week = (days: number): Period[] => DAYS.slice(0, days).flatMap((dia) => [{ dia, abre: "08:00", fecha: "12:00" }, { dia, abre: "14:00", fecha: "18:00" }]);
+    const hours = (days: number) => board({ ...live, listing: { ...listing, horario: week(days) } }).fields.horario.state;
+    assert.deepEqual([0, 4, 5].map(hours), ["falta", "parcial", "ok"]);
+  });
+
+  it("counts the services that Google suggested, which have no name to show", () => {
+    const { servicos } = board({ ...live, listing: { ...listing, servicos: [], estruturados: 3 } }).fields;
+    assert.deepEqual(servicos, { state: "ok", value: [] });
+  });
+
+  it("shows the areas served only when there is no address", () => {
+    const serviceArea = { businessType: "CUSTOMER_LOCATION_ONLY", places: [{ placeName: "Austin", placeId: "a" }] };
+    const place = (address: object | null) => board({ ...live, fields: { values: { address } as never, serviceArea } as never }).fields.endereco.value;
+    assert.deepEqual(place(null), { areas: ["Austin"] });
+    assert.deepEqual(place({ addressLines: ["2 Live St"] }), { address: "2 Live St" });
+  });
+
+  it("completes the photos and the attributes of Google with the last reading", () => {
+    const photo = { name: "one", url: "https://photos.example/1.jpg", thumbnailUrl: "https://photos.example/1.jpg", category: "COVER" };
+    const read = { ...reading(), photoCount: 6, hasCover: false };
+    const { fotos, capa, atributos } = board({ listing: null, fields: { values: {}, serviceArea: null }, photos: [photo] }, read).fields;
+    assert.deepEqual([fotos.value, capa.value, atributos.value], [6, true, ["has_wi_fi"]]);
+    assert.equal(board({ ...NOTHING_LIVE, photos: [] }, read).fields.capa.state, "falta");
   });
 
   it("counts only the attributes that are turned on", () => {
@@ -78,6 +104,7 @@ describe("business profile board", () => {
 
   it("offers one next step: the connection first, then the gap that costs the most", () => {
     const now = board(live);
+    const nextStep = (source: Board, link: GoogleLink, canEdit: boolean) => panelOf({ board: source, link, live, canEdit, writerPrice: null }).next;
     assert.deepEqual(nextStep(now, { kind: "connect", oauth: true }, true), { kind: "connect", oauth: true });
     assert.deepEqual(nextStep(now, { kind: "link" }, true), { kind: "link" });
     assert.deepEqual(nextStep(now, { kind: "on" }, true), { kind: "fix", item: now.gaps[0] });
@@ -95,8 +122,8 @@ describe("business profile board", () => {
   });
 
   it("shows real hours, and only the number of days when the reading has no hours", () => {
-    assert.match(render(<Hours board={board(live)} />), /08:00 – 18:00/);
-    const stored = render(<Hours board={board()} />);
+    assert.match(render(<Hours hours={board(live).fields.horario} />), /08:00 – 18:00/);
+    const stored = render(<Hours hours={board().fields.horario} />);
     assert.doesNotMatch(stored, /\d{2}:\d{2}/);
     assert.equal((stored.match(/data-on=""/g) ?? []).length, 7);
   });
@@ -115,7 +142,7 @@ describe("business profile board", () => {
   });
 
   it("keeps the photo goal when Google sent no picture", () => {
-    const html = render(<Photos board={{ ...board(), photoCount: 6 }} photos={[]} />);
+    const html = render(<Photos fields={board(NOTHING_LIVE, { ...reading(), photoCount: 6 }).fields} photos={[]} />);
     assert.equal((html.match(/data-on=""/g) ?? []).length, 6);
     assert.doesNotMatch(html, /<img/);
   });

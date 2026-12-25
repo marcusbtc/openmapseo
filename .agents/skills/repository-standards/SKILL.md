@@ -31,6 +31,16 @@ Into `main`, only the owner approves a merge. An approval covers the pull reques
 
 Merge with a merge commit. Stacked pull requests go in from the bottom up, one at a time.
 
+## An update from Dependabot is ready when
+
+`.github/dependabot.yml` opens at most two pull requests a week into `dev`: one for the actions and one for the npm packages of the app and the extension. A new major version of a package stays out, because it needs a pull request of its own.
+
+Someone finishes each one like any other pull request. The `standards` workflow fails until then.
+
+1. The four commands above pass on its branch.
+2. When it changes an action, the name of the step has the new version, in every workflow that uses it. Dependabot changes only the commit.
+3. The required sections of the description are written, and a title over the limit is shorter.
+
 ## A batch goes to main when
 
 Each merge to `main` runs the checks and deploys openmapseo.com, so pull requests wait in `dev` and go together.

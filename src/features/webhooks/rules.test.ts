@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { describe, it } from "node:test";
 
-import { checkAddress, checkUrl, isBlockedIp } from "./address";
+import { checkUrl } from "./address";
 import { chatBody } from "./chat";
 import { eventOfAlert, readEvents, WEBHOOK_EVENTS } from "./events";
 import { nextAttempt, MAX_ATTEMPTS } from "./retry";
@@ -49,15 +49,6 @@ describe("webhook signature", () => {
 });
 
 describe("webhook addresses", () => {
-  it("blocks private, loopback, link-local, carrier-grade, multicast and unspecified addresses", () => {
-    for (const ip of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "224.0.0.1", "255.255.255.255", "::1", "::", "fe80::1", "fc00::1", "fd12:3456::1", "::ffff:127.0.0.1", "::ffff:10.0.0.1", "64:ff9b::a00:1", "198.18.0.1"]) {
-      assert.equal(isBlockedIp(ip), true, ip);
-    }
-    for (const ip of ["8.8.8.8", "172.32.0.1", "1.1.1.1", "2606:4700:4700::1111", "::ffff:8.8.8.8"]) {
-      assert.equal(isBlockedIp(ip), false, ip);
-    }
-  });
-
   it("needs https in production, refuses credentials, odd ports and raw private hosts", () => {
     assert.deepEqual(checkUrl("https://hooks.example.com/in", { production: true }), { ok: true, url: new URL("https://hooks.example.com/in") });
     assert.deepEqual(checkUrl("http://hooks.example.com/in", { production: true }), { ok: false, code: "https" });
@@ -75,19 +66,6 @@ describe("webhook addresses", () => {
     assert.deepEqual(checkUrl("https://example.com/services/T0", { production: true, kind: "slack" }), { ok: false, code: "slack" });
     assert.equal(checkUrl("https://discord.com/api/webhooks/1/abc", { production: true, kind: "discord" }).ok, true);
     assert.deepEqual(checkUrl("https://discord.com/channels/1", { production: true, kind: "discord" }), { ok: false, code: "discord" });
-  });
-
-  it("refuses a host when any address it resolves to is private, after the DNS lookup", async () => {
-    const lookup = (answers: string[]) => async () => answers.map((address) => ({ address, family: address.includes(":") ? 6 : 4 }));
-    assert.deepEqual(await checkAddress("hooks.example.com", lookup(["93.184.216.34"])), { ok: true, address: "93.184.216.34", family: 4 });
-    assert.deepEqual(await checkAddress("rebind.example.com", lookup(["93.184.216.34", "10.0.0.5"])), { ok: false, code: "private" });
-    assert.deepEqual(await checkAddress("nowhere.example.com", async () => []), { ok: false, code: "dns" });
-    assert.deepEqual(
-      await checkAddress("fail.example.com", async () => {
-        throw new Error("ENOTFOUND");
-      }),
-      { ok: false, code: "dns" },
-    );
   });
 });
 

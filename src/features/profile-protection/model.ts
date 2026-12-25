@@ -8,7 +8,7 @@ export const AUTO_RESTORE_DAILY_CAP = 5;
 export const CHECK_EVERY_MS = 50 * 60_000;
 export const CLAIM_MS = 10 * 60_000;
 
-export const PROTECTION_STATUSES = ["on", "off", "paused"] as const;
+const PROTECTION_STATUSES = ["on", "off", "paused"] as const;
 export type ProtectionStatus = (typeof PROTECTION_STATUSES)[number];
 
 export const CHANGE_STATUSES = ["open", "restoring", "keeping", "restored", "kept", "failed", "cleared"] as const;
@@ -46,7 +46,7 @@ export function differences(approved: FieldValues, live: LiveProfile): Differenc
   return out;
 }
 
-export function currentValue(live: LiveProfile, field: ProtectedField): unknown {
+function currentValue(live: LiveProfile, field: ProtectedField): unknown {
   if (live.googleFields.includes(field)) return live.google[field] ?? null;
   return live.values[field] ?? null;
 }

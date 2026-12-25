@@ -1,5 +1,6 @@
 import "server-only";
 
+import { requestIp } from "@/features/access/signup";
 import { limitExceeded, secondsUntilReset } from "@/platform/rate-limit";
 
 import { feedCsv, feedJson, feedRows, isFeedTable } from "./tables";
@@ -23,13 +24,9 @@ function tokenOf(req: Request): string | null {
   return bearer ?? null;
 }
 
-function clientIp(req: Request): string | null {
-  return req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-}
-
 export async function answerFeed(req: Request, file: string): Promise<Response> {
   const match = file.match(/^([a-z-]+)\.(csv|json)$/);
-  const ip = clientIp(req);
+  const ip = requestIp(req.headers);
   if (ip && limitExceeded("data-feed-ip", ip, FEED_IP_PER_HOUR, HOUR)) return plain(429, "Too many requests. Try again later.", { "Retry-After": String(secondsUntilReset("data-feed-ip", ip) ?? 3600) });
   const owner = await feedAccount(tokenOf(req));
   if (!owner) return plain(401, "Missing, wrong or revoked feed token.");

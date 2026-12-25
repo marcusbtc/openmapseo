@@ -56,11 +56,6 @@ describe("citation tracker: model", () => {
     assert.deepEqual(model.readCustom({ name: "G", url: "x.example" }), { ok: false, error: "name" });
     assert.deepEqual(model.progressOf(["live", "todo", "submitted", "live"]), { total: 4, live: 2, submitted: 1, needsFix: 0, todo: 1, percent: 50 });
   });
-
-  it("writes the details to copy with only what the profile has", () => {
-    const text = model.kitText({ name: "Bella", address: null, phone: "1", website: null, description: null, categories: ["Padaria"], hours: ["MONDAY 08:00-18:00"] }, { name: "Name", address: "Address", phone: "Phone", website: "Website", categories: "Categories", hours: "Hours", description: "Description" });
-    assert.equal(text, "Name: Bella\nPhone: 1\nCategories: Padaria\nHours:\nMONDAY 08:00-18:00");
-  });
 });
 
 describe("citation tracker: store", () => {

@@ -17,7 +17,7 @@ export type McpAuthentication = { ok: true; context: AccountContext } | { ok: fa
 const SIGN_IN_NEEDED = "Sign in to use this server: the MCP client opens the Open Map SEO sign-in in the browser. An account key in Authorization: Bearer <key> works.";
 const TOKEN_REFUSED = "The access token is not valid, expired, was revoked or was issued for another server. Sign in again.";
 
-export function agentKey(access: AgentAccess): AccountApiKey {
+function agentKey(access: AgentAccess): AccountApiKey {
   return {
     id: access.grantId,
     accountId: access.accountId,

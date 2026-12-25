@@ -9,7 +9,7 @@ export type HistoryClient = Pick<PerformanceClient, "daily" | "termos">;
 
 export type InsightsWithHistory = Insights & { history: Coverage; trends: Trends };
 
-export const HISTORY_MONTHS = 18;
+const HISTORY_MONTHS = 18;
 const READ_MONTHS = TREND_MONTHS * 2;
 const WRITE_BATCH = 100;
 const MONTHS_AT_ONCE = 4;
@@ -21,7 +21,7 @@ function lastDayOf(month: string): string {
   return isoDay(new Date(Date.UTC(y, m, 0)));
 }
 
-export async function storeDays(accountId: string, location: string, rows: readonly DayRow[]): Promise<number> {
+async function storeDays(accountId: string, location: string, rows: readonly DayRow[]): Promise<number> {
   for (let i = 0; i < rows.length; i += WRITE_BATCH) {
     await db.$transaction(
       rows.slice(i, i + WRITE_BATCH).map(({ day, ...values }) =>
@@ -51,7 +51,7 @@ async function latestDay(accountId: string, location: string): Promise<string | 
   return last?.day ?? null;
 }
 
-export async function storeTermMonth(accountId: string, location: string, month: string, terms: readonly Term[], now: Date): Promise<void> {
+async function storeTermMonth(accountId: string, location: string, month: string, terms: readonly Term[], now: Date): Promise<void> {
   const unique = new Map<string, Term>();
   for (const t of terms) if (!unique.has(t.termo.toLowerCase())) unique.set(t.termo.toLowerCase(), t);
   await db.$transaction([

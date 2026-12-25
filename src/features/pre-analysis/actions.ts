@@ -5,7 +5,7 @@ import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
 import type { BusinessMatch } from "@/features/pre-analysis/business-search";
 import { preAnalysisCopy } from "@/features/pre-analysis/copy";
 import { searchLanguageOf } from "@/features/pre-analysis/dataforseo";
-import { readAccountPreAnalysis, resolvePlace, searchAccountBusinesses } from "@/features/pre-analysis/store";
+import { resolvePlace, searchAccountBusinesses, writeAccountPreAnalysis } from "@/features/pre-analysis/store";
 import type { LivePreAnalysisCode } from "@/features/pre-analysis/real";
 import type { GenerationResult } from "@/features/pre-analysis/view";
 import { documentBrand } from "@/features/reports/brand/brand";
@@ -47,13 +47,12 @@ export async function generatePreAnalysis(raw: unknown, key: unknown): Promise<G
   const read = pedidoDe({ placeId: place.id, profundidade: fields.profundidade, esconderPendencias: fields.esconderPendencias });
   if (!read.ok) return { ok: false, mensagem: t("errors.placeId") };
   if (typeof key !== "string") return { ok: false, mensagem: t(ERROR_KEYS.invalido) };
-  const r = await readAccountPreAnalysis(user.accountId, read.pedido, key, searchLanguageOf(copy.locale));
+  const r = await writeAccountPreAnalysis(user.accountId, read.pedido, key, searchLanguageOf(copy.locale), async (readings) => gerarDeLeituras(read.pedido, readings, await documentBrand(user.accountId, copy.locale), copy));
   if (!r.ok) {
     if (r.codigo === "saldo") return { ok: false, mensagem: t("errors.balance", { price: r.preco, balance: r.saldo }) };
     return { ok: false, mensagem: t(ERROR_KEYS[r.codigo]) };
   }
-  const generated = gerarDeLeituras(read.pedido, r.readings, await documentBrand(user.accountId, copy.locale), copy);
-  return { ok: true, vista: generated.vista, pdfBase64: pdfBase64(generated.pdf), ...(r.snapshotId ? { snapshotId: r.snapshotId } : {}) };
+  return { ok: true, vista: r.document.vista, pdfBase64: pdfBase64(r.document.pdf), ...(r.snapshotId ? { snapshotId: r.snapshotId } : {}) };
 }
 
 export type BusinessSearchAnswer = { ok: true; matches: BusinessMatch[]; charged: number } | { ok: false; mensagem: string };

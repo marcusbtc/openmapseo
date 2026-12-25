@@ -110,6 +110,8 @@ Os dados de mapa, posição e palavras vêm da [DataForSEO](https://dataforseo.c
 
 Uma instalação própria não precisa de conta no Stripe nem de conta com a gente. O Docker sobe com `BILLING=off`: toda leitura custa 0 créditos, nada é cobrado, e você paga a DataForSEO e o Google direto, com as suas chaves.
 
+Prefere não abrir conta nos provedores? Conecte uma conta do openmapseo.com em **Configurações → Conta do openmapseo.com** e escolha o que roda nela: dados de mapa e busca, textos com IA ou imagens com IA. Essas leituras gastam os créditos pré-pagos dessa conta pelos preços da nuvem, que aparecem antes de cada clique. O resto continua nas suas chaves. Isso precisa de `BILLING=off`.
+
 ### Sem Docker
 
 Precisa do [Node.js 22.23.4 ou mais novo](https://nodejs.org). Clone o repositório como acima e rode estes passos dentro da pasta dele.
@@ -142,7 +144,7 @@ npm start
 
 Abra http://localhost:3000. Numa instalação nova, `/` e `/login` levam para `/setup`, que cria a conta do dono com "Continuar com o Google"; então defina antes `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET` (URI de redirecionamento `APP_URL` + `/api/auth/callback/google`). Para usar outra porta, rode `npm start -- -p 3143`. Sem as credenciais da DataForSEO nenhuma leitura paga roda, e telas como a grade de posições e a saúde do perfil mostram dados de exemplo, então dá para explorar de graça.
 
-Para mexer no código, rode `npm run dev` no lugar dos passos 3 e 4. O `npm run setup` é uma alternativa interativa ao passo 2: pergunta se é SQLite ou Postgres e o endereço público, grava o `.env` com um `APP_SECRET` novo e cria o banco.
+Para mexer no código, rode `npm run dev` no lugar dos passos 3 e 4. O `npm run setup` é uma alternativa interativa ao passo 2: pergunta se é SQLite ou Postgres e o endereço público, grava o `.env` com um `APP_SECRET` novo e cria o banco. Quando já existe um `.env`, ele muda só as respostas que você der e mantém o segredo em uso e todas as outras linhas.
 
 ### Configuração
 
@@ -154,7 +156,7 @@ Todas as variáveis estão explicadas no [`.env.example`](.env.example). As que 
 | `APP_SECRET` | Criptografa as chaves e os tokens salvos. 32 ou mais caracteres aleatórios. Vazio: o app grava um aleatório em `dados/.segredo`. |
 | `APP_URL` | Endereço público, usado nos retornos de OAuth e nos links canônicos |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Dados reais, cobrados por chamada do seu saldo na DataForSEO. Cada chamada registra o custo. |
-| `BILLING` | `off` deixa toda leitura de graça; o app mostra "leituras ilimitadas" em vez do saldo. O Docker usa `off` se você não definir. |
+| `BILLING` | `off` deixa toda leitura de graça; o app mostra "leituras ilimitadas" em vez do saldo. O Docker usa `off` se você não definir. Só com `off` dá para conectar uma conta do openmapseo.com. |
 | `OPENMAPSEO_ADMINS` | E-mails dos admins, separados por vírgula. Eles veem as telas de admin e recebem os relatos de bug. |
 | `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Opcional. Para onde vai o "Relatar um bug": e-mails separados por vírgula (vazio: `OPENMAPSEO_ADMINS`) e um grupo do Telegram. O bot precisa estar no grupo, e o id do grupo começa com `-`. |
 | `CRON_SECRET` | Protege as rotas agendadas abaixo |
@@ -196,8 +198,8 @@ O Open Map SEO é aberto sob a [AGPL-3.0](LICENSE). As duas versões rodam o mes
 | | Nuvem | Instalação própria |
 | --- | --- | --- |
 | Instalação | Crie a conta e use | Docker ou Node.js no seu servidor |
-| Dados de mapa, posição e palavras | Incluídos, pagos por leitura com créditos pré-pagos | A sua conta na DataForSEO, cobrada por chamada |
-| Créditos e cobrança | Pacotes de créditos pré-pagos | Desligados com `BILLING=off` (o padrão do Docker): toda leitura é grátis no app |
+| Dados de mapa, posição e palavras | Incluídos, pagos por leitura com créditos pré-pagos | A sua conta na DataForSEO, cobrada por chamada, ou uma conta do openmapseo.com |
+| Créditos e cobrança | Pacotes de créditos pré-pagos | Desligados com `BILLING=off` (o padrão do Docker): toda leitura com as suas chaves é grátis no app |
 | Cadastro, e-mail e login com Google | Prontos | Você configura o e-mail e o app OAuth do Google |
 | Rodadas agendadas, alertas e relatórios | Prontos | Incluídos no Docker, ou pelo seu cron |
 | Atualizações e backups | Feitos por nós | Você atualiza e faz backup |

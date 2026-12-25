@@ -189,7 +189,7 @@ export function AiGridForm(props: GridFormProps) {
           <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending} data-ai="grid-run">
             {pending ? ta("running") : t("run", { credits: cost })}
           </button>
-          <WhenBilling>
+          <WhenBilling uses="data">
             <p className="oml-s">
               {t("cost", { points, engines: engines.length, cost })} · {ta("balance", { balance: props.balance })}
             </p>

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { nextStep, type InviteRow, type MemberView } from "./view";
 
-const analyst = (clientIds: string[]): MemberView => ({ id: "m", name: "Theo", email: "theo@example.com", photo: null, role: "analista", clientIds });
+const analyst = (clientIds: string[]): MemberView => ({ id: "m", name: "Theo", email: "theo@example.com", photo: null, role: "analista", clientIds, keyCount: 0 });
 const invite = (expired: boolean): InviteRow => ({ id: "i", email: "noor@example.com", role: "leitor", clientIds: [], expired, until: "" });
 const clients = [{ id: "a", name: "Bakery", city: null }];
 

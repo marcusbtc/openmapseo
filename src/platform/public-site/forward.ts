@@ -1,4 +1,4 @@
-export type SiteRequest = { path: string; search: string; signedIn: boolean };
+type SiteRequest = { path: string; search: string; signedIn: boolean };
 
 export type ForwardToSite = (headers: Headers, request: SiteRequest) => void;
 

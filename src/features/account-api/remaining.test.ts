@@ -349,15 +349,15 @@ describe("connections, keys and Google businesses", () => {
     assert.equal(await db.connectedAccount.count({ where: { accountId } }), 0);
   });
 
-  it("lists keys without secrets, and a key may revoke itself but not another one without the role", async () => {
+  it("lists keys without secrets, and a key with no recorded person may revoke itself but not another one", async () => {
     const listed = (await call("list_api_keys")).keys as Array<Json>;
     assert.ok(listed.some((k) => k.id === keys.owner!.id && k.current === true));
     const text = JSON.stringify(listed);
     for (const name of Object.keys(bearer)) assert.ok(!text.includes(bearer[name]!), name);
     assert.ok(!text.includes(keys.owner!.hash));
     assert.deepEqual(Object.keys(listed[0]!).sort(), ["createdAt", "current", "id", "lastUsedAt", "name", "prefix", "scopes"]);
-    const spare = await makeKey("spare", analystId);
-    assert.deepEqual(await failure(call("revoke_api_key", { id: keys.owner!.id }, spare)), [403, "manager_only"]);
+    const spare = await makeKey("spare", null);
+    for (const key of [spare, keys.analyst!]) assert.deepEqual(await failure(call("revoke_api_key", { id: keys.owner!.id }, key)), [403, "manager_only"], key.name);
     assert.deepEqual(await call("revoke_api_key", { id: spare.id }, spare), { id: spare.id, revoked: true });
     const response = await answerAccountRequest(new Request("http://localhost/api/account/v1/credits", { headers: { authorization: `Bearer ${bearer.spare}` } }), ["credits"]);
     assert.equal(response.status, 401);

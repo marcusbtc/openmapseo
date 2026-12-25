@@ -8,8 +8,8 @@ const RECENT_POSTS = 10;
 export type PostMark = { day: string; image: boolean; button: boolean };
 export type Week = { from: string; to: string; marks: PostMark[] };
 export type Pace = "none" | "onPace" | "late" | "quiet";
-export type Silence = { start: number; length: number };
-export type Lacking = { missing: number; of: number };
+type Silence = { start: number; length: number };
+type Lacking = { missing: number; of: number };
 
 export type Pulse = {
   last: string | null;

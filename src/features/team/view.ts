@@ -1,6 +1,6 @@
 import type { TeamRole } from "./roles";
 
-export type MemberView = { id: string; name: string; email: string; photo: string | null; role: TeamRole; clientIds: string[] };
+export type MemberView = { id: string; name: string; email: string; photo: string | null; role: TeamRole; clientIds: string[]; keyCount: number };
 export type InviteRow = { id: string; email: string; role: TeamRole; clientIds: string[]; expired: boolean; until: string };
 export type ClientView = { id: string; name: string; city: string | null };
 

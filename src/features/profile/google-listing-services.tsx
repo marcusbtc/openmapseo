@@ -6,21 +6,6 @@ import { SERVICE_DESCRIPTION_MAX, SERVICE_NAME_MAX, type GoogleService } from "@
 
 import type { Fields } from "./google-listing-fields";
 
-export function ServiceNames({ services: l }: { services: readonly GoogleService[] }) {
-  const t = useTranslations("app.fichaGoogle");
-  return l.length ? (
-    <ul className="profile-chips">
-      {l.map((s) => (
-        <li key={s.nome} className="oml-chip profile-chip">
-          {s.nome}
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p className="oml-s">{t("empty")}</p>
-  );
-}
-
 export function ServicesFields({ campos, changes }: { campos: Extract<Fields, { parte: "servicos" }>; changes: (c: Fields) => void }) {
   const t = useTranslations("app.fichaGoogle");
   const list = campos.servicos;

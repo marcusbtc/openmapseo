@@ -1,5 +1,6 @@
 import "server-only";
 
+import { readBalance } from "@/features/gbp/balance";
 import { storedGridCenter, withinReach } from "@/features/grid/grid-center";
 import { gridSize, DEFAULT_SIZE, DEFAULT_SPACING, DEFAULT_LEVEL, LEVEL_DEPTH, spacingKm, storedLevel, top3Percent, type Center, type PinOffset } from "@/features/grid/model";
 import { gridMetrics } from "@/features/grid/metrics";
@@ -47,12 +48,12 @@ export type CampaignView = {
   cost: CampaignCost;
 };
 
-export function scheduleFromRow(row: Pick<CampaignRow, "frequency" | "weekday" | "hour" | "timeZone">): CampaignSchedule {
+function scheduleFromRow(row: Pick<CampaignRow, "frequency" | "weekday" | "hour" | "timeZone">): CampaignSchedule {
   const frequency: CampaignFrequency = row.frequency === "biweekly" || row.frequency === "monthly" ? row.frequency : "weekly";
   return { frequency, weekday: row.weekday, hour: row.hour, timeZone: row.timeZone || DEFAULT_TIME_ZONE };
 }
 
-export function campaignView(row: CampaignRow, profileName: string): CampaignView {
+function campaignView(row: CampaignRow, profileName: string): CampaignView {
   const keywords = storedKeywords(row.keywordsJson);
   const shape = shapeFromRow(row);
   const schedule = scheduleFromRow(row);
@@ -266,11 +267,11 @@ export async function openSlot(row: CampaignRow, slotAt: Date, now: Date, mode: 
     }
     const existing = await tx.gridCampaignRun.count({ where: { campaignId: row.id, slotAt } });
     if (existing) return { ok: false, codigo: "taken" };
-    const [balanceRow, reserved] = await Promise.all([
-      tx.creditBalance.findUnique({ where: { accountId: row.accountId }, select: { balance: true } }),
+    const [balance, reserved] = await Promise.all([
+      readBalance(row.accountId, tx),
       tx.gridCampaignRun.aggregate({ where: { accountId: row.accountId, status: { in: [...OPEN_STATUSES] } }, _sum: { quotedCredits: true } }),
     ]);
-    const free = (balanceRow?.balance ?? 0) - (reserved._sum.quotedCredits ?? 0);
+    const free = balance - (reserved._sum.quotedCredits ?? 0);
     const enough = cost.perRun === 0 || free >= cost.perRun;
     if (!enough && mode.shortBalance === "refuse") return { ok: false, codigo: "saldo", saldo: Math.max(0, free), pedido: cost.perRun, slotAt };
     for (const keyword of keywords) {

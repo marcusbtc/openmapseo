@@ -37,7 +37,7 @@ async function balanceOf(accountId: string) {
   return (await db.creditBalance.findUniqueOrThrow({ where: { accountId } })).balance;
 }
 
-async function charged(accountId: string, reference: string) {
+async function charged(accountId: string, reference: `saude:${string}`) {
   const spent = await spendCredits(accountId, "saude", 1, reference, REAL);
   assert.ok(spent.ok);
   return spent.charged;
@@ -82,7 +82,7 @@ describe("one idempotency key through the ledger", () => {
   });
 
   it("follows the retries of a key that holds a backslash, a percent sign or an underscore", async () => {
-    for (const key of ["saude:p1:back\\slash", "saude:p1:per%cent", "saude:p1:under_score"]) {
+    for (const key of ["saude:p1:back\\slash", "saude:p1:per%cent", "saude:p1:under_score"] as const) {
       const accountId = await account(10);
       assert.equal(await charged(accountId, key), PRICE, key);
       await refundCharge(accountId, "saude", PRICE, `reembolso:${key}`);
@@ -95,7 +95,7 @@ describe("one idempotency key through the ledger", () => {
 
   it("keeps the key of a charge that was refunded only in part, and frees it once the rest comes back", async () => {
     const accountId = await account(10);
-    const key = "posicao:partial-key";
+    const key = "saude:partial-key";
     const spent = await spendCredits(accountId, "saude", 3, key, REAL);
     assert.ok(spent.ok);
     await refundCharge(accountId, "saude", 1, `reembolso:${key}`);

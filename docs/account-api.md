@@ -3,7 +3,7 @@
 Every action of the signed-in app that a key can reach, over two transports that share one list:
 
 - REST: `https://openmapseo.com/api/account/v1`. `GET` actions read their input from the query string, `POST` actions from a JSON body. Path fields such as `{id}` go in the address.
-- MCP: `https://openmapseo.com/api/account/mcp`, JSON-RPC over HTTP `POST` with `Accept: application/json, text/event-stream`. Each action is a tool with the same name, the same input and the same answer. `tools/list` carries an `inputSchema` and an `outputSchema` for each tool, and `tools/call` returns the answer in `structuredContent` and as compact JSON text. To keep `tools/list` short, its `inputSchema` leaves out `minLength`, any `maxLength` under 500 and `additionalProperties: false`; the server still enforces them and answers `400 invalid_params`. `tools/list` lists only the tools the key's scopes allow, so a key without `write` sees no `write` tool; calling a tool left out answers `403 missing_scope`.
+- MCP: `https://openmapseo.com/api/account/mcp`, JSON-RPC over HTTP `POST` with `Accept: application/json, text/event-stream`. Each action is a tool with the same name, the same input and the same answer. `tools/list` carries an `inputSchema` and an `outputSchema` for each tool, and `tools/call` returns the answer in `structuredContent` and as compact JSON text. To keep `tools/list` short, its `inputSchema` leaves out `minLength`, any `maxLength` under 500 and `additionalProperties: false`; the server still enforces them and answers `400 invalid_params`. `tools/list` lists only the tools the key's scopes allow and its person may use: a key without `write` sees no `write` tool, and the key of a manager sees no team tool. Calling a tool left out answers `403 missing_scope` or `403 owner_only`.
 
 In a client that supports MCP Apps, a call to a grid, competitor, review or post tool also shows a card in the conversation. The tool names its card in `_meta.ui.resourceUri`, and `resources/list` and `resources/read` serve the cards as `text/html;profile=mcp-app`. A card shows only what the tool answered. Other clients ignore the field and get the same text and `structuredContent`.
 
@@ -15,7 +15,15 @@ On a self-hosted install, use your own domain instead of `openmapseo.com`.
 
 ## Keys and scopes
 
-Create a key in the app under **Connections → API and MCP**. It starts with `oms_`, is shown once, and reaches only its own account. Send it as `Authorization: Bearer oms_...`. Only an owner or a manager can create keys. A key acts with the rights of the person who created it, inside the scopes it was given, and never more: an action that says *owner key only* needs a key whose creator is still an owner of the account, and *owner or manager key only* needs an owner or a manager. A key that was not created in the app has no creator and cannot use those actions; a key whose creator may no longer change the account cannot change it either.
+Create a key in the app under **Connections → API and MCP**. It starts with `oms_`, is shown once, and reaches only its own account. Send it as `Authorization: Bearer oms_...`. Only an owner or a manager can create keys.
+
+A key acts for the person who created it, inside the scopes it was given, and never does more than that person may do today. Every call checks it:
+
+- When that person leaves the account, the keys they created are revoked and answer `401 invalid_key`.
+- While that person is an analyst or a viewer, every action answers `403 manager_only`, and the MCP server answers HTTP 401. The key works again once they are an owner or a manager again.
+- The key of a manager does not reach the team actions, which say *owner key only*. They answer `403 owner_only`.
+
+An old key, or one that was not created in the app, can have no person on record. It keeps working inside its scopes until someone revokes it, even when people leave the team. The actions that need to know who asks, such as those that change the team, the clients or the connections, refuse it with `403` and `owner_only`, `manager_only` or `no_person`.
 
 | Scope | What it allows |
 | --- | --- |
@@ -24,7 +32,7 @@ Create a key in the app under **Connections → API and MCP**. It starts with `o
 | `run` | Anything that spends credits or changes what the public sees on Google, including schedules that spend credits later. |
 | `billing` | Create a checkout link for a monthly plan or a pay-as-you-go amount, read the monthly plan and cancel it. |
 
-`get_account` works with any key and lists the actions that key can reach. MCP `tools/list` lists the same actions: only the tools the key's scopes allow.
+`get_account` needs no scope and lists the actions that the key can reach. MCP `tools/list` lists the same actions.
 
 ## Profiles
 
@@ -105,9 +113,9 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | Status | Code | Meaning |
 | --- | --- | --- |
 | 400 | `invalid_params`, `invalid_json` | The input is not valid, or it has a field the action does not accept. The message names the field. |
-| 401 | `invalid_key` | The key is missing, wrong or revoked. |
+| 401 | `invalid_key` | The key is missing, wrong or revoked, or the person who created it left the account. |
 | 402 | `insufficient_credits`, `payment_required` | Not enough credits; the message has the balance and the price. Or, on a server that sells credits, the account has not paid for the first time yet: until it does, every action answers `payment_required` except `get_account`, `list_credit_packs`, `create_checkout`, `get_checkout` and `get_credits`. |
-| 403 | `missing_scope`, `owner_only`, `manager_only`, `forbidden`, `google_forbidden` | The key lacks the scope of the action, the person who created the key lacks the role, or the account or the connected Google account may not do this. |
+| 403 | `missing_scope`, `owner_only`, `manager_only`, `no_person`, `forbidden`, `google_forbidden` | The key lacks the scope of the action, the person who created the key lacks the role or is not on record, or the account or the connected Google account may not do this. |
 | 404 | `not_found`, `no_profile`, `route_not_found`, `unknown_pack`, `unknown_competitor`, `no_subscription` | The item, the profile or the route does not exist in this account. |
 | 405 | `method_not_allowed` | The route exists with another method. The `Allow` header names it. |
 | 409 | `wrong_phase`, `duplicate`, `in_progress`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `nothing_changed`, `other_business`, `no_google_link`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user`, `already_subscribed` | The step does not fit the current state. |
@@ -118,7 +126,7 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | 503 | `not_configured`, `google_not_connected`, `google_api_off`, `billing_off`, `email_off` | The server has no data provider for this read, Google Business Profile is not connected, the server does not sell credits, or it has no email provider. |
 | 504 | `provider_timeout` | The data provider took too long. No credit was spent. |
 
-Outside `tools/call`, MCP uses JSON-RPC errors: `-32602` for an unknown tool, `-32002` for an unknown resource, `-32601` for a method the server does not have, `-32700` with HTTP 400 for a body that is not JSON, and `-32001` with HTTP 401 for a missing or wrong key.
+Outside `tools/call`, MCP uses JSON-RPC errors: `-32602` for an unknown tool, `-32002` for an unknown resource, `-32601` for a method the server does not have, `-32700` with HTTP 400 for a body that is not JSON, and `-32001` with HTTP 401 for a key that is missing, wrong or no longer works.
 
 ## App only
 
@@ -4156,7 +4164,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `set_review_auto_sync`
 
-Set how often the server fetches the reviews of every connected profile on its own: off, every_6_hours (the default) or daily. Free. The person who created the key must still be able to change the account.
+Set how often the server fetches the reviews of every connected profile on its own: off, every_6_hours (the default) or daily. Free.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/reviews/auto-sync`
@@ -6083,7 +6091,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `list_team_members`
 
-People with access to the account, their role (owner, manager, analyst or viewer), the profiles a restricted role can see, and open invites. Read only.
+People with access to the account, their role (owner, manager, analyst or viewer), the profiles a restricted role can see, and open invites. Read only. Owner key only.
 
 - Scope: `read`
 - REST: `GET /api/account/v1/team`
@@ -7863,7 +7871,7 @@ Returns:
 | `keys[].id` | string |  |
 | `keys[].name` | string |  |
 | `keys[].prefix` | string | First characters of the key. |
-| `keys[].scopes` | (read \| write \| run \| billing)[] |  |
+| `keys[].scopes` | (read \| write \| run \| billing \| install)[] |  |
 | `keys[].createdAt` | string | ISO 8601 date and time, UTC. |
 | `keys[].lastUsedAt` | string \| null | ISO 8601 date and time, UTC. |
 | `keys[].current` | boolean | true for the key making this call. |
@@ -8054,7 +8062,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `update_team_member`
 
-Change the role of a team member and, for analyst and viewer, the profiles they see. The account always keeps one owner, and a key cannot change the person who created it. Owner key only.
+Change the role of a team member and, for analyst and viewer, the profiles they see. The API keys a person created do not work while that person is an analyst or viewer. The account always keeps one owner, and a key cannot change the person who created it. Owner key only.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/team/members/{id}`
@@ -8081,7 +8089,7 @@ curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/j
 
 ### `remove_team_member`
 
-Remove a person from the account. The account always keeps one owner, and a key cannot remove the person who created it. Owner key only.
+Remove a person from the account and revoke the API keys they created. The account always keeps one owner, and a key cannot remove the person who created it. Owner key only.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/team/members/{id}/remove`
@@ -8485,7 +8493,7 @@ Returns:
 | `agents[].id` | string | Pass it to revoke_connected_agent. |
 | `agents[].name` | string | Name the agent gave when it connected. |
 | `agents[].hosts` | string[] | Hosts the agent's sign-in returns to. |
-| `agents[].scopes` | (read \| write \| run \| billing)[] |  |
+| `agents[].scopes` | (read \| write \| run \| billing \| install)[] |  |
 | `agents[].person` | string | Who connected it. |
 | `agents[].mine` | boolean | true when the person who created this key connected it. |
 | `agents[].connectedAt` | string | ISO 8601 date and time, UTC. |

@@ -11,12 +11,14 @@ export type BusinessQuery = { name: string; city: string; country: string };
 
 export type BusinessMatch = { id: string; name: string; address: string; category: string; rating: number | null; reviewCount: number };
 
+type SearchReference = `business-search:${string}`;
+
 export type BusinessSearchDeps = {
   credentials: () => boolean;
   balance: (accountId: string) => Promise<number>;
   cityCenter: (country: string, city: string) => Promise<{ latitude: number; longitude: number } | null>;
   call: (endpoint: string, body: unknown[]) => Promise<{ ok: boolean; body: unknown }>;
-  spend: (accountId: string, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
+  spend: (accountId: string, reference: SearchReference) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
 };
 
 export type BusinessSearchResult =
@@ -26,7 +28,7 @@ export type BusinessSearchResult =
 
 const KEY = /^[A-Za-z0-9_-]{8,80}$/;
 
-export function businessSearchReference(key: string): string {
+export function businessSearchReference(key: string): SearchReference {
   return `business-search:${key}`;
 }
 

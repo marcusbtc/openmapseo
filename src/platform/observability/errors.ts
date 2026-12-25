@@ -25,12 +25,13 @@ const MASKS: ReadonlyArray<[RegExp, string]> = [
   [/\b(key|token|secret|password|access_token|refresh_token|code|signature)=[^&\s"']+/gi, "$1=[redacted]"],
   [/\bBearer\s+[^\s"']+/gi, "Bearer [redacted]"],
   [/\bya29\.[\w.\-]+/g, "[google-token]"],
+  [/\boms(?:at|rt)?_[\w\-]+/g, "[openmapseo-token]"],
   [/\bAIza[\w\-]{10,}/g, "[api-key]"],
   [/\bsk_(live|test)_[\w]+/g, "[stripe-key]"],
   [/[^\s@"'<>()]+@[^\s@"'<>()]+\.[a-z]{2,}/gi, "[email]"],
 ];
 
-export function maskSecrets(text: string): string {
+function maskSecrets(text: string): string {
   return MASKS.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text);
 }
 

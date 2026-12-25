@@ -7,9 +7,8 @@ import { MONTHLY_PLANS, PAY_AS_YOU_GO, paygCredits, planById, readPaygAmount } f
 import { checkoutTotalCents, feePercent } from "@/features/billing/stripe/fee";
 import { cancelSubscriptionAtPeriodEnd, createOfferCheckout, type CheckoutOffer } from "@/features/billing/stripe/offer-checkout";
 import { currentSubscription } from "@/features/billing/stripe/subscription-store";
-import { activeDiscount } from "@/features/billing/discount";
-import { isBillingOn } from "@/features/billing/mode";
-import { quote, regularPrice, type PriceItem } from "@/features/gbp/prices";
+import { readBalance } from "@/features/gbp/balance";
+import { discountInForce, quote, regularQuote } from "@/features/gbp/prices";
 import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
 
@@ -17,7 +16,7 @@ import { readMonth, readTimeZone } from "@/features/credit-history/model";
 import { listCreditMovements } from "@/features/credit-history/store";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
-import { keyOwner, requireAccountManager } from "@/features/account-api/owner";
+import { keyOwner } from "@/features/account-api/owner";
 import { AccountApiError, failure } from "@/features/account-api/failures";
 import { MOVEMENT_TYPE_LIST, movementItemName, movementTypeName, PRICE_NAME_LIST, priceList, priceUnitList } from "@/features/account-api/price-names";
 import { idempotencyKey, isoDate, pageOffset } from "@/features/account-api/shared";
@@ -26,10 +25,6 @@ const priceFields = () => z.object(Object.fromEntries(PRICE_NAME_LIST.map((name)
 const pricesOutput = priceFields().describe("Credits that every priced item costs for the number of units in priceUnits, at the price in force.");
 const priceUnitsOutput = priceFields().describe("Units that the price of each item pays for. It is 1 except for gridPoint, which is 3: a standard grid costs 1 credit for every 3 pins, rounded up once per grid.");
 const regularPricesOutput = priceFields().describe("Credits per unit of every priced item without a discount. Equal to prices when no discount is running.");
-
-function regularQuote(item: PriceItem): number {
-  return isBillingOn() ? regularPrice(item) : 0;
-}
 
 const getCredits = defineAction({
   name: "get_credits",
@@ -59,15 +54,15 @@ const getCredits = defineAction({
   }),
   async run({ accountId }) {
     const [balance, movements] = await Promise.all([
-      db.creditBalance.findUnique({ where: { accountId }, select: { balance: true } }),
+      readBalance(accountId),
       db.creditMovement.findMany({ where: { accountId }, orderBy: { createdAt: "desc" }, take: 20, select: { type: true, credits: true, item: true, balanceAfter: true, createdAt: true } }),
     ]);
     return {
-      balance: balance?.balance ?? 0,
+      balance,
       movements: movements.map((m) => ({ type: movementTypeName(m.type), credits: m.credits, item: movementItemName(m.type, m.item), balanceAfter: m.balanceAfter, at: m.createdAt.toISOString() })),
       prices: priceList(quote),
       regularPrices: priceList(regularQuote),
-      discount: activeDiscount(new Date()),
+      discount: discountInForce(),
       priceUnits: priceUnitList(),
     };
   },
@@ -214,9 +209,7 @@ const createCheckout = defineAction({
     qrSvg: z.string().describe("QR code of url as an SVG document."),
     qrPngDataUrl: z.string().describe("QR code of url as a PNG data: URL. On MCP it also comes as an image content block."),
   }),
-  async run(context, args) {
-    await requireAccountManager(context);
-    const { accountId } = context;
+  async run({ accountId }, args) {
     const offer = checkoutOffer(args);
     const account = await db.account.findUnique({ where: { id: accountId }, select: { email: true } });
     const checkout = await createOfferCheckout({
@@ -298,9 +291,7 @@ const cancelSubscription = defineAction({
   destructive: true,
   input: z.object({}),
   output: subscriptionOutput,
-  async run(context) {
-    await requireAccountManager(context);
-    const { accountId } = context;
+  async run({ accountId }) {
     const result = await cancelSubscriptionAtPeriodEnd(accountId);
     if (!result.ok) throw failure({ ok: false, codigo: result.code === "chave" ? "sem_cobranca" : "sem_plano_mensal" });
     return subscriptionView(accountId);

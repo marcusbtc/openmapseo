@@ -12,9 +12,11 @@ registerHooks({
 
 const { ACCOUNT_ACTIONS } = await import("./tools");
 const { APP_ONLY_SERVER_ACTIONS, APP_ONLY_LIMIT, SERVER_ACTION_TOOLS } = await import("./coverage");
+const { routePermission } = await import("@/features/team/roles");
 
 const SRC = fileURLToPath(new URL("../../", import.meta.url));
 const USE_SERVER = /^\s*["']use server["'];?\s*$/m;
+const OWNER_ONLY = /\b(?:requirePermission|hasPermission)\("gerirEquipe"\)/;
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {
@@ -24,9 +26,9 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-function serverActions(): string[] {
+function serverActions(allowed: RegExp = USE_SERVER): string[] {
   return sourceFiles(SRC)
-    .filter((file) => USE_SERVER.test(readFileSync(file, "utf8")))
+    .filter((file) => [USE_SERVER, allowed].every((rule) => rule.test(readFileSync(file, "utf8"))))
     .flatMap((file) => {
       const text = readFileSync(file, "utf8");
       const modulePath = path.relative(SRC, file).replace(/\\/g, "/").replace(/\.tsx?$/, "");
@@ -58,6 +60,15 @@ describe("account API coverage of server actions", () => {
     const unknown = Object.entries(SERVER_ACTION_TOOLS).flatMap(([action, names]) => names.filter((name) => !tools.has(name)).map((name) => `${action} -> ${name}`));
     assert.deepEqual(unknown, []);
     for (const [action, names] of Object.entries(SERVER_ACTION_TOOLS)) assert.ok(names.length > 0, action);
+  });
+
+  it("a tool asks for an owner when its server action or its screen does", () => {
+    const byServerAction = serverActions(OWNER_ONLY).flatMap((name) => SERVER_ACTION_TOOLS[name] ?? []);
+    const byScreen = ACCOUNT_ACTIONS.filter((action) => routePermission(`/app${action.path}`) === "gerirEquipe").map((action) => action.name);
+    assert.ok(byServerAction.length > 0 && byScreen.length > 0);
+    const ownerTools = new Set([...byServerAction, ...byScreen]);
+    const open = ACCOUNT_ACTIONS.filter((action) => ownerTools.has(action.name) && action.permission !== "gerirEquipe").map((action) => action.name);
+    assert.deepEqual(open, [], `Declare permission: "gerirEquipe" in each of these: ${open.join(", ")}`);
   });
 
   it("no entry names a server action that no longer exists", () => {

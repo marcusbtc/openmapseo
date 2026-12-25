@@ -6,7 +6,7 @@ export type ReviewsView = "all" | "waiting" | "drafts" | "approved" | "answered"
 
 export const REVIEWS_PER_STEP = 20;
 export const LIST_ANCHOR = "#reviews-list";
-export const LOW_RATINGS: Stars[] = [1, 2, 3];
+const LOW_RATINGS: Stars[] = [1, 2, 3];
 export const SORT_ORDERS: readonly SortOrder[] = ["newest", "oldest", "lowest"];
 
 const KEYS = ["e", "f", "m", "s", "o", "n"] as const;

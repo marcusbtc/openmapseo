@@ -29,7 +29,7 @@ export function answersOf(rows: readonly VerifiedRow[]): Answer[] {
 const named = (answers: readonly Answer[]) => answers.filter((answer) => answer.mark === "named");
 const answered = (answers: readonly Answer[]) => answers.filter((answer) => answer.mark !== "silent");
 
-export type Score = { named: number; answered: number };
+type Score = { named: number; answered: number };
 
 function scoreOf(answers: readonly Answer[]): Score {
   return { named: named(answers).length, answered: answered(answers).length };
@@ -95,7 +95,7 @@ export function leadingSources(answers: readonly Answer[], site: string | null):
     .slice(0, MAX_SOURCES);
 }
 
-export const TIPS = ["prices", "words", "reviews", "posts"] as const;
+const TIPS = ["prices", "words", "reviews", "posts"] as const;
 export type Tip = (typeof TIPS)[number];
 
 export type Focus =

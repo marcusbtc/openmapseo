@@ -8,7 +8,6 @@ import { uploadPostPhoto } from "@/platform/google-business/post-photo-upload";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { AccountApiError } from "@/features/account-api/failures";
-import { requireKeyWriter } from "@/features/account-api/owner";
 import { fail, idempotencyKey } from "@/features/account-api/shared";
 
 const reviewId = z.string().min(1).max(300).describe("Review id from list_reviews.");
@@ -35,9 +34,8 @@ const markReviewsSeenAction = defineAction({
   path: "/reviews/seen",
   input: z.object({ ids: z.array(reviewId).min(1).max(500).optional().describe("Review ids from list_reviews. Omit for every review.") }),
   output: z.object({ marked: z.number().describe("Reviews that were new or changed and are now seen.") }),
-  async run(context, args) {
-    await requireKeyWriter(context);
-    return { marked: await markReviewsSeen(context.accountId, Array.isArray(args.ids) ? (args.ids as string[]) : undefined) };
+  async run({ accountId }, args) {
+    return { marked: await markReviewsSeen(accountId, Array.isArray(args.ids) ? (args.ids as string[]) : undefined) };
   },
 });
 
@@ -50,8 +48,7 @@ const uploadPostPhotoAction = defineAction({
   idempotency: "replay",
   input: z.object({ photo_base64: base64Field(PHOTO_INPUT_MAX, "The photo"), idempotency_key: idempotencyKey }),
   output: z.object({ url: z.string().describe("Public https address of the photo."), width: z.number(), height: z.number() }),
-  async run(context, args) {
-    await requireKeyWriter(context);
+  async run(_context, args) {
     const done = await uploadPostPhoto(new Uint8Array(decodeBase64(String(args.photo_base64), "photo_base64")));
     if (!done.ok) return fail(done.erro);
     return { url: done.url, width: done.width, height: done.height };

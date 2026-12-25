@@ -1,0 +1,95 @@
+{
+  "app": {
+    "hosted": {
+      "title": "Conta do openmapseo.com",
+      "service": {
+        "data": {
+          "name": "Dados de mapa e busca",
+          "powers": "Grade de posição, palavras-chave, concorrentes e avaliações"
+        },
+        "text": {
+          "name": "Textos com IA",
+          "powers": "Posts, respostas a avaliações, descrições e ideias"
+        },
+        "image": {
+          "name": "Imagens com IA",
+          "powers": "Imagens para os seus posts"
+        }
+      },
+      "card": {
+        "off": "Use os dados de mapa e a IA do openmapseo.com com a sua conta de lá. O que você rodar gasta os créditos dela. As suas chaves continuam em uso até você escolher outra coisa.",
+        "unavailable": "Esta instalação cobra créditos próprios, então não pode usar uma conta do openmapseo.com. Para usar, coloque BILLING=\"off\" no arquivo .env do seu servidor e reinicie.",
+        "connect": "Conectar",
+        "connectAgain": "Conectar de novo",
+        "change": "Trocar",
+        "account": "Conta",
+        "credits": "Créditos",
+        "balance": "{n, plural, one {# crédito} other {# créditos}}",
+        "buy": "Comprar créditos",
+        "runs": "Roda nela",
+        "nothing": "Nada ainda. Escolha o que roda nela em Trocar.",
+        "noCredits": "Esta conta ficou sem créditos. O que roda nela para até você comprar mais.",
+        "noPurchase": "Esta conta ainda não comprou créditos. Compre para começar.",
+        "ended": "O openmapseo.com encerrou esta conexão. O que roda nele fica parado até você conectar de novo.",
+        "down": "O openmapseo.com não respondeu agora. Estes números são de <time></time>."
+      },
+      "dialog": {
+        "signInBody": "Entre no openmapseo.com e aprove esta instalação. Você pode encerrar o acesso quando quiser, aqui ou lá.",
+        "signIn": "Entrar no openmapseo.com",
+        "noReturn": "O openmapseo.com só consegue trazer você de volta para um endereço https ou para este computador. Esta instalação tem outro endereço, então conecte com uma chave de API.",
+        "useKey": "Usar uma chave de API",
+        "keyBody": "No openmapseo.com, crie uma chave de API só com a permissão “{permission}” e cole aqui.",
+        "createKey": "Criar uma chave no openmapseo.com",
+        "keyLabel": "Chave de API",
+        "connectKey": "Conectar",
+        "choose": "Escolha o que roda nesta conta. O resto usa as chaves desta instalação.",
+        "spends": "Tudo isso gasta créditos, também os agendamentos e as respostas automáticas. Cada tela mostra o preço antes de você rodar.",
+        "own": "Desligado, a sua chave cuida disto",
+        "noKey": "Desligado, deixa de funcionar: esta instalação não tem chave para isto",
+        "save": "Salvar",
+        "disconnect": "Desconectar",
+        "disconnectConfirm": "Desconectar o openmapseo.com",
+        "revokeKey": "Desconectar só apaga a chave daqui. Para encerrar a chave, revogue no openmapseo.com, em Conexões, API e MCP."
+      },
+      "offer": {
+        "title": "Com a sua conta do openmapseo.com",
+        "body": "Sem criar chave. O que você rodar gasta os créditos dessa conta.",
+        "connect": "Conectar conta",
+        "choose": "Escolher o que roda nela",
+        "ownData": "Com a sua conta do DataForSEO",
+        "ownAi": "Com a sua chave de IA",
+        "aiInUse": "O openmapseo.com escreve os textos agora. Uma chave salva aqui entra no lugar dele."
+      },
+      "shell": {
+        "ended": "O openmapseo.com encerrou a conexão desta instalação. O que roda nele está parado.",
+        "price": "O openmapseo.com mudou um preço, então a última leitura não rodou e não custou nada. Veja o preço novo e rode de novo.",
+        "limit": "O openmapseo.com não está aceitando mais leituras desta instalação agora. A última não custou nada. Tente de novo mais tarde.",
+        "down": "O openmapseo.com não respondeu, então a última leitura não rodou e não custou nada. Tente de novo em alguns minutos.",
+        "kept": "O openmapseo.com entregou a última leitura, mas esta instalação não conseguiu usar. {n, plural, one {# crédito foi gasto} other {# créditos foram gastos}}.",
+        "connectAgain": "Conectar de novo",
+        "askAdmin": "Peça ao administrador desta instalação para conectar de novo."
+      },
+      "credits": {
+        "title": "Créditos",
+        "lede": "Esta instalação gasta os créditos de uma conta do openmapseo.com",
+        "buy": "Comprar créditos no openmapseo.com",
+        "history": "Ver cada movimento lá",
+        "askAdmin": "Peça ao administrador desta instalação para comprar créditos.",
+        "historyFree": "O que roda no openmapseo.com gasta os créditos de uma conta de lá. Esta lista só tem os créditos desta instalação."
+      },
+      "notice": {
+        "adminOnly": "Só o administrador desta instalação pode mudar isto.",
+        "off": "Este servidor vende os próprios créditos, então não pode usar uma conta do openmapseo.com.",
+        "useKey": "O openmapseo.com só devolve você a um endereço https ou a este computador. Conecte com uma chave de API.",
+        "down": "O openmapseo.com não respondeu. Tente de novo em instantes.",
+        "cancelled": "Você cancelou a entrada. Nada foi conectado.",
+        "expired": "A entrada venceu ou veio de outro navegador. Conecte de novo.",
+        "refused": "O openmapseo.com não aceitou a conexão. Conecte de novo e aprove o acesso.",
+        "key": "O openmapseo.com recusou esta chave. Copie a chave inteira de novo. Nada foi salvo.",
+        "permission": "Esta chave não pode gastar créditos para uma instalação. Crie no openmapseo.com uma chave com essa permissão. Nada foi salvo.",
+        "connected": "openmapseo.com conectado: {account}.",
+        "chosen": "Salvo."
+      }
+    }
+  }
+}

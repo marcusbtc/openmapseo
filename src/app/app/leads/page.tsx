@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { leadsSearchCost } from "@/features/billing/credits/debit";
-import { searchEnabled, readBalance, listSearches, openList } from "@/features/leads/run";
+import { readBalance } from "@/features/gbp/balance";
+import { searchEnabled, listSearches, openList } from "@/features/leads/run";
 import { requireUser } from "@/platform/auth/session";
 import { startingScreen } from "@/features/businesses/business-screen";
 import { businessPlace } from "@/features/businesses/region-store";

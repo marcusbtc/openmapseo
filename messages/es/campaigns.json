@@ -2,7 +2,6 @@
   "app": {
     "tracking": {
       "title": "Ejecutar automáticamente",
-      "gridLede": "Ejecuta esta cuadrícula {n}×{n} de “{keyword}” sola y guarda cada resultado, para que sigas tu posición con el tiempo",
       "healthLede": "Lee el perfil solo y suma un punto al historial de la nota, para que la nota avance sin un clic",
       "off": "Apagado",
       "weekly": "Cada semana",

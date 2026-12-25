@@ -18,7 +18,7 @@ export function isStatus(v: unknown): v is ListingStatus {
   return typeof v === "string" && (LISTING_STATUSES as readonly string[]).includes(v);
 }
 
-export function webAddress(raw: unknown): string | null {
+function webAddress(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const t = raw.trim();
   if (!t || t.length > URL_MAX || /\s/.test(t)) return null;
@@ -82,17 +82,3 @@ export function progressOf(statuses: readonly ListingStatus[]): Progress {
 }
 
 export type Kit = { name: string; address: string | null; phone: string | null; website: string | null; description: string | null; categories: string[]; hours: string[] };
-
-export function kitText(kit: Kit, labels: { name: string; address: string; phone: string; website: string; categories: string; hours: string; description: string }): string {
-  return [
-    `${labels.name}: ${kit.name}`,
-    kit.address ? `${labels.address}: ${kit.address}` : null,
-    kit.phone ? `${labels.phone}: ${kit.phone}` : null,
-    kit.website ? `${labels.website}: ${kit.website}` : null,
-    kit.categories.length ? `${labels.categories}: ${kit.categories.join(", ")}` : null,
-    kit.hours.length ? `${labels.hours}:\n${kit.hours.join("\n")}` : null,
-    kit.description ? `${labels.description}:\n${kit.description}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-}

@@ -1,6 +1,6 @@
 import { PAYG_ITEM, planById } from "@/features/billing/offer";
 import { REVERSAL_ITEMS, REVERSAL_MOVEMENT } from "@/features/billing/stripe/reversal";
-import { packById, PRICE_ITEMS, unitsPerPrice, type PriceItem } from "@/features/gbp/prices";
+import { packById, PRICE_ITEMS, rateInForce, type PriceItem } from "@/features/gbp/prices";
 
 export const PRICE_NAMES = {
   conectar: "connectProfile",
@@ -79,9 +79,9 @@ export function movementTypeName(type: string): MovementType {
 }
 
 export function priceList(quote: (item: PriceItem, quantity: number) => number): Record<PriceName, number> {
-  return Object.fromEntries(PRICE_ITEMS.map((item) => [PRICE_NAMES[item], quote(item, unitsPerPrice(item))])) as Record<PriceName, number>;
+  return Object.fromEntries(PRICE_ITEMS.map((item) => [PRICE_NAMES[item], quote(item, rateInForce(item).units)])) as Record<PriceName, number>;
 }
 
 export function priceUnitList(): Record<PriceName, number> {
-  return Object.fromEntries(PRICE_ITEMS.map((item) => [PRICE_NAMES[item], unitsPerPrice(item)])) as Record<PriceName, number>;
+  return Object.fromEntries(PRICE_ITEMS.map((item) => [PRICE_NAMES[item], rateInForce(item).units])) as Record<PriceName, number>;
 }

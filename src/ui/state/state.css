@@ -17,7 +17,6 @@
 .state-label { position: relative; grid-column: 2; font-size: var(--text-md); font-weight: 500; color: var(--color-ink); }
 .state-word { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .state-detail { grid-column: 3; min-width: 0; font-size: var(--text-base); color: var(--cx-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.state-extra { grid-column: 4; font-size: var(--text-sm); color: var(--cx-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .state-line[data-state="manual"] { --est-color: var(--color-line); }
 
 .state-more { margin-top: var(--space-1); border-top: 1px solid var(--color-line); }
@@ -31,5 +30,4 @@
 @media (max-width: 520px) {
   .state-line { grid-template-columns: 16px minmax(0, 1fr) auto; row-gap: var(--space-0-5); }
   .state-detail { grid-column: 2 / -1; grid-row: 2; white-space: normal; }
-  .state-extra { grid-column: 3; grid-row: 1; }
 }

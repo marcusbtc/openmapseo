@@ -2,6 +2,7 @@
   "app": {
     "home": {
       "credits": "{n, plural, one {# crédito} other {# créditos}}",
+      "you": "Você",
       "connect": "Conectar um perfil",
       "ledeClear": "Nada espera por você agora",
       "viewLabel": "Visão",

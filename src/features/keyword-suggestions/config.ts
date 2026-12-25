@@ -10,7 +10,7 @@ import { keywordIdeasCredits, keywordIdeasOn, keywordSuggestions } from "./store
 
 const ERRORS = ["role", "no_profile", "no_city", "off", "empty", "limit", "provider", "local", "repeat", "balance", "ai"] as const;
 
-export async function suggestTexts(aiCredits: number, volumeCredits: number): Promise<SuggestTexts> {
+async function suggestTexts(aiCredits: number, volumeCredits: number): Promise<SuggestTexts> {
   const t = await getTranslations("app.suggestions");
   const raw = (key: string) => String(t.raw(key));
   return {

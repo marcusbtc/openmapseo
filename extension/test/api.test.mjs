@@ -40,6 +40,16 @@ test("when the app says no, answers junk or cannot be reached, the filled form o
   }
 });
 
+test("when the app asks to wait, the filled form opens after one request", async () => {
+  let requests = 0;
+  const busy = async () => {
+    requests += 1;
+    return Response.json({ ok: false, code: "rate_limited" }, { status: 429, headers: { "Retry-After": "1800" } });
+  };
+  assert.equal(await startAnalysis(SERVER, ORDER, busy), FORM);
+  assert.equal(requests, 1);
+});
+
 test("nothing is sent to a server address that is not valid", async () => {
   let called = false;
   await assert.rejects(startAnalysis({ ...SERVER, origin: "https://www.google.com" }, ORDER, async () => {

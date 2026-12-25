@@ -5,7 +5,7 @@ import { db } from "@/platform/db/db";
 import type { Agenda } from "../model";
 import { isScheduleState, type ScheduleView } from "../schedule-rules";
 
-export const RELEASABLE = ["scheduled", "failed", "published", "paused"];
+const RELEASABLE = ["scheduled", "failed", "published", "paused"];
 
 type Row = {
   postId: string;

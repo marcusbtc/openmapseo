@@ -2,7 +2,8 @@ import "server-only";
 
 import { runQueuedDataForSeo } from "@/platform/dataforseo/queued-call";
 import { db } from "@/platform/db/db";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
 import { ORGANIC_QUEUE, QUOTED_SERP_COST_MICRO, measurableDomain, isDevice, ehPais, buildRows, parseExtra, type Device, type CachedReading, type RankRow, type Pais } from "./read";
@@ -29,12 +30,12 @@ const MAX_READINGS = 1_000;
 export async function readRankState(accountId: string, profileId: string | null): Promise<RankState> {
   const [profile, balance] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, site: true, category: true } }) : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
   const configured = dataForSeoCredentials() !== null;
   const domain = measurableDomain(profile?.site ?? null);
   const sharedSite = !domain && profile?.site?.trim() ? profile.site.trim() : null;
-  const empty: RankState = { perfil: profile, dominio: domain, sharedSite, saldo: balance?.balance ?? 0, linhas: [], runs: [], ultimas: { palavras: [], pais: null, dispositivo: null }, configured };
+  const empty: RankState = { perfil: profile, dominio: domain, sharedSite, saldo: balance, linhas: [], runs: [], ultimas: { palavras: [], pais: null, dispositivo: null }, configured };
   if (!profile) return empty;
 
   const rawItems = await db.organicRank.findMany({ where: { accountId, profileId: profile.id }, orderBy: { doneAt: "desc" }, take: MAX_READINGS });

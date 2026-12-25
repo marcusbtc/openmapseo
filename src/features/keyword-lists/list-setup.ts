@@ -6,7 +6,7 @@ import type { WordGroup, WordPositions } from "./overview";
 
 export type ListLink = { id: string; name: string; count: number; href: string };
 
-export type Measuring = { credits: number; balance: number; mustAddCredits: boolean };
+type Measuring = { credits: number; balance: number; mustAddCredits: boolean };
 
 export type BoardSetup = {
   businessId: string | null;
@@ -17,7 +17,7 @@ export type BoardSetup = {
   itemsMax: number;
 };
 
-export type OpenedList = {
+type OpenedList = {
   id: string;
   name: string;
   profileId: string | null;

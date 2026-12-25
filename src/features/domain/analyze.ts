@@ -1,3 +1,4 @@
+import { chargedWork, logFailedRefund, type Charge, type Paid } from "@/features/gbp/charged-work";
 import { quote } from "@/features/gbp/prices";
 
 import {
@@ -38,7 +39,7 @@ export type AnalysisDeps = {
   credentials: () => boolean;
   chamar: (request: DomainRequest) => Promise<CallResponse>;
   alreadyStored: (accountId: string, reference: string) => Promise<boolean>;
-  debitar: (accountId: string, item: Item, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, item: Item, reference: DomainReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
   refund: (accountId: string, item: Item, credits: number, reference: string) => Promise<void>;
   gravar: (a: StoredAnalysis) => Promise<void>;
 };
@@ -50,6 +51,7 @@ export type AnalysisResult =
   | { ok: false; codigo: "sem_acesso" | "dominio" | "invalido" | "api" };
 
 type Item = "dominioVisao" | "dominioBacklinks";
+type DomainReference = `dominio:${string}`;
 
 export function analysisCost(): number {
   return quote("dominioVisao") + quote("dominioBacklinks");
@@ -72,33 +74,41 @@ export async function analyzeDomain(
   const domain = normalizeDomain(input.dominio);
   if (!domain) return { ok: false, codigo: "dominio" };
 
-  const reference = `dominio:${chave}`;
+  const reference: DomainReference = `dominio:${chave}`;
   if (await deps.alreadyStored(accountId, reference)) return { ok: true, dominio: domain, visao: true, backlinks: true, withoutSignature: false, charged: 0, repetida: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
-  const overviewRef = `${reference}:visao`;
-  const refBacklinks = `${reference}:backlinks`;
-  const giveBack = async (item: Item, credits: number, ref: string) => {
-    try {
-      await deps.refund(accountId, item, credits, ref);
-    } catch {
-    }
-  };
-  const cost = analysisCost();
-  const overviewDelta = await deps.debitar(accountId, "dominioVisao", overviewRef);
-  if (!overviewDelta.ok) return { ok: false, codigo: "saldo", saldo: overviewDelta.saldo, custo: cost };
-  let dBack: Awaited<ReturnType<AnalysisDeps["debitar"]>>;
+  const charge = (item: Item, part: DomainReference): Charge<{ ok: false; saldo: number }> => ({
+    reference: part,
+    book: () => deps.debitar(accountId, item, part),
+    refund: (credits, refundReference) => deps.refund(accountId, item, credits, refundReference),
+  });
+  const short = (saldo: number): AnalysisResult => ({ ok: false, codigo: "saldo", saldo, custo: analysisCost() });
+  return chargedWork(charge("dominioVisao", `${reference}:visao`), ({ saldo }) => short(saldo), (overview) =>
+    chargedWork(
+      charge("dominioBacklinks", `${reference}:backlinks`),
+      ({ saldo }) => short(saldo + overview.charged),
+      (backlinks) => readAndStore({ accountId, perfilId, domain, pais, reference }, { overview, backlinks }, deps),
+    ).catch((): AnalysisResult => ({ ok: false, codigo: "api" })),
+  );
+}
+
+async function keptOf(part: Paid, delivered: boolean, reference: string): Promise<number> {
+  if (delivered) return part.charged;
   try {
-    dBack = await deps.debitar(accountId, "dominioBacklinks", refBacklinks);
-  } catch {
-    await giveBack("dominioVisao", overviewDelta.charged, `reembolso:${overviewRef}`);
-    return { ok: false, codigo: "api" };
+    return part.charged - (await part.giveBack(part.charged));
+  } catch (error) {
+    logFailedRefund(reference)(error);
+    return 0;
   }
-  if (!dBack.ok) {
-    await giveBack("dominioVisao", overviewDelta.charged, `reembolso:${overviewRef}`);
-    return { ok: false, codigo: "saldo", saldo: dBack.saldo + overviewDelta.charged, custo: cost };
-  }
-  if (overviewDelta.charged === 0 && dBack.charged === 0 && cost > 0) return { ok: true, dominio: domain, visao: true, backlinks: true, withoutSignature: false, charged: 0, repetida: true };
+}
+
+async function readAndStore(
+  { accountId, perfilId, domain, pais, reference }: { accountId: string; perfilId: string | null; domain: string; pais: DomainCountry; reference: string },
+  paid: { overview: Paid; backlinks: Paid },
+  deps: AnalysisDeps,
+): Promise<AnalysisResult> {
+  if (paid.overview.charged === 0 && paid.backlinks.charged === 0 && analysisCost() > 0) return { ok: true, dominio: domain, visao: true, backlinks: true, withoutSignature: false, charged: 0, repetida: true };
 
   const requests = [...overviewRequests(domain, pais), ...backlinksRequests(domain)];
   const responses = await Promise.all(requests.map((p) => safeCall(deps, p)));
@@ -112,16 +122,13 @@ export async function analyzeDomain(
   const backlinks: BacklinksReading | null = summary ? { ...summary, items: taskOk(by.lista) ? readBacklinksList(by.lista.corpo) : [] } : null;
   const withoutSignature = !backlinks && [by.resumo, by.lista].some((r) => taskStatus(r.corpo) === NO_SIGNATURE_STATUS || overallStatus(r.corpo) === NO_SIGNATURE_STATUS);
 
-  if (!overview) await giveBack("dominioVisao", overviewDelta.charged, `reembolso:${overviewRef}`);
-  if (!backlinks) await giveBack("dominioBacklinks", dBack.charged, `reembolso:${refBacklinks}`);
   if (!overview && !backlinks) return withoutSignature ? { ok: false, codigo: "sem_assinatura" } : { ok: false, codigo: "api" };
-
-  const credits = (overview ? overviewDelta.charged : 0) + (backlinks ? dBack.charged : 0);
+  const credits = (await keptOf(paid.overview, overview !== null, reference)) + (await keptOf(paid.backlinks, backlinks !== null, reference));
   try {
     await deps.gravar({ accountId, perfilId, reference, dominio: domain, pais, visao: overview, backlinks, withoutSignature, creditos: credits, costMicroUsd, feitaEm: deps.agora() });
   } catch {
-    if (overview) await giveBack("dominioVisao", overviewDelta.charged, `reembolso-gravar:${overviewRef}`);
-    if (backlinks) await giveBack("dominioBacklinks", dBack.charged, `reembolso-gravar:${refBacklinks}`);
+    await paid.overview.giveBack(paid.overview.charged, "reembolso-gravar");
+    await paid.backlinks.giveBack(paid.backlinks.charged, "reembolso-gravar");
     return { ok: false, codigo: "api" };
   }
   return { ok: true, dominio: domain, visao: Boolean(overview), backlinks: Boolean(backlinks), withoutSignature, charged: credits, repetida: false };

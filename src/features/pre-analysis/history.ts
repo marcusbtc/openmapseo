@@ -11,7 +11,7 @@ import { vistaDe, type Vista } from "./view";
 
 export type SavedRow = { id: string; placeId: string; depth: string; dataJson: string; createdAt: Date };
 
-export type SavedReport = { report: Report; depth: Depth; profileOnly: boolean };
+type SavedReport = { report: Report; depth: Depth; profileOnly: boolean };
 
 export type HistoryEntry = {
   id: string;
@@ -26,7 +26,7 @@ export type HistoryEntry = {
 
 export type OpenedPreAnalysis = { id: string; placeId: string; depth: Depth; vista: Vista };
 
-export function savedReport(row: SavedRow, hideOpenItems = false): SavedReport | null {
+function savedReport(row: SavedRow, hideOpenItems = false): SavedReport | null {
   const data = readSnapshot(row.dataJson);
   const depth: Depth = row.depth === "completa" ? "completa" : "rapida";
   const profileOnly = depth === "completa" && !data?.reading;

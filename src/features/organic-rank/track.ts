@@ -1,4 +1,5 @@
 import { shareCredits, sharesOf } from "@/features/billing/credits/share";
+import { chargedWork } from "@/features/gbp/charged-work";
 import { quote } from "@/features/gbp/prices";
 
 import { readSerp, clearKeywords, serpTask, taskStatus, type Device, type RankReading, type Pais } from "./read";
@@ -21,12 +22,14 @@ export type StoredRow = {
   feitaEm: Date;
 };
 
+type RankReference = `posicao:${string}`;
+
 export type TrackDeps = {
   agora: () => Date;
   credentials: () => boolean;
   chamar: (task: unknown) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
   alreadyRan: (accountId: string, run: string) => Promise<number>;
-  debitar: (accountId: string, quantity: number, reference: string) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, quantity: number, reference: RankReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
   refund: (accountId: string, credits: number, reference: string) => Promise<void>;
   gravar: (rows: StoredRow[]) => Promise<void>;
 };
@@ -51,56 +54,48 @@ export async function track(
   if (!keywords.length) return { ok: false, codigo: "sem_palavras" };
 
   const run = `${perfil.id}:${chave}`;
-  const reference = `posicao:${run}`;
+  const reference: RankReference = `posicao:${run}`;
   const storedItems = await deps.alreadyRan(accountId, run);
   if (storedItems > 0) return { ok: true, feitas: storedItems, falharam: 0, achadas: 0, charged: 0, repetida: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
   const cost = runCost(keywords.length);
   if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", custo: cost };
-  const debit = await deps.debitar(accountId, keywords.length, reference);
-  if (!debit.ok) return { ok: false, codigo: "saldo", saldo: debit.saldo, custo: cost };
-  if (debit.charged === 0 && cost > 0) return { ok: true, feitas: 0, falharam: 0, achadas: 0, charged: 0, repetida: true };
-
-  const shares = shareCredits(cost, keywords.length);
-  const now = deps.agora();
-  const rows = await Promise.all(
-    keywords.map(async (keyword, index): Promise<StoredRow> => {
-      const base = { accountId, perfilId: perfil.id, run, palavra: keyword, pais, dispositivo, dominio: perfil.site, feitaEm: now };
-      let r: Awaited<ReturnType<TrackDeps["chamar"]>>;
+  return chargedWork(
+    { reference, book: () => deps.debitar(accountId, keywords.length, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
+    ({ saldo }): TrackResult => ({ ok: false, codigo: "saldo", saldo, custo: cost }),
+    async ({ charged, giveBack }): Promise<TrackResult> => {
+      if (charged === 0 && cost > 0) return { ok: true, feitas: 0, falharam: 0, achadas: 0, charged: 0, repetida: true };
+      const shares = shareCredits(cost, keywords.length);
+      const base = { accountId, perfilId: perfil.id, run, pais, dispositivo, dominio: perfil.site, feitaEm: deps.agora() };
+      const rows = await Promise.all(keywords.map((keyword, index) => readKeyword({ ...base, palavra: keyword }, shares[index] ?? 0, deps)));
+      const failed = rows.filter((l) => !l.ok).length;
+      const unread = Math.min(charged, sharesOf(shares, (index) => !rows[index]?.ok));
+      const kept = charged - (await giveBack(unread));
       try {
-        r = await deps.chamar(serpTask(keyword, pais, dispositivo));
-      } catch (e) {
-        return { ...base, ok: false, leitura: null, erro: e instanceof Error ? e.message.slice(0, 200) : "falha", creditos: 0, costMicroUsd: 0 };
+        await deps.gravar(rows);
+      } catch {
+        await giveBack(kept, "reembolso-gravar");
+        return { ok: false, codigo: "api" };
       }
-      const status = taskStatus(r.corpo);
-      const reading = r.ok && (status === null || status === 20000) ? readSerp(r.corpo, perfil.site) : null;
-      if (!reading) {
-        const error = r.erro ?? (status !== null && status !== 20000 ? `tarefa ${status}` : "sem resultado");
-        return { ...base, ok: false, leitura: null, erro: error.slice(0, 200), creditos: 0, costMicroUsd: r.costMicroUsd };
-      }
-      return { ...base, ok: true, leitura: reading, erro: null, creditos: shares[index] ?? 0, costMicroUsd: r.costMicroUsd };
-    }),
+      if (failed === rows.length) return { ok: false, codigo: "api" };
+      return { ok: true, feitas: rows.length - failed, falharam: failed, achadas: rows.filter((l) => l.leitura?.rank != null).length, charged: kept, repetida: false };
+    },
   );
+}
 
-  const failed = rows.filter((l) => !l.ok).length;
-  const giveBack = Math.min(debit.charged, sharesOf(shares, (index) => !rows[index]?.ok));
-  if (giveBack > 0) await deps.refund(accountId, giveBack, `reembolso:${reference}`);
-
+async function readKeyword(base: Omit<StoredRow, "ok" | "leitura" | "erro" | "creditos" | "costMicroUsd">, share: number, deps: TrackDeps): Promise<StoredRow> {
+  let r: Awaited<ReturnType<TrackDeps["chamar"]>>;
   try {
-    await deps.gravar(rows);
-  } catch {
-    const rest = debit.charged - giveBack;
-    if (rest > 0) await deps.refund(accountId, rest, `reembolso-gravar:${reference}`);
-    return { ok: false, codigo: "api" };
+    r = await deps.chamar(serpTask(base.palavra, base.pais, base.dispositivo));
+  } catch (e) {
+    return { ...base, ok: false, leitura: null, erro: e instanceof Error ? e.message.slice(0, 200) : "falha", creditos: 0, costMicroUsd: 0 };
   }
-  if (failed === rows.length) return { ok: false, codigo: "api" };
-  return {
-    ok: true,
-    feitas: rows.length - failed,
-    falharam: failed,
-    achadas: rows.filter((l) => l.leitura?.rank != null).length,
-    charged: debit.charged - giveBack,
-    repetida: false,
-  };
+  const status = taskStatus(r.corpo);
+  const reading = r.ok && (status === null || status === 20000) ? readSerp(r.corpo, base.dominio) : null;
+  if (!reading) {
+    const error = r.erro ?? (status !== null && status !== 20000 ? `tarefa ${status}` : "sem resultado");
+    return { ...base, ok: false, leitura: null, erro: error.slice(0, 200), creditos: 0, costMicroUsd: r.costMicroUsd };
+  }
+  return { ...base, ok: true, leitura: reading, erro: null, creditos: share, costMicroUsd: r.costMicroUsd };
 }

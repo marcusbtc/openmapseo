@@ -1,5 +1,6 @@
 import "server-only";
 
+import { revokeKeysOfPerson } from "@/features/account-api/keys";
 import type { Prisma } from "@/generated/prisma/client";
 import { randomToken, sha256 } from "@/platform/crypto/crypto";
 import { db } from "@/platform/db/db";
@@ -127,6 +128,7 @@ export async function updateMember(accountId: string, who: string, target: strin
 
 export function removeMember(accountId: string, who: string, target: string): Promise<MemberResult> {
   return changeTeam(accountId, who, target, null, async (tx) => {
+    await revokeKeysOfPerson(tx, accountId, target);
     await tx.user.deleteMany({ where: { id: target, accountId } });
     return { ok: true };
   });

@@ -16,7 +16,7 @@ export const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-export function oauthJson(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+function oauthJson(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", Pragma: "no-cache", ...CORS, ...headers } });
 }
 

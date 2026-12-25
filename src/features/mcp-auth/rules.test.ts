@@ -6,11 +6,14 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
+import { offeredScopes } from "@/features/account-api/scopes";
+
 import { NEW_PERSON_STEPS } from "./instructions";
-import { requestedScopes, scopeSubset } from "./oauth-scopes";
+import { withOfflineScope } from "./agent-rules";
+import { OFFLINE_SCOPE, requestedScopes, scopeSubset, shownScopes, storedScopes } from "./oauth-scopes";
 import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
-import { parseRegistration } from "./registration";
-import { acceptedResources, canonicalResource, resourceFor } from "./resource";
+import { acceptedResources, canonicalResource, resourceAccepted } from "./resource";
+import { answeredScope, parseRegistration } from "./registration";
 import { safeReturnPath, signInDestination } from "./return-rule";
 
 function keyPaths(value: unknown, prefix = ""): string[] {
@@ -91,10 +94,10 @@ describe("resource indicators", () => {
   it("accept this server's origin and MCP address, in any letter case and with a trailing slash", () => {
     const base = "https://oms.example";
     assert.deepEqual(acceptedResources(base), ["https://oms.example", "https://oms.example/api/account/mcp"]);
-    assert.equal(resourceFor(base, "HTTPS://OMS.EXAMPLE/api/account/mcp/"), "https://oms.example/api/account/mcp");
-    assert.equal(resourceFor(base, undefined), "https://oms.example/api/account/mcp");
-    assert.equal(resourceFor(base, "https://other.example/api/account/mcp"), null);
-    assert.equal(resourceFor(base, "https://oms.example/api/account/v1"), null);
+    assert.equal(canonicalResource("HTTPS://OMS.EXAMPLE/api/account/mcp/"), "https://oms.example/api/account/mcp");
+    assert.equal(resourceAccepted(base, "https://oms.example/api/account/mcp"), true);
+    assert.equal(resourceAccepted(base, "https://other.example/api/account/mcp"), false);
+    assert.equal(resourceAccepted(base, "https://oms.example/api/account/v1"), false);
     assert.equal(canonicalResource("https://oms.example/mcp#x"), null);
   });
 });
@@ -107,6 +110,31 @@ describe("scopes", () => {
     assert.equal(requestedScopes("admin"), null);
     assert.ok(scopeSubset("read", ["read", "write"]));
     assert.ok(!scopeSubset("billing", ["read"]));
+  });
+
+  it("give the permission of another install only when the request names it", () => {
+    const offered = offeredScopes(true);
+    assert.deepEqual(requestedScopes("install offline_access", offered), ["install"]);
+    assert.deepEqual(requestedScopes("install read", offered), ["read", "install"]);
+    for (const unnamed of [undefined, "", "offline_access", "openid profile"]) assert.deepEqual(requestedScopes(unnamed, offered), ["read", "write", "run", "billing"]);
+    assert.equal(withOfflineScope("install", offered), "install offline_access");
+  });
+
+  it("do not know the permission of another install on a server that answers none", () => {
+    const offered = offeredScopes(false);
+    assert.equal(requestedScopes("install", offered), null);
+    assert.deepEqual(requestedScopes("install read", offered), ["read"]);
+  });
+
+  it("are answered to a new client without the permission of another install, unless its registration names it", () => {
+    const kept = [...offeredScopes(true), OFFLINE_SCOPE].join(" ");
+    for (const asked of [undefined, "read offline_access"]) assert.equal(answeredScope(kept, asked), "read write run billing offline_access");
+    assert.equal(answeredScope(kept, "install offline_access"), "read write run billing install offline_access");
+  });
+
+  it("are shown whole and used only for what an account tool may do", () => {
+    assert.deepEqual(shownScopes(["install", "run", "read", "admin"]), ["read", "run", "install"]);
+    assert.deepEqual(storedScopes(["install", "run", "read", "admin"]), ["read", "run"]);
   });
 });
 

@@ -56,7 +56,7 @@ function sameBands(a: HoursBand[], b: HoursBand[]): boolean {
   return a.length === b.length && a.every((band, i) => band.opens === b[i]?.opens && band.closes === b[i]?.closes);
 }
 
-export function hoursText(days: DayHours[], copy: PreAnalysisCopy): string {
+function hoursText(days: DayHours[], copy: PreAnalysisCopy): string {
   const groups: { first: number; last: number; bands: HoursBand[] }[] = [];
   for (const day of [...days].sort((a, b) => a.day - b.day)) {
     const previous = groups.at(-1);

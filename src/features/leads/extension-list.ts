@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { LeadBusiness } from "./types";
 
-export const EXTENSION_LIST_MAX = 120;
+const EXTENSION_LIST_MAX = 120;
 export const EXTENSION_SOURCE = "extension";
 
 const plain = (max: number) => z.string().max(max).refine((value) => !/<[a-z!/]/i.test(value));

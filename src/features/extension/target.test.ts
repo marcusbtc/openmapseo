@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { price } from "@/features/categories/price";
-import { quote } from "@/features/gbp/prices";
-import { COST, reviewCard, reviewsCost, readTarget } from "./target";
+import { COST, reviewCard, readTarget } from "./target";
 
 const PLACE = {
   cid: "13701608205067440047",
@@ -46,15 +44,8 @@ describe("target from the address", () => {
     assert.equal(readTarget({ cid: "123456789", limit: "5000" })?.limit, null);
   });
 
-  it("the cost shown in the app is the one in the price table", () => {
-    assert.equal(COST.categories, price("palavra").charge);
-    assert.equal(COST.categories, price("perfil").charge);
-    assert.equal(COST.reviewsPer100, 2);
-    assert.equal(COST.posts, 5);
+  it("the review card costs nothing", () => {
     assert.equal(COST.card, 0);
-    assert.equal(quote("hotelAvaliacoes"), 3);
-    assert.equal(reviewsCost(1000), 20);
-    assert.equal(reviewsCost(150), 4);
   });
 
   it("the review card builds the Google link and an SVG QR from the Place ID alone", async () => {

@@ -1,12 +1,14 @@
 import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
+import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
-import { urlDirectory } from "./directories";
-import { SEARCH_COST_MICRO_USD, htmlText, verifyNow, type CheckDeps, type NapBase, type CitationsActionResult, type CheckOutcome } from "./check";
+import { SEARCH_COST_MICRO_USD, verifyNow, type CheckDeps, type NapBase, type CitationsActionResult, type CheckOutcome } from "./check";
+import { readListingPage } from "./listing-page";
 
 type CheckView = { feitaEm: Date; result: CheckOutcome };
 
@@ -29,9 +31,9 @@ function readResult(json: string): CheckOutcome | null {
 export async function readCitationsState(accountId: string, profileId: string | null): Promise<CitationsState> {
   const [row, balance] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, address: true, phone: true } }) : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
-  if (!row) return { perfil: null, nap: null, saldo: balance?.balance ?? 0, checks: [] };
+  if (!row) return { perfil: null, nap: null, saldo: balance, checks: [] };
   const rows = await db.citationCheck.findMany({ where: { accountId, profileId: row.id }, orderBy: { doneAt: "desc" }, take: 12 });
   const checks = rows.flatMap((l) => {
     const result = readResult(l.resultJson);
@@ -40,27 +42,9 @@ export async function readCitationsState(accountId: string, profileId: string | 
   return {
     perfil: { id: row.id, nome: row.name, cidade: row.city },
     nap: { name: row.name, address: row.address, phone: row.phone, city: row.city },
-    saldo: balance?.balance ?? 0,
+    saldo: balance,
     checks,
   };
-}
-
-const PAGE_LIMIT = 600_000;
-
-async function fetchPage(url: string): Promise<string | null> {
-  if (!url.startsWith("https://") || !urlDirectory(url)) return null;
-  try {
-    const r = await fetch(url, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(6_000),
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; OpenMapSEO-citations/1.0)", Accept: "text/html" },
-    });
-    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("text/html")) return null;
-    const body = await r.text();
-    return htmlText(body.slice(0, PAGE_LIMIT)).slice(0, 60_000);
-  } catch {
-    return null;
-  }
 }
 
 function storeDeps(accountId: string): CheckDeps {
@@ -68,7 +52,7 @@ function storeDeps(accountId: string): CheckDeps {
     agora: () => new Date(),
     credentials: () => dataForSeoCredentials() !== null,
     search: (request) => callDataForSeoLogged(accountId, request, SEARCH_COST_MICRO_USD),
-    pagina: fetchPage,
+    pagina: readListingPage,
     async recente(account, profileId, reference, since) {
       const same = await db.citationCheck.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
       if (same) return { consistencia: same.consistency };
@@ -80,22 +64,23 @@ function storeDeps(accountId: string): CheckDeps {
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
     },
     refund: (account, credits, reference) => refundCharge(account, "citacoes", credits, reference),
-    async gravar(v) {
-      await db.citationCheck.create({
-        data: {
-          accountId: v.accountId,
-          profileId: v.perfilId,
-          reference: v.reference,
-          found: v.result.citations.length,
-          mismatched: v.result.citations.filter((c) => c.state === "divergente").length,
-          consistency: v.result.consistency,
-          resultJson: JSON.stringify(v.result),
-          credits: v.creditos,
-          costMicroUsd: v.costMicroUsd,
-          doneAt: v.feitaEm,
-        },
-      });
-    },
+    gravar: (v) =>
+      createOnce(() =>
+        db.citationCheck.create({
+          data: {
+            accountId: v.accountId,
+            profileId: v.perfilId,
+            reference: v.reference,
+            found: v.result.citations.length,
+            mismatched: v.result.citations.filter((c) => c.state === "divergente").length,
+            consistency: v.result.consistency,
+            resultJson: JSON.stringify(v.result),
+            credits: v.creditos,
+            costMicroUsd: v.costMicroUsd,
+            doneAt: v.feitaEm,
+          },
+        }),
+      ),
   };
 }
 

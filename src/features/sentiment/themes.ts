@@ -13,10 +13,10 @@ export const COMPETITOR_READ = 100;
 export const COMPETITOR_ANALYZED = 60;
 export const COMPETITORS_PER_RUN = 3;
 export const CHUNK = 50;
-export const TEXT_LIMIT = 500;
+const TEXT_LIMIT = 500;
 
 export type ReviewInput = { stars: number; text: string };
-export type Mark = { theme: Theme; positive: boolean };
+type Mark = { theme: Theme; positive: boolean };
 export type ThemeLine = { index: number; marks: Mark[] };
 export type ThemeShare = { theme: Theme; mentions: number; positive: number; negative: number; positiveShare: number; negativeShare: number; reach: number };
 

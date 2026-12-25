@@ -8,7 +8,7 @@ export type Intent = (typeof INTENTS)[number];
 export type Cluster = { name: string; intent: Intent; keywords: string[]; volume: number };
 
 export const AI_CLUSTER_BATCH = 100;
-export const AI_CLUSTER_NAME_MAX = 60;
+const AI_CLUSTER_NAME_MAX = 60;
 export const AI_CLUSTER_MAX_TOKENS = 2000;
 
 const PHRASES: Record<Exclude<Intent, "general">, readonly string[]> = {

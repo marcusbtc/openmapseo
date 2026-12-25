@@ -55,7 +55,7 @@ function newKey(): string {
   return `g${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-export type RunPlan = {
+type RunPlan = {
   size: number;
   spacing: SpacingMeters;
   request: PlanRequest;
@@ -169,7 +169,7 @@ export function RunGrid({ profileId, t, palavra: initialKeyword, tamanho: initia
         <button className="oml-btn" type="submit" disabled={pending} data-grid="run" data-pins={count}>
           {pending ? t.running : count === 1 ? t.runPin : fill(t.runPins, { n: count })}
         </button>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="oml-s gr-cost" data-grid="cost" data-cost={cost}>
             <span className="gr-sr">{t.cost}: </span>
             <span className="gr-cost-pill">{fill(t.credits, { n: cost })}</span>

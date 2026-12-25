@@ -1,0 +1,797 @@
+exports[`site audit screen: what each state shows > a business of another account 1`] = `
+<div data-business="refused"> | This business is not available to you | This link opens a business you can&#x27;t see in this account. Ask the account owner for access, or continue with one of yours.
+<a href="/app/site-audit">Continue with my business
+`;
+
+exports[`site audit screen: what each state shows > a business without a website 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery | No website on the profile yet | Add the website to the Google profile and check it here
+<a href="/app/profile?business=bakery">Open Business profile
+`;
+
+exports[`site audit screen: what each state shows > a store without an address opens on the store side 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a aria-current="page" href="/app/site-audit?view=shop&amp;business=bakery">Online store | 57
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Online store score | 57 | out of 100 | 4 fixes left to reach 100
+<div data-state-summary="summary">
+<li data-state="missing"> | 1 | Missing
+<li data-state="partial"> | 3 | Partial
+<li data-state="ok"> | 2 | Ok
+<div role="img" aria-label="Ok: 2. Partial: 3. Missing: 1. Unknown: 0.">
+<i data-state="missing">
+<i data-state="partial">
+<i data-state="ok"> | Checked on Dec 1, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="A product of the store as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<a data-state="partial" data-slot="speed" href="#site-fix-speed"> | Speed 62 of 100 | +8 pts
+<a data-state="missing" data-slot="breadcrumb" href="#site-fix-breadcrumb"> | Sourdough bread | Google cannot read the path | +10 pts
+<a data-state="partial" data-slot="product" href="#site-fix-product"> | Google reads only a part | +15 pts | Name
+<span data-missing="">Photo | Price
+<span data-missing="">Stock | Sourdough bread | $8.50
+<span data-stock="in">In stock
+<div data-state="ok" data-slot="copy"> | Its own description
+<a data-state="partial" data-slot="policies" href="#site-fix-policies"> | Shipping
+<span data-missing="">Returns are missing | +10 pts
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">What to fix first
+<button aria-live="polite">Copy for your web person
+<li id="site-fix-product" data-state="partial"> | Complete the product data: photo, stock | Add to the Product schema: photo, stock. Google shows this data in search and in free Shopping results. | +15 pts
+<li id="site-fix-policies" data-state="partial"> | Explain on the site: returns | Create the page and link to it in the footer. First-time buyers look for it before they pay. | +10 pts
+<li id="site-fix-breadcrumb" data-state="missing"> | Show the path to the product | Add BreadcrumbList schema to the product page, such as Home, Category, Product. Google uses this path in the result. | +10 pts
+<li id="site-fix-speed" data-state="partial"> | Make the site faster on a phone | PageSpeed gives it 62 of 100, and the main content takes 3.4 s to show. Smaller images usually help most. | +8 pts | Show items that are fine (2)
+<li data-state="ok"> | Each product read has its own description for Google
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site
+<a href="https://corner.example/menu">/menu | No title · Slow (over 4 s) | Google showed 12 pages of this site in the last 28 days. | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The store score comes from product pages that can be reached from the home page. Google only shows price, photo and stock in search when it can read them in the code of the page. Right counts the full weight, partly right counts half, and what has no data stays out.
+`;
+
+exports[`site audit screen: what each state shows > checked many times, with the pages read 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a aria-current="page" href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a href="/app/site-audit?view=shop&amp;business=bakery">Online store
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Site score | 55 | out of 100 | 4 fixes to reach 100
+<p data-tone="up">+14 points since Dec 5
+<div data-state-summary="summary">
+<li data-state="missing"> | 1 | Missing
+<li data-state="partial"> | 3 | Partial
+<li data-state="ok"> | 2 | Ok
+<div role="img" aria-label="Ok: 2. Partial: 3. Missing: 1. Unknown: 0.">
+<i data-state="missing">
+<i data-state="partial">
+<i data-state="ok">
+<ol aria-label="Score of the latest checks">
+<li title="Dec 2: 55"> | 55 | Dec 2
+<li title="Dec 3: 30"> | 30 | Dec 3
+<li title="Dec 4: 41"> | 41 | Dec 4
+<li title="Dec 5: 41"> | 41 | Dec 5
+<li data-current="" title="Dec 6: 55"> | 55 | Dec 6 | Checked on Dec 6, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<a data-state="partial" data-slot="speed" href="#site-fix-speed"> | Speed 62 of 100 | +10 pts | Corner Bakery
+<a data-state="partial" data-slot="services" href="#site-fix-services"> | 2 of 4 services on the site | +7 pts
+<div data-state="ok" data-slot="map"> | Map and directions link
+<a data-state="partial" data-slot="nap" href="#site-fix-nap"> | Corner Bakery
+<span data-missing=""> | Address not found
+<span data-missing=""> | Phone not found | +13 pts
+<a data-state="missing" data-slot="schema" href="#site-fix-schema"> | Hidden data for Google | None found | +15 pts
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">What to fix first
+<button aria-live="polite">Copy for your web person
+<li id="site-fix-schema" data-state="missing"> | Add the hidden data for Google | Add LocalBusiness schema with address, phone and hours to the code of the home page. | +15 pts
+<li id="site-fix-nap" data-state="partial"> | Write on the site: phone, address | Copy it exactly as it is on the Google profile, ideally in the footer. | +13 pts
+<li id="site-fix-speed" data-state="partial"> | Make the site faster on a phone | PageSpeed gives it 62 of 100, and the main content takes 3.4 s to show. Smaller images usually help most. | +10 pts
+<li id="site-fix-services" data-state="partial"> | Show every service on the site | 2 of 4 are there. Give each missing one its own page or section. | +7 pts | Show items that are fine (2)
+<li data-state="ok"> | There is a Google map and a directions link
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site | Read on Dec 3 | 4 of 5 pages need something
+<li data-tone="high"> | 2 | urgent
+<li data-tone="medium"> | 1 | to adjust
+<li data-tone="low"> | 1 | with a detail
+<li data-tone="clear"> | 1 | in order | Since the reading before: 1 fixed, 6 new
+<details data-severity="high">
+<span data-severity="high"> | High | Broken page (error 4xx/5xx or no answer) | 1 page | Fix the page or change the link that leads to it.
+<a href="https://corner.example/old-menu">/old-menu | Error 404, linked from corner.example
+<details data-severity="high">
+<span data-severity="high"> | High | Missing title | 1 page | Write a title that says what the page offers. It is the blue line on Google.
+<a href="https://corner.example/menu">/menu
+<details data-severity="medium">
+<span data-severity="medium"> | Medium | Missing meta description | 2 pages | Write one or two sentences that make a person want to open the page.
+<a href="https://corner.example/menu">/menu
+<a href="https://corner.example/about">/about
+<details data-severity="medium">
+<span data-severity="medium"> | Medium | Missing H1 heading | 1 page | Put one main heading at the top that says what the page is about.
+<a href="https://corner.example/about">/about
+<details data-severity="medium">
+<span data-severity="medium"> | Medium | No click-to-call link on any page | Turn the phone into a link, so a tap on a phone starts the call. | Show 2 more
+<details data-severity="low">
+<span data-severity="low"> | Low | Images without alt text | 1 page | Describe each image in a few words in the alt text.
+<a href="https://corner.example/">corner.example | 3 images
+<details data-severity="low">
+<span data-severity="low"> | Low | Title longer than 65 characters | 1 page | Keep the title under 65 characters, or Google cuts it.
+<a href="https://corner.example/about">/about | About the bakery | Google showed 12 pages of this site in the last 28 days. | Every page read
+<div role="region" aria-label="Every page read" tabindex="0">
+<th scope="col">Page
+<th scope="col">Status
+<th scope="col">Title
+<th scope="col">Meta description
+<th scope="col">H1
+<th scope="row">corner.example
+<td data-label="Status">200
+<td data-label="Title">Corner Bakery
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/menu
+<td data-label="Status">200
+<td data-label="Title">—
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/about
+<td data-label="Status">200
+<td data-label="Title">About
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/contact
+<td data-label="Status">200
+<td data-label="Title">Contact
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/old-menu
+<td data-label="Status">404
+<td data-label="Title">—
+<td data-label="Meta description">—
+<td data-label="H1">—
+<a href="/app/site-audit/crawl-csv?id=crawl-3" download="" data-crawl-csv="">Download CSV | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | Stopped at the page limit with 9 links still to read. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | Earlier readings | Dec 3, 2026, 12:00 PM: 8 issues on 5 pages | Dec 2, 2026, 12:00 PM: did not finish | Dec 1, 2026, 12:00 PM: 3 issues on 2 pages | How the score works | The local checks compare the website with the Google profile, because Google trusts a business more when both say the same thing. The score goes up as each item is fixed. Good counts in full, partly counts half, and items with no data stay out of the count.
+`;
+
+exports[`site audit screen: what each state shows > checked, for a person who only reads 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a aria-current="page" href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a href="/app/site-audit?view=shop&amp;business=bakery">Online store
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Site score | 55 | out of 100 | 4 fixes to reach 100 | Same score as on Dec 1
+<div data-state-summary="summary">
+<li data-state="missing"> | 1 | Missing
+<li data-state="partial"> | 3 | Partial
+<li data-state="ok"> | 2 | Ok
+<div role="img" aria-label="Ok: 2. Partial: 3. Missing: 1. Unknown: 0.">
+<i data-state="missing">
+<i data-state="partial">
+<i data-state="ok">
+<ol aria-label="Score of the latest checks">
+<li title="Dec 1: 55"> | 55 | Dec 1
+<li data-current="" title="Dec 2: 55"> | 55 | Dec 2 | Checked on Dec 2, 12:00 PM
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<a data-state="partial" data-slot="speed" href="#site-fix-speed"> | Speed 62 of 100 | +10 pts | Corner Bakery
+<a data-state="partial" data-slot="services" href="#site-fix-services"> | 2 of 4 services on the site | +7 pts
+<div data-state="ok" data-slot="map"> | Map and directions link
+<a data-state="partial" data-slot="nap" href="#site-fix-nap"> | Corner Bakery
+<span data-missing=""> | Address not found
+<span data-missing=""> | Phone not found | +13 pts
+<a data-state="missing" data-slot="schema" href="#site-fix-schema"> | Hidden data for Google | None found | +15 pts
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">What to fix first
+<button aria-live="polite">Copy for your web person
+<li id="site-fix-schema" data-state="missing"> | Add the hidden data for Google | Add LocalBusiness schema with address, phone and hours to the code of the home page. | +15 pts
+<li id="site-fix-nap" data-state="partial"> | Write on the site: phone, address | Copy it exactly as it is on the Google profile, ideally in the footer. | +13 pts
+<li id="site-fix-speed" data-state="partial"> | Make the site faster on a phone | PageSpeed gives it 62 of 100, and the main content takes 3.4 s to show. Smaller images usually help most. | +10 pts
+<li id="site-fix-services" data-state="partial"> | Show every service on the site | 2 of 4 are there. Give each missing one its own page or section. | +7 pts | Show items that are fine (2)
+<li data-state="ok"> | There is a Google map and a directions link
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site | Read on Dec 1 | 1 of 2 pages needs something
+<li data-tone="high"> | 1 | urgent
+<li data-tone="clear"> | 1 | in order
+<details data-severity="high">
+<span data-severity="high"> | High | Missing title | 1 page | Write a title that says what the page offers. It is the blue line on Google.
+<a href="https://corner.example/menu">/menu
+<details data-severity="medium">
+<span data-severity="medium"> | Medium | No click-to-call link on any page | Turn the phone into a link, so a tap on a phone starts the call. | Google showed 12 pages of this site in the last 28 days. | Every page read
+<div role="region" aria-label="Every page read" tabindex="0">
+<th scope="col">Page
+<th scope="col">Status
+<th scope="col">Title
+<th scope="col">Meta description
+<th scope="col">H1
+<th scope="row">corner.example
+<td data-label="Status">200
+<td data-label="Title">Corner Bakery
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/menu
+<td data-label="Status">200
+<td data-label="Title">—
+<td data-label="Meta description">—
+<td data-label="H1">—
+<a href="/app/site-audit/crawl-csv?id=crawl-1" download="" data-crawl-csv="">Download CSV | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | How the score works | The local checks compare the website with the Google profile, because Google trusts a business more when both say the same thing. The score goes up as each item is fixed. Good counts in full, partly counts half, and items with no data stay out of the count.
+`;
+
+exports[`site audit screen: what each state shows > checked, with a reading of the pages that failed 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a aria-current="page" href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a href="/app/site-audit?view=shop&amp;business=bakery">Online store
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Site score | 55 | out of 100 | 4 fixes to reach 100
+<div data-state-summary="summary">
+<li data-state="missing"> | 1 | Missing
+<li data-state="partial"> | 3 | Partial
+<li data-state="ok"> | 2 | Ok
+<div role="img" aria-label="Ok: 2. Partial: 3. Missing: 1. Unknown: 0.">
+<i data-state="missing">
+<i data-state="partial">
+<i data-state="ok"> | Checked on Dec 1, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<a data-state="partial" data-slot="speed" href="#site-fix-speed"> | Speed 62 of 100 | +10 pts | Corner Bakery
+<a data-state="partial" data-slot="services" href="#site-fix-services"> | 2 of 4 services on the site | +7 pts
+<div data-state="ok" data-slot="map"> | Map and directions link
+<a data-state="partial" data-slot="nap" href="#site-fix-nap"> | Corner Bakery
+<span data-missing=""> | Address not found
+<span data-missing=""> | Phone not found | +13 pts
+<a data-state="missing" data-slot="schema" href="#site-fix-schema"> | Hidden data for Google | None found | +15 pts
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">What to fix first
+<button aria-live="polite">Copy for your web person
+<li id="site-fix-schema" data-state="missing"> | Add the hidden data for Google | Add LocalBusiness schema with address, phone and hours to the code of the home page. | +15 pts
+<li id="site-fix-nap" data-state="partial"> | Write on the site: phone, address | Copy it exactly as it is on the Google profile, ideally in the footer. | +13 pts
+<li id="site-fix-speed" data-state="partial"> | Make the site faster on a phone | PageSpeed gives it 62 of 100, and the main content takes 3.4 s to show. Smaller images usually help most. | +10 pts
+<li id="site-fix-services" data-state="partial"> | Show every service on the site | 2 of 4 are there. Give each missing one its own page or section. | +7 pts | Show items that are fine (2)
+<li data-state="ok"> | There is a Google map and a directions link
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site
+<p role="status">The pages could not be read. Try again. | No problems on the pages read | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The local checks compare the website with the Google profile, because Google trusts a business more when both say the same thing. The score goes up as each item is fixed. Good counts in full, partly counts half, and items with no data stay out of the count.
+`;
+
+exports[`site audit screen: what each state shows > checked, with no reading of the pages 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a aria-current="page" href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a href="/app/site-audit?view=shop&amp;business=bakery">Online store
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Site score | 55 | out of 100 | 4 fixes to reach 100
+<div data-state-summary="summary">
+<li data-state="missing"> | 1 | Missing
+<li data-state="partial"> | 3 | Partial
+<li data-state="ok"> | 2 | Ok
+<div role="img" aria-label="Ok: 2. Partial: 3. Missing: 1. Unknown: 0.">
+<i data-state="missing">
+<i data-state="partial">
+<i data-state="ok"> | Checked on Dec 1, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<a data-state="partial" data-slot="speed" href="#site-fix-speed"> | Speed 62 of 100 | +10 pts | Corner Bakery
+<a data-state="partial" data-slot="services" href="#site-fix-services"> | 2 of 4 services on the site | +7 pts
+<div data-state="ok" data-slot="map"> | Map and directions link
+<a data-state="partial" data-slot="nap" href="#site-fix-nap"> | Corner Bakery
+<span data-missing=""> | Address not found
+<span data-missing=""> | Phone not found | +13 pts
+<a data-state="missing" data-slot="schema" href="#site-fix-schema"> | Hidden data for Google | None found | +15 pts
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">What to fix first
+<button aria-live="polite">Copy for your web person
+<li id="site-fix-schema" data-state="missing"> | Add the hidden data for Google | Add LocalBusiness schema with address, phone and hours to the code of the home page. | +15 pts
+<li id="site-fix-nap" data-state="partial"> | Write on the site: phone, address | Copy it exactly as it is on the Google profile, ideally in the footer. | +13 pts
+<li id="site-fix-speed" data-state="partial"> | Make the site faster on a phone | PageSpeed gives it 62 of 100, and the main content takes 3.4 s to show. Smaller images usually help most. | +10 pts
+<li id="site-fix-services" data-state="partial"> | Show every service on the site | 2 of 4 are there. Give each missing one its own page or section. | +7 pts | Show items that are fine (2)
+<li data-state="ok"> | There is a Google map and a directions link
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site
+<a href="https://corner.example/menu">/menu | No title · Slow (over 4 s) | Google showed 12 pages of this site in the last 28 days. | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The local checks compare the website with the Google profile, because Google trusts a business more when both say the same thing. The score goes up as each item is fixed. Good counts in full, partly counts half, and items with no data stay out of the count.
+`;
+
+exports[`site audit screen: what each state shows > checked, with nothing to fix 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a aria-current="page" href="/app/site-audit?view=local&amp;business=bakery">Local business | 100
+<a href="/app/site-audit?view=shop&amp;business=bakery">Online store
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Site score | 100 | out of 100 | The site and the Google profile say the same thing
+<div data-state-summary="summary">
+<li data-state="unknown"> | 2 | Unknown
+<li data-state="ok"> | 4 | Ok
+<div role="img" aria-label="Ok: 4. Partial: 0. Missing: 0. Unknown: 2.">
+<i data-state="unknown">
+<i data-state="ok"> | Checked on Dec 1, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<div data-state="unknown" data-slot="speed"> | Speed not measured | Corner Bakery
+<div data-state="unknown" data-slot="services"> | No services on the profile
+<div data-state="ok" data-slot="map"> | Map of your profile
+<div data-state="ok" data-slot="nap"> | Corner Bakery | 1 Sample St, Austin | +1 512 555 0100
+<div data-state="ok" data-slot="schema"> | Hidden data for Google | Address and phone included
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">Nothing to fix here | Show items that are fine or unknown (6)
+<li data-state="ok"> | The site shows the profile&#x27;s name, address and phone
+<li data-state="ok"> | Found Bakery schema with address and phone
+<li data-state="ok"> | There is a Google map that points to your profile
+<li data-state="unknown"> | No services in Services to compare
+<li data-state="unknown"> | Couldn&#x27;t measure the speed
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site | Read on Dec 1 | All 1 pages are in order
+<li data-tone="clear"> | 1 | in order | No issues found on the pages read. | Google showed 12 pages of this site in the last 28 days. | Every page read
+<div role="region" aria-label="Every page read" tabindex="0">
+<th scope="col">Page
+<th scope="col">Status
+<th scope="col">Title
+<th scope="col">Meta description
+<th scope="col">H1
+<th scope="row">corner.example
+<td data-label="Status">200
+<td data-label="Title">Corner Bakery
+<td data-label="Meta description">—
+<td data-label="H1">—
+<a href="/app/site-audit/crawl-csv?id=crawl-1" download="" data-crawl-csv="">Download CSV | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The local checks compare the website with the Google profile, because Google trusts a business more when both say the same thing. The score goes up as each item is fixed. Good counts in full, partly counts half, and items with no data stay out of the count.
+`;
+
+exports[`site audit screen: what each state shows > checked, with something to fix only on the pages 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a aria-current="page" href="/app/site-audit?view=local&amp;business=bakery">Local business | 100
+<a href="/app/site-audit?view=shop&amp;business=bakery">Online store
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Site score | 100 | out of 100 | The site and the Google profile say the same thing
+<div data-state-summary="summary">
+<li data-state="unknown"> | 2 | Unknown
+<li data-state="ok"> | 4 | Ok
+<div role="img" aria-label="Ok: 4. Partial: 0. Missing: 0. Unknown: 2.">
+<i data-state="unknown">
+<i data-state="ok"> | Checked on Dec 1, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<div data-state="unknown" data-slot="speed"> | Speed not measured | Corner Bakery
+<div data-state="unknown" data-slot="services"> | No services on the profile
+<div data-state="ok" data-slot="map"> | Map of your profile
+<div data-state="ok" data-slot="nap"> | Corner Bakery | 1 Sample St, Austin | +1 512 555 0100
+<div data-state="ok" data-slot="schema"> | Hidden data for Google | Address and phone included
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">Nothing to fix here
+<button aria-live="polite">Copy for your web person | Show items that are fine or unknown (6)
+<li data-state="ok"> | The site shows the profile&#x27;s name, address and phone
+<li data-state="ok"> | Found Bakery schema with address and phone
+<li data-state="ok"> | There is a Google map that points to your profile
+<li data-state="unknown"> | No services in Services to compare
+<li data-state="unknown"> | Couldn&#x27;t measure the speed
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site | Read on Dec 1 | 1 of 2 pages needs something
+<li data-tone="high"> | 1 | urgent
+<li data-tone="clear"> | 1 | in order
+<details data-severity="high">
+<span data-severity="high"> | High | Missing title | 1 page | Write a title that says what the page offers. It is the blue line on Google.
+<a href="https://corner.example/menu">/menu
+<details data-severity="medium">
+<span data-severity="medium"> | Medium | No click-to-call link on any page | Turn the phone into a link, so a tap on a phone starts the call. | Google showed 12 pages of this site in the last 28 days. | Every page read
+<div role="region" aria-label="Every page read" tabindex="0">
+<th scope="col">Page
+<th scope="col">Status
+<th scope="col">Title
+<th scope="col">Meta description
+<th scope="col">H1
+<th scope="row">corner.example
+<td data-label="Status">200
+<td data-label="Title">Corner Bakery
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/menu
+<td data-label="Status">200
+<td data-label="Title">—
+<td data-label="Meta description">—
+<td data-label="H1">—
+<a href="/app/site-audit/crawl-csv?id=crawl-1" download="" data-crawl-csv="">Download CSV | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The local checks compare the website with the Google profile, because Google trusts a business more when both say the same thing. The score goes up as each item is fixed. Good counts in full, partly counts half, and items with no data stay out of the count.
+`;
+
+exports[`site audit screen: what each state shows > never checked 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<section aria-labelledby="site-score-title" data-audit="first">
+<h2 id="site-score-title">See your website the way Google reads it | One click compares the site with your Google profile and looks for errors on every page. If you sell online, the store is checked too.
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check the site
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview" data-empty="">
+<div data-state="unknown" data-slot="https"> | corner.example | Secure site
+<div data-state="unknown" data-slot="speed"> | Speed on a phone | Corner Bakery
+<div data-state="unknown" data-slot="services"> | Services
+<div data-state="unknown" data-slot="map"> | Map and directions
+<div data-state="unknown" data-slot="nap"> | Name, address and phone
+<div data-state="unknown" data-slot="schema"> | Hidden data for Google
+<div data-columns="1">
+`;
+
+exports[`site audit screen: what each state shows > never checked, for a person who only reads 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<section aria-labelledby="site-score-title" data-audit="first">
+<h2 id="site-score-title">See your website the way Google reads it | One click compares the site with your Google profile and looks for errors on every page. If you sell online, the store is checked too.
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview" data-empty="">
+<div data-state="unknown" data-slot="https"> | corner.example | Secure site
+<div data-state="unknown" data-slot="speed"> | Speed on a phone | Corner Bakery
+<div data-state="unknown" data-slot="services"> | Services
+<div data-state="unknown" data-slot="map"> | Map and directions
+<div data-state="unknown" data-slot="nap"> | Name, address and phone
+<div data-state="unknown" data-slot="schema"> | Hidden data for Google
+<div data-columns="1">
+`;
+
+exports[`site audit screen: what each state shows > never checked, while the pages are read 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<section aria-labelledby="site-score-title" data-audit="first">
+<h2 id="site-score-title">See your website the way Google reads it | One click compares the site with your Google profile and looks for errors on every page. If you sell online, the store is checked too.
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check the site
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview" data-empty="">
+<div data-state="unknown" data-slot="https"> | corner.example | Secure site
+<div data-state="unknown" data-slot="speed"> | Speed on a phone | Corner Bakery
+<div data-state="unknown" data-slot="services"> | Services
+<div data-state="unknown" data-slot="map"> | Map and directions
+<div data-state="unknown" data-slot="nap"> | Name, address and phone
+<div data-state="unknown" data-slot="schema"> | Hidden data for Google
+<div data-columns="1">
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site
+<p role="status" aria-live="polite" data-crawl="running">Reading the pages… 7 of up to 50. You can leave this screen. | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 9 readings left today. | How the score works | The local checks compare the website with the Google profile, because Google trusts a business more when both say the same thing. The score goes up as each item is fixed. Good counts in full, partly counts half, and items with no data stay out of the count.
+`;
+
+exports[`site audit screen: what each state shows > never checked, with the pages read 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<section aria-labelledby="site-score-title" data-audit="first">
+<h2 id="site-score-title">See your website the way Google reads it | One click compares the site with your Google profile and looks for errors on every page. If you sell online, the store is checked too.
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check the site
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="Your website as Google reads it" data-audit="preview" data-empty="">
+<div data-state="unknown" data-slot="https"> | corner.example | Secure site
+<div data-state="unknown" data-slot="speed"> | Speed on a phone | Corner Bakery
+<div data-state="unknown" data-slot="services"> | Services
+<div data-state="unknown" data-slot="map"> | Map and directions
+<div data-state="unknown" data-slot="nap"> | Name, address and phone
+<div data-state="unknown" data-slot="schema"> | Hidden data for Google
+<div data-columns="1">
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site | Read on Dec 1 | 1 of 2 pages needs something
+<li data-tone="high"> | 1 | urgent
+<li data-tone="clear"> | 1 | in order
+<details data-severity="high">
+<span data-severity="high"> | High | Missing title | 1 page | Write a title that says what the page offers. It is the blue line on Google.
+<a href="https://corner.example/menu">/menu
+<details data-severity="medium">
+<span data-severity="medium"> | Medium | No click-to-call link on any page | Turn the phone into a link, so a tap on a phone starts the call. | Every page read
+<div role="region" aria-label="Every page read" tabindex="0">
+<th scope="col">Page
+<th scope="col">Status
+<th scope="col">Title
+<th scope="col">Meta description
+<th scope="col">H1
+<th scope="row">corner.example
+<td data-label="Status">200
+<td data-label="Title">Corner Bakery
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/menu
+<td data-label="Status">200
+<td data-label="Title">—
+<td data-label="Meta description">—
+<td data-label="H1">—
+<a href="/app/site-audit/crawl-csv?id=crawl-1" download="" data-crawl-csv="">Download CSV | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The local checks compare the website with the Google profile, because Google trusts a business more when both say the same thing. The score goes up as each item is fixed. Good counts in full, partly counts half, and items with no data stay out of the count.
+`;
+
+exports[`site audit screen: what each state shows > no business yet 1`] = `
+Site audit | How Google reads your website, and what to fix first | No Google profile yet | Connect or add a Google profile first. The audit reads the website from it.
+<a href="/app/profile">Open Business profile
+`;
+
+exports[`site audit screen: what each state shows > the icons, the tiles and the speed bar of the picture of the site 1`] = `
+never checked
+off off off lock gauge width:0% blank blank blank code-xml
+
+with a problem in most of the checks
+off off off lock gauge width:62% on on off off store check map-pin x phone x code-xml
+
+with nothing to fix
+off off off lock gauge width:0% blank blank blank store check map-pin check phone check code-xml
+
+without a safe address, a phone to compare or a speed score
+off off off lock-open gauge width:60% on on on on on off store map-pin phone code-xml
+
+the store side
+off off off lock gauge width:62% house chevron-right check x check x shopping-bag off off off off truck check rotate-ccw x
+`;
+
+exports[`site audit screen: what each state shows > the store side 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a aria-current="page" href="/app/site-audit?view=shop&amp;business=bakery">Online store | 57
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Online store score | 57 | out of 100 | 4 fixes left to reach 100
+<p data-tone="down">−33 points since Dec 1
+<div data-state-summary="summary">
+<li data-state="missing"> | 1 | Missing
+<li data-state="partial"> | 3 | Partial
+<li data-state="ok"> | 2 | Ok
+<div role="img" aria-label="Ok: 2. Partial: 3. Missing: 1. Unknown: 0.">
+<i data-state="missing">
+<i data-state="partial">
+<i data-state="ok">
+<ol aria-label="Score of the latest checks">
+<li title="Dec 1: 90"> | 90 | Dec 1
+<li data-current="" title="Dec 2: 57"> | 57 | Dec 2 | Checked on Dec 2, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="A product of the store as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<a data-state="partial" data-slot="speed" href="#site-fix-speed"> | Speed 62 of 100 | +8 pts
+<a data-state="missing" data-slot="breadcrumb" href="#site-fix-breadcrumb"> | Sourdough bread | Google cannot read the path | +10 pts
+<a data-state="partial" data-slot="product" href="#site-fix-product"> | Google reads only a part | +15 pts | Name
+<span data-missing="">Photo | Price
+<span data-missing="">Stock | Sourdough bread | $8.50
+<span data-stock="in">In stock
+<div data-state="ok" data-slot="copy"> | Its own description
+<a data-state="partial" data-slot="policies" href="#site-fix-policies"> | Shipping
+<span data-missing="">Returns are missing | +10 pts
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">What to fix first
+<button aria-live="polite">Copy for your web person
+<li id="site-fix-product" data-state="partial"> | Complete the product data: photo, stock | Add to the Product schema: photo, stock. Google shows this data in search and in free Shopping results. | +15 pts
+<li id="site-fix-policies" data-state="partial"> | Explain on the site: returns | Create the page and link to it in the footer. First-time buyers look for it before they pay. | +10 pts
+<li id="site-fix-breadcrumb" data-state="missing"> | Show the path to the product | Add BreadcrumbList schema to the product page, such as Home, Category, Product. Google uses this path in the result. | +10 pts
+<li id="site-fix-speed" data-state="partial"> | Make the site faster on a phone | PageSpeed gives it 62 of 100, and the main content takes 3.4 s to show. Smaller images usually help most. | +8 pts | Show items that are fine (2)
+<li data-state="ok"> | Each product read has its own description for Google
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site | Read on Dec 1 | 1 of 2 pages needs something
+<li data-tone="high"> | 1 | urgent
+<li data-tone="clear"> | 1 | in order
+<details data-severity="high">
+<span data-severity="high"> | High | Missing title | 1 page | Write a title that says what the page offers. It is the blue line on Google.
+<a href="https://corner.example/menu">/menu | Google showed 12 pages of this site in the last 28 days. | Every page read
+<div role="region" aria-label="Every page read" tabindex="0">
+<th scope="col">Page
+<th scope="col">Status
+<th scope="col">Title
+<th scope="col">Meta description
+<th scope="col">H1
+<th scope="row">corner.example
+<td data-label="Status">200
+<td data-label="Title">Corner Bakery
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/menu
+<td data-label="Status">200
+<td data-label="Title">—
+<td data-label="Meta description">—
+<td data-label="H1">—
+<a href="/app/site-audit/crawl-csv?id=crawl-1" download="" data-crawl-csv="">Download CSV | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The store score comes from product pages that can be reached from the home page. Google only shows price, photo and stock in search when it can read them in the code of the page. Right counts the full weight, partly right counts half, and what has no data stays out.
+`;
+
+exports[`site audit screen: what each state shows > the store side of a check made before it looked at products 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a aria-current="page" href="/app/site-audit?view=shop&amp;business=bakery">Online store
+<section aria-labelledby="site-score-title" data-audit="first">
+<h2 id="site-score-title">See your store the way Google reads it | The last check did not look at products yet. Check again to see the store score. | Checked on Dec 1, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="A product of the store as Google reads it" data-audit="preview" data-empty="">
+<div data-state="unknown" data-slot="https"> | corner.example | Secure site
+<div data-state="unknown" data-slot="speed"> | Speed on a phone
+<div data-state="unknown" data-slot="breadcrumb"> | A product of the store | Path to the product
+<div data-state="unknown" data-slot="product"> | Product data for Google | Name | Photo | Price | Stock | A product of the store
+<div data-state="unknown" data-slot="copy"> | Description of each product
+<div data-state="unknown" data-slot="policies"> | Shipping and returns
+<div data-columns="1">
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site | Read on Dec 1 | 1 of 2 pages needs something
+<li data-tone="high"> | 1 | urgent
+<li data-tone="clear"> | 1 | in order
+<details data-severity="high">
+<span data-severity="high"> | High | Missing title | 1 page | Write a title that says what the page offers. It is the blue line on Google.
+<a href="https://corner.example/menu">/menu
+<details data-severity="medium">
+<span data-severity="medium"> | Medium | Incomplete Product schema | 1 page | Add what is missing from the Product schema of each page.
+<a href="https://corner.example/menu">/menu | photo, price | Google showed 12 pages of this site in the last 28 days. | Every page read
+<div role="region" aria-label="Every page read" tabindex="0">
+<th scope="col">Page
+<th scope="col">Status
+<th scope="col">Title
+<th scope="col">Meta description
+<th scope="col">H1
+<th scope="row">corner.example
+<td data-label="Status">200
+<td data-label="Title">Corner Bakery
+<td data-label="Meta description">—
+<td data-label="H1">—
+<th scope="row">/menu
+<td data-label="Status">200
+<td data-label="Title">—
+<td data-label="Meta description">—
+<td data-label="H1">—
+<a href="/app/site-audit/crawl-csv?id=crawl-1" download="" data-crawl-csv="">Download CSV | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The store score comes from product pages that can be reached from the home page. Google only shows price, photo and stock in search when it can read them in the code of the page. Right counts the full weight, partly right counts half, and what has no data stays out.
+`;
+
+exports[`site audit screen: what each state shows > the store side of a site that sells nothing 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a aria-current="page" href="/app/site-audit?view=shop&amp;business=bakery">Online store
+<section aria-labelledby="site-score-title" data-audit="first">
+<h2 id="site-score-title">We found no products for sale on this site | The check follows the links of the home page to a product. If you sell online, link to a product or a category from the home page and check again. | Checked on Dec 1, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="A product of the store as Google reads it" data-audit="preview" data-empty="">
+<div data-state="unknown" data-slot="https"> | corner.example | Secure site
+<div data-state="unknown" data-slot="speed"> | Speed on a phone
+<div data-state="unknown" data-slot="breadcrumb"> | A product of the store | Path to the product
+<div data-state="unknown" data-slot="product"> | Product data for Google | Name | Photo | Price | Stock | A product of the store
+<div data-state="unknown" data-slot="copy"> | Description of each product
+<div data-state="unknown" data-slot="policies"> | Shipping and returns
+<div data-columns="1">
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site
+<a href="https://corner.example/menu">/menu | No title · Slow (over 4 s) | Google showed 12 pages of this site in the last 28 days. | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The store score comes from product pages that can be reached from the home page. Google only shows price, photo and stock in search when it can read them in the code of the page. Right counts the full weight, partly right counts half, and what has no data stays out.
+`;
+
+exports[`site audit screen: what each state shows > the store side, sold out and without a price 1`] = `
+Site audit | How Google reads your website, and what to fix first
+<span data-business-picker=""> | Business on this screen: | Corner Bakery
+<nav aria-label="What to check">
+<a href="/app/site-audit?view=local&amp;business=bakery">Local business | 55
+<a aria-current="page" href="/app/site-audit?view=shop&amp;business=bakery">Online store | 57
+<section aria-labelledby="site-score-title" data-audit="summary">
+<h2 id="site-score-title">Online store score | 57 | out of 100 | 4 fixes left to reach 100
+<div data-state-summary="summary">
+<li data-state="missing"> | 1 | Missing
+<li data-state="partial"> | 3 | Partial
+<li data-state="ok"> | 2 | Ok
+<div role="img" aria-label="Ok: 2. Partial: 3. Missing: 1. Unknown: 0.">
+<i data-state="missing">
+<i data-state="partial">
+<i data-state="ok"> | Checked on Dec 1, 12:00 PM
+<input name="profileId" value="bakery"/>
+<button aria-busy="false">Check again
+<p role="status" aria-live="polite">Free, uses no credits
+<div role="group" aria-label="A product of the store as Google reads it" data-audit="preview">
+<div data-state="ok" data-slot="https"> | corner.example | Secure
+<a data-state="partial" data-slot="speed" href="#site-fix-speed"> | Speed 62 of 100 | +8 pts
+<a data-state="missing" data-slot="breadcrumb" href="#site-fix-breadcrumb"> | A product of the store | Google cannot read the path | +10 pts
+<a data-state="partial" data-slot="product" href="#site-fix-product"> | Google reads only a part | +15 pts | Name
+<span data-missing="">Photo | Price
+<span data-missing="">Stock | A product of the store
+<div data-state="ok" data-slot="copy"> | Its own description
+<a data-state="partial" data-slot="policies" href="#site-fix-policies"> | Shipping
+<span data-missing="">Returns are missing | +10 pts
+<div data-columns="2">
+<section aria-labelledby="site-fixes-title" data-audit="fixes">
+<h2 id="site-fixes-title">What to fix first
+<button aria-live="polite">Copy for your web person
+<li id="site-fix-product" data-state="partial"> | Complete the product data: photo, stock | Add to the Product schema: photo, stock. Google shows this data in search and in free Shopping results. | +15 pts
+<li id="site-fix-policies" data-state="partial"> | Explain on the site: returns | Create the page and link to it in the footer. First-time buyers look for it before they pay. | +10 pts
+<li id="site-fix-breadcrumb" data-state="missing"> | Show the path to the product | Add BreadcrumbList schema to the product page, such as Home, Category, Product. Google uses this path in the result. | +10 pts
+<li id="site-fix-speed" data-state="partial"> | Make the site faster on a phone | PageSpeed gives it 62 of 100, and the main content takes 3.4 s to show. Smaller images usually help most. | +8 pts | Show items that are fine (2)
+<li data-state="ok"> | Each product read has its own description for Google
+<li data-state="ok"> | The site opens with the lock (https) and fits a phone
+<section aria-labelledby="site-pages-title" data-site-crawl="">
+<h2 id="site-pages-title">Pages of the site
+<a href="https://corner.example/menu">/menu | No title · Slow (over 4 s) | Google showed 12 pages of this site in the last 28 days. | Read more pages, and earlier readings | Reads up to 200 pages of your site, following its own links and robots.txt. Free, up to 10 readings a day. | 10 readings left today. | Pages to read
+<option value="10">10
+<option value="25">25
+<option value="50" selected="">50
+<option value="100">100
+<option value="200">200
+<button aria-busy="false" data-crawl-start="">Read the pages (free) | How the score works | The store score comes from product pages that can be reached from the home page. Google only shows price, photo and stock in search when it can read them in the code of the page. Right counts the full weight, partly right counts half, and what has no data stays out.
+`;

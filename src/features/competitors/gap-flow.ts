@@ -1,3 +1,5 @@
+import { chargedWork } from "@/features/gbp/charged-work";
+
 import { competitorsWithSite, siteDomain, type GapReading, type GapKeyword } from "./gap";
 import type { CompetitorsReading } from "./model";
 
@@ -14,13 +16,16 @@ export type GapDeps = {
   saldo(accountId: string): Promise<number>;
   saved(accountId: string, reference: string): Promise<GapReading | null>;
   search(competitor: string, you: string): Promise<{ total: number; palavras: GapKeyword[] } | null>;
-  debitar(accountId: string, reference: string): Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar(accountId: string, reference: GapReference): Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  refund(accountId: string, credits: number, reference: string): Promise<void>;
   gravar(l: { accountId: string; perfilId: string; reference: string; leitura: GapReading; creditos: number }): Promise<void>;
 };
 
 const KEY = /^[A-Za-z0-9_-]{8,80}$/;
 
-export function gapReference(key: string): string {
+type GapReference = `lacuna:${string}`;
+
+export function gapReference(key: string): GapReference {
   return `lacuna:${key}`;
 }
 
@@ -60,8 +65,12 @@ export async function searchGap(
     total: finding.total,
     keywords: finding.palavras,
   };
-  const spend = await deps.debitar(accountId, reference);
-  if (!spend.ok) return { ok: false, codigo: "saldo", saldo: spend.saldo, preco: deps.preco };
-  await deps.gravar({ accountId, perfilId: alvo.id, reference, leitura: reading, creditos: spend.charged });
-  return { ok: true, repetida: false, leitura: reading, charged: spend.charged };
+  return chargedWork(
+    { reference, book: () => deps.debitar(accountId, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
+    ({ saldo }) => ({ ok: false, codigo: "saldo", saldo, preco: deps.preco }),
+    async ({ charged }) => {
+      await deps.gravar({ accountId, perfilId: alvo.id, reference, leitura: reading, creditos: charged });
+      return { ok: true, repetida: false, leitura: reading, charged };
+    },
+  );
 }

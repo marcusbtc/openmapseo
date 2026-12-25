@@ -6,6 +6,7 @@ import { debitAiCredits, refundAiCredits } from "@/features/ai-overview/credit-s
 import { knownBusinesses } from "@/features/ai-overview/known-store";
 import { engineQuotedMicro, isAiCountry, isGridEngine, type AiCountry, type GridEngine } from "@/features/ai-overview/read";
 import { dataForSeoCredentials } from "@/features/engines/store";
+import { readBalance } from "@/features/gbp/balance";
 import { readCenterInput, withinReach } from "@/features/grid/grid-center";
 import { storedSpacing, type Center, type SpacingMeters } from "@/features/grid/lattice";
 import { previewPlace } from "@/features/grid/store";
@@ -109,13 +110,13 @@ export async function aiGridBusiness(accountId: string, runId: string): Promise<
 }
 
 export async function readAiGridState(accountId: string, profileId: string | null, runId: string | null): Promise<AiGridState> {
-  const [profile, balance] = await Promise.all([profileId ? activeProfile(accountId, profileId) : null, db.creditBalance.findUnique({ where: { accountId } })]);
+  const [profile, balance] = await Promise.all([profileId ? activeProfile(accountId, profileId) : null, readBalance(accountId)]);
   const configured = dataForSeoCredentials() !== null;
-  if (!profile) return { profile: null, balance: balance?.balance ?? 0, configured, position: null, runs: [], current: null };
+  if (!profile) return { profile: null, balance, configured, position: null, runs: [], current: null };
   const [runs, place] = await Promise.all([listAiGridRuns(accountId, profile.id), previewPlace(accountId, profile.id).catch(() => null)]);
   const chosen = runId ? await db.aiGridRun.findFirst({ where: { accountId, profileId: profile.id, id: runId } }) : await db.aiGridRun.findFirst({ where: { accountId, profileId: profile.id }, orderBy: { doneAt: "desc" } });
   const position = place?.position ? { latitude: place.position.latitude, longitude: place.position.longitude } : null;
-  return { profile, balance: balance?.balance ?? 0, configured, position, runs, current: chosen ? runView(chosen, profile.name) : null };
+  return { profile, balance, configured, position, runs, current: chosen ? runView(chosen, profile.name) : null };
 }
 
 function liveDeps(accountId: string): AiGridDeps {
@@ -123,7 +124,7 @@ function liveDeps(accountId: string): AiGridDeps {
     now: () => new Date(),
     credentials: () => dataForSeoCredentials() !== null,
     call: (request, engine) => callDataForSeoLogged(accountId, request, engineQuotedMicro(engine)),
-    existing: async (account, reference) => (await db.aiGridRun.findFirst({ where: { accountId: account, reference }, select: { id: true } }))?.id ?? null,
+    existing: (account, reference) => db.aiGridRun.findFirst({ where: { accountId: account, reference }, select: { id: true, failed: true } }),
     debitar: debitAiCredits,
     refund: refundAiCredits,
     known: knownBusinesses,

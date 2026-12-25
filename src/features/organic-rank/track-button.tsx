@@ -154,7 +154,7 @@ export function TrackRank({
         <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
           {pending ? t("running") : t("run")}
         </button>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <p className="oml-s">
             {t("cost", { keywords: keywords.length, cost: cost })} · {t("balance", { balance })}
           </p>

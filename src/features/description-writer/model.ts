@@ -1,11 +1,11 @@
 import { fitText, writingLanguageOf, type WritingLanguage } from "@/features/posts/ai-writer";
 
 export const DESCRIPTION_MAX = 750;
-export const DESCRIPTION_OPTIONS = 3;
+const DESCRIPTION_OPTIONS = 3;
 export const DESCRIPTION_MAX_TOKENS = 1600;
 export const NOTES_MAX = 500;
 
-export const DESCRIPTION_PROBLEMS = ["empty", "long", "url", "phone", "price", "caps"] as const;
+const DESCRIPTION_PROBLEMS = ["empty", "long", "url", "phone", "price", "caps"] as const;
 export type DescriptionProblem = (typeof DESCRIPTION_PROBLEMS)[number];
 
 export type DescriptionFacts = {

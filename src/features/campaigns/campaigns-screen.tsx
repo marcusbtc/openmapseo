@@ -18,12 +18,12 @@ export function weekdayNames(locale: string, width: "long" | "short" = "long"): 
   return Array.from({ length: 7 }, (_, day) => format.format(new Date(Date.UTC(2026, 0, 4 + day))));
 }
 
-export function shapeText(t: Translate, campaign: Pick<CampaignView, "shape" | "cost">, locale: string): string {
+function shapeText(t: Translate, campaign: Pick<CampaignView, "shape" | "cost">, locale: string): string {
   const km = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(campaign.shape.spacing / 1000);
   return campaign.shape.pins ? t("shapePins", { pins: campaign.cost.pins, km }) : t("shapeSquare", { n: campaign.shape.size, km });
 }
 
-export function scheduleText(t: Translate, campaign: Pick<CampaignView, "schedule">, locale: string): string {
+function scheduleText(t: Translate, campaign: Pick<CampaignView, "schedule">, locale: string): string {
   const day = weekdayNames(locale, campaign.schedule.frequency === "monthly" ? "long" : "short")[campaign.schedule.weekday] ?? "";
   return t(`when.${campaign.schedule.frequency}`, { day, hour: hourLabel(campaign.schedule.hour, locale) });
 }
@@ -111,7 +111,7 @@ function ScheduleCard({ t, campaign: c, locale, canEdit, elsewhere, number }: { 
             {shapeText(t, c, locale)} · {t(`level.${c.shape.level}`)}
           </dd>
         </div>
-        <WhenBilling>
+        <WhenBilling uses="data">
           <div>
             <dt>{t("colCredits")}</dt>
             <dd data-campaign="credits">{t("creditsPerRun", { credits: number.format(c.cost.perRun) })}</dd>
@@ -151,7 +151,7 @@ export function CampaignsScreen({ t, picker, tabs, campaigns, openBusiness = nul
         <>
           <p className="oml-s cp-summary" data-campaigns="summary">
             <span>{t("summaryGrids", { active: active.length, grids })}</span>
-            <WhenBilling>
+            <WhenBilling uses="data">
               <span data-campaigns="monthly">{t("costPerMonth", { credits: number.format(monthly) })}</span>
               <span>{balance}</span>
             </WhenBilling>

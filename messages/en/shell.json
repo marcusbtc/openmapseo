@@ -93,7 +93,6 @@
       "commandEmpty": "No matching page or business",
       "commandGroupPages": "Pages",
       "commandGroupBusinesses": "Businesses",
-      "commandGroupActions": "Quick actions",
       "commandClose": "Close",
       "commandHint": "Navigate with arrows, press Enter to open",
       "betaBadge": "Beta"
@@ -112,7 +111,6 @@
       "connections": "Connections",
       "account": "My account",
       "settings": "Settings",
-      "sales": "Reputation",
       "planOpen": "Open",
       "reviewAnalysis": "Review analysis",
       "postsAnalysis": "Posts analysis",

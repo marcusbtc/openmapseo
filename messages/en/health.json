@@ -25,8 +25,6 @@
       "topUp": "See plans and prices",
       "scoreLabel": "Health score",
       "outOf": "out of 100",
-      "missingCount": "{n, plural, =0 {No items missing} one {# item missing} other {# items missing}}",
-      "partialCount": "{n, plural, =0 {none partial} one {# partial} other {# partial}}",
       "googleRating": "Google rating: {value}, with {total, plural, one {# review} other {# reviews}}. It stays out of this score.",
       "noGoogleRating": "No Google rating yet. It stays out of this score.",
       "readAt": "Read on {date}",

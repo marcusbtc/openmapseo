@@ -21,7 +21,7 @@ const NO_ERROR = { errorCode: null, errorText: null, claimedUntil: null } as con
 const WAITS_FOR_PERSON = { state: "awaiting", ...NO_ERROR } as const;
 const NO_DRAFT = { state: "none", draft: null, draftCredits: 0, ...NO_ERROR } as const;
 
-export const autoReference = (id: string) => `review-auto:${id}`;
+export const autoReference = (id: string) => `review-auto:${id}` as const;
 
 export const heldData = (reason: HeldReason, at: Date) => ({ autoState: "held", autoReason: reason, autoAt: at }) as const;
 
@@ -58,7 +58,7 @@ export async function leaveFailed(row: AutoRow, reason: HeldReason, at: Date): P
   return hold(row.id, ["failed"], reason, at, {});
 }
 
-export function sentData(text: string, at: Date) {
+function sentData(text: string, at: Date) {
   return { ...NO_ERROR, state: "published", googleReply: text, publishedAt: at, ...publishedData(text, at) };
 }
 

@@ -40,7 +40,7 @@ function ScheduleStatus({ profileId, schedule, actions }: { profileId: string; s
         {schedule.active ? ` · ${t("next", { when: schedule.next })}` : null}
       </p>
       <p className="oml-s">
-        <WhenBilling>
+        <WhenBilling uses="data">
           {t("price", { perRun: schedule.perRun, perMonth: schedule.perMonth })}
           {schedule.last ? " · " : null}
         </WhenBilling>

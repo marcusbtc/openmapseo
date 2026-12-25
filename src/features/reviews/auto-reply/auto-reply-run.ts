@@ -29,7 +29,7 @@ const REPLIES_FLOOR_MS = 60_000;
 
 export type AutoReplyDeps = { draft: DraftDeps; publish: Omit<PublishDeps, "perRun"> };
 
-export const realAutoReplyDeps = async (): Promise<AutoReplyDeps> => ({ draft: await realDraftDeps(), publish: realPublishDeps() });
+const realAutoReplyDeps = async (): Promise<AutoReplyDeps> => ({ draft: await realDraftDeps(), publish: realPublishDeps() });
 
 export type AutoReplyRun = { profiles: number; published: number; held: number; retried: number; errors: number };
 

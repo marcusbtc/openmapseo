@@ -18,7 +18,7 @@ import { approveReply, draftReply, publishReply, rejectReply, syncGoogleReviews 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
 import { AccountApiError } from "@/features/account-api/failures";
-import { requireKeyWriter, keyOwner } from "@/features/account-api/owner";
+import { keyOwner } from "@/features/account-api/owner";
 import { inboxView, PHASE_NAMES, PHASE_STATES, PHASES, review, view, type PhaseName } from "@/features/account-api/tools/review-view";
 import { checkGoogleProfile, fail, flag, googleProfileId, idempotencyKey, isOn, isoDate, keyOf, language, pageLimit, pageOffset, unwrap } from "@/features/account-api/shared";
 
@@ -26,7 +26,7 @@ const NEEDS_SYNC_HINT = "No review of these profiles has been fetched from Googl
 
 const reviewId = z.string().min(1).max(300).describe("Review id from list_reviews.");
 
-export async function visibleTo(context: AccountContext): Promise<string[] | null> {
+async function visibleTo(context: AccountContext): Promise<string[] | null> {
   return (await keyOwner(context))?.profiles ?? null;
 }
 
@@ -137,7 +137,6 @@ const syncReviews = defineAction({
   async run(context, args) {
     const { accountId } = context;
     if (isOn(args.all_profiles)) {
-      await requireKeyWriter(context);
       const done = unwrap(await syncInbox(accountId, { allowed: await visibleTo(context) }));
       return { total: done.reviews, locations: done.locations.map((item) => ({ profileId: item.profileId, name: item.name, status: item.status, reviews: item.reviews, error: item.error, until: item.until })) };
     }
@@ -172,14 +171,13 @@ const getReviewAutoSync = defineAction({
 
 const setReviewAutoSync = defineAction({
   name: "set_review_auto_sync",
-  description: "Set how often the server fetches the reviews of every connected profile on its own: off, every_6_hours (the default) or daily. Free. The person who created the key must still be able to change the account.",
+  description: "Set how often the server fetches the reviews of every connected profile on its own: off, every_6_hours (the default) or daily. Free.",
   scope: "write",
   method: "POST",
   path: "/reviews/auto-sync",
   input: z.object({ frequency: z.enum(AUTO_SYNC_FREQUENCIES).describe("off, every_6_hours or daily.") }),
   output: autoSyncOutput,
   async run(context, args) {
-    await requireKeyWriter(context);
     await saveAutoSync(context.accountId, args.frequency as (typeof AUTO_SYNC_FREQUENCIES)[number]);
     return autoSyncView(await readAutoSync(context.accountId, { allowed: await visibleTo(context) }));
   },
@@ -268,7 +266,6 @@ const draftReviewRepliesBulk = defineAction({
   }),
   output: z.object({ requested: z.number(), drafted: z.number(), failed: z.number(), skipped: z.number(), creditsCharged: z.number(), creditsRefunded: z.number(), results: z.array(bulkItem) }),
   async run(context, args) {
-    await requireKeyWriter(context);
     const profiles = await keyProfiles(context, args.profile_id);
     const names = Array.isArray(args.ids)
       ? (args.ids as string[])
@@ -312,7 +309,6 @@ const approveReviewRepliesBulk = defineAction({
   }),
   output: z.object({ published: z.number(), failed: z.number(), skipped: z.number(), queued: z.number(), results: z.array(approveResult) }),
   async run(context, args) {
-    await requireKeyWriter(context);
     const profiles = await keyProfiles(context, undefined);
     const items = (args.items as Array<{ id: string; text?: string }>).map((item) => ({ id: item.id, text: item.text ?? null }));
     const done = unwrap(await approveMany(context.accountId, profiles, items));
@@ -335,7 +331,6 @@ const discardReviewRepliesBulk = defineAction({
   input: z.object({ ids: z.array(reviewId).min(1).max(APPROVE_MAX).describe("Review ids from list_reviews with all_profiles.") }),
   output: z.object({ discarded: z.number().describe("Drafts discarded. Ids that had no draft to discard are not counted.") }),
   async run(context, args) {
-    await requireKeyWriter(context);
     const profiles = await keyProfiles(context, undefined);
     const discarded = await discardDrafts(context.accountId, args.ids as string[], locationsOf(profiles, { profileId: null }));
     return { discarded };

@@ -76,7 +76,7 @@ function readStored(l: { profileCardJson: string; reviewsJson: string; status: s
   return { listing: listing, seenReviews: views, status: status };
 }
 
-export type AlertChannel = "email";
+type AlertChannel = "email";
 
 const isChannel = (value: string): value is AlertChannel => value === "email";
 
@@ -121,7 +121,7 @@ export async function markRead(accountId: string): Promise<void> {
   await db.profileAlert.updateMany({ where: { accountId, readAt: null }, data: { readAt: new Date() } });
 }
 
-export type SendResult = { channels: string[]; errors: string[]; charged: number };
+type SendResult = { channels: string[]; errors: string[]; charged: number };
 export type TestResult = SendResult & { to: string | null };
 
 function recordEmails(result: SendResult, email: EmailOutcome): void {

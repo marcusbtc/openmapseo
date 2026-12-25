@@ -2,7 +2,7 @@ import { LEVEL_DEPTH, top3Percent, type GridLevel, type RankBand } from "../mode
 import type { Place } from "../lattice";
 import type { PointView, VistaGrade } from "../grid-view";
 
-export type AheadRow = { key: string; name: string; category: string | null; nearbyAverage: number; inTop3: number; top3Percent: number };
+type AheadRow = { key: string; name: string; category: string | null; nearbyAverage: number; inTop3: number; top3Percent: number };
 
 export type ShareView = {
   business: string;
@@ -105,7 +105,7 @@ export const SHARE_TEXT_KEYS = [
 
 export type ShareTexts = Record<(typeof SHARE_TEXT_KEYS)[number], string>;
 
-export function shareLevelLabel(level: GridLevel, texts: ShareTexts): string | null {
+function shareLevelLabel(level: GridLevel, texts: ShareTexts): string | null {
   if (level === "ultra") return texts.levelUltra;
   if (level === "premium") return texts.levelPremium;
   return null;

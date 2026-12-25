@@ -1,10 +1,10 @@
-import { codeOf } from "./local-posts-api";
+import { codeOf, googleCaller, lacksScope, type Fetch, type GoogleFailureCode } from "./google-request";
 import { mostShownPages, searchFocus, type SearchFocus } from "./search-focus";
 
 export const SC = "https://www.googleapis.com/webmasters/v3";
 export { SEARCH_CONSOLE_SCOPE } from "@/features/connections/oauth-targets";
 
-export type ScErrorCode = "token" | "escopo" | "permissao" | "api_desligada" | "limite" | "recusado" | "nao_encontrado" | "indisponivel";
+export type ScErrorCode = GoogleFailureCode | "escopo";
 
 export class SearchConsoleError extends Error {
   constructor(readonly code: ScErrorCode) {
@@ -12,42 +12,20 @@ export class SearchConsoleError extends Error {
   }
 }
 
-type Fetch = (url: string, init: RequestInit) => Promise<Response>;
-
 export type ScProperty = { url: string; permissao: string };
 export type ScRow = { keys: string[]; cliques: number; impressions: number; ctr: number; posicao: number };
 type ScTotals = { cliques: number; impressions: number; ctr: number; posicao: number };
 
-const TIMEOUT_MS = 20_000;
 const DAY = 86_400_000;
 
 export function scCode(status: number, body: unknown): ScErrorCode {
-  const t = JSON.stringify(body ?? "");
-  if (status === 403 && /ACCESS_TOKEN_SCOPE_INSUFFICIENT|insufficient(Permissions|.*scope)/i.test(t)) return "escopo";
-  const c = codeOf(status, body);
-  return c === "nada_mudou" || c === "nao_editavel" ? "recusado" : c;
+  return lacksScope(status, body) ? "escopo" : codeOf(status, body);
 }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
-export function searchConsoleClient({ token, fetch: f = fetch }: { token: string; fetch?: Fetch }) {
-  async function ask(metodo: "GET" | "POST", url: string, body?: unknown): Promise<unknown> {
-    let r: Response;
-    try {
-      r = await f(url, {
-        method: metodo,
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
-        body: body ? JSON.stringify(body) : undefined,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-        cache: "no-store",
-      });
-    } catch {
-      throw new SearchConsoleError("indisponivel");
-    }
-    const j: unknown = await r.json().catch(() => null);
-    if (!r.ok) throw new SearchConsoleError(scCode(r.status, j));
-    return j;
-  }
+export function searchConsoleClient({ token, fetch }: { token: string; fetch?: Fetch }) {
+  const ask = googleCaller({ token, fetch, timeoutMs: 20_000, cutAnswerIsEmpty: true, failed: ({ status, body }) => new SearchConsoleError(scCode(status, body)) });
 
   return {
     async properties(): Promise<ScProperty[]> {

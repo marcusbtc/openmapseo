@@ -11,7 +11,7 @@ import { HeroAction } from "./hero-action";
 import { MapStage } from "./map-stage";
 import type { StageView } from "./street-map";
 
-export type RankReadingView = { id: string; day: string; percent: string; pins: MapPin[]; bands: Record<RankBand, number>; note: string; direction: "up" | "down" | "same" };
+type RankReadingView = { id: string; day: string; percent: string; pins: MapPin[]; bands: Record<RankBand, number>; note: string; direction: "up" | "down" | "same" };
 export type RankMapView = { keyword: string; stage: StageView; readings: RankReadingView[]; next: { text: string; action: string; href: string } | null };
 
 const BANDS: readonly RankBand[] = ["topo", "meio", "fundo", "fora"];

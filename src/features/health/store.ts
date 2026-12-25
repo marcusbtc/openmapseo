@@ -1,8 +1,10 @@
 import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
+import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
-import { refundCharge, spendCredits } from "@/features/gbp/record";
+import { readBalance } from "@/features/gbp/balance";
+import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
 import { readNow, type ReadingTarget, type ReadingDeps, type ReadingResult } from "./reading";
@@ -21,9 +23,9 @@ export type HealthState = {
 export async function readHealthState(accountId: string, profileId: string | null): Promise<HealthState> {
   const [profileRow, balance] = await Promise.all([
     profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true, name: true, city: true, placeId: true, cid: true, favorite: true } }) : null,
-    db.creditBalance.findUnique({ where: { accountId } }),
+    readBalance(accountId),
   ]);
-  if (!profileRow) return { profile: null, balance: balance?.balance ?? 0, readings: [] };
+  if (!profileRow) return { profile: null, balance, readings: [] };
   const rows = await db.healthReading.findMany({ where: { accountId, profileId: profileRow.id }, orderBy: { readAt: "asc" } });
   const readings = rows.map((l): ReadingView => {
     let raw: unknown = null;
@@ -37,7 +39,7 @@ export async function readHealthState(accountId: string, profileId: string | nul
   });
   return {
     profile: { id: profileRow.id, name: profileRow.name, city: profileRow.city, placeId: profileRow.placeId, cid: profileRow.cid, favorite: profileRow.favorite },
-    balance: balance?.balance ?? 0,
+    balance,
     readings,
   };
 }
@@ -58,22 +60,23 @@ function storeDeps(accountId: string): ReadingDeps {
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, credits, reference) => refundCharge(account, "saude", credits, reference),
-    async save(l) {
-      await db.healthReading.create({
-        data: {
-          accountId: l.accountId,
-          profileId: l.profileId,
-          reference: l.reference,
-          score: l.nota,
-          missing: l.faltas,
-          partial: l.parciais,
-          profileJson: JSON.stringify(l.profile),
-          credits: l.credits,
-          costMicroUsd: l.costMicroUsd,
-          readAt: l.readAt,
-        },
-      });
-    },
+    save: (l) =>
+      createOnce(() =>
+        db.healthReading.create({
+          data: {
+            accountId: l.accountId,
+            profileId: l.profileId,
+            reference: l.reference,
+            score: l.nota,
+            missing: l.faltas,
+            partial: l.parciais,
+            profileJson: JSON.stringify(l.profile),
+            credits: l.credits,
+            costMicroUsd: l.costMicroUsd,
+            readAt: l.readAt,
+          },
+        }),
+      ),
   };
 }
 

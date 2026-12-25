@@ -8,7 +8,7 @@ export const N8N_TEMPLATES = ["openmapseo-new-review-slack.json", "openmapseo-we
 export type N8nTemplateFile = (typeof N8N_TEMPLATES)[number];
 
 export const SECRET_PLACEHOLDER = "whsec_PASTE_YOUR_SIGNING_SECRET";
-export const API_KEY_CREDENTIAL = { id: "openmapseo-api-key", name: "Open Map SEO API key" };
+const API_KEY_CREDENTIAL = { id: "openmapseo-api-key", name: "Open Map SEO API key" };
 
 type Node = { id: string; name: string; type: string; typeVersion: number; position: [number, number]; parameters: Record<string, unknown>; credentials?: Record<string, { id: string; name: string }>; webhookId?: string };
 type Link = { node: string; type: "main"; index: number };

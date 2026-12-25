@@ -43,7 +43,6 @@
       "chargeNote": "Charged now: {credits, plural, one {# credit} other {# credits}}. Then every 30 days while it is on.",
       "alreadyPaid": "Paid through {date}. Turning it on again costs nothing until then.",
       "noBalance": "Not enough balance: this needs {needed, plural, one {# credit} other {# credits}} and the balance is {balance}.",
-      "buyCredits": "See plans and prices",
       "turnOff": "Turn off protection",
       "confirmOff": "Yes, turn it off",
       "cancel": "Cancel",
