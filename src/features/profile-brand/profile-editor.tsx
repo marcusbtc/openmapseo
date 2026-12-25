@@ -56,10 +56,10 @@ export function ProfileEditor({ save, photos, initial, agency, accountName, clie
   const ours = brandForReport(agency, accountName);
   const sheet = {
     logoUrl: (onReports && logo.url) || ours.logoUrl,
-    logoName: onReports && logo.url ? clientName : ours.nome,
-    name: ours.nome,
-    color: (onReports && validColor(color)) || ours.cor,
-    footer: ours.rodape,
+    logoName: onReports && logo.url ? clientName : ours.name,
+    name: ours.name,
+    color: (onReports && validColor(color)) || ours.color,
+    footer: ours.footer,
     showProduct: ours.showOpenMap,
   };
 

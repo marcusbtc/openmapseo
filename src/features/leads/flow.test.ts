@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { paraCsv } from "./csv";
+import { toCsv } from "./csv";
 import { replySearch, type SavedSearch, type SearchDeps, type SearchRequest } from "./flow";
 import { checkQuery, businessesFromBody, mapsRequest } from "./maps";
 
@@ -223,7 +223,7 @@ describe("leads search billing", () => {
 describe("leads CSV", () => {
   it("has a header and quotes and keeps cells from becoming formulas, but keeps the phone with +", () => {
     const [n] = businessesFromBody(mapsBody([item(1, { title: '=HYPERLINK("x") "Padaria"' })]), 1).items;
-    const csv = paraCsv(n ? [n] : []);
+    const csv = toCsv(n ? [n] : []);
     assert.match(csv, /,"\+55 41 3333-0000",/);
     assert.ok(csv.startsWith("﻿\"Name\",\"Category\""));
     assert.match(csv, /"'=HYPERLINK\(""x""\) ""Padaria"""/);

@@ -6,7 +6,7 @@ import { targetParams, type Target } from "@/features/extension/target";
 import type { ReviewsResult, HotelResult } from "@/features/engines/analyses";
 import { latestForTarget } from "@/features/engines/store";
 import { CACHE_TTL_DAYS } from "@/features/engines/flow";
-import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "@/features/engines/prices";
+import { targetMatches, targetKey, engineCost, reviewsLimit, type Engine } from "@/features/engines/prices";
 import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import { readBalance } from "@/features/gbp/balance";
 import { requireUser } from "@/platform/auth/session";
@@ -19,7 +19,7 @@ import { ReviewsResultView, HotelResultView } from "./results";
 import "./engine.css";
 
 const DAY = 24 * 60 * 60 * 1000;
-type ScreenEngine = Exclude<Motor, "categorias-palavra" | "categorias-perfil" | "postagens">;
+type ScreenEngine = Exclude<Engine, "categorias-palavra" | "categorias-perfil" | "postagens">;
 
 const LIMITS = [100, 300, 500, 1000];
 

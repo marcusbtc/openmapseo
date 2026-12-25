@@ -89,7 +89,7 @@ describe("white label on the monthly report PDF and email", () => {
 
   it("the email body names only the agency when the switch is on", () => {
     const brand = clientBrandOf(SNAPSHOT, LIVE, true);
-    const email = buildEmail(data, brand, { pagina: "https://app.example/report/t", pdf: "https://app.example/report/t/pdf" }, reportTranslator("en"), "en");
+    const email = buildEmail(data, brand, { page: "https://app.example/report/t", pdf: "https://app.example/report/t/pdf" }, reportTranslator("en"), "en");
     assert.doesNotMatch(email.html + email.subject, PRODUCT);
     assert.match(email.html, /Pin Agency/);
     assert.match(email.html, /33%/);

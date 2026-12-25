@@ -36,8 +36,8 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
   const { items, page, pages } = paginate(filtered, f.page);
   const r = summarizeLocations(all);
   const rf = summarizeLocations(filtered);
-  const cities = options(all, "cidade", locale);
-  const groups = options(all, "grupo", locale);
+  const cities = options(all, "city", locale);
+  const groups = options(all, "group", locale);
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const filtering = !!(f.q || f.state || f.city || f.group);
   const canMakeMain = can(e.role, "gerirConta") && all.length > 1;

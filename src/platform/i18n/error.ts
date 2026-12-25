@@ -5,7 +5,7 @@ export type Values = Record<string, string | number>;
 export class TranslatableError extends Error {
   readonly ns: string;
   readonly key: string;
-  readonly valores: Values;
+  readonly values: Values;
   readonly prefix: string;
   readonly suffix: string;
 
@@ -14,12 +14,12 @@ export class TranslatableError extends Error {
     this.name = "TranslatableError";
     this.ns = ns;
     this.key = key;
-    this.valores = values;
+    this.values = values;
     this.prefix = prefix;
     this.suffix = suffix;
   }
 
   translated(t: Translate): string {
-    return `${this.prefix}${t(this.key, this.valores)}${this.suffix}`;
+    return `${this.prefix}${t(this.key, this.values)}${this.suffix}`;
   }
 }

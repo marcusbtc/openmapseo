@@ -16,7 +16,7 @@ const HISTORY = 12;
 
 export type AuditPoint = { at: Date; score: number };
 
-export type LatestAudit = { em: Date; result: AuditResult; anterior: number | null; history: AuditPoint[]; shopHistory: AuditPoint[] };
+export type LatestAudit = { at: Date; result: AuditResult; previousScore: number | null; history: AuditPoint[]; shopHistory: AuditPoint[] };
 
 export async function latestAudit(accountId: string, profileId: string): Promise<LatestAudit | null> {
   const rows = await prisma.siteAudit.findMany({
@@ -32,9 +32,9 @@ export async function latestAudit(accountId: string, profileId: string): Promise
   if (!usable[0]) return null;
   const oldestFirst = [...usable].reverse();
   return {
-    em: usable[0].at,
+    at: usable[0].at,
     result: usable[0].result,
-    anterior: usable[1]?.score ?? null,
+    previousScore: usable[1]?.score ?? null,
     history: oldestFirst.map((row) => ({ at: row.at, score: row.score })),
     shopHistory: oldestFirst.flatMap((row) => (row.result.shop ? [{ at: row.at, score: row.result.shop.score }] : [])),
   };
@@ -42,22 +42,22 @@ export async function latestAudit(accountId: string, profileId: string): Promise
 
 const AUDIT_WAIT_MS = 2 * 60_000;
 
-export async function runLimitedAudit(accountId: string, profileId: string): Promise<{ ok: true; result: AuditResult } | { ok: false; erro: AuditFailure | "espera" }> {
-  if (limitExceeded("auditoria-site", `${accountId}:${profileId}`, 1, AUDIT_WAIT_MS)) return { ok: false, erro: "espera" };
+export async function runLimitedAudit(accountId: string, profileId: string): Promise<{ ok: true; result: AuditResult } | { ok: false; error: AuditFailure | "espera" }> {
+  if (limitExceeded("auditoria-site", `${accountId}:${profileId}`, 1, AUDIT_WAIT_MS)) return { ok: false, error: "espera" };
   return runAudit(accountId, profileId);
 }
 
 export type AuditFailure = "sem_perfil" | "sem_site" | "endereco" | UnreadReason;
 
-export async function runAudit(accountId: string, profileId: string): Promise<{ ok: true; result: AuditResult } | { ok: false; erro: AuditFailure }> {
+export async function runAudit(accountId: string, profileId: string): Promise<{ ok: true; result: AuditResult } | { ok: false; error: AuditFailure }> {
   const profile = await prisma.googleProfile.findFirst({
     where: { accountId, active: true, id: profileId },
     select: { id: true, name: true, phone: true, address: true, city: true, site: true, placeId: true, cid: true },
   });
-  if (!profile) return { ok: false, erro: "sem_perfil" };
-  if (!profile.site?.trim()) return { ok: false, erro: "sem_site" };
+  if (!profile) return { ok: false, error: "sem_perfil" };
+  if (!profile.site?.trim()) return { ok: false, error: "sem_site" };
   const url = allowedUrl(profile.site);
-  if (!url) return { ok: false, erro: "endereco" };
+  if (!url) return { ok: false, error: "endereco" };
 
   const speedPage = measureSpeed(url.toString());
   const indexedPages = pagesWithImpressions(accountId, profile.site);
@@ -67,7 +67,7 @@ export async function runAudit(accountId: string, profileId: string): Promise<{ 
   const reading = await readSite(url.toString(), read);
   if (!reading.ok) {
     void Promise.allSettled([speedPage, indexedPages, offersPage]);
-    return { ok: false, erro: reading.reason };
+    return { ok: false, error: reading.reason };
   }
   const { initial, pages } = reading;
 

@@ -17,7 +17,7 @@ const texts = () => serverTranslation("servidor.conta");
 
 async function currentUser(t: Translate) {
   const user = await signedInUser();
-  if (!user) return { erro: t("entreDeNovo") };
+  if (!user) return { error: t("entreDeNovo") };
   return { id: user.id, email: user.email };
 }
 
@@ -28,7 +28,7 @@ const profileSchema = (t: Translate) => z.object({
 export async function saveProfile(form: FormData): Promise<AccountResult> {
   const t = await texts();
   const u = await currentUser(t);
-  if ("erro" in u) return { ok: false, message: u.erro! };
+  if ("error" in u) return { ok: false, message: u.error! };
   const d = profileSchema(t).safeParse({ nome: form.get("nome") ?? "" });
   if (!d.success) {
     const i = d.error.issues[0];
@@ -42,7 +42,7 @@ export async function saveProfile(form: FormData): Promise<AccountResult> {
 export async function savePreferences(form: FormData): Promise<AccountResult> {
   const t = await texts();
   const u = await currentUser(t);
-  if ("erro" in u) return { ok: false, message: u.erro! };
+  if ("error" in u) return { ok: false, message: u.error! };
   const emailNotifications = form.get("notificacoesEmail") === "on";
   await prisma.user.update({ where: { id: u.id }, data: { emailNotifications } });
   revalidatePath("/app", "layout");
@@ -54,7 +54,7 @@ const EXCLUDED_WORDS = ["EXCLUIR", "DELETE", "ELIMINAR"];
 export async function deleteAccount(form: FormData): Promise<AccountResult> {
   const t = await texts();
   const u = await currentUser(t);
-  if ("erro" in u) return { ok: false, message: u.erro! };
+  if ("error" in u) return { ok: false, message: u.error! };
   const user = await prisma.user.findUnique({ where: { id: u.id }, select: { accountId: true, role: true } });
   if (!user) return { ok: false, message: t("usuarioNaoEncontrado") };
   if (!can(readRole(user.role), "gerirEquipe")) return { ok: false, message: t("soDonoExclui") };

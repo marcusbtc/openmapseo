@@ -205,12 +205,12 @@ export async function buildReport(input: { accountId: string; profileId: string;
   });
 }
 
-export async function buildRequestedReport(input: { accountId: string; perfilId: string; quando: unknown; idioma: unknown; now?: Date }): Promise<SavedReport | null> {
+export async function buildRequestedReport(input: { accountId: string; profileId: string; when: unknown; language: unknown; now?: Date }): Promise<SavedReport | null> {
   const now = input.now ?? new Date();
-  const period = input.quando === "atual" ? periodOf(now) : previousPeriod(now);
-  const schedule = await db.reportSchedule.findUnique({ where: { accountId_profileId: { accountId: input.accountId, profileId: input.perfilId } }, select: { language: true } });
-  const language = isLanguage(input.idioma) ? input.idioma : schedule && isLanguage(schedule.language) ? schedule.language : "en";
-  return buildReport({ accountId: input.accountId, profileId: input.perfilId, period, language, now });
+  const period = input.when === "atual" ? periodOf(now) : previousPeriod(now);
+  const schedule = await db.reportSchedule.findUnique({ where: { accountId_profileId: { accountId: input.accountId, profileId: input.profileId } }, select: { language: true } });
+  const language = isLanguage(input.language) ? input.language : schedule && isLanguage(schedule.language) ? schedule.language : "en";
+  return buildReport({ accountId: input.accountId, profileId: input.profileId, period, language, now });
 }
 
 export type ReportSummary = { id: string; profileId: string; period: string; token: string; language: string; sentAt: Date | null; sentTo: string | null; openedAt: Date | null; opens: number; sendError: string | null; updatedAt: Date; passwordProtected: boolean };
@@ -243,7 +243,7 @@ export type SendResult = { ok: true; sent: string[] } | { ok: false; code: "semE
 
 export function reportLinks(base: string, token: string) {
   const page = `${base}/report/${encodeURIComponent(token)}`;
-  return { pagina: page, pdf: `${page}/pdf` };
+  return { page, pdf: `${page}/pdf` };
 }
 
 export async function sendReport(rel: SavedReport, emails: string[]): Promise<SendResult> {

@@ -23,7 +23,7 @@ const MAX_RIVALS = 5;
 
 export type SavedReading = { pulse: Pulse; total: number; name: string | null; posts: PostView[]; readAt: Date; freeUntil: Date };
 type LiveReading = { pulse: Pulse; total: number; posts: GooglePost[]; rejected: number };
-export type GoogleView = { kind: "live"; reading: LiveReading } | { kind: "unlinked" } | { kind: "problem"; state: Exclude<EditState, { tipo: "conectado" }> };
+export type GoogleView = { kind: "live"; reading: LiveReading } | { kind: "unlinked" } | { kind: "problem"; state: Exclude<EditState, { type: "conectado" }> };
 export type RivalRow = { key: string; name: string; params: Record<string, string>; read: Rival | null };
 
 const freshSince = () => new Date(Date.now() - CACHE_TTL_DAYS * DAY_MS);

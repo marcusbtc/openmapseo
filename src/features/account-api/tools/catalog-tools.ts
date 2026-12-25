@@ -147,7 +147,7 @@ const getBrand = defineAction({
   async run({ accountId }) {
     const [saved, account] = await Promise.all([readSavedBrand(accountId), prisma.account.findUnique({ where: { id: accountId }, select: { name: true } })]);
     const brand = brandForReport(saved, account?.name ?? null);
-    return { customized: !brand.defaultValue, name: brand.nome, logoUrl: brand.logoUrl, color: brand.cor, site: brand.site, email: brand.email, phone: brand.telefone, footer: brand.rodape, showsOpenMapSeo: brand.showOpenMap };
+    return { customized: !brand.defaultValue, name: brand.name, logoUrl: brand.logoUrl, color: brand.color, site: brand.site, email: brand.email, phone: brand.phone, footer: brand.footer, showsOpenMapSeo: brand.showOpenMap };
   },
 });
 

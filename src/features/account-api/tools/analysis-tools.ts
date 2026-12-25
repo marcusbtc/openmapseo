@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { advanceAccountEngine, quotedEngineCost, startAccountEngine } from "@/features/engines/run";
 import type { Status } from "@/features/engines/flow";
-import type { Motor } from "@/features/engines/prices";
+import type { Engine } from "@/features/engines/prices";
 import { listAnalyses } from "@/features/engines/store";
 import { readTarget } from "@/features/extension/target";
 import { generateFromReadings, requestOf } from "@/features/pre-analysis";
@@ -19,10 +19,10 @@ import { analysisResult, analysisResultView, auditFields, auditView } from "@/fe
 import { AccountApiError } from "@/features/account-api/failures";
 import { accountProfile, fail, flag, idempotencyKey, isoDate, isOn, keyOf, profileId, unwrap } from "@/features/account-api/shared";
 
-const ENGINES = { reviews: "avaliacoes", posts: "postagens", hotel: "hotel", categories_keyword: "categorias-palavra", categories_profile: "categorias-perfil" } as const satisfies Record<string, Motor>;
+const ENGINES = { reviews: "avaliacoes", posts: "postagens", hotel: "hotel", categories_keyword: "categorias-palavra", categories_profile: "categorias-perfil" } as const satisfies Record<string, Engine>;
 type EngineName = keyof typeof ENGINES;
 const ENGINE_NAMES = Object.keys(ENGINES) as [EngineName, ...EngineName[]];
-const ENGINE_NAME = Object.fromEntries(Object.entries(ENGINES).map(([name, engine]) => [engine, name])) as Record<Motor, EngineName>;
+const ENGINE_NAME = Object.fromEntries(Object.entries(ENGINES).map(([name, engine]) => [engine, name])) as Record<Engine, EngineName>;
 const STATUS = { rodando: "running", pronta: "ready", falhou: "failed" } as const satisfies Record<Status, string>;
 const STATUS_NAMES = ["running", "ready", "failed"] as const;
 
@@ -200,7 +200,7 @@ const getSiteAudit = defineAction({
   async run({ accountId }, args) {
     const profile = await accountProfile(accountId, args.profile_id);
     const audit = await latestAudit(accountId, profile.id);
-    return { profile: { id: profile.id, name: profile.name }, site: profile.site, audit: audit ? { readAt: audit.em.toISOString(), previousScore: audit.anterior, ...auditView(audit.result) } : null };
+    return { profile: { id: profile.id, name: profile.name }, site: profile.site, audit: audit ? { readAt: audit.at.toISOString(), previousScore: audit.previousScore, ...auditView(audit.result) } : null };
   },
 });
 
@@ -214,7 +214,7 @@ const runSiteAudit = defineAction({
   async run({ accountId }, args) {
     const profile = await accountProfile(accountId, args.profile_id);
     const done = await runLimitedAudit(accountId, profile.id);
-    if (!done.ok) return fail(done.erro);
+    if (!done.ok) return fail(done.error);
     return auditView(done.result);
   },
 });

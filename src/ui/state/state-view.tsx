@@ -15,7 +15,7 @@ const KEY: Record<VisualState, string> = { ok: "ok", parcial: "partial", falta: 
 
 const ORDER: VisualState[] = ["falta", "parcial", "desconhecido", "ok"];
 
-export function StateIcon({ state, size: size = 16 }: { state: VisualState; size?: number }) {
+export function StateIcon({ state, size = 16 }: { state: VisualState; size?: number }) {
   const Icon = ICON[state];
   return (
     <span className="state-icon" data-state={STATE_ATTR[state]} aria-hidden="true">

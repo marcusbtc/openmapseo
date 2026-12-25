@@ -8,7 +8,7 @@ import { readLocations } from "@/features/agency/locations-store";
 import { extensionOpen } from "@/features/extension/access";
 import { issueForAccount } from "@/features/extension/connect";
 import { connectProfile } from "@/features/gbp/charges";
-import { paraCsv } from "@/features/leads/csv";
+import { toCsv } from "@/features/leads/csv";
 import { readSearch } from "@/features/leads/run";
 import { BUG_FREQUENCIES, BUG_SCREENS, MAX_EXTRA, MAX_TEXT, MIN_TEXT } from "@/features/reports/bug-report/bug-options";
 import { readBugReportFields } from "@/features/reports/bug-report/bug";
@@ -131,7 +131,7 @@ const exportLeadSearchCsv = defineAction({
   async run({ accountId }, args) {
     const items = await readSearch(accountId, String(args.id));
     if (!items) return fail("nao_achou");
-    return { filename: `leads-${String(args.id).slice(0, 40)}.csv`, csv: paraCsv(items) };
+    return { filename: `leads-${String(args.id).slice(0, 40)}.csv`, csv: toCsv(items) };
   },
 });
 

@@ -7,26 +7,26 @@ import { locationsCsv, locationsCsvHeader, filterLocations, readFilter, location
 
 const base: LocationRow = {
   id: "x",
-  nome: "X",
-  cidade: null,
-  categoria: null,
-  grupo: null,
+  name: "X",
+  city: null,
+  category: null,
+  group: null,
   principal: false,
   rating: null,
   reviewCount: null,
-  saude: null,
-  prontos: null,
+  health: null,
+  ready: null,
   total: null,
-  lidaEm: null,
+  readAt: null,
   state: "sem_leitura",
   owners: [],
 };
 const L = (p: Partial<LocationRow>): LocationRow => ({ ...base, ...p });
 
 const rows = [
-  L({ id: "a", nome: "Padaria São João", cidade: "Curitiba", grupo: "Rede Pão", rating: 4.8, reviewCount: 300, saude: 90, state: "ok", lidaEm: new Date("2026-12-01") }),
-  L({ id: "b", nome: "Oficina Norte", cidade: "Londrina", rating: 3.9, reviewCount: 10, saude: 40, state: "ruim", lidaEm: new Date("2026-12-10") }),
-  L({ id: "c", nome: "Clínica Sul", cidade: "Curitiba", grupo: "Rede Pão", state: "sem_leitura" }),
+  L({ id: "a", name: "Padaria São João", city: "Curitiba", group: "Rede Pão", rating: 4.8, reviewCount: 300, health: 90, state: "ok", readAt: new Date("2026-12-01") }),
+  L({ id: "b", name: "Oficina Norte", city: "Londrina", rating: 3.9, reviewCount: 10, health: 40, state: "ruim", readAt: new Date("2026-12-10") }),
+  L({ id: "c", name: "Clínica Sul", city: "Curitiba", group: "Rede Pão", state: "sem_leitura" }),
 ];
 
 describe("locations panel", () => {
@@ -64,8 +64,8 @@ describe("locations panel", () => {
   });
 
   it("builds options, pages and links", () => {
-    assert.deepEqual(options(rows, "cidade", "pt-BR"), ["Curitiba", "Londrina"]);
-    assert.deepEqual(options(rows, "grupo", "pt-BR"), ["Rede Pão"]);
+    assert.deepEqual(options(rows, "city", "pt-BR"), ["Curitiba", "Londrina"]);
+    assert.deepEqual(options(rows, "group", "pt-BR"), ["Rede Pão"]);
     const p = paginate([1, 2, 3, 4, 5], 9, 2);
     assert.deepEqual(p, { items: [5], page: 3, pages: 3 });
     const f = readFilter({ q: "pão", ordem: "nota", pagina: "2" });
@@ -75,7 +75,7 @@ describe("locations panel", () => {
   });
 
   it("generates a spreadsheet-safe CSV", () => {
-    const csv = locationsCsv([L({ nome: '=HYPERLINK("x")', cidade: "São Paulo, SP", owners: ["Ana", "Bia"] })], ["nome", "cidade"]);
+    const csv = locationsCsv([L({ name: '=HYPERLINK("x")', city: "São Paulo, SP", owners: ["Ana", "Bia"] })], ["nome", "cidade"]);
     const [cab, row] = csv.trim().split("\n");
     assert.equal(cab, "nome,cidade");
     assert.ok(row.startsWith(`"'=HYPERLINK(""x"")","São Paulo, SP"`));
@@ -83,7 +83,7 @@ describe("locations panel", () => {
   });
 
   it("writes the last reading as an ISO date-time in the app time zone", () => {
-    const csv = locationsCsv([L({ nome: "Fetal", lidaEm: new Date("2026-12-17T09:19:28.573Z") })], ["nome"]);
+    const csv = locationsCsv([L({ name: "Fetal", readAt: new Date("2026-12-17T09:19:28.573Z") })], ["nome"]);
     const row = csv.trim().split("\n")[1] ?? "";
     assert.ok(row.includes(",2026-12-17T06:19:28-03:00,"), row);
     assert.ok(!row.includes("Z,"), row);

@@ -418,7 +418,7 @@ describe("monthly report: text, email and PDF", () => {
 
   it("the email escapes the client and brand names and carries both links", () => {
     const d = buildData(input({ profile: { ...input().profile, name: "Pet <b>Teste</b> & Cia" } }));
-    const { subject, html } = buildEmail(d, brand, { pagina: "https://app.example/report/abc", pdf: "https://app.example/report/abc/pdf" }, reportTranslator("pt-BR"), "pt-BR");
+    const { subject, html } = buildEmail(d, brand, { page: "https://app.example/report/abc", pdf: "https://app.example/report/abc/pdf" }, reportTranslator("pt-BR"), "pt-BR");
     assert.equal(subject, "Relatório de Novembro de 2026: Pet <b>Teste</b> & Cia");
     assert.doesNotMatch(html, /<b>Teste|<Sol>/);
     assert.match(html, /Pet &lt;b&gt;Teste&lt;\/b&gt; &amp; Cia/);
@@ -484,7 +484,7 @@ describe("monthly report: what to do next", () => {
   it("leaves the next steps out of the page, the PDF and the email when the agency hides them", () => {
     const d = buildData(input({ nextSteps }));
     const t = reportTranslator("en");
-    const links = { pagina: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" };
+    const links = { page: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" };
     const brand = normalizeBrand({}, "X");
     assert.deepEqual(reportStory(d, t, "en", { hideNext: true }).next, []);
     const pdf = Buffer.from(reportPdf(d, brand, t, "en", { hideNext: true })).toString("latin1");

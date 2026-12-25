@@ -9,21 +9,21 @@ export type SavedBrand = {
   color: string;
   site: string | null;
   email: string | null;
-  telefone: string | null;
-  rodape: string | null;
+  phone: string | null;
+  footer: string | null;
   hideOpenMap: boolean;
 };
 
 export type ReportBrand = {
-  nome: string;
+  name: string;
   logoUrl: string | null;
-  cor: string;
+  color: string;
   colorOnWhite: string;
   textOnColor: string;
   site: string | null;
   email: string | null;
-  telefone: string | null;
-  rodape: string;
+  phone: string | null;
+  footer: string;
   showOpenMap: boolean;
   defaultValue: boolean;
 };
@@ -72,8 +72,8 @@ export function validateBrand(e: BrandInput): { ok: true; data: Omit<SavedBrand,
       color,
       site,
       email,
-      telefone: clean(typeof e.phone === "string" ? e.phone : null, 40),
-      rodape: clean(typeof e.footer === "string" ? e.footer : null, 200),
+      phone: clean(typeof e.phone === "string" ? e.phone : null, 40),
+      footer: clean(typeof e.footer === "string" ? e.footer : null, 200),
       hideOpenMap: e.hideOpenMap === true || e.hideOpenMap === "on" || e.hideOpenMap === "true",
     },
   };
@@ -85,18 +85,18 @@ export function brandForReport(saved: SavedBrand | null, accountName: string | n
   const adjustment = accessibleColor(color, "#FFFFFF", { fallback: DEFAULT_COLOR });
   const site = saved?.site ?? null;
   const email = saved?.email ?? null;
-  const phone = saved?.telefone ?? null;
+  const phone = saved?.phone ?? null;
   const contact = [name, site?.replace(/^https?:\/\//, ""), email, phone].filter(Boolean).join(" · ");
   return {
-    nome: name,
+    name,
     logoUrl: saved?.logoUrl ?? null,
-    cor: color,
+    color,
     colorOnWhite: adjustment.color,
     textOnColor: contrast(color, "#FFFFFF") >= contrast(color, "#111111") ? "#FFFFFF" : "#111111",
     site,
     email,
-    telefone: phone,
-    rodape: saved?.rodape || contact,
+    phone,
+    footer: saved?.footer || contact,
     showOpenMap: !(saved?.hideOpenMap ?? false),
     defaultValue: !saved,
   };

@@ -121,7 +121,7 @@ describe("rank tracking in what the client reads", () => {
     const pdf = textOf(reportPdf(data, normalizeBrand({}, "Agency"), t, "en"));
     assert.ok(pdf.includes("bakery"), "pdf keyword");
     assert.ok(pdf.includes("60%"), "pdf share");
-    const { html } = buildEmail(data, { name: "Agency", color: "#D1E231" }, { pagina: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" }, t, "en");
+    const { html } = buildEmail(data, { name: "Agency", color: "#D1E231" }, { page: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" }, t, "en");
     assert.ok(html.includes("bakery"));
     assert.ok(html.includes("60%"));
   });
