@@ -21,6 +21,7 @@
     "typecheck": "node scripts/messages.mjs && tsc --noEmit && tsc --noEmit -p extension/tsconfig.json",
     "lint": "eslint . && node scripts/check-comments.mjs",
     "test": "node scripts/test.mjs",
+    "speed": "tsx src/features/speed-budget/run.ts",
     "postinstall": "node scripts/db.mjs --generate || true"
   },
   "dependencies": {

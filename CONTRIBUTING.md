@@ -40,7 +40,10 @@ npm run typecheck
 npm run lint
 npm test
 npx next build
+npm run speed
 ```
+
+`npm run speed` opens the main screens of the build with invented data. When a screen is over its limit, make it lighter. Raise the limit in `src/features/speed-budget/budget.ts` only when the new weight is worth the wait, and say why in the pull request.
 
 Some tests need the `sqlite3` and `pdftotext` (poppler-utils) binaries. The extension tests run in Node with jsdom, which `npm ci --prefix extension` installs.
 
