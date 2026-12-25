@@ -26,29 +26,29 @@ export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: 
       </div>
       <div className="oml-seg ap-types" role="group" aria-label={t("postType")}>
         {KINDS.map((kind) => (
-          <button key={kind} type="button" aria-pressed={fields.tipo === kind} disabled={locked} onClick={() => setFields({ ...fields, tipo: kind })}>
-            {texts.tipo[kind]}
+          <button key={kind} type="button" aria-pressed={fields.type === kind} disabled={locked} onClick={() => setFields({ ...fields, type: kind })}>
+            {texts.type[kind]}
           </button>
         ))}
       </div>
       <label className="oml-lb">
         {t("fieldTitle")}
-        <input className="oml-in" value={fields.titulo} maxLength={TITLE_LIMIT} disabled={locked} onChange={(event) => setFields({ ...fields, titulo: event.target.value })} required />
+        <input className="oml-in" value={fields.title} maxLength={TITLE_LIMIT} disabled={locked} onChange={(event) => setFields({ ...fields, title: event.target.value })} required />
         <span className="oml-hint oml-mono">
-          {fields.titulo.length}/{TITLE_LIMIT}
+          {fields.title.length}/{TITLE_LIMIT}
         </span>
       </label>
       <label className="oml-lb">
         {t("fieldText")}
-        <textarea className="oml-in" rows={5} value={fields.texto} maxLength={TEXT_LIMIT} disabled={locked} onChange={(event) => setFields({ ...fields, texto: event.target.value })} required />
+        <textarea className="oml-in" rows={5} value={fields.text} maxLength={TEXT_LIMIT} disabled={locked} onChange={(event) => setFields({ ...fields, text: event.target.value })} required />
         <span className="oml-hint oml-mono">
-          {fields.texto.length}/{TEXT_LIMIT}
+          {fields.text.length}/{TEXT_LIMIT}
         </span>
       </label>
       <div className="ap-two">
         <label className="oml-lb">
           {t("fieldDay")}
-          <input className="oml-in" type="date" value={fields.dia} disabled={locked} onChange={(event) => setFields({ ...fields, dia: event.target.value })} required />
+          <input className="oml-in" type="date" value={fields.day} disabled={locked} onChange={(event) => setFields({ ...fields, day: event.target.value })} required />
         </label>
         <label className="oml-lb">
           {t("fieldButton")}
@@ -96,12 +96,12 @@ export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: 
           alt: t("image.alt"),
           error: (code) => (code === "desconectado" ? tg("connectLede") : code === "caiu" ? tg("dropped") : tg.has(`errors.${code}`) ? tg(`errors.${code}`) : tg("errors.indisponivel")),
         }}
-        ai={imageAi ? { ...imageAi, subject: imageSubject(fields.titulo, fields.texto), language: setup.defaultLanguage, startOpen: studioOpen } : null}
+        ai={imageAi ? { ...imageAi, subject: imageSubject(fields.title, fields.text), language: setup.defaultLanguage, startOpen: studioOpen } : null}
         onChange={(imageUrl) => setFields((current) => ({ ...current, imageUrl }))}
       />
       <div className="oml-row">
         {post && !locked ? (
-          <button type="button" className="oml-btn" disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, agora: new Date().toISOString() })}>
+          <button type="button" className="oml-btn" disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, now: new Date().toISOString() })}>
             {t("approve")}
           </button>
         ) : null}

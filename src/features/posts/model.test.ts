@@ -8,13 +8,13 @@ import pt from "../../../messages/pt-BR.json";
 import {
   POST_ERRORS,
   apply,
-  agendaDe,
+  scheduleOf,
   sampleSchedule,
   approve,
   createDraft,
   dayOf,
-  gradeDoMes,
-  postsDoMes,
+  monthGrid,
+  postsOfMonth,
   fictionalPosts,
   reopen,
 } from "./model";
@@ -35,9 +35,9 @@ describe("draft", () => {
   it("starts as a draft on the requested day", () => {
     assert.equal(draft.ok, true);
     if (!draft.ok) return;
-    assert.equal(draft.valor.fase, "rascunho");
-    assert.equal(draft.valor.dia, "2026-11-04");
-    assert.equal(draft.valor.titulo, "Horários de banho e tosa");
+    assert.equal(draft.value.fase, "rascunho");
+    assert.equal(draft.value.dia, "2026-11-04");
+    assert.equal(draft.value.titulo, "Horários de banho e tosa");
   });
 
   it("rejects an impossible day, an empty title and a text that is too long", () => {
@@ -61,7 +61,7 @@ describe("approval", () => {
   it("approves once and the second call keeps the same time", () => {
     assert.equal(draft.ok, true);
     if (!draft.ok) return;
-    const one = approve(draft.valor, "2026-11-02T15:00:00.000Z");
+    const one = approve(draft.value, "2026-11-02T15:00:00.000Z");
     const two = approve(one, "2026-11-03T15:00:00.000Z");
     assert.equal(one.fase, "aprovado");
     if (one.fase !== "aprovado" || two.fase !== "aprovado") return;
@@ -72,18 +72,18 @@ describe("approval", () => {
   it("does not edit the approved text and edits again after reopening", () => {
     assert.equal(draft.ok, true);
     if (!draft.ok) return;
-    const approvedItem = approve(draft.valor, "2026-11-02T15:00:00.000Z");
-    const agenda = { telefone: "45998887766", posts: [approvedItem] };
-    const blocked = apply(agenda, { tipo: "editar", id: approvedItem.id, texto: "Texto novo." });
+    const approvedItem = approve(draft.value, "2026-11-02T15:00:00.000Z");
+    const schedule = { telefone: "45998887766", posts: [approvedItem] };
+    const blocked = apply(schedule, { tipo: "editar", id: approvedItem.id, texto: "Texto novo." });
     assert.equal(blocked.ok, false);
-    const open = apply(agenda, { tipo: "reabrir", id: approvedItem.id });
+    const open = apply(schedule, { tipo: "reabrir", id: approvedItem.id });
     assert.equal(open.ok, true);
     if (!open.ok) return;
-    assert.equal(open.agenda.posts[0]?.fase, "rascunho");
-    const edited = apply(open.agenda, { tipo: "editar", id: approvedItem.id, texto: "Texto novo da agenda." });
+    assert.equal(open.schedule.posts[0]?.fase, "rascunho");
+    const edited = apply(open.schedule, { tipo: "editar", id: approvedItem.id, texto: "Texto novo da agenda." });
     assert.equal(edited.ok, true);
     if (!edited.ok) return;
-    assert.equal(edited.agenda.posts[0]?.texto, "Texto novo da agenda.");
+    assert.equal(edited.schedule.posts[0]?.texto, "Texto novo da agenda.");
   });
 });
 
@@ -97,29 +97,29 @@ describe("calendar", () => {
       ["evento", "novidade", "oferta"],
     );
     assert.equal(posts.filter((p) => p.fase === "aprovado").length, 1);
-    assert.equal(postsDoMes(posts, "2026-11").length, 3);
-    assert.equal(postsDoMes(posts, "2026-12").length, 0);
-    const grade = gradeDoMes("2026-11");
-    assert.ok(grade);
-    assert.equal(grade.empty, 0);
-    assert.equal(grade.dias.length, 30);
-    assert.equal(grade.dias[0], "2026-11-01");
+    assert.equal(postsOfMonth(posts, "2026-11").length, 3);
+    assert.equal(postsOfMonth(posts, "2026-12").length, 0);
+    const grid = monthGrid("2026-11");
+    assert.ok(grid);
+    assert.equal(grid.empty, 0);
+    assert.equal(grid.days.length, 30);
+    assert.equal(grid.days[0], "2026-11-01");
   });
 
   it("reads the sample schedule and rejects broken json", () => {
     assert.ok(today);
-    const agenda = sampleSchedule(today);
-    const read = agendaDe(agenda);
+    const schedule = sampleSchedule(today);
+    const read = scheduleOf(schedule);
     assert.ok(read);
     assert.equal(read.posts.length, 3);
-    assert.equal(agendaDe({ posts: "x" }), null);
-    assert.equal(agendaDe(null), null);
+    assert.equal(scheduleOf({ posts: "x" }), null);
+    assert.equal(scheduleOf(null), null);
   });
 
   it("loads a stored calendar that still has the old WhatsApp number and drops it", () => {
     assert.ok(today);
     const stored = JSON.parse(JSON.stringify({ ...sampleSchedule(today), telefone: "+5545998887766", timeZone: "America/Sao_Paulo" }));
-    const read = agendaDe(stored);
+    const read = scheduleOf(stored);
     assert.ok(read);
     assert.deepEqual(Object.keys(read).sort(), ["posts", "timeZone"]);
     assert.deepEqual(read.posts, sampleSchedule(today).posts);
@@ -141,28 +141,28 @@ describe("apply", () => {
     });
     assert.equal(created.ok, true);
     if (!created.ok) return;
-    const moved = apply(created.agenda, { tipo: "mover", id: "feira-01", dia: "2026-11-22" });
+    const moved = apply(created.schedule, { tipo: "mover", id: "feira-01", dia: "2026-11-22" });
     assert.equal(moved.ok, true);
     if (!moved.ok) return;
-    assert.equal(moved.agenda.posts[0]?.dia, "2026-11-22");
-    const one = apply(moved.agenda, { tipo: "aprovar", id: "feira-01", agora: "2026-11-02T15:00:00.000Z" });
+    assert.equal(moved.schedule.posts[0]?.dia, "2026-11-22");
+    const one = apply(moved.schedule, { tipo: "aprovar", id: "feira-01", now: "2026-11-02T15:00:00.000Z" });
     assert.equal(one.ok, true);
     if (!one.ok) return;
-    const two = apply(one.agenda, { tipo: "aprovar", id: "feira-01", agora: "2026-12-01T15:00:00.000Z" });
+    const two = apply(one.schedule, { tipo: "aprovar", id: "feira-01", now: "2026-12-01T15:00:00.000Z" });
     assert.equal(two.ok, true);
-    if (!two.ok || one.agenda.posts[0]?.fase !== "aprovado" || two.agenda.posts[0]?.fase !== "aprovado") return;
-    assert.equal(two.agenda.posts[0].aprovadoEm, one.agenda.posts[0].aprovadoEm);
-    const locked = apply(two.agenda, { tipo: "mover", id: "feira-01", dia: "2026-11-23" });
+    if (!two.ok || one.schedule.posts[0]?.fase !== "aprovado" || two.schedule.posts[0]?.fase !== "aprovado") return;
+    assert.equal(two.schedule.posts[0].aprovadoEm, one.schedule.posts[0].aprovadoEm);
+    const locked = apply(two.schedule, { tipo: "mover", id: "feira-01", dia: "2026-11-23" });
     assert.equal(locked.ok, false);
     assert.equal(empty.posts.length, 0);
-    assert.equal(reopen(one.agenda.posts[0]).fase, "rascunho");
+    assert.equal(reopen(one.schedule.posts[0]).fase, "rascunho");
   });
 });
 
 describe("posts in each language", () => {
   it("has a message for every post error in each language", () => {
     for (const code of POST_ERRORS) {
-      for (const catalogo of [en, pt, es]) assert.equal(typeof catalogo.app.calendario.err[code], "string");
+      for (const catalog of [en, pt, es]) assert.equal(typeof catalog.app.calendario.err[code], "string");
     }
   });
 });

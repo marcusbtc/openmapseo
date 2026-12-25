@@ -2,7 +2,7 @@ import { screenTitle } from "@/demo/health";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { dirPosts, readScheduleFrom } from "@/features/posts/archive";
-import { dayOf, gradeDoMes } from "@/features/posts/model";
+import { dayOf, monthGrid } from "@/features/posts/model";
 import { aiWritingOn, AI_DRAFT_ITEM } from "@/features/posts/writing/ai-drafts";
 import { aiImagesOn, POST_IMAGE_ITEM } from "@/features/posts/images/ai-image";
 import { readLibrary } from "@/features/posts/images/image-library";
@@ -26,7 +26,7 @@ import "@/features/posts/dashboard.css";
 import "@/features/posts/images/image-studio.css";
 import { currentScope } from "@/features/team/scope";
 import { postTargets } from "@/features/posts/scheduling/multi-profile";
-import { agendaOfBusiness, onlyPosts, visibleAgenda } from "@/features/posts/post-scope";
+import { scheduleOfBusiness, onlyPosts, visibleSchedule } from "@/features/posts/post-scope";
 import { postHomes, settleLegacyBusinesses } from "@/features/posts/post-business";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,28 +44,28 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const businessId = screen.business?.id ?? null;
   await settleLegacyBusinesses(accountId);
   const [reading, homes] = await Promise.all([readScheduleFrom(dirPosts(), accountId), postHomes(accountId)]);
-  const agenda = agendaOfBusiness(visibleAgenda(reading.ok ? reading.agenda : { posts: [] }, { allowed: scope.perfis, main: homes.main }), businessId, homes);
-  const today = todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE);
+  const schedule = scheduleOfBusiness(visibleSchedule(reading.ok ? reading.schedule : { posts: [] }, { allowed: scope.perfis, main: homes.main }), businessId, homes);
+  const today = todayIn(schedule.timeZone ?? FALLBACK_TIME_ZONE);
   const todayKey = dayOf(today);
   if (!todayKey) return null;
   const calendarView = readView(sp.view);
   const focusDay = typeof sp.day === "string" && dayOf(sp.day) ? sp.day : today;
-  const mes = typeof sp.day === "string" ? focusDay.slice(0, 7) : typeof sp.mes === "string" && gradeDoMes(sp.mes) ? sp.mes : today.slice(0, 7);
+  const month = typeof sp.day === "string" ? focusDay.slice(0, 7) : typeof sp.mes === "string" && monthGrid(sp.mes) ? sp.mes : today.slice(0, 7);
   const t = await getTranslations("app.calendario");
   const [schedules, publications, connected, owner, locale, profiles, place] = await Promise.all([
-    readSchedules(accountId, agenda.posts.map((post) => post.id)),
-    readPublications(dirPosts(), accountId).then((all) => onlyPosts(all, agenda)),
+    readSchedules(accountId, schedule.posts.map((post) => post.id)),
+    readPublications(dirPosts(), accountId).then((all) => onlyPosts(all, schedule)),
     googleConnected(accountId),
     googleOwner(),
     getLocale(),
     postTargets(accountId, scope.perfis, businessId),
     businessPlace(accountId, businessId),
   ]);
-  const ilegivel = !reading.ok && reading.erro === "ilegivel";
-  const notice = ilegivel ? t("unreadable") : null;
-  const canStore = reading.ok || reading.erro === "ausente";
+  const unreadable = !reading.ok && reading.error === "ilegivel";
+  const notice = unreadable ? t("unreadable") : null;
+  const canStore = reading.ok || reading.error === "ausente";
 
-  const vista = sp.ver === "escrever" ? "escrever" : "calendario";
+  const view = sp.ver === "escrever" ? "escrever" : "calendario";
   const id = typeof sp.id === "string" && sp.id ? sp.id : null;
   const business = screen.business?.name ?? t("yourBusiness");
   const defaultLanguage = businessLanguage(place, locale);
@@ -77,13 +77,13 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
       <PostCalendar
         key={businessId}
         businessId={businessId}
-        initialSchedule={agenda}
+        initialSchedule={schedule}
         canStore={canStore}
-        mes={mes}
-        hoje={today}
+        month={month}
+        today={today}
         business={business}
-        aviso={notice}
-        initialView={vista}
+        notice={notice}
+        initialView={view}
         initialId={id}
         schedules={schedules}
         publications={publications}
