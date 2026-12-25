@@ -17,7 +17,7 @@ import { readMonth, readTimeZone } from "@/features/credit-history/model";
 import { listCreditMovements } from "@/features/credit-history/store";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
-import { keyOwner, requireAccountManager } from "@/features/account-api/owner";
+import { keyOwner } from "@/features/account-api/owner";
 import { AccountApiError, failure } from "@/features/account-api/failures";
 import { MOVEMENT_TYPE_LIST, movementItemName, movementTypeName, PRICE_NAME_LIST, priceList, priceUnitList } from "@/features/account-api/price-names";
 import { idempotencyKey, isoDate, pageOffset } from "@/features/account-api/shared";
@@ -214,9 +214,7 @@ const createCheckout = defineAction({
     qrSvg: z.string().describe("QR code of url as an SVG document."),
     qrPngDataUrl: z.string().describe("QR code of url as a PNG data: URL. On MCP it also comes as an image content block."),
   }),
-  async run(context, args) {
-    await requireAccountManager(context);
-    const { accountId } = context;
+  async run({ accountId }, args) {
     const offer = checkoutOffer(args);
     const account = await db.account.findUnique({ where: { id: accountId }, select: { email: true } });
     const checkout = await createOfferCheckout({
@@ -298,9 +296,7 @@ const cancelSubscription = defineAction({
   destructive: true,
   input: z.object({}),
   output: subscriptionOutput,
-  async run(context) {
-    await requireAccountManager(context);
-    const { accountId } = context;
+  async run({ accountId }) {
     const result = await cancelSubscriptionAtPeriodEnd(accountId);
     if (!result.ok) throw failure({ ok: false, codigo: result.code === "chave" ? "sem_cobranca" : "sem_plano_mensal" });
     return subscriptionView(accountId);

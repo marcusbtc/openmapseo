@@ -6,11 +6,10 @@ import { z } from "zod";
 import { isOAuthEnabled } from "@/features/connections/oauth";
 import { connectTicket } from "@/features/mcp-auth/connect-ticket";
 import { GOOGLE_BUSINESSES_PATH, GOOGLE_CONNECT_PATH, GOOGLE_TARGET } from "@/features/mcp-auth/paths";
-import { mayConnectAgents } from "@/features/mcp-auth/person";
 import { publicUrl } from "@/platform/config";
 import { prisma } from "@/platform/db/prisma";
 
-import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
+import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { AccountApiError } from "@/features/account-api/failures";
 import { isoDate } from "@/features/account-api/shared";
 
@@ -18,12 +17,6 @@ const NETWORK = "GOOGLE_BUSINESS";
 const MAX_LISTED = 200;
 
 const GOOGLE_OFF = new AccountApiError(503, "google_not_configured", "This server has no Google sign-in app for Google Business, so the connection cannot start. The server owner sets it up.");
-const MANAGER_ONLY = new AccountApiError(403, "manager_only", "Only an account owner or manager may connect Google. Use a key or a sign-in of an owner or manager.");
-
-async function requireManager(context: AccountContext): Promise<void> {
-  const userId = context.key.createdById;
-  if (userId && !(await mayConnectAgents(userId, context.accountId))) throw MANAGER_ONLY;
-}
 
 async function baseUrl(): Promise<string> {
   return (await publicUrl()).replace(/\/+$/, "");
@@ -52,7 +45,6 @@ const connectGoogleBusiness = defineAction({
   }),
   async run(context) {
     if (!isOAuthEnabled(GOOGLE_TARGET)) throw GOOGLE_OFF;
-    await requireManager(context);
     const [{ ticket, expiresAt }, base, current] = await Promise.all([connectTicket(context.accountId), baseUrl(), connectionState(context.accountId)]);
     const url = `${base}${GOOGLE_CONNECT_PATH}?t=${encodeURIComponent(ticket)}`;
     const [qrSvg, qrPngDataUrl] = await Promise.all([QRCode.toString(url, { type: "svg", margin: 1 }), QRCode.toDataURL(url, { margin: 1 })]);

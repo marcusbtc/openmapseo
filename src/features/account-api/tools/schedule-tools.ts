@@ -95,11 +95,10 @@ const buildAllReportsAction = defineAction({
   idempotency: "replay",
   input: z.object({ language: z.enum(REPORT_LANGUAGES).default("en").describe("Language for profiles without a report schedule."), idempotency_key: idempotencyKey }),
   output: z.object({ built: z.number(), reports: z.array(report) }),
-  async run(context, args) {
-    await requireKeyWriter(context);
-    const ids = await buildAllReports(context.accountId, args.language);
+  async run({ accountId }, args) {
+    const ids = await buildAllReports(accountId, args.language);
     if (ids.length === 0) return fail("sem_perfil");
-    const [reports, base] = await Promise.all([listAccountReports(context.accountId), publicUrl()]);
+    const [reports, base] = await Promise.all([listAccountReports(accountId), publicUrl()]);
     return { built: ids.length, reports: reports.filter((item) => ids.includes(item.id)).map((item) => reportView(item, base)) };
   },
 });

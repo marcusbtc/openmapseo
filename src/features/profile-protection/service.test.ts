@@ -539,6 +539,7 @@ describe("profile protection: account API and roles", () => {
     const manager = await keyFor(accountId, "gerente");
     assert.equal(await failure(call(accountId, analyst, "enable_protection", { profile_id: profileId })), "403 manager_only");
     assert.equal(await failure(call(accountId, reader, "disable_protection", { profile_id: profileId })), "403 manager_only");
+    for (const name of ["enable_protection", "disable_protection", "check_protection"]) assert.equal(await failure(runTool(accountId, outsider, name, { profile_id: profileId })), "403 forbidden", name);
     await call(accountId, manager, "enable_protection", { profile_id: profileId });
     google.state.location.title = "Changed";
     await db.profileProtection.updateMany({ where: { accountId }, data: { checkedAt: new Date(Date.now() - 2 * 3_600_000) } });

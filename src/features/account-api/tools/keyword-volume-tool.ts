@@ -35,7 +35,7 @@ async function countryVolumes(context: AccountContext, args: Record<string, unkn
   const code = upper(args.country);
   if (!onlineMarket(code)) return fail("pais_invalido");
   const profile = typeof args.profile_id === "string" ? await accountProfile(context.accountId, args.profile_id) : null;
-  await requireKeyWriter(context, profile?.id);
+  if (profile) await requireKeyWriter(context, profile.id);
   return readKeywordVolumes(context.accountId, { country: code }, words, keyOf(args));
 }
 

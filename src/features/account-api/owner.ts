@@ -55,25 +55,15 @@ export async function requireKeyOwner(context: AccountContext, permission: KeyPe
   return owner;
 }
 
-export async function requireKeyWriter(context: AccountContext, profileId?: string): Promise<KeyOwner | null> {
+export async function requireKeyWriter(context: AccountContext, profileId: string): Promise<KeyOwner | null> {
   const owner = await keyOwner(context);
   if (!owner) return null;
   if (!can(owner.role, "escrever")) throw NO_WRITE;
-  if (profileId && !sees(owner.profiles, profileId)) throw PROFILE_HIDDEN;
+  if (!sees(owner.profiles, profileId)) throw PROFILE_HIDDEN;
   return owner;
 }
 
 export async function requireKeyViewer(context: AccountContext, profileId: string): Promise<void> {
   const owner = await keyOwner(context);
   if (owner && !sees(owner.profiles, profileId)) throw PROFILE_HIDDEN;
-}
-
-export async function requireEveryProfile(context: AccountContext): Promise<void> {
-  const owner = await keyOwner(context);
-  if (owner && !can(owner.role, "verTodos")) throw MANAGER_ONLY;
-}
-
-export async function requireAccountManager(context: AccountContext): Promise<void> {
-  const owner = await keyOwner(context);
-  if (owner && !can(owner.role, "gerirConta")) throw MANAGER_ONLY;
 }

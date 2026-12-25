@@ -4164,7 +4164,7 @@ curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/
 
 ### `set_review_auto_sync`
 
-Set how often the server fetches the reviews of every connected profile on its own: off, every_6_hours (the default) or daily. Free. The person who created the key must still be able to change the account.
+Set how often the server fetches the reviews of every connected profile on its own: off, every_6_hours (the default) or daily. Free.
 
 - Scope: `write`
 - REST: `POST /api/account/v1/reviews/auto-sync`

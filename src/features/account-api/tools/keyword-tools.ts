@@ -194,7 +194,7 @@ const createKeywordListTool = defineAction({
   output: listDetail,
   async run(context, args) {
     const profile = typeof args.profile_id === "string" ? await accountProfile(context.accountId, args.profile_id) : null;
-    await requireKeyWriter(context, profile?.id);
+    if (profile) await requireKeyWriter(context, profile.id);
     const done = await createKeywordList(context.accountId, await mainBusinessId(context.accountId), { name: args.name, profileId: profile?.id ?? null, country: typeof args.country === "string" ? upper(args.country) : null, items: itemsOf(args.keywords) });
     if (!done.ok) return listFailure(done.code);
     return detailView(done.list);
@@ -217,7 +217,7 @@ const updateKeywordListTool = defineAction({
   output: listDetail.extend({ added: z.number(), skipped: z.number().describe("Keywords left out because the list reached its limit.") }),
   async run(context, args) {
     const profile = typeof args.profile_id === "string" ? await accountProfile(context.accountId, args.profile_id) : null;
-    await requireKeyWriter(context, profile?.id);
+    if (profile) await requireKeyWriter(context, profile.id);
     const done = await updateKeywordList(
       context.accountId,
       String(args.id),
@@ -240,7 +240,6 @@ const deleteKeywordListTool = defineAction({
   input: z.object({ id: listId }),
   output: z.object({ id: z.string(), deleted: z.boolean() }),
   async run(context, args) {
-    await requireKeyWriter(context);
     if (!(await deleteKeywordList(context.accountId, String(args.id), await visibleProfiles(context)))) return fail("nao_achado");
     return { id: String(args.id), deleted: true };
   },
@@ -279,7 +278,6 @@ const clusterKeywordList = defineAction({
       const clusters = freeClusters(list);
       return { id: list.id, method: "free" as const, clusters: clusters.map(clusterView), creditsCharged: 0, csv: csvOf(list, clusters) };
     }
-    await requireKeyWriter(context);
     const done = await clusterListWithAi(context.accountId, String(args.id), main, String(args.language), keyOf(args), perfis);
     if (!done.ok) {
       if (done.error === "balance") return fail("saldo");
@@ -299,7 +297,6 @@ const addKeywordListVolume = defineAction({
   input: z.object({ id: listId, idempotency_key: idempotencyKey }),
   output: listDetail.extend({ volumeLevel: z.enum(["city", "country"]), creditsCharged: z.number() }),
   async run(context, args) {
-    await requireKeyWriter(context);
     const done = await addListVolumes(context.accountId, String(args.id), await mainBusinessId(context.accountId), keyOf(args), await visibleProfiles(context));
     if (!done.ok) {
       if (done.code === "not_found") return fail("nao_achado");

@@ -9,7 +9,6 @@ import { dismissPlan, markToolDone, readOnboarding, saveAnswers } from "@/featur
 import { englishTranslator } from "@/platform/i18n/translator";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
-import { requireEveryProfile } from "@/features/account-api/owner";
 import { fail } from "@/features/account-api/shared";
 
 const PLAN_TOOL_NAMES = Object.keys(PLAN_TOOLS) as PlanTool[];
@@ -52,9 +51,8 @@ const getStarterPlan = defineAction({
   path: "/starter-plan",
   input: z.object({}),
   output: starterPlan,
-  async run(context) {
-    await requireEveryProfile(context);
-    return planView(context.accountId);
+  async run({ accountId }) {
+    return planView(accountId);
   },
 });
 
@@ -74,9 +72,7 @@ const saveStarterPlan = defineAction({
     hide: z.literal(true).optional(),
   }),
   output: starterPlan,
-  async run(context, args) {
-    await requireEveryProfile(context);
-    const { accountId } = context;
+  async run({ accountId }, args) {
     const sent = sentAnswers(args);
     const step = PLAN_TOOL_NAMES.find((name) => name === args.done_step);
     if (args.done_step && !step) return fail("plano_step");

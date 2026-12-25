@@ -14,7 +14,7 @@ import { PROFILES_PER_POST, scheduleForProfiles } from "@/features/posts/schedul
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { AccountApiError } from "@/features/account-api/failures";
-import { requireKeyWriter } from "@/features/account-api/owner";
+import { keyOwner } from "@/features/account-api/owner";
 import { fail, idempotencyKey, language } from "@/features/account-api/shared";
 import { agendaOf, change, CTA_NAMES, type CtaName, CTAS, day, findPost, KIND_NAMES, type KindName, KINDS, post, postId, profileIds, viewsOf } from "./calendar-post";
 import { POST_AI_ACTIONS } from "./post-ai-tools";
@@ -148,16 +148,15 @@ const schedulePost = defineAction({
       day: typeof args.day === "string" ? args.day : undefined,
       timeZone: typeof args.time_zone === "string" ? args.time_zone : undefined,
       language: String(args.language),
+      allowed: (await keyOwner(context))?.profiles ?? null,
     };
     if (Array.isArray(args.profile_ids)) {
-      const owner = await requireKeyWriter(context);
-      const done = await scheduleForProfiles(accountId, { ...request, targets: (args.profile_ids as string[]).map((profileId) => ({ profileId })), allowed: owner?.profiles ?? null });
+      const done = await scheduleForProfiles(accountId, { ...request, targets: (args.profile_ids as string[]).map((profileId) => ({ profileId })) });
       if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
       const item = await findPost(accountId, id);
       return { ...(await viewsOf(accountId))(item), copies: done.results.map((result) => ({ profileId: result.profileId, postId: result.postId, scheduled: result.ok, error: result.erro })) };
     }
-    const owner = await requireKeyWriter(context);
-    const done = await scheduleCalendarPost(accountId, { ...request, allowed: owner?.profiles ?? null });
+    const done = await scheduleCalendarPost(accountId, request);
     if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
     return { ...(await viewsOf(accountId))(done.post), copies: [] };
   },
