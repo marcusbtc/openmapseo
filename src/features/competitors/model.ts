@@ -107,7 +107,7 @@ export function buildReading(input: {
   const { perfil: profile, places } = input;
   const ownIndex = places.findIndex((l) => isYou(l, profile));
   const finding = ownIndex >= 0 ? places[ownIndex] : null;
-  const doLink = coordinatesFromMapsLink(profile.linkMaps);
+  const linkCenter = coordinatesFromMapsLink(profile.linkMaps);
   const seenItems = new Set<string>();
   const competitors: Competitor[] = [];
   places.forEach((l, i) => {
@@ -143,8 +143,8 @@ export function buildReading(input: {
       rating: finding?.rating ?? profile.nota,
       reviewCount: finding?.reviewCount ?? profile.totalAvaliacoes,
       hasSite: Boolean(finding?.site ?? profile.site),
-      latitude: finding?.latitude ?? doLink?.latitude ?? null,
-      longitude: finding?.longitude ?? doLink?.longitude ?? null,
+      latitude: finding?.latitude ?? linkCenter?.latitude ?? null,
+      longitude: finding?.longitude ?? linkCenter?.longitude ?? null,
     },
     competitors: competitors,
   };
@@ -187,12 +187,12 @@ export type Tone = "ok" | "aviso" | "ruim";
 
 export type Comparison =
   | { key: "posicao"; tone: Tone; rank: number | null; searched: number }
-  | { key: "nota"; tone: Tone; you: number | null; media: number | null; difference: number | null }
-  | { key: "avaliacoes"; tone: Tone; you: number | null; media: number | null; difference: number | null }
+  | { key: "nota"; tone: Tone; you: number | null; average: number | null; difference: number | null }
+  | { key: "avaliacoes"; tone: Tone; you: number | null; average: number | null; difference: number | null }
   | { key: "site"; tone: Tone; hasSite: boolean; withSite: number; total: number };
 
-export function compare(reading: CompetitorsReading, media: SegmentAverage): Comparison[] {
-  const { you: you } = reading;
+export function compare(reading: CompetitorsReading, average: SegmentAverage): Comparison[] {
+  const { you } = reading;
   const rank: Comparison = {
     key: "posicao",
     rank: you.rank,
@@ -200,21 +200,21 @@ export function compare(reading: CompetitorsReading, media: SegmentAverage): Com
     tone: you.rank === null ? "ruim" : you.rank <= 3 ? "ok" : you.rank <= 10 ? "aviso" : "ruim",
   };
 
-  const ratingDelta = you.rating !== null && media.rating !== null ? Math.round((you.rating - media.rating) * 10) / 10 : null;
+  const ratingDelta = you.rating !== null && average.rating !== null ? Math.round((you.rating - average.rating) * 10) / 10 : null;
   const rating: Comparison = {
     key: "nota",
     you: you.rating,
-    media: media.rating,
+    average: average.rating,
     difference: ratingDelta,
     tone: ratingDelta === null ? "aviso" : ratingDelta >= 0 ? "ok" : ratingDelta >= -0.3 ? "aviso" : "ruim",
   };
 
-  const ruler = media.medianReviews ?? media.reviews;
+  const ruler = average.medianReviews ?? average.reviews;
   const reviewDelta = you.reviewCount !== null && ruler !== null ? you.reviewCount - ruler : null;
   const reviews: Comparison = {
     key: "avaliacoes",
     you: you.reviewCount,
-    media: ruler,
+    average: ruler,
     difference: reviewDelta,
     tone: reviewDelta === null ? "aviso" : reviewDelta >= 0 ? "ok" : ruler && you.reviewCount !== null && you.reviewCount >= ruler / 2 ? "aviso" : "ruim",
   };
@@ -222,9 +222,9 @@ export function compare(reading: CompetitorsReading, media: SegmentAverage): Com
   const site: Comparison = {
     key: "site",
     hasSite: you.hasSite,
-    withSite: media.withSite,
-    total: media.total,
-    tone: you.hasSite ? "ok" : media.total > 0 && media.withSite / media.total >= 0.5 ? "ruim" : "aviso",
+    withSite: average.withSite,
+    total: average.total,
+    tone: you.hasSite ? "ok" : average.total > 0 && average.withSite / average.total >= 0.5 ? "ruim" : "aviso",
   };
 
   return [rank, rating, reviews, site];
@@ -285,9 +285,9 @@ function near(northM: number, eastM: number): { latitude: number; longitude: num
 function sample(name: string, rating: number, total: number, site: boolean, north: number, east: number): MapsPlace {
   return {
     placeId: `exemplo-${comparableName(name).replace(/ /g, "-")}`,
-    name: name,
+    name,
     address: null,
-    rating: rating,
+    rating,
     reviewCount: total,
     site: site ? "https://exemplo.invalid" : null,
     phone: "(45) 0000-0000",
@@ -317,7 +317,7 @@ export const SAMPLE_READING: CompetitorsReading = buildReading({
   ],
 });
 
-const CITY_WITH_STATE = /^(?<cidade>.+?)\s+-\s+[A-Z]{2}$/;
+const CITY_WITH_STATE = /^(?<city>.+?)\s+-\s+[A-Z]{2}$/;
 
 export function addressCity(address: string | null): string | null {
   const snippet = address

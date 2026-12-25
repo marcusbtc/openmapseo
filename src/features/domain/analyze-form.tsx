@@ -21,12 +21,12 @@ export type AnalyzeTexts = {
   done: string;
   doneWithoutBacklinks: string;
   repeated: string;
-  errorCredits: string;
-  errorNoAccess: string;
+  balanceError: string;
+  noAccessError: string;
   noSubscriptionError: string;
   domainError: string;
-  errorApi: string;
-  errorInvalid: string;
+  apiError: string;
+  invalidError: string;
 };
 
 function fill(text: string, values: Record<string, number>): string {
@@ -58,7 +58,7 @@ export function AnalyzeDomain({ profileId, t, configured, initialDomain, initial
       try {
         r = await analyzeDomainAction(profileId, domain, country, used);
       } catch {
-        setNotice({ tone: "erro", text: t.errorApi });
+        setNotice({ tone: "erro", text: t.apiError });
         return;
       }
       key.current = null;
@@ -71,10 +71,10 @@ export function AnalyzeDomain({ profileId, t, configured, initialDomain, initial
       }
       switch (r.codigo) {
         case "saldo":
-          setNotice({ tone: "erro", text: fill(t.errorCredits, { balance: r.balance, cost: r.cost }), balance: true });
+          setNotice({ tone: "erro", text: fill(t.balanceError, { balance: r.saldo, cost: r.custo }), balance: true });
           break;
         case "sem_acesso":
-          setNotice({ tone: "erro", text: t.errorNoAccess });
+          setNotice({ tone: "erro", text: t.noAccessError });
           break;
         case "sem_assinatura":
           setNotice({ tone: "erro", text: t.noSubscriptionError });
@@ -83,10 +83,10 @@ export function AnalyzeDomain({ profileId, t, configured, initialDomain, initial
           setNotice({ tone: "erro", text: t.domainError });
           break;
         case "invalido":
-          setNotice({ tone: "erro", text: t.errorInvalid });
+          setNotice({ tone: "erro", text: t.invalidError });
           break;
         default:
-          setNotice({ tone: "erro", text: t.errorApi });
+          setNotice({ tone: "erro", text: t.apiError });
       }
     });
   }

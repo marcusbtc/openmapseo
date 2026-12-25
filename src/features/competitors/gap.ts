@@ -67,7 +67,7 @@ export function competitorsWithSite(reading: CompetitorsReading, ownDomain: stri
     const domain = siteDomain(c.site);
     if (!domain || seenItems.has(domain)) continue;
     seenItems.add(domain);
-    output.push({ placeId: c.placeId, name: c.name, rank: c.rank, domain: domain });
+    output.push({ placeId: c.placeId, name: c.name, rank: c.rank, domain });
   }
   return output;
 }
@@ -236,11 +236,11 @@ export function summarizeGap(keywords: readonly GapKeyword[], howMany = 10): Gap
   }
   const largestItems = [...keywords].filter((p) => (p.volume ?? 0) > 0).sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0)).slice(0, howMany);
   return {
-    searches: searches,
+    searches,
     easy: difficulty.facil,
     easySearches,
-    difficulty: difficulty,
-    ranks: ranks,
+    difficulty,
+    ranks,
     largestItems,
     highestVolume: largestItems[0]?.volume ?? 0,
   };

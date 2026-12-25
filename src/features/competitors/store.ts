@@ -49,7 +49,7 @@ async function accountTarget(accountId: string, profileId: string | null): Promi
 export async function readCompetitorsState(accountId: string, profileId: string | null): Promise<CompetitorsState> {
   const [target, balance] = await Promise.all([accountTarget(accountId, profileId), readBalance(accountId)]);
   const price = quote("concorrentes");
-  if (!target) return { alvo: target, balance: balance, price: price, ultima: null };
+  if (!target) return { alvo: target, balance, price, ultima: null };
   const rows = await db.competitorReading.findMany({
     where: { accountId, profileId: target.id },
     orderBy: { readAt: "desc" },
@@ -64,7 +64,7 @@ export async function readCompetitorsState(accountId: string, profileId: string 
       break;
     }
   }
-  return { alvo: target, balance: balance, price: price, ultima: latest };
+  return { alvo: target, balance, price, ultima: latest };
 }
 
 async function searchMaps(search: { accountId: string; term: string; city: string; center: Center | null }): Promise<MapsPlace[]> {
@@ -130,6 +130,6 @@ export async function searchAccountCompetitors(accountId: string, key: string, p
     "concorrentes",
     keyReference(key),
     () => searchCompetitors({ accountId, alvo: target, chave: key }, deps),
-    (balance) => ({ ok: false, codigo: "saldo", balance, price: deps.preco }),
+    (balance) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.preco }),
   );
 }

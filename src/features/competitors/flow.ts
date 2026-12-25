@@ -13,7 +13,7 @@ export type CompetitorsTarget = BaseProfile & {
 export type CompetitorsSearchResult =
   | { ok: true; repeated: boolean; reading: CompetitorsReading; charged: number }
   | { ok: false; codigo: "invalido" | "sem_perfil" | "sem_segmento" | "sem_cidade" | "busca" | "vazio" }
-  | { ok: false; codigo: "saldo"; balance: number; price: number };
+  | { ok: false; codigo: "saldo"; saldo: number; preco: number };
 
 export type CompetitorsDeps = {
   preco: number;
@@ -50,7 +50,7 @@ export async function searchCompetitors(
   if (existing) return { ok: true, repeated: true, reading: existing, charged: 0 };
 
   const balance = await deps.saldo(accountId);
-  if (balance < deps.preco) return { ok: false, codigo: "saldo", balance: balance, price: deps.preco };
+  if (balance < deps.preco) return { ok: false, codigo: "saldo", saldo: balance, preco: deps.preco };
 
   let places: MapsPlace[];
   try {
@@ -63,10 +63,10 @@ export async function searchCompetitors(
 
   return chargedWork(
     { reference, book: () => deps.debitar(accountId, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ saldo }) => ({ ok: false, codigo: "saldo", balance: saldo, preco: deps.preco }),
+    ({ saldo: balance }) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.preco }),
     async ({ charged }) => {
-      await deps.gravar({ accountId, profileId: target.id, reference, reading: reading, credits: charged });
-      return { ok: true, repetida: false, leitura: reading, charged };
+      await deps.gravar({ accountId, profileId: target.id, reference, reading, credits: charged });
+      return { ok: true, repeated: false, reading, charged };
     },
   );
 }

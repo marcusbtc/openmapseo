@@ -19,11 +19,11 @@ function texts(t: Translate, price: number, balance: number): GapSearchTexts {
     addCredits: t("addCredits"),
     done: t("gapDone", { total: "{total}" }),
     repeated: t("repeated"),
-    errorCredits: t("gapErrBalance", { price: "{price}", balance: "{balance}" }),
+    balanceError: t("gapErrBalance", { price: "{price}", balance: "{balance}" }),
     searchError: t("gapErrSearch"),
-    errorEmpty: t("gapErrEmpty"),
+    emptyError: t("gapErrEmpty"),
     unavailableError: t("gapErrUnavailable"),
-    errorOther: t("errOther"),
+    otherError: t("errOther"),
     connectionError: t("gapErrConnection"),
   };
 }

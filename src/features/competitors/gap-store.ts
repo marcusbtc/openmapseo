@@ -16,7 +16,7 @@ import { gapReference, searchGap, type GapDeps, type GapResult } from "./gap-flo
 
 function configuration() {
   const country = (process.env.DATAFORSEO_KEYWORDS_COUNTRY?.trim() || "BR").toUpperCase();
-  return { country: country, language: (process.env.DATAFORSEO_KEYWORDS_LANGUAGE?.trim() || defaultLanguage(country)).toLowerCase() };
+  return { country, language: (process.env.DATAFORSEO_KEYWORDS_LANGUAGE?.trim() || defaultLanguage(country)).toLowerCase() };
 }
 
 export type GapState = {
@@ -39,7 +39,7 @@ export async function readGapState(accountId: string, profileId: string, site: s
   for (const l of rows) {
     const reading = readGapJson(l.dataJson);
     if (reading && reading.yourDomain === ownDomain) {
-      latest = { readAt: l.readAt, reading: reading };
+      latest = { readAt: l.readAt, reading };
       break;
     }
   }
@@ -67,7 +67,7 @@ function depsOf(accountId: string): GapDeps {
       const local = localLabs(cfg.country);
       if (!cred || local === null) return null;
       const r = await callDataForSeo(
-        { endpoint: GAP_ENDPOINT, body: gapRequest({ competitor: competitor, you: you, local, language: cfg.language }), quotedCostMicroUsd: microUsd(0) },
+        { endpoint: GAP_ENDPOINT, body: gapRequest({ competitor, you, local, language: cfg.language }), quotedCostMicroUsd: microUsd(0) },
         { fetch, access: cred },
       );
       await db.providerCall.create({
@@ -107,6 +107,6 @@ function depsOf(accountId: string): GapDeps {
 export async function searchAccountGap(accountId: string, placeId: string, key: string, profileId: string | null): Promise<GapResult> {
   const state = await readCompetitorsState(accountId, profileId);
   const deps = depsOf(accountId);
-  const request = { accountId, target: state.alvo ? { id: state.alvo.id, site: state.alvo.site } : null, competitors: state.ultima?.leitura ?? null, placeId, key: key };
-  return askThenPay(accountId, "lacunaPalavras", gapReference(key), () => searchGap(request, deps), (balance) => ({ ok: false, code: "saldo", balance, price: deps.price }));
+  const request = { accountId, target: state.alvo ? { id: state.alvo.id, site: state.alvo.site } : null, competitors: state.ultima?.leitura ?? null, placeId, key };
+  return askThenPay(accountId, "lacunaPalavras", gapReference(key), () => searchGap(request, deps), (balance) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.price }));
 }

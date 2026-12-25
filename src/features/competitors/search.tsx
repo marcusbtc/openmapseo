@@ -17,11 +17,11 @@ export type SearchTexts = {
   addCredits?: string;
   done: string;
   repeated: string;
-  errorCredits: string;
+  balanceError: string;
   searchError: string;
-  errorEmpty: string;
+  emptyError: string;
   missingError: string;
-  errorOther: string;
+  otherError: string;
 };
 
 function fill(text: string, values: Record<string, number>): string {
@@ -58,20 +58,20 @@ export function SearchCompetitors({ profileId, t, disabled = false, lowBalance =
       }
       switch (r.codigo) {
         case "saldo":
-          setNotice({ tone: "erro", text: fill(t.errorCredits, { price: r.price, balance: r.balance }), balance: true });
+          setNotice({ tone: "erro", text: fill(t.balanceError, { price: r.preco, balance: r.saldo }), balance: true });
           break;
         case "busca":
           setNotice({ tone: "erro", text: t.searchError });
           break;
         case "vazio":
-          setNotice({ tone: "erro", text: t.errorEmpty });
+          setNotice({ tone: "erro", text: t.emptyError });
           break;
         case "sem_segmento":
         case "sem_cidade":
           setNotice({ tone: "erro", text: t.missingError });
           break;
         default:
-          setNotice({ tone: "erro", text: t.errorOther });
+          setNotice({ tone: "erro", text: t.otherError });
       }
     });
   }

@@ -171,31 +171,31 @@ describe("gap: search now", () => {
     assert.deepEqual(calls.search, [["navalha.net", "ze.com.br"]]);
     assert.deepEqual(calls.debit, [gapReference("l1234567890")]);
     assert.equal(calls.save, 1);
-    assert.ok(r.ok && readGapJson(JSON.stringify(r.reading)), "a leitura volta do banco igual");
+    assert.ok(r.ok && readGapJson(JSON.stringify(r.reading)), "the reading comes back from the database unchanged");
   });
 
   it("rejects a competitor outside the search, without its own site or with your domain", async () => {
     for (const placeId of ["p99", "p2", "p3", "p6"]) {
       const { d, calls } = deps();
-      assert.deepEqual(await searchGap(request({ placeId }), d), { ok: false, code: "sem_concorrente" }, placeId);
+      assert.deepEqual(await searchGap(request({ placeId }), d), { ok: false, codigo: "sem_concorrente" }, placeId);
       assert.equal(calls.search.length, 0);
     }
     const { d } = deps();
-    assert.deepEqual(await searchGap(request({ competitors: null }), d), { ok: false, code: "sem_concorrente" });
+    assert.deepEqual(await searchGap(request({ competitors: null }), d), { ok: false, codigo: "sem_concorrente" });
   });
 
   it("no profile, no site or an odd key: stops before anything", async () => {
     const { d, calls } = deps();
-    assert.deepEqual(await searchGap(request({ target: null }), d), { ok: false, code: "sem_perfil" });
-    assert.deepEqual(await searchGap(request({ target: { id: "perfil1", site: "https://instagram.com/ze" } }), d), { ok: false, code: "sem_site" });
-    assert.deepEqual(await searchGap(request({ key: "x" }), d), { ok: false, code: "invalido" });
-    assert.deepEqual(await searchGap(request({ placeId: "" }), d), { ok: false, code: "invalido" });
+    assert.deepEqual(await searchGap(request({ target: null }), d), { ok: false, codigo: "sem_perfil" });
+    assert.deepEqual(await searchGap(request({ target: { id: "perfil1", site: "https://instagram.com/ze" } }), d), { ok: false, codigo: "sem_site" });
+    assert.deepEqual(await searchGap(request({ key: "x" }), d), { ok: false, codigo: "invalido" });
+    assert.deepEqual(await searchGap(request({ placeId: "" }), d), { ok: false, codigo: "invalido" });
     assert.equal(calls.search.length, 0);
   });
 
   it("no balance: stops before searching", async () => {
     const { d, calls } = deps({ balance: 4 });
-    assert.deepEqual(await searchGap(request(), d), { ok: false, code: "saldo", balance: 4, price: 5 });
+    assert.deepEqual(await searchGap(request(), d), { ok: false, codigo: "saldo", saldo: 4, preco: 5 });
     assert.equal(calls.search.length, 0);
   });
 
@@ -207,7 +207,7 @@ describe("gap: search now", () => {
     ];
     for (const [options, code] of cases) {
       const { d, calls } = deps(options);
-      assert.deepEqual(await searchGap(request(), d), { ok: false, code: code });
+      assert.deepEqual(await searchGap(request(), d), { ok: false, codigo: code });
       assert.deepEqual(calls.debit, []);
       assert.equal(calls.save, 0);
     }
@@ -221,7 +221,7 @@ describe("gap: search now", () => {
     assert.equal(calls.search.length, 0);
     assert.deepEqual(calls.debit, []);
     const after = await searchGap(request({ competitors: null, target: { id: "perfil1", site: null } }), d);
-    assert.equal(after.ok && after.repeated, true, "a chave paga vale mesmo se a lista ou o site mudaram");
+    assert.equal(after.ok && after.repeated, true, "a paid key stays valid even when the list or the site changed");
   });
 });
 

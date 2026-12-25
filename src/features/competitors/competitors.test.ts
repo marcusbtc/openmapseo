@@ -58,7 +58,7 @@ describe("competitors: building the reading", () => {
     places.splice(3, 0, place(99, { placeId: "voce", name: "Barbearia do Zé", rating: 4.5, reviewCount: 41, site: "https://ze.invalid" }));
     const l = buildReading({ perfil: PROFILE, termo: "Barbearia", cidade: "São Paulo", fonte: "google", places });
     assert.equal(l.you.rank, 4);
-    assert.equal(l.you.rating, 4.5, "o Maps de agora vence o que o app guardou");
+    assert.equal(l.you.rating, 4.5, "the current Maps result wins over what the app stored");
     assert.equal(l.you.reviewCount, 41);
     assert.equal(l.you.hasSite, true);
     assert.equal(l.competitors.length, MAX_COMPETITORS);
@@ -67,7 +67,7 @@ describe("competitors: building the reading", () => {
       [1, 2, 3, 5, 6, 7, 8, 9, 10, 11],
     );
     assert.equal(l.searched, 16);
-    assert.ok(readReadingJson(JSON.stringify(l)), "a leitura volta do banco igual");
+    assert.ok(readReadingJson(JSON.stringify(l)), "the reading comes back from the database unchanged");
   });
 
   it("finds you by name when the placeId does not match, without accents or punctuation", () => {
@@ -94,7 +94,7 @@ describe("competitors: building the reading", () => {
     assert.equal(l.you.rank, null);
     assert.equal(l.you.rating, 4.2);
     assert.equal(l.you.latitude, -23.56);
-    assert.equal(l.competitors.length, 2, "o mesmo lugar duas vezes conta uma");
+    assert.equal(l.competitors.length, 2, "the same place twice counts once");
   });
 });
 
@@ -128,7 +128,7 @@ describe("competitors: segment average and comparison", () => {
     assert.equal(rating.tone, "aviso");
     assert.equal(reviews.key === "avaliacoes" && reviews.difference, 10);
     assert.equal(reviews.tone, "ok");
-    assert.equal(site.tone, "ruim", "3 de 4 têm site e você não");
+    assert.equal(site.tone, "ruim", "3 of 4 have a site and you do not");
   });
 });
 
@@ -139,8 +139,8 @@ describe("competitors: map", () => {
     assert.equal(map.pins.length, SAMPLE_READING.competitors.length + 1);
     assert.equal(map.pins.filter((p) => p.you).length, 1);
     for (const p of map.pins) {
-      assert.ok(p.left > 0 && p.left < 100, `${p.name} dentro do mapa`);
-      assert.ok(p.topo > 0 && p.topo < 100, `${p.name} dentro do mapa`);
+      assert.ok(p.left > 0 && p.left < 100, `${p.name} inside the map`);
+      assert.ok(p.topo > 0 && p.topo < 100, `${p.name} inside the map`);
     }
     assert.equal(map.noPlace, 0);
   });
@@ -226,7 +226,7 @@ describe("competitors: search now", () => {
   it("no balance: stops before searching", async () => {
     const { d, calls } = deps({ balance: 3 });
     const r = await searchCompetitors({ accountId: "a", alvo: TARGET, chave: "c1234567890" }, d);
-    assert.deepEqual(r, { ok: false, codigo: "saldo", balance: 3, price: 15 });
+    assert.deepEqual(r, { ok: false, codigo: "saldo", saldo: 3, preco: 15 });
     assert.equal(calls.search, 0);
     assert.deepEqual(calls.debit, []);
   });

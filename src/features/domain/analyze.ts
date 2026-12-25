@@ -46,7 +46,7 @@ export type AnalysisDeps = {
 
 export type AnalysisResult =
   | { ok: true; domain: string; overview: boolean; backlinks: boolean; withoutSignature: boolean; charged: number; repeated: boolean }
-  | { ok: false; codigo: "saldo"; balance: number; cost: number }
+  | { ok: false; codigo: "saldo"; saldo: number; custo: number }
   | { ok: false; codigo: "sem_assinatura" }
   | { ok: false; codigo: "sem_acesso" | "dominio" | "invalido" | "api" };
 
@@ -75,7 +75,7 @@ export async function analyzeDomain(
   if (!domain) return { ok: false, codigo: "dominio" };
 
   const reference: DomainReference = `dominio:${key}`;
-  if (await deps.alreadyStored(accountId, reference)) return { ok: true, domain: domain, overview: true, backlinks: true, withoutSignature: false, charged: 0, repeated: true };
+  if (await deps.alreadyStored(accountId, reference)) return { ok: true, domain, overview: true, backlinks: true, withoutSignature: false, charged: 0, repeated: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
   const charge = (item: Item, part: DomainReference): Charge<{ ok: false; saldo: number }> => ({
@@ -83,7 +83,7 @@ export async function analyzeDomain(
     book: () => deps.debitar(accountId, item, part),
     refund: (credits, refundReference) => deps.refund(accountId, item, credits, refundReference),
   });
-  const short = (balance: number): AnalysisResult => ({ ok: false, codigo: "saldo", balance, cost: analysisCost() });
+  const short = (balance: number): AnalysisResult => ({ ok: false, codigo: "saldo", saldo: balance, custo: analysisCost() });
   return chargedWork(charge("dominioVisao", `${reference}:visao`), ({ saldo: balance }) => short(balance), (overview) =>
     chargedWork(
       charge("dominioBacklinks", `${reference}:backlinks`),
@@ -108,7 +108,7 @@ async function readAndStore(
   paid: { overview: Paid; backlinks: Paid },
   deps: AnalysisDeps,
 ): Promise<AnalysisResult> {
-  if (paid.overview.charged === 0 && paid.backlinks.charged === 0 && analysisCost() > 0) return { ok: true, domain: domain, overview: true, backlinks: true, withoutSignature: false, charged: 0, repeated: true };
+  if (paid.overview.charged === 0 && paid.backlinks.charged === 0 && analysisCost() > 0) return { ok: true, domain, overview: true, backlinks: true, withoutSignature: false, charged: 0, repeated: true };
 
   const requests = [...overviewRequests(domain, country), ...backlinksRequests(domain)];
   const responses = await Promise.all(requests.map((p) => safeCall(deps, p)));
@@ -125,11 +125,11 @@ async function readAndStore(
   if (!overview && !backlinks) return withoutSignature ? { ok: false, codigo: "sem_assinatura" } : { ok: false, codigo: "api" };
   const credits = (await keptOf(paid.overview, overview !== null, reference)) + (await keptOf(paid.backlinks, backlinks !== null, reference));
   try {
-    await deps.gravar({ accountId, profileId, reference, domain: domain, country, overview: overview, backlinks, withoutSignature, credits: credits, costMicroUsd, checkedAt: deps.agora() });
+    await deps.gravar({ accountId, profileId, reference, domain, country, overview, backlinks, withoutSignature, credits, costMicroUsd, checkedAt: deps.agora() });
   } catch {
     await paid.overview.giveBack(paid.overview.charged, "reembolso-gravar");
     await paid.backlinks.giveBack(paid.backlinks.charged, "reembolso-gravar");
     return { ok: false, codigo: "api" };
   }
-  return { ok: true, domain: domain, overview: Boolean(overview), backlinks: Boolean(backlinks), withoutSignature, charged: credits, repeated: false };
+  return { ok: true, domain, overview: Boolean(overview), backlinks: Boolean(backlinks), withoutSignature, charged: credits, repeated: false };
 }

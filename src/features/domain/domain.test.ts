@@ -228,7 +228,7 @@ describe("domain: analyzeDomain", () => {
     assert.deepEqual(await analyzeDomain({ ...INPUT, dominio: "localhost" }, deps().d), { ok: false, codigo: "dominio" });
 
     const withoutBalance = deps({}, { debitar: async () => ({ ok: false, saldo: 2 }) });
-    assert.deepEqual(await analyzeDomain(INPUT, withoutBalance.d), { ok: false, codigo: "saldo", balance: 2, cost: analysisCost() });
+    assert.deepEqual(await analyzeDomain(INPUT, withoutBalance.d), { ok: false, codigo: "saldo", saldo: 2, custo: analysisCost() });
     assert.equal(withoutBalance.log.calls.length, 0);
   });
 
@@ -242,7 +242,7 @@ describe("domain: analyzeDomain", () => {
         },
       },
     );
-    assert.deepEqual(await analyzeDomain(INPUT, d), { ok: false, codigo: "saldo", balance: 8, cost: analysisCost() });
+    assert.deepEqual(await analyzeDomain(INPUT, d), { ok: false, codigo: "saldo", saldo: 8, custo: analysisCost() });
     assert.deepEqual(log.refunds, [["dominioVisao", 7, "reembolso:dominio:chave-de-teste-123:visao"]]);
     assert.equal(log.calls.length, 0);
   });

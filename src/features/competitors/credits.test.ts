@@ -70,7 +70,7 @@ describe("credits of a keyword gap", () => {
   it("are not spent when the provider fails, and are spent once for one key", async () => {
     const { accountId, profileId, before } = await withRival();
     online = false;
-    assert.deepEqual(await searchAccountGap(accountId, RIVAL, "gap-key-2", profileId), { ok: false, code: "busca" });
+    assert.deepEqual(await searchAccountGap(accountId, RIVAL, "gap-key-2", profileId), { ok: false, codigo: "busca" });
     assert.equal(await balanceOf(accountId), before);
     online = true;
     assert.ok((await searchAccountGap(accountId, RIVAL, "gap-key-2", profileId)).ok);

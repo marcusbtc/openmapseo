@@ -36,11 +36,11 @@ function searchTexts(t: Translate, price: number, balance: number, alreadySearch
     addCredits: t("addCredits"),
     done: t("done", { total: "{total}" }),
     repeated: t("repeated"),
-    errorCredits: t("errBalance", { price: "{price}", balance: "{balance}" }),
+    balanceError: t("errBalance", { price: "{price}", balance: "{balance}" }),
     searchError: t("errSearch"),
-    errorEmpty: t("errEmpty"),
+    emptyError: t("errEmpty"),
     missingError: t("errMissing"),
-    errorOther: t("errOther"),
+    otherError: t("errOther"),
   };
 }
 

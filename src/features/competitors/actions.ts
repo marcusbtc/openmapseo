@@ -33,7 +33,7 @@ export type GapActionResult =
 
 export async function searchGapAction(profileId: string, placeId: string, key: string): Promise<GapActionResult> {
   const scoped = await pageBusiness(profileId);
-  if (!scoped) return { ok: false, code: "sem_perfil" };
+  if (!scoped) return { ok: false, codigo: "sem_perfil" };
   const r = await searchAccountGap(scoped.accountId, String(placeId), String(key), scoped.business.id);
   if (!r.ok) return r;
   revalidatePath("/app/competitors");

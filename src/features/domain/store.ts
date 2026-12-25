@@ -91,7 +91,7 @@ export async function readDomainState(accountId: string, request: string | null,
     profileId: profile?.id ?? null,
     profileDomain,
     profileCountry,
-    balance: balance,
+    balance,
     configured: dataForSeoCredentials() !== null,
     current: views[0] ?? null,
     history: views.map((v) => ({

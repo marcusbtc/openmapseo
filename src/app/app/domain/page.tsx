@@ -45,12 +45,12 @@ function analyzeTexts(t: DomainTexts, balance: number, alreadyAnalyzed: boolean)
     done: t("done"),
     doneWithoutBacklinks: t("doneNoBacklinks"),
     repeated: t("repeated"),
-    errorCredits: t("errorBalance", { balance: "{balance}", cost: "{cost}" }),
-    errorNoAccess: t("errorNoAccess"),
+    balanceError: t("errorBalance", { balance: "{balance}", cost: "{cost}" }),
+    noAccessError: t("errorNoAccess"),
     noSubscriptionError: t("errorNoSubscription"),
     domainError: t("errorDomain"),
-    errorApi: t("errorApi"),
-    errorInvalid: t("errorInvalid"),
+    apiError: t("errorApi"),
+    invalidError: t("errorInvalid"),
   };
 }
 
@@ -64,7 +64,7 @@ function previousOf(history: readonly Reading[], value: (reading: Reading) => nu
   return { value: value(before)!, when: day.format(before.checkedAt) };
 }
 
-const siteOf = ({ domain, backlinks }: AnalysisView) => ({ domain: domain, backlinks });
+const siteOf = ({ domain, backlinks }: AnalysisView) => ({ domain, backlinks });
 
 export default async function DomainPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
   const query = await searchParams;

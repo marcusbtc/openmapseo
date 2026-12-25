@@ -18,11 +18,11 @@ export type GapSearchTexts = {
   addCredits?: string;
   done: string;
   repeated: string;
-  errorCredits: string;
+  balanceError: string;
   searchError: string;
-  errorEmpty: string;
+  emptyError: string;
   unavailableError: string;
-  errorOther: string;
+  otherError: string;
   connectionError: string;
 };
 
@@ -63,21 +63,21 @@ export function SearchGap({ profileId, t, options, initial, lowBalance = false }
         router.refresh();
         return;
       }
-      switch (r.code) {
+      switch (r.codigo) {
         case "saldo":
-          setNotice({ tone: "erro", text: fill(t.errorCredits, { price: r.price, balance: r.balance }), balance: true });
+          setNotice({ tone: "erro", text: fill(t.balanceError, { price: r.preco, balance: r.saldo }), balance: true });
           break;
         case "busca":
           setNotice({ tone: "erro", text: t.searchError });
           break;
         case "vazio":
-          setNotice({ tone: "erro", text: t.errorEmpty });
+          setNotice({ tone: "erro", text: t.emptyError });
           break;
         case "indisponivel":
           setNotice({ tone: "erro", text: t.unavailableError });
           break;
         default:
-          setNotice({ tone: "erro", text: t.errorOther });
+          setNotice({ tone: "erro", text: t.otherError });
       }
     });
   }

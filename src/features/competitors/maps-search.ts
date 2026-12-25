@@ -59,7 +59,7 @@ export function placesFromMapsSearch(body: unknown): MapsPlace[] {
     const score = finite(rating.value);
     places.push({
       placeId: id,
-      name: name,
+      name,
       address: text(item.address),
       rating: score !== null && score > 0 ? score : null,
       reviewCount: finite(rating.votes_count),
