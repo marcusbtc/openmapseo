@@ -12,8 +12,8 @@
 }
 
 .panel {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -21,15 +21,14 @@ button {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 6px 12px;
+  gap: 6px;
+  min-height: 36px;
+  padding: 3px 12px 3px 8px;
   border: 1px solid #b8c3c9;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #fefffa;
   color: #092742;
-  font: 500 14px/1.2 Geist, Inter, system-ui, sans-serif;
+  font: 500 13px/1.15 Geist, Inter, system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -59,12 +58,10 @@ svg {
 
 .words {
   display: grid;
-  gap: 2px;
-  min-width: 0;
 }
 
 .price {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
 }
 
