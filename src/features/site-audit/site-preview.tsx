@@ -1,8 +1,8 @@
-import { Check, Code2, MapPin, Phone, Store, X } from "lucide-react";
+import { Code2, MapPin, Phone, Store } from "lucide-react";
 
 import type { CheckResult } from "./analyze";
 import { missingFields } from "./fixes";
-import { previewParts, SiteWindow, type PreviewProps } from "./site-window";
+import { Fact, Mark, previewParts, SiteWindow, Slot, type PreviewProps } from "./site-window";
 
 export type PreviewBusiness = { name: string; address: string | null; phone: string | null };
 
@@ -36,76 +36,51 @@ function tilesOf(check: CheckResult | undefined): boolean[] {
 }
 
 export function SitePreview({ business, ...preview }: PreviewProps & { business: PreviewBusiness }) {
-  const { site, checks, t } = preview;
+  const { site, t } = preview;
   const parts = previewParts(preview);
-  const { checkOf, seen, gain, slot } = parts;
-  const empty = checks.length === 0;
-  const missing = missingFields(checkOf("nap"));
-  const contactKnown = (checkOf("nap")?.state ?? "sem_dados") !== "sem_dados";
-  const tiles = tilesOf(checkOf("services"));
+  const { empty, checks, seen, gain, line } = parts;
+  const contact = checks.get("nap");
+  const missing = missingFields(contact);
+  const contactKnown = (contact?.state ?? "sem_dados") !== "sem_dados";
+  const tiles = tilesOf(checks.get("services"));
 
   return (
-    <SiteWindow site={site} label={t("previewLabel")} empty={empty} parts={parts}>
+    <SiteWindow site={site} label={t("previewLabel")} parts={parts}>
       <div className="site-body">
         <div className="site-intro">
           <p className="site-name">{business.name}</p>
           <i className="site-line" aria-hidden="true" />
           <i className="site-line" aria-hidden="true" />
-          {slot(
-            "services",
-            "site-services",
-            <>
-              <span className="site-tiles" aria-hidden="true">
-                {tiles.length ? tiles.map((on, n) => <i key={n} data-on={on ? "" : undefined} />) : Array.from({ length: BLANK_TILES }, (_, n) => <i key={n} data-blank="" />)}
-              </span>
-              <span className="site-slot-line">
-                <span className="site-seen">{seen("services")}</span>
-                {gain("services")}
-              </span>
-            </>,
-          )}
-        </div>
-        {slot(
-          "map",
-          "site-map",
-          <>
-            <MiniMap />
-            <span className="site-slot-line">
-              <span className="site-seen">{seen("map")}</span>
-              {gain("map")}
+          <Slot id="services" className="site-services" parts={parts}>
+            <span className="site-tiles" aria-hidden="true">
+              {tiles.length ? tiles.map((on, n) => <i key={n} data-on={on ? "" : undefined} />) : Array.from({ length: BLANK_TILES }, (_, n) => <i key={n} data-blank="" />)}
             </span>
-          </>,
-        )}
+            {line("services")}
+          </Slot>
+        </div>
+        <Slot id="map" className="site-map" parts={parts}>
+          <MiniMap />
+          {line("map")}
+        </Slot>
       </div>
-      {slot(
-        "nap",
-        "site-contact",
-        <>
-          {empty ? <span className="site-seen">{t("short.nap")}</span> : null}
-          {CONTACT.filter(({ field }) => !empty && business[field]).map(({ field, icon: Icon }) => {
-            const lost = missing.includes(field);
-            const Mark = lost ? X : Check;
-            return (
-              <span key={field} className="site-fact" data-missing={lost ? "" : undefined}>
+      <Slot id="nap" className="site-contact" parts={parts}>
+        {empty
+          ? seen("nap")
+          : CONTACT.filter(({ field }) => business[field]).map(({ field, icon: Icon }) => (
+              <Fact key={field} lost={missing.includes(field)}>
                 <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
-                <span className="site-fact-value">{lost ? t(`fieldMissing.${field}`) : business[field]}</span>
-                {contactKnown ? <Mark className="site-mark" size={13} strokeWidth={2.5} aria-hidden="true" /> : null}
-              </span>
-            );
-          })}
-          {gain("nap")}
-        </>,
-      )}
-      {slot(
-        "schema",
-        "site-code",
-        <>
-          <Code2 size={15} strokeWidth={1.9} aria-hidden="true" />
-          <span className="site-code-name">{t("short.schema")}</span>
-          {empty ? null : <span className="site-seen">{seen("schema")}</span>}
-          {gain("schema")}
-        </>,
-      )}
+                <span className="site-fact-value">{missing.includes(field) ? t(`fieldMissing.${field}`) : business[field]}</span>
+                {contactKnown ? <Mark lost={missing.includes(field)} /> : null}
+              </Fact>
+            ))}
+        {gain("nap")}
+      </Slot>
+      <Slot id="schema" className="site-code" parts={parts}>
+        <Code2 size={15} strokeWidth={1.9} aria-hidden="true" />
+        <span className="site-code-name">{t("short.schema")}</span>
+        {empty ? null : seen("schema")}
+        {gain("schema")}
+      </Slot>
     </SiteWindow>
   );
 }

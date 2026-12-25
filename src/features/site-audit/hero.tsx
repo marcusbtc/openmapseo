@@ -65,7 +65,7 @@ function Pitch({ kind, t }: { kind: Exclude<AuditSide["kind"], "read">; t: Audit
 }
 
 function Preview({ audit, t, language }: { audit: SiteAudit; t: AuditTranslator; language: string }) {
-  const drawn = { site: audit.site, checks: audit.reading?.checks ?? [], fixes: audit.reading?.fixes ?? [], t, language };
+  const drawn = { site: audit.site, reading: audit.reading, t, language };
   return audit.view === "shop" ? <ShopPreview {...drawn} sample={audit.latest.result.shop?.sample ?? null} /> : <SitePreview {...drawn} business={audit.profile} />;
 }
 
