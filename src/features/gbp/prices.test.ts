@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-import { PENDING_INCREASES, CURRENT_PRICE, PENDING_CLOUD_PROPOSAL, PRICE_ITEMS, listPrice, quote, regularPrice, packById, unitsPerPrice } from "./prices";
+import { PENDING_INCREASES, CURRENT_PRICE, PRICE_ITEMS, listPrice, quote, regularPrice, packById, unitsPerPrice } from "./prices";
 
 describe("current prices", () => {
   it("charges the four items at today's amount, not the proposed amount", () => {
@@ -40,10 +40,6 @@ describe("current prices", () => {
     );
     assert.equal(packById("avulso-7"), null);
     assert.equal(packById("cloud-9"), null);
-    assert.equal(PENDING_CLOUD_PROPOSAL.cobra, false);
-    assert.equal(PENDING_CLOUD_PROPOSAL.monthlyCents, 900);
-    assert.equal(PENDING_CLOUD_PROPOSAL.extraLocationCents, 300);
-    assert.equal(PENDING_CLOUD_PROPOSAL.agencyMonthlyCents, 4900);
   });
 
   it("keeps the prices in force for pre-analysis, categories, reviews and the fallback", () => {

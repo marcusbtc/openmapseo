@@ -111,11 +111,6 @@ export function filter(items: readonly OfferItem[], search: string): OfferItem[]
   return items.filter((i) => withoutAccent(`${i.name} ${i.description}`).includes(term));
 }
 
-export function initials(name: string): string {
-  const letters = [...name].filter((c) => /\p{L}|\p{N}/u.test(c));
-  return letters.slice(0, 2).join("").toUpperCase() || "?";
-}
-
 export const SAMPLE_OFFERS: Offers = {
   products: [
     { id: "ex-racao", name: "Premium dog food 15 kg", description: "Grain free food for adult dogs, in stock every week", price: "₲ 540.000", photos: 4, onGoogle: true },

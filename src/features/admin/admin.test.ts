@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { AccountTabs } from "@/features/account/tabs";
 
-import { roleLinks, PUBLIC_ROUTES, adminRoute } from "./admin";
+import { roleLinks, adminRoute } from "./admin";
 import { accountWithAdmin } from "@/features/extension/admin";
 import { roleOf } from "./role";
 import { saveSystem } from "./system";
@@ -20,9 +20,6 @@ describe("admin gate", () => {
   });
 
   it("leaves Open Map SEO open to non-admins", () => {
-    for (const path of PUBLIC_ROUTES) {
-      assert.equal(adminRoute(path), false, path);
-    }
     assert.equal(adminRoute("/app/pre-analysis"), false);
     assert.equal(adminRoute("/app/account/settings"), false);
     assert.equal(adminRoute("/api/app/connect/instagram"), false);

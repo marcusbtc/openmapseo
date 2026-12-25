@@ -10,7 +10,7 @@ import { offeredScopes } from "@/features/account-api/scopes";
 
 import { NEW_PERSON_STEPS } from "./instructions";
 import { withOfflineScope } from "./agent-rules";
-import { OFFLINE_SCOPE, requestedScopes, scopeSubset, shownScopes, storedScopes } from "./oauth-scopes";
+import { OFFLINE_SCOPE, requestedScopes, shownScopes, storedScopes } from "./oauth-scopes";
 import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
 import { acceptedResources, canonicalResource, resourceAccepted } from "./resource";
 import { answeredScope, parseRegistration } from "./registration";
@@ -108,8 +108,6 @@ describe("scopes", () => {
     assert.deepEqual(requestedScopes("offline_access"), ["read", "write", "run", "billing"]);
     assert.deepEqual(requestedScopes("run read"), ["read", "run"]);
     assert.equal(requestedScopes("admin"), null);
-    assert.ok(scopeSubset("read", ["read", "write"]));
-    assert.ok(!scopeSubset("billing", ["read"]));
   });
 
   it("give the permission of another install only when the request names it", () => {

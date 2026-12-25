@@ -106,13 +106,6 @@ export const APPROVED_PACKS = [
 
 export type ApprovedPack = (typeof APPROVED_PACKS)[number];
 
-export const PENDING_CLOUD_PROPOSAL = {
-  monthlyCents: 900,
-  extraLocationCents: 300,
-  agencyMonthlyCents: 4900,
-  cobra: false,
-} as const;
-
 export const PRICE_UNITS: Partial<Record<PriceItem, number>> = { gradePonto: 3 };
 
 export function unitsPerPrice(item: PriceItem): number {
