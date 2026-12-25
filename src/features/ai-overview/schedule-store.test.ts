@@ -36,20 +36,20 @@ async function account() {
 }
 
 function fakeCheck(answer: "ok" | "saldo" = "ok") {
-  const calls: Array<{ accountId: string; profileId: string; chave: string; confirmedCost: number }> = [];
+  const calls: Array<{ accountId: string; profileId: string; key: string; confirmedCost: number }> = [];
   let cited = 0;
   const check: Check = async (accountId, profileId, request) => {
-    calls.push({ accountId, profileId, chave: request.chave, confirmedCost: request.confirmedCost });
-    if (answer === "saldo") return { ok: false, codigo: "saldo", saldo: 0, custo: request.confirmedCost };
+    calls.push({ accountId, profileId, key: request.chave, confirmedCost: request.confirmedCost });
+    if (answer === "saldo") return { ok: false, codigo: "saldo", saldo: 0, cost: request.confirmedCost };
     const round = `${profileId}:${request.chave}`;
-    if (await db.aiOverviewCheck.count({ where: { accountId, round } })) return { ok: true, feitas: 4, falharam: 0, citado: 0, charged: 0, repetida: true };
+    if (await db.aiOverviewCheck.count({ where: { accountId, round } })) return { ok: true, checked: 4, failed: 0, citado: 0, charged: 0, repeated: true };
     cited += 1;
     for (const [i, query] of request.buscas.entries()) {
       for (const engine of request.motores) {
         await db.aiOverviewCheck.create({ data: { accountId, profileId, round, query, engine, country: request.pais, status: "ok", cited: i < cited, doneAt: new Date() } });
       }
     }
-    return { ok: true, feitas: 4, falharam: 0, citado: cited, charged: request.confirmedCost, repetida: false };
+    return { ok: true, checked: 4, failed: 0, citado: cited, charged: request.confirmedCost, repeated: false };
   };
   return { check, calls };
 }
@@ -146,7 +146,7 @@ describe("AI visibility schedules", () => {
     const { accountId, profileId } = await account();
     const saved = await saveAiSchedule(accountId, profileId, INPUT, MONDAY);
     const { check } = fakeCheck();
-    assert.deepEqual(await runAiScheduleNow(accountId, profileId, saved.cost.perRun + 1, new Date("2026-12-22T10:00:00Z"), check), { ok: false, codigo: "confirmar", custo: saved.cost.perRun });
+    assert.deepEqual(await runAiScheduleNow(accountId, profileId, saved.cost.perRun + 1, new Date("2026-12-22T10:00:00Z"), check), { ok: false, code: "confirmar", cost: saved.cost.perRun });
     const first = await runAiScheduleNow(accountId, profileId, saved.cost.perRun, new Date("2026-12-22T10:00:00Z"), check);
     assert.ok(first.ok);
     const second = await runAiScheduleNow(accountId, profileId, saved.cost.perRun, new Date("2026-12-23T10:00:00Z"), check);
@@ -175,7 +175,7 @@ describe("AI visibility schedules", () => {
     assert.equal(done.ok, true);
     assert.equal(calls[0]?.confirmedCost, 4 * CURRENT_PRICE.visaoIaBusca);
     assert.equal(grids.length, 1);
-    assert.equal(grids[0]?.key, `${calls[0]?.chave}-g`);
+    assert.equal(grids[0]?.key, `${calls[0]?.key}-g`);
     assert.equal(grids[0]?.scheduleId, withGrid?.id);
     assert.equal((await setAiScheduleGrid(accountId, profileId, null))?.grid, null);
   });

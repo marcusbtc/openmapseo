@@ -14,6 +14,9 @@ export type ProtectionStatus = (typeof PROTECTION_STATUSES)[number];
 export const CHANGE_STATUSES = ["open", "restoring", "keeping", "restored", "kept", "failed", "cleared"] as const;
 export type ChangeStatus = (typeof CHANGE_STATUSES)[number];
 export const OPEN_CHANGE: readonly ChangeStatus[] = ["open", "failed"];
+export const WORKING_CHANGE: readonly ChangeStatus[] = ["restoring", "keeping"];
+
+export const LOCK_PROTECTION_ROW = { autoCount: { increment: 0 } } as const;
 
 export const CHANGE_SOURCES = ["google", "manager"] as const;
 export type ChangeSource = (typeof CHANGE_SOURCES)[number];
@@ -35,10 +38,8 @@ export function differences(approved: FieldValues, live: LiveProfile): Differenc
     const wanted = approved[field] ?? null;
     if (live.googleFields.includes(field)) {
       const suggested = live.google[field] ?? null;
-      if (!sameValue(field, suggested, wanted)) {
-        out.push({ field, source: "google", after: suggested });
-        continue;
-      }
+      if (!sameValue(field, suggested, wanted)) out.push({ field, source: "google", after: suggested });
+      continue;
     }
     const current = live.values[field] ?? null;
     if (!sameValue(field, current, wanted)) out.push({ field, source: "manager", after: current });
@@ -46,7 +47,7 @@ export function differences(approved: FieldValues, live: LiveProfile): Differenc
   return out;
 }
 
-function currentValue(live: LiveProfile, field: ProtectedField): unknown {
+export function currentValue(live: LiveProfile, field: ProtectedField): unknown {
   if (live.googleFields.includes(field)) return live.google[field] ?? null;
   return live.values[field] ?? null;
 }

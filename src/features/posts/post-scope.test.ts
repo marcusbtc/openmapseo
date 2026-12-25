@@ -1,40 +1,40 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { createDraft, type Agenda, type Command, type Post } from "./model";
-import { agendaOfBusiness, EVERY_POST, mayChange, postVisible, visibleAgenda } from "./post-scope";
+import { createDraft, type PostSchedule, type Command, type Post } from "./model";
+import { scheduleOfBusiness, EVERY_POST, mayChange, postVisible, visibleSchedule } from "./post-scope";
 
-function post(id: string, profileId?: string, titulo = "Open on Sunday"): Post {
-  const made = createDraft({ id, tipo: "novidade", titulo, texto: "We open on Sunday from 9am.", dia: "2026-12-28", cta: { tipo: "nenhum" }, ...(profileId ? { profileId } : {}) });
+function post(id: string, profileId?: string, title = "Open on Sunday"): Post {
+  const made = createDraft({ id, tipo: "novidade", titulo: title, texto: "We open on Sunday from 9am.", dia: "2026-12-28", cta: { tipo: "nenhum" }, ...(profileId ? { profileId } : {}) });
   if (!made.ok) throw new Error(made.erro);
-  return made.valor;
+  return made.value;
 }
 
-const stored: Agenda = { posts: [post("p-main"), post("p-north", "north"), post("p-south", "south")], timeZone: "America/Asuncion" };
+const stored: PostSchedule = { posts: [post("p-main"), post("p-north", "north"), post("p-south", "south")], timeZone: "America/Asuncion" };
 
 const south = { allowed: ["south"], main: "north" };
 const north = { allowed: ["north"], main: "north" };
-const idsOf = (agenda: Agenda) => agenda.posts.map((item) => item.id);
+const idsOf = (schedule: PostSchedule) => schedule.posts.map((item) => item.id);
 
 describe("posts of one business", () => {
   const homes = { main: "north", active: new Set(["north", "south"]) };
 
   it("keeps a post without a business, or of a removed one, with the main business", () => {
-    const agenda: Agenda = { ...stored, posts: [...stored.posts, post("p-removed", "gone")] };
-    assert.deepEqual(idsOf(agendaOfBusiness(agenda, "north", homes)), ["p-main", "p-north", "p-removed"]);
-    assert.deepEqual(idsOf(agendaOfBusiness(agenda, "south", homes)), ["p-south"]);
+    const schedule: PostSchedule = { ...stored, posts: [...stored.posts, post("p-removed", "gone")] };
+    assert.deepEqual(idsOf(scheduleOfBusiness(schedule, "north", homes)), ["p-main", "p-north", "p-removed"]);
+    assert.deepEqual(idsOf(scheduleOfBusiness(schedule, "south", homes)), ["p-south"]);
   });
 
   it("shows every post while the account has no business", () => {
-    assert.deepEqual(idsOf(agendaOfBusiness(stored, null, { main: null, active: new Set() })), ["p-main", "p-north", "p-south"]);
+    assert.deepEqual(idsOf(scheduleOfBusiness(stored, null, { main: null, active: new Set() })), ["p-main", "p-north", "p-south"]);
   });
 });
 
 describe("posts a limited team member may see and change", () => {
   it("shows a limited member only the posts of their businesses", () => {
-    assert.deepEqual(idsOf(visibleAgenda(stored, south)), ["p-south"]);
-    assert.deepEqual(idsOf(visibleAgenda(stored, north)), ["p-main", "p-north"]);
-    assert.equal(visibleAgenda(stored, EVERY_POST).posts.length, 3);
+    assert.deepEqual(idsOf(visibleSchedule(stored, south)), ["p-south"]);
+    assert.deepEqual(idsOf(visibleSchedule(stored, north)), ["p-main", "p-north"]);
+    assert.equal(visibleSchedule(stored, EVERY_POST).posts.length, 3);
     assert.equal(postVisible(post("p-other", "north"), south), false);
   });
 

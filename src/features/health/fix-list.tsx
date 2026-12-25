@@ -42,7 +42,7 @@ export function FixList({ fixes, actions, t, ts }: { fixes: readonly HealthItem[
             <span className="health-fix-text">
               <strong>{title}</strong>
               <span className="health-fix-found">
-                <b>{ts(item.estado === "falta" ? "missing" : "partial")}</b> · {t(`detail.${item.detalhe.chave}`, item.detalhe.valores)}
+                <b>{ts(item.estado === "falta" ? "missing" : "partial")}</b> · {t(`detail.${item.detalhe.chave}`, item.detalhe.values)}
               </span>
             </span>
             <span className="health-fix-why">{t(`why.${item.id}`)}</span>

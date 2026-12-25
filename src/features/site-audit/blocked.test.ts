@@ -63,7 +63,7 @@ after(() => server.close());
 
 const network = { allow: (raw: string) => new URL(raw), lookup: undefined };
 
-const PROFILE = { nome: "Fetal Clinic Goiania", telefone: "+55 62 3224-5276", endereco: null, cidade: "Goiania", placeId: null, cid: null };
+const PROFILE = { name: "Fetal Clinic Goiania", phone: "+55 62 3224-5276", address: null, city: "Goiania", placeId: null, cid: null };
 
 describe("site audit: sites that refuse automated visits", () => {
   it("retries a refused page as a current Chrome browser before giving up", async () => {
@@ -91,7 +91,7 @@ describe("site audit: sites that refuse automated visits", () => {
       ["/bots-out/", "/bots-out/contact"],
     );
     assert.equal(seen.filter((s) => s.path === "/bots-out/contact" && s.agent === AUDIT_AGENT).length, 0);
-    const result = audit({ site: reading.initial.url, perfil: PROFILE, servicos: [], paginas: reading.pages, velocidade: null, indexadas: null });
+    const result = audit({ site: reading.initial.url, profile: PROFILE, services: [], pages: reading.pages, speed: null, indexed: null });
     const nap = result.checks.find((c) => c.id === "nap");
     assert.equal(nap?.state, "ok");
     assert.notEqual(result.checks.find((c) => c.id === "map")?.state, "falta");

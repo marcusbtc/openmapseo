@@ -5,15 +5,15 @@ import { searchLink, type Target } from "@/features/extension/target";
 
 import "./target-panel.css";
 
-export async function ExtensionTarget({ alvo, custo, doLink = false, own = false, children }: { alvo: Target; custo?: string; doLink?: boolean; own?: boolean; children?: ReactNode }) {
+export async function ExtensionTarget({ alvo: target, custo: cost, doLink = false, own = false, children }: { alvo: Target; custo?: string; doLink?: boolean; own?: boolean; children?: ReactNode }) {
   const t = await getTranslations("app.alvo");
-  const title = alvo.name ?? alvo.keyword;
-  const keyword = alvo.name && alvo.keyword ? alvo.keyword : null;
+  const title = target.name ?? target.keyword;
+  const keyword = target.name && target.keyword ? target.keyword : null;
   const identifiers: Array<[string, string]> = [];
-  if (alvo.placeId) identifiers.push([t("placeId"), alvo.placeId]);
-  if (alvo.cid) identifiers.push([t("cid"), alvo.cid]);
-  if (alvo.featureId) identifiers.push([t("feature"), alvo.featureId]);
-  if (alvo.latitude !== null && alvo.longitude !== null) identifiers.push([alvo.keyword ? t("center") : t("pin"), `${alvo.latitude}, ${alvo.longitude}`]);
+  if (target.placeId) identifiers.push([t("placeId"), target.placeId]);
+  if (target.cid) identifiers.push([t("cid"), target.cid]);
+  if (target.featureId) identifiers.push([t("feature"), target.featureId]);
+  if (target.latitude !== null && target.longitude !== null) identifiers.push([target.keyword ? t("center") : t("pin"), `${target.latitude}, ${target.longitude}`]);
   return (
     <section className="oml-card cx-target" aria-labelledby="alvo-extensao" data-target="">
       <header className="cx-target-header">
@@ -28,20 +28,20 @@ export async function ExtensionTarget({ alvo, custo, doLink = false, own = false
             </p>
           ) : null}
         </div>
-        {alvo.cid ? (
+        {target.cid ? (
           <p className="cx-target-links">
-            <a href={searchLink(alvo.cid)} target="_blank" rel="noreferrer">
+            <a href={searchLink(target.cid)} target="_blank" rel="noreferrer">
               {t("searchView")}
             </a>
-            <a href={`https://maps.google.com/?cid=${alvo.cid}`} target="_blank" rel="noreferrer">
+            <a href={`https://maps.google.com/?cid=${target.cid}`} target="_blank" rel="noreferrer">
               {t("openMaps")}
             </a>
           </p>
         ) : null}
       </header>
-      {custo ? (
+      {cost ? (
         <p className="oml-s cx-target-cost">
-          {custo}. {t("nothing")}
+          {cost}. {t("nothing")}
         </p>
       ) : null}
       {children}

@@ -17,11 +17,11 @@ export function hasNumbers(data: ScData): boolean {
 }
 
 export function metricOf(data: ScData): Metric {
-  return data.totals.cliques > 0 || data.weeks.some((week) => week.cliques > 0) ? "clicks" : "impressions";
+  return data.totals.clicks > 0 || data.weeks.some((week) => week.clicks > 0) ? "clicks" : "impressions";
 }
 
 export function periodsOf(weeks: ScData["weeks"], metric: Metric): Period[] {
-  const values = weeks.map((week): Week => ({ start: week.inicio, value: metric === "clicks" ? week.cliques : week.impressions }));
+  const values = weeks.map((week): Week => ({ start: week.start, value: metric === "clicks" ? week.clicks : week.impressions }));
   return PERIODS.map((name, index) => {
     const own = values.slice(index * WEEKS_PER_PERIOD, (index + 1) * WEEKS_PER_PERIOD);
     return { name, weeks: own, start: own[0]!.start, end: lastDayOf(own[own.length - 1]!), total: own.reduce((sum, week) => sum + week.value, 0) };

@@ -4,8 +4,8 @@ export type RunStatus = { kind: "ready" | "running" | "failed"; line: string } |
 
 export function runStatus(state: RunState | null, pending: boolean): RunStatus {
   if (pending) return { kind: "running", line: "siteAudit.runWait" };
-  if (state?.erro === "site_bloqueado") return { kind: "blocked", line: null };
-  if (state?.erro) return { kind: "failed", line: `siteAudit.errors.${state.erro}` };
+  if (state?.error === "site_bloqueado") return { kind: "blocked", line: null };
+  if (state?.error) return { kind: "failed", line: `siteAudit.errors.${state.error}` };
   if (state?.unreadPages) return { kind: "failed", line: `siteCrawl.errors.${state.unreadPages}` };
   return { kind: "ready", line: "siteAudit.runFree" };
 }

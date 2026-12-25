@@ -162,7 +162,7 @@ describe("reviews left to a person", () => {
       const draft = "A draft that nobody approved yet.";
       google.hooks.ask = async (call) => {
         if (call !== 1) return;
-        await applyAccount(place.accountId, (state) => requestDraft(state, review, "nossa", { source: "real", escrever: () => draft }).estado);
+        await applyAccount(place.accountId, (state) => requestDraft(state, review, "nossa", { source: "real", write: () => draft }).estado);
         if (outcome === "the run dies") throw new Error("killed");
       };
       google.answerWith(() => ({ ok: false, failure: "unavailable", detail: "http 529" }));

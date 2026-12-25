@@ -116,9 +116,9 @@ const checkAlerts = defineAction({
   async run(context) {
     await requireKeyOwner(context, "gerirConta");
     const done = await checkAlertsNow(context.accountId);
-    if (!done.ok) return fail(done.codigo);
+    if (!done.ok) return fail(done.code);
     const w = done.watch;
-    return { profiles: w.perfis, attempted: w.tentados, checked: w.lidos, newAlerts: w.novos, sentBy: w.sent, errors: w.errors };
+    return { profiles: w.profiles, attempted: w.attempted, checked: w.checked, newAlerts: w.newAlerts, sentBy: w.sent, errors: w.errors };
   },
 });
 
@@ -132,7 +132,7 @@ const sendTestAlert = defineAction({
   async run(context) {
     await requireKeyOwner(context, "gerirConta");
     const done = await testAlertsNow(context.accountId);
-    if (!done.ok) return fail(done.codigo);
+    if (!done.ok) return fail(done.code);
     return { sentBy: done.sent.channels, errors: done.sent.errors };
   },
 });

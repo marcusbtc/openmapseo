@@ -10,12 +10,12 @@ import { dataForSeoCredentials } from "@/features/engines/store";
 import { SEARCH_COST_MICRO_USD, verifyNow, type CheckDeps, type NapBase, type CitationsActionResult, type CheckOutcome } from "./check";
 import { readListingPage } from "./listing-page";
 
-type CheckView = { feitaEm: Date; result: CheckOutcome };
+type CheckView = { checkedAt: Date; result: CheckOutcome };
 
 export type CitationsState = {
-  perfil: { id: string; nome: string; cidade: string | null } | null;
+  profile: { id: string; name: string; city: string | null } | null;
   nap: NapBase | null;
-  saldo: number;
+  balance: number;
   checks: CheckView[];
 };
 
@@ -33,16 +33,16 @@ export async function readCitationsState(accountId: string, profileId: string | 
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, address: true, phone: true } }) : null,
     readBalance(accountId),
   ]);
-  if (!row) return { perfil: null, nap: null, saldo: balance, checks: [] };
+  if (!row) return { profile: null, nap: null, balance, checks: [] };
   const rows = await db.citationCheck.findMany({ where: { accountId, profileId: row.id }, orderBy: { doneAt: "desc" }, take: 12 });
   const checks = rows.flatMap((l) => {
     const result = readResult(l.resultJson);
-    return result ? [{ feitaEm: l.doneAt, result }] : [];
+    return result ? [{ checkedAt: l.doneAt, result }] : [];
   });
   return {
-    perfil: { id: row.id, nome: row.name, cidade: row.city },
+    profile: { id: row.id, name: row.name, city: row.city },
     nap: { name: row.name, address: row.address, phone: row.phone, city: row.city },
-    saldo: balance,
+    balance,
     checks,
   };
 }
@@ -55,9 +55,9 @@ function storeDeps(accountId: string): CheckDeps {
     pagina: readListingPage,
     async recente(account, profileId, reference, since) {
       const same = await db.citationCheck.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
-      if (same) return { consistencia: same.consistency };
+      if (same) return { consistency: same.consistency };
       const latest = await db.citationCheck.findFirst({ where: { accountId: account, profileId, doneAt: { gte: since } }, orderBy: { doneAt: "desc" } });
-      return latest ? { consistencia: latest.consistency } : null;
+      return latest ? { consistency: latest.consistency } : null;
     },
     async debitar(account, reference) {
       const r = await spendCredits(account, "citacoes", 1, reference, { source: "real" });
@@ -69,15 +69,15 @@ function storeDeps(accountId: string): CheckDeps {
         db.citationCheck.create({
           data: {
             accountId: v.accountId,
-            profileId: v.perfilId,
+            profileId: v.profileId,
             reference: v.reference,
             found: v.result.citations.length,
             mismatched: v.result.citations.filter((c) => c.state === "divergente").length,
             consistency: v.result.consistency,
             resultJson: JSON.stringify(v.result),
-            credits: v.creditos,
+            credits: v.credits,
             costMicroUsd: v.costMicroUsd,
-            doneAt: v.feitaEm,
+            doneAt: v.checkedAt,
           },
         }),
       ),
@@ -86,6 +86,6 @@ function storeDeps(accountId: string): CheckDeps {
 
 export async function verifyAccountCitations(accountId: string, key: string, profileId: string | null): Promise<CitationsActionResult | { ok: false; codigo: "sem_perfil" }> {
   const state = await readCitationsState(accountId, profileId);
-  if (!state.perfil || !state.nap) return { ok: false, codigo: "sem_perfil" };
-  return verifyNow({ accountId, perfilId: state.perfil.id, nap: state.nap, chave: key }, storeDeps(accountId));
+  if (!state.profile || !state.nap) return { ok: false, codigo: "sem_perfil" };
+  return verifyNow({ accountId, perfilId: state.profile.id, nap: state.nap, chave: key }, storeDeps(accountId));
 }

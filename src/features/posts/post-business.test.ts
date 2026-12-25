@@ -51,7 +51,7 @@ async function draft(accountId: string, id: string, profileId?: string) {
 
 async function legacySchedule(accountId: string, id: string) {
   await draft(accountId, id);
-  const approved = await changeAccountSchedule(accountId, { tipo: "aprovar", id, agora: NOW.toISOString() });
+  const approved = await changeAccountSchedule(accountId, { tipo: "aprovar", id, now: NOW.toISOString() });
   assert.ok(approved.ok);
   const publishAt = new Date("2027-03-10T09:00:00Z");
   await db.scheduledPost.create({ data: { accountId, postId: id, publishAt, localDay: "2027-03-10", localTime: "09:00", timeZone: "UTC", language: "en", status: "scheduled", nextAttemptAt: publishAt } });
@@ -64,6 +64,7 @@ function google() {
     calls,
     alerts,
     deps: {
+      list: async () => [],
       publish: async (_accountId: string, _language: string, post: Post, _target: string, location: string): Promise<PublishResult> => {
         calls.push({ post, location });
         return { ok: true, post: { name: `${location}/localPosts/${calls.length}`, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: null, link: null, texto: post.texto, cta: null, ctaUrl: null, imagem: null } };
@@ -78,7 +79,7 @@ function google() {
 async function postOf(accountId: string, id: string): Promise<Post | undefined> {
   const reading = await readAccountSchedule(accountId);
   assert.ok(reading.ok);
-  return reading.agenda.posts.find((post) => post.id === id);
+  return reading.schedule.posts.find((post) => post.id === id);
 }
 
 after(async () => {
@@ -139,7 +140,7 @@ describe("a scheduled post keeps its business", () => {
     assert.deepEqual(codes, ["business_missing", "business_inactive", "business_unlinked"]);
     assert.equal(fake.alerts.length, 3);
     const reading = await readAccountSchedule(accountId);
-    assert.ok(reading.ok && reading.agenda.posts.length === 3);
+    assert.ok(reading.ok && reading.schedule.posts.length === 3);
   });
 
   it("schedules a paused post again once a business is chosen", async () => {
@@ -159,8 +160,8 @@ describe("a scheduled post keeps its business", () => {
   it("refuses to schedule without a business when the account has several, and with a business it may not see", async () => {
     const { accountId, businesses } = await account(2);
     await draft(accountId, "no-business");
-    assert.deepEqual(await schedulePost(accountId, { id: "no-business", time: "09:00", timeZone: "UTC", language: "en" }, NOW, connected), { ok: false, erro: "perfil" });
-    assert.deepEqual(await schedulePost(accountId, { id: "no-business", time: "09:00", timeZone: "UTC", language: "en", profileId: businesses[0]!.id, allowed: [businesses[1]!.id] }, NOW, connected), { ok: false, erro: "perfil" });
+    assert.deepEqual(await schedulePost(accountId, { id: "no-business", time: "09:00", timeZone: "UTC", language: "en" }, NOW, connected), { ok: false, error: "perfil" });
+    assert.deepEqual(await schedulePost(accountId, { id: "no-business", time: "09:00", timeZone: "UTC", language: "en", profileId: businesses[0]!.id, allowed: [businesses[1]!.id] }, NOW, connected), { ok: false, error: "perfil" });
     assert.equal(await scheduleOf(accountId, "no-business"), null);
   });
 });
@@ -173,7 +174,7 @@ describe("old calendars when the calendar is read", () => {
     await settleLegacyBusinesses(accountId);
     const first = await readAccountSchedule(accountId);
     assert.ok(first.ok);
-    assert.deepEqual(first.agenda.posts.map((post) => post.profileId), [businesses[0]!.id, businesses[0]!.id]);
+    assert.deepEqual(first.schedule.posts.map((post) => post.profileId), [businesses[0]!.id, businesses[0]!.id]);
     const row = await db.scheduledPost.findFirst({ where: { accountId, postId: "old-a" } });
     assert.deepEqual([row?.profileId, row?.status], [businesses[0]!.id, "scheduled"]);
     await settleLegacyBusinesses(accountId);
@@ -188,7 +189,7 @@ describe("old calendars when the calendar is read", () => {
     await settleLegacyBusinesses(accountId);
     const reading = await readAccountSchedule(accountId);
     assert.ok(reading.ok);
-    assert.deepEqual(reading.agenda.posts.map((post) => [post.id, post.profileId]), [["old-c", undefined], ["old-d", undefined]]);
+    assert.deepEqual(reading.schedule.posts.map((post) => [post.id, post.profileId]), [["old-c", undefined], ["old-d", undefined]]);
     const row = await scheduleOf(accountId, "old-c");
     assert.deepEqual([row?.state, row?.errorCode], ["paused", "business_choose"]);
   });
@@ -196,7 +197,7 @@ describe("old calendars when the calendar is read", () => {
   it("copies the business of a post to its old schedule row", async () => {
     const { accountId, businesses } = await account(2);
     await draft(accountId, "old-f", businesses[1]!.id);
-    assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "old-f", agora: NOW.toISOString() })).ok);
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "old-f", now: NOW.toISOString() })).ok);
     await db.scheduledPost.create({ data: { accountId, postId: "old-f", publishAt: DUE, localDay: "2027-03-10", localTime: "12:00", timeZone: "UTC", language: "en", status: "scheduled", nextAttemptAt: DUE } });
     await settleLegacyBusinesses(accountId);
     const row = await db.scheduledPost.findFirst({ where: { accountId, postId: "old-f" } });

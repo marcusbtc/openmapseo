@@ -3,13 +3,13 @@
 import { ImageOff } from "lucide-react";
 import { useState } from "react";
 
-export function PostImage({ src, alt, aviso }: { src: string | null; alt: string; aviso: string }) {
+export function PostImage({ src, alt, aviso: notice }: { src: string | null; alt: string; aviso: string }) {
   const [broken, setBroken] = useState(false);
   if (!src || broken) {
     return (
-      <div className="cx-post-img cx-post-img--none" role="img" aria-label={aviso} data-post-no-image="">
+      <div className="cx-post-img cx-post-img--none" role="img" aria-label={notice} data-post-no-image="">
         <ImageOff aria-hidden="true" size={22} />
-        <span>{aviso}</span>
+        <span>{notice}</span>
       </div>
     );
   }

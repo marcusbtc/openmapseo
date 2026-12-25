@@ -14,18 +14,18 @@ type VariantId =
 
 export type Variation = {
   readonly id: VariantId;
-  readonly texto: string;
+  readonly text: string;
   readonly localIntent: boolean;
 };
 
 export const MAX_NEIGHBORHOODS = 10;
 
 const SUFFIXES = [
-  { id: "perto-de-mim", sufixo: "perto de mim", intencaoLocal: true },
-  { id: "aberto-agora", sufixo: "aberto agora", intencaoLocal: true },
-  { id: "vinte-quatro-horas", sufixo: "24 horas", intencaoLocal: true },
-  { id: "preco", sufixo: "preço", intencaoLocal: false },
-] as const satisfies readonly { id: VariantId; sufixo: string; intencaoLocal: boolean }[];
+  { id: "perto-de-mim", text: "perto de mim", localIntent: true },
+  { id: "aberto-agora", text: "aberto agora", localIntent: true },
+  { id: "vinte-quatro-horas", text: "24 horas", localIntent: true },
+  { id: "preco", text: "preço", localIntent: false },
+] as const satisfies readonly { id: VariantId; text: string; localIntent: boolean }[];
 
 function unique(items: readonly string[]): string[] {
   const seenItems = new Set<string>();
@@ -72,29 +72,29 @@ export function buildVariants(request: ResearchRequest): Variation[] {
   const alreadyHasCity = containsPhrase(service, city);
   const phrases: Variation[] = [];
   if (alreadyHasCity) {
-    phrases.push({ id: "servico-cidade", texto: service, localIntent: true });
+    phrases.push({ id: "servico-cidade", text: service, localIntent: true });
   } else {
-    phrases.push({ id: "servico-cidade", texto: `${service} ${city}`, localIntent: true });
-    phrases.push({ id: "servico-em-cidade", texto: `${service} em ${city}`, localIntent: true });
-    phrases.push({ id: "melhor-cidade", texto: `melhor ${service} ${city}`, localIntent: true });
+    phrases.push({ id: "servico-cidade", text: `${service} ${city}`, localIntent: true });
+    phrases.push({ id: "servico-em-cidade", text: `${service} em ${city}`, localIntent: true });
+    phrases.push({ id: "melhor-cidade", text: `melhor ${service} ${city}`, localIntent: true });
   }
   for (const neighborhood of unique(request.perfil.neighborhoods).slice(0, MAX_NEIGHBORHOODS)) {
     if (containsPhrase(service, neighborhood)) continue;
-    phrases.push({ id: "servico-bairro", texto: `${service} ${neighborhood}`, localIntent: true });
+    phrases.push({ id: "servico-bairro", text: `${service} ${neighborhood}`, localIntent: true });
   }
   for (const suffix of SUFFIXES) {
-    if (ends(service, suffix.sufixo)) continue;
-    phrases.push({ id: suffix.id, texto: `${service} ${suffix.sufixo}`, localIntent: suffix.intencaoLocal });
+    if (ends(service, suffix.text)) continue;
+    phrases.push({ id: suffix.id, text: `${service} ${suffix.text}`, localIntent: suffix.localIntent });
   }
   for (const synonym of unique(request.synonyms)) {
     if (termKey(synonym) === termKey(service)) continue;
-    if (!containsPhrase(synonym, city)) phrases.push({ id: "sinonimo-cidade", texto: `${synonym} ${city}`, localIntent: true });
-    else phrases.push({ id: "sinonimo-cidade", texto: synonym, localIntent: true });
-    if (!ends(synonym, "perto de mim")) phrases.push({ id: "sinonimo-perto", texto: `${synonym} perto de mim`, localIntent: true });
+    if (!containsPhrase(synonym, city)) phrases.push({ id: "sinonimo-cidade", text: `${synonym} ${city}`, localIntent: true });
+    else phrases.push({ id: "sinonimo-cidade", text: synonym, localIntent: true });
+    if (!ends(synonym, "perto de mim")) phrases.push({ id: "sinonimo-perto", text: `${synonym} perto de mim`, localIntent: true });
   }
   const views = new Set<string>();
   return phrases.filter((phrase) => {
-    const key = termKey(phrase.texto);
+    const key = termKey(phrase.text);
     if (views.has(key)) return false;
     views.add(key);
     return true;

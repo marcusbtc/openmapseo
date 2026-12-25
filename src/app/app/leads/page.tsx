@@ -41,7 +41,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")} />
-      <LeadsPanel initialBalance={balance} history={history} custo={quote("leads")} enabled={searchEnabled()} defaults={defaults} initialList={initialList} />
+      <LeadsPanel initialBalance={balance} history={history} cost={quote("leads")} enabled={searchEnabled()} defaults={defaults} initialList={initialList} />
     </div>
   );
 }

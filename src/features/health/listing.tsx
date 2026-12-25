@@ -57,7 +57,7 @@ function Storefront() {
 }
 
 function FieldValue({ id, item, profile, t }: { id: IdItem; item: HealthItem | undefined; profile: PublicProfile; t: Translate }) {
-  const detail = item ? t(`detail.${item.detalhe.chave}`, item.detalhe.valores) : t("listing.unknown");
+  const detail = item ? t(`detail.${item.detalhe.chave}`, item.detalhe.values) : t("listing.unknown");
   if (!item || item.estado === "falta") return <span className="health-slot-value">{detail}</span>;
   if (id === "descricao") return <span className="health-slot-value health-slot-clamp">{profile.description}</span>;
   if (id === "telefone") return <span className="health-slot-value">{profile.phone}</span>;

@@ -326,7 +326,7 @@ describe("the campaign scheduler", () => {
     const { accountId, profileId } = await account(5);
     const c = await campaign(accountId, profileId, ["n1", "n2"]);
     await db.gridCampaign.update({ where: { id: c.id }, data: { nextAt: new Date(Date.now() + 86_400_000) } });
-    assert.deepEqual(await queueCampaignNow(accountId, c.id, new Date()), { ok: false, codigo: "saldo", saldo: 5, pedido: 6 });
+    assert.deepEqual(await queueCampaignNow(accountId, c.id, new Date()), { ok: false, code: "saldo", balance: 5, requested: 6 });
     assert.equal(await db.gridCampaignRun.count({ where: { campaignId: c.id } }), 0);
     await db.creditBalance.update({ where: { accountId }, data: { balance: 6 } });
     const queued = await queueCampaignNow(accountId, c.id, new Date());
@@ -362,11 +362,11 @@ describe("a campaign with a moved centre", () => {
       schedule: { frequency: "weekly" as const, weekday: 1, hour: 9, timeZone: "America/Sao_Paulo" },
     };
     const far = await createCampaign(accountId, profileId, { ...input, center: shiftCenter(CENTER, 0, 70_000) }, { runNow: false });
-    assert.deepEqual(far, { ok: false, codigo: "center_too_far" });
+    assert.deepEqual(far, { ok: false, code: "center_too_far" });
     const near = await createCampaign(accountId, profileId, { ...input, center: shiftCenter(CENTER, 0, 10_000) }, { runNow: false });
     assert.ok(near.ok);
     const moved = await updateCampaign(accountId, near.campaign.id, { center: shiftCenter(CENTER, 80_000, 0) });
-    assert.deepEqual(moved, { ok: false, codigo: "center_too_far" });
+    assert.deepEqual(moved, { ok: false, code: "center_too_far" });
     const kept = await updateCampaign(accountId, near.campaign.id, { keywords: ["pão"] });
     assert.ok(kept.ok);
     assert.ok(kept.campaign.center);

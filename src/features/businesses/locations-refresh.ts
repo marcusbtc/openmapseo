@@ -15,7 +15,7 @@ const LIST_WAIT_MS = 90_000;
 
 export type UpdateFailure = "not_connected" | "wait" | "expired" | "failed" | "fresh";
 
-export type UpdateResult = { ok: true; total: number; contas: number; withError: number } | { ok: false; mensagem: string; reason: UpdateFailure };
+export type UpdateResult = { ok: true; total: number; accounts: number; withError: number } | { ok: false; message: string; reason: UpdateFailure };
 
 export type ListReader = (accountId: string) => Promise<{ list: BusinessList; email: string | null }>;
 
@@ -30,27 +30,27 @@ const LIST_TIMES = { locationsListedAt: true, listTriedAt: true } as const;
 
 export async function refreshList(accountId: string, now = Date.now(), read: ListReader = readFromGoogle): Promise<UpdateResult> {
   const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: LIST_TIMES });
-  if (!con) return { ok: false, reason: "not_connected", mensagem: await networkText("gbpNaoConectado") };
+  if (!con) return { ok: false, reason: "not_connected", message: await networkText("gbpNaoConectado") };
   const latest = con.locationsListedAt?.getTime() ?? 0;
-  if (now - latest < LIST_WAIT_MS) return { ok: false, reason: "wait", mensagem: "wait" };
+  if (now - latest < LIST_WAIT_MS) return { ok: false, reason: "wait", message: "wait" };
   const idle = { OR: [{ listTriedAt: null }, { listTriedAt: { lt: new Date(now - LIST_WAIT_MS) } }] };
   const claimed = await db.connectedAccount.updateMany({ where: { accountId, network: NETWORK, ...idle }, data: { listTriedAt: new Date(now) } });
-  if (claimed.count === 0) return { ok: false, reason: "wait", mensagem: "wait" };
+  if (claimed.count === 0) return { ok: false, reason: "wait", message: "wait" };
   try {
     const { list, email } = await read(accountId);
     await storeList(accountId, list, new Date(now));
     if (email) await saveLoginEmail(accountId, email);
-    const withError = list.contas.filter((c) => c.erro).length;
-    console.info(`[google-empresa] lista lida: contas=${list.contas.length} locais=${list.total} chamadas=${list.calls} contasComErro=${withError} convites=${list.invitations.length}`);
-    return { ok: true, total: list.total, contas: list.contas.length, withError };
+    const withError = list.accounts.filter((c) => c.error).length;
+    console.info(`[google-empresa] lista lida: contas=${list.accounts.length} locais=${list.total} chamadas=${list.calls} contasComErro=${withError} convites=${list.invitations.length}`);
+    return { ok: true, total: list.total, accounts: list.accounts.length, withError };
   } catch (e) {
     await recordListFailure(accountId, failureOf(e), new Date(now));
-    return { ok: false, reason: isTokenFailure(e) ? "expired" : "failed", mensagem: await connectionErrorText(e, await networkText("listaFalhou")) };
+    return { ok: false, reason: isTokenFailure(e) ? "expired" : "failed", message: await connectionErrorText(e, await networkText("listaFalhou")) };
   }
 }
 
 export async function refreshIfStale(accountId: string, now = Date.now(), read: ListReader = readFromGoogle): Promise<UpdateResult> {
   const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { ...LIST_TIMES, validatedAt: true } });
-  if (!con?.validatedAt || !autoRefreshDue(con, now)) return { ok: false, reason: "fresh", mensagem: "fresh" };
+  if (!con?.validatedAt || !autoRefreshDue(con, now)) return { ok: false, reason: "fresh", message: "fresh" };
   return refreshList(accountId, now, read);
 }

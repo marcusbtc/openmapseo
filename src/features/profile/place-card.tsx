@@ -37,8 +37,8 @@ function Rating({ value, total }: { value: number; total: number }) {
 
 export function PlaceCard({ board, cover, edits, children }: { board: Board; cover: string | null; edits: { contact: () => void; address: () => void; pending: boolean } | null; children: ReactNode }) {
   const t = useTranslations("app.profile");
-  const { endereco, telefone, site, reivindicado } = board.fields;
-  const place = endereco.value && ("areas" in endereco.value ? t("servesAreas", { areas: endereco.value.areas.join(", ") }) : endereco.value.address);
+  const { endereco: address, telefone: phone, site, reivindicado: claimed } = board.fields;
+  const place = address.value && ("areas" in address.value ? t("servesAreas", { areas: address.value.areas.join(", ") }) : address.value.address);
 
   const row = (id: keyof typeof CONTACT_ICONS, label: string, value: string | null, edit: (() => void) | undefined) => {
     const Icon = CONTACT_ICONS[id];
@@ -67,19 +67,19 @@ export function PlaceCard({ board, cover, edits, children }: { board: Board; cov
         </div>
         <p className="bp-rating">
           {board.rating && board.rating.value > 0 ? <Rating {...board.rating} /> : <span>{t("noRating")}</span>}
-          {reivindicado.value ? (
+          {claimed.value ? (
             <span className="bp-claimed">
               <BadgeCheck size={16} strokeWidth={1.75} aria-hidden="true" />
               {t("rowClaimed")}
             </span>
           ) : null}
         </p>
-        {[endereco, telefone, site].every(isUnread) ? (
+        {[address, phone, site].every(isUnread) ? (
           <p className="oml-p bp-nothing">{t("notReadYet")}</p>
         ) : (
           <dl className="bp-facts">
             {row("endereco", t("rowAddress"), place, edits?.address)}
-            {row("telefone", t("rowPhone"), telefone.value, edits?.contact)}
+            {row("telefone", t("rowPhone"), phone.value, edits?.contact)}
             {row("site", t("rowSite"), site.value && hostOf(site.value), edits?.contact)}
           </dl>
         )}

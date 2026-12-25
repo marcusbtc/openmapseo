@@ -12,10 +12,10 @@ import { isGoogleReview } from "@/platform/google-business/replies-api";
 import { googleLink } from "@/platform/google-business/replies";
 
 import { searchGoogleAction, markSeenAction } from "@/features/reviews/actions";
-import estilos from "@/features/reviews/reviews.module.css";
+import styles from "@/features/reviews/reviews.module.css";
 import { ProfileFilters } from "@/features/reviews/profile-filters";
 import { ProfileReviewItem } from "@/features/reviews/profile-review-item";
-import { filterOf, hrefDe, LIST_ANCHOR, REVIEWS_PER_STEP, shownOf, sortOf, sortReviews, um, type Search } from "@/features/reviews/profile-search";
+import { filterOf, hrefOf, LIST_ANCHOR, REVIEWS_PER_STEP, shownOf, sortOf, sortReviews, firstValue, type Search } from "@/features/reviews/profile-search";
 import { ReviewsOverview } from "@/features/reviews/overview";
 import { summarizeReviews } from "@/features/reviews/summary";
 import { knownRatingOf } from "@/features/gbp/own-rating-store";
@@ -70,7 +70,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
     latestSentiments(ctx.accountId, business.id),
   ]);
   const notLinked = google.tipo === "conectado" && business.googleLocation === null;
-  const errorCode = errorKey(um(sp.erro));
+  const errorCode = errorKey(firstValue(sp.erro));
   const fetched = fetchedCount(sp);
   const error = errorCode ? t(errorCode) : null;
   const starLabel = (n: number) => t("stars", { n });
@@ -81,7 +81,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const order = sortOf(sp);
   const list = sortReviews(filter(state.avaliacoes, activeFilter), order);
   const shown = list.slice(0, shownOf(sp));
-  const back = hrefDe(sp, {});
+  const back = hrefOf(sp, {});
   const none = state.avaliacoes.length === 0;
   const canReply = google.tipo === "conectado" && !notLinked;
   const fetchLook = canReply && summary.waiting > 0 ? "oml-btn2" : "oml-btn";
@@ -131,7 +131,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       <ReviewGoalSection accountId={ctx.accountId} profileId={business.id} />
       {none ? null : <ProfileFilters t={t} starLabel={starLabel} sp={sp} activeFilter={activeFilter} order={order} summary={summary} />}
       {summary.created + summary.changed > 0 ? (
-        <div className={estilos.changes} role="status">
+        <div className={styles.changes} role="status">
           <span className="oml-s">{changeNotice(t, summary.created, summary.changed)}</span>
           <form action={markSeenAction}>
             <input type="hidden" name="volta" value={back} />
@@ -151,18 +151,18 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         </section>
       ) : null}
       {shown.length ? (
-        <div id={LIST_ANCHOR.slice(1)} className={`oml-card oml-flush ${estilos.listCard}`}>
-          <ul className={estilos.list} aria-label={t("listLabel")}>
+        <div id={LIST_ANCHOR.slice(1)} className={`oml-card oml-flush ${styles.listCard}`}>
+          <ul className={styles.list} aria-label={t("listLabel")}>
             {shown.map((a) => (
               <ProfileReviewItem key={a.id} a={a} auto={autoReplies.get(a.id)} t={t} inboxT={inboxT} starLabel={starLabel} locale={locale} now={now} ctx={ctx} businessId={business.id} back={back} canPublish={canPublish(a)} />
             ))}
           </ul>
-          <div className={estilos.more}>
+          <div className={styles.more}>
             <span className="oml-s">
               {[t("shown", { shown: shown.length, total: list.length }), state.creditos > 0 ? t("creditsSpent", { n: state.creditos }) : null].filter(Boolean).join(" · ")}
             </span>
             {shown.length < list.length ? (
-              <Link className="oml-btn2 oml-sm" href={hrefDe(sp, { n: String(shown.length + REVIEWS_PER_STEP) })} scroll={false}>
+              <Link className="oml-btn2 oml-sm" href={hrefOf(sp, { n: String(shown.length + REVIEWS_PER_STEP) })} scroll={false}>
                 {t("showMore", { n: Math.min(REVIEWS_PER_STEP, list.length - shown.length) })}
               </Link>
             ) : null}

@@ -28,9 +28,9 @@ function mapsBody(items: unknown[]) {
   return { status_code: 20000, tasks: [{ status_code: 20000, result: [{ items }] }] };
 }
 
-function fakeDeps(initialBalance: number, options: { corpo?: unknown; apiOk?: boolean; credentials?: boolean } = {}) {
+function fakeDeps(initialBalance: number, options: { body?: unknown; apiOk?: boolean; credentials?: boolean } = {}) {
   const calls: unknown[] = [];
-  const debitos: string[] = [];
+  const debits: string[] = [];
   const storedItems = new Map<string, SavedSearch>();
   let balance = initialBalance;
   const deps: SearchDeps = {
@@ -44,13 +44,13 @@ function fakeDeps(initialBalance: number, options: { corpo?: unknown; apiOk?: bo
     },
     async chamar(_endpoint, body) {
       calls.push(body);
-      return { ok: options.apiOk ?? true, corpo: options.corpo ?? mapsBody([item(1), item(2), item(3)]) };
+      return { ok: options.apiOk ?? true, corpo: options.body ?? mapsBody([item(1), item(2), item(3)]) };
     },
     async debitar(_account, key, finding) {
       assert.equal(finding.source, "real");
-      if (debitos.includes(key)) return { ok: true, saldo: balance, charged: 0 };
+      if (debits.includes(key)) return { ok: true, saldo: balance, charged: 0 };
       if (balance < COST) return { ok: false, saldo: balance };
-      debitos.push(key);
+      debits.push(key);
       balance -= COST;
       return { ok: true, saldo: balance, charged: COST };
     },
@@ -63,18 +63,18 @@ function fakeDeps(initialBalance: number, options: { corpo?: unknown; apiOk?: bo
       for (const [key, b] of storedItems) if (b.id === id) storedItems.delete(key);
     },
   };
-  return { deps, calls, debitos, storedItems, saldo: () => balance, spend: (n: number) => (balance -= n) };
+  return { deps, calls, debits, storedItems, balance: () => balance, spend: (n: number) => (balance -= n) };
 }
 
 describe("Maps request", () => {
   it("puts the city in the term and the country in the location", () => {
-    assert.deepEqual(mapsRequest(REQUEST).corpo, [{ keyword: "padaria Curitiba", location_code: 2076, language_code: "pt", depth: 2 }]);
-    assert.equal(mapsRequest({ ...REQUEST, country: "PY" }).corpo[0] && (mapsRequest({ ...REQUEST, country: "PY" }).corpo[0] as { language_code: string }).language_code, "es");
+    assert.deepEqual(mapsRequest(REQUEST).body, [{ keyword: "padaria Curitiba", location_code: 2076, language_code: "pt", depth: 2 }]);
+    assert.equal(mapsRequest({ ...REQUEST, country: "PY" }).body[0] && (mapsRequest({ ...REQUEST, country: "PY" }).body[0] as { language_code: string }).language_code, "es");
   });
 
   it("searches inside the city when its location code is known", () => {
-    assert.deepEqual(mapsRequest(REQUEST, 1001773).corpo, [{ keyword: "padaria Curitiba", location_code: 1001773, language_code: "pt", depth: 2 }]);
-    assert.deepEqual(mapsRequest(REQUEST, 1001773, { latitude: -25.4295963, longitude: -49.2712724 }).corpo, [
+    assert.deepEqual(mapsRequest(REQUEST, 1001773).body, [{ keyword: "padaria Curitiba", location_code: 1001773, language_code: "pt", depth: 2 }]);
+    assert.deepEqual(mapsRequest(REQUEST, 1001773, { latitude: -25.4295963, longitude: -49.2712724 }).body, [
       { keyword: "padaria", location_coordinate: "-25.4295963,-49.2712724,12z", language_code: "pt", depth: 2 },
     ]);
   });
@@ -137,8 +137,8 @@ describe("leads search billing", () => {
     const r = await replySearch("conta-1", REQUEST, b.deps);
     assert.equal(r.ok, true);
     if (!r.ok) return;
-    assert.equal(r.custo, 25);
-    assert.equal(r.saldo, 325);
+    assert.equal(r.cost, 25);
+    assert.equal(r.balance, 325);
     assert.equal(r.items.length, 2);
     assert.equal(r.found, 3);
     assert.equal(r.truncated, true);
@@ -150,10 +150,10 @@ describe("leads search billing", () => {
     const b = fakeDeps(350);
     await replySearch("conta-1", REQUEST, b.deps);
     const r = await replySearch("conta-1", REQUEST, b.deps);
-    assert.equal(r.ok && r.repetido, true);
-    assert.equal(r.ok && r.custo, 0);
+    assert.equal(r.ok && r.repeated, true);
+    assert.equal(r.ok && r.cost, 0);
     assert.equal(b.calls.length, 1);
-    assert.equal(b.saldo(), 325);
+    assert.equal(b.balance(), 325);
   });
 
   it("on a server that charges nothing, a first search is not reported as repeated", async () => {
@@ -161,14 +161,14 @@ describe("leads search billing", () => {
     const free: SearchDeps = { ...b.deps, custo: 0, debitar: async () => ({ ok: true, saldo: 0, charged: 0 }) };
     const first = await replySearch("conta-1", REQUEST, free);
     const second = await replySearch("conta-1", REQUEST, free);
-    assert.deepEqual([first.ok && first.repetido, second.ok && second.repetido], [false, true]);
+    assert.deepEqual([first.ok && first.repeated, second.ok && second.repeated], [false, true]);
     assert.equal(b.calls.length, 1);
   });
 
   it("without balance does not call the API", async () => {
     const b = fakeDeps(24);
     const r = await replySearch("conta-1", REQUEST, b.deps);
-    assert.deepEqual(r, { ok: false, erro: "saldo_insuficiente", saldo: 24 });
+    assert.deepEqual(r, { ok: false, erro: "saldo_insuficiente", balance: 24 });
     assert.equal(b.calls.length, 0);
   });
 
@@ -176,29 +176,29 @@ describe("leads search billing", () => {
     const b = fakeDeps(350, { credentials: false });
     assert.deepEqual(await replySearch("conta-1", REQUEST, b.deps), { ok: false, erro: "sem_acesso" });
     assert.equal(b.calls.length, 0);
-    assert.equal(b.saldo(), 350);
+    assert.equal(b.balance(), 350);
   });
 
   it("an API failure does not charge", async () => {
     const b = fakeDeps(350, { apiOk: false });
     assert.deepEqual(await replySearch("conta-1", REQUEST, b.deps), { ok: false, erro: "api" });
-    assert.equal(b.saldo(), 350);
+    assert.equal(b.balance(), 350);
   });
 
   it("a failed Maps task is an error, not an empty search", async () => {
-    const failed = fakeDeps(350, { corpo: { status_code: 20000, tasks: [{ status_code: 50000, result: null }] } });
+    const failed = fakeDeps(350, { body: { status_code: 20000, tasks: [{ status_code: 50000, result: null }] } });
     assert.deepEqual(await replySearch("conta-1", REQUEST, failed.deps), { ok: false, erro: "api" });
-    assert.equal(failed.saldo(), 350);
-    const nothing = fakeDeps(350, { corpo: { status_code: 20000, tasks: [{ status_code: 40102, result: null }] } });
+    assert.equal(failed.balance(), 350);
+    const nothing = fakeDeps(350, { body: { status_code: 20000, tasks: [{ status_code: 40102, result: null }] } });
     assert.equal((await replySearch("conta-1", REQUEST, nothing.deps)).ok, true);
   });
 
   it("no business found neither charges nor stores", async () => {
-    const b = fakeDeps(350, { corpo: mapsBody([]) });
+    const b = fakeDeps(350, { body: mapsBody([]) });
     const r = await replySearch("conta-1", REQUEST, b.deps);
-    assert.equal(r.ok && r.custo, 0);
+    assert.equal(r.ok && r.cost, 0);
     assert.equal(r.ok && r.searchId, null);
-    assert.equal(b.saldo(), 350);
+    assert.equal(b.balance(), 350);
   });
 
   it("a rejected debit (the balance ran out while reading Maps) removes the stored search", async () => {
@@ -209,7 +209,7 @@ describe("leads search billing", () => {
       return call(endpoint, body);
     };
     const r = await replySearch("conta-1", REQUEST, b.deps);
-    assert.deepEqual(r, { ok: false, erro: "saldo_insuficiente", saldo: 20 });
+    assert.deepEqual(r, { ok: false, erro: "saldo_insuficiente", balance: 20 });
     assert.equal(b.storedItems.size, 0);
   });
 

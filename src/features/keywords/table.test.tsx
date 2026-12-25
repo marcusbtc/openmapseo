@@ -22,7 +22,7 @@ const research = await runResearch({ service: "banho e tosa", perfil: { cidade: 
 function screen(extra: Partial<Parameters<typeof KeywordsScreen>[0]> = {}, texts = PT, locale = "pt-BR") {
   assert.equal(research.ok, true);
   const terms = research.ok ? research.termos : null;
-  return renderToStaticMarkup(<KeywordsScreen cidade="Foz do Iguaçu" service="banho e tosa" synonyms="pet shop" neighborhoods="Centro, Jardim América" termos={terms} texts={texts} locale={locale} businessId={null} {...extra} />);
+  return renderToStaticMarkup(<KeywordsScreen city="Foz do Iguaçu" service="banho e tosa" synonyms="pet shop" neighborhoods="Centro, Jardim América" terms={terms} texts={texts} locale={locale} businessId={null} {...extra} />);
 }
 
 function row(html: string, keyword: string): string {
@@ -123,13 +123,13 @@ test("twelve zeros do not become a trend", () => {
     intent: "broad",
     boaParaGrade: false,
   };
-  const html = screen({ termos: [term] });
+  const html = screen({ terms: [term] });
   assert.match(html, /Sem tendência/);
   assert.doesNotMatch(html, /0, 0, 0/);
 });
 
 test("a local search without a city leads to the profile and still offers the country search", () => {
-  const html = screen({ cidade: null, termos: null, service: "", synonyms: "", neighborhoods: "" });
+  const html = screen({ city: null, terms: null, service: "", synonyms: "", neighborhoods: "" });
   assert.match(html, new RegExp(PT.noCity!));
   assert.match(html, /href="\/app\/profile"/);
   assert.match(html, /type="radio" name="market" value="online"/);
@@ -146,7 +146,7 @@ const COUNTRIES = [
 const onlineTerms = (research.ok ? research.termos : []).map((term) => ({ ...term, boaParaGrade: false }));
 
 test("an online search needs no city, asks for the country and shows what each phrase means", () => {
-  const html = screen({ market: "online", cidade: null, country: "PY", countries: COUNTRIES, origem: "pais", termos: onlineTerms, businessId: "shop" });
+  const html = screen({ market: "online", city: null, country: "PY", countries: COUNTRIES, level: "pais", terms: onlineTerms, businessId: "shop" });
   assert.match(html, /<option value="PY" selected="">Paraguai<\/option>/);
   assert.match(html, /name="service"/);
   assert.doesNotMatch(html, /name="neighborhoods"|Cidade do perfil|Boa para a grade|\/app\/grid/);
@@ -159,18 +159,18 @@ test("an online search needs no city, asks for the country and shows what each p
 });
 
 test("without a business an online result has no rank link, because there is no website to check", () => {
-  const html = screen({ market: "online", cidade: null, countries: COUNTRIES, termos: onlineTerms, businessId: null });
+  const html = screen({ market: "online", city: null, countries: COUNTRIES, terms: onlineTerms, businessId: null });
   assert.doesNotMatch(html, /\/app\/rankings|Posição do site/);
 });
 
 test("the cost per click shows in dollars, or says there is no data", () => {
   const term = { ...onlineTerms[0]!, texto: "tênis", cpc: 1.4 };
-  assert.match(row(screen({ termos: [term] }, EN, "en"), "tênis"), /\$1\.40/);
-  assert.match(row(screen({ termos: [{ ...term, cpc: null }] }, EN, "en"), "tênis"), /No data/);
+  assert.match(row(screen({ terms: [term] }, EN, "en"), "tênis"), /\$1\.40/);
+  assert.match(row(screen({ terms: [{ ...term, cpc: null }] }, EN, "en"), "tênis"), /No data/);
 });
 
 test("with a city and no service it shows the empty state, without a table", () => {
-  const html = screen({ termos: null, service: "" });
+  const html = screen({ terms: null, service: "" });
   assert.match(html, /name="service"/);
   assert.doesNotMatch(html, /data-keywords=/);
   assert.doesNotMatch(html, /<table/);
@@ -178,17 +178,17 @@ test("with a city and no service it shows the empty state, without a table", () 
 });
 
 test("with Google Ads the text says whether the volume is for the city or the country", () => {
-  const actualCity = screen({ origem: "cidade" });
+  const actualCity = screen({ level: "cidade" });
   assert.doesNotMatch(actualCity, /data-example|Números de exemplo/);
   assert.match(actualCity, /data-origin="city"/);
   assert.match(actualCity, new RegExp(PT.realCity!));
-  assert.match(screen({ origem: "pais" }), new RegExp(PT.realCountry!.slice(0, 40)));
+  assert.match(screen({ level: "pais" }), new RegExp(PT.realCountry!.slice(0, 40)));
 });
 
 test("a Google Ads failure shows the notice and no table", () => {
-  const html = screen({ falha: "provedor" });
+  const html = screen({ failure: "provedor" });
   assert.match(html, /data-keywords="failed"/);
   assert.match(html, new RegExp(PT.errorProvider!));
   assert.doesNotMatch(html, /<table|data-example/);
-  assert.match(screen({ falha: "limite" }), new RegExp(PT.errorLimit!.slice(0, 40)));
+  assert.match(screen({ failure: "limite" }), new RegExp(PT.errorLimit!.slice(0, 40)));
 });

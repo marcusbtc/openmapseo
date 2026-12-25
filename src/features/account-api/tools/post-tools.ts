@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import { dirPosts } from "@/features/posts/archive";
-import { postsDoMes } from "@/features/posts/model";
+import { postsOfMonth } from "@/features/posts/model";
 import { forgetPublication } from "@/features/posts/published";
 import { changeAccountSchedule, readAccountSchedule } from "@/features/posts/scheduling/schedule";
 import { MAX_ATTEMPTS, POST_STATUSES } from "@/features/posts/schedule-rules";
@@ -16,7 +16,7 @@ import { defineAction, type AccountAction } from "@/features/account-api/action"
 import { AccountApiError } from "@/features/account-api/failures";
 import { keyOwner } from "@/features/account-api/owner";
 import { fail, idempotencyKey, language } from "@/features/account-api/shared";
-import { agendaOf, change, CTA_NAMES, type CtaName, CTAS, day, findPost, KIND_NAMES, type KindName, KINDS, post, postId, profileIds, viewsOf } from "./calendar-post";
+import { scheduleOrFail, change, CTA_NAMES, type CtaName, CTAS, day, findPost, KIND_NAMES, type KindName, KINDS, post, postId, profileIds, viewsOf } from "./calendar-post";
 import { POST_AI_ACTIONS } from "./post-ai-tools";
 
 const ctaKind = z.enum(CTA_NAMES).describe("Button under the post.");
@@ -43,9 +43,9 @@ const listPosts = defineAction({
   }),
   output: z.object({ posts: z.array(post), timeZone: z.string().nullable().describe("Time zone the calendar schedules in. null until a post is scheduled.") }),
   async run({ accountId }, args) {
-    const [agenda, toView] = await Promise.all([readAccountSchedule(accountId).then(agendaOf), viewsOf(accountId)]);
-    const posts = (typeof args.month === "string" ? postsDoMes(agenda.posts, args.month) : agenda.posts).map(toView);
-    return { posts: typeof args.status === "string" ? posts.filter((item) => item.status === args.status) : posts, timeZone: agenda.timeZone ?? null };
+    const [schedule, toView] = await Promise.all([readAccountSchedule(accountId).then(scheduleOrFail), viewsOf(accountId)]);
+    const posts = (typeof args.month === "string" ? postsOfMonth(schedule.posts, args.month) : schedule.posts).map(toView);
+    return { posts: typeof args.status === "string" ? posts.filter((item) => item.status === args.status) : posts, timeZone: schedule.timeZone ?? null };
   },
 });
 
@@ -149,10 +149,10 @@ const schedulePost = defineAction({
       const done = await scheduleForProfiles(accountId, { ...request, targets: (args.profile_ids as string[]).map((profileId) => ({ profileId })) });
       if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
       const item = await findPost(accountId, id);
-      return { ...(await viewsOf(accountId))(item), copies: done.results.map((result) => ({ profileId: result.profileId, postId: result.postId, scheduled: result.ok, error: result.erro })) };
+      return { ...(await viewsOf(accountId))(item), copies: done.results.map((result) => ({ profileId: result.profileId, postId: result.postId, scheduled: result.ok, error: result.error })) };
     }
     const done = await scheduleCalendarPost(accountId, request);
-    if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
+    if (!done.ok) return fail(done.error === "ilegivel" || done.error === "conta" ? done.error : done.error === "perfil" ? "sem_perfil" : `post_${done.error}`);
     return { ...(await viewsOf(accountId))(done.post), copies: [] };
   },
 });
@@ -168,7 +168,7 @@ const cancelScheduledPost = defineAction({
     const id = String(args.id);
     const item = await findPost(accountId, id);
     const done = await cancelSchedule(accountId, id);
-    if (!done.ok) return fail(done.erro === "fora" ? "post_sem_agendamento" : "post_ocupado");
+    if (!done.ok) return fail(done.error === "fora" ? "post_sem_agendamento" : "post_ocupado");
     return (await viewsOf(accountId))(item);
   },
 });
@@ -181,7 +181,7 @@ const approvePost = defineAction({
   input: z.object({ id: postId }),
   output: post,
   async run({ accountId }, args) {
-    return change(accountId, { tipo: "aprovar", id: String(args.id), agora: new Date().toISOString() }, String(args.id));
+    return change(accountId, { tipo: "aprovar", id: String(args.id), now: new Date().toISOString() }, String(args.id));
   },
 });
 
@@ -208,9 +208,9 @@ const deletePost = defineAction({
   async run({ accountId }, args) {
     const id = String(args.id);
     await findPost(accountId, id);
-    const agenda = agendaOf(await changeAccountSchedule(accountId, { tipo: "apagar", id }));
+    const schedule = scheduleOrFail(await changeAccountSchedule(accountId, { tipo: "apagar", id }));
     await forgetPublication(dirPosts(), accountId, id);
-    return { deleted: true as const, remaining: agenda.posts.length };
+    return { deleted: true as const, remaining: schedule.posts.length };
   },
 });
 

@@ -6,14 +6,14 @@ import { answersOf, engineScores, focusOf, leadingSources, leadingVoices, questi
 
 type Options = { cited?: boolean; silent?: boolean; before?: boolean; position?: number; mentions?: string[]; sources?: string[]; fromSite?: boolean; text?: string; day?: number };
 
-function row(busca: string, motor: MotorIa, { cited = false, silent = false, before, position, mentions = [], sources = [], fromSite = false, text = "An answer", day = 1 }: Options = {}): VerifiedRow {
+function row(search: string, engine: MotorIa, { cited = false, silent = false, before, position, mentions = [], sources = [], fromSite = false, text = "An answer", day = 1 }: Options = {}): VerifiedRow {
   return {
-    busca,
-    motor,
+    search,
+    engine,
     ok: true,
-    feitaEm: new Date(Date.UTC(2026, 11, day)),
+    checkedAt: new Date(Date.UTC(2026, 11, day)),
     citedBefore: before,
-    leitura: { hasAnswer: !silent, text: silent ? "" : text, sources: sources.map((domain) => ({ domain, url: null, title: null })), others: mentions, cited, siteIsSource: fromSite, mentions, position: position ?? null, sentiment: null, sentence: null },
+    reading: { hasAnswer: !silent, text: silent ? "" : text, sources: sources.map((domain) => ({ domain, url: null, title: null })), others: mentions, cited, siteIsSource: fromSite, mentions, position: position ?? null, sentiment: null, sentence: null },
   };
 }
 
@@ -23,7 +23,7 @@ describe("AI visibility: the numbers of the card", () => {
       row("bakery", "google", { silent: true }),
       row("bakery", "chatgpt", { cited: true, position: 1, fromSite: true, day: 3 }),
       row("bakery", "gemini", { cited: true, position: 2 }),
-      { busca: "bread", motor: "claude", ok: false, feitaEm: new Date(), leitura: null },
+      { search: "bread", engine: "claude", ok: false, checkedAt: new Date(), reading: null },
     ]);
     assert.deepEqual(visibilityOf(answers), { named: 2, answered: 2, silent: 1, first: 1, fromSite: 1, gained: null, lastAt: new Date(Date.UTC(2026, 11, 3)) });
   });

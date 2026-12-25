@@ -12,7 +12,7 @@ import {
   isKind,
   runDue,
   type Scheduled,
-  type DepsAgenda,
+  type ScheduleDeps,
   type FrequencyChoice,
   type Frequency,
   type GridHistoryPoint,
@@ -28,33 +28,33 @@ const TRANSIENT = new Set(["saldo", "api", "sem_acesso", "erro"]);
 
 export type TrackingView = {
   id: string;
-  tipo: TrackingKind;
-  frequencia: Frequency;
-  palavra: string;
-  tamanho: number;
+  type: TrackingKind;
+  frequency: Frequency;
+  keyword: string;
+  size: number;
   active: boolean;
-  proximaEm: Date;
+  nextAt: Date;
   lastAt: Date | null;
   lastStatus: string | null;
 };
 
-function vista(l: { id: string; type: string; frequency: string; keyword: string; size: number; active: boolean; nextAt: Date; lastAt: Date | null; lastStatus: string | null }): TrackingView | null {
+function view(l: { id: string; type: string; frequency: string; keyword: string; size: number; active: boolean; nextAt: Date; lastAt: Date | null; lastStatus: string | null }): TrackingView | null {
   if (!isKind(l.type) || !isFrequency(l.frequency)) return null;
-  return { id: l.id, tipo: l.type, frequencia: l.frequency, palavra: l.keyword, tamanho: l.size, active: l.active, proximaEm: l.nextAt, lastAt: l.lastAt, lastStatus: l.lastStatus };
+  return { id: l.id, type: l.type, frequency: l.frequency, keyword: l.keyword, size: l.size, active: l.active, nextAt: l.nextAt, lastAt: l.lastAt, lastStatus: l.lastStatus };
 }
 
 export async function listTrackings(accountId: string, profileId: string, kind: TrackingKind): Promise<TrackingView[]> {
   const rows = await db.scheduledRun.findMany({ where: { accountId, profileId, type: kind }, orderBy: [{ active: "desc" }, { keyword: "asc" }] });
-  return rows.flatMap((l) => vista(l) ?? []);
+  return rows.flatMap((l) => view(l) ?? []);
 }
 
-export type kind = { type: TrackingKind; choice: FrequencyChoice; palavra: string; tamanho: number };
+export type kind = { type: TrackingKind; choice: FrequencyChoice; keyword: string; size: number };
 
 export async function saveTracking(accountId: string, profileId: string, request: kind, now = new Date()): Promise<{ ok: true } | { ok: false; codigo: "sem_perfil" | "invalida" }> {
   const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: { id: true } });
   if (!profile) return { ok: false, codigo: "sem_perfil" };
-  const keyword = request.type === "saude" ? "" : request.palavra;
-  const size = request.type === "saude" ? 0 : (gridSize(request.tamanho) ?? 0);
+  const keyword = request.type === "saude" ? "" : request.keyword;
+  const size = request.type === "saude" ? 0 : (gridSize(request.size) ?? 0);
   if (request.type === "grade" && (!keyword || (!size && request.choice !== "desligado"))) return { ok: false, codigo: "invalida" };
   if (request.type === "grade") {
     await saveKeywordCampaign(accountId, profile.id, keyword, size, request.choice === "desligado" ? "off" : request.choice === "semanal" ? "weekly" : "monthly", now);
@@ -91,33 +91,33 @@ export async function gridHistory(accountId: string, profileId: string, keyword:
 }
 
 async function runHealth(item: Scheduled, key: string): Promise<RunResult> {
-  const r = await readProfileById(item.accountId, item.perfilId, key);
+  const r = await readProfileById(item.accountId, item.profileId, key);
   if (r.ok) return { ok: true };
-  return { ok: false, codigo: r.codigo, retry: TRANSIENT.has(r.codigo) };
+  return { ok: false, code: r.codigo, retry: TRANSIENT.has(r.codigo) };
 }
 
-function storeDeps(): DepsAgenda {
+function storeDeps(): ScheduleDeps {
   return {
-    agora: () => new Date(),
+    now: () => new Date(),
     async overdue(now, limit) {
       const rows = await db.scheduledRun.findMany({ where: { type: "saude", active: true, nextAt: { lte: now } }, orderBy: { nextAt: "asc" }, take: limit });
       return rows.flatMap((l): Scheduled[] =>
         isKind(l.type) && isFrequency(l.frequency)
-          ? [{ id: l.id, accountId: l.accountId, perfilId: l.profileId, tipo: l.type, frequencia: l.frequency, palavra: l.keyword, tamanho: l.size, proximaEm: l.nextAt }]
+          ? [{ id: l.id, accountId: l.accountId, profileId: l.profileId, type: l.type, frequency: l.frequency, keyword: l.keyword, size: l.size, nextAt: l.nextAt }]
           : [],
       );
     },
-    async reservar(id, de, para) {
-      const r = await db.scheduledRun.updateMany({ where: { id, active: true, nextAt: de }, data: { nextAt: para } });
+    async claim(id, from, to) {
+      const r = await db.scheduledRun.updateMany({ where: { id, active: true, nextAt: from }, data: { nextAt: to } });
       return r.count === 1;
     },
     async run(item, key) {
-      const profile = await db.googleProfile.findFirst({ where: { id: item.perfilId, accountId: item.accountId, active: true }, select: { id: true } });
-      if (!profile) return { ok: false, codigo: "sem_perfil", retry: false };
+      const profile = await db.googleProfile.findFirst({ where: { id: item.profileId, accountId: item.accountId, active: true }, select: { id: true } });
+      if (!profile) return { ok: false, code: "sem_perfil", retry: false };
       return runHealth(item, key);
     },
-    async registrar(id, entry) {
-      await db.scheduledRun.update({ where: { id }, data: { lastAt: entry.em, lastStatus: entry.status, ...(entry.proximaEm ? { nextAt: entry.proximaEm } : {}) } });
+    async record(id, entry) {
+      await db.scheduledRun.update({ where: { id }, data: { lastAt: entry.at, lastStatus: entry.status, ...(entry.nextAt ? { nextAt: entry.nextAt } : {}) } });
     },
   };
 }

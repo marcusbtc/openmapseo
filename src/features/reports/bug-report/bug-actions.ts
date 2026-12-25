@@ -9,17 +9,17 @@ import { sessionUser } from "@/platform/auth/session";
 
 export type BugResult =
   | { ok: true }
-  | { ok: false; codigo: "sessao" | "curto" | "longo" | "invalido" | "limite" | "semEmail" | "semDestino" | "falhou" | "screenshotSize" | "screenshotFormat" };
+  | { ok: false; code: "sessao" | "curto" | "longo" | "invalido" | "limite" | "semEmail" | "semDestino" | "falhou" | "screenshotSize" | "screenshotFormat" };
 
 export async function sendBugReport(_: BugResult | null, f: FormData): Promise<BugResult> {
   const user = await sessionUser();
-  if (!user) return { ok: false, codigo: "sessao" };
+  if (!user) return { ok: false, code: "sessao" };
 
   const read = readBugReport(f);
-  if (!read.ok) return { ok: false, codigo: read.erro };
+  if (!read.ok) return { ok: false, code: read.error };
   const screenshot = await readScreenshot(f.get("screenshot"));
   if (!screenshot.ok) return screenshot;
 
-  const cabecalhos = await headers();
-  return deliverBugReport({ id: user.id, email: user.email, nome: user.nome || null, accountId: user.accountId }, read.bugReport, cabecalhos.get("user-agent"), screenshot.image);
+  const requestHeaders = await headers();
+  return deliverBugReport({ id: user.id, email: user.email, name: user.nome || null, accountId: user.accountId }, read.bugReport, requestHeaders.get("user-agent"), screenshot.image);
 }

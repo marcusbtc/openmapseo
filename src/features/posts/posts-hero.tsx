@@ -13,7 +13,7 @@ type Props = { setup: CalendarSetup; calendar: PostCalendarState; overview: Post
 
 export function PostsHero({ setup, calendar, overview, onFill }: Props) {
   const { aiOn, connected } = setup;
-  const { irPara } = calendar;
+  const { goTo } = calendar;
   const { weeks, covered, gaps, stuck, ready, lastOut, streak, step } = overview;
   const t = useTranslations("app.calendario.dash");
   const locale = useLocale();
@@ -23,12 +23,12 @@ export function PostsHero({ setup, calendar, overview, onFill }: Props) {
   if (!connected) facts.push([t("google"), t("notConnected")]);
 
   const run = {
-    fix: () => irPara("escrever", stuck[0]?.id ?? null),
-    first: () => irPara("escrever", null, { ai: aiOn }),
+    fix: () => goTo("escrever", stuck[0]?.id ?? null),
+    first: () => goTo("escrever", null, { ai: aiOn }),
     connect: () => undefined,
-    review: () => irPara("escrever", ready[0]?.id ?? null),
-    fill: () => (aiOn ? onFill() : irPara("escrever", null, { day: gaps[0]?.start })),
-    write: () => irPara("escrever", null, { ai: aiOn }),
+    review: () => goTo("escrever", ready[0]?.id ?? null),
+    fill: () => (aiOn ? onFill() : goTo("escrever", null, { day: gaps[0]?.start })),
+    write: () => goTo("escrever", null, { ai: aiOn }),
   }[step];
   const why = { fix: t("why.fix", { n: stuck.length }), first: t("why.first"), connect: t("why.connect"), review: t("why.review", { n: ready.length }), fill: t("why.fill", { n: gaps.length }), write: t("why.write") }[step];
 

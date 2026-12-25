@@ -61,23 +61,23 @@ describe("every Google account behind the login", () => {
   it("lists all accounts, including empty ones and user groups, with a count or an error each", async () => {
     const g = fakeGoogle();
     const r = await collectBusinesses(g.ask);
-    const byId = new Map(r.contas.map((c) => [c.id, c]));
-    assert.equal(r.contas.length, 6);
-    assert.deepEqual(byId.get("accounts/1")?.erro, null);
+    const byId = new Map(r.accounts.map((c) => [c.id, c]));
+    assert.equal(r.accounts.length, 6);
+    assert.deepEqual(byId.get("accounts/1")?.error, null);
     assert.equal(byId.get("accounts/1")?.count, 0);
     assert.equal(byId.get("accounts/2")?.count, 150);
-    assert.deepEqual(byId.get("accounts/4")?.erro, { code: "forbidden", status: 403 });
-    assert.deepEqual(byId.get("accounts/5")?.erro, { code: "rateLimited", status: 429 });
-    assert.deepEqual(byId.get("accounts/6")?.erro, { code: "unavailable", status: 500 });
+    assert.deepEqual(byId.get("accounts/4")?.error, { code: "forbidden", status: 403 });
+    assert.deepEqual(byId.get("accounts/5")?.error, { code: "rateLimited", status: 429 });
+    assert.deepEqual(byId.get("accounts/6")?.error, { code: "unavailable", status: 500 });
   });
 
   it("reads user groups without repeating businesses already listed in another account", async () => {
     const r = await collectBusinesses(fakeGoogle().ask);
-    const team = r.contas.find((c) => c.id === "accounts/3");
+    const team = r.accounts.find((c) => c.id === "accounts/3");
     assert.ok(team);
     assert.equal(team.count, 3);
     assert.equal(team.shared, 2);
-    assert.deepEqual(team.locais.map((l) => l.location), ["locations/9000"]);
+    assert.deepEqual(team.locations.map((l) => l.location), ["locations/9000"]);
     assert.equal(r.total, 151);
   });
 

@@ -9,9 +9,9 @@ export function failureReason(failure: AccountFailure, t: Translate): string {
   return t("failureWithCode", { reason: t(`failure.${key}`), code: failure.status ?? failure.code });
 }
 
-export function failedAccountsText(accounts: ReadonlyArray<{ nome: string; erro: AccountFailure | null }>, t: Translate): string {
+export function failedAccountsText(accounts: ReadonlyArray<{ name: string; error: AccountFailure | null }>, t: Translate): string {
   return accounts
-    .filter((a) => a.erro)
-    .map((a) => `${a.nome}: ${failureReason(a.erro as AccountFailure, t)}`)
+    .filter((a) => a.error)
+    .map((a) => `${a.name}: ${failureReason(a.error as AccountFailure, t)}`)
     .join("; ");
 }

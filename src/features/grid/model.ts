@@ -45,10 +45,10 @@ export type GridPoint = Center & {
 };
 
 export type MapsResult = {
-  fonte: "exemplo";
-  palavra: string;
-  pontos: GridPoint[];
-  creditos: number;
+  source: "exemplo";
+  keyword: string;
+  points: GridPoint[];
+  credits: number;
 };
 
 export type RankBand = "topo" | "meio" | "fundo" | "fora";
@@ -106,8 +106,8 @@ const SIZE_MIN = 3;
 const SIZE_MAX = 15;
 
 export const SAMPLE_GRID = {
-  nome: "Pet Shop do Largo",
-  palavra: "banho e tosa",
+  name: "Pet Shop do Largo",
+  keyword: "banho e tosa",
   center: { latitude: -25.5163, longitude: -54.5854 },
 } as const;
 
@@ -136,7 +136,7 @@ export function readSize(raw: string | undefined, defaultValue: GridSize): GridS
 export function readKeyword(raw: string | string[] | undefined): string {
   const first = Array.isArray(raw) ? raw.find((part) => typeof part === "string") : raw;
   const text = (typeof first === "string" ? first : "").trim().replace(/\s+/g, " ");
-  if (!text) return SAMPLE_GRID.palavra;
+  if (!text) return SAMPLE_GRID.keyword;
   return [...text].slice(0, KEYWORD_LIMIT).join("");
 }
 
@@ -156,7 +156,7 @@ export type GridSummary = {
   nearbyAverage: number;
   noTopo3: number;
   top3Percent: number;
-  noTopo20: number;
+  inTop20: number;
   found: number;
   bands: Record<RankBand, number>;
 };
@@ -174,27 +174,27 @@ export function ringWeight(ring: number): number {
 
 export function gridSummary(points: readonly { row: number; column: number; rank: number | null }[], size: number): GridSummary {
   const bands: Record<RankBand, number> = { topo: 0, meio: 0, fundo: 0, fora: 0 };
-  let soma = 0;
+  let sum = 0;
   let weightSum = 0;
-  let pesos = 0;
+  let weights = 0;
   let found = 0;
   for (const point of points) {
     const value = Math.min(point.rank ?? RANK_OUTSIDE, RANK_OUTSIDE);
     if (point.rank !== null) found += 1;
     const weight = ringWeight(pointRing(point, size));
-    soma += value;
+    sum += value;
     weightSum += value * weight;
-    pesos += weight;
+    weights += weight;
     bands[rankBand(point.rank)] += 1;
   }
   const total = points.length;
   return {
     total,
-    media: total ? soma / total : 0,
-    nearbyAverage: pesos ? weightSum / pesos : 0,
+    media: total ? sum / total : 0,
+    nearbyAverage: weights ? weightSum / weights : 0,
     noTopo3: bands.topo,
     top3Percent: top3Percent(bands.topo, total),
-    noTopo20: total - bands.fora,
+    inTop20: total - bands.fora,
     found,
     bands,
   };
@@ -235,12 +235,12 @@ export function shapePoints(center: Center, shape: GridShape): Array<Center & La
   return latticePoints(center, shape.size, shape.spacing, shapeCells(shape));
 }
 
-export function searchMaps(search: { palavra: string; center: Center; tamanho: GridSize }): MapsResult {
+export function searchMaps(search: { keyword: string; center: Center; size: GridSize }): MapsResult {
   return {
-    fonte: "exemplo",
-    palavra: search.palavra,
-    pontos: gridPoints(search.center, search.tamanho).map((point) => ({ ...point, rank: sampleRank(point.row, point.column, search.tamanho) })),
-    creditos: gridListCost(DEFAULT_LEVEL, search.tamanho * search.tamanho),
+    source: "exemplo",
+    keyword: search.keyword,
+    points: gridPoints(search.center, search.size).map((point) => ({ ...point, rank: sampleRank(point.row, point.column, search.size) })),
+    credits: gridListCost(DEFAULT_LEVEL, search.size * search.size),
   };
 }
 

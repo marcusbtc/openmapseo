@@ -4,17 +4,17 @@ import { describe, it } from "node:test";
 import { reviewLocation, seedRows } from "./inbox-seed";
 import type { Review } from "../machine";
 
-const CENTRO = "accounts/7/locations/centro";
+const DOWNTOWN = "accounts/7/locations/centro";
 
-function review(id: string, fase: Review["fase"], extra: Partial<Review> = {}): Review {
-  return { id: `${CENTRO}/reviews/${id}`, autor: "Ana", estrelas: 5, texto: "Great bread", criadaEm: "2027-01-05T10:00:00.000Z", respostaGoogle: null, sinal: "visto", fase, ...extra };
+function review(id: string, phase: Review["fase"], extra: Partial<Review> = {}): Review {
+  return { id: `${DOWNTOWN}/reviews/${id}`, autor: "Ana", estrelas: 5, texto: "Great bread", criadaEm: "2027-01-05T10:00:00.000Z", respostaGoogle: null, sinal: "visto", fase: phase, ...extra };
 }
 
 describe("copying the business-in-use reviews into the all-profiles list", () => {
   it("reads the location from a Google review name and nothing else", () => {
-    assert.equal(reviewLocation(`${CENTRO}/reviews/r1`), CENTRO);
+    assert.equal(reviewLocation(`${DOWNTOWN}/reviews/r1`), DOWNTOWN);
     assert.equal(reviewLocation("sample-1"), null);
-    assert.equal(reviewLocation(`${CENTRO}/reviews/r1/reply`), null);
+    assert.equal(reviewLocation(`${DOWNTOWN}/reviews/r1/reply`), null);
   });
 
   it("keeps the draft phase, and only reviews of linked locations with a valid date", () => {
@@ -28,7 +28,7 @@ describe("copying the business-in-use reviews into the all-profiles list", () =>
         { ...review("other", { tipo: "sem_rascunho" }), id: "accounts/7/locations/other/reviews/x" },
         { ...review("sample", { tipo: "sem_rascunho" }), id: "sample-review" },
       ],
-      new Set([CENTRO]),
+      new Set([DOWNTOWN]),
     );
     assert.deepEqual(
       rows.map((row) => [row.reviewName.split("/").at(-1), row.state, row.draft, row.draftCredits]),
@@ -42,6 +42,6 @@ describe("copying the business-in-use reviews into the all-profiles list", () =>
     const published = rows.find((row) => row.state === "published")!;
     assert.equal(published.googleReply, "Thank you");
     assert.equal(published.publishedAt?.toISOString(), "2027-01-06T10:00:00.000Z");
-    assert.ok(rows.every((row) => row.location === CENTRO));
+    assert.ok(rows.every((row) => row.location === DOWNTOWN));
   });
 });

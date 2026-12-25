@@ -22,7 +22,7 @@ import {
   type State,
 } from "./machine";
 
-const TEST_AI: Writer = { source: "real", escrever: draftText };
+const TEST_AI: Writer = { source: "real", write: draftText };
 const SAMPLE_WRITER = sampleWriter();
 
 const signalsOf = (state: State) => state.avaliacoes.map((a) => a.sinal);
@@ -62,15 +62,15 @@ test("the monitor marks a new review, filters and flags the change", () => {
   assert.equal(loaded.creditos, 0);
   assert.deepEqual(signalsOf(loaded), ["nova", "nova", "nova"]);
   assert.deepEqual(
-    filter(loaded.avaliacoes, { estrelas: [2], fase: null, changeOnly: false, onlyUnansweredGoogle: false }).map((a) => a.id),
+    filter(loaded.avaliacoes, { stars: [2], phase: null, changeOnly: false, onlyUnansweredGoogle: false }).map((a) => a.id),
     ["fic-bruno"],
   );
   assert.deepEqual(
-    filter(loaded.avaliacoes, { estrelas: null, fase: null, changeOnly: true, onlyUnansweredGoogle: false }).map((a) => a.id),
+    filter(loaded.avaliacoes, { stars: null, phase: null, changeOnly: true, onlyUnansweredGoogle: false }).map((a) => a.id),
     ["fic-ana", "fic-bruno", "fic-carla"],
   );
   assert.deepEqual(
-    filter(loaded.avaliacoes, { estrelas: null, fase: null, changeOnly: false, onlyUnansweredGoogle: true }).map((a) => a.id),
+    filter(loaded.avaliacoes, { stars: null, phase: null, changeOnly: false, onlyUnansweredGoogle: true }).map((a) => a.id),
     ["fic-ana", "fic-bruno"],
   );
 
@@ -102,7 +102,7 @@ test("a draft waits for approval and approving does not publish on Google", () =
 
   const early = approve(state, "fic-bruno");
   assert.equal(early.ok, false);
-  if (!early.ok) assert.equal(early.erro, "fase_errada");
+  if (!early.ok) assert.equal(early.error, "fase_errada");
   assert.equal(early.estado.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo, "sem_rascunho");
 
   state = stateAfter(requestDraft(state, "fic-bruno", "nossa", TEST_AI));
@@ -129,7 +129,7 @@ test("a draft waits for approval and approving does not publish on Google", () =
   state = stateAfter(approve(state, "fic-bruno"));
   assert.equal(state.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo, "aprovada");
   assert.deepEqual(
-    filter(state.avaliacoes, { estrelas: null, fase: "aprovada", changeOnly: false, onlyUnansweredGoogle: false }).map((a) => a.id),
+    filter(state.avaliacoes, { stars: null, phase: "aprovada", changeOnly: false, onlyUnansweredGoogle: false }).map((a) => a.id),
     ["fic-bruno"],
   );
   assert.equal(state.avaliacoes.find((a) => a.id === "fic-bruno")?.respostaGoogle, googleResponseBefore);
@@ -137,8 +137,8 @@ test("a draft waits for approval and approving does not publish on Google", () =
   const lateRejection = reject(stateAfter(approve(state, "fic-ana")), "fic-ana");
   assert.equal(lateRejection.ok, false);
   const soAna = stateAfter(ingest(EMPTY_STATE, FICTIONAL_REVIEWS));
-  const comAna = stateAfter(requestDraft(soAna, "fic-ana", "chave_cliente", TEST_AI));
-  const rejected = stateAfter(reject(comAna, "fic-ana"));
+  const withAna = stateAfter(requestDraft(soAna, "fic-ana", "chave_cliente", TEST_AI));
+  const rejected = stateAfter(reject(withAna, "fic-ana"));
   assert.equal(rejected.avaliacoes.find((a) => a.id === "fic-ana")?.fase.tipo, "sem_rascunho");
   assert.equal(rejected.creditos, 0);
   const again = stateAfter(requestDraft(rejected, "fic-ana", "nossa", TEST_AI));

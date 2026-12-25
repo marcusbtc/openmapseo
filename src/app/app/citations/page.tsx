@@ -42,7 +42,7 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
       <BusinessSelect />
     </PageHeader>
   );
-  if (!state.perfil || !state.nap) {
+  if (!state.profile || !state.nap) {
     return (
       <div className="oml-page">
         {header}
@@ -51,18 +51,18 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
     );
   }
 
-  const { perfil, nap, saldo, checks } = state;
+  const { profile, nap, balance, checks } = state;
   const [latest, previous] = checks;
   const dateTime = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
   const day = dateFormatter(locale, { day: "numeric", month: "short", year: "numeric" });
   const lanes = latest ? laneItems(latest.result) : null;
-  const directories = countryDirectories(businessCountry(nap.phone, nap.address)).map((d) => ({ id: d.id, name: d.nome, url: d.cadastro, title: null }));
+  const directories = countryDirectories(businessCountry(nap.phone, nap.address)).map((d) => ({ id: d.id, name: d.name, url: d.signupUrl, title: null }));
 
   return (
     <div className="oml-page">
       {header}
       <CitationHero nap={nap} lanes={lanes} standing={latest ? standingOf(latest.result, previous?.result ?? null) : null} total={directories} t={t}>
-        <VerifyNow key={perfil.id} profileId={perfil.id} credits={quote("citacoes")} balance={saldo} freeRepeatMinutes={CHECK_TTL_MIN} lastCheck={latest ? day.format(latest.feitaEm) : null} />
+        <VerifyNow key={profile.id} profileId={profile.id} credits={quote("citacoes")} balance={balance} freeRepeatMinutes={CHECK_TTL_MIN} lastCheck={latest ? day.format(latest.checkedAt) : null} />
       </CitationHero>
       {latest && lanes ? (
         <>
@@ -70,7 +70,7 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
           <CheckHistory checks={checks} t={t} format={(date) => dateTime.format(date)} />
         </>
       ) : null}
-      <HostedOffer accountId={scope.accountId} profileId={perfil.id} />
+      <HostedOffer accountId={scope.accountId} profileId={profile.id} />
       <details className="oml-fold oml-fold-box">
         <summary>{t("readTitle")}</summary>
         <p className="oml-s">{t("readText")}</p>

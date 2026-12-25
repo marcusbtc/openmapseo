@@ -9,8 +9,8 @@ const SHOES = { product: "running shoes", country: "US", synonyms: ["trainers"] 
 
 const idea = (keyword: string, search_volume: number | null) => ({ keyword, search_volume, competition: "LOW", cpc: 1, monthly_searches: null });
 
-function known(texto: string, valor: number): SearchTerm {
-  return { texto, origem: "variacao", localIntent: false, volume: { tipo: "numero", valor }, tendencia: { tipo: "sem_tendencia" }, concorrencia: "baixa", cpc: 1, intent: "broad", boaParaGrade: false };
+function known(text: string, value: number): SearchTerm {
+  return { texto: text, origem: "variacao", localIntent: false, volume: { tipo: "numero", valor: value }, tendencia: { tipo: "sem_tendencia" }, concorrencia: "baixa", cpc: 1, intent: "broad", boaParaGrade: false };
 }
 
 function answering(rounds: ReadonlyArray<ReturnType<typeof idea>[]>) {

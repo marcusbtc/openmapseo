@@ -91,11 +91,11 @@ export const CURRENT_PRICE: Record<PriceItem, Credits> = {
 };
 
 export const PENDING_INCREASES = [
-  { item: "preAnaliseCompleta", atual: 5, proposto: 6 },
-  { item: "avaliacoesPor100", atual: 2, proposto: 3 },
-  { item: "categoriasPalavra", atual: 5, proposto: 8 },
-  { item: "categoriasGradeReserva", atual: 3, proposto: 6 },
-] as const satisfies ReadonlyArray<{ item: PriceItem; atual: number; proposto: number }>;
+  { item: "preAnaliseCompleta", current: 5, proposto: 6 },
+  { item: "avaliacoesPor100", current: 2, proposto: 3 },
+  { item: "categoriasPalavra", current: 5, proposto: 8 },
+  { item: "categoriasGradeReserva", current: 3, proposto: 6 },
+] as const satisfies ReadonlyArray<{ item: PriceItem; current: number; proposto: number }>;
 
 export const PRICE_UNITS: Partial<Record<PriceItem, number>> = { gradePonto: 3 };
 

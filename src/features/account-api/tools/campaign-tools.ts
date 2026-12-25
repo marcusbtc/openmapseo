@@ -178,7 +178,7 @@ const createCampaignAction = defineAction({
     });
     if (typeof parsed === "string") invalid(parsed);
     const saved = await createCampaign(context.accountId, profile.id, parsed, { runNow: args.first_run === "now" });
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return view(saved.campaign);
   },
 });
@@ -215,7 +215,7 @@ const updateCampaignAction = defineAction({
     const center = args.center === undefined ? undefined : readCenterInput(args.center);
     if (center === "invalid") invalid("center");
     const saved = await updateCampaign(context.accountId, current.id, { shape, schedule, ...(parsed ? { keywords: parsed.keywords } : {}), ...(typeof args.language === "string" ? { language: args.language } : {}), ...(profile ? { profileId: profile.id } : {}), ...(center === undefined ? {} : { center }) });
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return view(saved.campaign);
   },
 });
@@ -231,7 +231,7 @@ const pauseCampaign = defineAction({
     const current = await owned(context.accountId, args.id);
     await requireKeyWriter(context, current.profileId);
     const saved = await setCampaignActive(context.accountId, current.id, false);
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return view(saved.campaign);
   },
 });
@@ -247,7 +247,7 @@ const resumeCampaign = defineAction({
     const current = await owned(context.accountId, args.id);
     await requireKeyWriter(context, current.profileId);
     const saved = await setCampaignActive(context.accountId, current.id, true);
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return view(saved.campaign);
   },
 });
@@ -284,9 +284,9 @@ const runCampaignNow = defineAction({
     await requireKeyWriter(context, current.profileId);
     const queued = await queueCampaignNow(context.accountId, current.id, new Date());
     if (!queued.ok) {
-      if (queued.codigo === "saldo") return fail("saldo");
-      if (queued.codigo === "pausada") throw new AccountApiError(409, "paused", "The campaign is paused. Call resume_campaign first.");
-      return fail(queued.codigo === "sem_perfil" ? "sem_perfil" : "nao_achou");
+      if (queued.code === "saldo") return fail("saldo");
+      if (queued.code === "pausada") throw new AccountApiError(409, "paused", "The campaign is paused. Call resume_campaign first.");
+      return fail(queued.code === "sem_perfil" ? "sem_perfil" : "nao_achou");
     }
     await runCampaigns(liveDeps(), { campaignId: current.id, budgetMs: RUN_NOW_BUDGET_MS, maxGrids: KEYWORDS_MAX, concurrency: 4 });
     const [after, runs] = await Promise.all([readCampaign(context.accountId, current.id), slotRuns(current.id, queued.slotAt)]);

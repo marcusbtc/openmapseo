@@ -11,7 +11,7 @@ type Editing = { id: string | null; name: string; description: string; price: st
 
 export type OffersState = ReturnType<typeof useOffers>;
 
-export function useOffers({ businessId, tipo, items: initialItems, exemplo, ilegivel }: { businessId: string | null; tipo: OfferKind; items: OfferItem[]; exemplo: boolean; ilegivel: boolean }) {
+export function useOffers({ businessId, type, items: initialItems, sample, unreadable }: { businessId: string | null; type: OfferKind; items: OfferItem[]; sample: boolean; unreadable: boolean }) {
   const t = useTranslations("app.ofertas");
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
@@ -21,7 +21,7 @@ export function useOffers({ businessId, tipo, items: initialItems, exemplo, ileg
   const [error, setError] = useState<OfferError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, start] = useTransition();
-  const canStore = !ilegivel;
+  const canStore = !unreadable;
 
   function open(item: OfferItem | null) {
     setError(null);
@@ -43,15 +43,15 @@ export function useOffers({ businessId, tipo, items: initialItems, exemplo, ileg
       return;
     }
     setError(null);
-    if (exemplo) {
-      const nova = saveItem(items, editing.id, r.input, `local-${items.length + 1}-${Date.now().toString(36)}`);
-      if (nova) setItems(nova);
+    if (sample) {
+      const updated = saveItem(items, editing.id, r.input, `local-${items.length + 1}-${Date.now().toString(36)}`);
+      if (updated) setItems(updated);
       setNotice(t("sampleSave"));
       setEditing(null);
       return;
     }
     start(async () => {
-      const res = await saveOffer(businessId, tipo, editing.id, r.input);
+      const res = await saveOffer(businessId, type, editing.id, r.input);
       if (!res.ok) {
         setError(res.erro);
         return;
@@ -68,14 +68,14 @@ export function useOffers({ businessId, tipo, items: initialItems, exemplo, ileg
       return;
     }
     const id = editing.id;
-    if (exemplo) {
+    if (sample) {
       setItems(removeItem(items, id) ?? items);
       setNotice(t("sampleSave"));
       setEditing(null);
       return;
     }
     start(async () => {
-      const res = await removeOffer(businessId, tipo, id);
+      const res = await removeOffer(businessId, type, id);
       if (!res.ok) {
         setError(res.erro);
         return;

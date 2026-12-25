@@ -7,7 +7,7 @@ const RISING = ["subiu", "entrou"];
 
 export function MoveMark({ move, t }: { move: Change; t: RankTexts }) {
   if (!move) return null;
-  const rising = RISING.includes(move.tipo);
+  const rising = RISING.includes(move.type);
   const Arrow = rising ? ArrowUp : ArrowDown;
   const places = "houses" in move ? move.houses : null;
   const label = places === null ? t(rising ? "entered" : "left") : t(rising ? "up" : "down", { n: places });

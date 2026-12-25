@@ -32,14 +32,14 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
   const f = readFilter(sp);
   const managesBusinesses = can(e.papel, "gerirConta") && !e.perfis;
   const [all, googleList] = await Promise.all([readLocations(e.accountId, can(e.papel, "verTodos")), managesBusinesses ? locationsSummary(e.accountId) : null]);
-  const filtered = sortLocations(filterLocations(all, f), f.ordem, locale);
-  const { items, pagina, paginas } = paginate(filtered, f.pagina);
+  const filtered = sortLocations(filterLocations(all, f), f.order, locale);
+  const { items, page, pages } = paginate(filtered, f.page);
   const r = summarizeLocations(all);
   const rf = summarizeLocations(filtered);
   const cities = options(all, "cidade", locale);
   const groups = options(all, "grupo", locale);
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const filtering = !!(f.q || f.estado || f.cidade || f.grupo);
+  const filtering = !!(f.q || f.state || f.city || f.group);
   const canMakeMain = can(e.papel, "gerirConta") && all.length > 1;
 
   return (
@@ -91,16 +91,16 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
               <LocationsTable t={t} locale={locale} num={num} items={items} showGroup={groups.length > 0} showTeam={can(e.papel, "verTodos")} mainLabel={tb("main")} canMakeMain={canMakeMain} />
             )}
 
-            {paginas > 1 ? (
+            {pages > 1 ? (
               <nav className="oml-row lc-pages" aria-label={t("pages")}>
-                {pagina > 1 ? (
-                  <Link className="oml-btn3 oml-sm" href={locationsLink(f, { pagina: pagina - 1 })}>
+                {page > 1 ? (
+                  <Link className="oml-btn3 oml-sm" href={locationsLink(f, { page: page - 1 })}>
                     {t("prev")}
                   </Link>
                 ) : null}
-                <span className="oml-s">{t("pageOf", { n: pagina, total: paginas })}</span>
-                {pagina < paginas ? (
-                  <Link className="oml-btn3 oml-sm" href={locationsLink(f, { pagina: pagina + 1 })}>
+                <span className="oml-s">{t("pageOf", { n: page, total: pages })}</span>
+                {page < pages ? (
+                  <Link className="oml-btn3 oml-sm" href={locationsLink(f, { page: page + 1 })}>
                     {t("next")}
                   </Link>
                 ) : null}

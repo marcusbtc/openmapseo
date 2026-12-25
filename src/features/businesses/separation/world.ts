@@ -68,7 +68,7 @@ export async function storedRows(): Promise<Map<string, Touched>> {
   }
   for (const { id } of await db.account.findMany({ select: { id: true } })) {
     const reading = await readAccountSchedule(id);
-    for (const post of reading.ok ? reading.agenda.posts : []) found.set(`Post ${id} ${JSON.stringify(post)}`, { model: "Post", accountId: id, business: post.profileId });
+    for (const post of reading.ok ? reading.schedule.posts : []) found.set(`Post ${id} ${JSON.stringify(post)}`, { model: "Post", accountId: id, business: post.profileId });
   }
   return found;
 }

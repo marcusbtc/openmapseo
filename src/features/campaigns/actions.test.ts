@@ -53,6 +53,6 @@ describe("editing a campaign of an inactive business", () => {
     const ids = await campaignOnInactiveBusiness();
     assert.deepEqual(await saveCampaignAction({ ...FORM, id: ids.campaignId, profileId: ids.main }), { ok: true, id: ids.campaignId });
     assert.equal((await db.gridCampaign.findUniqueOrThrow({ where: { id: ids.campaignId } })).profileId, ids.main);
-    assert.deepEqual(await saveCampaignAction({ ...FORM, id: ids.campaignId, profileId: ids.second }), { ok: false, codigo: "sem_perfil" });
+    assert.deepEqual(await saveCampaignAction({ ...FORM, id: ids.campaignId, profileId: ids.second }), { ok: false, code: "sem_perfil" });
   });
 });

@@ -7,21 +7,21 @@ import { withFields, type Fields, type Phase } from "./google-post-fields";
 import { ImageField } from "./google-post-image-field";
 import type { EditorTexts, GooglePostEditor } from "./use-google-post-editor";
 
-export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase, { tipo: "editando" }>; editor: GooglePostEditor; texts: EditorTexts }) {
+export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase, { type: "editando" }>; editor: GooglePostEditor; texts: EditorTexts }) {
   const { setPhase, pending, uploadingPhoto, setUploadingPhoto, viewPreview, close } = editor;
-  const c = phase.campos;
+  const c = phase.fields;
   const changes = (p: Partial<Fields>) => setPhase((current) => withFields(current, p));
   return (
     <form
       className="cx-post-board cx-post-editor"
-      data-editor-post={phase.alvo === "novo" ? "new" : "edit"}
+      data-editor-post={phase.target === "novo" ? "new" : "edit"}
       onSubmit={(e) => {
         e.preventDefault();
-        viewPreview(phase.alvo, c);
+        viewPreview(phase.target, c);
       }}
     >
       <div className="cx-post-dialog-head">
-        <h3 id="postagem-editar-titulo" className="oml-h2">{phase.alvo === "novo" ? texts.new : texts.editTitle}</h3>
+        <h3 id="postagem-editar-titulo" className="oml-h2">{phase.target === "novo" ? texts.new : texts.editTitle}</h3>
         <button type="button" className="oml-btn3 cx-post-close" aria-label={texts.cancel} disabled={pending} onClick={close}>
           <X size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
@@ -52,10 +52,10 @@ export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase,
           </label>
         ) : null}
       </div>
-      <ImageField valor={c.imagem} changes={(image) => changes({ imagem: image })} texts={texts} busy={setUploadingPhoto} />
-      {phase.erro ? (
+      <ImageField value={c.imagem} changes={(image) => changes({ imagem: image })} texts={texts} busy={setUploadingPhoto} />
+      {phase.error ? (
         <p className="oml-notice" data-tone="bad" role="alert">
-          {phase.erro}
+          {phase.error}
         </p>
       ) : null}
       <div className="cx-engine-buttons cx-post-editor-actions">

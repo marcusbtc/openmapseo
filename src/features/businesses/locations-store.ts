@@ -9,9 +9,9 @@ import { choosePrimary, type ListedLocation } from "@/platform/google-business/l
 import { clearAccountStatus, storeAccountStatus } from "@/platform/google-business/account-status-store";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
-type LocationView = ListedLocation & { local: string; telefone: string | null; site: string | null; placeId: string | null };
+type LocationView = ListedLocation & { local: string; phone: string | null; site: string | null; placeId: string | null };
 
-export type SavedList = { locais: LocationView[]; listedAt: Date | null; usedItems: number };
+export type SavedList = { locations: LocationView[]; listedAt: Date | null; usedItems: number };
 
 type Client = Pick<typeof db, "googleLocation" | "googleProfile" | "connectedAccount" | "googleBusinessAccount" | "googleInvitation">;
 
@@ -60,18 +60,18 @@ async function adjustPrimary(tx: Client, accountId: string): Promise<void> {
 }
 
 export async function storeList(accountId: string, list: BusinessList, now = new Date()): Promise<void> {
-  const idsDaGoogle = new Set(list.contas.flatMap((c) => c.locais.map((l) => `${l.conta}|${l.location}`)));
-  const sharedIds = new Set(list.contas.flatMap((c) => c.sharedLocations.map((l) => `${c.id}|${l}`)));
-  const accountsWithError = new Set(list.contas.filter((c) => c.erro).map((c) => c.id));
+  const googleIds = new Set(list.accounts.flatMap((c) => c.locations.map((l) => `${l.account}|${l.location}`)));
+  const sharedIds = new Set(list.accounts.flatMap((c) => c.sharedLocations.map((l) => `${c.id}|${l}`)));
+  const accountsWithError = new Set(list.accounts.filter((c) => c.error).map((c) => c.id));
   await giveAccountListToMain(accountId);
   await db.$transaction(async (tx) => {
     const existingItems = await tx.googleLocation.findMany({ where: { accountId }, select: { id: true, googleAccount: true, location: true, selected: true } });
     const byKey = new Map(existingItems.map((e) => [`${e.googleAccount}|${e.location}`, e.id]));
-    for (const c of list.contas) {
-      for (const l of c.locais) {
+    for (const c of list.accounts) {
+      for (const l of c.locations) {
         const data = {
-          accountName: c.nome.slice(0, 200),
-          accountType: c.tipo,
+          accountName: c.name.slice(0, 200),
+          accountType: c.type,
           title: l.title.slice(0, 200),
           address: l.address,
           city: l.city,
@@ -91,7 +91,7 @@ export async function storeList(accountId: string, list: BusinessList, now = new
     }
     const kept = (e: { googleAccount: string; location: string; selected: boolean }) => {
       const key = `${e.googleAccount}|${e.location}`;
-      return idsDaGoogle.has(key) || accountsWithError.has(e.googleAccount) || (e.selected && sharedIds.has(key));
+      return googleIds.has(key) || accountsWithError.has(e.googleAccount) || (e.selected && sharedIds.has(key));
     };
     const disappeared = existingItems.filter((e) => !kept(e));
     for (const e of disappeared) {
@@ -99,7 +99,7 @@ export async function storeList(accountId: string, list: BusinessList, now = new
       await tx.googleLocation.delete({ where: { id: e.id } });
     }
     if (disappeared.length > 0) await adjustPrimary(tx, accountId);
-    await followCategories(tx, accountId, list.contas.flatMap((c) => c.locais));
+    await followCategories(tx, accountId, list.accounts.flatMap((c) => c.locations));
     await alignConnection(tx, accountId);
     await storeAccountStatus(tx, accountId, list, now);
     await tx.connectedAccount.updateMany({ where: { accountId, network: NETWORK }, data: { locationsListedAt: now } });
@@ -114,22 +114,22 @@ export async function readList(accountId: string): Promise<SavedList> {
   ]);
   const locations = rows.map((l): LocationView => ({
     id: l.id,
-    contaGoogle: l.googleAccount,
-    contaNome: l.accountName,
-    contaTipo: l.accountType,
+    googleAccount: l.googleAccount,
+    accountName: l.accountName,
+    accountType: l.accountType,
     local: l.location,
     title: l.title,
-    endereco: l.address,
+    address: l.address,
     city: l.city,
-    telefone: l.phone,
+    phone: l.phone,
     site: l.site,
     placeId: l.placeId,
     category: l.category,
-    verificada: l.verified,
-    fechada: l.closed,
-    selecionada: l.selected,
+    verified: l.verified,
+    closed: l.closed,
+    selected: l.selected,
   }));
-  return { locais: locations, listedAt: con?.locationsListedAt ?? null, usedItems: locations.filter((l) => l.selecionada).length };
+  return { locations, listedAt: con?.locationsListedAt ?? null, usedItems: locations.filter((l) => l.selected).length };
 }
 
 export async function locationsSummary(accountId: string): Promise<{ total: number; usedItems: number }> {
@@ -137,11 +137,11 @@ export async function locationsSummary(accountId: string): Promise<{ total: numb
   return { total, usedItems };
 }
 
-export type SelectionResult = { ok: true; usedItems: number } | { ok: false; codigo: "sem_conexao" };
+export type SelectionResult = { ok: true; usedItems: number } | { ok: false; code: "sem_conexao" };
 
 export async function saveSelection(accountId: string, ids: readonly string[]): Promise<SelectionResult> {
   const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { id: true } });
-  if (!con) return { ok: false, codigo: "sem_conexao" };
+  if (!con) return { ok: false, code: "sem_conexao" };
   await giveAccountListToMain(accountId);
   const requests = new Set(ids);
   const usedItems = await db.$transaction(async (tx) => {

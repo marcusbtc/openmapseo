@@ -7,7 +7,9 @@ import { LocationFieldsError, type LiveProfile } from "@/platform/google-busines
 
 import { liveDeps, problemOf, type GoogleProblemCode, type ProtectionDeps } from "./deps";
 import { googleReady, managedProfile } from "./managed-profiles";
+import { failInterrupted } from "./interrupted";
 import { approvedFrom, differences, isField, nextPeriod, OPEN_CHANGE, priceItemFor, readApproved, readJson, upgradeCost, type ChangeStatus } from "./model";
+import { saveKept } from "./save-kept";
 import { spendIn } from "./spend";
 
 export type EnableResult =
@@ -103,6 +105,7 @@ export async function restoreChange(accountId: string, changeId: string, by: "ow
   const found = await changeWithProtection(accountId, changeId);
   if (!found || !isField(found.field)) return { ok: false, code: "not_found" };
   if (found.protection.status === "off") return { ok: false, code: "off" };
+  await failInterrupted({ id: found.id }, deps.now());
   const claimed = await db.profileChange.updateMany({ where: { id: found.id, status: { in: [...OPEN_CHANGE] } }, data: { status: "restoring", attempts: { increment: 1 } } });
   if (claimed.count !== 1) {
     const now = await db.profileChange.findUnique({ where: { id: found.id }, select: { status: true } });
@@ -132,6 +135,7 @@ export async function keepChange(accountId: string, changeId: string, by: "owner
   const found = await changeWithProtection(accountId, changeId);
   if (!found || !isField(found.field)) return { ok: false, code: "not_found" };
   if (found.protection.status === "off") return { ok: false, code: "off" };
+  await failInterrupted({ id: found.id }, deps.now());
   const claimed = await db.profileChange.updateMany({ where: { id: found.id, status: { in: [...OPEN_CHANGE] } }, data: { status: "keeping" } });
   if (claimed.count !== 1) {
     const now = await db.profileChange.findUnique({ where: { id: found.id }, select: { status: true } });
@@ -152,14 +156,6 @@ export async function keepChange(accountId: string, changeId: string, by: "owner
       return { ok: false, ...problem };
     }
   }
-  const now = deps.now();
-  await db.$transaction(async (tx) => {
-    const protection = await tx.profileProtection.findUnique({ where: { id: found.protectionId } });
-    if (!protection) return;
-    const approved = readApproved(protection.approvedJson);
-    approved[field] = after;
-    await tx.profileProtection.update({ where: { id: protection.id }, data: { approvedJson: JSON.stringify(approved), approvedAt: now } });
-    await tx.profileChange.update({ where: { id: found.id }, data: { status: "kept", resolvedAt: now, resolvedBy: by, errorCode: null, errorText: null } });
-  });
+  await saveKept(found, by, deps.now());
   return { ok: true, status: "kept", patched };
 }

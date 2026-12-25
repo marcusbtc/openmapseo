@@ -68,9 +68,9 @@ export function LocationsTable({
               <td data-label={t("colCity")}>{l.cidade ?? "—"}</td>
               {showGroup ? <td data-label={t("colGroup")} className="oml-s">{l.grupo ?? "—"}</td> : null}
               <td data-label={t("colStatus")}>
-                <span className="lc-badge" data-color={COLOR[l.estado]}>
+                <span className="lc-badge" data-color={COLOR[l.state]}>
                   <i aria-hidden="true" />
-                  {t(`state.${l.estado}`)}
+                  {t(`state.${l.state}`)}
                 </span>
               </td>
               <td data-label={t("colHealth")} className="lc-num">
@@ -80,7 +80,7 @@ export function LocationsTable({
                   <span className="oml-col lc-health">
                     <span className="lc-strong">{l.saude}</span>
                     <span className="oml-bar lc-health-bar" aria-hidden="true">
-                      <i style={{ width: `${l.saude}%` }} data-tone={COLOR[l.estado]} />
+                      <i style={{ width: `${l.saude}%` }} data-tone={COLOR[l.state]} />
                     </span>
                   </span>
                 )}

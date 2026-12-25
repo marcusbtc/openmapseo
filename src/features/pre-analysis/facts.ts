@@ -28,16 +28,16 @@ function repliesText(reviews: Review[], { t, locale }: PreAnalysisCopy): FactTex
 
 export function factsOf(report: Report, copy: PreAnalysisCopy): Fact[] {
   const { t, locale } = copy;
-  const { ficha, avaliacoes } = report.readings;
+  const { listing, avaliacoes: reviews } = report.readings;
   const count = (value: number) => new Intl.NumberFormat(locale).format(value);
   const judged = new Map(report.checklist.map((item) => [item.id, item]));
   const segment = segmentOf(report.readings);
   const days = judged.get("last-post")?.values.days;
   const texts: Partial<Record<FactId, FactText>> = {
-    rating: { value: ficha.nota === null ? "–" : ratingNumber(ficha.nota, copy), note: ficha.nota === null ? t("report.noRating") : t("report.facts.ratingNote") },
-    reviews: { value: count(ficha.totalAvaliacoes), note: segment ? t("report.segment.average", { n: segment.average }) : null },
-    photos: { value: count(ficha.totalFotos), note: null },
-    ...(avaliacoes?.length ? { replies: repliesText(avaliacoes, copy) } : {}),
+    rating: { value: listing.nota === null ? "–" : ratingNumber(listing.nota, copy), note: listing.nota === null ? t("report.noRating") : t("report.facts.ratingNote") },
+    reviews: { value: count(listing.totalAvaliacoes), note: segment ? t("report.segment.average", { n: segment.average }) : null },
+    photos: { value: count(listing.totalFotos), note: null },
+    ...(reviews?.length ? { replies: repliesText(reviews, copy) } : {}),
     ...(days === undefined ? {} : { post: { value: t("report.facts.postValue", { days }), note: t("report.facts.postNote", { max: POST_DAYS_MAX }) } }),
     ...(segment ? { region: { value: t("report.facts.regionValue", { position: segment.ownPosition, total: segment.ranked.length }), note: t("report.facts.regionNote") } } : {}),
   };

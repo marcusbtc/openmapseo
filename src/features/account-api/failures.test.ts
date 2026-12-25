@@ -11,6 +11,14 @@ describe("account API failures", () => {
     assert.match(error.message, /Balance: 3\. Needed: 49\./);
   });
 
+  it("reads the amounts by their old and their English names", () => {
+    const old = failure({ ok: false, codigo: "saldo", saldo: 0, preco: 5 }).message;
+    for (const amounts of [{ balance: 0, price: 5 }, { balance: 0, cost: 5 }, { balance: 0, request: 5 }, { saldo: 0, custo: 5 }]) {
+      assert.equal(failure({ ok: false, codigo: "saldo", ...amounts }).message, old);
+    }
+    assert.match(old, /Balance: 0\. Needed: 5\./);
+  });
+
   it("maps missing things to 404 and provider trouble to 502 or 503", () => {
     assert.equal(failure({ ok: false, codigo: "sem_perfil" }).status, 404);
     assert.equal(failure({ ok: false, codigo: "api" }).status, 502);

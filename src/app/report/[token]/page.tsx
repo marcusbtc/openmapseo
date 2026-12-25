@@ -26,13 +26,13 @@ type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ v?: s
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const finding = await reportByToken((await params).token);
   if (!finding) return { title: { absolute: "404" }, robots: { index: false, follow: false } };
-  const t = reportTranslator(finding.idioma);
+  const t = reportTranslator(finding.language);
   const open = await reportUnlocked(finding.rel);
-  const title = open ? `${t("title")}: ${finding.dados.client.name} · ${finding.marca.name}` : `${t("title")} · ${finding.marca.name}`;
+  const title = open ? `${t("title")}: ${finding.dados.client.name} · ${finding.brand.name}` : `${t("title")} · ${finding.brand.name}`;
   return {
     title: { absolute: title },
     description: t("title"),
-    openGraph: { title, siteName: finding.marca.name },
+    openGraph: { title, siteName: finding.brand.name },
     robots: { index: false, follow: false },
     referrer: "no-referrer",
   };
@@ -44,14 +44,14 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
   const [{ token }, sp] = await Promise.all([params, searchParams]);
   const finding = await reportByToken(token);
   if (!finding) notFound();
-  const { rel, dados: d, idioma, marca, hideNext } = finding;
-  const t = reportTranslator(idioma);
+  const { rel, dados: d, language, brand, hideNext } = finding;
+  const t = reportTranslator(language);
   if (!(await reportUnlocked(rel))) {
     return (
-      <main className="rp cr" style={accentStyle(marca.color)} lang={idioma}>
+      <main className="rp cr" style={accentStyle(brand.color)} lang={language}>
         <header className="cr-top">
           <nav className="cr-bar">
-            <BrandMark brand={marca} />
+            <BrandMark brand={brand} />
           </nav>
         </header>
         <div className="cr-page">
@@ -59,22 +59,22 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
             token={token}
             texts={{ title: t("lock.title"), lede: t("lock.lede"), label: t("lock.label"), submit: t("lock.submit"), checking: t("lock.checking"), wrong: t("lock.wrong"), throttled: t("lock.throttled") }}
           />
-          {marca.showProduct ? <p className="rp-lock-credit">{t("madeWith")}</p> : null}
+          {brand.showProduct ? <p className="rp-lock-credit">{t("madeWith")}</p> : null}
         </div>
       </main>
     );
   }
   if (sp.v !== "app") await markOpened(rel.id, rel.openedAt !== null).catch(() => undefined);
 
-  const month = monthName(d.period, idioma);
-  const story = reportStory(d, t, idioma, { hideNext });
+  const month = monthName(d.period, language);
+  const story = reportStory(d, t, language, { hideNext });
   const about = [d.client.category, d.client.city].filter(Boolean).join(" · ");
 
   return (
-    <main className="rp cr" style={accentStyle(marca.color)} lang={idioma}>
+    <main className="rp cr" style={accentStyle(brand.color)} lang={language}>
       <header className="cr-top">
         <nav className="cr-bar">
-          <BrandMark brand={marca} />
+          <BrandMark brand={brand} />
           <a className="cr-pdf" href={`/report/${encodeURIComponent(token)}/pdf`}>
             <Download size={16} strokeWidth={1.75} aria-hidden="true" />
             {t("downloadPdf")}
@@ -94,13 +94,13 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
           </p>
         </div>
 
-        <StoryView story={story} client={d.client.name} t={t} day={(iso) => shortDate(iso, idioma)} />
+        <StoryView story={story} client={d.client.name} t={t} day={(iso) => shortDate(iso, language)} />
 
         <footer className="cr-foot">
-          <p>{t("ui.preparedBy", { brand: marca.name })}</p>
-          {marca.footer ? <p>{marca.footer}</p> : null}
-          <p>{t("footer", { date: shortDate(d.generatedAt, idioma) })}</p>
-          {marca.showProduct ? <p>{t("madeWith")}</p> : null}
+          <p>{t("ui.preparedBy", { brand: brand.name })}</p>
+          {brand.footer ? <p>{brand.footer}</p> : null}
+          <p>{t("footer", { date: shortDate(d.generatedAt, language) })}</p>
+          {brand.showProduct ? <p>{t("madeWith")}</p> : null}
         </footer>
       </div>
     </main>

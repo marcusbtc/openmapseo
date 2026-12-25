@@ -25,7 +25,7 @@ const organic = (rank: number, domain: string, url = `https://${domain}/`) => ({
 
 const serp = (items: unknown[]) => ({ status_code: 20000, cost: 0.01, tasks: [{ status_code: 20000, result: [{ items }] }] });
 
-const serpComSite = serp([
+const serpWithSite = serp([
   { type: "paid", rank_group: 1, domain: "sorrisofeliz.com.br", url: "https://sorrisofeliz.com.br/anuncio" },
   organic(1, "www.doctoralia.com.br"),
   { type: "local_pack", rank_group: 1, domain: "sorrisofeliz.com.br" },
@@ -37,7 +37,7 @@ const serpComSite = serp([
 
 describe("organic SERP reading", () => {
   it("finds the rank among the organic results, ignores ads and maps, and accepts subdomains", () => {
-    const l = readSerp(serpComSite, "sorrisofeliz.com.br");
+    const l = readSerp(serpWithSite, "sorrisofeliz.com.br");
     assert.deepEqual(l, {
       rank: 4,
       url: "https://blog.sorrisofeliz.com.br/clareamento",
@@ -96,33 +96,33 @@ describe("history and summary", () => {
   const g = (keyword: string, day: number, rank: number | null, extra: Partial<CachedReading> = {}): CachedReading => ({
     keyword: keyword,
     country: "BR",
-    dispositivo: "mobile",
-    posicao: rank,
+    device: "mobile",
+    rank,
     url: rank ? "https://x.com/a" : null,
     title: null,
-    frente: [],
-    feitaEm: d(day),
+    ahead: [],
+    checkedAt: d(day),
     ...extra,
   });
 
   it("groups by keyword, country and device, newest first", () => {
-    const rows = buildRows([g("dentista", 1, 12), g("Dentista", 8, 7), g("clareamento", 5, null), g("dentista", 3, null), g("dentista", 8, 30, { dispositivo: "desktop" })]);
+    const rows = buildRows([g("dentista", 1, 12), g("Dentista", 8, 7), g("clareamento", 5, null), g("dentista", 3, null), g("dentista", 8, 30, { device: "desktop" })]);
     assert.equal(rows.length, 3);
-    const phone = rows.find((l) => l.palavra === "Dentista")!;
-    assert.equal(phone.atual.rank, 7);
-    assert.equal(phone.anterior, null);
+    const phone = rows.find((l) => l.keyword === "Dentista")!;
+    assert.equal(phone.current.rank, 7);
+    assert.equal(phone.previous, null);
     assert.equal(phone.best, 7);
-    assert.deepEqual(phone.history.map((p) => p.posicao), [12, null, 7]);
-    assert.equal(rows[rows.length - 1].palavra, "clareamento");
-    const single = rows.find((l) => l.dispositivo === "desktop")!;
-    assert.equal(single.anterior, undefined);
+    assert.deepEqual(phone.history.map((p) => p.rank), [12, null, 7]);
+    assert.equal(rows[rows.length - 1].keyword, "clareamento");
+    const single = rows.find((l) => l.device === "desktop")!;
+    assert.equal(single.previous, undefined);
   });
 
   it("change: rose, dropped, entered, left, same and no previous", () => {
-    assert.deepEqual(change(3, 8), { tipo: "subiu", houses: 5 });
-    assert.deepEqual(change(9, 4), { tipo: "caiu", houses: 5 });
-    assert.deepEqual(change(20, null), { tipo: "entrou" });
-    assert.deepEqual(change(null, 20), { tipo: "saiu" });
+    assert.deepEqual(change(3, 8), { type: "subiu", houses: 5 });
+    assert.deepEqual(change(9, 4), { type: "caiu", houses: 5 });
+    assert.deepEqual(change(20, null), { type: "entrou" });
+    assert.deepEqual(change(null, 20), { type: "saiu" });
     assert.equal(change(4, 4), null);
     assert.equal(change(null, null), null);
     assert.equal(change(4, undefined), null);
@@ -130,8 +130,8 @@ describe("history and summary", () => {
 
   it("summary: average only of those that show, top 3, top 10 and what moved", () => {
     const rows = buildRows([g("a", 1, 5), g("a", 2, 2), g("b", 2, 9), g("c", 1, 11), g("c", 2, null), g("d", 2, 15)]);
-    assert.deepEqual(summarize(rows), { palavras: 4, media: 8.7, top3: 1, top10: 2, fora: 1, rose: 1, dropped: 1 });
-    assert.equal(summarize([]).media, null);
+    assert.deepEqual(summarize(rows), { keywords: 4, average: 8.7, top3: 1, top10: 2, outside: 1, rose: 1, dropped: 1 });
+    assert.equal(summarize([]).average, null);
   });
 
   it("color band and page path", () => {
@@ -160,7 +160,7 @@ describe("rank run: billing", () => {
     const base: TrackDeps = {
       agora: () => new Date(Date.UTC(2026, 11, 13)),
       credentials: () => true,
-      chamar: async () => ({ ok: true, corpo: serpComSite, costMicroUsd: 10_000, erro: null }),
+      chamar: async () => ({ ok: true, corpo: serpWithSite, costMicroUsd: 10_000, erro: null }),
       alreadyRan: async () => 0,
       debitar: async (_c, q, ref) => {
         events.push(`debitar ${q} ${ref}`);
@@ -193,15 +193,15 @@ describe("rank run: billing", () => {
     assert.deepEqual(r, { ok: true, feitas: 2, falharam: 0, achadas: 2, charged: 6, repetida: false });
     assert.deepEqual(events, ["debitar 2 posicao:p1:chave-teste-123"]);
     assert.equal(storedItems.length, 2);
-    assert.equal(storedItems[0].leitura?.rank, 4);
+    assert.equal(storedItems[0].reading?.rank, 4);
     assert.equal(storedItems[0].creditos, 3);
-    assert.equal(storedItems[0].dominio, "sorrisofeliz.com.br");
+    assert.equal(storedItems[0].domain, "sorrisofeliz.com.br");
   });
 
   it("refunds the credit for the keywords that failed", async () => {
     let n = 0;
     const { d, events, storedItems } = deps({
-      chamar: async () => (n++ === 0 ? { ok: false, corpo: null, costMicroUsd: 0, erro: "HTTP 500" } : { ok: true, corpo: serpComSite, costMicroUsd: 10_000, erro: null }),
+      chamar: async () => (n++ === 0 ? { ok: false, corpo: null, costMicroUsd: 0, erro: "HTTP 500" } : { ok: true, corpo: serpWithSite, costMicroUsd: 10_000, erro: null }),
     });
     const r = await track(input(["a", "b", "c"]), d);
     assert.deepEqual(r, { ok: true, feitas: 2, falharam: 1, achadas: 2, charged: 6, repetida: false });
@@ -229,7 +229,7 @@ describe("rank run: billing", () => {
     try {
       const { d, storedItems } = deps({ debitar: async () => ({ ok: true, charged: 0 }) });
       assert.deepEqual(await track(input(["dentista", "clareamento"]), d), { ok: true, feitas: 2, falharam: 0, achadas: 2, charged: 0, repetida: false });
-      assert.deepEqual(storedItems.map((row) => [row.leitura?.rank, row.creditos]), [[4, 0], [4, 0]]);
+      assert.deepEqual(storedItems.map((row) => [row.reading?.rank, row.creditos]), [[4, 0], [4, 0]]);
     } finally {
       if (before === undefined) delete process.env.BILLING;
       else process.env.BILLING = before;
@@ -242,7 +242,7 @@ describe("rank run: billing", () => {
       debitar: async () => ({ ok: true, charged: 0 }),
       chamar: async () => {
         calls += 1;
-        return { ok: true, corpo: serpComSite, costMicroUsd: 10_000, erro: null };
+        return { ok: true, corpo: serpWithSite, costMicroUsd: 10_000, erro: null };
       },
     });
     assert.deepEqual(await track(input(["a", "b"]), d), { ok: true, feitas: 0, falharam: 0, achadas: 0, charged: 0, repetida: true });
@@ -253,14 +253,14 @@ describe("rank run: billing", () => {
 
   it("rejects an unconfirmed price, short balance, no credentials, a bad key and an empty list, without charging", async () => {
     const { d, events } = deps();
-    assert.deepEqual(await track(input(["a", "b"], 3), d), { ok: false, codigo: "confirmar", custo: 6 });
+    assert.deepEqual(await track(input(["a", "b"], 3), d), { ok: false, codigo: "confirmar", cost: 6 });
     assert.deepEqual(await track({ ...input(["a"]), chave: "x" }, d), { ok: false, codigo: "invalido" });
     assert.deepEqual(await track(input(["", "  "], 0), d), { ok: false, codigo: "sem_palavras" });
     assert.deepEqual(events, []);
     const without = deps({ credentials: () => false });
     assert.deepEqual(await track(input(["a"]), without.d), { ok: false, codigo: "sem_acesso" });
     const poor = deps({ debitar: async () => ({ ok: false, saldo: 2 }) });
-    assert.deepEqual(await track(input(["a"]), poor.d), { ok: false, codigo: "saldo", saldo: 2, custo: 3 });
+    assert.deepEqual(await track(input(["a"]), poor.d), { ok: false, codigo: "saldo", balance: 2, cost: 3 });
   });
 
   it("if storing fails, refunds the rest of what was charged", async () => {
@@ -279,8 +279,8 @@ describe("screen and links", () => {
 
   it("the server takes the site from the database, never from the browser request", () => {
     const action = read("src/features/organic-rank/actions.ts");
-    assert.match(action, /businessForAction\(request\?\.perfilId\)/);
-    assert.doesNotMatch(action, /request\??\.(site|dominio)/);
+    assert.match(action, /businessForAction\(request\?\.profileId\)/);
+    assert.doesNotMatch(action, /request\??\.(site|domain)/);
     const store = read("src/features/organic-rank/store.ts");
     assert.match(store, /spendCredits\(account, "posicaoOrganica", quantity, reference, \{ source: "real" \}\)/);
     assert.match(store, /where: \{ accountId, active: true, id: request\.perfilId \}/);
@@ -297,8 +297,8 @@ describe("screen and links", () => {
   it("the three languages have the same screen keys", () => {
     const keys = (o: unknown, p = ""): string[] =>
       o && typeof o === "object" ? Object.entries(o as Record<string, unknown>).flatMap(([k, v]) => keys(v, `${p}${k}.`)) : [p];
-    const de = (loc: string) => keys((JSON.parse(read(`messages/${loc}.json`)) as { app: { rankings: unknown } }).app.rankings).sort();
-    assert.deepEqual(de("en"), de("pt-BR"));
-    assert.deepEqual(de("es"), de("pt-BR"));
+    const from = (loc: string) => keys((JSON.parse(read(`messages/${loc}.json`)) as { app: { rankings: unknown } }).app.rankings).sort();
+    assert.deepEqual(from("en"), from("pt-BR"));
+    assert.deepEqual(from("es"), from("pt-BR"));
   });
 });
