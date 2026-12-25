@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 import { Stars } from "@/features/home/charts";
 import { STATE_ATTR } from "@/ui/state/state";
 
-import { isUnread, type Board } from "./board";
+import type { Board } from "./board";
+import { isUnread } from "./board-reading";
 
 const CONTACT_ICONS = { endereco: MapPin, telefone: Phone, site: Globe } satisfies Partial<Record<keyof Board["fields"], LucideIcon>>;
 

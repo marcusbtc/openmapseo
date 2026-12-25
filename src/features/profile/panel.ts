@@ -1,7 +1,8 @@
 import type { IdItem } from "@/features/health/health";
 import type { EditPart, GoogleListing } from "@/platform/google-business/listing";
 
-import { isUnread, type Board, type LiveGoogle } from "./board";
+import type { Board, LiveGoogle } from "./board";
+import { isUnread } from "./board-reading";
 
 type MissingLink = { kind: "connect" | "renew"; oauth: boolean } | { kind: "link" };
 type BoardStep = { kind: "fix"; item: IdItem } | { kind: "read" | "done" };
