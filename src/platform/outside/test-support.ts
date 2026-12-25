@@ -1,4 +1,5 @@
 import http from "node:http";
+import https from "node:https";
 import { isIP, type AddressInfo } from "node:net";
 import type { TestContext } from "node:test";
 
@@ -7,6 +8,12 @@ import type { Lookup } from "./address";
 export const PUBLIC_IP = "93.184.216.34";
 
 export type FakeInternet = { lookup: Lookup; dialled: string[]; visited: string[] };
+
+function plain(url: URL): URL {
+  const local = new URL(url);
+  local.protocol = "http:";
+  return local;
+}
 
 export async function fakeInternet(test: TestContext, names: Record<string, string[]>, listener: http.RequestListener): Promise<FakeInternet> {
   const dialled: string[] = [];
@@ -22,9 +29,9 @@ export async function fakeInternet(test: TestContext, names: Record<string, stri
   });
   const { port } = server.address() as AddressInfo;
   const realRequest = http.request;
-  test.mock.method(http, "request", (url: URL, options: http.RequestOptions, onResponse: (response: http.IncomingMessage) => void) =>
+  const requestToServer = (url: URL, options: http.RequestOptions, onResponse: (response: http.IncomingMessage) => void) =>
     realRequest(
-      url,
+      plain(url),
       {
         ...options,
         port,
@@ -36,8 +43,9 @@ export async function fakeInternet(test: TestContext, names: Record<string, stri
           }),
       },
       onResponse,
-    ),
-  );
+    );
+  test.mock.method(http, "request", requestToServer);
+  test.mock.method(https, "request", requestToServer);
   const lookup: Lookup = async (host) => (names[host] ?? []).map((address) => ({ address, family: isIP(address) }));
   return { lookup, dialled, visited };
 }

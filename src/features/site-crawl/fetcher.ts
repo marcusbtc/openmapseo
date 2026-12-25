@@ -1,18 +1,13 @@
 import "server-only";
 
-import http from "node:http";
-import https from "node:https";
-import type { Readable } from "node:stream";
-import zlib from "node:zlib";
-
 import { checkAddress, checkOutsideUrl, type Lookup } from "@/platform/outside/address";
-import { guardedConnection, systemLookup } from "@/platform/outside/connection";
+import { systemLookup } from "@/platform/outside/connection";
+import { requestPage } from "@/platform/outside/page";
 
 import { sameSite, type FetchAnswer, type Fetcher } from "./crawl";
 import { CRAWLER_AGENT } from "./robots";
 
 export const CRAWL_TIMEOUT_MS = 15_000;
-const MAX_BYTES = 1_500_000;
 const MAX_REDIRECTS = 5;
 const READABLE = /html|xml|text\/plain/i;
 
@@ -26,66 +21,6 @@ export class CrawlBlocked extends Error {
   constructor(readonly reason: "url" | "private" | "dns" | "offsite") {
     super(reason);
   }
-}
-
-function decoded(res: http.IncomingMessage): Readable {
-  const encoding = String(res.headers["content-encoding"] ?? "").trim().toLowerCase();
-  if (encoding === "gzip" || encoding === "x-gzip") return res.pipe(zlib.createGunzip());
-  if (encoding === "deflate") return res.pipe(zlib.createInflate());
-  if (encoding === "br") return res.pipe(zlib.createBrotliDecompress());
-  return res;
-}
-
-function charsetOf(type: string, head: Buffer): string {
-  return (type.match(/charset=["']?([\w-]+)/i)?.[1] ?? head.subarray(0, 2048).toString("latin1").match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] ?? "utf-8").toLowerCase();
-}
-
-type Raw = { status: number; type: string; location: string | null; body: string };
-
-function requestOnce(url: URL, lookup: Lookup | undefined): Promise<Raw> {
-  return new Promise((resolve, reject) => {
-    const client = url.protocol === "https:" ? https : http;
-    const req = client.request(url, { method: "GET", headers: CRAWLER_HEADERS, timeout: CRAWL_TIMEOUT_MS, signal: AbortSignal.timeout(CRAWL_TIMEOUT_MS), ...guardedConnection(lookup) }, (res) => {
-      const status = res.statusCode ?? 0;
-      const type = String(res.headers["content-type"] ?? "");
-      const location = typeof res.headers.location === "string" ? res.headers.location : null;
-      if ((status >= 300 && status < 400) || !READABLE.test(type || "text/html")) {
-        res.resume();
-        return resolve({ status, type, location, body: "" });
-      }
-      const stream = decoded(res);
-      const chunks: Buffer[] = [];
-      let total = 0;
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        const buf = Buffer.concat(chunks);
-        let body: string;
-        try {
-          body = new TextDecoder(charsetOf(type, buf)).decode(buf);
-        } catch {
-          body = buf.toString("utf8");
-        }
-        resolve({ status, type, location, body });
-      };
-      stream.on("data", (b: Buffer) => {
-        if (done) return;
-        total += b.length;
-        if (total > MAX_BYTES) {
-          finish();
-          res.destroy();
-          return;
-        }
-        chunks.push(b);
-      });
-      stream.on("end", finish);
-      stream.on("error", (e) => (chunks.length ? finish() : reject(e)));
-    });
-    req.on("timeout", () => req.destroy(new Error("timeout")));
-    req.on("error", reject);
-    req.end();
-  });
 }
 
 function siteUrl(raw: string, start: string): URL {
@@ -108,14 +43,14 @@ export function guardedFetcher(start: string, lookup?: Lookup): Fetcher {
     let current = address;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       const url = siteUrl(current, start);
-      const raw = await requestOnce(url, lookup);
-      if (raw.status >= 300 && raw.status < 400 && raw.location) {
-        const next = new URL(raw.location, url).toString();
-        if (!sameSite(next, start)) return { url: url.toString(), status: raw.status, contentType: "", body: "", ms: Date.now() - began };
+      const answer = await requestPage(url, { headers: CRAWLER_HEADERS, signal: AbortSignal.timeout(CRAWL_TIMEOUT_MS), lookup, readable: READABLE });
+      if (answer.status >= 300 && answer.status < 400 && answer.location) {
+        const next = new URL(answer.location, url).toString();
+        if (!sameSite(next, start)) return { url: url.toString(), status: answer.status, contentType: "", body: "", ms: Date.now() - began };
         current = next;
         continue;
       }
-      return { url: url.toString(), status: raw.status, contentType: raw.type, body: raw.body, ms: Date.now() - began };
+      return { url: url.toString(), status: answer.status, contentType: answer.type, body: answer.body, ms: Date.now() - began };
     }
     return { url: current, status: 310, contentType: "", body: "", ms: Date.now() - began };
   };
