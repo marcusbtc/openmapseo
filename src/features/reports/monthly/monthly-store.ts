@@ -151,7 +151,7 @@ async function insightsOfMonth(accountId: string, profile: { id: string; name: s
       const client = performanceClient({ token: c.token, local: localGoogle });
       const [series, terms, namesOther] = await Promise.all([
         client.daily(firstMonthDay(period), windows.until),
-        client.termos(windows.from, windows.until).catch(() => []),
+        client.terms(windows.from, windows.until).catch(() => []),
         otherBusinessesOf(accountId, profile),
       ]);
       return summarizeMonthInsights(series, terms.filter((term) => !namesOther(term.term)), windows);

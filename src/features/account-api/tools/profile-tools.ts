@@ -212,7 +212,7 @@ const getGoogleListing = defineAction({
         services: listing.services.map((s) => ({ name: s.name, description: s.description })),
         structuredServices: listing.structuredCount,
         servicesEditable: listing.canServices,
-        mapsLink: listing.linkMaps,
+        mapsLink: listing.mapsLink,
       },
     };
   },

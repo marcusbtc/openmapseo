@@ -20,18 +20,18 @@ export function GooglePostPreview({ phase, editor, posts, data, texts, card }: {
   const { setPhase, pending, publish } = editor;
   const viewOf = (r: Draft, createdAt: string | null, link: string | null): PostView => ({
     data: createdAt ? createdAt.slice(0, 10) : null,
-    texto: r.texto,
+    texto: r.text,
     cta: r.cta ? texts.ctas[r.cta] : "none",
     ctaUrl: r.ctaUrl,
-    imagem: r.imagem,
+    imagem: r.image,
     link,
   });
   const original = phase.target === "novo" ? null : posts.find((p) => p.name === phase.target);
   const r = phase.draft;
   const summary: Array<[string, string]> = [
-    [texts.sumText, texts.chars.replace("{n}", String([...r.texto].length))],
+    [texts.sumText, texts.chars.replace("{n}", String([...r.text].length))],
     [texts.sumButton, r.cta ? [texts.ctas[r.cta], r.ctaUrl ? hostOf(r.ctaUrl) : null].filter(Boolean).join(" · ") : texts.sumNone],
-    [texts.sumImage, r.imagem ? texts.sumWithImage : texts.sumNoImage],
+    [texts.sumImage, r.image ? texts.sumWithImage : texts.sumNoImage],
   ];
   return (
     <section className="cx-post-board cx-post-preview" data-preview-post="" aria-describedby="postagem-confirmar-texto">

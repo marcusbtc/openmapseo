@@ -189,7 +189,7 @@ async function publishClaimed(row: ClaimedRow, now: Date, deps: PublishDeps): Pr
   }
   const attempts = row.attempts + 1;
   if (!result.ok && result.error === "nada_mudou" && publication) {
-    result = { ok: true, post: { name: publication.googleName, type: "STANDARD", editable: true, state: null, createdAt: null, link: null, texto: googleInputOf(post).texto as string, cta: null, ctaUrl: null, imagem: null } };
+    result = { ok: true, post: { name: publication.googleName, type: "STANDARD", editable: true, state: null, createdAt: null, link: null, text: googleInputOf(post).text as string, cta: null, ctaUrl: null, image: null } };
   }
   if (result.ok) {
     const publishedAt = new Date();

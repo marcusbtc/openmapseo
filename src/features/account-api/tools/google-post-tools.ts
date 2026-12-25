@@ -50,7 +50,7 @@ const listGooglePosts = defineAction({
     return {
       connection,
       location: state.local,
-      posts: state.posts.map((p) => ({ name: p.name, kind: p.type, editable: p.editable, state: p.state, createdAt: p.createdAt, link: p.link, text: p.texto, cta: p.cta, ctaUrl: p.ctaUrl, imageUrl: p.imagem })),
+      posts: state.posts.map((p) => ({ name: p.name, kind: p.type, editable: p.editable, state: p.state, createdAt: p.createdAt, link: p.link, text: p.text, cta: p.cta, ctaUrl: p.ctaUrl, imageUrl: p.image })),
     };
   },
 });
@@ -115,7 +115,7 @@ const publishGooglePost = defineAction({
     if (calendarId === null && typeof args.text !== "string") throw new AccountApiError(400, "invalid_params", "text: send text or post_id.");
     const { input, target, location } = calendarId
       ? await calendarInput(accountId, calendarId, args)
-      : { input: { texto: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, imagem: args.image_url }, target: typeof args.post_name === "string" ? args.post_name : "novo", location: null };
+      : { input: { text: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, image: args.image_url }, target: typeof args.post_name === "string" ? args.post_name : "novo", location: null };
     const preview = preparePost(accountId, target, input, location);
     if (!preview.ok) return fail(preview.error);
     const done = await publishPost(accountId, String(args.language), { target, input, signature: preview.signature, confirmed: args.confirm }, location);
@@ -125,7 +125,7 @@ const publishGooglePost = defineAction({
       await recordPublication(dirPosts(), accountId, calendarId, { at: at.toISOString(), googleName: done.post.name });
       await markPublishedNow(accountId, calendarId, done.post.name, at);
     }
-    return { name: done.post.name, state: done.post.state, link: done.post.link, text: done.post.texto, postId: calendarId, profiles: [] };
+    return { name: done.post.name, state: done.post.state, link: done.post.link, text: done.post.text, postId: calendarId, profiles: [] };
   },
 });
 
@@ -136,14 +136,14 @@ async function publishToProfiles(context: AccountContext, args: Record<string, u
   }
   if (typeof args.text !== "string") throw new AccountApiError(400, "invalid_params", "text: send text with profile_ids.");
   const owner = await keyOwner(context);
-  const input = { texto: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, imagem: args.image_url };
+  const input = { text: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, image: args.image_url };
   const preview = preparePost(accountId, "novo", input);
   if (!preview.ok) return fail(preview.error);
   const ids = [...new Set(args.profile_ids as string[])];
   const locations = await Promise.all(ids.map(async (profileId) => ({ profileId, location: owner && owner.profiles && !owner.profiles.includes(profileId) ? null : await profileLocation(accountId, profileId) })));
   if (locations.some((item) => !item.location)) return fail("sem_perfil");
   const profiles: Array<{ profileId: string; published: boolean; name: string | null; error: { code: string; message: string | null } | null }> = [];
-  let first: { name: string; state: string | null; link: string | null; texto: string } | null = null;
+  let first: { name: string; state: string | null; link: string | null; text: string } | null = null;
   for (const item of locations) {
     const signed = preparePost(accountId, "novo", input, item.location);
     const done = signed.ok ? await publishPost(accountId, String(args.language), { target: "novo", input, signature: signed.signature, confirmed: args.confirm }, item.location) : signed;
@@ -158,7 +158,7 @@ async function publishToProfiles(context: AccountContext, args: Record<string, u
     const code = profiles[0]?.error?.code ?? "indisponivel";
     return fail(code === "confirmar" || isDraftError(code) ? code : `g_${code}`);
   }
-  return { name: first.name, state: first.state, link: first.link, text: first.texto, postId: null, profiles };
+  return { name: first.name, state: first.state, link: first.link, text: first.text, postId: null, profiles };
 }
 
 function isDraftError(code: string): boolean {

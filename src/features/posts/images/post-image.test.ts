@@ -52,10 +52,10 @@ describe("post image", () => {
   it("sends the post image to Google unless another image is given", () => {
     const made = createDraft({ ...base, imageUrl: photo });
     assert.ok(made.ok);
-    assert.equal(googleInputOf(made.value).imagem, photo);
-    assert.equal(googleInputOf(made.value, "https://example.com/other.jpg").imagem, "https://example.com/other.jpg");
+    assert.equal(googleInputOf(made.value).image, photo);
+    assert.equal(googleInputOf(made.value, "https://example.com/other.jpg").image, "https://example.com/other.jpg");
     const plain = createDraft(base);
     assert.ok(plain.ok);
-    assert.equal(googleInputOf(plain.value).imagem, undefined);
+    assert.equal(googleInputOf(plain.value).image, undefined);
   });
 });

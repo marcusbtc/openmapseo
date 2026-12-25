@@ -59,7 +59,7 @@ export async function savedReading(accountId: string, target: Target | null): Pr
 
 function liveReading(posts: GooglePost[]): LiveReading {
   const shown = posts.filter((post) => post.state !== REFUSED);
-  const marks = shown.flatMap((post) => (post.createdAt ? [{ day: dayOfInstant(post.createdAt), image: Boolean(post.imagem), button: Boolean(post.cta) }] : []));
+  const marks = shown.flatMap((post) => (post.createdAt ? [{ day: dayOfInstant(post.createdAt), image: Boolean(post.image), button: Boolean(post.cta) }] : []));
   return { pulse: pulseOf(marks, todayIn(APP_TIME_ZONE), { capped: posts.length >= MAX_POSTS_PER_PAGE }), total: shown.length, posts, rejected: posts.length - shown.length };
 }
 

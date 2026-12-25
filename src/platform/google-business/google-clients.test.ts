@@ -72,8 +72,8 @@ const answersOf = (call: Call, tested: Answer): Answer[] => call.answers?.(teste
 
 const POST = `${LOCATION}/localPosts/p1`;
 const post = { name: POST, summary: "Open on Sunday", state: "LIVE" };
-const readPost = { name: POST, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: null, link: null, texto: "Open on Sunday", cta: null, ctaUrl: null, imagem: null };
-const draft = { texto: "Open on Sunday", cta: null, ctaUrl: null, imagem: null };
+const readPost = { name: POST, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, text: "Open on Sunday", cta: null, ctaUrl: null, image: null };
+const draft = { text: "Open on Sunday", cta: null, ctaUrl: null, image: null };
 const NO_POST = new LocalPostsError("indisponivel", "response without a post");
 const posts = (fetch: Fetch) => localPostsClient({ token: TOKEN, local: LOCATION, language: "en", fetch });
 
@@ -100,7 +100,7 @@ const localPosts: Client = {
     },
     {
       does: "edit",
-      run: (fetch) => posts(fetch).edit(POST, { ...draft, texto: "Open on Monday" }),
+      run: (fetch) => posts(fetch).edit(POST, { ...draft, text: "Open on Monday" }),
       answers: (tested) => [good(post), tested],
       sends: [
         { method: "GET", url: `${V4}/${POST}`, body: null },
@@ -126,7 +126,7 @@ const reviewsAndPhotos: Client = {
       run: (fetch) => reviews(fetch).list(),
       sends: [{ method: "GET", url: `${V4}/${LOCATION}/reviews?pageSize=50&orderBy=updateTime+desc`, body: null }],
       answer: { reviews: [{ name: REVIEW, starRating: "FIVE", createTime: "2026-12-01T10:00:00Z", comment: "Good bread", reviewer: { displayName: "Ana" } }] },
-      gives: [{ id: REVIEW, autor: "Ana", estrelas: 5, texto: "Good bread", criadaEm: "2026-12-01T10:00:00Z", respostaGoogle: null }],
+      gives: [{ id: REVIEW, author: "Ana", stars: 5, text: "Good bread", createdAt: "2026-12-01T10:00:00Z", googleReply: null }],
       givesWithoutBody: [],
     },
     {
@@ -183,7 +183,7 @@ const profileFields: Client = {
 };
 
 const LISTING = { title: "Corner Bakery", profile: { description: "Fresh bread" } };
-const readFields = { title: "Corner Bakery", description: "Fresh bread", hours: [], services: [], structuredCount: 0, category: null, canServices: true, linkMaps: null };
+const readFields = { title: "Corner Bakery", description: "Fresh bread", hours: [], services: [], structuredCount: 0, category: null, canServices: true, mapsLink: null };
 const READ_REQUEST = { method: "GET", url: `${INFO}/locations/222?readMask=${READ_LISTING}`, body: null };
 const listing = (fetch: Fetch) => listingClient({ token: TOKEN, local: LOCATION, language: "en", fetch });
 
@@ -236,7 +236,7 @@ const performanceNumbers: Client = {
     },
     {
       does: "read the search terms",
-      run: (fetch) => performance(fetch).termos("2026-10-01", "2026-11-30"),
+      run: (fetch) => performance(fetch).terms("2026-10-01", "2026-11-30"),
       sends: [
         {
           method: "GET",
@@ -245,7 +245,7 @@ const performanceNumbers: Client = {
         },
       ],
       answer: { searchKeywordsCounts: [{ searchKeyword: "bakery", insightsValue: { value: "12" } }] },
-      gives: [{ termo: "bakery", valor: 12, below: null }],
+      gives: [{ term: "bakery", value: 12, below: null }],
       givesWithoutBody: [],
     },
   ],

@@ -5,7 +5,7 @@ export type CtaKind = (typeof CTA_KINDS)[number];
 export const TEXT_MAX = 1500;
 const URL_MAX = 2000;
 
-export type Draft = { texto: string; cta: CtaKind | null; ctaUrl: string | null; imagem: string | null };
+export type Draft = { text: string; cta: CtaKind | null; ctaUrl: string | null; image: string | null };
 
 export type DraftError = "texto_vazio" | "texto_longo" | "cta_invalido" | "cta_url" | "imagem_url";
 
@@ -35,7 +35,7 @@ function https(v: unknown): string | null {
 
 export function readDraft(input: unknown): { ok: true; draft: Draft } | { ok: false; error: DraftError } {
   const e = obj(input);
-  const text = typeof e.texto === "string" ? e.texto.replace(/\r\n/g, "\n").trim() : "";
+  const text = typeof e.text === "string" ? e.text.replace(/\r\n/g, "\n").trim() : "";
   if (!text) return { ok: false, error: "texto_vazio" };
   if ([...text].length > TEXT_MAX) return { ok: false, error: "texto_longo" };
   const rawCta = str(e.cta);
@@ -47,11 +47,11 @@ export function readDraft(input: unknown): { ok: true; draft: Draft } | { ok: fa
     if (!ctaUrl) return { ok: false, error: "cta_url" };
   }
   let image: string | null = null;
-  if (str(e.imagem)) {
-    image = https(e.imagem);
+  if (str(e.image)) {
+    image = https(e.image);
     if (!image) return { ok: false, error: "imagem_url" };
   }
-  return { ok: true, draft: { texto: text, cta, ctaUrl, imagem: image } };
+  return { ok: true, draft: { text, cta, ctaUrl, image } };
 }
 
 export function readLocalPost(v: unknown): GooglePost | null {
@@ -69,10 +69,10 @@ export function readLocalPost(v: unknown): GooglePost | null {
     state: str(p.state),
     createdAt: str(p.createTime),
     link: https(p.searchUrl),
-    texto: str(p.summary) ?? "",
+    text: str(p.summary) ?? "",
     cta,
     ctaUrl: cta && cta !== "CALL" ? https(button.url) : null,
-    imagem: https(photo?.googleUrl) ?? https(photo?.sourceUrl),
+    image: https(photo?.googleUrl) ?? https(photo?.sourceUrl),
   };
 }
 
@@ -81,29 +81,29 @@ function button(r: Draft): Obj | undefined {
   return r.cta === "CALL" ? { actionType: "CALL" } : { actionType: r.cta, url: r.ctaUrl };
 }
 
-const media = (r: Draft) => (r.imagem ? [{ mediaFormat: "PHOTO", sourceUrl: r.imagem }] : []);
+const media = (r: Draft) => (r.image ? [{ mediaFormat: "PHOTO", sourceUrl: r.image }] : []);
 
 export function newBody(r: Draft, language: string): Obj {
-  const c: Obj = { languageCode: language, topicType: "STANDARD", summary: r.texto };
+  const c: Obj = { languageCode: language, topicType: "STANDARD", summary: r.text };
   const b = button(r);
   if (b) c.callToAction = b;
-  if (r.imagem) c.media = media(r);
+  if (r.image) c.media = media(r);
   return c;
 }
 
 export function editBody(before: Draft, after: Draft): { mask: string[]; body: Obj } {
   const mask: string[] = [];
   const body: Obj = {};
-  if (before.texto !== after.texto) {
+  if (before.text !== after.text) {
     mask.push("summary");
-    body.summary = after.texto;
+    body.summary = after.text;
   }
   if (before.cta !== after.cta || before.ctaUrl !== after.ctaUrl) {
     mask.push("callToAction");
     const b = button(after);
     if (b) body.callToAction = b;
   }
-  if (before.imagem !== after.imagem) {
+  if (before.image !== after.image) {
     mask.push("media");
     body.media = media(after);
   }

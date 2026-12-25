@@ -19,7 +19,7 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 
 const { db } = await import("@/platform/db/db");
-const { METRICS: METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
+const { METRICS, PerformanceError } = await import("@/platform/google-business/performance-api");
 const { historySince, readInsightsWithHistory, readLocationHistory, readStoredInsights, refreshLocation, syncLocation } = await import("./history-store");
 
 type Client = Parameters<typeof syncLocation>[2];
@@ -33,7 +33,7 @@ function fakeClient(options: { firstDay?: string; lastDay?: string; terms?: (mon
   const client: Client = {
     async daily(from, to) {
       calls.push({ kind: "daily", from, to });
-      const s = Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Series;
+      const s = Object.fromEntries(METRICS.map((m) => [m, new Map<string, number>()])) as Series;
       const first = options.firstDay && options.firstDay > from ? options.firstDay : from;
       for (let d = new Date(`${first}T00:00:00Z`); d.toISOString().slice(0, 10) <= to; d = new Date(d.getTime() + 86_400_000)) {
         const day = d.toISOString().slice(0, 10);
@@ -43,7 +43,7 @@ function fakeClient(options: { firstDay?: string; lastDay?: string; terms?: (mon
       }
       return s;
     },
-    async termos(from, to) {
+    async terms(from, to) {
       calls.push({ kind: "terms", from, to });
       return options.terms ? options.terms(from.slice(0, 7)) : [{ term: `term ${from.slice(0, 7)}`, value: 5, below: null }];
     },
@@ -110,7 +110,7 @@ describe("insights with stored history", () => {
   it("adds stored days Google no longer has, says where the history starts and lists rising and falling terms", async () => {
     const accountId = await account();
     await db.insightsDay.create({ data: { accountId, location: LOCATION, day: "2025-06-21", mapsMobile: 1000, calls: 7 } });
-    const terms = (month: string) => (month >= "2026-09" ? [{ term: "croissant", value: 50, below: null }, { termo: "bread", valor: 5, below: null }] : [{ termo: "bread", valor: 40, below: null }]);
+    const terms = (month: string) => (month >= "2026-09" ? [{ term: "croissant", value: 50, below: null }, { term: "bread", value: 5, below: null }] : [{ term: "bread", value: 40, below: null }]);
     const { client } = fakeClient({ terms });
     const result = await readInsightsWithHistory(accountId, LOCATION, client, 545, TODAY);
     assert.equal(result.days, 545);
@@ -136,7 +136,7 @@ describe("insights with stored history", () => {
   it("still answers from what it has when the search term months cannot be read", async () => {
     const accountId = await account();
     const { client } = fakeClient();
-    const failing: Client = { daily: client.daily, termos: async (from, to) => (from.slice(0, 7) === to.slice(0, 7) ? Promise.reject(new PerformanceError("indisponivel")) : []) };
+    const failing: Client = { daily: client.daily, terms: async (from, to) => (from.slice(0, 7) === to.slice(0, 7) ? Promise.reject(new PerformanceError("indisponivel")) : []) };
     const result = await readInsightsWithHistory(accountId, LOCATION, failing, 30, TODAY);
     assert.equal(result.trends.ready, false);
     assert.equal(result.history.since, "2025-06-26");
@@ -166,7 +166,7 @@ describe("stored insights", () => {
     const accountId = await account();
     const terms = (month: string) => [
       { term: "bread", value: month === "2026-12" ? 20 : 30, below: null },
-      { termo: "every voice", valor: 900, below: null },
+      { term: "every voice", value: 900, below: null },
       { term: "cake", value: null, below: 15 },
     ];
     await refreshLocation(accountId, LOCATION, fakeClient({ terms }).client, new Date());

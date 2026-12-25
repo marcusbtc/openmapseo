@@ -66,7 +66,7 @@ function google() {
     deps: {
       publish: async (_accountId: string, _language: string, post: Post, _target: string, location: string): Promise<PublishResult> => {
         calls.push({ post, location });
-        return { ok: true, post: { name: `${location}/localPosts/${calls.length}`, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, texto: post.texto, cta: null, ctaUrl: null, imagem: null } };
+        return { ok: true, post: { name: `${location}/localPosts/${calls.length}`, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, text: post.texto, cta: null, ctaUrl: null, image: null } };
       },
       notify: async (_accountId: string, failure: { code: string }) => {
         alerts.push(failure.code);

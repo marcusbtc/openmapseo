@@ -116,7 +116,7 @@ describe("profile insights (Performance API, phase 1)", () => {
 
   it("terms: value or ceiling, largest to smallest, without empty ones", async () => {
     const g = fakeGoogleClient(routes);
-    const t = await performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }).termos("2026-11-01", "2026-11-30");
+    const t = await performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }).terms("2026-11-01", "2026-11-30");
     assert.deepEqual(t, [
       { term: "veterinário 24h", value: 340, below: null },
       { term: "pet shop", value: 120, below: null },
@@ -133,7 +133,7 @@ describe("profile insights (Performance API, phase 1)", () => {
       const end = ini + size;
       return { body: { searchKeywordsCounts: all.slice(ini, end), ...(end < total ? { nextPageToken: String(end) } : {}) } };
     });
-    const t = await performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }).termos("2026-09-01", "2026-11-30");
+    const t = await performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }).terms("2026-09-01", "2026-11-30");
     assert.equal(g.requests.length, 3);
     assert.deepEqual(g.requests.map((p) => p.url.searchParams.get("pageToken")), [null, "100", "200"]);
     assert.ok(g.requests.every((p) => p.url.searchParams.get("pageSize") === "100"));
@@ -146,7 +146,7 @@ describe("profile insights (Performance API, phase 1)", () => {
 
   it("terms: stops if Google repeats the token (no loop)", async () => {
     const g = fakeGoogleClient(() => ({ body: { searchKeywordsCounts: [{ searchKeyword: "x", insightsValue: { value: "1" } }], nextPageToken: "mesmo" } }));
-    await performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }).termos("2026-11-01", "2026-11-30");
+    await performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }).terms("2026-11-01", "2026-11-30");
     assert.equal(g.requests.length, 2);
     assert.ok(MAX_TERM_PAGES >= 50);
   });
@@ -209,7 +209,7 @@ describe("profile insights (Performance API, phase 1)", () => {
       });
     }
     const dropped = performanceClient({ token: TOKEN, local: LOCAL, fetch: () => Promise.reject(new Error(TOKEN)) });
-    await assert.rejects(dropped.termos("2026-11-01", "2026-11-30"), (e: unknown) => e instanceof PerformanceError && e.code === "indisponivel" && !e.message.includes(TOKEN));
+    await assert.rejects(dropped.terms("2026-11-01", "2026-11-30"), (e: unknown) => e instanceof PerformanceError && e.code === "indisponivel" && !e.message.includes(TOKEN));
     assert.throws(() => performanceClient({ token: TOKEN, local: "locations/222" }), PerformanceError);
   });
 

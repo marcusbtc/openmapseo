@@ -107,7 +107,7 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
       }
       return series;
     },
-    async termos(start: string, end: string): Promise<Term[]> {
+    async terms(start: string, end: string): Promise<Term[]> {
       const [ai, mi] = parts(start);
       const [af, mf] = parts(end);
       type Page = { searchKeywordsCounts?: Array<{ searchKeyword?: unknown; insightsValue?: { value?: unknown; threshold?: unknown } }>; nextPageToken?: unknown } | null;
@@ -251,6 +251,6 @@ export function variation(current: number, previous: number): number | null {
 
 export async function readInsights(c: PerformanceClient, days: InsightsPeriod, today = new Date()): Promise<Insights> {
   const j = windows(today, days);
-  const [s, terms] = await Promise.all([c.daily(dayPlus(j.previousStart, -REPORT_DELAY_DAYS), j.end), c.termos(j.start, j.end)]);
+  const [s, terms] = await Promise.all([c.daily(dayPlus(j.previousStart, -REPORT_DELAY_DAYS), j.end), c.terms(j.start, j.end)]);
   return buildInsights(s, terms, days, today);
 }

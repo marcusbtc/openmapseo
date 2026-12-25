@@ -67,7 +67,7 @@ function google(answer: (call: Call, index: number) => PublishResult, delayMs = 
   };
 }
 
-const published = (name: string): PublishResult => ({ ok: true, post: { name, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, texto: "", cta: null, ctaUrl: null, imagem: null } });
+const published = (name: string): PublishResult => ({ ok: true, post: { name, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, text: "", cta: null, ctaUrl: null, image: null } });
 
 after(async () => {
   await db.$disconnect();

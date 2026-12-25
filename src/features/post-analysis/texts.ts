@@ -22,10 +22,10 @@ export function googleTile(post: GooglePost, buttons: ButtonNames, states: Recor
   return {
     id: post.name,
     date: post.createdAt,
-    text: post.texto,
+    text: post.text,
     button: post.cta ? buttons[post.cta] : null,
     buttonUrl: post.ctaUrl,
-    image: post.imagem,
+    image: post.image,
     link: post.link,
     state: post.state && post.state !== "LIVE" ? { name: states[post.state] ?? post.state, bad: post.state === "REJECTED" } : null,
   };

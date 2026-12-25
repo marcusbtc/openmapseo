@@ -63,7 +63,7 @@ export function localPostsClient({ token, local, language = "pt-BR", fetch, base
 }
 
 function signPreview(secret: Buffer | string, accountId: string, target: string, r: Draft, location: string | null): string {
-  const data = JSON.stringify([accountId, location ?? "", target, r.texto, r.cta, r.ctaUrl, r.imagem]);
+  const data = JSON.stringify([accountId, location ?? "", target, r.text, r.cta, r.ctaUrl, r.image]);
   return createHmac("sha256", secret).update(data).digest("base64url");
 }
 
