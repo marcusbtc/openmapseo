@@ -25,7 +25,6 @@ const getCredits = defineAction({
   name: "get_credits",
   description: "The balance, the last 20 credit movements, and the full price list: what every priced item costs in credits and how many units that price pays for. While a discount is running, prices has the price in force, regularPrices the price without it, and discount says the percent and the last day. A discount applies to the total of a read and rounds up, so a read of several units can cost less than the units times the unit price. Costs written in the action descriptions are regular prices; this answer has the price in force.",
   scope: "read",
-  method: "GET",
   path: "/credits",
   input: z.object({}),
   output: z.object({
@@ -67,7 +66,6 @@ const listCreditMovementsAction = defineAction({
   name: "list_credit_movements",
   description: "The credit history of the account, newest first: every credit that came in or left, with what it was for, the profile when the movement belongs to one, and the balance after it. Filter by type and by month; the month is read in time_zone. Free.",
   scope: "read",
-  method: "GET",
   path: "/credit-movements",
   input: z.object({
     type: z.enum(MOVEMENT_TYPE_LIST).optional().describe("Only movements of this type."),

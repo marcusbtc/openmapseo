@@ -126,7 +126,6 @@ const listProtection = defineAction({
   name: "list_protection",
   description: `Profile protection of every profile the account's Google connection manages: status, automatic restore, last hourly check, open differences and credits a month. The monthly price is ${BASE} credits per profile, or ${AUTO} with automatic restore. ${PRICE_NOTE} The prices field of the answer has the price in force.`,
   scope: "read",
-  method: "GET",
   path: "/protection",
   input: z.object({}),
   output: z.object({
@@ -146,7 +145,6 @@ const enableProtectionAction = defineAction({
   name: "enable_protection",
   description: `Turn profile protection on for a profile: saves the profile as it is now on Google as the approved version and checks it every hour. ${PRICES} Calling it on a protected profile only changes auto_restore; turning auto_restore on mid-period charges the difference.`,
   scope: "run",
-  method: "POST",
   path: "/protection/enable",
   idempotency: "replay",
   input: z.object({
@@ -168,7 +166,6 @@ const disableProtectionAction = defineAction({
   name: "disable_protection",
   description: "Turn profile protection off for a profile. Checks stop at once. The days already paid are not refunded; turning it on again before paidThrough costs nothing.",
   scope: "write",
-  method: "POST",
   path: "/protection/disable",
   input: z.object({ profile_id: requiredProfile }),
   output: z.object({ protection: protectionView }),
@@ -185,7 +182,6 @@ const listProfileChanges = defineAction({
   name: "list_profile_changes",
   description: "Differences found between protected profiles and their approved versions, field by field, with who made them when Google tells (google or manager). Open ones wait for keep_profile_change or restore_profile_change. Protected profiles are checked every hour.",
   scope: "read",
-  method: "GET",
   path: "/protection/changes",
   input: z.object({
     profile_id: profileIdField.describe("Only changes of this profile. Omit for every profile."),
@@ -221,7 +217,6 @@ const keepProfileChange = defineAction({
   name: "keep_profile_change",
   description: "Keep a change found by profile protection: its value becomes the approved version. For a change suggested by Google this also accepts Google's version on the profile. Safe to call twice; the second call answers the same status.",
   scope: "write",
-  method: "POST",
   path: "/protection/changes/{change_id}/keep",
   input: z.object({ change_id: changeId }),
   output: z.object({ status: z.enum(CHANGE_STATUSES), googleUpdated: z.boolean().describe("true when Google was written to accept its own suggestion.") }),
@@ -237,7 +232,6 @@ const restoreProfileChange = defineAction({
   name: "restore_profile_change",
   description: "Restore a change found by profile protection: writes the approved value back to the profile on Google, or rejects Google's suggestion. Reads the profile first and writes only if it still differs, so a second call never writes twice. Google's error is returned when it refuses.",
   scope: "write",
-  method: "POST",
   path: "/protection/changes/{change_id}/restore",
   input: z.object({ change_id: changeId }),
   output: z.object({ status: z.enum(CHANGE_STATUSES), googleUpdated: z.boolean().describe("false when the profile already matched the approved version, so nothing was written.") }),
@@ -259,7 +253,6 @@ const checkProtectionAction = defineAction({
   name: "check_protection",
   description: `Check protected profiles against Google now instead of waiting for the hourly check, as Check now in the app. Send profile_id for one profile, or leave it out for every protected profile the key can see. Differences found wait in list_profile_changes, or are restored when auto_restore is on. Free, except that a profile whose paid ${PERIOD_DAYS}-day period ended renews at its monthly price, as in the hourly check. Once a minute per profile.`,
   scope: "write",
-  method: "POST",
   path: "/protection/check",
   input: z.object({ profile_id: profileIdField.describe("Only this profile. Omit to check every protected profile.") }),
   output: z.object({

@@ -47,8 +47,7 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
     name: `list_${many}`,
     description: `The ${many} the main business lists in the app, with description, price and whether each is on Google.`,
     scope: "read",
-    method: "GET",
-    path: `/${many}`,
+      path: `/${many}`,
     input: z.object({}),
     output: many === "products" ? z.object({ summary, products: z.array(offer) }) : z.object({ summary, services: z.array(offer) }),
     async run({ accountId }) {
@@ -132,7 +131,6 @@ const getBrand = defineAction({
   name: "get_brand",
   description: "Brand used on client reports: name, logo, colour, contact details and footer. Read only.",
   scope: "read",
-  method: "GET",
   path: "/brand",
   input: z.object({}),
   output: z.object({
