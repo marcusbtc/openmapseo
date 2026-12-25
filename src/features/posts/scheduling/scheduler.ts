@@ -165,7 +165,7 @@ async function releaseStopped(now: Date, deps: PublishDeps): Promise<{ stopped: 
 async function stoppedAttempt(row: ScheduledRow, deps: PublishDeps): Promise<EarlierAttempt> {
   try {
     const reading = await readAccountSchedule(row.accountId);
-    const post = reading.ok ? reading.agenda.posts.find((item) => item.id === row.postId) : undefined;
+    const post = reading.ok ? reading.schedule.posts.find((item) => item.id === row.postId) : undefined;
     const business = post ? await businessForSchedule(row.accountId, row, post) : null;
     return post && business?.ok ? await earlierAttempt(deps.list, row, post, business.location) : { known: false };
   } catch (error) {
