@@ -1,4 +1,4 @@
-import { chargeGroups, groupsCost, keptTotal, priceGroups, refundKept, settlePieces, type Debit, type Refund } from "./charges";
+import { chargedGroups, groupsCost, keptTotal, priceGroups, refundKept, settlePieces, type AiReference, type Debit, type PaidGroup, type Refund } from "./charges";
 import { withAnalysis } from "./mentions";
 import { readResponse, clearSearches, aiRequest, taskStatus, AI_ENGINES, ENGINE_PRICE_ITEM, type AiReading, type MotorIa, type AiCountry } from "./read";
 
@@ -46,11 +46,10 @@ export function clearEngines(input: readonly unknown[]): MotorIa[] {
   return AI_ENGINES.filter((m) => input.includes(m));
 }
 
-export async function verify(
-  input: { accountId: string; perfil: AiProfile; buscas: readonly unknown[]; motores: readonly unknown[]; pais: AiCountry; chave: string; confirmedCost: number },
-  deps: VerifyDeps,
-): Promise<VerifyResult> {
-  const { accountId, perfil, pais, chave } = input;
+type VerifyInput = { accountId: string; perfil: AiProfile; buscas: readonly unknown[]; motores: readonly unknown[]; pais: AiCountry; chave: string; confirmedCost: number };
+
+export async function verify(input: VerifyInput, deps: VerifyDeps): Promise<VerifyResult> {
+  const { accountId, perfil, chave } = input;
   if (!/^[A-Za-z0-9_-]{8,64}$/.test(chave)) return { ok: false, codigo: "invalido" };
   const searches = clearSearches(input.buscas);
   const engines = clearEngines(input.motores);
@@ -58,7 +57,7 @@ export async function verify(
   if (!engines.length) return { ok: false, codigo: "sem_motor" };
 
   const run = `${perfil.id}:${chave}`;
-  const reference = `visao-ia:${run}`;
+  const reference: AiReference = `visao-ia:${run}`;
   const storedItems = await deps.alreadyRan(accountId, run);
   if (storedItems > 0) return { ok: true, feitas: storedItems, falharam: 0, citado: 0, charged: 0, repetida: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
@@ -66,9 +65,19 @@ export async function verify(
   const groups = priceGroups(searches.length, engines);
   const cost = groupsCost(groups);
   if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", custo: cost };
-  const charged = await chargeGroups(accountId, groups, reference, deps);
-  if (!charged.ok) return { ok: false, codigo: "saldo", saldo: charged.saldo, custo: cost };
+  return chargedGroups(
+    { accountId, groups, reference },
+    deps,
+    (saldo): VerifyResult => ({ ok: false, codigo: "saldo", saldo, custo: cost }),
+    (paid) => askAndStore({ ...input, run, searches, engines }, paid, deps),
+  );
+}
 
+async function askAndStore(
+  { accountId, perfil, pais, run, searches, engines }: VerifyInput & { run: string; searches: readonly string[]; engines: readonly MotorIa[] },
+  paid: readonly PaidGroup[],
+  deps: VerifyDeps,
+): Promise<VerifyResult> {
   const now = deps.agora();
   const known = deps.known ? await deps.known(accountId, perfil.id).catch(() => []) : [];
   const pairs = searches.flatMap((search) => engines.map((motor) => ({ busca: search, motor })));
@@ -93,17 +102,15 @@ export async function verify(
 
   const failed = rows.filter((l) => !l.ok).length;
   const settled = await settlePieces(
-    accountId,
-    charged.charges,
+    paid,
     rows.map((row) => ({ item: ENGINE_PRICE_ITEM[row.motor], ok: row.ok })),
-    deps.refund,
   );
   rows.forEach((row, index) => (row.creditos = settled.shares[index] ?? 0));
 
   try {
     await deps.gravar(rows);
   } catch {
-    await refundKept(accountId, settled, deps.refund);
+    await refundKept(settled);
     return { ok: false, codigo: "api" };
   }
   if (failed === rows.length) return { ok: false, codigo: "api" };
