@@ -10,6 +10,5 @@ export async function refundDraft(accountId: string, credits: number, reference:
 
 export async function openCharge(accountId: string, reference: string): Promise<number> {
   const entries = await db.creditMovement.findMany({ where: { accountId, reference: { contains: reference } }, select: { reference: true, credits: true } });
-  const { open, latest } = chargeState(reference, entries);
-  return open ? Math.abs(entries.find((entry) => entry.reference === latest)?.credits ?? 0) : 0;
+  return chargeState(reference, entries).left;
 }

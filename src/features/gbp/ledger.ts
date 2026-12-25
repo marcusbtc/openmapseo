@@ -15,7 +15,7 @@ export type RefundReason = (typeof REFUND_REASONS)[number];
 
 export type LedgerEntry = { reference: string; credits: number };
 
-export type ChargeState = { open: boolean; latest: string; next: string };
+export type ChargeState = { open: boolean; left: number; latest: string; next: string };
 
 function attemptReference(reference: string, attempt: number): string {
   return attempt <= 1 ? reference : `${reference}#${attempt}`;
@@ -45,8 +45,9 @@ export function chargeState(reference: string, entries: readonly LedgerEntry[]):
     book.set(attempt, (book.get(attempt) ?? 0) + Math.abs(entry.credits));
   }
   const latest = Math.max(0, ...debited.keys(), ...refunded.keys());
-  const open = (debited.get(latest) ?? 0) > (refunded.get(latest) ?? 0);
-  return { open, latest: attemptReference(reference, latest), next: attemptReference(reference, open ? latest : latest + 1) };
+  const left = Math.max(0, (debited.get(latest) ?? 0) - (refunded.get(latest) ?? 0));
+  const open = left > 0;
+  return { open, left, latest: attemptReference(reference, latest), next: attemptReference(reference, open ? latest : latest + 1) };
 }
 
 export type TopUpDecision =

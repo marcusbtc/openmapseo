@@ -1,6 +1,6 @@
 import "server-only";
 
-import { leavesOpenRun, type ChargeReference } from "@/features/gbp/charge-kinds";
+import type { ChargeReference } from "@/features/gbp/charge-kinds";
 import type { Charge } from "@/features/gbp/charged-work";
 import { closeRun } from "@/features/gbp/open-runs";
 import { quote, type PriceItem } from "@/features/gbp/prices";
@@ -19,7 +19,7 @@ export function repeatableCharge<I extends PriceItem>({ accountId, item, quantit
       return spent.ok ? { ok: true, charged: spent.charged } : { ok: false, code: "balance", balance: spent.balance };
     },
     refund: (credits, refundReference) => refundCharge(accountId, item, credits, refundReference),
-    ...(leavesOpenRun(reference) ? { close: () => closeRun(db, accountId, reference) } : {}),
+    close: () => closeRun(db, accountId, reference),
   };
 }
 

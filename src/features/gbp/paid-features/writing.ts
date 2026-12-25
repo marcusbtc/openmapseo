@@ -4,7 +4,7 @@ import { db } from "@/features/gbp/test-ledger";
 import type { AccountContext } from "@/features/account-api/action";
 
 import { keywordList } from "./readings";
-import { accountFiles, aiAnswers, providersWork, table, type PaidFeature } from "./world";
+import { accountFiles, aiAnswers, sendMail, table, type PaidFeature } from "./world";
 
 const { POST_AI_ACTIONS } = await import("@/features/account-api/tools/post-ai-tools");
 const { researchAccountPrompts } = await import("@/features/ai-prompts/store");
@@ -150,11 +150,6 @@ export const WRITING = {
   "alert-email": {
     price: quote("alertEmail"),
     saves: [],
-    ready: async ({ accountId }, key) => async () => {
-      const send = async () => {
-        if (!providersWork()) throw new Error("the mail server is down");
-      };
-      return (await sendPaidEmails(accountId, ["owner@example.test"], { subject: "A new review", html: "<p>A new review</p>", reference: key }, { ready: async () => true, send })).sent === 1;
-    },
+    ready: async ({ accountId }, key) => async () => (await sendPaidEmails(accountId, ["owner@example.test"], { subject: "A new review", html: "<p>A new review</p>", reference: key }, { ready: async () => true, send: sendMail })).sent === 1,
   },
 } satisfies Record<string, PaidFeature>;

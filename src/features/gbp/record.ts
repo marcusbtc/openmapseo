@@ -4,7 +4,7 @@ import type { Chargeable } from "@/features/billing/credits/source";
 import { joinsAsMain } from "@/features/businesses/new-business";
 import { callDataForSeo, businessInfoRequest, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db, isSqlite } from "@/platform/db/db";
-import { leavesOpenRun, type ChargeReference, type DirectReference } from "@/features/gbp/charge-kinds";
+import type { ChargeReference, DirectReference } from "@/features/gbp/charge-kinds";
 import type { Credits } from "@/features/gbp/money";
 import { identityFromDataForSeo, manualIdentity, type ProfileIdentity } from "@/features/gbp/identity";
 import { chargeState, decideSpend, decideTopUp, LOCK_BALANCE_ROW, REFUND_REASONS, refundTarget, type LedgerEntry } from "@/features/gbp/ledger";
@@ -215,7 +215,7 @@ export async function bookCharge(accountId: string, item: string, credits: numbe
           balanceAfter: decision.balanceAfter,
         },
       });
-      if (leavesOpenRun(reference)) await openRun(tx, accountId, reference);
+      await openRun(tx, accountId, reference);
     }
     return { ok: true as const, balance: decision.balanceAfter, charged: decision.credits };
   });
@@ -241,12 +241,13 @@ export async function refundCharge(accountId: string, item: string, credits: num
   await db.$transaction(async (tx) => {
     const balanceRow = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
     const entries = await chargeEntries(tx, accountId, charge);
-    const reference = `${reason}:${chargeState(charge, entries).latest}`;
+    const { latest, left } = chargeState(charge, entries);
+    const reference = `${reason}:${latest}`;
     if (entries.some((entry) => entry.reference === reference)) return;
     const after = balanceRow.balance + credits;
     await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
     await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item, reference, balanceAfter: after } });
-    if (leavesOpenRun(charge)) await closeRun(tx, accountId, charge);
+    if (credits >= left) await closeRun(tx, accountId, charge);
   });
 }
 
@@ -254,16 +255,16 @@ export async function refundUndeliveredCharge(accountId: string, reference: stri
   return db.$transaction(async (tx) => {
     const balanceRow = await tx.creditBalance.upsert({ where: { accountId }, update: LOCK_BALANCE_ROW, create: { accountId, balance: 0 } });
     const entries = await chargeEntries(tx, accountId, reference);
-    const { open, latest } = chargeState(reference, entries);
-    if (!open || entries.some((entry) => REFUND_REASONS.some((reason) => entry.reference === `${reason}:${latest}`))) return 0;
+    const { left, latest } = chargeState(reference, entries);
+    const reason = REFUND_REASONS.find((unused) => entries.every((entry) => entry.reference !== `${unused}:${latest}`));
     const charge = await tx.creditMovement.findUnique({ where: { accountId_reference: { accountId, reference: latest } } });
-    if (!charge || charge.credits >= 0 || charge.createdAt >= chargedBefore) return 0;
-    const credits = -charge.credits;
-    const after = balanceRow.balance + credits;
+    if (charge && charge.createdAt >= chargedBefore) return 0;
+    await closeRun(tx, accountId, reference);
+    if (!charge || left === 0 || !reason) return 0;
+    const after = balanceRow.balance + left;
     await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
-    await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item: charge.item, reference: `${REFUND_REASONS[0]}:${latest}`, balanceAfter: after } });
-    if (leavesOpenRun(reference)) await closeRun(tx, accountId, reference);
-    return credits;
+    await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits: left, item: charge.item, reference: `${reason}:${latest}`, balanceAfter: after } });
+    return left;
   });
 }
 

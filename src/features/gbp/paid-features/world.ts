@@ -29,6 +29,7 @@ const photo = await sharp({ create: { width: 400, height: 300, channels: 3, back
 const waitFor = globalThis.setTimeout;
 
 let online = true;
+let stopped: (() => void) | null = null;
 let answersLate = 0;
 let aiText = "";
 let ideas = 0;
@@ -44,9 +45,16 @@ function keywordNumbers(url: string, body: string): Response {
   return answer({ status_code: 20000, result: found.map((keyword) => ({ keyword, search_volume: 100, competition: "LOW", cpc: 1, monthly_searches: null })) });
 }
 
+async function unlessTheServerStops(): Promise<void> {
+  if (!stopped) return;
+  stopped();
+  await new Promise(() => {});
+}
+
 globalThis.fetch = async (address, init) => {
   const url = String(address);
   if (url.includes("nominatim")) return Response.json([{ lat: String(AUSTIN.latitude), lon: String(AUSTIN.longitude) }]);
+  await unlessTheServerStops();
   if (!online) return new Response("down", { status: 500 });
   if (answersLate > 0) {
     answersLate -= 1;
@@ -63,7 +71,18 @@ export function aiAnswers(text: string): void {
   aiText = text;
 }
 
-export const providersWork = () => online;
+export async function sendMail(): Promise<void> {
+  await unlessTheServerStops();
+  if (!online) throw new Error("the mail server is down");
+}
+
+export async function serverStopsDuring(run: () => Promise<unknown>): Promise<boolean> {
+  const waitedForAnAnswer = new Promise<boolean>((resolve) => {
+    stopped = () => resolve(true);
+    void run().finally(() => resolve(false));
+  });
+  return waitedForAnAnswer.finally(() => (stopped = null));
+}
 
 export async function whileProvidersAreDown<T>(run: () => Promise<T>): Promise<T> {
   online = false;

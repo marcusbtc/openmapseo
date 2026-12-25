@@ -45,13 +45,15 @@ export async function movementsOf(accountId: string): Promise<Array<{ reference:
 export type Writes = { on?: ReadonlyArray<"INSERT" | "UPDATE">; when?: string };
 
 export async function whileTableRefuses<T>(table: string, run: () => Promise<T>, { on = ["INSERT", "UPDATE"], when = "TRUE" }: Writes = {}): Promise<T> {
-  for (const write of on) await db.$executeRawUnsafe(`CREATE TRIGGER refuse_${write} BEFORE ${write} ON ${table} WHEN ${when} BEGIN SELECT RAISE(ABORT, 'the disk is full'); END`);
+  for (const write of on) await db.$executeRawUnsafe(`CREATE TRIGGER refuse_${write}_${table} BEFORE ${write} ON ${table} WHEN ${when} BEGIN SELECT RAISE(ABORT, 'the disk is full'); END`);
   try {
     return await run();
   } finally {
-    for (const write of on) await db.$executeRawUnsafe(`DROP TRIGGER refuse_${write}`);
+    for (const write of on) await db.$executeRawUnsafe(`DROP TRIGGER refuse_${write}_${table}`);
   }
 }
+
+export const whileRefundsAreRefused = <T>(run: () => Promise<T>) => whileTableRefuses("movimentos_credito", run, { on: ["INSERT"], when: "NEW.tipo = 'reembolso'" });
 
 after(async () => {
   await db.$disconnect();

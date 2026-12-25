@@ -40,7 +40,7 @@ describe("charge attempts", () => {
   const refund = (reference: string, credits = 3) => ({ reference, credits });
 
   it("charges a key with no movement under the key itself", () => {
-    assert.deepEqual(chargeState(key, []), { open: false, latest: key, next: key });
+    assert.deepEqual(chargeState(key, []), { open: false, left: 0, latest: key, next: key });
   });
 
   it("holds a key while its charge has not been refunded in full", () => {
@@ -48,21 +48,28 @@ describe("charge attempts", () => {
     assert.equal(chargeState(key, [debit(key), refund(`reembolso:${key}`, 1)]).open, true);
   });
 
+  it("knows how much of a charge was not given back", () => {
+    assert.equal(chargeState(key, [debit(key)]).left, 3);
+    assert.equal(chargeState(key, [debit(key), refund(`reembolso:${key}`, 1)]).left, 2);
+    assert.equal(chargeState(key, [debit(key), refund(`reembolso:${key}`, 1), refund(`reembolso-gravar:${key}`, 2)]).left, 0);
+    assert.equal(chargeState(key, [debit(key), refund(`reembolso:${key}`), debit(`${key}#2`, 5)]).left, 5);
+  });
+
   it("frees a key once its charge was refunded in full, under any refund reason, and numbers the next attempt", () => {
-    assert.deepEqual(chargeState(key, [debit(key), refund(`reembolso:${key}`)]), { open: false, latest: key, next: `${key}#2` });
+    assert.deepEqual(chargeState(key, [debit(key), refund(`reembolso:${key}`)]), { open: false, left: 0, latest: key, next: `${key}#2` });
     assert.deepEqual(chargeState(key, [debit(key), refund(`reembolso:${key}`, 1), refund(`reembolso-gravar:${key}`, 2)]).next, `${key}#2`);
     assert.deepEqual(chargeState(key, [debit(key), refund(`reembolso-saldo:${key}`)]).next, `${key}#2`);
   });
 
   it("follows the latest attempt", () => {
     const second = [debit(key), refund(`reembolso:${key}`), debit(`${key}#2`)];
-    assert.deepEqual(chargeState(key, second), { open: true, latest: `${key}#2`, next: `${key}#2` });
-    assert.deepEqual(chargeState(key, [...second, refund(`reembolso:${key}#2`)]), { open: false, latest: `${key}#2`, next: `${key}#3` });
+    assert.deepEqual(chargeState(key, second), { open: true, left: 3, latest: `${key}#2`, next: `${key}#2` });
+    assert.deepEqual(chargeState(key, [...second, refund(`reembolso:${key}#2`)]), { open: false, left: 0, latest: `${key}#2`, next: `${key}#3` });
   });
 
   it("ignores movements of other keys", () => {
     const others = [debit(`${key}x`), debit(`${key}#1`), debit(`${key}#2b`), refund(`ajuste:${key}`), refund(`reembolso:${key}x`)];
-    assert.deepEqual(chargeState(key, others), { open: false, latest: key, next: key });
+    assert.deepEqual(chargeState(key, others), { open: false, left: 0, latest: key, next: key });
   });
 
   it("reads the charge a refund reference points to, and refuses an unknown reason", () => {

@@ -17,7 +17,7 @@ const LATER = new Date("2100-01-01T00:00:00Z");
 const image = (accountId: string, key: string) => ({ accountId, item: "postImage", reference: `post-image:${key}` }) as const;
 const paidImage = <T extends { ok: boolean }>(accountId: string, key: string, work: Work<T>) => chargedWork(creditCharge(image(accountId, key)), (refusal) => refusal, work);
 const repeatableImage = <T extends { ok: boolean }>(accountId: string, key: string, work: Work<T>) => chargedWork(repeatableCharge(image(accountId, key)), (refusal) => refusal, work);
-const openRuns = async (accountId: string) => (await runsOpenedBefore(LATER)).filter((run) => run.accountId === accountId).map((run) => run.key);
+const openRuns = async (accountId: string) => (await runsOpenedBefore(LATER)).filter((run) => run.accountId === accountId).map((run) => run.reference);
 const referencesOf = async (accountId: string) => (await movementsOf(accountId)).map((movement) => movement.reference);
 
 function gate() {
