@@ -85,7 +85,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
       <PageHeader title={texts.title} lede={texts.lede}>
         <BusinessSelect />
       </PageHeader>
-      <KeywordsScreen key={businessId} market={market} cidade={city} country={country} countries={countries} starters={await starterKeywords(scope.accountId, businessId)} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} termos={terms} texts={texts} locale={locale} origem={origin} falha={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} more={can(scope.papel, "escrever") ? { related, failure: moreFailure, credits: moreKeywordsCredits(), action: runRelatedKeywordsAction } : undefined} save={save} businessId={businessId} />
+      <KeywordsScreen key={businessId} market={market} city={city} country={country} countries={countries} starters={await starterKeywords(scope.accountId, businessId)} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} terms={terms} texts={texts} locale={locale} level={origin} failure={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} more={can(scope.papel, "escrever") ? { related, failure: moreFailure, credits: moreKeywordsCredits(), action: runRelatedKeywordsAction } : undefined} save={save} businessId={businessId} />
     </div>
   );
 }

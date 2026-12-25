@@ -21,8 +21,8 @@ export function VerifyNow({ profileId, credits, balance, freeRepeatMinutes, last
   const key = useRef<string | null>(null);
 
   function noticeOf(outcome: CitationsActionOutcome): Notice {
-    if (outcome.ok) return { tone: "ok", text: outcome.repetida ? t("repeated", { min: freeRepeatMinutes }) : t("done", { found: outcome.achadas, mismatched: outcome.divergentes }) };
-    if (outcome.codigo === "saldo") return { tone: "bad", text: t("errorBalance", { balance: outcome.saldo }), topUp: true };
+    if (outcome.ok) return { tone: "ok", text: outcome.repeated ? t("repeated", { min: freeRepeatMinutes }) : t("done", { found: outcome.found, mismatched: outcome.mismatches }) };
+    if (outcome.codigo === "saldo") return { tone: "bad", text: t("errorBalance", { balance: outcome.balance }), topUp: true };
     return { tone: "bad", text: t(ERROR_TEXT[outcome.codigo]) };
   }
 

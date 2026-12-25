@@ -16,7 +16,7 @@ import { EXTENSION_SOURCE, type ExtensionList } from "./extension-list";
 import { replySearch, type SavedSearch, type SearchDeps, type SearchResponse } from "./flow";
 import type { LeadBusiness } from "./types";
 
-export type { SearchResponse as RespostaBusca };
+export type { SearchResponse as SearchAnswer };
 
 const requestSchema = z.object({
   term: z.string().max(80),
@@ -185,8 +185,8 @@ function storeDeps(accountId: string): SearchDeps {
           select: { id: true },
         });
       } catch (error) {
-        const ja = single(error) ? await saved(account, request.chave) : null;
-        if (ja) return { id: ja.id };
+        const existing = single(error) ? await saved(account, request.chave) : null;
+        if (existing) return { id: existing.id };
         throw error;
       }
     },
@@ -197,5 +197,5 @@ export async function executeSearch(accountId: string, input: unknown): Promise<
   const request = requestSchema.safeParse(input);
   if (!request.success) return { ok: false, erro: "consulta_invalida" };
   const { data } = request;
-  return askThenPay(accountId, "leads", `leads:${data.chave}`, () => replySearch(accountId, data, storeDeps(accountId)), (saldo) => ({ ok: false, erro: "saldo_insuficiente", saldo }));
+  return askThenPay(accountId, "leads", `leads:${data.chave}`, () => replySearch(accountId, data, storeDeps(accountId)), (balance) => ({ ok: false, erro: "saldo_insuficiente", balance }));
 }

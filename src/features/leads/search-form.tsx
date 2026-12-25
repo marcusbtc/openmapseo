@@ -15,9 +15,9 @@ import type { LeadsSearch, LeadsSetup } from "./use-leads-search";
 export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; leads: LeadsSearch; errorId: string }) {
   const t = useTranslations("app.leads");
   const limitErrorId = useId();
-  const { custo, enabled, defaults } = setup;
+  const { cost, enabled, defaults } = setup;
   const { term, setTerm, city, setCity, country, setCountry, limitText, setLimitText, limitOk, balance, error, pending, search } = leads;
-  const withoutBalance = balance < custo;
+  const withoutBalance = balance < cost;
   const canSearch = enabled && !withoutBalance && !pending && limitOk && term.trim() !== "" && city.trim() !== "";
 
   return (
@@ -103,7 +103,7 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
         </button>
         <WhenBilling uses="data">
           <p className="oml-s cx-leads-cost" aria-live="polite">
-            {t("cost", { n: custo })} · {t("balance", { n: balance })}
+            {t("cost", { n: cost })} · {t("balance", { n: balance })}
           </p>
         </WhenBilling>
       </div>
@@ -113,7 +113,7 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
         </p>
       ) : withoutBalance ? (
         <p className="oml-notice" data-tone="warn" role="status">
-          {t("lowBalance", { n: custo, balance: balance })}{" "}
+          {t("lowBalance", { n: cost, balance: balance })}{" "}
           <Link className="cx-leads-low-link" href={PURCHASE_PATH}>
             {t("addCredits")}
           </Link>
@@ -121,7 +121,7 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
       ) : null}
       {error ? (
         <p id={errorId} className="oml-notice" data-tone="bad" role="alert">
-          {t(`errors.${error}`, { n: custo, balance: balance })}
+          {t(`errors.${error}`, { n: cost, balance: balance })}
         </p>
       ) : null}
     </form>

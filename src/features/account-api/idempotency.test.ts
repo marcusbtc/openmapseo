@@ -159,10 +159,10 @@ describe("run_lead_search idempotency_key", () => {
     const first = await replySearch("account", { ...query, chave: leadSearchKey({ idempotency_key: "retry-key-1" }) }, fake.deps);
     const second = await replySearch("account", { ...query, chave: leadSearchKey({ idempotency_key: "retry-key-1" }) }, fake.deps);
     assert.ok(first.ok && second.ok);
-    assert.equal(first.custo, 25);
-    assert.equal(first.repetido, false);
-    assert.equal(second.custo, 0);
-    assert.equal(second.repetido, true);
+    assert.equal(first.cost, 25);
+    assert.equal(first.repeated, false);
+    assert.equal(second.cost, 0);
+    assert.equal(second.repeated, true);
     assert.equal(second.searchId, first.searchId);
     assert.deepEqual(second.items, first.items);
     assert.equal(fake.balance(), 75);
