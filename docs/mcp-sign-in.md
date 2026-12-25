@@ -34,7 +34,7 @@ The OAuth scopes are the account key scopes: `read`, `write`, `run` and `billing
 
 - Only hashes of tokens are stored; access tokens start with `omsat_` and refresh tokens with `omsrt_`. Codes are single-use and last five minutes. A refresh token works once: the answer carries the next one.
 - A token is issued for `…/api/account/mcp` (or the site address) and is refused anywhere else.
-- A token acts as the person who approved it, inside their account, like an account key that person created. Only an owner or a manager may approve an agent. If the person leaves the account or loses that role, the token stops working.
+- A token acts as the person who approved it, inside their account, like an account key that person created. Only an owner or a manager may approve an agent. If the person leaves the account or loses that role, the token stops working, and so do the account keys that person created.
 - An account that has not bought credits yet reaches only the actions that let it buy. Every action opens with the same token after the first purchase.
 - The agents a person approved are listed under **Connections → API and MCP → Connected agents**. The person who approved one, or an account owner, can disconnect it there.
 
