@@ -1,7 +1,8 @@
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { ClientTexts } from "@/platform/i18n/client-texts/client-texts";
+import { parseLocale } from "@/platform/i18n/locale";
 import "@/ui/styles/app.css";
 import "@/ui/styles/panels.css";
 import "@/features/account/account.css";
@@ -14,11 +15,11 @@ import "@/features/onboarding/quiz.css";
 export const dynamic = "force-dynamic";
 
 export default async function StepsLayout({ children }: { children: ReactNode }) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const locale = parseLocale(await getLocale());
   return (
     <div className="app cx-onboarding">
       <div className="cx-background" aria-hidden="true" />
-      <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>
+      <ClientTexts locale={locale}>{children}</ClientTexts>
     </div>
   );
 }

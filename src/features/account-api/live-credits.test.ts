@@ -27,7 +27,7 @@ describe("the price of a read", () => {
     const credentials = { login: process.env.DATAFORSEO_LOGIN, password: process.env.DATAFORSEO_PASSWORD };
     process.env.DATAFORSEO_LOGIN = "test";
     process.env.DATAFORSEO_PASSWORD = "test";
-    await db.creditBalance.upsert({ where: { accountId }, update: {}, create: { accountId, balance: original } });
+    await db.creditBalance.upsert({ where: { accountId }, update: { balance: original }, create: { accountId, balance: original } });
     try {
       const price = keywordResearchCredits();
       assert.equal(price, 72);
