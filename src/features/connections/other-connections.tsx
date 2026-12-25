@@ -2,6 +2,7 @@ import { Bell, Bot, Sheet, type LucideIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { listActiveKeys } from "@/features/account-api/keys";
 import { feedStatus } from "@/features/data-feed/token";
 import { relativeTime } from "@/features/home/relative-time";
 import { activeAgents } from "@/features/mcp-auth/store";
@@ -19,7 +20,7 @@ export async function OtherConnections({ accountId }: { accountId: string }) {
     getTranslations("app.telas.connectionsPanel"),
     getLocale(),
     activeAgents(accountId),
-    db.accountApiKey.findMany({ where: { accountId, revokedAt: null }, select: { lastUsedAt: true } }),
+    listActiveKeys(accountId),
     feedStatus(accountId),
     db.webhookEndpoint.count({ where: { accountId, active: true } }),
   ]);

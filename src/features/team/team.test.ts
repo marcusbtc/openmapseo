@@ -81,3 +81,40 @@ describe("team changes keep at least one owner", () => {
     assert.deepEqual(results.map((r) => (r.ok ? "ok" : r.codigo)).sort(), ["ok", "ultimo_dono"]);
   });
 });
+
+describe("removing a person", () => {
+  async function accountWithKeys() {
+    const team = await accountWithTwoOwners();
+    for (const [name, createdById] of [["ada", team.first], ["grace", team.second], ["unnamed", null]] as const) {
+      await db.accountApiKey.create({ data: { accountId: team.accountId, name, prefix: "oms_test", hash: `${name}-${serial}`, scopes: ["read"], createdById } });
+    }
+    return team;
+  }
+
+  const workingKeys = async (accountId: string) => (await db.accountApiKey.findMany({ where: { accountId, revokedAt: null }, orderBy: { name: "asc" } })).map((key) => key.name);
+
+  it("revokes the API keys that person created and no other", async () => {
+    const { accountId, first, second } = await accountWithKeys();
+    assert.deepEqual(await removeMember(accountId, first, second), { ok: true });
+    assert.deepEqual(await workingKeys(accountId), ["ada", "unnamed"]);
+  });
+
+  it("keeps the keys of a person who stays", async () => {
+    const { accountId, first, second } = await accountWithKeys();
+    await updateMember(accountId, first, second, "gerente", []);
+    assert.deepEqual(await removeMember(accountId, second, first), { ok: false, codigo: "ultimo_dono" });
+    assert.deepEqual(await workingKeys(accountId), ["ada", "grace", "unnamed"]);
+  });
+
+  it("revokes the keys and removes the person together or not at all", async () => {
+    const { accountId, first, second } = await accountWithKeys();
+    await db.$executeRawUnsafe("CREATE TRIGGER keep_people BEFORE DELETE ON usuarios BEGIN SELECT RAISE(ABORT, 'people stay'); END");
+    try {
+      await assert.rejects(removeMember(accountId, first, second));
+    } finally {
+      await db.$executeRawUnsafe("DROP TRIGGER keep_people");
+    }
+    assert.equal(await ownerCount(accountId), 2);
+    assert.deepEqual(await workingKeys(accountId), ["ada", "grace", "unnamed"]);
+  });
+});
