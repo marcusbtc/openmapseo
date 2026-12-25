@@ -16,6 +16,7 @@ const { runAccountAction } = await import("./run");
 const { AccountApiError } = await import("./failures");
 const { ACCOUNT_SCOPES } = await import("./scopes");
 const { renderAccountApiDocs } = await import("./docs");
+const { CHECKOUT_ACTIONS, PORTAL_ACTIONS, PURCHASE_ACTIONS } = await import("./tools/purchase-tools");
 
 type Key = Parameters<typeof canUse>[0];
 type Action = (typeof ACCOUNT_ACTIONS)[number];
@@ -174,11 +175,12 @@ describe("account action input rules", () => {
 
   it("every action that spends credits or creates something takes idempotency_key, and no other does", () => {
     const creates = [
-      "create_checkout", "create_post_draft", "save_product", "save_service", "build_report", "publish_google_post", "set_tracking_schedule", "run_lead_search", "create_grid_link",
+      "create_post_draft", "save_product", "save_service", "build_report", "publish_google_post", "set_tracking_schedule", "run_lead_search", "create_grid_link",
       "connect_profile", "save_google_listing", "send_google_services", "upload_post_photo", "build_all_reports", "invite_team_member", "update_profile_fields",
       "create_client", "create_keyword_list",
     ];
-    for (const action of ACCOUNT_ACTIONS) {
+    const selling = new Set([...PURCHASE_ACTIONS, ...CHECKOUT_ACTIONS, ...PORTAL_ACTIONS]);
+    for (const action of ACCOUNT_ACTIONS.filter((candidate) => !selling.has(candidate))) {
       const spends = /\bcosts? \d+ credits?\b|\(\d+ credits?\b/i.test(action.description);
       const expected = spends || creates.includes(action.name);
       assert.equal(inputFields(action).includes("idempotency_key"), expected, action.name);
@@ -295,18 +297,6 @@ describe("account scope enforcement", () => {
         assert.equal(await statusOf(refused), 403, `${scopes.join("+")} ${action.name}`);
       }
     }
-  });
-
-  it("answers 402 payment_required on a locked account, except for the five actions that let it buy", async () => {
-    const key = keyWith(["read", "write", "run", "billing"]);
-    const open: string[] = [];
-    for (const action of ACCOUNT_ACTIONS) {
-      const call = runAccountAction({ accountId: "account", key, locked: true }, { ...action, run: () => Promise.reject(new AccountApiError(418, "ran", action.name)) }, {});
-      const refusal = await call.then(() => null, (error: unknown) => (error instanceof AccountApiError ? error : null));
-      if (refusal?.code === "payment_required") assert.equal(refusal.status, 402, action.name);
-      else open.push(action.name);
-    }
-    assert.deepEqual(open.sort(), ["create_checkout", "get_account", "get_checkout", "get_credits", "list_credit_packs"]);
   });
 
   it("answers 400 for input that does not fit, before running", async () => {

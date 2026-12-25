@@ -1,9 +1,8 @@
 import "server-only";
 
-import { PAYMENT_REQUIRED, actionOpenWhileLocked } from "@/features/paywall/rule";
-import { accountLocked } from "@/features/paywall/store";
 import { currentHostedState } from "@/platform/hosted/account";
 import { limitExceeded as rateLimitExceeded, secondsUntilReset, usedInWindow } from "@/platform/rate-limit";
+import { PAYMENT_REQUIRED, accountLocked, actionOpenWhileLocked } from "@/platform/selling/account";
 
 import type { AccountAction, AccountContext } from "./action";
 import { databaseReplayStore } from "./idempotency-store";
