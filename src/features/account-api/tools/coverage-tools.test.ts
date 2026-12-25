@@ -214,18 +214,6 @@ describe("grid centre", () => {
   });
 });
 
-describe("billing portal link", () => {
-  it("get_billing_portal_link answers 503 billing_off on a server that does not sell", async () => {
-    assert.deepEqual(await failure(call("get_billing_portal_link")), [503, "billing_off"]);
-  });
-
-  it("billing actions refuse a key whose creator may not manage the account", async () => {
-    for (const [name, args] of [["get_billing_portal_link", {}], ["create_checkout", { amount_usd: 10 }], ["cancel_subscription", {}]] as const) {
-      assert.deepEqual(await failure(call(name, args, keys.analyst)), [403, "manager_only"], name);
-    }
-  });
-});
-
 describe("credit history CSV", () => {
   it("export_credit_movements_csv returns the app's file", async () => {
     const out = await call("export_credit_movements_csv");

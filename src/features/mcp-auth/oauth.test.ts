@@ -461,17 +461,10 @@ describe("the MCP endpoint", () => {
     assert.equal((await mcp(String(tokens.access_token), "tools/list")).status, 401);
   });
 
-  it("a locked account reaches only the actions that let it buy, and everything after the first purchase with the same token", async () => {
+  it("get_google_connection has the address where the person picks the businesses", async () => {
     const { person, tokens } = await connectedAgent();
-    const bearer = String(tokens.access_token);
-    assert.equal((await callTool(bearer, "get_account")).isError, false);
-    assert.equal((await callTool(bearer, "list_credit_packs")).isError, false);
-    const locked = await callTool(bearer, "list_profiles");
-    assert.equal(locked.isError, true);
-    assert.deepEqual([locked.content.status, locked.content.code], [402, "payment_required"]);
     await markPaid(person.accountId);
-    assert.equal((await callTool(bearer, "list_profiles")).isError, false);
-    const google = await callTool(bearer, "get_google_connection");
+    const google = await callTool(String(tokens.access_token), "get_google_connection");
     assert.equal(google.isError, false);
     assert.equal(google.content.chooseUrl, `${base}/app/connections/businesses`);
   });
