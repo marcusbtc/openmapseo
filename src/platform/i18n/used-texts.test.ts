@@ -6,7 +6,7 @@ import { it } from "node:test";
 import messages from "../../../messages/en.json";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
-const TRANSLATOR = /\bconst (\w+) = (?:await )?(?:useTranslations|getTranslations|serverTranslation|englishTranslator)\("([\w.]+)"\)/g;
+const TRANSLATOR = /\bconst (\w+) = (?:await )?(?:useTranslations|getTranslations|serverTranslation|englishTranslator)\((?:"([\w.]+)")?\)/g;
 
 function hasText(address: string): boolean {
   let node: unknown = messages;
@@ -20,9 +20,9 @@ function arrivesFromElsewhere(source: string, name: string): boolean {
 
 function missingTexts(source: string): string[] {
   const homes = new Map<string, string[]>();
-  for (const [, name, home] of source.matchAll(TRANSLATOR)) homes.set(name!, [...(homes.get(name!) ?? []), home!]);
+  for (const [, name, home] of source.matchAll(TRANSLATOR)) homes.set(name!, [...(homes.get(name!) ?? []), home ? `${home}.` : ""]);
   return [...homes].filter(([name]) => !arrivesFromElsewhere(source, name)).flatMap(([name, options]) =>
-    [...source.matchAll(new RegExp(`(?<![\\w.])${name}(?:\\.rich)?\\("([\\w.]+)"`, "g"))].map((match) => match[1]!).filter((key) => !options.some((home) => hasText(`${home}.${key}`))).map((key) => `${options[0]}.${key}`),
+    [...source.matchAll(new RegExp(`(?<![\\w.])${name}(?:\\.rich)?\\("([\\w.]+)"`, "g"))].map((match) => match[1]!).filter((key) => !options.some((home) => hasText(`${home}${key}`))).map((key) => `${options[0]}${key}`),
   );
 }
 
