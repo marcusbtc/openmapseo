@@ -5,7 +5,7 @@ import { GoogleListingError, INFO, listingClient, READ_LISTING } from "./listing
 import { LocalPostsError, localPostsClient, V4 } from "./local-posts-api";
 import { BUSINESS_INFO_V1, LocationFieldsError, locationFieldsClient, searchCategories } from "./location-fields-api";
 import { listProfilePhotos } from "./media";
-import { METRICAS, PERF, performanceClient, PerformanceError } from "./performance-api";
+import { METRICS, PERF, performanceClient, PerformanceError } from "./performance-api";
 import { reviewsClient } from "./replies-api";
 import { SC, searchConsoleClient, SearchConsoleError } from "./search-console-api";
 
@@ -212,7 +212,7 @@ const googleListing: Client = {
   ],
 };
 
-const NO_VIEWS = Object.fromEntries(METRICAS.map((metric) => [metric, new Map<string, number>()]));
+const NO_VIEWS = Object.fromEntries(METRICS.map((metric) => [metric, new Map<string, number>()]));
 const performance = (fetch: Fetch) => performanceClient({ token: TOKEN, local: LOCATION, fetch });
 
 const performanceNumbers: Client = {
@@ -226,7 +226,7 @@ const performanceNumbers: Client = {
       sends: [
         {
           method: "GET",
-          url: `${PERF}/locations/222:fetchMultiDailyMetricsTimeSeries?${METRICAS.map((metric) => `dailyMetrics=${metric}`).join("&")}&dailyRange.start_date.year=2026&dailyRange.start_date.month=11&dailyRange.start_date.day=1&dailyRange.end_date.year=2026&dailyRange.end_date.month=11&dailyRange.end_date.day=30`,
+          url: `${PERF}/locations/222:fetchMultiDailyMetricsTimeSeries?${METRICS.map((metric) => `dailyMetrics=${metric}`).join("&")}&dailyRange.start_date.year=2026&dailyRange.start_date.month=11&dailyRange.start_date.day=1&dailyRange.end_date.year=2026&dailyRange.end_date.month=11&dailyRange.end_date.day=30`,
           body: null,
         },
       ],

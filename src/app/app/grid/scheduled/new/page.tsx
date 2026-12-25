@@ -25,7 +25,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
   const keyword = typeof sp.q === "string" ? cleanKeyword(sp.q) : "";
   const size = typeof sp.n === "string" ? gridSize(Number(sp.n)) : null;
   const scope = typeof sp.list === "string" ? await currentScope() : null;
-  const list = scope && typeof sp.list === "string" ? await readKeywordList(scope.accountId, sp.list, screen.business?.id ?? null, scope.perfis) : null;
+  const list = scope && typeof sp.list === "string" ? await readKeywordList(scope.accountId, sp.list, screen.business?.id ?? null, scope.profiles) : null;
   const keywords = scope && list ? await wordsToSchedule(scope.accountId, screen.business?.id ?? null, list.items, keyword) : undefined;
   return <CampaignEditor business={screen.business} keyword={keyword || undefined} size={size ?? undefined} keywords={keywords} />;
 }

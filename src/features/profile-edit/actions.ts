@@ -25,8 +25,8 @@ type Allowed = { accountId: string; label: string };
 async function allowed(profileId: unknown): Promise<Allowed | EditFailure> {
   const [scope, user] = await Promise.all([currentScope(), requireUser()]);
   if (!scope) return { ok: false, code: "role" };
-  if (!can(scope.papel, "escrever")) return { ok: false, code: "role" };
-  if (typeof profileId !== "string" || !sees(scope.perfis, profileId)) return { ok: false, code: "no_profile" };
+  if (!can(scope.role, "escrever")) return { ok: false, code: "role" };
+  if (typeof profileId !== "string" || !sees(scope.profiles, profileId)) return { ok: false, code: "no_profile" };
   return { accountId: scope.accountId, label: user.nome || user.email };
 }
 

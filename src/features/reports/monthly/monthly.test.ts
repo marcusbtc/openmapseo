@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
 
-import { METRICAS, type Serie } from "@/platform/google-business/performance-api";
+import { METRICS, type Series } from "@/platform/google-business/performance-api";
 
 import { textColor, readBrand, normalizeBrand } from "../brand/brand-base";
 import {
@@ -182,8 +182,8 @@ describe("monthly report: data", () => {
 const day = (iso: string) => new Date(iso.includes("T") ? `${iso}Z` : `${iso}T10:00:00Z`);
 const NOV = { start: new Date("2026-11-01T00:00:00Z"), until: new Date("2026-12-01T00:00:00Z") };
 
-function series(values: Partial<Record<(typeof METRICAS)[number], Record<string, number>>>): Serie {
-  return Object.fromEntries(METRICAS.map((m) => [m, new Map(Object.entries(values[m] ?? {}))])) as Serie;
+function series(values: Partial<Record<(typeof METRICS)[number], Record<string, number>>>): Series {
+  return Object.fromEntries(METRICS.map((m) => [m, new Map(Object.entries(values[m] ?? {}))])) as Series;
 }
 
 describe("monthly report: grid, Google Business, AI and plan", () => {
@@ -294,12 +294,12 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
         WEBSITE_CLICKS: { "2026-11-06": 3 },
       }),
       [
-        { termo: "pet shop", valor: 120, below: null },
-        { termo: "banho", valor: null, below: 15 },
-        { termo: "tosa", valor: 10, below: null },
-        { termo: "ração", valor: 5, below: null },
-        { termo: "gato", valor: 4, below: null },
-        { termo: "peixe", valor: 3, below: null },
+        { term: "pet shop", value: 120, below: null },
+        { term: "banho", value: null, below: 15 },
+        { term: "tosa", value: 10, below: null },
+        { term: "ração", value: 5, below: null },
+        { term: "gato", value: 4, below: null },
+        { term: "peixe", value: 3, below: null },
       ],
       j,
     );

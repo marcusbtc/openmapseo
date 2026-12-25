@@ -53,10 +53,10 @@ async function latestDay(accountId: string, location: string): Promise<string | 
 
 async function storeTermMonth(accountId: string, location: string, month: string, terms: readonly Term[], now: Date): Promise<void> {
   const unique = new Map<string, Term>();
-  for (const t of terms) if (!unique.has(t.termo.toLowerCase())) unique.set(t.termo.toLowerCase(), t);
+  for (const t of terms) if (!unique.has(t.term.toLowerCase())) unique.set(t.term.toLowerCase(), t);
   await db.$transaction([
     db.searchTermMonth.deleteMany({ where: { accountId, location, month } }),
-    db.searchTermMonth.createMany({ data: [...unique.values()].map((t) => ({ accountId, location, month, term: t.termo, impressions: t.valor, below: t.below })) }),
+    db.searchTermMonth.createMany({ data: [...unique.values()].map((t) => ({ accountId, location, month, term: t.term, impressions: t.value, below: t.below })) }),
     db.insightsMonth.upsert({ where: { accountId_location_month: { accountId, location, month } }, create: { accountId, location, month, terms: unique.size, fetchedAt: now }, update: { terms: unique.size, fetchedAt: now } }),
   ]);
 }

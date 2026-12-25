@@ -34,11 +34,11 @@ after(async () => {
 
 const fetched = (profileId: string, name: string, change: Partial<ReviewInput> = {}): ReviewInput => ({
   id: reviewId(profileId, name),
-  autor: name,
-  estrelas: 5,
-  texto: `${name} liked the bread.`,
-  criadaEm: "2026-12-01T10:00:00Z",
-  respostaGoogle: null,
+  author: name,
+  stars: 5,
+  text: `${name} liked the bread.`,
+  createdAt: "2026-12-01T10:00:00Z",
+  googleReply: null,
   ...change,
 });
 
@@ -65,9 +65,9 @@ describe("reviews written by two requests at the same time", () => {
     const location = locationOf(main);
     const first: ReviewInput[] = [];
     afterNextRead(async () => first.push(...(await storeReviews(accountId, location, [fetched(main, "Mia"), fetched(main, "Sam")], new Date()))));
-    const second = await storeReviews(accountId, location, [fetched(main, "Mia"), fetched(main, "Sam", { estrelas: 2, respostaGoogle: "Thanks, Sam." }), fetched(main, "Zoe")], new Date());
-    assert.deepEqual(first.map((review) => review.autor), ["Mia", "Sam"]);
-    assert.deepEqual(second.map((review) => review.autor), ["Zoe"]);
+    const second = await storeReviews(accountId, location, [fetched(main, "Mia"), fetched(main, "Sam", { stars: 2, googleReply: "Thanks, Sam." }), fetched(main, "Zoe")], new Date());
+    assert.deepEqual(first.map((review) => review.author), ["Mia", "Sam"]);
+    assert.deepEqual(second.map((review) => review.author), ["Zoe"]);
     const rows = await db.profileReview.findMany({ where: { accountId }, orderBy: { author: "asc" }, select: { author: true, stars: true, googleReply: true } });
     assert.deepEqual(rows, [
       { author: "Mia", stars: 5, googleReply: null },

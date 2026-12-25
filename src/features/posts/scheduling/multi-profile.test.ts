@@ -83,7 +83,7 @@ describe("one post for many profiles", () => {
     const calls: Array<{ profileId: string | undefined; location: string | null }> = [];
     const publish = async (account: string, _language: string, post: Post): Promise<PublishResult> => {
       calls.push({ profileId: post.profileId, location: post.profileId ? await profileLocation(account, post.profileId) : null });
-      return { ok: true, post: { name: `${calls.at(-1)!.location}/localPosts/${calls.length}`, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: null, link: null, texto: post.texto, cta: null, ctaUrl: null, imagem: null } };
+      return { ok: true, post: { name: `${calls.at(-1)!.location}/localPosts/${calls.length}`, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, texto: post.texto, cta: null, ctaUrl: null, imagem: null } };
     };
     const later = new Date("2027-03-12T10:00:00Z");
     const first = await runDuePosts(later, { publish, notify: async () => undefined });

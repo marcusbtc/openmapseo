@@ -50,7 +50,7 @@ const listGooglePosts = defineAction({
     return {
       connection,
       location: state.local,
-      posts: state.postagens.map((p) => ({ name: p.name, kind: p.tipo, editable: p.editavel, state: p.estado, createdAt: p.criadaEm, link: p.link, text: p.texto, cta: p.cta, ctaUrl: p.ctaUrl, imageUrl: p.imagem })),
+      posts: state.posts.map((p) => ({ name: p.name, kind: p.type, editable: p.editable, state: p.state, createdAt: p.createdAt, link: p.link, text: p.texto, cta: p.cta, ctaUrl: p.ctaUrl, imageUrl: p.imagem })),
     };
   },
 });
@@ -118,14 +118,14 @@ const publishGooglePost = defineAction({
       : { input: { texto: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, imagem: args.image_url }, target: typeof args.post_name === "string" ? args.post_name : "novo", location: null };
     const preview = preparePost(accountId, target, input, location);
     if (!preview.ok) return fail(preview.error);
-    const done = await publishPost(accountId, String(args.language), { alvo: target, input, assinatura: preview.assinatura, confirmed: args.confirm }, location);
+    const done = await publishPost(accountId, String(args.language), { target, input, signature: preview.signature, confirmed: args.confirm }, location);
     if (!done.ok) return fail(done.error === "confirmar" || isDraftError(done.error) ? done.error : `g_${done.error}`);
     if (calendarId) {
       const at = new Date();
       await recordPublication(dirPosts(), accountId, calendarId, { at: at.toISOString(), googleName: done.post.name });
       await markPublishedNow(accountId, calendarId, done.post.name, at);
     }
-    return { name: done.post.name, state: done.post.estado, link: done.post.link, text: done.post.texto, postId: calendarId, profiles: [] };
+    return { name: done.post.name, state: done.post.state, link: done.post.link, text: done.post.texto, postId: calendarId, profiles: [] };
   },
 });
 
@@ -143,22 +143,22 @@ async function publishToProfiles(context: AccountContext, args: Record<string, u
   const locations = await Promise.all(ids.map(async (profileId) => ({ profileId, location: owner && owner.profiles && !owner.profiles.includes(profileId) ? null : await profileLocation(accountId, profileId) })));
   if (locations.some((item) => !item.location)) return fail("sem_perfil");
   const profiles: Array<{ profileId: string; published: boolean; name: string | null; error: { code: string; message: string | null } | null }> = [];
-  let first: { name: string; estado: string | null; link: string | null; texto: string } | null = null;
+  let first: { name: string; state: string | null; link: string | null; texto: string } | null = null;
   for (const item of locations) {
     const signed = preparePost(accountId, "novo", input, item.location);
-    const done = signed.ok ? await publishPost(accountId, String(args.language), { alvo: "novo", input, assinatura: signed.assinatura, confirmed: args.confirm }, item.location) : signed;
+    const done = signed.ok ? await publishPost(accountId, String(args.language), { target: "novo", input, signature: signed.signature, confirmed: args.confirm }, item.location) : signed;
     if (done.ok) {
       first ??= done.post;
       profiles.push({ profileId: item.profileId, published: true, name: done.post.name, error: null });
     } else {
-      profiles.push({ profileId: item.profileId, published: false, name: null, error: { code: done.error, message: "detalhe" in done ? (done.detalhe ?? null) : null } });
+      profiles.push({ profileId: item.profileId, published: false, name: null, error: { code: done.error, message: "detail" in done ? (done.detail ?? null) : null } });
     }
   }
   if (!first) {
     const code = profiles[0]?.error?.code ?? "indisponivel";
     return fail(code === "confirmar" || isDraftError(code) ? code : `g_${code}`);
   }
-  return { name: first.name, state: first.estado, link: first.link, text: first.texto, postId: null, profiles };
+  return { name: first.name, state: first.state, link: first.link, text: first.texto, postId: null, profiles };
 }
 
 function isDraftError(code: string): boolean {

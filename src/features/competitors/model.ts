@@ -236,7 +236,7 @@ type MapPin = {
   rank: number | null;
   name: string;
   left: number;
-  topo: number;
+  top: number;
 };
 
 export type CompetitorsMap = { mosaic: Mosaic; pins: MapPin[]; noPlace: number };

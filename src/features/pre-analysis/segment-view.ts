@@ -6,7 +6,7 @@ import type { Readings } from "./types";
 
 type Bar = { position: number; name: string; reviews: string; share: number; own: boolean };
 
-export type SegmentPlace = { name: string; own: boolean; left: number; topo: number; latitude: number; longitude: number };
+export type SegmentPlace = { name: string; own: boolean; left: number; top: number; latitude: number; longitude: number };
 
 export type SegmentView = {
   summary: string;

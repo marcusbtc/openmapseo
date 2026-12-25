@@ -140,7 +140,7 @@ describe("competitors: map", () => {
     assert.equal(map.pins.filter((p) => p.you).length, 1);
     for (const p of map.pins) {
       assert.ok(p.left > 0 && p.left < 100, `${p.name} inside the map`);
-      assert.ok(p.topo > 0 && p.topo < 100, `${p.name} inside the map`);
+      assert.ok(p.top > 0 && p.top < 100, `${p.name} inside the map`);
     }
     assert.equal(map.noPlace, 0);
   });

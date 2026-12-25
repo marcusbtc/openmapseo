@@ -154,7 +154,7 @@ async function insightsOfMonth(accountId: string, profile: { id: string; name: s
         client.termos(windows.from, windows.until).catch(() => []),
         otherBusinessesOf(accountId, profile),
       ]);
-      return summarizeMonthInsights(series, terms.filter((term) => !namesOther(term.termo)), windows);
+      return summarizeMonthInsights(series, terms.filter((term) => !namesOther(term.term)), windows);
     },
     dropped,
   ).catch((error: unknown) => {

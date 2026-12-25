@@ -16,13 +16,13 @@ function after(r: Result): State {
 }
 
 function withApproved(): State {
-  let e = after(ingest(EMPTY_STATE, [{ id: NAME, autor: "Bruno", estrelas: 2, texto: "Demorou.", criadaEm: AT, respostaGoogle: null }]));
+  let e = after(ingest(EMPTY_STATE, [{ id: NAME, author: "Bruno", stars: 2, text: "Demorou.", createdAt: AT, googleReply: null }]));
   e = after(requestDraft(e, NAME, "nossa", IA));
   return after(approve(e, NAME));
 }
 
 test("only publishes the approved text, and the reply on Google becomes that text", () => {
-  let e = after(ingest(EMPTY_STATE, [{ id: NAME, autor: "Bruno", estrelas: 2, texto: "Demorou.", criadaEm: AT, respostaGoogle: null }]));
+  let e = after(ingest(EMPTY_STATE, [{ id: NAME, author: "Bruno", stars: 2, text: "Demorou.", createdAt: AT, googleReply: null }]));
   assert.equal(publish(e, NAME, "x", AT).ok, false);
   e = after(requestDraft(e, NAME, "nossa", IA));
   const waiting = e.avaliacoes[0]!;
@@ -58,11 +58,11 @@ test("the next Google search with the same reply flags no change; a reply change
   const text = publishableText(approved.avaliacoes[0]!)!;
   const e = after(publish(approved, NAME, text, AT));
   const seen = { ...e, avaliacoes: e.avaliacoes.map((a) => ({ ...a, sinal: "visto" as const })) };
-  const same = after(ingest(seen, [{ id: NAME, autor: "Bruno", estrelas: 2, texto: "Demorou.", criadaEm: AT, respostaGoogle: text }]));
+  const same = after(ingest(seen, [{ id: NAME, author: "Bruno", stars: 2, text: "Demorou.", createdAt: AT, googleReply: text }]));
   assert.equal(same.avaliacoes[0]!.sinal, "visto");
   assert.equal(same.avaliacoes[0]!.fase.tipo, "publicada");
 
-  const swapped = after(ingest(seen, [{ id: NAME, autor: "Bruno", estrelas: 2, texto: "Demorou.", criadaEm: AT, respostaGoogle: "Outra resposta." }]));
+  const swapped = after(ingest(seen, [{ id: NAME, author: "Bruno", stars: 2, text: "Demorou.", createdAt: AT, googleReply: "Outra resposta." }]));
   assert.equal(swapped.avaliacoes[0]!.sinal, "mudou");
   assert.equal(swapped.avaliacoes[0]!.fase.tipo, "sem_rascunho");
 });

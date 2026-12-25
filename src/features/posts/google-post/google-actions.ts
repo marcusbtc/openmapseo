@@ -33,7 +33,7 @@ export async function prepareGooglePost(profileId: unknown, target: string, inpu
 export async function publishGooglePost(profileId: unknown, target: string, input: unknown, signature: string, confirmed: boolean): Promise<PublishResult | NoOwner> {
   const d = await ownerBusiness(profileId);
   if ("error" in d) return d;
-  const r = await publishPost(d.accountId, await getLocale(), { alvo: target, input, assinatura: signature, confirmed }, d.location);
+  const r = await publishPost(d.accountId, await getLocale(), { target, input, signature, confirmed }, d.location);
   if (r.ok) revalidatePath("/app/posts/analyze");
   return r;
 }

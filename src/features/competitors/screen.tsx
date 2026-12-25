@@ -95,7 +95,7 @@ function MapView({ reading, t }: { reading: CompetitorsReading; t: Translate }) 
   return (
     <section className="cc-map-frame" aria-label={t("mapAria")}>
       <div className="cc-map" style={{ aspectRatio: `${mosaic.width} / ${mosaic.height}` }}>
-        <div className="cc-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.linhas}, 1fr)` }}>
+        <div className="cc-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.rows}, 1fr)` }}>
           {mosaic.tiles.map((a) => (
             <img key={`${a.x}-${a.y}`} alt="" src={a.url} width={256} height={256} />
           ))}
@@ -107,7 +107,7 @@ function MapView({ reading, t }: { reading: CompetitorsReading; t: Translate }) 
               : t("mapYouPin", { name: p.name })
             : t("mapPin", { n: p.rank ?? 0, name: p.name });
           return (
-            <span key={p.key} className={p.you ? "oml-pin oml-you oml-pin-label oml-pin-phone-s cc-pin" : "oml-pin oml-pin-phone-s cc-pin"} data-you={p.you ? "true" : undefined} role="img" aria-label={label} title={label} style={{ left: `${p.left}%`, top: `${p.topo}%` }}>
+            <span key={p.key} className={p.you ? "oml-pin oml-you oml-pin-label oml-pin-phone-s cc-pin" : "oml-pin oml-pin-phone-s cc-pin"} data-you={p.you ? "true" : undefined} role="img" aria-label={label} title={label} style={{ left: `${p.left}%`, top: `${p.top}%` }}>
               {p.you ? t("mapYou") : p.rank}
             </span>
           );

@@ -61,8 +61,8 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
   const { profile } = panel;
   const role = session?.user?.role;
   const canEdit = role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
-  const canWrite = canEdit && (scope ? can(scope.papel, "escrever") : false);
-  const canAdd = scope ? can(scope.papel, "gerirConta") : false;
+  const canWrite = canEdit && (scope ? can(scope.role, "escrever") : false);
+  const canAdd = scope ? can(scope.role, "gerirConta") : false;
   const form = profileFormTexts(t, !!profile);
 
   if (!profile || !business) {

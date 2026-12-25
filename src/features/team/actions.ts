@@ -23,7 +23,7 @@ type TeamTranslate = Awaited<ReturnType<typeof getTranslations<"app.equipe">>>;
 type MailTranslate = Parameters<typeof inviteMember>[5];
 
 function inviteOutcome(t: TeamTranslate, email: string, sent: InviteSent): TeamResult {
-  if (!sent.ok) return { ok: false, message: t(sent.codigo === "ja_membro" ? "errAlreadyMember" : sent.codigo === "email_em_uso" ? "errEmailInUse" : "errPickClients") };
+  if (!sent.ok) return { ok: false, message: t(sent.code === "ja_membro" ? "errAlreadyMember" : sent.code === "email_em_uso" ? "errEmailInUse" : "errPickClients") };
   return { ok: true, message: t(sent.emailed ? "invitedMail" : "invitedLink", { email }), link: sent.link, emailed: sent.emailed };
 }
 

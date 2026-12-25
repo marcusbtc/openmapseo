@@ -288,7 +288,7 @@ export async function alertRankDrop(accountId: string, profileId: string, readin
 export type ProfileReviews = { profile: { id: string; name: string }; reviews: readonly ReviewInput[] };
 
 function reviewAlerts({ profile, reviews }: ProfileReviews, p: Preferences): NewAlert[] {
-  const parsed = reviews.map((r) => ({ id: reviewIdOf(r.id), author: r.autor.slice(0, 80), rating: r.estrelas, text: originalReviewText(r.texto).slice(0, 600), date: r.criadaEm, answered: r.respostaGoogle !== null }));
+  const parsed = reviews.map((r) => ({ id: reviewIdOf(r.id), author: r.author.slice(0, 80), rating: r.stars, text: originalReviewText(r.text).slice(0, 600), date: r.createdAt, answered: r.googleReply !== null }));
   return ofProfile(profile.id, newReviewAlerts(profile.name, profile.id, parsed, p, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind)));
 }
 

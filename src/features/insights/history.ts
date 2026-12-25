@@ -1,4 +1,4 @@
-import { METRICAS, REPORT_DELAY_DAYS, isoDay, type Metric, type Serie, type Term } from "@/platform/google-business/performance-api";
+import { METRICS, REPORT_DELAY_DAYS, isoDay, type Metric, type Series, type Term } from "@/platform/google-business/performance-api";
 
 const GOOGLE_DAYS = 540;
 export const TREND_MONTHS = 3;
@@ -22,13 +22,13 @@ const FIELD_METRIC: Record<DayField, Metric> = {
   bookings: "BUSINESS_BOOKINGS",
 };
 
-function emptySeries(): Serie {
-  return Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Serie;
+function emptySeries(): Series {
+  return Object.fromEntries(METRICS.map((m) => [m, new Map<string, number>()])) as Series;
 }
 
-export function daysFromSeries(s: Serie, lastDay: string): DayRow[] {
+export function daysFromSeries(s: Series, lastDay: string): DayRow[] {
   const days = new Set<string>();
-  for (const m of METRICAS) for (const day of s[m].keys()) if (day <= lastDay) days.add(day);
+  for (const m of METRICS) for (const day of s[m].keys()) if (day <= lastDay) days.add(day);
   return [...days].sort().map((day) => {
     const row = { day } as DayRow;
     for (const field of DAY_FIELDS) row[field] = s[FIELD_METRIC[field]].get(day) ?? 0;
@@ -36,15 +36,15 @@ export function daysFromSeries(s: Serie, lastDay: string): DayRow[] {
   });
 }
 
-export function seriesFromDays(rows: readonly DayRow[]): Serie {
+export function seriesFromDays(rows: readonly DayRow[]): Series {
   const s = emptySeries();
   for (const row of rows) for (const field of DAY_FIELDS) s[FIELD_METRIC[field]].set(row.day, row[field]);
   return s;
 }
 
-export function mergeSeries(stored: Serie, live: Serie): Serie {
+export function mergeSeries(stored: Series, live: Series): Series {
   const s = emptySeries();
-  for (const m of METRICAS) {
+  for (const m of METRICS) {
     for (const [day, v] of stored[m]) s[m].set(day, v);
     for (const [day, v] of live[m]) s[m].set(day, v);
   }
@@ -96,14 +96,14 @@ export function termTotals(rows: readonly TermMonthRow[]): Term[] {
   const totals = new Map<string, Term>();
   for (const row of rows) {
     const key = row.term.toLowerCase();
-    const total = totals.get(key) ?? { termo: row.term, valor: null, below: null };
-    if (row.impressions !== null) total.valor = (total.valor ?? 0) + row.impressions;
+    const total = totals.get(key) ?? { term: row.term, value: null, below: null };
+    if (row.impressions !== null) total.value = (total.value ?? 0) + row.impressions;
     else if (row.below !== null) total.below = (total.below ?? 0) + row.below;
     totals.set(key, total);
   }
   return [...totals.values()]
-    .map((total) => (total.valor === null ? total : { ...total, below: null }))
-    .sort((a, b) => (b.valor ?? -1) - (a.valor ?? -1) || (b.below ?? 0) - (a.below ?? 0) || a.termo.localeCompare(b.termo));
+    .map((total) => (total.value === null ? total : { ...total, below: null }))
+    .sort((a, b) => (b.value ?? -1) - (a.value ?? -1) || (b.below ?? 0) - (a.below ?? 0) || a.term.localeCompare(b.term));
 }
 
 export type TermTrend = { term: string; recent: number; before: number; change: number; percent: number | null };

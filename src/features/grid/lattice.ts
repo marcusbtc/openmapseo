@@ -1,13 +1,13 @@
 export type Center = { latitude: number; longitude: number };
 
-export type Place = { left: number; topo: number };
+export type Place = { left: number; top: number };
 
 type Tile = { x: number; y: number; url: string };
 
 export type Mosaic = {
   zoom: number;
   columns: number;
-  linhas: number;
+  rows: number;
   width: number;
   height: number;
   originX: number;
@@ -166,7 +166,7 @@ function buildMosaic(points: Center[], zoom: number): Mosaic {
   return {
     zoom,
     columns,
-    linhas: rows,
+    rows,
     width: columns * TILE,
     height: rows * TILE,
     originX: bandX.start * TILE,
@@ -179,7 +179,7 @@ export function mosaicSlot(point: Center, mosaic: Mosaic): Place {
   const px = world(point, mosaic.zoom);
   return {
     left: ((px.x - mosaic.originX) / mosaic.width) * 100,
-    topo: ((px.y - mosaic.originY) / mosaic.height) * 100,
+    top: ((px.y - mosaic.originY) / mosaic.height) * 100,
   };
 }
 

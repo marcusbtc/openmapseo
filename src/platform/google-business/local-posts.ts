@@ -11,10 +11,10 @@ export type DraftError = "texto_vazio" | "texto_longo" | "cta_invalido" | "cta_u
 
 export type GooglePost = Draft & {
   name: string;
-  tipo: string;
-  editavel: boolean;
-  estado: string | null;
-  criadaEm: string | null;
+  type: string;
+  editable: boolean;
+  state: string | null;
+  createdAt: string | null;
   link: string | null;
 };
 
@@ -64,10 +64,10 @@ export function readLocalPost(v: unknown): GooglePost | null {
   const photo = list(p.media).map(obj).find((m) => m.mediaFormat === undefined || m.mediaFormat === "PHOTO");
   return {
     name,
-    tipo: kind,
-    editavel: kind === "STANDARD",
-    estado: str(p.state),
-    criadaEm: str(p.createTime),
+    type: kind,
+    editable: kind === "STANDARD",
+    state: str(p.state),
+    createdAt: str(p.createTime),
     link: https(p.searchUrl),
     texto: str(p.summary) ?? "",
     cta,

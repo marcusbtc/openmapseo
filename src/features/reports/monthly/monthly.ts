@@ -1,4 +1,4 @@
-import { isoDay, totals, type Serie, type Term } from "@/platform/google-business/performance-api";
+import { isoDay, totals, type Series, type Term } from "@/platform/google-business/performance-api";
 import { DEFAULT_LEVEL, storedLevel } from "@/features/grid/model";
 import { gridMetrics, roundMetric } from "@/features/grid/metrics";
 
@@ -257,7 +257,7 @@ function monthsAgo(period: string, months: number): string {
 
 export const firstMonthDay = (period: string) => monthsAgo(period, MONTHS_IN_REPORT - 1);
 
-function contactMonths(series: Serie, period: string, until: string): ContactMonth[] {
+function contactMonths(series: Series, period: string, until: string): ContactMonth[] {
   const months = Array.from({ length: MONTHS_IN_REPORT }, (_, index) => monthsAgo(period, MONTHS_IN_REPORT - 1 - index)).map((from) => {
     const month = from.slice(0, 7);
     const lastDay = isoDay(new Date(periodBounds(month).end.getTime() - DAY_MS));
@@ -267,7 +267,7 @@ function contactMonths(series: Serie, period: string, until: string): ContactMon
   return started < 0 ? [] : months.slice(started);
 }
 
-export function summarizeMonthInsights(series: Serie, terms: readonly Term[], j: NonNullable<ReturnType<typeof monthWindows>>): NonNullable<ReportData["insights"]> {
+export function summarizeMonthInsights(series: Series, terms: readonly Term[], j: NonNullable<ReturnType<typeof monthWindows>>): NonNullable<ReportData["insights"]> {
   const current = totals(series, j.from, j.until);
   const previous = totals(series, j.fromPrevious, j.untilPrevious);
   const months = contactMonths(series, j.from.slice(0, 7), j.until);
@@ -282,7 +282,7 @@ export function summarizeMonthInsights(series: Serie, terms: readonly Term[], j:
     site: current.site,
     actions: current.acoes,
     previous: previous.vistas > 0 || previous.acoes > 0 ? { views: previous.vistas, actions: previous.acoes } : null,
-    terms: terms.slice(0, TERMS_IN_REPORT).map((t) => truncate(t.termo, 80)),
+    terms: terms.slice(0, TERMS_IN_REPORT).map((t) => truncate(t.term, 80)),
     ...(months.length > 1 ? { months } : {}),
   };
 }

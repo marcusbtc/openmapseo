@@ -23,7 +23,7 @@ function field(form: FormData, name: string): string {
 async function searchOwner(businessId: string, market: string): Promise<{ accountId: string; businessId: string | null }> {
   if (!businessId && isOnlineSearch(market)) {
     const scope = await currentScope();
-    if (scope && can(scope.papel, "escrever") && !(await hasBusiness(scope.accountId))) return { accountId: scope.accountId, businessId: null };
+    if (scope && can(scope.role, "escrever") && !(await hasBusiness(scope.accountId))) return { accountId: scope.accountId, businessId: null };
   }
   const { accountId, business } = await businessForAction(businessId, "escrever");
   return { accountId, businessId: business.id };

@@ -41,8 +41,8 @@ describe("which business a page or an action works on", () => {
     rmSync(directory, { recursive: true, force: true });
   });
 
-  const owner = () => ({ accountId: ids.account, papel: "dono" as const, perfis: null });
-  const member = (role: "analista" | "leitor", profiles: string[]) => ({ accountId: ids.account, papel: role, perfis: profiles });
+  const owner = () => ({ accountId: ids.account, role: "dono" as const, profiles: null });
+  const member = (role: "analista" | "leitor", profiles: string[]) => ({ accountId: ids.account, role, profiles });
 
   it("opens the main business only when the page names none", async () => {
     const result = await requestedBusiness(owner(), undefined);

@@ -28,7 +28,7 @@ async function publishWithGoogle(accountId: string, language: string, post: Post
   const input = googleInputOf(post);
   const preview = preparePost(accountId, target, input, location);
   if (!preview.ok) return preview;
-  return publishPost(accountId, language, { alvo: target, input, assinatura: preview.assinatura, confirmed: true }, location);
+  return publishPost(accountId, language, { target, input, signature: preview.signature, confirmed: true }, location);
 }
 
 async function notifyWithAlerts(accountId: string, failure: { postId: string; title: string; code: string; detail: string | null }): Promise<void> {
@@ -189,7 +189,7 @@ async function publishClaimed(row: ClaimedRow, now: Date, deps: PublishDeps): Pr
   }
   const attempts = row.attempts + 1;
   if (!result.ok && result.error === "nada_mudou" && publication) {
-    result = { ok: true, post: { name: publication.googleName, tipo: "STANDARD", editavel: true, estado: null, criadaEm: null, link: null, texto: googleInputOf(post).texto as string, cta: null, ctaUrl: null, imagem: null } };
+    result = { ok: true, post: { name: publication.googleName, type: "STANDARD", editable: true, state: null, createdAt: null, link: null, texto: googleInputOf(post).texto as string, cta: null, ctaUrl: null, imagem: null } };
   }
   if (result.ok) {
     const publishedAt = new Date();
@@ -200,7 +200,7 @@ async function publishClaimed(row: ClaimedRow, now: Date, deps: PublishDeps): Pr
     await recordPublication(dirPosts(), row.accountId, row.postId, { at: publishedAt.toISOString(), googleName: result.post.name });
     return "published";
   }
-  const detail = result.detalhe ?? null;
+  const detail = result.detail ?? null;
   const step = afterFailure(attempts, result.error, now);
   if (step.state === "scheduled") {
     await db.scheduledPost.updateMany({

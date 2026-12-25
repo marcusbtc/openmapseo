@@ -36,7 +36,7 @@ type LocationsGoogle = import("@/platform/google-business/replies").LocationsGoo
 const LOCATIONS = ["accounts/9/locations/centro", "accounts/9/locations/norte", "accounts/9/locations/sul"];
 
 function review(location: string, id: string, stars: number, text: string, day: string, reply: string | null = null): ReviewInput {
-  return { id: `${location}/reviews/${id}`, autor: `Client ${id}`, estrelas: stars, texto: text, criadaEm: `${day}T10:00:00Z`, respostaGoogle: reply };
+  return { id: `${location}/reviews/${id}`, author: `Client ${id}`, stars, text, createdAt: `${day}T10:00:00Z`, googleReply: reply };
 }
 
 function mockGoogle(data: Record<string, ReviewInput[]>, options: { failList?: Record<string, Error>; failReply?: Record<string, Error>; delayMs?: number } = {}) {

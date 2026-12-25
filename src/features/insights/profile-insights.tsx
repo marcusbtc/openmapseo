@@ -111,13 +111,13 @@ function OriginsSection({ view }: { view: InsightsView }) {
 function TermsSection({ view, formatMonth }: { view: InsightsView; formatMonth: (am: string) => string }) {
   const { t, i, n } = view;
   const months = i.termMonths.from === i.termMonths.to ? formatMonth(i.termMonths.from) : `${formatMonth(i.termMonths.from)} – ${formatMonth(i.termMonths.to)}`;
-  const top = Math.max(1, ...i.terms.map((k) => k.valor ?? k.below ?? 0));
+  const top = Math.max(1, ...i.terms.map((k) => k.value ?? k.below ?? 0));
   const row = (k: StoredInsights["terms"][number]) => (
-    <li key={k.termo} className="ins-term-row">
-      <span className="ins-term">{k.termo}</span>
-      <span className="ins-term-value">{k.valor !== null ? n(k.valor) : t("below", { n: n(k.below ?? 0) })}</span>
+    <li key={k.term} className="ins-term-row">
+      <span className="ins-term">{k.term}</span>
+      <span className="ins-term-value">{k.value !== null ? n(k.value) : t("below", { n: n(k.below ?? 0) })}</span>
       <span className="ins-term-bar" aria-hidden="true">
-        {k.valor === null ? null : <i style={{ width: `${(k.valor / top) * 100}%` }} />}
+        {k.value === null ? null : <i style={{ width: `${(k.value / top) * 100}%` }} />}
       </span>
     </li>
   );
@@ -137,7 +137,7 @@ function TermsSection({ view, formatMonth }: { view: InsightsView; formatMonth: 
       {i.otherBusinessTerms.length ? (
         <details className="oml-s ins-left-out">
           <summary>{t("otherBusinessTerms", { n: i.otherBusinessTerms.length })}</summary>
-          <p>{i.otherBusinessTerms.map((k) => k.termo).join(", ")}</p>
+          <p>{i.otherBusinessTerms.map((k) => k.term).join(", ")}</p>
         </details>
       ) : null}
       <p className="oml-s">{t("termsHint")}</p>

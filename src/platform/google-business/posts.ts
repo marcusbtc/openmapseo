@@ -15,10 +15,10 @@ const NETWORK = "GOOGLE_BUSINESS" as const;
 export type EditState =
   | { tipo: "desconectado"; oauth: boolean }
   | { tipo: "caiu"; oauth: boolean; local: string }
-  | { tipo: "conectado"; local: string; postagens: GooglePost[] }
+  | { tipo: "conectado"; local: string; posts: GooglePost[] }
   | { tipo: "erro"; oauth: boolean; local: string; codigo: GoogleErrorCode };
 
-const droppedOnGoogle = (e: unknown) => isTokenFailure(e) || (e instanceof LocalPostsError && e.codigo === "token");
+const droppedOnGoogle = (e: unknown) => isTokenFailure(e) || (e instanceof LocalPostsError && e.code === "token");
 
 function client(con: Connection, language: string, location?: string | null): LocalPostsClient {
   return localPostsClient({ token: con.token, local: location ?? con.externalAccountId, language });
@@ -31,10 +31,10 @@ export async function editState(accountId: string, language: string, location?: 
   if (!l.validatedAt) return { tipo: "caiu", oauth, local: l.displayName };
   try {
     const posts = await withConnection(accountId, NETWORK, (con) => client(con, language, location).list(howMany), droppedOnGoogle);
-    return { tipo: "conectado", local: l.displayName, postagens: posts };
+    return { tipo: "conectado", local: l.displayName, posts };
   } catch (e) {
     if (droppedOnGoogle(e) || (e instanceof ConnectionError && e.failure === "expiredToken")) return { tipo: "caiu", oauth, local: l.displayName };
-    return { tipo: "erro", oauth, local: l.displayName, codigo: e instanceof LocalPostsError ? e.codigo : "indisponivel" };
+    return { tipo: "erro", oauth, local: l.displayName, codigo: e instanceof LocalPostsError ? e.code : "indisponivel" };
   }
 }
 
@@ -42,7 +42,7 @@ export function preparePost(accountId: string, target: unknown, input: unknown, 
   return preparePreview(systemSecret(), accountId, target, input, location);
 }
 
-export async function publishPost(accountId: string, language: string, p: { alvo: unknown; input: unknown; assinatura: unknown; confirmed: unknown }, location?: string | null): Promise<PublishResult> {
+export async function publishPost(accountId: string, language: string, p: { target: unknown; input: unknown; signature: unknown; confirmed: unknown }, location?: string | null): Promise<PublishResult> {
   try {
     return await publishConfirmed({
       ...p,
@@ -73,6 +73,6 @@ export async function profilePhotos(accountId: string, location?: string | null)
     return { ok: true, photos };
   } catch (e) {
     if (droppedOnGoogle(e) || (e instanceof ConnectionError && e.failure === "expiredToken")) return { ok: false, error: "caiu" };
-    return { ok: false, error: e instanceof LocalPostsError ? e.codigo : "indisponivel" };
+    return { ok: false, error: e instanceof LocalPostsError ? e.code : "indisponivel" };
   }
 }

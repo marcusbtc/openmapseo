@@ -59,7 +59,7 @@ export function EditorGoogle({ title, profileId, posts, texts }: { title: ReactN
       {posts.length ? (
         <PostTiles
           posts={posts.map((post) => googleTile(post, texts.ctas, texts.states))}
-          edit={{ label: texts.edit, lockedHint: texts.notEditable, canEdit: (id) => Boolean(postNamed(id)?.editavel), open: edit }}
+          edit={{ label: texts.edit, lockedHint: texts.notEditable, canEdit: (id) => Boolean(postNamed(id)?.editable), open: edit }}
         />
       ) : (
         <p className="oml-p">{texts.empty}</p>

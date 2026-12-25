@@ -21,7 +21,7 @@ type Verdict = { kind: "empty" } | { kind: "all" } | { kind: "ahead" } | ({ kind
 
 export type Comparison = { own: number; total: number; businesses: TopBusiness[]; rows: CategoryRow[]; verdict: Verdict };
 
-export type GridSource = { pontos: ReadonlyArray<{ rank: number | null }>; concorrentes: readonly Competitor[] };
+export type GridSource = { points: ReadonlyArray<{ rank: number | null }>; competitors: readonly Competitor[] };
 
 const TOP = 3;
 const ROWS_SHOWN = 8;
@@ -60,7 +60,7 @@ function stateReader(own: OwnCategories, namesRead: readonly string[]): (name: s
 type Ranked = TopBusiness & { places: number[]; rankSum: number };
 
 function topBusinesses(source: GridSource): Ranked[] {
-  return source.concorrentes
+  return source.competitors
     .map((c) => {
       const places = c.ranks.flatMap((rank, i) => (inTop(rank) ? [i] : []));
       return { name: c.name, category: c.category?.trim() || null, points: places.length, places, rankSum: places.reduce((sum, i) => sum + (c.ranks[i] ?? 0), 0) };
@@ -81,8 +81,8 @@ function verdictOf(own: number, total: number, leader: Ranked | undefined, read:
 }
 
 export function compareCategories(source: GridSource, own: OwnCategories): Comparison {
-  const total = source.pontos.length;
-  const ownPoints = source.pontos.filter((p) => inTop(p.rank)).length;
+  const total = source.points.length;
+  const ownPoints = source.points.filter((p) => inTop(p.rank)).length;
   const businesses = topBusinesses(source);
   const read = stateReader(own, businesses.flatMap((b) => (b.category ? [b.category] : [])));
   const verdict = verdictOf(ownPoints, total, businesses[0], read);

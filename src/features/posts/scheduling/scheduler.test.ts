@@ -67,7 +67,7 @@ function google(answer: (call: Call, index: number) => PublishResult, delayMs = 
   };
 }
 
-const published = (name: string): PublishResult => ({ ok: true, post: { name, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: null, link: null, texto: "", cta: null, ctaUrl: null, imagem: null } });
+const published = (name: string): PublishResult => ({ ok: true, post: { name, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, texto: "", cta: null, ctaUrl: null, imagem: null } });
 
 after(async () => {
   await db.$disconnect();
@@ -193,7 +193,7 @@ describe("the cron scheduler", () => {
   it("marks a refused post failed at once with Google's text", async () => {
     const { accountId, id } = await accountWithDraft("2027-03-04", "oferta");
     assert.ok((await schedulePost(accountId, { id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
-    const mock = google(() => ({ ok: false, error: "recusado", detalhe: "Request contains an invalid argument." }));
+    const mock = google(() => ({ ok: false, error: "recusado", detail: "Request contains an invalid argument." }));
     assert.equal((await runDuePosts(new Date("2027-03-04T08:00:00Z"), mock.deps)).failed, 1);
     const row = await scheduleOf(accountId, id);
     assert.deepEqual([row?.state, row?.attempts, row?.errorCode, row?.errorText], ["failed", 1, "recusado", "Request contains an invalid argument."]);

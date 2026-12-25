@@ -88,7 +88,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
   }
 
   const gap = last ? await readGapState(scope.accountId, target.id, target.site, last.leitura) : null;
-  const canRun = can(scope.papel, "escrever");
+  const canRun = can(scope.role, "escrever");
   const button = canRun ? <SearchCompetitors key={target.id} profileId={target.id} t={searchTexts(t, price, balance, last !== null)} disabled={missing} lowBalance={balance < price} /> : null;
 
   if (!last) {

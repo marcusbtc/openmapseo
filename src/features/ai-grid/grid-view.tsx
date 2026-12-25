@@ -48,7 +48,7 @@ export async function AiGridResult({ run, engine, business, day }: { run: AiGrid
       <div className="gr-body">
         <section className="gr-map-frame" aria-label={t("mapLabel")}>
           <div className="gr-map" data-dense={run.size > 3 ? "true" : "false"} style={{ aspectRatio: `${mosaic.width} / ${mosaic.height}` }}>
-            <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.linhas}, 1fr)` }}>
+            <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.rows}, 1fr)` }}>
               {mosaic.tiles.map((tile) => (
                 <img key={`${tile.x}-${tile.y}`} alt="" src={tile.url} width={256} height={256} />
               ))}
@@ -62,7 +62,7 @@ export async function AiGridResult({ run, engine, business, day }: { run: AiGrid
                   role="img"
                   data-band={RANK_BAND_ATTR[point.band]}
                   data-center={point.row === middle && point.column === middle ? "true" : undefined}
-                  style={{ left: `${slot.left}%`, top: `${slot.topo}%` }}
+                  style={{ left: `${slot.left}%`, top: `${slot.top}%` }}
                   aria-label={point.best ? t("pointNamed", { n: point.best, mentioned: point.mentioned, checked: point.checked }) : t("pointNotNamed", { checked: point.checked })}
                 >
                   {point.best ?? "—"}

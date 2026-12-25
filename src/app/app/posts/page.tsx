@@ -44,7 +44,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const businessId = screen.business?.id ?? null;
   await settleLegacyBusinesses(accountId);
   const [reading, homes] = await Promise.all([readScheduleFrom(dirPosts(), accountId), postHomes(accountId)]);
-  const schedule = scheduleOfBusiness(visibleSchedule(reading.ok ? reading.schedule : { posts: [] }, { allowed: scope.perfis, main: homes.main }), businessId, homes);
+  const schedule = scheduleOfBusiness(visibleSchedule(reading.ok ? reading.schedule : { posts: [] }, { allowed: scope.profiles, main: homes.main }), businessId, homes);
   const today = todayIn(schedule.timeZone ?? FALLBACK_TIME_ZONE);
   const todayKey = dayOf(today);
   if (!todayKey) return null;
@@ -58,7 +58,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
     googleConnected(accountId),
     googleOwner(),
     getLocale(),
-    postTargets(accountId, scope.perfis, businessId),
+    postTargets(accountId, scope.profiles, businessId),
     businessPlace(accountId, businessId),
   ]);
   const unreadable = !reading.ok && reading.error === "ilegivel";

@@ -19,7 +19,7 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 
 const { db } = await import("@/platform/db/db");
-const { METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
+const { METRICS: METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
 const { backfillInsightsHistory } = await import("./history-sync");
 const { replaceJobReporter } = await import("@/platform/observability/jobs");
 

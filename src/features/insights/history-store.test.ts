@@ -19,7 +19,7 @@ execFileSync(path.join(root, "node_modules/.bin/prisma"), ["db", "push"], { cwd:
 globalThis.fetch = () => Promise.reject(new Error("The network is off in tests."));
 
 const { db } = await import("@/platform/db/db");
-const { METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
+const { METRICS: METRICAS, PerformanceError } = await import("@/platform/google-business/performance-api");
 const { historySince, readInsightsWithHistory, readLocationHistory, readStoredInsights, refreshLocation, syncLocation } = await import("./history-store");
 
 type Client = Parameters<typeof syncLocation>[2];
@@ -28,7 +28,7 @@ type Series = Awaited<ReturnType<Client["daily"]>>;
 const LOCATION = "accounts/1/locations/2";
 const TODAY = new Date("2026-12-18T12:00:00Z");
 
-function fakeClient(options: { firstDay?: string; lastDay?: string; terms?: (month: string) => Array<{ termo: string; valor: number | null; below: number | null }> } = {}) {
+function fakeClient(options: { firstDay?: string; lastDay?: string; terms?: (month: string) => Array<{ term: string; value: number | null; below: number | null }> } = {}) {
   const calls: Array<{ kind: "daily" | "terms"; from: string; to: string }> = [];
   const client: Client = {
     async daily(from, to) {
@@ -45,7 +45,7 @@ function fakeClient(options: { firstDay?: string; lastDay?: string; terms?: (mon
     },
     async termos(from, to) {
       calls.push({ kind: "terms", from, to });
-      return options.terms ? options.terms(from.slice(0, 7)) : [{ termo: `term ${from.slice(0, 7)}`, valor: 5, below: null }];
+      return options.terms ? options.terms(from.slice(0, 7)) : [{ term: `term ${from.slice(0, 7)}`, value: 5, below: null }];
     },
   };
   return { client, calls };
@@ -110,7 +110,7 @@ describe("insights with stored history", () => {
   it("adds stored days Google no longer has, says where the history starts and lists rising and falling terms", async () => {
     const accountId = await account();
     await db.insightsDay.create({ data: { accountId, location: LOCATION, day: "2025-06-21", mapsMobile: 1000, calls: 7 } });
-    const terms = (month: string) => (month >= "2026-09" ? [{ termo: "croissant", valor: 50, below: null }, { termo: "bread", valor: 5, below: null }] : [{ termo: "bread", valor: 40, below: null }]);
+    const terms = (month: string) => (month >= "2026-09" ? [{ term: "croissant", value: 50, below: null }, { termo: "bread", valor: 5, below: null }] : [{ termo: "bread", valor: 40, below: null }]);
     const { client } = fakeClient({ terms });
     const result = await readInsightsWithHistory(accountId, LOCATION, client, 545, TODAY);
     assert.equal(result.days, 545);
@@ -165,17 +165,17 @@ describe("stored insights", () => {
   it("adds up the months of the period and leaves out terms of another business", async () => {
     const accountId = await account();
     const terms = (month: string) => [
-      { termo: "bread", valor: month === "2026-12" ? 20 : 30, below: null },
+      { term: "bread", value: month === "2026-12" ? 20 : 30, below: null },
       { termo: "every voice", valor: 900, below: null },
-      { termo: "cake", valor: null, below: 15 },
+      { term: "cake", value: null, below: 15 },
     ];
     await refreshLocation(accountId, LOCATION, fakeClient({ terms }).client, new Date());
     await db.searchTermMonth.updateMany({ where: { accountId, term: "bread" }, data: { impressions: 25 } });
     const result = await readStoredInsights(accountId, LOCATION, 30, (term) => term === "every voice");
     assert.ok(result);
     const read = result.termMonths.from === result.termMonths.to ? 1 : 2;
-    assert.deepEqual(result.terms, [{ termo: "bread", valor: 25 * read, below: null }, { termo: "cake", valor: null, below: 15 * read }]);
-    assert.deepEqual(result.otherBusinessTerms.map((t) => t.termo), ["every voice"]);
+    assert.deepEqual(result.terms, [{ term: "bread", value: 25 * read, below: null }, { term: "cake", value: null, below: 15 * read }]);
+    assert.deepEqual(result.otherBusinessTerms.map((t) => t.term), ["every voice"]);
     assert.equal(result.current.mapsCelular, 300);
     assert.equal([...result.trends.rising, ...result.trends.falling].some((t) => t.term === "every voice"), false);
   });

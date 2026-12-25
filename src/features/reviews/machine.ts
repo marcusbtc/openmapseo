@@ -89,14 +89,14 @@ function starsOf(value: number): Stars | null {
 
 function validInput(raw: ReviewInput): Review | null {
   const id = typeof raw.id === "string" ? raw.id.trim() : "";
-  const stars = starsOf(raw.estrelas);
+  const stars = starsOf(raw.stars);
   if (!id || !stars) return null;
-  const text = typeof raw.texto === "string" ? raw.texto.trim().slice(0, 2000) : "";
-  const createdAt = typeof raw.criadaEm === "string" ? raw.criadaEm.trim() : "";
+  const text = typeof raw.text === "string" ? raw.text.trim().slice(0, 2000) : "";
+  const createdAt = typeof raw.createdAt === "string" ? raw.createdAt.trim() : "";
   if (!createdAt) return null;
-  const author = typeof raw.autor === "string" && raw.autor.trim() ? raw.autor.trim().slice(0, 120) : "Cliente";
+  const author = typeof raw.author === "string" && raw.author.trim() ? raw.author.trim().slice(0, 120) : "Cliente";
   const response =
-    typeof raw.respostaGoogle === "string" && raw.respostaGoogle.trim() ? raw.respostaGoogle.trim().slice(0, 2000) : null;
+    typeof raw.googleReply === "string" && raw.googleReply.trim() ? raw.googleReply.trim().slice(0, 2000) : null;
   return {
     id,
     autor: author,

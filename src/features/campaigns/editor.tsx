@@ -40,7 +40,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
       {t("back")}
     </Link>
   );
-  if (!scope || !can(scope.papel, "gerirConta")) {
+  if (!scope || !can(scope.role, "gerirConta")) {
     return (
       <div className="oml-page cp">
         <PageHeader title={title}>{picker}</PageHeader>
@@ -52,7 +52,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
     );
   }
   const [balance, campaign] = await Promise.all([readBalance(scope.accountId), id ? readCampaign(scope.accountId, id) : null]);
-  const missing = Boolean(id) && (!campaign || !sees(scope.perfis, campaign.profileId));
+  const missing = Boolean(id) && (!campaign || !sees(scope.profiles, campaign.profileId));
   const visible = campaign ? await editorBusinesses(scope, campaign.profileId) : business ? [{ id: business.id, name: business.name, city: business.city }] : [];
   if (missing || visible.length === 0) {
     return (

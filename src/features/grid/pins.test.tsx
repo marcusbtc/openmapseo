@@ -305,13 +305,13 @@ function customReading(ranks: Array<number | null>, competitors: Array<Array<num
   return readingView({
     name: "Padaria do Largo",
     reading: {
-      palavra: "padaria",
+      keyword: "padaria",
       size,
       pins: TEN,
       spacing: 2000,
-      pontos: measured,
-      concorrentes: competitors.map((ranks, i) => ({ key: `c${i}`, name: `Rival ${i}`, category: null, rating: null, reviews: null, ranks })),
-      lidaEm: new Date("2026-12-10T15:00:00Z"),
+      points: measured,
+      competitors: competitors.map((ranks, i) => ({ key: `c${i}`, name: `Rival ${i}`, category: null, rating: null, reviews: null, ranks })),
+      readAt: new Date("2026-12-10T15:00:00Z"),
     },
   });
 }
@@ -349,7 +349,7 @@ describe("a reading of a custom pin set", () => {
 
   it("keeps the old sentence for a plain 1 km square", () => {
     const size = gridSize(3)!;
-    const grid = readingView({ name: "X", reading: { palavra: "p", size, pontos: gridPoints(CENTER, size).map((p) => ({ ...p, rank: 1 })), concorrentes: [], lidaEm: new Date() } });
+    const grid = readingView({ name: "X", reading: { keyword: "p", size, points: gridPoints(CENTER, size).map((p) => ({ ...p, rank: 1 })), competitors: [], readAt: new Date() } });
     assert.equal(grid.custom, false);
     assert.match(renderToStaticMarkup(<GridScreen view={grid} texts={GRID_TEXTS_EN} />), /“p” on a 3×3 grid, searched/);
   });

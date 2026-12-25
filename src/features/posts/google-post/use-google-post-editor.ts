@@ -27,7 +27,7 @@ export function useGooglePostEditor(texts: EditorTexts, profileId: string) {
     begin(async () => {
       const r = await prepareGooglePost(profileId, target, fields).catch(() => ({ ok: false as const, error: "indisponivel" as const }));
       if (!r.ok) return setPhase({ type: "editando", target, fields, error: errorOf(r.error) });
-      setPhase({ type: "previa", target, fields, draft: r.rascunho, signature: r.assinatura });
+      setPhase({ type: "previa", target, fields, draft: r.draft, signature: r.signature });
     });
 
   const publish = (f: Extract<Phase, { type: "previa" }>) =>

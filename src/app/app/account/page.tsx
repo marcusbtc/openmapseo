@@ -40,7 +40,7 @@ export default async function MyAccountPage() {
   if (!user) redirect("/login");
   const name = [user.name, user.lastName].filter(Boolean).join(" ");
   const since = t("since", { when: dateFormatter(locale, { month: "long", year: "numeric" }).format(user.createdAt) });
-  const role = team(`role.${scope.papel}`);
+  const role = team(`role.${scope.role}`);
 
   return (
     <div className="oml-page">
@@ -51,7 +51,7 @@ export default async function MyAccountPage() {
         <Identity user={{ name, email: user.email, photo: user.profilePhoto }}>
           <p className="ma-since">{overview.credits ? `${role} · ${since}` : since}</p>
         </Identity>
-        <div className="ma-stage">{overview.credits ? <CreditPanel credits={overview.credits} /> : <AccessPanel role={scope.papel} unlimited={!spendsCredits()} />}</div>
+        <div className="ma-stage">{overview.credits ? <CreditPanel credits={overview.credits} /> : <AccessPanel role={scope.role} unlimited={!spendsCredits()} />}</div>
       </div>
       <div className="oml-g2 oml-g-stack">
         <Preferences emailNotifications={user.emailNotifications} alertEmails={overview.alertEmails} emailPrice={overview.alertEmailPrice} />
@@ -59,7 +59,7 @@ export default async function MyAccountPage() {
       </div>
       <details className="oml-fold oml-fold-box">
         <summary>{t("delete")}</summary>
-        <DeleteAccountForm dono={can(scope.papel, "gerirEquipe")} plan={overview.plan} />
+        <DeleteAccountForm dono={can(scope.role, "gerirEquipe")} plan={overview.plan} />
       </details>
     </div>
   );

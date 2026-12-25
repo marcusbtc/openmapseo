@@ -88,7 +88,7 @@ export function insightsView(i: InsightsWithHistory) {
     current: totalsView(i.current),
     previous: totalsView(i.previous),
     series: i.series.map((s) => ({ from: s.start, views: s.views, actions: s.actions, searchMobile: s.origins.buscaCelular, searchDesktop: s.origins.buscaComputador, mapsMobile: s.origins.mapsCelular, mapsDesktop: s.origins.mapsComputador })),
-    searchTerms: i.terms.map((t) => ({ term: t.termo, impressions: t.valor, below: t.below })),
+    searchTerms: i.terms.map((t) => ({ term: t.term, impressions: t.value, below: t.below })),
     searchTermMonths: { from: i.termMonths.from, to: i.termMonths.to },
     empty: i.empty,
     history: historyView(i.history),

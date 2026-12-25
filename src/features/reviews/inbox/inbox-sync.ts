@@ -47,7 +47,7 @@ export function unexpected(error: unknown): boolean {
 }
 
 function googleCode(error: unknown): GoogleErrorCode {
-  if (error instanceof LocalPostsError) return error.codigo;
+  if (error instanceof LocalPostsError) return error.code;
   if (isTokenFailure(error) || error instanceof ConnectionError) return "token";
   return "indisponivel";
 }

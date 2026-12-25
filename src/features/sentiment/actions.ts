@@ -64,6 +64,6 @@ export async function advanceThemesAction(ids: string[]): Promise<SentimentView[
   const scope = await requirePermission("escrever").catch(() => null);
   if (!scope) return [];
   const deps = await liveSentimentDeps(scope.accountId);
-  const views = await Promise.all(ids.slice(0, 10).map((id) => advanceSentiment(scope.accountId, id, deps, scope.perfis)));
+  const views = await Promise.all(ids.slice(0, 10).map((id) => advanceSentiment(scope.accountId, id, deps, scope.profiles)));
   return views.filter((view): view is SentimentView => view !== null);
 }

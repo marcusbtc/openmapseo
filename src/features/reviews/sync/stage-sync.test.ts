@@ -37,7 +37,7 @@ type LocationsGoogle = import("@/platform/google-business/replies").LocationsGoo
 
 const LOCATION = "accounts/9/locations/centro";
 const name = (id: string) => `${LOCATION}/reviews/${id}`;
-const review = (id: string, stars: number, text: string): ReviewInput => ({ id: name(id), autor: `Client ${id}`, estrelas: stars, texto: text, criadaEm: "2027-01-05T10:00:00Z", respostaGoogle: null });
+const review = (id: string, stars: number, text: string): ReviewInput => ({ id: name(id), author: `Client ${id}`, stars, text, createdAt: "2027-01-05T10:00:00Z", googleReply: null });
 const REVIEWS = [review("r1", 5, "Great bread"), review("r2", 4, "Good coffee"), review("r3", 2, "Slow service")];
 
 const clock = Date.parse("2027-01-10T12:00:00Z");

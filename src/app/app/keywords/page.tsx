@@ -67,10 +67,10 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
 
   const listTexts = (messages as unknown as { app: { keywordLists: { saveLabel: string; saveNew: string; saveShown: string; saving: string; savedTo: string; openList: string; errors: Record<string, string> } } }).app.keywordLists;
   const save =
-    terms && can(scope.papel, "escrever") ? (
+    terms && can(scope.role, "escrever") ? (
       <SaveToList
         config={{
-          lists: (await listKeywordLists(scope.accountId, scope.perfis)).filter((l) => l.country === listCountry).map((l) => ({ id: l.id, name: l.name, profileId: l.profileId })),
+          lists: (await listKeywordLists(scope.accountId, scope.profiles)).filter((l) => l.country === listCountry).map((l) => ({ id: l.id, name: l.name, profileId: l.profileId })),
           profileId: businessId,
           country: listCountry,
           newName: [service, place].filter(Boolean).join(" · ").slice(0, 80),
@@ -85,7 +85,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
       <PageHeader title={texts.title} lede={texts.lede}>
         <BusinessSelect />
       </PageHeader>
-      <KeywordsScreen key={businessId} market={market} city={city} country={country} countries={countries} starters={await starterKeywords(scope.accountId, businessId)} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} terms={terms} texts={texts} locale={locale} level={origin} failure={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} more={can(scope.papel, "escrever") ? { related, failure: moreFailure, credits: moreKeywordsCredits(), action: runRelatedKeywordsAction } : undefined} save={save} businessId={businessId} />
+      <KeywordsScreen key={businessId} market={market} city={city} country={country} countries={countries} starters={await starterKeywords(scope.accountId, businessId)} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} terms={terms} texts={texts} locale={locale} level={origin} failure={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} more={can(scope.role, "escrever") ? { related, failure: moreFailure, credits: moreKeywordsCredits(), action: runRelatedKeywordsAction } : undefined} save={save} businessId={businessId} />
     </div>
   );
 }

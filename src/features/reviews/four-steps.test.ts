@@ -27,15 +27,15 @@ test("two real-source drafts at the same time charge both", async () => {
 test("a line break in the reply neither hides the change nor swaps the text", () => {
   const base = {
     id: "rev-nl",
-    autor: "Carla",
-    estrelas: 4 as const,
-    texto: "Bom atendimento\nVoltarei",
-    criadaEm: "2026-11-20T12:00:00.000Z",
-    respostaGoogle: "Obrigado",
+    author: "Carla",
+    stars: 4 as const,
+    text: "Bom atendimento\nVoltarei",
+    createdAt: "2026-11-20T12:00:00.000Z",
+    googleReply: "Obrigado",
   };
   let state = ingest(EMPTY_STATE, [base]).estado;
   state = markSeen(state).estado;
-  state = ingest(state, [{ ...base, texto: "Bom atendimento", respostaGoogle: "Voltarei\nObrigado" }]).estado;
+  state = ingest(state, [{ ...base, text: "Bom atendimento", googleReply: "Voltarei\nObrigado" }]).estado;
   const saved = state.avaliacoes[0];
   assert.equal(saved.texto, "Bom atendimento");
   assert.equal(saved.respostaGoogle, "Voltarei\nObrigado");

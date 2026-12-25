@@ -37,7 +37,7 @@ const inviteTeamMember = defineAction({
   async run(context, args) {
     const owner = await requireKeyOwner(context, "gerirEquipe");
     const sent = await inviteMember(context.accountId, owner.userId, String(args.email), ROLES[args.role as RoleName], args.profile_ids as string[], translator(String(args.language), "app.equipe"));
-    if (!sent.ok) return fail(sent.codigo);
+    if (!sent.ok) return fail(sent.code);
     const invite = await prisma.teamInvite.findUnique({ where: { id: sent.id }, select: { expiresAt: true } });
     return { id: sent.id, email: String(args.email), role: args.role as RoleName, link: sent.link, emailed: sent.emailed, expiresAt: (invite?.expiresAt ?? new Date()).toISOString() };
   },

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { performanceClient, PerformanceError, windows, readInsights, readInsightsPeriod, MAX_TERM_PAGES, METRICAS, buildInsights, partsOf100, PERF, variation } from "./performance-api";
+import { performanceClient, PerformanceError, windows, readInsights, readInsightsPeriod, MAX_TERM_PAGES, METRICS, buildInsights, partsOf100, PERF, variation } from "./performance-api";
 
 const LOCAL = "accounts/111/locations/222";
 const TOKEN = "ya29.token-de-teste-nao-real";
@@ -86,7 +86,7 @@ describe("profile insights (Performance API, phase 1)", () => {
     }
     const d = g.requests.find((p) => p.url.pathname === "/v1/locations/222:fetchMultiDailyMetricsTimeSeries");
     assert.ok(d);
-    assert.deepEqual(d.url.searchParams.getAll("dailyMetrics"), [...METRICAS]);
+    assert.deepEqual(d.url.searchParams.getAll("dailyMetrics"), [...METRICS]);
     assert.equal(d.url.searchParams.get("dailyRange.start_date.year"), "2026");
     assert.equal(d.url.searchParams.get("dailyRange.start_date.month"), "9");
     assert.equal(d.url.searchParams.get("dailyRange.start_date.day"), "25");
@@ -118,9 +118,9 @@ describe("profile insights (Performance API, phase 1)", () => {
     const g = fakeGoogleClient(routes);
     const t = await performanceClient({ token: TOKEN, local: LOCAL, fetch: g.f }).termos("2026-11-01", "2026-11-30");
     assert.deepEqual(t, [
-      { termo: "veterinário 24h", valor: 340, below: null },
-      { termo: "pet shop", valor: 120, below: null },
-      { termo: "banho e tosa perto de mim", valor: null, below: 15 },
+      { term: "veterinário 24h", value: 340, below: null },
+      { term: "pet shop", value: 120, below: null },
+      { term: "banho e tosa perto de mim", value: null, below: 15 },
     ]);
   });
 
@@ -138,9 +138,9 @@ describe("profile insights (Performance API, phase 1)", () => {
     assert.deepEqual(g.requests.map((p) => p.url.searchParams.get("pageToken")), [null, "100", "200"]);
     assert.ok(g.requests.every((p) => p.url.searchParams.get("pageSize") === "100"));
     assert.equal(t.length, total);
-    assert.equal(new Set(t.map((x) => x.termo)).size, total);
-    assert.equal(t.filter((x) => x.below === 15 && x.valor === null).length, 48);
-    const i = buildInsights(Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Parameters<typeof buildInsights>[0], t, 90, TODAY);
+    assert.equal(new Set(t.map((x) => x.term)).size, total);
+    assert.equal(t.filter((x) => x.below === 15 && x.value === null).length, 48);
+    const i = buildInsights(Object.fromEntries(METRICS.map((m) => [m, new Map<string, number>()])) as Parameters<typeof buildInsights>[0], t, 90, TODAY);
     assert.equal(i.terms.length, total);
   });
 
@@ -186,7 +186,7 @@ describe("profile insights (Performance API, phase 1)", () => {
   });
 
   it("no data at all marks empty", () => {
-    const empty = Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Parameters<typeof buildInsights>[0];
+    const empty = Object.fromEntries(METRICS.map((m) => [m, new Map<string, number>()])) as Parameters<typeof buildInsights>[0];
     const i = buildInsights(empty, [], 90, TODAY);
     assert.equal(i.empty, true);
   });

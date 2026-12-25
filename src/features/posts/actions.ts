@@ -177,7 +177,7 @@ export async function schedulePostAction(input: { id?: unknown; time?: unknown; 
       day: typeof input.day === "string" ? input.day : undefined,
       language: await getLocale(),
       profileId,
-      allowed: scope?.perfis ?? null,
+      allowed: scope?.profiles ?? null,
     });
     if (!result.ok) return { ok: false, error: await scheduleError(result.error) };
   } catch {
@@ -220,7 +220,7 @@ export async function scheduleProfilesAction(input: { id?: unknown; time?: unkno
       day: typeof input.day === "string" ? input.day : undefined,
       language: await getLocale(),
       targets: targetsOf(input.targets),
-      allowed: scope?.perfis ?? null,
+      allowed: scope?.profiles ?? null,
     });
     if (!result.ok) return { ok: false, error: await scheduleError(result.error) };
     const failures = await Promise.all(result.results.filter((item) => !item.ok).map(async (item) => ({ profileId: item.profileId, reason: await scheduleError(item.error ?? "save") })));

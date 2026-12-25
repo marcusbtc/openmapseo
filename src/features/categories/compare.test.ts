@@ -16,8 +16,8 @@ type Rival = [name: string, category: string | null, ranks: Array<number | null>
 
 function grid(own: Array<number | null>, ...rivals: Rival[]): GridSource {
   return {
-    pontos: own.map((rank) => ({ rank })),
-    concorrentes: rivals.map(([name, category, ranks]) => ({ key: name, name, category, rating: null, reviews: null, ranks })),
+    points: own.map((rank) => ({ rank })),
+    competitors: rivals.map(([name, category, ranks]) => ({ key: name, name, category, rating: null, reviews: null, ranks })),
   };
 }
 

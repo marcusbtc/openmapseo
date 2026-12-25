@@ -8,7 +8,7 @@ import { allowedRoute } from "@/platform/auth/roles";
 
 export async function routeGuard(path: string): Promise<ReactNode | null> {
   const e = await currentScope();
-  if (e && allowedRoute(e.papel, path)) return null;
+  if (e && allowedRoute(e.role, path)) return null;
   const t = await getTranslations("app.equipe");
   return (
     <div className="oml-page" data-team="no-permission">

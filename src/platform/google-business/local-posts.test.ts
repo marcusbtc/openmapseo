@@ -77,7 +77,7 @@ describe("official localPosts API (fake fetch)", () => {
     assert.equal(g.requests[0].auth, `Bearer ${TOKEN}`);
     assert.equal(list.length, 3);
     assert.deepEqual(
-      list.map((p) => [p.cta, p.ctaUrl, p.imagem, p.estado, p.editavel]),
+      list.map((p) => [p.cta, p.ctaUrl, p.imagem, p.state, p.editable]),
       [
         ["LEARN_MORE", "https://example.com/saiba-mais", "https://example.com/google/foto-1.jpg", "LIVE", true],
         ["CALL", null, null, "PROCESSING", true],
@@ -167,12 +167,12 @@ describe("preview and confirmation before publishing", () => {
     const g = fakeGoogleClient({});
     const preview = preparePreview(SECRET, "conta-1", "novo", input);
     assert.equal(preview.ok, true);
-    const signature = preview.ok ? preview.assinatura : "";
-    const base = { secret: SECRET, accountId: "conta-1", alvo: "novo", use: use(g.f) };
-    assert.deepEqual(await publishConfirmed({ ...base, input, assinatura: signature, confirmed: false }), { ok: false, error: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, input, assinatura: "forjada", confirmed: true }), { ok: false, error: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, input: { ...input, texto: "Outro texto" }, assinatura: signature, confirmed: true }), { ok: false, error: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, accountId: "conta-2", input, assinatura: signature, confirmed: true }), { ok: false, error: "confirmar" });
+    const signature = preview.ok ? preview.signature : "";
+    const base = { secret: SECRET, accountId: "conta-1", target: "novo", use: use(g.f) };
+    assert.deepEqual(await publishConfirmed({ ...base, input, signature, confirmed: false }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, input, signature: "forjada", confirmed: true }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, input: { ...input, texto: "Outro texto" }, signature, confirmed: true }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, accountId: "conta-2", input, signature, confirmed: true }), { ok: false, error: "confirmar" });
     assert.equal(g.requests.length, 0);
   });
 
@@ -180,7 +180,7 @@ describe("preview and confirmation before publishing", () => {
     const g = fakeGoogleClient({ [`POST ${POSTS}`]: { body: created } });
     const preview = preparePreview(SECRET, "conta-1", "novo", input);
     assert.ok(preview.ok);
-    const r = await publishConfirmed({ secret: SECRET, accountId: "conta-1", alvo: "novo", input: preview.rascunho, assinatura: preview.assinatura, confirmed: true, use: use(g.f) });
+    const r = await publishConfirmed({ secret: SECRET, accountId: "conta-1", target: "novo", input: preview.draft, signature: preview.signature, confirmed: true, use: use(g.f) });
     assert.equal(r.ok, true);
     assert.equal(g.requests.length, 1);
     assert.equal(g.requests[0].method, "POST");
@@ -190,7 +190,7 @@ describe("preview and confirmation before publishing", () => {
     const g = fakeGoogleClient({ [`POST ${POSTS}`]: { body: created } });
     const preview = preparePreview(SECRET, "conta-1", "novo", input, LOCAL);
     assert.ok(preview.ok);
-    const base = { secret: SECRET, accountId: "conta-1", alvo: "novo", input: preview.rascunho, assinatura: preview.assinatura, confirmed: true, use: use(g.f) };
+    const base = { secret: SECRET, accountId: "conta-1", target: "novo", input: preview.draft, signature: preview.signature, confirmed: true, use: use(g.f) };
     assert.deepEqual(await publishConfirmed({ ...base, location: "accounts/111/locations/333" }), { ok: false, error: "confirmar" });
     assert.deepEqual(await publishConfirmed({ ...base, location: null }), { ok: false, error: "confirmar" });
     assert.equal(g.requests.length, 0);

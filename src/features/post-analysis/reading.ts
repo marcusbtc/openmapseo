@@ -58,15 +58,15 @@ export async function savedReading(accountId: string, target: Target | null): Pr
 }
 
 function liveReading(posts: GooglePost[]): LiveReading {
-  const shown = posts.filter((post) => post.estado !== REFUSED);
-  const marks = shown.flatMap((post) => (post.criadaEm ? [{ day: dayOfInstant(post.criadaEm), image: Boolean(post.imagem), button: Boolean(post.cta) }] : []));
+  const shown = posts.filter((post) => post.state !== REFUSED);
+  const marks = shown.flatMap((post) => (post.createdAt ? [{ day: dayOfInstant(post.createdAt), image: Boolean(post.imagem), button: Boolean(post.cta) }] : []));
   return { pulse: pulseOf(marks, todayIn(APP_TIME_ZONE), { capped: posts.length >= MAX_POSTS_PER_PAGE }), total: shown.length, posts, rejected: posts.length - shown.length };
 }
 
 export async function googleView(accountId: string, locale: string, business: ScopedBusiness): Promise<GoogleView> {
   if (!business.googleLocation) return { kind: "unlinked" };
   const state = await editState(accountId, locale, business.googleLocation, MAX_POSTS_PER_PAGE);
-  if (state.tipo === "conectado") return { kind: "live", reading: liveReading(state.postagens) };
+  if (state.tipo === "conectado") return { kind: "live", reading: liveReading(state.posts) };
   return state.tipo === "desconectado" ? { kind: "unlinked" } : { kind: "problem", state };
 }
 

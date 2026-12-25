@@ -251,8 +251,8 @@ describe("reviews and the post calendar", () => {
     const { ingest } = await import("@/features/reviews/machine");
     await applyAccount(accountId, (state) =>
       ingest(state, [
-        { id: "review-a", autor: "Ann", estrelas: 5, texto: "Great bread", criadaEm: "2026-12-01T10:00:00Z", respostaGoogle: null },
-        { id: "review-b", autor: "Bob", estrelas: 4, texto: "Good coffee", criadaEm: "2026-12-02T10:00:00Z", respostaGoogle: null },
+        { id: "review-a", author: "Ann", stars: 5, text: "Great bread", createdAt: "2026-12-01T10:00:00Z", googleReply: null },
+        { id: "review-b", author: "Bob", stars: 4, text: "Good coffee", createdAt: "2026-12-02T10:00:00Z", googleReply: null },
       ]).estado,
     );
   });

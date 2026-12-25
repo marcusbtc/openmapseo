@@ -38,7 +38,7 @@ let clock = Date.parse("2027-02-01T12:07:00Z");
 let serial = 0;
 
 function review(location: string, id: string, stars: number, iso: string): ReviewInput {
-  return { id: `${location}/reviews/${id}`, autor: `Client ${id}`, estrelas: stars, texto: `Text ${id}`, criadaEm: iso, respostaGoogle: null };
+  return { id: `${location}/reviews/${id}`, author: `Client ${id}`, stars, text: `Text ${id}`, createdAt: iso, googleReply: null };
 }
 
 function fakeGoogle(data: Record<string, ReviewInput[]>, failure: Error | null = null) {

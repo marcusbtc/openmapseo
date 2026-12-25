@@ -78,11 +78,11 @@ describe("map before the first reading", () => {
         assert.equal(preview.spacing, spacing);
         assert.ok(preview.tiles.length > 0);
         for (const place of [...preview.pins, preview.business]) {
-          assert.ok(place.left > 0 && place.left < 100 && place.topo > 0 && place.topo < 100, `size ${size} spacing ${spacing}`);
+          assert.ok(place.left > 0 && place.left < 100 && place.top > 0 && place.top < 100, `size ${size} spacing ${spacing}`);
         }
-        assert.ok(Math.abs(preview.business.left - 50) < 2 && Math.abs(preview.business.topo - 50) < 2, `size ${size}`);
+        assert.ok(Math.abs(preview.business.left - 50) < 2 && Math.abs(preview.business.top - 50) < 2, `size ${size}`);
         const centre = preview.pins.find((pin) => pin.row === 0 && pin.column === 0)!;
-        assert.deepEqual({ left: centre.left, topo: centre.topo }, preview.business);
+        assert.deepEqual({ left: centre.left, top: centre.top }, preview.business);
         assert.ok(Math.abs(preview.pitchX - 100 / size) < 100 / size / 2, `pitch ${size}`);
       }
     }

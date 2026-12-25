@@ -37,7 +37,7 @@ export function GooglePostPreview({ phase, editor, posts, data, texts, card }: {
     <section className="cx-post-board cx-post-preview" data-preview-post="" aria-describedby="postagem-confirmar-texto">
       <div className="cx-post-preview-stage">
         <p className="cx-post-preview-label">{texts.previewTitle}</p>
-        <PostCard p={viewOf(r, original?.criadaEm ?? null, original?.link ?? null)} data={data(original?.criadaEm ?? null)} texts={card} />
+        <PostCard p={viewOf(r, original?.createdAt ?? null, original?.link ?? null)} data={data(original?.createdAt ?? null)} texts={card} />
       </div>
       <div className="cx-post-preview-side">
         <div className="cx-post-dialog-head">

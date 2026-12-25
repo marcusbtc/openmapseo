@@ -24,7 +24,7 @@ function gridOf(options: { level?: GridLevel; movedKm?: number } = {}) {
   const size = gridSize(3)!;
   const gridCenter = options.movedKm ? shiftCenter(BUSINESS, options.movedKm * 1000, 0) : null;
   const points = gridPoints(gridCenter ?? BUSINESS, size).map((point, i) => ({ ...point, rank: RANKS[i] ?? null }));
-  return readingView({ name: "Padaria do Largo", reading: { palavra: "padaria", size, level: options.level, pontos: points, concorrentes: [], lidaEm: new Date("2026-12-10T15:00:00Z"), center: BUSINESS, gridCenter } });
+  return readingView({ name: "Padaria do Largo", reading: { keyword: "padaria", size, level: options.level, points, competitors: [], readAt: new Date("2026-12-10T15:00:00Z"), center: BUSINESS, gridCenter } });
 }
 
 function pdfText(pdf: Uint8Array): string {

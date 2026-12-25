@@ -18,8 +18,8 @@ const ROUTE = "/app/profile-protection";
 async function allowed(permission: Permission, profileId: unknown): Promise<Scope | { ok: false; code: string }> {
   const scope = await currentScope();
   if (!scope) return { ok: false, code: "failed" };
-  if (!can(scope.papel, permission)) return { ok: false, code: "role" };
-  if (typeof profileId !== "string" || !sees(scope.perfis, profileId)) return { ok: false, code: "no_profile" };
+  if (!can(scope.role, permission)) return { ok: false, code: "role" };
+  if (typeof profileId !== "string" || !sees(scope.profiles, profileId)) return { ok: false, code: "no_profile" };
   return scope;
 }
 
@@ -69,12 +69,12 @@ export async function checkProtectionNowAction(profileId: string): Promise<Prote
 export async function checkAllNowAction(): Promise<ProtectionActionResult> {
   const scope = await currentScope();
   if (!scope) return { ok: false, code: "failed" };
-  if (!can(scope.papel, "gerirConta")) return { ok: false, code: "role" };
+  if (!can(scope.role, "gerirConta")) return { ok: false, code: "role" };
   const rows = await db.profileProtection.findMany({ where: { accountId: scope.accountId, status: "on" }, select: { profileId: true } });
   let changes = 0;
   let checked = 0;
   let last: string | null = null;
-  for (const { profileId } of rows.filter((r) => sees(scope.perfis, r.profileId))) {
+  for (const { profileId } of rows.filter((r) => sees(scope.profiles, r.profileId))) {
     const r = await checkProtectionNow(scope.accountId, profileId);
     if (r.ok && !r.summary.error) {
       checked += 1;
@@ -90,10 +90,10 @@ export async function checkAllNowAction(): Promise<ProtectionActionResult> {
 async function changeScope(changeId: unknown): Promise<{ scope: Scope; profileId: string } | { ok: false; code: string }> {
   const scope = await currentScope();
   if (!scope) return { ok: false, code: "failed" };
-  if (!can(scope.papel, "escrever")) return { ok: false, code: "role" };
+  if (!can(scope.role, "escrever")) return { ok: false, code: "role" };
   if (typeof changeId !== "string") return { ok: false, code: "no_profile" };
   const change = await db.profileChange.findFirst({ where: { id: changeId, accountId: scope.accountId }, select: { profileId: true } });
-  if (!change || !sees(scope.perfis, change.profileId)) return { ok: false, code: "no_profile" };
+  if (!change || !sees(scope.profiles, change.profileId)) return { ok: false, code: "no_profile" };
   return { scope, profileId: change.profileId };
 }
 
