@@ -1,3 +1,5 @@
+import { list, obj, str, type Obj } from "./json";
+
 export const CTA_KINDS = ["LEARN_MORE", "BOOK", "ORDER", "SHOP", "SIGN_UP", "CALL"] as const;
 export type CtaKind = (typeof CTA_KINDS)[number];
 export const TEXT_MAX = 1500;
@@ -15,10 +17,6 @@ export type GooglePost = Draft & {
   criadaEm: string | null;
   link: string | null;
 };
-
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 function isCtaKind(v: unknown): v is CtaKind {
   return typeof v === "string" && (CTA_KINDS as readonly string[]).includes(v);
@@ -63,7 +61,7 @@ export function readLocalPost(v: unknown): GooglePost | null {
   const kind = str(p.topicType) ?? "STANDARD";
   const button = obj(p.callToAction);
   const cta = isCtaKind(button.actionType) ? button.actionType : null;
-  const photo = (Array.isArray(p.media) ? p.media.map(obj) : []).find((m) => m.mediaFormat === undefined || m.mediaFormat === "PHOTO");
+  const photo = list(p.media).map(obj).find((m) => m.mediaFormat === undefined || m.mediaFormat === "PHOTO");
   return {
     name,
     tipo: kind,

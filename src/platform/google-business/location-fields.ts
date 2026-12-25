@@ -1,3 +1,5 @@
+import { list, obj, str, type Obj } from "./json";
+
 export const PROTECTED_FIELDS = ["title", "categories", "phone", "website", "address", "hours", "description", "openStatus", "attributes"] as const;
 export type ProtectedField = (typeof PROTECTED_FIELDS)[number];
 
@@ -30,10 +32,6 @@ const MASK_ROOTS: Record<string, ProtectedField> = {
 
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const squash = (v: string) => v.replace(/\s+/g, " ").trim();
 
 function category(v: unknown): { name: string; displayName: string | null } | null {

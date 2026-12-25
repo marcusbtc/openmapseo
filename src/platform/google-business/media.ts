@@ -1,3 +1,4 @@
+import { list, obj } from "./json";
 import { LocalPostsError, localPostsBase, requestGoogle } from "./local-posts-api";
 
 export type ProfilePhoto = { name: string; url: string; thumbnailUrl: string; category: string | null };
@@ -5,8 +6,6 @@ export type ProfilePhoto = { name: string; url: string; thumbnailUrl: string; ca
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 const LOCATION = /^accounts\/[\w-]+\/locations\/[\w-]+$/;
-
-const record = (value: unknown): Record<string, unknown> => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
 
 function httpsUrl(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 2000) return null;
@@ -18,13 +17,11 @@ function httpsUrl(value: unknown): string | null {
 }
 
 export function readProfilePhotos(body: unknown): ProfilePhoto[] {
-  const items = record(body).mediaItems;
-  if (!Array.isArray(items)) return [];
-  return items.flatMap((raw) => {
-    const item = record(raw);
+  return list(obj(body).mediaItems).flatMap((raw) => {
+    const item = obj(raw);
     const url = httpsUrl(item.googleUrl);
     if (item.mediaFormat !== "PHOTO" || !url || typeof item.name !== "string") return [];
-    const category = record(item.locationAssociation).category;
+    const category = obj(item.locationAssociation).category;
     return [{ name: item.name, url, thumbnailUrl: httpsUrl(item.thumbnailUrl) ?? url, category: typeof category === "string" ? category : null }];
   });
 }

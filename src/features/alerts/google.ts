@@ -1,3 +1,4 @@
+import { field, list, str } from "@/platform/google-business/json";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import type { ParsedReview, Listing, Snapshot, Status } from "./rules";
 
@@ -9,10 +10,6 @@ const READ_LISTING = ["title", "storefrontAddress", "phoneNumbers", "websiteUri"
 
 export type Fetcher = (url: string, api: string) => Promise<unknown>;
 
-const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const field = (o: unknown, ...c: string[]): unknown => c.reduce<unknown>((a, k) => (a && typeof a === "object" ? (a as Record<string, unknown>)[k] : undefined), o);
-
 function hour(v: unknown): string {
   const h = Number(field(v, "hours")) || 0;
   const m = Number(field(v, "minutes")) || 0;
@@ -23,7 +20,7 @@ export function hoursAsText(regular: unknown): string | null {
   const days = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
   const periods = list(field(regular, "periods"))
     .map((p) => {
-      const day = text(field(p, "openDay")) ?? "";
+      const day = str(field(p, "openDay")) ?? "";
       return { dia: day, ordem: days.indexOf(day), linha: `${day} ${hour(field(p, "openTime"))}-${hour(field(p, "closeTime"))}` };
     })
     .filter((p) => p.dia)
@@ -32,32 +29,32 @@ export function hoursAsText(regular: unknown): string | null {
 }
 
 function categoryId(c: unknown): string | null {
-  return text(field(c, "name"))?.replace(/^categories\//, "") ?? null;
+  return str(field(c, "name"))?.replace(/^categories\//, "") ?? null;
 }
 
 export function readListing(l: unknown): Listing {
   const end = field(l, "storefrontAddress");
   const address = [
     ...list(field(end, "addressLines")).filter((x): x is string => typeof x === "string" && x.trim().length > 0),
-    text(field(end, "sublocality")),
-    text(field(end, "locality")),
-    text(field(end, "administrativeArea")),
-    text(field(end, "postalCode")),
+    str(field(end, "sublocality")),
+    str(field(end, "locality")),
+    str(field(end, "administrativeArea")),
+    str(field(end, "postalCode")),
   ]
     .filter(Boolean)
     .join(", ");
   return {
-    title: text(field(l, "title")),
+    title: str(field(l, "title")),
     address: address || null,
-    phone: text(field(l, "phoneNumbers", "primaryPhone")),
-    site: text(field(l, "websiteUri")),
-    category: text(field(l, "categories", "primaryCategory", "displayName")),
+    phone: str(field(l, "phoneNumbers", "primaryPhone")),
+    site: str(field(l, "websiteUri")),
+    category: str(field(l, "categories", "primaryCategory", "displayName")),
     categories: list(field(l, "categories", "additionalCategories"))
-      .map((c) => text(field(c, "displayName")))
+      .map((c) => str(field(c, "displayName")))
       .filter((x): x is string => !!x),
-    description: text(field(l, "profile", "description")),
+    description: str(field(l, "profile", "description")),
     hours: hoursAsText(field(l, "regularHours")),
-    openStatus: text(field(l, "openInfo", "status")),
+    openStatus: str(field(l, "openInfo", "status")),
     googleEdited: field(l, "metadata", "hasGoogleUpdated") === true,
     categoryId: categoryId(field(l, "categories", "primaryCategory")),
     categoryIds: list(field(l, "categories", "additionalCategories"))
@@ -68,7 +65,7 @@ export function readListing(l: unknown): Listing {
 
 export function readStatus(v: unknown): Status {
   if (!v || typeof v !== "object") return "desconhecida";
-  const reason = text(field(v, "complyWithGuidelines", "recommendationReason"));
+  const reason = str(field(v, "complyWithGuidelines", "recommendationReason"));
   if (field(v, "complyWithGuidelines") !== undefined) {
     if (reason === "BUSINESS_LOCATION_SUSPENDED") return "suspensa";
     if (reason === "BUSINESS_LOCATION_DISABLED") return "desativada";
@@ -86,14 +83,14 @@ const STARS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE:
 export function readReviews(d: unknown): ParsedReview[] {
   const output: ParsedReview[] = [];
   for (const r of list(field(d, "reviews"))) {
-    const id = text(field(r, "reviewId")) ?? text(field(r, "name"));
+    const id = str(field(r, "reviewId")) ?? str(field(r, "name"));
     if (!id) continue;
     output.push({
       id: id.slice(-200),
-      author: (text(field(r, "reviewer", "displayName")) ?? "Cliente").slice(0, 80),
+      author: (str(field(r, "reviewer", "displayName")) ?? "Cliente").slice(0, 80),
       rating: STARS[String(field(r, "starRating"))] ?? null,
-      text: originalReviewText(text(field(r, "comment")) ?? "").slice(0, 600),
-      date: text(field(r, "createTime")),
+      text: originalReviewText(str(field(r, "comment")) ?? "").slice(0, 600),
+      date: str(field(r, "createTime")),
       answered: !!field(r, "reviewReply"),
     });
   }

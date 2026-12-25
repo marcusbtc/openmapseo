@@ -1,5 +1,6 @@
 import type { ReviewInput } from "@/features/reviews/machine";
 
+import { list, obj, str } from "./json";
 import { LocalPostsError, loopbackBase, requestGoogle, V4 } from "./local-posts-api";
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -15,10 +16,6 @@ export function isGoogleReview(id: unknown): id is string {
 }
 
 const STARS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
-
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 export function readReviewItem(v: unknown): ReviewInput | null {
   const r = obj(v);
@@ -56,7 +53,7 @@ export function reviewsClient({ token, local, fetch: f = fetch, base = reviewsBa
         const q = new URLSearchParams({ pageSize: "50", orderBy: "updateTime desc" });
         if (page) q.set("pageToken", page);
         const j = obj(await ask("GET", `${base}/${local}/reviews?${q.toString()}`));
-        for (const r of Array.isArray(j.reviews) ? j.reviews : []) {
+        for (const r of list(j.reviews)) {
           const read = readReviewItem(r);
           if (read) all.push(read);
         }

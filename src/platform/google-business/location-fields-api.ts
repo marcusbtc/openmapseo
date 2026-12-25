@@ -1,3 +1,4 @@
+import { list, obj } from "./json";
 import { LocalPostsError, requestGoogle, type GoogleErrorCode } from "./local-posts-api";
 import {
   attributesPatch,
@@ -146,9 +147,7 @@ export type GoogleCategory = { name: string; displayName: string };
 const CATEGORY_PAGE = 10;
 
 function readCategoryList(raw: unknown): GoogleCategory[] {
-  const list = (raw as { categories?: unknown } | null)?.categories;
-  if (!Array.isArray(list)) return [];
-  return list
+  return list(obj(raw).categories)
     .map((c) => c as { name?: unknown; displayName?: unknown })
     .filter((c): c is GoogleCategory => typeof c.name === "string" && c.name.startsWith("categories/") && typeof c.displayName === "string" && c.displayName.trim() !== "")
     .map((c) => ({ name: c.name, displayName: c.displayName.trim() }));
