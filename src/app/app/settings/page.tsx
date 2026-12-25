@@ -17,6 +17,7 @@ import { SettingsDialog } from "@/features/settings/settings-dialog";
 import { textAi } from "@/platform/ai/saved";
 import { requireUser } from "@/platform/auth/session";
 import { generalConfig, integrationSummary, publicUrl } from "@/platform/config";
+import { appSecretIgnored } from "@/platform/crypto/secret";
 import { dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db, isSqlite } from "@/platform/db/db";
 import { emailReady } from "@/platform/email";
@@ -60,6 +61,12 @@ export default async function Settings() {
       <PageHeader title={t("title")} lede={t("lede")}>
         <AccountTabs atual="/app/settings" conta={ta("title")} ajustes={ta("settings")} extensao={ta("extension")} aria={ta("aria")} admin />
       </PageHeader>
+
+      {appSecretIgnored() ? (
+        <p className="oml-notice" data-tone="warn" role="status">
+          {t("shortSecret")}
+        </p>
+      ) : null}
 
       <ServiceBoard services={services} />
 

@@ -127,6 +127,7 @@
         "returnAddresses": "Libere estes dois endereços de retorno no cliente:",
         "addToServer": "Preencha estas duas linhas no arquivo .env do seu servidor e reinicie:",
         "emailFromServer": "Os e-mails saem com a chave definida na instalação do servidor. Uma chave salva aqui entra no lugar dela.",
+        "shortSecret": "O APP_SECRET tem menos de 16 caracteres, então o app usa no lugar dele o segredo do arquivo dados/.segredo. Para corrigir, copie o conteúdo desse arquivo para o APP_SECRET e reinicie o servidor. Com qualquer outro valor, não dá para ler as chaves e as conexões com o Google já salvas.",
         "install": "Esta instalação",
         "elsewhere": "Em outras telas",
         "aboutAccount": "Seu nome, foto e e-mail",

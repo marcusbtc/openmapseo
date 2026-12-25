@@ -1,5 +1,12 @@
 import type { Instrumentation } from "next";
 
+export async function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { warnIfAppSecretIgnored } = await import("@/platform/crypto/secret");
+    warnIfAppSecretIgnored();
+  }
+}
+
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { logError: logError } = await import("@/platform/observability/errors");

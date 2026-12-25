@@ -25,7 +25,7 @@ globalThis.fetch = (() => Promise.reject(new Error("The network is off in tests.
 
 const { db } = await import("@/platform/db/db");
 const token = await import("./token");
-const { answerFeed, FEED_PER_HOUR } = await import("./serve");
+const { answerFeed, FEED_IP_PER_HOUR, FEED_PER_HOUR } = await import("./serve");
 const { feedRows } = await import("./tables");
 const { actionByName } = await import("@/features/account-api/tools");
 const { runAccountAction } = await import("@/features/account-api/run");
@@ -93,6 +93,15 @@ describe("data feed: links", () => {
     let last = 0;
     for (let i = 0; i <= FEED_PER_HOUR; i++) last = (await answerFeed(get(`credits.csv?token=${value}`, `198.51.100.${i % 200}`), "credits.csv")).status;
     assert.equal(last, 429);
+  });
+
+  it("limits each visitor per hour by the address that the proxy saw", async () => {
+    const through = async (chain: string) => answerFeed(new Request("http://localhost/api/feed/credits.csv", { headers: { "x-forwarded-for": chain } }), "credits.csv");
+    for (let i = 0; i < FEED_IP_PER_HOUR; i++) assert.equal((await through(`198.18.${i >> 8}.${i & 255}, 203.0.113.70`)).status, 401);
+    const limited = await through("198.18.9.9, 203.0.113.70");
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get("retry-after")) > 0);
+    assert.equal((await through("203.0.113.70, 203.0.113.71")).status, 401);
   });
 });
 

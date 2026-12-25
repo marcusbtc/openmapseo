@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 
+import { safeEqual } from "@/platform/crypto/crypto";
 import { reportJobError } from "@/platform/observability/jobs";
 
 function isAuthorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
   if (!secret) return false;
-  return request.headers.get("authorization") === `Bearer ${secret}`;
+  return safeEqual(request.headers.get("authorization") ?? "", `Bearer ${secret}`);
 }
 
 export function cronHandler(job: string, run: () => Promise<object>) {
