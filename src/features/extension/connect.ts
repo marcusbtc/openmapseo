@@ -2,17 +2,23 @@ import { randomBytes } from "node:crypto";
 
 import { db } from "@/platform/db/db";
 
-import { queryProfile } from "./profile";
-import { execute, issuePairing, tokenFromHeader, type Store, type Entry } from "./service";
+import { queryProfile, type ExtensionListing, type ProfileRequest } from "./profile";
+import { execute, issuePairing, tokenFromHeader, HOURLY_LIMITS, type Entry, type ExtensionAnswer, type LimitedAction, type Store } from "./service";
 import { accountLabel } from "./label";
 import { openToken, envKey } from "./token";
+import { readCache, writeCache } from "@/features/connections/cache";
 import { accountHasPaid } from "@/features/paywall/store";
 import { saveExtensionList } from "@/features/leads/run";
+import { can, readRole } from "@/features/team/roles";
 import { dataForSeoCredentials } from "@/platform/dataforseo/client";
+import { limitExceeded, secondsUntilReset } from "@/platform/rate-limit";
 
 import { extensionOpen } from "./access";
 import { accountWithAdmin } from "./admin";
 import { pairingKey } from "./pairing-key";
+
+const HOUR_MS = 3_600_000;
+const RECENT_LISTING_MS = 10 * 60 * 1000;
 
 const dbStore: Store = {
   async read(jti) {
@@ -30,11 +36,31 @@ const dbStore: Store = {
   },
 };
 
-export async function issueForAccount(accountId: string) {
+export async function issueForAccount(accountId: string, userId: string | null) {
   const key = envKey(process.env.OPENMAPSEO_EXTENSION_PRIVATE_KEY);
   if (!key) return { ok: false as const, code: "no-key" as const };
   const jti = randomBytes(16).toString("base64url");
-  return issuePairing(accountId, { now: Date.now(), privateKey: key.privateKey, store: dbStore, jti });
+  return issuePairing({ accountId, userId }, { now: Date.now(), privateKey: key.privateKey, store: dbStore, jti });
+}
+
+async function mayWrite(accountId: string, userId: string): Promise<boolean> {
+  const person = await db.user.findFirst({ where: { id: userId, accountId }, select: { role: true } });
+  return person !== null && can(readRole(person.role), "escrever");
+}
+
+function secondsToWait(action: LimitedAction, accountId: string): number | null {
+  const bucket = `extension-${action}`;
+  if (!limitExceeded(bucket, accountId, HOURLY_LIMITS[action], HOUR_MS)) return null;
+  return secondsUntilReset(bucket, accountId) ?? HOUR_MS / 1000;
+}
+
+async function readListing(request: ProfileRequest): Promise<ExtensionListing> {
+  const key = `extension-listing:${JSON.stringify(request)}`;
+  const recent = readCache<ExtensionListing>(key);
+  if (recent) return recent;
+  const listing = await queryProfile(request, { fetch, access: dataForSeoCredentials() });
+  if (listing.source === "dataforseo") writeCache(key, listing, RECENT_LISTING_MS);
+  return listing;
 }
 
 async function allowedToken(token: string, publicValue: Uint8Array): Promise<boolean> {
@@ -46,7 +72,7 @@ async function allowedToken(token: string, publicValue: Uint8Array): Promise<boo
   return extensionOpen({ admin: accountWithAdmin(users.map((u) => u.email)), paid });
 }
 
-export async function executeRequest(method: "GET" | "POST", action: string, req: Request) {
+export async function executeRequest(method: "GET" | "POST", action: string, req: Request): Promise<ExtensionAnswer> {
   const key = envKey(process.env.OPENMAPSEO_EXTENSION_PRIVATE_KEY);
   if (!key) return { status: 503, body: { ok: false as const, code: "no-key" } };
   let body: unknown = null;
@@ -71,9 +97,9 @@ export async function executeRequest(method: "GET" | "POST", action: string, req
       const personName = [person?.name, person?.lastName].filter(Boolean).join(" ");
       return { name: accountLabel(row.name, personName), balance: row.creditBalance?.balance ?? 0 };
     },
-    profile(request) {
-      return queryProfile(request, { fetch, access: dataForSeoCredentials() });
-    },
+    mayWrite,
+    secondsToWait,
+    profile: readListing,
     async annotate(bugReport) {
       const id = randomBytes(8).toString("base64url");
       await db.config.create({ data: { key: `extension.bug-report.${id}`, value: JSON.stringify(bugReport) } });

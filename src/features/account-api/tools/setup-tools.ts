@@ -91,7 +91,7 @@ const getExtensionCode = defineAction({
     const owner = await keyOwner(context);
     const admin = owner !== null && roleOf(owner.email) === "SUPER_ADMIN";
     if (!extensionOpen({ admin, paid: await accountHasPaid(context.accountId) })) return fail("extensao_fechada");
-    const issued = await issueForAccount(context.accountId);
+    const issued = await issueForAccount(context.accountId, owner?.userId ?? null);
     if (!issued.ok) return fail("extensao_chave");
     return { code: issued.token, expiresAt: new Date(issued.exp * 1000).toISOString(), downloadUrl: `${(await publicUrl()).replace(/\/+$/, "")}/api/extension-download` };
   },
