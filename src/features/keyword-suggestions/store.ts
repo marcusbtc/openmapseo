@@ -23,7 +23,7 @@ async function profileFacts(accountId: string, profileId: string): Promise<Profi
   });
 }
 
-function stringList(json: string): string[] {
+export function stringList(json: string): string[] {
   try {
     const value = JSON.parse(json) as unknown;
     return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && v.trim() !== "") : [];
@@ -38,7 +38,7 @@ function monthsBack(month: string, count: number): string {
   return date.toISOString().slice(0, 7);
 }
 
-async function searchTerms(accountId: string, location: string | null) {
+export async function searchTerms(accountId: string, location: string | null) {
   if (!location) return [];
   const latest = await db.searchTermMonth.findFirst({ where: { accountId, location }, orderBy: { month: "desc" }, select: { month: true } });
   if (!latest) return [];
