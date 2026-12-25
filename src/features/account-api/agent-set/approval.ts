@@ -30,7 +30,7 @@ const CONFIRM_FIELD = z.string().max(100).optional().describe("Leave it out firs
 const whenToSend = (question: string) =>
   costsCredits(question)
     ? "The person approved it only if one of their messages says yes after you told them this cost, or names this cost. Asking for the work is not enough, because they have not seen the price."
-    : "The person approved it only if they wrote or read this and said to go ahead, or said that they do not need to see it.";
+    : "The person approved it only if they told you to publish, send or delete exactly these items, even when they left the words to you, or read this and said yes. Asking you to look after something is not enough.";
 
 export class NeedsApproval extends AccountApiError {
   constructor(readonly question: string, readonly pass: string, way: ApprovalWay, wrongCode: boolean) {
