@@ -23,13 +23,18 @@ const noComments = {
   },
 };
 
+const EMPTY_UPSERT = {
+  selector: "CallExpression[callee.property.name='upsert'] > ObjectExpression > Property[key.name='update'] > ObjectExpression[properties.length=0]",
+  message: "On Postgres, an upsert with nothing to update reads and then creates, so one of two simultaneous requests fails. Write a field in update.",
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     ignores: ["src/generated/**"],
     plugins: { local: { rules: { "no-comments": noComments, "main-business": mainBusinessRule } } },
-    rules: { "local/no-comments": "error" },
+    rules: { "local/no-comments": "error", "no-restricted-syntax": ["error", EMPTY_UPSERT] },
   },
   {
     files: ["src/**/*.{ts,tsx}"],

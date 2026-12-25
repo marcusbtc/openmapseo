@@ -96,7 +96,7 @@ before(async () => {
   await db.creditMovement.upsert({
     where: { accountId_reference: { accountId: profile.accountId, reference: "ajuste:account-api-test" } },
     create: { accountId: profile.accountId, type: "ajuste", credits: 0, item: "ajuste:account-api-test", reference: "ajuste:account-api-test", balanceAfter: 0 },
-    update: {},
+    update: { credits: 0 },
   });
   const owner = await db.user.create({ data: { accountId: profile.accountId, name: "Key owner", email: `key-owner-${Date.now()}@example.com`, passwordHash: "unused", role: "dono" } });
   context = { accountId: profile.accountId, key: await createKey(profile.accountId, "main", owner.id), locked: false };
