@@ -123,8 +123,6 @@
           "time_zone": "Não foi possível ler seu fuso horário. Recarregue a página.",
           "no_profile": "Conecte um perfil primeiro",
           "missing": "Esta agenda não existe mais. Recarregue a página.",
-          "price": "O preço mudou. Confira e clique de novo.",
-          "balance": "Créditos insuficientes",
           "failed": "A busca falhou. Nada foi cobrado. Tente de novo em alguns minutos."
         },
         "gridLine": "Cada rodada também lê a grade de IA de “{prompt}” ({size}×{size}).",

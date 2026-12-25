@@ -3,8 +3,6 @@
     "fichaGoogle": {
       "ownerOnly": "Your role can see the profile on Google but not edit it.",
       "description": "Description",
-      "hours": "Opening hours",
-      "services": "Services",
       "servicesLocked": "Google does not allow changing this profile's service list through the API",
       "empty": "Empty on Google",
       "edit": "Edit",

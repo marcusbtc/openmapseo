@@ -100,8 +100,7 @@
       "empty": "Aún no hay alertas. La primera revisión solo registra cómo está cada perfil hoy.",
       "severity": {
         "critico": "Crítico",
-        "alto": "Importante",
-        "info": "Info"
+        "alto": "Importante"
       },
       "checking": "Revisando…",
       "sending": "Enviando…",

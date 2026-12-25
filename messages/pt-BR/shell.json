@@ -93,7 +93,6 @@
       "commandEmpty": "Nenhuma tela ou negócio encontrado",
       "commandGroupPages": "Telas",
       "commandGroupBusinesses": "Negócios",
-      "commandGroupActions": "Ações rápidas",
       "commandClose": "Fechar",
       "commandHint": "Navegue com as setas e pressione Enter",
       "betaBadge": "Beta"
@@ -112,7 +111,6 @@
       "connections": "Conexões",
       "account": "Minha conta",
       "settings": "Configurações",
-      "sales": "Reputação",
       "planOpen": "Aberto",
       "reviewAnalysis": "Análise de avaliações",
       "postsAnalysis": "Análise de posts",

@@ -43,7 +43,6 @@
       "chargeNote": "Cobrança agora: {credits, plural, one {# crédito} other {# créditos}}. Depois a cada 30 dias enquanto estiver ligada.",
       "alreadyPaid": "Pago até {date}. Ligar de novo não custa nada até lá.",
       "noBalance": "Saldo insuficiente: são necessários {needed, plural, one {# crédito} other {# créditos}} e o saldo é {balance}.",
-      "buyCredits": "Ver planos e preços",
       "turnOff": "Desligar a proteção",
       "confirmOff": "Sim, desligar",
       "cancel": "Cancelar",

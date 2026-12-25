@@ -111,7 +111,6 @@
       "soDonoTestar": "Solo el dueño de la cuenta prueba el token de Google.",
       "soGerenteTestar": "Solo el dueño o un gerente del equipo prueba el token de Google.",
       "testarFalhou": "No se pudo probar ahora. Inténtalo de nuevo en un momento.",
-      "semAcesso": "Sin acceso a Open Map SEO.",
       "plano": "Elige un plan mensual o el pago por uso para continuar.",
       "semPermissao": "Tu rol en el equipo no permite esto. Habla con el dueño de la cuenta.",
       "clienteFora": "Este cliente no está habilitado para ti. Elige uno de tus clientes en Inicio."

@@ -43,7 +43,6 @@
       "chargeNote": "Cobro ahora: {credits, plural, one {# crédito} other {# créditos}}. Luego cada 30 días mientras esté encendida.",
       "alreadyPaid": "Pagado hasta el {date}. Encenderla de nuevo no cuesta nada hasta entonces.",
       "noBalance": "Saldo insuficiente: se necesitan {needed, plural, one {# crédito} other {# créditos}} y el saldo es {balance}.",
-      "buyCredits": "Ver planes y precios",
       "turnOff": "Apagar la protección",
       "confirmOff": "Sí, apagarla",
       "cancel": "Cancelar",

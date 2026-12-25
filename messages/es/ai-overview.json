@@ -123,8 +123,6 @@
           "time_zone": "No se pudo leer su zona horaria. Recargue la página.",
           "no_profile": "Conecte un perfil primero",
           "missing": "Esta programación ya no existe. Recargue la página.",
-          "price": "El precio cambió. Revíselo y vuelva a hacer clic.",
-          "balance": "Créditos insuficientes",
           "failed": "La búsqueda falló. No se cobró nada. Inténtelo de nuevo en unos minutos."
         },
         "gridLine": "Cada ronda también lee la cuadrícula de IA de “{prompt}” ({size}×{size}).",
