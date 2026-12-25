@@ -89,7 +89,7 @@ export async function adoptLegacySchedules(accountId?: string): Promise<number> 
       if (taken.count !== 1) return null;
       const campaign = await tx.gridCampaign.upsert({
         where: { legacyRunId: row.id },
-        update: {},
+        update: { accountId: row.accountId },
         create: {
           accountId: row.accountId,
           profileId: row.profileId,
