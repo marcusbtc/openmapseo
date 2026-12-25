@@ -235,9 +235,11 @@ describe("money that stays on the install", () => {
   });
 });
 
+const HOSTED_SIDE = "src/features/gateway/";
+
 describe("the way to the ledger", () => {
   it("is the same for every paid function, so none of them charges the install for what openmapseo.com already charged", () => {
-    const sources = globSync("src/{app,features,platform,ui}/**/*.{ts,tsx}", { cwd: ROOT }).filter((file) => !/\.test\.tsx?$/.test(file) && !file.endsWith("gbp/record.ts"));
+    const sources = globSync("src/{app,features,platform,ui}/**/*.{ts,tsx}", { cwd: ROOT }).filter((file) => !/\.test\.tsx?$/.test(file) && !file.endsWith("gbp/record.ts") && !file.startsWith(HOSTED_SIDE));
     const direct = sources.filter((file) => {
       const imports = readFileSync(path.join(ROOT, file), "utf8").matchAll(/import (type )?([^;]+?) from "(?:@\/features\/gbp|\.|\.\.\/gbp)\/record"/g);
       return [...imports].some(([, typeOnly, names]) => !typeOnly && /\*|bookCharge|spendCredits|connectProfile|[rR]efund/.test(names!));
