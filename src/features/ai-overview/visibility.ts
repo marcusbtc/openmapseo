@@ -23,7 +23,7 @@ function shortened(reading: AiReading): AiReading {
 }
 
 export function answersOf(rows: readonly VerifiedRow[]): Answer[] {
-  return rows.flatMap((row) => (row.ok && row.leitura ? [{ search: row.busca, engine: row.motor, when: row.feitaEm, reading: shortened(row.leitura), mark: markOf(row.leitura), citedBefore: row.citedBefore ?? null }] : []));
+  return rows.flatMap((row) => (row.ok && row.reading ? [{ search: row.search, engine: row.engine, when: row.checkedAt, reading: shortened(row.reading), mark: markOf(row.reading), citedBefore: row.citedBefore ?? null }] : []));
 }
 
 const named = (answers: readonly Answer[]) => answers.filter((answer) => answer.mark === "named");

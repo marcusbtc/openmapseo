@@ -10,14 +10,14 @@ const REFERENCE = "visao-ia:p1:key-00001";
 function money(third: Awaited<ReturnType<Debit>> | Error) {
   const refunds: Array<[string, number]> = [];
   const booked: string[] = [];
-  const debitar: Debit = async (_account, _item, quantity, reference) => {
+  const debit: Debit = async (_account, _item, quantity, reference) => {
     booked.push(reference);
     if (booked.length < 3) return { ok: true, charged: quantity };
     if (third instanceof Error) throw third;
     return third;
   };
   const refund = async (_account: string, credits: number, reference: string) => void refunds.push([reference, credits]);
-  return { refunds, booked, deps: { debitar, refund } };
+  return { refunds, booked, deps: { debitar: debit, refund } };
 }
 
 const run = (deps: ReturnType<typeof money>["deps"], deliver = async () => ({ ok: true })) => chargedGroups({ accountId: "a1", groups: GROUPS, reference: REFERENCE }, deps, (balance) => ({ ok: false, balance }), deliver);

@@ -8,7 +8,7 @@ const { refused, twoBusinesses } = await import("@/features/businesses/action-te
 const { trackRankAction } = await import("./actions");
 
 const KEY = "rank-12345678";
-const request = (perfilId: string) => ({ perfilId, palavras: ["bakery"], pais: "BR", dispositivo: "desktop", chave: KEY, confirmedCost: 0 });
+const request = (profileId: string) => ({ profileId, keywords: ["bakery"], country: "BR", device: "desktop", key: KEY, confirmedCost: 0 });
 
 describe("rank tracking acts on the business the page shows", () => {
   after(async () => {

@@ -17,7 +17,7 @@ import { AiTabs } from "@/features/ai-overview/tabs";
 import { answersOf } from "@/features/ai-overview/visibility";
 import { VisibilityHero } from "@/features/ai-overview/visibility-hero";
 import { readAiOverviewState } from "@/features/ai-overview/store";
-import { clearSearches, MAX_SEARCHES, ehMotorIa, isAiCountry, suggestSearches, type AiCountry } from "@/features/ai-overview/read";
+import { clearSearches, MAX_SEARCHES, isAiEngine, isAiCountry, suggestSearches, type AiCountry } from "@/features/ai-overview/read";
 import { readPromptSet } from "@/features/ai-prompts/store";
 import { enginePrices } from "@/features/ai-overview/charges";
 import { discountInForce } from "@/features/gbp/prices";
@@ -52,18 +52,18 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
   const [saved, promptSet] = state.profile ? await Promise.all([readAiSchedule(scope.accountId, state.profile.id), readPromptSet(scope.accountId, state.profile.id)]) : [null, null];
   const enginePrice = enginePrices();
   const profile = state.profile;
-  const answers = answersOf(state.linhas);
+  const answers = answersOf(state.rows);
   const day = dateFormatter(locale, { day: "numeric", month: "short", year: "numeric" });
   const shortDay = dateFormatter(locale, { day: "numeric", month: "short" });
 
-  const savedSearches = state.ultimas.buscas.length
-    ? state.ultimas.buscas
+  const savedSearches = state.latest.searches.length
+    ? state.latest.searches
     : promptSet?.prompts.length
       ? promptSet.prompts.slice(0, MAX_SEARCHES)
       : suggestSearches([String(t.raw("suggest.one")), String(t.raw("suggest.two")), String(t.raw("suggest.three"))], profile?.category ?? null, profile?.city?.trim() || null);
-  const initialSearches = typeof query.q === "string" ? clearSearches([query.q, ...(state.ultimas.buscas.length ? savedSearches : [])]) : savedSearches;
-  const initialEngines = state.ultimas.motores.filter(ehMotorIa);
-  const initialCountry: AiCountry = state.ultimas.country ?? (isAiCountry(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
+  const initialSearches = typeof query.q === "string" ? clearSearches([query.q, ...(state.latest.searches.length ? savedSearches : [])]) : savedSearches;
+  const initialEngines = state.latest.engines.filter(isAiEngine);
+  const initialCountry: AiCountry = state.latest.country ?? (isAiCountry(LANGUAGE_COUNTRY[locale]) ? LANGUAGE_COUNTRY[locale] : "BR");
   const tc = await getTranslations("app.campaigns");
   const schedule = saved ? scheduleData(saved, { tc, locale }) : null;
 
@@ -74,7 +74,7 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
     initialCountry,
     enginePrice,
     discount: discountInForce(),
-    saldo: state.balance,
+    balance: state.balance,
     configured: state.configured,
   };
 

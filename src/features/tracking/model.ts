@@ -28,19 +28,19 @@ export function readChoice(v: unknown): FrequencyChoice | null {
   return isFrequency(v) ? v : null;
 }
 
-export function addPeriod(de: Date, frequency: Frequency): Date {
-  if (frequency === "semanal") return new Date(de.getTime() + 7 * DAY_MS);
-  const year = de.getUTCFullYear();
-  const mes = de.getUTCMonth() + 1;
-  const lastDay = new Date(Date.UTC(year, mes + 1, 0)).getUTCDate();
-  const d = Math.min(de.getUTCDate(), lastDay);
-  return new Date(Date.UTC(year, mes, d, de.getUTCHours(), de.getUTCMinutes(), de.getUTCSeconds(), de.getUTCMilliseconds()));
+export function addPeriod(from: Date, frequency: Frequency): Date {
+  if (frequency === "semanal") return new Date(from.getTime() + 7 * DAY_MS);
+  const year = from.getUTCFullYear();
+  const month = from.getUTCMonth() + 1;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const d = Math.min(from.getUTCDate(), lastDay);
+  return new Date(Date.UTC(year, month, d, from.getUTCHours(), from.getUTCMinutes(), from.getUTCSeconds(), from.getUTCMilliseconds()));
 }
 
 export function nextAfter(marked: Date, frequency: Frequency, now: Date): Date {
-  let proxima = addPeriod(marked, frequency);
-  for (let i = 0; proxima.getTime() <= now.getTime() && i < 1_000; i += 1) proxima = addPeriod(proxima, frequency);
-  return proxima;
+  let next = addPeriod(marked, frequency);
+  for (let i = 0; next.getTime() <= now.getTime() && i < 1_000; i += 1) next = addPeriod(next, frequency);
+  return next;
 }
 
 export function runKey(id: string, marked: Date): string {
@@ -55,49 +55,49 @@ export function runsPerMonth(frequency: Frequency): number {
 export type Scheduled = {
   id: string;
   accountId: string;
-  perfilId: string;
-  tipo: TrackingKind;
-  frequencia: Frequency;
-  palavra: string;
-  tamanho: number;
-  proximaEm: Date;
+  profileId: string;
+  type: TrackingKind;
+  frequency: Frequency;
+  keyword: string;
+  size: number;
+  nextAt: Date;
 };
 
-export type RunResult = { ok: true } | { ok: false; codigo: string; retry: boolean };
+export type RunResult = { ok: true } | { ok: false; code: string; retry: boolean };
 
-export type DepsAgenda = {
-  agora: () => Date;
+export type ScheduleDeps = {
+  now: () => Date;
   overdue: (now: Date, limit: number) => Promise<Scheduled[]>;
-  reservar: (id: string, de: Date, para: Date) => Promise<boolean>;
+  claim: (id: string, from: Date, to: Date) => Promise<boolean>;
   run: (item: Scheduled, key: string) => Promise<RunResult>;
-  registrar: (id: string, entry: { em: Date; status: string; proximaEm?: Date }) => Promise<void>;
+  record: (id: string, entry: { at: Date; status: string; nextAt?: Date }) => Promise<void>;
 };
 
 export type RunSummary = { overdue: number; ran: number; ok: number; failures: Array<{ id: string; codigo: string }> };
 
-export async function runDue(deps: DepsAgenda, limit = PER_RUN_LIMIT, concurrency = 1): Promise<RunSummary> {
-  const now = deps.agora();
+export async function runDue(deps: ScheduleDeps, limit = PER_RUN_LIMIT, concurrency = 1): Promise<RunSummary> {
+  const now = deps.now();
   const list = await deps.overdue(now, limit);
   const summary: RunSummary = { overdue: list.length, ran: 0, ok: 0, failures: [] };
   await forEachLimited(list, concurrency, async (item) => {
-    const proxima = nextAfter(item.proximaEm, item.frequencia, now);
-    if (!(await deps.reservar(item.id, item.proximaEm, proxima))) return;
+    const next = nextAfter(item.nextAt, item.frequency, now);
+    if (!(await deps.claim(item.id, item.nextAt, next))) return;
     summary.ran += 1;
     let result: RunResult;
     try {
-      result = await deps.run(item, runKey(item.id, item.proximaEm));
+      result = await deps.run(item, runKey(item.id, item.nextAt));
     } catch {
-      result = { ok: false, codigo: "erro", retry: true };
+      result = { ok: false, code: "erro", retry: true };
     }
     if (result.ok) {
       summary.ok += 1;
-      await deps.registrar(item.id, { em: now, status: "ok" });
+      await deps.record(item.id, { at: now, status: "ok" });
       return;
     }
-    summary.failures.push({ id: item.id, codigo: result.codigo });
+    summary.failures.push({ id: item.id, codigo: result.code });
     const attempt = new Date(now.getTime() + RETRY_WAIT_MS);
-    const before = result.retry && attempt.getTime() < proxima.getTime();
-    await deps.registrar(item.id, { em: now, status: result.codigo, ...(before ? { proximaEm: attempt } : {}) });
+    const before = result.retry && attempt.getTime() < next.getTime();
+    await deps.record(item.id, { at: now, status: result.code, ...(before ? { nextAt: attempt } : {}) });
   });
   return summary;
 }

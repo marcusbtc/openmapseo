@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import { trackRankAction, type TrackActionResult } from "@/features/organic-rank/actions";
-import { DEVICES, clearKeywords, MAX_KEYWORDS, MAX_KEYWORD_LENGTH, PAISES, DEPTH, type Device, type Pais } from "@/features/organic-rank/read";
+import { DEVICES, clearKeywords, MAX_KEYWORDS, MAX_KEYWORD_LENGTH, COUNTRIES, DEPTH, type Device, type Country } from "@/features/organic-rank/read";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 
 function newKey(): string {
@@ -15,58 +15,58 @@ function newKey(): string {
 }
 
 type T = ReturnType<typeof useTranslations<"app.rankings">>;
-type Notice = { tom: "ok" | "erro"; texto: string; saldo?: boolean };
+type Notice = { tone: "ok" | "erro"; text: string; balance?: boolean };
 
 function trackNotice(r: TrackActionResult, t: T): Notice {
   if (r.ok) {
-    if (r.repetida) return { tom: "ok", texto: t("doneRepeated") };
+    if (r.repetida) return { tone: "ok", text: t("doneRepeated") };
     const base = t("done", { done: r.feitas, found: r.achadas, credits: r.charged, max: DEPTH });
-    return { tom: "ok", texto: r.falharam > 0 ? `${base} ${t("donePartial", { failed: r.falharam })}` : base };
+    return { tone: "ok", text: r.falharam > 0 ? `${base} ${t("donePartial", { failed: r.falharam })}` : base };
   }
   switch (r.codigo) {
     case "saldo":
-      return { tom: "erro", texto: t("errorBalance", { balance: r.saldo, cost: r.custo }), saldo: true };
+      return { tone: "erro", text: t("errorBalance", { balance: r.balance, cost: r.cost }), balance: true };
     case "confirmar":
-      return { tom: "erro", texto: t("errorPrice", { cost: r.custo }) };
+      return { tone: "erro", text: t("errorPrice", { cost: r.cost }) };
     case "sem_acesso":
-      return { tom: "erro", texto: t("errorNoAccess") };
+      return { tone: "erro", text: t("errorNoAccess") };
     case "sem_palavras":
-      return { tom: "erro", texto: t("errorNoKeywords") };
+      return { tone: "erro", text: t("errorNoKeywords") };
     case "sem_perfil":
-      return { tom: "erro", texto: t("errorNoProfile") };
+      return { tone: "erro", text: t("errorNoProfile") };
     case "sem_site":
-      return { tom: "erro", texto: t("errorNoSite") };
+      return { tone: "erro", text: t("errorNoSite") };
     case "invalido":
-      return { tom: "erro", texto: t("errorInvalid") };
+      return { tone: "erro", text: t("errorInvalid") };
     default:
-      return { tom: "erro", texto: t("errorApi") };
+      return { tone: "erro", text: t("errorApi") };
   }
 }
 
 export function TrackRank({
-  perfilId,
+  profileId,
   initialKeywords,
   initialCountry,
   initialDevice,
   unitPrice,
   discount = null,
-  saldo: balance,
+  balance: balance,
   configured,
-  dominio: domain,
+  domain: domain,
 }: {
-  perfilId: string;
+  profileId: string;
   initialKeywords: string[];
-  initialCountry: Pais;
+  initialCountry: Country;
   initialDevice: Device;
   unitPrice: number;
   discount?: Discount | null;
-  saldo: number;
+  balance: number;
   configured: boolean;
-  dominio: string;
+  domain: string;
 }) {
   const t = useTranslations("app.rankings");
   const [text, setText] = useState(initialKeywords.join("\n"));
-  const [country, setCountry] = useState<Pais>(initialCountry);
+  const [country, setCountry] = useState<Country>(initialCountry);
   const [device, setDevice] = useState<Device>(initialDevice);
   const [pending, begin] = useTransition();
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -84,9 +84,9 @@ export function TrackRank({
     begin(async () => {
       let r: TrackActionResult;
       try {
-        r = await trackRankAction({ perfilId, palavras: keywords, pais: country, dispositivo: device, chave: used, confirmedCost: cost });
+        r = await trackRankAction({ profileId, keywords: keywords, country: country, device: device, key: used, confirmedCost: cost });
       } catch {
-        setNotice({ tom: "erro", texto: t("errorApi") });
+        setNotice({ tone: "erro", text: t("errorApi") });
         return;
       }
       key.current = null;
@@ -125,9 +125,9 @@ export function TrackRank({
             {t("countryLabel")}
             <select className="oml-in" value={country} onChange={(e) => {
                 key.current = null;
-                setCountry(e.target.value as Pais);
+                setCountry(e.target.value as Country);
               }}>
-              {(Object.keys(PAISES) as Pais[]).map((p) => (
+              {(Object.keys(COUNTRIES) as Country[]).map((p) => (
                 <option key={p} value={p}>
                   {t(`countries.${p}`)}
                 </option>
@@ -162,9 +162,9 @@ export function TrackRank({
       </div>
       {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
       {notice ? (
-        <p className={notice.tom === "ok" ? "oml-p oml-ok" : "oml-p oml-bad cx-report-error"} role="status">
-          {notice.texto}{" "}
-          {notice.saldo ? <Link href={PURCHASE_PATH}>{t("topUp")}</Link> : null}
+        <p className={notice.tone === "ok" ? "oml-p oml-ok" : "oml-p oml-bad cx-report-error"} role="status">
+          {notice.text}{" "}
+          {notice.balance ? <Link href={PURCHASE_PATH}>{t("topUp")}</Link> : null}
         </p>
       ) : null}
     </div>

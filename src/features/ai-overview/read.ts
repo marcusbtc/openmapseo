@@ -29,11 +29,11 @@ export const ENGINE_PRICE_ITEM: Record<MotorIa, PriceItem> = {
 
 const QUOTED_MICRO: Record<MotorIa, number> = { google: 2_000, ai_mode: 4_000, chatgpt: 4_000, gemini: 4_000, claude: 30_000, perplexity: 7_000 };
 
-export function engineQuotedMicro(motor: MotorIa): number {
-  return QUOTED_MICRO[motor];
+export function engineQuotedMicro(engine: MotorIa): number {
+  return QUOTED_MICRO[engine];
 }
 
-export function ehMotorIa(v: unknown): v is MotorIa {
+export function isAiEngine(v: unknown): v is MotorIa {
   return typeof v === "string" && (AI_ENGINES as readonly string[]).includes(v);
 }
 
@@ -77,28 +77,28 @@ export type AiPlace = { point?: { latitude: number; longitude: number }; city?: 
 
 const coordinate = (point: { latitude: number; longitude: number }, tail: string) => `${point.latitude.toFixed(7)},${point.longitude.toFixed(7)},${tail}`;
 
-export function aiRequest(motor: MotorIa, search: string, country: AiCountry, place: AiPlace = {}): { endpoint: string; corpo: unknown } {
+export function aiRequest(engine: MotorIa, search: string, country: AiCountry, place: AiPlace = {}): { endpoint: string; corpo: unknown } {
   const { local, language } = AI_COUNTRIES[country];
-  const endpoint = ENDPOINTS_IA[motor];
-  if (motor === "google") {
+  const endpoint = ENDPOINTS_IA[engine];
+  if (engine === "google") {
     const where = place.point ? { location_coordinate: coordinate(place.point, String(ORGANIC_RADIUS)) } : { location_name: local };
     return { endpoint, corpo: [{ keyword: search, ...where, language_code: language, device: "desktop", depth: 10, load_async_ai_overview: true }] };
   }
-  if (motor === "ai_mode") {
+  if (engine === "ai_mode") {
     const where = place.point ? { location_coordinate: coordinate(place.point, `${AI_MODE_ZOOM}z`) } : { location_name: local };
     return { endpoint, corpo: [{ keyword: search, ...where, language_code: language }] };
   }
-  if (motor === "claude") {
+  if (engine === "claude") {
     const city = place.city?.trim();
     return {
       endpoint,
       corpo: [{ user_prompt: search, model_name: CLAUDE_MODEL, max_output_tokens: ANSWER_TOKENS, web_search: true, force_web_search: true, web_search_country_iso_code: country, ...(city ? { web_search_city: city } : {}) }],
     };
   }
-  if (motor === "perplexity") {
+  if (engine === "perplexity") {
     return { endpoint, corpo: [{ user_prompt: search, model_name: PERPLEXITY_MODEL, max_output_tokens: ANSWER_TOKENS, web_search_country_iso_code: country }] };
   }
-  const forced = motor === "chatgpt" ? { force_web_search: true } : {};
+  const forced = engine === "chatgpt" ? { force_web_search: true } : {};
   return { endpoint, corpo: [{ keyword: search, location_name: local, language_code: language, ...forced }] };
 }
 
@@ -205,7 +205,7 @@ function othersOf(names: Array<string | null>, profile: Profile): string[] {
   return output;
 }
 
-export function negritos(markdown: string): string[] {
+export function boldPhrases(markdown: string): string[] {
   const output: string[] = [];
   for (const m of markdown.matchAll(/\*\*([^*\n]{2,80})\*\*/g)) {
     const t = m[1].trim().replace(/[.,;]$/, "");
@@ -217,7 +217,7 @@ export function negritos(markdown: string): string[] {
 
 const truncate = (t: string) => (t.length > MAX_TEXT ? `${t.slice(0, MAX_TEXT).trimEnd()}…` : t);
 
-function resultado0(body: unknown): Obj | null {
+function firstResult(body: unknown): Obj | null {
   const task = list(obj(body).tasks)[0];
   const r = task ? list(task.result)[0] : undefined;
   return r ?? null;
@@ -229,7 +229,7 @@ export function taskStatus(body: unknown): number | null {
 }
 
 export function readGoogle(body: unknown, profile: Profile): AiReading | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
   const aio = list(r.items).find((i) => i.type === "ai_overview");
   if (!aio) return { hasAnswer: false, text: "", sources: [], others: [], cited: false, siteIsSource: false };
@@ -241,14 +241,14 @@ export function readGoogle(body: unknown, profile: Profile): AiReading | null {
     hasAnswer: markdown.length > 0 || sources.length > 0,
     text: truncate(markdown),
     sources: sources,
-    others: othersOf(negritos(markdown), profile),
+    others: othersOf(boldPhrases(markdown), profile),
     cited: mentionsName(markdown, profile.name),
     siteIsSource: sources.some((f) => sameSite(f.domain, profile.site)),
   };
 }
 
 export function readAssistant(body: unknown, profile: Profile): AiReading | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
   const items = list(r.items);
   const markdown =
@@ -272,7 +272,7 @@ export function readAssistant(body: unknown, profile: Profile): AiReading | null
 }
 
 function readModelAnswer(body: unknown, profile: Profile): AiReading | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
   const sections = list(r.items)
     .filter((i) => i.type === "message")
@@ -287,15 +287,15 @@ function readModelAnswer(body: unknown, profile: Profile): AiReading | null {
     hasAnswer: markdown.length > 0,
     text: truncate(markdown),
     sources,
-    others: othersOf(negritos(markdown), profile),
+    others: othersOf(boldPhrases(markdown), profile),
     cited: mentionsName(markdown, profile.name),
     siteIsSource: sources.some((f) => sameSite(f.domain, profile.site)),
   };
 }
 
-export function readResponse(motor: MotorIa, body: unknown, profile: Profile): AiReading | null {
-  if (motor === "google" || motor === "ai_mode") return readGoogle(body, profile);
-  if (motor === "claude" || motor === "perplexity") return readModelAnswer(body, profile);
+export function readResponse(engine: MotorIa, body: unknown, profile: Profile): AiReading | null {
+  if (engine === "google" || engine === "ai_mode") return readGoogle(body, profile);
+  if (engine === "claude" || engine === "perplexity") return readModelAnswer(body, profile);
   return readAssistant(body, profile);
 }
 
@@ -319,11 +319,11 @@ export function parseReading(v: unknown): AiReading | null {
 }
 
 export type VerifiedRow = {
-  busca: string;
-  motor: MotorIa;
+  search: string;
+  engine: MotorIa;
   ok: boolean;
-  feitaEm: Date;
-  leitura: AiReading | null;
+  checkedAt: Date;
+  reading: AiReading | null;
   citedBefore?: boolean;
 };
 

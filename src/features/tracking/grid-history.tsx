@@ -9,12 +9,12 @@ function shortDay(data: Date, locale: string): string {
   return dateFormatter(locale, { day: "numeric", month: "short" }).format(data);
 }
 
-function Chart({ pontos, locale, aria, width, className }: { pontos: readonly GridHistoryPoint[]; locale: string; aria: string; width: number; className: string }) {
+function Chart({ points, locale, aria, width, className }: { points: readonly GridHistoryPoint[]; locale: string; aria: string; width: number; className: string }) {
   const height = 160;
   const mx = 30;
   const top = 14;
   const base = height - 22;
-  const crop = pontos.slice(-26);
+  const crop = points.slice(-26);
   const format = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const t0 = crop[0].readAt.getTime();
   const t1 = crop[crop.length - 1].readAt.getTime();
@@ -50,7 +50,7 @@ function Chart({ pontos, locale, aria, width, className }: { pontos: readonly Gr
 }
 
 export function GridHistory({
-  pontos,
+  pontos: points,
   palavra: keyword,
   others,
   t,
@@ -58,30 +58,30 @@ export function GridHistory({
 }: {
   pontos: readonly GridHistoryPoint[];
   palavra: string;
-  others: ReadonlyArray<{ palavra: string; tamanho: number }>;
+  others: ReadonlyArray<{ keyword: string; size: number }>;
   t: Translate;
   locale: string;
 }) {
-  const um = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const change = gridChange(pontos);
-  const hasSample = pontos.some((p) => p.source === "exemplo");
-  const latestItems = [...pontos].reverse().slice(0, 8);
+  const oneDecimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const change = gridChange(points);
+  const hasSample = points.some((p) => p.source === "exemplo");
+  const latestItems = [...points].reverse().slice(0, 8);
   return (
     <div className="tracking-history" data-tracking="grid-history">
-      {change && pontos[0] ? (
+      {change && points[0] ? (
         <p className="tracking-delta" data-tone={change.nearbyAverage > 0.05 ? "up" : change.nearbyAverage < -0.05 ? "down" : undefined}>
           {Math.abs(change.nearbyAverage) < 0.05
-            ? t("historyChangeNone", { date: shortDay(pontos[0].readAt, locale) })
-            : t(change.nearbyAverage > 0 ? "historyBetter" : "historyWorse", { delta: um.format(Math.abs(change.nearbyAverage)), date: shortDay(pontos[0].readAt, locale) })}
+            ? t("historyChangeNone", { date: shortDay(points[0].readAt, locale) })
+            : t(change.nearbyAverage > 0 ? "historyBetter" : "historyWorse", { delta: oneDecimal.format(Math.abs(change.nearbyAverage)), date: shortDay(points[0].readAt, locale) })}
         </p>
       ) : null}
       <p className="oml-s">{t("historyLede", { keyword })}</p>
-      {pontos.length === 0 ? (
+      {points.length === 0 ? (
         <p className="oml-s">{t("historyEmpty", { keyword })}</p>
       ) : (
         <>
-          <Chart pontos={pontos} locale={locale} aria={t("historyAria", { keyword })} width={560} className="tracking-chart--wide" />
-          <Chart pontos={pontos} locale={locale} aria={t("historyAria", { keyword })} width={330} className="tracking-chart--narrow" />
+          <Chart points={points} locale={locale} aria={t("historyAria", { keyword })} width={560} className="tracking-chart--wide" />
+          <Chart points={points} locale={locale} aria={t("historyAria", { keyword })} width={330} className="tracking-chart--narrow" />
           <div className="oml-t-scroll" role="region" aria-label={t("historyTitle")} tabIndex={0}>
             <table className="oml-t tracking-table">
               <thead>
@@ -98,9 +98,9 @@ export function GridHistory({
                 {latestItems.map((p) => (
                   <tr key={p.readAt.getTime()}>
                     <td className="oml-mono">{shortDay(p.readAt, locale)}</td>
-                    <td className="oml-mono">{um.format(p.nearAverage)}</td>
-                    <td className="oml-mono">{p.metrics?.arp == null ? t("metricNone") : um.format(p.metrics.arp)}</td>
-                    <td className="oml-mono">{um.format(p.metrics?.atrp ?? p.average)}</td>
+                    <td className="oml-mono">{oneDecimal.format(p.nearAverage)}</td>
+                    <td className="oml-mono">{p.metrics?.arp == null ? t("metricNone") : oneDecimal.format(p.metrics.arp)}</td>
+                    <td className="oml-mono">{oneDecimal.format(p.metrics?.atrp ?? p.average)}</td>
                     <td className="oml-mono">{p.metrics?.solv ?? top3Percent(p.inTop3, p.total)}%</td>
                     <td>{p.source === "exemplo" ? <span className="oml-tag">{t("sourceExample")}</span> : t("sourceReal")}</td>
                   </tr>
@@ -114,8 +114,8 @@ export function GridHistory({
         <nav className="tracking-keywords" aria-label={t("otherKeywords")}>
           <span className="oml-s">{t("otherKeywords")}</span>
           {others.map((o) => (
-            <Link key={o.palavra} className="oml-chip" href={`/app/grid?n=${o.tamanho}&q=${encodeURIComponent(o.palavra)}`}>
-              {o.palavra}
+            <Link key={o.keyword} className="oml-chip" href={`/app/grid?n=${o.size}&q=${encodeURIComponent(o.keyword)}`}>
+              {o.keyword}
             </Link>
           ))}
         </nav>

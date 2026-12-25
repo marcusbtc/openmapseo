@@ -46,7 +46,7 @@ const listKeywords = defineAction({
   async run({ accountId }, args) {
     const chosen = await profileOrMain(accountId, args);
     const [grid, rank] = await Promise.all([readGridState(accountId, null, chosen), readRankState(accountId, chosen)]);
-    const profile = grid.profile ?? rank.perfil;
+    const profile = grid.profile ?? rank.profile;
     const tracked = profile ? await keywordSchedules(accountId, profile.id) : [];
     type Entry = { keyword: string; grid: { id: string; size: number; level: GridLevel; nearbyAverage: number; inTop3: number; top3Percent: number; readAt: string } | null; organicRank: { rank: number | null; best: number | null; country: string; device: (typeof DEVICES)[number]; readAt: string } | null; tracking: { frequency: "weekly" | "biweekly" | "monthly"; active: boolean; nextAt: string } | null };
     const keywords = new Map<string, Entry>();
@@ -57,7 +57,7 @@ const listKeywords = defineAction({
       return found;
     };
     for (const g of [...grid.previous].reverse()) entry(g.keyword).grid = { id: g.id, size: g.size, level: g.level, nearbyAverage: g.nearAverage, inTop3: g.inTop3, top3Percent: top3Percent(g.inTop3, g.total), readAt: iso(g.readAt) };
-    for (const r of rank.linhas) entry(r.palavra).organicRank = { rank: r.atual.rank, best: r.best, country: r.pais, device: r.dispositivo, readAt: iso(r.feitaEm) };
+    for (const r of rank.rows) entry(r.keyword).organicRank = { rank: r.current.rank, best: r.best, country: r.country, device: r.device, readAt: iso(r.checkedAt) };
     for (const t of tracked) {
       const found = entry(t.keyword);
       if (!found.tracking || (t.active && !found.tracking.active)) found.tracking = { frequency: t.frequency, active: t.active, nextAt: iso(t.nextAt) };
@@ -210,25 +210,25 @@ const getRankings = defineAction({
   async run({ accountId }, args) {
     const state = await readRankState(accountId, await profileOrMain(accountId, args));
     return {
-      profile: state.perfil ? { id: state.perfil.id, name: state.perfil.name } : null,
-      domain: state.dominio,
+      profile: state.profile ? { id: state.profile.id, name: state.profile.name } : null,
+      domain: state.domain,
       configured: state.configured,
       creditsPerKeyword: quote("posicaoOrganica"),
-      latest: { keywords: state.ultimas.palavras, country: state.ultimas.pais, device: state.ultimas.dispositivo },
-      rows: state.linhas.map((r) => ({
-        keyword: r.palavra,
-        country: r.pais,
-        device: r.dispositivo,
-        readAt: iso(r.feitaEm),
-        rank: r.atual.rank,
-        previousRank: r.anterior ?? null,
+      latest: { keywords: state.latest.keywords, country: state.latest.country, device: state.latest.device },
+      rows: state.rows.map((r) => ({
+        keyword: r.keyword,
+        country: r.country,
+        device: r.device,
+        readAt: iso(r.checkedAt),
+        rank: r.current.rank,
+        previousRank: r.previous ?? null,
         bestRank: r.best,
-        url: r.atual.url,
-        title: r.atual.title,
-        ahead: r.atual.ahead.map((a) => ({ domain: a.domain, rank: a.rank })),
-        history: r.history.map((p) => ({ readAt: iso(p.feitaEm), rank: p.posicao })),
+        url: r.current.url,
+        title: r.current.title,
+        ahead: r.current.ahead.map((a) => ({ domain: a.domain, rank: a.rank })),
+        history: r.history.map((p) => ({ readAt: iso(p.checkedAt), rank: p.rank })),
       })),
-      runs: state.runs.map((r) => ({ readAt: iso(r.feitaEm), country: r.pais, device: r.dispositivo, keywords: r.readItems, found: r.achadas })),
+      runs: state.runs.map((r) => ({ readAt: iso(r.checkedAt), country: r.country, device: r.device, keywords: r.readItems, found: r.found })),
     };
   },
 });
@@ -297,23 +297,23 @@ const getAiOverview = defineAction({
       configured: state.configured,
       creditsPerCheck: quote("visaoIaBusca"),
       creditsPerEngine: Object.fromEntries(AI_ENGINES.map((engine) => [engine, quote(ENGINE_PRICE_ITEM[engine])])),
-      latest: { searches: state.ultimas.buscas, engines: state.ultimas.motores, country: state.ultimas.country },
-      rows: state.linhas.map((r) => ({
-        search: r.busca,
-        engine: r.motor,
-        readAt: iso(r.feitaEm),
-        hasAnswer: r.leitura?.hasAnswer ?? false,
-        text: r.leitura?.text ?? "",
-        cited: r.leitura?.cited ?? false,
-        siteIsSource: r.leitura?.siteIsSource ?? false,
-        sources: (r.leitura?.sources ?? []).map((s) => ({ domain: s.domain, url: s.url, title: s.title })),
-        others: r.leitura?.others ?? [],
-        position: r.leitura?.position ?? null,
-        sentiment: r.leitura?.sentiment ?? null,
-        mentions: r.leitura?.mentions ?? [],
+      latest: { searches: state.latest.searches, engines: state.latest.engines, country: state.latest.country },
+      rows: state.rows.map((r) => ({
+        search: r.search,
+        engine: r.engine,
+        readAt: iso(r.checkedAt),
+        hasAnswer: r.reading?.hasAnswer ?? false,
+        text: r.reading?.text ?? "",
+        cited: r.reading?.cited ?? false,
+        siteIsSource: r.reading?.siteIsSource ?? false,
+        sources: (r.reading?.sources ?? []).map((s) => ({ domain: s.domain, url: s.url, title: s.title })),
+        others: r.reading?.others ?? [],
+        position: r.reading?.position ?? null,
+        sentiment: r.reading?.sentiment ?? null,
+        mentions: r.reading?.mentions ?? [],
       })),
-      shareOfVoice: state.profile ? shareOfVoice(state.linhas.flatMap((r) => (r.leitura?.hasAnswer && r.leitura.mentions ? [{ cited: r.leitura.cited, mentions: r.leitura.mentions }] : [])), state.profile.name) : [],
-      runs: state.runs.map((r) => ({ readAt: iso(r.feitaEm), checked: r.verificadas, cited: r.citado })),
+      shareOfVoice: state.profile ? shareOfVoice(state.rows.flatMap((r) => (r.reading?.hasAnswer && r.reading.mentions ? [{ cited: r.reading.cited, mentions: r.reading.mentions }] : [])), state.profile.name) : [],
+      runs: state.runs.map((r) => ({ readAt: iso(r.checkedAt), checked: r.checked, cited: r.cited })),
     };
   },
 });
@@ -339,7 +339,7 @@ const runAiOverview = defineAction({
     const done = unwrap(
       await verifyAccount(accountId, { buscas: searches, motores: engines, pais: upper(args.country), chave: keyOf(args), confirmedCost: aiOverviewCost(clearSearches(searches).length, clearEngines(engines)) }, await profileOrMain(accountId, args)),
     );
-    return { checked: done.feitas, failed: done.falharam, cited: done.citado, creditsCharged: done.charged, repeated: done.repetida };
+    return { checked: done.checked, failed: done.failed, cited: done.citado, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 

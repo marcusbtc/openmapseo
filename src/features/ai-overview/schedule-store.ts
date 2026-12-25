@@ -34,7 +34,7 @@ export type RunCheck = (accountId: string, profileId: string, request: CheckRequ
 
 export type RunGrid = (accountId: string, profileId: string, grid: ScheduleGrid, country: string, key: string, scheduleId: string) => Promise<AccountAiGridResult>;
 
-export type RunNowResult = { ok: true; result: Extract<VerifyResult, { ok: true }>; schedule: AiScheduleView } | { ok: false; codigo: string; custo?: number; saldo?: number };
+export type RunNowResult = { ok: true; result: Extract<VerifyResult, { ok: true }>; schedule: AiScheduleView } | { ok: false; code: string; cost?: number; balance?: number };
 
 type Row = NonNullable<Awaited<ReturnType<typeof db.aiVisibilitySchedule.findFirst>>>;
 
@@ -129,7 +129,7 @@ export async function deleteAiSchedule(accountId: string, profileId: string): Pr
 }
 
 function statusOf(result: VerifyResult | { ok: false; codigo: "sem_perfil" }): string {
-  if (result.ok) return result.falharam > 0 ? "partial" : "ok";
+  if (result.ok) return result.failed > 0 ? "partial" : "ok";
   if (result.codigo === "saldo") return "balance";
   if (result.codigo === "sem_perfil") return "no_profile";
   return "failed";
@@ -168,13 +168,13 @@ async function runOnce(row: Row, slotAt: Date, check: RunCheck, runGrid: RunGrid
 
 export async function runAiScheduleNow(accountId: string, profileId: string, confirmedCost: number, now = new Date(), check: RunCheck = liveCheck, runGrid: RunGrid = liveGrid): Promise<RunNowResult> {
   const row = await db.aiVisibilitySchedule.findFirst({ where: { accountId, profileId } });
-  if (!row) return { ok: false, codigo: "nao_achou" };
+  if (!row) return { ok: false, code: "nao_achou" };
   const cost = rowCost(row);
-  if (confirmedCost !== cost) return { ok: false, codigo: "confirmar", custo: cost };
+  if (confirmedCost !== cost) return { ok: false, code: "confirmar", cost: cost };
   const result = await runOnce(row, new Date(Math.floor(now.getTime() / 1000) * 1000), check, runGrid, now);
-  if (!result.ok) return { ok: false, codigo: result.codigo, ...("custo" in result ? { custo: result.custo } : {}), ...("saldo" in result ? { saldo: result.saldo } : {}) };
+  if (!result.ok) return { ok: false, code: result.codigo, ...("cost" in result ? { cost: result.cost } : {}), ...("saldo" in result ? { balance: result.saldo } : {}) };
   const schedule = await readAiSchedule(accountId, profileId);
-  if (!schedule) return { ok: false, codigo: "nao_achou" };
+  if (!schedule) return { ok: false, code: "nao_achou" };
   return { ok: true, result, schedule };
 }
 

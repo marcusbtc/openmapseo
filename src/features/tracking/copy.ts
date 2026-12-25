@@ -22,7 +22,7 @@ const REASONS: Record<string, string> = {
 
 function status(t: Translate, a: TrackingView | null, locale: string): string {
   if (!a || !a.active) return "";
-  const parts = [t("next", { date: scheduleDateTime(a.proximaEm, locale) })];
+  const parts = [t("next", { date: scheduleDateTime(a.nextAt, locale) })];
   if (a.lastAt) {
     const date = scheduleDateTime(a.lastAt, locale);
     parts.push(a.lastStatus === "ok" || !a.lastStatus ? t("last", { date }) : t("lastFailed", { date, reason: t(REASONS[a.lastStatus] ?? "statusOther") }));
@@ -30,28 +30,28 @@ function status(t: Translate, a: TrackingView | null, locale: string): string {
   return parts.join(" · ");
 }
 
-export function scheduleTexts(t: Translate, input: { lede: string; creditos: number; cobra?: boolean; atual: TrackingView | null; locale: string }): ScheduleTexts {
-  const { creditos: credits } = input;
-  const gratis = input.cobra === false ? t("costExample") : null;
+export function scheduleTexts(t: Translate, input: { lede: string; credits: number; charges?: boolean; current: TrackingView | null; locale: string }): ScheduleTexts {
+  const { credits: credits } = input;
+  const gratis = input.charges === false ? t("costExample") : null;
   return {
-    titulo: t("title"),
+    title: t("title"),
     lede: input.lede,
-    desligado: t("off"),
-    semanal: t("weekly"),
-    mensal: t("monthly"),
+    off: t("off"),
+    weekly: t("weekly"),
+    monthly: t("monthly"),
     weeklyCost: gratis ?? (credits > 0 ? t("costWeekly", { credits, month: credits * runsPerMonth("semanal") }) : null),
     monthlyCost: gratis ?? (credits > 0 ? t("costMonthly", { credits }) : null),
-    situacao: status(t, input.atual, input.locale),
+    status: status(t, input.current, input.locale),
     saving: t("saving"),
-    salvo: t("saved"),
+    saved: t("saved"),
     turnedOff: t("savedOff"),
     roleError: t("ownerOnly"),
-    erroSemPerfil: t("errorNoProfile"),
-    erro: t("error"),
-    soDono: t("ownerOnly"),
+    errorNoProfile: t("errorNoProfile"),
+    error: t("error"),
+    ownerOnly: t("ownerOnly"),
   };
 }
 
 export function currentChoice(a: TrackingView | null): "desligado" | "semanal" | "mensal" {
-  return a && a.active ? a.frequencia : "desligado";
+  return a && a.active ? a.frequency : "desligado";
 }

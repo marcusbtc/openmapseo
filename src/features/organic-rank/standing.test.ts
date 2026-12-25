@@ -5,17 +5,17 @@ import type { Device, RankRow } from "./read";
 import { countZones, firstPageOf, focusOf, pageOf, rowsOfSetting, settingKey, settingsOf, standingOf, zoneOf } from "./standing";
 
 const row = (keyword: string, rank: number | null, previous?: number | null, device: Device = "mobile"): RankRow => ({
-  palavra: keyword,
-  pais: "US",
-  dispositivo: device,
-  atual: { rank, url: null, title: null, ahead: [] },
-  feitaEm: new Date("2026-12-20T12:00:00Z"),
-  anterior: previous,
+  keyword: keyword,
+  country: "US",
+  device: device,
+  current: { rank, url: null, title: null, ahead: [] },
+  checkedAt: new Date("2026-12-20T12:00:00Z"),
+  previous: previous,
   best: rank,
   history: [],
 });
 
-const names = (rows: readonly RankRow[]) => focusOf(rows).map((focus) => [focus.kind, focus.row.palavra]);
+const names = (rows: readonly RankRow[]) => focusOf(rows).map((focus) => [focus.kind, focus.row.keyword]);
 
 describe("steps of the Google results", () => {
   it("puts each position on its step and page", () => {
@@ -46,7 +46,7 @@ describe("country and device", () => {
   it("keeps the phone and the computer apart, best position first and not found last", () => {
     const rows = [row("z", null), row("b", 8), row("a", 2, undefined, "desktop"), row("c", 3)];
     assert.deepEqual(settingsOf(rows).map(settingKey), ["US-mobile", "US-desktop"]);
-    assert.deepEqual(rowsOfSetting(rows, { country: "US", device: "mobile" }).map((item) => item.palavra), ["c", "b", "z"]);
+    assert.deepEqual(rowsOfSetting(rows, { country: "US", device: "mobile" }).map((item) => item.keyword), ["c", "b", "z"]);
   });
 });
 
