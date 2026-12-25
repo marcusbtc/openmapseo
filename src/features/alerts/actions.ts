@@ -2,12 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 
-import { writerAccount } from "@/platform/auth/app-session";
+import { writerAccount, requirePermission } from "@/features/team/scope";
 import { NO_CREDITS } from "@/features/alerts/email-charge";
 import { withEmailForm, withTriggersForm, type Preferences } from "@/features/alerts/preferences";
 import { checkAlertsNow, testAlertsNow } from "@/features/alerts/run-now";
 import { readAccountPreferences, saveAccountPreferences, markRead, ALERTS_ROUTE } from "@/features/alerts/service";
-import { requirePermission } from "@/features/team/scope";
 
 import type { SettingsResult } from "@/features/settings/actions";
 import { currentLanguage, errorText, serverTranslation } from "@/platform/i18n/server";

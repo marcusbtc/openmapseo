@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 
-import { balanceOf, db, movementsOf, payingAccount, START_BALANCE, whileTableRefuses } from "@/features/gbp/test-ledger";
+import { balanceOf, db, movementsOf, payingAccount, START_BALANCE, whileTableRefuses } from "@/platform/credits/test-ledger";
 
 const { quote } = await import("@/features/gbp/prices");
 const { searchAccountCompetitors } = await import("./store");

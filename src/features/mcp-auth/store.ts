@@ -1,9 +1,9 @@
 import "server-only";
 
-import { shownScopes, storedScopes } from "./oauth-scopes";
-import { AGENT_TOKEN_PREFIXES, hashAgentToken } from "./agent-rules";
+import { shownScopes, storedScopes } from "@/platform/auth/agents/oauth-scopes";
+import { AGENT_TOKEN_PREFIXES, hashAgentToken } from "@/platform/auth/agents/agent-rules";
 import { db } from "@/platform/db/db";
-import type { AccountScope } from "@/features/account-api/scopes";
+import type { AccountScope } from "@/platform/auth/agents/account-scopes";
 
 const LAST_USED_RESOLUTION_MS = 60_000;
 

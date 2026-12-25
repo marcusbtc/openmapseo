@@ -5,7 +5,7 @@ import { AUTH_BASE_PATH } from "@/platform/auth/better-auth";
 import { EMAIL_CODE_CHECK_PATH, EMAIL_CODE_SEND_PATH } from "@/platform/auth/email-code-plugin";
 
 import { checkCode, explainWrongCode, requestCode } from "./email-code-client";
-import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SEND_ENDPOINT, mailboxOf, readCode, readEmail } from "./email-sign-in";
+import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SEND_ENDPOINT, mailboxOf, readCode, readEmail } from "@/platform/auth/email-sign-in";
 
 function serverAnswers(context: TestContext, status: number, body: unknown = {}) {
   return context.mock.method(globalThis, "fetch", async () => Response.json(body, { status }));

@@ -1,4 +1,4 @@
-import { dollarsToMicroUsd } from "@/features/gbp/money";
+import { dollarsToMicroUsd } from "@/platform/money";
 
 export const TASK_READY = 20000;
 export const TASK_CREATED = 20100;

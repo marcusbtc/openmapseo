@@ -6,7 +6,7 @@ import { setTestEnvironment, stubNextRequest, TEST_BASE } from "@/platform/auth/
 stubNextRequest();
 setTestEnvironment();
 
-const { authorizationServerMetadata, protectedResourceMetadata } = await import("./metadata");
+const { authorizationServerMetadata, protectedResourceMetadata } = await import("@/platform/auth/agents/metadata");
 const resourceRoute = await import("@/app/.well-known/oauth-protected-resource/[[...path]]/route");
 const serverRoute = await import("@/app/.well-known/oauth-authorization-server/[[...path]]/route");
 

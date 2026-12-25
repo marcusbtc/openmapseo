@@ -1,3 +1,4 @@
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 import { translator } from "@/platform/i18n/translator";
 
 import type { Chargeable, WithSource } from "@/features/credits/source";
@@ -27,15 +28,6 @@ export type Review = {
 export type State = {
   avaliacoes: Review[];
   creditos: number;
-};
-
-export type ReviewInput = {
-  id: string;
-  autor: string;
-  estrelas: number;
-  texto: string;
-  criadaEm: string;
-  respostaGoogle: string | null;
 };
 
 export type Filter = {

@@ -20,7 +20,7 @@ const FILES = [
   "src/features/settings/settings-form.tsx",
   "src/features/settings/integration-form.tsx",
   "src/features/settings/ai-connection.tsx",
-  "src/features/settings/integration-catalog.ts",
+  "src/platform/integration-catalog.ts",
 ];
 
 function read(path: string): string {

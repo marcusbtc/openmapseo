@@ -1,7 +1,7 @@
 import "server-only";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
-import { sees } from "@/features/team/roles";
+import { sees } from "@/platform/auth/roles";
 import type { Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 

@@ -4,7 +4,7 @@ import { db } from "@/platform/db/db";
 
 import { OAuthFrame, OAuthMessage } from "./frame";
 import type { ConnectedState } from "./google-connect";
-import { GOOGLE_BUSINESSES_PATH } from "./paths";
+import { GOOGLE_BUSINESSES_PATH } from "@/platform/auth/agents/paths";
 import { signedInPerson } from "./person";
 import { oauthTexts } from "./texts";
 

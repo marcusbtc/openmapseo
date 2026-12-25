@@ -1,5 +1,5 @@
-import { AGENT_SCOPES, withOfflineScope } from "./agent-rules";
-import { redirectUriProblem } from "./redirect-uri";
+import { AGENT_SCOPES, withOfflineScope } from "@/platform/auth/agents/agent-rules";
+import { redirectUriProblem } from "@/platform/auth/agents/redirect-uri";
 
 export type Registration = { metadata: Record<string, unknown> };
 export type RegistrationFailure = { error: "invalid_redirect_uri" | "invalid_client_metadata"; description: string };

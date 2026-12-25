@@ -3,8 +3,8 @@ import type { NextRequest } from "next/server";
 
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, savedLocale } from "@/platform/i18n/locale";
 import { canonicalAddress } from "@/features/site/canonical-host";
-import { LANGUAGE_HEADER, legacyRedirect, localizedPath, localizedRoute, splitLanguage } from "@/features/site/locale-route";
-import { LEGACY_SESSION_COOKIE } from "@/features/access/cookies";
+import { LANGUAGE_HEADER, legacyRedirect, localizedPath, localizedRoute, splitLanguage } from "@/platform/i18n/locale-route";
+import { LEGACY_SESSION_COOKIE } from "@/platform/auth/cookies";
 import { publicOrigin } from "@/features/site/public";
 import { type ScriptPolicy, scriptPolicy, tellBrowser, tellPage } from "@/features/site/script-policy";
 import { laxCookie } from "@/platform/auth/secure-cookies";

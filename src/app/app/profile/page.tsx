@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { CategoriesFrame } from "@/features/categories/categories-card";
@@ -19,7 +19,7 @@ import { LiveBoard, StoredBoard } from "@/features/profile/board-section";
 import { Identifiers, NoProfile } from "@/features/profile/card";
 import { ProfileFormFields } from "@/features/profile/form";
 import { profileFormTexts } from "@/features/profile/form-copy";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { screenTitle } from "@/demo/health";
 import { auth } from "@/platform/auth/auth";

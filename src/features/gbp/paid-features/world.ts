@@ -3,7 +3,7 @@ import { syncBuiltinESMExports } from "node:module";
 
 import sharp from "sharp";
 
-import { whileTableRefuses, type Writes } from "@/features/gbp/test-ledger";
+import { whileTableRefuses, type Writes } from "@/platform/credits/test-ledger";
 
 export type Business = { accountId: string; profileId: string };
 export type Ask = () => Promise<boolean>;

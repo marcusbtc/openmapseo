@@ -22,7 +22,7 @@ import "@/features/health/screen.css";
 import "@/features/health/history.css";
 
 import { currentScope } from "@/features/team/scope";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { RecommendationsPanel } from "@/features/recommendations/panel";
 import "@/features/recommendations/recommendations.css";
 

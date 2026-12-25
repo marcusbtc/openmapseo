@@ -18,7 +18,7 @@ const { authHandler } = await import("@/features/mcp-auth/endpoints");
 const { signedInUser, sessionUser } = await import("@/platform/auth/session");
 const { auth } = await import("@/platform/auth/auth");
 const { setRequestCookie } = await import("@/platform/auth/request-stub");
-const { INVITE_COOKIE, LEGACY_SESSION_COOKIE } = await import("./cookies");
+const { INVITE_COOKIE, LEGACY_SESSION_COOKIE } = await import("@/platform/auth/cookies");
 
 let counter = 0;
 function person(overrides: Partial<GoogleProfile> = {}): GoogleProfile {

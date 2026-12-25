@@ -6,7 +6,7 @@ import { monthlyCredits } from "@/features/profile-protection/model";
 import { ProtectionScreen } from "@/features/profile-protection/screen";
 import { protectionOverview } from "@/features/profile-protection/overview";
 import type { Translate } from "@/features/profile-protection/values";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 

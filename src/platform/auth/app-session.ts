@@ -3,9 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { TranslatableError } from "@/platform/i18n/error";
 import { auth } from "@/platform/auth/auth";
-import { requirePermission } from "@/features/team/scope";
 import { prisma } from "@/platform/db/prisma";
 
 export type AppSession = {
@@ -33,15 +31,3 @@ export const getAppSession = cache(async (): Promise<AppSession> => {
   if (!accountId || accountName === null) return { accountId: null, firstName, accountName: null, admin };
   return { accountId, firstName, accountName, admin };
 });
-
-async function readerAccount(): Promise<{ accountId: string }> {
-  const s = await getAppSession();
-  if (!s.accountId) throw new TranslatableError("servidor.acesso", "semConta");
-  return { accountId: s.accountId };
-}
-
-export async function writerAccount(): Promise<{ accountId: string }> {
-  const { accountId } = await readerAccount();
-  await requirePermission("escrever");
-  return { accountId };
-}

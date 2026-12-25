@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useRef, type FormEvent } from "react";
 
 import { saveIntegrationAction, type IntegrationResult } from "@/features/settings/integration-actions";
-import type { Field, GroupId, Provider } from "@/features/settings/integration-catalog";
+import type { Field, GroupId, Provider } from "@/platform/integration-catalog";
 import type { FieldSummary } from "@/platform/config";
 import { protectedAddress } from "@/features/site/protected-email";
 

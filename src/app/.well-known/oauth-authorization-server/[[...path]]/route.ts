@@ -1,6 +1,6 @@
 import { preflight, publicJson } from "@/features/mcp-auth/http";
 import { oauthBase } from "@/features/mcp-auth/base";
-import { authorizationServerMetadata } from "@/features/mcp-auth/metadata";
+import { authorizationServerMetadata } from "@/platform/auth/agents/metadata";
 import { AUTH_BASE_PATH } from "@/platform/auth/better-auth";
 
 export const dynamic = "force-dynamic";

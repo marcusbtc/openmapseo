@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { routePermission } from "./roles";
+import { routePermission } from "@/platform/auth/roles";
 
 const root = new URL("../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
@@ -115,7 +115,7 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/agency/brand-actions.ts"), /requirePermission\("gerirConta"\)/);
     assert.match(read("src/features/clients/actions.ts"), /hasPermission\("gerirConta"\)/);
     assert.equal(read("src/features/alerts/actions.ts").match(/await requirePermission\("gerirConta"\);\s*const \{ accountId \} = await writerAccount\(\);/g)?.length, 5);
-    assert.match(read("src/platform/auth/app-session.ts"), /requirePermission\("escrever"\);/);
+    assert.match(read("src/features/team/scope.ts"), /requirePermission\("escrever"\);/);
     assert.match(read("src/features/connections/connect-route.ts"), /hasPermission\("gerirConta"\)/);
     assert.match(read("src/features/businesses/actions.ts"), /hasPermission\("gerirConta"\)\) \|\| !\(await canViewProfile/);
     assert.match(read("src/features/businesses/actions.ts"), /canViewProfile\(profileId\)/);

@@ -16,7 +16,7 @@ import { FALLBACK_TIME_ZONE, todayIn } from "@/features/posts/scheduling/time-zo
 import { quote } from "@/features/gbp/prices";
 
 import { businessScreen } from "@/features/businesses/business-screen";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { PostCalendar } from "@/features/posts/calendar/calendar";
 import { readView } from "@/features/posts/calendar/calendar-views";
 import "@/ui/app/reviews-posts.css";

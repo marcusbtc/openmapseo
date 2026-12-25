@@ -11,7 +11,7 @@ const GUARD_HOMES: Record<string, string> = {
   requireUser: "platform/auth/session.ts",
   auth: "platform/auth/auth.ts",
   getAppSession: "platform/auth/app-session.ts",
-  writerAccount: "platform/auth/app-session.ts",
+  writerAccount: "features/team/scope.ts",
   context: "platform/app-context.ts",
   currentScope: "features/team/scope.ts",
   profilesFilter: "features/team/scope.ts",
@@ -92,7 +92,7 @@ describe("the guard of a locked account sits where every signed-in read passes",
     assert.ok(guard, "sessionUser");
     assert.match(guard.body, /accountLocked\(user\.accountId\)\)\) redirect\(LOCKED_PATH\)/);
     assert.deepEqual(everyFile.filter((file) => /\.getSession\(/.test(read(file))), ["platform/auth/session.ts"]);
-    assert.deepEqual(everyFile.filter((file) => read(file).includes("app_sessao")), ["features/access/cookies.ts"]);
+    assert.deepEqual(everyFile.filter((file) => read(file).includes("app_sessao")), ["platform/auth/cookies.ts"]);
   });
 
   it("every other way to learn who is signed in goes through sessionUser", () => {

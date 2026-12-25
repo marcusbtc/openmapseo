@@ -5,7 +5,7 @@ import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 
 import { RemoveButton } from "@/features/settings/settings-form";
 import type { TeamResult } from "@/features/team/actions";
-import { asksClients, ROLES, type TeamRole } from "@/features/team/roles";
+import { asksClients, ROLES, type TeamRole } from "@/platform/auth/roles";
 import { ProtectedEmailText } from "@/features/site/protected-email";
 import Link from "@/ui/app/link";
 

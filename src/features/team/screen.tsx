@@ -11,7 +11,7 @@ import { AccessMapView } from "./access-map-view";
 import { EditDialog, InviteDialog, type FormAction } from "./forms";
 import { PeopleList } from "./people-list";
 import { RoleIcon } from "./role-icon";
-import { asksClients, ROLES, type TeamRole } from "./roles";
+import { asksClients, ROLES, type TeamRole } from "@/platform/auth/roles";
 import { firstName, nextStep, type ClientView, type InviteRow, type MemberView } from "./view";
 
 type Actions = {

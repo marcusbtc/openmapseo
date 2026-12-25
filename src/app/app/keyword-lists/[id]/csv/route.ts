@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import { requestedBusiness } from "@/features/businesses/scoped-business";
 import { keywordListCsv } from "@/features/keyword-lists/model";
 import { freeClusters, readKeywordList } from "@/features/keyword-lists/store";

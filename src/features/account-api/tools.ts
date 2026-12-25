@@ -47,7 +47,7 @@ import { SITE_CRAWL_ACTIONS } from "./tools/site-crawl-tools";
 import { STARTER_PLAN_ACTIONS } from "./tools/starter-plan-tools";
 import { PROFILE_BRAND_ACTIONS } from "./tools/profile-brand-tools";
 import { TEAM_ACTIONS } from "./tools/team-tools";
-import { ACCOUNT_SCOPES, scopesOf } from "./scopes";
+import { ACCOUNT_SCOPES, scopesOf } from "@/platform/auth/agents/account-scopes";
 import { GOOGLE_CONNECT_ACTIONS } from "./tools/google-connect-tools";
 import { GRID_CENTER_ACTIONS } from "./tools/grid-center-tools";
 import { THEME_ACTIONS } from "./tools/theme-tools";

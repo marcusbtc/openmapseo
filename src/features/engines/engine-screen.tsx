@@ -7,7 +7,7 @@ import type { ReviewsResult, HotelResult } from "@/features/engines/analyses";
 import { latestForTarget } from "@/features/engines/store";
 import { CACHE_TTL_DAYS } from "@/features/engines/flow";
 import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "@/features/engines/prices";
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import { readBalance } from "@/features/gbp/balance";
 import { requireUser } from "@/platform/auth/session";
 

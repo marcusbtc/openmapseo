@@ -4,7 +4,7 @@ import type { HostedConnection } from "./connection";
 import type { HostedService } from "./state";
 import { allowOnly, hosted, requestsElsewhere, resetHosted, startHostedServer } from "./test-server";
 
-export const { db, payingAccount, balanceOf, movementsOf } = await import("@/features/gbp/test-ledger");
+export const { db, payingAccount, balanceOf, movementsOf } = await import("@/platform/credits/test-ledger");
 process.env.BILLING = "off";
 const { forgetConnection, saveConnection, saveServices } = await import("./connection");
 const { loadHostedState, readHostedAccount } = await import("./account");

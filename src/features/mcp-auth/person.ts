@@ -1,6 +1,6 @@
 import "server-only";
 
-import { can, readRole, type TeamRole } from "@/features/team/roles";
+import { can, readRole, type TeamRole } from "@/platform/auth/roles";
 import { signedInUser } from "@/platform/auth/session";
 import { db } from "@/platform/db/db";
 

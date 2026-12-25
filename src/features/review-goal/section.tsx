@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { knownOwnRating } from "@/features/gbp/own-rating-store";
 import { db } from "@/platform/db/db";
 

@@ -3,6 +3,7 @@
     "searchConsole": {
       "title": "Search Console",
       "lede": "Who finds the website on Google Search, and what to improve first",
+      "reading": "Reading the numbers from Google…",
       "clicksText": "{n, plural, one {click} other {clicks}} from Google Search to the website in the last 28 days",
       "moreThanBefore": "{percent}% more than the 28 days before",
       "lessThanBefore": "{percent}% less than the 28 days before",

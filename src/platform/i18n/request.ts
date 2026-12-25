@@ -3,7 +3,7 @@ import { getRequestConfig } from "next-intl/server";
 
 import en from "../../../messages/en.json";
 
-import { LANGUAGE_HEADER } from "@/features/site/locale-route";
+import { LANGUAGE_HEADER } from "@/platform/i18n/locale-route";
 
 import { APP_TIME_ZONE } from "./dates";
 import { DEFAULT_LOCALE, savedLocale, type Locale, isLocale, parseLocale } from "./locale";
