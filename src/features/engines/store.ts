@@ -4,7 +4,7 @@ import { callDataForSeo, dataForSeoCredentials } from "@/platform/dataforseo/cli
 import { db } from "@/platform/db/db";
 import { usesHosted } from "@/platform/hosted/state";
 import type { Target } from "@/features/extension/target";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { bookCharge, refundCharge } from "@/features/gbp/charges";
 
 import type { CallFn, FlowDeps, LogEntry, Status } from "./flow";

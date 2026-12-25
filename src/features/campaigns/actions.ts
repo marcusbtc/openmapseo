@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { previewPlace } from "@/features/grid/store";
 import type { ProfilePosition } from "@/features/grid/center";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope, type Scope } from "@/features/team/scope";
 
 import { readCampaignInput, type CampaignInputError } from "./model";

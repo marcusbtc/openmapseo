@@ -28,7 +28,7 @@ const HOSTED_ONLY = [
 const FROM_PLATFORM = new Set(["NODE_ENV", "NEXT_RUNTIME", "VERCEL", "pm_id"]);
 
 const INDIRECT: Record<string, RegExp | null> = {
-  "src/features/connections/oauth.ts": /\benv\("(\w+)"\)/g,
+  "src/platform/google-connection/oauth.ts": /\benv\("(\w+)"\)/g,
   "src/platform/db/database-url.mjs": /\benv\.(\w+)/g,
   "scripts/backup.mjs": null,
   "scripts/db.mjs": null,

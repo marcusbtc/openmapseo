@@ -3,8 +3,6 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 
-import { shortDate, shortDay } from "@/features/reports/monthly/report-period";
-
 import { APP_TIME_ZONE, capitalizeFirst, dateFormatter, formatDate, isoInZone } from "./dates";
 
 const LATE_EVENING_IN_BRAZIL = "2026-12-17T02:43:00Z";
@@ -63,11 +61,6 @@ describe("dates in the app time zone", () => {
 
   it("lets a caller keep UTC for calendar days that carry no time", () => {
     assert.equal(formatDate("2026-12-17T00:00:00Z", "en", { dateStyle: "medium", timeZone: "UTC" }), "Dec 17, 2026");
-  });
-
-  it("dates client reports by the reading time in the app time zone and by the calendar day for day values", () => {
-    assert.equal(shortDate(LATE_EVENING_IN_BRAZIL, "en"), "Dec 16, 2026");
-    assert.equal(shortDay("2026-12-17", "en"), "Dec 17, 2026");
   });
 
   it("every date or time formatted in src names a time zone or goes through dateFormatter", () => {

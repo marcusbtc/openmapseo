@@ -8,7 +8,7 @@ import { after, describe, it } from "node:test";
 
 import { removeTestDatabase } from "@/features/businesses/action-test/setup";
 
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 
 process.env.APP_SECRET = "s".repeat(40);
 

@@ -5,7 +5,7 @@ import { APIError, createAuthEndpoint, createAuthMiddleware, formCsrfMiddleware 
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { z } from "zod";
 
-import { EMAIL_CODE_LENGTH, EMAIL_CODE_SECONDS, EMAIL_CODE_TRIES } from "@/features/access/email-sign-in";
+import { EMAIL_CODE_LENGTH, EMAIL_CODE_SECONDS, EMAIL_CODE_TRIES } from "@/platform/auth/email-sign-in";
 
 export const EMAIL_CODE_METHOD = "email-otp";
 export const EMAIL_CODE_SEND_PATH = "/email-code/send";

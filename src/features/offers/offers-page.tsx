@@ -3,10 +3,10 @@ import { getTranslations } from "next-intl/server";
 import { context } from "@/platform/app-context";
 import { readOffers } from "@/features/offers/store";
 import type { OfferKind } from "@/features/offers/model";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
-import { listingConnection } from "@/platform/google-business/google-listing";
+import { listingConnection } from "@/features/profile/google-listing";
 
 import { ProductsScreen } from "./products/products-screen";
 import { serviceFacts } from "./services/facts";

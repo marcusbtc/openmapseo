@@ -90,7 +90,7 @@ const OFF_MENU_SCREENS: Record<string, Screen> = {
 };
 
 function sidebarItems(): Array<{ href: string; key: string }> {
-  const source = read("src/ui/app/sidebar.tsx");
+  const source = read("src/features/shell/sidebar.tsx");
   return [...source.matchAll(/\{ href: "([^"]+)", label: t\("([^"]+)"\)/g)].map((m) => ({ href: m[1], key: `app.nav.${m[2]}` }));
 }
 
@@ -107,7 +107,7 @@ describe("copy: one name per screen", () => {
   const items = sidebarItems();
 
   it("every sidebar item has a known page title", () => {
-    assert.ok(items.length >= 25, "the sidebar items were not found in src/ui/app/sidebar.tsx: update sidebarItems() in this test");
+    assert.ok(items.length >= 25, "the sidebar items were not found in src/features/shell/sidebar.tsx: update sidebarItems() in this test");
     for (const { href, key } of items) {
       assert.ok(SCREENS[href], `${href} (${key}) is in the sidebar but not in SCREENS: add the route with the message key of its h1 to src/features/copy/names.test.ts`);
     }

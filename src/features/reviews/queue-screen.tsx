@@ -1,7 +1,7 @@
 import Link from "@/ui/app/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { BUSINESS_PARAM, withBusiness } from "@/features/businesses/address";
+import { BUSINESS_PARAM, withBusiness } from "@/ui/app/business-address";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { PageHeader } from "@/ui/app/page-header";

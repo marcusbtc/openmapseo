@@ -25,7 +25,7 @@ import { DEFAULT_SIZE, DEFAULT_SPACING, oddSize, oddSizes, readKeyword, readSize
 import { regularPriceTemplate } from "@/platform/selling/screens";
 
 import "@/features/grid/grid.css";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { itemScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { currentScope, hasPermission } from "@/features/team/scope";

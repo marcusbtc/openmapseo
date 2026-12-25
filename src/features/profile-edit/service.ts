@@ -2,7 +2,7 @@ import "server-only";
 
 import { editedLocation, rememberAppEdit } from "@/features/alerts/app-changes";
 import { sameName, type OwnCategories, type OwnCategory } from "@/features/categories/compare";
-import { readCache, writeCache } from "@/features/connections/cache";
+import { readCache, writeCache } from "@/platform/google-connection/cache";
 import { liveDeps as protectionDeps, problemOf, type GoogleProblemCode, type GoogleRunner } from "@/features/profile-protection/deps";
 import { OPEN_CHANGE, readApproved, readJson } from "@/features/profile-protection/model";
 import { db } from "@/platform/db/db";

@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { NextIntlClientProvider, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { TeamRole } from "./roles";
+import type { TeamRole } from "@/platform/auth/roles";
 import type { MemberView } from "./view";
 
 registerHooks({

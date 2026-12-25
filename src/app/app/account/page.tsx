@@ -12,7 +12,7 @@ import { readAccountOverview } from "@/features/account/overview";
 import { Preferences } from "@/features/account/preferences";
 import { AccountTabs } from "@/features/account/tabs";
 import { spendsCredits } from "@/features/gbp/balance";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { auth } from "@/platform/auth/auth";
 import { db } from "@/platform/db/db";

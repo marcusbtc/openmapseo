@@ -99,7 +99,7 @@ globalThis.fetch = ((url: string | URL | Request, init?: RequestInit) => {
 const { db } = await import("@/platform/db/db");
 const { encryptSecret } = await import("@/platform/ai/vault");
 const { locationFieldsClient } = await import("@/platform/google-business/location-fields-api");
-const { clearCache } = await import("@/features/connections/cache");
+const { clearCache } = await import("@/platform/google-connection/cache");
 const service = await import("./service");
 const protection = await import("@/features/profile-protection/service");
 const { checkProtection } = await import("@/features/profile-protection/checks");

@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 
 import { currentScope } from "@/features/team/scope";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 
-import { CONNECTED_AGENTS_PATH } from "./paths";
+import { CONNECTED_AGENTS_PATH } from "@/platform/auth/agents/paths";
 import { grantOwner, revokeGrant } from "./store";
 
 export async function revokeAgentAction(form: FormData): Promise<void> {

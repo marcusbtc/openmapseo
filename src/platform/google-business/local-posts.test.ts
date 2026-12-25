@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { callbackPath, BUSINESS_PROFILE_SCOPE, canonicalHostRedirect } from "@/features/connections/oauth-targets";
+import { callbackPath, BUSINESS_PROFILE_SCOPE, canonicalHostRedirect } from "@/platform/google-connection/oauth-targets";
 import { readLocalPost, readDraft, type GooglePost, type Draft } from "./local-posts";
 import { localPostsClient, preparePreview, publishConfirmed, V4, type LocalPostsClient } from "./local-posts-api";
 

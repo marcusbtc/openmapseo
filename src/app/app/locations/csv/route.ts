@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { locationsCsv, locationsCsvHeader, filterLocations, readFilter, sortLocations } from "@/features/agency/locations";
 import { readLocations } from "@/features/agency/locations-store";
 import { currentScope } from "@/features/team/scope";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 
 export const dynamic = "force-dynamic";
 

@@ -6,7 +6,7 @@ import { after, describe, it } from "node:test";
 
 import { NextRequest } from "next/server";
 
-import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SEND_ENDPOINT } from "@/features/access/email-sign-in";
+import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SEND_ENDPOINT } from "@/platform/auth/email-sign-in";
 import { cookieHeader, fakeGoogle, googleSignIn, prepareDatabase, sessionCookieOf, stubNextRequest, TEST_BASE, setTestEnvironment, type GoogleProfile } from "@/platform/auth/test-support";
 
 stubNextRequest();
@@ -20,7 +20,7 @@ fakeGoogle(() => profile);
 const { db } = await import("@/platform/db/db");
 const { authHandler } = await import("./endpoints");
 const { AUTHORIZE_LIMIT, overLimit, REGISTER_LIMIT, TOKEN_LIMIT } = await import("./http");
-const { resourceMetadataUrl } = await import("./metadata");
+const { resourceMetadataUrl } = await import("@/platform/auth/agents/metadata");
 const { connectTicket, readConnectTicket } = await import("./connect-ticket");
 const { handoffReturn } = await import("./google-connect");
 const { generateAccountKey } = await import("@/features/account-api/keys");

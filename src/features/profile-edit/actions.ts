@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { requireUser } from "@/platform/auth/session";
 import { getTranslations } from "next-intl/server";

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { deleteAccountAfterPlans } from "@/features/account/delete-account";
-import { readRole, can } from "@/features/team/roles";
+import { readRole, can } from "@/platform/auth/roles";
 import { endSession, signedInUser } from "@/platform/auth/session";
 import { prisma } from "@/platform/db/prisma";
 import type { Translate } from "@/platform/i18n/translator";

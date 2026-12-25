@@ -9,7 +9,7 @@ import { screenTarget } from "@/features/extension/business-target";
 import { cameFromLink } from "@/features/extension/target";
 
 import "@/ui/app/reviews-posts.css";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 
