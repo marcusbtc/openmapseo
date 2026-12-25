@@ -135,8 +135,8 @@ async function saveConnection(
 }
 
 async function missingAccountsNotice(check: Extract<ConnectionCheck, { ok: true }>): Promise<string> {
-  const accounts = check.businesses?.contas ?? [];
-  if (!accounts.some((account) => account.erro)) return "";
+  const accounts = check.businesses?.accounts ?? [];
+  if (!accounts.some((account) => account.error)) return "";
   return ` ${await networkText("contasSemResposta", { names: failedAccountsText(accounts, await serverTranslation("app.empresas")) })}`;
 }
 

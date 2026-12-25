@@ -88,7 +88,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
     );
   }
 
-  if (list.locais.length === 0) {
+  if (list.locations.length === 0) {
     const readWithoutErrors = !!view.listedAt && !view.listError && view.accounts.every((a) => !a.error);
     return (
       <div className="oml-page biz-oml-page">
@@ -111,22 +111,22 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
       {top}
       <section className="biz-oml-body" id={LIST_ID} aria-label={t("title")}>
         <BusinessPicker
-          locais={list.locais.map(({ id, contaGoogle, contaNome, contaTipo, title, endereco, city, category, verificada, fechada, selecionada }) => ({
+          locations={list.locations.map(({ id, googleAccount, accountName, accountType, title, address, city, category, verified, closed, selected }) => ({
             id,
-            contaGoogle,
-            contaNome,
-            contaTipo,
+            googleAccount,
+            accountName,
+            accountType,
             title,
-            endereco,
+            address,
             city,
             category,
-            verificada,
-            fechada,
-            selecionada,
+            verified,
+            closed,
+            selected,
           }))}
           listedAt={list.listedAt ? dateTime(list.listedAt, locale) : null}
-          podeEditar={canEdit}
-          primeiraVez={list.usedItems === 0 || sp.new === "1"}
+          canEdit={canEdit}
+          firstTime={list.usedItems === 0 || sp.new === "1"}
           listNotice={null}
           save={saveBusinessesAction}
         />

@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { hubAccounts, hubState, MAX_ACCOUNTS, MAX_BUSINESSES } from "./hub";
 
 const account = (id: string, error: { code: string; status: number } | null = null) => ({ id, name: `Account ${id}`, type: "LOCATION_GROUP", error });
-const location = (contaGoogle: string, title: string, selecionada = false) => ({ contaGoogle, contaNome: `Account ${contaGoogle}`, contaTipo: "LOCATION_GROUP", title, selecionada });
+const location = (googleAccount: string, title: string, selected = false) => ({ googleAccount, accountName: `Account ${googleAccount}`, accountType: "LOCATION_GROUP", title, selected });
 
 describe("accounts drawn beside the Google connection", () => {
   it("puts the account with most businesses in use first and its businesses in use first", () => {

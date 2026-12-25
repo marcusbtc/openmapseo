@@ -12,7 +12,7 @@ const NETWORK = "GOOGLE_BUSINESS" as const;
 
 export type GoogleLink = { tipo: "desconectado"; oauth: boolean } | { tipo: "caiu"; oauth: boolean; local: string } | { tipo: "conectado"; local: string };
 
-export type GoogleResult<T> = { ok: true; valor: T } | { ok: false; erro: GoogleErrorCode; detalhe?: string | null };
+export type GoogleResult<T> = { ok: true; valor: T } | { ok: false; erro: GoogleErrorCode; detail?: string | null };
 
 const droppedOnGoogle = (e: unknown) => isTokenFailure(e) || (e instanceof LocalPostsError && e.codigo === "token");
 
@@ -28,22 +28,22 @@ export async function googleLink(accountId: string): Promise<GoogleLink> {
   return { tipo: "conectado", local: l.displayName };
 }
 
-async function comGoogle<T>(accountId: string, location: string | null, fn: (c: ReviewsClient) => Promise<T>): Promise<GoogleResult<T>> {
+async function withGoogle<T>(accountId: string, location: string | null, fn: (c: ReviewsClient) => Promise<T>): Promise<GoogleResult<T>> {
   try {
     return { ok: true, valor: await withConnection(accountId, NETWORK, (con) => fn(client(con, location)), droppedOnGoogle) };
   } catch (e) {
-    if (e instanceof LocalPostsError) return { ok: false, erro: e.codigo, detalhe: e.detalhe };
+    if (e instanceof LocalPostsError) return { ok: false, erro: e.codigo, detail: e.detalhe };
     if (droppedOnGoogle(e) || e instanceof ConnectionError) return { ok: false, erro: "token" };
     return { ok: false, erro: "indisponivel" };
   }
 }
 
 export function fetchGoogleReviews(accountId: string, location: string | null): Promise<GoogleResult<ReviewInput[]>> {
-  return comGoogle(accountId, location, (c) => c.list());
+  return withGoogle(accountId, location, (c) => c.list());
 }
 
 export function replyOnGoogle(accountId: string, location: string | null, name: string, text: string): Promise<GoogleResult<string>> {
-  return comGoogle(accountId, location, (c) => c.reply(name, text));
+  return withGoogle(accountId, location, (c) => c.reply(name, text));
 }
 
 export type LocationsGoogle = {
