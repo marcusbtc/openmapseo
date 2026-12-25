@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
 import type { PageQuery } from "@/features/businesses/address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
-import { siteDomain } from "@/features/reports/format";
 import { businessSummary } from "@/features/reports/profile";
-import { hasNumbers } from "@/features/search-console/model";
-import { Notice, NotShownYet } from "@/features/search-console/notice";
-import { Results } from "@/features/search-console/results";
+import { GoogleNumbers } from "@/features/search-console/google-numbers";
 import { currentScope } from "@/features/team/scope";
 import { screenTitle } from "@/demo/health";
-import { searchConsoleState } from "@/platform/google-business/search-console";
 import { PageHeader } from "@/ui/app/page-header";
 
 import "@/features/reports/reports.css";
@@ -31,23 +28,23 @@ export default async function SearchConsolePage({ searchParams }: { searchParams
   if (screen.notice) return screen.notice;
   const scope = await currentScope();
   if (!scope) return null;
-  const [t, locale] = await Promise.all([getTranslations("app.searchConsole"), getLocale()]);
-  const profile = await businessSummary(scope.accountId, screen.business?.id ?? null);
-  const site = siteDomain(profile?.site);
-  const state = await searchConsoleState(scope.accountId, profile?.site ?? null);
+  const [t, profile] = await Promise.all([getTranslations("app.searchConsole"), businessSummary(scope.accountId, screen.business?.id ?? null)]);
 
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
         <BusinessSelect />
       </PageHeader>
-      {state.tipo !== "conectado" ? (
-        <Notice state={state} site={site} t={t} />
-      ) : hasNumbers(state.dados) ? (
-        <Results key={screen.business?.id} data={state.dados} t={t} locale={locale} />
-      ) : (
-        <NotShownYet site={site ?? state.dados.property} t={t} />
-      )}
+      <Suspense
+        key={screen.business?.id}
+        fallback={
+          <p className="oml-notice" role="status">
+            {t("reading")}
+          </p>
+        }
+      >
+        <GoogleNumbers accountId={scope.accountId} website={profile?.site ?? null} />
+      </Suspense>
     </div>
   );
 }
