@@ -114,10 +114,10 @@ const sendBugReportAction = defineAction({
     const owner = await keyOwner(context);
     const account = owner ? null : await prisma.account.findUnique({ where: { id: context.accountId }, select: { email: true, name: true } });
     const read = readBugReportFields({ oQue: args.what_happened, onde: args.where, frequencia: args.how_often, esperado: args.expected, passos: args.steps, tecnico: args.include_technical });
-    if (!read.ok) return fail(`bug_${read.erro}`);
-    const sender = { id: owner?.userId ?? context.key.id, email: owner?.email ?? account?.email ?? "", nome: owner?.name ?? account?.name ?? null, accountId: context.accountId };
+    if (!read.ok) return fail(`bug_${read.error}`);
+    const sender = { id: owner?.userId ?? context.key.id, email: owner?.email ?? account?.email ?? "", name: owner?.name ?? account?.name ?? null, accountId: context.accountId };
     const sent = await deliverBugReport(sender, read.bugReport, `account API key ${context.key.prefix}`);
-    if (!sent.ok) return fail(`bug_${sent.codigo}`);
+    if (!sent.ok) return fail(`bug_${sent.code}`);
     return { sent: true as const };
   },
 });

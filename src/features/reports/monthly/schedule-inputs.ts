@@ -12,17 +12,17 @@ export function nextSend(day: number, after: Date): Date {
 
 const EMAIL = /^[^\s@<>()",;]+@[^\s@<>()",;]+\.[^\s@<>()",;]{2,}$/;
 
-export type EmailsResult = { ok: true; emails: string[] } | { ok: false; erro: "vazio" | "invalido" | "muitos" };
+export type EmailsResult = { ok: true; emails: string[] } | { ok: false; error: "vazio" | "invalido" | "muitos" };
 
 export function readEmails(text: unknown): EmailsResult {
   const parts = String(text ?? "")
     .split(/[\s,;]+/)
     .map((p) => p.trim().toLowerCase())
     .filter(Boolean);
-  if (parts.length === 0) return { ok: false, erro: "vazio" };
-  if (parts.some((p) => p.length > 254 || !EMAIL.test(p))) return { ok: false, erro: "invalido" };
+  if (parts.length === 0) return { ok: false, error: "vazio" };
+  if (parts.some((p) => p.length > 254 || !EMAIL.test(p))) return { ok: false, error: "invalido" };
   const emails = [...new Set(parts)];
-  if (emails.length > MAX_EMAILS) return { ok: false, erro: "muitos" };
+  if (emails.length > MAX_EMAILS) return { ok: false, error: "muitos" };
   return { ok: true, emails };
 }
 

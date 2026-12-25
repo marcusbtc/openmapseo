@@ -137,17 +137,17 @@ const saveBrandAction = defineAction({
     const saved = await saveBrand(
       context.accountId,
       {
-        nome: pick(args.name, current.nome),
-        cor: pick(args.color, current.cor),
+        name: pick(args.name, current.nome),
+        color: pick(args.color, current.cor),
         site: pick(args.site, current.site),
         email: pick(args.email, current.email),
-        telefone: pick(args.phone, current.telefone),
-        rodape: pick(args.footer, stored?.rodape ?? null),
-        ocultarOpenMap: typeof args.hide_open_map_seo === "boolean" ? args.hide_open_map_seo : !current.showOpenMap,
+        phone: pick(args.phone, current.telefone),
+        footer: pick(args.footer, stored?.rodape ?? null),
+        hideOpenMap: typeof args.hide_open_map_seo === "boolean" ? args.hide_open_map_seo : !current.showOpenMap,
       },
       logoChange(args),
     );
-    if (!saved.ok) return "campo" in saved ? fail(`marca_${saved.campo}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.chave] ?? "logo_formato") : "logo_formato");
+    if (!saved.ok) return "field" in saved ? fail(`marca_${saved.field}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.chave] ?? "logo_formato") : "logo_formato");
     const brand = brandForReport(saved.brand, account?.name ?? null);
     return { name: brand.nome, logoUrl: brand.logoUrl, color: brand.cor, site: brand.site, email: brand.email, phone: brand.telefone, footer: brand.rodape, showsOpenMapSeo: brand.showOpenMap };
   },

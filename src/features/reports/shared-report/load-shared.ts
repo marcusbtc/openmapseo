@@ -15,7 +15,7 @@ export async function reportByToken(token: string) {
   const data = readData(rel.dataJson);
   if (!data) return null;
   const language: ReportLanguage = isLanguage(rel.language) ? rel.language : "en";
-  const marca = await clientBrand(rel.accountId, readBrand(rel.brandJson, data.client.name), rel.profileId);
+  const brand = await clientBrand(rel.accountId, readBrand(rel.brandJson, data.client.name), rel.profileId);
   const [dados, hideNext] = await Promise.all([withoutOtherBusinesses(rel, data), hidesNext(rel)]);
-  return { rel, dados, hideNext, idioma: language, marca };
+  return { rel, dados, hideNext, language: language, brand };
 }

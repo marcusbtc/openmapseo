@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PageHeader } from "@/ui/app/page-header";
 
-import { bugReportTelegramTexts, emailsDeAdmin, escapeHtml, readBugReport, buildBugReportEmail } from "./bug-report/bug";
+import { bugReportTelegramTexts, adminEmails, escapeHtml, readBugReport, buildBugReportEmail } from "./bug-report/bug";
 import { BUG_SCREENS, MAX_EXTRA, MAX_TEXT, REPORT_BUG_PATH, reportBugHref, SCREEN_PATHS, screenFromPath } from "./bug-report/bug-options";
 import { browserName } from "./bug-report/browser-name";
 import { siteDomain } from "./format";
@@ -27,7 +27,7 @@ function form(fields: Record<string, string>): FormData {
   return f;
 }
 
-const BASE = { oQue: "A grade parou no meio e não terminou", onde: "grid", frequencia: "always", esperado: "", passos: "" };
+const BASE = { whatHappened: "A grade parou no meio e não terminou", where: "grid", frequency: "always", expected: "", steps: "" };
 
 describe("bug report: form", () => {
   it("accepts a complete report and reads the technical details box", () => {
@@ -41,18 +41,18 @@ describe("bug report: form", () => {
   });
 
   it("rejects short and long text and an option that does not exist", () => {
-    assert.deepEqual(readBugReport(form({ ...BASE, oQue: "   bug    " })), { ok: false, erro: "curto" });
-    assert.deepEqual(readBugReport(form({ ...BASE, oQue: "x".repeat(4001) })), { ok: false, erro: "longo" });
-    assert.deepEqual(readBugReport(form({ ...BASE, passos: "x".repeat(2001) })), { ok: false, erro: "longo" });
-    assert.deepEqual(readBugReport(form({ ...BASE, onde: "admin" })), { ok: false, erro: "invalido" });
-    assert.deepEqual(readBugReport(form({ ...BASE, frequencia: "" })), { ok: false, erro: "invalido" });
+    assert.deepEqual(readBugReport(form({ ...BASE, oQue: "   bug    " })), { ok: false, error: "curto" });
+    assert.deepEqual(readBugReport(form({ ...BASE, oQue: "x".repeat(4001) })), { ok: false, error: "longo" });
+    assert.deepEqual(readBugReport(form({ ...BASE, passos: "x".repeat(2001) })), { ok: false, error: "longo" });
+    assert.deepEqual(readBugReport(form({ ...BASE, onde: "admin" })), { ok: false, error: "invalido" });
+    assert.deepEqual(readBugReport(form({ ...BASE, frequencia: "" })), { ok: false, error: "invalido" });
   });
 });
 
 describe("bug report: delivery", () => {
   it("only sends to valid emails in OPENMAPSEO_ADMINS, without repeats", () => {
-    assert.deepEqual(emailsDeAdmin(undefined), []);
-    assert.deepEqual(emailsDeAdmin(" Ada@Example.com , ada@example.com, lixo, , b@c.io "), ["ada@example.com", "b@c.io"]);
+    assert.deepEqual(adminEmails(undefined), []);
+    assert.deepEqual(adminEmails(" Ada@Example.com , ada@example.com, lixo, , b@c.io "), ["ada@example.com", "b@c.io"]);
   });
 
   it("escapes all of the person's text in the email", () => {
@@ -60,12 +60,12 @@ describe("bug report: delivery", () => {
     assert.ok(r.ok);
     const { subject, html } = buildBugReportEmail(r.bugReport, {
       email: "dono@example.com",
-      nome: "Dono <x>",
+      name: "Dono <x>",
       business: "Store \"Teste\"",
-      versao: "1.0.0",
+      version: "1.0.0",
       browser: "Mozilla/5.0 <img>",
-      onde: "Grid",
-      frequencia: "Every time",
+      where: "Grid",
+      frequency: "Every time",
     });
     assert.match(subject, /^Bug report: <script>/);
     assert.doesNotMatch(html, /<script>|<b>abrir|<img>|<x>/);
@@ -78,13 +78,13 @@ describe("bug report: delivery", () => {
   it("without technical details, carries neither version nor browser", () => {
     const r = readBugReport(form(BASE));
     assert.ok(r.ok);
-    const { html } = buildBugReportEmail(r.bugReport, { email: "a@b.co", nome: null, business: "Store", versao: "1.0.0", browser: "UA", onde: "Grid", frequencia: "Once" });
+    const { html } = buildBugReportEmail(r.bugReport, { email: "a@b.co", name: null, business: "Store", version: "1.0.0", browser: "UA", where: "Grid", frequency: "Once" });
     assert.doesNotMatch(html, /Version|UA|Store/);
   });
 });
 
 describe("bug report: Telegram text", () => {
-  const CONTEXT = { email: "owner@example.com", nome: "Ada", business: "Bright Oak", versao: "1.0.0", browser: "Mozilla/5.0 (Windows NT 10.0) Chrome/142.0.0.0 Safari/537.36", onde: "Rank grid", frequencia: "Every time" };
+  const CONTEXT = { email: "owner@example.com", name: "Ada", business: "Bright Oak", version: "1.0.0", browser: "Mozilla/5.0 (Windows NT 10.0) Chrome/142.0.0.0 Safari/537.36", where: "Rank grid", frequency: "Every time" };
 
   it("carries the screen, the text, the sender and a short browser name", () => {
     const r = readBugReport(form({ ...BASE, oQue: "The grid stopped", passos: "1. Open", tecnico: "on" }));

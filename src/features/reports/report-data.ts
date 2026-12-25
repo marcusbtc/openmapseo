@@ -100,15 +100,15 @@ export type PlanStep = { key: string; values?: Record<string, string | number> }
 
 export type GridReadingInput = { keyword: string; size: number; shape?: string; level?: string | null; nearAverage: number; inTop3: number; total: number; readAt: Date; area?: ReportArea };
 export type AiCheckInput = { round: string; query: string; engine: string; hasAnswer: boolean; cited: boolean; sourceSite: boolean; doneAt: Date };
-export type HealthItemInput = { id: IdItem; estado: ItemState; pointsLost: number };
+export type HealthItemInput = { id: IdItem; state: ItemState; pointsLost: number };
 
 type HealthReadingInput = { readAt: Date; score: number; missing: number; partial: number };
-export type EngineReading<T> = { criadaEm: Date; result: T };
+export type EngineReading<T> = { createdAt: Date; result: T };
 
 export type ReportInput = {
-  periodo: string;
-  agora: Date;
-  perfil: {
+  period: string;
+  now: Date;
+  profile: {
     name: string;
     city: string | null;
     category: string | null;
@@ -117,9 +117,9 @@ export type ReportInput = {
     reviewCount: number | null;
   };
   readings: HealthReadingInput[];
-  avaliacoes: EngineReading<ReviewsResult> | null;
-  postagens: EngineReading<PostsResult> | null;
-  grades?: GridReadingInput[];
+  reviews: EngineReading<ReviewsResult> | null;
+  posts: EngineReading<PostsResult> | null;
+  grids?: GridReadingInput[];
   aiChecks?: AiCheckInput[];
   healthItems?: HealthItemInput[];
   insights?: ReportData["insights"];
