@@ -40,7 +40,7 @@ function fromSaved(b: SavedSearch, balance: number | null): SearchResponse {
     ok: true,
     repeated: true,
     cost: 0,
-    balance: balance,
+    balance,
     found: b.found,
     truncated: b.found > b.refunded,
     items: b.items,
@@ -57,7 +57,7 @@ export async function replySearch(accountId: string, request: SearchRequest, dep
 
   if (!deps.credentials()) return { ok: false, erro: "sem_acesso" };
   const balance = await deps.saldo(accountId);
-  if (balance < deps.custo) return { ok: false, erro: "saldo_insuficiente", balance: balance };
+  if (balance < deps.custo) return { ok: false, erro: "saldo_insuficiente", balance };
 
   const center = deps.cityCenter ? await deps.cityCenter(request.country, request.city.trim()) : null;
   const cityCode = !center && deps.cityCode ? await deps.cityCode(request.country, request.city.trim()) : null;
@@ -67,7 +67,7 @@ export async function replySearch(accountId: string, request: SearchRequest, dep
 
   const read = businessesFromBody(r.corpo, request.limite);
   if (read.found === 0) {
-    return { ok: true, repeated: false, cost: 0, balance: balance, found: 0, truncated: false, items: [], searchId: null };
+    return { ok: true, repeated: false, cost: 0, balance, found: 0, truncated: false, items: [], searchId: null };
   }
 
   const finding: Finding & Chargeable = { source: "real", ...read };

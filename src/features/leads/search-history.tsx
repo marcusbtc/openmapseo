@@ -9,7 +9,7 @@ import { formatDate } from "@/platform/i18n/dates";
 
 import type { LeadsSearch } from "./use-leads-search";
 
-export function LeadsHistory({ history: history, leads, titleId: historyTitle }: { history: SearchSummary[]; leads: LeadsSearch; titleId: string }) {
+export function LeadsHistory({ history, leads, titleId: historyTitle }: { history: SearchSummary[]; leads: LeadsSearch; titleId: string }) {
   const t = useTranslations("app.leads");
   const locale = useLocale();
   const { pending, open } = leads;

@@ -45,7 +45,7 @@ test("only keywords Google Ads accepts go to it, without repeats", () => {
 test("the real research calls locations, ideas and volume with the city location and reads the numbers", async () => {
   const calls: { endpoint: string; body: unknown }[] = [];
   const call: Call = async (endpoint, body) => {
-    calls.push({ endpoint, body: body });
+    calls.push({ endpoint, body });
     if (body === undefined) return ok(LOCATIONS);
     if (endpoint === IDEAS_ENDPOINT) {
       return ok(Array.from({ length: 30 }, (_, i) => ({ keyword: `ideia ${i}`, search_volume: 1000 - i, competition: "LOW", monthly_searches: month(10) })));

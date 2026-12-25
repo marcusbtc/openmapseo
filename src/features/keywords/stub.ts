@@ -17,7 +17,7 @@ const NEAR: Model = { search_volume: 320, competition: "LOW", months: STABLE };
 const HOURS: Model = { search_volume: 50, competition: "LOW", months: STABLE };
 const PRICE: Model = { search_volume: 210, competition: "HIGH", months: DROPS };
 const SYNONYM: Model = { search_volume: 1200, competition: "HIGH", months: RISES };
-const TOSA: Model = { search_volume: 90, competition: "LOW", months: STABLE };
+const GROOMING: Model = { search_volume: 90, competition: "LOW", months: STABLE };
 const LOOSE: Model = { search_volume: 5000, competition: "MEDIUM", months: STABLE };
 const LOW: Model = { search_volume: null, competition: null, months: null };
 const OPEN: Model = LOW;
@@ -40,7 +40,7 @@ function choose(keyword: string, city: string, neighborhoods: readonly string[] 
   if (text.endsWith(" perto de mim")) return NEAR;
   if (text.endsWith(" aberto agora")) return OPEN;
   if (text.endsWith(" 24 horas")) return HOURS;
-  if (text === termKey(`tosa em ${city}`)) return TOSA;
+  if (text === termKey(`tosa em ${city}`)) return GROOMING;
   if (text.endsWith(` ${local}`)) {
     if (text.startsWith("pet shop ")) return SYNONYM;
     return CITY;
@@ -61,7 +61,7 @@ export function googleAdsSourceStub(): GoogleAdsSource {
       const generic = `${service} em ${input.city}`;
       const localIdea = termKey(service) === "banho e tosa" ? local : generic;
       return [
-        raw(localIdea, termKey(service) === "banho e tosa" ? TOSA : CITY),
+        raw(localIdea, termKey(service) === "banho e tosa" ? GROOMING : CITY),
         raw(service, LOOSE),
         raw(`${service} ${input.city}`, CITY),
       ];

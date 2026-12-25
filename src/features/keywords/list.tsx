@@ -53,7 +53,7 @@ function Trend({ trend, t, locale, nf }: { trend: YearTrend; t: KeywordTexts; lo
           {label}
           {change}
         </span>
-        <small>{fill(t.trendPeak, { month: month })}</small>
+        <small>{fill(t.trendPeak, { month })}</small>
       </span>
     </span>
   );

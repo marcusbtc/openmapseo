@@ -143,7 +143,7 @@ export async function researchKeywords(accountId: string | null, request: Keywor
       try {
         const research = await run();
         if (!research.ok) return answered({ tipo: "vazio" });
-        keep(key, { at: Date.now(), research, level: level, related: null });
+        keep(key, { at: Date.now(), research, level, related: null });
         return answered({ tipo: "real", research, nivel: level, related: null, charged });
       } catch (e) {
         if (!(e instanceof SourceFailure)) throw e;
@@ -187,7 +187,7 @@ export async function researchRelated(accountId: string, request: KeywordRequest
   const key = cacheKey(request, cfg.country, cfg.language);
   const base = fresh(key);
   if (!base) return { ok: false, code: "base" };
-  const { research, level: level } = base;
+  const { research, level } = base;
   if (base.related) return { ok: true, research, level, related: base.related, charged: 0 };
 
   return chargedWork(

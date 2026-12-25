@@ -188,7 +188,7 @@ export async function recheckListing(accountId: string, profileId: string, direc
   const nap: NapBase = { name: p.name, address: p.address, phone: p.phone, city: p.city };
   const known = allDirectories().find((d) => d.id === directory);
   const host = new URL(row.listingUrl).hostname;
-  const diretorio = known ?? { id: directory, name: row.customName ?? host, domains: [host], countries: [], signupUrl: row.customUrl ?? row.listingUrl };
+  const checkedDirectory = known ?? { id: directory, name: row.customName ?? host, domains: [host], countries: [], signupUrl: row.customUrl ?? row.listingUrl };
   let text: string | null = null;
   try {
     const page = await (deps.fetcher ?? guardedFetcher)(row.listingUrl)(row.listingUrl);
@@ -200,7 +200,7 @@ export async function recheckListing(accountId: string, profileId: string, direc
   let recheck: Recheck;
   if (!text) recheck = { at, result: "unreadable", name: null, phone: null, address: null };
   else {
-    const found = checkCitation(nap, { directory: diretorio, result: { url: row.listingUrl, title: "", snippet: text.slice(0, 5000) } }, text);
+    const found = checkCitation(nap, { directory: checkedDirectory, result: { url: row.listingUrl, title: "", snippet: text.slice(0, 5000) } }, text);
     recheck = found
       ? { at, result: NAP_STATE[found.state], name: found.name, phone: found.phone === "confere" ? "match" : found.phone === "diferente" ? "different" : "missing", address: found.address === "confere" ? "match" : "missing" }
       : { at, result: "not_found", name: false, phone: null, address: null };

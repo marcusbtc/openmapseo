@@ -33,7 +33,7 @@ export async function readCitationsState(accountId: string, profileId: string | 
     profileId ? db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, city: true, address: true, phone: true } }) : null,
     readBalance(accountId),
   ]);
-  if (!row) return { profile: null, nap: null, balance: balance, checks: [] };
+  if (!row) return { profile: null, nap: null, balance, checks: [] };
   const rows = await db.citationCheck.findMany({ where: { accountId, profileId: row.id }, orderBy: { doneAt: "desc" }, take: 12 });
   const checks = rows.flatMap((l) => {
     const result = readResult(l.resultJson);
@@ -42,7 +42,7 @@ export async function readCitationsState(accountId: string, profileId: string | 
   return {
     profile: { id: row.id, name: row.name, city: row.city },
     nap: { name: row.name, address: row.address, phone: row.phone, city: row.city },
-    balance: balance,
+    balance,
     checks,
   };
 }

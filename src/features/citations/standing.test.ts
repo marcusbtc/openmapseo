@@ -36,7 +36,7 @@ describe("citations: standing", () => {
 
   it("keeps the phone a listing shows when it is not the one of the profile", () => {
     const directory = { id: "apontador", name: "Apontador", domains: ["apontador.com.br"], countries: [], signupUrl: "https://apontador.com.br" };
-    const found = (snippet: string) => checkCitation(NAP, { directory: directory, result: { url: "https://apontador.com.br/bella", title: "Padaria Bella", snippet } }, null);
+    const found = (snippet: string) => checkCitation(NAP, { directory, result: { url: "https://apontador.com.br/bella", title: "Padaria Bella", snippet } }, null);
     assert.equal(found("Rua Augusta, 100. Tel: (11)  3999-0000")?.otherPhone, "(11) 3999-0000");
     assert.equal(found("Tel: (11) 4000-1000")?.otherPhone, null);
   });

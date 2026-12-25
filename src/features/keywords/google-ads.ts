@@ -44,11 +44,11 @@ function isSeries12(values: readonly number[]): values is Series12 {
   return values.length === 12;
 }
 
-const media3 = (a: number, b: number, c: number) => (a + b + c) / 3;
+const average3 = (a: number, b: number, c: number) => (a + b + c) / 3;
 
 export function measureTrend(months: Series12): { heading: TrendDirection; variationPct: number | null } {
-  const start = media3(months[0], months[1], months[2]);
-  const end = media3(months[9], months[10], months[11]);
+  const start = average3(months[0], months[1], months[2]);
+  const end = average3(months[9], months[10], months[11]);
   if (start === 0) return { heading: end > 0 ? "sobe" : "estavel", variationPct: null };
   const variationPct = Math.round(((end - start) / start) * 100);
   const ratio = end / start;
@@ -74,8 +74,8 @@ export function readGoogleAdsResult(raw: unknown): readonly GoogleAdsMetric[] {
   return list.data.map((item) => ({
     keyword: item.keyword,
     volume: volumeOf(item.search_volume),
-    concorrencia: competitionOf(item.competition),
-    tendencia: trendOf(item.monthly_searches),
+    competition: competitionOf(item.competition),
+    trend: trendOf(item.monthly_searches),
     cpc: item.cpc != null && Number.isFinite(item.cpc) && item.cpc >= 0 ? Math.round(item.cpc * 100) / 100 : null,
   }));
 }

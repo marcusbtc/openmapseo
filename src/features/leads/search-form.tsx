@@ -113,7 +113,7 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
         </p>
       ) : withoutBalance ? (
         <p className="oml-notice" data-tone="warn" role="status">
-          {t("lowBalance", { n: cost, balance: balance })}{" "}
+          {t("lowBalance", { n: cost, balance })}{" "}
           <Link className="cx-leads-low-link" href={PURCHASE_PATH}>
             {t("addCredits")}
           </Link>
@@ -121,7 +121,7 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
       ) : null}
       {error ? (
         <p id={errorId} className="oml-notice" data-tone="bad" role="alert">
-          {t(`errors.${error}`, { n: cost, balance: balance })}
+          {t(`errors.${error}`, { n: cost, balance })}
         </p>
       ) : null}
     </form>
