@@ -103,6 +103,7 @@ const { clearCache } = await import("@/platform/google-connection/cache");
 const service = await import("./service");
 const protection = await import("@/features/profile-protection/service");
 const { checkProtection } = await import("@/features/profile-protection/checks");
+const { approveAppEdit } = await import("@/features/profile-protection/app-edits");
 const { actionByName } = await import("@/features/account-api/tools");
 const { runAccountAction } = await import("@/features/account-api/run");
 const { AccountApiError } = await import("@/features/account-api/failures");
@@ -224,6 +225,21 @@ describe("profile edit: preview and write", () => {
     assert.equal(check.restored, 0);
     assert.equal(google.patches().length, patchesBefore);
     assert.equal(google.state.location.title, "Bella Pães");
+  });
+
+  it("keeps the newer approval of someone else when Google refuses this edit", async () => {
+    const { accountId, profileId } = await account();
+    assert.ok((await protection.enableProtection(accountId, profileId, { autoRestore: false }, { ...deps(), notify: async () => {} })).ok);
+    google.state.refuse = { mask: "websiteUri", status: 400, body: { error: { message: "refused" } } };
+    const refusedAfterNewerApproval = async (url: string, init?: RequestInit) => {
+      if (init?.method === "PATCH") await approveAppEdit(accountId, profileId, { website: "https://colleague.example" }, clock);
+      return google.handler(url, init);
+    };
+    const slow: import("./service").EditDeps = { ...deps(), google: (_a, location, run) => run(locationFieldsClient({ token: "ya29.test", location, fetch: (u, i) => refusedAfterNewerApproval(String(u), i), base: BASE })) };
+    const done = await service.applyProfileEdit(accountId, profileId, { website: "https://mine.example" }, OWNER, slow);
+    assert.equal(done.ok, false);
+    const row = await db.profileProtection.findFirstOrThrow({ where: { accountId, profileId } });
+    assert.equal((JSON.parse(row.approvedJson) as Json).website, "https://colleague.example");
   });
 
   it("writes a new description, logs it and makes it the approved version under protection", async () => {

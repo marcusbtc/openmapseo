@@ -7,7 +7,7 @@ import { LocationFieldsError, type LiveProfile } from "@/platform/google-busines
 
 import { liveDeps, problemOf, type GoogleProblemCode, type ProtectionDeps } from "./deps";
 import { googleReady, managedProfile } from "./managed-profiles";
-import { approvedFrom, differences, isField, nextPeriod, OPEN_CHANGE, priceItemFor, readApproved, readJson, upgradeCost, type ChangeStatus } from "./model";
+import { approvedFrom, differences, isField, LOCK_PROTECTION_ROW, nextPeriod, OPEN_CHANGE, priceItemFor, readApproved, readJson, upgradeCost, type ChangeStatus } from "./model";
 import { spendIn } from "./spend";
 
 export type EnableResult =
@@ -154,7 +154,7 @@ export async function keepChange(accountId: string, changeId: string, by: "owner
   }
   const now = deps.now();
   await db.$transaction(async (tx) => {
-    const protection = await tx.profileProtection.findUnique({ where: { id: found.protectionId } });
+    const [protection] = await tx.profileProtection.updateManyAndReturn({ where: { id: found.protectionId }, data: LOCK_PROTECTION_ROW });
     if (!protection) return;
     const approved = readApproved(protection.approvedJson);
     approved[field] = after;
