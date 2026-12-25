@@ -71,7 +71,7 @@ The browser runs the files of the app and the inline scripts of the page it just
 
 ## Provider calls
 
-Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/client.ts`. With the keys of the install, calls go to `https://api.dataforseo.com/v3/` with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the DataForSEO endpoint, the HTTP status, the task id and the cost the provider reported.
+Every DataForSEO call goes through `callDataForSeo` in `src/platform/dataforseo/client.ts`. With the keys of the install, calls go to `https://api.dataforseo.com/v3/` with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`. Paid calls write a `ProviderCall` row with the DataForSEO endpoint, the HTTP status, the task id, the cost the provider reported and how long the answer took (`durationMs`, empty in older rows).
 
 Connecting a profile runs in `connectProfile` in `src/features/gbp/record.ts`. When DataForSEO access is set (`DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`) and the lookup has a query, it calls `business_data/google/my_business_info/live`. Connecting quotes `conectar`, which is 0 credits. If the lookup fails, the card keeps the typed fields.
 

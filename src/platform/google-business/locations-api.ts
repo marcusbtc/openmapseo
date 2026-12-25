@@ -1,4 +1,4 @@
-import { field, list, str } from "./json";
+import { field, list, str } from "@/platform/json";
 
 export const ACCOUNTS_URL = "https://mybusinessaccountmanagement.googleapis.com/v1/accounts";
 export const INFO_URL = "https://mybusinessbusinessinformation.googleapis.com/v1";

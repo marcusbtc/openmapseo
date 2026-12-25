@@ -6,6 +6,7 @@ import { profilesFilter } from "@/features/team/scope";
 import { prisma } from "@/platform/db/prisma";
 import { auditProfile, parseProfile } from "@/features/health/health";
 import { ownRating, type ReadRating } from "@/features/gbp/own-rating";
+import { parseJson } from "@/platform/json";
 
 import { profileState, ratingsByGroup, type HomeProfile, type ProfileHealth } from "./model";
 
@@ -15,14 +16,6 @@ export type HomeData = {
   saldo: number;
   agora: Date;
 };
-
-function readJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}
 
 export async function countHomeProfiles(accountId: string | null): Promise<number> {
   return accountId ? prisma.googleProfile.count({ where: { accountId, active: true, ...(await profilesFilter()) } }) : 0;
@@ -56,7 +49,7 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
       let health: ProfileHealth | null = null;
       let read: ReadRating | null = null;
       for (const l of readings) {
-        const parsed = parseProfile(readJson(l.profileJson));
+        const parsed = parseProfile(parseJson(l.profileJson));
         if (!parsed.ok) continue;
         read = { readAt: l.readAt, googleRating: parsed.profile.googleRating, reviewCount: parsed.profile.reviewCount };
         const a = auditProfile(parsed.profile);

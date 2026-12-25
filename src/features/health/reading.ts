@@ -1,14 +1,9 @@
 import { chargedWork } from "@/features/gbp/charged-work";
 import { BUSINESS_INFO_LIVE, BUSINESS_INFO_LOCATION, businessKeyword } from "@/platform/dataforseo/client";
 import { taskFailed } from "@/platform/dataforseo/queue";
+import { list, obj, str, type Obj } from "@/platform/json";
 
 import { auditProfile, healthCredits, parseProfile, type PublicProfile } from "./health";
-
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
 

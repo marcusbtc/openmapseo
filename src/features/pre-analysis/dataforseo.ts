@@ -1,11 +1,5 @@
+import { list, num, obj, str, type Obj } from "@/platform/json";
 import { isCid, type DayHours, type HoursBand, type Review, type Competitor, type Coordinate, type Listing, type PlaceId, type Post, type SegmentReading, type Weekday } from "./types";
-
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 export const ENDPOINTS_PRE = {
   info: "business_data/google/my_business_info/live",

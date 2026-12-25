@@ -1,7 +1,8 @@
+import { firstTaskStatus } from "@/platform/dataforseo/queue";
 import { chargedGroups, keptTotal, refundKept, settlePieces, type AiReference, type Debit, type PaidGroup, type Refund } from "./charges";
 import { withAnalysis } from "./mentions";
 import { groupsCost, priceGroups } from "./price-groups";
-import { readResponse, clearSearches, aiRequest, taskStatus, AI_ENGINES, ENGINE_PRICE_ITEM, type AiReading, type MotorIa, type AiCountry } from "./read";
+import { readResponse, clearSearches, aiRequest, AI_ENGINES, ENGINE_PRICE_ITEM, type AiReading, type MotorIa, type AiCountry } from "./read";
 
 type AiProfile = { id: string; name: string; site: string | null; city?: string | null };
 
@@ -91,7 +92,7 @@ async function askAndStore(
       } catch (e) {
         return { ...base, ok: false, leitura: null, erro: e instanceof Error ? e.message.slice(0, 200) : "falha", costMicroUsd: 0 };
       }
-      const status = taskStatus(r.corpo);
+      const status = firstTaskStatus(r.corpo);
       const read = r.ok && (status === null || status === 20000) ? readResponse(motor, r.corpo, perfil) : null;
       if (!read) {
         const error = r.erro ?? (status !== null && status !== 20000 ? `tarefa ${status}` : "sem resultado");

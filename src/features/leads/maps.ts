@@ -1,3 +1,4 @@
+import { list, num, obj, str, type Obj } from "@/platform/json";
 import { LIMIT_MAX, type LeadsQuery, type QueryError, type LeadBusiness } from "./types";
 
 export const MAPS_LEADS = "serp/google/maps/live/advanced";
@@ -15,12 +16,6 @@ export const COUNTRIES = [
 function countryById(id: string): (typeof COUNTRIES)[number] | null {
   return COUNTRIES.find((p) => p.id === id) ?? null;
 }
-
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 export function checkQuery(c: LeadsQuery): QueryError | null {
   if (!c.term.trim()) return "termo_vazio";

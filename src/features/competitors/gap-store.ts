@@ -76,6 +76,7 @@ function depsDa(accountId: string): GapDeps {
           provider: "dataforseo",
           endpoint: GAP_ENDPOINT,
           costMicroUsd: r.registro.costMicroUsd,
+          durationMs: r.registro.durationMs,
           httpStatus: r.registro.statusHttp,
           taskId: r.registro.taskId,
           error: r.registro.error,
