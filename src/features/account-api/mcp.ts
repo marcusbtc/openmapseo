@@ -3,7 +3,7 @@ import "server-only";
 import { errorBody, INTERNAL_ERROR } from "./failures";
 import { NeedsApproval } from "./agent-set/approval";
 import { agentSet, innerCall, type AgentSet } from "./agent-set/sets";
-import { approvalWindow, approvedCode, cacheable, canAskPerson, discovered, refusedVersion, type McpId, type McpMessage } from "./mcp-stateless";
+import { approvalWindow, approvedCode, cacheable, canAskPerson, completed, discovered, refusedVersion, type McpId, type McpMessage } from "./mcp-stateless";
 import { AccountApiError, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
 import { runAccountAction } from "./run";
 import { listWidgetResources, readWidgetResource } from "@/features/mcp-widgets/resources";
@@ -123,7 +123,7 @@ export async function handleMcpMessages(context: AccountContext, messages: unkno
   for (const sent of messages) {
     const message = sent as McpMessage;
     const reply = refusedVersion(message) ?? (await handleMessage(context, message, agentSet(tools, canAskPerson(message) ? "dialog" : "code")));
-    if (reply) replies.push(reply);
+    if (reply) replies.push(completed(message, reply));
   }
   return replies;
 }

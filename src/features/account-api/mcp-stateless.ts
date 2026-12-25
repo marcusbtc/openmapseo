@@ -19,6 +19,11 @@ const isStateless = (message: McpMessage) => versionOf(message) === STATELESS_VE
 
 export const cacheable = (message: McpMessage) => (isStateless(message) ? { ttlMs: CACHE_MS, cacheScope: "private" } : {});
 
+export function completed(message: McpMessage, reply: unknown): unknown {
+  const { result } = (reply ?? {}) as { result?: object };
+  return result && isStateless(message) ? { ...(reply as object), result: { resultType: "complete", ...result } } : reply;
+}
+
 export function discovered({ serverInfo, ...rest }: { capabilities: object; instructions: string; serverInfo: object }) {
   return { supportedVersions: [STATELESS_VERSION], ...rest, ttlMs: CACHE_MS, cacheScope: "private", _meta: { [SERVER_INFO_FIELD]: serverInfo } };
 }
