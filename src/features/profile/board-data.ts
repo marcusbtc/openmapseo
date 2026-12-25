@@ -50,7 +50,7 @@ export async function descriptionPrice(): Promise<number | null> {
 
 const MACHINE_NAME = /^[a-z0-9_]+$/;
 
-export function attributeLabels(values: readonly string[], locale: string): string[] {
-  const copy = preAnalysisCopy(locale);
-  return values.map((value) => (MACHINE_NAME.test(value) ? attributeName(value, copy) : value));
+export async function attributeLabels(): Promise<(attributes: string[]) => string[]> {
+  const copy = preAnalysisCopy(await getLocale());
+  return (attributes) => attributes.map((name) => (MACHINE_NAME.test(name) ? attributeName(name, copy) : name));
 }

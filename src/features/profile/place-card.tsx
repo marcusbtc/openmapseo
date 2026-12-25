@@ -4,15 +4,14 @@ import { BadgeCheck, Globe, MapPin, Pencil, Phone, type LucideIcon } from "lucid
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import type { IdItem } from "@/features/health/health";
 import { Stars } from "@/features/home/charts";
 import { STATE_ATTR } from "@/ui/state/state";
 
-import type { Board } from "./board";
+import { isUnread, type Board } from "./board";
 
 export type PlaceEdits = { contact: () => void; address: () => void; pending: boolean };
 
-const CONTACT_ICONS: Record<"endereco" | "telefone" | "site", LucideIcon> = { endereco: MapPin, telefone: Phone, site: Globe };
+const CONTACT_ICONS = { endereco: MapPin, telefone: Phone, site: Globe } satisfies Partial<Record<keyof Board["fields"], LucideIcon>>;
 
 export function EditIcon({ label, onClick, disabled }: { label: string; onClick: () => void; disabled: boolean }) {
   return (
@@ -29,20 +28,19 @@ export function PlaceCard({ board, cover, edits, children }: { board: Board; cov
   const home = useTranslations("app.home");
   const locale = useLocale();
   const stars = board.rating?.value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? "";
-  const areas = board.areas.length ? t("servesAreas", { areas: board.areas.join(", ") }) : null;
+  const { endereco, telefone, site, reivindicado } = board.fields;
+  const place = endereco.value && ("areas" in endereco.value ? t("servesAreas", { areas: endereco.value.areas.join(", ") }) : endereco.value.address);
 
-  const unread = (["endereco", "telefone", "site"] as const).every((id) => board.states[id] === "desconhecido");
-
-  const row = (id: Extract<IdItem, "endereco" | "telefone" | "site">, label: string, value: string | null, edit: (() => void) | undefined) => {
+  const row = (id: keyof typeof CONTACT_ICONS, label: string, value: string | null, edit: (() => void) | undefined) => {
     const Icon = CONTACT_ICONS[id];
-    const state = board.states[id];
+    const field = board.fields[id];
     return (
-      <div className="bp-fact" data-state={STATE_ATTR[state]}>
+      <div className="bp-fact" data-state={STATE_ATTR[field.state]}>
         <dt>
           <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
           <span className="cx-only-reader">{label}</span>
         </dt>
-        <dd>{value ?? t(state === "desconhecido" ? "notRead" : "missingField", { field: label })}</dd>
+        <dd>{value ?? t(isUnread(field) ? "notRead" : "missingField", { field: label })}</dd>
         {edit && edits ? <EditIcon label={t("editField", { field: label })} onClick={edit} disabled={edits.pending} /> : null}
       </div>
     );
@@ -68,20 +66,20 @@ export function PlaceCard({ board, cover, edits, children }: { board: Board; cov
           ) : (
             <span>{t("noRating")}</span>
           )}
-          {board.claimed ? (
+          {reivindicado.value ? (
             <span className="bp-claimed">
               <BadgeCheck size={16} strokeWidth={1.75} aria-hidden="true" />
               {t("rowClaimed")}
             </span>
           ) : null}
         </p>
-        {unread ? (
+        {[endereco, telefone, site].every(isUnread) ? (
           <p className="oml-p bp-nothing">{t("notReadYet")}</p>
         ) : (
           <dl className="bp-facts">
-            {row("endereco", t("rowAddress"), board.address ?? areas, edits?.address)}
-            {row("telefone", t("rowPhone"), board.phone, edits?.contact)}
-            {row("site", t("rowSite"), board.site ? hostOf(board.site) : null, edits?.contact)}
+            {row("endereco", t("rowAddress"), place, edits?.address)}
+            {row("telefone", t("rowPhone"), telefone.value, edits?.contact)}
+            {row("site", t("rowSite"), site.value && hostOf(site.value), edits?.contact)}
           </dl>
         )}
         {children}

@@ -11,12 +11,12 @@ import { ContactFields } from "@/features/profile-edit/contact-fields";
 import { EditWindow } from "@/features/profile-edit/edit-window";
 import { useLocationEdit } from "@/features/profile-edit/use-location-edit";
 import { useProfileEdit } from "@/features/profile-edit/use-profile-edit";
-import { DESCRIPTION_MAX, type EditPart, type GoogleListing } from "@/platform/google-business/listing";
+import type { EditPart, GoogleListing } from "@/platform/google-business/listing";
 import type { ProfilePhoto } from "@/platform/google-business/media";
 import Link from "@/ui/app/link";
 
-import type { Board, GoogleLink, NextStep } from "./board";
-import { BoardCard, Chips, GooglePhotosLink, Hours, Nothing, Photos } from "./board-cards";
+import { isUnread, type Board, type GoogleLink, type NextStep } from "./board";
+import { BoardCard, Chips, Description, GooglePhotosLink, Hours, Photos } from "./board-cards";
 import { PlaceCard } from "./place-card";
 import { useListingEdit } from "./use-listing-edit";
 
@@ -106,8 +106,9 @@ export function ProfileBoard({ business, board, photos, stage, link, next, listi
   const [writer, setWriter] = useState<{ open: boolean; saved: string | null }>({ open: false, saved: null });
   const [asked, setAsked] = useState<IdItem | null>(null);
 
+  const { fields } = board;
   const live = link?.kind === "on" && canEdit;
-  const fields = live && fieldsRead;
+  const contactRead = live && fieldsRead;
   const pending = contact.pending || location.pending;
   const ask = (item: IdItem, run: () => void) => () => {
     setAsked(item);
@@ -122,9 +123,9 @@ export function ProfileBoard({ business, board, photos, stage, link, next, listi
   const canServices = live && listing?.canServices === true;
 
   const opener = (item: IdItem): Opener => {
-    if (item === "telefone" || item === "site") return fields ? openContact(item) : null;
-    if (item === "endereco") return fields ? ask(item, location.openAddress) : null;
-    if (item === "atributos") return fields ? ask(item, location.openAttributes) : null;
+    if (item === "telefone" || item === "site") return contactRead ? openContact(item) : null;
+    if (item === "endereco") return contactRead ? ask(item, location.openAddress) : null;
+    if (item === "atributos") return contactRead ? ask(item, location.openAttributes) : null;
     if (item === "descricao") return live ? openPart("descricao") : null;
     if (item === "horario") return live ? openPart("horario") : null;
     if (item === "servicos") return canServices ? openPart("servicos") : null;
@@ -145,9 +146,8 @@ export function ProfileBoard({ business, board, photos, stage, link, next, listi
 
   const contactNotice = contact.phase.kind === "idle" && contact.phase.notice ? { text: contact.phase.notice, tone: contact.phase.tone } : null;
   const notice = contactNotice ?? location.notice ?? (parts.notice ? { text: parts.notice, tone: "ok" as const } : null) ?? (writer.saved ? { text: writer.saved, tone: "ok" as const } : null);
-  const length = board.description ? [...board.description].length : 0;
   const cover = photos.find((photo) => photo.category === "COVER") ?? null;
-  const nothingRead = link !== null && GRID_ITEMS.every((item) => board.states[item] === "desconhecido");
+  const nothingRead = link !== null && GRID_ITEMS.every((item) => isUnread(fields[item]));
   const photosAreNext = next?.kind === "fix" && next.item === "fotos";
   const others = photos.filter((photo) => photo !== cover);
 
@@ -155,7 +155,7 @@ export function ProfileBoard({ business, board, photos, stage, link, next, listi
     <div className="bp" data-profile="board" data-link={link?.kind ?? "reading"} aria-busy={link === null}>
       <section className="db-hero bp-hero" aria-label={board.name}>
         <MapStage stage={stage} pins={[]} label={t("mapLabel", { name: board.name })} />
-        <PlaceCard board={board} cover={cover?.url ?? null} edits={fields ? { contact: openContact("telefone"), address: ask("endereco", location.openAddress), pending } : null}>
+        <PlaceCard board={board} cover={cover?.url ?? null} edits={contactRead ? { contact: openContact("telefone"), address: ask("endereco", location.openAddress), pending } : null}>
           {link === null ? <p className="oml-s bp-reading">{t("reading")}</p> : next ? <NextStepBox step={next} open={opener} busy={pending} /> : null}
         </PlaceCard>
       </section>
@@ -176,22 +176,22 @@ export function ProfileBoard({ business, board, photos, stage, link, next, listi
       {nothingRead ? null : (
         <div className="bp-grid">
           <div className="bp-column">
-            <BoardCard id="horario" title={t("hoursTitle")} state={board.states.horario} actions={editButton("horario", t("hoursTitle"))}>
-              <Hours board={board} />
+            <BoardCard id="horario" title={t("hoursTitle")} state={fields.horario.state} actions={editButton("horario", t("hoursTitle"))}>
+              <Hours hours={fields.horario} />
             </BoardCard>
-            <BoardCard id="fotos" title={t("photosTitle")} state={board.states.fotos} actions={link?.kind === "on" && !photosAreNext ? <GooglePhotosLink /> : null}>
-              <Photos board={board} photos={others} />
+            <BoardCard id="fotos" title={t("photosTitle")} state={fields.fotos.state} actions={link?.kind === "on" && !photosAreNext ? <GooglePhotosLink /> : null}>
+              <Photos fields={fields} photos={others} />
             </BoardCard>
           </div>
           <div className="bp-column">
             <BoardCard
               id="descricao"
               title={t("descriptionTitle")}
-              state={board.states.descricao}
+              state={fields.descricao.state}
               actions={
                 live ? (
                   <>
-                    {fields && writerPrice !== null ? (
+                    {contactRead && writerPrice !== null ? (
                       <button type="button" className="oml-btn3 oml-sm" onClick={() => setWriter({ open: true, saved: null })}>
                         {t("writeWithAi")}
                       </button>
@@ -201,21 +201,14 @@ export function ProfileBoard({ business, board, photos, stage, link, next, listi
                 ) : null
               }
             >
-              {board.description ? (
-                <>
-                  <p className="oml-p profile-desc">{board.description}</p>
-                  <p className="oml-s">{t("descriptionCount", { n: length, max: DESCRIPTION_MAX })}</p>
-                </>
-              ) : (
-                <Nothing state={board.states.descricao} />
-              )}
+              <Description description={fields.descricao} />
             </BoardCard>
-            <BoardCard id="servicos" title={t("servicesTitle")} state={board.states.servicos} actions={editButton("servicos", t("servicesTitle"))}>
-              <Chips values={board.services} state={board.states.servicos} />
+            <BoardCard id="servicos" title={t("servicesTitle")} state={fields.servicos.state} actions={editButton("servicos", t("servicesTitle"))}>
+              <Chips names={fields.servicos} />
               {live && listing && !listing.canServices ? <p className="oml-s">{te("servicesLocked")}</p> : null}
             </BoardCard>
-            <BoardCard id="atributos" title={t("attributesTitle")} state={board.states.atributos} actions={editButton("atributos", t("attributesTitle"))}>
-              <Chips values={board.attributes} state={board.states.atributos} checked />
+            <BoardCard id="atributos" title={t("attributesTitle")} state={fields.atributos.state} actions={editButton("atributos", t("attributesTitle"))}>
+              <Chips names={fields.atributos} checked />
             </BoardCard>
           </div>
         </div>
@@ -226,7 +219,7 @@ export function ProfileBoard({ business, board, photos, stage, link, next, listi
       </EditWindow>
       {location.dialog}
       {parts.dialog}
-      {writerPrice !== null && fields ? (
+      {writerPrice !== null && contactRead ? (
         <DescriptionWriter
           profileId={business.id}
           businessName={business.name}

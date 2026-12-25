@@ -7,11 +7,11 @@ import type { ReactNode } from "react";
 import { ITEM_ATTR } from "@/features/health/fixes";
 import { MIN_PHOTOS, type IdItem } from "@/features/health/health";
 import { ItemIcon } from "@/features/health/item-icon";
-import { DAYS } from "@/platform/google-business/listing";
+import { DAYS, DESCRIPTION_MAX } from "@/platform/google-business/listing";
 import type { ProfilePhoto } from "@/platform/google-business/media";
 import { STATE_ATTR, type VisualState } from "@/ui/state/state";
 
-import { weekOf, type Board } from "./board";
+import { isUnread, weekOf, type Board, type Field, type OpeningHours } from "./board";
 
 const PHOTOS_SHOWN = 5;
 const CHIPS_SHOWN = 12;
@@ -43,13 +43,14 @@ export function BoardCard({ id, title, state, actions, children }: { id: IdItem;
   );
 }
 
-export function Hours({ board }: { board: Board }) {
+export function Hours({ hours }: { hours: Field<OpeningHours> }) {
   const t = useTranslations("app.profile");
   const listing = useTranslations("app.fichaGoogle");
-  if (board.hours?.length) {
+  if (!hours.value) return <Nothing state={hours.state} />;
+  if ("week" in hours.value) {
     return (
       <dl className="bp-week">
-        {weekOf(board.hours, DAYS).map(({ day, bars, periods }) => (
+        {weekOf(hours.value.week, DAYS).map(({ day, bars, periods }) => (
           <div key={day} data-closed={periods.length ? undefined : ""}>
             <dt>{listing(`days.${day}`)}</dt>
             <dd className="bp-track" aria-hidden="true">
@@ -69,25 +70,36 @@ export function Hours({ board }: { board: Board }) {
       </dl>
     );
   }
-  if (!board.days) return <Nothing state={board.states.horario} />;
+  const { days } = hours.value;
   return (
     <>
       <div className="bp-days" aria-hidden="true">
         {DAYS.map((day, index) => (
-          <i key={day} data-on={index < (board.days ?? 0) ? "" : undefined} />
+          <i key={day} data-on={index < days ? "" : undefined} />
         ))}
       </div>
-      <p className="oml-p">{t("hoursDays", { n: board.days })}</p>
+      <p className="oml-p">{t("hoursDays", { n: days })}</p>
     </>
   );
 }
 
-export function Nothing({ state }: { state: VisualState }) {
+export function Description({ description }: { description: Field<string> }) {
+  const t = useTranslations("app.profile");
+  if (!description.value) return <Nothing state={description.state} />;
+  return (
+    <>
+      <p className="oml-p profile-desc">{description.value}</p>
+      <p className="oml-s">{t("descriptionCount", { n: [...description.value].length, max: DESCRIPTION_MAX })}</p>
+    </>
+  );
+}
+
+function Nothing({ state }: { state: VisualState }) {
   const t = useTranslations("app.profile");
   return <p className="oml-p bp-nothing">{t(state === "desconhecido" ? "notReadYet" : "emptyOnGoogle")}</p>;
 }
 
-export function Chips({ values, state, checked = false }: { values: string[] | null; state: VisualState; checked?: boolean }) {
+export function Chips({ names: { value: values, state }, checked = false }: { names: Field<string[]>; checked?: boolean }) {
   if (!values?.length) return <Nothing state={state} />;
   const shown = values.slice(0, CHIPS_SHOWN);
   return (
@@ -103,9 +115,10 @@ export function Chips({ values, state, checked = false }: { values: string[] | n
   );
 }
 
-export function Photos({ board, photos }: { board: Board; photos: ProfilePhoto[] }) {
+export function Photos({ fields: { fotos, capa }, photos }: { fields: Board["fields"]; photos: ProfilePhoto[] }) {
   const t = useTranslations("app.profile");
-  if (board.photoCount === null) return <Nothing state={board.states.fotos} />;
+  if (isUnread(fotos)) return <Nothing state={fotos.state} />;
+  const count = fotos.value ?? 0;
   const shown = photos.slice(0, PHOTOS_SHOWN);
   return (
     <>
@@ -118,14 +131,14 @@ export function Photos({ board, photos }: { board: Board; photos: ProfilePhoto[]
       ) : (
         <div className="bp-album" aria-hidden="true">
           {ALBUM.map((index) => (
-            <i key={index} data-on={index < (board.photoCount ?? 0) ? "" : undefined} />
+            <i key={index} data-on={index < count ? "" : undefined} />
           ))}
         </div>
       )}
       <p className="oml-p">
-        {t("photosCount", { n: board.photoCount })}
-        {board.hasCover === false ? ` · ${t("coverNo")}` : null}
-        {board.photoCount < MIN_PHOTOS ? ` · ${t("photosGoal", { n: MIN_PHOTOS })}` : null}
+        {t("photosCount", { n: count })}
+        {capa.state === "falta" ? ` · ${t("coverNo")}` : null}
+        {count < MIN_PHOTOS ? ` · ${t("photosGoal", { n: MIN_PHOTOS })}` : null}
       </p>
     </>
   );
