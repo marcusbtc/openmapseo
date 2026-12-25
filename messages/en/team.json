@@ -76,6 +76,7 @@
       "sending": "Sending…",
       "revokeEmail": "Cancel the invitation to {email}",
       "editName": "Edit {name}",
+      "keysStop": "{name} created {n, plural, one {# API key. It stops} other {# API keys. They stop}} working if you remove this person or change the role to Analyst or Viewer.",
       "close": "Close",
       "errInviteGone": "That invitation is no longer open",
       "clientsCount": "{n, plural, =0 {No clients} one {# client} other {# clients}}",

@@ -147,6 +147,7 @@ export function EditDialog({ action, remove, member, clients, onDone, onClose }:
         <RoleAndClients clients={clients} initialRole={member.role} initialClients={member.clientIds} />
       </TeamForm>
       <div className="team-remove">
+        {member.keyCount > 0 && !asksClients(member.role) ? <p className="oml-s">{t("keysStop", { name: firstName(member.name), n: member.keyCount })}</p> : null}
         <RemoveButton action={remove} name={firstName(member.name)} />
       </div>
     </TeamDialog>
