@@ -3,6 +3,7 @@
 
   const PROTOCOL_VERSION = "2026-01-26";
   const INITIALIZE_ID = 1;
+  const CARD_DATA = "openmapseo/card";
   const LANGUAGE_LOCALES = { pt: "pt-BR", es: "es" };
   const FALLBACK_LOCALE = "en";
 
@@ -14,6 +15,9 @@
   let outcome = { kind: "waiting" };
   let view = null;
   let reportedHeight = 0;
+  let host = {};
+  let lastId = INITIALIZE_ID;
+  const waitingFor = new Map();
 
   const languageOf = (tag) => String(tag).toLowerCase().split("-")[0];
 
@@ -62,6 +66,12 @@
     return node;
   }
 
+  function control(key, press, properties, ...children) {
+    const node = el("button", { type: "button", "data-key": key, ...properties }, ...children);
+    node.addEventListener("click", press);
+    return node;
+  }
+
   const heading = (title, ...details) => el("header", { class: "head" }, el("h1", {}, title), details.filter(Boolean).length ? el("p", { class: "quiet" }, details.filter(Boolean).join(" · ")) : null);
   const status = (text, tone) => el("span", { class: "status", "data-tone": tone }, text);
   const message = (text, detail) => el("div", { class: "message", role: "status" }, el("p", {}, text), detail ? el("p", { class: "quiet" }, detail) : null);
@@ -78,11 +88,13 @@
     return message(say("failed"), result?._meta?.error?.message ?? text);
   }
 
+  const dataOf = (result) => result._meta?.[CARD_DATA] ?? result.structuredContent;
+
   function body() {
     if (outcome.kind === "waiting") return view.waiting?.(args) ?? message(say("loading"));
     if (outcome.kind === "cancelled") return message(say("cancelled"));
     if (outcome.result.isError) return failure(outcome.result);
-    const data = outcome.result.structuredContent;
+    const data = dataOf(outcome.result);
     return (data ? view.ready(data, args) : null) ?? message(say("empty"));
   }
 
@@ -102,6 +114,39 @@
   }
 
   const post = (content) => window.parent.postMessage({ jsonrpc: "2.0", ...content }, "*");
+
+  function redraw() {
+    const focused = document.activeElement?.dataset?.key;
+    draw();
+    if (focused) [...root.querySelectorAll("[data-key]")].find((node) => node.dataset.key === focused)?.focus();
+  }
+
+  function request(method, params) {
+    const id = (lastId += 1);
+    return new Promise((resolve, reject) => {
+      waitingFor.set(id, { resolve, reject });
+      post({ id, method, params });
+    });
+  }
+
+  const canCall = () => Boolean(host.serverTools);
+
+  async function callTool(name, input) {
+    const result = await request("tools/call", { name, arguments: input });
+    if (result.isError) throw new Error(result.content?.find((block) => block.type === "text")?.text ?? "");
+    return dataOf(result);
+  }
+
+  function tellModel(text) {
+    if (host.updateModelContext) request("ui/update-model-context", { content: [{ type: "text", text }] }).catch(() => undefined);
+  }
+
+  function settle({ id, result, error }) {
+    const waiting = waitingFor.get(id);
+    waitingFor.delete(id);
+    if (error) waiting?.reject(new Error(error.message ?? ""));
+    else waiting?.resolve(result ?? {});
+  }
 
   function reportHeight() {
     const height = Math.ceil(root.getBoundingClientRect().height);
@@ -130,6 +175,7 @@
   const EMPTY_ANSWERS = new Set(["ui/resource-teardown", "ping"]);
 
   function connected(result) {
+    host = result.hostCapabilities ?? {};
     changeContext(result.hostContext ?? {});
     post({ method: "ui/notifications/initialized" });
     new ResizeObserver(reportHeight).observe(root);
@@ -138,7 +184,8 @@
   function receive({ source, data }) {
     if (source !== window.parent || data?.jsonrpc !== "2.0") return;
     if (data.method === undefined) {
-      if (data.id === INITIALIZE_ID && data.result) connected(data.result);
+      if (data.id !== INITIALIZE_ID) settle(data);
+      else if (data.result) connected(data.result);
     } else if (data.id === undefined) {
       NOTIFICATIONS.get(data.method)?.(data.params ?? {});
     } else if (EMPTY_ANSWERS.has(data.method)) {
@@ -155,5 +202,5 @@
     post({ id: INITIALIZE_ID, method: "ui/initialize", params: { appInfo: { name: `openmapseo-${config.name}`, version: "1.0.0" }, appCapabilities: {}, protocolVersion: PROTOCOL_VERSION } });
   }
 
-  globalThis.chatWidget = { start, say, number, kilometers, percent, date, day, dateTime, el, heading, status, message, fact, facts, stars, grid: config.grid };
+  globalThis.chatWidget = { start, say, number, kilometers, percent, date, day, dateTime, el, heading, status, message, fact, facts, stars, control, redraw, canCall, callTool, tellModel, grid: config.grid };
 })();

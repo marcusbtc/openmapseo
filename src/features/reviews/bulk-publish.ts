@@ -8,7 +8,7 @@ import type { LocationsGoogle } from "@/platform/google-business/replies";
 import { RESPONSE_MAX_BYTES } from "@/platform/google-business/replies-api";
 
 import { takeOver } from "./auto-reply/auto-reply-rows";
-import { locationsOf, type InboxProfile } from "./inbox/inbox";
+import { locationsOf, type InboxProfile, type InboxState } from "./inbox/inbox";
 import { CLAIM_MS, releaseStale } from "./inbox/inbox-store";
 import { realSyncDeps, type OpenGoogle } from "./inbox/inbox-sync";
 import { sharedPacer, type Pacer } from "./sync/throttle";
@@ -27,7 +27,10 @@ export type ApproveResult =
   | { ok: true; results: PublishItemResult[]; published: number; failed: number; skipped: number; queued: number }
   | { ok: false; codigo: "vazio" | "muitos" | `g_${GoogleErrorCode}` };
 
-export type PublishDeps = { open: OpenGoogle; pace: Pacer; now: () => Date; perRun: number };
+export type PublishDeps = { open: OpenGoogle; pace: Pacer; now: () => Date; perRun: number; ownText?: boolean };
+
+const APPROVABLE: InboxState[] = ["awaiting", "approved", "failed"];
+const APPROVABLE_WITH_OWN_TEXT: InboxState[] = [...APPROVABLE, "none"];
 
 export type ClaimedReply = { id: string; reviewName: string; location: string; draft: string; stars: number; text: string };
 
@@ -58,17 +61,18 @@ export function googleFailure(error: unknown): { code: GoogleErrorCode; message:
 
 const result = (id: string, status: PublishStatus, extra: Partial<PublishItemResult> = {}): PublishItemResult => ({ id, status, text: null, code: null, message: null, ...extra });
 
-async function approveOne(accountId: string, locations: readonly string[], item: ApproveItem, owns: PublishGuard["owns"]): Promise<PublishItemResult | null> {
+async function approveOne(accountId: string, locations: readonly string[], item: ApproveItem, owns: PublishGuard["owns"], ownText: boolean): Promise<PublishItemResult | null> {
+  const from = ownText && typeof item.text === "string" ? APPROVABLE_WITH_OWN_TEXT : APPROVABLE;
   const row = await db.profileReview.findFirst({ where: { accountId, reviewName: item.id, location: { in: [...locations] }, ...owns }, select: { id: true, state: true, draft: true, googleReply: true } });
   if (!row) return result(item.id, "skipped", { code: "nao_encontrada" });
   if (row.state === "published" || row.state === "publishing") return result(item.id, "skipped", { code: "ja_publicada" });
   if (row.googleReply !== null) return result(item.id, "skipped", { code: "respondida" });
-  if (row.state !== "awaiting" && row.state !== "approved" && row.state !== "failed") return result(item.id, "skipped", { code: "fase" });
+  if (!from.some((state) => state === row.state)) return result(item.id, "skipped", { code: "fase" });
   const source = typeof item.text === "string" ? item.text : (row.draft ?? "");
   const text = cleanReply(source);
   if (!text.ok) return result(item.id, "skipped", { code: `texto_${text.codigo}` });
   const done = await db.profileReview.updateMany({
-    where: { id: row.id, state: { in: ["awaiting", "approved", "failed"] }, googleReply: null, ...owns },
+    where: { id: row.id, state: { in: from }, googleReply: null, ...owns },
     data: { state: "approved", draft: text.text },
   });
   return done.count === 1 ? null : result(item.id, "skipped", { code: "ja_publicada" });
@@ -92,7 +96,7 @@ export async function approveMany(accountId: string, profiles: readonly InboxPro
   const results = new Map<string, PublishItemResult>();
   const ready: string[] = [];
   for (const item of unique) {
-    const refused = await approveOne(accountId, locations, item, owns);
+    const refused = await approveOne(accountId, locations, item, owns, deps.ownText === true);
     if (refused) results.set(item.id, refused);
     else ready.push(item.id);
   }

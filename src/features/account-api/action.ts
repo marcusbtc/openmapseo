@@ -26,6 +26,7 @@ export type AccountAction = {
   destructive?: boolean;
   format?: "csv";
   image?: (data: unknown) => string | null;
+  card?: (context: AccountContext, answer: unknown) => Promise<unknown>;
   run: (context: AccountContext, args: Record<string, unknown>) => Promise<unknown>;
 };
 

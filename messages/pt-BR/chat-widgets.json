@@ -18,7 +18,12 @@
       "planned": "{total} pontos para verificar",
       "credits": "Créditos gastos",
       "askForMap": "Peça esta grade para ver o mapa",
-      "noPins": "Esta grade não tem pontos"
+      "noPins": "Esta grade não tem pontos",
+      "when": "Data da medição",
+      "whose": "De quem mostrar as posições",
+      "beforeFailed": "A medição anterior não veio. Tente de novo.",
+      "pinHint": "Escolha um ponto para ver quem aparece ali",
+      "atPin": "Linha {row}, coluna {col}"
     },
     "competitors": {
       "title": "{term} em {city}",
@@ -36,7 +41,16 @@
       "shown": "{shown} de {total}",
       "none": "Nenhuma avaliação corresponde a este pedido",
       "neverFetched": "As avaliações desta empresa ainda não foram buscadas no Google",
-      "refused": "O Google não aceitou a resposta. {reason}"
+      "refused": "O Google não aceitou a resposta. {reason}",
+      "all": "Todas",
+      "waitingReply": "Sem resposta ({n})",
+      "replyTo": "Resposta para {name}",
+      "publishOnGoogle": "Publicar no Google",
+      "goesPublic": "Todos vão ver esta resposta no Google.",
+      "publish": "Publicar agora",
+      "publishing": "Publicando",
+      "back": "Voltar ao texto",
+      "queued": "O Google está ocupado. A resposta está aprovada e sai na próxima tentativa."
     },
     "post": {
       "publishedOn": "Publicado em {date}",

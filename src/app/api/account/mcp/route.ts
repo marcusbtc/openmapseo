@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const payload: unknown = await request.json().catch(() => undefined);
   if (payload === undefined) return NextResponse.json(mcpError(null, MCP_PARSE_ERROR, "Invalid JSON."), { status: 400 });
 
-  const replies = await handleMcpMessages(context, Array.isArray(payload) ? payload : [payload]);
+  const replies = await handleMcpMessages(context, Array.isArray(payload) ? payload : [payload], new URL(request.url).searchParams.get("tools"));
   if (replies.length === 0) return new Response(null, { status: 202 });
   return NextResponse.json(Array.isArray(payload) ? replies : replies[0]);
 }

@@ -1,7 +1,8 @@
 import "server-only";
 
 import { errorBody, INTERNAL_ERROR } from "./failures";
-import { AccountApiError, actionByName, inputJsonSchema, outputJsonSchema, usableActions, type AccountContext } from "./tools";
+import { agentSet, innerCall, type AgentSet } from "./agent-set/sets";
+import { AccountApiError, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
 import { runAccountAction } from "./run";
 import { NEW_PERSON_STEPS } from "@/features/mcp-auth/instructions";
 import { listWidgetResources, readWidgetResource } from "@/features/mcp-widgets/resources";
@@ -24,16 +25,17 @@ type McpMessage = { jsonrpc?: string; id?: McpId; method?: string; params?: Reco
 const mcpResult = (id: McpId, result: unknown) => ({ jsonrpc: "2.0", id: id ?? null, result });
 export const mcpError = (id: McpId, code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
 
-function initialize(message: McpMessage) {
+function initialize(message: McpMessage, set: AgentSet) {
   const requested = String(message.params?.protocolVersion ?? "");
   return mcpResult(message.id, {
     protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
     capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
     serverInfo: SERVER_INFO,
-    instructions: `${NEW_PERSON_STEPS} ${INSTRUCTIONS}`,
+    instructions: set.instructions ?? `${NEW_PERSON_STEPS} ${INSTRUCTIONS}`,
   });
 }
 
+const CARD_DATA = "openmapseo/card";
 const LONG_TEXT_LENGTH = 500;
 
 const enforcedOnlyByServer = (keyword: string, value: unknown) =>
@@ -49,8 +51,8 @@ function leanSchema(node: unknown): unknown {
   );
 }
 
-async function listTools(context: AccountContext, message: McpMessage) {
-  const tools = (await usableActions(context)).map((action) => ({
+async function listTools(context: AccountContext, message: McpMessage, set: AgentSet) {
+  const tools = (await set.listed(context)).map((action) => ({
     name: action.name,
     description: action.description,
     inputSchema: leanSchema(inputJsonSchema(action)),
@@ -66,15 +68,16 @@ function imageBlock(dataUrl: string | null): Array<{ type: "image"; data: string
   return match ? [{ type: "image", data: match[2]!, mimeType: match[1]! }] : [];
 }
 
-async function callTool(context: AccountContext, message: McpMessage) {
+async function callTool(context: AccountContext, message: McpMessage, set: AgentSet) {
   const name = String(message.params?.name ?? "");
-  const action = actionByName(name);
+  const { action, args, refused } = innerCall(set, name, (message.params?.arguments ?? {}) as Record<string, unknown>);
   if (!action) return mcpError(message.id, INVALID_PARAMS, `Unknown tool: ${name}`);
   try {
-    const data = await runAccountAction(context, action, message.params?.arguments ?? {});
+    if (refused) throw new AccountApiError(400, "invalid_params", refused);
+    const data = await runAccountAction(context, action, await set.prepared(context, args));
     const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data);
     const image = imageBlock(action.image?.(data) ?? null);
-    return mcpResult(message.id, { content: [{ type: "text", text }, ...image], structuredContent: data, isError: false });
+    return mcpResult(message.id, { content: [{ type: "text", text }, ...image], structuredContent: data, isError: false, ...(action.card ? { _meta: { [CARD_DATA]: await action.card(context, data) } } : {}) });
   } catch (error) {
     if (!(error instanceof AccountApiError)) console.error("[account-mcp]", error);
     const body = errorBody(error instanceof AccountApiError ? error : INTERNAL_ERROR);
@@ -88,17 +91,17 @@ async function readResource(message: McpMessage) {
   return resource ? mcpResult(message.id, resource) : mcpError(message.id, RESOURCE_NOT_FOUND, `Resource not found: ${uri}`);
 }
 
-async function handleMessage(context: AccountContext, message: McpMessage): Promise<unknown | null> {
+async function handleMessage(context: AccountContext, message: McpMessage, set: AgentSet): Promise<unknown | null> {
   const isNotification = message.id === undefined;
   switch (message.method) {
     case "initialize":
-      return initialize(message);
+      return initialize(message, set);
     case "ping":
       return isNotification ? null : mcpResult(message.id, {});
     case "tools/list":
-      return listTools(context, message);
+      return listTools(context, message, set);
     case "tools/call":
-      return callTool(context, message);
+      return callTool(context, message, set);
     case "resources/list":
       return mcpResult(message.id, { resources: listWidgetResources() });
     case "resources/templates/list":
@@ -110,10 +113,11 @@ async function handleMessage(context: AccountContext, message: McpMessage): Prom
   }
 }
 
-export async function handleMcpMessages(context: AccountContext, messages: unknown[]): Promise<unknown[]> {
+export async function handleMcpMessages(context: AccountContext, messages: unknown[], tools: string | null = null): Promise<unknown[]> {
+  const set = agentSet(tools);
   const replies: unknown[] = [];
   for (const message of messages) {
-    const reply = await handleMessage(context, message as McpMessage);
+    const reply = await handleMessage(context, message as McpMessage, set);
     if (reply) replies.push(reply);
   }
   return replies;

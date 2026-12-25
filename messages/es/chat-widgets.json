@@ -18,7 +18,12 @@
       "planned": "{total} puntos por revisar",
       "credits": "Créditos gastados",
       "askForMap": "Pide esta cuadrícula para ver el mapa",
-      "noPins": "Esta cuadrícula no tiene puntos"
+      "noPins": "Esta cuadrícula no tiene puntos",
+      "when": "Fecha de la medición",
+      "whose": "De quién mostrar las posiciones",
+      "beforeFailed": "La medición anterior no llegó. Inténtalo de nuevo.",
+      "pinHint": "Elige un punto para ver quién aparece ahí",
+      "atPin": "Fila {row}, columna {col}"
     },
     "competitors": {
       "title": "{term} en {city}",
@@ -36,7 +41,16 @@
       "shown": "{shown} de {total}",
       "none": "Ninguna reseña coincide con esta solicitud",
       "neverFetched": "Las reseñas de esta empresa todavía no se buscaron en Google",
-      "refused": "Google no aceptó la respuesta. {reason}"
+      "refused": "Google no aceptó la respuesta. {reason}",
+      "all": "Todas",
+      "waitingReply": "Sin respuesta ({n})",
+      "replyTo": "Respuesta para {name}",
+      "publishOnGoogle": "Publicar en Google",
+      "goesPublic": "Todos verán esta respuesta en Google.",
+      "publish": "Publicar ahora",
+      "publishing": "Publicando",
+      "back": "Volver al texto",
+      "queued": "Google está ocupado. La respuesta está aprobada y sale en el próximo intento."
     },
     "post": {
       "publishedOn": "Publicado el {date}",
