@@ -22,7 +22,7 @@
       "errorOther": "Google returned a different profile. Nothing was charged. Check the connected profile.",
       "errorInvalid": "The answer came back incomplete. Nothing was charged.",
       "errorNoProfile": "Connect a profile before reading",
-      "topUp": "See plans and prices",
+      "topUp": "Add credits",
       "scoreLabel": "Health score",
       "outOf": "out of 100",
       "googleRating": "Google rating: {value}, with {total, plural, one {# review} other {# reviews}}. It stays out of this score.",

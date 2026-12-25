@@ -108,11 +108,10 @@ type AccountApiPanelProps = {
     create: (form: FormData) => Promise<NewKeyResult>;
     revoke: (id: string) => Promise<RevokeResult>;
   };
-  createButton?: "oml-btn" | "oml-btn2";
   children?: ReactNode;
 };
 
-export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, actions, createButton = "oml-btn", children }: AccountApiPanelProps) {
+export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, actions, children }: AccountApiPanelProps) {
   const t = useTranslations("app.telas.apiPanel");
   const id = useId();
   const [newKey, setNewKey] = useState<string | null>(null);
@@ -205,7 +204,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
                   </label>
                 ))}
               </fieldset>
-              <button type="submit" className={createButton} disabled={pending}>
+              <button type="submit" className="oml-btn" disabled={pending}>
                 {pending ? t("creating") : t("createKey")}
               </button>
             </form>

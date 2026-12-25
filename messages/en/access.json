@@ -37,8 +37,6 @@
       "noAccount": "There is no account with this Google email yet. Ask the account owner for an invite.",
       "inviteMismatch": "This invitation is for another email. Continue with the Google account of the invited email."
     },
-    "signupChosenPlan": "Your plan: {credits, number} credits for {price} a month, processing fee included. You pay after you create the account.",
-    "signupChosenPayg": "Your choice: pay as you go, from {price} with the processing fee. You pay after you create the account.",
     "loginTerms": "By continuing, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
     "sourceCode": "Source code",
     "emailLabel": "Email",

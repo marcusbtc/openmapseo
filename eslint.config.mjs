@@ -4,7 +4,6 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import { ALLOWED_COMMENT } from "./scripts/allowed-comments.mjs";
 import { mainBusinessRule, MAY_USE_THE_MAIN_BUSINESS } from "./scripts/main-business-rule.mjs";
 import { noSellingRule } from "./scripts/no-selling-rule.mjs";
-import { STILL_SELLING } from "./scripts/selling-files.mjs";
 
 const noComments = {
   meta: {
@@ -45,7 +44,6 @@ const eslintConfig = defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx}", "scripts/**/*.{mjs,mts}"],
-    ignores: STILL_SELLING,
     rules: { "local/no-selling": "error" },
   },
   {

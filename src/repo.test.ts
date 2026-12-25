@@ -37,9 +37,7 @@ test("the repository ships only the AGPL license", () => {
 
 test("the old OpenGBP name only survives where old data still needs it", () => {
   const allowed = [
-    /^src\/features\/gbp\/prices(\.test)?\.ts$/,
     /^src\/features\/credits\/movements(\.test)?\.ts$/,
-    /^src\/features\/billing\/stripe\/(catalog|checkout|credit)(\.test)?\.ts$/,
     /^\.claude\/skills\/verify-credit-ledger\//,
     /^src\/platform\/db\/database-url\.test\.ts$/,
     /^src\/features\/extension\/label(\.test)?\.ts$/,

@@ -69,7 +69,7 @@ export async function usableActions(context: AccountContext): Promise<AccountAct
 
 const getAccount = defineAction({
   name: "get_account",
-  description: "Account name, this key's name and scopes, whether the account is locked until its first purchase, what to do next, and the list of actions the key can reach now. Start here.",
+  description: "Account name, this key's name and scopes, whether the account is locked, what to do next, and the list of actions the key can reach now. Start here.",
   scope: "any",
   method: "GET",
   path: "/",
@@ -77,7 +77,7 @@ const getAccount = defineAction({
   output: z.object({
     account: z.string().nullable().describe("Account name."),
     key: z.object({ name: z.string(), scopes: z.array(z.enum(ACCOUNT_SCOPES)) }),
-    locked: z.boolean().describe("true until the first payment, a monthly plan or pay as you go. Only the actions listed work until then."),
+    locked: z.boolean().describe("true while only the actions listed work. nextSteps says how to open the account."),
     nextSteps: z.array(z.string()).describe("What to do now. Empty when the account is open."),
     actions: z.array(z.object({ name: z.string(), method: z.enum(["GET", "POST"]), path: z.string().describe("Path under /api/account/v1."), description: z.string() })),
   }),
