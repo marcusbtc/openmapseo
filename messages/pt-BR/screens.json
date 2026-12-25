@@ -180,7 +180,7 @@
         "yourData": "Seus dados",
         "saveData": "Salvar dados",
         "deleteBody": "Apaga a conta, a equipe, os perfis, as leituras, o saldo e a conexão com o Google. Não tem volta.",
-        "deletePlanEnds": "Esta conta ainda tem um plano mensal ativo, e este app não consegue cancelar o plano. Por isso não dá para excluir a conta. Fale com quem administra esta instalação.",
+        "deletePlanEnds": "Esta conta ainda tem um plano mensal ativo. Este app não consegue cancelar o plano, por isso não dá para excluir a conta. Fale com quem administra esta instalação.",
         "deleteOwnerOnly": "Só o dono da conta pode excluí-la",
         "deleteConfirm": "Digite {keyword} para confirmar",
         "deleteButton": "Excluir conta e dados",

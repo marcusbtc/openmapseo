@@ -180,7 +180,7 @@
         "yourData": "Sus datos",
         "saveData": "Guardar datos",
         "deleteBody": "Borra la cuenta, el equipo, los perfiles, las lecturas, el saldo y la conexión con Google. No se puede deshacer.",
-        "deletePlanEnds": "Esta cuenta todavía tiene un plan mensual activo, y esta app no puede cancelarlo. Por eso la cuenta no se puede borrar. Habla con quien administra esta instalación.",
+        "deletePlanEnds": "Esta cuenta todavía tiene un plan mensual activo. Esta app no puede cancelarlo, por eso la cuenta no se puede borrar. Habla con quien administra esta instalación.",
         "deleteOwnerOnly": "Solo el dueño de la cuenta puede eliminarla",
         "deleteConfirm": "Escribe {keyword} para confirmar",
         "deleteButton": "Eliminar cuenta y datos",

@@ -180,7 +180,7 @@
         "yourData": "Your details",
         "saveData": "Save details",
         "deleteBody": "Deletes the account, the team, the profiles, the reads, the balance and the Google connection. This cannot be undone.",
-        "deletePlanEnds": "A monthly plan is still active on this account, and this app cannot cancel it. So the account cannot be deleted. Ask the person who runs this install.",
+        "deletePlanEnds": "A monthly plan is still active on this account. This app cannot cancel it, so the account cannot be deleted. Ask the person who runs this install.",
         "deleteOwnerOnly": "Only the account owner can delete it",
         "deleteConfirm": "Type {keyword} to confirm",
         "deleteButton": "Delete account and data",
