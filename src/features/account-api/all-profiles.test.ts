@@ -87,6 +87,12 @@ async function call(name: string, args: Json = {}, key = keys.owner!): Promise<J
   return (await runAccountAction({ accountId: key.accountId, key: { ...key, id: `${key.id}:${name}` }, locked: false }, action, args, replay)) as Json;
 }
 
+async function runTool(name: string, args: Json, key: Key): Promise<Json> {
+  const action = actionByName(name);
+  assert.ok(action, name);
+  return (await action.run({ accountId: key.accountId, key, locked: false }, action.input.parse(args))) as Json;
+}
+
 async function failure(run: Promise<unknown>): Promise<[number, string]> {
   try {
     await run;
@@ -148,8 +154,9 @@ describe("account API: reviews of every profile", () => {
     assert.equal(listed.hint, undefined);
   });
 
-  it("a restricted key lists only the profiles released to its creator", async () => {
-    const listed = await call("list_reviews", { all_profiles: true }, keys.analyst);
+  it("refuses the key of an analyst, and list_reviews itself keeps to the profiles released to that person", async () => {
+    assert.deepEqual(await failure(call("list_reviews", { all_profiles: true }, keys.analyst)), [403, "manager_only"]);
+    const listed = await runTool("list_reviews", { all_profiles: true }, keys.analyst!);
     assert.equal(listed.total, 2);
     assert.ok((listed.reviews as Json[]).every((review) => (review.profile as Json).name === "Bakery Norte"));
   });
@@ -170,7 +177,7 @@ describe("account API: reviews of every profile", () => {
   it("a reader key cannot approve; approve_review_replies_bulk posts each reply once even when sent twice", async () => {
     const queue = (await call("list_reviews", { all_profiles: true, phase: "awaiting_approval" })).reviews as Json[];
     const items = queue.map((review) => ({ id: String(review.id) }));
-    assert.deepEqual(await failure(call("approve_review_replies_bulk", { items, confirm: true }, keys.reader)), [403, "forbidden"]);
+    assert.deepEqual(await failure(call("approve_review_replies_bulk", { items, confirm: true }, keys.reader)), [403, "manager_only"]);
     const before = googleCalls.filter((c) => c.method === "PUT").length;
     const [first, second] = await Promise.all([call("approve_review_replies_bulk", { items, confirm: true }), call("approve_review_replies_bulk", { items, confirm: true })]);
     assert.equal(Number(first.published) + Number(second.published), 3);
@@ -284,10 +291,13 @@ describe("account API: posts for several profiles", () => {
     assert.deepEqual(await failure(call("publish_google_post", { post_id: "loose-post", profile_id: profileIds[1], confirm: true })), [409, "other_business"]);
   });
 
-  it("schedule_post without profile_ids refuses a post of a business the key's creator may not see", async () => {
+  it("schedule_post refuses the key of an analyst, and itself refuses a post of a business that person may not see", async () => {
     const day = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "sul-only", postType: "novidade", titulo: "Sul bread", texto: "Bread for the Sul bakery.", dia: day, cta: { tipo: "nenhum" }, profileId: profileIds[2]! })).ok);
-    assert.deepEqual(await failure(call("schedule_post", { id: "sul-only", time: "08:00", time_zone: "UTC" }, keys.analyst)), [404, "no_profile"]);
+    const request = { id: "sul-only", time: "08:00", time_zone: "UTC" };
+    assert.deepEqual(await failure(call("schedule_post", request, keys.analyst)), [403, "manager_only"]);
+    assert.deepEqual(await failure(runTool("schedule_post", request, keys.analyst!)), [404, "no_profile"]);
+    assert.deepEqual(await failure(runTool("schedule_post", { ...request, profile_ids: [profileIds[2]] }, keys.analyst!)), [404, "no_profile"]);
     assert.equal(await db.scheduledPost.count({ where: { accountId, postId: "sul-only" } }), 0);
   });
 

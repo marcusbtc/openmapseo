@@ -182,10 +182,10 @@ describe("review reply drafts of the all-profiles queue", () => {
     ]);
   });
 
-  it("a key whose creator may not write is refused", async () => {
+  it("the key of a viewer is refused", async () => {
     const viewer = (await db.user.create({ data: { accountId, name: "Vic Viewer", email: "viewer@coverage.test", passwordHash: "unused", role: "leitor" } })).id;
     const key = await makeKey("viewer", viewer);
-    assert.deepEqual(await failure(call("discard_review_replies_bulk", { ids: ["accounts/1/locations/1/reviews/a"] }, key)), [403, "forbidden"]);
+    assert.deepEqual(await failure(call("discard_review_replies_bulk", { ids: ["accounts/1/locations/1/reviews/a"] }, key)), [403, "manager_only"]);
   });
 });
 

@@ -9,6 +9,7 @@ import { prisma } from "@/platform/db/prisma";
 import { defineAction, type AccountAction, type AccountContext } from "./action";
 import { AccountApiError } from "./failures";
 import { inputErrorMessage } from "./input-errors";
+import { keyPerson, refusal } from "./owner";
 import { ACCOUNT_SELF_ACTIONS } from "./tools/account-tools";
 import { AI_SCHEDULE_ACTIONS } from "./tools/ai-schedule-tools";
 import { AI_VISIBILITY_ACTIONS } from "./tools/ai-visibility-tools";
@@ -61,6 +62,11 @@ export function canUse(key: AccountKey, action: AccountAction): boolean {
   return action.scope === "any" || scopesOf(key).includes(action.scope);
 }
 
+export async function usableActions(context: AccountContext): Promise<AccountAction[]> {
+  const person = await keyPerson(context);
+  return ACCOUNT_ACTIONS.filter((action) => canUse(context.key, action) && !refusal(person, action.permission));
+}
+
 const getAccount = defineAction({
   name: "get_account",
   description: "Account name, this key's name and scopes, whether the account is locked until its first purchase, what to do next, and the list of actions the key can reach now. Start here.",
@@ -75,14 +81,15 @@ const getAccount = defineAction({
     nextSteps: z.array(z.string()).describe("What to do now. Empty when the account is open."),
     actions: z.array(z.object({ name: z.string(), method: z.enum(["GET", "POST"]), path: z.string().describe("Path under /api/account/v1."), description: z.string() })),
   }),
-  async run({ accountId, key, locked }) {
-    const account = await prisma.account.findUnique({ where: { id: accountId }, select: { name: true } });
+  async run(context) {
+    const { accountId, key, locked } = context;
+    const [account, usable] = await Promise.all([prisma.account.findUnique({ where: { id: accountId }, select: { name: true } }), usableActions(context)]);
     return {
       account: account?.name ?? null,
       key: { name: key.name, scopes: scopesOf(key) },
       locked,
       nextSteps: locked ? [...LOCKED_STEPS] : [],
-      actions: ACCOUNT_ACTIONS.filter((action) => canUse(key, action) && (!locked || actionOpenWhileLocked(action.name))).map(({ name, method, path, description }) => ({ name, method, path, description })),
+      actions: usable.filter((action) => !locked || actionOpenWhileLocked(action.name)).map(({ name, method, path, description }) => ({ name, method, path, description })),
     };
   },
 });

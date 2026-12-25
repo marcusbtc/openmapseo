@@ -162,6 +162,16 @@ describe("account API on the Google listing", () => {
     }
   }
 
+  async function runTool(accountId: string, key: Key, name: string, args: Record<string, unknown>) {
+    const action = actionByName(name)!;
+    try {
+      return { ok: true as const, data: (await action.run({ accountId, key, locked: false }, action.input.parse(args))) as Record<string, unknown> };
+    } catch (e) {
+      if (e instanceof AccountApiError) return { ok: false as const, code: `${e.status} ${e.code}` };
+      throw e;
+    }
+  }
+
   const extra = (name: string) => (name === "preview_google_listing" ? { description: "x" } : {});
 
   it("reads and edits the Google business of the profile given", async () => {
@@ -191,14 +201,15 @@ describe("account API on the Google listing", () => {
     assert.deepEqual(google.state.calls, []);
   });
 
-  it("keeps a limited member's key to the businesses that member may see", async () => {
+  it("refuses a limited member's key, and each tool itself keeps to the businesses that member may see", async () => {
     const { accountId, main, second } = await world();
     const member = await keyFor(accountId, "analista", [main.id]);
     for (const name of ["get_google_listing", "get_profile_insights", "preview_google_listing"]) {
-      assert.deepEqual(await call(accountId, member, name, { profile_id: second.id, ...extra(name) }), { ok: false, code: "403 forbidden" }, name);
+      assert.deepEqual(await call(accountId, member, name, { profile_id: main.id, ...extra(name) }), { ok: false, code: "403 manager_only" }, name);
+      assert.deepEqual(await runTool(accountId, member, name, { profile_id: second.id, ...extra(name) }), { ok: false, code: "403 forbidden" }, name);
     }
     assert.deepEqual(google.touched(), []);
-    const own = await call(accountId, member, "get_google_listing", { profile_id: main.id });
+    const own = await runTool(accountId, member, "get_google_listing", { profile_id: main.id });
     assert.equal(own.ok && own.data.location, "Centro Bakery");
   });
 });

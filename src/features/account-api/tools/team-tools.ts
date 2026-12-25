@@ -29,6 +29,7 @@ const inviteTeamMember = defineAction({
   name: "invite_team_member",
   description: "Invite a person to the account by email with a role. The invite link is emailed when the server can send email, and returned here either way. It works for 7 days. Owner key only.",
   scope: "write",
+  permission: "gerirEquipe",
   method: "POST",
   path: "/team/invites",
   idempotency: "replay",
@@ -47,6 +48,7 @@ const revokeTeamInvite = defineAction({
   name: "revoke_team_invite",
   description: "Cancel an invite that was not accepted yet. Owner key only.",
   scope: "write",
+  permission: "gerirEquipe",
   method: "POST",
   path: "/team/invites/{id}/revoke",
   destructive: true,
@@ -64,8 +66,9 @@ const revokeTeamInvite = defineAction({
 
 const updateTeamMember = defineAction({
   name: "update_team_member",
-  description: "Change the role of a team member and, for analyst and viewer, the profiles they see. The account always keeps one owner, and a key cannot change the person who created it. Owner key only.",
+  description: "Change the role of a team member and, for analyst and viewer, the profiles they see. The API keys a person created do not work while that person is an analyst or viewer. The account always keeps one owner, and a key cannot change the person who created it. Owner key only.",
   scope: "write",
+  permission: "gerirEquipe",
   method: "POST",
   path: "/team/members/{id}",
   input: z.object({ id: memberId, role, profile_ids: profileIds }),
@@ -81,8 +84,9 @@ const updateTeamMember = defineAction({
 
 const removeTeamMember = defineAction({
   name: "remove_team_member",
-  description: "Remove a person from the account. The account always keeps one owner, and a key cannot remove the person who created it. Owner key only.",
+  description: "Remove a person from the account and revoke the API keys they created. The account always keeps one owner, and a key cannot remove the person who created it. Owner key only.",
   scope: "write",
+  permission: "gerirEquipe",
   method: "POST",
   path: "/team/members/{id}/remove",
   destructive: true,
