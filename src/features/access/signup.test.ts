@@ -99,9 +99,9 @@ describe("Google sign-in screens", () => {
     }
   });
 
-  it("a new Google account lands on the paywall or on the saved return", () => {
+  it("a new Google account lands on the screen of a locked account or on the saved return", () => {
     const landing = read("features/access/landing.ts");
-    assert.match(landing, /accountLocked\(user\.accountId\)\) \? PAYWALL_PATH/);
+    assert.match(landing, /accountLocked\(user\.accountId\)\) \? LOCKED_PATH/);
     assert.match(landing, /return returnAfterSignIn\(fallback\)/);
   });
 });

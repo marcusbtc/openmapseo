@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { userIsAdmin } from "@/features/admin/admin-access";
 import { extensionOpen } from "@/features/extension/access";
 import { fromExtension, startFromExtension } from "@/features/extension/start";
-import { accountHasPaid } from "@/features/paywall/store";
+import { accountHasPaid } from "@/platform/selling/account";
 import { hasPermission } from "@/features/team/scope";
 import { sessionUser } from "@/platform/auth/session";
 
