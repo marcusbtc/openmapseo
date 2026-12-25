@@ -1,0 +1,35 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    pull-request-branch-name:
+      template: "ci/{name}"
+    commit-message:
+      prefix: ci
+      include: scope
+    labels: ["type: maintenance"]
+
+  - package-ecosystem: npm
+    directories: [/, /extension]
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    pull-request-branch-name:
+      template: "build/{name}"
+    commit-message:
+      prefix: build
+      include: scope
+    labels: ["type: maintenance"]
