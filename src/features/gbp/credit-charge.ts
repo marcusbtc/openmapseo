@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Chargeable } from "@/features/billing/credits/source";
+import type { Chargeable } from "@/features/credits/source";
 import type { ChargeReference } from "@/features/gbp/charge-kinds";
 import type { Charge } from "@/features/gbp/charged-work";
 import { bookCharge, refundCharge } from "@/features/gbp/charges";

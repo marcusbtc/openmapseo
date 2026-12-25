@@ -21,7 +21,7 @@ The images under `public/app/background-*` were generated with AI by the project
 
 `npm install` downloads these runtime dependencies from `package.json`. They are not copied into this repository, and each keeps its own license.
 
-- MIT: `better-sqlite3`, `next`, `next-intl`, `pg`, `qrcode`, `react`, `react-dom`, `server-only`, `sonner`, `stripe`, `zod`
+- MIT: `better-sqlite3`, `next`, `next-intl`, `pg`, `qrcode`, `react`, `react-dom`, `server-only`, `sonner`, `zod`
 - Apache-2.0: `@prisma/adapter-better-sqlite3`, `@prisma/adapter-pg`, `@prisma/client`, `sharp`
 - ISC: `lucide-react`
 
@@ -48,7 +48,7 @@ The ranking grid and the competitors map load tiles from `tile.openstreetmap.org
 - Source: https://github.com/cursor/plugins/tree/6e5454d/pstack (version 0.15.51)
 - License: MIT
 - Copyright: Copyright (c) 2026 Lauren Tan
-- Copy in `.agents/plugins/pstack`, with `LICENSE` in the folder: skills, agents, docs, images and helper scripts. Two local changes in `agents/poteto-agent.md`: `model` is `inherit` instead of a Cursor-only model name, and the plugin lookup also searches `.agents/plugins/` and `~/.gemini/config/plugins/`. The model choices in `.agents/rules/pstack-models.md` were written here.
+- Copy in `.agents/plugins/pstack`, with `LICENSE` in the folder: skills, agents, docs, images and helper scripts. The tests of the `statechart` skill (`skills/statechart/scripts/test`) are not copied, because nothing here runs them. They are in the source above. Two local changes in `agents/poteto-agent.md`: `model` is `inherit` instead of a Cursor-only model name, and the plugin lookup also searches `.agents/plugins/` and `~/.gemini/config/plugins/`. The model choices in `.agents/rules/pstack-models.md` were written here.
 
 ## What this repository does not include
 

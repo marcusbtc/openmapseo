@@ -23,7 +23,7 @@
       "analyzing": "Reading the site…",
       "cost": "{credits} credits per analysis",
       "balance": "Balance: {balance, plural, one {# credit} other {# credits}}",
-      "topUp": "See plans and prices",
+      "topUp": "Add credits",
       "done": "Done: domain overview and backlinks updated",
       "doneNoBacklinks": "Done, without backlinks this time. The backlink credits were returned to your balance.",
       "repeated": "This analysis already ran. Nothing was charged again.",

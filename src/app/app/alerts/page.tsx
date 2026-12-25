@@ -17,7 +17,7 @@ import { Destinations, type HookView } from "@/features/alerts/destinations";
 import { alertEmailPrice, alertEmailSpend } from "@/features/alerts/email-charge";
 import { AlertFacts, type Fact } from "@/features/alerts/facts";
 import { PreferencesForm } from "@/features/alerts/preferences-form";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { deliveryLog, listEndpoints, MAX_ENDPOINTS } from "@/features/webhooks/store";
 import { emailReady } from "@/platform/email";
 import { translator } from "@/platform/i18n/translator";

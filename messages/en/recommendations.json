@@ -18,7 +18,7 @@
         "no_profile": "Pick a profile first.",
         "no_readings": "There are no stored readings yet.",
         "off": "AI writing is not set up on this server.",
-        "balance": "Not enough credits. Buy more under Plans and credits.",
+        "balance": "Not enough credits. Add more under Credits.",
         "repeat": "This request was already charged. Try again.",
         "ai": "The AI could not build the list. The credit was returned. Try again.",
         "role": "Only people who can edit the account can build the list.",

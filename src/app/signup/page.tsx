@@ -1,21 +1,18 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { chosenPlanText } from "@/features/access/chosen-plan";
 import { EmailSection } from "@/features/access/email-section";
 import { GoogleSignIn } from "@/features/access/google-button";
 import { AccessScreen } from "@/features/access/screen";
 import { signupOpen } from "@/features/access/signup";
 import { TermsLine } from "@/features/access/terms-line";
-import { isBillingOn } from "@/features/billing/mode";
-import { CHOSEN_PACK_COOKIE } from "@/features/paywall/chosen-pack";
 import { localizedPath } from "@/features/site/locale-route";
 import { pageOpenGraph } from "@/features/site/public";
 import { isInstalled } from "@/platform/config";
 import { parseLocale } from "@/platform/i18n/locale";
 import { sessionUser } from "@/platform/auth/session";
+import { chosenOfferText } from "@/platform/selling/screens";
 
 import "@/ui/styles/oml.css";
 import "@/features/access/access.css";
@@ -35,8 +32,7 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
   if (!signupOpen()) redirect(localizedPath("/login", locale));
   if (await sessionUser()) redirect("/app");
   const query = await searchParams;
-  const pack = typeof query.pack === "string" ? query.pack : (await cookies()).get(CHOSEN_PACK_COOKIE)?.value;
-  const plan = isBillingOn() ? chosenPlanText(pack, locale, (key, values) => t(key, values)) : null;
+  const plan = await chosenOfferText(typeof query.pack === "string" ? query.pack : undefined);
   return (
     <AccessScreen
       titulo={t("signupTitle")}

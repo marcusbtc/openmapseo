@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { MobileTabs } from "@/ui/app/mobile-tabs";
@@ -8,8 +7,8 @@ import { AccessNotice } from "@/ui/app/access-notice";
 import { Sidebar } from "@/ui/app/sidebar";
 import { Topbar } from "@/ui/app/topbar";
 import { auth } from "@/platform/auth/auth";
-import { isBillingOn } from "@/features/billing/mode";
-import { BillingProvider } from "@/features/billing/when-billing";
+import { isBillingOn } from "@/platform/credits/mode";
+import { BillingProvider } from "@/features/credits/when-billing";
 import { currentScope, profilesFilter } from "@/features/team/scope";
 import { BusinessProvider } from "@/features/businesses/current-business";
 import { readBalance, spendsCredits } from "@/features/gbp/balance";
@@ -17,6 +16,8 @@ import { HostedNotice } from "@/features/hosted/shell-notice";
 import { can } from "@/features/team/roles";
 import { mainBusinessFor, requestedBusiness } from "@/features/businesses/scoped-business";
 import { prisma } from "@/platform/db/prisma";
+import { ClientTexts } from "@/platform/i18n/client-texts/client-texts";
+import { parseLocale } from "@/platform/i18n/locale";
 import { freshHostedState } from "@/platform/hosted/account";
 import { HOSTED_SERVICES, usesHosted } from "@/platform/hosted/state";
 
@@ -43,11 +44,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Layout({ children }: { children: ReactNode }) {
-  const [c, hosted, locale, messages, tAccount, tTitles] = await Promise.all([
+  const [c, hosted, locale, tAccount, tTitles] = await Promise.all([
     context(),
     freshHostedState(),
     getLocale(),
-    getMessages(),
     getTranslations("app.home"),
     getTranslations("app.titles"),
   ]);
@@ -88,7 +88,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const planRow = `${tTitles("planOpen")} · ${creditsLabel}`;
 
   return (
-    <NextIntlClientProvider locale={locale} messages={messages}>
+    <ClientTexts locale={parseLocale(locale)}>
     <BillingProvider on={isBillingOn()} hosted={HOSTED_SERVICES.filter(usesHosted)}>
     <BusinessProvider businesses={businesses} saved={chosen?.state === "found" ? chosen.business.id : null}>
     <div className="app cx">
@@ -104,6 +104,6 @@ export default async function Layout({ children }: { children: ReactNode }) {
     </div>
     </BusinessProvider>
     </BillingProvider>
-    </NextIntlClientProvider>
+    </ClientTexts>
   );
 }

@@ -21,7 +21,7 @@ const n8nRoute = await import("../../app/integrations/n8n/[file]/route");
 const skillRoute = await import("../../app/integrations/agent-skill.zip/route");
 const installRoute = await import("../../app/openmapseo.md/route");
 const { regularPrice } = await import("@/features/gbp/prices");
-const { discounted } = await import("@/features/billing/discount");
+const { discounted } = await import("@/platform/selling/discount");
 
 const ORIGIN = "https://openmapseo.example";
 const SECRET = "whsec_test_secret_value";

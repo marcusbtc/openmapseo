@@ -18,7 +18,7 @@ Open `http://localhost:3000`. An empty install sends you to `/setup`, which sign
 
 `npm run dev` creates the SQLite database in `dados/` when it is missing. A `.env` file is optional: copy `.env.example` to change a default.
 
-You do not need a DataForSEO account or Stripe to work on most screens: without them the app shows sample data and refuses paid calls.
+You do not need a DataForSEO account to work on most screens: without it the app shows sample data and refuses paid calls. Set `BILLING="off"` in `.env` to see the screens of an install that counts no credits.
 
 ## Find your way
 
@@ -49,7 +49,8 @@ A good pull request:
 - does one thing, and says what and why in the description;
 - adds or updates a test when it changes behavior;
 - keeps user-facing text in `messages/en/`, `messages/pt-BR/` and `messages/es/`, with the same files and keys in all three;
-- touches credit balances, the ledger or Stripe events only with a test that covers concurrent writes (the ledger decisions are in `src/features/gbp/ledger.ts`);
+- touches credit balances or the ledger only with a test that covers concurrent writes (the ledger decisions are in `src/features/gbp/ledger.ts`);
+- sells nothing: payments, plans and locked screens belong to openmapseo.com. `npm run lint` rejects an import of Stripe;
 - does not add a dependency without a reason in the description.
 
 Name the branch `type/short-name` and the pull request `type(scope): summary`, such as `fix/cron-throughput` and `fix(cron): run a few jobs at a time`. The types are `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci` and `chore`. Put `!` before the colon when a self-hoster or an API client has to change something on upgrade. On a branch of this repository the labels are added by themselves. On a fork, the owner adds them.

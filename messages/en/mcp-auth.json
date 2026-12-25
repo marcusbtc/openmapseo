@@ -17,7 +17,7 @@
         "read": "See your business profiles and the data read from each one",
         "write": "Change what is stored in the account without spending credits, like drafts, products and reports. Alert emails you turned on still cost credits",
         "run": "Start reads that spend credits, and publish replies and posts on Google",
-        "billing": "Buy credits from the chat. Only you can pay, on the payment page; the agent cannot charge you. It can also cancel your monthly plan",
+        "billing": "Nothing more on this install. It has no tools that buy credits",
         "install": "Spend the credits of this account on map and search data, AI texts and AI images, at the prices of openmapseo.com"
       },
       "revokeNote": "It acts with your access. You can disconnect it at any time in Connections, under API and MCP.",

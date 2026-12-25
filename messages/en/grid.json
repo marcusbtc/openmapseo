@@ -47,7 +47,7 @@
       "errNoLocation": "Google has no map location for this profile. The credits were returned.",
       "errInvalid": "Type a keyword and pick a grid size",
       "errNoProfile": "Connect a Google profile first",
-      "topUp": "See plans and prices",
+      "topUp": "Add credits",
       "noProfile": "Connect your Google profile to read its rank on Google Maps",
       "connect": "Connect a profile",
       "noScan": "No grid for {name} yet",
